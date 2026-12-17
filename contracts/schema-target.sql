@@ -431,7 +431,7 @@ CREATE TABLE data_source (
   CONSTRAINT data_source_write_ack_pair CHECK ((write_acknowledged_at IS NULL) = (write_acknowledged_by IS NULL)),
   CONSTRAINT data_source_write_privileges CHECK (write_privilege_detected = (cardinality(write_privileges) > 0))
 );
-COMMENT ON TABLE data_source IS 'The data source item (FR-DAT-01 to FR-DAT-04): its id is its item id. The address (type, host, port, database or location, schemas) is a configuration of the one query engine, never a code path. Ontaix only reads it: a write privilege found by the connection test is recorded with its privilege names and must be acknowledged by an Administrator (FR-DAT-03). last_error is the reason in words of the last failed reach, never a credential. paused_at is set by Pause, which refuses new queries and cancels running ones.';
+COMMENT ON TABLE data_source IS 'The data source item (FR-DAT-01 to FR-DAT-04): its id is its item id. The address (type, host, port, database or location, schemas) is a configuration of the one query engine, never a code path. Ontaix only reads it: a write privilege found by the connection test is recorded with its privilege names and must be acknowledged by an Administrator (FR-DAT-03). last_error is the reason in words of the last failed reach, never a credential. A change of type, host, port, database or location is saved only with new credentials in the same request and after a connection test with both passes, so a stored credential never reaches another address. paused_at is set by Pause, which refuses new queries and cancels running ones.';
 ALTER TABLE data_source ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON data_source TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
 CREATE POLICY platform_access ON data_source TO ontaix_platform USING (true) WITH CHECK (true);
@@ -764,6 +764,27 @@ ALTER TABLE discovery_run_dataset ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON discovery_run_dataset TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
 CREATE POLICY platform_access ON discovery_run_dataset TO ontaix_platform USING (true) WITH CHECK (true);
 
+CREATE FUNCTION evidence_is_structured(evidence jsonb) RETURNS boolean
+  LANGUAGE sql IMMUTABLE STRICT
+  AS $$
+    SELECT jsonb_typeof(evidence) = 'array'
+       AND NOT EXISTS (
+         SELECT 1
+           FROM jsonb_array_elements(evidence) AS e(item)
+          WHERE jsonb_typeof(e.item) <> 'object'
+             OR NOT (e.item ?& ARRAY['kind'])
+             OR EXISTS (SELECT 1 FROM jsonb_object_keys(e.item) AS k(key) WHERE k.key NOT IN ('kind', 'measure', 'pattern'))
+             OR e.item->>'kind' NOT IN ('name_matches_label', 'name_matches_alias', 'type_compatible', 'fill_rate', 'distinct_ratio', 'key_unique', 'join_match_rate', 'orphan_rate', 'query_history_joins', 'query_history_filters', 'value_pattern')
+             OR (e.item ? 'measure' AND NOT (
+                   jsonb_typeof(e.item->'measure') = 'object'
+                   AND (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(e.item->'measure') AS m(k)) = ARRAY['unit', 'value']
+                   AND e.item->'measure'->>'unit' IN ('count', 'ratio')
+                   AND jsonb_typeof(e.item->'measure'->'value') = 'number'))
+             OR (e.item ? 'pattern' AND e.item->>'pattern' NOT IN ('email', 'phone', 'bank_details', 'person_name', 'national_identifier'))
+       )
+  $$;
+COMMENT ON FUNCTION evidence_is_structured(jsonb) IS 'True when every element of a candidate''s evidence is an object of a fixed kind, with at most a measure (a count or a ratio) and a pattern name from a fixed list. No free text: nothing read from the data can travel in evidence.';
+
 CREATE TABLE binding_candidate (
   id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id        uuid NOT NULL REFERENCES tenant(id) ON DELETE CASCADE,
@@ -790,10 +811,10 @@ CREATE TABLE binding_candidate (
   FOREIGN KEY (tenant_id, target_relationship_id) REFERENCES relation(tenant_id, id) ON DELETE CASCADE,
   FOREIGN KEY (tenant_id, proposal_id) REFERENCES proposal(tenant_id, id) ON DELETE SET NULL (proposal_id),
   CONSTRAINT binding_candidate_join_shape CHECK (join_pairs IS NULL OR (jsonb_typeof(join_pairs) = 'array' AND jsonb_array_length(join_pairs) BETWEEN 1 AND 16)),
-  CONSTRAINT binding_candidate_evidence_shape CHECK (jsonb_typeof(evidence) = 'array' AND octet_length(evidence::text) <= 16384)
+  CONSTRAINT binding_candidate_evidence_shape CHECK (evidence_is_structured(evidence) AND octet_length(evidence::text) <= 16384)
 );
 CREATE INDEX binding_candidate_by_run ON binding_candidate (run_id, confidence DESC);
-COMMENT ON TABLE binding_candidate IS 'What a discovery run found, for a person to turn into a proposal: a target in the model (an existing concept, property or relationship, or the label of a new one) and a place in a dataset by name (schema, table, column, or join pairs of column names), with a confidence and its evidence. evidence lists kinds (name, profile, key, join, query_history, pattern) with a one-line detail made of names and figures, never a value of a row.';
+COMMENT ON TABLE binding_candidate IS 'What a discovery run found, for a person to turn into a proposal: a target in the model (an existing concept, property or relationship, or the label of a new one) and a place in a dataset by name (schema, table, column, or join pairs of column names), with a confidence and its evidence. evidence is structured (evidence_is_structured): a kind from a fixed list, a measure that is a count or a ratio, and the name of a pattern; it holds no text, so no value of a row can enter it.';
 ALTER TABLE binding_candidate ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON binding_candidate TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
 CREATE POLICY platform_access ON binding_candidate TO ontaix_platform USING (true) WITH CHECK (true);
@@ -1008,6 +1029,38 @@ CREATE TABLE release_approval (
   FOREIGN KEY (tenant_id, user_id) REFERENCES app_user(tenant_id, id) ON DELETE RESTRICT
 );
 COMMENT ON TABLE release_approval IS 'An approval of a release in Test, by an Owner of its domain product, and by a Governor when the release holds a sensitive change (FR-REL-05); one per role. Which roles a release requires is computed from its items when it is read.';
+CREATE FUNCTION release_approval_refusal(four_eyes text, release_created_by uuid, approver uuid, other_role_approver uuid) RETURNS text
+  LANGUAGE sql IMMUTABLE
+  AS $$
+    SELECT CASE
+      WHEN four_eyes = 'all' AND approver = release_created_by THEN 'own_release'
+      WHEN four_eyes <> 'off' AND approver = other_role_approver THEN 'same_approver'
+      ELSE NULL
+    END
+  $$;
+COMMENT ON FUNCTION release_approval_refusal(text, uuid, uuid, uuid) IS 'Why an approval of a release is refused, or null (FR-MOD-04, FR-REL-05): when the four-eyes policy is not off, the Owner and the Governor approvals of one release come from two different people (same_approver); under all, the person who sent the release to Test approves neither (own_release).';
+CREATE FUNCTION release_approval_four_eyes() RETURNS trigger
+  LANGUAGE plpgsql
+  SET search_path = ontaix, pg_catalog, pg_temp
+  AS $$
+  DECLARE
+    policy text;
+    author uuid;
+    other uuid;
+    refusal text;
+  BEGIN
+    SELECT p.four_eyes INTO policy FROM ontaix.organization_policy p WHERE p.tenant_id = NEW.tenant_id;
+    SELECT r.created_by INTO author FROM ontaix.release r WHERE r.id = NEW.release_id;
+    SELECT a.user_id INTO other FROM ontaix.release_approval a WHERE a.release_id = NEW.release_id AND a.role <> NEW.role;
+    refusal := ontaix.release_approval_refusal(coalesce(policy, 'sensitive'), author, NEW.user_id, other);
+    IF refusal IS NOT NULL THEN
+      RAISE EXCEPTION '%', refusal USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+  END;
+  $$;
+CREATE TRIGGER release_approval_four_eyes BEFORE INSERT OR UPDATE ON release_approval
+  FOR EACH ROW EXECUTE FUNCTION release_approval_four_eyes();
 ALTER TABLE release_approval ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON release_approval TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
 CREATE POLICY platform_access ON release_approval TO ontaix_platform USING (true) WITH CHECK (true);
@@ -1338,7 +1391,7 @@ CREATE TABLE identity_provider (
   status                text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'tested', 'enabled', 'disabled')),
   last_test_at          timestamptz,
   last_test_result      text CHECK (last_test_result IN ('passed', 'failed')),
-  last_test_detail      text CHECK (char_length(last_test_detail) <= 1000),
+  last_test_code        text CHECK (last_test_code IN ('discovery_failed', 'jwks_failed', 'callback_failed', 'claims_missing', 'email_not_verified', 'timeout')),
   created_by            uuid NOT NULL,
   created_at            timestamptz NOT NULL DEFAULT now(),
   updated_at            timestamptz NOT NULL DEFAULT now(),
@@ -1347,7 +1400,7 @@ CREATE TABLE identity_provider (
   FOREIGN KEY (tenant_id, default_group_id) REFERENCES user_group(tenant_id, id) ON DELETE RESTRICT,
   FOREIGN KEY (tenant_id, created_by) REFERENCES app_user(tenant_id, id),
   CONSTRAINT identity_provider_scopes CHECK ('openid' = ANY (scopes) AND cardinality(scopes) <= 32),
-  CONSTRAINT identity_provider_test_shape CHECK ((last_test_at IS NULL) = (last_test_result IS NULL)),
+  CONSTRAINT identity_provider_test_shape CHECK ((last_test_at IS NULL) = (last_test_result IS NULL) AND (last_test_code IS NULL OR last_test_result = 'failed')),
   CONSTRAINT identity_provider_enabled_after_test CHECK (status IN ('draft', 'disabled') OR last_test_result = 'passed')
 );
 COMMENT ON TABLE identity_provider IS 'A single sign-on provider of an organization, by OpenID Connect (FR-ACC-02): issuer, client id and the default group new users join. The client secret lives in the secret store; client_secret_ref is its name, never the secret. A provider is enabled only after a test sign-in passed (US-002). Authentication only: what a person may do comes from groups. It is the V2 sign-in configuration; the baseline tenant_identity_provider keeps mapping bearer-token issuers to organizations.';
@@ -1359,11 +1412,15 @@ CREATE TABLE identity_provider_email_domain (
   tenant_id             uuid NOT NULL REFERENCES tenant(id) ON DELETE CASCADE,
   identity_provider_id  uuid NOT NULL,
   domain                text NOT NULL CHECK (domain = lower(domain) AND domain ~ '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$'),
+  status                text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'verified')),
+  verification_token    text NOT NULL CHECK (verification_token ~ '^[A-Za-z0-9_-]{32,128}$'),
+  verified_at           timestamptz,
   PRIMARY KEY (identity_provider_id, domain),
-  UNIQUE (domain),
+  CONSTRAINT identity_provider_email_domain_verified_shape CHECK ((status = 'verified') = (verified_at IS NOT NULL)),
   FOREIGN KEY (tenant_id, identity_provider_id) REFERENCES identity_provider(tenant_id, id) ON DELETE CASCADE
 );
-COMMENT ON TABLE identity_provider_email_domain IS 'An email domain whose people sign in through the provider. A domain belongs to one provider across the deployment, so SSO discovery from an email address (GET /v2/auth/sso/discovery, platform role) finds at most one.';
+CREATE UNIQUE INDEX identity_provider_email_domain_verified_once ON identity_provider_email_domain (domain) WHERE status = 'verified';
+COMMENT ON TABLE identity_provider_email_domain IS 'An email domain whose people sign in through the provider. It is pending until the organization publishes verification_token in a DNS TXT record of the domain and the check finds it; then verified, with verified_at. A domain is verified for at most one provider across the deployment; a pending claim blocks nobody. The domains of public mail providers, on the product''s configured list, are refused. SSO discovery from an email address (POST /v2/auth/sso/discovery, platform role) returns only verified domains of enabled providers. A person is created at a first sign-in only when their email is in a verified domain of that provider and the provider says email_verified is true; a sign-in binds to organization, issuer and subject, and never links to an account of another organization by email.';
 ALTER TABLE identity_provider_email_domain ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON identity_provider_email_domain TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
 CREATE POLICY platform_access ON identity_provider_email_domain TO ontaix_platform USING (true) WITH CHECK (true);
@@ -1474,17 +1531,19 @@ CREATE TABLE idempotency_key (
   operation_id     text NOT NULL CHECK (operation_id ~ '^[A-Za-z][A-Za-z0-9]{0,99}$'),
   request_hash     bytea NOT NULL CHECK (octet_length(request_hash) = 32),
   response_status  smallint CHECK (response_status BETWEEN 100 AND 599),
+  replayed         boolean NOT NULL,
   response_body    jsonb,
   created_at       timestamptz NOT NULL DEFAULT now(),
   completed_at     timestamptz,
   expires_at       timestamptz NOT NULL DEFAULT now() + interval '24 hours',
   PRIMARY KEY (tenant_id, actor_kind, actor_id, key),
   CONSTRAINT idempotency_key_completed_shape CHECK ((completed_at IS NULL) = (response_status IS NULL)),
+  CONSTRAINT idempotency_key_no_replay_keeps_no_body CHECK (replayed OR response_body IS NULL),
   CONSTRAINT idempotency_key_body_size CHECK (response_body IS NULL OR octet_length(response_body::text) <= 1048576),
   CONSTRAINT idempotency_key_one_day CHECK (expires_at = created_at + interval '24 hours')
 );
 CREATE INDEX idempotency_key_by_expiry ON idempotency_key (expires_at);
-COMMENT ON TABLE idempotency_key IS 'The Idempotency-Key of a mutating call of a person or an agent inside an organization (NFR-REL-03), kept 24 hours. The key row is inserted in the transaction of the change; a repeat with the same key and the same request_hash (SHA-256 of operation and canonical body) returns the stored status and body and changes nothing; the same key with another hash answers 422 idempotency_key_reused; a repeat while completed_at is null answers 409. The stored body is the API answer to a change of the model or of settings, never client rows. actor_id is a plain uuid so a charge never waits on a foreign key lock. Calls of the sign-in pages, outside any organization, are naturally idempotent and keep no row here.';
+COMMENT ON TABLE idempotency_key IS 'The Idempotency-Key of a mutating call of a person or an agent inside an organization (NFR-REL-03), kept 24 hours. The key row is inserted in the transaction of the change. For an operation the OpenAPI contract marks `x-idempotency: replay`, a repeat with the same key and the same request_hash (SHA-256 of operation and canonical body) returns the stored status and body and changes nothing. For an operation marked `x-idempotency: no-replay`, whose answer holds a secret or a session (an enrolment, recovery codes, a token, credentials, a session), replayed is false and only the request hash and the status are kept: a repeat answers 409 idempotency_key_used with no body and changes nothing. The same key with another hash answers 422 idempotency_key_reused; a repeat while completed_at is null answers 409. The stored body is never a client row and never a secret. actor_id is a plain uuid so a change never waits on a foreign key lock. The operations under /v2/auth/ and the operations that need no sign-in take no Idempotency-Key and keep no row here: each is single-use by its token or answers the same whatever is repeated.';
 ALTER TABLE idempotency_key ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON idempotency_key TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
 CREATE POLICY platform_access ON idempotency_key TO ontaix_platform USING (true) WITH CHECK (true);

@@ -6,6 +6,8 @@ info:
   description: |
     Versions (NFR-PRT-03, ADR 0027). Every path starts with its version. `/v1/` holds the surface carried from Ontaix v1, which the Studio calls, with the rules below; `/v2/` holds the resource groups of Ontaix V2. A breaking change is a new version; the previous one keeps working for at least six months. A deprecated operation is marked `deprecated`, names its end date in `x-sunset` and its replacement in `x-replaced-by`, and every answer carries the `Deprecation` header (RFC 9745) and the `Sunset` header (RFC 8594). The version 1 paths of connectors, sources, bindings, agents, users, groups, roles and scopes, which the API never served and V2 revises, are not part of this contract.
 
+    Scope of every answer (FR-DAT-21, D-112). Every answer, export, search result, history, comparison, lineage, list and event is built with the rights of the caller: a property restricted for the caller is absent from it, as if it did not exist, and so are the metrics, rules and values that use it; a stored result is served only to a caller whose scope fingerprint (row filter and readable restricted properties) is the one it was computed for. Operations marked `x-ontaix-read-scope: caller` carry this rule; it binds the carried `/v1/scene`, `/v1/concepts/{conceptId}/attributes` and `/v1/export` too.
+
     Version 2 conventions. Every operation names the wave that builds it (`x-wave`), the requirements it serves (`x-requirements`) and the permission it needs (`x-ontaix-permission`), from the vocabulary of `x-ontaix-permissions`; the authorisation matrix of the test plan asserts each. An operation of a later wave is an outline: its path and operation id are fixed, its schemas are minimal and grow in its wave. Every POST, PUT, PATCH and DELETE carries `Idempotency-Key` (NFR-REL-03). Lists share the pagination of version 1 and also answer `text/csv` for export where marked (FR-GOV-03). Every list can be filtered by workspace (`filter[workspaceId]`). A change to a model is a proposal of the carried queue `/v1/proposals`; settings, identity and access changes are immediate and audited. Typed results say what the product cannot do (S6): `no_data`, `not_evaluated`, `unreachable`. The identifier of an item is the identifier of its row in the table of its type; an ontology upgraded from v1 keeps its company's identifier. A definition is validated against the JSON Schemas of `contracts/definitions/`.
 
     The carried version 1 surface follows the rules below.
@@ -210,6 +212,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
 
+      x-ontaix-read-scope: caller
   /v1/coverage:
     get:
       tags: [Scene]
@@ -767,6 +770,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Problem'
+      x-ontaix-read-scope: caller
   /v1/companies/{companyId}/language:
     parameters:
       - $ref: '#/components/parameters/CompanyId'
@@ -1282,6 +1286,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Concepts]
       summary: Propose an attribute discovered in data
@@ -2810,7 +2815,7 @@ paths:
     patch:
       tags: [Settings]
       summary: Change settings
-      description: 'Immediate; every changed key writes an audit entry `<key> enabled|disabled` (`llmMonthlyTokenCap set to <n>` for the token cap, `ocrMonthlyPageCap set to <n>` for the OCR page cap). `approvalRequired` and `readOnlyConnectors` are locked (`409 locked_setting`). Turning `crossCompany` off here is refused with `409 confirmation_required` when cross-company relations exist; use the dedicated disable endpoint. Deprecated: replaced by `PATCH /v2/policies`. Served until 2027-08-31, at least six months after its replacement (NFR-PRT-03); every answer carries `Deprecation` and `Sunset`.'
+      description: 'Immediate; every changed key writes an audit entry `<key> enabled|disabled` (`llmMonthlyTokenCap set to <n>` for the token cap, `ocrMonthlyPageCap set to <n>` for the OCR page cap). `approvalRequired` and `readOnlyConnectors` are locked (`409 locked_setting`). Turning `crossCompany` off here is refused with `409 confirmation_required` when cross-company relations exist; use the dedicated disable endpoint. Deprecated: replaced by `PATCH /v2/policies`. Served until 2027-08-31, at least six months after its replacement (NFR-PRT-03); every answer carries `Deprecation` and `Sunset`. From wave 1, when `/v2/policies` is served, the keys that version 2 owns (`x-ontaix-locked-keys`) are locked: a body that holds one is refused whole with `409 locked_setting`, and the change is made through `PATCH /v2/policies` under `policy.manage`, or through connections. The other keys keep their version 1 behaviour until the end date.'
       operationId: updateSettings
       x-ontaix-permission: settings.write
       requestBody:
@@ -2846,6 +2851,8 @@ paths:
       x-deprecated-since: '2027-02-04'
       x-sunset: '2027-08-31'
       x-replaced-by: PATCH /v2/policies
+      x-ontaix-locked-keys: [twoApprovers, everyoneTeaches, crossCompany, agentAccess, egressAllowlist]
+      x-locked-from: W1
   /v1/settings/cross-company/impact:
     get:
       tags: [Settings]
@@ -2880,7 +2887,7 @@ paths:
     post:
       tags: [Settings]
       summary: Disable companies-may-interact and remove every cross-company relation
-      description: 'Requires the literal confirmation text `disable` (`409 confirmation_mismatch`); when companies already do not interact it answers `409 cross_company_disabled`. In one transaction - a bulk `change` proposal (`remove_cross_company_links`) is created and approved by this confirmation, every cross-company relation is marked dying, every open cross-company proposal is rejected, the setting is turned off, and the audit entry `companies may interact disabled · N cross-company relationships removed` is written. This cannot be undone by re-enabling. Deprecated: replaced by `DELETE /v2/connections/{connectionId}`. Served until 2027-08-31, at least six months after its replacement (NFR-PRT-03); every answer carries `Deprecation` and `Sunset`.'
+      description: 'Requires the literal confirmation text `disable` (`409 confirmation_mismatch`); when companies already do not interact it answers `409 cross_company_disabled`. In one transaction - a bulk `change` proposal (`remove_cross_company_links`) is created and approved by this confirmation, every cross-company relation is marked dying, every open cross-company proposal is rejected, the setting is turned off, and the audit entry `companies may interact disabled · N cross-company relationships removed` is written. This cannot be undone by re-enabling. Deprecated: replaced by `DELETE /v2/connections/{connectionId}`. Served until 2027-08-31, at least six months after its replacement (NFR-PRT-03); every answer carries `Deprecation` and `Sunset`. From wave 1 it is locked (`409 locked_setting`): links between ontologies are connections, removed with `DELETE /v2/connections/{connectionId}` under `connection.decide`.'
       operationId: disableCrossCompany
       x-ontaix-permission: settings.write
       requestBody:
@@ -2921,6 +2928,7 @@ paths:
       x-deprecated-since: '2027-02-04'
       x-sunset: '2027-08-31'
       x-replaced-by: DELETE /v2/connections/{connectionId}
+      x-locked-from: W1
   /v1/appearance:
     get:
       tags: [Settings]
@@ -3061,12 +3069,12 @@ paths:
     post:
       tags: [Authentication]
       summary: Sign in with email and password
-      description: |
+      description: |-
         The only way to start a session; there is no sign-up and no self-service password recovery (ADR 0017). Checks run in this order: the client IP's and the email's throttle (`429`), then the argon2id verification. An unknown email is verified against a fixed dummy hash, so every refusal takes the same time. A wrong password, an unknown email, a disabled account and a disabled organization all answer the same `401 invalid_credentials`; five failures within 15 minutes lock that email, and that IP, for 15 minutes (`429 sign_in_locked`), whether or not an account has the email.
 
         On success the response sets the session cookie `__Host-ontaix_session` (`Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`, no `Max-Age`) holding a new 256-bit token, ends any session the request presented, and returns the session with its CSRF token. When `mustChangePassword` is true the session may only call `GET /auth/session`, `PUT /auth/password`, `PUT /auth/session/organization` and `POST /auth/sign-out` until the password is changed; every other call answers `403 password_change_required`. The request must carry an `Origin` header naming an allowed origin (login CSRF). Every attempt is audited.
 
-        A member account belongs to organizations through memberships (ADR 0020). After the password check, an account with exactly one active membership in an enabled organization enters it: `organization` and `userId` are set. An account with several gets a session inside none: `organization` is null, `organizations` lists them, every organization endpoint answers `403 organization_not_chosen`, and the Studio shows Choose an organization, which calls `PUT /auth/session/organization`. An account with no membership at all is refused with `403 no_organization` (`detail` `Your account belongs to no organization. Ask your administrator.`), audited as a failed sign-in without counting toward the lock; an account whose memberships are all disabled, or all in disabled organizations, is refused with `401 invalid_credentials` like a disabled account. A platform account's session is inside no organization and lists none.
+        A member account belongs to organizations through memberships (ADR 0020). After the password check, an account with exactly one active membership in an enabled organization enters it: `organization` and `userId` are set. An account with several gets a session inside none: `organization` is null, `organizations` lists them, every organization endpoint answers `403 organization_not_chosen`, and the Studio shows Choose an organization, which calls `PUT /auth/session/organization`. An account with no membership at all is refused with `403 no_organization` (`detail` `Your account belongs to no organization. Ask your administrator.`), audited as a failed sign-in without counting toward the lock; an account whose memberships are all disabled, or all in disabled organizations, is refused with `401 invalid_credentials` like a disabled account. A platform account's session is inside no organization and lists none. From wave 1, a password sign-in into an organization whose policy forbids local accounts is refused with `403 local_accounts_disabled`.
       operationId: signIn
       x-ontaix-permission: none
       security: []
@@ -3888,6 +3896,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Workspaces]
       summary: Create a workspace
@@ -3925,6 +3934,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}:
     get:
       tags: [Workspaces]
@@ -3948,6 +3959,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     patch:
       tags: [Workspaces]
       summary: Rename a workspace or change its description
@@ -3985,6 +3997,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     delete:
       tags: [Workspaces]
       summary: Delete a workspace
@@ -4013,6 +4027,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/archive:
     post:
       tags: [Workspaces]
@@ -4046,6 +4062,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/members:
     get:
       tags: [Workspaces]
@@ -4084,6 +4102,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/workspaces/{workspaceId}/members/{userId}:
     put:
       tags: [Workspaces]
@@ -4123,6 +4142,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     delete:
       tags: [Workspaces]
       summary: Remove a person from the workspace groups
@@ -4152,6 +4173,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/folders:
     get:
       tags: [Folders]
@@ -4186,6 +4209,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Folders]
       summary: Create a folder
@@ -4224,6 +4248,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/folders/{folderId}:
     patch:
       tags: [Folders]
@@ -4262,6 +4288,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     delete:
       tags: [Folders]
       summary: Delete an empty folder
@@ -4290,6 +4318,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/folders/{folderId}/move:
     post:
       tags: [Folders]
@@ -4328,6 +4358,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/items:
     get:
       tags: [Items]
@@ -4371,6 +4403,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/items:
     get:
       tags: [Items]
@@ -4412,6 +4445,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/items/{itemId}:
     get:
       tags: [Items]
@@ -4436,6 +4470,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     patch:
       tags: [Items]
       summary: Change the Settings of an item
@@ -4473,6 +4508,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     delete:
       tags: [Items]
       summary: Delete an item to the recycle bin
@@ -4501,6 +4538,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/items/{itemId}/move:
     post:
       tags: [Items]
@@ -4540,6 +4579,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/search:
     get:
       tags: [Items]
@@ -4582,6 +4623,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/me/recent:
     get:
       tags: [Items]
@@ -4606,6 +4648,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Items]
       summary: Record that the person opened an item or a page
@@ -4638,6 +4681,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/recycle-bin:
     get:
       tags: [Recycle bin]
@@ -4676,6 +4721,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/workspaces/{workspaceId}/recycle-bin/{itemId}/restore:
     post:
       tags: [Recycle bin]
@@ -4710,6 +4756,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/recycle-bin/{itemId}:
     delete:
       tags: [Recycle bin]
@@ -4740,6 +4788,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/connections:
     post:
       tags: [Connections]
@@ -4778,6 +4828,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     get:
       tags: [Connections]
       summary: List the connections of the organization
@@ -4818,6 +4870,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/connections/{connectionId}:
     get:
       tags: [Connections]
@@ -4841,6 +4894,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     delete:
       tags: [Connections]
       summary: Remove a connection
@@ -4869,6 +4923,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/connections/{connectionId}/approve:
     post:
       tags: [Connections]
@@ -4907,6 +4963,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/connections/{connectionId}/refuse:
     post:
       tags: [Connections]
@@ -4945,6 +5003,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/connections/{connectionId}/removal-impact:
     get:
       tags: [Connections]
@@ -4968,6 +5028,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/items/{itemId}/connections:
     get:
       tags: [Connections]
@@ -4991,6 +5052,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/connection-map:
     get:
       tags: [Connections]
@@ -5018,6 +5080,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/items/{itemId}/definition:
     get:
       tags: [Item definitions]
@@ -5041,6 +5104,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/items/{itemId}/definition/versions:
     get:
       tags: [Item definitions]
@@ -5079,6 +5143,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/items/{itemId}/definition/versions/{version}:
     get:
       tags: [Item definitions]
@@ -5103,6 +5168,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/definition-schemas:
     get:
       tags: [Item definitions]
@@ -5127,6 +5193,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/definition-schemas/{itemType}/{schemaVersion}:
     get:
       tags: [Item definitions]
@@ -5161,6 +5228,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/items/{itemId}/export:
     get:
       tags: [Item definitions]
@@ -5185,6 +5253,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/domain-products/{domainProductId}/export:
     get:
       tags: [Item definitions]
@@ -5209,6 +5278,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/workspaces/{workspaceId}/imports:
     post:
       tags: [Item definitions]
@@ -5248,6 +5318,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/ontologies:
     post:
       tags: [Ontologies]
@@ -5287,6 +5359,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/ontologies:
     get:
       tags: [Ontologies]
@@ -5328,6 +5402,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/ontologies/{ontologyId}:
     get:
       tags: [Ontologies]
@@ -5351,6 +5426,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/ontologies/{ontologyId}/coverage:
     get:
       tags: [Ontologies]
@@ -5374,6 +5450,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/ontologies/{ontologyId}/owl:
     get:
       tags: [Ontologies]
@@ -5398,6 +5475,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/ontology-map:
     get:
       tags: [Ontologies]
@@ -5427,6 +5505,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/domain-products:
     get:
       tags: [Ontologies]
@@ -5468,6 +5547,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/concepts:
     get:
       tags: [Ontologies]
@@ -5509,6 +5589,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/relationships:
     get:
       tags: [Ontologies]
@@ -5550,6 +5631,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/domain-products/{domainProductId}/history:
     get:
       tags: [Ontologies]
@@ -5593,6 +5675,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/domain-products/{domainProductId}/versions/compare:
     get:
       tags: [Ontologies]
@@ -5630,6 +5713,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/ontologies/{ontologyId}/ontology-imports:
     post:
       tags: [Ontologies]
@@ -5675,6 +5759,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/ontology-imports/{id}:
     get:
       tags: [Ontologies]
@@ -5698,6 +5784,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/ontology-imports/{id}/proposals:
     post:
       tags: [Ontologies]
@@ -5739,6 +5826,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/ontologies/{ontologyId}/concept-references:
     get:
       tags: [Concept references]
@@ -5764,6 +5853,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Concept references]
       summary: Propose to reuse a concept by reference
@@ -5798,6 +5888,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/concept-references/{id}:
     delete:
       tags: [Concept references]
@@ -5827,6 +5919,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/concept-homes:
     get:
       tags: [Concept references]
@@ -5867,6 +5961,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/conflicts:
     get:
       tags: [Concept references]
@@ -5905,6 +6000,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/conflicts/{id}:
     get:
       tags: [Concept references]
@@ -5928,6 +6024,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/conflicts/{id}/decision:
     post:
       tags: [Concept references]
@@ -5967,6 +6064,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/data-sources:
     post:
       tags: [Data sources]
@@ -6006,6 +6105,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/data-sources:
     get:
       tags: [Data sources]
@@ -6047,6 +6148,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/data-sources/{dataSourceId}:
     get:
       tags: [Data sources]
@@ -6070,10 +6172,12 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/data-sources/{dataSourceId}/connection:
     patch:
       tags: [Data sources]
       summary: Change where a data source is
+      description: A change of type, host, port, database or location carries new credentials in the same request and is saved only after a connection test with both passes (`422 connection_test_failed`). Audited.
       operationId: updateDataSourceConnection
       x-ontaix-permission: data_source.manage
       x-wave: W1
@@ -6108,6 +6212,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/data-sources/{dataSourceId}/credentials:
     put:
       tags: [Data sources]
@@ -6143,6 +6249,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/data-sources/{dataSourceId}/connection-test:
     post:
       tags: [Data sources]
@@ -6171,6 +6279,8 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/data-sources/{dataSourceId}/source-schema:
     get:
       tags: [Data sources]
@@ -6195,6 +6305,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/data-sources/{dataSourceId}/connect:
     post:
       tags: [Data sources]
@@ -6233,6 +6344,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/data-sources/{dataSourceId}/limits:
     get:
       tags: [Data sources]
@@ -6256,6 +6369,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     put:
       tags: [Data sources]
       summary: Set the limits of a data source
@@ -6294,6 +6408,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/data-sources/{dataSourceId}/pause:
     post:
       tags: [Data sources]
@@ -6327,6 +6443,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/data-sources/{dataSourceId}/resume:
     post:
       tags: [Data sources]
@@ -6359,6 +6477,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/data-sources/{dataSourceId}/removal-impact:
     get:
       tags: [Data sources]
@@ -6382,6 +6502,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/data-sources/{dataSourceId}/removal:
     post:
       tags: [Data sources]
@@ -6411,6 +6532,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/datasets:
     post:
       tags: [Datasets]
@@ -6450,6 +6573,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/datasets:
     get:
       tags: [Datasets]
@@ -6491,6 +6616,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/datasets/{datasetId}:
     get:
       tags: [Datasets]
@@ -6514,6 +6640,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/datasets/{datasetId}/change-impact:
     post:
       tags: [Datasets]
@@ -6553,6 +6680,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/datasets/{datasetId}/definition:
     put:
       tags: [Datasets]
@@ -6592,6 +6721,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/datasets/{datasetId}/versions/compare:
     get:
       tags: [Datasets]
@@ -6629,6 +6760,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/datasets/{datasetId}/versions/{version}/restore:
     post:
       tags: [Datasets]
@@ -6669,6 +6801,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/ontologies/{ontologyId}/discovery-runs:
     post:
       tags: [Discovery]
@@ -6708,6 +6842,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     get:
       tags: [Discovery]
       summary: List the discovery runs of an ontology
@@ -6745,6 +6881,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/discovery-runs/{runId}:
     get:
       tags: [Discovery]
@@ -6768,6 +6905,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/discovery-runs/{runId}/cancel:
     post:
       tags: [Discovery]
@@ -6800,6 +6938,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/discovery-runs/{runId}/candidates:
     get:
       tags: [Discovery]
@@ -6839,6 +6979,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/ontologies/{ontologyId}/bindings:
     get:
       tags: [Bindings]
@@ -6881,6 +7022,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Bindings]
       summary: Propose a binding chosen by hand
@@ -6915,6 +7057,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/ontologies/{ontologyId}/bindings/approve-passed:
     post:
       tags: [Bindings]
@@ -6957,6 +7101,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/bindings/{bindingId}:
     get:
       tags: [Bindings]
@@ -6980,6 +7126,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     delete:
       tags: [Bindings]
       summary: Propose to remove a binding
@@ -7008,6 +7155,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/bindings/{bindingId}/acknowledgements:
     post:
       tags: [Bindings]
@@ -7047,6 +7196,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/bindings/{bindingId}/thresholds:
     put:
       tags: [Bindings]
@@ -7086,12 +7237,14 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/bindings/{bindingId}/checks:
     post:
       tags: [Bindings]
       summary: Run the checks of a binding again
       operationId: runBindingChecks
-      x-ontaix-permission: model.read
+      x-ontaix-permission: binding.decide
       x-wave: W1
       x-requirements: [FR-DAT-07]
       parameters:
@@ -7118,6 +7271,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/drift-events:
     get:
       tags: [Drift]
@@ -7159,6 +7314,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/drift-events/{id}:
     get:
       tags: [Drift]
@@ -7182,6 +7338,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/data-sources/{dataSourceId}/schema-snapshots:
     get:
       tags: [Drift]
@@ -7220,6 +7377,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Drift]
       summary: Compare the schema of a data source now
@@ -7251,6 +7409,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/lineage:
     get:
       tags: [Lineage]
@@ -7300,6 +7460,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/row-filters:
     get:
       tags: [Row filters]
@@ -7338,6 +7499,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Row filters]
       summary: Create a row filter
@@ -7375,6 +7537,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/row-filters/{id}:
     put:
       tags: [Row filters]
@@ -7413,6 +7577,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     delete:
       tags: [Row filters]
       summary: Delete a row filter
@@ -7440,6 +7606,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/restricted-properties:
     get:
       tags: [Restricted properties]
@@ -7478,6 +7646,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/restricted-properties/{propertyId}:
     put:
       tags: [Restricted properties]
@@ -7517,6 +7686,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     delete:
       tags: [Restricted properties]
       summary: Lift the restriction of a property
@@ -7545,6 +7716,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/restriction-suggestions:
     get:
       tags: [Restricted properties]
@@ -7583,6 +7756,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/restriction-suggestions/{id}/decision:
     post:
       tags: [Restricted properties]
@@ -7621,6 +7795,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/releases:
     get:
       tags: [Releases]
@@ -7662,6 +7838,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/domain-products/{domainProductId}/changes-since-live:
     get:
       tags: [Releases]
@@ -7685,6 +7862,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/domain-products/{domainProductId}/releases:
     post:
       tags: [Releases]
@@ -7718,6 +7896,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/releases/{releaseId}:
     get:
       tags: [Releases]
@@ -7741,6 +7921,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/releases/{releaseId}/impact:
     get:
       tags: [Releases]
@@ -7764,11 +7945,12 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/releases/{releaseId}/approvals:
     post:
       tags: [Releases]
       summary: Approve a candidate
-      description: As Owner or as Governor, whichever the caller still owes. Refused with `409 release_not_in_test`.
+      description: As Owner or as Governor, whichever the caller still owes. When the four-eyes policy is not `off`, the two approvals come from two different people (`409 same_approver`); under `all`, the person who sent the release to Test approves neither (`409 own_release`). Refused with `409 release_not_in_test`. The database enforces the same rule.
       operationId: approveRelease
       x-ontaix-permission: release.approve
       x-wave: W1
@@ -7797,6 +7979,12 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-refusals:
+        - release_not_in_test
+        - same_approver
+        - own_release
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/releases/{releaseId}/withdraw:
     post:
       tags: [Releases]
@@ -7835,6 +8023,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/releases/{releaseId}/go-live:
     post:
       tags: [Releases]
@@ -7868,6 +8058,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/domain-products/{domainProductId}/rollback:
     post:
       tags: [Releases]
@@ -7907,6 +8099,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/releases/compare:
     get:
       tags: [Releases]
@@ -7939,6 +8133,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/policies:
     get:
       tags: [Policies]
@@ -7960,6 +8155,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     patch:
       tags: [Policies]
       summary: Change the organization's policies
@@ -7997,6 +8193,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/data-processing:
     get:
       tags: [Policies]
@@ -8018,6 +8216,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/identity-providers:
     get:
       tags: [Single sign-on]
@@ -8041,9 +8240,11 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Single sign-on]
       summary: Add an OpenID Connect provider
+      description: 'Refuses a domain of a public mail provider (`422 public_mail_domain`). Each domain starts `pending`. Needs a fresh second step: a code given in the last 5 minutes (`POST /v2/auth/two-step`) or, for a person who signs in with single sign-on, a sign-in at the provider in the last 5 minutes; otherwise `403 step_up_required`.'
       operationId: createIdentityProvider
       x-ontaix-permission: identity.manage
       x-wave: W1
@@ -8077,6 +8278,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/identity-providers/{id}:
     get:
       tags: [Single sign-on]
@@ -8100,10 +8303,11 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     patch:
       tags: [Single sign-on]
       summary: Change an identity provider
-      description: A change returns an enabled provider to `tested` only if a test passed after it; otherwise to `draft`.
+      description: 'A change returns an enabled provider to `tested` only if a test passed after it; otherwise to `draft`. Needs a fresh second step: a code given in the last 5 minutes (`POST /v2/auth/two-step`) or, for a person who signs in with single sign-on, a sign-in at the provider in the last 5 minutes; otherwise `403 step_up_required`.'
       operationId: updateIdentityProvider
       x-ontaix-permission: identity.manage
       x-wave: W1
@@ -8138,9 +8342,12 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     delete:
       tags: [Single sign-on]
       summary: Remove an identity provider
+      description: 'Needs a fresh second step: a code given in the last 5 minutes (`POST /v2/auth/two-step`) or, for a person who signs in with single sign-on, a sign-in at the provider in the last 5 minutes; otherwise `403 step_up_required`.'
       operationId: deleteIdentityProvider
       x-ontaix-permission: identity.manage
       x-wave: W1
@@ -8165,6 +8372,49 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
+  /v2/identity-providers/{id}/email-domains/{domain}/verification:
+    post:
+      tags: [Single sign-on]
+      summary: Check the DNS proof of an email domain
+      description: Reads the DNS TXT records of the domain; the domain becomes `verified` when one holds its token. `422 domain_not_verified` otherwise. A domain is verified for one provider only across the deployment.
+      operationId: verifyEmailDomain
+      x-ontaix-permission: identity.manage
+      x-wave: W1
+      x-requirements: [FR-ACC-02]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - name: domain
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 253
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentityProvider'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/identity-providers/{id}/test:
     post:
       tags: [Single sign-on]
@@ -8197,11 +8447,13 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/identity-providers/{id}/enable:
     post:
       tags: [Single sign-on]
       summary: Enable a tested identity provider
-      description: Refused with `409 identity_provider_not_tested`.
+      description: 'Refused with `409 identity_provider_not_tested`. Needs a fresh second step: a code given in the last 5 minutes (`POST /v2/auth/two-step`) or, for a person who signs in with single sign-on, a sign-in at the provider in the last 5 minutes; otherwise `403 step_up_required`.'
       operationId: enableIdentityProvider
       x-ontaix-permission: identity.manage
       x-wave: W1
@@ -8230,6 +8482,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/identity-providers/{id}/disable:
     post:
       tags: [Single sign-on]
@@ -8262,17 +8516,18 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/auth/sso/discovery:
     post:
       tags: [Single sign-on]
       summary: Find the single sign-on of an email address
+      description: Returns the enabled provider whose verified domain is the address's domain, or none; a pending domain is never returned.
       operationId: discoverSso
       x-ontaix-permission: public
       x-wave: W1
       x-requirements: [FR-ACC-02]
       security: []
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -8290,6 +8545,7 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '429':
           $ref: '#/components/responses/RateLimited'
+      x-ontaix-read-scope: caller
   /v2/auth/sso/{id}/start:
     get:
       tags: [Single sign-on]
@@ -8317,7 +8573,7 @@ paths:
     get:
       tags: [Single sign-on]
       summary: Complete a sign-in with an identity provider
-      description: A first sign-in creates the user in the provider's default group. Sets the session cookie and returns to the deep link, or to Home.
+      description: "A sign-in binds to the organization, the issuer and the subject of the token, never to an email address: it never links to an account of another organization. A first sign-in creates the user, in the provider's default group, only when the email is in a verified domain of that provider and the provider says `email_verified` is true. Sets the session cookie and returns to the deep link, or to Home."
       operationId: completeSso
       x-ontaix-permission: public
       x-wave: W1
@@ -8360,8 +8616,6 @@ paths:
       x-wave: W1
       x-requirements: [FR-ACC-11]
       security: []
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -8375,6 +8629,7 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '429':
           $ref: '#/components/responses/RateLimited'
+      x-ontaix-read-scope: caller
   /v2/auth/password-resets/completion:
     post:
       tags: [Single sign-on]
@@ -8385,8 +8640,6 @@ paths:
       x-wave: W1
       x-requirements: [FR-ACC-11]
       security: []
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -8402,6 +8655,7 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '429':
           $ref: '#/components/responses/RateLimited'
+      x-ontaix-read-scope: caller
   /v2/me/two-step:
     get:
       tags: [Two-step verification]
@@ -8423,6 +8677,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/me/two-step/enrolment:
     post:
       tags: [Two-step verification]
@@ -8449,11 +8704,13 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          $ref: '#/components/responses/ConflictNoReplay'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: no-replay
   /v2/me/two-step/enrolment/confirmation:
     post:
       tags: [Two-step verification]
@@ -8487,11 +8744,13 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          $ref: '#/components/responses/ConflictNoReplay'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: no-replay
   /v2/me/two-step/recovery-codes:
     post:
       tags: [Two-step verification]
@@ -8524,11 +8783,13 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          $ref: '#/components/responses/ConflictNoReplay'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: no-replay
   /v2/auth/two-step:
     post:
       tags: [Two-step verification]
@@ -8538,8 +8799,6 @@ paths:
       x-ontaix-permission: self
       x-wave: W1
       x-requirements: [FR-ACC-03]
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -8561,11 +8820,12 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '429':
           $ref: '#/components/responses/RateLimited'
+      x-ontaix-read-scope: caller
   /v2/users/{userId}/two-step/reset:
     post:
       tags: [Two-step verification]
       summary: Reset the two-step verification of a person
-      description: The person enrols again at the next sign-in. Audited.
+      description: 'The person enrols again at the next sign-in. Nobody resets their own (`403 own_two_step`). Needs a fresh second step: a code given in the last 5 minutes (`POST /v2/auth/two-step`) or, for a person who signs in with single sign-on, a sign-in at the provider in the last 5 minutes; otherwise `403 step_up_required`. Audited.'
       operationId: resetTwoStep
       x-ontaix-permission: identity.manage
       x-wave: W1
@@ -8590,6 +8850,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/me:
     get:
       tags: [Groups and roles]
@@ -8611,6 +8873,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/users:
     get:
       tags: [Groups and roles]
@@ -8652,6 +8915,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/users/{userId}:
     get:
       tags: [Groups and roles]
@@ -8675,6 +8939,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     delete:
       tags: [Groups and roles]
       summary: Remove a user from the organization
@@ -8703,6 +8968,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/users/{userId}/disable:
     post:
       tags: [Groups and roles]
@@ -8736,6 +9003,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/users/{userId}/enable:
     post:
       tags: [Groups and roles]
@@ -8768,6 +9037,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/groups:
     get:
       tags: [Groups and roles]
@@ -8809,6 +9080,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Groups and roles]
       summary: Create a group
@@ -8845,6 +9117,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/groups/{groupId}:
     get:
       tags: [Groups and roles]
@@ -8868,6 +9142,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     patch:
       tags: [Groups and roles]
       summary: Rename a group
@@ -8906,6 +9181,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     delete:
       tags: [Groups and roles]
       summary: Delete a group
@@ -8934,6 +9211,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/groups/{groupId}/members:
     get:
       tags: [Groups and roles]
@@ -8972,6 +9251,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/groups/{groupId}/members/{userId}:
     put:
       tags: [Groups and roles]
@@ -9006,6 +9286,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     delete:
       tags: [Groups and roles]
       summary: Remove a person from a group
@@ -9034,6 +9316,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/roles:
     get:
       tags: [Groups and roles]
@@ -9057,6 +9341,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/role-assignments:
     get:
       tags: [Groups and roles]
@@ -9095,6 +9380,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Groups and roles]
       summary: Give a role to a group on a scope
@@ -9131,6 +9417,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/role-assignments/{id}:
     delete:
       tags: [Groups and roles]
@@ -9159,6 +9447,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/invitations:
     get:
       tags: [Invitations]
@@ -9197,6 +9487,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Invitations]
       summary: Invite a person
@@ -9234,6 +9525,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/invitations/{id}/resend:
     post:
       tags: [Invitations]
@@ -9267,6 +9560,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/invitations/{id}:
     delete:
       tags: [Invitations]
@@ -9295,6 +9590,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/auth/invitations/lookup:
     post:
       tags: [Invitations]
@@ -9305,8 +9602,6 @@ paths:
       x-wave: W1
       x-requirements: [FR-ACC-06]
       security: []
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -9326,6 +9621,7 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '429':
           $ref: '#/components/responses/RateLimited'
+      x-ontaix-read-scope: caller
   /v2/auth/invitations/acceptance:
     post:
       tags: [Invitations]
@@ -9336,8 +9632,6 @@ paths:
       x-wave: W1
       x-requirements: [FR-ACC-06]
       security: []
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -9359,6 +9653,7 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '429':
           $ref: '#/components/responses/RateLimited'
+      x-ontaix-read-scope: caller
   /v2/admin/organizations/{organizationId}/invitations:
     post:
       tags: [Invitations]
@@ -9398,6 +9693,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/audit-entries:
     get:
       tags: [Audit log]
@@ -9441,6 +9738,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/audit-chain/verifications:
     post:
       tags: [Audit log]
@@ -9473,6 +9771,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/home:
     get:
       tags: [Home and Inbox]
@@ -9494,6 +9794,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/me/first-steps:
     patch:
       tags: [Home and Inbox]
@@ -9531,6 +9832,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/inbox:
     get:
       tags: [Home and Inbox]
@@ -9569,6 +9872,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/overview:
     get:
       tags: [Home and Inbox]
@@ -9596,6 +9900,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/risks:
     get:
       tags: [Home and Inbox]
@@ -9637,6 +9942,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/workspaces/{workspaceId}/knowledge:
     post:
       tags: [Knowledge]
@@ -9676,6 +9982,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/knowledge/{id}:
     get:
       tags: [Knowledge]
@@ -9698,6 +10006,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/knowledge/{id}/files:
     post:
       tags: [Knowledge]
@@ -9737,6 +10046,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     get:
       tags: [Knowledge]
       summary: List the files of a knowledge item
@@ -9773,6 +10084,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/knowledge-files/{id}:
     get:
       tags: [Knowledge]
@@ -9795,6 +10107,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     delete:
       tags: [Knowledge]
       summary: Delete a file
@@ -9822,6 +10135,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/knowledge/{id}/sessions:
     get:
       tags: [Knowledge]
@@ -9860,6 +10175,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/knowledge/{id}/statements:
     get:
       tags: [Knowledge]
@@ -9898,6 +10214,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/statements/{id}:
     get:
       tags: [Knowledge]
@@ -9920,6 +10237,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/knowledge/{id}/change-requests:
     post:
       tags: [Knowledge]
@@ -9959,6 +10277,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/knowledge/{id}/versions:
     get:
       tags: [Knowledge]
@@ -9997,6 +10317,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/knowledge/{id}/version-in-use:
     put:
       tags: [Knowledge]
@@ -10035,6 +10356,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/knowledge/{id}/questions:
     get:
       tags: [Knowledge]
@@ -10073,6 +10396,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/knowledge-questions/{id}/answer:
     post:
       tags: [Knowledge]
@@ -10112,6 +10436,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/knowledge/{id}/outcomes:
     get:
       tags: [Knowledge]
@@ -10150,6 +10476,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/ontologies/{ontologyId}/verdicts:
     get:
       tags: [Conformance]
@@ -10188,6 +10515,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/ontologies/{ontologyId}/gaps:
     get:
       tags: [Conformance]
@@ -10226,6 +10554,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/gaps/{id}/resolutions:
     post:
       tags: [Conformance]
@@ -10265,6 +10594,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/ontologies/{ontologyId}/conformance-report:
     get:
       tags: [Conformance]
@@ -10288,6 +10619,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/ontologies/{ontologyId}/rules:
     post:
       tags: [Rules]
@@ -10327,6 +10659,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     get:
       tags: [Rules]
       summary: List rules
@@ -10363,6 +10697,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/rules/{id}:
     get:
       tags: [Rules]
@@ -10385,6 +10720,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/rules/{id}/test-cases:
     post:
       tags: [Rules]
@@ -10424,12 +10760,14 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/rules/{id}/runs:
     post:
       tags: [Rules]
       summary: Run a Live rule now
       operationId: runRule
-      x-ontaix-permission: model.read
+      x-ontaix-permission: proposal.create
       x-wave: W2
       x-requirements: [FR-RUL-04]
       parameters:
@@ -10463,6 +10801,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     get:
       tags: [Rules]
       summary: List the runs of a rule
@@ -10500,6 +10840,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/rule-runs/{id}/matches:
     get:
       tags: [Rules]
@@ -10538,6 +10879,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/rules/{id}/what-if:
     post:
       tags: [Rules]
@@ -10577,6 +10919,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/ontologies/{ontologyId}/metrics:
     post:
       tags: [Metrics]
@@ -10616,6 +10960,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     get:
       tags: [Metrics]
       summary: List metrics
@@ -10652,6 +10998,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/metrics/{id}:
     get:
       tags: [Metrics]
@@ -10674,6 +11021,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/metrics/{id}/tests:
     post:
       tags: [Metrics]
@@ -10713,6 +11061,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/metrics/{id}/certify:
     post:
       tags: [Metrics]
@@ -10751,16 +11101,19 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
-  /v2/metrics/{id}/values:
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
+  /v2/apps/{id}/metrics/{metricId}/values:
     get:
       tags: [Metrics]
-      summary: Get values of a metric
+      summary: Get values of a metric inside an app
       operationId: getMetricValues
       x-ontaix-permission: app.use
       x-wave: W3
       x-requirements: [FR-MET-04, FR-MET-08]
       parameters:
         - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/MetricId'
       responses:
         '200':
           description: OK.
@@ -10774,16 +11127,18 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-  /v2/metrics/{id}/export:
+      x-ontaix-read-scope: caller
+  /v2/apps/{id}/metrics/{metricId}/export:
     get:
       tags: [Metrics]
-      summary: Export a metric as CSV or as its SQL
+      summary: Export a metric of an app as CSV or as its SQL
       operationId: exportMetric
       x-ontaix-permission: app.use
       x-wave: W3
       x-requirements: [FR-MET-06]
       parameters:
         - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/MetricId'
       responses:
         '200':
           description: OK.
@@ -10797,6 +11152,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/metrics/{id}/target:
     put:
       tags: [Metrics]
@@ -10835,6 +11191,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/concepts/{conceptId}/state-list:
     get:
       tags: [States and transitions]
@@ -10858,6 +11216,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [States and transitions]
       summary: Propose a state list
@@ -10896,6 +11255,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/concepts/{conceptId}/transitions:
     get:
       tags: [States and transitions]
@@ -10919,6 +11280,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [States and transitions]
       summary: Propose a transition
@@ -10957,6 +11319,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/concepts/{conceptId}/state-log:
     get:
       tags: [States and transitions]
@@ -10980,6 +11344,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/deprecations:
     post:
       tags: [Deprecations]
@@ -11018,6 +11383,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     get:
       tags: [Deprecations]
       summary: List deprecations
@@ -11054,6 +11421,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/workspaces/{workspaceId}/processes:
     post:
       tags: [Processes]
@@ -11093,6 +11461,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/processes/{id}:
     get:
       tags: [Processes]
@@ -11115,6 +11485,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/processes/{id}/observed:
     get:
       tags: [Processes]
@@ -11138,6 +11509,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/processes/{id}/deviations:
     get:
       tags: [Processes]
@@ -11176,6 +11548,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/processes/{id}/submit:
     post:
       tags: [Processes]
@@ -11214,6 +11587,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/processes/{id}/approve:
     post:
       tags: [Processes]
@@ -11252,6 +11627,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/apps/{id}/questions:
     post:
       tags: [Ask]
@@ -11291,6 +11668,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/questions/{id}:
     get:
       tags: [Ask]
@@ -11313,6 +11692,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/questions/{id}/flags:
     post:
       tags: [Ask]
@@ -11352,6 +11732,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/flags:
     get:
       tags: [Ask]
@@ -11389,6 +11771,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/flags/{id}/decision:
     post:
       tags: [Ask]
@@ -11428,6 +11811,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/apps/{id}/records:
     get:
       tags: [Ask]
@@ -11451,6 +11836,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/ontologies/{ontologyId}/answer-tests:
     get:
       tags: [Ask]
@@ -11489,6 +11875,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Ask]
       summary: Add an answer test
@@ -11527,6 +11914,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/ontologies/{ontologyId}/target-questions:
     get:
       tags: [Ask]
@@ -11565,6 +11954,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Ask]
       summary: Add a target question
@@ -11603,6 +11993,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/demand:
     get:
       tags: [Ask]
@@ -11640,6 +12032,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/workspaces/{workspaceId}/apps:
     post:
       tags: [Apps]
@@ -11679,6 +12072,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/apps:
     get:
       tags: [Apps]
@@ -11715,6 +12110,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/apps/{id}:
     get:
       tags: [Apps]
@@ -11737,6 +12133,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/apps/{id}/content:
     put:
       tags: [Apps]
@@ -11775,6 +12172,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/apps/{id}/audience-requests:
     post:
       tags: [Apps]
@@ -11814,6 +12213,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/apps/{id}/preview:
     post:
       tags: [Apps]
@@ -11853,6 +12254,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/apps/{id}/publish:
     post:
       tags: [Apps]
@@ -11892,6 +12295,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/apps/{id}/unpublish:
     post:
       tags: [Apps]
@@ -11930,6 +12335,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/apps/{id}/versions:
     get:
       tags: [Apps]
@@ -11968,6 +12375,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/apps/{id}/usage:
     get:
       tags: [Apps]
@@ -11991,6 +12399,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/access-requests:
     post:
       tags: [Access requests]
@@ -12029,6 +12438,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     get:
       tags: [Access requests]
       summary: List access requests
@@ -12065,6 +12476,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/access-requests/{id}/decision:
     post:
       tags: [Access requests]
@@ -12104,6 +12516,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/notifications:
     get:
       tags: [Access requests]
@@ -12141,6 +12555,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/me/notification-preferences:
     put:
       tags: [Access requests]
@@ -12179,6 +12594,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/agents:
     post:
       tags: [Agents]
@@ -12218,6 +12635,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agents:
     get:
       tags: [Agents]
@@ -12254,6 +12673,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/agents/{id}:
     get:
       tags: [Agents]
@@ -12276,6 +12696,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/agents/{id}/contract:
     get:
       tags: [Agents]
@@ -12299,6 +12720,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     put:
       tags: [Agents]
       summary: Save the draft of a contract
@@ -12336,6 +12758,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agents/{id}/contract/submit:
     post:
       tags: [Agents]
@@ -12374,6 +12798,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agents/{id}/contract/approve:
     post:
       tags: [Agents]
@@ -12412,6 +12838,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agents/{id}/contract/effective-access:
     get:
       tags: [Agents]
@@ -12435,12 +12863,13 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/agents/{id}/pause:
     post:
       tags: [Agents]
       summary: Pause an agent
       operationId: pauseAgent
-      x-ontaix-permission: agent.manage
+      x-ontaix-permission: agent.pause
       x-wave: W4
       x-requirements: [FR-AGT-09]
       parameters:
@@ -12473,12 +12902,14 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agents/{id}/resume:
     post:
       tags: [Agents]
       summary: Resume an agent
       operationId: resumeAgent
-      x-ontaix-permission: agent.manage
+      x-ontaix-permission: agent.pause
       x-wave: W4
       x-requirements: [FR-AGT-09]
       parameters:
@@ -12511,12 +12942,14 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agent-platforms/pause:
     post:
       tags: [Agents]
       summary: Pause every agent of a platform, or all agents
       operationId: pauseAgentPlatform
-      x-ontaix-permission: conflict.decide
+      x-ontaix-permission: agent.pause_all
       x-wave: W4
       x-requirements: [FR-AGT-09]
       parameters:
@@ -12549,6 +12982,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agents/{id}/runs:
     get:
       tags: [Agents]
@@ -12587,6 +13022,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/agent-runs/{id}:
     get:
       tags: [Agents]
@@ -12610,6 +13046,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/agents/{id}/replays:
     post:
       tags: [Agents]
@@ -12649,6 +13086,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agents/{id}/credentials:
     post:
       tags: [Agents]
@@ -12683,11 +13122,13 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          $ref: '#/components/responses/ConflictNoReplay'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: no-replay
     delete:
       tags: [Agents]
       summary: Revoke the credentials of an agent
@@ -12715,6 +13156,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agent-reviews:
     get:
       tags: [Agents]
@@ -12752,6 +13195,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/agents/{id}/reviews:
     post:
       tags: [Agents]
@@ -12791,6 +13235,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/gateway/unregistered-callers:
     get:
       tags: [Agents]
@@ -12828,6 +13274,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/cost:
     get:
       tags: [Agents]
@@ -12849,6 +13296,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/agent-cards/read:
     post:
       tags: [Agent cards and tasks]
@@ -12887,6 +13335,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agents/{id}/card/refresh:
     post:
       tags: [Agent cards and tasks]
@@ -12926,6 +13376,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agents/{id}/card/accept:
     post:
       tags: [Agent cards and tasks]
@@ -12964,6 +13416,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agents/{id}/outbound-sign-in:
     put:
       tags: [Agent cards and tasks]
@@ -13003,6 +13457,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agents/{id}/tasks:
     get:
       tags: [Agent cards and tasks]
@@ -13041,6 +13497,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/agent-tasks/{id}:
     get:
       tags: [Agent cards and tasks]
@@ -13064,6 +13521,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/apps/{id}/personal-agent-drafts:
     post:
       tags: [Personal agents]
@@ -13103,6 +13561,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/apps/{id}/personal-agents:
     post:
       tags: [Personal agents]
@@ -13142,6 +13602,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/me/personal-agents:
     get:
       tags: [Personal agents]
@@ -13178,6 +13640,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/personal-agents/{id}:
     patch:
       tags: [Personal agents]
@@ -13216,6 +13679,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     delete:
       tags: [Personal agents]
       summary: Delete a personal agent
@@ -13243,6 +13708,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/personal-agents/{id}/pause:
     post:
       tags: [Personal agents]
@@ -13281,6 +13748,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/personal-agents/{id}/messages:
     get:
       tags: [Personal agents]
@@ -13319,12 +13788,13 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/personal-agents/pause:
     post:
       tags: [Personal agents]
       summary: Pause the personal agents of an app, or all
       operationId: pausePersonalAgents
-      x-ontaix-permission: conflict.decide
+      x-ontaix-permission: personal_agent.pause_all
       x-wave: W6
       x-requirements: [FR-PAG-10]
       parameters:
@@ -13357,6 +13827,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/apps/{id}/agent-requests:
     post:
       tags: [Personal agents]
@@ -13396,6 +13868,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/agent-requests:
     get:
       tags: [Personal agents]
@@ -13433,6 +13907,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/agent-requests/{id}/decision:
     post:
       tags: [Personal agents]
@@ -13472,6 +13947,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/actions:
     post:
       tags: [Actions]
@@ -13511,6 +13988,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/actions/{id}:
     get:
       tags: [Actions]
@@ -13533,6 +14012,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/actions/{id}/target:
     put:
       tags: [Actions]
@@ -13572,6 +14052,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/actions/{id}/target/test:
     post:
       tags: [Actions]
@@ -13611,6 +14093,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/actions/{id}/test-cases:
     post:
       tags: [Actions]
@@ -13650,6 +14134,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/actions/{id}/preview:
     post:
       tags: [Actions]
@@ -13689,6 +14175,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/actions/{id}/submit:
     post:
       tags: [Actions]
@@ -13727,6 +14215,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/actions/{id}/approve:
     post:
       tags: [Actions]
@@ -13765,12 +14255,14 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/actions/{id}/pause:
     post:
       tags: [Actions]
       summary: Pause an action
       operationId: pauseAction
-      x-ontaix-permission: action.manage
+      x-ontaix-permission: action.pause
       x-wave: W5
       x-requirements: [FR-ACT-10]
       parameters:
@@ -13803,12 +14295,14 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/actions/{id}/resume:
     post:
       tags: [Actions]
       summary: Resume an action
       operationId: resumeAction
-      x-ontaix-permission: action.manage
+      x-ontaix-permission: action.pause
       x-wave: W5
       x-requirements: [FR-ACT-10]
       parameters:
@@ -13841,6 +14335,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/actions/{id}/requests:
     post:
       tags: [Actions]
@@ -13880,6 +14376,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/action-requests/{id}:
     get:
       tags: [Actions]
@@ -13903,6 +14401,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/actions/{id}/runs:
     get:
       tags: [Actions]
@@ -13941,6 +14440,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/action-runs/{id}:
     get:
       tags: [Actions]
@@ -13964,6 +14464,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/approvals:
     get:
       tags: [Approvals and channels]
@@ -14001,6 +14502,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/approvals/{id}:
     get:
       tags: [Approvals and channels]
@@ -14023,6 +14525,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/approvals/{id}/approve:
     post:
       tags: [Approvals and channels]
@@ -14061,6 +14564,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/approvals/{id}/reject:
     post:
       tags: [Approvals and channels]
@@ -14099,6 +14604,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/approvals/{id}/ask-for-more:
     post:
       tags: [Approvals and channels]
@@ -14137,6 +14644,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/approvals/decide-by-link:
     post:
       tags: [Approvals and channels]
@@ -14145,8 +14654,7 @@ paths:
       x-ontaix-permission: public
       x-wave: W5
       x-requirements: [FR-USE-04]
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
+      security: []
       requestBody:
         required: true
         content:
@@ -14162,10 +14670,6 @@ paths:
               schema: *id014
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -14174,6 +14678,10 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+      description: The link carries a random token that the database keeps only as a hash, bound to one approval and one approver, usable once and until the approval's delay ends. The decision is the approver's, audited as such.
+      x-ontaix-read-scope: caller
   /v2/channels:
     get:
       tags: [Approvals and channels]
@@ -14211,6 +14719,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Approvals and channels]
       summary: Register an email or webhook channel
@@ -14248,6 +14757,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/channels/{id}:
     delete:
       tags: [Approvals and channels]
@@ -14276,6 +14787,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/channels/{id}/test:
     post:
       tags: [Approvals and channels]
@@ -14315,6 +14828,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/git-link:
     get:
       tags: [Git]
@@ -14338,6 +14853,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     put:
       tags: [Git]
       summary: Link a workspace to a repository
@@ -14376,6 +14892,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     delete:
       tags: [Git]
       summary: Disconnect a workspace from its repository
@@ -14403,6 +14921,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/git-link/test:
     post:
       tags: [Git]
@@ -14442,6 +14962,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/workspaces/{workspaceId}/git-status:
     get:
       tags: [Git]
@@ -14480,6 +15002,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/workspaces/{workspaceId}/git-syncs:
     get:
       tags: [Git]
@@ -14518,6 +15041,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/git-syncs/{id}/retry:
     post:
       tags: [Git]
@@ -14557,6 +15081,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/recommendations:
     get:
       tags: [Recommendations]
@@ -14594,6 +15120,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/recommendations/{id}:
     get:
       tags: [Recommendations]
@@ -14616,6 +15143,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/recommendations/{id}/accept:
     post:
       tags: [Recommendations]
@@ -14654,6 +15182,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/recommendations/{id}/dismiss:
     post:
       tags: [Recommendations]
@@ -14692,6 +15222,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/ledger:
     get:
       tags: [Value]
@@ -14729,6 +15261,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/rates:
     get:
       tags: [Value]
@@ -14766,6 +15299,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Value]
       summary: Point a rate to a certified metric
@@ -14803,6 +15337,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/evidence-packs:
     post:
       tags: [Value]
@@ -14841,6 +15377,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/evidence-packs/{id}:
     get:
       tags: [Value]
@@ -14864,6 +15402,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/value-reports:
     post:
       tags: [Value]
@@ -14902,6 +15441,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/value-reports/{id}:
     get:
       tags: [Value]
@@ -14925,6 +15466,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/health-measures:
     get:
       tags: [Value]
@@ -14946,6 +15488,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/scim-tokens:
     post:
       tags: [Provisioning and erasure]
@@ -14979,11 +15522,13 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          $ref: '#/components/responses/ConflictNoReplay'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: no-replay
   /v2/scim-tokens/{id}:
     delete:
       tags: [Provisioning and erasure]
@@ -15012,6 +15557,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/scim/Users:
     get:
       tags: [Provisioning and erasure]
@@ -15049,6 +15596,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Provisioning and erasure]
       summary: 'SCIM: create a user'
@@ -15085,6 +15633,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/scim/Users/{id}:
     get:
       tags: [Provisioning and erasure]
@@ -15107,6 +15657,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     patch:
       tags: [Provisioning and erasure]
       summary: 'SCIM: change or deactivate a user'
@@ -15144,6 +15695,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     delete:
       tags: [Provisioning and erasure]
       summary: 'SCIM: remove a user'
@@ -15171,6 +15724,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/scim/Groups:
     get:
       tags: [Provisioning and erasure]
@@ -15208,6 +15763,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
     post:
       tags: [Provisioning and erasure]
       summary: 'SCIM: create a group'
@@ -15244,6 +15800,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/scim/Groups/{id}:
     patch:
       tags: [Provisioning and erasure]
@@ -15282,6 +15840,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     delete:
       tags: [Provisioning and erasure]
       summary: 'SCIM: remove a group'
@@ -15309,6 +15869,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/users/{userId}/erasure:
     post:
       tags: [Provisioning and erasure]
@@ -15348,6 +15910,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/organization-exports:
     post:
       tags: [Provisioning and erasure]
@@ -15386,6 +15950,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/admin/organizations/{organizationId}/deletion:
     post:
       tags: [Provisioning and erasure]
@@ -15425,6 +15991,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/about:
     get:
       tags: [Provisioning and erasure]
@@ -15446,6 +16014,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/workspaces/{workspaceId}/dataflows:
     post:
       tags: [Dataflows]
@@ -15485,6 +16054,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/dataflows/{id}:
     get:
       tags: [Dataflows]
@@ -15507,6 +16078,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/dataflows/{id}/definition:
     put:
       tags: [Dataflows]
@@ -15545,6 +16117,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
   /v2/dataflows/{id}/refreshes:
     post:
       tags: [Dataflows]
@@ -15584,6 +16158,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
     get:
       tags: [Dataflows]
       summary: List the refreshes of a dataflow
@@ -15621,6 +16197,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/datasets/{datasetId}/mode:
     put:
       tags: [Dataflows]
@@ -15660,6 +16237,8 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
+      x-ontaix-read-scope: caller
+      x-idempotency: replay
 components:
   securitySchemes:
     sessionCookie:
@@ -15807,7 +16386,7 @@ components:
       name: Idempotency-Key
       in: header
       required: true
-      description: A key the caller generates once per intended change, at most 128 characters. A repeated request with the same key and the same body returns the first answer and changes nothing; the same key with another body is `422 idempotency_key_reused` (NFR-REL-03). Keys are kept 24 hours.
+      description: 'A key the caller generates once per intended change, at most 128 characters (NFR-REL-03). Keys are kept 24 hours. The same key with another body is `422 idempotency_key_reused`. A repeat with the same body changes nothing, and what it answers depends on the operation''s `x-idempotency`: `replay` returns the first answer again; `no-replay`, set on every operation whose answer holds a secret or a session, keeps only the hash of the request and the status, and a repeat answers `409 idempotency_key_used` with no body. The operations under `/v2/auth/` and those that need no sign-in take no key: each is single-use by its token, or answers the same however often it is repeated.'
       schema:
         type: string
         minLength: 8
@@ -15901,6 +16480,12 @@ components:
         $ref: '#/components/schemas/Id'
     GroupIdV2:
       name: groupId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    MetricId:
+      name: metricId
       in: path
       required: true
       schema:
@@ -16044,6 +16629,12 @@ components:
       description: Created.
     NoContent:
       description: Done; no content.
+    ConflictNoReplay:
+      description: 'The request contradicts the current state (a problem with its `code`), or it repeats the `Idempotency-Key` of this operation, which is not replayed because its answer holds a secret or a session: then the code is `idempotency_key_used` and the answer has no body.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
     ProposalAcceptedV2:
       description: The change was recorded as a proposal of the carried queue (`/v1/proposals`), which an Owner approves or rejects.
       content:
@@ -16171,6 +16762,13 @@ components:
             - token_invalid
             - restricted_property
             - local_accounts_disabled
+            - idempotency_key_used
+            - own_release
+            - connection_test_failed
+            - public_mail_domain
+            - domain_not_verified
+            - step_up_required
+            - own_two_step
         errors:
           type: array
           items:
@@ -18319,6 +18917,7 @@ components:
         twoStepEnrolmentRequired:
           type: boolean
           description: "True when the organization or the person's role requires two-step verification and the person has not enrolled: every call but the enrolment answers `403 two_step_enrolment_required`."
+      x-ontaix-secret: true
     OrganizationChoice:
       type: object
       required: [organizationId]
@@ -20447,7 +21046,18 @@ components:
       type: object
       additionalProperties: false
       minProperties: 1
+      description: A change of `type`, `host`, `port`, `database` or `location` carries new `credentials` in the same request, and is saved only after a connection test with both passes; otherwise nothing changes (`422 connection_test_failed`). A stored credential therefore never reaches another address.
+      dependentRequired:
+        type: [credentials]
+        host: [credentials]
+        port: [credentials]
+        database: [credentials]
+        location: [credentials]
       properties:
+        type:
+          $ref: '#/components/schemas/DataSourceType'
+        credentials:
+          $ref: '#/components/schemas/DataSourceCredentials'
         host:
           type: string
           maxLength: 253
@@ -20497,6 +21107,7 @@ components:
                   enum: [unreachable, tls_failed, sign_in_failed, timeout, unsupported]
                 detail:
                   type: string
+                  description: The product's fixed sentence for `code`, from its message catalogue; never the data source's own message, which can carry names or values.
             - type: 'null'
     SourceTable:
       type: object
@@ -20879,15 +21490,9 @@ components:
           maximum: 1
         evidence:
           type: array
+          description: Structured evidence only. Nothing read from the data travels here as text, so no client value can reach a person, an export or a language model through it.
           items:
-            type: object
-            required: [kind, detail]
-            properties:
-              kind:
-                type: string
-                enum: [name, profile, key, join, query_history, pattern]
-              detail:
-                type: string
+            $ref: '#/components/schemas/CandidateEvidence'
         checks:
           type: array
           items:
@@ -20896,6 +21501,29 @@ components:
           oneOf:
             - $ref: '#/components/schemas/Id'
             - type: 'null'
+    CandidateEvidence:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [name_matches_label, name_matches_alias, type_compatible, fill_rate, distinct_ratio, key_unique, join_match_rate, orphan_rate, query_history_joins, query_history_filters, value_pattern]
+        measure:
+          type: object
+          additionalProperties: false
+          required: [unit, value]
+          properties:
+            unit:
+              type: string
+              enum: [count, ratio]
+            value:
+              type: number
+              minimum: 0
+        pattern:
+          type: string
+          description: With `value_pattern`, the name of the pattern the values follow, checked in the data plane.
+          enum: [email, phone, bank_details, person_name, national_identifier]
     Join:
       type: object
       additionalProperties: false
@@ -21434,7 +22062,7 @@ components:
                 $ref: '#/components/schemas/Timestamp'
         requiredApprovals:
           type: array
-          description: An Owner, and a Governor when the release holds a sensitive change (FR-REL-05).
+          description: An Owner, and a Governor when the release holds a sensitive change (FR-REL-05). When the four-eyes policy is not `off`, two different people give the two approvals; under `all`, the person who sent the release to Test gives neither (FR-MOD-04).
           items:
             type: object
             required: [role, given]
@@ -21653,8 +22281,9 @@ components:
           $ref: '#/components/schemas/GroupRef'
         emailDomains:
           type: array
+          description: A domain is `pending` until its DNS TXT record holds `verificationToken`; only verified domains are found by single sign-on discovery and admit a first sign-in.
           items:
-            type: string
+            $ref: '#/components/schemas/EmailDomain'
         status:
           type: string
           description: A provider is enabled only after a test sign-in passed (US-002).
@@ -21669,14 +22298,32 @@ components:
                 result:
                   type: string
                   enum: [passed, failed]
-                detail:
+                code:
                   type: string
+                  description: Why a test failed, from a fixed list; never the provider's own message.
+                  enum: [discovery_failed, jwks_failed, callback_failed, claims_missing, email_not_verified, timeout]
+            - type: 'null'
+    EmailDomain:
+      type: object
+      required: [domain, status, verificationToken, verifiedAt]
+      properties:
+        domain:
+          type: string
+        status:
+          type: string
+          enum: [pending, verified]
+        verificationToken:
+          type: string
+          description: 'The value to publish in a DNS TXT record of the domain, `ontaix-domain-verification=<token>`. Not a secret: it proves control of the domain once published.'
+        verifiedAt:
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
             - type: 'null'
     IdentityProviderInput:
       type: object
       additionalProperties: false
       required: [name, issuer, clientId, clientSecret, defaultGroupId, emailDomains]
-      description: An OpenID Connect provider of the organization (FR-ACC-02). The client secret goes to the secret store and is never shown again.
+      description: 'An OpenID Connect provider of the organization (FR-ACC-02). The client secret goes to the secret store and is never shown again. A domain of a public mail provider, on the product''s configured list, is refused (`422 public_mail_domain`); each domain starts `pending` until its DNS proof is checked.'
       properties:
         name:
           $ref: '#/components/schemas/Name'
@@ -21788,6 +22435,7 @@ components:
           minimum: 0
     TwoStepEnrolment:
       type: object
+      x-ontaix-secret: true
       required: [otpauthUri, expiresAt]
       description: A time-based one-time password (RFC 6238) to add to an authenticator app.
       properties:
@@ -21823,6 +22471,7 @@ components:
               maxLength: 32
     RecoveryCodes:
       type: object
+      x-ontaix-secret: true
       required: [codes]
       description: Shown once; each code works once.
       properties:
@@ -22852,6 +23501,7 @@ components:
         id: *id001
         clientId:
           type: string
+      x-ontaix-secret: true
     AgentReview:
       type: object
       x-wave: W4
@@ -23202,6 +23852,7 @@ components:
         id: *id001
         token:
           type: string
+      x-ontaix-secret: true
     Erasure:
       type: object
       x-wave: W7
@@ -23431,6 +24082,24 @@ x-ontaix-permissions:
     description: The platform operator, in the operator's portal (FR-ACC-07).
     grantedTo:
       - operator
+  agent.pause:
+    description: Pause and resume one agent.
+    grantedTo:
+      - owner of the agent
+      - governor@organization
+  agent.pause_all:
+    description: Pause every agent of a platform, or all agents.
+    grantedTo:
+      - governor@organization
+  action.pause:
+    description: Pause and resume an action.
+    grantedTo:
+      - owner of the action
+      - governor@organization
+  personal_agent.pause_all:
+    description: Pause the personal agents of an app, or all of them.
+    grantedTo:
+      - governor@organization
   app.use:
     description: Use a published app as a member of its audience (FR-APP-05).
     grantedTo:

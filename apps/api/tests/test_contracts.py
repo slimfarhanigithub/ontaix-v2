@@ -13,11 +13,14 @@ import hashlib
 import json
 import os
 import re
+import uuid
 from datetime import date
+from functools import cache
 from pathlib import Path
 from typing import Any
 
 import jsonschema
+import psycopg
 import pytest
 import yaml
 from openapi_spec_validator import validate as validate_openapi
@@ -50,6 +53,37 @@ SECTION_9_TOOLS = {
     "send_task",
 }
 A2A_OPERATIONS = {"SendMessage", "GetTask", "CancelTask"}
+MUTATIONS = ("post", "put", "patch", "delete")
+IDEMPOTENCY_KEY = {"$ref": "#/components/parameters/IdempotencyKey"}
+# Schemas whose value is a secret or opens a session; an answer that holds one is never replayed.
+SECRET_SCHEMAS = {"Session", "TwoStepEnrolment", "RecoveryCodes", "ScimToken", "AgentCredentials"}
+# Read paths named by the security review of the contracts: each is built with the caller's rights.
+CALLER_SCOPED_READS = {
+    ("get", "/v2/items/{itemId}/definition"),
+    ("get", "/v2/items/{itemId}/definition/versions"),
+    ("get", "/v2/items/{itemId}/definition/versions/{version}"),
+    ("get", "/v2/items/{itemId}/export"),
+    ("get", "/v2/domain-products/{domainProductId}/export"),
+    ("get", "/v2/search"),
+    ("get", "/v2/domain-products/{domainProductId}/history"),
+    ("get", "/v2/domain-products/{domainProductId}/versions/compare"),
+    ("get", "/v2/releases/compare"),
+    ("get", "/v2/domain-products/{domainProductId}/changes-since-live"),
+    ("get", "/v2/lineage"),
+    ("get", "/v2/ontologies/{ontologyId}/bindings"),
+    ("get", "/v2/discovery-runs/{runId}/candidates"),
+    ("get", "/v2/ontologies/{ontologyId}/owl"),
+    ("get", "/v1/scene"),
+    ("get", "/v1/concepts/{conceptId}/attributes"),
+    ("get", "/v1/export"),
+}
+V2_OWNED_SETTINGS = {
+    "twoApprovers",
+    "everyoneTeaches",
+    "crossCompany",
+    "agentAccess",
+    "egressAllowlist",
+}
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):
@@ -302,6 +336,228 @@ def test_target_schema_tables_carry_the_tenant_and_row_level_security() -> None:
         assert f"ALTER TABLE {name} ENABLE ROW LEVEL SECURITY;" in sql, name
 
 
+def test_answers_holding_a_secret_are_never_replayed() -> None:
+    """US-147, NFR-REL-03: an operation whose answer holds a secret or a session keeps no answer
+    for its idempotency key; every other keyed operation replays its answer."""
+    document = _load_yaml("openapi.yaml")
+    schemas = document["components"]["schemas"]
+    problems = [name for name in SECRET_SCHEMAS if not schemas[name].get("x-ontaix-secret")]
+    for path, method, operation in _operations(document):
+        if IDEMPOTENCY_KEY not in operation.get("parameters", []):
+            continue
+        answers = [r for code, r in operation["responses"].items() if str(code).startswith("2")]
+        secret = _reaches_secret(document, answers, set())
+        mode = operation.get("x-idempotency")
+        if secret and mode != "no-replay":
+            problems.append(f"{method.upper()} {path} replays a secret")
+        if not secret and mode != "replay":
+            problems.append(f"{method.upper()} {path}: x-idempotency {mode}")
+        if mode == "no-replay" and operation["responses"].get("409") != {
+            "$ref": "#/components/responses/ConflictNoReplay"
+        }:
+            problems.append(f"{method.upper()} {path}: 409")
+
+    assert problems == []
+
+
+def test_every_v2_change_takes_an_idempotency_key_except_sign_in() -> None:
+    """US-147, NFR-REL-03: every version 2 change takes `Idempotency-Key`; the operations under
+    `/v2/auth/` and those that need no sign-in take none."""
+    problems = []
+    for path, method, operation in _operations(_load_yaml("openapi.yaml")):
+        if not path.startswith("/v2/") or method not in MUTATIONS:
+            continue
+        keyed = IDEMPOTENCY_KEY in operation.get("parameters", [])
+        signed_out = path.startswith("/v2/auth/") or operation.get("security") == []
+        if keyed == signed_out:
+            problems.append(f"{method.upper()} {path}")
+
+    assert problems == []
+
+
+def test_every_answer_is_built_with_the_callers_rights() -> None:
+    """US-147, FR-DAT-21: the contract states that a property restricted for the caller is absent
+    from every answer and that a stored result is served only for its scope fingerprint, and every
+    read path carries that rule, the named exports and the carried version 1 reads included."""
+    document = _load_yaml("openapi.yaml")
+    description = document["info"]["description"]
+    problems = []
+    for path, method, operation in _operations(document):
+        answers = [r for code, r in operation["responses"].items() if str(code).startswith("2")]
+        has_body = any("content" in r or "$ref" in r for r in answers)
+        named = (method, path) in CALLER_SCOPED_READS
+        if (named or (path.startswith("/v2/") and has_body)) and operation.get(
+            "x-ontaix-read-scope"
+        ) != "caller":
+            problems.append(f"{method.upper()} {path}")
+    missing = {pair for pair in CALLER_SCOPED_READS if pair[1] not in document["paths"]}
+    concept_changed = _load_yaml("events.yaml")["components"]["messages"]["ConceptChanged"]
+
+    assert "restricted for the caller is absent" in description
+    assert "scope fingerprint" in description
+    assert missing == set()
+    assert problems == []
+    assert concept_changed.get("x-ontaix-read-scope") == "caller"
+
+
+def test_candidate_evidence_holds_no_text_from_the_data() -> None:
+    """US-147, FR-DAT-21, NFR-PRV-01: the evidence of a discovery candidate is structured, so no
+    value of a client row can travel in it."""
+    schemas = _load_yaml("openapi.yaml")["components"]["schemas"]
+    evidence = schemas["CandidateEvidence"]
+    candidate_items = schemas["BindingCandidate"]["properties"]["evidence"]["items"]
+    free_text = [
+        where
+        for where, node in _subschemas(evidence)
+        if node.get("type") == "string" and "enum" not in node
+    ]
+
+    assert candidate_items == {"$ref": "#/components/schemas/CandidateEvidence"}
+    assert evidence["additionalProperties"] is False
+    assert evidence["properties"]["measure"]["additionalProperties"] is False
+    assert free_text == []
+
+
+def test_a_new_data_source_address_needs_new_credentials() -> None:
+    """US-147, FR-DAT-01: a change of where a data source is carries new credentials, so a stored
+    credential never reaches another address."""
+    update = _load_yaml("openapi.yaml")["components"]["schemas"]["DataSourceUpdate"]
+
+    assert update["dependentRequired"] == {
+        field: ["credentials"] for field in ("type", "host", "port", "database", "location")
+    }
+
+
+def test_single_sign_on_admits_only_verified_domains() -> None:
+    """US-147, FR-ACC-02: email domains are verified by DNS before discovery finds them, and a
+    sign-in binds to issuer and subject, never to an email address of another organization."""
+    document = _load_yaml("openapi.yaml")
+    schemas = document["components"]["schemas"]
+    domain = schemas["EmailDomain"]
+    callback = document["paths"]["/v2/auth/sso/callback"]["get"]["description"]
+    discovery = document["paths"]["/v2/auth/sso/discovery"]["post"]["description"]
+    verification = "/v2/identity-providers/{id}/email-domains/{domain}/verification"
+
+    assert schemas["IdentityProvider"]["properties"]["emailDomains"]["items"] == {
+        "$ref": "#/components/schemas/EmailDomain"
+    }
+    assert domain["properties"]["status"]["enum"] == ["pending", "verified"]
+    assert verification in document["paths"]
+    assert "public_mail_domain" in schemas["Problem"]["properties"]["code"]["enum"]
+    assert "verified domain" in discovery and "pending domain is never returned" in discovery
+    assert "issuer and the subject" in callback and "`email_verified` is true" in callback
+
+
+def test_release_approvals_follow_the_four_eyes_policy() -> None:
+    """US-147, FR-MOD-04, FR-REL-05: approving a release names the refusals of the four-eyes
+    policy, which the target schema enforces with a trigger."""
+    approve = _load_yaml("openapi.yaml")["paths"]["/v2/releases/{releaseId}/approvals"]["post"]
+    sql = (CONTRACTS / "schema-target.sql").read_text(encoding="utf-8")
+
+    assert {"same_approver", "own_release"} <= set(approve["x-ontaix-refusals"])
+    assert (
+        "CREATE TRIGGER release_approval_four_eyes BEFORE INSERT OR UPDATE ON release_approval"
+        in sql
+    )
+
+
+def test_settings_that_version_2_owns_are_locked_in_version_1() -> None:
+    """US-147, NFR-PRT-03: the deprecated version 1 settings cannot change what version 2 governs
+    under its own permissions."""
+    paths = _load_yaml("openapi.yaml")["paths"]
+    settings = paths["/v1/settings"]["patch"]
+    cross_company = paths["/v1/settings/cross-company/disable"]["post"]
+
+    assert V2_OWNED_SETTINGS <= set(settings["x-ontaix-locked-keys"])
+    assert settings["x-locked-from"] == "W1"
+    assert cross_company["x-locked-from"] == "W1"
+
+
+def test_target_schema_policies_are_the_tenant_policy() -> None:
+    """US-147, NFR-SEC-01: each table of the target data model has exactly the tenant policy for
+    the application role and the platform policy, and no other."""
+    sql = (CONTRACTS / "schema-target.sql").read_text(encoding="utf-8")
+    tables = re.findall(r"^CREATE TABLE ([a-z_]+) \(", sql, flags=re.M)
+    policies = re.findall(r"^CREATE POLICY (\w+) ON (\w+) (.*);$", sql, flags=re.M)
+    tenant = (
+        "TO ontaix_app USING (tenant_id = current_tenant_id()) "
+        "WITH CHECK (tenant_id = current_tenant_id())"
+    )
+    platform = "TO ontaix_platform USING (true) WITH CHECK (true)"
+
+    for table in tables:
+        mine = {(name, rule) for name, on, rule in policies if on == table}
+        assert mine == {("tenant_isolation", tenant), ("platform_access", platform)}, table
+
+
+def test_target_schema_loads_and_enforces_its_rules(database_url: str) -> None:
+    """US-147, FR-MOD-04, FR-DAT-21: the target data model loads on the baseline with `company`
+    renamed, the four-eyes rule of release approvals refuses the same person and the author, and
+    candidate evidence refuses free text."""
+    name = f"contracts_target_{uuid.uuid4().hex[:12]}"
+    with psycopg.connect(database_url, autocommit=True) as admin:
+        admin.execute(f'CREATE DATABASE "{name}"')
+    try:
+        with psycopg.connect(psycopg.conninfo.make_conninfo(database_url, dbname=name)) as db:
+            db.execute(_baseline_ddl())
+            db.execute("ALTER TABLE ontaix.company RENAME TO ontology")
+            db.execute((CONTRACTS / "schema-target.sql").read_text(encoding="utf-8"))
+            author, owner, governor = (uuid.uuid4() for _ in range(3))
+            cases = [
+                ("all", author, author, None, "own_release"),
+                ("all", author, owner, owner, "same_approver"),
+                ("all", author, owner, governor, None),
+                ("sensitive", author, author, None, None),
+                ("sensitive", author, owner, owner, "same_approver"),
+                ("off", author, owner, owner, None),
+            ]
+            for policy, created_by, approver, other, refusal in cases:
+                found = db.execute(
+                    "SELECT ontaix.release_approval_refusal(%s, %s, %s, %s)",
+                    (policy, created_by, approver, other),
+                ).fetchone()[0]
+                assert found == refusal, (policy, approver == created_by, approver == other)
+            structured = json.dumps(
+                [{"kind": "fill_rate", "measure": {"unit": "ratio", "value": 0.9}}]
+            )
+            with_text = json.dumps([{"kind": "fill_rate", "detail": "ACME Ltd"}])
+            check = "SELECT ontaix.evidence_is_structured(%s::jsonb)"
+            triggers = db.execute(
+                "SELECT count(*) FROM pg_trigger WHERE tgname = 'release_approval_four_eyes'"
+            ).fetchone()[0]
+
+            assert db.execute(check, (structured,)).fetchone()[0] is True
+            assert db.execute(check, (with_text,)).fetchone()[0] is False
+            assert triggers == 1
+    finally:
+        with psycopg.connect(database_url, autocommit=True) as admin:
+            admin.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+
+
+def _baseline_ddl() -> str:
+    """The baseline as migration 0001 runs it: without its own BEGIN and COMMIT."""
+    text = (CONTRACTS / "schema.sql").read_text(encoding="utf-8")
+    return "\n".join(line for line in text.split("\n") if line.strip() not in {"BEGIN;", "COMMIT;"})
+
+
+def _reaches_secret(document: dict[str, Any], node: Any, seen: set[str]) -> bool:
+    if isinstance(node, dict):
+        if node.get("x-ontaix-secret"):
+            return True
+        ref = node.get("$ref")
+        if isinstance(ref, str) and ref.startswith("#/components/"):
+            if ref in seen:
+                return False
+            seen.add(ref)
+            section, name = ref.split("/")[2:4]
+            return _reaches_secret(document, document["components"][section][name], seen)
+        return any(_reaches_secret(document, value, seen) for value in node.values())
+    if isinstance(node, list):
+        return any(_reaches_secret(document, value, seen) for value in node)
+    return False
+
+
+@cache
 def _load_yaml(name: str) -> Any:
     with (CONTRACTS / name).open(encoding="utf-8") as handle:
         return yaml.load(handle, Loader=_UniqueKeyLoader)

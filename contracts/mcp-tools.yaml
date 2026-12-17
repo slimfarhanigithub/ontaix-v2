@@ -142,7 +142,7 @@ tools:
           maxLength: 2000
   - name: propose_change
     title: Propose a change to the model
-    description: A proposal with its evidence, which an Owner approves or rejects; nothing changes before (FR-GTW-05).
+    description: 'A proposal with its evidence, which an Owner approves or rejects in Changes; nothing changes before (FR-GTW-05). What an agent proposes is never approved in the same action, whoever owns the agent: it waits as an open proposal for an explicit approval (D-111).'
     x-wave: W4
     x-requirements: [FR-GTW-05, FR-MOD-02]
     x-kind: propose
@@ -222,7 +222,7 @@ tools:
           format: uuid
   - name: get_events
     title: Get events
-    description: The events the agent may receive, after a cursor; no long-lived connection (FR-GTW-07).
+    description: 'The events the agent may receive, after a cursor; no long-lived connection (FR-GTW-07). Each event carries identifiers and statuses only: its actor by kind and identifier, never a name, and no property restricted for the agent''s contract.'
     x-wave: W4
     x-requirements: [FR-GTW-07]
     x-kind: read

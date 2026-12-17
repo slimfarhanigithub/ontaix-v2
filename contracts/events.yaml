@@ -17,6 +17,8 @@ info:
 
     Payloads carry the full new state of the affected artefacts, not a diff. Bulk operations (approve-all, companies-may-interact disable) set `bulk: true` so the Studio softens the flash and skips the toast.
 
+    Scope (FR-DAT-21): an event never carries what its subscriber may not read; a property restricted for the subscriber is removed from the payload before delivery (`x-ontaix-read-scope: caller`). Events delivered to agents, by webhook or by `get_events`, carry `actor` with its kind and identifier only, never a name.
+
     Version 2 events (`x-ontaix-since: v2`) follow the same outbox, subjects and envelope, with three differences. Their audience is a set of workspaces (`x-ontaix-audience`: `workspaces`, `organization` or `recipient`), carried in the header `Ontaix-Workspace-Ids` and the envelope's `workspaceIds`, and their visibility is a permission of the version 2 vocabulary of `contracts/openapi.yaml`. Their payload carries identifiers and the new status only, never a name, a label or a value, so that an event can never carry a restricted property (FR-DAT-21) or a personal detail (FR-ACC-10): a client reads the new state through the API, with its own rights. Each names the wave that emits it (`x-wave`); a channel of a later wave is an outline whose payload is fixed in its wave.
   license:
     name: Proprietary
@@ -1299,6 +1301,8 @@ components:
           proposalId:
             type: string
             format: uuid
+      x-ontaix-read-scope: caller
+      description: 'The hub removes from `attributes` every property restricted for the subscriber before delivery (FR-DAT-21): each subscriber receives the payload its own rights allow, never wider.'
     ConceptDying:
       name: ConceptDying
       traits:
