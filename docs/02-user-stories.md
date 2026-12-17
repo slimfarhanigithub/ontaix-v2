@@ -33,7 +33,7 @@ changes from the repository), built beside the pilot.
 
 ### US-001 One shell, eight areas — W0
 As any user, I want one application with one navigation, so that I always know where I am.
-- The rail shows only the areas my roles open — Home, Inbox, Workspaces, Catalog, Apps, Monitor, Governance, Admin portal — and an area I may not open is absent. There is no switch between interfaces.
+- The rail shows only the areas my roles open — Home, Inbox, Workspaces, Catalog, Apps, Monitor, Governance, Admin portal — and an area I may not open is absent. An area joins the rail in the wave of its first working page; a person whose roles open no area yet, a Member in wave 0, sees "No area". There is no switch between interfaces.
 - An area shows its second level in the panel beside the rail and remembers my last page.
 - A deep link opens the right area and page after sign-in, or a clear "no access" page.
 - The product carries one name, Ontaix: in the header, on the sign-in page, in emails and in exports.
@@ -41,9 +41,9 @@ As any user, I want one application with one navigation, so that I always know w
 - Navigation is on the left, the work in the centre and one inspector on the right. Nothing floats over the work except the proposal bar, a menu, the card of a concept, the two small boxes of the canvas and a short message.
 - A new organization is empty: no sample company, no seeded figure, no demo animation.
 - Every page works with the keyboard alone and shows where the focus is.
-- From wave 0, the areas hold the pages the admin portal of v1 had and that stay, each with its v1 behaviour: Overview and Audit log in Governance; Concepts, Relationships and Domain products in the Catalog; Cost in Monitor; the settings in the Admin portal. The Appearance page is gone (D-090).
+- From wave 0, the areas hold the pages the admin portal of v1 had and that stay, each with its v1 behaviour: Overview and Audit log in Governance; Concepts, Relationships and Domain products in the Catalog; Cost in Monitor; the settings in the Admin portal, where a settings page saves with Save changes instead of applying each switch at once. The Appearance page is gone (D-090).
 - One theme, the warm-stone light theme of the design system: no dark mode and no theme switch. The token tests of v1 pass: no raw colour outside the tokens, and every text pair meets its contrast.
-- The header holds the product name, a search field that opens the command menu (Ctrl or Cmd + K), help and the menu of the person, shown by their initials, with their name and roles inside. No role, environment or version is written in the header.
+- The header holds the product name, a search field that opens the command menu (Ctrl or Cmd + K) and the menu of the person, shown by their initials, with their name and roles inside; Help joins it with its menu in wave 7 (US-148). No role, environment or version is written in the header.
 - A label is a noun, an action starts with a verb and has no article, a status comes from the fixed list, and one thing has one word on every page (UX specification section 10).
 
 Refs: section 2 of the requirements, FR-WSP-25, UX specification sections 1, 3, 4, 10 and 12, NFR-UXA-01 to NFR-UXA-04.
@@ -111,7 +111,7 @@ Pages: G-19.
 
 ### US-007 Organizations, memberships and the operator's portal — W0
 As the operator and as a user of several organizations, I want what v1 offered, unchanged, so that nothing that already works is lost when the product changes its structure.
-- The v1 acceptance tests for sign-in, sessions, organizations, memberships in several organizations, the operator's portal (the super admin portal of v1) and platform audit pass in V2.
+- The v1 acceptance tests for sign-in, sessions, organizations, memberships in several organizations, the operator's portal (the super admin portal of v1) and platform audit pass in V2, except the reading of the canvas by a Member: a Member works in Home, Inbox and Apps (FR-WSP-25), so in wave 0 a Member signs in and sees "No area" (US-001).
 - A person of one organization never reads or changes anything of another: every table carries its organization and is covered by row-level security, each organization has its own engine store, and the isolation test runs on every table and every endpoint, the new ones included as they arrive.
 - My profile keeps the password of v1 and has no setting for motion: Animations is one switch of the organization, in the Admin portal (D-172). The language choice of v1 goes: the product is in English only.
 
@@ -316,7 +316,7 @@ Pages: B-18.
 
 ### US-010 Propose by sentence, voice, document and ontology file — W0
 As a Builder, I want the capture of Ontaix v1 unchanged, so that nothing I rely on is lost.
-- The v1 acceptance tests for sentence, voice, document and ontology import pass in V2.
+- The v1 acceptance tests for sentence, voice, document and ontology import pass in V2, except that a file dropped on the canvas, a document or an ontology file, opens the Import page on its File step with the file chosen, and the person confirms there.
 - Capture lives in the ontology editor: the proposal bar on the canvas, and the Import page opened from the Model menu.
 - Documents keep entering through the Import page until knowledge items exist (wave 2, US-012).
 - What a dropped or chosen file is — a document or an ontology file — is detected from the file, not asked first (v1 rule).
@@ -536,7 +536,7 @@ Pages: B-10.
 
 ### US-025 Everything v1 did with the model — W0
 As a Builder, I want the canvas and model functions of v1 unchanged in the new layout, so that I keep every tool I already use and lose none in the move.
-- Live growth by division, focus, arrange, zoom, full screen, multi-select, a relationship made by dropping one concept on another, grow a concept, expand a concept with suggestions of the model, the lineage of a concept, move to a domain product, domain products, deletion with impact, emptying a model, several ontologies (the companies of v1) and export pass their v1 acceptance tests in V2.
+- Live growth by division, focus, arrange, zoom, full screen, multi-select, a relationship made by dropping one concept on another, grow a concept, expand a concept with suggestions of the model, the lineage of a concept, move to a domain product, domain products, deletion with impact, emptying a model, several ontologies (the companies of v1) and export pass their v1 acceptance tests in V2. Expand differs from v1: it asks Depth and Focus, and its suggestions arrive as open proposals in Changes, never in a dialog (FR-MOD-02).
 - Their controls live in the canvas toolbar, the inspector, the page header and the command menu, never in a floating card. The place of each one is the table of UX specification section 13.
 - After the upgrade of a v1 database, each organization has one workspace, and each of its companies is an ontology in it, with its name, its description and every concept in its domain product. The company cell is gone, and a concept that was born from it is a top-level concept.
 - Workspaces opens on that workspace. Its page lists the ontologies, and New ontology replaces "Add a company" of v1: a name, what it describes, and a start that is empty or an ontology file.
@@ -813,7 +813,7 @@ As a Builder, I want to freeze a candidate and run its checks, so that the owner
 - The Release page lists what changed since Live, in business words.
 - "Send to Test" freezes the snapshot and starts the checks; each check shows result, time and evidence.
 - The impact lists what depends on each change: metrics, rules, agents, apps with their audiences, and the ontologies that reuse a changed concept.
-- A candidate that failed a check, or that is no longer wanted, goes back to draft in one action; it stays in the history as withdrawn.
+- A candidate that failed a check, or that is no longer wanted, goes back to draft in one action; it stays in the history with the status Retired and no Live date.
 
 Refs: FR-REL-01 to FR-REL-04, FR-REL-08.
 
@@ -1755,7 +1755,7 @@ Pages: none; every page is measured.
 As the team, we want every interface described before it is coded and every requirement tied to a test, so that nothing is built by guess and nothing is called done without proof.
 - The OpenAPI file, the database schema, the event catalogue, the MCP tool catalogue and the design tokens are versioned files in `contracts/`; code is generated from them or checked against them on every pull request.
 - The pipeline produces a trace: each requirement of version 1 with the tests that name it, and each acceptance criterion with its test. A requirement of a finished wave without a passing test fails the gate.
-- At gate W3 the trace shows a passing test for every Must; a Should that is built is in the trace too.
+- At gate W6 the trace shows a passing test for every Must; each earlier gate checks the Musts of the waves it closes; a Should that is built is in the trace too.
 
 Refs: NFR-PRT-03, NFR-PRT-04, architecture section 15.
 

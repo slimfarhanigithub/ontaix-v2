@@ -48,6 +48,10 @@ Native agents run on a typed agent library that calls the gateway over MCP like 
 
 Every call is checked against the contract named in the token, the row filter, the rate and the budget, then logged and metered into `agent_usage` (FR-GTW-03, FR-GTW-04). Pause takes effect at the next call, within 5 seconds (FR-AGT-09). The same tokens serve the A2A door (ADR 0024, FR-GTW-10).
 
+### The Token of a Native Agent
+
+A native agent holds no secret. For each run, the worker asks the authorization server for a run token, authenticating with its own workload identity and naming the run. The authorization server issues the token only for a run that exists and is running: audience the gateway, 15 minutes, carrying organization, agent, contract version and run. For a run started by a task, the token carries both contracts, and the gateway applies their common part (ADR 0024). While the run lasts, the worker asks again before the token ends; a finished, paused or cancelled run gets no token. Agents built elsewhere keep their two grants (D-174).
+
 ## Consequences
 
 - An agent's rights are its contract, checked at every call; the token names the contract version it was issued under.
@@ -56,5 +60,4 @@ Every call is checked against the contract named in the token, the row filter, t
 
 ## Open Points
 
-- The kit says native agents call the gateway "like any outside agent" but does not say how a native agent obtains its token (which grant, or a worker-issued token for each run). ADR 0024 needs it, since a run started by a task carries both contracts in its token.
 - Architecture section 9 says signing keys rotate but gives no period; the contracts should not fix one until it is recorded in `docs/07`.

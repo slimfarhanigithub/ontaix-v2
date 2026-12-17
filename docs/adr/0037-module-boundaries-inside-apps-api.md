@@ -60,6 +60,16 @@ flowchart LR
 
 The gateway (`apps/gateway`), the worker (`apps/worker`) and the data plane (`apps/dataplane`) are separate deployables. Shared logic lives in `packages/` (policy, compiler, engine, connectors, jobs), never in a direct import across deployables (AGENTS.md section 4).
 
+### Tables Without a Named Module
+
+- `gap` and `gap_resolution` belong to `model`: a gap belongs to one ontology and its Owner resolves it. `statement_verdict` belongs to `knowledge`.
+- `embedding` belongs to a `retrieval` module.
+- `job`, `job_step` and `schedule` belong to `packages/jobs`, which every module calls and none reads directly.
+- `item_definition`, `git_link` and `git_sync` belong to `definitions`.
+- `approval`, `approval_event` and `channel` belong to an `approvals` module, which `actions` and `agents` both use.
+
+Architecture section 4 lists these modules.
+
 ## Consequences
 
 - A builder role works in its modules; a change to another module's tables goes through that module's services.
@@ -68,7 +78,4 @@ The gateway (`apps/gateway`), the worker (`apps/worker`) and the data plane (`ap
 
 ## Open Points
 
-- Architecture section 4 lists no module for the tables of Conformance (`gap`, `gap_resolution`), of Retrieval (`embedding`) or of Jobs (`job`, `job_step`, `schedule`, which `packages/jobs` uses).
-- `git_link` and `git_sync` sit in the group Workspaces of architecture section 5, while architecture section 4 gives Git sync to `definitions` (ADR 0022).
-- `approval` sits under `actions` in architecture section 4, yet an approval is also needed for a task between agents, which belongs to `agents` (ADR 0013, ADR 0024).
 - The carried v1 code in `apps/api/app/` is arranged by layer (`routers/`, `services/`, `repositories/`, `models/`), not one package per module. The kit does not say whether the carried code moves to one package per module in wave 0, or whether a module is a set of files across the layer folders.
