@@ -11,9 +11,8 @@ import { useSyncExternalStore } from 'react';
 import { resetDirectory } from '../admin/adminData';
 import { api, hasDevIdentity } from '../api/client';
 import { authSignals, forgetSession } from '../api/session';
-import { ApiError, type PortalLanguage, type Session } from '../api/types';
+import { ApiError, type Session } from '../api/types';
 import { t } from '../i18n/i18n';
-import { applyLanguage, resolveLanguage } from '../i18n/language';
 import { store } from '../store/store';
 
 export type AuthMode = 'loading' | 'signIn' | 'password' | 'organization' | 'studio' | 'platform';
@@ -159,19 +158,6 @@ class AuthStore {
     this.enter(session);
   }
 
-  /**
-   * Makes `language` the account's portal language: the Studio switches at once, the choice is
-   * saved on the session and remembered in this browser; a refused save keeps the switch.
-   */
-  async chooseLanguage(language: PortalLanguage): Promise<void> {
-    applyLanguage(language);
-    const session = await api.chooseLanguage({ language });
-    if (this.state.session && this.state.session.account.id === session.account.id) {
-      this.state.session = { ...this.state.session, account: session.account };
-      this.bump();
-    }
-  }
-
   /** Ends the super admin's support session; hands back the session without it. */
   async endSupport(): Promise<void> {
     this.enter(await api.endSupportSession());
@@ -221,7 +207,6 @@ class AuthStore {
     }
     this.state.mode = mode;
     this.state.session = session;
-    if (session) applyLanguage(resolveLanguage(session.account.language));
     if (mode !== 'studio' || leaving !== 'studio') {
       store.ui.adminOpen = false;
       store.ui.dialogs = [];

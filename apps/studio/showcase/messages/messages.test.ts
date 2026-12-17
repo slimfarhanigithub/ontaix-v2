@@ -1,7 +1,7 @@
 import { act } from '@testing-library/react';
 
 import { paramNames } from '../../src/i18n/format';
-import { applyLanguage } from '../../src/i18n/language';
+import { applyLanguage } from './language';
 import { en as studioEn } from '../../src/i18n/en';
 import { de } from './de';
 import { en } from './en';

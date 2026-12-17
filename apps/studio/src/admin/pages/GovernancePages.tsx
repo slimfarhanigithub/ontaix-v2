@@ -1,6 +1,6 @@
 /**
- * The Governance group of the admin portal: Audit log and Cost management (`pageAudit` and
- * `pageAgents`, reference lines 1030-1036). Audit and cost data come from the API; an
+ * Audit log (Governance, G-17) and Cost (Monitor, G-15), carried from the admin portal of v1
+ * (`pageAudit` and `pageAgents`, reference lines 1030-1036). Audit and cost data come from the API; an
  * unavailable endpoint leaves the page empty. Cost management shows the month's language model
  * and OCR usage of the tenant, `GET /cost`'s `llm` block: calls, tokens against the monthly token
  * cap, OCR pages against the monthly page cap, the estimated cost and the breakdown by purpose.
@@ -31,8 +31,6 @@ export function AuditLog() {
   const rows = directory.audit;
   return (
     <>
-      <h2>{t('admin.nav.audit')}</h2>
-      <p className="lead">{t('admin.audit.lead')}</p>
       <div className="log">
         {rows.length ? (
           rows.map((e) => (
@@ -89,8 +87,6 @@ export function CostManagement() {
   const rows = llm ? llm.byPurpose : [];
   return (
     <>
-      <h2>{t('admin.nav.cost')}</h2>
-      <p className="lead">{t('admin.cost.lead')}</p>
       <div className="kpis">
         <div>
           <b>{num(llm ? llm.calls : 0)}</b>

@@ -162,7 +162,7 @@ describe('drawer rename and move', () => {
     expect(shown.container.querySelector('#drMore')?.getAttribute('data-ox-new')).toBe('');
     act(() => shown.container.querySelector<HTMLButtonElement>('#drMore')?.click());
     expect(document.getElementById('drRename')?.getAttribute('role')).toBe('menuitem');
-    expect(document.getElementById('drMove')?.textContent).toBe('Move to domain…');
+    expect(document.getElementById('drMove')?.textContent).toBe('Move to domain product…');
     shown.unmount();
     store.ui.drawerNode = c.root;
     const root = render(<Drawer />);

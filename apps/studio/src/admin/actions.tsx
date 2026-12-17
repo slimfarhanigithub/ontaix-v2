@@ -12,6 +12,7 @@ import { api } from '../api/client';
 import { ApiError, type DeletionImpact, type DomainInput, type DomainPatch, type ProposalDraft, type TenantDomain } from '../api/types';
 import { NEUTRAL, PALETTE } from '../canvas/constants';
 import type { Company, Domain, Link, Node } from '../canvas/types';
+import { t } from '../i18n/i18n';
 import { title } from '../nl/parser';
 import { useBusyAction } from '../shell/busy';
 import { DialogFrame } from '../shell/Dialog';
@@ -213,39 +214,6 @@ function CrossCompanyDialog({ links, close, onConfirm }: { links: Link[]; close:
       </div>
     </DialogFrame>
   );
-}
-
-// ------------------------------------------------------------ appearance
-
-let colourTimer: ReturnType<typeof setTimeout> | null = null;
-
-/** Applies a colour at once and saves it after the picker settles; the API takes lower-case hex only. */
-export function changeColour(key: string, picked: string): void {
-  const ap = store.ui.appearance;
-  if (!ap) return;
-  const value = picked.toLowerCase();
-  const patch = key === '__accent' ? { accent: value } : { colors: { [key]: value } };
-  store.ui.appearance = {
-    ...ap,
-    accent: key === '__accent' ? value : ap.accent,
-    colors: key === '__accent' ? ap.colors : { ...ap.colors, [key]: value },
-  };
-  store.applyColors();
-  if (colourTimer) clearTimeout(colourTimer);
-  colourTimer = setTimeout(() => {
-    colourTimer = null;
-    void attempt(() => api.patchAppearance(patch));
-  }, 300);
-}
-
-export function resetColours(): Promise<void> {
-  return attempt(() => api.resetAppearance()).then((ap) => {
-    if (!ap) return;
-    store.ui.appearance = ap;
-    store.applyColors();
-    store.toast2('Reset', 'default colours');
-    renderAdmin();
-  });
 }
 
 // ------------------------------------------------------------ entities, relations
@@ -577,7 +545,7 @@ export function resetModelDialog(): void {
   const relations = store.s.links.filter((l) => l.kind !== 'bind' && !l.dying).length;
   const open = store.ui.proposals.length;
   confirmDialog(
-    'Reset the model?',
+    t('admin.reset.title'),
     <>
       <p>
         {`${plural(concepts, 'concept')} and ${plural(relations, 'relation')} leave every company, and ${plural(open, 'open proposal')} ${open === 1 ? 'is' : 'are'} rejected.`}

@@ -1,0 +1,23 @@
+/** English source strings of the states every page shares: loading, empty, partial, error, no access, no data, unavailable, not found. */
+export const state = {
+  'state.loading': 'Loading {page}',
+  'state.filtered.title': 'Nothing matches these filters',
+  'state.filtered.clear': 'Clear filters',
+  'state.partial.line': '{part} did not load.',
+  'state.retry': 'Retry',
+  'state.failed': '{page} did not load.',
+  'state.error.title': 'This page did not load',
+  'state.error.sentence': 'Nothing was changed. Try again, or give this reference to support.',
+  'state.error.reference': 'Reference {reference}',
+  'state.error.tryAgain': 'Try again',
+  'state.noPermission.title': 'No access',
+  'state.noPermission.grantedBy': '{who} can give you access.',
+  'state.back': 'Back',
+  'state.noData.title': 'No data behind it',
+  'state.noData.bind': 'Bind data',
+  'state.noData.askOwner': 'The owners of {domainProduct} can bind it.',
+  'state.unavailable.dataSource': '{name} cannot be reached. Last reached {date}.',
+  'state.unavailable.engine': 'The query engine is unavailable. The model and its proposals still work.',
+  'state.unavailable.languageModel': 'The language model is unavailable. Proposals by hand still work.',
+  'state.unavailable.never': '{name} has not been reached yet.',
+};

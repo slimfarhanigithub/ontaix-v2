@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
-import { applyLanguage } from '../../src/i18n/language';
+import { applyLanguage } from '../messages/language';
 import { DockRight } from '../../src/shell/DockRight';
 import { DomainsCard } from '../../src/shell/DomainsCard';
 import { useKeyboard } from '../../src/shell/useKeyboard';

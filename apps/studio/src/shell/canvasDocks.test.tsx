@@ -1,10 +1,8 @@
 import { act, fireEvent, render } from '@testing-library/react';
 
-import { Appearance, TenantSettings } from '../admin/pages/PortalPages';
-import { ADDED_DESCRIPTIONS, SKIP_ANIMATION_ROW } from '../admin/rowText';
+import { OrganizationSettings, PolicySettings } from '../admin/pages/PortalPages';
 import type { Settings } from '../api/types';
 import { t } from '../i18n/i18n';
-import { applyLanguage } from '../i18n/language';
 import { store } from '../store/store';
 import { SKIP_ANIMATION_KEY } from '../store/skipAnimation';
 import { DomainsCard } from './DomainsCard';
@@ -65,21 +63,6 @@ describe('the relationship legend', () => {
     }
   });
 
-  it('reads in the portal language, with the lines kept by their key', () => {
-    act(() => applyLanguage('de'));
-    try {
-      const { container } = render(<Legend />);
-      expect(container.querySelector('#legend .title')?.textContent).toBe('Beziehungen');
-      const rows = [...container.querySelectorAll('#legend li.row')];
-      expect(rows.map((r) => r.getAttribute('data-k'))).toEqual(['rel', 'isa', 'eq', 'conflict', 'pending']);
-      expect(rows[0].querySelector('b')?.textContent).toBe('Beziehung');
-      expect(rows[4].getAttribute('title')).toBe('Heller gezeichnet, bis Sie es genehmigen');
-      expect(container.querySelector('#legendToggle')?.textContent).toBe('Legende ausblenden');
-    } finally {
-      act(() => applyLanguage('en'));
-    }
-  });
-
   it('toggles from its button, which names what it controls', () => {
     const { container } = render(<Legend />);
     const toggle = container.querySelector('#legendToggle') as HTMLButtonElement;
@@ -135,25 +118,6 @@ describe('Skip animation', () => {
     expect(store.s.COVERAGE).toBe(before);
   });
 
-  it('is a setting on the Appearance page, remembered in this browser', () => {
-    const { container } = render(<Appearance />);
-    const heading = [...container.querySelectorAll('h3')].find((h) => h.textContent === SKIP_ANIMATION_ROW.heading);
-    const row = heading?.nextElementSibling as HTMLElement;
-    expect(row.className).toBe('set');
-    expect(row.querySelector('b')?.textContent).toBe('Skip animation');
-    expect(row.querySelector('p')?.textContent).toBe(SKIP_ANIMATION_ROW.desc);
-    const tg = row.querySelector('[data-act="skipAnimation"]') as HTMLButtonElement;
-    expect(tg.getAttribute('aria-pressed')).toBe('false');
-    expect(tg.textContent).toBe('Enable');
-
-    fireEvent.click(tg);
-
-    expect(store.s.SKIP).toBe(true);
-    expect(localStorage.getItem(SKIP_ANIMATION_KEY)).toBe('1');
-    expect((container.querySelector('[data-act="skipAnimation"]') as HTMLElement).getAttribute('aria-pressed')).toBe('true');
-    expect(container.querySelector('[data-act="skipAnimation"]')?.textContent).toBe('Disable');
-  });
-
   it('still follows the S key, and the tenant turning animations off skips them too', () => {
     render(<Keys />);
     act(() => {
@@ -174,15 +138,19 @@ describe('Skip animation', () => {
   });
 });
 
-describe('the admin setting rows', () => {
-  it('gives every row a description', () => {
-    const { container } = render(<TenantSettings />);
-    const rows = [...container.querySelectorAll('.set')];
-    expect(rows.length).toBeGreaterThan(10);
-    for (const row of rows) expect(row.querySelector('p')?.textContent?.trim()).toBeTruthy();
-    for (const [title, desc] of Object.entries(ADDED_DESCRIPTIONS)) {
-      const row = rows.find((r) => r.querySelector('b')?.textContent === title);
-      expect(row?.querySelector('p')?.textContent).toBe(desc);
+describe('the setting rows of the Admin portal', () => {
+  it('give every row a helper line and a switch that reads its state', () => {
+    store.ui.settings = { ...settings };
+    for (const Page of [OrganizationSettings, PolicySettings]) {
+      const { container, unmount } = render(<Page />);
+      const rows = [...container.querySelectorAll('.switch-row')];
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) {
+        expect(row.querySelector('.sw-help')?.textContent?.trim()).toBeTruthy();
+        const sw = row.querySelector('[role="switch"]') as HTMLElement;
+        expect(row.querySelector('.sw-state')?.textContent).toBe(sw.getAttribute('aria-checked') === 'true' ? 'Enabled' : 'Disabled');
+      }
+      unmount();
     }
   });
 });

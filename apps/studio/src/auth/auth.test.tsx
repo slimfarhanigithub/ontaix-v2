@@ -1,7 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import { api } from '../api/client';
-import { applyLanguage } from '../i18n/language';
 import type { OrganizationRef } from '../api/types';
 import { store } from '../store/store';
 import { AccountControls } from './AccountControls';
@@ -47,7 +46,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  act(() => applyLanguage('en'));
   store.ui.dialogs = [];
   store.ui.toasts = [];
 });
@@ -81,20 +79,6 @@ describe('the sign-in page', () => {
     expect(document.querySelector('a')).toBeNull();
     expect(document.querySelector('input[type=checkbox]')).toBeNull();
     expect(document.querySelectorAll('input').length).toBe(2);
-  });
-
-  it('reads in French once the portal language is French, with the same ids and fields', async () => {
-    await open(stubFetch({ 'GET /auth/session': problem(401, 'unauthorized', 'no session') }));
-    act(() => applyLanguage('fr'));
-    const card = document.querySelector('form.dlg.sm') as HTMLElement;
-    expect(card.querySelector('.dh b')?.textContent).toBe('Se connecter');
-    expect(card.querySelector('.dh span')?.textContent).toBe('Utilisez le compte que votre administrateur vous a donné');
-    expect(screen.getByLabelText('E-mail')).toBe(input('siEmail'));
-    expect(screen.getByLabelText('Mot de passe')).toBe(input('siPassword'));
-    expect(card.querySelector('.df .btn.primary')?.textContent).toBe('Se connecter');
-    expect(msg().textContent).toBe('Pas de compte ? Adressez-vous à votre administrateur. Mot de passe oublié ? Demandez à votre administrateur de le réinitialiser.');
-    expect(lockedText(60)).toBe('Trop de tentatives. Réessayez dans 1 minute.');
-    expect(lockedText(300)).toBe('Trop de tentatives. Réessayez dans 5 minutes.');
   });
 
   it('opens the Studio on success and remembers the CSRF token for unsafe calls only', async () => {
@@ -313,13 +297,13 @@ describe('Choose an organization', () => {
     await open(stubFetch({ 'GET /auth/session': json(200, session()) }));
     cleanup();
     render(<AccountControls />);
-    expect([...document.querySelectorAll('#adminAccount .btn')].map((b) => b.textContent)).toEqual(['Language', 'Change password', 'Sign out']);
+    expect([...document.querySelectorAll('#adminAccount .btn')].map((b) => b.textContent)).toEqual(['Change password', 'Sign out']);
     cleanup();
 
     auth.replaceSession(session({ organization: BETA, organizations: [BETA, ACME] }));
     store.s.companies.push({ name: 'Beta Co' } as never);
     render(<AccountControls />);
-    expect([...document.querySelectorAll('#adminAccount .btn')].map((b) => b.textContent)).toEqual(['Switch organization', 'Language', 'Change password', 'Sign out']);
+    expect([...document.querySelectorAll('#adminAccount .btn')].map((b) => b.textContent)).toEqual(['Switch organization', 'Change password', 'Sign out']);
     fireEvent.click(button('Switch organization'));
     expect(auth.state.mode).toBe('organization');
     expect(auth.state.session?.organization).toBeNull();

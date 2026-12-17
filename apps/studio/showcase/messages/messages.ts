@@ -4,7 +4,7 @@
  * product build carries none of them.
  */
 import { formatMessage, type Params } from '../../src/i18n/format';
-import { languageStore, useLanguage, type Language } from '../../src/i18n/language';
+import { languageStore, useLanguage, type Language } from './language';
 import { de } from './de';
 import { en } from './en';
 import { fr } from './fr';

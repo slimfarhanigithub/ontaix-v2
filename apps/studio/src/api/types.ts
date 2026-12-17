@@ -1031,11 +1031,6 @@ export interface OrganizationChoice {
   organizationId: string;
 }
 
-/** `PUT /auth/session/language`: the account's portal language; null returns it to the browser's. */
-export interface LanguageChoice {
-  language: PortalLanguage | null;
-}
-
 export interface PasswordChange {
   currentPassword: string;
   newPassword: string;

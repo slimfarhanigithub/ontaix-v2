@@ -80,11 +80,11 @@ describe('drawer More actions menu', () => {
     expect(m?.getAttribute('data-place')).toBe('below');
     expect(layout()).toEqual(['drGrow', 'drLineage', 'drExpand', '|', 'drRename', 'drMove', '|', 'drDelete']);
     expect(items().map((b) => [b.getAttribute('role'), b.textContent])).toEqual([
-      ['menuitem', 'Grow a concept from it'],
+      ['menuitem', 'Grow concept'],
       ['menuitemcheckbox', 'Lineage'],
       ['menuitem', 'Expand…'],
       ['menuitem', 'Rename…'],
-      ['menuitem', 'Move to domain…'],
+      ['menuitem', 'Move to domain product…'],
       ['menuitem', 'Delete'],
     ]);
     for (const it of items()) {
@@ -105,7 +105,7 @@ describe('drawer More actions menu', () => {
     expect(escape).not.toHaveBeenCalled();
   });
 
-  it('Grow a concept from it opens the new-concept box on the cell and closes the menu', () => {
+  it('Grow concept opens the new-concept box on the cell and closes the menu', () => {
     const { plant } = model();
     store.ui.drawerNode = plant;
     render(<Drawer />);

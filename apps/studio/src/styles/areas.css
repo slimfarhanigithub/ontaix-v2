@@ -1,0 +1,49 @@
+/*
+ * The pages of the areas: the work area, the page header, the shared page states, the switch
+ * rows and the forms of the settings pages. Surfaces are separated by hairlines, never shadows.
+ */
+.area-shell{ position:fixed; inset:0; display:flex; flex-direction:column; background:var(--bg); }
+.area-shell .work{ flex:1; min-height:0; display:flex; flex-direction:column; outline:none; }
+
+.page{ flex:1; min-height:0; display:flex; flex-direction:column; }
+.page-header{ flex:none; height:64px; box-sizing:border-box; padding:0 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; background:var(--surface); border-bottom:1px solid var(--border); }
+.ph-text{ display:flex; flex-direction:column; justify-content:center; min-width:0; }
+.ph-crumbs{ font-size:12px; color:var(--text-3); line-height:16px; }
+.ph-crumbs a{ color:var(--text-3); text-decoration:none; } .ph-crumbs a:hover{ color:var(--text); text-decoration:underline; }
+.ph-sep{ margin:0 6px; }
+.ph-title{ display:flex; align-items:center; gap:8px; min-width:0; }
+.ph-title h1{ margin:0; font-size:18px; font-weight:600; color:var(--text); line-height:26px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ph-actions{ display:flex; align-items:center; gap:8px; flex:none; }
+.page-content{ flex:1; min-height:0; overflow:auto; padding:20px 24px; display:flex; flex-direction:column; }
+.page-content > .lst-host{ min-height:300px; }
+
+.ps-skeleton{ display:flex; flex-direction:column; gap:10px; }
+.ps-block{ height:240px; border-radius:var(--radius-lg); background:var(--surface-2); }
+.ps-centre{ margin:96px auto 0; max-width:480px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.ps-title{ margin:0; font-size:16px; font-weight:600; color:var(--text); }
+.ps-sentence{ margin:0; font-size:14px; color:var(--text-2); }
+.ps-reference{ margin:0; font-size:12px; color:var(--text-3); font-family:var(--font-mono); }
+.ps-line{ display:flex; align-items:center; gap:12px; padding:8px 12px; margin-bottom:12px; border-radius:var(--radius-lg); background:var(--danger-soft); color:var(--text); font-size:13px; }
+
+.page-content .kpis a{ display:block; border:1px solid var(--line); border-radius:var(--radius-xl); padding:12px 14px; background:var(--surface); color:inherit; text-decoration:none; }
+.page-content .kpis a:hover{ background:var(--hover); }
+.page-content .kpis b{ display:block; font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
+.page-content .kpis span{ font-size:11.5px; color:var(--ink-3); }
+
+.settings-form{ max-width:720px; display:flex; flex-direction:column; gap:24px; }
+.form-section h2{ margin:0 0 8px; font-size:14px; font-weight:600; color:var(--text); }
+.props{ margin:0; }
+.props > div{ display:flex; justify-content:space-between; align-items:center; min-height:38px; border-bottom:1px solid var(--border); font-size:13px; }
+.props dt{ color:var(--text-2); } .props dd{ margin:0; color:var(--text); }
+.switch-row{ display:grid; grid-template-columns:minmax(0,1fr) 88px; column-gap:24px; row-gap:2px; padding:11px 0; border-top:1px solid var(--border); align-items:center; }
+.switch-row:first-of-type{ border-top:0; }
+.sw-label{ grid-column:1; grid-row:1; font-size:13.5px; font-weight:500; color:var(--text); }
+.sw-help{ grid-column:1; grid-row:2; font-size:12px; color:var(--text-3); line-height:1.4; }
+.switch-row > .sw-control, .switch-row > .sw-state{ grid-column:2; grid-row:1/3; justify-self:end; }
+.sw-control{ display:inline-flex; align-items:center; gap:8px; }
+.sw-state{ font-size:12px; color:var(--text-2); }
+.sw{ all:unset; cursor:pointer; position:relative; width:32px; height:18px; border-radius:var(--radius-full); background:var(--border-strong); flex:none; }
+.sw i{ position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:var(--surface); transition:left .15s ease; }
+.sw[aria-checked="true"]{ background:var(--accent); } .sw[aria-checked="true"] i{ left:16px; }
+.form-actions{ display:flex; gap:8px; }
+.form-actions .btn:disabled{ opacity:.5; cursor:default; }

@@ -1,56 +1,29 @@
 /**
- * The Studio: the canvas and the shell around it, in the element order of
- * reference/ontaix-studio-reference.html lines 185-233.
+ * The Studio and its addresses: the v1 Studio with its canvas at `/`, and the pages of the areas
+ * at theirs (`areas/routes`). Any other address shows the v1 Studio.
  */
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router';
 
-import { PlatformAccessBanner } from './auth/PlatformAccessBanner';
-import { AdminOverlay } from './shell/AdminOverlay';
-import { NewBox, LinkBox } from './shell/Boxes';
-import { CanvasView } from './shell/CanvasView';
-import { Dialog } from './shell/Dialog';
-import { DockRight } from './shell/DockRight';
-import { DomainsCard } from './shell/DomainsCard';
-import { Drawer } from './shell/Drawer';
-import { Header } from './shell/Header';
-import { Hint } from './shell/Hint';
-import { Legend } from './shell/Legend';
-import { Panel } from './shell/Panel';
-import { SelectionBar } from './shell/SelectionBar';
-import { TeachBar } from './shell/TeachBar';
-import { Tools } from './shell/Tools';
-import { Toasts } from './shell/Toasts';
-import { useTableCellLabels } from './shell/tableCellLabels';
-import { useKeyboard } from './shell/useKeyboard';
-import { store } from './store/store';
+import { AreaLayout } from './areas/AreaLayout';
+import { NavigationBridge } from './areas/NavigationBridge';
+import { AREA_ROUTES } from './areas/routes';
+import { Studio } from './shell/Studio';
 
-/** `tool` is placed at the end of the tool row. */
+/** `tool` is placed at the end of the v1 Studio's tool row. */
 export function App({ tool }: { tool?: ReactNode }) {
-  useKeyboard();
-  useTableCellLabels();
-  useEffect(() => {
-    void store.load();
-  }, []);
   return (
-    <>
-      <CanvasView />
-      <Header />
-      <PlatformAccessBanner />
-      <Toasts />
-      <AdminOverlay />
-      <Tools extra={tool} />
-      <SelectionBar />
-      <TeachBar />
-      <Panel />
-      <Drawer />
-      <NewBox />
-      <LinkBox />
-      <DomainsCard />
-      <DockRight>
-        <Legend />
-        <Hint />
-      </DockRight>
-      <Dialog />
-    </>
+    <BrowserRouter>
+      <NavigationBridge />
+      <Routes>
+        <Route path="/" element={<Studio tool={tool} />} />
+        <Route element={<AreaLayout />}>
+          {AREA_ROUTES.map((r) => (
+            <Route key={r.path} path={r.path} element={r.element} />
+          ))}
+        </Route>
+        <Route path="*" element={<Studio tool={tool} />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

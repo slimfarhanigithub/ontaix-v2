@@ -1,4 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 
 import { api } from '../api/client';
 import { ApiError, type CostSummary } from '../api/types';
@@ -9,7 +10,7 @@ import { directory } from './adminData';
 import { changeSetting } from './actions';
 import { AuditLog, CostManagement } from './pages/GovernancePages';
 import { Companies, DomainProducts, Entities, Relationships } from './pages/ModelPages';
-import { Overview, TenantSettings } from './pages/PortalPages';
+import { OrganizationSettings, Overview, PolicySettings } from './pages/PortalPages';
 
 const PAYLOAD = '<img src=x onerror=alert(1)>';
 
@@ -105,34 +106,58 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     store.ui.toasts = [];
   });
 
-  it('Overview counts companies, concepts, relations and proposals, nothing bound and no source', () => {
+  it('Overview counts ontologies, concepts, relationships and proposals, each a link to its list, nothing bound and no source', () => {
     hostileModel();
     store.ui.proposals = [];
-    const { container } = render(<Overview />);
-    const kpis = [...container.querySelectorAll('.kpis div')].map((d) => `${d.querySelector('b')?.textContent} ${d.querySelector('span')?.textContent}`);
-    expect(kpis).toEqual(['2 companies', '2 concepts · 0 pending', '1 relations', '0 proposals awaiting approval']);
+    const { container } = render(<Overview />, { wrapper: MemoryRouter });
+    const kpis = [...container.querySelectorAll('.kpis a')].map((d) => [`${d.querySelector('b')?.textContent} ${d.querySelector('span')?.textContent}`, d.getAttribute('href')]);
+    expect(kpis).toEqual([
+      ['2 Ontologies', '/'],
+      ['2 Concepts', '/catalog/concepts'],
+      ['1 Relationships', '/catalog/relationships'],
+      ['0 Proposals waiting', '/'],
+    ]);
     expect(container.textContent).not.toMatch(/bound|data source|agent/i);
   });
 
-  it('Tenant settings has no row for connectors, refresh, coverage or discovered attributes', () => {
+  it('Organization and Policies have no row for connectors, refresh, coverage or discovered attributes', () => {
     hostileModel();
-    const { container } = render(<TenantSettings />);
-    const keys = [...container.querySelectorAll('.set [data-set]')].map((t) => t.getAttribute('data-set'));
-    expect(keys).toEqual([
-      'liveTeaching',
-      'voice',
-      'importDocs',
-      'everyoneTeaches',
-      'approvalRequired',
-      'twoApprovers',
-      'notifyOwners',
-      'multiCompany',
-      'companyCreation',
-      'crossCompany',
-      'animations',
-      'legend',
-    ]);
-    expect(container.querySelector('#refreshSel')).toBeNull();
+    const keys = (Page: () => React.ReactNode) => {
+      const { container, unmount } = render(<Page />);
+      const found = [...container.querySelectorAll('[role="switch"][data-set]')].map((t) => t.getAttribute('data-set'));
+      expect(container.querySelector('#refreshSel')).toBeNull();
+      unmount();
+      return found;
+    };
+    expect(keys(OrganizationSettings)).toEqual(['liveTeaching', 'voice', 'importDocs', 'notifyOwners', 'animations', 'everyoneTeaches', 'legend']);
+    expect(keys(PolicySettings)).toEqual(['twoApprovers']);
+    const companies = render(<Companies />);
+    expect([...companies.container.querySelectorAll('.set [data-set]')].map((t) => t.getAttribute('data-set'))).toEqual(['multiCompany', 'companyCreation', 'crossCompany']);
+  });
+
+  it('a settings form changes nothing until Save changes, which sends what changed in one call; Discard puts the saved values back', async () => {
+    hostileModel();
+    const patch = vi.spyOn(api, 'patchSettings').mockImplementation((p) => Promise.resolve({ ...settings, ...p }));
+    const { container } = render(<OrganizationSettings />);
+    const sw = (k: string) => container.querySelector(`[role="switch"][data-set="${k}"]`) as HTMLButtonElement;
+    const button = (act: string) => container.querySelector(`[data-act="${act}"]`) as HTMLButtonElement;
+    expect(button('saveChanges').disabled).toBe(true);
+    fireEvent.click(sw('voice'));
+    fireEvent.click(sw('animations'));
+    expect(sw('voice').getAttribute('aria-checked')).toBe('false');
+    expect(patch).not.toHaveBeenCalled();
+    fireEvent.click(button('discard'));
+    expect(sw('voice').getAttribute('aria-checked')).toBe('true');
+    expect(button('saveChanges').disabled).toBe(true);
+    fireEvent.click(sw('voice'));
+    fireEvent.click(sw('animations'));
+    await act(async () => button('saveChanges').click());
+    await act(() => new Promise((r) => setTimeout(r, 1)));
+    expect(patch).toHaveBeenCalledTimes(1);
+    expect(patch).toHaveBeenCalledWith({ voice: false, animations: false });
+    expect(store.ui.settings?.voice).toBe(false);
+    expect(sw('voice').getAttribute('aria-checked')).toBe('false');
+    expect(button('saveChanges').disabled).toBe(true);
   });
 
   it('Cost management shows the month’s model calls, tokens and OCR pages against their caps, the estimate and the purposes', async () => {

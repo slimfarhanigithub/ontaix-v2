@@ -1,11 +1,13 @@
 /**
- * The Model group of the admin portal: Entities, Relationships, Companies and Domain products
- * (`pageEntities` to `pageDomains`, reference lines 991-1014). Rows come from the scene
- * the canvas shows; every change they offer is a proposal. The owner additions for editing, each
- * marked `data-ox-new` and hidden from the screenshot suite: a checkbox column and `Delete
- * selected` on Entities and Domain products, `Move` per entity, `New domain`, `Edit` and `Delete`
- * per domain product, rows for tenant domains no company has cells in yet, and `Reset model…` on
- * Entities.
+ * The lists of the model: Concepts (`Entities`) and Relationships of the Catalog, Domain products
+ * of the Catalog, and Companies of the admin portal (`pageEntities` to `pageDomains`, reference
+ * lines 991-1014). Rows come from the scene the canvas shows; every change they offer is a
+ * proposal. Open, Lineage and Edit show their concept or relationship on the canvas. The owner
+ * additions for editing, each marked `data-ox-new` and hidden from the screenshot suite: a
+ * checkbox column and `Delete selected` on Concepts and Domain products, `Move to domain product…`
+ * per concept, `New domain`, `Edit` and `Delete` per domain product, rows for tenant domains no
+ * company has cells in yet, and `Empty model…` on Concepts. The Companies page also holds the
+ * settings that govern companies.
  */
 import { useEffect, useState } from 'react';
 
@@ -16,6 +18,9 @@ import { openAddCompany } from '../../shell/AddCompany';
 import { BusyButton } from '../../shell/busy';
 import { openExport } from '../ExportDialog';
 import { useStore } from '../../shell/dom';
+import { CANVAS_PATH, navigateTo } from '../../areas/navigation';
+import { t } from '../../i18n/i18n';
+import { SetRow, Tg } from '../Toggle';
 import { themedColour } from '../../design/tokens';
 import { api } from '../../api/client';
 import {
@@ -31,10 +36,9 @@ import {
   resetModelDialog,
 } from '../actions';
 import { List, type Column } from '../List';
-import { Tg } from '../Toggle';
 import { RowActions } from '../RowActions';
 
-const HOST_STYLE = { height: 'calc(100% - 80px)' };
+const HOST_STYLE = { height: '100%' };
 const ACT = (w: number) => ({ width: `${w}px`, textAlign: 'center' as const });
 
 /** A set of picked row keys that empties whenever the portal re-renders from scratch. */
@@ -102,10 +106,6 @@ export function Entities() {
   const chosen = rows.filter((r) => picked.has(r.id)).map((r) => r.n);
   return (
     <>
-      <h2>Entities</h2>
-      <p className="lead">
-        Every concept in the tenant. Open one on the canvas, rename it, or delete it; renames and deletions are proposals like everything else.
-      </p>
       <div className="lst-host" id="lstEntities" style={HOST_STYLE}>
         <List
           key={st.ui.adminRev}
@@ -121,7 +121,7 @@ export function Entities() {
                 {`Delete selected (${chosen.length})`}
               </BusyButton>
               <button className="btn danger" id="entResetModel" onClick={resetModelDialog}>
-                Reset model…
+                {t('catalog.concepts.emptyModel')}
               </button>
             </>
           }
@@ -153,7 +153,7 @@ export function Entities() {
                 <RowActions
                   id={`ent${r.n.id}`}
                   primary={
-                    <button data-fn="open" style={ACT(54)} onClick={() => st.goTo(r.n)}>
+                    <button data-fn="open" style={ACT(54)} onClick={() => openOnCanvas(r.n)}>
                       Open
                     </button>
                   }
@@ -166,10 +166,11 @@ export function Entities() {
                       act: () => {
                         st.goTo(r.n);
                         st.showLineage(r.n);
+                        navigateTo(CANVAS_PATH);
                       },
                     },
                     { label: 'Rename', icon: 'rename', group: 2, attrs: { 'data-fn': 'rename' }, act: () => renameDialog(r.n) },
-                    { label: 'Move', icon: 'move', group: 2, attrs: { 'data-fn': 'move', 'data-ox-new': '' }, disabled: r.state === 'awaiting approval', act: () => moveDialog(r.n) },
+                    { label: t('admin.entities.move'), icon: 'move', group: 2, attrs: { 'data-fn': 'move', 'data-ox-new': '' }, disabled: r.state === 'awaiting approval', act: () => moveDialog(r.n) },
                     { label: 'Delete', icon: 'delete', group: 3, danger: true, attrs: { 'data-fn': 'del' }, act: () => deleteNodeDialog(r.n) },
                   ]}
                 />
@@ -230,8 +231,6 @@ export function Relationships() {
   ];
   return (
     <>
-      <h2>Relationships</h2>
-      <p className="lead">Every line in the model, as subject, action, object. Edit changes the action or the direction; both go through approval.</p>
       <div className="lst-host" id="lstRelations" style={HOST_STYLE}>
         <List
           key={st.ui.adminRev}
@@ -273,6 +272,7 @@ export function Relationships() {
                         st.closeAdmin();
                         const v = st.renderer?.v;
                         st.openLinkBox(r.l.a, r.l.b, (v ? v.W : innerWidth) * 0.4, (v ? v.H : innerHeight) * 0.4, r.l);
+                        navigateTo(CANVAS_PATH);
                       }}
                     >
                       Edit
@@ -340,6 +340,10 @@ export function Companies() {
           Export
         </button>
       </div>
+      <h3>{t('admin.companies.settings')}</h3>
+      <SetRow k="multiCompany" title={t('admin.settings.multiCompany.title')} desc={t('admin.settings.multiCompany.desc')} />
+      <SetRow ox k="companyCreation" title={t('admin.settings.companyCreation.title')} desc={t('admin.settings.companyCreation.desc')} />
+      <SetRow k="crossCompany" title={t('admin.settings.crossCompany.title')} desc={t('admin.settings.crossCompany.desc')} />
     </>
   );
 }
@@ -355,8 +359,6 @@ export function DomainProducts() {
   const idle = st.ui.domains.filter((t) => !shown.some((d) => d.key === t.key));
   return (
     <>
-      <h2>Domain products</h2>
-      <p className="lead">Owned, versioned slices of each company. The version increments on every approved change.</p>
       <table className="tbl">
         <thead>
           <tr>
@@ -445,6 +447,12 @@ export function DomainProducts() {
       </div>
     </>
   );
+}
+
+/** Shows a concept on the canvas, with its drawer open. */
+function openOnCanvas(n: Node): void {
+  store.goTo(n);
+  navigateTo(CANVAS_PATH);
 }
 
 /** Shows or hides a domain product at once; a refusal puts it back and shows the toast. */

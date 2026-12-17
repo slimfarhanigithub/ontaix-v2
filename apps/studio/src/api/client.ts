@@ -22,7 +22,6 @@ import {
   type CostSummary,
   type CrossCompanyDisabled,
   type Organization,
-  type LanguageChoice,
   type OrganizationChoice,
   type OrganizationCreate,
   type OrganizationUpdate,
@@ -344,8 +343,6 @@ export const api = {
   changePassword: (body: PasswordChange) => call<Session>('PUT', '/auth/password', body).then(rememberSession),
   /** Binds a member session of several organizations to one; the token rotates with the session returned. */
   chooseOrganization: (body: OrganizationChoice) => call<Session>('PUT', '/auth/session/organization', body).then(rememberSession),
-  /** Saves the account's portal language; the session answered carries it. */
-  chooseLanguage: (body: LanguageChoice) => call<Session>('PUT', '/auth/session/language', body).then(rememberSession),
 
   listOrganizations: (p?: ListParams) => call<Paged<Organization>>('GET', `/admin/organizations${listQuery(p)}`),
   createOrganization: (body: OrganizationCreate) => call<Organization>('POST', '/admin/organizations', body),
