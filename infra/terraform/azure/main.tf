@@ -6,14 +6,14 @@ data "azurerm_client_config" "current" {}
 
 locals {
   name_suffix = "${var.project}-${var.environment}-${var.location_short}"
-  compact     = "${var.project}${var.environment}${var.location_short}"
+  compact     = replace("${var.project}${var.environment}${var.location_short}", "-", "")
   unique      = substr(sha1("${var.subscription_id}-${local.name_suffix}"), 0, 5)
 
   tags = {
     project     = var.project
     environment = var.environment
     owner       = var.owner
-    purpose     = "demo"
+    purpose     = "development"
     expires     = var.expires_on
     managed-by  = "terraform"
   }
