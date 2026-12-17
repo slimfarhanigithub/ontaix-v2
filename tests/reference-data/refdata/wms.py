@@ -18,8 +18,22 @@ def build(seed: int, world: ErpWorld) -> list[Table]:
     artikel = _articles(world)
     bestand = _stock(rng, world)
     eingang, positionen = _receipts(rng, world)
+    _leave_uncounted(random.Random(f"{seed}:wms:uncounted"), eingang, positionen)
     ausgang = _outbound(rng, world)
     return [lager, artikel, bestand, eingang, positionen, ausgang]
+
+
+def _leave_uncounted(rng: random.Random, eingang: Table, positionen: Table) -> None:
+    """Lines of the receipts of the last ten days whose delivered quantity is not counted yet: the
+    quantity is empty, a missing value. A delivered quantity of zero is a value and stays one."""
+    since = config.CUTOFF - timedelta(days=10)
+    recent = {r[0] for r in eingang.rows if r[7] >= since}
+    rows = []
+    for r in positionen.rows:
+        if r[1] in recent and rng.random() < 0.05:
+            r = (*r[:5], None, Decimal(0).quantize(Decimal("0.001")))
+        rows.append(r)
+    positionen.rows = rows
 
 
 def _warehouse_of(plant: str, n: int) -> int:
@@ -126,7 +140,7 @@ def _receipts(rng: random.Random, world: ErpWorld):
             Column("pos_nr", "smallint", False),
             Column("artikel_nr", "varchar(18)", False),
             Column("menge_bestellt", "numeric(13,3)", False),
-            Column("menge_geliefert", "numeric(13,3)", False),
+            Column("menge_geliefert", "numeric(13,3)"),
             Column("menge_abgelehnt", "numeric(13,3)", False),
         ],
         ["we_pos_id"],

@@ -12,6 +12,7 @@ from refdata.erp import ErpWorld
 from refdata.lifecycle import CUT, DAY, to_date
 from refdata.model import Column, Table
 
+N_CREDIT_NOTES_OF_DELETED_INVOICES = 24
 TAX_RATE = {"CZ": "0.21", "DE": "0.19", "FR": "0.20", "PL": "0.23", "NL": "0.21", "PT": "0.23"}
 
 
@@ -262,5 +263,20 @@ def _invoices(rng: random.Random, world: ErpWorld, centres: Table):
                 rng.choice(["PRICE", "QUANTITY", "QUALITY", "RETURN"]),
             )
         )
-    credit.rows = credit_rows
+    # Credit notes of the deleted invoices: they keep their amount and their date, and no longer reach a
+    # cost centre, so they have no plant.
+    extra = random.Random(rng.getrandbits(64))
+    deleted_rows = sorted((r for r in rows if r[0] in gone), key=lambda r: r[0])
+    for k, r in enumerate(extra.sample(deleted_rows, N_CREDIT_NOTES_OF_DELETED_INVOICES)):
+        share = Decimal(str(round(extra.uniform(0.01, 0.3), 3)))
+        credit_rows.append(
+            (
+                900001 + len(candidates) + k,
+                r[0],
+                r[5] + timedelta(days=extra.randint(3, 40)),
+                (r[7] * share).quantize(Decimal("0.01")),
+                extra.choice(["PRICE", "QUANTITY", "QUALITY", "RETURN"]),
+            )
+        )
+    credit.rows = sorted(credit_rows, key=lambda c: c[0])
     return invoice, line, credit

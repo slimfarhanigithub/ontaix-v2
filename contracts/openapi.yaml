@@ -8892,7 +8892,7 @@ paths:
       summary: Get the signed-in person, their roles and their areas
       operationId: getMe
       x-ontaix-permission: self
-      x-wave: W1
+      x-wave: W0
       x-requirements: [FR-WSP-25, FR-ACC-04]
       responses:
         '200':
@@ -22601,7 +22601,7 @@ components:
         kind:
           $ref: '#/components/schemas/ScopeKind'
         id:
-          description: Null for the organization.
+          description: Null for the organization, and for a domain scope carried from v1, which names a domain by its key in every ontology rather than one domain product.
           oneOf:
             - $ref: '#/components/schemas/Id'
             - type: 'null'
@@ -22675,7 +22675,10 @@ components:
         scope:
           $ref: '#/components/schemas/RoleScope'
         grantedBy:
-          $ref: '#/components/schemas/PersonRef'
+          description: Null when no record says who gave the role, as for a role carried from v1.
+          oneOf:
+            - $ref: '#/components/schemas/PersonRef'
+            - type: 'null'
         grantedAt:
           $ref: '#/components/schemas/Timestamp'
     RoleAssignmentInput:
