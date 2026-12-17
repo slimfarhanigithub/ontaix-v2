@@ -9,7 +9,9 @@
 # claude-sonnet-5-5 refuse `none` (their fastest is `low`); claude-sonnet-5 accepts `none`.
 # Prices are euros per million tokens. Every candidate must have a price, or the run is refused:
 # an unpriced model would count as 0 EUR against the budget cap. Claude prices are Anthropic's
-# USD list prices at 0.86 EUR per USD.
+# USD list prices (Claude Fable 5.1 10 / 50, Claude Sonnet 5 and 5.5 2 / 10 USD per million
+# input / output tokens, as published on 2026-11-03) at 0.9115 EUR per USD, the ratio of one
+# meter in both currencies in the Azure Retail Prices API on 2026-12-17.
 baseline:
   deployment: gpt-6-sol
   effort: none
@@ -19,29 +21,27 @@ candidates:
     provider: azure_foundry
     residency: eu_data_zone
     efforts: [none, low, medium, high]
-    # PLACEHOLDER: the price of apps/api/.env.example until the Azure retail price of
-    # DataZoneStandard in France Central is set there.
-    price: {inputEurPerMTok: 1.00, outputEurPerMTok: 8.00}
+    # Azure Retail Prices API, 2026-12-17, France Central, Data Zone Standard (EU), uncached
+    # input and output.
+    price: {inputEurPerMTok: 2.19, outputEurPerMTok: 10.94}
   - deployment: claude-sonnet-5
     family: claude
     provider: anthropic_foundry
     endpoint: https://ais-ontaix-dev-sdc-02a13.cognitiveservices.azure.com/
     residency: global
     efforts: [none, low, medium, high]
-    # ASSUMPTION: no list price found; priced conservatively until known.
-    price: {inputEurPerMTok: 3.44, outputEurPerMTok: 17.2}
+    price: {inputEurPerMTok: 1.82, outputEurPerMTok: 9.12}
   - deployment: claude-sonnet-5-5
     family: claude
     provider: anthropic_foundry
     endpoint: https://ais-ontaix-dev-sdc-02a13.cognitiveservices.azure.com/
     residency: global
     efforts: [low, medium, high]
-    # ASSUMPTION: no list price found; priced conservatively until known.
-    price: {inputEurPerMTok: 3.44, outputEurPerMTok: 17.2}
+    price: {inputEurPerMTok: 1.82, outputEurPerMTok: 9.12}
   - deployment: claude-fable-5-1
     family: claude
     provider: anthropic_foundry
     endpoint: https://ais-ontaix-dev-sdc-02a13.cognitiveservices.azure.com/
     residency: global
     efforts: [low, medium, high]
-    price: {inputEurPerMTok: 8.6, outputEurPerMTok: 43.0}
+    price: {inputEurPerMTok: 9.12, outputEurPerMTok: 45.58}
