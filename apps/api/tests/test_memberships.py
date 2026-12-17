@@ -3,6 +3,8 @@ several of them, the choice and switch of an organization, removal and re-adding
 directory user, disabling per membership, the refusals of Add existing account, and the
 isolation of the two organizations of one person."""
 
+# proves: US-007/C1 [file]
+
 from __future__ import annotations
 
 import uuid

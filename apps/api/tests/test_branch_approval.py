@@ -51,6 +51,7 @@ async def open_below(client: httpx.AsyncClient, tenant: TenantFixture) -> dict[s
     return {p["title"]: p.get("openBelow", 0) for p in listed.json()["items"]}
 
 
+# proves: US-022/C1 [part]
 async def test_a_branch_is_counted_and_approved_parents_first(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:

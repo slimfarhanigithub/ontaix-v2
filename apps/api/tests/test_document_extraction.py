@@ -1,6 +1,8 @@
 """Whole-document extraction jobs: start, the runner's two passes, the result and its tree of
 proposals, against recorded model answers."""
 
+# proves: US-010/C1 [file]
+
 from __future__ import annotations
 
 import json

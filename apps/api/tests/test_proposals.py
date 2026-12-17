@@ -89,6 +89,7 @@ async def test_propose_returns_202_and_keeps_the_concept_pending(
     assert row.birth_relation_id == uuid.UUID(proposal["relationId"])
 
 
+# proves: US-022/C1 [part]
 async def test_approve_bumps_revision_and_writes_audit_and_outbox(
     client: httpx.AsyncClient, tenant: TenantFixture, session
 ) -> None:
@@ -197,6 +198,7 @@ async def test_blocked_proposal_cannot_be_approved_before_its_parent(
     assert unblocked.status_code == 200
 
 
+# proves: US-022/C1 [part]
 async def test_reject_cascades_to_descendants(
     client: httpx.AsyncClient, tenant: TenantFixture, session
 ) -> None:
@@ -240,6 +242,7 @@ async def test_reject_cascades_to_descendants(
         assert await session.get(Concept, uuid.UUID(concept_id)) is None
 
 
+# proves: US-022/C2 [part]
 async def test_second_approver_must_differ(
     client: httpx.AsyncClient, tenant: TenantFixture, session
 ) -> None:
@@ -365,6 +368,7 @@ async def test_batch_creates_in_order_and_later_drafts_see_earlier_labels(
     assert proposals[2]["waitFor"] == "Test and Specification"
 
 
+# proves: US-022/C1 [part]
 async def test_approve_all_repeats_until_nothing_is_ready(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:

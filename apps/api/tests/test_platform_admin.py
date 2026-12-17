@@ -1,6 +1,8 @@
 """The platform portal: organizations, their accounts, company mode, the super admin against an
 organization's Administrator, and read-only support sessions."""
 
+# proves: US-007/C1 [file]
+
 from __future__ import annotations
 
 from collections.abc import Callable

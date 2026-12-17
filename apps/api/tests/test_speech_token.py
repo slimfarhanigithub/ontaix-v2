@@ -1,6 +1,8 @@
 """POST /speech/token: the Speech SDK token, its gates, its budget, its audit entry, its
 credential and the server-side exchange at a mocked STS endpoint."""
 
+# proves: US-010/C1 [file]
+
 from __future__ import annotations
 
 import base64
