@@ -37,6 +37,7 @@ Status on 2026-12-17: **part A measured** (an outside agent in an open-source fr
 | Guards: receiver not named, chain, effective access (D-177, D-179, D-184) | Measured: rejected, rejected, failed with `not_in_contract` | three tests of `test_t004_a2a_inbound.py` |
 | Outward: the gateway sends a task, reads it again, cancels one | Measured: completed; input-required then cancelled | `test_t004_a2a_outbound.py`, two tests |
 | Outward guards: receiver not named, changed card held, credentials not set | Measured: no task leaves | `test_t004_a2a_outbound.py`, three tests |
+| A task stays private to the client that sent it: another client's `GetTask`, `CancelTask`, `ListTasks`, `tasks/get`, `tasks/cancel` | Measured: "task not found" (-32001) for each read and cancel; the other client's list holds only its own tasks; the owner's task untouched. The test fails when the task store is shared between clients (checked once by making it shared) | `test_t004_a2a_task_privacy.py::test_t004_another_client_cannot_read_cancel_or_list_a_task` |
 
 ## How It Was Run
 
@@ -101,6 +102,16 @@ Each fact was observed on 2026-12-17 against the versions above, in the test nam
 - Stores and the run worker are in process memory; the signing key does not rotate.
 - The run started by a task uses the sender's token with the common part of the two contracts' tools; how a native agent's run gets its own token is still the open point of ADR 0012.
 - The gateway listened on loopback only; nothing was deployed.
+
+## Before Part B or Any Deployment With Registered Clients
+
+The security review of the trial build (pull request 177) asks for these before part B runs, or before any deployment holds registered clients:
+
+- A person's sign-in and consent at `/oauth/authorize` before a code is issued; until then, public clients of the code grant (no secret) are refused.
+- Detection of refresh-token reuse: a refresh token presented a second time revokes every token of its chain.
+- The requested `scope` checked against the scopes registered for the client.
+- The gateway records the chain of each task it sends and checks a returning task against its own record, instead of trusting the `ontaixChain` metadata the sender supplies.
+- Basic client authentication decoded with `unquote_plus` (RFC 6749 section 2.3.1 form encoding), not `unquote`.
 
 ## Part B: Microsoft Copilot Studio, Waiting for the Owner
 
