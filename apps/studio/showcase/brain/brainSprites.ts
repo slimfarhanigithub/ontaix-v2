@@ -3,8 +3,8 @@
  * a spark of light, and the sparks of a frame batched so thousands stay smooth. Each is painted
  * once per colour into a small canvas and copied from then on.
  */
-import { MIX_BLACK, MIX_WHITE, themedColour } from '../design/tokens';
-import { hex, mix } from '../canvas/colour';
+import { MIX_BLACK, MIX_WHITE, themedColour } from '../../src/design/tokens';
+import { hex, mix } from '../../src/canvas/colour';
 
 /** Pixel radius of the painted sphere each cell is a copy of, of a halo and of a spark. */
 export const SPRITE_R = 32;

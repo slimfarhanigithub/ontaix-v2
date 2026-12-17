@@ -1,13 +1,13 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
-import { applyLanguage } from '../i18n/language';
-import { DockRight } from '../shell/DockRight';
-import { DomainsCard } from '../shell/DomainsCard';
-import { useKeyboard } from '../shell/useKeyboard';
-import { Tools } from '../shell/Tools';
-import { store } from '../store/store';
+import { applyLanguage } from '../../src/i18n/language';
+import { DockRight } from '../../src/shell/DockRight';
+import { DomainsCard } from '../../src/shell/DomainsCard';
+import { useKeyboard } from '../../src/shell/useKeyboard';
+import { Tools } from '../../src/shell/Tools';
+import { store } from '../../src/store/store';
 import { finishBrain } from './brainDemo';
-import { BrainStatus } from './BrainControls';
+import { BrainButton, BrainStatus } from './BrainControls';
 
 function Keys() {
   useKeyboard();
@@ -18,7 +18,7 @@ function Studio() {
   return (
     <>
       <Keys />
-      <Tools />
+      <Tools extra={<BrainButton />} />
       <BrainStatus />
     </>
   );
@@ -85,7 +85,7 @@ describe('the demo brain controls', () => {
       fireEvent.keyDown(window, { key: 'Escape' });
     });
     expect(document.getElementById('brainStatus')).toBeNull();
-    expect(store.s.brain?.ending).not.toBeNull();
+    expect(store.s.overlay?.ending).not.toBeNull();
   });
 
   it('tells a screen reader once the brain has grown', () => {

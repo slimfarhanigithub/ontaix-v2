@@ -2,7 +2,7 @@ name: ci
 
 # Application checks, run only for the parts a change touches (GitHub Free minutes).
 #   Python packages (api, gateway, connectors): uv sync, ruff, pytest - when the package or contracts change
-#   Studio: pnpm install, vitest, vite build - when the Studio, tests or contracts change
+#   Studio: pnpm install, vitest, vite build (with its bundle guard), showcase build - when the Studio, tests or contracts change
 #   E2E: the Studio against the real API - on pull requests that touch the API, the Studio or tests/e2e
 #   Screens: screenshot regression against the reference, in 10 shards - on demand, through the
 #     `screens` pull request label or a manual run with `screens` set, and on every push to main
@@ -157,8 +157,11 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: test
         run: pnpm --filter studio test
+      # The product build fails if its bundle carries the showcase (demo brain) or the in-browser mock.
       - name: build
         run: pnpm --filter studio build
+      - name: showcase build
+        run: pnpm --filter studio build:showcase
 
   screens:
     name: apps/studio screenshots (${{ matrix.shard }}/10)

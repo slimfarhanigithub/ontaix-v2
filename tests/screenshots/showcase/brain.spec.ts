@@ -1,6 +1,8 @@
 /**
  * Screenshot regression of the demo brain built on a first model, same seed and fake clock as the
- * canvas scenes, compared with its stored baseline at 0.1 percent tolerance.
+ * canvas scenes, compared with its stored baseline at 0.1 percent tolerance. The scenes run against
+ * the showcase build (`apps/studio/vite.showcase.config.ts`, the `showcase` project of the
+ * config), since the product build carries no demo; their baselines are in `showcase/baselines/`.
  *
  * Scenes, each a moment of the demo's own plan: the new concepts mapped to the sources close up
  * (1.8 s after the first one buds); the brain growing, the sources over it connected to it (7 s
@@ -14,8 +16,8 @@
  *
  * `--update-snapshots` writes the baselines of the running platform.
  */
-import { test, type Page } from '../../apps/studio/test-support/playwright';
-import { advance, approveAll, expectScene, openStudio, teachFirstModel, type Viewport } from './harness';
+import { test, type Page } from '../../../apps/studio/test-support/playwright';
+import { advance, approveAll, expectScene, openStudio, teachFirstModel, type Viewport } from '../harness';
 
 const DESKTOP: Viewport = { width: 1440, height: 900 };
 const PHONE: Viewport = { width: 390, height: 844 };
@@ -66,7 +68,7 @@ async function startDemo(page: Page, phone: boolean): Promise<Plan> {
       cells: { born: number; story: { source: boolean } | null }[];
       rig: { runs: { at: number }[]; allAt: number; question: { answerAt: number }; proposal: { approveAt: number } };
     };
-    const d = (window as unknown as { __ontaix: { store: { s: { brain: Demo } } } }).__ontaix.store.s.brain;
+    const d = (window as unknown as { __ontaix: { store: { s: { overlay: { brain: Demo } } } } }).__ontaix.store.s.overlay.brain;
     const mapped = d.cells.slice(0, d.stories).filter((c) => !c.story?.source);
     const firstMapped = Math.min(...mapped.map((c) => c.born));
     return {

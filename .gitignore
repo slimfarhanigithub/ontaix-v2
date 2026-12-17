@@ -21,6 +21,7 @@ apps/api/tests/private/
 # Node / Python
 node_modules/
 dist/
+dist-showcase/
 *.tsbuildinfo
 __pycache__/
 .venv/

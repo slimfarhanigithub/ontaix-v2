@@ -1,5 +1,5 @@
-/** English source strings of the demo brain: its tool button and what a screen reader hears once it has grown. */
-export const demo = {
+/** English source strings of the showcase: the demo brain's tool button and what a screen reader hears once it has grown. */
+export const en = {
   'demo.button.label': 'Grow a demo brain',
   'demo.button.start': 'Grow a demo brain: a large example ontology drawn on the canvas, never saved',
   'demo.button.stop': 'Stop the demo brain (Esc)',

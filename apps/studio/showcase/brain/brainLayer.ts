@@ -29,13 +29,13 @@
  * the pull-back a faint ghost of every cell shows the brain the growth is filling. A grown brain
  * holds still, glowing.
  */
-import { FONT_SANS, MIX_BLACK, MIX_WHITE, themedColour } from '../design/tokens';
-import { clamp, ease, hex, mix } from '../canvas/colour';
-import { labelScale, roundRect } from '../canvas/labels';
-import { beginLayer, compositeLayer } from '../canvas/regions';
-import type { SceneState } from '../canvas/state';
-import { toWorld, type View } from '../canvas/view';
-import { brainAlpha, brainElapsed, brainFitZoom, brainFocus, bornBy, LINK_DRAW, linksBy, MIGRATE, migration, ZOOM_OUT, type BrainCell, type BrainDemo } from './brainDemo';
+import { FONT_SANS, MIX_BLACK, MIX_WHITE, themedColour } from '../../src/design/tokens';
+import { clamp, ease, hex, mix } from '../../src/canvas/colour';
+import { labelScale, roundRect } from '../../src/canvas/labels';
+import { beginLayer, compositeLayer } from '../../src/canvas/regions';
+import type { SceneState } from '../../src/canvas/state';
+import { toWorld, type View } from '../../src/canvas/view';
+import { brainAlpha, brainElapsed, brainFitZoom, brainFocus, bornBy, LINK_DRAW, linksBy, MIGRATE, migration, ZOOM_OUT, brainOf, type BrainCell, type BrainDemo } from './brainDemo';
 import { drawAgents, drawFiring, drawLinks, sendingOf } from './brainRigLayer';
 import { drawSphere, glowSprite } from './brainSprites';
 
@@ -371,7 +371,7 @@ const tintAlpha = (s: SceneState, v: View, d: BrainDemo, t: number): number => v
 
 /** The lobe tint, drawn in place of the company and domain regions while the demo is on. */
 export function drawBrainTint(s: SceneState, v: View, t: number): void {
-  const d = s.brain;
+  const d = brainOf(s);
   if (!d) return;
   const e = brainElapsed(d, t);
   const n = bornBy(d, e);
@@ -412,7 +412,7 @@ export function drawBrainTint(s: SceneState, v: View, t: number): void {
 
 /** The demo's relations, cells and names. */
 export function drawBrain(s: SceneState, v: View, t: number): void {
-  const d = s.brain;
+  const d = brainOf(s);
   if (!d) return;
   const { ctx, TH } = v;
   const e = brainElapsed(d, t);

@@ -23,11 +23,12 @@
  * from the sources and fires through one lobe after another, then through the whole brain, which
  * then twinkles; then the agents work on it. Cells of other companies fade out and stay set aside until Stop.
  */
-import { CELL, C, DOMAIN_TEMPLATES, REDUCED } from '../canvas/constants';
-import { clamp, ease } from '../canvas/colour';
-import type { SceneState } from '../canvas/state';
-import type { Company, Node } from '../canvas/types';
-import { panelW, type View } from '../canvas/view';
+import { CELL, C, DOMAIN_TEMPLATES, REDUCED } from '../../src/canvas/constants';
+import { clamp, ease } from '../../src/canvas/colour';
+import type { SceneOverlay } from '../../src/canvas/overlay';
+import type { SceneState } from '../../src/canvas/state';
+import type { Company, Node } from '../../src/canvas/types';
+import { panelW, type View } from '../../src/canvas/view';
 import { brainPoints, growthOrder, LOBE_CENTRES, lobesOf, neighboursOf, seeded, STEM_TOP, type BrainPoint } from './brainShape';
 import { BACK, FOCUS_IN, planRig, type BrainRig } from './brainRig';
 import { CORE_KEY, namesFor, SOURCE_KEY, SOURCES } from './brainVocabulary';
@@ -132,6 +133,18 @@ export interface BrainDemo {
   /** Where every real cell and company stood before the demo, to put them back. */
   saved: Map<Node, { x: number; y: number; pinned: boolean }>;
   savedCompanies: Map<Company, { x: number; y: number }>;
+}
+
+/** The scene overlay that plays a brain (`brainOverlay.ts`). */
+export interface BrainHolder extends SceneOverlay {
+  readonly brain: BrainDemo;
+}
+
+const holdsBrain = (o: SceneOverlay): o is BrainHolder => 'brain' in o;
+
+/** The brain on the scene; null while no brain is on. */
+export function brainOf(s: SceneState): BrainDemo | null {
+  return s.overlay && holdsBrain(s.overlay) ? s.overlay.brain : null;
 }
 
 /** Unit spacing of the brain's points: about 3,400 cells on a large screen, 1,800 on a phone. */
@@ -260,10 +273,10 @@ export function brainDomains(shown: BrainDomain[], held: Set<string>): BrainDoma
 /**
  * Plans the brain around the company and starts it at `t`: the company's concepts take places in
  * the lobes of their domains, every other real cell is set aside, the root heads for the top of
- * the brain stem and the demo is set on the scene. A demo already on is replaced.
+ * the brain stem; `startBrain` (`brainOverlay.ts`) sets it on the scene. A brain already on leaves first.
  */
-export function startBrain(s: SceneState, domains: BrainDomain[], t: number, o: BrainOptions = {}): BrainDemo {
-  if (s.brain) finishBrain(s);
+export function planBrain(s: SceneState, domains: BrainDomain[], t: number, o: BrainOptions = {}): BrainDemo {
+  if (brainOf(s)) finishBrain(s);
   const seed = o.seed ?? 7;
   const spacing = o.spacing ?? SPACING_LARGE;
   const pts = brainPoints(spacing, seed);
@@ -680,7 +693,6 @@ export function startBrain(s: SceneState, domains: BrainDomain[], t: number, o: 
   }
   for (const n of aside) n.tween = { fx: n.x, fy: n.y, tx: n.x, ty: n.y, start: t, pin: true };
   moveIntoBrain(demo);
-  s.brain = demo;
   s.userZoomed = false;
   return demo;
 }
@@ -882,7 +894,7 @@ export const migration = (d: BrainDemo, e: number): number => ease(clamp((e - d.
 
 /** Stop: the demo fades out and the real cells go back where they stood. */
 export function stopBrain(s: SceneState, t: number): void {
-  const d = s.brain;
+  const d = brainOf(s);
   if (!d || d.ending !== null) return;
   d.ending = t;
   for (const [c, at] of d.savedCompanies) {
@@ -898,10 +910,10 @@ export function stopBrain(s: SceneState, t: number): void {
 
 /** Takes the demo off the scene at once. */
 export function finishBrain(s: SceneState): void {
-  const d = s.brain;
+  const d = brainOf(s);
   if (!d) return;
   if (d.ending === null) stopBrain(s, d.start);
-  s.brain = null;
+  s.overlay = null;
 }
 
 /** Opacity of the whole demo: 1, then down to 0 over FADE_OUT once stopped. */
@@ -917,11 +929,11 @@ export const brainVeil = (d: BrainDemo, t: number): number => Math.min(clamp((t 
  * beside the changes panel.
  */
 export function brainStep(s: SceneState, v: View, t: number): void {
-  const d = s.brain;
+  const d = brainOf(s);
   if (!d) return;
   d.veil = brainVeil(d, t);
   if (d.ending !== null && t - d.ending >= FADE_OUT) {
-    s.brain = null;
+    s.overlay = null;
     return;
   }
   if (s.userZoomed || s.dragging || s.panning || d.ending !== null) return;

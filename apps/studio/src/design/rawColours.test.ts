@@ -1,6 +1,7 @@
 /**
- * Only src/design holds raw colours. Every other stylesheet, module and component styles through
- * the tokens, so one rebrand reaches everything. Files still carrying raw
+ * Only src/design holds raw colours. Every other stylesheet, module and component, those of the
+ * showcase (`../showcase`) included, styles through the tokens, so one rebrand reaches
+ * everything. Files still carrying raw
  * colours from before the design system are listed in RESTYLE_PENDING until their restyle lands;
  * a listed file that no longer holds any fails the build until its row is removed.
  */
@@ -8,6 +9,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 
 const SRC = resolve(__dirname, '..');
+const SHOWCASE = resolve(SRC, '../showcase');
 
 /** Files allowed to hold raw colours for now, relative to src, with the pull request that drains them. */
 const RESTYLE_PENDING: Record<string, string> = {};
@@ -27,7 +29,7 @@ function* walk(dir: string): Generator<string> {
   }
 }
 
-const files = [...walk(SRC)].map((f) => relative(SRC, f).split(sep).join('/')).filter((rel) => !skip(rel));
+const files = [...walk(SRC), ...walk(SHOWCASE)].map((f) => relative(SRC, f).split(sep).join('/')).filter((rel) => !skip(rel));
 
 describe('raw colours live in src/design only', () => {
   it.each(files.filter((rel) => !(rel in RESTYLE_PENDING)))('%s', (rel) => {

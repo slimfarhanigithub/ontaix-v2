@@ -57,14 +57,6 @@ import { singular } from '../nl/parser';
 import { random } from '../runtime/rng';
 import { now } from '../runtime/clock';
 import type { CustomDialog, DialogEntry, DialogSpec } from '../shell/Dialog';
-import {
-  brainDomains,
-  finishBrain,
-  SPACING_LARGE,
-  SPACING_SMALL,
-  startBrain,
-  stopBrain,
-} from '../demo/brainDemo';
 import { readSkipAnimation, writeSkipAnimation } from './skipAnimation';
 
 /**
@@ -1355,21 +1347,14 @@ class StudioStore {
 
   // ------------------------------------------------------------ keyboard escape
 
-  // ------------------------------------------------------------ demo brain
+  // ------------------------------------------------------------ scene overlay
 
   /**
-   * Plays the demo brain from the company `startBrain` picks: drawn only, never sent to the API. The shown
-   * domains take the first lobes and the story grows the first three of them; a phone or a touch
-   * screen grows a smaller brain and a shorter story.
+   * Clears focus, the boxes, the drawer, lineage and the selection, then lets `begin` put a scene
+   * overlay on the canvas (`canvas/overlay.ts`).
    */
-  startBrain(): void {
+  playOverlay(begin: (s: SceneState) => void): void {
     const s = this.s;
-    const shownKeys = new Set(s.DOMAINS.filter((d) => !d.hidden).map((d) => d.key));
-    const shown = this.ui.domains
-      .filter((d) => shownKeys.has(d.key) || !s.DOMAINS.some((x) => x.key === d.key))
-      .map((d) => ({ key: d.key, name: d.name, color: d.color }));
-    const held = new Set([...this.ui.domains.map((d) => d.key), ...s.DOMAINS.map((d) => d.key)]);
-    const small = typeof matchMedia === 'function' && matchMedia('(max-width:900px), (pointer:coarse)').matches;
     s.cellFocus = null;
     focusOnDomain(s, null);
     this.closeNewBox();
@@ -1377,22 +1362,23 @@ class StudioStore {
     this.closeDrawer();
     this.hideLineage();
     this.clearSelection();
-    startBrain(s, brainDomains(shown, held), now(), { spacing: small ? SPACING_SMALL : SPACING_LARGE, small, instant: s.SKIP });
+    begin(s);
     this.bump();
   }
 
-  /** Stops the demo: it fades out and the real model goes back where it stood. */
-  stopBrain(): void {
-    if (!this.s.brain) return;
-    if (this.s.SKIP) finishBrain(this.s);
-    else stopBrain(this.s, now());
+  /** Stops the scene overlay: it fades out, or leaves at once with Skip animation on, and the real model goes back where it stood. */
+  stopOverlay(): void {
+    const o = this.s.overlay;
+    if (!o) return;
+    if (this.s.SKIP) o.finish(this.s);
+    else o.stop(this.s, now());
     this.bump();
   }
 
-  /** Escape on the canvas: the demo brain stops; zoom, focus, selection, boxes, drawer and lineage all release. */
+  /** Escape on the canvas: a scene overlay stops; zoom, focus, selection, boxes, drawer and lineage all release. */
   escape(): void {
     const s = this.s;
-    if (s.brain && s.brain.ending === null) this.stopBrain();
+    if (s.overlay && s.overlay.ending === null) this.stopOverlay();
     s.userZoomed = false;
     s.cellFocus = null;
     focusOnDomain(s, null);

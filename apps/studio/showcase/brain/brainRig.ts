@@ -20,7 +20,7 @@
  * turns solid. Then the camera pulls back and more agents work on the brain at the same time, two
  * of them meeting on a shared concept where one hands over to the other.
  */
-import type { Node } from '../canvas/types';
+import type { Node } from '../../src/canvas/types';
 import type { BrainCell, BrainLink } from './brainDemo';
 import { CORE_KEY } from './brainVocabulary';
 

@@ -18,10 +18,10 @@
  * twinkles: the cells light and fade in the same order, the concepts light up in turn; with Skip
  * animation the brain stands still and every agent stands with its route drawn.
  */
-import { FONT_SANS, LIGHT_FALLBACK, themedColour, token } from '../design/tokens';
-import { clamp, ease, hex } from '../canvas/colour';
-import { roundRect } from '../canvas/labels';
-import type { CanvasTheme } from '../canvas/themes';
+import { FONT_SANS, LIGHT_FALLBACK, themedColour, token } from '../../src/design/tokens';
+import { clamp, ease, hex } from '../../src/canvas/colour';
+import { roundRect } from '../../src/canvas/labels';
+import type { CanvasTheme } from '../../src/canvas/themes';
 import { LINK_DRAW, type BrainDemo } from './brainDemo';
 import { AGENT_IN, CASCADE_HOP, DOWN, FIRE_HOP, HOP, HOP_TRAVEL, PROPOSE_DRAW, RETURN, type BrainRig, type BrainRoute, type RouteStop } from './brainRig';
 import { drawGlow, drawSphere, Pulses } from './brainSprites';
