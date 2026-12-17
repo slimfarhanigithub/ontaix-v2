@@ -10,7 +10,11 @@
 #   contracts  Parquet and CSV files in the volume refdata-files, under /refdata/contracts
 # The product reads each source with the account ontaix_reader, which can only read.
 
-name: ontaix
+# One project per worktree: parallel worktrees on one machine must not share containers or
+# volumes, or one track's `up`, `down` or load stops and reloads another's engines. The name comes
+# from ONTAIX_COMPOSE_PROJECT in .env and has no default, so no worktree can fall back on a name
+# another one uses.
+name: ${ONTAIX_COMPOSE_PROJECT:?set ONTAIX_COMPOSE_PROJECT in deploy/compose/.env - one name per worktree, e.g. ontaix-backend-data--t-002}
 
 services:
   refdata-pg:
