@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontaix.local/schemas/reference-data/truth-1.0.json",
+  "title": "Truth file of the reference data",
+  "description": "What every test must find in the reference data (test plan section 3). Every figure is computed by the generator from the data it wrote. Items, connections, groups and apps are expectations for tests to create through the product: nothing is seeded into the product.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "generator", "data_sources", "reference_model", "defects", "rules", "metrics", "states",
+    "state_changes", "processes", "patterns", "noise", "query_history", "row_level_security",
+    "restricted_properties", "records", "gaps", "schema_changes", "workspaces", "items", "connections",
+    "groups", "apps", "planned"
+  ],
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0},
+    "decimalText": {"type": "string", "pattern": "^-?[0-9]+(\\.[0-9]+)?$"},
+    "rateText": {"type": ["string", "null"], "pattern": "^-?[0-9]+\\.[0-9]$"},
+    "month": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$"},
+    "ruleCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluated", "matches", "no_match", "not_evaluated"],
+      "properties": {
+        "evaluated": {"$ref": "#/$defs/count"},
+        "matches": {"$ref": "#/$defs/count"},
+        "no_match": {"$ref": "#/$defs/count"},
+        "not_evaluated": {"$ref": "#/$defs/count"}
+      }
+    },
+    "ruleCountsBy": {"type": "object", "additionalProperties": {"$ref": "#/$defs/ruleCounts"}},
+    "stateCount": {
+      "type": "object",
+      "required": ["state", "value", "records"],
+      "properties": {"state": {"type": "string"}, "value": {"type": "string"}, "records": {"$ref": "#/$defs/count"}}
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "seed", "as_of", "first_day", "data_sha256"],
+      "properties": {
+        "version": {"type": "string"},
+        "seed": {"type": "integer"},
+        "as_of": {"type": "string"},
+        "first_day": {"type": "string", "format": "date"},
+        "data_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "data_sources": {
+      "type": "array",
+      "items": {"type": "object", "required": ["name", "rows"], "properties": {"name": {"enum": ["erp", "fin", "wms", "contracts", "tpch", "company_total"]}}}
+    },
+    "reference_model": {
+      "type": "object",
+      "required": ["ontologies", "concepts", "relationships", "reuse", "gap_concepts"],
+      "properties": {
+        "ontologies": {"type": "array", "minItems": 2, "maxItems": 2},
+        "concepts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["concept", "ontology", "domain_product", "source", "table", "key", "rows", "key_unique", "properties"],
+            "properties": {
+              "domain_product": {"enum": ["Supply chain", "Logistics", "Quality", "Finance"]},
+              "rows": {"$ref": "#/$defs/count"},
+              "key_unique": {"type": "boolean"}
+            }
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {"type": "object", "required": ["relationship", "ontology", "from", "to", "column", "refers_to", "rows", "unmatched", "types_differ"]}
+        }
+      }
+    },
+    "defects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["missing_promised_dates", "duplicate_suppliers", "orphan_invoice_lines", "stale_table", "non_unique_key", "mismatched_join_types"],
+      "properties": {
+        "missing_promised_dates": {"type": "object", "required": ["table", "column", "rows", "missing", "missing_rate"]},
+        "duplicate_suppliers": {"type": "object", "required": ["table", "detected_by", "groups", "rows_in_groups", "extra_rows", "list"]},
+        "orphan_invoice_lines": {"type": "object", "required": ["table", "refers_to", "orphan_lines", "missing_invoices"]},
+        "stale_table": {"type": "object", "required": ["table", "column", "last_change", "days_before_as_of"]},
+        "non_unique_key": {"type": "object", "required": ["table", "column", "duplicated_values", "rows_with_duplicated_values"]},
+        "mismatched_join_types": {"type": "object", "required": ["join", "left_type", "right_type", "rows", "matching_after_cast"]}
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "domain_product", "concept", "severity", "definition", "not_evaluated_when", "uses", "as_of", "not_evaluated_by_reason", "by_month", "by_plant", "november_by_plant", "query"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^R[0-9]{2}$"},
+          "as_of": {"$ref": "#/$defs/ruleCounts"},
+          "by_month": {"$ref": "#/$defs/ruleCountsBy"},
+          "by_plant": {"$ref": "#/$defs/ruleCountsBy"},
+          "november_by_plant": {"$ref": "#/$defs/ruleCountsBy"},
+          "not_evaluated_by_reason": {"type": "object", "additionalProperties": {"$ref": "#/$defs/count"}}
+        }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "domain_product", "kind", "unit", "definition", "excludes", "uses", "query", "values"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^M[0-9]{2}$"},
+          "kind": {"enum": ["rate", "sum", "count", "average"]},
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["month", "plant", "numerator", "denominator", "records", "excluded", "value"],
+              "properties": {
+                "month": {"$ref": "#/$defs/month"},
+                "plant": {"type": ["string", "null"]},
+                "numerator": {"$ref": "#/$defs/decimalText"},
+                "denominator": {"$ref": "#/$defs/decimalText"},
+                "records": {"$ref": "#/$defs/count"},
+                "excluded": {"$ref": "#/$defs/count"},
+                "value": {"type": ["string", "null"]}
+              }
+            }
+          }
+        }
+      }
+    },
+    "states": {
+      "type": "object",
+      "required": ["purchase_order", "inbound_delivery"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["concept", "source_property", "states", "values_without_state"],
+        "properties": {"states": {"type": "array", "items": {"$ref": "#/$defs/stateCount"}}}
+      }
+    },
+    "state_changes": {"type": "object", "required": ["file", "sequence", "statements", "purchase_order_states_after", "inbound_delivery_states_after"]},
+    "processes": {"type": "object", "required": ["purchase_to_delivery", "invoice_to_payment"]},
+    "patterns": {"type": "object", "required": ["late_when_never_confirmed", "second_approval_after_sending"]},
+    "noise": {"type": "object", "required": ["weekday_late_rate"]},
+    "query_history": {"type": "object", "required": ["source", "definitions"], "properties": {"definitions": {"type": "array", "minItems": 2, "maxItems": 2}}},
+    "row_level_security": {"type": "object", "required": ["filter", "people"]},
+    "restricted_properties": {"type": "array", "minItems": 3},
+    "records": {"type": "object", "required": ["suppliers", "purchase_orders"], "properties": {"suppliers": {"type": "array", "minItems": 3, "maxItems": 3}, "purchase_orders": {"type": "array", "minItems": 2, "maxItems": 2}}},
+    "gaps": {"type": "array", "items": {"type": "object", "required": ["concept", "tables_found"], "properties": {"tables_found": {"type": "array", "maxItems": 0}}}},
+    "schema_changes": {"type": "object", "required": ["file", "changes"], "properties": {"changes": {"type": "array", "minItems": 3}}},
+    "workspaces": {"type": "array", "minItems": 3, "items": {"type": "object", "required": ["name", "folders"]}},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "name", "workspace", "folder"],
+        "properties": {"type": {"enum": ["data_source", "dataflow", "dataset", "knowledge", "ontology", "process", "agent", "action", "app"]}}
+      }
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "status"],
+        "properties": {"status": {"enum": ["approved", "requested", "refused", "removed"]}},
+        "if": {"properties": {"status": {"enum": ["requested", "refused", "removed"]}}},
+        "then": {"required": ["must_not_give"]}
+      }
+    },
+    "groups": {"type": "array"},
+    "apps": {"type": "array", "minItems": 4, "items": {"type": "object", "required": ["name", "workspace", "audience", "ontologies"]}},
+    "planned": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status", "wave", "kind", "spec"],
+        "properties": {"status": {"enum": ["planned", "built"]}, "wave": {"pattern": "^W[0-9]$"}}
+      }
+    }
+  }
+}
