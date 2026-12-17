@@ -54,12 +54,12 @@ Deny by default: every refusal carries a machine-readable reason (FR-GTW-03). Co
 
 Every table carries `tenant_id` under row-level security in PostgreSQL, with least-privilege database roles (carried, v1 ADR 0017). Trino keeps each organization on its own catalogs.
 
+### Where the Permission Function Lives
+
+The permission function is one pure function in `packages/policy`. Given who asks, the permission and the scope, and the grants of the caller — roles on scopes, approved connections, published apps, restricted properties, row filters — it answers allowed or refused, with a machine-readable reason. It reads no database and calls no network. `apps/api`, `apps/gateway` and `apps/dataplane` import it, so the same answer is given whether the access ends in the data plane (a query) or not (an approval, the edit of an item). The `identity` and `workspaces` modules of the API load the grants; the gateway and the data plane receive them from the API with the caller's token. No module decides access with code of its own; architecture section 4 says the same.
+
 ## Consequences
 
 - Ask in an app, exports, personal agents and the gateway get the same answer for the same caller (FR-GTW-06).
 - The gate suite "Policy engine" (hostile SQL, multiple statements, unknown columns, scope escapes) runs against this package.
 - Every caller has to resolve its release and its scope before it reaches the data plane.
-
-## Open Points
-
-- Architecture section 3 puts permissions in `packages/policy`, embedded in the data plane; architecture section 11 speaks of "one permission function used by every module" of the API, which also decides access that never reaches the data plane (approvals, item editing). The kit does not say whether that function lives in `packages/policy` and is shared by `apps/api` and `apps/gateway`, or in the `identity` module of the API.

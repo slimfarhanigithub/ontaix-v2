@@ -175,12 +175,13 @@ Each of these was rejected by the owner while v1 was built. They stay in V2.
 One shell for everyone (FR-WSP-25, decision D-156). There is no switch between interfaces.
 
 - **Header**: the product name, Ontaix — its tagline appears only on the sign-in pages; a search
-  field that opens the command menu (Ctrl or Cmd + K); Help (wave 4), a menu: Help for this page,
-  which opens its article in a new tab; Contact support; About Ontaix; the person's menu, shown by
-  their initials: their name and roles, Profile (password, two-step verification, notifications),
-  Switch organization for an account in several, and Sign out. Where the person is — workspace and
-  item, or app — is shown by the breadcrumb of the page header, not by a selector in the header. No
-  role, environment or version is written in the header.
+  field that opens the command menu (Ctrl or Cmd + K); Help (wave 7, US-148), a menu: Help for
+  this page, which opens its article in a new tab; Contact support; About Ontaix; the person's
+  menu, shown by their initials: their name and roles, Profile (password, two-step
+  verification, notifications), Switch organization for an account in several, and Sign out.
+  Where the person is — workspace and item, or app — is shown by the breadcrumb of the page
+  header, not by a selector in the header. No role, environment or version is written in the
+  header.
 - **Rail**: the areas the person may open, each an icon with its name under it, in this order:
   Home, Inbox (with its count), Workspaces, Catalog, Apps, Monitor, Governance; Admin portal stands
   at the bottom. An area the person may not open is absent. The rail never folds.

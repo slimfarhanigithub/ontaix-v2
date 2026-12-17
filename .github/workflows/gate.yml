@@ -1,0 +1,166 @@
+name: gate
+
+# The gate of a wave (test plan section 7): the nightly set, plus the suites the gate list needs.
+# Manual runs only, on a commit of main: the commit the gate report is about. The verdict job fails
+# when the commit is not on main, when the nightly set fails, when the trace has a gap for the wave
+# (tools/trace.py --gate), or when a suite the wave needs failed or does not exist yet; the summary
+# lists every suite with its result, so the gate report quotes this run line by line.
+#
+# The trace runs on the JUnit results of this run's nightly set. Every other suite is a folder
+# tests/<suite>/ with an entry script run.sh. The suites each wave needs:
+#   W0      upgrade, reference-data (delivery plan, gate W0)
+#   W1-W8   restore, upgrade, usability; and proofs, evals, authorization and resilience, which the
+#           nightly set runs and must find
+#   W3-W7   and performance
+#   W4-W8   and agentic-threats
+# The open defects are reviewed by people for the gate report; no job stands in for that review.
+
+on:
+  workflow_dispatch:
+    inputs:
+      wave:
+        description: The wave whose gate this run checks
+        type: choice
+        options: [W0, W1, W2, W3, W4, W5, W6, W7, W8]
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  nightly:
+    uses: ./.github/workflows/nightly.yml
+    with:
+      required_suites: ${{ inputs.wave != 'W0' && 'proofs evals authorization resilience' || '' }}
+    permissions:
+      contents: read
+      actions: read
+
+  suites:
+    name: gate suites (${{ inputs.wave }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    outputs:
+      required: ${{ steps.run.outputs.required }}
+      missing: ${{ steps.run.outputs.missing }}
+      failed: ${{ steps.run.outputs.failed }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - id: run
+        env:
+          WAVE: ${{ inputs.wave }}
+        run: |
+          set -uo pipefail
+          n="${WAVE#W}"
+          if [ "$n" = "0" ]; then
+            required="upgrade reference-data"
+          else
+            required="restore upgrade usability"
+            [ "$n" -ge 3 ] && [ "$n" -le 7 ] && required="$required performance"
+            [ "$n" -ge 4 ] && required="$required agentic-threats"
+          fi
+          missing=""; failed=""
+          {
+            echo "## Gate $WAVE: suites"
+            echo
+            echo "| Suite | Result |"
+            echo "|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for suite in $required; do
+            entry="tests/$suite/run.sh"
+            if [ ! -f "$entry" ]; then
+              missing="$missing $suite"
+              echo "| $suite | missing: no $entry, nothing ran |" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            echo "::group::$suite"
+            if bash "$entry"; then result="passed"; else result="failed"; failed="$failed $suite"; fi
+            echo "::endgroup::"
+            echo "| $suite | $result |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          {
+            echo "required=${required}"
+            echo "missing=${missing# }"
+            echo "failed=${failed# }"
+          } >> "$GITHUB_OUTPUT"
+
+  trace:
+    # The gate form of the trace: it fails when an acceptance criterion or a requirement of W0 to
+    # the wave has no passing test in the JUnit results of this run.
+    name: trace (${{ inputs.wave }})
+    needs: nightly
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - name: download junit
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: junit-*
+          path: junit
+      - name: trace --gate
+        env:
+          WAVE: ${{ inputs.wave }}
+        run: |
+          set -o pipefail
+          code=0
+          python3 tools/trace.py --gate "$WAVE" --results junit --out trace || code=$?
+          [ -f trace/summary.md ] && cat trace/summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+      - name: upload trace
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gate-trace
+          path: trace/
+          retention-days: 90
+
+  verdict:
+    needs: [nightly, suites, trace]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          WAVE: ${{ inputs.wave }}
+          NIGHTLY: ${{ needs.nightly.result }}
+          SUITES: ${{ needs.suites.result }}
+          TRACE: ${{ needs.trace.result }}
+          MISSING: ${{ needs.suites.outputs.missing }}
+          FAILED: ${{ needs.suites.outputs.failed }}
+        run: |
+          problems=""
+          # "identical" or "behind": the commit is main's head or one of its ancestors.
+          status=$(gh api "repos/$REPO/compare/main...$GITHUB_SHA" --jq .status 2>/dev/null || echo unknown)
+          case "$status" in
+            identical|behind) on_main="yes" ;;
+            *) on_main="no"; problems="$problems; $GITHUB_SHA is not on main ($status)" ;;
+          esac
+          [ "$TRACE" = "success" ] || problems="$problems; trace: $TRACE"
+          [ "$NIGHTLY" = "success" ] || problems="$problems; nightly set: $NIGHTLY"
+          [ "$SUITES" = "success" ] || problems="$problems; gate suites job: $SUITES"
+          [ -z "$MISSING" ] || problems="$problems; missing suites: $MISSING"
+          [ -z "$FAILED" ] || problems="$problems; failed suites: $FAILED"
+          {
+            echo "## Gate $WAVE: verdict"
+            echo
+            if [ -z "$problems" ]; then
+              echo "Passed: the nightly set, the trace and every suite the gate needs passed on $GITHUB_SHA, a commit of main."
+            else
+              echo "Not passed on $GITHUB_SHA (on main: $on_main): ${problems#; }."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$problems" ]; then
+            echo "::error::gate $WAVE not passed: ${problems#; }"
+            exit 1
+          fi

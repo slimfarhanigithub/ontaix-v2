@@ -67,7 +67,7 @@ Documents: txt, md, html, docx, pdf, scanned pdf (OCR when `candidates.yaml` nam
 
 ## Candidates And Residency
 
-`candidates.yaml` lists the deployments that exist, with the efforts each accepts and prices: `gpt-6-sol` (`azure_foundry`, EU DataZoneStandard in France Central, on `ONTAIX_FOUNDRY_ENDPOINT`) and `claude-sonnet-5`, `claude-sonnet-5-5` and `claude-fable-5-1` (`anthropic_foundry`, GlobalStandard in Sweden Central, on the resource named in the file). The harness calls them through the API's own clients, `FoundryLlmClient` and `AnthropicFoundryLlmClient`. A candidate without a price is refused, so the budget cap always holds; assumed prices are marked in the file. Claude is `residency: global`: cases from `tests/private/` never reach a global model unless `--allow-global-for-private` is passed.
+`candidates.yaml` lists the deployments that exist, with the efforts each accepts and prices: `gpt-6-sol` (`azure_foundry`, EU DataZoneStandard in France Central, on `ONTAIX_FOUNDRY_ENDPOINT`) and `claude-sonnet-5`, `claude-sonnet-5-5` and `claude-fable-5-1` (`anthropic_foundry`, GlobalStandard in Sweden Central, on the resource named in the file). The harness calls them through the API's own clients, `FoundryLlmClient` and `AnthropicFoundryLlmClient`. A candidate without a price is refused, so the budget cap always holds; the file names the source and date of each price. Claude is `residency: global`: cases from `tests/private/` never reach a global model unless `--allow-global-for-private` is passed.
 
 ## Speech Comprehension
 

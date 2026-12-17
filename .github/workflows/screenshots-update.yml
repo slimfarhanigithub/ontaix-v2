@@ -1,0 +1,106 @@
+name: screenshots-update
+
+# Regenerates the Linux baselines of the screenshot suite for one branch, on demand. It runs both
+# projects of tests/screenshots/playwright.config.ts (studio and showcase) in the same four shards
+# as the suite, with --update-snapshots=changed, and uploads only the *-linux.png files that the
+# run created or changed, at their repository paths, as the artifact baselines-linux-<shard>.
+# It never commits and cannot: its token can only read. A person reviews the images; the
+# orchestrator commits them to the branch.
+# Every action is pinned to a commit; the comment names the release it is.
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch whose Linux baselines are regenerated
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-update-${{ inputs.branch }}
+  cancel-in-progress: true
+
+jobs:
+  update:
+    name: baselines (${{ matrix.shard }}/4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: branch name
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          [[ "$BRANCH" =~ ^[A-Za-z0-9._/-]{1,200}$ && "$BRANCH" != *..* ]] \
+            || { echo "::error::branch must be a branch name (letters, digits, . _ / -)"; exit 1; }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.branch }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: pnpm install
+        run: pnpm install --frozen-lockfile
+      - name: playwright chromium
+        working-directory: apps/studio
+        run: pnpm exec playwright install --with-deps chromium
+      - name: test:screens --update-snapshots=changed
+        id: run
+        working-directory: apps/studio
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          # A scene that fails for another reason than its picture still fails the run; the images
+          # written so far are collected all the same, and the failure is named in the summary.
+          code=0
+          pnpm exec playwright test -c ../../tests/screenshots/playwright.config.ts \
+            --shard="$SHARD/4" --update-snapshots=changed || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: collect the created or changed Linux baselines
+        id: collect
+        if: ${{ !cancelled() }}
+        env:
+          SHARD: ${{ matrix.shard }}
+          BRANCH: ${{ inputs.branch }}
+          CODE: ${{ steps.run.outputs.code }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/baselines"
+          count=0
+          while IFS= read -r -d '' f; do
+            [ -f "$f" ] || continue
+            mkdir -p "$RUNNER_TEMP/baselines/$(dirname "$f")"
+            cp "$f" "$RUNNER_TEMP/baselines/$f"
+            echo "- \`$f\`" >> "$RUNNER_TEMP/list.md"
+            count=$((count + 1))
+          done < <(git ls-files -z --modified --others --exclude-standard -- 'tests/screenshots/*-linux.png')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Linux baselines of $BRANCH, shard $SHARD/4"
+            echo
+            echo "$count created or changed; the suite ended with code ${CODE:-unknown}."
+            [ -f "$RUNNER_TEMP/list.md" ] && { echo; cat "$RUNNER_TEMP/list.md"; }
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: upload
+        if: ${{ !cancelled() && steps.collect.outputs.count != '0' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: baselines-linux-${{ matrix.shard }}
+          path: ${{ runner.temp }}/baselines/
+          retention-days: 7
+          if-no-files-found: error
+      - name: suite result
+        if: ${{ !cancelled() }}
+        env:
+          CODE: ${{ steps.run.outputs.code }}
+        run: |
+          [ "${CODE:-1}" = "0" ] || { echo "::error::the screenshot suite ended with code ${CODE:-unknown}; see the log above"; exit 1; }
