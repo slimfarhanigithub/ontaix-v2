@@ -1,9 +1,16 @@
 name: infra
 
-# Terraform for infra/terraform/azure.
-#   pull_request → fmt, validate, plan
-#   push to main  → plan and apply in the azure-dev environment
-# Authentication is GitHub OIDC federation only; there is no client-secret path.
+# Terraform for infra/terraform/azure (Ontaix V2's own resource groups, rg-ontaix-v2-*).
+#   pull_request      → fmt and validate, without Azure: a pull request never receives an Azure token
+#   push to main      → plan and apply in the azure-dev environment, when the identity is configured
+#   workflow_dispatch → the same apply on main, and the job "oidc subject", which prints the OIDC
+#                       subject of a job of the azure-dev environment (never the token); the owner
+#                       gives it to infra/scripts/bootstrap-azure.sh as OIDC_SUBJECT
+# Authentication is GitHub OIDC federation only; there is no client-secret path. The CI identity
+# trusts one subject, the azure-dev environment on refs/heads/main. Until the owner has run the
+# bootstrap scripts, the secrets AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID are
+# absent: the Azure job is skipped, not failed, and the run's summary says so.
+# Every action is pinned to a commit; the comment names the release it is.
 
 on:
   pull_request:
@@ -18,60 +25,129 @@ permissions: {}
 env:
   TF_DIR: infra/terraform/azure
   TERRAFORM_VERSION: "1.15.5"
-  ARM_USE_OIDC: "true"
-  ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-  ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-  ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-  TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
 jobs:
-  plan:
-    if: github.event_name == 'pull_request'
+  azure:
+    name: azure identity configured
+    # Only main holds the Azure trust: a manual run on another branch skips instead of failing.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          HAS_CLIENT: ${{ secrets.AZURE_CLIENT_ID != '' }}
+          HAS_TENANT: ${{ secrets.AZURE_TENANT_ID != '' }}
+          HAS_SUBSCRIPTION: ${{ secrets.AZURE_SUBSCRIPTION_ID != '' }}
+          STATE_RG: ${{ vars.TF_STATE_RESOURCE_GROUP }}
+          STATE_ACCOUNT: ${{ vars.TF_STATE_STORAGE_ACCOUNT }}
+          STATE_CONTAINER: ${{ vars.TF_STATE_CONTAINER }}
+          CI_PRINCIPAL: ${{ vars.AZURE_CI_PRINCIPAL_ID }}
+        run: |
+          missing=""
+          [ "$HAS_CLIENT" = "true" ] || missing="$missing secret:AZURE_CLIENT_ID"
+          [ "$HAS_TENANT" = "true" ] || missing="$missing secret:AZURE_TENANT_ID"
+          [ "$HAS_SUBSCRIPTION" = "true" ] || missing="$missing secret:AZURE_SUBSCRIPTION_ID"
+          [ -n "$STATE_RG" ] || missing="$missing variable:TF_STATE_RESOURCE_GROUP"
+          [ -n "$STATE_ACCOUNT" ] || missing="$missing variable:TF_STATE_STORAGE_ACCOUNT"
+          [ -n "$STATE_CONTAINER" ] || missing="$missing variable:TF_STATE_CONTAINER"
+          [ -n "$CI_PRINCIPAL" ] || missing="$missing variable:AZURE_CI_PRINCIPAL_ID"
+          if [ -z "$missing" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Azure identity configured: apply runs."
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Azure is not configured; apply is skipped. Missing:$missing"
+            {
+              echo "## Azure job skipped"
+              echo
+              echo "No Terraform plan or apply ran: the CI identity of Ontaix V2 is not configured on this repository."
+              echo
+              echo "Missing:$missing"
+              echo
+              echo "The owner sets it up once with \`infra/scripts/bootstrap-github.sh\` and \`infra/scripts/bootstrap-azure.sh\` (steps in \`infra/scripts/README.md\`)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  oidc-subject:
+    # Requests an OIDC token for Azure's audience and prints only its subject, issuer and audience
+    # claims; the token itself is never stored or printed. No Azure sign-in happens.
+    name: oidc subject
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: azure-dev
     permissions:
-      contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - name: subject of this job's token
+        run: |
+          set -euo pipefail
+          curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" | python3 -c '
+          import base64, json, os, sys
+          payload = json.load(sys.stdin)["value"].split(".")[1]
+          claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+          lines = [key + ": " + str(claims[key]) for key in ("sub", "iss", "aud")]
+          print("\n".join(lines))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## OIDC subject of the azure-dev environment\n\n```\n" + "\n".join(lines) + "\n```\n")
+          '
+
+  static:
+    # fmt and validate need no Azure access: they run on every pull request that touches Terraform.
+    if: github.event_name == 'pull_request'
+    name: terraform fmt and validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
-      - uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
           terraform_wrapper: false
-      - name: fmt, init, validate, plan
+      - name: fmt, init without backend, validate
         working-directory: ${{ env.TF_DIR }}
         run: |
           terraform fmt -check -recursive
-          terraform init -input=false \
-            -backend-config="resource_group_name=${{ vars.TF_STATE_RESOURCE_GROUP }}" \
-            -backend-config="storage_account_name=${{ vars.TF_STATE_STORAGE_ACCOUNT }}" \
-            -backend-config="container_name=${{ vars.TF_STATE_CONTAINER }}" \
-            -backend-config="key=azure-dev.tfstate"
+          terraform init -input=false -backend=false
           terraform validate
-          terraform plan -input=false -var-file=env/dev.tfvars -lock=false
 
   apply:
-    if: github.event_name != 'pull_request'
+    needs: azure
+    if: github.event_name != 'pull_request' && needs.azure.outputs.ready == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     environment: azure-dev
     concurrency: { group: infra-azure-dev, cancel-in-progress: false }
     permissions:
       contents: read
       id-token: write
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_ci_principal_id: ${{ vars.AZURE_CI_PRINCIPAL_ID }}
+      STATE_RG: ${{ vars.TF_STATE_RESOURCE_GROUP }}
+      STATE_ACCOUNT: ${{ vars.TF_STATE_STORAGE_ACCOUNT }}
+      STATE_CONTAINER: ${{ vars.TF_STATE_CONTAINER }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
-      - uses: azure/login@v2
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2.3.1
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
           terraform_wrapper: false
@@ -79,9 +155,9 @@ jobs:
         working-directory: ${{ env.TF_DIR }}
         run: |
           terraform init -input=false \
-            -backend-config="resource_group_name=${{ vars.TF_STATE_RESOURCE_GROUP }}" \
-            -backend-config="storage_account_name=${{ vars.TF_STATE_STORAGE_ACCOUNT }}" \
-            -backend-config="container_name=${{ vars.TF_STATE_CONTAINER }}" \
+            -backend-config="resource_group_name=$STATE_RG" \
+            -backend-config="storage_account_name=$STATE_ACCOUNT" \
+            -backend-config="container_name=$STATE_CONTAINER" \
             -backend-config="key=azure-dev.tfstate"
           terraform plan -input=false -var-file=env/dev.tfvars -out=tfplan
           terraform apply -input=false tfplan

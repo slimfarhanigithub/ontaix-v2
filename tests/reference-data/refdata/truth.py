@@ -360,11 +360,16 @@ def _metric(con, metric: dict) -> dict:
     ex = {(m, p): n for m, p, n in excluded}
     values = []
     by_month: dict = {}
+    without_plant: dict = {}
     for month, plant, num, den, records in data:
         b = by_month.setdefault(month, [Decimal(0), Decimal(0), 0])
         b[0] += Decimal(str(num))
         b[1] += Decimal(str(den))
         b[2] += records
+        if plant is None:
+            # Counted in the month total; the breakdown by plant cannot hold it.
+            without_plant[month] = without_plant.get(month, 0) + records
+            continue
         values.append(
             {
                 "month": month,
@@ -376,6 +381,22 @@ def _metric(con, metric: dict) -> dict:
                 "value": _metric_value(metric["kind"], num, den),
             }
         )
+    # A plant whose records of the month are all excluded still shows its excluded count.
+    present = {(v["month"], v["plant"]) for v in values}
+    for (month, plant), n in ex.items():
+        if plant is not None and (month, plant) not in present:
+            values.append(
+                {
+                    "month": month,
+                    "plant": plant,
+                    "numerator": "0",
+                    "denominator": "0",
+                    "records": 0,
+                    "excluded": n,
+                    "value": None,
+                }
+            )
+            by_month.setdefault(month, [Decimal(0), Decimal(0), 0])
     ex_month: dict = {}
     for (m, _), n in ex.items():
         ex_month[m] = ex_month.get(m, 0) + n
@@ -388,6 +409,7 @@ def _metric(con, metric: dict) -> dict:
                 "denominator": str(den),
                 "records": records,
                 "excluded": ex_month.get(month, 0),
+                "without_plant": without_plant.get(month, 0),
                 "value": _metric_value(metric["kind"], num, den),
             }
         )

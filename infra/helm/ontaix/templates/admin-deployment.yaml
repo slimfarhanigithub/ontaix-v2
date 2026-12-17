@@ -36,7 +36,7 @@ spec:
         {{- toYaml .Values.api.podSecurityContext | nindent 8 }}
       initContainers:
         - name: fetch-secrets
-          image: {{ include "ontaix.image" (dict "root" . "image" .Values.api.image) }}
+          image: {{ include "ontaix.image" (dict "root" . "image" .Values.api.image) | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command: ["python", "/scripts/fetch_secrets.py"]
           env:
@@ -56,7 +56,7 @@ spec:
               mountPath: /tmp
       containers:
         - name: admin
-          image: {{ include "ontaix.image" (dict "root" . "image" .Values.api.image) }}
+          image: {{ include "ontaix.image" (dict "root" . "image" .Values.api.image) | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command: ["sleep", "infinity"]
           envFrom:

@@ -21,6 +21,13 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     api_base_url: str = "http://localhost:8000"
 
+    # The address outside platforms reach the gateway at. It is the resource identifier of the
+    # gateway (RFC 8707): a token is accepted only when its audience is this address.
+    public_url: str = "http://localhost:8100"
+    access_token_ttl_seconds: int = 900
+    authorization_code_ttl_seconds: int = 60
+    refresh_token_ttl_seconds: int = 86_400
+
 
 @lru_cache
 def get_settings() -> Settings:

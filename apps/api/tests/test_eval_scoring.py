@@ -310,7 +310,7 @@ def test_a_candidate_without_a_price_is_refused(tmp_path: Path) -> None:
     text = (EVALS / "candidates.yaml").read_text(encoding="utf-8")
     unpriced = tmp_path / "candidates.yaml"
     unpriced.write_text(
-        text.replace("price: {inputEurPerMTok: 8.6, outputEurPerMTok: 43.0}", "price: null"),
+        text.replace("price: {inputEurPerMTok: 9.12, outputEurPerMTok: 45.58}", "price: null"),
         encoding="utf-8",
     )
 

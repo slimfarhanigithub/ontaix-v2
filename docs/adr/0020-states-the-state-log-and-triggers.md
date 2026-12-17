@@ -39,12 +39,12 @@ A trigger starts an agent and does nothing else. It is defined in one place, the
 
 After an action run succeeds, the next check sees the new state of the record and logs it (FR-ACT-07).
 
+### What Starts an Agent on a Rule
+
+A rule runs as its own scheduled job (architecture section 6.3, step 5). A run that finds new matching records emits its event (FR-RUL-06), and the trigger of a Live contract on that rule fires on that event. The state check job evaluates state triggers only. Architecture section 6.6 says the same.
+
 ## Consequences
 
 - Process statistics are computed in SQL through the data plane from the state history (D-023, FR-PRO-03).
 - The gate suite "Triggers" proves each of the six types starts its agent once per event and never twice, inside the limits of the data source.
 - A trigger fires only as often as the check runs: a client sees a delay up to the interval.
-
-## Open Points
-
-- Architecture section 6.6 says the state check job evaluates rule triggers ("a rule that matched"). Architecture section 6.3 step 5 runs rules as their own scheduled jobs, and FR-RUL-06 says a rule run that finds new matches emits an event that can start agents. The kit does not say which of the two starts an agent on a rule.

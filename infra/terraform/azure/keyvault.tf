@@ -1,5 +1,6 @@
 resource "azurerm_key_vault" "main" {
-  name                       = "kv-${local.name_suffix}-${local.unique}"
+  # The compact form keeps the name within Key Vault's 24 characters.
+  name                       = "kv-${local.compact}-${local.unique}"
   resource_group_name        = azurerm_resource_group.main.name
   location                   = azurerm_resource_group.main.location
   tenant_id                  = data.azurerm_client_config.current.tenant_id
