@@ -189,6 +189,7 @@ async def b_snapshot(b: OrganizationB) -> dict[str, Any]:
     return counts
 
 
+# proves: US-007/C2 NFR-SEC-01 [part]
 async def test_every_list_and_read_of_a_shows_nothing_of_b(
     member_a: tuple[Browser, TenantFixture], organization_b: OrganizationB
 ) -> None:
@@ -207,6 +208,7 @@ async def test_every_list_and_read_of_a_shows_nothing_of_b(
     assert [c["id"] for c in scene["companies"]] == [str(a.company_id)]
 
 
+# proves: US-007/C2 NFR-SEC-01 [part]
 async def test_every_read_by_id_of_b_is_not_found(
     member_a: tuple[Browser, TenantFixture], organization_b: OrganizationB
 ) -> None:
@@ -223,6 +225,7 @@ async def test_every_read_by_id_of_b_is_not_found(
     assert swept >= 6
 
 
+# proves: US-007/C2 NFR-SEC-01 [part]
 async def test_no_write_of_a_changes_b(
     member_a: tuple[Browser, TenantFixture], organization_b: OrganizationB
 ) -> None:
@@ -261,6 +264,7 @@ async def test_the_dev_header_of_a_reads_nothing_of_b(
     assert response.status_code == 404
 
 
+# proves: US-007/C2 NFR-SEC-01 [part]
 async def test_row_level_security_fails_closed_without_an_organization(
     organization_b: OrganizationB,
 ) -> None:
@@ -271,6 +275,7 @@ async def test_row_level_security_fails_closed_without_an_organization(
             assert count == 0, table
 
 
+# proves: US-007/C2 NFR-SEC-01 [part]
 async def test_row_level_security_confines_the_application_role_to_one_organization(
     tenant: TenantFixture, organization_b: OrganizationB
 ) -> None:

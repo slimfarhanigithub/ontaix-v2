@@ -58,6 +58,7 @@ describe('import routing and #imAs', () => {
     expect(container.querySelector('#imAs')).toBeNull();
   });
 
+  // proves: US-010/C4
   it('sends a detected ontology to ontology import in the detected format', async () => {
     detected({ kind: 'ontology', format: 'turtle', mediaType: 'text/plain' });
     const mapping = vi.spyOn(api, 'importOntology').mockResolvedValue(mapped);
@@ -73,6 +74,7 @@ describe('import routing and #imAs', () => {
     expect(store.ui.importing).toBe(false);
   });
 
+  // proves: US-010/C4
   it('reads a detected document whole, with the detected media type', async () => {
     detected({ kind: 'document', format: null, mediaType: 'application/pdf' });
     const upload = vi.spyOn(api, 'importSentences').mockResolvedValue({ ...imported, fileName: 'report.txt' });

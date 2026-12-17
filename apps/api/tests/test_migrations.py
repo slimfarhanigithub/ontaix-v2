@@ -98,6 +98,7 @@ def scratch_databases(database_url: str) -> Iterator[tuple[str, str]]:
                 admin.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
 
 
+# proves: US-147/C1 NFR-PRT-03 [part]
 def test_upgrade_from_0001_matches_the_schema_contract(
     scratch_databases: tuple[str, str], monkeypatch: pytest.MonkeyPatch
 ) -> None:

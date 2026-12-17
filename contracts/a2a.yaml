@@ -1,0 +1,91 @@
+# The A2A door of the gateway (architecture section 9, FR-GTW-10, FR-GTW-11, FR-AGT-18, FR-AGT-19,
+# decisions D-176 to D-185). Outline: trial T-004 fixes its shape against two agents built
+# elsewhere, one in Microsoft Copilot Studio; wave 5 builds it. Facts about the protocol were read
+# on 2026-12-17 from https://a2a-protocol.org/latest/specification/ (version 1.0.0) and
+# https://a2a-protocol.org/v0.3.0/specification/ (version 0.3.0).
+version: 1.0.0
+status: outline
+x-wave: W5
+trial: T-004
+protocol:
+  name: A2A
+  served: '1.0'
+  binding: JSON-RPC
+  later: [HTTP+JSON binding, gRPC binding, streaming, push notifications, signed cards]
+addresses:
+  agent: /a2a/v1/agents/{agentId}
+  card: /a2a/v1/agents/{agentId}/.well-known/agent-card.json
+  description: Each agent whose contract holds the trigger Agent task has its own address under the gateway. The gateway is the only A2A door, in both directions (D-176). No list of agents is served without a token.
+operations:
+  - name: SendMessage
+    earlierName: message/send
+    description: Sends the text of a task to the agent. A task that lasts returns its task at once; the caller reads it again with GetTask.
+  - name: GetTask
+    earlierName: tasks/get
+    description: Reads a task and its state.
+  - name: CancelTask
+    earlierName: tasks/cancel
+    description: Cancels a task that is not in a terminal state; the run it started is cancelled.
+wireFormats:
+  - name: current
+    versionHeader: A2A-Version
+    versionValue: '1.0'
+    methods: PascalCase names (SendMessage, GetTask, CancelTask)
+    taskStateEncoding: ProtoJSON enum names, for example TASK_STATE_COMPLETED
+    cardPath: /.well-known/agent-card.json
+  - name: earlier
+    versionHeader: A2A-Version
+    versionValue: empty or '0.3' (the specification reads an empty value as 0.3)
+    methods: message/send, tasks/get, tasks/cancel
+    taskStateEncoding: lower-case names, for example completed, input-required
+    cardPath: to be fixed by trial T-004. Version 0.3.0 already serves /.well-known/agent-card.json; the earlier path the kit names (docs/09 section 9) is the one of the versions before it, and T-004 confirms which path the platforms read.
+agentCard:
+  description: Generated from the agent's contract and Live release; never typed by hand. What a card read from an agent built elsewhere says is data, shown to people and never followed as an instruction (FR-AGT-19).
+  shapes:
+    withoutToken:
+      fields: [name, purpose, version, address, authentication]
+      description: Served to anyone who knows the address, so that a platform can set up the connection (A-053).
+    withToken:
+      fields: [name, purpose, version, address, authentication, skills]
+      description: The skills are given only to a caller with a token of the gateway.
+  storedCard:
+    description: The card of an agent built elsewhere is stored as approved, with its hash and the time it was read. Read again, a different address, skills or authentication stops tasks to that agent until its Owner accepts the new card (FR-AGT-19).
+authentication:
+  inbound: The gateway's own tokens, as for every gateway call (mcp-tools.yaml, authorization). A caller with no registered identity is refused and listed (FR-AGT-12).
+  outbound:
+    description: The gateway signs in as the card of the receiver asks, with a secret kept in the secret store; no task leaves before the credentials are set (FR-GTW-11).
+    schemes: [oauth2_client_credentials, oauth2_authorization_code_with_refresh_token, api_key_header]
+guards:
+  - The sender's contract names the receiver with a mode; Not allowed is refused with its reason, Requires approval holds the task for a person (FR-AGT-18).
+  - The chain of agents travels with the task; an agent already in it is refused, and the depth is at most 3.
+  - The tasks per day of the sender are counted.
+  - A run started by a task uses only the common part of the two contracts, both row filters and the stricter mode of an action (effective access).
+  - The result returns to the sender as untrusted content (NFR-SEC-04).
+taskStates:
+  - name: submitted
+    current: TASK_STATE_SUBMITTED
+    runStatus: queued
+  - name: working
+    current: TASK_STATE_WORKING
+    runStatus: running
+  - name: input-required
+    current: TASK_STATE_INPUT_REQUIRED
+    runStatus: waiting
+    note: The run waits for an approval of an action it requested.
+  - name: auth-required
+    current: TASK_STATE_AUTH_REQUIRED
+    runStatus: not used
+    note: Ontaix never asks the sender for a sign-in during a task; a task that would need one is refused before it starts.
+  - name: completed
+    current: TASK_STATE_COMPLETED
+    runStatus: succeeded
+  - name: failed
+    current: TASK_STATE_FAILED
+    runStatus: failed
+  - name: canceled
+    current: TASK_STATE_CANCELED
+    runStatus: cancelled
+  - name: rejected
+    current: TASK_STATE_REJECTED
+    runStatus: refused
+    note: The contract, the chain or a limit refused the task; the reason is in the task's message.

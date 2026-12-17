@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ontaix:definition:dataset:v1",
+  "title": "Dataset definition, version 1",
+  "description": "The definition of a dataset item (FR-WSP-20, FR-DST-01): a named selection of tables, views and columns of one data source, with no transformation. It stores no row (FR-DST-03). The data source is reached through the dataset's connection, which is not part of the definition: export and import never carry it (FR-WSP-21). The document holds no client row, no credential, no identifier of an organization, no group and no person. A dataset loaded by a dataflow arrives in a later version of this schema (FR-DST-07).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["itemType", "schemaVersion", "name", "mode", "tables"],
+  "properties": {
+    "itemType": { "const": "dataset" },
+    "schemaVersion": { "const": 1 },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "mode": {
+      "description": "Version 1 serves live datasets only: every query runs at the data source, inside its limits.",
+      "const": "live"
+    },
+    "tables": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/table" }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "description": "A name of the data source (schema, table, view or column), as the data source reports it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "name", "kind", "columns"],
+      "properties": {
+        "schema": { "$ref": "#/$defs/identifier" },
+        "name": { "$ref": "#/$defs/identifier" },
+        "kind": { "enum": ["table", "view"] },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/column" }
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "sourceType"],
+      "properties": {
+        "name": { "$ref": "#/$defs/identifier" },
+        "sourceType": {
+          "description": "The column's type as the data source reports it, for example `numeric(12,2)`.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    }
+  }
+}

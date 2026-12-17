@@ -6,7 +6,9 @@
  * ontologies in it; the Studio then shows only the ontologies of their own organization.
  */
 import { expect, test, type Page } from '../../apps/studio/test-support/playwright';
-import { call, createOntology, createOrganization, superAdminPage } from './organization';
+import { call, closeContexts, createOntology, createOrganization, superAdminPage } from './organization';
+
+test.afterEach(({ browser }) => closeContexts(browser));
 
 const FIRST = ['Billing', 'Second line'];
 const OTHER = 'Elsewhere';
@@ -16,6 +18,7 @@ async function ontologyNames(page: Page): Promise<string[]> {
   return scene.companies.map((c) => c.name).sort();
 }
 
+// proves: US-007/C1
 test('a member signs in and sees only their own organization', async ({ browser }) => {
   const admin = await superAdminPage(browser);
   const first = await createOrganization(browser, admin, ['administrator']);

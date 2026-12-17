@@ -47,6 +47,7 @@ async def ontologies_of(
 
 
 # proves: US-025/C5
+# proves: US-001/C7 [part]
 async def test_an_organization_created_by_the_operator_receives_its_first_workspace(
     browsers: Callable[[], Browser], super_admin: AccountFixture
 ) -> None:

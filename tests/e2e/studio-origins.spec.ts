@@ -11,7 +11,9 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Page } from '../../apps/studio/test-support/playwright';
-import { approvedConcepts, call, createOntology, createOrganization, superAdminPage } from './organization';
+import { approvedConcepts, call, closeContexts, createOntology, createOrganization, superAdminPage } from './organization';
+
+test.afterEach(({ browser }) => closeContexts(browser));
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = resolve(here, 'fixtures');
@@ -75,6 +77,12 @@ async function openProposals(page: Page): Promise<ApiProposal[]> {
  * Imports a document read sentence by sentence. A detected document is read whole first; the
  * test answers the whole-document job with `503`, so the Studio falls back to sentence by
  * sentence whether or not the stack has a model configured.
+ *
+ * The import has ended when the caption reads `Import finished` with a text that starts with this
+ * file's name: the Studio writes that caption after the last sentence is taught and the proposals
+ * are refreshed. The kicker alone is not enough, because the caption of the previous import still
+ * reads `Import finished` while the next file is detected, uploaded and tried whole. Two imports in
+ * a row must therefore use files of different names.
  */
 async function importFile(page: Page, file: string): Promise<void> {
   await page.route('**/api/v1/import/*/extraction', (route) =>
@@ -85,9 +93,34 @@ async function importFile(page: Page, file: string): Promise<void> {
     }),
   );
   await page.setInputFiles('#importFile', resolve(FIXTURES, file));
-  await expect(page.locator('#captionKicker')).toHaveText('Import finished', { timeout: 30_000 });
+  await expect(page.locator('#captionText')).toContainText(`${file}:`, { timeout: 30_000 });
+  await expect(page.locator('#captionKicker')).toHaveText('Import finished');
 }
 
+// Regression of issue #162: the helper must return when its own import has ended, not when the
+// caption still shows the end of the previous import. The second file's upload is held for 3 s, so
+// a helper that reads the previous caption returns before that upload has even answered.
+test('importing a second file waits for that import to end, not for the caption of the first', async ({ browser }) => {
+  const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder']);
+  await createOntology(org, 'Meetings', 'notes of meetings');
+  const page = org.pages.builder;
+  await openStudio(page);
+  await importFile(page, 'import-wait-first.txt');
+
+  let secondUploadAnswered = false;
+  await page.route('**/api/v1/import/sentences', async (route) => {
+    const name = route.request().postDataBuffer()?.toString('latin1') ?? '';
+    if (!name.includes('import-wait-second.txt')) return route.continue();
+    await new Promise((ok) => setTimeout(ok, 3_000));
+    const response = await route.fetch();
+    secondUploadAnswered = true;
+    await route.fulfill({ response });
+  });
+  await importFile(page, 'import-wait-second.txt');
+  expect(secondUploadAnswered, 'the helper returned before the upload of the second file answered').toBe(true);
+});
+
+// proves: US-010/C1
 test('text, speech and document imports become proposals with their origin, and one of each is approved', async ({ browser }) => {
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
   const ontology = await createOntology(org, 'Logistics', 'shipments and suppliers');
@@ -110,10 +143,9 @@ test('text, speech and document imports become proposals with their origin, and 
 
   // Documents: the API extracts and stores the sentences, the Studio teaches each by reference.
   await importFile(builder, TEXT_FILE.file);
-  await expect(row(TEXT_FILE.taught)).toHaveCount(1, { timeout: 30_000 });
+  await expect(row(TEXT_FILE.taught)).toHaveCount(1);
   await importFile(builder, WORD_FILE.file);
-  // The caption of the first import still reads "Import finished" while the second one runs.
-  await expect(row(WORD_FILE.taught)).toHaveCount(1, { timeout: 30_000 });
+  await expect(row(WORD_FILE.taught)).toHaveCount(1);
 
   const governor = org.pages.governor;
   const open = await openProposals(governor);

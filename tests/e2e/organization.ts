@@ -93,6 +93,15 @@ export async function memberSignsIn(browser: Browser, account: Account): Promise
   return page;
 }
 
+/**
+ * Closes every context a test opened. The browser is shared by all the tests of a run, so a page
+ * left open keeps its Studio running (canvas, polling) and slows every test after it; each spec
+ * calls this after each test.
+ */
+export async function closeContexts(browser: Browser): Promise<void> {
+  await Promise.all(browser.contexts().map((c) => c.close()));
+}
+
 /** The super admin, signed in on the platform portal. */
 export async function superAdminPage(browser: Browser): Promise<Page> {
   expect(SUPER_ADMIN.email, 'the global setup creates the super admin').not.toBe('');

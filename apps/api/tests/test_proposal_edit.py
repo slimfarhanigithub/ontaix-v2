@@ -45,6 +45,7 @@ async def _events(session: AsyncSession, tenant: TenantFixture, proposal_id: str
     return {f"{r.aggregate}.{r.action}" for r in rows if proposal_id in str(r.payload)}
 
 
+# proves: US-022/C7
 async def test_edit_concept_label_rebuilds_texts_and_rewrites_dependants(
     client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession
 ) -> None:
@@ -108,6 +109,7 @@ async def test_edit_concept_label_rebuilds_texts_and_rewrites_dependants(
     assert child_ready["ready"] is True
 
 
+# proves: US-022/C7
 async def test_edit_concept_action_normalises_and_changes_the_birth_relation(
     client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession
 ) -> None:
@@ -206,6 +208,7 @@ async def test_edit_relation_action(client: httpx.AsyncClient, tenant: TenantFix
     assert empty.status_code == 422
 
 
+# proves: US-022/C7
 async def test_stale_revision_and_decided_proposals(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:

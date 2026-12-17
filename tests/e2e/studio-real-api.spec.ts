@@ -12,7 +12,9 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Page } from '../../apps/studio/test-support/playwright';
-import { approvedConcepts, call, createOntology, createOrganization, superAdminPage } from './organization';
+import { approvedConcepts, call, closeContexts, createOntology, createOrganization, superAdminPage } from './organization';
+
+test.afterEach(({ browser }) => closeContexts(browser));
 
 const here = dirname(fileURLToPath(import.meta.url));
 const OUTPUT_DIR = resolve(here, 'output');
@@ -48,6 +50,7 @@ async function openStudio(page: Page): Promise<void> {
   expect(await page.evaluate(() => document.documentElement.dataset.ontaixReady)).toBe('ready');
 }
 
+// proves: US-025/C7 [part]
 test('Studio shows the ontologies from the real API, a taught concept and a drawn relation are approved', async ({ browser }) => {
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
   const home = await createOntology(org, 'Billing', 'invoices and payments');

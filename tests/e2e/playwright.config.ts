@@ -16,7 +16,8 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   timeout: 120_000,
-  reporter: [['list']],
+  // The JUnit file feeds the trace of requirements to tests (tools/trace.py).
+  reporter: [['list'], ['junit', { outputFile: resolve(here, 'output/junit.xml') }]],
   // Boots scripts/dev-stack.mjs (embedded PostgreSQL, migrations, API, Vite) and stops it afterwards.
   globalSetup: resolve(here, 'stack.ts'),
   use: {

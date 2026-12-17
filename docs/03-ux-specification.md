@@ -175,12 +175,13 @@ Each of these was rejected by the owner while v1 was built. They stay in V2.
 One shell for everyone (FR-WSP-25, decision D-156). There is no switch between interfaces.
 
 - **Header**: the product name, Ontaix — its tagline appears only on the sign-in pages; a search
-  field that opens the command menu (Ctrl or Cmd + K); Help (wave 4), a menu: Help for this page,
-  which opens its article in a new tab; Contact support; About Ontaix; the person's menu, shown by
-  their initials: their name and roles, Profile (password, two-step verification, notifications),
-  Switch organization for an account in several, and Sign out. Where the person is — workspace and
-  item, or app — is shown by the breadcrumb of the page header, not by a selector in the header. No
-  role, environment or version is written in the header.
+  field that opens the command menu (Ctrl or Cmd + K); Help (wave 7, US-148), a menu: Help for
+  this page, which opens its article in a new tab; Contact support; About Ontaix; the person's
+  menu, shown by their initials: their name and roles, Profile (password, two-step
+  verification, notifications), Switch organization for an account in several, and Sign out.
+  Where the person is — workspace and item, or app — is shown by the breadcrumb of the page
+  header, not by a selector in the header. No role, environment or version is written in the
+  header.
 - **Rail**: the areas the person may open, each an icon with its name under it, in this order:
   Home, Inbox (with its count), Workspaces, Catalog, Apps, Monitor, Governance; Admin portal stands
   at the bottom. An area the person may not open is absent. The rail never folds.
@@ -213,7 +214,7 @@ and business users open what was published to them. The rail holds eight areas:
 |---|---|---|
 | Home | — | Everyone |
 | Inbox | — | Everyone |
-| Workspaces | The workspaces; in a workspace, its folders and items; in an item, its sections | Builders, Owners, Administrators |
+| Workspaces | The workspaces, also inside a workspace, whose folders and items are in its table and its breadcrumb; in an item, its sections | Builders, Owners, Administrators |
 | Catalog | Items · Domain products · Concepts · Relationships · Rules · Metrics · Bindings; under Maps: Lineage · Connection map | Builders and above |
 | Apps | The apps published to the person; in an app, its sections | Everyone |
 | Monitor | Agents · Actions · Approvals · Quality · Cost | Builders and above |
@@ -375,8 +376,11 @@ one section. Everything else stays in the inspector.
   list of its page and, if the person chose it, to one daily summary by email.
 - **Evidence block**: wherever a person decides, the evidence sits directly above the approval
   buttons: the sentence with its speaker and minute, the counts, the query (folded), the tests.
-- **Proposal card**: type and origin; what changes, in one line; evidence; Approve (gold) and
-  Reject; "needs a Governor" when it applies. The same card in every area.
+- **Proposal card**: type and origin; what changes: the element's name and its drafted content
+  in full (a definition, an action, a type and a column, a table and a key), under "Drafted by
+  AI" when a model drafted it, so that the click that approves sees what it approves (D-111);
+  evidence; Approve (gold) and Reject, the other actions in the card's ⋯ menu; "needs a
+  Governor" when it applies. The same card in every area.
 - **Author and owner at once** (D-088): when the author is an Owner of what the change touches and the
   four-eyes policy does not ask for another person, the main action of the page is the approval
   itself — Approve, or Certify for a metric — and not Propose. One line under the button says why,
@@ -556,8 +560,8 @@ built in that wave and are absent from the product before it (no placeholders).
   property, then Step, State, Value, Records) · Rules · Metrics · Used by (process, agent, action;
   "Show on model" on a process) · History · Evidence. A person can fold a section, and the panel
   remembers it. The panel scrolls; the name and the status stay at its top, with one ⋯ menu that
-  holds every action on the concept, in the order of v1: Grow a concept from it · Lineage ·
-  Expand… · Rename… · Move to a domain product… · Delete. There is no row of buttons at the bottom.
+  holds every action on the concept, in the order of v1: Grow concept · Lineage ·
+  Expand… · Rename… · Move to domain product… · Delete. There is no row of buttons at the bottom.
 - The sections that hold elements — Properties, Relationships, States, Rules, Metrics — have a "+"
   in their header; the form opens in place (a property: Name, Type, Column), and a click on a row
   opens the same form on it. Every form ends with Propose. A rename or a delete first shows its
@@ -576,8 +580,8 @@ built in that wave and are absent from the product before it (no placeholders).
   status, their concepts, their roles and their triggers, and Hide. Pressing Process on the switch
   opens the process view (section 8.2) with the same process, the same selection and the same
   inspector; Hide, or Show › None, returns to the plain model.
-- Dropping one concept on another opens the relationship box at that concept; "Grow a concept from
-  it" opens the new-concept box. Both are the small boxes of v1.
+- Dropping one concept on another opens the relationship box at that concept; "Grow concept" opens
+  the new-concept box. Both are the small boxes of v1.
 - The History section of a concept, and of a domain product, lists its versions; any two can be
   compared side by side (FR-MOD-10).
 - With several concepts selected (Shift or Ctrl and a click), the toolbar shows their number with
@@ -740,8 +744,9 @@ right (FR-PRO-11, decisions D-189 to D-192, D-195). It is drawn with the parts o
   item to the recycle bin; an item on which another is connected cannot be deleted, with the reason.
 - An empty folder says so and offers New.
 - The inspector shows the selected item's summary and its connections in both directions, with Open.
-- An empty workspace says what a workspace is for and offers the two natural first items:
-  Knowledge and Ontology.
+- An empty workspace says what a workspace is for and offers the natural first items that exist
+  in the wave, each by its name and icon only: Data source, Knowledge and Ontology (Ontology
+  alone in wave 0; Data source and Ontology in wave 1).
 - Members, in the page header, opens the two groups of the workspace and their people (B-06).
   Recycle bin, beside it for an Administrator of the workspace, opens the deleted items (B-07).
 
@@ -970,7 +975,9 @@ Settings (decision D-164).
   inspector with Accept and Discard, under the label "Drafted by AI".
 - Every picture has a list view, one click away in the toolbar, with the same content and the
   same actions (section 11).
-- Zoom, fit and full screen sit at the bottom right of a canvas, as on the model.
+- Zoom, fit and full screen are one control of the toolbar, as on the model: the zoom as a
+  percentage, which opens a menu with Zoom in, Zoom out, Actual size, Fit and Full screen.
+  Nothing sits at the bottom right of a picture.
 
 ### 8.21 Dataset (B-32, B-33)
 
@@ -1264,7 +1271,7 @@ here that says so.
 | Import button and key I; the type of a file is detected | Import in the page header of Model. An ontology file opens Import (B-08). A document goes to the knowledge item connected to the ontology from wave 2; until then it is read as in v1. |
 | Export dialog: format and scope | Export in the page header of Model; the same dialog. |
 | Drawer of a cell | Inspector › Details. |
-| More actions of the drawer: Grow a concept from it, Lineage, Expand…, Rename…, Move to domain…, Delete | The ⋯ menu in the header of Details, in the same order. |
+| More actions of the drawer: Grow a concept from it, Lineage, Expand…, Rename…, Move to domain…, Delete | The ⋯ menu in the header of Details, in the same order, worded as section 10 asks: Grow concept, Lineage, Expand…, Rename…, Move to domain product…, Delete. |
 | New-concept box and relationship box on the canvas | Unchanged: small boxes anchored to the concept, closed with × or Escape. |
 | Changes panel: Approve, Reject, Approve branch, Edit a draft, Approve all, Reject all | Inspector › Changes; the same actions and the same confirmations. |
 | Selection bar: Delete selected, Clear selection | In the canvas toolbar while several concepts are selected. |

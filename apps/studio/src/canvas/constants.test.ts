@@ -20,6 +20,7 @@ const value = (path: string): unknown => {
   return (cur as Token).$value;
 };
 
+// proves: US-025/C7 US-147/C1 [part]
 describe('canvas constants match contracts/design-tokens.json', () => {
   it('theme alphas, and the theme derived from the tokens', () => {
     // jsdom has no stylesheet, so canvasTheme reads the fallbacks.
