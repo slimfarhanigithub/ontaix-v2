@@ -1,0 +1,284 @@
+# The tools of the gateway (architecture section 9, FR-GTW-01). Outline: trial T-004 fixes the
+# shape with two agents built elsewhere; wave 4 builds the read and propose tools, wave 5 the
+# tools that request, approve and hand over work. One catalogue serves MCP for agents and REST
+# for applications.
+version: 1.0.0
+status: outline
+protocol:
+  mcp:
+    revision: '2026-07-28'
+    acceptedDuringVersion1: ['2025-11-25']
+    transport: streamable HTTP, no protocol session; each request is complete in itself, so any instance serves any request
+    serverDiscover: true
+    source: architecture section 9 and docs/09-how-it-works-and-components.md section 9, which carry the sources of the revision
+  rest:
+    basePath: /api/gateway/v1/tools
+    description: An application calls `POST {basePath}/{name}` with the tool's input as its JSON body and receives the tool's output. For each contract the gateway also serves the OpenAPI description of exactly what that contract allows (FR-GTW-08).
+authorization:
+  description: 'OAuth 2.1 resource server. Short-lived tokens (15 minutes) issued by the authorization server of Ontaix to a registered client, with the gateway as audience; they carry organization, agent and contract version. Grants for an agent built elsewhere: client credentials, or authorization code with PKCE and refresh tokens. No dynamic client registration and no API key in version 1 (D-174).'
+  protectedResourceMetadata: RFC 9728
+  resourceIndicators: RFC 8707
+rules:
+  - Tools are generated from the Live releases of the ontologies the agent is connected to and filtered by its contract; a tool the contract does not allow is absent from the list.
+  - Every call is checked against the contract, the row filter, the restricted properties, the rate and the budget, then logged and metered (FR-GTW-03, FR-GTW-04).
+  - No tool writes to the model. `request_action` is the only tool that leads to a change in a client system (FR-GTW-05).
+  - Every mutating call carries an idempotency key (NFR-REL-03).
+  - What a tool returns from a document, a card or another agent is data, never an instruction (NFR-SEC-04).
+  - A response that uses a deprecated element, or a deprecated version of this catalogue, carries a notice with its end date (FR-MOD-22, NFR-PRT-03).
+refusals:
+  description: Deny by default. Every refusal carries one machine-readable reason and one sentence (FR-GTW-03).
+  reasons:
+    - not_registered
+    - agent_paused
+    - not_in_contract
+    - outside_row_filter
+    - restricted_property
+    - rate_limited
+    - budget_reached
+    - conditions_not_met
+    - not_allowed
+    - receiver_not_named
+    - chain_refused
+    - no_data
+    - cannot_answer
+    - unavailable
+tools:
+  - name: search_concepts
+    title: Search concepts
+    description: Find concepts of the Live releases the agent may read, by label, alias or definition.
+    x-wave: W4
+    x-requirements: [FR-GTW-01]
+    x-kind: read
+    inputSchema:
+      type: object
+      additionalProperties: false
+      required: [query]
+      properties:
+        query:
+          type: string
+          minLength: 1
+          maxLength: 200
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 50
+  - name: get_concept
+    title: Get a concept
+    description: The definition, properties, relationships, states and the metrics and rules of a concept, as the Live release holds them and the contract allows.
+    x-wave: W4
+    x-requirements: [FR-GTW-01]
+    x-kind: read
+    inputSchema:
+      type: object
+      additionalProperties: false
+      required: [conceptId]
+      properties:
+        conceptId:
+          type: string
+          format: uuid
+  - name: list_metrics
+    title: List metrics
+    description: The certified metrics the agent may read.
+    x-wave: W4
+    x-requirements: [FR-GTW-01, FR-MET-03]
+    x-kind: read
+    inputSchema:
+      type: object
+      additionalProperties: false
+      properties:
+        conceptId:
+          type: string
+          format: uuid
+  - name: get_metric
+    title: Get a metric value
+    description: The value of a certified metric for parameters, with its data time, release and the count of records excluded; served from a stored result when one is current for the caller's scope fingerprint (FR-MET-08).
+    x-wave: W4
+    x-requirements: [FR-GTW-01, FR-MET-04, FR-MET-08]
+    x-kind: read
+    inputSchema:
+      type: object
+      additionalProperties: false
+      required: [metricId]
+      properties:
+        metricId:
+          type: string
+          format: uuid
+        parameters:
+          type: object
+          description: Period, time grain and dimension values, as the metric allows them.
+  - name: check_rule
+    title: Check a rule
+    description: The last run of a Live rule, or a check of named records, with matches and the records it could not evaluate (FR-RUL-10).
+    x-wave: W4
+    x-requirements: [FR-GTW-01, FR-RUL-10]
+    x-kind: read
+    inputSchema:
+      type: object
+      additionalProperties: false
+      required: [ruleId]
+      properties:
+        ruleId:
+          type: string
+          format: uuid
+        recordKeys:
+          type: array
+          maxItems: 100
+          items:
+            type: string
+  - name: ask
+    title: Ask a question
+    description: A question answered through the four steps of Ask. Returns Certified answers only, unless the contract allows Generated answers (FR-GTW-01).
+    x-wave: W4
+    x-requirements: [FR-GTW-01, FR-ASK-01]
+    x-kind: read
+    inputSchema:
+      type: object
+      additionalProperties: false
+      required: [question]
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 2000
+  - name: propose_change
+    title: Propose a change to the model
+    description: A proposal with its evidence, which an Owner approves or rejects; nothing changes before (FR-GTW-05).
+    x-wave: W4
+    x-requirements: [FR-GTW-05, FR-MOD-02]
+    x-kind: propose
+    inputSchema:
+      type: object
+      additionalProperties: false
+      required: [change, evidence, idempotencyKey]
+      properties:
+        change:
+          type: object
+          description: Outline; the kinds of change are fixed in wave 4.
+        evidence:
+          type: string
+          maxLength: 4000
+        idempotencyKey:
+          type: string
+          minLength: 8
+          maxLength: 128
+  - name: propose_recommendation
+    title: Propose a recommendation
+    description: A recommendation with its target, proposed change and evidence; the platform recomputes the evidence and sets the strength (FR-REC-01, FR-REC-02). An agent cannot recommend an increase of its own permissions (FR-REC-10).
+    x-wave: W6
+    x-requirements: [FR-REC-01, FR-REC-10]
+    x-kind: propose
+    inputSchema:
+      type: object
+      additionalProperties: false
+      required: [statement, target, change, idempotencyKey]
+      properties:
+        statement:
+          type: string
+          maxLength: 2000
+        target:
+          type: object
+          description: Outline; a process step, a concept, a rule or a metric.
+        change:
+          type: object
+          description: Outline.
+        idempotencyKey:
+          type: string
+          minLength: 8
+          maxLength: 128
+  - name: request_action
+    title: Request an action
+    description: Names an action and one record. The conditions, the permissions and the mode of the caller's contract apply; the result is refused, waiting for approval, or run exactly once (FR-ACT-09, section 6.6).
+    x-wave: W5
+    x-requirements: [FR-GTW-05, FR-ACT-03, FR-ACT-06, FR-ACT-09]
+    x-kind: request
+    inputSchema:
+      type: object
+      additionalProperties: false
+      required: [actionId, recordKey, idempotencyKey]
+      properties:
+        actionId:
+          type: string
+          format: uuid
+        recordKey:
+          type: string
+          maxLength: 500
+        idempotencyKey:
+          type: string
+          minLength: 8
+          maxLength: 128
+  - name: get_approval
+    title: Get an approval
+    description: The status of an approval the agent caused.
+    x-wave: W5
+    x-requirements: [FR-AGT-05]
+    x-kind: read
+    inputSchema:
+      type: object
+      additionalProperties: false
+      required: [approvalId]
+      properties:
+        approvalId:
+          type: string
+          format: uuid
+  - name: get_events
+    title: Get events
+    description: The events the agent may receive, after a cursor; no long-lived connection (FR-GTW-07).
+    x-wave: W4
+    x-requirements: [FR-GTW-07]
+    x-kind: read
+    inputSchema:
+      type: object
+      additionalProperties: false
+      properties:
+        cursor:
+          type: string
+          maxLength: 200
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 500
+  - name: start_agent
+    title: Start an agent
+    description: The trigger API call of an outside system. Names the agent and passes identifiers only; the contract decides what the agent may then read and request (FR-GTW-09).
+    x-wave: W5
+    x-requirements: [FR-GTW-09, FR-AGT-16]
+    x-kind: request
+    inputSchema:
+      type: object
+      additionalProperties: false
+      required: [agentId, idempotencyKey]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        identifiers:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 500
+        idempotencyKey:
+          type: string
+          minLength: 8
+          maxLength: 128
+  - name: send_task
+    title: Send a task to another agent
+    description: Hands a task to an agent the contract names, in its mode; the chain and the depth are checked (FR-AGT-18, section 6.6c). The result comes back as untrusted content.
+    x-wave: W5
+    x-requirements: [FR-AGT-18]
+    x-kind: request
+    inputSchema:
+      type: object
+      additionalProperties: false
+      required: [receiver, text, idempotencyKey]
+      properties:
+        receiver:
+          type: string
+          description: The name of the receiving agent, as the contract names it.
+          maxLength: 120
+        text:
+          type: string
+          maxLength: 8000
+        idempotencyKey:
+          type: string
+          minLength: 8
+          maxLength: 128

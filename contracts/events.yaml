@@ -1,7 +1,7 @@
 asyncapi: 3.0.0
 info:
   title: Ontaix Events
-  version: 1.0.0
+  version: 2.0.0
   description: |
     Every state change other clients or services must see is one event. Events are written to the `outbox` table in the same transaction as the change, published to NATS JetStream by the relay in outbox id order, and forwarded to Studio clients over the WebSocket `GET /api/v1/ws`.
 
@@ -16,6 +16,8 @@ info:
     Transport: the outbox row stores `visibility`, `company_ids`, for `audit.appended` only `domain_key`, and for extraction events only `recipient_user_id`; the relay copies them into the NATS headers `Ontaix-Visibility`, `Ontaix-Company-Ids`, `Ontaix-Domain-Key` and `Ontaix-Recipient` (trait `Audience`), and the WebSocket hub and the `?since=` replay filter on them without re-deriving them and forward `companyIds` in the `Envelope`. The hub, the `?since=` replay (which reads outbox rows by tenant sequence) and every other consumer deliver a `recipient` event (today `extraction.changed`) only to that user, after the visibility and company checks. A hub or consumer that meets `Ontaix-Recipient` and does not implement it drops the event: the filter fails closed.
 
     Payloads carry the full new state of the affected artefacts, not a diff. Bulk operations (approve-all, companies-may-interact disable) set `bulk: true` so the Studio softens the flash and skips the toast.
+
+    Version 2 events (`x-ontaix-since: v2`) follow the same outbox, subjects and envelope, with three differences. Their audience is a set of workspaces (`x-ontaix-audience`: `workspaces`, `organization` or `recipient`), carried in the header `Ontaix-Workspace-Ids` and the envelope's `workspaceIds`, and their visibility is a permission of the version 2 vocabulary of `contracts/openapi.yaml`. Their payload carries identifiers and the new status only, never a name, a label or a value, so that an event can never carry a restricted property (FR-DAT-21) or a personal detail (FR-ACC-10): a client reads the new state through the API, with its own rights. Each names the wave that emits it (`x-wave`); a channel of a later wave is an outline whose payload is fixed in its wave.
   license:
     name: Proprietary
 defaultContentType: application/json
@@ -387,6 +389,487 @@ channels:
       snapshotRequired:
         $ref: '#/components/messages/SnapshotRequired'
 
+  workspaceChanged:
+    address: ontaix.{tenantId}.workspace.changed
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: workspace.read
+    x-ontaix-audience: workspaces
+    description: A workspace was created, renamed, archived or deleted, or its members changed.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      workspaceChanged:
+        $ref: '#/components/messages/WorkspaceChanged'
+  folderChanged:
+    address: ontaix.{tenantId}.folder.changed
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: workspace.read
+    x-ontaix-audience: workspaces
+    description: A folder was created, renamed, moved or deleted.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      folderChanged:
+        $ref: '#/components/messages/FolderChanged'
+  itemChanged:
+    address: ontaix.{tenantId}.item.changed
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: workspace.read
+    x-ontaix-audience: workspaces
+    description: An item was created, its Settings changed, or it moved to another folder.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      itemChanged:
+        $ref: '#/components/messages/ItemChanged'
+  itemDeleted:
+    address: ontaix.{tenantId}.item.deleted
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: workspace.read
+    x-ontaix-audience: workspaces
+    description: An item went to the recycle bin; its connections are suspended.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      itemDeleted:
+        $ref: '#/components/messages/ItemDeleted'
+  itemRestored:
+    address: ontaix.{tenantId}.item.restored
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: workspace.read
+    x-ontaix-audience: workspaces
+    description: An item came back from the recycle bin with its connections as they were.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      itemRestored:
+        $ref: '#/components/messages/ItemRestored'
+  itemPurged:
+    address: ontaix.{tenantId}.item.purged
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: workspace.read
+    x-ontaix-audience: workspaces
+    description: An item was deleted for good, by a person or at the end of its period.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      itemPurged:
+        $ref: '#/components/messages/ItemPurged'
+  connectionChanged:
+    address: ontaix.{tenantId}.connection.changed
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: item.read
+    x-ontaix-audience: workspaces
+    description: A connection was requested, approved, refused, removed, suspended or resumed.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      connectionChanged:
+        $ref: '#/components/messages/ConnectionChanged'
+  dataSourceChanged:
+    address: ontaix.{tenantId}.data_source.changed
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: item.read
+    x-ontaix-audience: workspaces
+    description: A data source was registered, connected, paused, resumed, became unreachable or reachable, or its limits or credentials changed.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      dataSourceChanged:
+        $ref: '#/components/messages/DataSourceChanged'
+  datasetChanged:
+    address: ontaix.{tenantId}.dataset.changed
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: item.read
+    x-ontaix-audience: workspaces
+    description: A dataset was saved as a new version or restored.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      datasetChanged:
+        $ref: '#/components/messages/DatasetChanged'
+  discoveryChanged:
+    address: ontaix.{tenantId}.discovery.changed
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: model.read
+    x-ontaix-audience: workspaces
+    description: A discovery run changed status or finished a step.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      discoveryChanged:
+        $ref: '#/components/messages/DiscoveryChanged'
+  bindingStatusChanged:
+    address: ontaix.{tenantId}.binding.status_changed
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: model.read
+    x-ontaix-audience: workspaces
+    description: A binding was proposed, approved or removed, or its checks ran again.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      bindingStatusChanged:
+        $ref: '#/components/messages/BindingStatusChanged'
+  driftDetected:
+    address: ontaix.{tenantId}.drift.detected
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: governance.read
+    x-ontaix-audience: workspaces
+    description: A schema comparison found a change that touches a binding (FR-DAT-11).
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      driftDetected:
+        $ref: '#/components/messages/DriftDetected'
+  conflictChanged:
+    address: ontaix.{tenantId}.conflict.changed
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: governance.read
+    x-ontaix-audience: organization
+    description: A conflict on a second definition was raised or decided.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      conflictChanged:
+        $ref: '#/components/messages/ConflictChanged'
+  releaseChanged:
+    address: ontaix.{tenantId}.release.changed
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: model.read
+    x-ontaix-audience: workspaces
+    description: A release was sent to Test, finished a check, was approved, withdrawn, went Live, was rolled back or marked at risk.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      releaseChanged:
+        $ref: '#/components/messages/ReleaseChanged'
+  jobChanged:
+    address: ontaix.{tenantId}.job.changed
+    x-ontaix-since: v2
+    x-wave: W1
+    x-ontaix-visibility: self
+    x-ontaix-audience: recipient
+    description: A durable job started by the person changed status (NFR-REL-03).
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      jobChanged:
+        $ref: '#/components/messages/JobChanged'
+  knowledgeFileChanged:
+    address: ontaix.{tenantId}.knowledge_file.changed
+    x-ontaix-since: v2
+    x-wave: W2
+    x-ontaix-visibility: item.read
+    x-ontaix-audience: workspaces
+    description: A file of a knowledge item was read, failed or was deleted.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      knowledgeFileChanged:
+        $ref: '#/components/messages/KnowledgeFileChanged'
+  digestChanged:
+    address: ontaix.{tenantId}.digest.changed
+    x-ontaix-since: v2
+    x-wave: W2
+    x-ontaix-visibility: item.read
+    x-ontaix-audience: workspaces
+    description: The digest of a knowledge item finished a step or a version.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      digestChanged:
+        $ref: '#/components/messages/DigestChanged'
+  ruleRunFinished:
+    address: ontaix.{tenantId}.rule_run.finished
+    x-ontaix-since: v2
+    x-wave: W2
+    x-ontaix-visibility: model.read
+    x-ontaix-audience: workspaces
+    description: A rule ran; new matching records can start agents and notifications (FR-RUL-06).
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      ruleRunFinished:
+        $ref: '#/components/messages/RuleRunFinished'
+  metricChanged:
+    address: ontaix.{tenantId}.metric.changed
+    x-ontaix-since: v2
+    x-wave: W2
+    x-ontaix-visibility: model.read
+    x-ontaix-audience: workspaces
+    description: A metric was certified, or its stored value was refreshed.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      metricChanged:
+        $ref: '#/components/messages/MetricChanged'
+  stateChanged:
+    address: ontaix.{tenantId}.state.changed
+    x-ontaix-since: v2
+    x-wave: W2
+    x-ontaix-visibility: model.read
+    x-ontaix-audience: workspaces
+    description: The state check saw records change state (FR-MOD-26); counts only, no record.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      stateChanged:
+        $ref: '#/components/messages/StateChanged'
+  deprecationChanged:
+    address: ontaix.{tenantId}.deprecation.changed
+    x-ontaix-since: v2
+    x-wave: W3
+    x-ontaix-visibility: model.read
+    x-ontaix-audience: organization
+    description: An element was deprecated, or reached its date.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      deprecationChanged:
+        $ref: '#/components/messages/DeprecationChanged'
+  questionAnswered:
+    address: ontaix.{tenantId}.question.answered
+    x-ontaix-since: v2
+    x-wave: W3
+    x-ontaix-visibility: app.use
+    x-ontaix-audience: recipient
+    description: A question asked in an app has its answer.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      questionAnswered:
+        $ref: '#/components/messages/QuestionAnswered'
+  appChanged:
+    address: ontaix.{tenantId}.app.changed
+    x-ontaix-since: v2
+    x-wave: W3
+    x-ontaix-visibility: app.build
+    x-ontaix-audience: workspaces
+    description: An app was published, unpublished or its audience changed.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      appChanged:
+        $ref: '#/components/messages/AppChanged'
+  accessRequestChanged:
+    address: ontaix.{tenantId}.access_request.changed
+    x-ontaix-since: v2
+    x-wave: W3
+    x-ontaix-visibility: self
+    x-ontaix-audience: recipient
+    description: An access request was sent or decided.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      accessRequestChanged:
+        $ref: '#/components/messages/AccessRequestChanged'
+  triggerFired:
+    address: ontaix.{tenantId}.trigger.fired
+    x-ontaix-since: v2
+    x-wave: W4
+    x-ontaix-visibility: item.read
+    x-ontaix-audience: workspaces
+    description: A trigger of a Live contract fired and created a run.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      triggerFired:
+        $ref: '#/components/messages/TriggerFired'
+  agentRunChanged:
+    address: ontaix.{tenantId}.agent_run.changed
+    x-ontaix-since: v2
+    x-wave: W4
+    x-ontaix-visibility: item.read
+    x-ontaix-audience: workspaces
+    description: A run of an agent changed status.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      agentRunChanged:
+        $ref: '#/components/messages/AgentRunChanged'
+  agentReviewChanged:
+    address: ontaix.{tenantId}.agent_review.changed
+    x-ontaix-since: v2
+    x-wave: W4
+    x-ontaix-visibility: governance.read
+    x-ontaix-audience: organization
+    description: The review of an agent is due, was confirmed, or the agent was paused at its date.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      agentReviewChanged:
+        $ref: '#/components/messages/AgentReviewChanged'
+  actionRequestChanged:
+    address: ontaix.{tenantId}.action_request.changed
+    x-ontaix-since: v2
+    x-wave: W5
+    x-ontaix-visibility: action.request
+    x-ontaix-audience: workspaces
+    description: A requested action was created, refused, or is waiting for approval.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      actionRequestChanged:
+        $ref: '#/components/messages/ActionRequestChanged'
+  actionRunChanged:
+    address: ontaix.{tenantId}.action_run.changed
+    x-ontaix-since: v2
+    x-wave: W5
+    x-ontaix-visibility: action.request
+    x-ontaix-audience: workspaces
+    description: The run of an action succeeded or failed.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      actionRunChanged:
+        $ref: '#/components/messages/ActionRunChanged'
+  approvalChanged:
+    address: ontaix.{tenantId}.approval.changed
+    x-ontaix-since: v2
+    x-wave: W5
+    x-ontaix-visibility: approval.decide
+    x-ontaix-audience: recipient
+    description: 'An approval changed status: requested, waiting, approved, rejected, expired, executed, failed.'
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      approvalChanged:
+        $ref: '#/components/messages/ApprovalChanged'
+  personalAgentChanged:
+    address: ontaix.{tenantId}.personal_agent.changed
+    x-ontaix-since: v2
+    x-wave: W6
+    x-ontaix-visibility: self
+    x-ontaix-audience: recipient
+    description: A personal agent was paused, stopped or sent a message.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      personalAgentChanged:
+        $ref: '#/components/messages/PersonalAgentChanged'
+  gitSyncChanged:
+    address: ontaix.{tenantId}.git_sync.changed
+    x-ontaix-since: v2
+    x-wave: W6
+    x-ontaix-visibility: workspace.read
+    x-ontaix-audience: workspaces
+    description: A Git sync committed or failed.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      gitSyncChanged:
+        $ref: '#/components/messages/GitSyncChanged'
+  recommendationChanged:
+    address: ontaix.{tenantId}.recommendation.changed
+    x-ontaix-since: v2
+    x-wave: W6
+    x-ontaix-visibility: value.read
+    x-ontaix-audience: organization
+    description: A recommendation was made, accepted, dismissed or measured.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      recommendationChanged:
+        $ref: '#/components/messages/RecommendationChanged'
+  ledgerEntryAdded:
+    address: ontaix.{tenantId}.ledger.entry_added
+    x-ontaix-since: v2
+    x-wave: W6
+    x-ontaix-visibility: value.read
+    x-ontaix-audience: organization
+    description: An entry was added to the value ledger.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      ledgerEntryAdded:
+        $ref: '#/components/messages/LedgerEntryAdded'
+  scimUserChanged:
+    address: ontaix.{tenantId}.scim.user_changed
+    x-ontaix-since: v2
+    x-wave: W7
+    x-ontaix-visibility: identity.read
+    x-ontaix-audience: organization
+    description: SCIM created, changed or deactivated a user.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      scimUserChanged:
+        $ref: '#/components/messages/ScimUserChanged'
+  scimGroupChanged:
+    address: ontaix.{tenantId}.scim.group_changed
+    x-ontaix-since: v2
+    x-wave: W7
+    x-ontaix-visibility: identity.read
+    x-ontaix-audience: organization
+    description: SCIM created, changed or removed a group.
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      scimGroupChanged:
+        $ref: '#/components/messages/ScimGroupChanged'
+  personErased:
+    address: ontaix.{tenantId}.person.erased
+    x-ontaix-since: v2
+    x-wave: W7
+    x-ontaix-visibility: identity.read
+    x-ontaix-audience: organization
+    description: A person was erased; the identifier stays and no longer resolves (FR-ACC-10).
+    parameters:
+      tenantId:
+        $ref: '#/components/parameters/tenantId'
+    messages:
+      personErased:
+        $ref: '#/components/messages/PersonErased'
 operations:
   publishProposalCreated:
     action: send
@@ -524,6 +1007,154 @@ operations:
     action: send
     channel:
       $ref: '#/channels/positionsChanged'
+  publishWorkspaceChanged:
+    action: send
+    channel:
+      $ref: '#/channels/workspaceChanged'
+  publishFolderChanged:
+    action: send
+    channel:
+      $ref: '#/channels/folderChanged'
+  publishItemChanged:
+    action: send
+    channel:
+      $ref: '#/channels/itemChanged'
+  publishItemDeleted:
+    action: send
+    channel:
+      $ref: '#/channels/itemDeleted'
+  publishItemRestored:
+    action: send
+    channel:
+      $ref: '#/channels/itemRestored'
+  publishItemPurged:
+    action: send
+    channel:
+      $ref: '#/channels/itemPurged'
+  publishConnectionChanged:
+    action: send
+    channel:
+      $ref: '#/channels/connectionChanged'
+  publishDataSourceChanged:
+    action: send
+    channel:
+      $ref: '#/channels/dataSourceChanged'
+  publishDatasetChanged:
+    action: send
+    channel:
+      $ref: '#/channels/datasetChanged'
+  publishDiscoveryChanged:
+    action: send
+    channel:
+      $ref: '#/channels/discoveryChanged'
+  publishBindingStatusChanged:
+    action: send
+    channel:
+      $ref: '#/channels/bindingStatusChanged'
+  publishDriftDetected:
+    action: send
+    channel:
+      $ref: '#/channels/driftDetected'
+  publishConflictChanged:
+    action: send
+    channel:
+      $ref: '#/channels/conflictChanged'
+  publishReleaseChanged:
+    action: send
+    channel:
+      $ref: '#/channels/releaseChanged'
+  publishJobChanged:
+    action: send
+    channel:
+      $ref: '#/channels/jobChanged'
+  publishKnowledgeFileChanged:
+    action: send
+    channel:
+      $ref: '#/channels/knowledgeFileChanged'
+  publishDigestChanged:
+    action: send
+    channel:
+      $ref: '#/channels/digestChanged'
+  publishRuleRunFinished:
+    action: send
+    channel:
+      $ref: '#/channels/ruleRunFinished'
+  publishMetricChanged:
+    action: send
+    channel:
+      $ref: '#/channels/metricChanged'
+  publishStateChanged:
+    action: send
+    channel:
+      $ref: '#/channels/stateChanged'
+  publishDeprecationChanged:
+    action: send
+    channel:
+      $ref: '#/channels/deprecationChanged'
+  publishQuestionAnswered:
+    action: send
+    channel:
+      $ref: '#/channels/questionAnswered'
+  publishAppChanged:
+    action: send
+    channel:
+      $ref: '#/channels/appChanged'
+  publishAccessRequestChanged:
+    action: send
+    channel:
+      $ref: '#/channels/accessRequestChanged'
+  publishTriggerFired:
+    action: send
+    channel:
+      $ref: '#/channels/triggerFired'
+  publishAgentRunChanged:
+    action: send
+    channel:
+      $ref: '#/channels/agentRunChanged'
+  publishAgentReviewChanged:
+    action: send
+    channel:
+      $ref: '#/channels/agentReviewChanged'
+  publishActionRequestChanged:
+    action: send
+    channel:
+      $ref: '#/channels/actionRequestChanged'
+  publishActionRunChanged:
+    action: send
+    channel:
+      $ref: '#/channels/actionRunChanged'
+  publishApprovalChanged:
+    action: send
+    channel:
+      $ref: '#/channels/approvalChanged'
+  publishPersonalAgentChanged:
+    action: send
+    channel:
+      $ref: '#/channels/personalAgentChanged'
+  publishGitSyncChanged:
+    action: send
+    channel:
+      $ref: '#/channels/gitSyncChanged'
+  publishRecommendationChanged:
+    action: send
+    channel:
+      $ref: '#/channels/recommendationChanged'
+  publishLedgerEntryAdded:
+    action: send
+    channel:
+      $ref: '#/channels/ledgerEntryAdded'
+  publishScimUserChanged:
+    action: send
+    channel:
+      $ref: '#/channels/scimUserChanged'
+  publishScimGroupChanged:
+    action: send
+    channel:
+      $ref: '#/channels/scimGroupChanged'
+  publishPersonErased:
+    action: send
+    channel:
+      $ref: '#/channels/personErased'
   studioReceive:
     action: receive
     channel:
@@ -1168,6 +1799,596 @@ components:
                   type: number
                 pinned:
                   type: boolean
+    WorkspaceChanged:
+      name: WorkspaceChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: workspace.changed
+      summary: A workspace was created, renamed, archived or deleted, or its members changed.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [workspaceId, change]
+        properties:
+          workspaceId: &id001
+            type: string
+            format: uuid
+          change:
+            type: string
+            enum: [created, updated, archived, deleted, members_changed]
+    FolderChanged:
+      name: FolderChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: folder.changed
+      summary: A folder was created, renamed, moved or deleted.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [workspaceId, folderId, change]
+        properties:
+          workspaceId: *id001
+          folderId: *id001
+          change:
+            type: string
+            enum: [created, renamed, moved, deleted]
+    ItemChanged:
+      name: ItemChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: item.changed
+      summary: An item was created, its Settings changed, or it moved to another folder.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [workspaceId, itemId, itemType, change]
+        properties:
+          workspaceId: *id001
+          itemId: *id001
+          itemType:
+            type: string
+            enum: [data_source, dataflow, dataset, knowledge, ontology, process, agent, action, app]
+          change:
+            type: string
+            enum: [created, updated, moved, status_changed]
+    ItemDeleted:
+      name: ItemDeleted
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: item.deleted
+      summary: An item went to the recycle bin; its connections are suspended.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [workspaceId, itemId, purgeAt]
+        properties:
+          workspaceId: *id001
+          itemId: *id001
+          purgeAt:
+            type: string
+            format: date-time
+    ItemRestored:
+      name: ItemRestored
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: item.restored
+      summary: An item came back from the recycle bin with its connections as they were.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [workspaceId, itemId]
+        properties:
+          workspaceId: *id001
+          itemId: *id001
+    ItemPurged:
+      name: ItemPurged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: item.purged
+      summary: An item was deleted for good, by a person or at the end of its period.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [workspaceId, itemId]
+        properties:
+          workspaceId: *id001
+          itemId: *id001
+    ConnectionChanged:
+      name: ConnectionChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: connection.changed
+      summary: A connection was requested, approved, refused, removed, suspended or resumed.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [connectionId, fromItemId, toItemId, status]
+        properties:
+          connectionId: *id001
+          fromItemId: *id001
+          toItemId: *id001
+          status:
+            type: string
+            enum: [requested, approved, refused, removed, suspended]
+    DataSourceChanged:
+      name: DataSourceChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: data_source.changed
+      summary: A data source was registered, connected, paused, resumed, became unreachable or reachable, or its limits or credentials changed.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [dataSourceId, status, change]
+        properties:
+          dataSourceId: *id001
+          status:
+            type: string
+            enum: [not_connected, connected, paused, unreachable]
+          change:
+            type: string
+            enum: [registered, connected, paused, resumed, unreachable, reachable, limits_changed, credentials_changed]
+    DatasetChanged:
+      name: DatasetChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: dataset.changed
+      summary: A dataset was saved as a new version or restored.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [datasetId, version]
+        properties:
+          datasetId: *id001
+          version:
+            type: integer
+            minimum: 1
+    DiscoveryChanged:
+      name: DiscoveryChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: discovery.changed
+      summary: A discovery run changed status or finished a step.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [runId, ontologyId, status, tablesDone, tablesTotal]
+        properties:
+          runId: *id001
+          ontologyId: *id001
+          status:
+            type: string
+            enum: [queued, running, succeeded, failed, cancelled]
+          tablesDone:
+            type: integer
+          tablesTotal:
+            type: integer
+    BindingStatusChanged:
+      name: BindingStatusChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: binding.status_changed
+      summary: A binding was proposed, approved or removed, or its checks ran again.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [bindingId, ontologyId, status, checksPassed]
+        properties:
+          bindingId: *id001
+          ontologyId: *id001
+          status:
+            type: string
+            enum: [proposed, approved, removed]
+          checksPassed:
+            type: boolean
+    DriftDetected:
+      name: DriftDetected
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: drift.detected
+      summary: A schema comparison found a change that touches a binding (FR-DAT-11).
+      payload:
+        type: object
+        additionalProperties: false
+        required: [driftEventId, dataSourceId, breaking]
+        properties:
+          driftEventId: *id001
+          dataSourceId: *id001
+          breaking:
+            type: boolean
+    ConflictChanged:
+      name: ConflictChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: conflict.changed
+      summary: A conflict on a second definition was raised or decided.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [conflictId, status]
+        properties:
+          conflictId: *id001
+          status:
+            type: string
+            enum: [open, decided]
+    ReleaseChanged:
+      name: ReleaseChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: release.changed
+      summary: A release was sent to Test, finished a check, was approved, withdrawn, went Live, was rolled back or marked at risk.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [releaseId, domainProductId, status, atRisk, change]
+        properties:
+          releaseId: *id001
+          domainProductId: *id001
+          status:
+            type: string
+            enum: [test, live, previous, withdrawn]
+          atRisk:
+            type: boolean
+          change:
+            type: string
+            enum: [sent_to_test, check_finished, approved, withdrawn, live, rolled_back, at_risk]
+    JobChanged:
+      name: JobChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: job.changed
+      summary: A durable job started by the person changed status (NFR-REL-03).
+      payload:
+        type: object
+        additionalProperties: false
+        required: [jobId, kind, status]
+        properties:
+          jobId: *id001
+          kind:
+            type: string
+          status:
+            type: string
+            enum: [queued, running, succeeded, failed, cancelled]
+    KnowledgeFileChanged:
+      name: KnowledgeFileChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: knowledge_file.changed
+      summary: A file of a knowledge item was read, failed or was deleted.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [knowledgeId, fileId, status]
+        properties:
+          knowledgeId: *id001
+          fileId: *id001
+          status:
+            type: string
+        description: Outline; the payload is fixed in wave 2.
+    DigestChanged:
+      name: DigestChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: digest.changed
+      summary: The digest of a knowledge item finished a step or a version.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [knowledgeId, status]
+        properties:
+          knowledgeId: *id001
+          status:
+            type: string
+        description: Outline; the payload is fixed in wave 2.
+    RuleRunFinished:
+      name: RuleRunFinished
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: rule_run.finished
+      summary: A rule ran; new matching records can start agents and notifications (FR-RUL-06).
+      payload:
+        type: object
+        additionalProperties: false
+        required: [ruleId, runId, newMatches, notEvaluated]
+        properties:
+          ruleId: *id001
+          runId: *id001
+          newMatches:
+            type: integer
+          notEvaluated:
+            type: integer
+        description: Outline; the payload is fixed in wave 2.
+    MetricChanged:
+      name: MetricChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: metric.changed
+      summary: A metric was certified, or its stored value was refreshed.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [metricId, change]
+        properties:
+          metricId: *id001
+          change:
+            type: string
+        description: Outline; the payload is fixed in wave 2.
+    StateChanged:
+      name: StateChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: state.changed
+      summary: The state check saw records change state (FR-MOD-26); counts only, no record.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [conceptId, changes]
+        properties:
+          conceptId: *id001
+          changes:
+            type: integer
+        description: Outline; the payload is fixed in wave 2.
+    DeprecationChanged:
+      name: DeprecationChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: deprecation.changed
+      summary: An element was deprecated, or reached its date.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [deprecationId, change]
+        properties:
+          deprecationId: *id001
+          change:
+            type: string
+        description: Outline; the payload is fixed in wave 3.
+    QuestionAnswered:
+      name: QuestionAnswered
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: question.answered
+      summary: A question asked in an app has its answer.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [questionId, appId, mark]
+        properties:
+          questionId: *id001
+          appId: *id001
+          mark:
+            type: string
+        description: Outline; the payload is fixed in wave 3.
+    AppChanged:
+      name: AppChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: app.changed
+      summary: An app was published, unpublished or its audience changed.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [appId, change]
+        properties:
+          appId: *id001
+          change:
+            type: string
+        description: Outline; the payload is fixed in wave 3.
+    AccessRequestChanged:
+      name: AccessRequestChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: access_request.changed
+      summary: An access request was sent or decided.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [accessRequestId, status]
+        properties:
+          accessRequestId: *id001
+          status:
+            type: string
+        description: Outline; the payload is fixed in wave 3.
+    TriggerFired:
+      name: TriggerFired
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: trigger.fired
+      summary: A trigger of a Live contract fired and created a run.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [agentId, runId, triggerType]
+        properties:
+          agentId: *id001
+          runId: *id001
+          triggerType:
+            type: string
+        description: Outline; the payload is fixed in wave 4.
+    AgentRunChanged:
+      name: AgentRunChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: agent_run.changed
+      summary: A run of an agent changed status.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [agentId, runId, status]
+        properties:
+          agentId: *id001
+          runId: *id001
+          status:
+            type: string
+        description: Outline; the payload is fixed in wave 4.
+    AgentReviewChanged:
+      name: AgentReviewChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: agent_review.changed
+      summary: The review of an agent is due, was confirmed, or the agent was paused at its date.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [agentId, change]
+        properties:
+          agentId: *id001
+          change:
+            type: string
+        description: Outline; the payload is fixed in wave 4.
+    ActionRequestChanged:
+      name: ActionRequestChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: action_request.changed
+      summary: A requested action was created, refused, or is waiting for approval.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [actionId, requestId, status]
+        properties:
+          actionId: *id001
+          requestId: *id001
+          status:
+            type: string
+        description: Outline; the payload is fixed in wave 5.
+    ActionRunChanged:
+      name: ActionRunChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: action_run.changed
+      summary: The run of an action succeeded or failed.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [actionId, runId, result]
+        properties:
+          actionId: *id001
+          runId: *id001
+          result:
+            type: string
+        description: Outline; the payload is fixed in wave 5.
+    ApprovalChanged:
+      name: ApprovalChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: approval.changed
+      summary: 'An approval changed status: requested, waiting, approved, rejected, expired, executed, failed.'
+      payload:
+        type: object
+        additionalProperties: false
+        required: [approvalId, status]
+        properties:
+          approvalId: *id001
+          status:
+            type: string
+            enum: [requested, waiting, approved, rejected, expired, executed, failed]
+        description: Outline; the payload is fixed in wave 5.
+    PersonalAgentChanged:
+      name: PersonalAgentChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: personal_agent.changed
+      summary: A personal agent was paused, stopped or sent a message.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [personalAgentId, change]
+        properties:
+          personalAgentId: *id001
+          change:
+            type: string
+        description: Outline; the payload is fixed in wave 6.
+    GitSyncChanged:
+      name: GitSyncChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: git_sync.changed
+      summary: A Git sync committed or failed.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [workspaceId, syncId, result]
+        properties:
+          workspaceId: *id001
+          syncId: *id001
+          result:
+            type: string
+        description: Outline; the payload is fixed in wave 6.
+    RecommendationChanged:
+      name: RecommendationChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: recommendation.changed
+      summary: A recommendation was made, accepted, dismissed or measured.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [recommendationId, status]
+        properties:
+          recommendationId: *id001
+          status:
+            type: string
+        description: Outline; the payload is fixed in wave 6.
+    LedgerEntryAdded:
+      name: LedgerEntryAdded
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: ledger.entry_added
+      summary: An entry was added to the value ledger.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [entryId, type]
+        properties:
+          entryId: *id001
+          type:
+            type: string
+            enum: [gained, protected, saved]
+        description: Outline; the payload is fixed in wave 6.
+    ScimUserChanged:
+      name: ScimUserChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: scim.user_changed
+      summary: SCIM created, changed or deactivated a user.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [userId, change]
+        properties:
+          userId: *id001
+          change:
+            type: string
+        description: Outline; the payload is fixed in wave 7.
+    ScimGroupChanged:
+      name: ScimGroupChanged
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: scim.group_changed
+      summary: SCIM created, changed or removed a group.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [groupId, change]
+        properties:
+          groupId: *id001
+          change:
+            type: string
+        description: Outline; the payload is fixed in wave 7.
+    PersonErased:
+      name: PersonErased
+      traits:
+        - $ref: '#/components/messageTraits/AudienceV2'
+      title: person.erased
+      summary: A person was erased; the identifier stays and no longer resolves (FR-ACC-10).
+      payload:
+        type: object
+        additionalProperties: false
+        required: [userId]
+        properties:
+          userId: *id001
+        description: Outline; the payload is fixed in wave 7.
   messageTraits:
     Audience:
       headers:
@@ -1189,6 +2410,21 @@ components:
             format: uuid
             description: Present only on channels whose `x-ontaix-audience` is `recipient` (today `extraction.changed`), copied from `outbox.recipient_user_id`. The event is delivered to that user only, and only while the user still holds `Ontaix-Visibility` in a scope containing every listed company; no other subscriber receives it.
 
+    AudienceV2:
+      headers:
+        type: object
+        required: [Ontaix-Visibility, Ontaix-Workspace-Ids]
+        properties:
+          Ontaix-Visibility:
+            type: string
+            description: The channel's `x-ontaix-visibility`, a permission of the `x-ontaix-permissions` vocabulary of `contracts/openapi.yaml`.
+          Ontaix-Workspace-Ids:
+            type: string
+            description: Comma-separated workspace uuids the event concerns; an empty string means organization-wide. A subscriber receives the event only if it holds `Ontaix-Visibility` on every listed workspace, or on an object inside it that the event names.
+          Ontaix-Recipient:
+            type: string
+            format: uuid
+            description: On a `recipient` channel, the one person who receives the event.
   schemas:
     Envelope:
       type: object
@@ -1236,6 +2472,43 @@ components:
             - audit.appended
             - view_state.changed
             - positions.changed
+            - workspace.changed
+            - folder.changed
+            - item.changed
+            - item.deleted
+            - item.restored
+            - item.purged
+            - connection.changed
+            - data_source.changed
+            - dataset.changed
+            - discovery.changed
+            - binding.status_changed
+            - drift.detected
+            - conflict.changed
+            - release.changed
+            - job.changed
+            - knowledge_file.changed
+            - digest.changed
+            - rule_run.finished
+            - metric.changed
+            - state.changed
+            - deprecation.changed
+            - question.answered
+            - app.changed
+            - access_request.changed
+            - trigger.fired
+            - agent_run.changed
+            - agent_review.changed
+            - action_request.changed
+            - action_run.changed
+            - approval.changed
+            - personal_agent.changed
+            - git_sync.changed
+            - recommendation.changed
+            - ledger.entry_added
+            - scim.user_changed
+            - scim.group_changed
+            - person.erased
         occurredAt:
           type: string
           format: date-time
@@ -1249,6 +2522,11 @@ components:
             type: string
             format: uuid
           description: The event's audience, copied from `outbox.company_ids` - every company whose labels, names or artefact state the payload carries; empty means tenant-wide. The hub delivers the event only to a subscriber holding the channel's `x-ontaix-visibility` in a scope that contains every listed company.
+        workspaceIds:
+          type: array
+          uniqueItems: true
+          items: *id001
+          description: On a version 2 event, the workspaces it concerns, copied from the `Ontaix-Workspace-Ids` header; empty means organization-wide. Absent on version 1 events.
         sequence:
           type: integer
           description: Tenant-wide outbox id; strictly increasing. A subscriber sees gaps where events were filtered out for it; a gap alone never means events were lost.
