@@ -35,13 +35,14 @@ Names in the audit log, its exports and evidence packs are resolved when they ar
 
 Every approval, rejection, connection, publication of an app, release, rollback, policy and setting change, sign-in, role change, agent call that was refused, and the request, approval and execution of an action (FR-AUD-01, FR-ACT-11). Operator actions keep their platform-level audit (FR-AUD-04, carried).
 
+### Canonical Form and Anchor
+
+The hash of an entry is the SHA-256 of the JSON Canonicalization Scheme (RFC 8785, read on 2026-12-17 at https://www.rfc-editor.org/rfc/rfc8785.html) of a fixed list of its fields, the previous hash among them. The list is in the comment of the `audit_entry` hash column of `contracts/schema-target.sql`; changing it is a contract change.
+
+`audit_chain_head` keeps the anchor of the chain of an organization (`anchor_sequence`, `anchor_prev_hash`): the sequence of the first entry kept and the hash its `prev_hash` must equal. A retention purge (FR-AUD-03) removes the oldest entries, moves the anchor to the first entry kept, and appends an entry that records the purge and the anchor. Verification starts at the anchor, checks that the first entry kept carries the anchor's hash, then follows the chain to the head. The anchor's own changes are audited, so it cannot be moved without trace.
+
 ## Consequences
 
 - Any edit of a stored entry is detected (test plan section 4, suite Audit chain).
 - Text that a person typed (a reason, a question) lives in its own table, where erasure can delete it, never in the audit entry.
 - The log can be filtered, searched and exported; retention is an organization setting with a floor of one year (FR-AUD-03).
-
-## Open Points
-
-- Retention of the audit log has a floor of one year (FR-AUD-03), and purges run on schedule (NFR-PRV-04). The kit does not say how the chain is verified once the oldest entries of an organization are purged (for example, a stored anchor hash).
-- Architecture section 11 names "a canonical form" for the hash and does not define it. The schema contract must fix it before the first entry is chained.

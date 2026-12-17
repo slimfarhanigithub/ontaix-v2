@@ -37,13 +37,12 @@ flowchart LR
 
 Matching is done by the index before any model is called (docs/09 section 5). The index proposes; it never decides: a language model picks among the candidates, and a person approves what changes the model.
 
+### Ownership and Restricted Properties
+
+The `retrieval` module owns the `embedding` table (ADR 0037). A restricted property never enters an embedding, nor the text that is embedded for its concept (FR-DAT-21): the retrieval index holds only what every reader of the ontology may read.
+
 ## Consequences
 
 - Step one of Ask is measured: the right metric or rule among the first three proposed for 95% of the certified questions in three wordings (test plan section 5).
 - pgvector must be enabled in every environment (A-030).
 - A change of embedding model is a re-index job, not a migration of meaning.
-
-## Open Points
-
-- Architecture section 4 does not name the module that owns the `embedding` table (ADR 0037).
-- The kit does not say whether the embedding of a concept or a statement may include the name of a restricted property, which then exists in the index for every caller; FR-DAT-21 says a restricted property does not exist for those outside its groups, on every read path.
