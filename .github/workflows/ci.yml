@@ -59,13 +59,15 @@ jobs:
       - id: diff
         name: changed areas
         env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           EVENT: ${{ github.event_name }}
         run: |
-          if [ "$EVENT" != "pull_request" ] || [ -z "$BASE" ] || ! git cat-file -e "$BASE" 2>/dev/null; then
-            files="everything"
-          else
+          # On a pull request the checkout is GitHub's merge commit of the pull request into the
+          # current base branch: its first parent is the base as it is now, so the diff holds the
+          # pull request's own changes only, whatever main received since the branch was cut.
+          if [ "$EVENT" = "pull_request" ] && BASE=$(git rev-parse --verify -q HEAD^2 >/dev/null && git rev-parse HEAD^1); then
             files=$(git diff --name-only "$BASE" HEAD)
+          else
+            files="everything"
           fi
           echo "$files"
           # A here-string, not a pipe: with pipefail, grep -q closing the pipe early could fail echo.
@@ -101,7 +103,6 @@ jobs:
     timeout-minutes: 10
     env:
       EVENT: ${{ github.event_name }}
-      BASE: ${{ github.event.pull_request.base.sha }}
       CHANGES: ${{ needs.changes.result }}
       GITLEAKS_VERSION: 8.30.1
       GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
@@ -115,6 +116,27 @@ jobs:
           [ "$CHANGES" = "success" ] || { echo "::error::the changes job ended with '$CHANGES'; no check can be chosen"; exit 1; }
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false, fetch-depth: 0 }
+      - name: base commit (first parent of the pull request's merge commit)
+        # The checkout is GitHub's merge commit of the pull request into the base branch as it is
+        # now; its first parent is that base. The base.sha of the event can be older, and would
+        # count what main received since as part of the pull request.
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: |
+          set -euo pipefail
+          git rev-parse --verify -q HEAD^2 >/dev/null || { echo "::error::HEAD is not the merge commit of the pull request"; exit 1; }
+          echo "BASE=$(git rev-parse HEAD^1)" >> "$GITHUB_ENV"
+          echo "base $(git rev-parse HEAD^1), pull request head $(git rev-parse HEAD^2)"
+      - name: changes that need the security reviewer
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: |
+          set -euo pipefail
+          changed=$(git diff --name-only "$BASE" HEAD | grep -E '^\.github/(workflows|requirements)/' || true)
+          if [ -n "$changed" ]; then
+            for f in $changed; do
+              echo "::notice file=$f::$f changes the pipelines or their pinned tools: this pull request needs the security reviewer's review"
+            done
+            { echo "## Security review needed"; echo; echo "This pull request changes:"; echo; for f in $changed; do echo "- \`$f\`"; done; } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: suppression files unchanged
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         run: |
