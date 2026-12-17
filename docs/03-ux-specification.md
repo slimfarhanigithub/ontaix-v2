@@ -740,8 +740,9 @@ right (FR-PRO-11, decisions D-189 to D-192, D-195). It is drawn with the parts o
   item to the recycle bin; an item on which another is connected cannot be deleted, with the reason.
 - An empty folder says so and offers New.
 - The inspector shows the selected item's summary and its connections in both directions, with Open.
-- An empty workspace says what a workspace is for and offers the two natural first items:
-  Knowledge and Ontology.
+- An empty workspace says what a workspace is for and offers the natural first items that exist
+  in the wave, each by its name and icon only: Data source, Knowledge and Ontology (Ontology
+  alone in wave 0; Data source and Ontology in wave 1).
 - Members, in the page header, opens the two groups of the workspace and their people (B-06).
   Recycle bin, beside it for an Administrator of the workspace, opens the deleted items (B-07).
 
@@ -970,7 +971,9 @@ Settings (decision D-164).
   inspector with Accept and Discard, under the label "Drafted by AI".
 - Every picture has a list view, one click away in the toolbar, with the same content and the
   same actions (section 11).
-- Zoom, fit and full screen sit at the bottom right of a canvas, as on the model.
+- Zoom, fit and full screen are one control of the toolbar, as on the model: the zoom as a
+  percentage, which opens a menu with Zoom in, Zoom out, Actual size, Fit and Full screen.
+  Nothing sits at the bottom right of a picture.
 
 ### 8.21 Dataset (B-32, B-33)
 

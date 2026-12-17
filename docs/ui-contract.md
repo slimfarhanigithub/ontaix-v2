@@ -106,7 +106,7 @@ No role, environment, organization or version is written in the header. The head
 
 - One item per area the person may open, in this order: Home, Inbox, Workspaces, Catalog, Apps, Monitor, Governance; Admin portal stands alone at the bottom. An area the person may not open is absent, and so is an area with no page in the current wave (section 3.2).
 - An item is an icon (20 px line icon, `currentColor`) with its name under it, 11 px, centred, in a 64 × 52 px tile. The active item takes the active pairing; the others are `--text-2` and `--hover` on hover.
-- Inbox carries the count of what waits for the person, a badge on `--accent` with `--bg` text, absent at 0 and written `99+` above 99. Its accessible name is `shell.rail.inboxCount` = `Inbox, {count} waiting`.
+- Inbox carries the count of what waits for the person, a badge on `--human-text` with `--bg` text (gold: it waits for a person), absent at 0 and written `99+` above 99. Its accessible name is `shell.rail.inboxCount` = `Inbox, {count} waiting`.
 - A click opens the area on the last page the person opened in it (US-001), or on its first page.
 - Each item is a link with `aria-current="page"` when active, and `data-testid="rail-item-<area>"`, where area is `home`, `inbox`, `workspaces`, `catalog`, `apps`, `monitor`, `governance`, `admin`.
 
@@ -154,7 +154,7 @@ Only these, and nothing else, may lie over the work area. Each takes `--shadow-p
 | Card of a concept | Beside the concept pointed at, on the side with more room (UX specification section 8.1) | Leaving both the concept and the card |
 | The two small boxes of the canvas | Anchored to their concept: new concept, relationship (v1) | × or Escape |
 | Toast | Bottom right, 24 px from the edges, one at a time, stacked upward when several | After 5 seconds, or its × |
-| Dialog | Centred, 480 px wide (640 px for an impact table) | ×, Escape, Cancel |
+| Dialog | Centred, 480 px wide; it never holds a table | ×, Escape, Cancel |
 | The command menu | A dialog, 640 px wide, 64 px from the top | Escape, a choice |
 | The inspector as a sheet | Below 1280 px only (section 2.9) | Escape, its × |
 
@@ -181,7 +181,7 @@ The layout has two breakpoints, 900 px and 1280 px (UX specification section 3).
 | Width | Layout | Taken at |
 |---|---|---|
 | 1280 px and above | Header, rail, panel, work area and inspector, side by side. | 1440 px |
-| 900 to 1279 px | The panel is folded and opens over the work area as a sheet from the rail's edge, closed by Escape or a choice. The inspector opens as a sheet over the right third of the work area, with a × at its top right (`shell.inspector.close` = `Close inspector`), closed by Escape. | 1024 px |
+| 900 to 1279 px | The panel is folded. Unfolded, it never floats: it takes its 216 px beside the rail and pushes the work area aside. The inspector opens as a sheet over the right third of the work area, with a × at its top right (`shell.inspector.close` = `Close inspector`), closed by Escape. | 1024 px |
 | Below 900 px | One region at a time. The header keeps the product name, a search button (icon only, named `Search`) and the person. The rail becomes a bar at the bottom, 56 px high, with the same items and names, Admin portal last. The panel is a menu opened by the title of the page (`shell.panel.open` = `Sections`). The inspector is a full-screen sheet with a × and a back arrow. Dialogs keep 8 px from the edges. A table of five columns or more shows one card per row, each cell with its column's header in front of the value. | 360 px |
 
 Every action of Home and of the Inbox is reachable at 360 px (FR-USE-08). The other areas work one region at a time below 900 px; the canvas keeps the gestures of v1 (pinch, long press to select).
@@ -232,7 +232,7 @@ A page, a panel entry, a column or a menu item exists in the product only from t
 |---|---|---|---|
 | Home | — (no panel) | — | H-01 |
 | Inbox | — (no panel) | — | G-02 |
-| Workspaces | The workspaces; inside a workspace, the workspaces still; inside an item, its sections | B-02 (the workspace and its ontologies), B-09 (empty or ontology file), B-10, B-08 (ontology files) | B-01, B-03, B-04, B-05, B-06, B-07, B-08 (mapping, repeated import), B-09 (first domain product, owners, from a dataset), B-11, B-12, B-17, B-18, B-19, B-30, B-31, B-32, B-33, B-60, B-62; folders in B-02 |
+| Workspaces | The workspaces, also inside a workspace (its folders and items are in its table, decision 51); inside an item, its sections | B-02 (the workspace and its ontologies), B-09 (empty or ontology file), B-10, B-08 (ontology files) | B-01, B-03, B-04, B-05, B-06, B-07, B-08 (mapping, repeated import), B-09 (first domain product, owners, from a dataset), B-11, B-12, B-17, B-18, B-19, B-30, B-31, B-32, B-33, B-60, B-62; folders in B-02 |
 | Catalog | Items · Domain products · Concepts · Relationships · Bindings; under Maps: Lineage · Connection map | G-05, G-08 (Concepts, Relationships) | G-04, G-07, G-09 (Bindings), G-05 complete |
 | Apps | — | — | — (wave 3) |
 | Monitor | Quality · Cost | G-15 (language-model cost) | G-09 (Quality: drift) |
@@ -248,7 +248,7 @@ Every page, item, section and selection has an address; Back always works (UX sp
 
 | Route | Page |
 |---|---|
-| `/sign-in`, `/sign-in/forgot-password`, `/sign-in/two-step`, `/sign-in/organization`, `/invitation/:token` | C-01, C-01, C-02, C-03, C-06 |
+| `/sign-in`, `/sign-in/forgot-password`, `/sign-in/reset/:token`, `/sign-in/two-step`, `/sign-in/organization`, `/invitation/:token` | C-01, C-01, C-01, C-02, C-03, C-06 |
 | `/profile` | C-05 |
 | `/home` | H-01 |
 | `/inbox`, `/inbox/:entryId` | G-02 |
@@ -260,7 +260,7 @@ Every page, item, section and selection has an address; Back always works (UX sp
 | `…/items/:itemId/model?concept=:conceptId&view=list` | B-10 with a concept selected, in the list view |
 | `…/items/:itemId/import` | B-08 |
 | `…/items/:itemId/discovery/:runId` | B-12 |
-| `…/items/:itemId/releases/:releaseId` | B-18 |
+| `…/items/:itemId/releases/:releaseId`, `…/items/:itemId/releases/:releaseId/compare/:otherId` | B-18, its comparison |
 | `/catalog/:page` | G-04, G-05, G-07, G-08, G-09 (`items`, `domain-products`, `concepts`, `relationships`, `bindings`, `lineage`, `connection-map`) |
 | `/monitor/:page` | G-09, G-15 (`quality`, `cost`) |
 | `/governance/:page` | G-01, G-06, G-17 (`overview`, `releases`, `audit-log`) |
@@ -278,14 +278,17 @@ The components below live in `apps/studio/src/ui/`. Every page is built from the
 Every page and every region that loads data renders through one component, so that every state has one look and one text.
 
 ```ts
+interface Message { key: MessageKey; params?: Record<string, string | number | Date> }
+
 type PageState =
   | { kind: 'loading' }
   | { kind: 'ready' }
-  | { kind: 'empty'; title: MessageKey; sentence: MessageKey; action?: Action }
+  | { kind: 'empty'; title: Message; sentence: Message; action?: Action }
   | { kind: 'filtered-empty'; onClearFilters: () => void }
-  | { kind: 'partial'; missing: MessageKey; onRetry: () => void }
-  | { kind: 'error'; failed: MessageKey; reference: string; onRetry: () => void }
-  | { kind: 'no-permission'; what: MessageKey; grantedBy: MessageKey }
+  | { kind: 'partial'; missing: Message; onRetry: () => void }
+  | { kind: 'error'; failed: Message; reference: string; onRetry: () => void }
+  | { kind: 'no-permission'; what: Message; grantedBy: Message }
+  | { kind: 'not-found' }
   | { kind: 'no-data'; canBind: 'bind' | 'ask-owner' }
   | { kind: 'unavailable'; service: 'data-source' | 'engine' | 'language-model'; lastReached: Date | null };
 
@@ -333,6 +336,7 @@ interface DataTableProps<Row> {
 - The footer reads `common.table.count` = `{shown} of {total}` and the pages `common.table.previous` = `Previous`, `common.table.next` = `Next`.
 - `common.table.search` = `Search`; `common.table.columns` = `Columns`; `common.table.export` = `Export CSV`; `common.table.selected` = `{count} selected`; `common.table.clearSelection` = `Clear selection`.
 - A selected row takes `--accent-soft`; a row under the pointer `--rowhover`.
+- By wave: in wave 0 the lists carried from v1 (G-05, G-08, G-15, G-17) keep the features of v1 — search, filter, sort, pages, and the selection with bulk delete where v1 had it. The column chooser, the CSV export and the Workspace filter arrive in wave 1 with US-132, on every list.
 - Markup: a `table` with `thead` and `tbody`; sortable headers carry `aria-sort`. `data-testid` is given by the page (`workspace-items`).
 
 ### 4.5 More Actions Menu
@@ -341,7 +345,7 @@ One ⋯ button holds every action beyond the primary action and two secondary on
 
 ### 4.6 Dialog
 
-Only to confirm, or for three fields or fewer (U3). Never a table wider than the dialog, a wizard or a form with sections; never a dialog over a dialog. A dialog is `role="dialog"` with `aria-modal="true"`, named by its title; a × at the top right (`common.close` = `Close`), Escape, and Cancel beside the action (`common.cancel` = `Cancel`). It keeps the focus inside itself and gives it back to its origin. Its action names its effect (`Create`, `Delete for good`), red for a destructive action. A confirmation names its object in its title (`Delete Procurement?`).
+Only to confirm, or for three fields or fewer (U3). Never a table, a list of rows to review, a wizard or a form with sections; never a dialog over a dialog. A confirmation states counts in its sentence ("12 items use it"); the rows behind the counts are shown in place, before the dialog opens (section 4.12). A dialog is `role="dialog"` with `aria-modal="true"`, named by its title; a × at the top right (`common.close` = `Close`), Escape, and Cancel beside the action (`common.cancel` = `Cancel`). It keeps the focus inside itself and gives it back to its origin. Its action names its effect (`Create`, `Delete for good`), red for a destructive action. A confirmation names its object in its title (`Delete Procurement?`).
 
 ### 4.7 Toast
 
@@ -365,7 +369,7 @@ A setting: its label, one helper line, and a switch in a fixed 88 px column alig
 
 ### 4.12 Impact Table
 
-Shown before a rename, a delete or the removal of what others use (FR-MOD-11): a table Item, Type, Use, and under it who approves. In a dialog of 640 px when it holds ten rows or fewer, on the page otherwise. Texts in section 9.10.
+Shown before a rename, a delete or the removal of what others use (FR-MOD-11): a table Item, Type, Use, and under it who approves. Never in a dialog. It is shown in place: in the inspector, in the section of the element (a concept, a domain product, a binding), or on the Settings page of an item, or as a block above the list it concerns (a connection, a table of a dataset). The block ends with the action (`Propose`, or its effect in red); a dialog, if any, then only confirms with counts. Texts in section 9.10.
 
 ## 5. The Editor Pattern
 
@@ -480,9 +484,9 @@ interface ProposalBarProps {
 | `editor.bar.disabled` | Live capture is disabled |
 | `editor.bar.history` | Recent |
 | `editor.bar.hide` | Hide |
-| `editor.bar.budgetExhausted` | The monthly model allowance is used up. Ask an administrator to raise it. |
-| `editor.bar.rateLimited` | The model is busy. Try again in a moment. |
-| `editor.bar.modelUnavailable` | The model is unavailable right now. Your sentence is kept, send it again. |
+| `editor.bar.budgetExhausted` | The monthly language model budget is spent. Ask an administrator to raise it. |
+| `editor.bar.rateLimited` | The language model is busy. Try again in a moment. |
+| `editor.bar.modelUnavailable` | The language model is unavailable right now. Your sentence is kept, send it again. |
 
 - The microphone is shown only while voice is `available`; with `disabled-by-organization` or `unsupported` it is absent.
 - What the bar produces is a draft: on the model, proposals in Changes, lighter on the canvas (D-111); in another editor, a draft on the picture, lighter, and in the inspector under `editor.draft.label` = `Drafted by AI`, with `editor.draft.accept` = `Accept` and `editor.draft.discard` = `Discard`. Nothing is saved before Accept (US-158).
@@ -510,8 +514,8 @@ Where an editor holds a draft from the bar: a block at the top of the inspector,
 Opened by Ctrl or Cmd + K, or by the search field of the header (UX specification section 4.4). A dialog (`role="dialog"`, named `command.label` = `Command menu`), 640 px wide, 64 px from the top, full screen below 900 px, holding a combobox (`role="combobox"`, `aria-controls` the list) and a `listbox` of groups.
 
 - Field placeholder: `command.placeholder` = `Search items, concepts and pages`. At its right, the key `Esc`.
-- With nothing typed, two groups: `command.group.recent` = `Recent`, the last eight items and pages the person opened (US-151), newest first; `command.group.actions` = `Actions`, the actions the person may run on the current page, each with its shortcut.
-- With text typed, up to four groups, each with eight results at most, in this order: `command.group.items` = `Items` (every item of every workspace the person can enter, from wave 0: the ontologies), `command.group.elements` = `Model` (concepts, relationships and domain products by name, other name or definition, from wave 1, US-023), `command.group.pages` = `Pages` (the pages of the areas the person may open), `command.group.actions` = `Actions`.
+- With nothing typed: `command.group.recent` = `Recent` (W1, US-151: it needs the record of what the person opened, which the API keeps from wave 1), the last eight items and pages the person opened, newest first; then `command.group.actions` = `Actions`, the actions the person may run on the current page, each with its shortcut. In wave 0, Actions only.
+- With text typed, up to four groups, each with eight results at most, in this order: `command.group.items` = `Items` (W1, US-151: every item of every workspace the person can enter), `command.group.elements` = `Model` (W1, US-023: concepts, relationships and domain products by name, other name or definition), `command.group.pages` = `Pages` (W0: the pages of the areas the person may open, matched in the browser), `command.group.actions` = `Actions` (W0). In wave 0 a typed search finds pages and actions only.
 - A result row: the type icon, the name, its type in `--text-3`, and at the right where it is: the workspace and the folder for an item (`Operations › Procurement`), the ontology and the domain product for an element, the area for a page. Business users never see a workspace in a row.
 - Matching is on the start of words, case and accents ignored; the typed letters are in weight 600. The search runs on the API from two characters, after 150 ms without typing; pages and actions are matched in the browser.
 - Down and Up move, Enter opens or runs, Escape closes and gives the focus back. The highlighted row has `aria-selected="true"`.
@@ -535,6 +539,8 @@ Each page has the states of UX specification section 6.1. The common texts are b
 | Unavailable | A line on `--danger-soft` at the top of the content: what is down, when it was last reached, and what still works. | `state.unavailable.dataSource` = `{name} cannot be reached. Last reached {date}.`; `state.unavailable.engine` = `The query engine is unavailable. The model and its proposals still work.`; `state.unavailable.languageModel` = `The language model is unavailable. Proposals by hand still work.`; `state.unavailable.never` = `{name} has not been reached yet.` |
 
 The "who" of No permission is computed by the API: `state.noPermission.workspaceAdmins` = `Administrators of {workspace}`; `state.noPermission.owners` = `Owners of {domainProduct}`; `state.noPermission.admins` = `Administrators of the organization`. Request access, with a reason, joins the No permission state in wave 3 (C-04).
+
+A figure that has no data behind it — the records of a concept without a binding, the share filled of an unbound property, a coverage — reads `state.noData.title` = `No data behind it`, never `0` and never `—` (US-034, S6). `0` is shown only for a binding that holds no row, `—` only for a value that is empty in data that exists.
 
 A list whose rows are fewer than its total because of the person's scope says nothing about the rows it does not show: no count, no lock, no empty column (UX specification section 6).
 
@@ -588,7 +594,7 @@ W0; US-001. Shown in place of the page, inside the shell, with the rail and the 
 |---|---|
 | No access | Title `state.noPermission.title` = `No access`; a card with the type icon, the name and the type of what the page is (when the API may say it); `state.noPermission.grantedBy` = `{who} can give you access.`; `state.back` = `Back`. Request access, with a reason, joins in wave 3. |
 | No area | For a person whose roles open no area of the wave: title `No access`; `state.noArea` = `Your roles open no area of Ontaix. An administrator of {organization} can give you a role.`; `account.signOut` = `Sign out`. |
-| Not found | Title `state.notFound.title` = `Page not found`; `state.notFound.sentence` = `This page does not exist, or what it showed was deleted.`; `state.notFound.home` = `Go to Home` (W0: `state.notFound.workspaces` = `Go to Workspaces`); `Back`. |
+| Not found | Title `state.notFound.title` = `Page not found`; `state.notFound.sentence` = `This page does not exist, or what it showed was deleted.`; `state.notFound.firstArea` = `Go to {area}`, the first area of the person's rail (Home from wave 1); `Back`. |
 | Error | Section 7, Error. |
 
 `data-page="C-04"` with `data-state` `no-permission`, `not-found` or `error`.
@@ -638,7 +644,7 @@ Selectors: `home-block-inbox`, `home-block-recent`, `home-block-apps`, `home-blo
 - Filter chips by type, each with its count: `inbox.chip.all` = `All`; in wave 1 `inbox.type.proposal` = `Proposals`, `inbox.type.connection` = `Connection requests`, `inbox.type.release` = `Releases`; the types of later waves join with them (questions and gaps W2, flags and suggestions W3, approvals W5).
 - Table: `inbox.column.type` = `Type`, `inbox.column.item` = `Item` (the name, and under it where it belongs: the ontology and the domain product, or the workspace), `inbox.column.requestedBy` = `Requested by`, `inbox.column.date` = `Date`. Oldest first. A row the person has decided leaves the list.
 - Requested by names the person who did the act (R10). For what the engine or discovery produced, it names the person who started the run.
-- Inspector, for the selected entry: its kind and its name; the property list — Type, Status (`Waiting`), then what is specific (Ontology, Domain product, Workspace), Requested by, Date; the evidence block (UX specification section 6); then its actions, the approval last and gold:
+- Inspector, for the selected entry: its kind and its name; the property list — Type, Status (`Waiting`), then what is specific (Ontology, Domain product, Workspace), Requested by, Date; for a proposal, **what changes**: the element's name and its drafted content — the definition of a concept, the action of a relationship, the type and column of a property, the table and key of a binding — under `Drafted by AI` when a model drafted it, so that the click that approves sees what it approves (D-111); the evidence block (UX specification section 6); then its actions, the approval last and gold:
 
 | Type | Actions |
 |---|---|
@@ -674,16 +680,16 @@ W1; US-150. A dialog, opened by New workspace (B-01, Home, the command menu): ti
 
 `/workspaces/:workspaceId`, `/workspaces/:workspaceId/folders/:folderId`; W0 with ontologies, folders W1, other types with their waves; US-025, US-151, US-155, US-157, US-159.
 
-- Panel: as B-01. The panel does not list folders: the breadcrumb and the table do.
+- Panel: as B-01. The panel does not list the folders and items of the workspace, as UX specification section 4 says it does; the breadcrumb and the table do (decision 51: a workspace holds more items than the nine entries a panel may show, and the pictures S05 and N06 list the workspaces).
 - Page header: breadcrumb `Workspaces` (in a folder: `Workspaces › {workspace} › {folders}`); title the workspace's name (in a folder, the folder's name). Primary `workspaces.workspace.new` = `New`. Secondary, for an Administrator of the workspace, on the workspace only (not on a folder): `workspaces.workspace.members` = `Members` (W1) and `workspaces.workspace.recycleBin` = `Recycle bin` (W1).
 - **New** opens a menu (`workspace-new-menu`): groups with a heading, each type by its name and icon only, in this order: `workspaces.family.data` = `Data` — `workspaces.type.dataSource` = `Data source`, `workspaces.type.dataset` = `Dataset` (W1); `workspaces.family.meaning` = `Meaning` — `workspaces.type.knowledge` = `Knowledge` (W2), `workspaces.type.ontology` = `Ontology` (W0); `workspaces.family.work` = `Work` (W4); `workspaces.family.use` = `Use` (W3); a divider; `workspaces.type.folder` = `Folder` and `workspaces.importDefinition` = `Import definition` (W1). A group with no type in the wave is absent. A type opens its creation page in the folder that is open.
 - Toolbar, above the table (W1): the switch `workspaces.view.byFolder` = `By folder` · `workspaces.view.everything` = `Everything` (`role="radiogroup"`); filter chips by type, each with its count (`All {count}`, `Ontologies {count}`…); a search field `workspaces.search` = `Find in {workspace}`. Filters and search look in the whole workspace; in By folder with a filter or a search the table lists matches from every folder with the Folder column.
-- Table `workspace-items`. Columns: `Name`; `workspaces.column.folder` = `Folder` (in Everything, and in By folder while filtered); `common.column.type` = `Type`; `common.column.status` = `Status`; `common.column.owner` = `Owner`; `workspaces.column.connectedTo` = `Connected to` (W1); `workspaces.column.usedBy` = `Used by` (W1); `Modified`. In wave 0: Name, Type, Status, Owner, Modified. Folders come first, sorted by name, their Type cell reading `workspaces.folderType` = `Folder · {count} items`. Connected to and Used by hold the names of the items, comma separated, cut with `+{count}` after two.
+- Table `workspace-items`. Columns: `Name`; `workspaces.column.folder` = `Folder` (in Everything, and in By folder while filtered); `common.column.type` = `Type`; `common.column.status` = `Status`; `common.column.owner` = `Owner`; `workspaces.column.connectedTo` = `Connected to` (W1); `workspaces.column.usedBy` = `Used by` (W1); `Modified`. In wave 0: Name, Type, Status, Owner, Modified. Folders come first, sorted by name, their Type cell reading `workspaces.folderType.one` = `Folder · 1 item`, `.other` = `Folder · {count} items`. Connected to and Used by hold the names of the items, comma separated, cut with `+{count}` after two.
 - Status of an item: an ontology is `Draft` until one of its domain products is Live, then `Live`, or `At risk` when one of its Live elements is at risk; a data source is `Live`, `Paused` or `At risk` (unreachable, or a check failed); a dataset is `Live` or `At risk`.
 - Owner names the owner group: the Owners of the domain products for an ontology, the Administrators of the workspace for a data source and a dataset.
-- Row menu (W1), in this order: `common.open` = `Open`; `common.rename` = `Rename…`; `workspaces.moveTo` = `Move to…`; `workspaces.settings` = `Settings`; `workspaces.exportDefinition` = `Export definition`; a divider; `common.delete` = `Delete…`. For a folder: Open, Rename…, Move to…, Delete…. In wave 0 a row has no menu: a click opens it.
-- Delete moves an item to the recycle bin after its impact (section 9.10). Refusals stay on the page as a line under the header, not as a toast: `workspaces.delete.folderNotEmpty` = `{folder} holds {count} items. Move or delete them first.`; `workspaces.delete.connected` = `{item} cannot be deleted while {count} items are connected to it.` followed by their names, each a link.
-- Inspector (`I`): with nothing selected, the workspace — Type `Workspace`, `common.field.description` = `Description`, `workspaces.property.items` = `Items`, Modified, Modified by. With an item selected: the title block (type, name, status); its property list — Type, Status, Owner, then for an ontology `workspaces.property.domainProducts` = `Domain products` and `workspaces.property.concepts` = `Concepts`, for a data source `workspaces.property.system` = `System` and `workspaces.property.datasets` = `Datasets`, for a dataset `workspaces.property.dataSource` = `Data source` and `workspaces.property.tables` = `Tables`; then Modified and Modified by; the sections `Connected to` and `Used by` (W1), each row a link; the action `Open`. With a folder selected: Type `Folder`, Items, Modified, Modified by, and Open.
+- Row menu (W1), in this order: `common.open` = `Open`; `common.rename` = `Rename…`; `workspaces.moveTo` = `Move to…`; `workspaces.settings` = `Settings`; `workspaces.exportDefinition` = `Export definition`; a divider; `common.delete` = `Delete…`. For a folder: Open, Rename…, Move to…, Delete…. In wave 0 the row menu of an ontology holds `common.open` = `Open` and `common.delete` = `Delete…` only: the "Remove" of a company in v1, kept as a proposal — the inspector shows its impact in place (section 9.10: its concepts, relationships and domain products, and the open proposals rejected with it), then `Propose`; it is removed once an Owner approves it.
+- From wave 1, Delete moves an item to the recycle bin after its impact (section 9.10). Refusals stay on the page as a line under the header, not as a toast: `workspaces.delete.folderNotEmpty` = `{folder} holds {count} items. Move or delete them first.`; `workspaces.delete.connected` = `{item} cannot be deleted while {count} items are connected to it.` followed by their names, each a link.
+- Inspector: with nothing selected, the workspace — Type `Workspace`, `common.field.description` = `Description`, `workspaces.property.items` = `Items`, Modified, Modified by. With an item selected: the title block (type, name, status); its property list — Type, Status, Owner, then for an ontology `workspaces.property.domainProducts` = `Domain products` and `workspaces.property.concepts` = `Concepts`, for a data source `workspaces.property.system` = `System` and `workspaces.property.datasets` = `Datasets`, for a dataset `workspaces.property.dataSource` = `Data source` and `workspaces.property.tables` = `Tables`; then Modified and Modified by; the sections `Connected to` and `Used by` (W1), each row a link; the action `Open`. With a folder selected: Type `Folder`, Items, Modified, Modified by, and Open.
 - Empty workspace: `workspaces.workspace.empty.title` = `No items`; `workspaces.workspace.empty.sentence` = `A workspace holds the items a team builds and owns.`; one card per natural first item that exists in the wave, each a button with the type's icon and name only — W0 Ontology; W1 Data source, Ontology; from W2 Data source, Knowledge, Ontology.
 - Empty folder: `workspaces.folder.empty.title` = `Empty folder`; `workspaces.folder.empty.sentence` = `What you create here stays in this folder.`; action `New`.
 - No permission: the person is not a member of the workspace: who can grant it is `Administrators of {workspace}`.
@@ -707,6 +713,8 @@ Selectors: `move-to` (items `role="treeitem"` with `data-row-id`).
 - Two sections, `workspaces.members.administrators` = `Administrators {count}` and `workspaces.members.builders` = `Builders {count}`, each a table: Name, `workspaces.members.addedBy` = `Added by`, `workspaces.members.addedOn` = `Added on`; row menu `workspaces.members.remove` = `Remove…`.
 - Add people is a dialog: `workspaces.members.people` = `People` (search by name or email, several), `workspaces.members.group` = `Group` (Administrators or Builders); `Cancel` and `Add people`.
 - Remove confirms: `workspaces.members.removeTitle` = `Remove {name} from {group}?`; `workspaces.members.removeBody` = `{name} loses this role at the next request.`; `workspaces.members.removeConfirm` = `Remove`. The last administrator cannot be removed: `workspaces.members.lastAdmin` = `A workspace keeps at least one administrator.`
+- A group with nobody in it shows one line in place of its table: `workspaces.members.noBuilders` = `No builders. Add people to let them build in {workspace}.` (Administrators is never empty.)
+- No permission: a person who is not a member of the workspace sees No access, with `Administrators of {workspace}` as who can grant it.
 
 ### 9.6 Connections Of An Item (B-19 And Every Editor)
 
@@ -727,8 +735,8 @@ Selectors: `move-to` (items `role="treeitem"` with `data-row-id`).
 | `workspaces.settings.general` = `General` | Name, Description |
 | `workspaces.settings.access` = `Access` | Who can work on the item: a table Group, `common.column.role` = `Role`, `workspaces.settings.scope` = `Scope`, read-only. For an Administrator of the organization, `workspaces.settings.openRoles` = `Open roles and scopes` (G-16). |
 | `workspaces.settings.archive` = `Archive` | `workspaces.settings.archiveAction` = `Archive {type}`, with a confirmation: `Archive {name}?`, body `{name} becomes read-only. Its Live content keeps serving what is connected to it.` |
-| `workspaces.settings.empty` = `Empty the model` (ontology only) | `workspaces.settings.emptyAction` = `Empty the model`, a proposal that shows its impact: title `workspaces.settings.emptyTitle` = `Empty the model of {name}?`, body `workspaces.settings.emptyBody` = `{concepts} concepts and {relationships} relationships leave the model, and {proposals} open proposals are rejected. Nothing changes until an owner approves it.`, action `common.propose` = `Propose` |
-| `workspaces.settings.delete` = `Delete` | `workspaces.settings.deleteAction` = `Delete {type}` (red). It shows its impact, then moves the item to the recycle bin. While items are connected to it, the button is disabled and the line `{item} cannot be deleted while {count} items are connected to it.` names them. |
+| `workspaces.settings.empty` = `Empty model` (ontology only) | `workspaces.settings.emptyAction` = `Empty model` opens, in place in this section, its impact as a block: the line `workspaces.settings.emptyBody` = `{concepts} concepts and {relationships} relationships leave the model, and {proposals} open proposals are rejected. Nothing changes until an owner approves it.`, then `common.propose` = `Propose` and `Cancel` |
+| `workspaces.settings.delete` = `Delete` | `workspaces.settings.deleteAction` = `Delete {type}` (red) opens, in place in this section, the impact table (section 9.10), then `Delete` (red) and `Cancel`; the item goes to the recycle bin. While items are connected to it, the button is disabled and the line `{item} cannot be deleted while {count} items are connected to it.` names them, each a link. |
 
 ### 9.8 Recycle Bin (B-07)
 
@@ -747,7 +755,7 @@ Selectors: `move-to` (items `role="treeitem"` with `data-row-id`).
 - A full page, not a dialog. Page header: breadcrumb `{workspace} › New`; title `workspaces.newOntology.title` = `New ontology`.
 - The form, 720 px at most: `Location` with Change (section 4.9); `Name` (required); `Description`; from W1, side by side, `workspaces.newOntology.firstDomainProduct` = `First domain product` (required) and `workspaces.newOntology.owners` = `Owners` (groups or people; the person by default); `workspaces.newOntology.startFrom` = `Start from`, a radio group of cards with a label only: `workspaces.start.empty` = `Empty`, `workspaces.start.knowledge` = `Knowledge` (W2), `workspaces.start.dataset` = `Dataset` (W1), `workspaces.start.file` = `Ontology file`.
 - Ontology file: a file field `workspaces.newOntology.file` = `File`, its helper the formats the API reads, as v1 names them (`Turtle, RDF/XML, JSON-LD, OWL/XML, N-Triples, OBO, CSV, XLSX`).
-- Dataset: the datasets of the workspace as a checklist, each with its name and `workspaces.newOntology.tables` = `{count} tables`. At least one is required.
+- Dataset: the datasets of the workspace as a checklist, each with its name and `workspaces.newOntology.tables.one` = `1 table`, `.other` = `{count} tables`. At least one is required. With no dataset in the workspace, in place of the checklist: `workspaces.newOntology.noDataset` = `This workspace has no dataset.` and the action `workspaces.newOntology.newDataSource` = `New data source` (its Scope step creates the first dataset); the choice Dataset stays, and Create ontology is disabled while it is chosen.
 - Actions at the foot: `Cancel` and `workspaces.newOntology.create` = `Create ontology`.
 - After Create: an empty start opens the Model (B-10); a file opens Import (B-08) at the Mapping step (W1) or puts its proposals in Changes (W0); a dataset opens the Model with the Discovery run under way (B-12).
 - A name in use in the workspace: `workspaces.newOntology.nameTaken` = `An ontology named {name} exists in {workspace}.`
@@ -755,17 +763,19 @@ Selectors: `move-to` (items `role="treeitem"` with `data-row-id`).
 
 ### 9.10 Impact And Deletion
 
-Before a rename, a delete, the removal of a connection or of a table, the product shows the impact (FR-MOD-11, US-200, US-181): a dialog, or a page when the table holds more than ten rows.
+Before a rename, a delete, the removal of a connection or of a table, the product shows the impact (FR-MOD-11, US-200, US-181). Never in a dialog (`AGENTS.md` section 3): the impact opens in place, as a block where the person acted — in the inspector for an element of the model or an item selected in a workspace, in the Settings section for the item itself, above the list for a connection or a table of a dataset (section 4.12). The block holds:
 
-- Title: `common.impact.renameTitle` = `Rename {name}`, `common.impact.deleteTitle` = `Delete {name}?`, `common.impact.removeTitle` = `Remove {name}?`.
+- Its heading: `common.impact.renameTitle` = `Rename {name}`, `common.impact.deleteTitle` = `Delete {name}`, `common.impact.removeTitle` = `Remove {name}`.
 - For a rename, the field `New name` first.
 - The table `common.impact.title` = `Impact`: `common.impact.item` = `Item`, `common.column.type` = `Type`, `common.impact.use` = `Use`. With nothing affected: `common.impact.none` = `Nothing uses {name}.`
 - `common.impact.approval` = `Approval`: one row per role that approves — `Owner` with the owner group, and `Governor` when one is required.
-- The action is `Propose` when the change is a proposal, or its effect (`Delete`, `Remove`) in red when it is not.
+- Its action: `Propose` when the change is a proposal, or its effect (`Delete`, `Remove`) in red when it is not; and `Cancel`, which closes the block.
+
+An action that cannot be undone, after the block, asks a confirmation that states counts only: `common.impact.confirm.one` = `1 item uses {name}.`, `.other` = `{count} items use {name}.`
 
 ### 9.11 Import Definition (B-62)
 
-W1; US-159. From New › Import definition. A dialog: title `workspaces.import.title` = `Import definition`; `workspaces.import.file` = `File` (a JSON definition), then what it holds, as a list of its items, each with its name and type; `Location` with Change; `Cancel` and `workspaces.import.confirm` = `Import`. The items arrive as `Draft`; a toast says `workspaces.import.done.one` = `1 item imported as a draft`, `.other` = `{count} items imported as drafts`, with `Open`. A refusal stays in the dialog, beside the file: `workspaces.import.schemaMismatch` = `This file does not match the schema of a {type} definition: {reason}`; `workspaces.import.unknownVersion` = `This file uses schema version {version}, which this product does not read.`
+W1; US-159. From New › Import definition. A dialog: title `workspaces.import.title` = `Import definition`; `workspaces.import.file` = `File` (a JSON definition), then what it holds as counts by type, one line: `workspaces.import.holds` = `Holds {counts}`, where counts reads `1 ontology, 2 datasets` (each type with its plural form); `Location` with Change; `Cancel` and `workspaces.import.confirm` = `Import`. The items arrive as `Draft`; a toast says `workspaces.import.done.one` = `1 item imported as a draft`, `.other` = `{count} items imported as drafts`, with `Open`. A refusal stays in the dialog, beside the file: `workspaces.import.schemaMismatch` = `This file does not match the schema of a {type} definition: {reason}`; `workspaces.import.unknownVersion` = `This file uses schema version {version}, which this product does not read.`
 
 Export definition, in the ⋯ of an item and of a domain product (W1), downloads the file and says `workspaces.export.done` = `Exported {file}`.
 
@@ -777,7 +787,7 @@ The editor of an ontology: panel entries, in this order and from their wave: `mo
 
 `…/items/:itemId/model`; W0, the "+" of the canvas, the list view and the changes by hand with their impact W1; US-010, US-020, US-021, US-022, US-025, US-200, US-023, US-034.
 
-**Page header.** Breadcrumb `{workspace} › {folders} › {ontology}`; title `model.title` = `Model`; the status badge of the ontology, then its version in `--text-3` (`1.1`); secondary `model.import` = `Import` (I) and `model.export` = `Export`. No primary action: the bar proposes.
+**Page header.** Breadcrumb `{workspace} › {folders} › {ontology}`; title `model.title` = `Model`; the status badge of the ontology; secondary `model.import` = `Import` (I) and `model.export` = `Export`. No primary action: the bar proposes.
 
 **Canvas toolbar** (`toolbar-*`), left to right:
 
@@ -794,24 +804,38 @@ The editor of an ontology: panel entries, in this order and from their wave: `mo
 
 The switch Model or Process joins the toolbar as its last control in wave 4, and only while a process is shown.
 
-**Canvas.** Edge to edge under the toolbar, drawn by the renderer of v1 (UX specification section 2.1). The name of the ontology, in capitals, is the title of the canvas; domain products are its regions, with their names in capitals; nothing else is written over them. A proposal is drawn lighter with `awaiting approval` under its name (renderer of v1). With Data coverage shown (W1), under the name of a concept with data: `model.coverage.records` = `{count} records`, and under it `model.coverage.source` = `{dataset} · {time}`; a concept without data is dimmed and reads `model.coverage.none` = `no data behind it`. No key lies on the canvas.
+**Canvas.** Edge to edge under the toolbar, drawn by the renderer of v1 (UX specification section 2.1). The renderer draws, and keeps drawing, two lines over each title (`apps/studio/src/canvas/regions.ts`, `drawCompanies` and `drawDomains`): the name of the ontology in capitals with its subtitle under it, and the name of each domain product in capitals with its subtitle under it. Only their words change, through the catalogue (decision 9):
+
+| Key | v1 text | V2 text |
+|---|---|---|
+| `canvas.company.sub` | `business as a product · {domains} domain products · {concepts} concepts` | `{domains, plural, one {# domain product} other {# domain products}} · {concepts, plural, one {# concept} other {# concepts}}` (no tagline) |
+| `canvas.company.sources` | ` · {n} sources` | Not drawn: data sources are not on the canvas in version 1 (UX specification section 2.1) |
+| `canvas.company.bound` | ` · {pct} % bound` | ` · {pct}% with data` (W1, with Data coverage) |
+| `canvas.domain.sub` | `domain product · {owner} · v{version} · {n} concepts` | `{owner} · {version} · {n, plural, one {# concept} other {# concepts}}` |
+| `canvas.domain.pending` | ` · {n} pending` | ` · {n} awaiting approval` |
+| `canvas.domain.bound` | ` · {bound} of {total} bound` | ` · {bound} of {total} with data` (W1) |
+| `canvas.cell.awaitingApproval` | `awaiting approval` | Unchanged |
+| `canvas.cell.bound` | `{records} records · {source} · fresh {fresh}` | `{records} records · {source} · {fresh}` (W1, with Data coverage) |
+| `canvas.cell.noData` | `no data behind it` | Unchanged (W1, with Data coverage) |
+
+The canvas keys carried from v1 keep their plural form inside the key, as the renderer formats them. No key lies on the canvas.
 
 **Proposal bar.** Section 5.4, hint `Describe a change to this model`. What it produces arrives in Changes and lighter on the canvas (D-111).
 
-**Files.** A file dropped on the canvas or chosen by Import is detected, not asked (v1): an ontology file opens Import (B-08); a document is read as in v1 until knowledge items exist (wave 2), and its proposals arrive in Changes. After a file is read, a toast says `model.import.read` = `{count} proposals from {file}`, with the action `model.import.readAnotherWay` = `Read another way`, which opens the dialog of v1: title `model.import.readAsTitle` = `Read {file} as`, field `model.import.readAs` = `Read as` with the ten readings of v1, the helper `model.import.detectedAs` = `Detected as {reading}`, and `model.import.again` = `Import again`. While a document is read, the bar's caption shows `model.import.reading` = `Reading {file} · section {current} of {total}`.
+**Files.** Import in the page header and the key I open the Import page (B-08). A file dropped on the canvas opens the same page on its File step, with the file chosen. What the file is, is detected, not asked (v1); Read as lives only on the File step of B-08. When a file has been read, a toast says `model.import.read.one` = `1 proposal from {file}`, `.other` = `{count} proposals from {file}`, with `Open` (the Changes tab). While a document is read, the bar's caption shows `model.import.reading` = `Reading {file} · section {current} of {total}`.
 
-**Export** opens the export dialog of v1: title `model.export.title` = `Export the ontology`; `model.export.format` = `Format` (`OWL 2 · RDF/XML (.owl)`, `OWL 2 · OWL/XML (.owx)`, `OWL 2 · Turtle (.ttl)`, `OWL 2 · JSON-LD (.jsonld)`, `SKOS · Turtle (.skos.ttl)`, `Word document (.docx)`); `model.export.scope` = `Scope` (`model.export.scopeAll` = `Everything I can read`, `model.export.scopeOntology` = `This ontology`, `model.export.scopeDomain` = `One domain product`, which adds `Domain product`); `Cancel` and `model.export.confirm` = `Export`. Toast: `model.export.done` = `Exported {file}`.
+**Export** opens the export dialog of v1: title `model.export.title` = `Export ontology`; `model.export.format` = `Format` (`OWL 2 · RDF/XML (.owl)`, `OWL 2 · OWL/XML (.owx)`, `OWL 2 · Turtle (.ttl)`, `OWL 2 · JSON-LD (.jsonld)`, `SKOS · Turtle (.skos.ttl)`, `Word document (.docx)`); `model.export.scope` = `Scope` (`model.export.scopeAll` = `Everything you can read`, `model.export.scopeOntology` = `This ontology`, `model.export.scopeDomain` = `One domain product`, which adds `Domain product`); `Cancel` and `model.export.confirm` = `Export`. Toast: `model.export.done` = `Exported {file}`.
 
 **Inspector**: tabs `model.tab.details` = `Details` and `model.tab.changes` = `Changes {count}`.
 
-**Details, nothing selected.** The title block: `model.details.ontology` = `Ontology` and the name. Its property list: Type, Status, `model.property.version` = `Version`, `model.property.liveRelease` = `Live release` (W1), `model.property.concepts` = `Concepts`, `model.property.relationships` = `Relationships`, `model.property.withData` = `With data` (W1), Modified, Modified by. Then the section `model.details.domainProducts` = `Domain products {count}`: one row per domain product with its colour dot, its name, its owners under it, its version and its status badge, and its ⋯ menu: `model.domain.rename` = `Rename…`, `model.domain.colour` = `Change colour…`, `model.domain.owners` = `Change owners…` (W1), `model.domain.exportDefinition` = `Export definition` (W1), a divider, `model.domain.delete` = `Delete…`. Each is a proposal (FR-MOD-12). Under the rows, `model.domain.add` = `Add domain product`, which opens a form in place: `Name`, `model.domain.colourField` = `Colour` (the first of the nine categorical colours the ontology does not use), `Owners` (W1), and `Propose`.
+**Details, nothing selected.** The title block: `model.details.ontology` = `Ontology` and the name. Its property list: Type, Status, Owner (the owner groups of its domain products), `model.property.liveRelease` = `Live release` (W1), `model.property.concepts` = `Concepts`, `model.property.relationships` = `Relationships`, `model.property.withData` = `With data` (W1), Modified, Modified by. Then the section `model.details.domainProducts` = `Domain products {count}`: one row per domain product with its colour dot, its name, its owners under it, its version and its status badge, and its ⋯ menu: `model.domain.rename` = `Rename…`, `model.domain.colour` = `Change colour…`, `model.domain.owners` = `Change owners…` (W1), `model.domain.exportDefinition` = `Export definition` (W1), a divider, `model.domain.delete` = `Delete…`. Each is a proposal (FR-MOD-12). Under the rows, `model.domain.add` = `Add domain product`, which opens a form in place: `Name`, `model.domain.colourField` = `Colour` (the first of the nine categorical colours the ontology does not use), `Owners` (W1), and `Propose`.
 
 **Details, a concept selected** (D-188). The title block: `model.details.concept` = `Concept`, the name, its status badge and its ⋯ menu. Then, every section open, in this order, each from the wave its server side exists in, absent before:
 
 | Section | Content | Wave |
 |---|---|---|
 | (head) | The definition; property list: Domain product, Version, `model.property.otherNames` = `Other names` | W0 |
-| `model.concept.properties` = `Properties {count}`, with `+` | One row per property: its name; from W1 its type and its column (`--font-mono`), and the share filled as a percentage with a bar | W0; column and share W1 |
+| `model.concept.properties` = `Properties {count}`, with `+` | One row per property: its name; from W1 its type and its column (`--font-mono`), and the share filled as a percentage with a bar; an unbound property reads `No data behind it` in place of the share, never `0%` or `—` | W0; column and share W1 |
 | `model.concept.data` = `Data` | Dataset, Table, Records, Checks (`{passed} of {total} passed`); without a binding, the No data behind it state with `Bind data` | W1 |
 | `model.concept.relationships` = `Relationships {count}`, with `+` | One row per relationship, read whole: `{from} {action} {to}` | W0 |
 | `States`, with `+` | The source property, a bar of the share of records in each state, then Step, State, Value, Records | W2 |
@@ -827,33 +851,35 @@ A click on the heading of a section folds it, and the inspector remembers it. A 
 | Property | `Name`, `common.column.type` = `Type`, `model.form.column` = `Column` (W1) | `Propose`, `Cancel` |
 | Relationship | `model.form.action` = `Action`, `model.form.to` = `To` | `Propose`, `Cancel` |
 
-The ⋯ menu of a concept, in the order of v1: `model.concept.grow` = `Grow a concept from it`, `model.concept.lineage` = `Lineage` (a check while it is on), `model.concept.expand` = `Expand…`; a divider; `model.concept.rename` = `Rename…`, `model.concept.move` = `Move to a domain product…`; a divider; `model.concept.delete` = `Delete` (red). Each keeps its v1 rule of visibility and its v1 dialog, with these V2 changes:
+The ⋯ menu of a concept, in the order of v1, with the wording of section 10 of the specification (no article): `model.concept.grow` = `Grow concept`, `model.concept.lineage` = `Lineage` (a check while it is on), `model.concept.expand` = `Expand…`; a divider; `model.concept.rename` = `Rename…`, `model.concept.move` = `Move to domain product…`; a divider; `model.concept.delete` = `Delete` (red). Each keeps its v1 rule of visibility and its v1 dialog, with these V2 changes:
 
 - `Expand…` asks `model.expand.depth` = `Depth` and `model.expand.focus` = `Focus` and its action is `model.expand.suggest` = `Suggest`; the suggestions arrive in Changes as proposals marked `Drafted by AI`, lighter on the canvas, and are no longer listed in the dialog (D-111; a dialog holds no list).
-- `Rename…` shows its impact first from wave 1 (section 9.10).
-- `Delete` confirms with the v1 text, where "relations" reads "relationships": `model.delete.title` = `Delete {name}?`; `model.delete.body.one` = `Its descendant {names} and {count} relationships go with it. This is a proposal.`; `.other` = `Its {descendants} descendants ({names}) and {count} relationships go with it. This is a proposal.`; `model.delete.bodyNoDescendants` = `Its {count} relationships go with it. This is a proposal.`; action `Propose`.
+- `Rename…` shows its impact first from wave 1, in place in the inspector (section 9.10).
+- `Delete` opens, in place in the inspector, the impact of v1 as counts, then confirms with the v1 text, where "relations" reads "relationships": `model.delete.title` = `Delete {name}?`; `model.delete.body.one` = `Its descendant {names} and {count} relationships go with it. This is a proposal.`; `.other` = `Its {descendants} descendants ({names}) and {count} relationships go with it. This is a proposal.`; `model.delete.bodyNoDescendants` = `Its {count} relationships go with it. This is a proposal.`; action `Propose`.
 
 **The card of a concept** (W0; US-021). The same panel in a card beside the concept after 300 ms of pointing, read-only: no ⋯, no `+`, no action. 360 px wide, at most 60% of the canvas's height, scrolls. Never over its concept, on the side with more room; stays while the pointer is on the concept or the card; does not open for the concept the inspector shows. `data-testid="concept-card"`.
 
 **The "+" of the canvas** (W1; US-200). Pointing at a concept shows one `+` at its top right (`button` named `model.plus.label` = `Add to {concept}`). It opens one menu: a search field `common.search` = `Search`, then by kind, each from its wave: `model.plus.model` = `Model` — `Concept`, `Relationship`, `Property` (W1), `State` (W2); `Business logic` — `Rule`, `Metric` (W2); `Automation` — `Agent` (W4). The row under the pointer is previewed on the canvas as a dashed proposal; a choice opens its small form, which ends with Propose. `data-testid="canvas-plus"`, `canvas-plus-menu`.
 
-**The two small boxes of the canvas** are those of v1, anchored to their concept and closed with × or Escape; their action reads `Propose`.
+**The two small boxes of the canvas** are those of v1, anchored to their concept and closed with × or Escape. The new-concept box ends with the button `Propose`. The relationship box keeps its three icons of v1 (UX specification section 2.2): propose (`button` named `model.box.propose` = `Propose`), suggest (`model.box.suggest` = `Suggest action`) and reverse the direction (`model.box.reverse` = `Reverse direction`); each icon carries its name as `aria-label` and `title`.
 
 **Changes** (US-022). The tab header holds `model.changes.approveAll` = `Approve all` (gold) and `model.changes.rejectAll` = `Reject all`. The list holds one proposal card per proposal, oldest first, the conflicts first:
 
 | Line | Content |
 |---|---|
 | Type and origin | `model.proposal.type.<type>` (`Concept`, `Relationship`, `Property`, `Domain product`, `Binding`, `Deletion`, `Rename`, `Move`, `Conflict`) and its origin: `editor.draft.label` = `Drafted by AI` for what a model drafted, `model.proposal.by` = `Proposed by {name}` for a person, `model.proposal.fromFile` = `From {file}` for an import |
-| What changes | One line, the server's heading (`New concept · Supply chain`) |
+| What changes | The server's heading (`New concept · Supply chain`), then the element's name and what was drafted for it, in full: the definition of a concept; the action and the two concepts of a relationship; the type and column of a property; the table and key of a binding; the old and new name of a rename. When a model drafted it, this block sits under `Drafted by AI`, so that the click that approves sees what it approves (D-111). |
 | Evidence | The sentence in quotation marks, with the speaker and the minute; or the file; or the counts and checks of a binding |
 | Governor | `model.proposal.needsGovernor` = `Needs a Governor`, when it applies, in `--danger` |
-| Actions | `Approve` (gold), `Reject`, `model.proposal.approveBranch` = `Approve branch ({count})` where `openBelow` is above 0, `model.proposal.edit` = `Edit` for a pending draft (v1) |
+| Actions | `Approve` (gold) and `Reject`; then the card's ⋯ menu (section 4.5) with `model.proposal.approveBranch` = `Approve branch ({count})` where `openBelow` is above 0 and `model.proposal.edit` = `Edit` for a pending draft (v1) |
 
 - With four-eyes on, on the person's own proposal, Approve is disabled and one line says why: `model.proposal.fourEyes` = `Another person approves your own proposal.`
+- A person who may not approve the proposal (a Builder who is not an Owner of what it touches, or anyone but a Governor on a conflict) sees no Approve, no Reject and no ⋯: in their place one line names who approves, `model.proposal.approvedBy` = `{who} approve this.` (`Owners of {domainProduct}`, `Governors`), and the card keeps its evidence. Approve all and Reject all are absent for that person when no card is theirs to decide.
 - Reject all confirms: `model.changes.rejectAll.title.one` = `Reject 1 proposal?`, `.other` = `Reject {count} proposals?`; body `model.changes.rejectAll.body` = `Every pending proposal is discarded. This cannot be undone.`; action `Reject all`. A cascading Reject confirms as in v1.
 - Approve all never approves a proposal that empties the model.
 - Empty: `model.changes.empty.title` = `No changes waiting`; `model.changes.empty.sentence` = `What the bar, an import or a person proposes waits here for approval.`
 - A toast confirms on the page: `model.changes.approved` = `{name} approved`.
+- Approve all and Reject all act on the cards the person may decide.
 
 **States of the Model.**
 
@@ -869,12 +895,12 @@ Selectors: `model-canvas` (a `canvas` with `role="img"` named `model.canvas.labe
 
 ### 10.2 Import (B-08)
 
-`…/items/:itemId/import`; W0 the file step for ontology files and documents; W1 the mapping step and repeated import; US-010, US-037. A step page (section 4.9), opened from Import in the header of Model, from New ontology, and by a dropped ontology file.
+`…/items/:itemId/import`; W0 the file step for ontology files and documents; W1 the mapping step and repeated import; US-010, US-037. A step page (section 4.9), opened from Import in the header of Model and its key I, from New ontology, and by a file dropped on the canvas. Read as, the choice of v1 to read a file another way, lives here only, on the File step.
 
 - Page header: breadcrumb `{workspace} › {ontology}`; title `model.import.title` = `Import`. The panel keeps Model active.
 - Steps: `model.import.stepFile` = `File` · `model.import.stepMapping` = `Mapping` (W1).
 - **File**: a drop zone with `model.import.choose` = `Choose file`, the formats the API reads as its helper; once a file is chosen, its name and size, and `model.import.detected` = `Detected as {reading}` with `model.import.readAs` = `Read as` to change it. Action: W0 `model.import.confirm` = `Import`, which reads the file and puts its proposals in Changes; W1, for an ontology file, `Continue`.
-- **Mapping** (W1): above the table, the totals of what will be proposed, as label and value: `model.import.elements` = `Elements`, `model.import.new` = `New`, `model.import.equivalent` = `Equivalent`, `model.import.proposals` = `Proposals`. A table: `model.import.element` = `Element`, `Type` (`Concept`, `Relationship`, `Property`), `model.import.mapping` = `Mapping` (a select: `model.import.mapNew` = `New`, `model.import.mapEquivalent` = `Equivalent to`), `model.import.concept` = `Concept` (the existing concept, for Equivalent to). A repeated import of a newer file lists only what changed, with the chip `model.import.unchanged` = `Unchanged {count}` to show the rest. Action: `Back` and `Propose`.
+- **Mapping** (W1): above the table, the totals of what will be proposed, as label and value: `model.import.elements` = `Elements`, `model.import.new` = `New`, `model.import.equivalent` = `Equivalent`, `model.import.proposals` = `Proposals`. A table: `model.import.element` = `Element`, `Type` (`Concept`, `Relationship`, `Property`), `model.import.mapping` = `Mapping` (a select: `model.import.mapNew` = `New`, `model.import.mapEquivalent` = `Equivalent to`), `model.import.concept` = `Concept` (the existing concept, for Equivalent to). A repeated import of a newer file lists only what changed, with the chip `model.import.unchanged` = `Unchanged {count}` to show the rest. When nothing changed: `model.import.nothingChanged.title` = `Nothing changed`; `model.import.nothingChanged.sentence` = `{file} holds no change since its last import, on {date}.`; `Back` only. Action: `Back` and `Propose`.
 - While a document is read: a progress line, `Reading {file} · section {current} of {total}`; the person can leave; a toast says when it ends.
 - A file that cannot be read: in place of the detected line, `model.import.failed` = `{file} could not be read: {reason}` and Choose file.
 
@@ -889,13 +915,14 @@ Selectors: `model-canvas` (a `canvas` with `role="img"` named `model.canvas.labe
 |---|---|---|
 | Proposals | `model.data.element` = `Element`, Type (`Concept`, `Property`, `Relationship`; `State list` W2), `model.data.binding` = `Binding` (`--font-mono`: a table, a column or a join), `model.data.result` = `Result` (`{count} rows`, `{percent} filled`, `{percent} unmatched`), `model.data.confidence` = `Confidence` (High, Medium, Low), `model.data.checks` = `Checks` (Passed or Failed) | The proposal: `Binding` and `Drafted by AI`; property list Type, Status, `Dataset`, `Table`, `model.data.key` = `Key`, `model.data.label` = `Label` (the property that labels its records), `Requested by` (who started the run), `model.data.checked` = `Checked`; section `model.data.checksSection` = `Checks`: Check, Result, `model.data.threshold` = `Threshold`, Status — rows `Rows`, `Key unique`, `Fill rate`, `Unmatched`, `Freshness`; section `model.data.columns` = `Columns`. Actions `Approve` (gold), `Reject`, `model.data.changeTable` = `Change table` |
 | Bindings | Element, Type, Binding, Result, Checks, `Approved by` | The binding: Type, Status, Dataset, Table, Key, Label, Approved by, Approved on, Checked; Checks; Columns. Actions `model.data.lineage` = `Lineage`, `model.data.proposeChange` = `Propose change` |
-| Coverage | Above it, as label and value: `Concepts`, `With data`, `model.data.noDataCount` = `No data behind it`, `model.data.propertiesBound` = `Properties bound` (`{bound} of {total}`). Table: Concept, Domain product, Properties bound, Records, `model.data.coverage` = `Coverage` — the text `model.data.bound` = `Bound`, `model.data.partly` = `Partly bound` or `No data behind it` with `Bind data` for a person who may | — |
+| Coverage | Above it, as label and value: `Concepts`, `With data`, `model.data.noDataCount` = `No data behind it`, `model.data.propertiesBound` = `Properties bound` (`{bound} of {total}`). Table: Concept, Domain product, Properties bound, Records (a concept without data reads `No data behind it`, never `0` or `—`), `model.data.coverage` = `Coverage` — the text `model.data.bound` = `Bound`, `model.data.partly` = `Partly bound` or `No data behind it` with `Bind data` for a person who may | — |
 | Datasets | `Dataset`, `Data source`, `Tables`, `model.data.bindingsCount` = `Bindings`, Status, Approved by | The dataset's summary and Open |
 
-- Approving a binding whose check failed asks for a reason, in a dialog: title `model.data.ackTitle` = `Approve with a failed check?`, the failed checks listed, field `Reason` (required), action `Approve`.
+- Approving a binding whose check failed asks for a reason. The failed checks are already shown, with their thresholds, in the Checks section of the inspector; the dialog states only their count and asks the reason: title `model.data.ackTitle` = `Approve {element} with a failed check?`, body `model.data.ackBody.one` = `1 check failed.`, `.other` = `{count} checks failed.`, field `Reason` (required), action `Approve`.
 - Change table opens a form in place in the inspector: `Table`, `Key`, and Propose; the same checks run.
 - Empty, no dataset connected: `model.data.empty.title` = `No dataset connected`; `model.data.empty.sentence` = `Connect a dataset to bind the concepts of {ontology} to data.`; action `Connect dataset`.
-- No proposals: `model.data.noProposals` = `No proposals. Run discovery to propose bindings.`
+- No proposals: `model.data.noProposals.title` = `No proposals`; `model.data.noProposals.sentence` = `Run discovery to propose bindings.`; action `Run discovery`.
+- No bindings yet: `model.data.noBindings.title` = `No bindings`; `model.data.noBindings.sentence` = `A binding appears here once an owner approves it.`; action, while proposals wait, `model.data.openProposals` = `Open proposals`.
 
 ### 10.4 Discovery Run (B-12)
 
@@ -903,8 +930,8 @@ Selectors: `model-canvas` (a `canvas` with `role="img"` named `model.canvas.labe
 
 - Page header: breadcrumb `{workspace} › {ontology} › Data`; title `model.discovery.title` = `Discovery`; status `Running`, `Passed` or `Failed`; primary `model.discovery.review` = `Review proposals`, which opens Data › Proposals.
 - The progress line: `model.discovery.progress` = `{step} · {done} of {total}`, then the steps as a table: `model.discovery.step` = `Step`, `Result`, `Status` — `model.discovery.readSchema` = `Read schema`, `model.discovery.profile` = `Profile columns`, `model.discovery.propose` = `Propose bindings`, `model.discovery.check` = `Check proposals`.
-- Under it, the first ten proposals: Concept, Binding, Rows, Confidence, Checks, and `model.discovery.all` = `All {count} proposals`.
-- The person can leave; a toast says `model.discovery.done` = `Discovery finished: {count} proposals` with Open. A failed step shows its reason in its row and `Retry`.
+- Under it, the first ten proposals: Concept, Binding, Rows, Confidence, Checks, and `model.discovery.all.one` = `1 proposal`, `.other` = `All {count} proposals`.
+- The person can leave; a toast says `model.discovery.done.one` = `Discovery finished: 1 proposal`, `.other` = `Discovery finished: {count} proposals`, with Open. A failed step shows its reason in its row and `Retry`.
 
 ### 10.5 Test And Release (B-17)
 
@@ -924,7 +951,7 @@ Selectors: `model-canvas` (a `canvas` with `role="img"` named `model.canvas.labe
 - Page header: breadcrumb `{workspace} › {ontology} › Test and release`; title `{domain product} {version}`; status `In test`, `Live`, `Blocked` (a check failed), `Retired` (replaced, or withdrawn by Back to draft). Actions, only those the viewer may take now: In test — `release.goLive` = `Go Live` (gold, Owner), `release.backToDraft` = `Back to draft`, `release.compare` = `Compare`; Live — `release.rollBack` = `Roll back` (Owner or Governor), `Compare`. The ⋯ holds `release.exportOwl` = `Export as OWL` once the release is Live.
 - Content, four sections in order (UX specification section 8.4): `release.whatChanges` = `What changes` (Change, Count, Detail); `release.checks` = `Checks` (Check, Result, Status; a failed check opens to its evidence, and there is no override control); `release.impact` = `Impact` (`release.impact.element` = `Element`, `release.impact.usedBy` = `Used by`: in wave 1 the ontologies that reuse a changed concept and the releases it blocks); `release.approvals` = `Approvals` (`Role`, `release.approver` = `Approver`, Status: `Waiting`, `Approved`, `Rejected`).
 - Inspector, with nothing selected: Type `Release`, Status, `Domain product`, `Ontology`, `release.frozen` = `Frozen`, `release.liveSince` = `Live since`, `Requested by`, and the section `release.notes` = `Release notes`, which names the conflicts left open. With a change or a check selected: its detail and evidence.
-- Roll back asks for a reason: title `release.rollBack.title` = `Roll back {release}?`, body `release.rollBack.body` = `{previous} becomes Live again at the next read.`, field `Reason` (required), action `Roll back`. Back to draft confirms: `release.backToDraft.title` = `Back to draft?`, body `release.backToDraft.body` = `The candidate is withdrawn and stays in the history.`
+- Roll back asks for a reason: title `release.rollBack.title` = `Roll back {release}?`, body `release.rollBack.body` = `{previous} becomes Live again at the next read.`, field `Reason` (required), action `Roll back`. Back to draft confirms: `release.backToDraft.title` = `Send {release} back to draft?`, body `release.backToDraft.body` = `The candidate is withdrawn and stays in the history.`
 - Blocked: above the sections, `release.blocked.line.one` = `1 check failed. Fix it and send to Test again.`, `.other` = `{count} checks failed. Fix them and send to Test again.`
 - Toasts: `release.isLive` = `{release} is Live`; `release.rolledBack` = `{release} is Live again`.
 - **Compare** (`…/releases/:releaseId/compare/:otherId`, US-043): two releases side by side, then one table: `release.compare.element` = `Element`, `release.compare.change` = `Change` (`Added`, `Changed`, `Removed`), `release.compare.approvedBy` = `Approved by`.
@@ -937,7 +964,7 @@ Selectors: `model-canvas` (a `canvas` with `role="img"` named `model.canvas.labe
 
 - Page header: breadcrumb `{workspace} › New`; title `data.new.title` = `New data source`.
 - **Connection**: `Name`; `data.field.type` = `Type` (the systems the API supports); `data.field.server` = `Server`; `data.field.port` = `Port`; `data.field.database` = `Database`; `data.field.network` = `Network`, a radio group `data.network.public` = `Public endpoint` · `data.network.private` = `Private link`; `data.field.account` = `Account`; `Password`. Then `data.testConnection` = `Test connection` and, beside it, `data.lastTested` = `Last tested {date}`. The test lists its results in a table `data.test.check` = `Check`, `Result`, `Status`: `data.test.server` = `Server`, `data.test.signIn` = `Sign-in`, `data.test.permission` = `Permission`. A write privilege fails Permission and asks for an acknowledgement: `data.test.writeWarning` = `This account can write to {database}. Ontaix sends only read queries; a read-only account is safer.` and the checkbox `data.test.acknowledge` = `Continue with this account`. Continue is enabled once the test passed or the warning is acknowledged. The password is sent to the secret store and never shown again.
-- **Scope**: `data.field.datasetName` = `Dataset name` (the first dataset, US-180); `data.scope.schemas` = `Schemas`, a table with a checkbox, `data.column.schema` = `Schema`, `Tables`, `data.column.columns` = `Columns`; a row opens to its tables and their columns, each with a checkbox. Under it, what is chosen: `data.scope.chosen` = `{tables} tables, {columns} columns`.
+- **Scope**: `data.field.datasetName` = `Dataset name` (the first dataset, US-180); `data.scope.schemas` = `Schemas`, a table with a checkbox, `data.column.schema` = `Schema`, `Tables`, `data.column.columns` = `Columns`; a row opens to its tables and their columns, each with a checkbox. Under it, what is chosen: `data.scope.chosen` = `{tables} tables, {columns} columns` (each count with its `.one` form: `1 table`, `1 column`).
 - **Limits** (US-031): `data.limits.timeout` = `Statement timeout`, `data.limits.rows` = `Rows per query`, `data.limits.concurrent` = `Concurrent queries`, `data.limits.hours` = `Allowed hours` (days and a period, `06:00–22:00`), `data.limits.daily` = `Queries per day`, `data.limits.replica` = `Read replica` (optional). Action `data.new.connect` = `Connect data source`.
 - After: the data source opens on Overview; toast `data.connected` = `Data source {name} connected`.
 
@@ -953,11 +980,11 @@ Selectors: `model-canvas` (a `canvas` with `role="img"` named `model.canvas.labe
 - **Limits**: the form of the Limits step, with Save changes and Discard.
 - **Pause** confirms: title `data.pause.title` = `Pause {name}?`; body `data.pause.body` = `Running queries are cancelled, and new ones are refused until you resume.`; action `Pause`. A paused data source shows who paused it and when: `data.pausedBy` = `Paused by {name}, {date}`.
 - Unavailable: `{name} cannot be reached. Last reached {date}.`, at the top of every section; the rest of the product keeps working.
-- Delete (in Settings) shows its impact first: its datasets, the bindings that go, and the elements that will read `no data behind it` (US-039).
+- Delete (in Settings) shows its impact first, in place on the Settings page: its datasets, the bindings that go, and the elements that will read `No data behind it` (US-039).
 
 ### 11.3 New Dataset (B-32)
 
-`/workspaces/:workspaceId/new/dataset`; W1; US-180. One short page: `Location` with Change; `Name`; `data.field.dataSource` = `Data source`; `data.field.tablesAndColumns` = `Tables and columns`, a checklist by schema that opens to tables and columns, with the count chosen; `Cancel` and `data.newDataset.create` = `Create dataset`. The editor opens on Tables.
+`/workspaces/:workspaceId/new/dataset`; W1; US-180. One short page: `Location` with Change; `Name`; `data.field.dataSource` = `Data source`; `data.field.tablesAndColumns` = `Tables and columns`, a checklist by schema that opens to tables and columns, with the count chosen; `Cancel` and `data.newDataset.create` = `Create dataset`. The editor opens on Tables. With no data source in the workspace, in place of the form: `data.newDataset.noSource.title` = `No data source`; `data.newDataset.noSource.sentence` = `A dataset reads the tables of a data source of this workspace.`; action `New data source`. A data source that is paused or cannot be reached lists no tables: the Unavailable line, and Create dataset disabled.
 
 ### 11.4 Dataset (B-33)
 
@@ -979,8 +1006,8 @@ Every page of these areas is a list of the whole organization, filtered by the p
 | Page | Wave | Columns | Chips and actions | Inspector |
 |---|---|---|---|---|
 | Items (G-04) `/catalog/items` | W1 | Name, Type, Workspace, Folder, Owner, Status | Chips by type; search `catalog.items.search` = `Find an item` | As B-02: the item, Connected to, Used by; `Open`, `catalog.lineage` = `Lineage` |
-| Domain products (G-05) `/catalog/domain-products` | W0; coverage, release and No owner W1 | `catalog.column.domainProduct` = `Domain product`, `catalog.column.ontology` = `Ontology`, Owner, Version, Concepts, `catalog.column.coverage` = `Coverage` (W1, `{withData} of {concepts}`), Status | Search; selection with `Delete selected ({count})`; primary `catalog.domain.new` = `New domain product` (a dialog: `Ontology`, `Name`, `Colour`; action `Propose`); row ⋯ Rename…, Change colour…, Change owners… (W1), Export definition (W1), Delete…; W1 bulk `catalog.domain.showOnModel` = `Show on model` (several ontologies in one view, US-154) | Property list of the domain product: Type, Status, Owner, Ontology, Workspace, Version, Live release (W1), Concepts, Modified, Modified by |
-| Concepts (G-08) `/catalog/concepts` | W0; Records and the chips W1 | `catalog.column.concept` = `Concept`, `catalog.column.definition` = `Definition`, Domain product, `catalog.column.home` = `Home` (the ontology), Records (W1), Status | Chips (W1) `catalog.chip.withData` = `With data`, `catalog.chip.noData` = `No data behind it`; search `Find a concept`; selection with `Delete selected ({count})`; row ⋯ Open, Lineage, Rename…, Move…, Delete…; in wave 0 the action `catalog.concepts.emptyModel` = `Empty the model…`, a dialog with one field, `Ontology`, then the impact and `Propose` (it moves to Settings in wave 1) | — |
+| Domain products (G-05) `/catalog/domain-products` | W0; coverage, release, No owner and the table tools of US-132 W1 | `catalog.column.domainProduct` = `Domain product`, `catalog.column.ontology` = `Ontology`, Owner, Version, Concepts, `catalog.column.coverage` = `Coverage` (W1, `{withData} of {concepts}`), Status | W0 as v1: search, filter, sort, pages; selection with `Delete selected ({count})`; primary `catalog.domain.new` = `New domain product` (a dialog: `Ontology`, `Name`, `Colour` in W0; from W1 `Ontology`, `Name`, `Owners`, the colour then being the first free one, changed later; action `Propose`); W1 adds the column chooser, the CSV export and the Workspace chip; row ⋯ Rename…, Change colour…, Change owners… (W1), Export definition (W1), Delete…; W1 bulk `catalog.domain.showOnModel` = `Show on model` (several ontologies in one view, US-154) | Property list of the domain product: Type, Status, Owner, Ontology, Workspace, Version, Live release (W1), Concepts, Modified, Modified by |
+| Concepts (G-08) `/catalog/concepts` | W0; Records, the chips and the table tools of US-132 W1 | `catalog.column.concept` = `Concept`, `catalog.column.definition` = `Definition`, Domain product, `catalog.column.home` = `Home` (the ontology), Records (W1; a concept without data reads `No data behind it`, never `0` or `—`), Status | W0 as v1: search `Find a concept`, filter, sort, pages; selection with `Delete selected ({count})`; row ⋯ Open, Lineage, Rename…, `Move to domain product…`, Delete…; W1 chips `catalog.chip.withData` = `With data`, `catalog.chip.noData` = `No data behind it`, column chooser, CSV export. In wave 0, `catalog.concepts.emptyModel` = `Empty model…`: it opens, in place above the list, a block with one field, `Ontology`, then the counts of what leaves (`{concepts} concepts and {relationships} relationships leave the model, and {proposals} open proposals are rejected.`) and `Propose`; it moves to Settings in wave 1 | — |
 | Relationships (G-08) `/catalog/relationships` | W0; Data W1 | `catalog.column.from` = `From`, `catalog.column.relationship` = `Relationship`, `catalog.column.to` = `To`, Domain product, `catalog.column.data` = `Data` (W1: `Bound` or `No data behind it`), Status | Search `Find a relationship`; row ⋯ Edit…, Delete… | — |
 | Bindings (G-09) `/catalog/bindings` | W1 | Element, Type, Ontology, Dataset, Binding, Checks, Freshness, Status | Chips by type of element; search `Find a binding` | The binding, as in B-11 |
 | Lineage (G-07) `/catalog/lineage` | W1 | A map read left to right in the columns of UX specification section 8.30 that hold something in the wave: in W1 `catalog.lineage.data` = `Knowledge and data`, `catalog.lineage.model` = `Model`, `catalog.lineage.people` = `People and systems` | Chips `catalog.lineage.start` = `Start`, `catalog.lineage.period` = `Period`, `catalog.lineage.release` = `Release`. Under the map, `catalog.lineage.use` = `Use in the period`: a table Name, Type, `catalog.lineage.reads` = `Reads`, `catalog.lineage.lastRead` = `Last read`. Its list view is a table From, To, Type | The selected node: its property list and Open |
@@ -1003,7 +1030,7 @@ Empty, first use, for each page (a title and one sentence; no action, as the Cat
 | Page | Wave | Content |
 |---|---|---|
 | Quality (G-09) `/monitor/quality` | W1 drift; rule results W2 | Section `monitor.quality.drift` = `Drift {count}`: table Detected, `Data source`, Table, Change, Bindings, Releases at risk. Empty: `monitor.quality.noDrift` = `No change to the bound tables.` |
-| Cost (G-15) `/monitor/cost` | W0 (carried) | Page header: the period of the month as a value (`1–17 Dec 2026`). Four figures, as label and value, each with its unit: `monitor.cost.calls` = `Model calls`; `monitor.cost.tokens` = `Tokens` (`{used} of {cap}`, or `Disabled` when the cap is 0); `monitor.cost.ocr` = `Pages read by text recognition` (`{used} of {cap}`, or `Disabled`); `monitor.cost.estimate` = `Estimated cost` (`€{amount}`). Then `monitor.cost.byPurpose` = `By purpose`: Purpose, Calls, `monitor.cost.pages` = `Pages`, `monitor.cost.cost` = `Cost`; the purposes `monitor.purpose.bar` = `Proposal bar`, `monitor.purpose.expand` = `Concept expansion`, `monitor.purpose.documents` = `Document reading`, `monitor.purpose.ocr` = `Text recognition`. With no call: `monitor.cost.none` = `No model call this month.` Unavailable: the Unavailable line and the figures at `—`. |
+| Cost (G-15) `/monitor/cost` | W0 (carried) | Page header: the period of the month as a value (`1–17 Dec 2026`). Four figures, as label and value, each with its unit: `monitor.cost.calls` = `Language model calls`; `monitor.cost.tokens` = `Tokens` (`{used} of {cap}`, or `Disabled` when the cap is 0); `monitor.cost.ocr` = `Pages read by text recognition` (`{used} of {cap}`, or `Disabled`); `monitor.cost.estimate` = `Estimated cost` (the amount through `format.ts`, `€38.60`). Then `monitor.cost.byPurpose` = `By purpose`: Purpose, Calls, `monitor.cost.pages` = `Pages`, `monitor.cost.cost` = `Cost`; the purposes `monitor.purpose.bar` = `Proposal bar`, `monitor.purpose.expand` = `Concept expansion`, `monitor.purpose.documents` = `Document reading`, `monitor.purpose.ocr` = `Text recognition`. With no call: `monitor.cost.none` = `No language model call this month.` Unavailable: the Unavailable line and the figures at `—`. |
 
 Agents, Actions and Approvals join Monitor in waves 4 and 5.
 
@@ -1011,8 +1038,8 @@ Agents, Actions and Approvals join Monitor in waves 4 and 5.
 
 | Page | Wave | Content |
 |---|---|---|
-| Overview (G-01) `/governance/overview` | W0 the figures of v1; W1 coverage and open risks | W0: four figures, each a link to its list — `governance.overview.ontologies` = `Ontologies`, `governance.overview.concepts` = `Concepts`, `governance.overview.relationships` = `Relationships`, `governance.overview.waiting` = `Proposals waiting`. From W1 the figures of FR-GOV-01 that exist: `governance.overview.coverage` = `Coverage` (`{withData} of {concepts}`, concepts with data) and `governance.overview.risks` = `Open risks`; then the table `Open risks {count}`: `governance.risk.risk` = `Risk`, `governance.risk.elements` = `Elements` — in W1 `governance.risk.noOwner` = `Element without an owner`, `governance.risk.staleData` = `Stale data`, `governance.risk.releaseAtRisk` = `Release at risk`; each row opens its list. Certified share and usage join in W2, the risks of agents in W4, deprecated elements in W3. |
-| Releases (G-06) `/governance/releases` | W1 | Chips by status; table `Release`, Ontology, Status, Live since, Approved by, `governance.releases.changes` = `Changes`, Checks; two rows selected enable `Compare`. A row opens B-18. Empty: `governance.releases.empty` = `No releases. A release appears here once a domain product is sent to Test.` |
+| Overview (G-01) `/governance/overview` | W0 the figures of v1; W1 coverage and open risks | W0: four figures, each a link to its list — `governance.overview.ontologies` = `Ontologies`, `governance.overview.concepts` = `Concepts`, `governance.overview.relationships` = `Relationships`, `governance.overview.waiting` = `Proposals waiting`. From W1 the figures of FR-GOV-01 that exist: `governance.overview.coverage` = `Coverage` (`{withData} of {concepts}`, concepts with data) and `governance.overview.risks` = `Open risks`; then the table `Open risks {count}`: `governance.risk.risk` = `Risk`, `governance.risk.elements` = `Elements` — in W1 `governance.risk.noOwner` = `Element without an owner`, `governance.risk.staleData` = `Stale data`, `governance.risk.releaseAtRisk` = `Release at risk`; each row opens its list. With no open risk the table keeps its rows, each at 0, and the line `governance.risk.none` = `No open risk. Last checked {date}.` Certified share and usage join in W2, the risks of agents in W4, deprecated elements in W3. |
+| Releases (G-06) `/governance/releases` | W1 | Chips by status; table `Release`, Ontology, Status, Live since, Approved by, `governance.releases.changes` = `Changes`, Checks; two rows selected enable `Compare`. A row opens B-18. Empty: `governance.releases.empty.title` = `No releases`; `governance.releases.empty.sentence` = `A release appears here once a domain product is sent to Test.` |
 | Audit log (G-17) `/governance/audit-log` | W0 filter, search, export; W1 verify the chain, actor and subject | Chips by category; search `governance.audit.search` = `Find an entry`; table `governance.audit.date` = `Date`, `governance.audit.actor` = `Actor`, `governance.audit.subject` = `Subject` (W1: the person whose rights applied, or `—`), `governance.audit.event` = `Event`, `governance.audit.object` = `Object`. Names come from identifiers at display time (FR-AUD-01). An entry written in a support session reads, in Subject, `governance.audit.supportSession` = `Support session`. W1 action `governance.audit.verify` = `Verify chain`, whose result stays on the page: `governance.audit.verified` = `Chain verified on {date}: {count} entries, no broken link.` or, in `--danger`, `governance.audit.broken` = `Broken link at entry {number}, {date}.` |
 
 Recommendations, Value and Evidence packs join Governance in wave 6.
@@ -1024,20 +1051,21 @@ Panel headings: `admin.panel.access` = `Access` — Users, Groups, Roles and sco
 | Page | Wave | Content |
 |---|---|---|
 | Organization (G-19) `/admin/organization` | W0 | Section `admin.org.general` = `General`: Name. Section `admin.org.features` = `Features`, switch rows: `admin.feature.liveCapture` = `Live capture`, `admin.feature.voice` = `Voice input`, `admin.feature.uploads` = `Uploads`, `admin.feature.notifyOwners` = `Notify domain owners`, `admin.feature.animations` = `Animations`; Personal agents joins in W6. One helper line each, from v1, rewritten as a fact: `admin.feature.animationsHelp` = `Disabled: cells are placed directly, for everyone.` |
-| Policies (G-19) `/admin/policies` | W0 four-eyes; W1 the rest | Section `admin.policy.approvals` = `Approvals`: switch `admin.policy.fourEyes` = `Four-eyes approval` (W0, the "Two approvers" of v1), helper `admin.policy.fourEyesHelp` = `Enabled: a proposal needs the approval of another person.` From W1: `admin.policy.sessions` = `Sessions` — `admin.policy.idle` = `Idle timeout`, `admin.policy.maxLength` = `Maximum length`; `admin.policy.retention` = `Retention` — `admin.policy.bin` = `Recycle bin` (helper `7–90 days`), `admin.policy.audit` = `Audit log` (helper `1 year at least`); `admin.policy.data` = `Data` and `admin.policy.model` = `Language model` — what may be shown, stored or sent, each a switch row with one sentence of effect (US-006); `admin.policy.budgets` = `Budgets` — the monthly caps of the language model. The review period of agents joins in W4. |
+| Policies (G-19) `/admin/policies` | W0 four-eyes; W1 the rest | Section `admin.policy.approvals` = `Approvals`: switch `admin.policy.fourEyes` = `Four-eyes approval` (W0, the "Two approvers" of v1), helper `admin.policy.fourEyesHelp` = `Enabled: a proposal needs the approval of another person.` From W1: `admin.policy.sessions` = `Sessions` — `admin.policy.idle` = `Idle timeout`, `admin.policy.maxLength` = `Maximum length`; `admin.policy.retention` = `Retention` — `admin.policy.bin` = `Recycle bin` (helper `7–90 days`), `admin.policy.audit` = `Audit log` (helper `1 year at least`); `admin.policy.data` = `Data` and `admin.policy.model` = `Language model` — what may be shown, stored or sent, each a switch row with one sentence of effect (US-006); `admin.policy.budgets` = `Budgets` — the monthly language model budget. The review period of agents joins in W4. |
 | Single sign-on (G-19) `/admin/single-sign-on` | W1 | Switch row `admin.sso.status` = `Single sign-on`, enabled only after a passed test. Section `admin.sso.oidc` = `OpenID Connect`: `admin.sso.issuer` = `Issuer`, `admin.sso.clientId` = `Client ID`, `admin.sso.secret` = `Client secret` (sent to the secret store, never shown again), `admin.sso.redirect` = `Redirect address` (read-only, with `common.copy` = `Copy`). Section `admin.sso.newUsers` = `New users`: `admin.sso.defaultGroup` = `Default group`; switch row `admin.sso.localAccounts` = `Local accounts`. Actions `admin.sso.test` = `Test sign-in`, Save changes. |
 | Data processing (G-19) `/admin/data-processing` | W1 | Table `admin.processing.processing` = `Processing`, `admin.processing.region` = `Region`, `admin.processing.subprocessor` = `Sub-processor`, `admin.processing.content` = `Client content`; values from the API (FR-ADM-02). |
 | Users (G-16) `/admin/users` | W1 | Primary `admin.users.invite` = `Invite user` (a dialog: `Email`, `admin.users.groups` = `Groups`; action `admin.users.sendInvitation` = `Send invitation`). Chips by access; search `Find a user`. Table Name, `common.field.email` = `Email`, Groups, `admin.users.roles` = `Roles`, `admin.users.signIn` = `Sign-in` (`Local account`, `Single sign-on`), `admin.users.twoStep` = `Two-step verification` (`Enrolled` or `—`), `admin.users.lastSignIn` = `Last sign-in`, `admin.users.access` = `Access` (`Enabled`, `Disabled`, or `Waiting` for an invitation not yet accepted). Row ⋯: `admin.users.disable` = `Disable` / `admin.users.enable` = `Enable`, `admin.users.resetTwoStep` = `Reset two-step verification…`, `admin.users.resend` = `Send invitation again`, a divider, `admin.users.remove` = `Remove from organization…` (red). Inspector: Type `User`, Access, Email, Sign-in, Two-step verification, `admin.users.invitedBy` = `Invited by`, `admin.users.joinedOn` = `Joined on`, Last sign-in; section Groups. |
 | Groups (G-16) | W1 | Primary `admin.groups.new` = `New group` (a dialog: `Name`). Table `admin.groups.group` = `Group`, `admin.groups.members` = `Members`, Role, Scope. Row ⋯ Rename…, Delete…. Inspector: the group's members, `Add people`, and Remove on each. |
 | Roles and scopes (G-16) | W1 | Primary `admin.roles.grant` = `Grant role` (a dialog: `Group`, `Role`, `Scope`). Chips by kind of scope (`Organization`, `Workspace`, `Domain product`, `Ontology`). Table Role, Group, Scope, `admin.roles.grantedBy` = `Granted by`, `admin.roles.grantedOn` = `Granted on`. Row ⋯ `admin.roles.revoke` = `Revoke…`. A change applies at the person's next request. |
-| Row-level security (G-16) | W1 | Primary `admin.rls.new` = `New row filter`, a form in the inspector: Concept, Property, Group, `admin.rls.values` = `Values`, and Save. Table Concept, Property, Group, Values, Modified by, Modified. |
-| Restricted properties (G-16) | W1 | Primary `admin.restricted.new` = `Restrict property`, a form in the inspector: Property, `admin.restricted.type` = `Type` (`admin.restricted.personal` = `Personal data`, `admin.restricted.confidential` = `Confidential`), `admin.restricted.groups` = `Groups that may read`, and Save. Section `admin.restricted.proposed` = `Proposed {count}` — what discovery found (US-008): Property, Concept, `admin.restricted.foundBy` = `Found by` (`Column name`, `Values`), with `admin.restricted.restrict` = `Restrict` and `Reject`. Section `admin.restricted.list` = `Restricted {count}`: Property, Concept, Type, Groups that may read, `admin.restricted.by` = `Restricted by`, `admin.restricted.on` = `Restricted on`. Each change is shown to the Owner of its domain product. |
+| Row-level security (G-16) | W1 | Primary `admin.rls.new` = `New row filter`, a form in the inspector: Concept, Property, Group, `admin.rls.values` = `Values`, and Save. Table Concept, Property, Group, Values, Modified by, Modified. Empty: `admin.rls.empty.title` = `No row filters`; `admin.rls.empty.sentence` = `Without a row filter, a group sees every row its role allows.`; action `New row filter`. |
+| Restricted properties (G-16) | W1 | Primary `admin.restricted.new` = `Restrict property`, a form in the inspector: Property, `admin.restricted.type` = `Type` (`admin.restricted.personal` = `Personal data`, `admin.restricted.confidential` = `Confidential`), `admin.restricted.groups` = `Groups that may read`, and Save. Section `admin.restricted.proposed` = `Proposed {count}` — what discovery found (US-008): Property, Concept, `admin.restricted.foundBy` = `Found by` (`Column name`, `Values`), with `admin.restricted.restrict` = `Restrict` and `Reject`. Section `admin.restricted.list` = `Restricted {count}`: Property, Concept, Type, Groups that may read, `admin.restricted.by` = `Restricted by`, `admin.restricted.on` = `Restricted on`. Each change is shown to the Owner of its domain product. Empty sections: `admin.restricted.noneProposed` = `No proposals` (the section is absent while discovery found nothing); `admin.restricted.empty.title` = `No restricted properties`; `admin.restricted.empty.sentence` = `A restricted property exists only for the groups named on it.`; action `Restrict property`. |
 
 ### 12.5 Operator's Portal (O-01)
 
 `/operator/organizations`, `/operator/audit-log`; W0 (carried), invitation of the first Administrator W1; US-007, US-004. For the platform operator only, apart from the shell of an organization: the same header with `operator.place` = `Operator's portal` beside the product name, and a rail of its own, 120 px wide, with two items, `operator.rail.organizations` = `Organizations` and `operator.rail.audit` = `Audit log`. No other area.
 
 - **Organizations**: primary `operator.new` = `New organization` (a dialog: `Name`; from W1 also `operator.firstAdmin` = `First administrator's email`; action `operator.create` = `Create organization`). Table `operator.column.organization` = `Organization`, `operator.column.access` = `Access` (`Enabled`, `Disabled`), `operator.column.users` = `Users`, `operator.column.workspaces` = `Workspaces` (their names), `operator.column.created` = `Created`. Row ⋯: `operator.users` = `Users`, `operator.support` = `Open support session…`, `operator.rename` = `Rename…`, a divider, `operator.disable` = `Disable…` / `operator.enable` = `Enable`. The support session, its banner and its audit suffix keep the behaviour of v1, with "Ontology Builder" read as "Ontaix".
+- Empty, the first screen of a new deployment (UX specification section 8.26): `operator.empty.title` = `No organizations`; `operator.empty.sentence` = `Create the first organization, then invite its first administrator.`; action `New organization`.
 - **Audit log**: title `operator.audit.title` = `Platform audit log`; table Date, `operator.audit.person` = `Person`, Event, Organization; Export CSV.
 
 ## 13. What The Pictures Add, And Where They Disagree
@@ -1052,24 +1080,24 @@ A picture adds no feature (`AGENTS.md` section 3). Below is what the pictures of
 | 2 | Who sees which area | Section 4 says "Builders and above" for Catalog and Monitor and lists Administrators with Workspaces; FR-WSP-25 adds only Admin portal for an Administrator | Builder, Owner, Governor and Administrator see Catalog and Monitor; Administrator sees Workspaces; Auditor sees Governance only (section 3.1) |
 | 3 | The rail in wave 0 | US-001 lists eight areas; Home and Inbox have pages from W1, Apps from W3; no page ships ahead of its API | The rail shows only areas with a page in the wave; wave 0 opens on Workspaces; a person whose roles open no area sees "No area" (sections 3.2, 8.2) |
 | 4 | Help in the header | Section 3 puts Help in wave 4; every picture shows the help icon | No Help before wave 4 |
-| 5 | Zoom | Section 8.1 puts zoom in the toolbar; section 8.20 puts zoom, fit and full screen at the bottom right "as on the model"; the pictures show `100%` in the toolbar and nothing at the bottom right | One zoom control in the toolbar of every editor, a menu with Zoom in, Zoom out, Actual size, Fit and Full screen; section 5.2 is read with this decision |
+| 5 | Zoom | Section 8.1 puts zoom in the toolbar; section 8.20 puts zoom, fit and full screen at the bottom right "as on the model"; the pictures show `100%` in the toolbar and nothing at the bottom right | One zoom control in the toolbar of every editor, a menu with Zoom in, Zoom out, Actual size, Fit and Full screen (section 5.2); UX specification section 8.20 amended in the same pull request |
 | 6 | The switch Model or Process | Section 8.1 shows it only while a process is shown (W4); N114 shows it with no process | Absent until a process is shown |
 | 7 | Show menu in wave 0 | Its only choice in W0 would be None | The Show menu appears in W1 with Data coverage |
 | 8 | Text under a proposed cell | Section 2.1 and the renderer of v1 write "awaiting approval"; S10 writes "Proposed"; N121 writes nothing | "awaiting approval" (the renderer of v1 wins on the canvas) |
-| 9 | Canvas chrome | N114 and the model pictures add a subtitle under the region ("domain product · owners: …") and a count line under the canvas title ("10 concepts", "10 concepts, 1 selected", "9 concepts proposed from ERP purchasing") | Not built: the canvas writes the ontology's name and the regions' names only |
+| 9 | Canvas subtitles | The subtitle lines under the canvas title and under each region are not a picture's addition: the renderer of v1 draws them (`apps/studio/src/canvas/regions.ts`, `drawCompanies` and `drawDomains`), with the words "business as a product", "pending", "v{version}" and "% bound". The pictures (N114 and the model pictures) show other words ("domain product · owners: …", "10 concepts, 1 selected") | Both lines are kept, as the renderer of v1 wins on the canvas; only their words change, in the catalogue: no tagline, "awaiting approval" for "pending", "with data" for "bound", no source count (section 10.1). The words of the pictures that the renderer does not draw ("1 selected", "proposed from {dataset}") are not built |
 | 10 | Status and version | Pictures put the version inside the badge ("Draft 1.1", "Draft 0.3") | The badge holds the status; the version follows it as text (R3) |
 | 11 | Colour of Draft | The pictures draw Draft in gold | Draft is neutral; gold is for what waits for a person (UX specification section 2) |
 | 12 | Counts in the panel | Pictures show counts on Business logic, Connections, Tables, History; the specification gives one to Conformance only | Counts on Tables, History and Conformance only, where the number is what the section lists; none on Business logic or Connections |
-| 13 | Details of an ontology | N114 lists Version, Live release, Concepts, With data, Relationships, Rules, Metrics; section 8.1 names the ontology and its domain products | Type, Status, Version, Live release, Concepts, Relationships, With data, Modified, Modified by; Rules and Metrics from W2 (section 10.1) |
+| 13 | Details of an ontology | N114 lists Version, Live release, Concepts, With data, Relationships, Rules, Metrics; section 8.1 names the ontology and its domain products | Type, Status, Owner, Live release, Concepts, Relationships, With data, Modified, Modified by; Rules and Metrics from W2; no version of the ontology, which no requirement defines (versions belong to domain products and releases), neither here nor in the page header (section 10.1) |
 | 14 | "Other names" | S11 and N94 write "Also called" | `Other names`, the word of section 8.1 and D-188 |
 | 15 | States section | N107 orders State, Step, Value, Records; section 8.1 orders Step, State, Value, Records | Section 8.1 (W2) |
-| 16 | Relationship box | N109 ends with an icon-only check | It ends with the word Propose (section 8.1: every form ends with Propose) |
+| 16 | Relationship box | N109 shows the box of v1 with its icons; section 8.1 says every form ends with Propose; section 2.2 keeps the text box with the icons to propose, to suggest and to reverse the direction | The box of v1 with its three icons; the propose icon is named `Propose` (accessible name and title), so the form ends with Propose |
 | 17 | Conflict card | S10 shows Open and no Approve or Reject | The card of section 6 for every proposal; a conflict carries `Needs a Governor` and only a Governor may approve it |
-| 18 | Proposal cards | S10 adds a description sentence under the title; N121 adds Rename and Name buttons and "No definition yet." | One line of what changes (section 6); Edit of v1 for a pending draft; no extra buttons; an empty definition is not written |
+| 18 | Proposal cards: what is approved | S10 adds a sentence under the title (the drafted definition); section 6 says "what changes, in one line"; D-111 says what a model drafts is approved by a click that sees it | The card and the Inbox inspector show the element's name and its drafted content in full — definition, action, type and column, table and key — under `Drafted by AI`; N121's Rename and Name buttons and "No definition yet." are not built |
 | 19 | Expand | v1 lists the suggestions in its dialog; a dialog holds no list (U3) and what a model drafts arrives in Changes (D-111) | Expand asks Depth and Focus, then its suggestions arrive in Changes |
-| 20 | Read as | v1 has a "Read as" pill in the tool row; section 13.1 of the specification gives it no place | The toast after a read offers "Read another way", which opens the dialog of v1 |
+| 20 | Read as | v1 has a "Read as" pill in the tool row; section 13.1 of the specification gives it no place | Import and the key I open the Import page (B-08), and a dropped file opens it too; Read as lives only on its File step |
 | 21 | Bar hint | Section 13.1 says the placeholder names the ontology; section 8.20 and the pictures say "Describe a change to this model" | "Describe a change to this model" |
-| 22 | Empty workspace | Section 8.7 offers Knowledge and Ontology; first-day step 3 and S05 offer Data source, Knowledge and Ontology; S05 adds a description under each | The first items that exist in the wave, by name only: W0 Ontology, W1 Data source and Ontology, W2 Data source, Knowledge and Ontology |
+| 22 | Empty workspace | Section 8.7 offers Knowledge and Ontology; first-day step 3 and S05 offer Data source, Knowledge and Ontology; S05 adds a description under each | The first items that exist in the wave, by name only: W0 Ontology, W1 Data source and Ontology, W2 Data source, Knowledge and Ontology; UX specification section 8.7 amended in the same pull request |
 | 23 | Workspace table | Section 4.1 has a Type column and chips by type; the pictures put the type under the name and chip by family | A Type column and chips by type (section 4.1 and 8.7) |
 | 24 | Workspaces list | Section 4.1 counts items of each type; N05 counts by family and adds Role | One column per type of the wave; no Role column |
 | 25 | Descriptions in menus and choices | S26 (New menu), S05 (cards), S09 and N120 (Start from) add a line of explanation under each choice | Not built (R2, R5): a choice shows its name and icon |
@@ -1097,13 +1125,23 @@ A picture adds no feature (`AGENTS.md` section 3). Below is what the pictures of
 | 47 | Withdrawn release | Section 6 has no status for a candidate withdrawn by Back to draft | `Retired`, as a release that was replaced |
 | 48 | Recycle bin dates | N10 writes Purged on as a date without time | A date without time, as section 8.19 ("the date it will be purged") |
 | 49 | Members columns | N09 adds Added by and Added | Added by and Added on (R10, R13) |
-| 50 | Lists without the table tools | The pictures show "12 of 132" footers and no column chooser, sort or export | The Data Table of section 4.4 on every list |
+| 50 | Lists without the table tools | The pictures show "12 of 132" footers and no column chooser, sort or export | The Data Table of section 4.4 on every list: in wave 0 the features of v1 on the lists carried, the column chooser, the CSV export and the Workspace filter from wave 1 (US-132) |
+| 51 | Workspaces panel | Section 4 puts the folders and items of a workspace in the panel; S05 and N06 list the workspaces; a panel holds at most nine entries | The panel lists the workspaces, also inside a workspace; the folders and items are in the breadcrumb and the table (section 9.3) |
+| 52 | No table in a dialog | `AGENTS.md` section 3 and specification section 5: a dialog never holds a table; N107 (rename of a state) shows the impact table in a dialog, so the picture breaks the rule | The impact is shown in place — inspector, Settings page, or a block above the list — and a dialog confirms with counts only (sections 4.6, 4.12, 9.10); this covers Import definition (counts by type), the failed-check approval and Empty model |
+| 53 | Panel between 900 and 1279 px | Section 3 says the panel is folded there; nothing may float over the work area | Unfolded, the panel takes its place beside the rail and pushes the work area aside; it never floats |
+| 54 | Inbox count colour | The pictures draw the count in red; gold is for what waits for a person | `--human-text` with `--bg` text |
+| 55 | Proposal card actions | The pictures show Approve, Reject, Approve branch and Edit side by side; P11 and section 6 allow one primary action and two secondary ones | Approve and Reject on the card; Approve branch and Edit in the card's ⋯ menu |
+| 56 | What a non-owner sees in Changes | US-022 and D-088: only the Owners of what a proposal touches, or a Governor for a conflict, decide | No Approve, Reject or ⋯; one line names who approves |
+| 57 | Command menu in wave 0 | Recent and Items need the record of what a person opened and a search of items (US-151, W1) | Wave 0 offers Pages and Actions; Recent, Items and Model from wave 1 |
+| 58 | Deleting an ontology in wave 0 | v1 removed a company by a proposal with its impact; the recycle bin and item Settings arrive in wave 1 | In wave 0 the row menu of an ontology holds Delete…, a proposal with its impact shown in the inspector; from wave 1 Delete moves the item to the recycle bin |
+| 59 | Concept without data | US-034 and S6: a concept without data reads "no data behind it" everywhere | `No data behind it` in place of a count or a share filled, never `0` or `—` (section 7) |
+| 60 | Wording of the concept menu and the export | Section 8.1 writes "Grow a concept from it", "Move to a domain product…", "Empty the model", "Export the ontology"; R1 forbids articles on actions; the orchestrator, for the product owner: section 10 wins | `Grow concept`, `Move to domain product…`, `Empty model`, `Export ontology` |
+| 61 | A Member in wave 0 | v1 let a Member read the canvas; Home, Inbox and Apps arrive in waves 1 and 3 | Answered by the orchestrator for the product owner: a Member has no area in wave 0 and sees "No area"; upgraded v1 organizations are told by a notice (to be logged by the orchestrator) |
+| 62 | "Approve" on a model proposal | R1 asks an approval button to state its effect | Answered by the orchestrator for the product owner: model proposals keep `Approve`; the effect rule applies to the approvals of actions (wave 5) |
 
 ### 13.2 Questions For The Product Owner
 
-- A Member in wave 0: v1 let a Member read the canvas; V2 gives a Member Home, Inbox and Apps, none of which exists before wave 1 (Home, Inbox) and wave 3 (Apps). The contract shows "No area" (decision 3). Confirm.
-- "Approve" on a model proposal: R1 asks an approval button to state its effect ("Approve: send order"); the proposal cards of v1 and of the pictures say Approve. The contract keeps Approve on proposals and states the effect on actions (wave 5). Confirm.
-- The ⋯ menu of a concept keeps "Grow a concept from it" and "Move to a domain product…" as section 8.1 writes them, which R1 (no article) questions.
+None open. The three questions of the first version of this contract are answered in decisions 60 to 62; decisions 4, 19, 43 and 47 go to the product owner through the orchestrator.
 
 ## 14. Screenshot Scenes
 
@@ -1111,26 +1149,26 @@ The scenes of waves 0 and 1, each at 360, 1024 and 1440 px. Each is built throug
 
 | Page | Scenes |
 |---|---|
-| Shell | `shell-account-menu`, `shell-command-menu-recent`, `shell-command-menu-results`, `shell-command-menu-empty`, `shell-inspector-folded`, `shell-panel-folded`, `shell-toast` |
+| Shell | `shell-account-menu`, `shell-command-menu-actions`, `shell-command-menu-results`, `shell-command-menu-empty`, W1 `shell-command-menu-recent`, `shell-inspector-folded`, `shell-panel-folded`, `shell-toast` |
 | C-01, C-02, C-03, C-06 | `C-01-ready`, `C-01-refused`, `C-01-new-password`, `C-01-forgot`, `C-01-forgot-sent` (W1), `C-02-setup`, `C-02-recovery-codes`, `C-02-code` (W1), `C-03-ready`, `C-06-ready`, `C-06-expired` (W1) |
 | C-04 | `C-04-no-permission`, `C-04-no-area`, `C-04-not-found`, `C-04-error` |
 | C-05 | `C-05-ready`, `C-05-two-step` (W1) |
 | H-01 (W1) | `H-01-first-steps`, `H-01-ready`, `H-01-member-empty`, `H-01-loading`, `H-01-partial` |
 | G-02 (W1) | `G-02-empty`, `G-02-ready-proposal`, `G-02-ready-connection` |
 | B-01 (W1) | `B-01-empty`, `B-01-ready`, `B-01-new-workspace` |
-| B-02 | `B-02-empty`, `B-02-ready`, `B-02-new-menu`, `B-02-item-selected`, `B-02-loading`, `B-02-error`, `B-02-no-permission`; W1 `B-02-folder`, `B-02-folder-empty`, `B-02-everything`, `B-02-filtered-empty`, `B-02-delete-refused`, `B-03-ready`, `B-04-ready`, `B-62-ready` |
-| B-06, B-07 (W1) | `B-06-ready`, `B-07-ready`, `B-07-empty`, `B-07-delete-for-good` |
-| B-09 | `B-09-ready`, `B-09-file`; W1 `B-09-dataset` |
-| B-10 | `B-10-empty`, `B-10-ready`, `B-10-concept-selected`, `B-10-concept-card`, `B-10-concept-menu`, `B-10-property-form`, `B-10-changes`, `B-10-changes-empty`, `B-10-several-ontologies`, `B-10-domains-menu`, `B-10-legend`, `B-10-selection`, `B-10-export`, `B-10-loading`, `B-10-language-model-unavailable`; W1 `B-10-coverage`, `B-10-plus-menu`, `B-10-rename-impact`, `B-10-list` |
-| B-08 | `B-08-file`, `B-08-failed`; W1 `B-08-mapping` |
-| B-11, B-12 (W1) | `B-11-empty`, `B-11-proposals`, `B-11-bindings`, `B-11-coverage`, `B-11-datasets`, `B-11-ack-failed-check`, `B-12-running`, `B-12-passed` |
+| B-02 | `B-02-empty`, `B-02-ready`, `B-02-new-menu`, `B-02-item-selected`, `B-02-loading`, `B-02-error`, `B-02-no-permission`, `B-02-delete-impact`; W1 `B-02-folder`, `B-02-folder-empty`, `B-02-everything`, `B-02-filtered-empty`, `B-02-delete-refused`, `B-03-ready`, `B-04-ready`, `B-62-ready` |
+| B-06, B-07 (W1) | `B-06-ready`, `B-06-no-builders`, `B-06-no-permission`, `B-07-ready`, `B-07-empty`, `B-07-delete-for-good` |
+| B-09 | `B-09-ready`, `B-09-file`; W1 `B-09-dataset`, `B-09-no-dataset` |
+| B-10 | `B-10-empty`, `B-10-ready`, `B-10-concept-selected`, `B-10-concept-card`, `B-10-concept-menu`, `B-10-property-form`, `B-10-changes`, `B-10-changes-empty`, `B-10-changes-not-owner`, `B-10-relationship-box`, `B-10-delete-impact`, `B-10-several-ontologies`, `B-10-domains-menu`, `B-10-legend`, `B-10-selection`, `B-10-export`, `B-10-loading`, `B-10-language-model-unavailable`; W1 `B-10-coverage`, `B-10-plus-menu`, `B-10-rename-impact`, `B-10-list` |
+| B-08 | `B-08-file`, `B-08-read-as`, `B-08-failed`; W1 `B-08-mapping`, `B-08-nothing-changed` |
+| B-11, B-12 (W1) | `B-11-empty`, `B-11-proposals`, `B-11-no-proposals`, `B-11-bindings`, `B-11-no-bindings`, `B-11-coverage`, `B-11-datasets`, `B-11-ack-failed-check`, `B-12-running`, `B-12-passed` |
 | B-17, B-18 (W1) | `B-17-ready`, `B-17-empty`, `B-18-in-test`, `B-18-blocked`, `B-18-live`, `B-18-roll-back`, `B-18-compare` |
 | B-19, B-60 (W1) | `B-19-ready`, `B-19-connect`, `B-60-ready`, `B-60-delete-refused` |
-| B-30 to B-33 (W1) | `B-30-connection`, `B-30-connection-tested`, `B-30-write-warning`, `B-30-scope`, `B-30-limits`, `B-31-overview`, `B-31-tables`, `B-31-checks`, `B-31-drift`, `B-31-limits`, `B-31-paused`, `B-31-unavailable`, `B-32-ready`, `B-33-tables`, `B-33-column-selected`, `B-33-history`, `B-33-empty` |
+| B-30 to B-33 (W1) | `B-30-connection`, `B-30-connection-tested`, `B-30-write-warning`, `B-30-scope`, `B-30-limits`, `B-31-overview`, `B-31-tables`, `B-31-checks`, `B-31-drift`, `B-31-limits`, `B-31-paused`, `B-31-unavailable`, `B-32-ready`, `B-32-no-source`, `B-33-tables`, `B-33-column-selected`, `B-33-history`, `B-33-empty` |
 | G-04 to G-09 | W0 `G-05-ready`, `G-08-concepts`, `G-08-relationships`, `G-08-empty-model`; W1 `G-04-items`, `G-04-connection-map`, `G-07-empty`, `G-07-ready`, `G-09-bindings`, `G-09-quality` |
-| G-15, G-01, G-06, G-17 | W0 `G-15-ready`, `G-15-no-call`, `G-01-ready`, `G-17-ready`; W1 `G-01-risks`, `G-06-ready`, `G-17-verified` |
-| G-16, G-19 | W0 `G-19-organization`, `G-19-policies`; W1 `G-16-users`, `G-16-invite`, `G-16-groups`, `G-16-roles`, `G-16-row-level-security`, `G-16-restricted-properties`, `G-19-single-sign-on`, `G-19-data-processing` |
-| O-01 | `O-01-organizations`, `O-01-audit-log`; W1 `O-01-new-organization` |
+| G-15, G-01, G-06, G-17 | W0 `G-15-ready`, `G-15-no-call`, `G-01-ready`, `G-17-ready`; W1 `G-01-risks`, `G-01-no-risk`, `G-06-ready`, `G-06-empty`, `G-17-verified` |
+| G-16, G-19 | W0 `G-19-organization`, `G-19-policies`; W1 `G-16-users`, `G-16-invite`, `G-16-groups`, `G-16-roles`, `G-16-row-level-security`, `G-16-row-level-security-empty`, `G-16-restricted-properties`, `G-16-restricted-properties-empty`, `G-19-single-sign-on`, `G-19-data-processing` |
+| O-01 | `O-01-empty`, `O-01-organizations`, `O-01-audit-log`; W1 `O-01-new-organization` |
 
 The scenes of v1 that stay (`teachbar.spec.ts`, the canvas scenes of `scenes.spec.ts`) are taken again inside the new layout and renamed under B-10; the admin and brain scenes of v1 leave with the admin overlay and the demo.
 
