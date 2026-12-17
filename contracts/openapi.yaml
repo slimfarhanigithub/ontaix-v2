@@ -8,7 +8,7 @@ info:
 
     Scope of every answer (FR-DAT-21, D-112). Every answer, export, search result, history, comparison, lineage, list and event is built with the rights of the caller: a property restricted for the caller is absent from it, as if it did not exist, and so are the metrics, rules and values that use it; a stored result is served only to a caller whose scope fingerprint (row filter and readable restricted properties) is the one it was computed for. Operations marked `x-ontaix-read-scope: caller` carry this rule; it binds the carried `/v1/scene`, `/v1/concepts/{conceptId}/attributes` and `/v1/export` too.
 
-    Version 2 conventions. Every operation names the wave that builds it (`x-wave`), the requirements it serves (`x-requirements`) and the permission it needs (`x-ontaix-permission`), from the vocabulary of `x-ontaix-permissions`; the authorisation matrix of the test plan asserts each. An operation of a later wave is an outline: its path and operation id are fixed, its schemas are minimal and grow in its wave. Every POST, PUT, PATCH and DELETE carries `Idempotency-Key` (NFR-REL-03). Lists share the pagination of version 1 and also answer `text/csv` for export where marked (FR-GOV-03). Every list can be filtered by workspace (`filter[workspaceId]`). A change to a model is a proposal of the carried queue `/v1/proposals`; settings, identity and access changes are immediate and audited. Typed results say what the product cannot do (S6): `no_data`, `not_evaluated`, `unreachable`. The identifier of an item is the identifier of its row in the table of its type; an ontology upgraded from v1 keeps its company's identifier. A definition is validated against the JSON Schemas of `contracts/definitions/`.
+    Version 2 conventions. Every operation names the wave that builds it (`x-wave`), the requirements it serves (`x-requirements`) and the permission it needs (`x-ontaix-permission`), from the vocabulary of `x-ontaix-permissions`; the authorisation matrix of the test plan asserts each. An operation of a later wave is an outline: its path and operation id are fixed, its schemas are minimal and grow in its wave. A property that carries `x-wave` is served from that wave: an operation built in an earlier wave leaves the property out of its answers until then, even where the schema lists it as required, and refuses it in a request. Every POST, PUT, PATCH and DELETE carries `Idempotency-Key` (NFR-REL-03). Lists share the pagination of version 1 and also answer `text/csv` for export where marked (FR-GOV-03). Every list can be filtered by workspace (`filter[workspaceId]`). A change to a model is a proposal of the carried queue `/v1/proposals`; settings, identity and access changes are immediate and audited. Typed results say what the product cannot do (S6): `no_data`, `not_evaluated`, `unreachable`. The identifier of an item is the identifier of its row in the table of its type; an ontology upgraded from v1 keeps its company's identifier. A definition is validated against the JSON Schemas of `contracts/definitions/`.
 
     The carried version 1 surface follows the rules below.
 
@@ -386,7 +386,7 @@ paths:
     post:
       tags: [Companies]
       summary: Add a company
-      description: 'Immediate and audited (kind `company`). Creates the domain products of the tenant''s domains and the root cell. With `start` set to `starter_vocabulary` the thirteen starter concepts are created as proposals, awaiting approval. Refused with `409 company_creation_disabled` while the `companyCreation` setting is off, and with `409 company_limit` when the organization''s `companyMode` is `single` and it already has a company. Deprecated: replaced by `POST /v2/workspaces/{workspaceId}/ontologies`. Served until 2027-08-31, at least six months after its replacement (NFR-PRT-03); every answer carries `Deprecation` and `Sunset`.'
+      description: 'Immediate and audited (kind `company`). Creates an empty ontology in the organization''s first workspace, with the domain products of the tenant''s domains and no concept: no cell is stored for the company (D-104), and the starter vocabulary of v1 is not carried (D-105), so `start` is `one_cell` only and `proposals` is always empty. `root` is the root handle of the new company (see `Company.rootId`). Refused with `409 company_creation_disabled` while the `companyCreation` setting is off, and with `409 company_limit` when the organization''s `companyMode` is `single` and it already has a company. Deprecated: replaced by `POST /v2/workspaces/{workspaceId}/ontologies`. Served until 2027-08-31, at least six months after its replacement (NFR-PRT-03); every answer carries `Deprecation` and `Sunset`.'
       operationId: createCompany
       x-ontaix-permission: company.create
       requestBody:
@@ -397,7 +397,7 @@ paths:
               $ref: '#/components/schemas/CompanyCreate'
       responses:
         '201':
-          description: The company, its domain products, its root and the starter proposals.
+          description: The company, its domain products, its root handle and no proposal.
           content:
             application/json:
               schema:
@@ -3855,6 +3855,40 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
 
+  /v2/upgrade-report:
+    get:
+      tags: [Workspaces]
+      summary: List what the upgrade of a v1 database left for an Administrator to decide
+      description: 'The entries of the organization''s upgrade report, oldest first; empty for an organization that did not come from v1. An entry records what the upgrade found and never changes; the Administrator decides by changing the group''s roles (A-038). Sort: `foundAt`.'
+      operationId: listUpgradeReport
+      x-ontaix-permission: identity.manage
+      x-wave: W0
+      x-requirements: [FR-ACC-04]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - type: object
+                    required:
+                      - items
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/UpgradeReportEntry'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      x-ontaix-read-scope: caller
+
   /v2/workspaces:
     get:
       tags: [Workspaces]
@@ -3862,7 +3896,7 @@ paths:
       description: 'Filters: `status`. Sort: `name`, `createdAt`.'
       operationId: listWorkspaces
       x-ontaix-permission: workspace.read
-      x-wave: W1
+      x-wave: W0
       x-requirements: [FR-WSP-01, FR-WSP-04, FR-GOV-03]
       parameters:
         - $ref: '#/components/parameters/Page'
@@ -5324,10 +5358,10 @@ paths:
     post:
       tags: [Ontologies]
       summary: Create an ontology
-      description: Creates the first domain product and its owners group with the creator in it. A start from datasets requests the connections to them and starts discovery with the purpose `model`.
+      description: 'Creates the first domain product and its owners group with the creator in it. A start from datasets requests the connections to them and starts discovery with the purpose `model`. Wave 0 (US-025) builds the empty start: immediate and audited like the v1 company it replaces, with one domain product per domain of the organization and no concept; while workspaces have no roles, it needs Administrator of the organization, and it keeps the refusals of `POST /v1/companies` (`409 company_creation_disabled`, `409 company_limit`). The first domain product, the folder and the start from datasets arrive in wave 1.'
       operationId: createOntology
       x-ontaix-permission: item.create
-      x-wave: W1
+      x-wave: W0
       x-requirements: [FR-MOD-16, FR-WSP-11, FR-WSP-15, FR-DAT-22]
       parameters:
         - $ref: '#/components/parameters/WorkspaceId'
@@ -5368,7 +5402,7 @@ paths:
       description: 'Filters: `workspaceId`, `status`.'
       operationId: listOntologies
       x-ontaix-permission: catalog.read
-      x-wave: W1
+      x-wave: W0
       x-requirements: [FR-GOV-03, FR-MOD-16]
       parameters:
         - $ref: '#/components/parameters/Page'
@@ -5409,7 +5443,7 @@ paths:
       summary: Get an ontology
       operationId: getOntology
       x-ontaix-permission: model.read
-      x-wave: W1
+      x-wave: W0
       x-requirements: [FR-MOD-16]
       parameters:
         - $ref: '#/components/parameters/OntologyId'
@@ -16860,7 +16894,9 @@ components:
         isHome:
           type: boolean
         rootId:
-          $ref: '#/components/schemas/Id'
+          description: 'The root handle: always equal to the company''s `id`. No concept is stored for it; a concept proposed with it as its parent is a top-level concept, with no parent (D-104).'
+          allOf:
+            - $ref: '#/components/schemas/Id'
         language:
           allOf:
             - $ref: '#/components/schemas/Language'
@@ -16903,8 +16939,8 @@ components:
           default: ''
         start:
           type: string
-          enum: [starter_vocabulary, one_cell]
-          description: '`starter_vocabulary` proposes the thirteen starter concepts; `one_cell` creates the root only.'
+          enum: [one_cell]
+          description: '`one_cell` creates an empty company. The v1 value `starter_vocabulary` is refused with `422`: the starter vocabulary is not carried (D-105).'
         language:
           allOf:
             - $ref: '#/components/schemas/Language'
@@ -16923,9 +16959,13 @@ components:
         company:
           $ref: '#/components/schemas/Company'
         root:
-          $ref: '#/components/schemas/Concept'
+          description: The root handle, of kind `root`, whose `id` is the company's; built for the answer, never stored.
+          allOf:
+            - $ref: '#/components/schemas/Concept'
         proposals:
           type: array
+          maxItems: 0
+          description: Always empty.
           items:
             $ref: '#/components/schemas/Proposal'
 
@@ -16975,6 +17015,7 @@ components:
         kind:
           type: string
           enum: [root, concept]
+          description: '`root` only for the root handle of a company, whose id is the company''s (`Company.rootId`) and which is never stored; every stored concept is `concept`.'
         label:
           type: string
         sub:
@@ -19852,13 +19893,22 @@ components:
         createdAt:
           $ref: '#/components/schemas/Timestamp'
         createdBy:
-          $ref: '#/components/schemas/PersonRef'
+          description: Null for a workspace no person of the organization created (the one the upgrade of a v1 database made, or the first one the operator's new organization received in wave 0).
+          x-wave: W1
+          oneOf:
+            - $ref: '#/components/schemas/PersonRef'
+            - type: 'null'
         administratorsGroup:
-          $ref: '#/components/schemas/GroupRef'
+          x-wave: W1
+          allOf:
+            - $ref: '#/components/schemas/GroupRef'
         buildersGroup:
-          $ref: '#/components/schemas/GroupRef'
+          x-wave: W1
+          allOf:
+            - $ref: '#/components/schemas/GroupRef'
         myRoles:
           type: array
+          x-wave: W1
           items:
             type: string
             enum: [administrator, builder]
@@ -19870,6 +19920,39 @@ components:
               type: integer
             folders:
               type: integer
+    UpgradeReportEntry:
+      type: object
+      description: 'One finding of the upgrade of a v1 database (A-038). `role_narrower_than_organization`: the group held Governor or Auditor on one ontology or one domain, while both roles cover the whole organization; the role keeps working on that scope, unchanged, so no right widens.'
+      required: [id, finding, group, role, scopeKind, scopeOntologyId, scopeOntologyName, scopeDomainKey, foundAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        finding:
+          type: string
+          enum: [role_narrower_than_organization]
+        group:
+          description: The group, its name resolved when the answer is built.
+          allOf:
+            - $ref: '#/components/schemas/GroupRef'
+        role:
+          type: string
+          enum: [governor, auditor]
+        scopeKind:
+          type: string
+          enum: [ontology, domain]
+        scopeOntologyId:
+          description: The ontology of a role on one ontology; null for a role on one domain.
+          oneOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        scopeOntologyName:
+          description: The ontology's name; null for a role on one domain, or once the ontology is gone.
+          type: [string, 'null']
+        scopeDomainKey:
+          description: The domain of a role on one domain; null for a role on one ontology.
+          type: [string, 'null']
+        foundAt:
+          $ref: '#/components/schemas/Timestamp'
     WorkspaceCreate:
       type: object
       additionalProperties: false
@@ -19999,6 +20082,7 @@ components:
           $ref: '#/components/schemas/ItemStatus'
         owner:
           description: The group that answers for the item, null where its type has none.
+          x-wave: W1
           oneOf:
             - $ref: '#/components/schemas/GroupRef'
             - type: 'null'
@@ -20007,7 +20091,11 @@ components:
         updatedAt:
           $ref: '#/components/schemas/Timestamp'
         updatedBy:
-          $ref: '#/components/schemas/PersonRef'
+          description: Null until a person changes an item whose creator is not recorded (an ontology the upgrade of a v1 database made from a company, or one created before wave 1).
+          x-wave: W1
+          oneOf:
+            - $ref: '#/components/schemas/PersonRef'
+            - type: 'null'
     ItemUpdate:
       type: object
       additionalProperties: false
@@ -20254,7 +20342,10 @@ components:
         savedAt:
           $ref: '#/components/schemas/Timestamp'
         savedBy:
-          $ref: '#/components/schemas/PersonRef'
+          description: Null only for a version the upgrade of a v1 database saved.
+          oneOf:
+            - $ref: '#/components/schemas/PersonRef'
+            - type: 'null'
         document:
           $ref: '#/components/schemas/DefinitionDocument'
     DefinitionVersion:
@@ -20272,7 +20363,10 @@ components:
         savedAt:
           $ref: '#/components/schemas/Timestamp'
         savedBy:
-          $ref: '#/components/schemas/PersonRef'
+          description: Null only for a version of origin `upgrade`.
+          oneOf:
+            - $ref: '#/components/schemas/PersonRef'
+            - type: 'null'
         origin:
           type: string
           enum: [save, restore, release, import, upgrade]
@@ -20339,16 +20433,21 @@ components:
         name:
           type: string
         colour:
-          $ref: '#/components/schemas/ColourToken'
+          x-wave: W1
+          allOf:
+            - $ref: '#/components/schemas/ColourToken'
         ownersGroup:
+          x-wave: W1
           oneOf:
             - $ref: '#/components/schemas/GroupRef'
             - type: 'null'
         liveReleaseId:
+          x-wave: W1
           oneOf:
             - $ref: '#/components/schemas/Id'
             - type: 'null'
         testReleaseId:
+          x-wave: W1
           oneOf:
             - $ref: '#/components/schemas/Id'
             - type: 'null'
@@ -20357,6 +20456,7 @@ components:
           minimum: 0
         atRisk:
           type: boolean
+          x-wave: W1
     Ontology:
       type: object
       required: [item, domainProducts, counts]
@@ -20376,10 +20476,12 @@ components:
               type: integer
             conceptReferences:
               type: integer
+              x-wave: W1
             relationships:
               type: integer
             bindings:
               type: integer
+              x-wave: W1
     OntologyStart:
       description: 'How a new ontology starts (US-201): empty, or from datasets, which runs discovery with the purpose `model`. A start from an ontology file is an empty ontology followed by `POST /v2/ontologies/{ontologyId}/ontology-imports`; a start from knowledge arrives in wave 2.'
       oneOf:
@@ -20392,6 +20494,7 @@ components:
         - type: object
           additionalProperties: false
           required: [kind, datasetIds]
+          x-wave: W1
           properties:
             kind:
               const: dataset
@@ -20411,11 +20514,13 @@ components:
         description:
           $ref: '#/components/schemas/Description'
         folderId:
+          x-wave: W1
           oneOf:
             - $ref: '#/components/schemas/Id'
             - type: 'null'
         firstDomainProduct:
           type: object
+          x-wave: W1
           additionalProperties: false
           required: [name]
           description: The first domain product. Its owners group is created with the creator in it (FR-WSP-15); `ownerUserIds` adds others.
