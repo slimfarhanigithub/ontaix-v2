@@ -1,5 +1,7 @@
 """Removing a company: the proposal names what goes; approval cascades, unlinks and purges."""
 
+# proves: US-025/C1 [part, file]
+
 from __future__ import annotations
 
 import uuid

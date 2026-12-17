@@ -1,0 +1,447 @@
+"""Tests of `tools/trace.py`: the kit it reads, the tags it finds, the results it matches, the gate."""
+
+from __future__ import annotations
+
+import ast
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+import textwrap
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+_spec = importlib.util.spec_from_file_location("kit_trace", ROOT / "tools" / "trace.py")
+trace = importlib.util.module_from_spec(_spec)
+sys.modules["kit_trace"] = trace
+_spec.loader.exec_module(trace)
+
+
+@pytest.fixture(scope="module")
+def kit():
+    return trace.read_kit(ROOT)
+
+
+def test_the_kit_is_read_as_check_kit_reads_it(kit) -> None:
+    run = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "check-kit.py")],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    printed = run.stdout
+    stories = re.search(r"^stories (\d+) (\{.*\})$", printed, flags=re.M)
+    criteria = re.search(
+        r"^acceptance criteria (\d+) version 1 (\d+) should (\d+) version 1\.1 (\d+) later (\d+)$",
+        printed,
+        flags=re.M,
+    )
+    requirements = re.search(r"^requirements (\d+) ", printed, flags=re.M)
+    assert stories and criteria and requirements, printed
+
+    assert len(kit.stories) == int(stories.group(1))
+    per_wave: dict[str, int] = {}
+    for s in kit.stories.values():
+        per_wave[s.wave] = per_wave.get(s.wave, 0) + 1
+    assert per_wave == ast.literal_eval(stories.group(2))
+    assert len(kit.criteria) == int(criteria.group(1))
+    assert len(kit.requirements) == int(requirements.group(1))
+    priorities = [r.priority for r in kit.requirements.values()]
+    assert (
+        priorities.count("Must"),
+        priorities.count("Should"),
+        priorities.count("Version 1.1"),
+        priorities.count("Later"),
+    ) == tuple(int(x) for x in criteria.groups()[1:])
+
+
+def test_criteria_are_numbered_in_the_order_of_the_story(kit) -> None:
+    story = kit.stories["US-147"]
+    assert story.wave == "W0"
+    assert [c.id for c in story.criteria] == ["US-147/C1", "US-147/C2", "US-147/C3"]
+    assert story.criteria[1].text.startswith("The pipeline produces a trace")
+    assert set(story.refs) == {"NFR-PRT-03", "NFR-PRT-04"}
+
+
+def test_a_requirement_takes_the_wave_of_its_first_story(kit) -> None:
+    # US-010 (W0) names FR-CAP-01 to FR-CAP-04 as a range.
+    r = kit.requirements["FR-CAP-02"]
+    assert "US-010" in r.stories
+    assert r.wave == "W0"
+    for r in kit.requirements.values():
+        if r.stories:
+            assert r.wave == min((kit.stories[s].wave for s in r.stories), key=lambda w: int(w[1:]))
+        else:
+            assert r.wave is None
+
+
+def test_a_tag_is_split_into_ids_flags_and_unknown_words() -> None:
+    assert trace.parse_tag("US-001/C10, NFR-UXA-02 [part]") == (["US-001/C10", "NFR-UXA-02"], {"part"}, [])
+    assert trace.parse_tag("US-007/C1 [part, file]")[1] == {"part", "file"}
+    ids, flags, unknown = trace.parse_tag("US-001 FR-ACC-1 [maybe]")
+    assert ids == [] and flags == set()
+    assert unknown == ["US-001", "FR-ACC-1", "[maybe]"]
+
+
+def test_python_tags_attach_to_the_next_test_class_or_file() -> None:
+    source = textwrap.dedent(
+        '''\
+        """Module."""
+        # proves: US-007/C1 [file]
+
+        import pytest
+
+
+        # proves: US-022/C7
+        @pytest.mark.parametrize(
+            "x",
+            [b"# Plant (", 2],  # (a comment with a bracket
+        )
+        async def test_edit(x):
+            pass
+
+
+        # proves: US-022/C1 [part]
+        class TestApproval:
+            # proves: US-022/C3
+            # a note between the tag and the test
+            def test_own(self):
+                """
+                # proves: US-001/C2
+                """
+
+
+        # proves: US-001/C1
+        value = 3
+        '''
+    )
+    tests, problems = trace._scan_python("apps/api/tests/test_sample.py", source.splitlines())
+    found = {(t.kind, t.title, t.cls, tuple(t.names), t.part) for t in tests}
+    assert found == {
+        ("file", "apps/api/tests/test_sample.py", None, ("US-007/C1",), False),
+        ("test", "test_edit", None, ("US-022/C7",), False),
+        ("group", "TestApproval", "TestApproval", ("US-022/C1",), True),
+        ("test", "test_own", "TestApproval", ("US-022/C3",), False),
+    }
+    assert [(p.line, p.message) for p in problems] == [(26, "a tag is not followed by a test")]
+    _, broken = trace._scan_python("a/test_b.py", ["def test_x(:", "    pass"])
+    assert broken and broken[0].message.startswith("cannot be read")
+
+
+def test_typescript_tags_attach_to_the_next_describe_or_test() -> None:
+    source = textwrap.dedent(
+        """\
+        import { describe, it } from 'vitest';
+
+        // proves: US-001/C10 [part]
+        describe('design tokens', () => {
+          // proves: US-020/C5
+          it.each(['a', 'b'])('pair %s meets its threshold', (x) => {});
+          /*
+           * proves: US-022/C7
+           */
+          test.skip(
+            `edits ${'the'} draft`,
+            () => {},
+          );
+          test.beforeEach(() => {});
+        });
+
+        // proves: US-001/C3
+        const x = 1;
+        """
+    )
+    tests, problems = trace._scan_typescript("apps/studio/src/design/x.test.ts", source.splitlines())
+    found = {(t.framework, t.kind, t.title, tuple(t.names), t.part) for t in tests}
+    assert found == {
+        ("vitest", "group", "design tokens", ("US-001/C10",), True),
+        ("vitest", "test", "pair %s meets its threshold", ("US-020/C5",), False),
+        ("vitest", "test", "edits ${'the'} draft", ("US-022/C7",), False),
+    }
+    assert [p.message for p in problems] == ["a tag is not followed by a test"]
+    pw, _ = trace._scan_typescript(
+        "tests/e2e/a.spec.ts", ["// proves: US-007/C1", "test('signs in', () => {});"]
+    )
+    assert pw[0].framework == "playwright"
+
+
+def test_a_tag_naming_something_that_does_not_exist_is_a_problem(kit) -> None:
+    tests = [
+        trace.TaggedTest(
+            "pytest",
+            "a/test_x.py",
+            3,
+            "test",
+            "test_x",
+            None,
+            ["US-001/C99", "US-999/C1", "FR-ZZZ-01", "US-001/C1"],
+            False,
+        )
+    ]
+    messages = [p.message for p in trace.check_names(kit, tests)]
+    assert messages == [
+        "unknown criterion US-001/C99",
+        "unknown story in US-999/C1",
+        "unknown requirement FR-ZZZ-01",
+    ]
+
+
+def test_results_of_a_real_pytest_run_are_matched_to_the_tagged_tests(tmp_path: Path) -> None:
+    project = tmp_path / "pkg"
+    (project / "tests").mkdir(parents=True)
+    (project / "tests" / "__init__.py").write_text("", encoding="utf-8")
+    (project / "tests" / "test_sample.py").write_text(
+        textwrap.dedent(
+            """\
+        import pytest
+
+
+        def test_passes():
+            assert 1 + 1 == 2
+
+
+        def test_fails():
+            assert 1 + 1 == 3
+
+
+        @pytest.mark.parametrize("n", [1, 2])
+        def test_each(n):
+            assert n > 0
+
+
+        class TestGroup:
+            def test_inside(self):
+                assert True
+
+            @pytest.mark.skip(reason="not here")
+            def test_skipped(self):
+                pass
+        """
+        ),
+        encoding="utf-8",
+    )
+    report = tmp_path / "junit.xml"
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "--rootdir",
+            str(project),
+            f"--junitxml={report}",
+            "-o",
+            "junit_suite_name=pkg",
+            "tests",
+        ],
+        cwd=project,
+        capture_output=True,
+    )
+    cases = trace.read_junit(report, repository=tmp_path)
+    assert len(cases) == 6
+
+    def tagged(kind, title, cls=None, file="pkg/tests/test_sample.py"):
+        return trace.TaggedTest("pytest", file, 1, kind, title, cls, ["US-001/C1"], False)
+
+    tests = [
+        tagged("test", "test_passes"),
+        tagged("test", "test_fails"),
+        tagged("test", "test_each"),
+        tagged("group", "TestGroup", "TestGroup"),
+        tagged("test", "test_skipped", "TestGroup"),
+        tagged("file", "pkg/tests/test_sample.py"),
+        tagged("test", "test_passes", file="other/tests/test_sample.py"),
+    ]
+    trace.apply_results(tests, cases)
+    assert [(t.status, t.matched) for t in tests] == [
+        ("passed", 1),
+        ("failed", 1),
+        ("passed", 2),
+        ("passed", 2),
+        ("skipped", 1),
+        ("failed", 6),
+        ("not run", 0),
+    ]
+
+
+def test_vitest_and_playwright_results_are_matched_by_file_and_title(tmp_path: Path) -> None:
+    # The shapes written by the JUnit reporters of vitest 3 and Playwright 1.5x: vitest names the
+    # file relative to its root and joins titles with " > "; Playwright joins them with " › ".
+    vitest = tmp_path / "vitest.xml"
+    vitest.write_text(
+        textwrap.dedent(
+            """\
+        <?xml version="1.0" encoding="UTF-8" ?>
+        <testsuites name="vitest tests" tests="3" failures="1">
+          <testsuite name="src/design/contrast.test.ts" tests="3">
+            <testcase classname="src/design/contrast.test.ts" name="contrast &gt; ink on paper meets its threshold" time="0.01"/>
+            <testcase classname="src/design/contrast.test.ts" name="contrast &gt; muted on paper meets its threshold" time="0.01">
+              <failure message="below AA"/>
+            </testcase>
+            <testcase classname="src\\design\\contrast.test.ts" name="raw colours live in src/design only" time="0.01"/>
+          </testsuite>
+        </testsuites>
+        """
+        ),
+        encoding="utf-8",
+    )
+    playwright = tmp_path / "playwright.xml"
+    playwright.write_text(
+        textwrap.dedent(
+            """\
+        <testsuites id="" name="tests/e2e" tests="1" failures="0">
+          <testsuite name="sign-in-isolation.spec.ts" tests="1">
+            <testcase name="sign-in › a member signs in and sees only their own organization" classname="sign-in-isolation.spec.ts" time="9.1"/>
+          </testsuite>
+        </testsuites>
+        """
+        ),
+        encoding="utf-8",
+    )
+    cases = trace.read_junit(vitest) + trace.read_junit(playwright)
+
+    def tagged(framework, file, kind, title):
+        return trace.TaggedTest(framework, file, 1, kind, title, None, ["US-001/C10"], False)
+
+    studio = "apps/studio/src/design/contrast.test.ts"
+    tests = [
+        tagged("vitest", studio, "test", "ink on paper meets its threshold"),
+        tagged("vitest", studio, "test", "%s meets its threshold"),
+        tagged("vitest", studio, "group", "contrast"),
+        tagged("vitest", studio, "test", "raw colours live in src/design only"),
+        tagged("vitest", studio, "test", "paper meets its threshold"),
+        tagged(
+            "playwright",
+            "tests/e2e/sign-in-isolation.spec.ts",
+            "test",
+            "a member signs in and sees only their own organization",
+        ),
+        tagged(
+            "playwright",
+            "tests/screenshots/sign-in-isolation.spec.ts",
+            "file",
+            "tests/screenshots/sign-in-isolation.spec.ts",
+        ),
+    ]
+    trace.apply_results(tests, cases)
+    assert [(t.status, t.matched) for t in tests] == [
+        ("passed", 1),
+        ("failed", 2),
+        ("failed", 2),
+        ("passed", 1),
+        ("not run", 0),
+        ("passed", 1),
+        ("not run", 0),
+    ]
+
+
+# proves: US-147/C2 NFR-PRT-04 [part]
+def test_the_gate_fails_on_an_item_of_a_finished_wave_without_a_passing_test() -> None:
+    def story(sid, wave, n, refs):
+        return trace.Story(
+            sid, sid, wave, [trace.Criterion(f"{sid}/C{i}", sid, wave, "") for i in range(1, n + 1)], refs
+        )
+
+    reqs = {
+        "FR-AAA-01": trace.Requirement("FR-AAA-01", "Must", "", ["US-001"], "W0"),
+        "FR-AAA-02": trace.Requirement("FR-AAA-02", "Should", "", ["US-001"], "W0"),
+        "FR-AAA-03": trace.Requirement("FR-AAA-03", "Must", "", ["US-002"], "W1"),
+        "FR-AAA-04": trace.Requirement("FR-AAA-04", "Later", "", [], None),
+    }
+    kit = trace.Kit(
+        reqs,
+        {
+            "US-001": story("US-001", "W0", 2, ["FR-AAA-01", "FR-AAA-02"]),
+            "US-002": story("US-002", "W1", 1, ["FR-AAA-03"]),
+        },
+    )
+
+    def test(names, status, part=False):
+        t = trace.TaggedTest("pytest", "t/test_x.py", 1, "test", "test_x", None, names, part)
+        t.status = status
+        return t
+
+    def blocking(tests, problems=()):
+        built = trace.build_trace(
+            kit, tests, list(problems), mode="gate", wave="W0", result_files=[], testcases=0
+        )
+        return sorted((b["id"], b["status"]) for b in built["gate"]["blocking"])
+
+    all_passing = [test(["US-001/C1", "US-001/C2", "FR-AAA-01"], "passed")]
+    assert blocking(all_passing) == []
+    assert blocking([test(["US-001/C1", "FR-AAA-01"], "passed")]) == [("US-001/C2", "no test")]
+    assert blocking([test(["US-001/C1", "US-001/C2"], "passed"), test(["FR-AAA-01"], "failed")]) == [
+        ("FR-AAA-01", "failing")
+    ]
+    assert blocking([test(["US-001/C1", "US-001/C2", "FR-AAA-01"], "not run")]) == [
+        ("FR-AAA-01", "not run"),
+        ("US-001/C1", "not run"),
+        ("US-001/C2", "not run"),
+    ]
+    assert blocking([*all_passing, test(["US-001/C2"], "failed")]) == [("US-001/C2", "failing")]
+    assert blocking(
+        [test(["US-001/C1", "FR-AAA-01"], "passed"), test(["US-001/C2"], "passed", part=True)]
+    ) == [("US-001/C2", "partial only")]
+    assert blocking(all_passing, [trace.Problem("t/test_x.py", 4, "unknown criterion US-001/C9")]) == [
+        ("t/test_x.py:4", "unknown criterion US-001/C9")
+    ]
+
+    report = trace.build_trace(kit, [], [], mode="report", wave="W0", result_files=[], testcases=0)
+    assert [r["id"] for r in report["requirements"]] == ["FR-AAA-01", "FR-AAA-02", "FR-AAA-03"]
+    assert report["summary"]["W0"]["criteria"] == {
+        "total": 2,
+        "with_test": 0,
+        "passing": 0,
+        "partial_only": 0,
+        "no_test": 2,
+    }
+
+
+def test_the_command_writes_the_trace_and_fails_only_as_a_gate(tmp_path: Path) -> None:
+    script = str(ROOT / "tools" / "trace.py")
+    report = subprocess.run(
+        [sys.executable, script, "--report", "W0", "--out", str(tmp_path / "r")],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert report.returncode == 0, report.stderr
+    data = json.loads((tmp_path / "r" / "trace.json").read_text(encoding="utf-8"))
+    assert data["mode"] == "report"
+    assert len([c for c in data["criteria"] if c["wave"] == "W0"]) == 51
+    assert "## Summary by Wave" in (tmp_path / "r" / "summary.md").read_text(encoding="utf-8")
+    assert "## All Acceptance Criteria" in (tmp_path / "r" / "trace.md").read_text(encoding="utf-8")
+
+    # Without results no test has passed, so every gate is blocked.
+    gate = subprocess.run(
+        [sys.executable, script, "--gate", "W0", "--out", str(tmp_path / "g")],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert gate.returncode == 1
+    blocked = json.loads((tmp_path / "g" / "trace.json").read_text(encoding="utf-8"))["gate"]["blocking"]
+    assert any(b["id"] == "US-147/C1" for b in blocked)
+
+    wrong = subprocess.run([sys.executable, script, "--gate", "wave0"], capture_output=True, text=True)
+    assert wrong.returncode == 2
+
+    broken = tmp_path / "junit" / "broken.xml"
+    broken.parent.mkdir()
+    broken.write_text("<testsuites><testsuite>", encoding="utf-8")
+    read = subprocess.run(
+        [sys.executable, script, "--report", "--results", str(broken.parent), "--out", str(tmp_path / "b")],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert read.returncode == 0, read.stderr
+    problems = json.loads((tmp_path / "b" / "trace.json").read_text(encoding="utf-8"))["problems"]
+    assert [p["message"].split(":")[0] for p in problems if p["file"].endswith("broken.xml")] == [
+        "not a readable JUnit XML file"
+    ]

@@ -82,6 +82,7 @@ async function importFile(page: Page, file: string): Promise<void> {
   await expect(page.locator('#captionKicker')).toHaveText('Import finished', { timeout: 30_000 });
 }
 
+// proves: US-010/C1
 test('text, speech and document imports become proposals with their origin, and one of each is approved', async ({ browser, request }) => {
   const builderContext = await browser.newContext();
   await builderContext.addInitScript(FAKE_SPEECH);

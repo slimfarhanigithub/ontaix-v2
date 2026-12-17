@@ -7,6 +7,8 @@ name: ci
 #   Screens: screenshot regression against the reference, in 10 shards - on demand, through the
 #     `screens` pull request label or a manual run with `screens` set, and on every push to main
 #     that touches the Studio, the screenshot suite or the reference
+#   Trace: the tests of tools/, then the trace of requirements and criteria to tests from the JUnit
+#     results of the jobs that ran - always, as a report
 # Infrastructure has its own workflow (infra.yml).
 
 on:
@@ -104,7 +106,15 @@ jobs:
           uv run ruff check
           uv run ruff format --check
       - name: pytest
-        run: uv run pytest
+        run: uv run pytest --junitxml="$GITHUB_WORKSPACE/junit/pytest.xml" -o junit_suite_name=${{ matrix.package }}
+      - name: upload junit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-python-${{ strategy.job-index }}
+          path: junit/
+          retention-days: 7
+          if-no-files-found: ignore
 
   api-image:
     # The API image as the cluster runs it: built from the repository root, and its migrations
@@ -156,7 +166,15 @@ jobs:
       - name: pnpm install
         run: pnpm install --frozen-lockfile
       - name: test
-        run: pnpm --filter studio test
+        run: pnpm --filter studio exec vitest run --reporter=default --reporter=junit --outputFile.junit="$GITHUB_WORKSPACE/junit/vitest.xml"
+      - name: upload junit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-studio
+          path: junit/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: build
         run: pnpm --filter studio build
 
@@ -243,6 +261,8 @@ jobs:
         working-directory: apps/studio
         run: pnpm exec playwright install --with-deps chromium
       - name: test:e2e
+        env:
+          PLAYWRIGHT_JUNIT_SUITE_NAME: tests/e2e
         run: pnpm --filter studio test:e2e
       - name: upload output
         if: always()
@@ -251,3 +271,45 @@ jobs:
           name: e2e
           path: tests/e2e/output/
           retention-days: 7
+      - name: upload junit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-e2e
+          path: tests/e2e/output/junit.xml
+          retention-days: 7
+          if-no-files-found: ignore
+
+  trace:
+    # The trace of requirements and acceptance criteria to their tests, from the JUnit results of
+    # the jobs above that ran. A report: it lists the gaps of the waves up to the one named below
+    # (raise it when a wave closes) and never blocks; a gate runs `tools/trace.py --gate Wn`.
+    name: trace
+    needs: [changes, python, studio, e2e]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: download junit
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: junit-*
+          path: junit
+      - uses: astral-sh/setup-uv@v6
+      - name: tools tests
+        run: uvx --python 3.12 pytest tools/tests -p no:cacheprovider --junitxml=junit/tools/pytest.xml -o junit_suite_name=tools
+      - name: trace report
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tools/trace.py --report W0 --results junit --out trace
+          cat trace/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: upload trace
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: trace
+          path: trace/
+          retention-days: 30

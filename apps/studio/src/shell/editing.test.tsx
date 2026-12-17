@@ -78,6 +78,7 @@ const proposal = (extra: Partial<Proposal> = {}): Proposal =>
 
 const impact: DeletionImpact = { concepts: 2, descendants: 0, relations: 1, crossCompanyRelations: 0, bindings: 0, attributes: 0, sources: 0, cascadedProposals: 0, names: ['Plant', 'Line'] };
 
+// proves: US-022/C7
 describe('inline edit of a pending draft in the panel', () => {
   afterEach(() => {
     vi.restoreAllMocks();
