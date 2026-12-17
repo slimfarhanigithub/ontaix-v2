@@ -35,7 +35,6 @@ APP_ROOT = Path(__file__).resolve().parents[1] / "app"
 PLATFORM_ROLE_MODULES = {
     "app/auth.py",
     "app/clients/db_client.py",
-    "app/seed/__main__.py",
     "app/services/auth_upkeep_service.py",
     "app/services/concept_expansion_service.py",
     "app/services/document_extraction_runner_service.py",
@@ -184,7 +183,7 @@ async def b_snapshot(b: OrganizationB) -> dict[str, Any]:
         ).scalar_one()
         counts["company_name"] = (
             await s.execute(
-                text("SELECT name FROM ontaix.company WHERE id = :c"), {"c": b.tenant.company_id}
+                text("SELECT name FROM ontaix.item WHERE id = :c"), {"c": b.tenant.company_id}
             )
         ).scalar_one()
     return counts
@@ -289,7 +288,7 @@ async def test_row_level_security_confines_the_application_role_to_one_organizat
         tenants = (await s.execute(text("SELECT id FROM ontaix.tenant"))).scalars().all()
         assert tenants == [tenant.tenant_id]
         changed = await s.execute(
-            text("UPDATE ontaix.company SET name = 'Hijacked' WHERE tenant_id = :b"),
+            text("UPDATE ontaix.item SET name = 'Hijacked' WHERE tenant_id = :b"),
             {"b": b.tenant_id},
         )
         assert changed.rowcount == 0

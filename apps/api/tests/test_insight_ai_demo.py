@@ -139,39 +139,28 @@ FINAL_CONCEPTS: dict[str, str | None] = {
     "Executive summary": "Insight report",
 }
 FINAL_RELATIONS: set[tuple[str, str, str]] = {
-    ("Insight AI", "runs", "Analytics platform"),
-    ("Insight AI", "has", "Analyst"),
     ("Analyst", "produces", "Insight report"),
     ("Customer", "receives", "Insight report"),
-    ("Insight AI", "trains", "Machine learning model"),
-    ("Insight AI", "has", "Data engineer"),
     ("Data engineer", "maintains", "Data pipeline"),
     ("Enterprise customer", "is a", "Customer"),
-    ("Insight AI", "has", "Account manager"),
     ("Account manager", "owns", "Customer account"),
     ("Customer account", "signs", "Contract"),
     ("Contract", "includes", "Service level agreement"),
-    ("Insight AI", "has", "Delivery team"),
     ("Delivery team", "runs", "Client project"),
     ("Client project", "uses", "Dataset"),
-    ("Insight AI", "has", "Data scientist"),
     ("Data scientist", "builds", "Forecast"),
-    ("Insight AI", "has", "Finance"),
     ("Finance", "issues", "Invoice"),
     ("Customer account", "pays", "Invoice"),
     ("Finance", "uses", "Pricing plan"),
     ("Team lead", "manages", "Delivery team"),
     ("Employee", "is a kind of", "Data scientist"),
     ("Account manager", "is a", "Employee"),
-    ("Insight AI", "includes", "Offering"),
     ("AI platform", "is a", "Offering"),
     ("Consulting service", "is a", "Offering"),
     ("Training course", "is a", "Offering"),
     ("Data product", "is a", "Offering"),
-    ("Insight AI", "includes", "Partner"),
     ("Cloud provider", "is a", "Partner"),
     ("Reseller", "is a", "Partner"),
-    ("Insight AI", "includes", "Support ticket"),
     ("Cloud provider", "hosts", "AI platform"),
     ("Reseller", "resells", "Offering"),
     ("Customer", "raises", "Support ticket"),
@@ -180,6 +169,21 @@ FINAL_RELATIONS: set[tuple[str, str, str]] = {
     ("Analyst", "advises", "Customer"),
     ("Insight report", "published as", "Dashboard"),
     ("Executive summary", "is a", "Insight report"),
+}
+# The concepts the sentences tie to the company: top-level concepts of the ontology, with no
+# relation to it (D-104).
+FINAL_TOP_LEVEL: set[str] = {
+    "Analytics platform",
+    "Analyst",
+    "Machine learning model",
+    "Data engineer",
+    "Account manager",
+    "Delivery team",
+    "Data scientist",
+    "Finance",
+    "Offering",
+    "Partner",
+    "Support ticket",
 }
 
 
@@ -307,6 +311,15 @@ class Demo:
         by_id = {n["id"]: label for label, n in concepts.items()}
         return {label: by_id.get(n["parentId"]) for label, n in concepts.items()}
 
+    async def top_level(self) -> set[str]:
+        """The labels of the taught company's concepts that have no parent."""
+        scene = await self.scene()
+        return {
+            n["label"]
+            for n in scene["nodes"]
+            if n["companyId"] == self.company_id and n["parentId"] is None
+        }
+
     async def relations(self) -> set[tuple[str, str, str]]:
         """`(a, action, b)` of every non-binding link whose ends are in the taught company."""
         scene = await self.scene()
@@ -362,8 +375,9 @@ async def test_the_insight_ai_demo_replays_end_to_end(
     assert reset.status_code == 202, reset.text
     reset = reset.json()
     assert (reset["heading"], reset["title"], reset["ready"]) == ("Change", "Reset the model", True)
+    # The one concept is top-level: no birth relation ties it to the ontology.
     assert reset["html"] == (
-        "Remove <b>1 concept</b> and 1 relation from every company, and reject 1 open proposal"
+        "Remove <b>1 concept</b> and 0 relations from every company, and reject 1 open proposal"
     )
     # `Approve all` approves the waiting concept and leaves the reset pending; its own
     # `Approve` decides it, here by the tenant-wide Owner.
@@ -677,17 +691,20 @@ async def test_the_insight_ai_demo_replays_end_to_end(
     assert await demo.parents() == FINAL_CONCEPTS
     assert all(n["pending"] is False for n in (await demo.concepts()).values())
     assert await demo.relations() == FINAL_RELATIONS
+    assert await demo.top_level() == FINAL_TOP_LEVEL
 
     # The reset at the end: the concepts and relations go, the companies stay.
     reset = await client.post("/proposals", json=RESET, headers=tenant.admin.headers)
     assert reset.status_code == 202, reset.text
+    # The relations of FINAL_RELATIONS: the 11 top-level concepts have no birth relation.
     assert reset.json()["html"] == (
-        "Remove <b>33 concepts</b> and 41 relations from every company, and reject 0 open proposals"
+        "Remove <b>33 concepts</b> and 30 relations from every company, and reject 0 open proposals"
     )
     decided = await demo.approve(reset.json())
     assert decided["proposal"]["state"] == "approved"
     scene = await demo.scene()
-    assert {n["kind"] for n in scene["nodes"]} == {"root"}
+    # No company cell: an emptied model holds no node at all.
+    assert scene["nodes"] == []
     assert [link for link in scene["links"] if link.get("kind") != "bind"] == []
     assert [c["name"] for c in scene["companies"]] == [tenant.company_name, COMPANY_NAME]
     assert await demo.open_proposals() == []

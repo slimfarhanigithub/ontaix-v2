@@ -1,0 +1,264 @@
+"""Ontologies: the ontology items of a workspace, listed and created.
+
+An ontology is an item of type ontology: its item holds the workspace, the name and what it
+describes; its `ontology` row (the v1 company, with its id) holds the rest. Creation is
+immediate and audited, like the v1 company it replaces: an empty ontology with one domain
+product per organization domain and no concept. Nothing is proposed for it on creation.
+"""
+
+from __future__ import annotations
+
+import logging
+import uuid
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.auth import Caller
+from app.models.api.item import Item as ItemDto
+from app.models.api.ontology import (
+    DomainProductSummary,
+    OntologyCounts,
+    OntologyCreate,
+    OntologyCreated,
+)
+from app.models.api.ontology import Ontology as OntologyDto
+from app.models.api.page import PageOf
+from app.models.storage.base import ItemStatus, ItemType, NodeKind
+from app.models.storage.company import Company
+from app.models.storage.item import Item
+from app.models.storage.workspace import Workspace
+from app.repositories import (
+    company_repository,
+    domain_product_repository,
+    item_repository,
+    organization_settings_repository,
+    tenant_settings_repository,
+    workspace_repository,
+)
+from app.services import audit_service, outbox_service
+from app.services.ontology_view_service import OntologyView, load_view
+from app.utilities.company_creation import COMPANY_LIMIT_DETAIL, company_creation_allowed
+from app.utilities.language import Language
+from app.utilities.listing import ListQuery, matches_search, paginate
+from app.utilities.permissions import can_manage, can_read
+from app.utilities.problems import bad_request, conflict, forbidden, not_found
+from app.utilities.slug import company_key
+
+logger = logging.getLogger(__name__)
+
+
+FILTERABLE = ("workspaceId",)
+SORTABLE = ("name", "createdAt")
+
+
+async def list_ontologies(
+    session: AsyncSession, caller: Caller, query: ListQuery
+) -> PageOf[OntologyDto]:
+    """The live ontologies of the organization the caller may read, filtered by workspace."""
+    wanted = {_uuid(v) for v in query.filters.get("workspaceId", [])}
+    view = await load_view(session, caller.tenant_id)
+    items = await _items(session, caller.tenant_id)
+    workspaces = {
+        w.id: w for w in await workspace_repository.list_for_tenant(session, caller.tenant_id)
+    }
+    rows = [
+        ontology_dto(view, c, items[c.id], workspaces[items[c.id].workspace_id])
+        for c in view.companies.values()
+        if c.id in items
+        and c.dying_at is None
+        and can_read(caller.grants, c.id)
+        and (not wanted or items[c.id].workspace_id in wanted)
+        and matches_search(query.q, items[c.id].name, items[c.id].description)
+    ]
+    page, total = paginate(
+        rows,
+        query,
+        {"name": lambda o: o.item.name.lower(), "createdAt": lambda o: o.item.created_at},
+        "createdAt",
+    )
+    return PageOf[OntologyDto](items=page, page=query.page, page_size=query.page_size, total=total)
+
+
+async def get_ontology(
+    session: AsyncSession, caller: Caller, ontology_id: uuid.UUID
+) -> OntologyDto:
+    """One live ontology the caller may read."""
+    view = await load_view(session, caller.tenant_id)
+    company = view.companies.get(ontology_id)
+    items = await _items(session, caller.tenant_id)
+    if (
+        company is None
+        or company.dying_at is not None
+        or company.id not in items
+        or not can_read(caller.grants, company.id)
+    ):
+        raise not_found("ontology")
+    workspace = await workspace_repository.get(
+        session, caller.tenant_id, items[company.id].workspace_id
+    )
+    assert workspace is not None
+    return ontology_dto(view, company, items[company.id], workspace)
+
+
+async def create_ontology(
+    session: AsyncSession, caller: Caller, workspace_id: uuid.UUID, body: OntologyCreate
+) -> OntologyCreated:
+    workspace = await workspace_repository.get(session, caller.tenant_id, workspace_id)
+    if workspace is None:
+        raise not_found("workspace")
+    view = await load_view(session, caller.tenant_id)
+    company = await create(session, caller, view, workspace_id, body.name, body.description, "en")
+    items = await _items(session, caller.tenant_id)
+    return OntologyCreated(
+        ontology=ontology_dto(view, company, items[company.id], workspace),
+        discovery_run_id=None,
+    )
+
+
+async def create(
+    session: AsyncSession,
+    caller: Caller,
+    view: OntologyView,
+    workspace_id: uuid.UUID,
+    name: str,
+    description: str,
+    language: Language,
+) -> Company:
+    """Immediate and audited: the ontology and its domain products, after the organization's
+    rules for adding one. Refused while the organization's `companyCreation` setting is off,
+    to anyone but an Administrator, past the organization's limit, and for a name whose key
+    another ontology of the organization holds."""
+    settings = await tenant_settings_repository.get(session, caller.tenant_id)
+    if settings is not None and not settings.company_creation:
+        raise conflict("company_creation_disabled", "adding companies is off in the settings")
+    if not can_manage(caller.grants):
+        raise forbidden("Adding an ontology requires Administrator")
+    mode = await organization_settings_repository.company_mode(session, caller.tenant_id)
+    if not company_creation_allowed(mode, len(view.companies)):
+        raise conflict("company_limit", COMPANY_LIMIT_DETAIL)
+    key = company_key(name)
+    if any(c.key == key for c in view.companies.values()):
+        raise conflict("duplicate_label", f"an ontology with key {key!r} already exists")
+    company = await add_ontology(
+        session,
+        view,
+        workspace_id,
+        name,
+        description,
+        is_home=not view.companies,
+        language=language,
+    )
+    root = view.root_of(company.id)
+    assert root is not None
+    await audit_service.record(
+        session,
+        caller.tenant_id,
+        caller.actor,
+        "company",
+        f"{name} added",
+        True,
+        company_ids=[company.id],
+    )
+    await outbox_service.emit(
+        session,
+        caller.tenant_id,
+        caller.actor,
+        "company.created",
+        {
+            "company": view.company_dto(company).model_dump(mode="json", by_alias=True),
+            "root": view.concept_dto(root).model_dump(mode="json", by_alias=True),
+        },
+        company_ids=[company.id],
+    )
+    return company
+
+
+async def add_ontology(
+    session: AsyncSession,
+    view: OntologyView,
+    workspace_id: uuid.UUID,
+    name: str,
+    description: str,
+    *,
+    is_home: bool,
+    language: Language = "en",
+) -> Company:
+    """Write the ontology item, its ontology row and a domain product per organization domain;
+    no concept and no proposal."""
+    item = await item_repository.create(
+        session,
+        view.tenant_id,
+        workspace_id,
+        ItemType.ONTOLOGY,
+        name,
+        description,
+        ItemStatus.DRAFT,
+    )
+    position = await company_repository.next_position(session, view.tenant_id)
+    company = await company_repository.create(
+        session,
+        view.tenant_id,
+        item.id,
+        key=company_key(name),
+        position=position,
+        is_home=is_home,
+        language=language,
+    )
+    view.register_company(company)
+    for domain in view.domains.values():
+        product = await domain_product_repository.create(
+            session, view.tenant_id, company.id, domain.key
+        )
+        view.register_domain_product(product)
+    return company
+
+
+def ontology_dto(
+    view: OntologyView, company: Company, item: Item, workspace: Workspace
+) -> OntologyDto:
+    concept_ids = {
+        c.id
+        for c in view.live_concepts()
+        if c.company_id == company.id and c.kind is NodeKind.CONCEPT
+    }
+    relationships = sum(
+        1 for r in view.live_relations() if r.a_id in concept_ids or r.b_id in concept_ids
+    )
+    return OntologyDto(
+        item=ItemDto(
+            id=item.id,
+            type=item.type,
+            workspace_id=workspace.id,
+            workspace_name=workspace.name,
+            folder_id=None,
+            name=item.name,
+            description=item.description,
+            status=item.status,
+            created_at=item.created_at,
+            updated_at=item.updated_at,
+        ),
+        domain_products=[
+            DomainProductSummary(
+                id=p.id,
+                key=p.template_key,
+                name=view.domains[p.template_key].name,
+                draft_version=p.revision,
+            )
+            for p in view.company_domain_products(company.id)
+        ],
+        counts=OntologyCounts(concepts=len(concept_ids), relationships=relationships),
+    )
+
+
+async def _items(session: AsyncSession, tenant_id: uuid.UUID) -> dict[uuid.UUID, Item]:
+    return {
+        i.id: i
+        for i in await item_repository.list_for_tenant(session, tenant_id, ItemType.ONTOLOGY)
+    }
+
+
+def _uuid(value: str) -> uuid.UUID:
+    try:
+        return uuid.UUID(value)
+    except ValueError as exc:
+        raise bad_request(f"workspaceId is not an identifier: {value}") from exc

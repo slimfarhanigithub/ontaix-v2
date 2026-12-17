@@ -136,7 +136,9 @@ async def test_impact_counts_descendants_relations_once_and_cross_company(
     assert one.json() == {
         "concepts": 1,
         "descendants": 3,
-        "relations": 6,
+        # Births Assembly>Bolt>Thread>Pitch, Assembly to Depot and to Part. Assembly is a
+        # top-level concept: no birth relation ties it to the ontology.
+        "relations": 5,
         "crossCompanyRelations": 1,
         "bindings": 0,
         "attributes": 1,
@@ -153,7 +155,7 @@ async def test_impact_counts_descendants_relations_once_and_cross_company(
     )
     assert two.status_code == 200, two.text
     body = two.json()
-    assert (body["concepts"], body["descendants"], body["relations"]) == (2, 2, 6)
+    assert (body["concepts"], body["descendants"], body["relations"]) == (2, 2, 5)
     assert body["names"] == ["Assembly", "Bolt", "Thread", "Pitch"]
 
     product = await _impact(
@@ -175,7 +177,7 @@ async def test_impact_counts_descendants_relations_once_and_cross_company(
     )
     assert mixed.status_code == 200, mixed.text
     body = mixed.json()
-    assert (body["concepts"], body["descendants"], body["relations"]) == (4, 0, 5)
+    assert (body["concepts"], body["descendants"], body["relations"]) == (4, 0, 4)
     assert body["names"][0] == "Depot"
 
 
@@ -189,7 +191,8 @@ async def test_impact_of_a_whole_company(client: httpx.AsyncClient, tenant: Tena
     assert response.status_code == 200, response.text
     body = response.json()
     assert (body["concepts"], body["descendants"]) == (1, 0)
-    assert body["relations"] == 2
+    # The equivalence to Assembly; Part is top-level, with no birth relation.
+    assert body["relations"] == 1
     assert body["crossCompanyRelations"] == 1
     assert body["sources"] == 0 and body["bindings"] == 0
     assert body["names"] == ["Part"]

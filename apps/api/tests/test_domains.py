@@ -351,12 +351,14 @@ async def test_custom_domain_reaches_the_proposal_paths_and_the_model_answers(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
     domain = await created_domain(client, tenant, "Customer care", "#445566")
+    # A specialisation needs a parent concept: the ontology itself is not one (D-104).
+    client_concept = await approved(client, tenant, "Client", domain_key=domain["key"])
     spec = await client.post(
         "/concepts",
         json={
             "type": "spec",
             "companyId": str(tenant.company_id),
-            "parentId": str(tenant.root_id),
+            "parentId": client_concept["id"],
             "label": "Premium client",
             "domainKey": domain["key"],
         },

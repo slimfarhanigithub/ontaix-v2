@@ -70,7 +70,8 @@ async def add_company(client: httpx.AsyncClient, tenant: TenantFixture, name: st
 async def test_propose_returns_202_and_keeps_the_concept_pending(
     client: httpx.AsyncClient, tenant: TenantFixture, session
 ) -> None:
-    response = await propose_concept(client, tenant, tenant.builder, "Plant", tenant.root_id)
+    site = await approved(client, tenant, "Site")
+    response = await propose_concept(client, tenant, tenant.builder, "Plant", uuid.UUID(site["id"]))
 
     assert response.status_code == 202, response.text
     proposal = response.json()
@@ -85,7 +86,7 @@ async def test_propose_returns_202_and_keeps_the_concept_pending(
 
     row = await session.get(Concept, uuid.UUID(proposal["conceptId"]))
     assert row is not None and row.pending is True
-    assert row.parent_id == tenant.root_id
+    assert row.parent_id == uuid.UUID(site["id"])
     assert row.birth_relation_id == uuid.UUID(proposal["relationId"])
 
 

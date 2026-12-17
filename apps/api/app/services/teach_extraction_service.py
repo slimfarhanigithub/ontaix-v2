@@ -63,6 +63,7 @@ from app.models.llm.teach_extraction_answer import (
     CandidateRef,
     TeachExtractionAnswer,
 )
+from app.models.storage.base import NodeKind
 from app.models.storage.concept import Concept
 from app.repositories.llm_call_repository import CallRecord
 from app.repositories.teach_session_turn_repository import StoredTurn
@@ -425,7 +426,7 @@ def _candidates(
     phrases = _phrases(text)
 
     def allowed(c: Concept | None) -> bool:
-        if c is None or c.dying_at is not None or c.id not in view.concepts:
+        if c is None or c.dying_at is not None or view.concept_or_root(c.id) is None:
             return False
         if c.company_id == company_id:
             return True
@@ -449,7 +450,7 @@ def _candidates(
     take(drafter.root)
     referenced: list[Concept | None] = []
     for turn in reversed(turns):
-        referenced.extend(view.concepts.get(concept_id) for concept_id in turn.concept_ids)
+        referenced.extend(view.concept_or_root(concept_id) for concept_id in turn.concept_ids)
         referenced.extend(drafter.resolve(label) for label in turn.new_labels)
     matched = [c for c in drafter.mine if _matches(c.label, phrases)]
     # Concepts the sentence names keep their places: session references never crowd them out,
@@ -466,7 +467,7 @@ def _candidates(
     for c in [*referenced, *matched]:
         if c is None or c.company_id != company_id:
             continue
-        take(view.concepts.get(c.parent_id) if c.parent_id else None)
+        take(view.concept_or_root(view.parent_handle(c)))
         for child in view.children_of(c.id):
             take(child)
     if cross:
@@ -510,7 +511,9 @@ def _context(
             "handle": handle_of[c.id],
             "label": c.label,
             "domain": view.domain_key(c),
-            "parent": handle_of.get(c.parent_id) if c.parent_id else None,
+            "parent": (
+                handle_of.get(view.parent_handle(c)) if c.kind is NodeKind.CONCEPT else None
+            ),
             "pending": bool(c.pending),
         }
         if c.company_id != drafter.company_id:

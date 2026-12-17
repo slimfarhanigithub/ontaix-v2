@@ -17,7 +17,7 @@ export default defineConfig({
   retries: 0,
   timeout: 120_000,
   reporter: [['list']],
-  // Boots scripts/dev-stack.mjs (embedded PostgreSQL, seed, API, Vite) and stops it afterwards.
+  // Boots scripts/dev-stack.mjs (embedded PostgreSQL, migrations, API, Vite) and stops it afterwards.
   globalSetup: resolve(here, 'stack.ts'),
   use: {
     browserName: 'chromium',

@@ -26,6 +26,7 @@ from tests.conftest import TenantFixture
 from tests.llm_fakes import FakeLlmClient
 from tests.test_cross_company_scope import _foreign_concept
 from tests.test_proposals import add_company as add_company_via_api
+from tests.test_proposals import approved
 from tests.test_teach_extraction import add_company, configure, rows
 from tests.test_teach_speech import speak, submit
 
@@ -447,14 +448,15 @@ async def test_attribute_drafts_are_one_kind_or_the_other(
 
 @pytest.mark.asyncio(loop_scope="session")
 async def test_the_database_holds_an_attribute_read_or_taught_never_both(
-    tenant: TenantFixture,
+    client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
+    concept = await approved(client, tenant, "Contract")
     insert = (
         "INSERT INTO ontaix.attribute (tenant_id, concept_id, name, type, col, fill, value)"
         " VALUES (:tenant, :concept, :name, CAST(:type AS ontaix.attribute_type), :col, :fill,"
         " :value)"
     )
-    base = {"tenant": tenant.tenant_id, "concept": tenant.root_id}
+    base = {"tenant": tenant.tenant_id, "concept": concept["id"]}
     refused = (
         {"name": "a", "type": "text", "col": "x.y", "fill": 5, "value": "monthly"},
         {"name": "b", "type": "text", "col": None, "fill": None, "value": None},
@@ -518,9 +520,10 @@ async def test_a_taught_attribute_needs_propose_rights_on_the_concepts_company(
 async def test_a_proposal_whose_attribute_is_gone_is_not_ready(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
+    concept = await approved(client, tenant, "Contract")
     draft = {
         "type": "attr",
-        "conceptId": str(tenant.root_id),
+        "conceptId": concept["id"],
         "name": "billing",
         "attributeType": "text",
         "value": "monthly",

@@ -137,19 +137,19 @@ class Outline:
     def depth_of(self, target: Target) -> int:
         if target[0] == "node":
             return int(self.nodes[target[1]]["depth"])
-        concept = self.view.concepts.get(target[1])
+        concept = self.view.concept_or_root(target[1])
         return len(self.view.ancestors_of(concept.id)) if concept else 0
 
     def domain_of(self, target: Target) -> str:
         if target[0] == "node":
             return str(self.nodes[target[1]]["domainKey"])
-        concept = self.view.concepts.get(target[1])
+        concept = self.view.concept_or_root(target[1])
         return (self.view.domain_key(concept) if concept else None) or DEFAULT_DOMAIN
 
     def label_of(self, target: Target) -> str:
         if target[0] == "node":
             return str(self.nodes[target[1]]["label"])
-        concept = self.view.concepts.get(target[1])
+        concept = self.view.concept_or_root(target[1])
         return concept.label if concept else ""
 
     def children(self, target: Target) -> list[tuple[str, Target]]:
@@ -159,7 +159,7 @@ class Outline:
             out.extend(
                 (c.label, ("concept", c.id))
                 for c in self.concepts
-                if c.parent_id == target[1] and c.kind is NodeKind.CONCEPT
+                if self.view.parent_handle(c) == target[1] and c.kind is NodeKind.CONCEPT
             )
             out.extend(
                 (n["label"], ("node", n["index"]))
@@ -231,7 +231,7 @@ def select_handles(outline: Outline, chunk: Chunk, limit_nodes: int) -> Handles:
         node = outline.nodes[index]
         for key in ("conceptId", "parentConceptId"):
             if node.get(key):
-                take(outline.view.concepts.get(uuid.UUID(node[key])))
+                take(outline.view.concept_or_root(uuid.UUID(node[key])))
     for concept in outline.concepts:
         if concept.kind is NodeKind.CONCEPT and _mentioned(concept.label, text):
             take(concept)
@@ -277,7 +277,9 @@ def context(
             {
                 "handle": handle_of[c.id],
                 "label": c.label,
-                "parent": handle_of.get(c.parent_id) if c.parent_id else None,
+                "parent": (
+                    handle_of.get(view.parent_handle(c)) if c.kind is NodeKind.CONCEPT else None
+                ),
                 "domain": view.domain_key(c),
             }
             for c in handles.candidates
@@ -497,7 +499,7 @@ def _node_for_concept(
     outline: Outline, concept: Concept, role: str, sentence_index: int, chunk_number: int
 ) -> dict[str, Any]:
     """An outline node standing for an existing concept, where the concept already sits."""
-    parent_id = concept.parent_id
+    parent_id = outline.view.parent_handle(concept)
     return {
         "kind": NODE,
         "parentIndex": None,

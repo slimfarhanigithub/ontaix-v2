@@ -178,7 +178,7 @@ def _existing(outline: Outline, node: dict[str, Any]) -> Concept | None:
     """The live concept a node stands for: the one it reuses, or one of the company that now
     holds its label."""
     if node.get("conceptId"):
-        concept = outline.view.concepts.get(uuid.UUID(node["conceptId"]))
+        concept = outline.view.concept_or_root(uuid.UUID(node["conceptId"]))
         if concept is not None and concept.dying_at is None:
             return concept
     return outline.concept_by_label(node["label"])
@@ -190,7 +190,7 @@ def _parent_end(
     if node.get("parentIndex") is not None:
         return placed.get(node["parentIndex"])
     parent_id = node.get("parentConceptId")
-    concept = outline.view.concepts.get(uuid.UUID(parent_id)) if parent_id else None
+    concept = outline.view.concept_or_root(uuid.UUID(parent_id)) if parent_id else None
     if concept is None or concept.dying_at is not None:
         return None
     return End(concept, concept.label, concept.label)
@@ -202,7 +202,7 @@ def _end(
     if "node" in stored:
         return placed.get(int(stored["node"]))
     if "concept" in stored:
-        concept = outline.view.concepts.get(uuid.UUID(stored["concept"]))
+        concept = outline.view.concept_or_root(uuid.UUID(stored["concept"]))
         if concept is None or concept.dying_at is not None:
             return None
         return End(concept, concept.label, concept.label)
@@ -225,7 +225,7 @@ def _placement(
     if draft["type"] == "relation":
         return list(dict.fromkeys(requires))[:2], None
     if draft.get("parentId"):
-        parent = view.concepts.get(uuid.UUID(draft["parentId"]))
+        parent = view.concept_or_root(uuid.UUID(draft["parentId"]))
         return requires, (len(view.ancestors_of(parent.id)) + 1) if parent else 1
     found = drafted.get(label_key(draft.get("parentLabel") or ""))
     return requires, (found[2] + 1) if found else 1

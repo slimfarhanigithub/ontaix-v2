@@ -1,4 +1,5 @@
-"""Companies: reads, immediate creation with domain products and a root, removal proposals."""
+"""Companies, the v1 name of ontologies: reads, the deprecated creation path, the model language
+and removal proposals."""
 
 from __future__ import annotations
 
@@ -11,29 +12,25 @@ from app.auth import Caller
 from app.models.api.actor import Actor
 from app.models.api.company import Company as CompanyDto
 from app.models.api.company import CompanyCreate, CompanyCreated, CompanyLanguage
-from app.models.api.drafts import ChangeDraft, ChangePayload, ConceptDraft
+from app.models.api.drafts import ChangeDraft, ChangePayload
 from app.models.api.proposal import Proposal as ProposalDto
-from app.models.storage.base import NodeKind
 from app.models.storage.company import Company
 from app.repositories import (
     company_repository,
-    concept_repository,
-    domain_product_repository,
-    organization_settings_repository,
-    tenant_settings_repository,
 )
-from app.seed.starter_vocabulary import STARTER_VOCABULARY
-from app.services import audit_service, outbox_service, proposal_service
+from app.services import (
+    audit_service,
+    ontology_service,
+    outbox_service,
+    proposal_service,
+    workspace_service,
+)
 from app.services.ontology_view_service import OntologyView, load_view
 from app.services.rate_limit_service import charge_proposals
 from app.utilities.artefact_visibility import readable_proposal
-from app.utilities.clock import get_clock
-from app.utilities.company_creation import COMPANY_LIMIT_DETAIL, company_creation_allowed
-from app.utilities.language import LANGUAGE_NAMES, Language
-from app.utilities.layout import company_centre
+from app.utilities.language import LANGUAGE_NAMES
 from app.utilities.permissions import can_manage, can_read
-from app.utilities.problems import conflict, forbidden, not_found
-from app.utilities.slug import company_key
+from app.utilities.problems import forbidden, not_found
 
 logger = logging.getLogger(__name__)
 
@@ -70,132 +67,19 @@ async def get_company(session: AsyncSession, caller: Caller, company_id: uuid.UU
 async def create_company(
     session: AsyncSession, caller: Caller, body: CompanyCreate
 ) -> CompanyCreated:
-    """Immediate and audited: the company, its domain products, its root, then starter proposals.
-
-    Refused for every caller while the `companyCreation` setting is off.
-    """
-    settings = await tenant_settings_repository.get(session, caller.tenant_id)
-    if settings is not None and not settings.company_creation:
-        raise conflict("company_creation_disabled", "adding companies is off in the settings")
-    if not can_manage(caller.grants):
-        raise forbidden("Adding a company requires Administrator")
+    """Deprecated v1 path of `POST /workspaces/{id}/ontologies`: an empty ontology in the
+    organization's first workspace, answered in the v1 shape. `root` is the ontology's root
+    handle, whose id is the ontology's: a draft born from it is a top-level concept."""
+    workspace = await workspace_service.first_workspace(session, caller.tenant_id)
     view = await load_view(session, caller.tenant_id)
-    mode = await organization_settings_repository.company_mode(session, caller.tenant_id)
-    if not company_creation_allowed(mode, len(view.companies)):
-        raise conflict("company_limit", COMPANY_LIMIT_DETAIL)
-    if body.start == "starter_vocabulary":
-        await charge_proposals(caller, len(STARTER_VOCABULARY))
-    key = company_key(body.name)
-    if any(c.key == key for c in view.companies.values()):
-        raise conflict("duplicate_label", f"a company with key {key!r} already exists")
-    company = await add_company(
-        session, view, body.name, body.sub, is_home=not view.companies, language=body.language
+    company = await ontology_service.create(
+        session, caller, view, workspace.id, body.name, body.sub, body.language
     )
     root = view.root_of(company.id)
     assert root is not None
-    await audit_service.record(
-        session,
-        caller.tenant_id,
-        caller.actor,
-        "company",
-        f"{body.name} added",
-        True,
-        company_ids=[company.id],
-    )
-    await outbox_service.emit(
-        session,
-        caller.tenant_id,
-        caller.actor,
-        "company.created",
-        {
-            "company": view.company_dto(company).model_dump(mode="json", by_alias=True),
-            "root": view.concept_dto(root).model_dump(mode="json", by_alias=True),
-        },
-        company_ids=[company.id],
-    )
-    proposals: list[ProposalDto] = []
-    if body.start == "starter_vocabulary":
-        for proposal in await propose_starter_vocabulary(session, caller, view, company):
-            proposals.append(
-                readable_proposal(
-                    caller.grants, view.proposal_dto(proposal, view.proposal_artefacts(proposal))
-                )
-            )
     return CompanyCreated(
-        company=view.company_dto(company), root=view.concept_dto(root), proposals=proposals
+        company=view.company_dto(company), root=view.concept_dto(root), proposals=[]
     )
-
-
-async def add_company(
-    session: AsyncSession,
-    view: OntologyView,
-    name: str,
-    sub: str,
-    *,
-    is_home: bool,
-    language: Language = "en",
-) -> Company:
-    """Write the company, a domain product per tenant domain and its root cell; no proposal."""
-    position = await company_repository.next_position(session, view.tenant_id)
-    company = await company_repository.create(
-        session,
-        view.tenant_id,
-        key=company_key(name),
-        name=name,
-        sub=sub,
-        position=position,
-        is_home=is_home,
-        language=language,
-    )
-    view.register_company(company)
-    for domain in view.domains.values():
-        product = await domain_product_repository.create(
-            session, view.tenant_id, company.id, domain.key
-        )
-        view.register_domain_product(product)
-    x, y = company_centre(position, len(view.companies))
-    root = await concept_repository.create(
-        session,
-        tenant_id=view.tenant_id,
-        company_id=company.id,
-        kind=NodeKind.ROOT,
-        label=name,
-        sub=sub,
-        domain_product_id=None,
-        rule=None,
-        pending=False,
-        parent_id=None,
-        birth_action=None,
-        birth_reverse=False,
-        born_at=get_clock().now(),
-        x=x,
-        y=y,
-    )
-    view.register_concept(root)
-    return company
-
-
-async def propose_starter_vocabulary(
-    session: AsyncSession, caller: Caller, view: OntologyView, company: Company
-) -> list:
-    """The thirteen starter concepts, proposed by the system in the company's own words."""
-    created = []
-    for label, domain_key, action, parent_label in STARTER_VOCABULARY:
-        domain_name = view.domains[domain_key].name
-        draft = ConceptDraft(
-            company_id=company.id,
-            parent_label=parent_label or company.name,
-            label=label,
-            domain_key=domain_key,
-            action=action,
-            caption=f"{label} is kept in {company.name}’s {domain_name}.",
-        )
-        created.append(
-            await proposal_service.create(
-                session, caller, view, draft, enforce_permission=False, proposer=SYSTEM_ACTOR
-            )
-        )
-    return created
 
 
 async def set_language(

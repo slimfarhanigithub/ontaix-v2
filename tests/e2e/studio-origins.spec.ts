@@ -3,25 +3,33 @@
  * (origin `text`), speaks one (the microphone's final transcript, origin `speech`), and imports a
  * text file and a Word document (origin `document`, with the file name, media type, sentence
  * index and position the server copied from its stored import). A Governor approves one proposal
- * of each origin in the Studio, and the audit log records the origin of each decision.
+ * of each origin in the Studio, and the audit log records the origin of each decision. The run
+ * creates its organization, its members, its ontology and the concepts the sentences name
+ * through the product.
  */
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { expect, test, type APIRequestContext, type Page } from '../../apps/studio/test-support/playwright';
+import { expect, test, type Page } from '../../apps/studio/test-support/playwright';
+import { approvedConcepts, call, createOntology, createOrganization, superAdminPage } from './organization';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = resolve(here, 'fixtures');
 
-const BUILDER = 'sam.okafor@northwind.com';
-const GOVERNOR = 'hugo.brandt@northwind.com';
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
-/** Each sentence names an existing Northwind concept and one new one. */
+/** Each sentence names an existing concept and one new one. */
 const TYPED = { sentence: 'A shipment has pallets.', taught: 'Pallet' };
 const SPOKEN = { transcript: 'A warehouse has loading docks', taught: 'Loading dock' };
-const TEXT_FILE = { file: 'northwind-logistics.txt', taught: 'Tracking number' };
-const WORD_FILE = { file: 'northwind-purchasing.docx', taught: 'Payment term' };
+const TEXT_FILE = { file: 'logistics.txt', taught: 'Tracking number' };
+const WORD_FILE = { file: 'purchasing.docx', taught: 'Payment term' };
+/** The existing concepts the four sentences name. */
+const EXISTING = [
+  { label: 'Shipment', domainKey: 'logistics' },
+  { label: 'Warehouse', domainKey: 'logistics' },
+  { label: 'Carrier', domainKey: 'logistics' },
+  { label: 'Supplier', domainKey: 'supply' },
+];
 
 interface ApiProposal {
   id: string;
@@ -53,16 +61,14 @@ const FAKE_SPEECH = `(() => {
   window.webkitSpeechRecognition = FakeRecognition;
 })();`;
 
-async function openStudio(page: Page, user: string): Promise<void> {
-  await page.goto(`/?seed=7&user=${encodeURIComponent(user)}`);
+async function openStudio(page: Page): Promise<void> {
+  await page.goto('/?seed=7');
   await page.waitForFunction(() => document.documentElement.dataset.ontaixReady !== undefined);
   expect(await page.evaluate(() => document.documentElement.dataset.ontaixReady)).toBe('ready');
 }
 
-async function openProposals(request: APIRequestContext): Promise<ApiProposal[]> {
-  const res = await request.get('/api/v1/proposals?pageSize=200', { headers: { 'X-Ontaix-User': GOVERNOR } });
-  expect(res.ok()).toBe(true);
-  return ((await res.json()) as { items: ApiProposal[] }).items;
+async function openProposals(page: Page): Promise<ApiProposal[]> {
+  return (await call<{ items: ApiProposal[] }>(page, 'GET', '/proposals?pageSize=200')).items;
 }
 
 /**
@@ -82,11 +88,14 @@ async function importFile(page: Page, file: string): Promise<void> {
   await expect(page.locator('#captionKicker')).toHaveText('Import finished', { timeout: 30_000 });
 }
 
-test('text, speech and document imports become proposals with their origin, and one of each is approved', async ({ browser, request }) => {
-  const builderContext = await browser.newContext();
-  await builderContext.addInitScript(FAKE_SPEECH);
-  const builder = await builderContext.newPage();
-  await openStudio(builder, BUILDER);
+test('text, speech and document imports become proposals with their origin, and one of each is approved', async ({ browser }) => {
+  const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
+  const ontology = await createOntology(org, 'Logistics', 'shipments and suppliers');
+  await approvedConcepts(org, ontology, EXISTING);
+
+  const builder = org.pages.builder;
+  await builder.context().addInitScript(FAKE_SPEECH);
+  await openStudio(builder);
   const row = (label: string) => builder.locator('#propList .prop', { hasText: label });
 
   // Typed text.
@@ -101,12 +110,13 @@ test('text, speech and document imports become proposals with their origin, and 
 
   // Documents: the API extracts and stores the sentences, the Studio teaches each by reference.
   await importFile(builder, TEXT_FILE.file);
-  await expect(row(TEXT_FILE.taught)).toHaveCount(1);
+  await expect(row(TEXT_FILE.taught)).toHaveCount(1, { timeout: 30_000 });
   await importFile(builder, WORD_FILE.file);
-  await expect(row(WORD_FILE.taught)).toHaveCount(1);
-  await builderContext.close();
+  // The caption of the first import still reads "Import finished" while the second one runs.
+  await expect(row(WORD_FILE.taught)).toHaveCount(1, { timeout: 30_000 });
 
-  const open = await openProposals(request);
+  const governor = org.pages.governor;
+  const open = await openProposals(governor);
   const byTitle = (title: string) => {
     const found = open.filter((p) => p.title === title);
     expect(found, `one open proposal titled ${title} among ${open.map((p) => p.title).join(', ')}`).toHaveLength(1);
@@ -129,24 +139,20 @@ test('text, speech and document imports become proposals with their origin, and 
   });
 
   // A Governor approves one proposal of each origin from the changes panel.
-  const governor = await browser.newPage();
-  await openStudio(governor, GOVERNOR);
+  await openStudio(governor);
   for (const p of [typed, spoken, fromText, fromWord]) {
     const pending = governor.locator('#propList .prop', { hasText: p.title });
     await expect(pending).toHaveCount(1);
     await pending.locator('button.ok').click();
     await expect(pending).toHaveCount(0);
   }
-  await governor.close();
 
   for (const p of [typed, spoken, fromText, fromWord]) {
-    const res = await request.get(`/api/v1/proposals/${p.id}`, { headers: { 'X-Ontaix-User': GOVERNOR } });
-    const decided = (await res.json()) as ApiProposal;
+    const decided = await call<ApiProposal>(governor, 'GET', `/proposals/${p.id}`);
     expect([decided.title, decided.state, decided.origin]).toEqual([p.title, 'approved', p.origin]);
   }
-  const audit = await request.get('/api/v1/audit?pageSize=200', { headers: { 'X-Ontaix-User': GOVERNOR } });
-  expect(audit.ok()).toBe(true);
-  const entries = ((await audit.json()) as { items: { proposalId: string | null; origin: string | null; ok: boolean }[] }).items;
+  const audit = await call<{ items: { proposalId: string | null; origin: string | null; ok: boolean }[] }>(governor, 'GET', '/audit?pageSize=200');
+  const entries = audit.items;
   for (const p of [typed, spoken, fromText, fromWord])
     expect(entries.find((e) => e.proposalId === p.id && e.ok)?.origin, `audit origin of ${p.title}`).toBe(p.origin);
 });
