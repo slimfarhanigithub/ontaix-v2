@@ -1,0 +1,9 @@
+# Findings of the secret scan that are test fixtures, not secrets: made-up passwords and unsigned
+# or dummy-signed tokens that the tests assert on. Each line is the fingerprint gitleaks prints for
+# a finding (file:rule:line); a fixture that moves to another line is reported again and reviewed.
+apps/api/tests/test_platform_admin.py:generic-api-key:187
+apps/api/tests/test_speech_token.py:generic-api-key:44
+apps/api/tests/test_speech_token.py:jwt:43
+apps/studio/src/shell/TeachBar.test.tsx:generic-api-key:241
+apps/studio/src/teach/azureSpeech.test.ts:generic-api-key:6
+apps/studio/src/teach/azureSpeech.test.ts:generic-api-key:111

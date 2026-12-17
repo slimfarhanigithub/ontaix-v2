@@ -1,0 +1,143 @@
+name: nightly
+
+# Everything, on main, once a night (test plan section 7). A red nightly blocks the next day's
+# merges until it is green.
+#   ci            → every job of ci.yml: all Python packages, the API image, the Studio, the full
+#                   end-to-end suite, all screenshot shards, the kit check, the secret scan of the
+#                   whole tree, actionlint and bandit
+#   dependencies  → every known vulnerability in every lockfile of main (osv-scanner)
+#   suites        → the suites that arrive wave by wave: proofs, evals, authorization, resilience.
+#                   A suite is a folder tests/<suite>/ with an entry script run.sh; the job runs
+#                   each one that exists and reports the others as absent, never as passed
+# A scheduled run is skipped when main has not changed since the last successful scheduled run:
+# its result still stands, and the minutes are saved. A manual run always runs. gate.yml calls
+# this workflow and adds the gate's own suites.
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      required_suites:
+        description: Suites of the suites job that must exist (gate.yml names them for its wave)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: main changed since the last nightly
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" != "schedule" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          last=$(gh api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&event=schedule&status=success&per_page=1" \
+            --jq '.workflow_runs[0] | "\(.head_sha) \(.html_url)"' 2>/dev/null || true)
+          if [ "${last%% *}" = "$SHA" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Nightly skipped"
+              echo
+              echo "main is at $SHA, the commit of the last successful nightly (${last#* }). Its result stands."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  ci:
+    needs: guard
+    if: needs.guard.outputs.run == 'true'
+    uses: ./.github/workflows/ci.yml
+    with:
+      screens: true
+
+  dependencies:
+    # Every known vulnerability of main, with its fix version when there is one. It fails while
+    # any is open: each one is a defect for the owner of the package that brings it.
+    needs: guard
+    if: needs.guard.outputs.run == 'true'
+    name: known vulnerabilities (osv-scanner)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OSV_SCANNER_VERSION: v2.7.1
+      OSV_SCANNER_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: osv-scanner on every lockfile
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/osv-scanner" \
+            "https://github.com/google/osv-scanner/releases/download/$OSV_SCANNER_VERSION/osv-scanner_linux_amd64"
+          echo "$OSV_SCANNER_SHA256  $RUNNER_TEMP/osv-scanner" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+          code=0
+          "$RUNNER_TEMP/osv-scanner" scan source -r --verbosity error --format markdown . > "$RUNNER_TEMP/osv.md" || code=$?
+          case "$code" in
+            0) echo "No known vulnerability in the lockfiles of main." | tee -a "$GITHUB_STEP_SUMMARY" ;;
+            1) { echo "## Known vulnerabilities on main"; echo; cat "$RUNNER_TEMP/osv.md"; } >> "$GITHUB_STEP_SUMMARY"
+               echo "::error::known vulnerabilities in the lockfiles of main; the table is in the run's summary"
+               exit 1 ;;
+            *) echo "::error::osv-scanner failed ($code)"; exit 1 ;;
+          esac
+
+  suites:
+    needs: guard
+    if: needs.guard.outputs.run == 'true'
+    name: proofs, evaluations, authorization matrix, resilience
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: run the suites that exist
+        env:
+          REQUIRED: ${{ inputs.required_suites }}
+        run: |
+          set -uo pipefail
+          failed=0
+          {
+            echo "## Nightly suites"
+            echo
+            echo "| Suite | Result |"
+            echo "|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for suite in proofs evals authorization resilience; do
+            entry="tests/$suite/run.sh"
+            if [ ! -f "$entry" ]; then
+              if [[ " ${REQUIRED:-} " == *" $suite "* ]]; then
+                echo "| $suite | missing: no $entry, and the gate needs it |" >> "$GITHUB_STEP_SUMMARY"
+                failed=1
+              else
+                echo "| $suite | absent: no $entry yet, nothing ran |" >> "$GITHUB_STEP_SUMMARY"
+              fi
+              continue
+            fi
+            echo "::group::$suite"
+            if bash "$entry"; then result="passed"; else result="failed"; failed=1; fi
+            echo "::endgroup::"
+            echo "| $suite | $result |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit "$failed"
