@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ontaix:definition:export:v1",
+  "title": "Export file, version 1",
+  "description": "The file that export writes and import reads (FR-WSP-21): the definitions of one item, or of one domain product and the items connected to it. Each entry is validated against the schema its `itemType` and `schemaVersion` name; import refuses a version the product does not know. The file holds no client row, no credential and no identifier or name of an organization (US-159). Bindings and connections are not carried.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "formatVersion", "exportedAt", "productVersion", "items"],
+  "properties": {
+    "format": { "const": "ontaix-definitions" },
+    "formatVersion": { "const": 1 },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "productVersion": {
+      "description": "The version of the product that wrote the file.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "domainProduct": {
+      "description": "Present when the file holds a domain product and the items connected to it: the ontology entry it belongs to and the domain product's key in that ontology.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ontology", "key"],
+      "properties": {
+        "ontology": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+          "maxLength": 80
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "description": "One definition. Only `itemType` and `schemaVersion` are read here; the rest is validated against the schema they name, `urn:ontaix:definition:<itemType>:v<schemaVersion>`.",
+      "type": "object",
+      "required": ["itemType", "schemaVersion"],
+      "properties": {
+        "itemType": {
+          "enum": ["data_source", "dataflow", "dataset", "knowledge", "ontology", "process", "agent", "action", "app"]
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "not": { "required": ["bindings"] }
+    }
+  }
+}
