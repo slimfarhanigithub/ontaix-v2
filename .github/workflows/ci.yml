@@ -9,6 +9,7 @@ name: ci
 #   Checks: the kit cross-check when a kit document changes; a secret scan of the pull request's
 #     commits; known vulnerabilities added by a changed lockfile; actionlint when a workflow
 #     changes; bandit (high severity, high confidence) when Python changes
+#   Helm: helm lint of each chart and helm template with the dev values - when a chart changes
 #   Trace: the tests of tools/, then the trace of requirements and criteria to tests from the JUnit
 #     results of the jobs that ran - always, as a report
 # `main` is tested every night by nightly.yml (everything, screens and trace included), not on
@@ -53,6 +54,7 @@ jobs:
       python: ${{ steps.diff.outputs.python }}
       lockfiles: ${{ steps.diff.outputs.lockfiles }}
       workflows: ${{ steps.diff.outputs.workflows }}
+      helm: ${{ steps.diff.outputs.helm }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false, fetch-depth: 0 }
@@ -86,6 +88,7 @@ jobs:
           hit '\.py$|(^|/)pyproject\.toml$' && echo python=true >> "$GITHUB_OUTPUT" || echo python=false >> "$GITHUB_OUTPUT"
           hit '(^|/)(uv\.lock|pnpm-lock\.yaml)$' && echo lockfiles=true >> "$GITHUB_OUTPUT" || echo lockfiles=false >> "$GITHUB_OUTPUT"
           hit '^\.github/workflows/' && echo workflows=true >> "$GITHUB_OUTPUT" || echo workflows=false >> "$GITHUB_OUTPUT"
+          hit "^infra/helm/|^infra/scripts/helm-check\.sh$|$shared" && echo helm=true >> "$GITHUB_OUTPUT" || echo helm=false >> "$GITHUB_OUTPUT"
 
   checks:
     # One job for the light checks, so each costs seconds, not a billed minute of its own. Every
@@ -247,6 +250,31 @@ jobs:
           # --ignore-nosec: an inline "# nosec" cannot hide a finding.
           "$RUNNER_TEMP/bandit/bin/bandit" -q -r apps packages --ignore-nosec \
             -x '**/tests/**,**/.venv/**,**/node_modules/**' -lll -iii
+
+  helm:
+    # The checks of infra/scripts/helm-check.sh: helm lint of each chart with its defaults, then
+    # helm lint and helm template of the Ontaix chart with values-azure-dev.yaml and the values the
+    # deploy workflow passes. Helm is the release deploy.yml installs with, checked against its
+    # published SHA-256 before it runs.
+    name: helm lint and template
+    needs: changes
+    if: needs.changes.outputs.helm == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      HELM_VERSION: v4.3.0
+      HELM_SHA256: 86584a54def73570558f66f5111cc53dfed56689637ae32c1201205d494f54fb
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - name: helm
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/helm.tgz" "https://get.helm.sh/helm-$HELM_VERSION-linux-amd64.tar.gz"
+          echo "$HELM_SHA256  $RUNNER_TEMP/helm.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/helm.tgz" -C "$RUNNER_TEMP" linux-amd64/helm
+      - name: helm lint, helm template
+        run: HELM="$RUNNER_TEMP/linux-amd64/helm" OUT="$RUNNER_TEMP" bash infra/scripts/helm-check.sh
 
   python:
     name: ${{ matrix.package }}

@@ -22,7 +22,7 @@ spec:
         {{- toYaml .Values.studio.podSecurityContext | nindent 8 }}
       containers:
         - name: studio
-          image: {{ include "ontaix.image" (dict "root" . "image" .Values.studio.image) }}
+          image: {{ include "ontaix.image" (dict "root" . "image" .Values.studio.image) | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
