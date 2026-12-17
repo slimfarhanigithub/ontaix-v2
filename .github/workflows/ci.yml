@@ -238,9 +238,8 @@ jobs:
             "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
           echo "$ACTIONLINT_SHA256  $RUNNER_TEMP/actionlint.tgz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/actionlint.tgz" -C "$RUNNER_TEMP" actionlint
-          # The runner image's ShellCheck reads the run: blocks; at severity error for now, while
-          # the warnings it reports in deploy.yml wait for their fix.
-          SHELLCHECK_OPTS="--severity=error" "$RUNNER_TEMP/actionlint" -shellcheck="$(command -v shellcheck)" .github/workflows/*.yml
+          # The runner image's ShellCheck reads the run: blocks; warnings and errors fail the check.
+          SHELLCHECK_OPTS="--severity=warning" "$RUNNER_TEMP/actionlint" -shellcheck="$(command -v shellcheck)" .github/workflows/*.yml
       - name: Python static analysis (bandit, high severity and high confidence)
         if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         run: |
