@@ -51,15 +51,15 @@ uv run pytest
 
 | Component | Licence |
 |---|---|
-| DuckDB 1.4.1 | MIT (`LICENSE` of the DuckDB repository, "Copyright 2018-2026 Stichting DuckDB Foundation"; https://github.com/duckdb/duckdb/blob/main/LICENSE, read 2026-12-17) |
+| DuckDB 1.4.5 | MIT (`LICENSE` of the DuckDB repository, "Copyright 2018-2026 Stichting DuckDB Foundation"; https://github.com/duckdb/duckdb/blob/main/LICENSE, read 2026-12-17) |
 | The `tpch` extension and the TPC-H data it generates | Not MIT. The data generator of the extension (`extension/tpch/dbgen`) carries its own `LICENSE`: the TPC End User License Agreement, version 2.2 (https://github.com/duckdb/duckdb/tree/main/extension/tpch/dbgen, read 2026-12-17; the same agreement is published by the TPC at https://www.tpc.org/TPC_Documents_Current_Versions/txt/EULA_v2.2.0.txt, read 2026-12-17). See the terms below. The DuckDB page of the extension states no licence and notes that its data has "small differences from the official TPC-H specification" (https://duckdb.org/docs/2.0/core_extensions/tpch.html, read 2026-12-17) |
-| pyarrow 21.0.0 | Apache-2.0 |
+| pyarrow 26.0.1 | Apache-2.0 |
 | jsonschema 4.25.1 | MIT |
 | pg8000 1.31.5 | BSD-3-Clause |
 | PyMySQL 1.1.2 | MIT |
 | python-tds 1.17.1 | MIT |
-| cryptography 46.0.3 | Apache-2.0 or BSD-3-Clause |
-| pytest 8.4.2, ruff 0.14.0 (development) | MIT |
+| cryptography 50.0.1 | Apache-2.0 or BSD-3-Clause |
+| pytest 9.1.1, ruff 0.14.0 (development) | MIT |
 | `postgres:16.10-bookworm` | PostgreSQL Licence |
 | `mysql:8.4.6` | GPL version 2: the `LICENSE` of MySQL 8.4.6 places "MySQL 8.4.6 Community" under GPLv2 (https://raw.githubusercontent.com/mysql/mysql-server/mysql-8.4.6/LICENSE, read 2026-12-17). The image page adds that the image also holds other software under other licences and that "it is the image user's responsibility to ensure that any use of this image complies with any relevant licenses" (https://hub.docker.com/_/mysql, read 2026-12-17). See the terms below |
 | `mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04` | SQL Server Developer edition, started with `MSSQL_PID=Developer` and `ACCEPT_EULA=Y`. See the terms below |
