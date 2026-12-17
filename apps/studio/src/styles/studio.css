@@ -1,0 +1,282 @@
+/*
+ * Studio rules absent from the reference, loaded after reference.css. Every value is a token,
+ * size, radius, weight or keyframe the reference already uses.
+ */
+
+/* The platform access banner: a super admin acting inside an organization he entered, above the Studio and the admin
+   portal. A person is accountable for every action taken through it, so it wears the gold of human accountability. */
+.platform-access{ position:fixed; z-index:31; top:calc(18px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%); display:inline-flex; align-items:center; gap:10px; padding:4px 4px 4px 12px; border:1px solid var(--human); border-radius:var(--radius-full); background:var(--human-soft); box-shadow:var(--shadow-pop); font-size:12.5px; font-weight:500; color:var(--human-text); white-space:nowrap; }
+.platform-access i{ width:7px; height:7px; border-radius:50%; background:var(--human); }
+.platform-access .btn{ height:28px; padding:0 12px; }
+
+/* The compact teach bar: one 42px pill holding the caption, the input and the controls. */
+form.bar{ gap:6px; padding:4px 4px 4px 6px; }
+form.bar button, form.bar select{ height:32px; font-size:12.5px; }
+form.bar button{ padding:0 12px; }
+form.bar button.mic{ width:32px; }
+form.bar input{ font-size:14px; }
+form.bar input:not(:focus){ text-overflow:ellipsis; }
+form.bar textarea{ flex:1 0 100%; order:-1; min-width:0; resize:none; overflow-y:auto; margin:0 0 4px; background:transparent; border:0; outline:0; color:var(--ink); font:inherit; font-size:14px; line-height:1.5; padding:0 10px 0 12px; user-select:text; }
+form.bar textarea::placeholder{ color:var(--ink-3); }
+
+form.bar button.more{ all:unset; box-sizing:border-box; flex:0 1 auto; max-width:min(280px,45%); min-width:0; height:32px; display:flex; align-items:center; gap:8px; padding:0 10px 0 8px; border-radius:999px; cursor:pointer; color:var(--ink-3); background:transparent; }
+form.bar button.more:hover{ background:var(--hover); }
+form.bar .more svg{ width:14px; height:14px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; transition:transform .15s; }
+form.bar .more[aria-expanded="true"] svg{ transform:rotate(180deg); }
+form.bar .more.fresh svg{ color:var(--accent); }
+form.bar .more small{ flex:none; display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:500; color:var(--ink-3); }
+form.bar .more small:empty{ display:none; }
+form.bar .more small .dot{ width:7px; height:7px; border-radius:50%; background:var(--conflict); }
+form.bar .more.refused small{ color:var(--conflict); }
+form.bar .more .txt{ min-width:0; font-size:12.5px; font-weight:300; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+form.bar .more .hide{ display:none; font-size:12.5px; font-weight:500; color:var(--ink-2); }
+form.bar .sep{ flex:none; width:1px; height:18px; background:var(--line); }
+
+form.bar .status2{ flex:none; display:inline-flex; align-items:center; min-width:92px; font-size:12px; color:var(--ink-2); white-space:nowrap; animation:fade .15s ease both; }
+form.bar .status2:empty{ display:none; }
+
+/* Open: the pill becomes a card that grows upward with the history and the whole sentence. */
+form.bar.open{ flex-wrap:wrap; border-radius:var(--radius-card); padding:10px 4px 4px 6px; }
+form.bar.open .more{ flex:none; }
+form.bar.open .more small, form.bar.open .more .txt{ display:none; }
+form.bar.open .more .hide{ display:inline; }
+form.bar.open .status2{ margin-left:auto; }
+form.bar.open .status2:empty + button{ margin-left:auto; }
+form.bar .hist{ flex:1 0 100%; order:-2; max-height:min(40vh,320px); overflow:auto; padding:0 10px 8px 12px; outline:0; animation:fade .15s ease both; user-select:text; }
+form.bar .hist h3{ margin:0 0 6px; font-size:11px; font-weight:500; color:var(--ink-3); text-transform:uppercase; letter-spacing:.04em; }
+form.bar .hist div{ padding:6px 0; border-top:1px solid var(--line); animation:propin .3s ease both; }
+form.bar .hist b{ display:block; font-size:12px; font-weight:500; color:var(--ink); }
+form.bar .hist .refused b{ color:var(--conflict); }
+form.bar .hist p{ margin:2px 0 0; font-size:13px; line-height:1.5; color:var(--ink-2); }
+
+.tools{ bottom:calc(var(--teach-h,42px) + 44px + env(safe-area-inset-bottom,0px)); }
+
+/*
+ * The canvas docks. The bottom of the canvas has three columns that never overlap: the domain
+ * card on the left (.dock-l), the teach bar and the tool row in the centre, and on the right
+ * (.dock-r) the legend toggle, the legend and the shortcuts. Each side column is 236px wide at 24px
+ * from its edge, so the centre keeps 16px of air on each side (--dock-side, 276px).
+ */
+:root{ --dock-side:276px; }
+.dock-l, .dock-r{ position:fixed; z-index:2; bottom:calc(30px + env(safe-area-inset-bottom,0px)); width:236px; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+.dock-l{ left:24px; align-items:flex-start; }
+.dock-r{ right:calc(var(--panel-w) + 24px); align-items:flex-end; }
+.dock-l > *, .dock-r > *{ position:static; pointer-events:auto; }
+.dock-l .domains{ width:236px; }
+.dock-r .legend{ width:100%; }
+/* While the demo brain grows both docks fade away, so the canvas is the brain's alone; Stop brings them back. */
+.dock-l, .dock-r{ transition:opacity .3s, visibility 0s; }
+.dock-l.away, .dock-r.away{ opacity:0; visibility:hidden; transition:opacity .3s, visibility 0s .3s; }
+@media (min-width:1360px){
+  form.bar{ max-width:calc(100% - var(--panel-w) - 2 * var(--dock-side)); }
+  .tools{ max-width:calc(100% - var(--panel-w) - 2 * var(--dock-side) + 32px); flex-wrap:wrap; justify-content:center; }
+}
+
+/* The legend: an icon in the canvas colours and a one- or two-word label; the row's tooltip and a
+   screen-reader text hold the full explanation. */
+.legend ul{ list-style:none; margin:0; padding:0; }
+.legend .row{ grid-template-columns:36px 1fr; gap:10px; padding:4px 0; cursor:help; }
+.legend .row b{ font-size:12px; }
+.legend svg{ width:36px; height:14px; }
+.legend svg .hollow{ fill:var(--bg); }
+.legend svg .ink{ stroke:var(--ink); }
+.legend svg .inkfill{ fill:var(--ink); }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* The shortcuts: one unit per shortcut, wrapping right-aligned under the legend, in --ink-2 for
+   AA contrast on the canvas. */
+.dock-r .hint{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 10px; margin:0; padding:0; list-style:none; color:var(--ink-2); line-height:1.7; pointer-events:none; }
+.dock-r .hint li{ white-space:nowrap; }
+
+/* Between 900px and 1360px the centre is too narrow for three columns: the side columns rise above
+   the tool row and the teach bar keeps the reference width. */
+@media (min-width:901px) and (max-width:1359px){
+  .dock-l, .dock-r{ bottom:calc(var(--teach-h,42px) + 88px + env(safe-area-inset-bottom,0px)); }
+  .dock-l .domains{ max-height:min(40vh,360px); }
+}
+@media (max-width:900px){ .dock-r{ display:none; } }
+
+/* Show changes sits in the header row after the admin button, in its style. */
+#panelShow{ margin-left:8px; }
+body.panel-off #panelShow{ display:inline-flex !important; }
+
+/* Expand: the suggestions list is full width, one row per draft with aligned columns. */
+.ex-list{ display:grid; gap:6px; }
+.ex-head, .ex-row{ display:grid; grid-template-columns:16px minmax(0,1.3fr) minmax(0,1fr) 76px; column-gap:12px; }
+.ex-head{ padding:0 13px 2px; font-size:11px; color:var(--ink-3); text-transform:uppercase; letter-spacing:.04em; }
+.ex-head span:last-child, .ex-row .ex-conf{ text-align:right; }
+.dlg .ex-row{ align-items:baseline; row-gap:2px; }
+.ex-row input{ grid-row:1; margin:0; align-self:center; }
+.ex-row .ex-label{ grid-column:2; font-size:13px; overflow-wrap:anywhere; }
+.ex-row .ex-verb{ grid-column:3; font-size:12.5px; color:var(--ink-2); overflow-wrap:anywhere; }
+.ex-row .ex-conf{ grid-column:4; font-size:12.5px; color:var(--ink); font-variant-numeric:tabular-nums; }
+.ex-row .ex-note{ grid-column:2/-1; line-height:1.5; overflow-wrap:anywhere; }
+@media (max-width:600px){
+  .ex-head{ display:none; }
+  .ex-head, .ex-row{ grid-template-columns:16px minmax(0,1fr) auto; }
+  .ex-row .ex-verb{ grid-column:2/-1; grid-row:2; }
+  .ex-row .ex-conf{ grid-column:3; grid-row:1; }
+  .ex-row .ex-note{ grid-row:3; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  form.bar .more svg{ transition:none; }
+  form.bar .status2, form.bar .hist, form.bar .hist div{ animation:none; }
+}
+
+/* Narrow screens: two rows, the caption above the controls, so the input keeps its width. */
+@media (max-width:900px){
+  form.bar{ flex-wrap:wrap; row-gap:4px; border-radius:var(--radius-card); }
+  form.bar button.more{ flex:1 0 100%; max-width:none; height:24px; }
+  form.bar .sep{ display:none; }
+  form.bar .status2{ min-width:0; }
+  form.bar .status2 .spin{ margin-right:0; }
+  form.bar .status2 .lbl{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  form.bar.open .more{ flex:none; }
+  form.bar.open .hist{ max-height:55vh; }
+}
+
+/* A dialog keeps focus on its own frame while a focused button waits, so Escape still closes it. */
+.dlg:focus{ outline:0; }
+
+/* The selection bar: a second tool row, 10px above the tool row. */
+.tools.sel{ bottom:calc(var(--teach-h,42px) + 90px + env(safe-area-inset-bottom,0px)); }
+
+/* The drawer's More actions: the only button of the action row, a square at its right end, as
+   tall as the row, in the row's button style. Its menu is drawn in the body (the drawer scrolls
+   and would clip it), under the button with their right edges aligned, on the drawer's own
+   surface, radius and shadow; it opens with a short fade and scale from the button's corner. */
+.drawer .actions button.more{ flex:none; margin-left:auto; width:34px; padding:8px 0; display:inline-flex; align-items:center; justify-content:center; font-size:16px; line-height:1; }
+.drawer .actions button.more .spin{ margin-right:0; }
+.drawer .actions button.more[aria-expanded="true"]{ background:var(--hover); }
+.dr-menu{ position:fixed; z-index:35; min-width:200px; padding:6px; border-radius:12px; background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow-pop); transform-origin:top right; animation:drMenuIn .12s ease-out both; }
+.dr-menu[data-place="above"]{ transform-origin:bottom right; }
+@keyframes drMenuIn{ from{ opacity:0; transform:scale(.96); } }
+.dr-menu .sep{ height:1px; margin:6px 4px; background:var(--line); }
+.dr-menu [role^="menuitem"]{ display:flex; align-items:center; gap:10px; width:100%; min-height:32px; box-sizing:border-box; margin:0; padding:0 10px; border:0; border-radius:8px; background:transparent; font:inherit; font-size:13px; font-weight:500; color:var(--ink); text-align:left; cursor:pointer; }
+.dr-menu [role^="menuitem"] svg{ flex:none; width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.dr-menu [role^="menuitem"] .ico{ color:var(--ink-2); }
+.dr-menu [role^="menuitem"] .label{ flex:1; }
+.dr-menu [role^="menuitem"] .on{ color:var(--accent-text); }
+.dr-menu [role^="menuitem"] .spin{ margin-right:0; }
+.dr-menu [role^="menuitem"]:hover, .dr-menu [role^="menuitem"]:focus-visible{ background:var(--accent-soft); outline:0; }
+.dr-menu [role^="menuitem"]:hover .ico, .dr-menu [role^="menuitem"]:focus-visible .ico{ color:var(--ink); }
+.dr-menu [role^="menuitem"]:disabled{ opacity:.5; cursor:default; background:transparent; }
+.dr-menu [role^="menuitem"].danger, .dr-menu [role^="menuitem"].danger .ico{ color:var(--conflict); }
+.dr-menu [role^="menuitem"].danger:hover, .dr-menu [role^="menuitem"].danger:focus-visible{ background:var(--danger-soft); }
+@media (prefers-reduced-motion: reduce){ .dr-menu{ animation:none; } }
+
+/*
+ * Phones and small tablets, under 900 px. Every action of the desktop stays one tap away: the
+ * changes panel is a full-screen sheet opened from `Show changes`, the tool row and the selection
+ * bar stay above the teach bar on one row that scrolls sideways, and the domains card stays in the
+ * left dock above them. The legend and the keyboard shortcuts stay hidden, as above.
+ */
+@media (max-width:900px){
+  header{ left:12px; right:12px; top:calc(12px + env(safe-area-inset-top,0px)); }
+  .wordmark small{ display:none; }
+  .scene > div{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+  .admin-open{ margin-left:0; }
+  #panelShow{ display:inline-flex !important; margin-left:0; }
+
+  body.panel-sheet .panel{ display:flex; left:0; width:100%; z-index:15; animation:fade .15s ease both; }
+  /* The sheet's × closes it from the right end of the title row (its inline style resets the margin). */
+  body.panel-sheet #panelHide{ margin-left:auto !important; }
+
+  .tools, .tools.sel{ display:flex; left:12px; right:12px; transform:none; justify-content:safe center; overflow-x:auto; scrollbar-width:none; padding:4px 0 10px; }
+  .tools::-webkit-scrollbar{ display:none; }
+  .tools button{ flex:none; }
+  .tools{ bottom:calc(var(--teach-h,70px) + 18px + env(safe-area-inset-bottom,0px)); }
+  .tools.sel{ bottom:calc(var(--teach-h,70px) + 64px + env(safe-area-inset-bottom,0px)); }
+
+  .dock-l{ left:12px; width:min(236px,calc(100% - 24px)); bottom:calc(var(--teach-h,70px) + 110px + env(safe-area-inset-bottom,0px)); }
+  .dock-l #domainsToggle{ display:block; }
+  .dock-l .domains{ display:block; width:100%; max-height:min(32vh,280px); }
+  .dock-l .domains.off{ display:none; }
+
+  .drawer{ left:12px; right:12px; width:auto; top:calc(104px + env(safe-area-inset-top,0px)); max-height:calc(100vh - var(--teach-h,70px) - 260px); max-height:calc(100dvh - var(--teach-h,70px) - 260px); }
+
+  .linkbox{ left:12px !important; right:12px; top:calc(104px + env(safe-area-inset-top,0px)) !important; width:auto; transform:none; }
+
+  .platform-access{ max-width:calc(100% - 24px); white-space:normal; }
+}
+
+/* Touch screens under 900 px: the 40 px tool buttons make each row 8 px taller, so the rows above move up with them. */
+@media (max-width:900px) and (pointer:coarse){
+  .tools.sel{ bottom:calc(var(--teach-h,70px) + 72px + env(safe-area-inset-bottom,0px)); }
+  .dock-l{ bottom:calc(var(--teach-h,70px) + 126px + env(safe-area-inset-bottom,0px)); }
+  .drawer{ max-height:calc(100vh - var(--teach-h,70px) - 280px); max-height:calc(100dvh - var(--teach-h,70px) - 280px); }
+}
+
+/* Small phones: dialogs keep 8 px from the screen edges and may use its whole height. */
+@media (max-width:600px){
+  .dlg-back{ padding:8px; }
+  .dlg{ max-height:100%; }
+  .dlg.lg{ height:100%; }
+  .dlg .dh, .dlg .db, .dlg .df{ padding-left:16px; padding-right:16px; }
+  .dlg .df{ flex-wrap:wrap; }
+}
+
+/*
+ * Touch screens: every control a finger aims at offers at least 40 px, and text fields use 16 px
+ * text, below which mobile browsers zoom the page when a field takes focus.
+ */
+@media (pointer:coarse){
+  form.bar input, form.bar textarea, form.bar select, .linkbox input, .linkbox select, .form input, .form select, .search{ font-size:16px; }
+  form.bar button, form.bar select{ height:40px; }
+  form.bar button.mic{ width:40px; }
+  .tools button{ height:40px; }
+  .drawer .x{ top:2px; right:2px; width:40px; height:40px; }
+  .drawer h2{ margin-right:40px; }
+  .linkbox .x{ top:0; right:0; width:40px; height:40px; }
+  .linkbox{ padding-right:44px; }
+  .linkbox .ico{ width:40px; height:40px; }
+  .dlg .dh .x, .admin .head .x{ width:40px; height:40px; }
+  /* Its inline style resets every property, so only !important reaches it. */
+  #panelHide{ min-width:40px !important; min-height:40px !important; text-align:center !important; }
+  .panel .bulk button, .prop .act button, .drawer .actions button{ min-height:40px; }
+  .dr-menu [role^="menuitem"]{ min-height:44px; }
+  .admin nav button{ padding:12px 10px; }
+  .tbl .act button, .btn, .lst-foot .pg button, .lst-top .filters button{ padding-top:10px; padding-bottom:10px; }
+  .legend-toggle, .admin-open{ min-height:40px; box-sizing:border-box; }
+  .domains .row{ padding:8px 0; }
+  .domains .title button{ padding:8px 0; min-height:40px; box-sizing:border-box; }
+  .domains .row button.name{ min-height:40px; }
+  /* The switch keeps its 30 x 16 look; an invisible frame around it takes the touch. */
+  .sw::before{ content:''; position:absolute; inset:-12px -8px; }
+  form.bar button.more{ height:40px; }
+  form.bar input, form.bar textarea{ min-height:40px; box-sizing:border-box; }
+  .linkbox input, .linkbox select, .linkbox button{ min-height:40px; box-sizing:border-box; }
+  .dlg .dh .x, .admin .head .x{ flex:none; }
+  .tg{ height:40px; }
+  .tbl .act button{ min-height:40px; box-sizing:border-box; }
+  .tbl .act button.more{ width:40px; }
+  input[type=checkbox], input[type=radio]{ flex:none; width:22px; height:22px; }
+  .col input[type=color]{ width:40px; height:40px; }
+}
+
+/*
+ * Phones: a table of five or more columns shows one card per row, each cell with its column's
+ * name (`data-label`, written by shell/tableCellLabels) in front of its value, so no row scrolls
+ * sideways and its actions stay in view. Narrower tables keep their columns.
+ */
+@media (max-width:600px){
+  .tbl:has(> thead th:nth-child(5)), .tbl:has(> thead th:nth-child(5)) > tbody{ display:block; }
+  .tbl:has(> thead th:nth-child(5)) > thead{ display:none; }
+  .tbl:has(> thead th:nth-child(5)) > tbody > tr{ display:block; padding:8px 0; border-bottom:1px solid var(--line); }
+  .tbl:has(> thead th:nth-child(5)) > tbody > tr > td{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:4px 8px; border-bottom:0; text-align:right; white-space:normal; overflow-wrap:anywhere; }
+  .tbl:has(> thead th:nth-child(5)) > tbody > tr > td::before{ content:attr(data-label); flex:none; max-width:45%; text-align:left; color:var(--ink-3); font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.04em; }
+  .tbl:has(> thead th:nth-child(5)) > tbody > tr > td[data-label=""]::before{ content:none; }
+  .tbl:has(> thead th:nth-child(5)) > tbody > tr > td.act{ justify-content:flex-start; flex-wrap:wrap; align-items:center; padding-top:8px; }
+  .tbl:has(> thead th:nth-child(5)) > tbody > tr > td:has(> input[type=checkbox]){ align-items:center; }
+  .tbl .act button{ white-space:nowrap; }
+}
+
+/*
+ * The demo brain: the tool row's icon-only brain button, 40 px on a touch screen.
+ */
+.tools button.icon{ width:32px; padding:0; }
+.tools button.icon svg{ width:16px; height:16px; }
+@media (pointer:coarse){
+  .tools button.icon{ width:40px; }
+}

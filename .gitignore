@@ -1,0 +1,40 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+override.tf
+*_override.tf
+.terraform.lock.hcl
+
+# Secrets and local config — never committed
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+kubeconfig*
+# The owner's confidential bake-off documents and ontologies never leave the machine.
+apps/api/tests/private/
+
+# Node / Python
+node_modules/
+dist/
+*.tsbuildinfo
+__pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editors / OS
+.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+tests/screenshots/output/
+tests/screenshots/last-run.log
+tests/screenshots/test-results/
+tests/e2e/output/
+playwright-report/

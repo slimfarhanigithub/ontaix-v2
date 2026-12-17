@@ -1,0 +1,28 @@
+# Applies to builds whose context is the repository root (the API and Studio images).
+# An allow-list: everything is excluded, then only what an image needs is let in.
+*
+
+# API image
+!apps/api/pyproject.toml
+!apps/api/uv.lock
+!apps/api/README.md
+!apps/api/alembic.ini
+!apps/api/app/
+!contracts/schema.sql
+
+# Studio image
+!package.json
+!pnpm-workspace.yaml
+!pnpm-lock.yaml
+!apps/studio/
+
+# Never in a context, wherever they sit
+**/node_modules/
+**/dist/
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+**/*.tsbuildinfo
+**/.env
+**/.env.*
