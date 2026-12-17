@@ -58,6 +58,7 @@ async def empty_seeded(migrated_database: str) -> AsyncIterator[bool]:
             conn.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
 
 
+# proves: US-001/C7 [part]
 async def test_the_empty_seed_holds_the_directory_and_no_company(empty_seeded: bool) -> None:
     assert empty_seeded is True
     async with db_client.get_platform_session_factory()() as s:
@@ -72,6 +73,7 @@ async def test_the_empty_seed_holds_the_directory_and_no_company(empty_seeded: b
         assert await count(Proposal) == 0
 
 
+# proves: US-001/C7 [part]
 async def test_the_scene_of_an_empty_tenant_has_no_company(
     client: httpx.AsyncClient, empty_seeded: bool
 ) -> None:

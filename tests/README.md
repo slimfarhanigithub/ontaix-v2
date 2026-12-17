@@ -1,0 +1,79 @@
+# Tests
+
+This folder holds the suites that run on the whole product: `e2e/` (the Studio against the real API) and `screenshots/` (every scene against its baseline). Unit and integration tests live beside their code: `apps/*/tests/` (pytest) and `apps/studio/src/**/*.test.ts(x)` (vitest). The tests of the tools of the repository live in `tools/tests/`.
+
+## What a Test Proves
+
+Every acceptance criterion and every requirement of version 1 is proven by tests that name it (US-147, NFR-PRT-04). A test names what it proves with a `proves:` tag: one line comment directly above the test, in every language and every framework.
+
+```python
+# proves: US-022/C7
+async def test_edit_concept_label_rebuilds_texts_and_rewrites_dependants(...): ...
+```
+
+```ts
+// proves: US-010/C4
+it('sends a detected ontology to ontology import in the detected format', async () => { ... });
+```
+
+### The Identifiers
+
+| Identifier | Means | Example |
+|---|---|---|
+| `US-nnn/Cn` | Acceptance criterion `n` of story `US-nnn`, counted in the order of the story's bullet list in `docs/02-user-stories.md`, from 1 | `US-001/C10` |
+| `FR-XXX-nn`, `NFR-XXX-nn` | A requirement of `docs/01-product-requirements.md` | `NFR-SEC-01` |
+
+A tag holds one or more identifiers, separated by spaces or commas. A story alone (`US-007`) is not an identifier: a test proves a criterion of it.
+
+### What a Tag Applies To
+
+| The tag is above | It applies to |
+|---|---|
+| A test: `def test_*`, `it(...)`, `test(...)`, with its decorators | That test, all its parameter sets included |
+| A group: `class Test*`, `describe(...)`, `test.describe(...)` | Every test of the group |
+| Anywhere, with the flag `[file]` | Every test of the file |
+
+Only blank lines and other comments may stand between a tag and its test. A tag that is followed by something else, that names an identifier that does not exist, or that holds a word that is neither an identifier nor a flag is a problem of the trace, and a problem blocks a gate.
+
+### Flags
+
+Flags come in square brackets at the end of the tag.
+
+- `[part]`: the test proves only a part of what it names. It is listed in the trace, but it does not count as proof: the criterion stays "partial only" until a test without `[part]` proves it. Use it whenever a test covers a fragment of a criterion, or proves it against an earlier shape of the product (the drawer of v1 for the inspector of V2, for example).
+- `[file]`: the tag applies to every test of the file (`# proves: US-007/C1 [file]`). Use it for a suite that a criterion names as a whole, such as "the v1 acceptance tests for sign-in pass".
+
+A tag never says more than the test asserts: read the test before you tag it, and tag only a test that asserts the behaviour the criterion states, on the real code (D-093). When several tests prove a criterion together, each of them carries the tag without `[part]`, and the criterion passes only when all of them pass.
+
+## The Trace
+
+`tools/trace.py` reads the requirements and the stories with the rules of `tools/check-kit.py`, finds every tag, reads the JUnit results of a run when they are given, and writes `trace.md`, `trace.json` and `summary.md` (default folder `tests/trace/output/`, which is not committed).
+
+```sh
+python tools/trace.py --report W0                    # never fails; lists the gaps of W0
+python tools/trace.py --report W0 --results junit/   # with the results of a run
+python tools/trace.py --gate W3 --results junit/     # fails when W0 to W3 has a gap
+```
+
+| Status | Means |
+|---|---|
+| passing | Every test that proves it ran and passed (a skipped case inside a passing group does not fail it) |
+| failing | One of the tests that prove it failed |
+| not run | It has tests, and at least one of them has no result in the files read |
+| partial only | Only `[part]` tests name it |
+| no test | No test names it |
+
+A requirement belongs to the wave of the first story that names it. The gate of wave `Wn` fails when a criterion of a story of W0 to Wn, or a requirement marked Must or Version 1.1 of W0 to Wn, is not passing, or when a tag has a problem. A requirement marked Should never blocks: it is in the trace when a test names it.
+
+### Results
+
+The trace matches a JUnit test case to a tag by its file and its name, as each runner writes them:
+
+| Runner | How to write JUnit XML |
+|---|---|
+| pytest | `pytest --junitxml=junit/pytest.xml -o junit_suite_name=apps/api` (the suite name, a folder of the repository, keeps two packages with a test file of the same name apart) |
+| vitest | `vitest run --reporter=default --reporter=junit --outputFile.junit=junit/vitest.xml` |
+| Playwright | the `junit` reporter of `tests/e2e/playwright.config.ts`, written to `tests/e2e/output/junit.xml` |
+
+### In the Pipeline
+
+The `trace` job of `.github/workflows/ci.yml` runs on every pull request and every push to `main`, after the other jobs. It downloads the JUnit results of the jobs that ran (artifacts `junit-*`), runs `pytest tools/tests`, runs `tools/trace.py --report`, uploads the report as the artifact `trace` and writes its summary to the job summary. On a pull request only the jobs of the areas it touches run, so the tests of the other areas are "not run" there. A gate runs `tools/trace.py --gate Wn` on the results of a full run.
