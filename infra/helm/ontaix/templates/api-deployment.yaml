@@ -33,7 +33,7 @@ spec:
         # Two .env files in the in-memory volume: admin.env (the schema owner's URL and the API's)
         # for the migration and login steps, .env (the API's URL only) for the API process.
         - name: fetch-secrets
-          image: {{ include "ontaix.image" (dict "root" . "image" .Values.api.image) }}
+          image: {{ include "ontaix.image" (dict "root" . "image" .Values.api.image) | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command: ["python", "/scripts/fetch_secrets.py"]
           env:
@@ -53,7 +53,7 @@ spec:
               mountPath: /tmp
         {{- end }}
         - name: migrate
-          image: {{ include "ontaix.image" (dict "root" . "image" .Values.api.image) }}
+          image: {{ include "ontaix.image" (dict "root" . "image" .Values.api.image) | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command: ["python", "/scripts/migrate.py"]
           envFrom:
@@ -82,7 +82,7 @@ spec:
         # a rotation), grants it the two roles and confirms the URL connects; the API process then
         # starts with that URL and nothing more.
         - name: api-login
-          image: {{ include "ontaix.image" (dict "root" . "image" .Values.api.image) }}
+          image: {{ include "ontaix.image" (dict "root" . "image" .Values.api.image) | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command: ["python", "-m", "app.admin", "ensure-api-login"]
           envFrom:
@@ -100,7 +100,7 @@ spec:
         {{- end }}
       containers:
         - name: api
-          image: {{ include "ontaix.image" (dict "root" . "image" .Values.api.image) }}
+          image: {{ include "ontaix.image" (dict "root" . "image" .Values.api.image) | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
