@@ -17,7 +17,6 @@ import httpx
 from sqlalchemy import text
 
 from app.clients import db_client
-from app.main import API_PREFIX
 from app.repositories import app_user_repository
 from app.services import auth_upkeep_service, super_admin_service
 from tests.auth_helpers import (
@@ -44,6 +43,7 @@ from tests.test_tenant_isolation import (
     b_snapshot,
     organization_b,  # noqa: F401
     organization_routes,
+    request_path,
 )
 
 ENTERED_WHAT = "Entered the organization as platform super admin, with every role for 60 minutes"
@@ -256,7 +256,7 @@ async def test_while_acting_in_a_nothing_of_b_is_readable_or_writable(
 
     reads = writes = 0
     for route in organization_routes():
-        path = route.path[len(API_PREFIX) :]
+        path = request_path(route.path)
         if "GET" in route.methods:
             if "{" in route.path:
                 response = await admin.call("GET", b_path(route, organization_b))
