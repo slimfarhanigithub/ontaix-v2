@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # One-time Azure foundation for Ontaix V2 (repository slimfarhanigithub/ontaix-v2). Run by the
-# owner with a signed-in Azure CLI and GitHub CLI, from the repository root:
-#   SUBSCRIPTION="<name or id>" bash infra/scripts/bootstrap-azure.sh
+# owner with a signed-in Azure CLI, from the repository root, after bootstrap-github.sh has set
+# the repository's OIDC subject and one run of infra.yml has printed it:
+#   SUBSCRIPTION="<name or id>" OIDC_SUBJECT="<subject printed by the run>" \
+#     bash infra/scripts/bootstrap-azure.sh
 # Idempotent: re-running converges to the same state. Never creates, reads or prints a secret.
 #
 # Ontaix V2 owns every resource this script touches. All of them carry "-v2-" in their name and
@@ -11,6 +13,11 @@
 # resources (rg-ontaix-dev-frc, rg-ontaix-tfstate-frc, id-ontaix-cicd-frc and its three trusts)
 # are never read or written.
 #
+# The CI identity is a write identity: Contributor on the environment group here, and through
+# Terraform Key Vault Secrets Officer and Kubernetes cluster admin; the state it writes holds the
+# database passwords. It is trusted for one subject only: a job of the azure-dev environment
+# running on refs/heads/main. No pull request and no other branch can obtain a token for it.
+#
 # Creates when missing:
 #   - the resource providers used by infra/terraform/azure (registration is subscription-wide and
 #     only ever adds a provider);
@@ -18,8 +25,8 @@
 #     versioning, soft delete) and the CI identity;
 #   - rg-ontaix-v2-<environment>-frc: the environment group, which Terraform then adopts;
 #   - the CI identity id-ontaix-v2-cicd-frc, a user-assigned managed identity (no secret or
-#     certificate by construction), trusted by GitHub OIDC for ontaix-v2 only, by owner id and
-#     repository id: the azure-dev environment, the main branch and pull requests;
+#     certificate by construction), with one federated credential: OIDC_SUBJECT, which must be
+#     the azure-dev environment of ontaix-v2 on refs/heads/main;
 #   - role assignments: the CI identity gets Contributor on the environment group and Storage
 #     Blob Data Contributor on the state container; the owner gets Storage Blob Data Contributor
 #     on the state account. The CI identity gets no right anywhere else;
@@ -37,14 +44,15 @@ OWNER_TAG="${OWNER_TAG:-slim.farhani}"
 EXPIRES="${EXPIRES:-2027-08-31}"
 GITHUB_REPO="${GITHUB_REPO:-slimfarhanigithub/ontaix-v2}"
 SUBSCRIPTION="${SUBSCRIPTION:?Set SUBSCRIPTION to the subscription name or id}"
+OIDC_SUBJECT="${OIDC_SUBJECT:?Set OIDC_SUBJECT to the subject printed by the oidc-subject job of infra.yml run on main}"
 
 ENV_RG="rg-${PROJECT}-${GENERATION}-${ENVIRONMENT}-${LOCATION_SHORT}"
 STATE_RG="rg-${PROJECT}-${GENERATION}-tfstate-${LOCATION_SHORT}"
 STATE_CONTAINER="tfstate"
 CI_IDENTITY="id-${PROJECT}-${GENERATION}-cicd-${LOCATION_SHORT}"
-# Prefixed so that no name can be mistaken for one of v1's (github-azure-dev, github-main,
-# github-pull-request on id-ontaix-cicd-frc), even though they live on another identity.
-TRUST_PREFIX="${PROJECT}-${GENERATION}-github"
+# Prefixed so that it cannot be mistaken for one of v1's credentials (github-azure-dev,
+# github-main, github-pull-request on id-ontaix-cicd-frc), though those live on another identity.
+TRUST_NAME="${PROJECT}-${GENERATION}-github-azure-dev-main"
 OIDC_ISSUER="https://token.actions.githubusercontent.com"
 OIDC_AUDIENCE="api://AzureADTokenExchange"
 OUT_FILE="$(cd "$(dirname "$0")" && pwd)/ontaix-ci.env"
@@ -57,22 +65,21 @@ for name in "$ENV_RG" "$STATE_RG" "$CI_IDENTITY"; do
 done
 
 az account show --output none 2>/dev/null || blocked "no signed-in Azure CLI session (az login)."
-gh auth status >/dev/null 2>&1 || blocked "no signed-in GitHub CLI session (gh auth login)."
 az account set --subscription "$SUBSCRIPTION"
 SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
 TENANT_ID="$(az account show --query tenantId -o tsv)"
 OWNER_OBJECT_ID="$(az ad signed-in-user show --query id -o tsv)"
 echo "Subscription $SUBSCRIPTION_ID, tenant $TENANT_ID"
 
-# GitHub's OIDC subject names the repository as <owner>@<owner id>/<name>@<repository id>, so a
-# renamed, deleted or re-created repository with the same name is not trusted. The ids are
-# required: without them the run stops instead of trusting a name.
-REPO_IDS="$(gh api "repos/$GITHUB_REPO" --jq '"\(.owner.id) \(.id)"' 2>/dev/null)" \
-  || blocked "cannot read $GITHUB_REPO with the GitHub CLI; its owner id and repository id are required."
-read -r OWNER_ID REPO_ID <<<"$REPO_IDS"
-[[ "$OWNER_ID" =~ ^[0-9]+$ && "$REPO_ID" =~ ^[0-9]+$ ]] || blocked "unparseable ids '$REPO_IDS' for $GITHUB_REPO."
-SUBJECT_REPO="${GITHUB_REPO%%/*}@${OWNER_ID}/${GITHUB_REPO#*/}@${REPO_ID}"
-echo "Trusting $SUBJECT_REPO"
+# bootstrap-github.sh sets the repository's subject template to repo, context and ref, so the
+# subject of a job in the azure-dev environment on main ends with
+# :environment:azure-dev:ref:refs/heads/main. The repository part is ontaix-v2, written with or
+# without its owner id and repository id. Any other subject stops the run.
+REPO_OWNER="${GITHUB_REPO%%/*}"; REPO_NAME="${GITHUB_REPO#*/}"
+SUBJECT_RE="^repo:${REPO_OWNER}(@[0-9]+)?/${REPO_NAME}(@[0-9]+)?:environment:azure-dev:ref:refs/heads/main$"
+[[ "$OIDC_SUBJECT" =~ $SUBJECT_RE ]] \
+  || blocked "OIDC_SUBJECT '$OIDC_SUBJECT' is not the azure-dev environment of $GITHUB_REPO on refs/heads/main."
+echo "Trusting $OIDC_SUBJECT"
 
 # A resource this script may change carries project=ontaix-v2; anything else is not ours. The
 # argument is the value of its project tag.
@@ -123,10 +130,12 @@ else
 fi
 STATE_ACCOUNT_ID="$(az storage account show --name "$STATE_ACCOUNT" --resource-group "$STATE_RG" --query id -o tsv)"
 # The owner needs data-plane access to create the container and to run Terraform locally.
+NOT_GRANTED=()
 grant() {
   local what="$1"; shift
   if ! az role assignment create "$@" --output none; then
-    echo "WARNING: could not grant $what; grant it in the portal or ask the tenant's administrator." >&2
+    echo "WARNING: could not grant $what." >&2
+    NOT_GRANTED+=("$what")
   fi
 }
 grant "Storage Blob Data Contributor on $STATE_ACCOUNT to the owner" \
@@ -158,26 +167,29 @@ SP_OBJECT_ID="$(az identity show --name "$CI_IDENTITY" --resource-group "$STATE_
 [[ "$APP_ID" =~ $GUID_RE ]] || blocked "unparseable clientId '$APP_ID'."
 [[ "$SP_OBJECT_ID" =~ $GUID_RE ]] || blocked "unparseable principalId '$SP_OBJECT_ID'."
 
-# Create-only: a credential that exists with another subject stops the run, it is never updated.
-# Managed identities reject concurrent federated-credential writes; these run one at a time.
-ensure_trust() {
-  local name="$1" subject="$2" current
-  current="$(az identity federated-credential list --identity-name "$CI_IDENTITY" --resource-group "$STATE_RG" \
-    --query "[?name=='$name'].subject | [0]" -o tsv)"
-  if [ -z "$current" ]; then
-    echo "  creating federated credential $name"
-    az identity federated-credential create --name "$name" --identity-name "$CI_IDENTITY" \
-      --resource-group "$STATE_RG" --issuer "$OIDC_ISSUER" --subject "$subject" \
-      --audiences "$OIDC_AUDIENCE" --output none
-  elif [ "$current" = "$subject" ]; then
-    echo "  federated credential $name already trusts $subject"
-  else
-    blocked "federated credential $name on $CI_IDENTITY trusts '$current', not '$subject'. This script never updates a credential; delete it in the portal if it is wrong, then run again."
-  fi
-}
-ensure_trust "${TRUST_PREFIX}-azure-dev"    "repo:${SUBJECT_REPO}:environment:azure-dev"
-ensure_trust "${TRUST_PREFIX}-main"         "repo:${SUBJECT_REPO}:ref:refs/heads/main"
-ensure_trust "${TRUST_PREFIX}-pull-request" "repo:${SUBJECT_REPO}:pull_request"
+# Create-only, and one credential only. A credential with another name, subject, issuer or
+# audience on this identity stops the run: it is never updated or deleted here.
+# Managed identities reject concurrent federated-credential writes; this runs one at a time.
+echo "Ensuring the federated credential $TRUST_NAME"
+credentials="$(az identity federated-credential list --identity-name "$CI_IDENTITY" --resource-group "$STATE_RG" \
+  --query "[].[name, subject, issuer, join(',', audiences)]" -o tsv)"
+found=""
+while IFS=$'\t' read -r name subject issuer audiences; do
+  [ -n "$name" ] || continue
+  [ "$name" = "$TRUST_NAME" ] \
+    || blocked "unexpected federated credential '$name' ($subject) on $CI_IDENTITY. Only $TRUST_NAME may exist; remove it in the portal after review, then run again."
+  [ "$subject" = "$OIDC_SUBJECT" ] && [ "$issuer" = "$OIDC_ISSUER" ] && [ "$audiences" = "$OIDC_AUDIENCE" ] \
+    || blocked "federated credential $TRUST_NAME trusts subject '$subject', issuer '$issuer', audiences '$audiences'; expected '$OIDC_SUBJECT', '$OIDC_ISSUER', '$OIDC_AUDIENCE'. This script never updates a credential."
+  found="yes"
+done <<<"$credentials"
+if [ -n "$found" ]; then
+  echo "  $TRUST_NAME already trusts $OIDC_SUBJECT"
+else
+  az identity federated-credential create --name "$TRUST_NAME" --identity-name "$CI_IDENTITY" \
+    --resource-group "$STATE_RG" --issuer "$OIDC_ISSUER" --subject "$OIDC_SUBJECT" \
+    --audiences "$OIDC_AUDIENCE" --output none
+  echo "  created $TRUST_NAME for $OIDC_SUBJECT"
+fi
 
 echo "Granting roles to the CI identity"
 # Contributor on the V2 environment group only; it cannot assign roles. Every role assignment that
@@ -201,4 +213,10 @@ TF_STATE_RESOURCE_GROUP=$STATE_RG
 TF_STATE_STORAGE_ACCOUNT=$STATE_ACCOUNT
 TF_STATE_CONTAINER=$STATE_CONTAINER
 ENV
-echo "Done. Wrote $OUT_FILE (identifiers only)."
+echo "Wrote $OUT_FILE (identifiers only)."
+if [ "${#NOT_GRANTED[@]}" -gt 0 ]; then
+  echo "NOT GRANTED (grant each in the portal, or ask the tenant's administrator, then run again):" >&2
+  printf '  - %s\n' "${NOT_GRANTED[@]}" >&2
+  exit 2
+fi
+echo "Done: every role granted."
