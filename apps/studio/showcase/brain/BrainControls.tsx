@@ -1,14 +1,19 @@
 /**
  * The demo brain's controls: the small brain button at the end of the tool row, which starts the
- * demo and stops it; Escape stops it too. Nothing else shows while it grows, so the brain grows on
- * the canvas as a real model would; a screen reader hears when it has finished growing.
+ * demo and stops it; Escape stops it too (the Studio's Escape stops any scene overlay). Nothing
+ * else shows while it grows, so the brain grows on the canvas as a real model would; a screen
+ * reader hears when it has finished growing.
  */
 import { useEffect, useState } from 'react';
 
-import { formatNumber, useT } from '../i18n/i18n';
-import { now } from '../runtime/clock';
-import { useStore } from '../shell/dom';
-import { brainGrown } from './brainDemo';
+import { overlayShowing } from '../../src/canvas/overlay';
+import { formatNumber } from '../../src/i18n/i18n';
+import { now } from '../../src/runtime/clock';
+import { useStore } from '../../src/shell/dom';
+import type { StudioStore } from '../../src/store/store';
+import { useShowcaseT } from '../messages/messages';
+import { brainDomains, brainGrown, brainOf, SPACING_LARGE, SPACING_SMALL } from './brainDemo';
+import { startBrain } from './brainOverlay';
 
 /** How often the status reads the growth, in milliseconds. */
 const TICK_MS = 250;
@@ -25,12 +30,30 @@ export function BrainIcon() {
 }
 
 /** True while the demo brain is on and not fading out. */
-export const brainRunning = (st: ReturnType<typeof useStore>): boolean => !!st.s.brain && st.s.brain.ending === null;
+export const brainRunning = (st: StudioStore): boolean => !!brainOf(st.s) && overlayShowing(st.s);
+
+/**
+ * Plays the demo brain from the company `planBrain` picks: drawn only, never sent to the API. The
+ * shown domains take the first lobes and the story grows the first three of them; a phone or a
+ * touch screen grows a smaller brain and a shorter story.
+ */
+export function playBrain(st: StudioStore): void {
+  const s = st.s;
+  const shownKeys = new Set(s.DOMAINS.filter((d) => !d.hidden).map((d) => d.key));
+  const shown = st.ui.domains
+    .filter((d) => shownKeys.has(d.key) || !s.DOMAINS.some((x) => x.key === d.key))
+    .map((d) => ({ key: d.key, name: d.name, color: d.color }));
+  const held = new Set([...st.ui.domains.map((d) => d.key), ...s.DOMAINS.map((d) => d.key)]);
+  const small = typeof matchMedia === 'function' && matchMedia('(max-width:900px), (pointer:coarse)').matches;
+  st.playOverlay((scene) => {
+    startBrain(scene, brainDomains(shown, held), now(), { spacing: small ? SPACING_SMALL : SPACING_LARGE, small, instant: scene.SKIP });
+  });
+}
 
 /** The tool row's brain button. */
 export function BrainButton() {
   const st = useStore();
-  const t = useT();
+  const t = useShowcaseT();
   const on = brainRunning(st);
   return (
     <button
@@ -40,7 +63,7 @@ export function BrainButton() {
       title={on ? t('demo.button.stop') : t('demo.button.start')}
       aria-label={t('demo.button.label')}
       aria-pressed={on}
-      onClick={() => (on ? st.stopBrain() : st.startBrain())}
+      onClick={() => (on ? st.stopOverlay() : playBrain(st))}
     >
       <BrainIcon />
     </button>
@@ -50,8 +73,8 @@ export function BrainButton() {
 /** A polite live region, present while the demo brain is on, that says when it has grown. Nothing shows on screen. */
 export function BrainStatus() {
   const st = useStore();
-  const t = useT();
-  const d = st.s.brain;
+  const t = useShowcaseT();
+  const d = brainOf(st.s);
   const on = brainRunning(st);
   const [, setTick] = useState(0);
   useEffect(() => {

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { createScene } from '../canvas/state';
-import { fixtureModel, northwindModel, settleTweens } from '../canvas/testModels';
-import { ease } from '../canvas/colour';
-import { DOMAIN_TEMPLATES } from '../canvas/constants';
-import { dimOf, hitAt } from '../canvas/focus';
-import type { Company, Node } from '../canvas/types';
+import { createScene } from '../../src/canvas/state';
+import { fixtureModel, northwindModel, settleTweens } from '../../src/canvas/testModels';
+import { ease } from '../../src/canvas/colour';
+import { DOMAIN_TEMPLATES } from '../../src/canvas/constants';
+import { dimOf, hitAt } from '../../src/canvas/focus';
+import type { Company, Node } from '../../src/canvas/types';
 import {
   ACT_ONE,
   bornCount,
@@ -15,20 +15,21 @@ import {
   brainDomains,
   brainGrown,
   brainPhase,
+  brainOf,
   brainStep,
   FADE_OUT,
   GROW,
   MIGRATE,
   SPACING_LARGE,
   SPACING_SMALL,
-  startBrain,
   stopBrain,
   STORY_DOMAINS,
 } from './brainDemo';
+import { startBrain } from './brainOverlay';
 import type { BrainProposal, BrainQuestion, BrainRig, BrainRoute } from './brainRig';
 import { brainPoints, growthOrder, lobesOf, neighboursOf } from './brainShape';
 import { namesFor, SOURCES } from './brainVocabulary';
-import type { View } from '../canvas/view';
+import type { View } from '../../src/canvas/view';
 
 const DOMAINS = DOMAIN_TEMPLATES.map((d) => ({ key: d.key, name: d.name, color: d.color }));
 
@@ -129,7 +130,7 @@ describe('the demo brain', () => {
     const before = [root.x, root.y];
     const home = [company.x, company.y];
     const d = startBrain(s, DOMAINS, 100, { spacing: SPACING_SMALL });
-    expect(s.brain).toBe(d);
+    expect(brainOf(s)).toBe(d);
     expect(d.root).toBe(root);
     expect(d.company).toBe(company.name);
     expect(d.lobes).toBe(9);
@@ -532,7 +533,7 @@ describe('the demo brain', () => {
     brainStep(s, view(1440, 900), 10 + FADE_OUT / 2);
     expect(dimOf(s, other)).toBeCloseTo(0.5);
     brainStep(s, view(1440, 900), 10 + FADE_OUT + 0.01);
-    expect(s.brain).toBeNull();
+    expect(s.overlay).toBeNull();
     expect(dimOf(s, other)).toBe(1);
   });
 

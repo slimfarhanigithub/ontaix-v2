@@ -146,7 +146,7 @@ describe('the platform portal', () => {
   it('is the reference admin window with the Platform nav, the account controls and no ×', async () => {
     await openPortal();
     const win = document.querySelector('#platform.admin.on .win') as HTMLElement;
-    expect(win.querySelector('.head #platformTitle')?.textContent).toBe('Ontology Builder platform');
+    expect(win.querySelector('.head #platformTitle')?.textContent).toBe('Ontaix platform');
     expect(win.querySelector('.head .x')).toBeNull();
     expect(win.querySelector('nav .grp')?.textContent).toBe('Platform');
     expect([...win.querySelectorAll('nav button')].map((b) => b.textContent)).toEqual(['Organizations', 'Platform audit log']);
@@ -159,7 +159,7 @@ describe('the platform portal', () => {
     await openPortal();
     act(() => applyLanguage('fr'));
     const win = document.querySelector('#platform.admin.on .win') as HTMLElement;
-    expect(win.querySelector('.head #platformTitle')?.textContent).toBe('Plateforme Ontology Builder');
+    expect(win.querySelector('.head #platformTitle')?.textContent).toBe('Plateforme Ontaix');
     expect([...win.querySelectorAll('nav button')].map((b) => b.textContent)).toEqual(['Organisations', 'Journal d’audit de la plateforme']);
     expect(screen.getByRole('button', { name: '+ Créer une organisation' })).toBeInTheDocument();
     expect([...document.querySelectorAll('.tbl th')].map((th) => th.textContent)).toEqual(['Nom', 'Entreprises', 'Utilisateurs', 'Statut', 'Créée le', '']);
