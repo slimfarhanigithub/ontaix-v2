@@ -80,17 +80,29 @@ services, never through each other's repositories.
 
 `identity` (users, groups, sign-in, provisioning by SCIM, access requests, erasure) ·
 `organizations` · `workspaces` (workspaces, folders, items, connections, the connection map, the
-recycle bin) · `definitions` (the JSON definition of every item, its schemas, export, import, Git
-sync) · `knowledge` (material, sessions, digest, statements and their versions, what each ontology
-made of them) · `model` (ontologies, domain products, concepts and their homes, references,
-relationships, properties, states and transitions, deprecations) · `proposals` · `capture` (direct
-capture: typed and spoken capture, ontology files) · `data` (data sources, datasets, discovery
-orchestration, bindings, checks, drift, lineage, row-level security, restricted properties; in
-version 1.1, dataflows) · `meaning` (rules, metrics) · `processes` (the process item, its measures
-and deviations) · `releases` · `ask` (questions, answers, flags, records) · `apps` (content,
-audience, versions, publishing, usage) · `agents` (registry, contracts, triggers, runs, channels,
-personal agents, reviews) · `actions` (definitions, targets, conditions, permissions, approvals,
-runs) · `recommendations` · `value` · `audit` · `admin` · `notifications`.
+recycle bin) · `definitions` (the JSON definition of every item, its schemas, export, import, the
+Git link and Git sync) · `knowledge` (material, sessions, digest, statements and their versions,
+what each ontology made of them) · `model` (ontologies, domain products, concepts and their homes,
+references, relationships, properties, states and transitions, deprecations) · `proposals` ·
+`capture` (direct capture: typed and spoken capture, ontology files) · `data` (data sources,
+datasets, discovery orchestration, bindings, checks, drift, lineage, row-level security, restricted
+properties; in version 1.1, dataflows) · `meaning` (rules, metrics) · `processes` (the process item,
+its measures and deviations) · `releases` · `ask` (questions, answers, flags, records) · `apps`
+(content, audience, versions, publishing, usage) · `agents` (registry, contracts, triggers, runs,
+personal agents, reviews) · `actions` (definitions, targets, conditions, permissions,
+requests, runs) · `approvals` (the approvals of requested actions and of tasks between agents, their
+events, channels) · `retrieval` (the retrieval index) · `recommendations` · `value` · `audit` ·
+`admin` · `notifications`. The tables of conformance (`gap`, `gap_resolution`) belong to `model`,
+since a gap belongs to one ontology and is resolved by its Owner; `statement_verdict` belongs to
+`knowledge`. The tables of jobs (`job`, `job_step`, `schedule`) belong to `packages/jobs`, which
+every module calls and no module reads directly.
+
+The permission function is one pure function in `packages/policy`: given who asks, what and
+where, and the grants of the caller (roles on scopes, approved connections, published apps,
+restricted properties, row filters), it answers yes or no with the reason. `apps/api`,
+`apps/gateway` and `apps/dataplane` all import it; the `identity` and `workspaces` modules load
+the grants, and the gateway and the data plane receive them from the API. No module decides
+access with code of its own.
 
 `workspaces` owns what is common to the nine types: the item record (type, workspace, name,
 status, access) and the connections. Each type keeps its own module and tables. Every other module
@@ -104,7 +116,8 @@ becomes `ontology`. New tables, grouped:
 
 | Group | Tables | Key rules |
 |---|---|---|
-| Workspaces | `workspace`, `workspace_role`, `folder`, `item`, `item_definition`, `connection`, `git_link`, `git_sync` | An item has one workspace and one type. A folder belongs to one workspace and has at most one parent, in the same workspace; the service limits the depth to five and refuses to delete a folder that is not empty. `item_definition` holds, per item and version, the JSON document, its schema version and its hash; it holds no row of a client, no credential and no organization identifier (FR-WSP-20). `git_link` holds provider, repository, branch, folder and a reference to the token in the secret store; `git_sync` holds one row per sync: commit, person, items, result. `item.folder_id` is empty at the top level. No permission, connection or release rule ever reads a folder: moving an item changes that one column and writes an audit entry. A connection links two items in an allowed direction only (ontology on knowledge or data source; app or agent on ontology), carries its scope (domain products) and its status (requested, approved, refused, removed), and records who asked and who decided. A connection in any status but approved gives no access. A connection to knowledge or to a data source inside one workspace is approved at creation; a connection asked by an Owner of what is connected to is approved in the same action, unless the four-eyes policy asks for another person (D-088); every other connection waits for the owner of what is connected to. Creating a workspace or a domain product also creates its groups — administrators and builders, or owners — with the creator as first member. A deleted item keeps its row with `deleted_at`, `deleted_by` and `purge_at`: every read path leaves it out, its connections are suspended, and a job purges it at `purge_at`, with an audit entry (FR-WSP-18). |
+| Workspaces | `workspace`, `workspace_role`, `folder`, `item`, `connection` | An item has one workspace and one type. A folder belongs to one workspace and has at most one parent, in the same workspace; the service limits the depth to five and refuses to delete a folder that is not empty. `item.folder_id` is empty at the top level. No permission, connection or release rule ever reads a folder: moving an item changes that one column and writes an audit entry. A connection links two items in an allowed direction only (FR-WSP-05): a dataset to its data source; an ontology to a knowledge item or to a dataset; a process, an agent or an app to an ontology; an action to the ontology of its concept; an agent to the actions it may request; an agent to the agents it may send tasks to; an app to the actions it offers. It carries its scope (domain products) and its status (requested, approved, refused, removed, and suspended while one of its items is in the recycle bin), and records who asked and who decided. A connection in any status but approved gives no access. The owner of the item connected to approves: for an ontology, the Owners of the domain products concerned; for an action, its Owner; for an agent that receives tasks, its Owner; for knowledge, data sources and datasets, an Administrator of their workspace. A connection to knowledge, to a data source or to a dataset asked by a Builder of the same workspace is approved at creation; a connection asked by an owner of what is connected to is approved in the same action, unless the four-eyes policy asks for another person (D-088); every other connection waits. When an item is purged, its suspended connections become removed. Creating a workspace or a domain product also creates its groups — administrators and builders, or owners — with the creator as first member. A deleted item keeps its row with `deleted_at`, `deleted_by` and `purge_at`: every read path leaves it out, its connections are suspended, and a job purges it at `purge_at`, with an audit entry (FR-WSP-18). |
+| Definitions | `item_definition`, `git_link`, `git_sync` | Owned by the `definitions` module. `item_definition` holds, per item and version, the JSON document, its schema version and its hash; it holds no row of a client, no credential, no identifier of an organization, no group and no person (FR-WSP-20). What names groups or people — the owner and approval groups of an agent contract, the groups that may request an action, the audience of an app — lives in the access record of the item, outside its definition: export and Git sync never carry it, and an imported item cannot go Live until it is set again. `git_link` holds provider, repository, branch, folder and a reference to the token in the secret store; `git_sync` holds one row per sync: commit, person, items, result. |
 | Knowledge | `knowledge`, `knowledge_file`, `knowledge_session`, `knowledge_speaker`, `knowledge_segment`, `knowledge_statement`, `statement_part`, `statement_check`, `statement_evidence`, `statement_use`, `statement_version`, `knowledge_question`, `statement_verdict` | Segments are never changed. A `statement_version` is the full list of statements after one applied change, with its author and reason; `knowledge.version_in_use` names the one that connected ontologies read (FR-KNW-13, FR-KNW-14). A segment holds speaker, start, end and text, or page and text. A statement has a type, its wording, a confidence and a fingerprint; its evidence points to segments. `statement_use` keeps, per ontology, what became of a statement (proposed, approved, rejected, discarded, nothing and why): it is the memory that stops a statement from being proposed twice. `knowledge.topic` is required. A segment has one `result` — used, no fact, off topic — and an off-topic segment is never evidence. `statement_part` holds, per statement, each part of its type with its value and its origin (said, inferred, not said); `statement_check` the four checks behind the confidence, five for a recording; `knowledge_question` a part that was not said, until it is answered; `statement_verdict` what the data says of a statement, with the number of records and the time of the check (FR-KNW-17 to FR-KNW-24). |
 | Ontologies | `ontology` (v1 `company`, now an item), `concept_reference`, `deprecation` | A concept row belongs to one ontology and one domain product: its home. A reference lets another ontology use it; the reference holds no definition. The `model` service refuses to approve a concept whose label or alias already has a home in the organization: the outcome is reuse, or two concepts under distinct names decided by a Governor. Duplicates found by the upgrade of a v1 database are raised as conflicts, never merged silently. A deprecation holds element, date and replacement; the release check refuses to remove an element before its date while a Live app or agent reads it (FR-MOD-22). |
 | Apps | `app`, `app_version`, `app_audience`, `app_content`, `app_agent`, `app_usage` | A published version is immutable: content, audience and connections as they were at publication. A group of the audience has a status (requested, approved, removed); only approved groups are published. `app.published_version_id` is what Apps reads. An attached agent must be registered and connected to one of the app's ontologies. Usage is counts per day, never question text. |
@@ -119,14 +132,14 @@ becomes `ontology`. New tables, grouped:
 | Conformance | `gap`, `gap_resolution` | A gap belongs to one ontology and has a type — contradicted statement, statements in conflict, question from the data, open question — a figure, a status and an owner. A resolution records who resolved it, how and when; it is never deleted. The figure of a gap is an aggregate: no row of the client is stored (FR-MOD-27). |
 | Releases | `release`, `release_item`, `release_check`, `release_approval`, `release_dependency`, `live_pointer`, `release_catalog_*` | A release is immutable. `live_pointer` holds one release per domain product. Catalog tables are the run-time read model, keyed by release. `release_dependency` records the home release each reused concept was tested with. |
 | Ask | `question`, `answer_flag`, `answer_test`, `demand_item` | A question stores text, the app it was asked in, the step that answered it, the selection where there is one, references, query hash, mark; never result rows. An answer test can be marked as a target question of its ontology. A flag stores the question, the reason, the mark, the release and the query hash, never rows; the Owner who opens it sees the answer computed again with the Owner's own rights (FR-ASK-05). |
-| Retrieval | `embedding` | One row per concept, metric, rule, statement and recommendation: type, object, model, vector. Rebuilt when the embedding model changes. |
+| Retrieval | `embedding` | Owned by the `retrieval` module. One row per concept, metric, rule, statement and recommendation: type, object, model, vector. Rebuilt when the embedding model changes. A restricted property never enters an embedding (FR-DAT-21). |
 | Agents | `agent` (extended), `agent_identity`, `contract`, `contract_version`, `contract_permission`, `contract_trigger`, `contract_agent`, `agent_card`, `agent_outbound_auth`, `agent_task`, `agent_run`, `agent_step`, `agent_usage`, `agent_recipe`, `agent_request` | Permissions are rows, not only JSON, so that the policy engine checks them by lookup. A personal agent is an agent row of type personal, tied to one person and one app, with one recipe: template, parameters, schedule, channel. It has no permission rows of its own: each run uses the rights its person has at that moment. Every agent row has an owner group and a `review_due` date (FR-AGT-15). `contract_agent` names, per contract, each agent it may send a task to, with a mode; it is a permission row like the others. `agent_card` holds the card of an agent built elsewhere as approved, with its hash and the time it was read; `agent_outbound_auth` the scheme and a reference to the secret in the secret store, never the secret. `agent_task` links a task to the run it started, with the sender, the receiver, the chain of agents and its state (FR-AGT-18, FR-AGT-19, FR-GTW-11). |
-| Approvals | `approval`, `approval_event`, `channel` | An approval belongs to one requested action. Its statuses are durable: requested, waiting, approved, rejected, expired, executed, failed. A channel carries messages only and is addressed by identifier. |
+| Approvals | `approval`, `approval_event`, `channel` | Owned by the `approvals` module. An approval belongs to one requested action or to one task between agents, never both; for a task it shows the receiver and the text. Its statuses are durable: requested, waiting, approved, rejected, expired, executed, failed. Escalation is an event of an approval that stays waiting, naming the approver it went to (FR-USE-05). A link in an email carries a random token kept only as a hash, bound to one approval and one approver, usable once until the approval's delay ends. A channel carries messages only and is addressed by identifier. |
 | Actions | `action`, `action_version`, `action_target`, `action_condition`, `action_permission`, `action_test_case`, `action_request`, `action_run` | An action is an item. Its target holds the address and a reference to its service account in the secret store. `action_run.request_id` is unique: exactly once. A request and a run hold the record key and the names of the properties, never their values (FR-ACT-05). |
 | Recommendations | `recommendation`, `recommendation_evidence`, `recommendation_measure` | A fingerprint column supports duplicates and refusal memory. |
 | Value | `ledger_entry`, `rate`, `value_report` | A rate points to a certified metric. A report stores its period, its figures and the query behind each figure. |
-| Jobs | `job`, `job_step`, `schedule` | Leases with fencing (owner, epoch, until), attempts, idempotency key. `job_step` keeps the result of each completed step. |
-| Audit | `audit_entry` gains `prev_hash`, `hash` and `subject_id`; `audit_chain_head` | Append-only by trigger (carried); chained per organization. An entry holds identifiers only: its actor and, where someone else's rights applied, its subject — never a name, an address or a text that a person typed (FR-AUD-01). |
+| Jobs | `job`, `job_step`, `schedule` | Owned by `packages/jobs`. Leases with fencing (owner, epoch, until), attempts, idempotency key. `job_step` keeps the result of each completed step, which holds aggregates, keys or references only, never a client row. |
+| Audit | `audit_entry` gains `prev_hash`, `hash` and `subject_id`; `audit_chain_head` | Append-only by trigger (carried); chained per organization. `audit_chain_head` also keeps the anchor of the chain: the sequence of the first entry kept and the hash its `prev_hash` must equal; a retention purge moves the anchor and is itself an entry (FR-AUD-03). An entry holds identifiers only: its actor and, where someone else's rights applied, its subject — never a name, an address or a text that a person typed (FR-AUD-01). |
 | People | `user` (carried), `password_reset`, `access_request`, `scim_token` | Only `user` holds a person's name and email address; every other table refers to a person by identifier. Erasing a person deletes those fields, the text of their questions and messages, their personal agents and their notifications, and keeps the identifier, which no longer resolves to anyone: approvals, proposals and the audit chain stay valid (FR-ACC-10). A password reset holds a hashed token that works once, for one hour (FR-ACC-11). An access request holds the person, the object, the reason, the status and who decided (FR-ACC-09). A user or a group created by SCIM keeps its external identifier and is changed only by SCIM (FR-ACC-08). |
 
 Every table carries `tenant_id` and is covered by row-level security (carried pattern).
@@ -274,8 +287,10 @@ Direct capture — a typed or spoken sentence on the canvas, an ontology file �
 1. On a schedule, inside the limits of each data source, a job reads the state of the records of
    each concept that has a Live state list — one aggregate query per concept — and writes the
    changes it sees to `state_log`.
-2. The same job evaluates the triggers of Live contracts: a record that entered a state, or stayed
-   in it too long; a rule that matched. Schedules, questions and API calls create runs directly.
+2. The same job evaluates the state triggers of Live contracts: a record that entered a state, or
+   stayed in it too long. A rule trigger fires on the event of a rule run that found new matches
+   (section 6.3, step 5; FR-RUL-06), never on the state check. Schedules, questions and API calls
+   create runs directly.
    Each trigger that fires creates an `agent_run` job. The agent reads only the ontologies it is
    connected to.
 3. The agent, native or external, calls gateway tools with its token; each call is checked against
@@ -315,10 +330,10 @@ Direct capture — a typed or spoken sentence on the canvas, an ontology file �
 2. Export writes the definitions of one item, or of one domain product and what is connected to
    it, to a file. Import validates each document and creates the items as drafts; bindings and
    connections are not carried.
-3. When a workspace is linked to a repository, a release, an approval or a publication creates a
-   `git_sync` job. It writes one folder per item under the linked folder, commits in the name of
-   the approver and pushes over HTTPS with the token of the secret store. Ontaix opens the
-   connection; the Git server never calls Ontaix in version 1.
+3. When a workspace is linked to a repository, a release, an approval, a publication or a saved
+   version of a dataset creates a `git_sync` job (FR-WSP-22). It writes one folder per item under
+   the linked folder, commits in the name of the approver and pushes over HTTPS with the token of
+   the secret store. Ontaix opens the connection; the Git server never calls Ontaix in version 1.
 4. A sync that fails is retried by the job and shown on the page with its reason.
 
 ### 6.6a Personal agent
@@ -391,17 +406,34 @@ explain(selection, release_catalog)                      -> the method in plain 
 ```
 
 - **A selection** names things of the model, never things of a database: one scope concept,
-  properties, conditions (property, operator, value), grouping, one measure with its aggregation,
-  a period and a time grain. Operators are a closed set: equals, differs, in, greater, greater or
-  equal, less, less or equal, between, is empty.
+  properties, conditions, grouping, one measure, a period and a time grain (FR-RUL-01, FR-MET-01).
+  Operators are a closed set: equals, differs, in, greater, greater or equal, less, less or equal,
+  between, is empty.
+- **A condition** compares a property of the scope concept, or of a concept reached by a path of
+  relationships, with one of: a value; another property; another property scaled by a percentage;
+  a date property shifted by a number of days or of working days (Monday to Friday, no holiday
+  calendar in version 1); the time the record has spent in its current state. A condition can also
+  ask that a related record exists, or does not, through a relationship, with conditions of its
+  own on that record.
+- **A measure** is a count of records, the sum or the average of a property, the difference in days
+  between two date properties, the share of records that meet a condition, or the ratio of two
+  such measures.
 - **Names by lookup.** The compiler looks each concept, property and relationship up in the release
   catalog and writes the table, column and join stored there. A name that is not in the catalog is
   a refusal, never a string passed through.
-- **Values are parameters.** A value never becomes statement text.
+- **Values are parameters.** A value, a percentage and a number of days never become statement
+  text. Working days are counted by an expression the compiler writes for each dialect.
 - **Scope first.** The row filter is composed before anything else. A condition of the selection is
   joined to it with AND and cannot widen it.
-- **Three counts.** For a rule the compiler also builds the count of records whose needed values
-  are missing ("not evaluated"); for a metric, the count of records excluded.
+- **Paths by lookup.** Each step of a path is a relationship of the release catalog with an
+  approved join binding; a step without one is a refusal. The time in a state is read from the
+  timestamp a state binding names or from the state log; where neither exists, the condition is a
+  refusal that says the time cannot be measured (S6).
+- **Counts of what is left out.** For a rule the compiler also builds the count of records whose
+  needed values are missing — in either property of a comparison, in the date that is shifted, in
+  the state time — reported as "not evaluated" by missing property; for a metric, the count of
+  records excluded. A share or a ratio whose denominator is zero is the typed result "cannot be
+  measured", never zero.
 - **One tree, several dialects.** The compiler builds a syntax tree (sqlglot) and writes it in the
   federation dialect or in the dialect of one data source (section 8).
 - **Stored once.** A rule or a metric stores its sentence and its structure. Its SQL is built at
@@ -508,7 +540,13 @@ writes the joins (`docs/09-how-it-works-and-components.md`, section 7).
 - The gateway implements `server/discover`, which that revision requires of every server.
 - Deny by default; every refusal has a machine-readable reason.
 - Metering per call into `agent_usage`; budgets enforced at call time.
-- Native agents use the same gateway and tools as external ones. There is no private path.
+- Native agents use the same gateway and tools as external ones. There is no private path. A
+  native agent holds no secret: for each run, the worker asks the authorization server for a run
+  token, with its own workload identity and the run's identifier. The authorization server issues
+  it only for a run that is running, for the gateway's audience, for 15 minutes, carrying
+  organization, agent, contract version and run; for a run started by a task, it carries both
+  contracts, and the gateway applies their common part (section 6.6c). The worker asks again while
+  the run lasts.
 
 ## 10. Jobs, events and durability
 
@@ -517,7 +555,8 @@ writes the joins (`docs/09-how-it-works-and-components.md`, section 7).
   runner does. A job whose worker dies is resumed.
 - Every job and every mutating API call from agents has an idempotency key.
 - Status changes write an outbox row in the same transaction; the outbox feeds the WebSocket
-  (carried), notifications and the gateway event stream.
+  (carried), notifications and the gateway event stream. Its readers read it from PostgreSQL in
+  sequence order, woken by `LISTEN`/`NOTIFY`; there is no message broker (D-022).
 - Schedules are rows; one scheduler holds an advisory lock.
 - A job is a list of named steps. The result of each completed step is stored with the job
   (`job_step`); a resumed job starts at the first step that has no result. A model call or an
@@ -546,10 +585,12 @@ writes the joins (`docs/09-how-it-works-and-components.md`, section 7).
   mounted only in the data plane zone; the service accounts of action targets and the Git access
   tokens only in the worker. A definition never holds a secret (FR-WSP-20).
 - **Audit**: append-only (carried) and hash-chained: each entry stores the hash of the previous
-  entry of its organization and its own SHA-256 over a canonical form. A job verifies the chain
-  daily; an API verifies on demand. Every entry names its actor and, where someone else's rights
-  applied, its subject. Entries hold identifiers, never personal data, so that erasing a person
-  never breaks the chain.
+  entry of its organization and its own SHA-256 over a canonical form: the JSON Canonicalization
+  Scheme (RFC 8785) of a fixed list of its fields, the previous hash among them. After a retention
+  purge the chain verifies from its anchor, the first entry kept (FR-AUD-03). A job verifies the
+  chain daily; an API verifies on demand. Every entry names its actor and, where someone else's
+  rights applied, its subject. Entries hold identifiers, never personal data, so that erasing a
+  person never breaks the chain.
 - **Agentic risks**: the threat model of the gateway and of the agents answers each risk of the
   OWASP Top 10 for Agentic Applications (2026 edition) with a control and a test, kept in
   `docs/security/threat-model.md`. The main controls are the contract (what an agent may read and

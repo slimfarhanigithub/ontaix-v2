@@ -58,15 +58,13 @@ stateDiagram-v2
 
 Each organization receives one workspace with its name; each v1 company becomes an ontology item in it (D-043). No right widens (A-038): roles map to the scopes that correspond to theirs, and the role of Builder on a workspace is given in wave 1.
 
+### Settled With the Requirements
+
+Architecture section 5 follows FR-WSP-05: the directions of the table above, the agent-to-agent connection approved by the Owner of the receiving agent, and approval at creation for a connection to knowledge, a data source or a dataset asked by a Builder of the same workspace. When an item is purged, its suspended connections become removed (FR-WSP-18).
+
 ## Consequences
 
 - One access model with three sources. Folders add none.
 - The connection check is one service call, which the policy engine and every module use.
 - The connection map of the Catalog (FR-WSP-07) is a read of the connection table.
 - Removing a connection shows its impact first (FR-WSP-06); the gate suite "Workspaces and connections" proves no read without an approved connection.
-
-## Open Points
-
-- Architecture section 5 (group Workspaces) lists the allowed directions as "ontology on knowledge or data source; app or agent on ontology". FR-WSP-05, D-143 and FR-DST-04 say an ontology reads through datasets only, and FR-WSP-05 and D-177 add process, action, dataset and agent-to-agent connections. This ADR follows FR-WSP-05; architecture section 5 needs the same list.
-- Architecture section 5 approves at creation "a connection to knowledge or to a data source inside one workspace"; FR-WSP-05 adds datasets and requires that a Builder of that workspace asks. This ADR follows FR-WSP-05.
-- The kit names the transition from `suspended` back to `approved` on restore (FR-WSP-18: "its connections as they were") but does not say what a suspended connection becomes at purge. `removed` is the only end status the kit offers; the contracts should confirm it.

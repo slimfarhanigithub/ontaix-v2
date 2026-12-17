@@ -41,11 +41,11 @@ sequenceDiagram
 
 A durable-execution library can replace the mechanism later without touching the callers.
 
+### What a Step Result Holds
+
+A stored step result holds aggregates, keys and references only: counts, rates, identifiers, hashes of record keys, references to the object store or to other rows. It never holds a client row, a sample value or a secret (ADR 0016).
+
 ## Consequences
 
 - An action run is a job whose call to the target is one step: a restart never calls the target twice (ADR 0021, proof P5).
 - A digest, a discovery or an agent run that is resumed never repeats a model call (NFR-REL-03; docs/09 section 5).
-
-## Open Points
-
-- `job_step` stores the result of each completed step. The kit does not say what a step result may hold when a step reads client data; no client row is stored by default (ADR 0016), so the contracts should state that a stored step result holds aggregates, keys or references only, through a line in `docs/07`.

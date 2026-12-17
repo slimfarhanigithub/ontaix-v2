@@ -1616,10 +1616,13 @@ CREATE TABLE audit_chain_head (
   tenant_id      uuid NOT NULL PRIMARY KEY REFERENCES tenant(id) ON DELETE RESTRICT,
   last_sequence  bigint NOT NULL CHECK (last_sequence >= 0),
   last_hash      bytea CHECK (octet_length(last_hash) = 32),
+  anchor_sequence   bigint NOT NULL DEFAULT 1 CHECK (anchor_sequence >= 1),
+  anchor_prev_hash  bytea CHECK (octet_length(anchor_prev_hash) = 32),
   updated_at     timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT audit_chain_head_shape CHECK ((last_sequence = 0) = (last_hash IS NULL))
+  CONSTRAINT audit_chain_head_shape CHECK ((last_sequence = 0) = (last_hash IS NULL)),
+  CONSTRAINT audit_chain_head_anchor_shape CHECK ((anchor_sequence = 1) = (anchor_prev_hash IS NULL))
 );
-COMMENT ON TABLE audit_chain_head IS 'The head of the audit chain of each organization: the sequence and hash of its last entry. Writers take SELECT ... FOR UPDATE on it, which serialises the entries of one organization and keeps the chain linear. Created with the organization at sequence 0.';
+COMMENT ON TABLE audit_chain_head IS 'The head of the audit chain of each organization: the sequence and hash of its last entry. Writers take SELECT ... FOR UPDATE on it, which serialises the entries of one organization and keeps the chain linear. Created with the organization at sequence 0. The anchor is where verification starts: anchor_sequence is the first entry kept and anchor_prev_hash the hash its prev_hash must equal, null while nothing was purged. A retention purge (FR-AUD-03) moves the anchor to the first entry kept and appends an entry that records the purge and the anchor.';
 ALTER TABLE audit_chain_head ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON audit_chain_head TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
 CREATE POLICY platform_access ON audit_chain_head TO ontaix_platform USING (true) WITH CHECK (true);
