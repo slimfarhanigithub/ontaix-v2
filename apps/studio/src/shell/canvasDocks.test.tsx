@@ -123,7 +123,7 @@ describe('Skip animation', () => {
     expect(container.querySelector('#skip')).toBeNull();
     expect(container.querySelector('#coverage')).toBeNull();
     expect(container.textContent).not.toMatch(/skip|animations off|coverage/i);
-    expect([...container.querySelectorAll('button')].map((b) => b.id)).toEqual(['addCo', 'importBtn', 'arrange', 'brainDemo']);
+    expect([...container.querySelectorAll('button')].map((b) => b.id)).toEqual(['addCo', 'importBtn', 'arrange']);
   });
 
   it('the C key does nothing', () => {

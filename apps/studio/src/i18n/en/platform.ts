@@ -1,6 +1,8 @@
+import { PRODUCT_NAME } from '../../product';
+
 /** English source strings of the platform portal: organizations, their users and the platform audit log. */
 export const platform = {
-  'platform.title': 'Ontology Builder platform',
+  'platform.title': `${PRODUCT_NAME} platform`,
   'platform.nav.group': 'Platform',
   'platform.nav.organizations': 'Organizations',
   'platform.nav.audit': 'Platform audit log',
@@ -66,7 +68,7 @@ export const platform = {
   'platform.user.groups': 'Groups',
   'platform.user.addTitle': 'Add a user',
   'platform.user.add': 'Add user',
-  'platform.user.addNote': 'They must choose a new password at first sign-in. Give them this password yourself; Ontology Builder never shows it again.',
+  'platform.user.addNote': `They must choose a new password at first sign-in. Give them this password yourself; ${PRODUCT_NAME} never shows it again.`,
   'platform.user.emailTaken': 'An account with this email already exists. Use Add existing account to add it to this organization.',
   'platform.user.name': 'Name',
   'platform.user.email': 'Email',

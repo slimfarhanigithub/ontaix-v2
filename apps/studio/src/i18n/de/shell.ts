@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../product';
 import type { shell as source } from '../en/shell';
 import type { Translation } from '../translation';
 
@@ -66,7 +67,7 @@ export const shell: Translation<typeof source> = {
   'shell.domains.showAll': 'Erneut klicken, um alles anzuzeigen',
   'shell.domains.showOne': '{name} mit den verbundenen Domänenprodukten anzeigen',
 
-  'shell.admin.title': 'Ontology Builder Verwaltungsportal',
+  'shell.admin.title': `${PRODUCT_NAME} Verwaltungsportal`,
   'shell.admin.waiting': ' · {n, plural, one {# Vorschlag wartet} other {# Vorschläge warten}} auf der Leinwand',
 
   'shell.panel.label': 'Vorgeschlagene Änderungen',

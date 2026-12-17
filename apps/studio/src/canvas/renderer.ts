@@ -7,8 +7,6 @@
  * held still on a cell for LONG_PRESS_MS selects it, as Shift+click does with a mouse.
  */
 import { now } from '../runtime/clock';
-import { BRAIN_MIN_ZOOM, brainStep } from '../demo/brainDemo';
-import { drawBrain, drawBrainTint } from '../demo/brainLayer';
 import { cellInView, drawCell } from './cells';
 import { focusOnCell, focusOnDomain, hit, hitAt, hitChip } from './focus';
 import { hitDomain } from './hulls';
@@ -42,8 +40,8 @@ export interface Renderer {
 
 const clampN = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
-/** How far the wheel and a pinch zoom out: 0.3, or further while the demo brain is on. */
-const minZoom = (s: SceneState): number => (s.brain ? BRAIN_MIN_ZOOM : 0.3);
+/** How far the wheel and a pinch zoom out: 0.3, or as far as a scene overlay allows while one is on. */
+const minZoom = (s: SceneState): number => (s.overlay ? s.overlay.minZoom : 0.3);
 
 /** A move count far above the 3 moves that end a click: set after a pinch or a cancelled pointer, so neither acts as one. */
 const PINCHED = 1000;
@@ -97,7 +95,7 @@ export function createRenderer(canvas: HTMLCanvasElement, s: SceneState, hooks: 
       return;
     }
     step(s, v, dt);
-    brainStep(s, v, t);
+    s.overlay?.step(s, v, t);
     s.splitting = new Map<Node, SplitInfo>();
     for (const n of s.nodes)
       if (n.split) {
@@ -113,10 +111,9 @@ export function createRenderer(canvas: HTMLCanvasElement, s: SceneState, hooks: 
     }
     background(v);
     worldTransform(v, s.cam);
-    if (s.brain) {
-      // The demo's lobes stand in for the company and domain regions.
-      drawBrainTint(s, v, t);
-      drawBrain(s, v, t);
+    if (s.overlay) {
+      // An overlay draws in place of the company and domain regions.
+      s.overlay.draw(s, v, t);
     } else {
       drawCompanies(s, v, t);
       drawDomains(s, v, t);

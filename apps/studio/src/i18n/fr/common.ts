@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../product';
 import type { common as source } from '../en/common';
 import type { Translation } from '../translation';
 
@@ -20,6 +21,6 @@ export const common: Translation<typeof source> = {
   'common.lead.rejected': 'Rejeté',
   'common.lead.proposed': 'Proposé',
   'common.lead.notAllowed': 'Non autorisé',
-  'common.pageTitle': 'Ontology Builder — l’ontologie vivante',
+  'common.pageTitle': `${PRODUCT_NAME} — l’ontologie vivante`,
   'common.language': 'Langue',
 };
