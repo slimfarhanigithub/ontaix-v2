@@ -1,0 +1,53 @@
+# Trial T-002: Trino in front of the data sources of the reference data. Test environments only.
+#
+# Its own project (ontaix-t002), with its own copy of the reference data in its own volumes and on its own
+# host ports (trial-t002.env), so that no other work on the machine reloads the data while the trial
+# measures. Trino is in the profile trial-t002 and is not started by default. Passwords come from .env,
+# the host ports from trial-t002.env, which is given last so that it wins:
+#   T002="-f deploy/compose/trial-t002.yaml --env-file deploy/compose/.env --env-file deploy/compose/trial-t002.env"
+#   docker compose $T002 run --rm --build refdata-load
+#   docker compose $T002 --profile trial-t002 up -d --wait trino
+#   docker compose $T002 --profile trial-t002 down     (keeps the volumes)
+#
+# One catalog per data source (deploy/compose/trino/catalog), each read as ontaix_reader:
+#   erp, tpch (PostgreSQL), fin (SQL Server), wms and wms_server_prepare (MySQL),
+#   contracts (Hive connector on the local files).
+# Trino listens on localhost:${T002_TRINO_HOST_PORT:-18080}, without authentication: local trial only.
+
+name: ontaix-t002
+
+include:
+  - reference-data.yaml
+
+services:
+  trino:
+    image: trinodb/trino:484
+    profiles: ["trial-t002"]
+    environment:
+      CATALOG_MANAGEMENT: static
+      REFDATA_READER_PASSWORD: ${REFDATA_READER_PASSWORD:?set in .env}
+    # The image sizes the heap at 80% of the container memory.
+    mem_limit: 3g
+    cpus: 4
+    ports:
+      - "${T002_TRINO_HOST_PORT:-18080}:8080"
+    volumes:
+      - ./trino/catalog:/etc/trino/catalog:ro
+      # One resource group per data source, chosen by the client source "ds-<data source>": at most two
+      # queries of one data source run at once, the others wait in its queue (FR-DAT-05, concurrent queries).
+      - ./trino/resource-groups.properties:/etc/trino/resource-groups.properties:ro
+      - ./trino/resource-groups.json:/etc/trino/resource-groups.json:ro
+      - refdata-files:/refdata:ro
+    depends_on:
+      refdata-pg:
+        condition: service_healthy
+      refdata-mssql:
+        condition: service_healthy
+      refdata-mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "trino --execute 'SELECT 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
