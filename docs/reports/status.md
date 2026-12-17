@@ -16,6 +16,8 @@ W0, Foundations. Started 2026-12-17.
 | 2 | v1 screenshot suite, local run on Windows against the win32 baselines: 86 of 86. Five scenes of the demo animation timed out at their 180 s limit in the full run (`clock.runFor`), then passed in a run of their own, 57 s to 1.8 min each; v1's CI passed them on Linux at the origin commit (run 42917795512 of the v1 repository) | Local run, 2026-12-17 |
 | 2 | v1 end-to-end suite, local run: 3 of 3 | Local run, 2026-12-17 |
 | 3 | Private repository `slimfarhanigithub/ontaix-v2`; foundation commit on `main` | GitHub |
+| 4 | Team definitions: 19 roles in `docs/team/` | Pull request #1, merged |
+| 5 | 155 issues, one per story, labelled by epic and wave; 29 labels | GitHub issues |
 
 ## In Progress
 
@@ -23,11 +25,17 @@ W0, Foundations. Started 2026-12-17.
 |---|---|---|
 | 3 | Protection of `main`: refused on the Free plan (L-005), held by process | none |
 | 3 | CI identity of `ontaix-v2`, separate from v1's (L-006): Platform track | to come |
-| 4 | Team definitions: 19 roles in `docs/team/` | `orchestrator/team` |
+| 6 | Architect: contracts and ADRs | `architect/w0-contracts` |
+| 6 | UX designer: `docs/ui-contract.md` | `ux-designer/ui-contract` |
+| 6 | Back end, structure: v1 upgrade to workspaces, seeds removed | `backend-structure/w0-upgrade` |
+| 6 | Front end, Workspaces: demo out, name Ontaix, shell, Studio in the editor | `frontend-workspaces/w0-shell` |
+| 6 | QA: reference data, truth file, local stack | `qa/reference-data` |
+| 6 | QA: trace of requirements to tests | `qa/trace` |
+| 6 | Platform: CI identity, pipelines, cost estimate T-005 | `platform/w0-pipelines` |
 
 ## Next
 
-Step 5, the stories as issues; then step 6, the tracks of wave 0.
+The trials T-001 to T-004 and T-006 once the reference data and an Azure identity exist; then gate W0.
 
 ## Waits For The Owner
 
