@@ -10,7 +10,7 @@ and the order of the screens on the design canvas (page "The first day"), whose 
 The product starts empty: no organization, no person, no workspace and no item exists before the
 steps below, and no company is named anywhere (decision D-153). The script runs on the reference
 data of the test plan, which stands for a client's systems: the workspace it creates is
-"Operations"; the knowledge is "Purchase-to-pay workshop"; the data source is "ERP" (SQL Server)
+"Operations"; the knowledge is "Purchase-to-pay workshop"; the data source is "ERP" (PostgreSQL)
 and its dataset "ERP purchasing"; the ontology is "Operations", with the domain product "Supply
 chain"; the metric is "On-time delivery rate"; the rule is "Late delivery"; the group is
 "Buyers"; the app is "Supply chain". The ontology must answer three questions: "What is our
