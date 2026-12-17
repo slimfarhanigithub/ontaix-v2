@@ -4,13 +4,21 @@ The databases that stand for a client's systems in the tests (test plan section 
 
 ## Start The Data Sources
 
-One command, from the repository root, after copying `deploy/compose/.env.example` to `deploy/compose/.env` and setting its passwords:
+One command, from the repository root, after copying `deploy/compose/.env.example` to `deploy/compose/.env` and setting its passwords and `ONTAIX_COMPOSE_PROJECT` (see Several Worktrees on One Machine, below):
 
 ```text
 docker compose -f deploy/compose/reference-data.yaml run --rm --build refdata-load
 ```
 
 It starts the three engines, waits until they are healthy, generates the files from the seed into the volume `refdata-files` (unless the volume already holds them), builds TPC-H, loads every engine and exits with 0 when all is loaded. A second run finds the load markers and loads nothing. `docker compose -f deploy/compose/compose.yaml up` starts the same services with the rest of the local stack. Stop with `docker compose -f deploy/compose/reference-data.yaml down` (add `-v` to drop the data).
+
+### Several Worktrees on One Machine
+
+Every worktree runs its own stack under its own Compose project, named by `ONTAIX_COMPOSE_PROJECT` in its `deploy/compose/.env`: the containers are `<project>-refdata-pg-1`, `<project>-refdata-mssql-1` and `<project>-refdata-mysql-1`, and the volumes `<project>_refdata-*`. The variable has no default, so a worktree cannot fall back on a name another one uses, and `up`, `down` or a load in one worktree never stops or reloads the engines of another. The name of the worktree folder prefixed with `ontaix-` is a good choice, for example `ontaix-backend-data--t-002`.
+
+- A new name starts empty engines: the first `refdata-load` of a project generates and loads everything again.
+- Two stacks that run at the same time also need different host ports: `REFDATA_PG_HOST_PORT`, `REFDATA_MSSQL_HOST_PORT` and `REFDATA_MYSQL_HOST_PORT` in `.env`.
+- Several worktrees can share one stack on purpose by setting the same name; the stack started before this setting existed runs under the name `ontaix`, so `ONTAIX_COMPOSE_PROJECT=ontaix` keeps using it and its loaded data.
 
 | Source | Engine | Where | Content |
 |---|---|---|---|
