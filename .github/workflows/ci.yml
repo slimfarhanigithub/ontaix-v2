@@ -9,9 +9,12 @@ name: ci
 #   Checks: the kit cross-check when a kit document changes; a secret scan of the pull request's
 #     commits; known vulnerabilities added by a changed lockfile; actionlint when a workflow
 #     changes; bandit (high severity, high confidence) when Python changes
-# `main` is tested every night by nightly.yml (everything, screens included), not on each merge:
-# the pull request already ran the checks of its change, and GitHub Free allows 2,000 minutes a
-# month. Infrastructure has its own workflow (infra.yml).
+#   Trace: the tests of tools/, then the trace of requirements and criteria to tests from the JUnit
+#     results of the jobs that ran - always, as a report
+# `main` is tested every night by nightly.yml (everything, screens and trace included), not on
+# each merge: the pull request already ran the checks of its change, and GitHub Free allows 2,000
+# minutes a month. So this workflow runs on pull requests, on demand, and through nightly.yml and
+# gate.yml. Infrastructure has its own workflow (infra.yml).
 
 on:
   pull_request:
@@ -51,7 +54,7 @@ jobs:
       lockfiles: ${{ steps.diff.outputs.lockfiles }}
       workflows: ${{ steps.diff.outputs.workflows }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false, fetch-depth: 0 }
       - id: diff
         name: changed areas
@@ -65,7 +68,8 @@ jobs:
             files=$(git diff --name-only "$BASE" HEAD)
           fi
           echo "$files"
-          hit() { [ "$files" = "everything" ] || echo "$files" | grep -qE "$1"; }
+          # A here-string, not a pipe: with pipefail, grep -q closing the pipe early could fail echo.
+          hit() { [ "$files" = "everything" ] || grep -qE "$1" <<<"$files"; }
           shared='^(contracts/|\.github/workflows/ci\.yml)'
           packages=""
           hit "^apps/api/|^\.dockerignore$|$shared" && packages="$packages\"apps/api\","
@@ -84,59 +88,93 @@ jobs:
   checks:
     # One job for the light checks, so each costs seconds, not a billed minute of its own. Every
     # step runs even when an earlier one failed, so one run reports every problem. The tools are
-    # permissive (gitleaks MIT, osv-scanner Apache-2.0, actionlint MIT, bandit Apache-2.0); each
-    # binary is a pinned release checked against its published SHA-256 before it runs.
+    # permissive (gitleaks MIT, osv-scanner Apache-2.0, actionlint MIT, bandit Apache-2.0) and
+    # pinned: each binary to a release checked against its published SHA-256, bandit and its
+    # dependencies to the hashes of .github/requirements/bandit.txt.
+    # A pull request cannot silence a scan: the suppression files are read from the base commit,
+    # and a change to one of them, or an added inline allow comment of gitleaks, fails this job by
+    # name.
     name: kit, secrets, dependencies, static analysis
     needs: changes
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
+      EVENT: ${{ github.event_name }}
       BASE: ${{ github.event.pull_request.base.sha }}
+      CHANGES: ${{ needs.changes.result }}
       GITLEAKS_VERSION: 8.30.1
       GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
       OSV_SCANNER_VERSION: v2.7.1
       OSV_SCANNER_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
       ACTIONLINT_VERSION: 1.7.12
       ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
-      BANDIT_VERSION: 1.9.4
     steps:
-      - uses: actions/checkout@v4
+      - name: changed areas known
+        run: |
+          [ "$CHANGES" = "success" ] || { echo "::error::the changes job ended with '$CHANGES'; no check can be chosen"; exit 1; }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false, fetch-depth: 0 }
+      - name: suppression files unchanged
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: |
+          set -euo pipefail
+          git cat-file -e "$BASE" || { echo "::error::base commit $BASE not found"; exit 1; }
+          bad=0
+          while read -r f; do
+            [ -n "$f" ] || continue
+            echo "::error file=$f::this pull request changes $f, a file that suppresses findings of a scan; such a change needs its own pull request and the security reviewer's approval"
+            bad=1
+          done < <(git diff --name-only "$BASE" HEAD | grep -E '(^|/)(\.gitleaksignore|\.gitleaks\.toml|osv-scanner\.toml|\.bandit)$' || true)
+          while read -r f; do
+            [ -n "$f" ] || continue
+            echo "::error file=$f::this pull request adds an inline allow comment of gitleaks in $f"
+            bad=1
+          done < <(git diff -U0 "$BASE" HEAD | awk '/^\+\+\+ b\//{file=substr($0,7)} /^\+[^+]/ && /gitleaks[:]allow/{print file}' | sort -u)
+          exit "$bad"
       - name: kit cross-check (tools/check-kit.py)
         if: ${{ !cancelled() && needs.changes.outputs.kit == 'true' }}
         run: python3 tools/check-kit.py
-      - name: secret scan (gitleaks)
-        if: ${{ !cancelled() }}
+      - name: secret scan of the pull request's commits (gitleaks)
+        # On main, nightly.yml scans the commits since the last nightly.
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         run: |
           set -euo pipefail
+          git cat-file -e "$BASE" || { echo "::error::base commit $BASE not found"; exit 1; }
           curl -fsSL -o "$RUNNER_TEMP/gitleaks.tgz" \
             "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           echo "$GITLEAKS_SHA256  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
-          if [ -n "$BASE" ] && git cat-file -e "$BASE" 2>/dev/null; then
-            # The commits of the pull request, each one: a secret added then removed is still found.
-            "$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts="$BASE..HEAD" .
-          else
-            "$RUNNER_TEMP/gitleaks" dir --redact --no-banner .
-          fi
+          # Configuration and ignore list of the base commit; without them, the default rules and
+          # no ignore.
+          git show "$BASE:.gitleaks.toml" > "$RUNNER_TEMP/gitleaks.toml" 2>/dev/null \
+            || printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks.toml"
+          git show "$BASE:.gitleaksignore" > "$RUNNER_TEMP/gitleaksignore" 2>/dev/null \
+            || : > "$RUNNER_TEMP/gitleaksignore"
+          # Each commit of the pull request: a secret added then removed is still found.
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner \
+            --config "$RUNNER_TEMP/gitleaks.toml" --gitleaks-ignore-path "$RUNNER_TEMP/gitleaksignore" \
+            --log-opts="$BASE..HEAD" .
       - name: known vulnerabilities added by the change (osv-scanner)
         # A pull request fails when a lockfile it changes brings a known vulnerability that the
         # base did not have. Every vulnerability already on main is reported by nightly.yml.
-        if: ${{ !cancelled() && needs.changes.outputs.lockfiles == 'true' }}
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.lockfiles == 'true' }}
         run: |
           set -euo pipefail
-          if [ -z "$BASE" ] || ! git cat-file -e "$BASE" 2>/dev/null; then
-            echo "No base commit to compare with: nightly.yml scans every lockfile of main."
-            exit 0
-          fi
+          git cat-file -e "$BASE" || { echo "::error::base commit $BASE not found"; exit 1; }
           curl -fsSL -o "$RUNNER_TEMP/osv-scanner" \
             "https://github.com/google/osv-scanner/releases/download/$OSV_SCANNER_VERSION/osv-scanner_linux_amd64"
           echo "$OSV_SCANNER_SHA256  $RUNNER_TEMP/osv-scanner" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/osv-scanner"
+          # The base commit's configuration for both scans (empty when it has none); --config
+          # overrides any osv-scanner.toml found beside a lockfile.
+          git show "$BASE:osv-scanner.toml" > "$RUNNER_TEMP/osv-scanner.toml" 2>/dev/null \
+            || : > "$RUNNER_TEMP/osv-scanner.toml"
           scan() {
             # Exit 0: nothing found; 1: vulnerabilities found; 128: no lockfile. Anything else is an error.
             local code=0
-            "$RUNNER_TEMP/osv-scanner" scan source -r --verbosity error --format json "$1" > "$2" || code=$?
+            "$RUNNER_TEMP/osv-scanner" scan source -r --verbosity error --config "$RUNNER_TEMP/osv-scanner.toml" \
+              --format json "$1" > "$2" || code=$?
             case "$code" in 0|1) ;; 128) echo '{"results":[]}' > "$2" ;; *) echo "::error::osv-scanner failed ($code) on $1"; exit 1 ;; esac
           }
           mkdir -p "$RUNNER_TEMP/base"
@@ -175,12 +213,17 @@ jobs:
             "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
           echo "$ACTIONLINT_SHA256  $RUNNER_TEMP/actionlint.tgz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/actionlint.tgz" -C "$RUNNER_TEMP" actionlint
-          # -shellcheck= keeps the check to permissive tools.
-          "$RUNNER_TEMP/actionlint" -shellcheck= .github/workflows/*.yml
+          # The runner image's ShellCheck reads the run: blocks; at severity error for now, while
+          # the warnings it reports in deploy.yml wait for their fix.
+          SHELLCHECK_OPTS="--severity=error" "$RUNNER_TEMP/actionlint" -shellcheck="$(command -v shellcheck)" .github/workflows/*.yml
       - name: Python static analysis (bandit, high severity and high confidence)
         if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         run: |
-          pipx run --spec "bandit==$BANDIT_VERSION" bandit -q -r apps packages \
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/bandit"
+          "$RUNNER_TEMP/bandit/bin/pip" install --quiet --require-hashes --no-deps -r .github/requirements/bandit.txt
+          # --ignore-nosec: an inline "# nosec" cannot hide a finding.
+          "$RUNNER_TEMP/bandit/bin/bandit" -q -r apps packages --ignore-nosec \
             -x '**/tests/**,**/.venv/**,**/node_modules/**' -lll -iii
 
   python:
@@ -211,9 +254,9 @@ jobs:
     env:
       ONTAIX_TEST_DATABASE_URL: postgresql://ontaix:ontaix@localhost:5432/ontaix_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           enable-cache: true
           cache-dependency-glob: ${{ matrix.package }}/uv.lock
@@ -224,7 +267,15 @@ jobs:
           uv run ruff check
           uv run ruff format --check
       - name: pytest
-        run: uv run pytest
+        run: uv run pytest --junitxml="$GITHUB_WORKSPACE/junit/pytest.xml" -o junit_suite_name=${{ matrix.package }}
+      - name: upload junit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: junit-python-${{ strategy.job-index }}
+          path: junit/
+          retention-days: 7
+          if-no-files-found: ignore
 
   api-image:
     # The API image as the cluster runs it: built from the repository root, and its migrations
@@ -247,7 +298,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
       - name: docker build
         run: docker build --file apps/api/Dockerfile --tag ontaix-api:ci .
@@ -266,17 +317,25 @@ jobs:
     if: needs.changes.outputs.studio == 'true'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
       - name: pnpm install
         run: pnpm install --frozen-lockfile
       - name: test
-        run: pnpm --filter studio test
+        run: pnpm --filter studio exec vitest run --reporter=default --reporter=junit --outputFile.junit="$GITHUB_WORKSPACE/junit/vitest.xml"
+      - name: upload junit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: junit-studio
+          path: junit/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: build
         run: pnpm --filter studio build
 
@@ -298,10 +357,10 @@ jobs:
         # Actions minutes than ten while the longest test still sets the wall time.
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
@@ -315,7 +374,7 @@ jobs:
         run: pnpm exec playwright test -c ../../tests/screenshots/playwright.config.ts --shard=${{ matrix.shard }}/4
       - name: upload diffs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: screenshots-${{ matrix.shard }}
           path: tests/screenshots/output/
@@ -343,17 +402,17 @@ jobs:
       # scripts/dev-stack.mjs uses this database instead of the embedded one.
       ONTAIX_DATABASE_URL: postgresql://ontaix:ontaix@localhost:5432/ontaix_e2e
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           enable-cache: true
           cache-dependency-glob: apps/api/uv.lock
       - name: uv sync
         working-directory: apps/api
         run: uv sync --frozen
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
@@ -363,11 +422,55 @@ jobs:
         working-directory: apps/studio
         run: pnpm exec playwright install --with-deps chromium
       - name: test:e2e
+        env:
+          PLAYWRIGHT_JUNIT_SUITE_NAME: tests/e2e
         run: pnpm --filter studio test:e2e
       - name: upload output
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e
           path: tests/e2e/output/
           retention-days: 7
+      - name: upload junit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: junit-e2e
+          path: tests/e2e/output/junit.xml
+          retention-days: 7
+          if-no-files-found: ignore
+
+  trace:
+    # The trace of requirements and acceptance criteria to their tests, from the JUnit results of
+    # the jobs above that ran. A report: it lists the gaps of the waves up to the one named below
+    # (raise it when a wave closes) and never blocks; a gate runs `tools/trace.py --gate Wn`.
+    name: trace
+    needs: [changes, python, studio, e2e]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - name: download junit
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: junit-*
+          path: junit
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: tools tests
+        run: uvx --python 3.12 pytest tools/tests -p no:cacheprovider --junitxml=junit/tools/pytest.xml -o junit_suite_name=tools
+      - name: trace report
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tools/trace.py --report W0 --results junit --out trace
+          cat trace/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: upload trace
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: trace
+          path: trace/
+          retention-days: 30

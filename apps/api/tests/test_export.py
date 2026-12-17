@@ -1,6 +1,8 @@
 """Export (ADR 0016): formats, content types, scope and roles, tenant isolation, limits,
 streaming, the Word document, and the OWL round trip through ontology import."""
 
+# proves: US-025/C1 [part, file]
+
 from __future__ import annotations
 
 import io

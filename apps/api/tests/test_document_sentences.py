@@ -1,6 +1,8 @@
 """Document sentences keep every word: headings, list items and table rows end at their line
 break, wrapped lines join, and a long sentence is cut at a clause boundary, never dropped."""
 
+# proves: US-010/C1 [file]
+
 from __future__ import annotations
 
 import re

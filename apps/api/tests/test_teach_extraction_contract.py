@@ -42,6 +42,7 @@ def contract() -> jsonschema.Draft202012Validator:
     return jsonschema.Draft202012Validator(json.loads(CONTRACT.read_text(encoding="utf-8")))
 
 
+# proves: US-147/C1 NFR-PRT-03 [part]
 @pytest.mark.parametrize("name", VALID)
 def test_recorded_answers_follow_the_contract_and_the_provider_format(name: str) -> None:
     answer = json.loads(recorded(name))

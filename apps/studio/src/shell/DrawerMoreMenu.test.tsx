@@ -48,6 +48,7 @@ describe('drawer More actions menu', () => {
     vi.useRealTimers();
   });
 
+  // proves: US-020/C5 [part]
   it('is the only button of the action row, closed', () => {
     const { plant } = model();
     store.ui.drawerNode = plant;
@@ -64,6 +65,7 @@ describe('drawer More actions menu', () => {
     expect(menu()).toBeNull();
   });
 
+  // proves: US-020/C5 [part]
   it('opens with every action in three groups, an icon per item, the focus on the first; Escape closes and gives the focus back', () => {
     const { plant } = model();
     store.ui.drawerNode = plant;

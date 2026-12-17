@@ -3,8 +3,9 @@ name: nightly
 # Everything, on main, once a night (test plan section 7). A red nightly blocks the next day's
 # merges until it is green.
 #   ci            → every job of ci.yml: all Python packages, the API image, the Studio, the full
-#                   end-to-end suite, all screenshot shards, the kit check, the secret scan of the
-#                   whole tree, actionlint and bandit
+#                   end-to-end suite, all screenshot shards, the trace report, the kit check,
+#                   actionlint and bandit
+#   secrets       → every commit of main since the last successful nightly (gitleaks)
 #   dependencies  → every known vulnerability in every lockfile of main (osv-scanner)
 #   suites        → the suites that arrive wave by wave: proofs, evals, authorization, resilience.
 #                   A suite is a folder tests/<suite>/ with an entry script run.sh; the job runs
@@ -72,6 +73,48 @@ jobs:
     with:
       screens: true
 
+  secrets:
+    # The commits of main since the last successful nightly, each one, with main's own gitleaks
+    # configuration. Without an earlier nightly, the commits since SECRET_SCAN_BASELINE: the whole
+    # history up to that commit was scanned with gitleaks 8.30.1 and its default rules on
+    # 2026-12-17, and its findings were all test fixtures (a made-up password and unsigned tokens
+    # in the tests of apps/api and apps/studio).
+    needs: guard
+    if: needs.guard.outputs.run == 'true'
+    name: secret scan since the last nightly (gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+      SECRET_SCAN_BASELINE: 9e66370a48e442555568826e6b8c35f08fe00e49
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: gitleaks on the new commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          last=$(gh api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // empty' 2>/dev/null || true)
+          from="$SECRET_SCAN_BASELINE"
+          if [ -n "$last" ] && git merge-base --is-ancestor "$last" HEAD 2>/dev/null; then from="$last"; fi
+          git merge-base --is-ancestor "$from" HEAD || { echo "::error::$from is not an ancestor of $GITHUB_SHA"; exit 1; }
+          if [ "$(git rev-parse "$from")" = "$(git rev-parse HEAD)" ]; then
+            echo "No commit since $from." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tgz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          echo "Secret scan of $(git rev-list --count "$from..HEAD") commits, $from..$GITHUB_SHA." | tee -a "$GITHUB_STEP_SUMMARY"
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts="$from..HEAD" .
+
   dependencies:
     # Every known vulnerability of main, with its fix version when there is one. It fails while
     # any is open: each one is a defect for the owner of the package that brings it.
@@ -84,7 +127,7 @@ jobs:
       OSV_SCANNER_VERSION: v2.7.1
       OSV_SCANNER_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
       - name: osv-scanner on every lockfile
         run: |
@@ -110,7 +153,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
       - name: run the suites that exist
         env:
