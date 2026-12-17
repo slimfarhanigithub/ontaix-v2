@@ -213,7 +213,7 @@ and business users open what was published to them. The rail holds eight areas:
 |---|---|---|
 | Home | — | Everyone |
 | Inbox | — | Everyone |
-| Workspaces | The workspaces; in a workspace, its folders and items; in an item, its sections | Builders, Owners, Administrators |
+| Workspaces | The workspaces, also inside a workspace, whose folders and items are in its table and its breadcrumb; in an item, its sections | Builders, Owners, Administrators |
 | Catalog | Items · Domain products · Concepts · Relationships · Rules · Metrics · Bindings; under Maps: Lineage · Connection map | Builders and above |
 | Apps | The apps published to the person; in an app, its sections | Everyone |
 | Monitor | Agents · Actions · Approvals · Quality · Cost | Builders and above |
@@ -375,8 +375,11 @@ one section. Everything else stays in the inspector.
   list of its page and, if the person chose it, to one daily summary by email.
 - **Evidence block**: wherever a person decides, the evidence sits directly above the approval
   buttons: the sentence with its speaker and minute, the counts, the query (folded), the tests.
-- **Proposal card**: type and origin; what changes, in one line; evidence; Approve (gold) and
-  Reject; "needs a Governor" when it applies. The same card in every area.
+- **Proposal card**: type and origin; what changes: the element's name and its drafted content
+  in full (a definition, an action, a type and a column, a table and a key), under "Drafted by
+  AI" when a model drafted it, so that the click that approves sees what it approves (D-111);
+  evidence; Approve (gold) and Reject, the other actions in the card's ⋯ menu; "needs a
+  Governor" when it applies. The same card in every area.
 - **Author and owner at once** (D-088): when the author is an Owner of what the change touches and the
   four-eyes policy does not ask for another person, the main action of the page is the approval
   itself — Approve, or Certify for a metric — and not Propose. One line under the button says why,
@@ -556,8 +559,8 @@ built in that wave and are absent from the product before it (no placeholders).
   property, then Step, State, Value, Records) · Rules · Metrics · Used by (process, agent, action;
   "Show on model" on a process) · History · Evidence. A person can fold a section, and the panel
   remembers it. The panel scrolls; the name and the status stay at its top, with one ⋯ menu that
-  holds every action on the concept, in the order of v1: Grow a concept from it · Lineage ·
-  Expand… · Rename… · Move to a domain product… · Delete. There is no row of buttons at the bottom.
+  holds every action on the concept, in the order of v1: Grow concept · Lineage ·
+  Expand… · Rename… · Move to domain product… · Delete. There is no row of buttons at the bottom.
 - The sections that hold elements — Properties, Relationships, States, Rules, Metrics — have a "+"
   in their header; the form opens in place (a property: Name, Type, Column), and a click on a row
   opens the same form on it. Every form ends with Propose. A rename or a delete first shows its
@@ -576,8 +579,8 @@ built in that wave and are absent from the product before it (no placeholders).
   status, their concepts, their roles and their triggers, and Hide. Pressing Process on the switch
   opens the process view (section 8.2) with the same process, the same selection and the same
   inspector; Hide, or Show › None, returns to the plain model.
-- Dropping one concept on another opens the relationship box at that concept; "Grow a concept from
-  it" opens the new-concept box. Both are the small boxes of v1.
+- Dropping one concept on another opens the relationship box at that concept; "Grow concept" opens
+  the new-concept box. Both are the small boxes of v1.
 - The History section of a concept, and of a domain product, lists its versions; any two can be
   compared side by side (FR-MOD-10).
 - With several concepts selected (Shift or Ctrl and a click), the toolbar shows their number with
@@ -1267,7 +1270,7 @@ here that says so.
 | Import button and key I; the type of a file is detected | Import in the page header of Model. An ontology file opens Import (B-08). A document goes to the knowledge item connected to the ontology from wave 2; until then it is read as in v1. |
 | Export dialog: format and scope | Export in the page header of Model; the same dialog. |
 | Drawer of a cell | Inspector › Details. |
-| More actions of the drawer: Grow a concept from it, Lineage, Expand…, Rename…, Move to domain…, Delete | The ⋯ menu in the header of Details, in the same order. |
+| More actions of the drawer: Grow a concept from it, Lineage, Expand…, Rename…, Move to domain…, Delete | The ⋯ menu in the header of Details, in the same order, worded as section 10 asks: Grow concept, Lineage, Expand…, Rename…, Move to domain product…, Delete. |
 | New-concept box and relationship box on the canvas | Unchanged: small boxes anchored to the concept, closed with × or Escape. |
 | Changes panel: Approve, Reject, Approve branch, Edit a draft, Approve all, Reject all | Inspector › Changes; the same actions and the same confirmations. |
 | Selection bar: Delete selected, Clear selection | In the canvas toolbar while several concepts are selected. |
