@@ -67,6 +67,7 @@ async function companyNames(page: Page): Promise<string[]> {
   return scene.companies.map((c) => c.name).sort();
 }
 
+// proves: US-007/C1
 test('a member signs in and sees only their own organization', async ({ browser }) => {
   expect(SUPER_ADMIN_EMAIL, 'the global setup creates the super admin').not.toBe('');
 

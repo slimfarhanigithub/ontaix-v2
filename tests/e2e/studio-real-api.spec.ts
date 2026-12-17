@@ -47,6 +47,7 @@ async function openStudio(page: Page, user: string): Promise<void> {
   expect(await page.evaluate(() => document.documentElement.dataset.ontaixReady)).toBe('ready');
 }
 
+// proves: US-025/C7 [part]
 test('Studio shows Northwind and Aurora from the real API, a taught concept and a drawn relation are approved', async ({ browser, request }) => {
   const scene = await (await request.get('/api/v1/scene', { headers: { 'X-Ontaix-User': GOVERNOR } })).json();
   const companies = scene.companies as ApiCompany[];
