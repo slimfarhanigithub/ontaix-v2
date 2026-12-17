@@ -13,7 +13,10 @@ import hashlib
 import json
 import os
 import re
+import threading
+import time
 import uuid
+from collections.abc import Iterator
 from datetime import date
 from functools import cache
 from pathlib import Path
@@ -490,48 +493,166 @@ def test_target_schema_policies_are_the_tenant_policy() -> None:
         assert mine == {("tenant_isolation", tenant), ("platform_access", platform)}, table
 
 
-def test_target_schema_loads_and_enforces_its_rules(database_url: str) -> None:
-    """US-147, FR-MOD-04, FR-DAT-21: the target data model loads on the baseline with `company`
-    renamed, the four-eyes rule of release approvals refuses the same person and the author, and
-    candidate evidence refuses free text."""
+@pytest.fixture(scope="module")
+def target_database(database_url: str) -> Iterator[str]:
+    """A scratch database holding the baseline, the rename of `company` and the target model."""
     name = f"contracts_target_{uuid.uuid4().hex[:12]}"
     with psycopg.connect(database_url, autocommit=True) as admin:
         admin.execute(f'CREATE DATABASE "{name}"')
+    conninfo = psycopg.conninfo.make_conninfo(database_url, dbname=name)
     try:
-        with psycopg.connect(psycopg.conninfo.make_conninfo(database_url, dbname=name)) as db:
+        with psycopg.connect(conninfo) as db:
             db.execute(_baseline_ddl())
             db.execute("ALTER TABLE ontaix.company RENAME TO ontology")
             db.execute((CONTRACTS / "schema-target.sql").read_text(encoding="utf-8"))
-            author, owner, governor = (uuid.uuid4() for _ in range(3))
-            cases = [
-                ("all", author, author, None, "own_release"),
-                ("all", author, owner, owner, "same_approver"),
-                ("all", author, owner, governor, None),
-                ("sensitive", author, author, None, None),
-                ("sensitive", author, owner, owner, "same_approver"),
-                ("off", author, owner, owner, None),
-            ]
-            for policy, created_by, approver, other, refusal in cases:
-                found = db.execute(
-                    "SELECT ontaix.release_approval_refusal(%s, %s, %s, %s)",
-                    (policy, created_by, approver, other),
-                ).fetchone()[0]
-                assert found == refusal, (policy, approver == created_by, approver == other)
-            structured = json.dumps(
-                [{"kind": "fill_rate", "measure": {"unit": "ratio", "value": 0.9}}]
-            )
-            with_text = json.dumps([{"kind": "fill_rate", "detail": "ACME Ltd"}])
-            check = "SELECT ontaix.evidence_is_structured(%s::jsonb)"
-            triggers = db.execute(
-                "SELECT count(*) FROM pg_trigger WHERE tgname = 'release_approval_four_eyes'"
-            ).fetchone()[0]
-
-            assert db.execute(check, (structured,)).fetchone()[0] is True
-            assert db.execute(check, (with_text,)).fetchone()[0] is False
-            assert triggers == 1
+        yield conninfo
     finally:
         with psycopg.connect(database_url, autocommit=True) as admin:
             admin.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+
+
+def test_target_schema_loads_and_enforces_its_rules(target_database: str) -> None:
+    """US-147, FR-MOD-04, FR-DAT-21: the target data model loads on the baseline with `company`
+    renamed, the four-eyes rule of release approvals refuses the same person and the author, and
+    candidate evidence refuses free text."""
+    author, owner, governor = (uuid.uuid4() for _ in range(3))
+    cases = [
+        ("all", author, author, None, "own_release"),
+        ("all", author, owner, owner, "same_approver"),
+        ("all", author, owner, governor, None),
+        ("sensitive", author, author, None, None),
+        ("sensitive", author, owner, owner, "same_approver"),
+        ("off", author, owner, owner, None),
+    ]
+    structured = json.dumps([{"kind": "fill_rate", "measure": {"unit": "ratio", "value": 0.9}}])
+    with_text = json.dumps([{"kind": "fill_rate", "detail": "ACME Ltd"}])
+    check = "SELECT ontaix.evidence_is_structured(%s::jsonb)"
+    with psycopg.connect(target_database) as db:
+        for policy, created_by, approver, other, refusal in cases:
+            found = db.execute(
+                "SELECT ontaix.release_approval_refusal(%s, %s, %s, %s)",
+                (policy, created_by, approver, other),
+            ).fetchone()[0]
+            assert found == refusal, (policy, approver == created_by, approver == other)
+        triggers = db.execute(
+            "SELECT count(*) FROM pg_trigger WHERE tgname = 'release_approval_four_eyes'"
+        ).fetchone()[0]
+
+        assert db.execute(check, (structured,)).fetchone()[0] is True
+        assert db.execute(check, (with_text,)).fetchone()[0] is False
+        assert triggers == 1
+
+
+def test_one_person_cannot_give_both_release_approvals_in_parallel(target_database: str) -> None:
+    """US-147, FR-MOD-04, FR-REL-05: when one person sends the Owner and the Governor approval of
+    a release at the same moment, the second waits for the first and is refused with
+    `same_approver`; exactly one approval is stored."""
+    tenant_id, release_id, user_id = _release_with_one_approver(target_database)
+    insert = (
+        "INSERT INTO ontaix.release_approval (tenant_id, release_id, role, user_id)"
+        " VALUES (%s, %s, %s, %s)"
+    )
+    with psycopg.connect(target_database) as first, psycopg.connect(target_database) as second:
+        first.execute(insert, (tenant_id, release_id, "owner", user_id))
+        waiting_pid = second.info.backend_pid
+        outcome: dict[str, BaseException | None] = {}
+
+        def give_the_second_approval() -> None:
+            try:
+                second.execute(insert, (tenant_id, release_id, "governor", user_id))
+                second.commit()
+                outcome["error"] = None
+            except psycopg.Error as error:
+                second.rollback()
+                outcome["error"] = error
+
+        thread = threading.Thread(target=give_the_second_approval)
+        thread.start()
+        waited = _waits_for_a_lock(target_database, waiting_pid)
+        first.commit()
+        thread.join(timeout=30)
+
+    with psycopg.connect(target_database) as db:
+        stored = db.execute(
+            "SELECT role FROM ontaix.release_approval WHERE release_id = %s", (release_id,)
+        ).fetchall()
+
+    assert waited, "the second approval did not wait for the first"
+    assert isinstance(outcome.get("error"), psycopg.errors.CheckViolation)
+    assert "same_approver" in str(outcome["error"])
+    assert stored == [("owner",)]
+
+
+def _release_with_one_approver(conninfo: str) -> tuple[uuid.UUID, uuid.UUID, uuid.UUID]:
+    """An organization with one person, one workspace, one ontology, one domain product and one
+    release in Test sent by someone else, under the default four-eyes policy."""
+    tenant_id, author_id, user_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    admins, builders, ontology_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    workspace_id, domain_product_id, release_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    slug = f"t-{tenant_id.hex[:12]}"
+    with psycopg.connect(conninfo) as db:
+        db.execute(
+            "INSERT INTO ontaix.tenant (id, slug, name) VALUES (%s, %s, %s)",
+            (tenant_id, slug, "Test organization"),
+        )
+        db.execute(
+            "INSERT INTO ontaix.tenant_domain (tenant_id, key, name, default_color, position)"
+            " VALUES (%s, 'supply', 'Supply', '#0e7490', 0)",
+            (tenant_id,),
+        )
+        for person in (author_id, user_id):
+            db.execute(
+                "INSERT INTO ontaix.app_user (id, tenant_id, issuer, subject, email, name)"
+                " VALUES (%s, %s, 'local', %s, %s, 'Person')",
+                (person, tenant_id, str(person), f"{person.hex}@example.test"),
+            )
+        for group in (admins, builders):
+            db.execute(
+                "INSERT INTO ontaix.user_group (id, tenant_id, name) VALUES (%s, %s, %s)",
+                (group, tenant_id, f"group {group.hex[:6]}"),
+            )
+        db.execute(
+            "INSERT INTO ontaix.workspace"
+            " (id, tenant_id, name, administrators_group_id, builders_group_id, created_by)"
+            " VALUES (%s, %s, 'Operations', %s, %s, %s)",
+            (workspace_id, tenant_id, admins, builders, author_id),
+        )
+        db.execute(
+            "INSERT INTO ontaix.item"
+            " (id, tenant_id, workspace_id, type, name, status, created_by, updated_by)"
+            " VALUES (%s, %s, %s, 'ontology', 'Operations', 'draft', %s, %s)",
+            (ontology_id, tenant_id, workspace_id, author_id, author_id),
+        )
+        db.execute(
+            "INSERT INTO ontaix.ontology (id, tenant_id, key, name, position)"
+            " VALUES (%s, %s, 'operations', 'Operations', 0)",
+            (ontology_id, tenant_id),
+        )
+        db.execute(
+            "INSERT INTO ontaix.domain_product (id, tenant_id, company_id, template_key)"
+            " VALUES (%s, %s, %s, 'supply')",
+            (domain_product_id, tenant_id, ontology_id),
+        )
+        db.execute(
+            "INSERT INTO ontaix.release (id, tenant_id, ontology_id, domain_product_id, number,"
+            " draft_version, snapshot_hash, notes, created_by)"
+            " VALUES (%s, %s, %s, %s, 1, 1, %s, '{}'::jsonb, %s)",
+            (release_id, tenant_id, ontology_id, domain_product_id, bytes(32), author_id),
+        )
+    return tenant_id, release_id, user_id
+
+
+def _waits_for_a_lock(conninfo: str, pid: int) -> bool:
+    """True once the backend `pid` waits for a lock, within ten seconds."""
+    with psycopg.connect(conninfo, autocommit=True) as watcher:
+        for _ in range(100):
+            row = watcher.execute(
+                "SELECT wait_event_type FROM pg_stat_activity WHERE pid = %s", (pid,)
+            ).fetchone()
+            if row and row[0] == "Lock":
+                return True
+            time.sleep(0.1)
+    return False
 
 
 def _baseline_ddl() -> str:

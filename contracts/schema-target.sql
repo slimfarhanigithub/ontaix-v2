@@ -1049,8 +1049,10 @@ CREATE FUNCTION release_approval_four_eyes() RETURNS trigger
     other uuid;
     refusal text;
   BEGIN
+    -- Lock the release first, so that the approvals of one release are given one after the
+    -- other and each sees the approval committed before it.
+    SELECT r.created_by INTO author FROM ontaix.release r WHERE r.id = NEW.release_id FOR UPDATE;
     SELECT p.four_eyes INTO policy FROM ontaix.organization_policy p WHERE p.tenant_id = NEW.tenant_id;
-    SELECT r.created_by INTO author FROM ontaix.release r WHERE r.id = NEW.release_id;
     SELECT a.user_id INTO other FROM ontaix.release_approval a WHERE a.release_id = NEW.release_id AND a.role <> NEW.role;
     refusal := ontaix.release_approval_refusal(coalesce(policy, 'sensitive'), author, NEW.user_id, other);
     IF refusal IS NOT NULL THEN

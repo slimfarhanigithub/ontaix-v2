@@ -8378,7 +8378,7 @@ paths:
     post:
       tags: [Single sign-on]
       summary: Check the DNS proof of an email domain
-      description: Reads the DNS TXT records of the domain; the domain becomes `verified` when one holds its token. `422 domain_not_verified` otherwise. A domain is verified for one provider only across the deployment.
+      description: 'Reads the DNS TXT records of the domain; the domain becomes `verified` when one holds its token. `422 domain_not_verified` otherwise. A domain is verified for one provider only across the deployment. Needs a fresh second step: a code given in the last 5 minutes (`POST /v2/auth/two-step`) or, for a person who signs in with single sign-on, a sign-in at the provider in the last 5 minutes; otherwise `403 step_up_required`.'
       operationId: verifyEmailDomain
       x-ontaix-permission: identity.manage
       x-wave: W1
