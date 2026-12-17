@@ -7,6 +7,7 @@
  */
 import { useAuth } from '../auth/authStore';
 import { useT } from '../i18n/i18n';
+import { PRODUCT_NAME } from '../product';
 import { refStyle, useStore } from './dom';
 
 export function Header() {
@@ -21,7 +22,7 @@ export function Header() {
       <header>
         <div>
           <div className="wordmark">
-            <i></i>Ontology Builder <small>{t('shell.header.tagline')}</small>
+            <i></i>{PRODUCT_NAME} <small>{t('shell.header.tagline')}</small>
           </div>
           <div className={`status${listening || support ? ' on' : ''}`} id="status">
             <i></i>

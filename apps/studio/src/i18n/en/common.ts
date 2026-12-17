@@ -1,3 +1,5 @@
+import { PRODUCT_NAME } from '../../product';
+
 /** English source strings shared across areas: button words, toast leads and the account menu. */
 export const common = {
   'common.cancel': 'Cancel',
@@ -18,6 +20,6 @@ export const common = {
   'common.lead.rejected': 'Rejected',
   'common.lead.proposed': 'Proposed',
   'common.lead.notAllowed': 'Not allowed',
-  'common.pageTitle': 'Ontology Builder — the living ontology',
+  'common.pageTitle': `${PRODUCT_NAME} — the living ontology`,
   'common.language': 'Language',
 };

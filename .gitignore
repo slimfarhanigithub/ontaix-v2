@@ -15,12 +15,15 @@ override.tf
 *.pem
 *.pfx
 kubeconfig*
+# Identifiers written by infra/scripts/bootstrap-azure.sh for bootstrap-github.sh.
+infra/scripts/ontaix-ci.env
 # The owner's confidential bake-off documents and ontologies never leave the machine.
 apps/api/tests/private/
 
 # Node / Python
 node_modules/
 dist/
+dist-showcase/
 *.tsbuildinfo
 __pycache__/
 .venv/

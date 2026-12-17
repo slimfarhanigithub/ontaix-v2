@@ -1,8 +1,9 @@
+import { PRODUCT_NAME } from '../../product';
 import type { platform as source } from '../en/platform';
 import type { Translation } from '../translation';
 
 export const platform: Translation<typeof source> = {
-  'platform.title': 'Ontology Builder Plattform',
+  'platform.title': `${PRODUCT_NAME} Plattform`,
   'platform.nav.group': 'Plattform',
   'platform.nav.organizations': 'Organisationen',
   'platform.nav.audit': 'Audit-Protokoll der Plattform',
@@ -68,7 +69,7 @@ export const platform: Translation<typeof source> = {
   'platform.user.groups': 'Gruppen',
   'platform.user.addTitle': 'Benutzer hinzufügen',
   'platform.user.add': 'Benutzer hinzufügen',
-  'platform.user.addNote': 'Bei der ersten Anmeldung muss ein neues Passwort gewählt werden. Übergeben Sie dieses Passwort selbst; Ontology Builder zeigt es nie wieder an.',
+  'platform.user.addNote': `Bei der ersten Anmeldung muss ein neues Passwort gewählt werden. Übergeben Sie dieses Passwort selbst; ${PRODUCT_NAME} zeigt es nie wieder an.`,
   'platform.user.emailTaken': 'Ein Konto mit dieser E-Mail-Adresse besteht bereits. Verwenden Sie Bestehendes Konto hinzufügen, um es dieser Organisation hinzuzufügen.',
   'platform.user.name': 'Name',
   'platform.user.email': 'E-Mail',

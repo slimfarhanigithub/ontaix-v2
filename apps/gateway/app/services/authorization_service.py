@@ -1,0 +1,224 @@
+"""The authorization server: two grants for pre-registered clients, no dynamic registration."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import logging
+import secrets
+import time
+from dataclasses import dataclass
+from typing import Any
+from urllib.parse import urlencode
+
+from app.models.auth.registered_client import RegisteredClient
+from app.repositories.authorization_code_repository import (
+    AuthorizationCodeRepository,
+    PendingCode,
+)
+from app.repositories.client_repository import ClientRepository
+from app.repositories.refresh_token_repository import (
+    RefreshTokenRepository,
+    StoredRefreshToken,
+)
+from app.repositories.unregistered_caller_repository import UnregisteredCallerRepository
+from app.services.token_service import TokenService
+from app.utilities.resource_url import canonical_resource
+
+logger = logging.getLogger(__name__)
+
+_PKCE_VERIFIER_MIN = 43
+_PKCE_VERIFIER_MAX = 128
+
+
+class OAuthError(Exception):
+    """A refusal of the token or authorization endpoint, with its RFC 6749 error code."""
+
+    def __init__(self, error: str, description: str, *, status_code: int = 400) -> None:
+        super().__init__(description)
+        self.error = error
+        self.description = description
+        self.status_code = status_code
+
+
+@dataclass(frozen=True)
+class ClientCredentials:
+    """The client identifier and secret a token request presented, by whichever method."""
+
+    client_id: str
+    client_secret: str | None
+
+
+class AuthorizationService:
+    """Client credentials, and authorization code with PKCE and refresh tokens (D-174)."""
+
+    def __init__(
+        self,
+        *,
+        clients: ClientRepository,
+        codes: AuthorizationCodeRepository,
+        refresh_tokens: RefreshTokenRepository,
+        unregistered_callers: UnregisteredCallerRepository,
+        tokens: TokenService,
+        code_ttl_seconds: int,
+        refresh_ttl_seconds: int,
+    ) -> None:
+        self._clients = clients
+        self._codes = codes
+        self._refresh_tokens = refresh_tokens
+        self._unregistered_callers = unregistered_callers
+        self._tokens = tokens
+        self._code_ttl_seconds = code_ttl_seconds
+        self._refresh_ttl_seconds = refresh_ttl_seconds
+
+    def authorize(self, params: dict[str, str]) -> str:
+        """Check an authorization request and return the address to redirect to, with a code.
+
+        An unknown client or a redirect address that is not registered raises `OAuthError`
+        without a redirect, so a code never travels to an address nobody registered.
+        """
+        client = self._registered(params.get("client_id", ""), "authorize")
+        if client.grant != "authorization_code":
+            raise OAuthError("unauthorized_client", "The client is not registered for this grant.")
+        redirect_uri = params.get("redirect_uri", "")
+        if redirect_uri not in client.redirect_uris:
+            raise OAuthError("invalid_request", "The redirect address is not registered.")
+        state = params.get("state")
+        if params.get("response_type") != "code":
+            return _with_query(redirect_uri, error="unsupported_response_type", state=state)
+        challenge = params.get("code_challenge", "")
+        if params.get("code_challenge_method") != "S256" or not challenge:
+            return _with_query(
+                redirect_uri,
+                error="invalid_request",
+                error_description="PKCE with S256 is required.",
+                state=state,
+            )
+        resource = params.get("resource") or self._tokens.gateway_resource
+        if canonical_resource(resource) != self._tokens.gateway_resource:
+            return _with_query(redirect_uri, error="invalid_target", state=state)
+        code = secrets.token_urlsafe(32)
+        self._codes.add(
+            code,
+            PendingCode(
+                client_id=client.client_id,
+                redirect_uri=redirect_uri,
+                code_challenge=challenge,
+                resource=self._tokens.gateway_resource,
+                scopes=tuple(params.get("scope", "").split()),
+                expires_at=time.time() + self._code_ttl_seconds,
+            ),
+        )
+        return _with_query(redirect_uri, code=code, state=state, iss=self._tokens.issuer)
+
+    def token(self, form: dict[str, str], credentials: ClientCredentials | None) -> dict[str, Any]:
+        """Answer a token request with an access token, or raise `OAuthError`."""
+        if credentials is None:
+            raise OAuthError(
+                "invalid_client", "Client authentication is required.", status_code=401
+            )
+        client = self._registered(credentials.client_id, "token")
+        grant_type = form.get("grant_type")
+        if grant_type == "client_credentials":
+            return self._client_credentials(client, credentials, form)
+        if grant_type == "authorization_code":
+            return self._authorization_code(client, credentials, form)
+        if grant_type == "refresh_token":
+            return self._refresh(client, credentials, form)
+        raise OAuthError("unsupported_grant_type", "The grant type is not supported.")
+
+    def _client_credentials(
+        self, client: RegisteredClient, credentials: ClientCredentials, form: dict[str, str]
+    ) -> dict[str, Any]:
+        if client.grant != "client_credentials":
+            raise OAuthError("unauthorized_client", "The client is not registered for this grant.")
+        self._authenticate(client, credentials)
+        self._check_resource(form.get("resource"))
+        scopes = tuple(form.get("scope", "").split())
+        return self._token_response(client, scopes, with_refresh=False)
+
+    def _authorization_code(
+        self, client: RegisteredClient, credentials: ClientCredentials, form: dict[str, str]
+    ) -> dict[str, Any]:
+        if client.grant != "authorization_code":
+            raise OAuthError("unauthorized_client", "The client is not registered for this grant.")
+        if client.secret_sha256 is not None:
+            self._authenticate(client, credentials)
+        pending = self._codes.take(form.get("code", ""))
+        if pending is None or pending.client_id != client.client_id:
+            raise OAuthError("invalid_grant", "The code is unknown, used or expired.")
+        if form.get("redirect_uri") != pending.redirect_uri:
+            raise OAuthError("invalid_grant", "The redirect address does not match.")
+        if not _pkce_matches(form.get("code_verifier", ""), pending.code_challenge):
+            raise OAuthError("invalid_grant", "The code verifier does not match.")
+        self._check_resource(form.get("resource"))
+        return self._token_response(client, pending.scopes, with_refresh=True)
+
+    def _refresh(
+        self, client: RegisteredClient, credentials: ClientCredentials, form: dict[str, str]
+    ) -> dict[str, Any]:
+        if client.secret_sha256 is not None:
+            self._authenticate(client, credentials)
+        stored = self._refresh_tokens.take(form.get("refresh_token", ""))
+        if stored is None or stored.client_id != client.client_id:
+            raise OAuthError("invalid_grant", "The refresh token is unknown, used or expired.")
+        self._check_resource(form.get("resource"))
+        return self._token_response(client, stored.scopes, with_refresh=True)
+
+    def _registered(self, client_id: str, endpoint: str) -> RegisteredClient:
+        client = self._clients.get(client_id)
+        if client is None:
+            self._unregistered_callers.add(client_id, endpoint)
+            raise OAuthError("invalid_client", "The client is not registered.", status_code=401)
+        return client
+
+    def _authenticate(self, client: RegisteredClient, credentials: ClientCredentials) -> None:
+        secret = credentials.client_secret
+        if secret is None or not self._clients.secret_matches(client, secret):
+            raise OAuthError("invalid_client", "Client authentication failed.", status_code=401)
+
+    def _check_resource(self, resource: str | None) -> None:
+        if resource and canonical_resource(resource) != self._tokens.gateway_resource:
+            raise OAuthError("invalid_target", "Tokens are issued for the gateway only.")
+
+    def _token_response(
+        self, client: RegisteredClient, scopes: tuple[str, ...], *, with_refresh: bool
+    ) -> dict[str, Any]:
+        access_token, expires_in = self._tokens.issue_access_token(
+            client, audience=self._tokens.gateway_resource, scopes=scopes
+        )
+        body: dict[str, Any] = {
+            "access_token": access_token,
+            "token_type": "Bearer",
+            "expires_in": expires_in,
+        }
+        if scopes:
+            body["scope"] = " ".join(scopes)
+        if with_refresh:
+            refresh_token = secrets.token_urlsafe(32)
+            self._refresh_tokens.add(
+                refresh_token,
+                StoredRefreshToken(
+                    client_id=client.client_id,
+                    resource=self._tokens.gateway_resource,
+                    scopes=scopes,
+                    expires_at=time.time() + self._refresh_ttl_seconds,
+                ),
+            )
+            body["refresh_token"] = refresh_token
+        return body
+
+
+def _pkce_matches(verifier: str, challenge: str) -> bool:
+    if not _PKCE_VERIFIER_MIN <= len(verifier) <= _PKCE_VERIFIER_MAX:
+        return False
+    digest = hashlib.sha256(verifier.encode("ascii", errors="replace")).digest()
+    computed = base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+    return hmac.compare_digest(computed, challenge)
+
+
+def _with_query(base: str, **params: str | None) -> str:
+    query = urlencode({key: value for key, value in params.items() if value is not None})
+    separator = "&" if "?" in base else "?"
+    return f"{base}{separator}{query}"

@@ -39,6 +39,7 @@ async def detect(
     )
 
 
+# proves: US-010/C4
 @pytest.mark.parametrize(
     ("name", "fmt", "media_type"),
     [
@@ -64,6 +65,7 @@ async def test_every_ontology_fixture_is_detected_as_its_format(
     assert response.json() == {"kind": "ontology", "format": fmt, "mediaType": media_type}
 
 
+# proves: US-010/C4
 @pytest.mark.parametrize(
     ("name", "data", "media_type"),
     [
@@ -86,6 +88,7 @@ async def test_documents_are_detected_with_their_media_type(
     assert response.json() == {"kind": "document", "format": None, "mediaType": media_type}
 
 
+# proves: US-010/C4
 async def test_a_csv_or_xlsx_is_an_ontology_only_with_a_hierarchy_header(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -98,6 +101,7 @@ async def test_a_csv_or_xlsx_is_an_ontology_only_with_a_hierarchy_header(
     assert hierarchy_xlsx.json() == {"kind": "ontology", "format": "xlsx", "mediaType": XLSX_TYPE}
 
 
+# proves: US-010/C4
 @pytest.mark.parametrize(
     ("name", "data", "kind", "fmt", "media_type"),
     [

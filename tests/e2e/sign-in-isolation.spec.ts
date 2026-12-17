@@ -67,12 +67,13 @@ async function companyNames(page: Page): Promise<string[]> {
   return scene.companies.map((c) => c.name).sort();
 }
 
+// proves: US-007/C1
 test('a member signs in and sees only their own organization', async ({ browser }) => {
   expect(SUPER_ADMIN_EMAIL, 'the global setup creates the super admin').not.toBe('');
 
   const admin = await (await browser.newContext()).newPage();
   await signIn(admin, { email: SUPER_ADMIN_EMAIL, password: SUPER_ADMIN_PASSWORD });
-  await expect(admin.getByText('Ontology Builder platform')).toBeVisible();
+  await expect(admin.getByText('Ontaix platform')).toBeVisible();
 
   const organizations = await call<{ items: { id: string; slug: string }[] }>(admin, 'GET', '/admin/organizations?pageSize=200');
   const demo = organizations.items.find((o) => o.slug === 'demo');

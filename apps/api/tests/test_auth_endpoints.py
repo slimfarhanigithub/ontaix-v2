@@ -1,6 +1,8 @@
 """`/auth`: sign-in, the lockout, sessions (cookie, expiry, rotation, limit), CSRF, sign-out,
 the forced password change and the audit of every attempt."""
 
+# proves: US-007/C1 [file]
+
 from __future__ import annotations
 
 from collections.abc import Callable

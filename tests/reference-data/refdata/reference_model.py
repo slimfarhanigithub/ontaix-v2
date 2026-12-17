@@ -501,13 +501,14 @@ RULES = [
         "severity": "Warning",
         "definition": "The net price of an order line is more than 2% above the price list of its supplier for "
         "the month of the order.",
-        "not_evaluated_when": "No price list entry for the supplier, material and month",
+        "not_evaluated_when": "Price list entry is empty",
+        "detail": "The price list entry is the one of the supplier and the material for the month of the order.",
         "uses": ["purchasing.po_item.net_price", "contracts.price_list.unit_price_eur"],
         "sql": """SELECT CAST(i.po_id AS VARCHAR) || '-' || CAST(i.item_no AS VARCHAR) AS rec_key,
                  strftime(o.crt_ts, '%Y-%m') AS month, o.plant_id AS plant,
                  CASE WHEN p.unit_price_eur IS NULL THEN 'not_evaluated'
                       WHEN i.net_price * 100 > p.unit_price_eur * 102 THEN 'match' ELSE 'no_match' END AS outcome,
-                 CASE WHEN p.unit_price_eur IS NULL THEN 'No price list entry' END AS reason
+                 CASE WHEN p.unit_price_eur IS NULL THEN 'Price list entry is empty' END AS reason
                FROM purchasing.po_item i
                JOIN purchasing.po_header o ON o.po_id = i.po_id
                JOIN masterdata.material m ON m.mat_id = i.mat_id
@@ -536,11 +537,12 @@ RULES = [
         "concept": "Goods receipt line",
         "severity": "Information",
         "definition": "A goods receipt line delivers less than the ordered quantity.",
-        "not_evaluated_when": "never",
+        "not_evaluated_when": "Delivered quantity is empty",
         "uses": ["wms.wareneingang_position.menge_geliefert", "wms.wareneingang_position.menge_bestellt"],
         "sql": """SELECT p.we_pos_id AS rec_key, strftime(w.eingangsdatum, '%Y-%m') AS month, w.werk AS plant,
-                 CASE WHEN p.menge_geliefert < p.menge_bestellt THEN 'match' ELSE 'no_match' END AS outcome,
-                 NULL AS reason
+                 CASE WHEN p.menge_geliefert IS NULL THEN 'not_evaluated'
+                      WHEN p.menge_geliefert < p.menge_bestellt THEN 'match' ELSE 'no_match' END AS outcome,
+                 CASE WHEN p.menge_geliefert IS NULL THEN 'Delivered quantity is empty' END AS reason
                FROM wms.wareneingang_position p JOIN wms.wareneingang w ON w.we_id = p.we_id""",
     },
     {
@@ -578,12 +580,14 @@ RULES = [
         "concept": "Goods receipt line",
         "severity": "Warning",
         "definition": "More than 2% of the delivered quantity of a goods receipt line is rejected.",
-        "not_evaluated_when": "Delivered quantity is zero",
+        "not_evaluated_when": "Delivered quantity is empty",
+        "detail": "A delivered quantity of zero is a value: the line is evaluated, and it matches only when a "
+        "quantity is rejected.",
         "uses": ["wms.wareneingang_position.menge_abgelehnt", "wms.wareneingang_position.menge_geliefert"],
         "sql": """SELECT p.we_pos_id AS rec_key, strftime(w.eingangsdatum, '%Y-%m') AS month, w.werk AS plant,
-                 CASE WHEN p.menge_geliefert = 0 THEN 'not_evaluated'
+                 CASE WHEN p.menge_geliefert IS NULL THEN 'not_evaluated'
                       WHEN p.menge_abgelehnt * 100 > p.menge_geliefert * 2 THEN 'match' ELSE 'no_match' END AS outcome,
-                 CASE WHEN p.menge_geliefert = 0 THEN 'Delivered quantity is zero' END AS reason
+                 CASE WHEN p.menge_geliefert IS NULL THEN 'Delivered quantity is empty' END AS reason
                FROM wms.wareneingang_position p JOIN wms.wareneingang w ON w.we_id = p.we_id""",
     },
     {
@@ -608,13 +612,15 @@ RULES = [
         "concept": "Invoice",
         "severity": "Warning",
         "definition": "The net amount of an invoice is more than 2% above the net value of its purchase order.",
-        "not_evaluated_when": "The invoice names no purchase order, or one that does not exist",
+        "not_evaluated_when": "Purchase order is empty",
+        "detail": "Purchase order is the related record of the relationship Invoice bills Purchase order. It is "
+        "empty when the invoice names no purchase order or names one that erp does not hold. The rule crosses two "
+        "data sources: the invoice is in fin, the purchase order in erp.",
         "uses": ["fin.dbo.invoice.amount_net", "fin.dbo.invoice.purchase_order_number", "purchasing.po_header.net_val"],
         "sql": """SELECT i.invoice_id AS rec_key, strftime(i.invoice_date, '%Y-%m') AS month, c.plant_code AS plant,
                  CASE WHEN o.po_id IS NULL THEN 'not_evaluated'
                       WHEN i.amount_net * 100 > o.net_val * 102 THEN 'match' ELSE 'no_match' END AS outcome,
-                 CASE WHEN i.purchase_order_number IS NULL THEN 'No purchase order'
-                      WHEN o.po_id IS NULL THEN 'Purchase order not found' END AS reason
+                 CASE WHEN o.po_id IS NULL THEN 'Purchase order is empty' END AS reason
                FROM dbo.invoice i JOIN dbo.cost_centre c ON c.cost_centre_id = i.cost_centre_id
                LEFT JOIN purchasing.po_header o ON CAST(o.po_id AS VARCHAR) = i.purchase_order_number""",
     },
@@ -703,10 +709,10 @@ METRICS = [
         "kind": "sum",
         "unit": "units",
         "definition": "Quantity delivered on the goods receipts posted in the month.",
-        "excludes": "nothing",
+        "excludes": "Goods receipt lines whose delivered quantity is empty",
         "uses": ["wms.wareneingang_position.menge_geliefert", "wms.wareneingang.eingangsdatum"],
-        "sql": """SELECT strftime(w.eingangsdatum, '%Y-%m') AS month, w.werk AS plant, p.menge_geliefert AS num,
-                 1 AS den, false AS excluded
+        "sql": """SELECT strftime(w.eingangsdatum, '%Y-%m') AS month, w.werk AS plant,
+                 COALESCE(p.menge_geliefert, 0) AS num, 1 AS den, p.menge_geliefert IS NULL AS excluded
                FROM wms.wareneingang_position p JOIN wms.wareneingang w ON w.we_id = p.we_id""",
     },
     {
@@ -717,10 +723,10 @@ METRICS = [
         "unit": "%",
         "definition": "Rejected quantity as a share of the delivered quantity of the goods receipts posted in the "
         "month.",
-        "excludes": "Goods receipt lines with a delivered quantity of zero",
+        "excludes": "Goods receipt lines whose delivered quantity is empty; a delivered quantity of zero is included",
         "uses": ["wms.wareneingang_position.menge_abgelehnt", "wms.wareneingang_position.menge_geliefert"],
         "sql": """SELECT strftime(w.eingangsdatum, '%Y-%m') AS month, w.werk AS plant, p.menge_abgelehnt AS num,
-                 p.menge_geliefert AS den, p.menge_geliefert = 0 AS excluded
+                 COALESCE(p.menge_geliefert, 0) AS den, p.menge_geliefert IS NULL AS excluded
                FROM wms.wareneingang_position p JOIN wms.wareneingang w ON w.we_id = p.we_id""",
     },
     {
@@ -743,10 +749,12 @@ METRICS = [
         "kind": "sum",
         "unit": "EUR",
         "definition": "Net amount of the credit notes dated in the month.",
-        "excludes": "Credit notes whose invoice no longer exists",
+        "excludes": "nothing",
+        "detail": "A credit note whose invoice no longer exists keeps its amount and its date: it counts in the "
+        "month total and is missing only from the breakdown by plant (values.without_plant).",
         "uses": ["fin.dbo.credit_note.amount_net", "fin.dbo.credit_note.credit_note_date"],
         "sql": """SELECT strftime(n.credit_note_date, '%Y-%m') AS month, c.plant_code AS plant, n.amount_net AS num,
-                 1 AS den, i.invoice_id IS NULL AS excluded
+                 1 AS den, false AS excluded
                FROM dbo.credit_note n LEFT JOIN dbo.invoice i ON i.invoice_id = n.invoice_id
                LEFT JOIN dbo.cost_centre c ON c.cost_centre_id = i.cost_centre_id""",
     },
@@ -769,3 +777,104 @@ METRICS = [
                  WHERE b.budget_month <= DATE '2026-11-01') u GROUP BY month, plant""",
     },
 ]
+
+
+# How each rule and metric is written in the grammar of a selection (FR-RUL-01, FR-MET-01, log L-019), the data
+# sources it reads, and whether the grammar expresses it as defined here.
+GRAMMAR = {
+    "R01": (
+        ["erp"],
+        "Inbound delivery: Received date > Promised date of the related Purchase order (property "
+        "against a property of a concept reached by a relationship)",
+        True,
+    ),
+    "R02": (
+        ["erp"],
+        "Purchase order in state Sent; time in state > 2 working days; related Order confirmation does not exist",
+        True,
+    ),
+    "R03": (
+        ["erp"],
+        "Purchase order: Order status in (Created, Approved, Sent, Confirmed); Blocked of the related Supplier = X",
+        True,
+    ),
+    "R04": (["erp"], "Order confirmation: Confirmed delivery date > Promised date of the related Purchase order", True),
+    "R05": (
+        ["erp", "contracts"],
+        "Purchase order line: Net price > Unit price of the Price list entry scaled by "
+        "102%. Gap: the Price list entry is found by supplier, material and the month of the order date; no "
+        "relationship of the model joins on a month derived from a date",
+        False,
+    ),
+    "R06": (
+        ["erp"],
+        "Purchase order: has been Sent; no related approval of level 1 exists. Gap: 'has been Sent' "
+        "reads the state log, not the current state, and approvals (purchasing.po_approval) have no concept in "
+        "the reference model",
+        False,
+    ),
+    "R07": (["wms"], "Goods receipt line: Delivered quantity < Ordered quantity", True),
+    "R08": (["wms"], "Stock level: Quantity < Minimum stock", True),
+    "R09": (["wms"], "Goods receipt: Delivery note is empty", True),
+    "R10": (["wms"], "Goods receipt line: Rejected quantity > Delivered quantity scaled by 2%", True),
+    "R11": (["erp"], "Supplier: Active = Y; Certificate expiry < the as-of date", True),
+    "R12": (
+        ["fin", "erp"],
+        "Invoice: Net amount > Net value of the related Purchase order (Invoice bills Purchase "
+        "order) scaled by 102%; the rule crosses fin and erp",
+        True,
+    ),
+    "M01": (
+        ["erp"],
+        "Share of Inbound delivery with Received date <= Promised date of the related Purchase order; "
+        "filter Received date not empty; grain month of Received date; dimension Plant",
+        True,
+    ),
+    "M02": (
+        ["erp"],
+        "Share of Purchase order with a related Order confirmation. Gap: the time grain is the month of "
+        "the first change to Sent, a time of the state log, not a property",
+        False,
+    ),
+    "M03": (["erp"], "Sum of Net value of Purchase order; grain month of Created on; dimension Plant", True),
+    "M04": (["erp"], "Count of Purchase order; grain month of Created on; dimension Plant", True),
+    "M05": (
+        ["erp"],
+        "Average of the difference in days from Promised date of the related Purchase order to Received "
+        "date of Inbound delivery; filter Received date > Promised date; dimension Plant",
+        True,
+    ),
+    "M06": (
+        ["wms"],
+        "Sum of Delivered quantity of Goods receipt line; grain month of Received on of the related "
+        "Goods receipt; dimension Plant",
+        True,
+    ),
+    "M07": (
+        ["wms"],
+        "Ratio of the sum of Rejected quantity to the sum of Delivered quantity of Goods receipt line; "
+        "grain month of Received on of the related Goods receipt; dimension Plant",
+        True,
+    ),
+    "M08": (
+        ["fin"],
+        "Sum of Net amount of Invoice; grain month of Invoice date; dimension Plant of the related Cost centre",
+        True,
+    ),
+    "M09": (
+        ["fin"],
+        "Sum of Net amount of Credit note; grain month of Date; dimension Plant of the Cost centre of the "
+        "related Invoice",
+        True,
+    ),
+    "M10": (
+        ["fin"],
+        "Ratio of the sum of Net amount of Invoice to the sum of Amount of Budget; grain month; dimension "
+        "Plant of the related Cost centre",
+        True,
+    ),
+}
+
+for _item in RULES + METRICS:
+    _sources, _structure, _fits = GRAMMAR[_item["id"]]
+    _item.update({"sources": _sources, "structure": _structure, "fits_grammar": _fits})

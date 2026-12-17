@@ -1,0 +1,6 @@
+# Reviewed false positives of the secret scan, one fingerprint each, as gitleaks prints it
+# (commit:file:rule:line in a scan of commits). Each line needs the security reviewer's approval.
+# apps/gateway/app/services/a2a_door.py: token_url=f"{issuer}/token" is the address of the token
+# endpoint on the public agent card, not a credential (commit 49e73a0, branch
+# backend-agents/t-004-gateway, reviewed 2026-12-18).
+49e73a0bad4da8e95843325f341ed10789b51076:apps/gateway/app/services/a2a_door.py:generic-api-key:98

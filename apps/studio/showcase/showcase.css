@@ -1,0 +1,8 @@
+/*
+ * The demo brain: the tool row's icon-only brain button, 40 px on a touch screen.
+ */
+.tools button.icon{ width:32px; padding:0; }
+.tools button.icon svg{ width:16px; height:16px; }
+@media (pointer:coarse){
+  .tools button.icon{ width:40px; }
+}

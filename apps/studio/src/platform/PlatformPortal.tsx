@@ -1,6 +1,6 @@
 /**
  * The platform portal, a super admin's home when no support session is open: the reference's
- * admin window with the title `Ontology Builder platform`, one nav group `Platform` (Organizations,
+ * admin window with the title `Ontaix platform`, one nav group `Platform` (Organizations,
  * Platform audit log) and `#adminAccount`. It has no × button, because there is nothing behind it.
  */
 import { useState } from 'react';

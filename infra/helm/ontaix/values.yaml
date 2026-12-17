@@ -186,7 +186,7 @@ networkPolicy:
 ingress:
   enabled: false
   className: nginx
-  # Public host, for example ontaix-dev.francecentral.cloudapp.azure.com. Required when enabled.
+  # Public host, for example ontaix-v2-dev.francecentral.cloudapp.azure.com. Required when enabled.
   host: ""
   tls:
     enabled: true
