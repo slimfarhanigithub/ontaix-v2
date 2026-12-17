@@ -56,13 +56,13 @@ Every V2 operation names the wave that builds it (`x-wave`), the requirements it
 
 Inside one version only additive changes are allowed: a new path, a new optional field, a new event type, a new value in an enumeration that clients are told to tolerate. Removing or renaming a field, changing its type or making it required is breaking.
 
+### Moving a Date
+
+When a gate report moves a wave, the next contract change moves the dates of the operations whose replacement that wave serves. A date moves later, never earlier.
+
 ## Consequences
 
 - One rule reads the version of any call from its address; the gateway and the ingress route by it.
 - The Studio keeps calling `/api/v1/...` unchanged in wave 0 and moves to `/api/v2/...` resource group by resource group, before each end date.
 - The authorisation matrix and the trace of US-147 read `x-ontaix-permission`, `x-wave` and `x-requirements` from the contract.
 - `contracts/openapi.yaml` holds both versions in one file during version 1; a version is removed from it on its end date, by a contract change logged in `docs/07`.
-
-## Open Points
-
-- The dates are estimates; the first gate report that moves a wave updates them in the contract.

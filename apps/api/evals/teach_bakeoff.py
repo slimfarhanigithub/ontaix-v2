@@ -288,6 +288,9 @@ async def _main(args: argparse.Namespace) -> int:
 def _app(database_url: str, args: argparse.Namespace):
     """The API application over the scratch database, with the bake-off's limits."""
     os.environ["ONTAIX_ENVIRONMENT"] = "dev"
+    # The workspaces act as the scratch tenants' dev users, named by the X-Ontaix-User header;
+    # the API accepts it only in dev or test with this switch on.
+    os.environ["ONTAIX_DEV_IDENTITY_HEADER"] = "true"
     os.environ["ONTAIX_DATABASE_URL"] = database_url
     get_settings.cache_clear()
     settings = get_settings()

@@ -29,7 +29,8 @@ env:
 jobs:
   azure:
     name: azure identity configured
-    if: github.event_name != 'pull_request'
+    # Only main holds the Azure trust: a manual run on another branch skips instead of failing.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}

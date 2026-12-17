@@ -34,9 +34,10 @@ api:
     ONTAIX_FOUNDRY_DEPLOYMENT: gpt-6-sol
     ONTAIX_FOUNDRY_REASONING_EFFORT: none
     ONTAIX_LLM_MODEL: gpt-6-sol
-    # Euros per million tokens of gpt-6-sol DataZoneStandard in France Central; the API does not
-    # start without a price for the model it calls. Replace with the current Azure retail price.
-    ONTAIX_LLM_PRICE_TABLE: '{"gpt-6-sol": {"inputEurPerMTok": 1.00, "outputEurPerMTok": 8.00}}'
+    # Euros per million tokens of gpt-6-sol DataZoneStandard (EU) in France Central, uncached input
+    # and output: Azure Retail Prices API, read 2026-12-17 (EUR 2.187685 and 10.938426). The API
+    # does not start without a price for the model it calls.
+    ONTAIX_LLM_PRICE_TABLE: '{"gpt-6-sol": {"inputEurPerMTok": 2.19, "outputEurPerMTok": 10.94}}'
     ONTAIX_LLM_TIMEOUT_SECONDS: "15"
     ONTAIX_LLM_SPEECH_TIMEOUT_SECONDS: "45"
     # Per-user hourly caps on model spend; the Azure budget (Terraform) caps the month.

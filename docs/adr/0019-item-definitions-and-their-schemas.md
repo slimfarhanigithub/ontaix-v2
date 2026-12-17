@@ -43,13 +43,12 @@ flowchart LR
   def --> git[Git sync, ADR 0022]
 ```
 
+### Groups and People Live Outside the Definition
+
+What names groups or people — the owner and approval groups of an agent contract, the groups that may request an action, the audience of an app — lives in the access record of the item, in the tables of its module, outside its definition. Export and Git sync never carry it. An imported item arrives as a draft without it, and cannot go Live until an owner sets it again. Architecture section 5 (group Definitions) lists the same exclusions as FR-WSP-20: no client row, no credential, no identifier of an organization, no group and no person.
+
 ## Consequences
 
 - A domain product exported and imported into an empty workspace, then bound to the same data, passes the same tests (test plan section 4, suite Definitions).
 - A client that changes a system changes its bindings and nothing else (NFR-PRT-05).
 - A schema change is a contract change: it goes through the architect and a line in `docs/07`.
-
-## Open Points
-
-- A definition holds no group and no person. Yet an agent contract holds an owner group and an approval group (FR-AGT-02), an action holds the groups that may request it (FR-ACT-04), and an app holds its audience (FR-APP-02). The kit does not say where these parts live when the definition cannot hold them (a separate access record of the item, or names resolved on import).
-- Architecture section 5 lists only "no row, no credential, no organization identifier" for `item_definition`; FR-WSP-20 and the contracts add groups and persons. The architecture should say the same.

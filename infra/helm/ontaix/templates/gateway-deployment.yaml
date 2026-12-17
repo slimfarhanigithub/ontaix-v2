@@ -20,7 +20,7 @@ spec:
         {{- toYaml .Values.gateway.podSecurityContext | nindent 8 }}
       containers:
         - name: gateway
-          image: {{ include "ontaix.image" (dict "root" . "image" .Values.gateway.image) }}
+          image: {{ include "ontaix.image" (dict "root" . "image" .Values.gateway.image) | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
