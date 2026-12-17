@@ -39,7 +39,7 @@ variable "owner_email" {
 }
 
 variable "ci_principal_id" {
-  description = "Object (principal) id of the CI managed identity id-ontaix-cicd-frc; granted Key Vault Secrets Officer."
+  description = "Object (principal) id of the CI managed identity id-ontaix-v2-cicd-frc; granted Key Vault Secrets Officer. Supplied as TF_VAR_ci_principal_id: the repository variable AZURE_CI_PRINCIPAL_ID in CI, AZURE_CI_PRINCIPAL_ID of infra/scripts/ontaix-ci.env locally."
   type        = string
 }
 

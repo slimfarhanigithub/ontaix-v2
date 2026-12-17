@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ontaix:definition:ontology:v1",
+  "title": "Ontology definition, version 1",
+  "description": "The definition of an ontology item (FR-WSP-20): its domain products, concepts and their properties, the concepts it reuses by reference, its relationships and its bindings. Elements are named by keys local to this document, never by a database identifier; another item is named by its name. The document holds no client row, no credential, no identifier of an organization, no group and no person. Export drops `bindings` (FR-WSP-21). States, transitions, rules, metrics and deprecations arrive in a later version of this schema, in the wave that builds them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["itemType", "schemaVersion", "name", "domainProducts", "concepts", "conceptReferences", "relationships"],
+  "properties": {
+    "itemType": { "const": "ontology" },
+    "schemaVersion": { "const": 1 },
+    "name": { "$ref": "#/$defs/name" },
+    "description": { "$ref": "#/$defs/text" },
+    "domainProducts": {
+      "description": "At least one: every proposal of an ontology has an owner (FR-MOD-16).",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/domainProduct" }
+    },
+    "concepts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/concept" }
+    },
+    "conceptReferences": {
+      "description": "Concepts whose home is another ontology, reused here (FR-MOD-17). A reference holds no definition.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/conceptReference" }
+    },
+    "relationships": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/relationship" }
+    },
+    "bindings": {
+      "description": "Where each element of the model lives in the data, by dataset name. Present in a stored definition; absent from an exported file.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/binding" }
+    }
+  },
+  "$defs": {
+    "key": {
+      "description": "A key local to this document: lower case letters and digits, words joined by a hyphen or an underscore.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+      "maxLength": 80
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "aliases": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/name" }
+    },
+    "colour": {
+      "description": "One of the nine categorical colours of the design system, by token name (FR-MOD-12).",
+      "enum": ["accent", "link", "good", "human", "text-3", "violet", "teal", "orange", "olive"]
+    },
+    "domainProduct": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "colour"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "name": { "$ref": "#/$defs/name" },
+        "description": { "$ref": "#/$defs/text" },
+        "colour": { "$ref": "#/$defs/colour" }
+      }
+    },
+    "dataType": {
+      "enum": ["text", "integer", "decimal", "boolean", "date", "timestamp", "identifier"]
+    },
+    "property": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "dataType"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "label": { "$ref": "#/$defs/name" },
+        "aliases": { "$ref": "#/$defs/aliases" },
+        "definition": { "$ref": "#/$defs/text" },
+        "dataType": { "$ref": "#/$defs/dataType" }
+      }
+    },
+    "concept": {
+      "description": "A concept whose home is this ontology. `parent` is the key of the concept it was born from, or null for a top-level concept (D-104).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "domainProduct", "parent", "properties"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "label": { "$ref": "#/$defs/name" },
+        "aliases": { "$ref": "#/$defs/aliases" },
+        "definition": { "$ref": "#/$defs/text" },
+        "domainProduct": { "$ref": "#/$defs/key" },
+        "parent": {
+          "oneOf": [{ "$ref": "#/$defs/key" }, { "type": "null" }]
+        },
+        "properties": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/property" }
+        }
+      }
+    },
+    "conceptReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "homeOntology", "homeConcept", "domainProduct"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "homeOntology": {
+          "description": "The name of the ontology that is the home of the concept.",
+          "$ref": "#/$defs/name"
+        },
+        "homeConcept": {
+          "description": "The key of the concept in the definition of its home ontology.",
+          "$ref": "#/$defs/key"
+        },
+        "domainProduct": {
+          "description": "The domain product of this ontology that uses the reference.",
+          "$ref": "#/$defs/key"
+        }
+      }
+    },
+    "relationship": {
+      "description": "`from` and `to` are keys of concepts or concept references of this document. A relationship of type `named` carries its name (FR-MOD-01).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "type", "from", "to"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "type": { "enum": ["named", "is_a", "includes", "equivalent_to", "conflicts_with"] },
+        "name": { "$ref": "#/$defs/name" },
+        "from": { "$ref": "#/$defs/key" },
+        "to": { "$ref": "#/$defs/key" }
+      },
+      "if": { "properties": { "type": { "const": "named" } } },
+      "then": { "required": ["name"] }
+    },
+    "tableRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset", "schema", "table"],
+      "properties": {
+        "dataset": {
+          "description": "The name of the dataset in the workspace.",
+          "$ref": "#/$defs/name"
+        },
+        "schema": { "$ref": "#/$defs/identifier" },
+        "table": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "identifier": {
+      "description": "A name of the data source (schema, table, view or column), as the data source reports it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "binding": {
+      "description": "In version 1 a concept is bound to one table or view of one dataset (FR-DAT-06); a property to a column of its concept's table; a relationship to a join between the tables of its two concepts.",
+      "oneOf": [
+        { "$ref": "#/$defs/conceptBinding" },
+        { "$ref": "#/$defs/propertyBinding" },
+        { "$ref": "#/$defs/relationshipBinding" }
+      ]
+    },
+    "conceptBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "concept", "table", "keyColumns"],
+      "properties": {
+        "kind": { "const": "concept" },
+        "concept": { "$ref": "#/$defs/key" },
+        "table": { "$ref": "#/$defs/tableRef" },
+        "keyColumns": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "labelProperty": {
+          "description": "The property whose value titles the page of a record (FR-USE-09).",
+          "$ref": "#/$defs/key"
+        }
+      }
+    },
+    "propertyBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "concept", "property", "column"],
+      "properties": {
+        "kind": { "const": "property" },
+        "concept": { "$ref": "#/$defs/key" },
+        "property": { "$ref": "#/$defs/key" },
+        "column": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "relationshipBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "relationship", "join"],
+      "properties": {
+        "kind": { "const": "relationship" },
+        "relationship": { "$ref": "#/$defs/key" },
+        "join": {
+          "description": "Pairs of columns: `left` in the table of the relationship's `from` concept, `right` in the table of its `to` concept.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["columnPairs"],
+          "properties": {
+            "columnPairs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["left", "right"],
+                "properties": {
+                  "left": { "$ref": "#/$defs/identifier" },
+                  "right": { "$ref": "#/$defs/identifier" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

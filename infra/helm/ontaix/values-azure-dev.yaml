@@ -1,4 +1,4 @@
-# Ontaix on aks-ontaix-dev-frc, public and invite only. Non-secret values that are not Terraform
+# Ontaix on aks-ontaix-v2-dev-frc, public and invite only. Non-secret values that are not Terraform
 # outputs; the deploy workflow (.github/workflows/deploy.yml) reads the outputs from Azure at run
 # time and passes them with --set-string: image.registry, image.tag, workloadIdentity.clientId,
 # secrets.keyVault.name, ingress.host, ingress.clusterIssuer, ONTAIX_FOUNDRY_ENDPOINT and the

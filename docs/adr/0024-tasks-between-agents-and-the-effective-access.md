@@ -64,14 +64,14 @@ A task to an agent built in Ontaix never changes the class of the sender, becaus
 
 The gateway is the only A2A door, in both directions. Version 1 serves A2A 1.0 over the JSON-RPC binding, with SendMessage, GetTask and CancelTask, and accepts the earlier wire format: a version header empty or 0.3, the earlier method names, the card at its earlier well-known path. A task that lasts is read again with GetTask; no streaming, no push notification (D-182; https://a2a-protocol.org/latest/specification/, read 17 December 2026, as cited in docs/09 section 9).
 
+### Settled Points
+
+- A task in the mode Requires approval creates an approval whose subject is the task (ADR 0013).
+- An agent-to-agent connection is a direction of FR-WSP-05, approved by the Owner of the receiving agent; architecture section 5 lists it.
+- FR-GTW-01 names `send_task` and `start_agent`; `contracts/mcp-tools.yaml` lists both.
+- A run started by a task obtains its run token like any native run, carrying both contracts (ADR 0012).
+
 ## Consequences
 
 - No agent gains rights through another agent; the gate suite "Tasks between agents" proves each refusal and the intersection.
 - The token of a run started by a task carries both contracts, so the effective access is computed at the gateway, not stored.
-
-## Open Points
-
-- Architecture section 5 says an `approval` belongs to one requested action; this flow needs an approval for a task (ADR 0013).
-- Architecture section 5 (group Workspaces) does not list agent-to-agent among the allowed directions of a connection (ADR 0001).
-- Architecture section 9 lists `send_task` and `start_agent` among the gateway tools; FR-GTW-01 does not. `contracts/mcp-tools.yaml` should follow the architecture and FR-GTW-01 should be completed.
-- How a native agent's run obtains a token that carries two contracts is not described (ADR 0012).
