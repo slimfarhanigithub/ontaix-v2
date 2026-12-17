@@ -1,6 +1,8 @@
 name: deploy
 
-# Deploys Ontaix to aks-ontaix-dev-frc. Manual runs only, in the azure-dev environment:
+# Deploys Ontaix V2 to aks-ontaix-v2-dev-frc in rg-ontaix-v2-dev-frc. Manual runs only, in the
+# azure-dev environment:
+#   azure     → checks that the Azure identity is configured; without it every job is skipped
 #   preflight → resolves the non-secret deployment values from Azure (read-only) and checks the
 #               rights the run needs, failing early with the missing role assignment named
 #   build     → the API, gateway and Studio images, built by ACR Tasks, tagged with the commit SHA
@@ -9,8 +11,10 @@ name: deploy
 #               (the API pod migrates, then creates the API's own database login and grants it
 #               the roles, before the API starts), prints the migration revision, checks the
 #               API's login and the release in the cluster and at its address
-# Authentication is GitHub OIDC federation only; there is no client secret. Pods read their
-# secrets from Key Vault with workload identity; this workflow never reads a secret value.
+# Authentication is GitHub OIDC federation only; there is no client secret. Until the owner has
+# run infra/scripts/bootstrap-azure.sh and bootstrap-github.sh the Azure secrets are absent: every
+# job is skipped, not failed, and the run's summary says so. Pods read their secrets from Key
+# Vault with workload identity; this workflow never reads a secret value.
 # Every action is pinned to a commit; the comment names the release it is.
 
 on:
@@ -32,8 +36,8 @@ on:
 permissions: {}
 
 env:
-  RESOURCE_GROUP: rg-ontaix-dev-frc
-  AKS_CLUSTER: aks-ontaix-dev-frc
+  RESOURCE_GROUP: rg-ontaix-v2-dev-frc
+  AKS_CLUSTER: aks-ontaix-v2-dev-frc
   NAMESPACE: ontaix
   RELEASE: ontaix
   CHART: infra/helm/ontaix
@@ -41,9 +45,9 @@ env:
   # When Terraform's public IP INGRESS_PUBLIC_IP exists in RESOURCE_GROUP, the controller's
   # service is bound to it and the label must already be on it (Terraform sets it, with the same
   # value); otherwise the cloud provider creates a dynamic IP and puts the label on that one.
-  DNS_LABEL: ontaix-dev
+  DNS_LABEL: ontaix-v2-dev
   DNS_ZONE: francecentral.cloudapp.azure.com
-  INGRESS_PUBLIC_IP: pip-ontaix-dev-frc
+  INGRESS_PUBLIC_IP: pip-ontaix-v2-dev-frc
   INGRESS_NGINX_VERSION: "4.15.1"
   CERT_MANAGER_VERSION: v1.21.2
   # The kubeconfig exec plugin that turns the CI identity's Azure CLI session into a Kubernetes
@@ -57,7 +61,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  azure:
+    name: azure identity configured
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          HAS_CLIENT: ${{ secrets.AZURE_CLIENT_ID != '' }}
+          HAS_TENANT: ${{ secrets.AZURE_TENANT_ID != '' }}
+          HAS_SUBSCRIPTION: ${{ secrets.AZURE_SUBSCRIPTION_ID != '' }}
+        run: |
+          missing=""
+          [ "$HAS_CLIENT" = "true" ] || missing="$missing AZURE_CLIENT_ID"
+          [ "$HAS_TENANT" = "true" ] || missing="$missing AZURE_TENANT_ID"
+          [ "$HAS_SUBSCRIPTION" = "true" ] || missing="$missing AZURE_SUBSCRIPTION_ID"
+          if [ -z "$missing" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Azure is not configured; nothing was deployed. Missing secrets:$missing"
+            {
+              echo "## Deployment skipped"
+              echo
+              echo "Nothing was built or deployed: the CI identity of Ontaix V2 is not configured on this repository (missing secrets:$missing)."
+              echo
+              echo "The owner sets it up once with \`infra/scripts/bootstrap-azure.sh\` and \`infra/scripts/bootstrap-github.sh\` (steps in \`infra/scripts/README.md\`)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   preflight:
+    needs: azure
+    if: needs.azure.outputs.ready == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: azure-dev
@@ -101,8 +139,8 @@ jobs:
           registry=$(az acr list -g "$rg" --query "[0].name" -o tsv)
           login_server=$(az acr list -g "$rg" --query "[0].loginServer" -o tsv)
           key_vault=$(az keyvault list -g "$rg" --query "[0].name" -o tsv)
-          workload_client_id=$(az identity show -g "$rg" -n id-ontaix-dev-frc --query clientId -o tsv)
-          speech_client_id=$(az identity show -g "$rg" -n id-ontaix-speech-dev-frc --query clientId -o tsv)
+          workload_client_id=$(az identity show -g "$rg" -n id-ontaix-v2-dev-frc --query clientId -o tsv)
+          speech_client_id=$(az identity show -g "$rg" -n id-ontaix-v2-speech-dev-frc --query clientId -o tsv)
           foundry_account=$(az cognitiveservices account list -g "$rg" \
             --query "[?kind=='AIServices' && location=='francecentral'] | [0].name" -o tsv)
           foundry_endpoint=$(az cognitiveservices account show -g "$rg" -n "$foundry_account" \

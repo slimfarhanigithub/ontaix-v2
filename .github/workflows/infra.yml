@@ -1,9 +1,12 @@
 name: infra
 
-# Terraform for infra/terraform/azure.
-#   pull_request → fmt, validate, plan
-#   push to main  → plan and apply in the azure-dev environment
-# Authentication is GitHub OIDC federation only; there is no client-secret path.
+# Terraform for infra/terraform/azure (Ontaix V2's own resource groups, rg-ontaix-v2-*).
+#   pull_request → fmt and validate without Azure; plan when the Azure identity is configured
+#   push to main  → plan and apply in the azure-dev environment, when the identity is configured
+# Authentication is GitHub OIDC federation only; there is no client-secret path. Until the owner
+# has run infra/scripts/bootstrap-azure.sh and bootstrap-github.sh, the secrets AZURE_CLIENT_ID,
+# AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID are absent: the Azure jobs are skipped, not failed,
+# and the run's summary says so.
 
 on:
   pull_request:
@@ -23,11 +26,79 @@ env:
   ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
   ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
   TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_ci_principal_id: ${{ vars.AZURE_CI_PRINCIPAL_ID }}
 
 jobs:
-  plan:
-    if: github.event_name == 'pull_request'
+  azure:
+    name: azure identity configured
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          HAS_CLIENT: ${{ secrets.AZURE_CLIENT_ID != '' }}
+          HAS_TENANT: ${{ secrets.AZURE_TENANT_ID != '' }}
+          HAS_SUBSCRIPTION: ${{ secrets.AZURE_SUBSCRIPTION_ID != '' }}
+          STATE_RG: ${{ vars.TF_STATE_RESOURCE_GROUP }}
+          STATE_ACCOUNT: ${{ vars.TF_STATE_STORAGE_ACCOUNT }}
+          STATE_CONTAINER: ${{ vars.TF_STATE_CONTAINER }}
+          CI_PRINCIPAL: ${{ vars.AZURE_CI_PRINCIPAL_ID }}
+        run: |
+          missing=""
+          [ "$HAS_CLIENT" = "true" ] || missing="$missing secret:AZURE_CLIENT_ID"
+          [ "$HAS_TENANT" = "true" ] || missing="$missing secret:AZURE_TENANT_ID"
+          [ "$HAS_SUBSCRIPTION" = "true" ] || missing="$missing secret:AZURE_SUBSCRIPTION_ID"
+          [ -n "$STATE_RG" ] || missing="$missing variable:TF_STATE_RESOURCE_GROUP"
+          [ -n "$STATE_ACCOUNT" ] || missing="$missing variable:TF_STATE_STORAGE_ACCOUNT"
+          [ -n "$STATE_CONTAINER" ] || missing="$missing variable:TF_STATE_CONTAINER"
+          [ -n "$CI_PRINCIPAL" ] || missing="$missing variable:AZURE_CI_PRINCIPAL_ID"
+          if [ -z "$missing" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Azure identity configured: plan and apply run."
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Azure is not configured; plan and apply are skipped. Missing:$missing"
+            {
+              echo "## Azure jobs skipped"
+              echo
+              echo "No Terraform plan or apply ran: the CI identity of Ontaix V2 is not configured on this repository."
+              echo
+              echo "Missing:$missing"
+              echo
+              echo "The owner sets it up once with \`infra/scripts/bootstrap-azure.sh\` and \`infra/scripts/bootstrap-github.sh\` (steps in \`infra/scripts/README.md\`)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  static:
+    # fmt and validate need no Azure access: they run on every pull request that touches Terraform.
+    if: github.event_name == 'pull_request'
+    name: terraform fmt and validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - name: fmt, init without backend, validate
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform fmt -check -recursive
+          terraform init -input=false -backend=false
+          terraform validate
+
+  plan:
+    needs: azure
+    if: github.event_name == 'pull_request' && needs.azure.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     permissions:
       contents: read
       id-token: write
@@ -43,21 +114,21 @@ jobs:
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
           terraform_wrapper: false
-      - name: fmt, init, validate, plan
+      - name: init, plan
         working-directory: ${{ env.TF_DIR }}
         run: |
-          terraform fmt -check -recursive
           terraform init -input=false \
             -backend-config="resource_group_name=${{ vars.TF_STATE_RESOURCE_GROUP }}" \
             -backend-config="storage_account_name=${{ vars.TF_STATE_STORAGE_ACCOUNT }}" \
             -backend-config="container_name=${{ vars.TF_STATE_CONTAINER }}" \
             -backend-config="key=azure-dev.tfstate"
-          terraform validate
           terraform plan -input=false -var-file=env/dev.tfvars -lock=false
 
   apply:
-    if: github.event_name != 'pull_request'
+    needs: azure
+    if: github.event_name != 'pull_request' && needs.azure.outputs.ready == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     environment: azure-dev
     concurrency: { group: infra-azure-dev, cancel-in-progress: false }
     permissions:
