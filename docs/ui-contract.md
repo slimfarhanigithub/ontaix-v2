@@ -222,7 +222,7 @@ A person sees the union of the areas of their roles (FR-WSP-25, UX specification
 | Governance | — | — | Yes | Yes | Yes | — |
 | Admin portal | — | — | — | — | — | Yes |
 
-"Builders and above" of UX specification section 4 is read as Builder, Owner, Governor and Administrator; an Auditor reads Governance only (decision to log, section 13.1). In wave 0 the roles are those of v1, carried by the session; from wave 1 they are roles on a scope (US-004), and the rail is computed by the API (`GET /me/areas`), never by the Studio from role names.
+"Builders and above" of UX specification section 4 is read as Builder, Owner, Governor and Administrator; an Auditor reads Governance only (decision to log, section 13.1). The rail is computed by the API, never by the Studio from role names: `GET /v2/me` returns the areas the person may open, from wave 0. In wave 0 they come from the roles of v1; from wave 1 from roles on a scope (US-004).
 
 ### 3.2 Pages By Area And Wave
 
