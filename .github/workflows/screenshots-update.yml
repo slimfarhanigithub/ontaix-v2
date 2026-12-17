@@ -88,7 +88,9 @@ jobs:
             echo "## Linux baselines of $BRANCH, shard $SHARD/4"
             echo
             echo "$count created or changed; the suite ended with code ${CODE:-unknown}."
-            [ -f "$RUNNER_TEMP/list.md" ] && { echo; cat "$RUNNER_TEMP/list.md"; }
+            # An if, not `[ -f ] && ...`: with no changed image the test is false, and as the last
+            # command of the group it would fail the step under bash -e.
+            if [ -f "$RUNNER_TEMP/list.md" ]; then echo; cat "$RUNNER_TEMP/list.md"; fi
           } >> "$GITHUB_STEP_SUMMARY"
       - name: upload
         if: ${{ !cancelled() && steps.collect.outputs.count != '0' }}
