@@ -1,7 +1,7 @@
 import { mulberry32 } from '../runtime/mulberry32';
 import { random, setSource } from '../runtime/rng';
-import { fitTarget, repel } from './physics';
-import { addNode, createScene } from './state';
+import { fitScene, fitTarget, repel } from './physics';
+import { addCompany, addNode, createScene } from './state';
 import type { Node } from './types';
 
 /** The repulsion as a pass over every pair of nodes, in index order. */
@@ -84,6 +84,49 @@ describe('Fit', () => {
 
   it('frames nothing when no cell is drawn', () => {
     expect(fitTarget([], 700, 560)).toBeNull();
+  });
+
+  // proves: decision 102
+  // The canvas of the Model at 360, 1024 and 1440 px, as the physics step hands it to Fit: its
+  // width less 60 px and its height less 250 px, the room of the bar and the docked No concepts block.
+  for (const [label, width, height] of [
+    ['360', 330, 530],
+    ['1024', 900, 612],
+    ['1440', 772, 745],
+  ] as const)
+    it(`frames two ontologies with no concept at ${label} px: both centres, where their names stand, inside the canvas and above the docked block`, () => {
+      const s = createScene();
+      const first = addCompany(s, 'First line', '');
+      const second = addCompany(s, 'Second line', '');
+      const fit = fitScene(s, width - 60, height - 250);
+      expect(fit).not.toBeNull();
+      const { ts, tx, ty } = fit as { ts: number; tx: number; ty: number };
+      const at = (c: typeof first) => [width / 2 + (c.x - tx) * ts, height / 2 + (c.y - ty) * ts];
+      for (const c of [first, second]) {
+        const [x, y] = at(c);
+        // Each ontology's centre is on the canvas; the renderer keeps its name inside the canvas.
+        expect(x, `${c.name}: left`).toBeGreaterThanOrEqual(0);
+        expect(x, `${c.name}: right`).toBeLessThanOrEqual(width);
+        // The docked block and the bar take the lowest 220 px of the canvas; the subtitle hangs 16 px under the centre.
+        expect(y + 16, `${c.name}: above the docked block`).toBeLessThanOrEqual(height - 220);
+      }
+      // The names, about 120 px wide on screen with their subtitles, never run into each other.
+      expect(at(second)[0] - at(first)[0], 'room between the two names').toBeGreaterThanOrEqual(130);
+    });
+
+  it('frames one ontology with no concept as it framed one cell: not at all, the camera stays', () => {
+    const s = createScene();
+    addCompany(s, 'First line', '');
+    expect(fitScene(s, 700, 560)).toBeNull();
+  });
+
+  it('frames the cells of an ontology and the centre of one with no concept together', () => {
+    const s = createScene();
+    const full = addCompany(s, 'First line', '');
+    const bare = addCompany(s, 'Second line', '');
+    addNode(s, { kind: 'concept', company: full, x: full.x, y: full.y });
+    const fit = fitScene(s, 700, 560) as { tx: number };
+    expect(fit.tx).toBeCloseTo((full.x + bare.x) / 2);
   });
 });
 

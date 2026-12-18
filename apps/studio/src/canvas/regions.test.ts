@@ -23,6 +23,7 @@ interface Drawn {
   text: string;
   font: string;
   x: number;
+  y: number;
   width: number;
 }
 
@@ -34,7 +35,7 @@ function recordingContext(texts: Drawn[]): CanvasRenderingContext2D {
   const state: Record<string | symbol, unknown> = { font: '' };
   return new Proxy(state, {
     get(target, key) {
-      if (key === 'fillText') return (text: string, x: number) => texts.push({ text, font: String(target.font), x, width: widthOf(text, String(target.font)) });
+      if (key === 'fillText') return (text: string, x: number, y: number) => texts.push({ text, font: String(target.font), x, y, width: widthOf(text, String(target.font)) });
       if (key === 'measureText') return (text: string) => ({ width: widthOf(text, String(target.font)) });
       if (key === 'getTransform') return () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 });
       if (key in target) return target[key];
@@ -51,56 +52,93 @@ describe('the name over an ontology at low zoom', () => {
   beforeEach(() => setSource(mulberry32(1)));
   afterEach(() => setSource(null));
 
-  // Fit frames two empty ontologies far apart at 10% to 24%: each is one root cell and its hull.
-  for (const zoom of [0.1, 0.24])
-    it(`is drawn at ${zoom * 100}% at a readable size on screen`, () => {
-      const s = createScene();
-      addCompany(s, 'First line', '');
-      addCompany(s, 'Second line', '');
-      s.cam.s = zoom;
-      const texts: Drawn[] = [];
-      const v = {
-        canvas: { width: 1000, height: 600 },
-        off: { width: 0, height: 0 },
-        ctx: recordingContext(texts),
-        octx: recordingContext([]),
-        TH: { hull: '#ccc', hullA: 0.05, INK: '0,0,0', INK2: '0,0,0' },
-        world: [-1e6, -1e6, 1e6, 1e6],
-      } as unknown as View;
-      drawCompanies(s, v, 0);
-      for (const name of ['FIRST LINE', 'SECOND LINE']) {
-        const drawn = texts.find((x) => x.text === name);
-        expect(drawn, name).toBeDefined();
-        const px = Number(/(\d+)px/.exec(drawn?.font ?? '')?.[1]);
-        expect(px * zoom, `${name} on screen`).toBeGreaterThanOrEqual(13);
-      }
-    });
+  /** An ontology holding one concept at its centre: the region its name stands over. */
+  const withOneConcept = (s: ReturnType<typeof createScene>, name: string) => {
+    const c = addCompany(s, name, '');
+    addNode(s, { label: `${name} concept`, kind: 'concept', company: c, domain: domainOf(s, 'production', c), x: c.x, y: c.y, alpha: 1 });
+    return c;
+  };
+  /** An ontology with no concept: no region, its name at its centre. */
+  const empty = (s: ReturnType<typeof createScene>, name: string) => addCompany(s, name, '');
 
-  // At 360 px Fit frames the two at its smallest zoom, 10%, each root near an edge of the canvas.
-  it('stays inside the canvas, its subtitle too, when its ontology lies at an edge', () => {
-    const s = createScene();
-    const first = addCompany(s, 'First line', '');
-    const second = addCompany(s, 'Second line', '');
-    const zoom = 0.1;
-    s.cam.s = zoom;
-    const roots = [first.root?.x ?? 0, second.root?.x ?? 0];
-    const left = Math.min(...roots) - 400;
-    const right = Math.max(...roots) + 400;
-    const texts: Drawn[] = [];
-    const v = {
-      canvas: { width: (right - left) * zoom, height: 600 },
+  /** A view of the world box `[left, top, right, bottom]` at the zoom of the scene, drawing into `texts`. */
+  const viewOf = (texts: Drawn[], world: [number, number, number, number], zoom: number): View =>
+    ({
+      canvas: { width: (world[2] - world[0]) * zoom, height: 600 },
       off: { width: 0, height: 0 },
       ctx: recordingContext(texts),
       octx: recordingContext([]),
       TH: { hull: '#ccc', hullA: 0.05, INK: '0,0,0', INK2: '0,0,0' },
-      world: [left, -3000, right, 3000],
-    } as unknown as View;
-    drawCompanies(s, v, 0);
-    expect(texts).toHaveLength(4);
-    for (const d of texts) {
-      expect(d.x - d.width / 2, `${d.text}: left edge`).toBeGreaterThanOrEqual(left);
-      expect(d.x + d.width / 2, `${d.text}: right edge`).toBeLessThanOrEqual(right);
-    }
+      world,
+    }) as unknown as View;
+
+  for (const [kind, make] of [
+    ['with concepts', withOneConcept],
+    ['with no concept', empty],
+  ] as const) {
+    // Fit frames two ontologies far apart at 10% to 24%.
+    for (const zoom of [0.1, 0.24])
+      it(`is drawn at ${zoom * 100}% at a readable size on screen, ${kind}`, () => {
+        const s = createScene();
+        make(s, 'First line');
+        make(s, 'Second line');
+        s.cam.s = zoom;
+        const texts: Drawn[] = [];
+        drawCompanies(s, viewOf(texts, [-1e6, -1e6, 1e6, 1e6], zoom), 0);
+        for (const name of ['FIRST LINE', 'SECOND LINE']) {
+          const drawn = texts.find((x) => x.text === name);
+          expect(drawn, name).toBeDefined();
+          const px = Number(/(\d+)px/.exec(drawn?.font ?? '')?.[1]);
+          expect(px * zoom, `${name} on screen`).toBeGreaterThanOrEqual(13);
+        }
+      });
+
+    // At 360 px Fit frames the two at its smallest zoom, 10%, each near an edge of the canvas.
+    it(`stays inside the canvas, its subtitle too, when its ontology lies at an edge, ${kind}`, () => {
+      const s = createScene();
+      const first = make(s, 'First line');
+      const second = make(s, 'Second line');
+      const zoom = 0.1;
+      s.cam.s = zoom;
+      const left = Math.min(first.x, second.x) - 400;
+      const right = Math.max(first.x, second.x) + 400;
+      const texts: Drawn[] = [];
+      drawCompanies(s, viewOf(texts, [left, -3000, right, 3000], zoom), 0);
+      expect(texts).toHaveLength(4);
+      for (const d of texts) {
+        expect(d.x - d.width / 2, `${d.text}: left edge`).toBeGreaterThanOrEqual(left);
+        expect(d.x + d.width / 2, `${d.text}: right edge`).toBeLessThanOrEqual(right);
+      }
+    });
+  }
+
+  it('stands over the region of an ontology with concepts, and at the centre of one with none', () => {
+    const s = createScene();
+    const full = withOneConcept(s, 'First line');
+    const bare = empty(s, 'Second line');
+    s.cam.s = 1;
+    const texts: Drawn[] = [];
+    drawCompanies(s, viewOf(texts, [-1e6, -1e6, 1e6, 1e6], 1), 0);
+    const at = (text: string) => texts.find((d) => d.text === text) as Drawn;
+    // Over the region: above its 175 px tint, well above the concept at the centre.
+    expect(at('FIRST LINE').y).toBeLessThan(full.y - 175);
+    expect(at('FIRST LINE').x).toBeCloseTo(s.nodes[0].x);
+    // At the centre: the name and its subtitle around the ontology's centre, the subtitle under the name.
+    expect(Math.abs(at('SECOND LINE').y - bare.y)).toBeLessThan(30);
+    expect(at('SECOND LINE').x).toBeCloseTo(bare.x);
+    const sub = texts.filter((d) => d.x === at('SECOND LINE').x && d.text !== 'SECOND LINE');
+    expect(sub.map((d) => d.text)).toEqual(['0 domain products · 0 concepts']);
+    expect(sub[0].y).toBeGreaterThan(at('SECOND LINE').y);
+    expect(Math.abs(sub[0].y - bare.y)).toBeLessThan(30);
+  });
+
+  it('draws no name for an ontology that is not shown', () => {
+    const s = createScene();
+    empty(s, 'First line').hidden = true;
+    s.cam.s = 1;
+    const texts: Drawn[] = [];
+    drawCompanies(s, viewOf(texts, [-1e6, -1e6, 1e6, 1e6], 1), 0);
+    expect(texts).toEqual([]);
   });
 
   it('keeps its size of 15 px on screen from 50% up', () => {

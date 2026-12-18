@@ -108,7 +108,7 @@ export function ModelPage() {
         <div className="editor-picture" data-testid="editor-picture" onDragOver={(e) => e.preventDefault()} onDrop={drop}>
           <CanvasView />
           {company && !hasConcepts(st.s.nodes, company) ? (
-            <EmptyModel docked={st.s.companies.filter((c) => c.root && !c.hidden).length > 1} onImport={() => void navigate(importPage)} />
+            <EmptyModel docked={st.s.companies.filter((c) => !c.hidden).length > 1} onImport={() => void navigate(importPage)} />
           ) : null}
           <TeachBar />
           <NewBox />

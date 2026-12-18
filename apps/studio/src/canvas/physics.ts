@@ -136,8 +136,8 @@ export function step(s: SceneState, v: View, dt: number): void {
   }
   if (s.overlay) {
     // A scene overlay moves the camera itself (`SceneOverlay.step`).
-  } else if (!s.userZoomed && nodes.length > 1 && !s.dragging && !s.panning) {
-    const fit = fitTarget(nodes, v.W - panelW(v) - 60, v.H - 250);
+  } else if (!s.userZoomed && !s.dragging && !s.panning) {
+    const fit = fitScene(s, v.W - panelW(v) - 60, v.H - 250);
     if (fit) {
       cam.ts = fit.ts;
       cam.tx = fit.tx;
@@ -159,21 +159,36 @@ export function step(s: SceneState, v: View, dt: number): void {
 export const FIT_MIN = 0.1;
 
 /**
- * The camera that frames every cell drawn, with the room of a hull around them, in a canvas of
- * `width` by `height`; null when no cell is drawn.
+ * The camera Fit takes for the scene: it frames every cell drawn and the centre of every shown
+ * ontology with no concept, where its name stands, so several empty ontologies are framed side by
+ * side as their cells would be. Null for fewer than two of them: one cell or one empty ontology
+ * leaves the camera where it is.
  */
-export function fitTarget(nodes: Node[], width: number, height: number): { ts: number; tx: number; ty: number } | null {
+export function fitScene(s: SceneState, width: number, height: number): { ts: number; tx: number; ty: number } | null {
+  const centres: [number, number][] = s.companies
+    .filter((c) => !c.hidden && !s.nodes.some((n) => n.company === c && !n.dying && n.kind !== 'source' && shown(n)))
+    .map((c) => [c.x, c.y]);
+  if (s.nodes.length + centres.length < 2) return null;
+  return fitTarget(s.nodes, width, height, centres);
+}
+
+/**
+ * The camera that frames every cell drawn and every point of `centres`, with the room of a hull
+ * around them, in a canvas of `width` by `height`; null when there is nothing to frame.
+ */
+export function fitTarget(nodes: Node[], width: number, height: number, centres: [number, number][] = []): { ts: number; tx: number; ty: number } | null {
   let x0 = 1e9,
     y0 = 1e9,
     x1 = -1e9,
     y1 = -1e9;
-  for (const n of nodes) {
-    if (n.dying || !shown(n)) continue;
-    x0 = Math.min(x0, n.x);
-    y0 = Math.min(y0, n.y);
-    x1 = Math.max(x1, n.x);
-    y1 = Math.max(y1, n.y);
-  }
+  const take = (x: number, y: number) => {
+    x0 = Math.min(x0, x);
+    y0 = Math.min(y0, y);
+    x1 = Math.max(x1, x);
+    y1 = Math.max(y1, y);
+  };
+  for (const n of nodes) if (!n.dying && shown(n)) take(n.x, n.y);
+  for (const [x, y] of centres) take(x, y);
   if (x1 < x0) return null;
   const bw = x1 - x0 + 2 * (175 + 80),
     bh = y1 - y0 + 2 * (175 + 70);

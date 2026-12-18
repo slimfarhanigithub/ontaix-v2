@@ -81,10 +81,14 @@ export function drawCompanies(s: SceneState, v: View, _t: number): void {
   const { ctx, octx, TH } = v;
   const pad = 175;
   const heads: [Company, Node[], number, number][] = [];
+  const bare: Company[] = [];
   let any = false;
   for (const c of s.companies) {
     const members = s.nodes.filter((n) => n.company === c && !n.dying && shown(n) && n.kind !== 'source');
-    if (!members.length) continue;
+    if (!members.length) {
+      if (!c.hidden) bare.push(c);
+      continue;
+    }
     any = true;
     const pts = hull(members.map((n) => [n.x, n.y] as Pt));
     fillHull(octx, pts, pad, TH.hull);
@@ -102,6 +106,18 @@ export function drawCompanies(s: SceneState, v: View, _t: number): void {
     ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
     ctx.font = `300 ${Math.round(11 * k)}px ${FONT_SANS}`;
     ctx.fillText(subtitle, insideCanvas(ctx, v, s.cam.s, subtitle, cx), minY - pad - 8);
+  }
+  // An ontology with no concept has no region: its name and subtitle stand at its centre, by the same rules.
+  for (const c of bare) {
+    const title = c.name.toUpperCase();
+    const subtitle = companySubtitle(s, c, []);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = `rgba(${TH.INK},0.95)`;
+    ctx.font = `600 ${Math.round(15 * k)}px ${FONT_SANS}`;
+    ctx.fillText(title, insideCanvas(ctx, v, s.cam.s, title, c.x), c.y - Math.round(2 * k));
+    ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
+    ctx.font = `300 ${Math.round(11 * k)}px ${FONT_SANS}`;
+    ctx.fillText(subtitle, insideCanvas(ctx, v, s.cam.s, subtitle, c.x), c.y + Math.round(16 * k));
   }
 }
 
