@@ -164,9 +164,7 @@ async def describe(session: AsyncSession, row: AuthSession, account: Account) ->
             )
     return SessionDto(
         kind="platform" if account.is_platform else "member",
-        account=SessionAccount(
-            id=account.id, email=account.email, name=account.name, language=account.language
-        ),
+        account=SessionAccount(id=account.id, email=account.email, name=account.name),
         organization=organization,
         organizations=organizations,
         user_id=user_id,

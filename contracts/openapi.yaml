@@ -213,86 +213,13 @@ paths:
           $ref: '#/components/responses/Forbidden'
 
       x-ontaix-read-scope: caller
-  /v1/coverage:
-    get:
-      tags: [Scene]
-      summary: Coverage figures per company and domain product
-      operationId: getCoverage
-      x-ontaix-permission: model.read
-      responses:
-        '200':
-          description: Coverage figures.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Coverage'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-
-  /v1/view-state:
-    put:
-      tags: [Scene]
-      summary: Store the shared view state (coverage flag)
-      operationId: putViewState
-      x-ontaix-permission: view.write
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ViewState'
-      responses:
-        '200':
-          description: Stored.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ViewState'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-
-  /v1/positions:
-    put:
-      tags: [Scene]
-      summary: Store node positions and pinned flags
-      description: Called by the Studio after a drag or an Arrange, at most every 1500 ms. Positions belong to the tenant, so every user sees the same layout.
-      operationId: putPositions
-      x-ontaix-permission: view.write
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [nodes]
-              properties:
-                nodes:
-                  type: array
-                  maxItems: 5000
-                  items:
-                    $ref: '#/components/schemas/NodePosition'
-      responses:
-        '204':
-          description: Stored.
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-
   /v1/ws/ticket:
     post:
       tags: [Scene]
       summary: Mint a one-time WebSocket ticket
       description: Returns an opaque ticket bound to the caller's identity and permissions, valid for 30 seconds and for one connection. The Studio passes it as `?ticket=` when opening `GET /ws`, so a bearer token never appears in a URL.
       operationId: createWsTicket
+      x-wave: W1
       x-ontaix-permission: model.read
       responses:
         '201':
@@ -322,6 +249,7 @@ paths:
       summary: Live-update WebSocket
       description: Upgrades to a WebSocket. Authentication is the one-time ticket from `POST /ws/ticket`; the bearer schemes do not apply here and a token in the query string is refused with `401`. Every message is an `Envelope` from `contracts/events.yaml`; the server delivers an event only when the caller holds its channel's `x-ontaix-visibility` permission in a scope that contains every company in the event's `companyIds`; an empty `companyIds` is tenant-wide. Pass `since` to resume; a `snapshot.required` message means the gap is too old and the client must reload `GET /scene`.
       operationId: connectWs
+      x-wave: W1
       x-ontaix-permission: model.read
       security: []
       parameters:
@@ -1287,35 +1215,6 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
       x-ontaix-read-scope: caller
-    post:
-      tags: [Concepts]
-      summary: Propose an attribute discovered in data
-      description: Creates an `attr` proposal; the attribute is stored with state `proposed`. Auto-approved when the tenant setting `autoAttrs` is on.
-      operationId: proposeAttribute
-      x-ontaix-permission: proposal.create
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AttributeDraft'
-      responses:
-        '202':
-          $ref: '#/components/responses/ProposalAccepted'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-        '503':
-          $ref: '#/components/responses/Busy'
-
-  # ---------------------------------------------------------------- Relations
   /v1/relations:
     get:
       tags: [Relations]
@@ -2100,54 +1999,6 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Problem'
-
-  /v1/teach/suggest:
-    get:
-      tags: [Teach]
-      summary: Suggest an action between a subject and an object
-      description: Pure. Order - the subject's own actions toward the object's domain, then the subject-name table, then the object-name table, then the subject's most common action, then the object's most common incoming action, then `relates to`. The suggestion is never submitted by itself.
-      operationId: suggestAction
-      x-ontaix-permission: model.read
-      parameters:
-        - name: subjectId
-          in: query
-          schema:
-            type: string
-            format: uuid
-        - name: subjectLabel
-          in: query
-          description: Used when the subject does not exist yet (new-concept box).
-          schema:
-            type: string
-        - name: objectId
-          in: query
-          schema:
-            type: string
-            format: uuid
-        - name: objectLabel
-          in: query
-          schema:
-            type: string
-      responses:
-        '200':
-          description: The suggested action.
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [action, rule]
-                properties:
-                  action:
-                    type: string
-                  rule:
-                    type: string
-                    enum: [most_common_in_domain, does, done_to, most_common_out, most_common_in, default]
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
 
   /v1/import/sentences:
     post:
@@ -3176,47 +3027,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-
-  /v1/auth/session/language:
-    put:
-      tags: [Authentication]
-      summary: Choose my portal language
-      description: |
-        The signed-in account sets its own portal language (`en`, `fr`, `de`), the language of every Studio and admin portal label, or `null` to follow the browser's language (English when the browser's is none of the three). Any account, member or platform, sets its own and nobody else's. It never changes ontology content; the model language of a company is `PATCH /companies/{companyId}/language`. The session keeps its token: the body is the current session with `account.language` updated. A session whose password must be changed answers `403 password_change_required` first. Needs `X-CSRF-Token` and an allowed `Origin`. Audited as `account_updated` in the platform log and as kind `auth` in the organization's log.
-      operationId: setSessionLanguage
-      x-ontaix-permission: authenticated
-      security:
-        - sessionCookie: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [language]
-              properties:
-                language:
-                  oneOf:
-                    - $ref: '#/components/schemas/Language'
-                    - type: 'null'
-      responses:
-        '200':
-          description: The current session, its account's language updated.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Session'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          description: '`csrf_failed` or `password_change_required`.'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
 
@@ -5358,7 +5168,7 @@ paths:
     post:
       tags: [Ontologies]
       summary: Create an ontology
-      description: 'Creates the first domain product and its owners group with the creator in it. A start from datasets requests the connections to them and starts discovery with the purpose `model`. Wave 0 (US-025) builds the empty start: immediate and audited like the v1 company it replaces, with one domain product per domain of the organization and no concept; while workspaces have no roles, it needs Administrator of the organization, and it keeps the refusals of `POST /v1/companies` (`409 company_creation_disabled`, `409 company_limit`). The first domain product, the folder and the start from datasets arrive in wave 1.'
+      description: 'Creates the first domain product and its owners group with the creator in it. A start from datasets requests the connections to them and starts discovery with the purpose `model`. Wave 0 (US-025) builds the empty start: immediate and audited like the v1 company it replaces, with no concept and one domain product, the first domain product named in the request, which is also a new domain of the organization (a new organization holds no domain until then); while workspaces have no roles, it needs Administrator of the organization, and it keeps the refusals of `POST /v1/companies` (`409 company_creation_disabled`, `409 company_limit`). The owners of the first domain product (`ownerUserIds` and its owners group), the folder and the start from datasets arrive in wave 1.'
       operationId: createOntology
       x-ontaix-permission: item.create
       x-wave: W0
@@ -16950,7 +16760,7 @@ components:
     Language:
       type: string
       enum: [en, fr, de]
-      description: One of the three languages Ontaix speaks. `company.language` is the model language of a company (speech, extraction, expansion, drafts, export); `account.language` is a person's portal language (the Studio's own labels), null to follow the browser.
+      description: The model language of a company (`company.language`), for speech, extraction, expansion, drafts and export. The product itself is in English only, and a person chooses no language.
 
     CompanyCreated:
       type: object
@@ -17955,57 +17765,6 @@ components:
         coverage:
           type: boolean
 
-    NodePosition:
-      type: object
-      required: [id, kind, x, y, pinned]
-      properties:
-        id:
-          $ref: '#/components/schemas/Id'
-        kind:
-          type: string
-          enum: [concept, source]
-        x:
-          type: number
-        y:
-          type: number
-        pinned:
-          type: boolean
-
-    Coverage:
-      type: object
-      required: [companies, unboundConceptIds]
-      properties:
-        companies:
-          type: array
-          items:
-            type: object
-            required: [companyId, concepts, bound, percentBound, domains]
-            properties:
-              companyId:
-                $ref: '#/components/schemas/Id'
-              concepts:
-                type: integer
-              bound:
-                type: integer
-              percentBound:
-                type: integer
-              domains:
-                type: array
-                items:
-                  type: object
-                  required: [domainProductId, members, bound]
-                  properties:
-                    domainProductId:
-                      $ref: '#/components/schemas/Id'
-                    members:
-                      type: integer
-                    bound:
-                      type: integer
-        unboundConceptIds:
-          type: array
-          items:
-            $ref: '#/components/schemas/Id'
-
     Lineage:
       type: object
       required: [concept, ancestors, descendants, dataLineage, setIds, caption]
@@ -18880,11 +18639,6 @@ components:
               format: email
             name:
               type: string
-            language:
-              oneOf:
-                - $ref: '#/components/schemas/Language'
-                - type: 'null'
-              description: The portal language the person chose (`PUT /auth/session/language`); null follows the browser's language when it is one of the three, else English.
         organization:
           oneOf:
             - $ref: '#/components/schemas/OrganizationRef'
@@ -20520,14 +20274,14 @@ components:
             - type: 'null'
         firstDomainProduct:
           type: object
-          x-wave: W1
           additionalProperties: false
           required: [name]
-          description: The first domain product. Its owners group is created with the creator in it (FR-WSP-15); `ownerUserIds` adds others.
+          description: The first domain product. From wave 1 its owners group is created with the creator in it (FR-WSP-15) and `ownerUserIds` adds others.
           properties:
             name:
               $ref: '#/components/schemas/Name'
             ownerUserIds:
+              x-wave: W1
               type: array
               uniqueItems: true
               items:
