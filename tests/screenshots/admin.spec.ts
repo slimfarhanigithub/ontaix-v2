@@ -2,8 +2,8 @@
  * Screenshot regression of the pages carried from the v1 admin portal, each at its address in its
  * area: Catalog (Concepts, Relationships, Domain products), Monitor (Cost), Governance (Overview,
  * Audit log), Admin portal (Organization, Policies); Empty model shown in place on Concepts; Cost
- * with no language model call (the in-browser API calls none); the Companies page left in the
- * admin overlay; the relationship box opened from the Relationships page.
+ * with no language model call (the in-browser API calls none); the relationship box opened from
+ * the Relationships page, on the Model of its ontology.
  * The Studio runs each script under the same seed and clock and is compared with its stored
  * baseline at 0.1 percent tolerance.
  *
@@ -44,12 +44,6 @@ async function areaPage(page: Page, path: string) {
   await advance(page, 600);
 }
 
-/** Opens the admin overlay, which holds the Companies page, from the header of the canvas. */
-async function companies(page: Page) {
-  await page.click('#adminOpen');
-  await advance(page, 600);
-}
-
 const PAGES: [string, string][] = [
   ['G-08-concepts', '/catalog/concepts'],
   ['G-08-relationships', '/catalog/relationships'],
@@ -78,13 +72,6 @@ const scenes: SceneScript[] = [
       await areaPage(page, '/catalog/concepts');
       await page.click('#entResetModel');
       await advance(page, 300);
-    },
-  },
-  {
-    name: 'admin-companies',
-    play: async (page) => {
-      await seeded(page);
-      await companies(page);
     },
   },
   {

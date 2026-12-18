@@ -55,8 +55,6 @@ export function Panel() {
   const st = useStore();
   const t = useT();
   const proposals = st.ui.proposals;
-  /** The proposal whose draft is being edited in place. */
-  const [editing, setEditing] = useState<string | null>(null);
   const sheet = st.ui.panelSheet;
   const opened = useRef(false);
   useEffect(() => {
@@ -88,6 +86,20 @@ export function Panel() {
           ×
         </button>
       </h2>
+      <Changes />
+    </aside>
+  );
+}
+
+/** The bulk decisions and the list of proposals, each with its decisions. */
+export function Changes() {
+  const st = useStore();
+  const t = useT();
+  const proposals = st.ui.proposals;
+  /** The proposal whose draft is being edited in place. */
+  const [editing, setEditing] = useState<string | null>(null);
+  return (
+    <>
       <div className="bulk">
         <BusyButton id="approveAll" disabled={!proposals.some((p) => p.ready)} onClick={() => st.approveAll()}>
           {t('shell.panel.approveAll')}
@@ -151,6 +163,6 @@ export function Panel() {
           })
         )}
       </div>
-    </aside>
+    </>
   );
 }

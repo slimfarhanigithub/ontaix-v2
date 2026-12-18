@@ -7,7 +7,7 @@ import { addCompany, addLink, addNode, domainOf } from '../canvas/state';
 import { store } from '../store/store';
 import { directory } from './adminData';
 import { AuditLog, auditCsv, CostPage } from './pages/GovernancePages';
-import { Companies, DomainProducts, Entities, Relationships } from './pages/ModelPages';
+import { DomainProducts, Entities, Relationships } from './pages/ModelPages';
 import { OrganizationSettings, Overview, PolicySettings } from './pages/PortalPages';
 
 const PAYLOAD = '<img src=x onerror=alert(1)>';
@@ -87,7 +87,6 @@ describe('admin pages render user text as text', () => {
   it.each([
     ['Entities', Entities],
     ['Relationships', Relationships],
-    ['Companies', Companies],
     ['Domain products', DomainProducts],
     ['Audit log', AuditLog],
   ])('%s', async (_, Page) => {
@@ -111,10 +110,10 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     const { container } = render(<Overview />, { wrapper: MemoryRouter });
     const kpis = [...container.querySelectorAll('.kpis a')].map((d) => [`${d.querySelector('b')?.textContent} ${d.querySelector('span')?.textContent}`, d.getAttribute('href')]);
     expect(kpis).toEqual([
-      ['2 Ontologies', '/'],
+      ['2 Ontologies', '/workspaces'],
       ['2 Concepts', '/catalog/concepts'],
       ['1 Relationships', '/catalog/relationships'],
-      ['0 Proposals waiting', '/'],
+      ['0 Proposals waiting', '/workspaces'],
     ]);
     expect(container.textContent).not.toMatch(/bound|data source|agent/i);
   });
@@ -130,9 +129,6 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     };
     expect(keys(OrganizationSettings)).toEqual(['liveTeaching', 'voice', 'importDocs', 'notifyOwners', 'animations']);
     expect(keys(PolicySettings)).toEqual(['twoApprovers']);
-    // The settings of companies are not carried (D-105): the Companies page holds none.
-    const companies = render(<Companies />);
-    expect(companies.container.querySelector('[data-set]')).toBeNull();
   });
 
   it('a settings form changes nothing until Save changes, which sends what changed in one call; Discard puts the saved values back', async () => {

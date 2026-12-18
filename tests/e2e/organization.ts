@@ -169,3 +169,36 @@ export async function approvedConcepts(
     await call(org.pages.governor, 'POST', `/proposals/${proposal.id}/approve`);
   }
 }
+
+/**
+ * Opens the Studio the way a person does: `/` opens Workspaces on the organization's workspace,
+ * and the name of the ontology in its table opens its Model, the page of the canvas, with the
+ * Changes tab of its inspector open.
+ */
+export async function openModel(page: Page, ontology: string): Promise<void> {
+  await page.goto('/?seed=7');
+  await page.waitForFunction(() => document.documentElement.dataset.ontaixReady !== undefined);
+  expect(await page.evaluate(() => document.documentElement.dataset.ontaixReady)).toBe('ready');
+  await page.locator('[data-testid="workspace-items"] a.row-open', { hasText: ontology }).click();
+  await expect(page.locator('[data-page="B-10"]')).toHaveAttribute('data-state', 'ready');
+  await openChanges(page);
+}
+
+/** Opens the Changes tab of the inspector of the Model, where the proposals wait. */
+export async function openChanges(page: Page): Promise<void> {
+  await page.getByTestId('inspector-tab-changes').click();
+}
+
+/**
+ * Chooses a file on the Import page of the Model, opened from Import in its header, and imports it
+ * read the way it was detected; the Model opens again with Changes, and the file is read there.
+ */
+export async function importThroughPage(page: Page, file: string): Promise<void> {
+  await page.locator('[data-page="B-10"] .ph-actions').getByRole('button', { name: 'Import' }).click();
+  await expect(page.locator('[data-page="B-08"]')).toHaveAttribute('data-state', 'ready');
+  await page.setInputFiles('#importFile', file);
+  await expect(page.locator('#importConfirm')).toBeEnabled();
+  await page.locator('#importConfirm').click();
+  await expect(page.locator('[data-page="B-10"]')).toHaveAttribute('data-state', 'ready');
+  await openChanges(page);
+}

@@ -15,6 +15,7 @@ import { BusyButton } from '../../shell/busy';
 import { useStore } from '../../shell/dom';
 import { store } from '../../store/store';
 import { SwitchRow } from '../../ui/SwitchRow';
+import { WORKSPACES_PATH } from '../../workspaces/paths';
 import { renderAdmin } from '../actions';
 import { attempt } from '../adminData';
 
@@ -24,10 +25,10 @@ export function Overview() {
   const concepts = nodes.filter((n) => n.kind === 'concept' && !n.dying).length;
   const relations = links.filter((l) => l.kind !== 'bind' && !l.dying).length;
   const figures: [MessageKey, number, string][] = [
-    ['governance.overview.ontologies', companies.length, '/'],
+    ['governance.overview.ontologies', companies.length, WORKSPACES_PATH],
     ['governance.overview.concepts', concepts, '/catalog/concepts'],
     ['governance.overview.relationships', relations, '/catalog/relationships'],
-    ['governance.overview.waiting', st.ui.proposals.length, '/'],
+    ['governance.overview.waiting', st.ui.proposals.length, WORKSPACES_PATH],
   ];
   return (
     <div className="kpis">

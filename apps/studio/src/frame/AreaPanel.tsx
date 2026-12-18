@@ -1,6 +1,6 @@
 /**
  * The panel: the pages of the area, each a link, grouped under a heading where the area groups
- * them. It is folded and unfolded with its button, and the choice is kept for the person in this
+ * them; for Workspaces, the workspaces, or inside an item its sections. It is folded and unfolded with its button, and the choice is kept for the person in this
  * browser. Below 900 px it is a menu opened from the page header instead (`SectionsMenu`).
  */
 import { useState } from 'react';
@@ -8,6 +8,8 @@ import { Link } from 'react-router';
 
 import { AREA_ROUTES, RAIL, type AreaId, type AreaRoute } from '../areas/routes';
 import { t } from '../i18n/i18n';
+import { WorkspacesPanel } from '../workspaces/WorkspacesPanel';
+import { placeOf } from '../workspaces/paths';
 import { Icon } from './icons';
 
 export const PANEL_FOLDED_KEY = 'ontaix.panel.folded';
@@ -29,12 +31,13 @@ export function keepFolded(folded: boolean): void {
 
 /** The panel entries of an area, with the heading each sits under. */
 export function entriesOf(area: AreaId): AreaRoute[] {
-  return AREA_ROUTES.filter((r) => r.area === area);
+  return AREA_ROUTES.filter((r) => r.area === area && r.entry !== false);
 }
 
 const segment = (path: string) => path.split('/').pop() as string;
 
 function Entries({ area, path, onPick }: { area: AreaId; path: string; onPick?: () => void }) {
+  if (area === 'workspaces') return <WorkspacesPanel path={path} onPick={onPick} />;
   let heading: string | undefined;
   return (
     <>
@@ -73,7 +76,7 @@ export function AreaPanel({ area, path, folded, onFold }: { area: AreaId; path: 
     );
   return (
     <nav className="area-panel" aria-label={name} data-testid="shell-panel">
-      <div className="panel-title">{name}</div>
+      {area === 'workspaces' && placeOf(path).itemId ? null : <div className="panel-title">{name}</div>}
       <div className="panel-entries">
         <Entries area={area} path={path} />
       </div>

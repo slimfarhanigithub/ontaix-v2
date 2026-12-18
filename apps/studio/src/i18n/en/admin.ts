@@ -1,7 +1,5 @@
 /** English source strings of the admin portal: navigation, pages, lists, setting rows, dialogs and toasts. */
 export const admin = {
-  'admin.nav.model': 'Model',
-  'admin.nav.companies': 'Companies',
 
   'admin.list.searchPlaceholder': 'Search…',
   'admin.list.all': 'All',

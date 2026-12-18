@@ -11,7 +11,6 @@ import { Drawer } from './Drawer';
 import { Panel } from './Panel';
 import { editableFields } from './PendingEdit';
 import { SelectionBar } from './SelectionBar';
-import { Tools } from './Tools';
 
 const flush = () => act(() => new Promise((r) => setTimeout(r, 0)));
 
@@ -255,18 +254,5 @@ describe('selection bar', () => {
     await flush();
     expect(read).not.toHaveBeenCalled();
     expect(store.ui.toasts.map((t) => [t.strong, t.text])).toEqual([['One company at a time', 'a bulk deletion covers the cells of one company']]);
-  });
-});
-
-describe('company creation setting', () => {
-  it('hides Add company while companyCreation is off', () => {
-    model();
-    store.ui.settings = { ...settings, companyCreation: false };
-    const off = render(<Tools />);
-    expect((off.container.querySelector('#addCo') as HTMLElement).style.display).toBe('none');
-    off.unmount();
-    store.ui.settings = { ...settings, companyCreation: true };
-    const on = render(<Tools />);
-    expect((on.container.querySelector('#addCo') as HTMLElement).style.display).toBe('');
   });
 });

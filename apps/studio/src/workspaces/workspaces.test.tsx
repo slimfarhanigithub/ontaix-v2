@@ -1,0 +1,449 @@
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+
+import { App } from '../App';
+import { api, API_V2_BASE } from '../api/client';
+import { installMockFetch } from '../api/mock/install';
+import { createMockServer } from '../api/mock/server';
+import { ApiError, type ImportDetection } from '../api/types';
+import { store } from '../store/store';
+import * as importing from '../teach/importFile';
+import { CARD_DELAY_MS, pointAt, resetCard } from './ConceptCard';
+
+beforeAll(() => {
+  // jsdom has no 2d canvas; the renderer only needs a context object that accepts calls.
+  const ctx = new Proxy({} as CanvasRenderingContext2D, {
+    get: (_t, prop) => (prop === 'canvas' ? {} : () => ({ addColorStop() {} })),
+    set: () => true,
+  });
+  HTMLCanvasElement.prototype.getContext = (() => ctx) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+  const server = createMockServer();
+  installMockFetch('/api/v1', server);
+  installMockFetch(API_V2_BASE, server);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  store.ui.dialogs = [];
+  store.ui.toasts = [];
+  store.ui.drawerNode = null;
+  localStorage.clear();
+  history.pushState(null, '', '/');
+});
+
+const HOME = 'Northwind Industries';
+const flush = () => act(() => new Promise((r) => setTimeout(r, 20)));
+const page = (id: string) => document.querySelector(`[data-page="${id}"]`) as HTMLElement;
+const go = (path: string) =>
+  act(() => {
+    history.pushState(null, '', path);
+    dispatchEvent(new PopStateEvent('popstate'));
+  });
+
+/** Workspaces, from `/`: the first page of a person in wave 0. */
+async function workspace(): Promise<string> {
+  render(<App />);
+  await screen.findByRole('link', { name: HOME });
+  return location.pathname;
+}
+
+/** The Model of the first ontology, opened from its name in the table. */
+async function model(): Promise<string> {
+  await workspace();
+  fireEvent.click(screen.getByRole('link', { name: HOME }));
+  await screen.findByPlaceholderText(`Teach ${HOME}…`);
+  return location.pathname;
+}
+
+/** Creates an ontology through New ontology and comes back to the workspace. */
+async function created(name: string): Promise<void> {
+  fireEvent.click(screen.getByTestId('workspace-new'));
+  fireEvent.click(within(screen.getByTestId('workspace-new-menu')).getByRole('menuitem', { name: 'Ontology' }));
+  await waitFor(() => expect(page('B-09')).not.toBeNull());
+  fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: name } });
+  fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
+  await screen.findByPlaceholderText(`Teach ${name}…`);
+  fireEvent.click(within(page('B-10').querySelector('.ph-crumbs') as HTMLElement).getAllByRole('link')[0]);
+  await screen.findByRole('link', { name });
+}
+
+describe('Workspaces (B-02)', () => {
+  // proves: US-025/C4
+  it('opens on the workspace of the organization and lists its ontologies with their type, status and date', async () => {
+    const path = await workspace();
+    expect(path).toMatch(/^\/workspaces\/[^/]+$/);
+    expect(page('B-02').getAttribute('data-state')).toBe('ready');
+    const table = screen.getByTestId('workspace-items');
+    expect([...table.querySelectorAll('th')].map((h) => h.textContent)).toEqual(['Name', 'Type', 'Status', 'Modified', '']);
+    const row = table.querySelector('tbody tr') as HTMLElement;
+    expect(row.getAttribute('data-row-id')).toBe(store.s.companies[0].sid);
+    expect([...row.querySelectorAll('td')].slice(0, 3).map((c) => c.textContent)).toEqual([HOME, 'Ontology', 'Draft']);
+    expect(screen.getByTestId('shell-panel').textContent).toContain('Organization');
+  });
+
+  // proves: US-025/C4
+  it('offers New with Meaning › Ontology, which opens New ontology in place of Add a company', async () => {
+    await workspace();
+    fireEvent.click(screen.getByTestId('workspace-new'));
+    const menu = screen.getByTestId('workspace-new-menu');
+    expect(menu.textContent).toBe('MeaningOntology');
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Ontology' }));
+    await waitFor(() => expect(page('B-09')).not.toBeNull());
+    expect(location.pathname).toMatch(/\/new\/ontology$/);
+    expect(document.getElementById('addCo')).toBeNull();
+  });
+
+  it('shows the workspace in the inspector with nothing selected, and an ontology once its row is selected', async () => {
+    await workspace();
+    const inspector = screen.getByTestId('shell-inspector');
+    expect(inspector.textContent).toContain('Workspace');
+    expect(within(inspector).getByTestId('property-items').textContent).toBe('Items1');
+    fireEvent.click(screen.getByTestId('workspace-items').querySelector('tbody tr td:nth-child(2)') as HTMLElement);
+    expect(within(inspector).getByTestId('property-type').textContent).toBe('TypeOntology');
+    expect(within(inspector).getByTestId('property-domain-products').textContent).toBe('Domain products9');
+    expect(within(inspector).getByRole('button', { name: 'Open' })).toBeInTheDocument();
+  });
+
+  // proves: US-025/C1 [part]
+  it('Delete… of an ontology shows its impact in the inspector, then proposes the deletion; the first ontology offers no Delete', async () => {
+    await workspace();
+    await created('Aurora Valves');
+    const remove = vi.spyOn(api, 'proposeRemoveCompany');
+    const rows = [...screen.getByTestId('workspace-items').querySelectorAll('tbody tr')] as HTMLElement[];
+    const home = rows.find((r) => r.textContent?.includes(HOME)) as HTMLElement;
+    fireEvent.click(home.querySelector('button.more') as HTMLElement);
+    expect(document.querySelector('.dr-menu [data-action="delete"]')).toBeNull();
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
+    const other = rows.find((r) => r.textContent?.includes('Aurora Valves')) as HTMLElement;
+    fireEvent.click(other.querySelector('button.more') as HTMLElement);
+    fireEvent.click(document.querySelector('.dr-menu [data-action="delete"]') as HTMLElement);
+    const impact = await screen.findByTestId('delete-impact');
+    await waitFor(() => expect(within(impact).getByTestId('property-impact-concepts')).toBeInTheDocument());
+    expect(impact.textContent).toContain('Delete Aurora Valves');
+    expect(impact.textContent).toContain('Nothing uses Aurora Valves.');
+    expect(remove).not.toHaveBeenCalled();
+    fireEvent.click(within(impact).getByRole('button', { name: 'Propose' }));
+    await flush();
+    expect(remove).toHaveBeenCalledWith(other.getAttribute('data-row-id'));
+    expect(store.ui.toasts.map((t) => t.text)).toContain('The deletion of Aurora Valves waits for approval');
+    expect(store.ui.proposals.some((p) => p.type === 'change')).toBe(true);
+  });
+
+  it('keeps a refused deletion on the page, in the impact, not as Proposed', async () => {
+    await workspace();
+    await created('Contoso Pumps');
+    vi.spyOn(api, 'proposeRemoveCompany').mockRejectedValue(new ApiError(403, { title: 'Forbidden', status: 403, code: 'forbidden', detail: 'only an administrator removes an ontology' }));
+    const row = [...screen.getByTestId('workspace-items').querySelectorAll('tbody tr')].find((r) => r.textContent?.includes('Contoso Pumps')) as HTMLElement;
+    fireEvent.click(row.querySelector('button.more') as HTMLElement);
+    fireEvent.click(document.querySelector('.dr-menu [data-action="delete"]') as HTMLElement);
+    const impact = await screen.findByTestId('delete-impact');
+    await waitFor(() => expect(within(impact).getByRole('button', { name: 'Propose' })).not.toBeDisabled());
+    fireEvent.click(within(impact).getByRole('button', { name: 'Propose' }));
+    await flush();
+    expect(within(impact).getByRole('alert').textContent).toBe('Refused only an administrator removes an ontology');
+    expect(store.ui.toasts.map((t) => t.strong)).not.toContain('Proposed');
+  });
+
+  it('says No access when the API refuses the ontologies of the workspace', async () => {
+    vi.spyOn(api, 'listOntologies').mockRejectedValue(new ApiError(403, { title: 'Forbidden', status: 403, code: 'forbidden' }));
+    render(<App />);
+    await waitFor(() => expect(page('B-02')?.getAttribute('data-state')).toBe('no-permission'));
+    expect(page('B-02').textContent).toContain('No access');
+  });
+});
+
+describe('New ontology (B-09)', () => {
+  // proves: US-025/C4
+  it('creates an empty ontology with its name and what it describes, once, and opens its Model', async () => {
+    await workspace();
+    const create = vi.spyOn(api, 'createOntology');
+    await created('Fabrikam Logistics');
+    expect(create).toHaveBeenCalledTimes(1);
+    const [workspaceId, body, key] = create.mock.calls[0];
+    expect(location.pathname).toBe(`/workspaces/${workspaceId}`);
+    expect(body).toEqual({ name: 'Fabrikam Logistics', description: '', start: { kind: 'empty' } });
+    expect(key).toMatch(/.{8,}/);
+    expect(store.s.companies.map((c) => c.name)).toContain('Fabrikam Logistics');
+  });
+
+  it('asks for a name before it sends anything, and keeps what was typed when the person comes back', async () => {
+    const path = await workspace();
+    await go(`${path}/new/ontology`);
+    const create = vi.spyOn(api, 'createOntology');
+    fireEvent.click(await screen.findByRole('button', { name: 'Create ontology' }));
+    await flush();
+    expect(create).not.toHaveBeenCalled();
+    expect(screen.getByText('Enter a name.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'Half typed' } });
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'valves' } });
+    await go(path);
+    await go(`${path}/new/ontology`);
+    expect((await screen.findByLabelText(/^Name/) as HTMLInputElement).value).toBe('Half typed');
+    expect((screen.getByLabelText('Description') as HTMLTextAreaElement).value).toBe('valves');
+  });
+
+  it('says a name is taken beside the field, and shows any other refusal at the top of the form', async () => {
+    const path = await workspace();
+    await go(`${path}/new/ontology`);
+    fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: HOME } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
+    await screen.findByText(`An ontology named ${HOME} exists in Organization.`);
+    vi.spyOn(api, 'createOntology').mockRejectedValue(new ApiError(409, { title: 'Conflict', status: 409, code: 'company_creation_disabled', detail: 'adding companies is off in the settings' }));
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'Northwind Two' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Refused adding companies is off in the settings');
+  });
+
+  // proves: US-025/C4
+  it('from an ontology file, creates the ontology empty, opens its Model and imports the file there', async () => {
+    const path = await workspace();
+    await go(`${path}/new/ontology`);
+    const imported = vi.spyOn(importing, 'importFile').mockResolvedValue();
+    fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: 'From a file' } });
+    fireEvent.click(screen.getByLabelText('Ontology file'));
+    fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
+    await flush();
+    expect(screen.getByText('Choose a file.')).toBeInTheDocument();
+    const file = new File(['@prefix ex: <https://example.org/> .'], 'valves.ttl', { type: 'text/turtle' });
+    fireEvent.change(screen.getByLabelText('File'), { target: { files: [file] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
+    await screen.findByPlaceholderText('Teach From a file…');
+    expect(imported).toHaveBeenCalledWith(file);
+    expect(store.s.activeCompany?.name).toBe('From a file');
+  });
+});
+
+describe('the Model (B-10)', () => {
+  // proves: US-025/C2 [part]
+  it('holds the canvas under its toolbar, Import and Export in the header, and no tool row, header or panel of v1', async () => {
+    await model();
+    expect(page('B-10').getAttribute('data-state')).toBe('ready');
+    const picture = screen.getByTestId('editor-picture');
+    expect(picture.querySelector('canvas#brain')).not.toBeNull();
+    expect(picture.querySelector('form.bar #say')).not.toBeNull();
+    expect(['toolbar-domains', 'toolbar-arrange', 'toolbar-zoom', 'toolbar-legend'].every((id) => screen.queryByTestId(id))).toBe(true);
+    expect(within(page('B-10').querySelector('.ph-actions') as HTMLElement).getAllByRole('button').map((b) => b.textContent)).toEqual(['Import', 'Export']);
+    for (const id of ['tools', 'adminOpen', 'panelShow', 'domainsToggle', 'legendToggle']) expect(document.getElementById(id)).toBeNull();
+    expect(document.querySelector('aside.panel')).toBeNull();
+  });
+
+  // proves: US-020/C6 [part]
+  it('shows the ontology and its domain products with nothing selected, and a selected concept in Details with its ⋯ menu', async () => {
+    await model();
+    const inspector = screen.getByTestId('shell-inspector');
+    expect(screen.getByTestId('inspector-tab-details').getAttribute('aria-selected')).toBe('true');
+    expect(inspector.querySelector('.insp-title')?.textContent).toBe(`Ontology${HOME}`);
+    const products = within(inspector).getByTestId('inspector-section-domain-products');
+    expect(products.querySelectorAll('li').length).toBe(store.s.companies[0].domains.filter((d) => d.sid).length);
+    fireEvent.click(products.querySelector('li button.more') as HTMLElement);
+    expect([...document.querySelectorAll('.dr-menu [data-action]')].map((b) => b.getAttribute('data-action'))).toEqual(['rename', 'colour', 'delete']);
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
+
+    fireEvent.click(screen.getByTestId('inspector-tab-changes'));
+    const root = store.s.companies[0].root;
+    act(() => store.openDrawer(root as NonNullable<typeof root>));
+    expect(screen.getByTestId('inspector-tab-details').getAttribute('aria-selected')).toBe('true');
+    expect(inspector.querySelector('#drawer #drName')?.textContent).toContain(HOME);
+    expect(inspector.querySelector('#drMore')).not.toBeNull();
+    expect(screen.getByTestId('editor-picture').querySelector('.drawer')).toBeNull();
+  });
+
+  // proves: US-020/C1
+  it('fills the inspector at the right with the concept selected on the canvas, and nothing floats over the canvas', async () => {
+    await model();
+    const s = store.s;
+    const company = s.companies[0];
+    const { addNode, domainOf } = await import('../canvas/state');
+    const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined });
+    act(() => store.openDrawer(pump));
+    const inspector = screen.getByRole('complementary', { name: 'Inspector' });
+    expect(inspector.querySelector('#drawer #drName')?.textContent).toBe('Pump');
+    const main = screen.getByTestId('shell-main');
+    expect(main.contains(inspector)).toBe(false);
+    expect(main.nextElementSibling).toBe(inspector);
+    const picture = screen.getByTestId('editor-picture');
+    expect(picture.querySelector('.drawer, aside, .panel, .dock-l, .dock-r, .legend, .domains')).toBeNull();
+  });
+
+  // proves: US-020/C5
+  it('holds every action on the concept in one ⋯ menu of the inspector, and no row of buttons', async () => {
+    await model();
+    const s = store.s;
+    const company = s.companies[0];
+    const { addNode, domainOf } = await import('../canvas/state');
+    const pump = addNode(s, { label: 'Valve', kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined, sid: 'c-valve' });
+    act(() => store.openDrawer(pump));
+    const inspector = screen.getByRole('complementary', { name: 'Inspector' });
+    const actions = inspector.querySelector('#drawer .actions') as HTMLElement;
+    expect([...actions.querySelectorAll('button')].map((b) => b.id)).toEqual(['drMore']);
+    fireEvent.click(actions.querySelector('#drMore') as HTMLElement);
+    expect([...document.querySelectorAll('#drMoreMenu [role^="menuitem"]')].map((b) => b.textContent)).toEqual([
+      'Grow concept',
+      'Lineage',
+      'Expand…',
+      'Rename…',
+      'Move to domain product…',
+      'Delete',
+    ]);
+  });
+
+  // proves: US-022/C1 [part]
+  it('lists the proposals in Changes, with their count on the tab, and approves them there', async () => {
+    await model();
+    await act(async () => {
+      await store.propose({ type: 'concept', companyId: store.s.companies[0].sid as string, label: 'Pump', parentId: store.s.companies[0].root?.sid as string, domainKey: 'production', predicate: 'makes' } as never);
+    });
+    await flush();
+    const tab = screen.getByTestId('inspector-tab-changes');
+    expect(tab.textContent).toBe(`Changes${store.ui.proposals.length}`);
+    fireEvent.click(tab);
+    expect(document.querySelectorAll('#propList .prop').length).toBe(store.ui.proposals.length);
+    expect(document.getElementById('approveAll')).not.toBeNull();
+  });
+
+  // proves: US-010/C1, US-010/C2
+  it('opens the Import page from the header, from the key I and from a file dropped on the canvas, with the dropped file chosen', async () => {
+    const path = await model();
+    const importPage = path.replace(/\/model$/, '/import');
+    fireEvent.click(within(page('B-10').querySelector('.ph-actions') as HTMLElement).getByRole('button', { name: 'Import' }));
+    await waitFor(() => expect(location.pathname).toBe(importPage));
+    await go(path);
+    await screen.findByPlaceholderText(`Teach ${HOME}…`);
+    fireEvent.keyDown(window, { key: 'i' });
+    await waitFor(() => expect(location.pathname).toBe(importPage));
+    await go(path);
+    await screen.findByPlaceholderText(`Teach ${HOME}…`);
+    const detect = vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'document', mediaType: 'text/plain', format: null } as unknown as ImportDetection);
+    const file = new File(['A customer places orders.'], 'notes.txt', { type: 'text/plain' });
+    fireEvent.drop(screen.getByTestId('editor-picture'), { dataTransfer: { files: [file] } });
+    await waitFor(() => expect(location.pathname).toBe(importPage));
+    await waitFor(() => expect(detect).toHaveBeenCalledWith(file));
+    expect(screen.getByTestId('import-chosen').textContent).toContain('notes.txt');
+  });
+
+  it('keeps the keys of the canvas: A arranges, D opens Domains, L the Legend, Escape closes the open menu', async () => {
+    await model();
+    const arrange = vi.spyOn(store, 'arrange');
+    fireEvent.keyDown(window, { key: 'a' });
+    expect(arrange).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(window, { key: 'd' });
+    expect(screen.getByTestId('toolbar-domains-popover').querySelector('#domains')).not.toBeNull();
+    fireEvent.keyDown(window, { key: 'l' });
+    expect(screen.queryByTestId('toolbar-domains-popover')).toBeNull();
+    expect(screen.getByTestId('toolbar-legend-popover').querySelector('#legend')).not.toBeNull();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByTestId('toolbar-legend-popover')).toBeNull();
+    const input = document.getElementById('say') as HTMLInputElement;
+    fireEvent.keyDown(input, { key: 'a' });
+    expect(arrange).toHaveBeenCalledTimes(1);
+  });
+
+  it('zooms from the menu of the toolbar, which shows the zoom as a percentage', async () => {
+    await model();
+    fireEvent.click(screen.getByTestId('toolbar-zoom'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Actual size' }));
+    expect(store.s.cam.ts).toBe(1);
+    expect(store.s.userZoomed).toBe(true);
+    fireEvent.click(screen.getByTestId('toolbar-zoom'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Zoom in' }));
+    expect(store.s.cam.ts).toBeCloseTo(1.25);
+    await act(() => new Promise((r) => setTimeout(r, 300)));
+    expect(screen.getByTestId('toolbar-zoom').textContent).toBe('125%');
+    fireEvent.click(screen.getByTestId('toolbar-zoom'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Fit' }));
+    expect(store.s.userZoomed).toBe(false);
+  });
+});
+
+describe('the card of a concept', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    act(() => resetCard());
+  });
+
+  // proves: US-021/C1, US-021/C2
+  it('opens after 300 ms of pointing, read only, beside the concept, and never for the concept the inspector shows', async () => {
+    await model();
+    const s = store.s;
+    const company = s.companies[0];
+    const { addNode, domainOf } = await import('../canvas/state');
+    const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined });
+    vi.useFakeTimers();
+    act(() => pointAt(pump, 100, 120));
+    act(() => vi.advanceTimersByTime(CARD_DELAY_MS - 1));
+    expect(screen.queryByTestId('concept-card')).toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    const card = screen.getByTestId('concept-card');
+    expect(card.textContent).toContain('Pump');
+    expect(card.querySelector('button')).toBeNull();
+    expect(card.querySelector('[id]')).toBeNull();
+    expect(parseFloat(card.style.left)).toBeGreaterThan(100);
+    act(() => pointAt(null, 0, 0));
+    act(() => vi.advanceTimersByTime(200));
+    expect(screen.queryByTestId('concept-card')).toBeNull();
+    act(() => store.openDrawer(pump));
+    act(() => pointAt(pump, 100, 120));
+    act(() => vi.advanceTimersByTime(CARD_DELAY_MS));
+    expect(screen.queryByTestId('concept-card')).toBeNull();
+  });
+});
+
+describe('Import (B-08)', () => {
+  // proves: US-010/C4
+  it('detects a chosen file, offers Read as, and imports it on the Model read the way chosen', async () => {
+    const path = await model();
+    await go(path.replace(/\/model$/, '/import'));
+    await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('ready'));
+    vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'document', mediaType: 'text/plain', format: null } as unknown as ImportDetection);
+    const read = vi.spyOn(importing, 'importDetected').mockResolvedValue();
+    expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
+    const file = new File(['A customer places orders.'], 'notes.txt', { type: 'text/plain' });
+    fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [file] } });
+    expect((await screen.findByTestId('import-detected')).textContent).toBe('Detected as Document (whole)');
+    fireEvent.change(screen.getByLabelText('Read as'), { target: { value: 'sentences' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    await waitFor(() => expect(location.pathname).toBe(path));
+    expect(read).toHaveBeenCalledWith(file, expect.objectContaining({ kind: 'document' }), 'sentences');
+  });
+
+  it('shows why a file cannot be read, in place of what it was detected as', async () => {
+    const path = await model();
+    await go(path.replace(/\/model$/, '/import'));
+    await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('ready'));
+    vi.spyOn(api, 'detectImport').mockRejectedValue(new ApiError(415, { title: 'Unsupported', status: 415, code: 'unsupported_media_type', detail: 'the file is neither a document nor an ontology the import reads' }));
+    fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [new File(['x'], 'diagram.png')] } });
+    expect((await screen.findByRole('alert')).textContent).toBe('diagram.png could not be read: the file is neither a document nor an ontology the import reads');
+    expect(screen.queryByTestId('import-detected')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
+  });
+});
+
+describe('the first page and the keys of the frame', () => {
+  // proves: US-001/C3 [part]
+  it('opens Workspaces at / and a deep link to the Model at its address', async () => {
+    const path = await model();
+    cleanup();
+    history.pushState(null, '', path);
+    render(<App />);
+    await screen.findByPlaceholderText(`Teach ${HOME}…`);
+    expect(location.pathname).toBe(path);
+  });
+
+  it('G opens Governance from the Model, where the v1 Studio no longer handles it', async () => {
+    await model();
+    fireEvent.keyDown(window, { key: 'g' });
+    await waitFor(() => expect(location.pathname).toBe('/governance/overview'));
+  });
+});
+
+describe('the pages of the other areas, reached from the Model', () => {
+  // Regression: the frame stays mounted from the first page on, so the audit log read at sign-in
+  // went stale; it is read again when the person enters an area, as the admin portal of v1 did.
+  it('reads the audit log again when the person goes from the Model to Governance', async () => {
+    await model();
+    const read = vi.spyOn(api, 'listAudit');
+    await go('/governance/audit-log');
+    await flush();
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+});

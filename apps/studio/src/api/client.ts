@@ -58,6 +58,10 @@ import {
   type Problem,
   type Proposal,
   type Me,
+  type Ontology,
+  type OntologyCreate,
+  type OntologyCreated,
+  type Workspace,
   type ProposalDraft,
   type ProposalEdit,
   type Scene,
@@ -106,19 +110,19 @@ const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const BUSY_RETRY_CAP_MS = 3000;
 const BUSY_RETRY_DEFAULT_MS = 1000;
 
-async function call<R>(method: string, path: string, body?: unknown): Promise<R> {
-  const res = await answered(method, path, body);
+async function call<R>(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<R> {
+  const res = await answered(method, path, body, headers);
   if (res.status === 204) return undefined as R;
   return (await res.json()) as R;
 }
 
 /** The successful response of a request; a refusal is thrown as an ApiError, after one resend for `busy`. */
-async function answered(method: string, path: string, body?: unknown): Promise<Response> {
-  let res = await send(method, path, body);
+async function answered(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<Response> {
+  let res = await send(method, path, body, headers);
   let problem = res.ok ? null : await problemOf(res);
   if (problem?.code === 'busy') {
     await new Promise((resolve) => setTimeout(resolve, busyRetryDelayMs(res.headers.get('Retry-After'))));
-    res = await send(method, path, body);
+    res = await send(method, path, body, headers);
     problem = res.ok ? null : await problemOf(res);
   }
   if (problem) {
@@ -186,8 +190,8 @@ async function teachParseStream(body: TeachRequest, listen: TeachStreamListener)
  * A form body goes as multipart with the boundary the browser picks; anything else as JSON. The
  * session cookie travels with every call, and every unsafe method carries the session's CSRF token.
  */
-function send(method: string, path: string, body: unknown): Promise<Response> {
-  const headers: Record<string, string> = { ...IDENTITY };
+function send(method: string, path: string, body: unknown, extra: Record<string, string> = {}): Promise<Response> {
+  const headers: Record<string, string> = { ...IDENTITY, ...extra };
   const csrf = currentCsrfToken();
   if (csrf && UNSAFE_METHODS.has(method)) headers['X-CSRF-Token'] = csrf;
   if (body instanceof FormData) return fetch(urlOf(path), { method, headers, body, credentials: 'same-origin' });
@@ -273,6 +277,13 @@ export const api = {
   getScene: () => call<Scene>('GET', '/scene'),
   /** `GET /v2/me`: the signed-in person, their roles and the areas of the rail they open. */
   getMe: () => call<Me>('GET', '/v2/me'),
+  listWorkspaces: () => call<Paged<Workspace>>('GET', `/v2/workspaces${listQuery({ pageSize: 200, sort: 'name' })}`),
+  listOntologies: (workspaceId: string) =>
+    call<Paged<Ontology>>('GET', `/v2/ontologies${listQuery({ pageSize: 200, filter: { workspaceId }, sort: 'name' })}`),
+  getOntology: (id: string) => call<Ontology>('GET', `/v2/ontologies/${id}`),
+  /** A resend of the same creation carries the same `idempotencyKey`, so it creates one ontology. */
+  createOntology: (workspaceId: string, body: OntologyCreate, idempotencyKey: string) =>
+    call<OntologyCreated>('POST', `/v2/workspaces/${workspaceId}/ontologies`, body, { 'Idempotency-Key': idempotencyKey }),
   listProposals: () => call<Page & { items: Proposal[] }>('GET', '/proposals'),
   createProposal: (draft: ProposalDraft) => call<Proposal>('POST', '/proposals', contractDraft(draft)),
   createProposalBatch: (drafts: ProposalDraft[], parseId?: string | null) =>

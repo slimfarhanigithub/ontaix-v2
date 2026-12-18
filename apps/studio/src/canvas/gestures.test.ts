@@ -1,5 +1,6 @@
+import { hit } from './focus';
 import { createRenderer, type RendererHooks } from './renderer';
-import { createScene, type SceneState } from './state';
+import { createScene, neighbours, type SceneState } from './state';
 import { northwindModel, settleTweens } from './testModels';
 import type { Node } from './types';
 import { CX } from './view';
@@ -128,6 +129,62 @@ describe('canvas touch gestures', () => {
     canvas.dispatchEvent(pointer('pointerup', x, y, 1, 'mouse'));
     expect(hooks.toggleSelected).not.toHaveBeenCalled();
     expect(hooks.openDrawer).toHaveBeenCalledWith(cell);
+    r.stop();
+  });
+});
+
+describe('the canvas inside the picture of a page', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // proves: US-025/C1 [part]
+  it('reads the pointer from its own top left corner, not the window, and reports the cell pointed at in its coordinates', () => {
+    const { s, hooks, canvas, cell, at, r } = setup();
+    const hover = vi.fn();
+    (hooks as RendererHooks).hover = hover;
+    // The picture of the Model starts under the header, the page header and the toolbar, beside the rail and the panel.
+    canvas.getBoundingClientRect = () => ({ left: 292, top: 156, right: 1064, bottom: 900, width: 772, height: 744, x: 292, y: 156, toJSON: () => ({}) });
+    const [x, y] = at(cell);
+    // The cell the canvas finds at that point of its own, whichever lies on top there.
+    const under = hit(s, r.v, x, y);
+    expect(under).not.toBeNull();
+    canvas.dispatchEvent(pointer('pointermove', x + 292, y + 156, 1, 'mouse'));
+    const [pointed, px, py] = hover.mock.lastCall as [unknown, number, number];
+    expect(pointed).toBe(under);
+    expect(px).toBeCloseTo(x, 6);
+    expect(py).toBeCloseTo(y, 6);
+    canvas.dispatchEvent(pointer('pointerdown', x + 292, y + 156, 1, 'mouse'));
+    canvas.dispatchEvent(pointer('pointerup', x + 292, y + 156, 1, 'mouse'));
+    expect(hooks.openDrawer).toHaveBeenCalledWith(under);
+    canvas.dispatchEvent(new MouseEvent('pointerleave'));
+    expect(hover).toHaveBeenLastCalledWith(null, 0, 0);
+    r.stop();
+  });
+});
+
+describe('pointing at a concept', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // proves: US-021/C3
+  it('lights its neighbourhood while the pointer rests on it, and a click keeps it lit and fills the inspector', () => {
+    const { s, hooks, canvas, cell, at, r } = setup();
+    const [x, y] = at(cell);
+    canvas.dispatchEvent(pointer('pointermove', x, y, 1, 'mouse'));
+    const under = s.hover as Node;
+    expect(under).not.toBeNull();
+    expect([...(s.focusSet ?? [])].sort((a, b) => a.id - b.id)).toEqual([...neighbours(s, under)].sort((a, b) => a.id - b.id));
+    expect(s.focusSet?.size).toBeLessThan(s.nodes.length);
+    canvas.dispatchEvent(pointer('pointerdown', x, y, 1, 'mouse'));
+    canvas.dispatchEvent(pointer('pointerup', x, y, 1, 'mouse'));
+    expect(hooks.openDrawer).toHaveBeenCalledWith(under);
+    expect(s.cellFocus).toBe(under);
+    expect(s.focusSet).toBe(s.stickyFocus);
+    expect(s.stickyFocus?.has(under)).toBe(true);
+    canvas.dispatchEvent(new MouseEvent('pointerleave'));
+    expect(s.focusSet).toBe(s.stickyFocus);
     r.stop();
   });
 });

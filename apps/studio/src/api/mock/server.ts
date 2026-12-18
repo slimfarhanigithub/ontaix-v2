@@ -31,6 +31,8 @@ interface MCompany {
   position: number;
   rootId: string;
   domains: MDomain[];
+  /** When the ontology item was created, for `GET /v2/ontologies`. */
+  createdAt: string;
 }
 
 /** A company's domain product; its name, owner and colour are the tenant domain's. */
@@ -237,6 +239,8 @@ class Refusal extends Error {
 }
 
 const TENANT_ID = '00000000-0000-4000-8000-00000000000a';
+/** The organization's one workspace in the mock. */
+const MOCK_WORKSPACE_ID = '00000000-0000-4000-8000-0000000000b1';
 const HEX = /^#[0-9a-f]{6}$/i;
 const DOMAIN_KEY = /^[a-z][a-z0-9_]{1,39}$/;
 /** The API's label rules: 1 to 120 characters, no markup, control or format characters, no surrounding space. */
@@ -623,6 +627,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       position: companies.length,
       rootId: '',
       domains: domains.filter((t) => t.template).map((t) => ({ id: uuid(), companyId: id, key: t.key, revision: 0, hidden: false })),
+      createdAt: iso(),
     };
     const root: MConcept = {
       id: uuid(),
@@ -2811,6 +2816,72 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
   }
 
   /** The administration routes: company removal, domains, deletion impact, bulk deletion, cost, audit, appearance reset, cross-company. */
+  /**
+   * `/v2/workspaces` and `/v2/ontologies`: the organization's one workspace, named after it, and
+   * each company as an ontology item in it, as the upgrade of a v1 database arranges them. An
+   * ontology is created empty, through the same rules as a company.
+   */
+  function workspacesRoute(method: string, seg: string[], search: string, body: unknown): MockResponse | null {
+    const is = (m: string, ...parts: (string | null)[]) =>
+      method === m && seg.length === parts.length && parts.every((p, i) => p === null || p === seg[i]);
+    const workspace = (): T.Workspace => ({
+      id: MOCK_WORKSPACE_ID,
+      name: MOCK_ME.organization.name,
+      description: '',
+      status: 'active',
+      createdAt: companies[0]?.createdAt ?? iso(),
+      counts: { items: companies.length, folders: 0 },
+    });
+    const ontology = (c: MCompany): T.Ontology => {
+      const ids = new Set(concepts.filter((x) => x.companyId === c.id && x.kind === 'concept' && !x.dyingAt).map((x) => x.id));
+      return {
+        item: {
+          id: c.id,
+          type: 'ontology',
+          family: 'meaning',
+          workspaceId: MOCK_WORKSPACE_ID,
+          workspaceName: MOCK_ME.organization.name,
+          folderId: null,
+          folderPath: [],
+          name: c.name,
+          description: c.sub,
+          status: 'draft',
+          createdAt: c.createdAt,
+          updatedAt: c.createdAt,
+        },
+        domainProducts: c.domains.map((d) => ({ id: d.id, key: d.key, name: nameOf(d), draftVersion: d.revision })),
+        counts: {
+          concepts: ids.size,
+          relationships: relations.filter((r) => !r.dyingAt && (ids.has(r.aId) || ids.has(r.bId))).length,
+        },
+      };
+    };
+    const known = (id: string) => {
+      if (id !== MOCK_WORKSPACE_ID) throw new Refusal(404, 'not_found', 'workspace does not exist');
+    };
+    if (is('GET', 'workspaces')) return json(200, pageOf([workspace()], parseListArgs(search), { search: (w) => [w.name], filters: { status: (w) => w.status }, sorts: { name: (w) => w.name, createdAt: (w) => w.createdAt } }));
+    if (is('GET', 'ontologies')) {
+      const args = parseListArgs(search);
+      return json(200, pageOf(companies.map(ontology), args, { search: (o) => [o.item.name], filters: { workspaceId: (o) => o.item.workspaceId }, sorts: { name: (o) => o.item.name, createdAt: (o) => o.item.createdAt } }));
+    }
+    if (is('GET', 'ontologies', null)) {
+      const c = companyOf(seg[1]);
+      if (!c) throw new Refusal(404, 'not_found', 'ontology does not exist');
+      return json(200, ontology(c));
+    }
+    if (is('POST', 'workspaces', null, 'ontologies')) {
+      known(seg[1]);
+      const create = body as T.OntologyCreate;
+      const name = create?.name?.trim() || '';
+      if (companies.some((c) => c.name.toLowerCase() === name.toLowerCase()))
+        throw new Refusal(409, 'duplicate_label', `an ontology named ${name} already exists`);
+      const made = createCompany({ name, sub: (create?.description || '').trim(), start: 'one_cell' });
+      const c = companyOf(made.company.id) as MCompany;
+      return json(201, { ontology: ontology(c), discoveryRunId: null } satisfies T.OntologyCreated);
+    }
+    return null;
+  }
+
   function adminRoute(method: string, seg: string[], search: string, body: unknown): MockResponse | null {
     const is = (m: string, ...parts: (string | null)[]) =>
       method === m && seg.length === parts.length && parts.every((p, i) => p === null || p === seg[i]);
@@ -2952,6 +3023,8 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
 
     const admin = adminRoute(method, seg, search, body);
     if (admin) return admin;
+    const workspaces = workspacesRoute(method, seg, search, body);
+    if (workspaces) return workspaces;
     if (is('GET', 'scene')) return json(200, toScene());
     // `GET /v2/me`, when the mock is also installed under the version 2 base: the mock has no
     // sessions, so its person acts as a super admin who entered the organization does, with every

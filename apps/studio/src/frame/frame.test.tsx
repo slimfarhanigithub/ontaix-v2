@@ -143,7 +143,7 @@ describe('the rail', () => {
     await openAt('/catalog/concepts', ALL);
     expect(screen.getByTestId('rail-item-governance').getAttribute('href')).toBe('/governance/audit-log');
     expect(screen.getByTestId('rail-item-monitor').getAttribute('href')).toBe('/monitor/cost');
-    expect(screen.getByTestId('rail-item-workspaces').getAttribute('href')).toBe('/');
+    expect(screen.getByTestId('rail-item-workspaces').getAttribute('href')).toBe('/workspaces');
   });
 });
 

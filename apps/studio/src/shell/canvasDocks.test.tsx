@@ -91,10 +91,10 @@ describe('the canvas docks', () => {
     expect(dock.firstElementChild?.getAttribute('aria-controls')).toBe('domains');
   });
 
-  it('puts Show changes in the header row after the admin button, never on top of it', () => {
+  it('puts Show changes in the header row, never on top of the wordmark', () => {
     const { container } = render(<Header />);
     const row = container.querySelector('header .scene > div') as HTMLElement;
-    expect([...row.querySelectorAll('button')].map((b) => b.id)).toEqual(['adminOpen', 'panelShow']);
+    expect([...row.querySelectorAll('button')].map((b) => b.id)).toEqual(['panelShow']);
     expect(row.querySelector('#panelShow')?.className).toBe('admin-open');
     expect((row.querySelector('#panelShow') as HTMLElement).style.position).toBe('');
   });
@@ -106,7 +106,7 @@ describe('Skip animation', () => {
     expect(container.querySelector('#skip')).toBeNull();
     expect(container.querySelector('#coverage')).toBeNull();
     expect(container.textContent).not.toMatch(/skip|animations off|coverage/i);
-    expect([...container.querySelectorAll('button')].map((b) => b.id)).toEqual(['addCo', 'importBtn', 'arrange']);
+    expect([...container.querySelectorAll('button')].map((b) => b.id)).toEqual(['importBtn', 'arrange']);
   });
 
   it('the C key does nothing', () => {

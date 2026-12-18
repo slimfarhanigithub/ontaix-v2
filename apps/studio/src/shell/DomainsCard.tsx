@@ -14,9 +14,7 @@ import { refStyle, useStore } from './dom';
 export function DomainsCard() {
   const st = useStore();
   const t = useT();
-  const s = st.s;
   const off = st.ui.domainsOff;
-  const allOn = s.DOMAINS.every((d) => !d.hidden);
   return (
     <div className={`dock-l${overlayShowing(st.s) ? ' away' : ''}`}>
       <button
@@ -29,21 +27,30 @@ export function DomainsCard() {
       >
         {off ? t('shell.domains.show') : t('shell.domains.hide')}
       </button>
-      <nav className={`domains${off ? ' off' : ''}`} id="domains" aria-label={t('shell.domains.title')}>
-        <div className="title">
-          <span>{t('shell.domains.title')}</span>
-          <button id="domAll" onClick={() => st.toggleAllDomains()}>
-            {allOn ? t('shell.domains.disableAll') : t('shell.domains.enableAll')}
-          </button>
-        </div>
-        {s.companies.map((c) => {
-          const live = liveOf(s, c);
-          return (
-            <CompanyRows key={c.key} live={live} multi={s.companies.length > 1} c={c} />
-          );
-        })}
-      </nav>
+      <DomainsList off={off} />
     </div>
+  );
+}
+
+/** The domain products of every ontology on the canvas, each shown or hidden by its switch; `off` hides the list. */
+export function DomainsList({ off = false }: { off?: boolean }) {
+  const st = useStore();
+  const t = useT();
+  const s = st.s;
+  const allOn = s.DOMAINS.every((d) => !d.hidden);
+  return (
+    <nav className={`domains${off ? ' off' : ''}`} id="domains" aria-label={t('shell.domains.title')}>
+      <div className="title">
+        <span>{t('shell.domains.title')}</span>
+        <button id="domAll" onClick={() => st.toggleAllDomains()}>
+          {allOn ? t('shell.domains.disableAll') : t('shell.domains.enableAll')}
+        </button>
+      </div>
+      {s.companies.map((c) => {
+        const live = liveOf(s, c);
+        return <CompanyRows key={c.key} live={live} multi={s.companies.length > 1} c={c} />;
+      })}
+    </nav>
   );
 }
 

@@ -1,0 +1,108 @@
+/*
+ * The area Workspaces and the editor pattern: the menus of a page header, the table of a
+ * workspace, the creation and step pages, the toolbar of a picture, the picture that holds the
+ * canvas of v1, and the inspector with its tabs. Surfaces are separated by hairlines, never
+ * shadows; only menus, popovers and the card of a concept float.
+ */
+
+/* The panel of Workspaces: the count of each workspace, the way back and the head of an item. */
+.panel-label{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.panel-count{ font-size:12px; color:var(--text-3); font-variant-numeric:tabular-nums; }
+.panel-back{ height:32px; display:flex; align-items:center; gap:6px; padding:0 8px; font-size:11px; color:var(--text-3); text-decoration:none; border-radius:var(--radius-lg); }
+.panel-back:hover{ background:var(--hover); color:var(--text); }
+.panel-item-head{ display:flex; flex-direction:column; gap:2px; padding:8px 8px 12px; }
+.panel-item-head b{ font-size:14px; font-weight:600; color:var(--text); }
+.panel-item-head span{ font-size:12px; color:var(--text-3); }
+
+/* A menu or a popover under the control that opened it. */
+.new-menu, .tb-anchor{ position:relative; }
+.menu, .tb-pop{ position:absolute; z-index:8; top:calc(100% + 6px); min-width:200px; box-sizing:border-box; padding:4px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-pop); }
+.new-menu .menu{ right:0; }
+.menu-heading{ padding:8px 10px 4px; font-size:11px; color:var(--text-3); }
+.menu-item{ all:unset; cursor:pointer; box-sizing:border-box; width:100%; height:32px; padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-radius:var(--radius-md); font-size:13px; color:var(--text); }
+.menu-item:hover, .menu-item:focus-visible{ background:var(--hover); outline:none; }
+
+/* The table of a workspace: a selected row takes the accent's soft tone. */
+.tbl tr[data-row-id]{ cursor:pointer; }
+.tbl tr.sel td{ background:var(--accent-soft); }
+.insp-actions{ display:flex; gap:8px; margin:16px 0; }
+.impact .props{ margin:4px 0 8px; }
+
+/* New ontology: a form 720 px at most, labels above fields, help under them, an error beside its field. */
+.create-form{ max-width:720px; display:flex; flex-direction:column; gap:20px; }
+.create-form .props{ max-width:720px; }
+.field{ display:flex; flex-direction:column; gap:6px; border:0; margin:0; padding:0; }
+.field label, .field legend{ font-size:13px; font-weight:500; color:var(--text); padding:0; }
+.field .req{ font-weight:400; color:var(--text-3); margin-left:6px; }
+.field input:not([type="radio"]):not([type="file"]), .field textarea, .field select{ font:inherit; font-size:14px; color:var(--text); background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--radius-lg); padding:8px 10px; outline:0; }
+.field input:focus, .field textarea:focus, .field select:focus{ border-color:var(--link); }
+.field input[aria-invalid="true"]{ border-color:var(--danger); }
+.field-help{ font-size:12px; color:var(--text-3); }
+.field-error{ font-size:12px; color:var(--danger); }
+.choice-cards{ display:flex; gap:12px; flex-wrap:wrap; margin-top:6px; }
+.choice-card{ display:flex; align-items:center; gap:10px; min-width:200px; padding:14px 16px; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); cursor:pointer; font-size:14px; color:var(--text); }
+.choice-card.on{ border-color:var(--accent); background:var(--accent-soft); }
+
+/* Import: the steps at the left, 216 px wide, the drop zone and the file chosen. */
+.step-page{ display:flex; gap:32px; align-items:flex-start; }
+.steps{ flex:none; width:216px; margin:0; padding:0; list-style:none; }
+.steps li{ display:flex; align-items:center; gap:10px; height:36px; padding:0 8px; border-radius:var(--radius-lg); font-size:13px; color:var(--text-2); }
+.steps li[aria-current="step"]{ background:var(--chip); color:var(--text); }
+.step-n{ width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:11px; background:var(--surface); border:1px solid var(--border); }
+.step-body{ flex:1; max-width:720px; display:flex; flex-direction:column; gap:16px; }
+.drop-zone{ display:flex; flex-direction:column; align-items:center; gap:10px; padding:32px 24px; border:1px dashed var(--border-strong); border-radius:var(--radius-card); background:var(--surface); text-align:center; font-size:14px; color:var(--text-2); }
+.drop-zone.over{ border-color:var(--accent); background:var(--accent-soft); }
+.import-chosen{ display:flex; flex-direction:column; gap:10px; }
+.import-chosen p{ margin:0; font-size:13px; }
+
+/* The editor: the toolbar, then the picture edge to edge under the page header. */
+.page[data-page="B-10"] .page-content{ padding:0; overflow:hidden; }
+.editor{ flex:1; min-height:0; display:flex; flex-direction:column; }
+.editor-toolbar{ flex:none; position:relative; z-index:5; height:44px; box-sizing:border-box; display:flex; align-items:center; gap:6px; padding:0 12px; background:var(--surface); border-bottom:1px solid var(--border); }
+.tb-pill{ all:unset; cursor:pointer; box-sizing:border-box; height:30px; display:inline-flex; align-items:center; gap:6px; padding:0 12px; border:1px solid var(--border); border-radius:var(--radius-full); background:var(--surface); font-size:12.5px; color:var(--text); white-space:nowrap; }
+.tb-pill:hover{ background:var(--hover); }
+.tb-pill[aria-expanded="true"]{ background:var(--chip); }
+.tb-pill:disabled{ opacity:.5; cursor:default; }
+.tb-value{ color:var(--text-3); }
+.tb-text{ font-size:12.5px; color:var(--text-2); padding:0 4px; }
+.tb-group{ display:flex; align-items:center; gap:6px; }
+.tb-spacer{ flex:1; }
+.tb-pop-start{ left:0; } .tb-pop-end{ right:0; }
+.tb-pop{ padding:10px 12px; }
+.tb-pop[role="menu"]{ padding:4px; }
+.tb-pop .domains, .tb-pop .legend{ position:static; display:block; width:236px; max-height:min(60vh,520px); padding:0; border:0; background:none; pointer-events:auto; }
+.tb-pop kbd{ font-size:11px; }
+
+/*
+ * The picture contains the canvas of v1 and the surfaces drawn over it: layout containment makes
+ * it the containing block of their fixed positions, so they sit in the picture as they sat on the
+ * screen, and no changes panel takes width from it.
+ */
+.editor-picture{ flex:1; min-height:0; position:relative; overflow:hidden; contain:layout paint; --panel-w:0px; background:var(--bg); }
+.editor-picture.ps-block{ border-radius:0; height:auto; }
+.editor-picture canvas#brain{ position:absolute; }
+.model-empty{ position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:2; margin-top:96px; padding:16px 24px; border-radius:var(--radius-card); background:var(--surface); border:1px solid var(--border); }
+.concept-card.drawer{ position:absolute; z-index:4; overflow:auto; box-sizing:border-box; animation:none; }
+@media (max-width:900px){ .editor-picture form.bar{ bottom:18px; } }
+
+/* The inspector of the Model: its tabs, 44 px, the open one underlined in the accent. */
+.model-inspector{ display:flex; flex-direction:column; min-height:100%; }
+.insp-tabs{ display:flex; gap:4px; height:44px; margin:-40px -16px 16px; padding:0 16px 0 40px; border-bottom:1px solid var(--border); }
+.insp-tabs [role="tab"]{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; padding:0 10px; font-size:13px; color:var(--text-2); border-bottom:2px solid transparent; }
+.insp-tabs [role="tab"][aria-selected="true"]{ color:var(--text); border-bottom-color:var(--accent); }
+.insp-tabs [role="tab"]:focus-visible{ outline:2.5px solid var(--link); outline-offset:-2px; }
+.insp-count{ font-size:12px; color:var(--text-3); font-weight:400; font-variant-numeric:tabular-nums; }
+.insp-panel{ flex:1; display:flex; flex-direction:column; }
+.insp-section{ margin-top:20px; }
+.insp-title .badge{ align-self:flex-start; margin-top:4px; }
+.domain-rows{ list-style:none; margin:0; padding:0; }
+.domain-rows li{ display:grid; grid-template-columns:10px minmax(0,1fr) auto auto auto; align-items:center; gap:10px; min-height:48px; border-bottom:1px solid var(--border); font-size:13px; }
+.domain-rows li > i{ width:10px; height:10px; border-radius:50%; }
+.domain-rows li div{ display:flex; flex-direction:column; min-width:0; }
+.domain-rows li div b{ font-weight:500; color:var(--text); }
+.domain-rows li div span, .domain-version{ font-size:12px; color:var(--text-3); }
+
+/* The changes and the concept of v1, docked in the inspector instead of over the canvas. */
+.inspector .panel.embedded{ position:static; display:flex; flex:1; width:auto; padding:0; border:0; background:none; }
+.inspector .drawer{ position:relative; display:block; width:auto; max-height:none; padding:0; border:0; border-radius:0; box-shadow:none; background:none; animation:none; }
+.inspector .drawer .x{ top:0; right:0; }

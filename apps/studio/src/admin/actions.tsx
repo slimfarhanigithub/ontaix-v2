@@ -134,35 +134,6 @@ export function deleteRelationDialog(l: Link, name: string): void {
   );
 }
 
-// ------------------------------------------------------------ companies
-
-/**
- * Confirms removing a company, naming what goes from `POST /deletion-impact` (concepts, relations
- * with cross-company ones counted, attributes) in the style of concept deletion; the confirmation
- * proposes the removal. The home company is never offered.
- */
-export function removeCompanyDialog(c: Company): Promise<void> {
-  const sid = c.sid;
-  if (!sid) return Promise.resolve();
-  return attempt(() => api.deletionImpact({ companyId: sid, wholeCompany: true })).then((impact) => {
-    if (!impact) return;
-    confirmDialog(
-      `Remove ${c.name}?`,
-      impactText(impact, true),
-      'Propose removal',
-      () =>
-        attemptThen(
-          () => api.proposeRemoveCompany(sid),
-          () => {
-            store.toast2('Proposed', `removal of ${c.name} · approve it on the canvas`);
-            renderAdmin();
-          },
-        ),
-      true,
-    );
-  });
-}
-
 // ------------------------------------------------------------ domains, moves, bulk deletion
 
 /** Proposes moving a concept to another domain product, chosen from the tenant's domains. */

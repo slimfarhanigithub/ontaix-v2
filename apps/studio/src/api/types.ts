@@ -1168,3 +1168,53 @@ export interface Me {
   roles: MeRoleAssignment[];
   areas: Area[];
 }
+
+// ------------------------------------------------------------ workspaces and ontologies (version 2)
+
+/** `GET /v2/workspaces`: the wave 0 part of the contract's `Workspace`. */
+export interface Workspace {
+  id: string;
+  name: string;
+  description: string;
+  status: 'active' | 'archived';
+  createdAt: string;
+  counts: { items: number; folders: number };
+}
+
+/** The status of an item; wave 0 gives an ontology `draft`, `live` or `at_risk`. */
+export type ItemStatus = 'draft' | 'live' | 'at_risk' | 'not_connected' | 'connected' | 'paused' | 'unreachable' | 'ready';
+
+/** The record common to every type of item, as wave 0 answers it. */
+export interface Item {
+  id: string;
+  type: 'ontology';
+  family: string;
+  workspaceId: string;
+  workspaceName: string;
+  folderId: string | null;
+  folderPath: { id: string; name: string }[];
+  name: string;
+  description: string;
+  status: ItemStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** `GET /v2/ontologies`: an ontology item, its domain products and its counts. */
+export interface Ontology {
+  item: Item;
+  domainProducts: { id: string; key: string; name: string; draftVersion: number }[];
+  counts: { concepts: number; relationships: number };
+}
+
+/** `POST /v2/workspaces/{workspaceId}/ontologies`: wave 0 offers the empty start only. */
+export interface OntologyCreate {
+  name: string;
+  description?: string;
+  start: { kind: 'empty' };
+}
+
+export interface OntologyCreated {
+  ontology: Ontology;
+  discoveryRunId: string | null;
+}

@@ -32,14 +32,10 @@ export const shell = {
   'shell.header.tagline': 'business as a product',
   'shell.header.listening': 'Listening',
   'shell.header.supportPill': 'Support · {organization} · read-only',
-  'shell.header.adminTitle': 'Administration portal (G)',
-  'shell.header.adminPortal': 'Admin portal',
   'shell.header.showChangesTitle': 'Show the changes panel (P)',
   'shell.header.showChanges': 'Show changes',
   'shell.header.showChangesCount': 'Show changes ({n})',
 
-  'shell.tools.addCompanyTitle': 'Add another company to the same view',
-  'shell.tools.company': 'Company',
   'shell.tools.importTitle': 'Import a document and detect concepts and relations (I)',
   'shell.tools.importing': 'Importing…',
   'shell.tools.import': 'Import',
@@ -91,8 +87,6 @@ export const shell = {
   'shell.domains.showAll': 'Click again to show all',
   'shell.domains.showOne': 'Show {name} with the domain products it relates to',
 
-  'shell.admin.title': `${PRODUCT_NAME} admin portal`,
-  'shell.admin.waiting': ' · {n, plural, one {# proposal} other {# proposals}} waiting on the canvas',
 
   'shell.panel.label': 'Proposed changes',
   'shell.panel.hide': 'Hide changes',
@@ -147,17 +141,6 @@ export const shell = {
   'shell.drawer.rename': 'Rename…',
   'shell.drawer.move': 'Move to domain product…',
 
-  'shell.addCompany.title': 'Add a company',
-  'shell.addCompany.sub': 'a new business-as-a-product in the same view',
-  'shell.addCompany.name': 'Company name',
-  'shell.addCompany.namePlaceholder': 'e.g. Aurora Valves',
-  'shell.addCompany.context': 'One line of context',
-  'shell.addCompany.contextPlaceholder': 'e.g. valve manufacturer · 2 plants · 640 people',
-  'shell.addCompany.add': 'Add company',
-  'shell.addCompany.joins': '{name} joins the view',
-  'shell.addCompany.joinsText': 'A second company, with its own domain products, its own owners and its own words. {next}',
-  'shell.addCompany.emptyNext': 'Teach it, import its documents, or click its cell to grow it.',
-  'shell.addCompany.added': 'Added',
 
   'shell.importAs.pillTitle': 'Read {file} another way',
   'shell.importAs.readAs': 'Read as: {reading}',

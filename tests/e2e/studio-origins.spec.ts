@@ -2,8 +2,8 @@
  * Content enters the Studio three ways against the real API: a Builder types a sentence
  * (origin `text`), speaks one (the microphone's final transcript, origin `speech`), and imports a
  * text file and a Word document (origin `document`, with the file name, media type, sentence
- * index and position the server copied from its stored import). A Governor approves one proposal
- * of each origin in the Studio, and the audit log records the origin of each decision. The run
+ * index and position the server copied from its stored import), each file chosen on the Import page
+ * of the Model. A Governor approves one proposal of each origin in Changes, and the audit log records the origin of each decision. The run
  * creates its organization, its members, its ontology and the concepts the sentences name
  * through the product.
  */
@@ -11,7 +11,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Page } from '../../apps/studio/test-support/playwright';
-import { approvedConcepts, call, closeContexts, createOntology, createOrganization, superAdminPage } from './organization';
+import { approvedConcepts, call, closeContexts, createOntology, createOrganization, importThroughPage, openModel, superAdminPage } from './organization';
 
 test.afterEach(({ browser }) => closeContexts(browser));
 
@@ -63,18 +63,14 @@ const FAKE_SPEECH = `(() => {
   window.webkitSpeechRecognition = FakeRecognition;
 })();`;
 
-async function openStudio(page: Page): Promise<void> {
-  await page.goto('/?seed=7');
-  await page.waitForFunction(() => document.documentElement.dataset.ontaixReady !== undefined);
-  expect(await page.evaluate(() => document.documentElement.dataset.ontaixReady)).toBe('ready');
-}
 
 async function openProposals(page: Page): Promise<ApiProposal[]> {
   return (await call<{ items: ApiProposal[] }>(page, 'GET', '/proposals?pageSize=200')).items;
 }
 
 /**
- * Imports a document read sentence by sentence. A detected document is read whole first; the
+ * Imports a document read sentence by sentence, through the Import page of the Model. A detected
+ * document is read whole first; the
  * test answers the whole-document job with `503`, so the Studio falls back to sentence by
  * sentence whether or not the stack has a model configured.
  *
@@ -92,7 +88,7 @@ async function importFile(page: Page, file: string): Promise<void> {
       body: JSON.stringify({ title: 'Unavailable', status: 503, code: 'unavailable', detail: 'not in this test' }),
     }),
   );
-  await page.setInputFiles('#importFile', resolve(FIXTURES, file));
+  await importThroughPage(page, resolve(FIXTURES, file));
   await expect(page.locator('#captionText')).toContainText(`${file}:`, { timeout: 30_000 });
   await expect(page.locator('#captionKicker')).toHaveText('Import finished');
 }
@@ -104,7 +100,7 @@ test('importing a second file waits for that import to end, not for the caption 
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder']);
   await createOntology(org, 'Meetings', 'notes of meetings');
   const page = org.pages.builder;
-  await openStudio(page);
+  await openModel(page, 'Meetings');
   await importFile(page, 'import-wait-first.txt');
 
   let secondUploadAnswered = false;
@@ -128,7 +124,7 @@ test('text, speech and document imports become proposals with their origin, and 
 
   const builder = org.pages.builder;
   await builder.context().addInitScript(FAKE_SPEECH);
-  await openStudio(builder);
+  await openModel(builder, ontology.name);
   const row = (label: string) => builder.locator('#propList .prop', { hasText: label });
 
   // Typed text.
@@ -171,7 +167,7 @@ test('text, speech and document imports become proposals with their origin, and 
   });
 
   // A Governor approves one proposal of each origin from the changes panel.
-  await openStudio(governor);
+  await openModel(governor, ontology.name);
   for (const p of [typed, spoken, fromText, fromWord]) {
     const pending = governor.locator('#propList .prop', { hasText: p.title });
     await expect(pending).toHaveCount(1);

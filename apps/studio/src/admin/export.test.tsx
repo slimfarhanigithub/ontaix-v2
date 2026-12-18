@@ -7,8 +7,7 @@ import { addCompany, addNode, domainOf } from '../canvas/state';
 import type { Domain } from '../canvas/types';
 import { Dialog } from '../shell/Dialog';
 import { store } from '../store/store';
-import { EXPORT_FORMATS, EXPORT_SCOPES, exportRequest } from './ExportDialog';
-import { Companies } from './pages/ModelPages';
+import { EXPORT_FORMATS, EXPORT_SCOPES, exportRequest, openExport } from './ExportDialog';
 
 function model() {
   const s = store.s;
@@ -32,31 +31,17 @@ async function settle() {
   await act(() => new Promise((r) => setTimeout(r, 5)));
 }
 
-describe('Export in the admin portal', () => {
+describe('Export of an ontology', () => {
   afterEach(() => {
     store.ui.dialogs = [];
     store.ui.toasts = [];
     vi.restoreAllMocks();
   });
 
-  it('adds an Export button marked as an owner addition after Add a company', () => {
-    model();
-    const { container } = render(<Companies />);
-    const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('.btn'));
-    const exportButton = container.querySelector<HTMLButtonElement>('[data-act="export"]');
-    expect(exportButton?.textContent).toBe('Export');
-    expect(exportButton?.hasAttribute('data-ox-new')).toBe(true);
-    expect(buttons.indexOf(exportButton as HTMLButtonElement)).toBe(buttons.length - 1);
-    expect(buttons[buttons.length - 2].textContent).toBe('+ Add a company');
-  });
-
   it('opens a dialog with the formats and scopes, and a domain choice for the domain scope', async () => {
     model();
-    const page = render(<Companies />);
     const dialogs = render(<Dialog />);
-    act(() => {
-      fireEvent.click(page.container.querySelector('[data-act="export"]') as HTMLElement);
-    });
+    act(() => openExport());
     const dlg = dialogs.container.querySelector('.dlg') as HTMLElement;
     expect(dlg.querySelector('.dh b')?.textContent).toBe('Export ontology');
     expect(dlg.querySelector('.dh span')?.textContent).toBe('the approved model as OWL, SKOS or a Word document');
@@ -88,11 +73,8 @@ describe('Export in the admin portal', () => {
     const createUrl = vi.fn(() => 'blob:export');
     Object.assign(URL, { createObjectURL: createUrl, revokeObjectURL: vi.fn() });
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    const page = render(<Companies />);
     const dialogs = render(<Dialog />);
-    act(() => {
-      fireEvent.click(page.container.querySelector('[data-act="export"]') as HTMLElement);
-    });
+    act(() => openExport());
     const dlg = dialogs.container.querySelector('.dlg') as HTMLElement;
     fireEvent.change(dlg.querySelector('#exFormat') as HTMLElement, { target: { value: 'turtle' } });
     fireEvent.change(dlg.querySelector('#exScope') as HTMLElement, { target: { value: 'company' } });
@@ -113,11 +95,8 @@ describe('Export in the admin portal', () => {
     vi.spyOn(api, 'exportOntology').mockRejectedValue(
       new ApiError(429, { title: 'Rate limited', status: 429, code: 'rate_limited', detail: 'the export budget of 20 units per hour is spent' }),
     );
-    const page = render(<Companies />);
     const dialogs = render(<Dialog />);
-    act(() => {
-      fireEvent.click(page.container.querySelector('[data-act="export"]') as HTMLElement);
-    });
+    act(() => openExport());
     act(() => {
       fireEvent.click(dialogs.container.querySelector('.df .btn') as HTMLElement);
     });

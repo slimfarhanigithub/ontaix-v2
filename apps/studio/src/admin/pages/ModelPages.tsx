@@ -1,25 +1,23 @@
 /**
  * The lists of the model: Concepts, Relationships and Domain products of the Catalog (G-08,
- * G-05), and Companies of the admin overlay. Rows come from the scene the canvas shows; every
- * change they offer is a proposal. Open, Lineage and Edit show their concept or relationship on
- * the canvas. Each list searches, filters, sorts and pages as in v1; Concepts and Domain products
+ * G-05). Rows come from the scene the canvas shows; every change they offer is a proposal. Open,
+ * Lineage and Edit show their concept or relationship on the Model of its ontology. Each list searches, filters, sorts and pages as in v1; Concepts and Domain products
  * select rows for a bulk deletion. A concept reads its status as a badge: Proposed while it waits
  * for approval, Approved once approved.
  */
 import { useEffect, useState } from 'react';
 
 import { api } from '../../api/client';
-import { CANVAS_PATH, navigateTo } from '../../areas/navigation';
 import type { Domain, Link, Node } from '../../canvas/types';
 import { themedColour } from '../../design/tokens';
-import { Inspector } from '../../frame/Inspector';
+import { Inspector, useOpenInspector } from '../../frame/Inspector';
 import { formatNumber, t } from '../../i18n/i18n';
-import { openAddCompany } from '../../shell/AddCompany';
 import { BusyButton } from '../../shell/busy';
 import { useStore } from '../../shell/dom';
 import { store } from '../../store/store';
 import { PropertyList } from '../../ui/PropertyList';
 import { StatusBadge } from '../../ui/StatusBadge';
+import { openModelOf } from '../../workspaces/openModel';
 import {
   bulkDeleteDialog,
   deleteDomainDialog,
@@ -29,11 +27,9 @@ import {
   moveDialog,
   newDomainDialog,
   proposeEmptyModel,
-  removeCompanyDialog,
   renameDialog,
 } from '../actions';
 import { attempt } from '../adminData';
-import { openExport } from '../ExportDialog';
 import { List, type Column } from '../List';
 import { RowActions } from '../RowActions';
 
@@ -64,10 +60,10 @@ function deletePicked(concepts: Node[], products: Domain[]): Promise<void> {
   return bulkDeleteDialog(companies[0], concepts, products);
 }
 
-/** Shows a concept on the canvas, with its drawer open. The canvas shows first. */
-function openOnCanvas(n: Node): void {
-  navigateTo(CANVAS_PATH);
+/** Shows a concept on the Model of its ontology, with its details open in the inspector. */
+function openOnCanvas(n: Node): Promise<void> {
   store.goTo(n);
+  return openModelOf(n.company);
 }
 
 interface ConceptRow extends Record<string, unknown> {
@@ -172,9 +168,9 @@ export function Entities() {
                       group: 1,
                       attrs: { 'data-fn': 'lineage' },
                       act: () => {
-                        navigateTo(CANVAS_PATH);
                         st.goTo(r.n);
                         st.showLineage(r.n);
+                        return openModelOf(r.n.company);
                       },
                     },
                     { label: t('catalog.action.rename'), icon: 'rename', group: 2, attrs: { 'data-fn': 'rename' }, act: () => renameDialog(r.n) },
@@ -267,13 +263,14 @@ export function Relationships() {
                       group: 1,
                       disabled: conflict,
                       attrs: { 'data-fn': 'edit' },
-                      act: () => {
-                        st.closeAdmin();
-                        // The canvas shows first, so the box opens on it and its field takes the focus.
-                        navigateTo(CANVAS_PATH);
-                        const v = st.renderer?.v;
-                        st.openLinkBox(r.l.a, r.l.b, (v ? v.W : innerWidth) * 0.4, (v ? v.H : innerHeight) * 0.4, r.l);
-                      },
+                      act: () =>
+                        // The Model shows first, so the box opens on its canvas and its field takes the focus.
+                        openModelOf(r.l.a.company).then(() => {
+                          // The box takes its place from the canvas of the Model as it is on the page.
+                          const canvas = document.getElementById('brain');
+                          const [w, h] = [canvas?.clientWidth || innerWidth, canvas?.clientHeight || innerHeight];
+                          st.openLinkBox(r.l.a, r.l.b, w * 0.4, h * 0.4, r.l);
+                        }),
                     },
                     { label: t('catalog.action.delete'), icon: 'delete', group: 2, danger: true, disabled: conflict, attrs: { 'data-fn': 'del' }, act: () => deleteRelationDialog(r.l, r.name) },
                   ]}
@@ -284,60 +281,6 @@ export function Relationships() {
         }}
       />
     </div>
-  );
-}
-
-export function Companies() {
-  const st = useStore();
-  const { companies, nodes, links } = st.s;
-  return (
-    <>
-      <h2>Companies</h2>
-      <p className="lead">
-        Each company is its own business-as-a-product: its domain products, owners and vocabulary. Nothing is merged between companies;
-        alignment is explicit.
-      </p>
-      <table className="tbl">
-        <thead>
-          <tr>
-            <th>Company</th>
-            <th>Context</th>
-            <th>Domain products</th>
-            <th>Concepts</th>
-            <th>Equivalences</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {companies.map((c, i) => (
-            <tr key={c.key}>
-              <td>
-                <b>{c.name}</b>
-              </td>
-              <td>{c.sub || '—'}</td>
-              <td>{c.domains.filter((d) => nodes.some((n) => n.domain === d)).length}</td>
-              <td>{nodes.filter((n) => n.company === c && n.kind === 'concept').length}</td>
-              <td>{links.filter((l) => l.kind === 'same' && (l.a.company === c || l.b.company === c)).length}</td>
-              <td className="act">
-                {i > 0 ? (
-                  <BusyButton className="danger" data-act="removeCompany" data-id={i} onClick={() => removeCompanyDialog(c)}>
-                    Remove
-                  </BusyButton>
-                ) : null}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div style={{ marginTop: '12px', display: st.ui.settings?.companyCreation === false ? 'none' : undefined }}>
-        <button className="btn primary" data-act="addCompany" onClick={() => openAddCompany()}>
-          + Add a company
-        </button>
-        <button className="btn" data-ox-new="" data-act="export" style={{ marginLeft: '8px' }} onClick={() => openExport()}>
-          Export
-        </button>
-      </div>
-    </>
   );
 }
 
@@ -356,7 +299,13 @@ export function DomainProducts() {
   const st = useStore();
   const { DOMAINS, nodes } = st.s;
   const [picked, pick] = usePicked<string>(st.ui.adminRev);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelectedRow] = useState<string | null>(null);
+  const openInspector = useOpenInspector();
+  // A row selected opens the inspector where it is a sheet.
+  const setSelected = (id: string) => {
+    setSelectedRow(id);
+    openInspector();
+  };
   const rows: ProductRow[] = DOMAINS.filter((d) => !!d.sid).map((d) => ({
     id: d.sid as string,
     d,

@@ -6,7 +6,7 @@
  * ontologies in it; the Studio then shows only the ontologies of their own organization.
  */
 import { expect, test, type Page } from '../../apps/studio/test-support/playwright';
-import { call, closeContexts, createOntology, createOrganization, superAdminPage } from './organization';
+import { call, closeContexts, createOntology, createOrganization, openModel, superAdminPage } from './organization';
 
 test.afterEach(({ browser }) => closeContexts(browser));
 
@@ -37,8 +37,7 @@ test('a member signs in and sees only their own organization', async ({ browser 
   expect(await ontologyNames(otherPage)).toEqual([OTHER]);
 
   const firstPage = first.pages.administrator;
-  await firstPage.reload();
-  await firstPage.waitForFunction(() => document.documentElement.dataset.ontaixReady === 'ready');
+  await openModel(firstPage, 'Billing');
   const names = await ontologyNames(firstPage);
   expect(names).toEqual([...FIRST].sort());
   expect(names).not.toContain(OTHER);

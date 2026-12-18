@@ -1,9 +1,9 @@
 /**
- * The v1 Studio: the canvas and the shell around it, in the element order of
- * reference/ontaix-studio-reference.html lines 185-233. It is the page of the address `/`, and it
- * stays mounted while a page of an area is open, hidden and out of reach of the keyboard and the
- * pointer, so that the canvas, the caption and an open box keep their state when the person comes
- * back. While hidden it draws no dialog, toast or command menu: the frame draws them.
+ * The v1 Studio of the showcase build: the canvas and the shell around it, full screen, in the
+ * element order of reference/ontaix-studio-reference.html lines 185-233. The product shows the
+ * canvas on the Model of an ontology instead (workspaces/ModelPage). While `active` is false it is
+ * hidden and out of reach of the keyboard and the pointer, and draws no dialog, toast or command
+ * menu.
  */
 import { useEffect, type ReactNode } from 'react';
 
@@ -11,7 +11,6 @@ import { PlatformAccessBanner } from '../auth/PlatformAccessBanner';
 import { CommandMenu } from '../frame/CommandMenu';
 import { meStore } from '../frame/meStore';
 import { store } from '../store/store';
-import { AdminOverlay } from './AdminOverlay';
 import { NewBox, LinkBox } from './Boxes';
 import { CanvasView } from './CanvasView';
 import { Dialog } from './Dialog';
@@ -43,7 +42,6 @@ export function Studio({ tool, active }: { tool?: ReactNode; active: boolean }) 
       <Header />
       <PlatformAccessBanner />
       {active ? <Toasts /> : null}
-      <AdminOverlay />
       <Tools extra={tool} />
       <SelectionBar />
       <TeachBar />

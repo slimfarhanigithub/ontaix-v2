@@ -1,0 +1,43 @@
+/** English source strings of the editor of an ontology: Model (B-10) and Import (B-08). */
+export const model = {
+  'model.section.model': 'Model',
+  'model.title': 'Model',
+  'model.import': 'Import',
+  'model.export': 'Export',
+  'model.failed': 'The ontology',
+  'model.notFound': 'This ontology does not exist, or it was deleted.',
+
+  'model.toolbar.domains': 'Domains',
+  'model.toolbar.domainsAll': 'All',
+  'model.toolbar.domainsSome': '{count} of {total}',
+  'model.toolbar.selected': '{count} selected',
+  'model.toolbar.deleteSelected': 'Delete selected',
+  'model.toolbar.clearSelection': 'Clear selection',
+  'model.toolbar.arrange': 'Arrange',
+  'model.toolbar.legend': 'Legend',
+
+  'model.tab.details': 'Details',
+  'model.tab.changes': 'Changes',
+  'model.tabs.label': 'Inspector tabs',
+  'model.details.ontology': 'Ontology',
+  'model.details.domainProducts': 'Domain products',
+  'model.property.concepts': 'Concepts',
+  'model.property.relationships': 'Relationships',
+  'model.domain.version': 'version {version}',
+
+  'model.empty.title': 'No concepts',
+  'model.empty.sentence': 'Describe your business in the bar, or import an ontology file.',
+
+  'model.import.title': 'Import',
+  'model.import.stepFile': 'File',
+  'model.import.steps': 'Steps',
+  'model.import.choose': 'Choose file',
+  'model.import.drop': 'Drop a file here',
+  'model.import.formats': 'Documents: text, Markdown, CSV, JSON, Word, PDF, PowerPoint, Excel, HTML. Ontologies: OWL, RDF/XML, Turtle, N-Triples, JSON-LD, OBO.',
+  'model.import.size': '{size} KB',
+  'model.import.detecting': 'Detecting what {file} is',
+  'model.import.detected': 'Detected as {reading}',
+  'model.import.readAs': 'Read as',
+  'model.import.confirm': 'Import',
+  'model.import.failed': '{file} could not be read: {reason}',
+};

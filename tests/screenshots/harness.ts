@@ -23,6 +23,13 @@ export const VIEWPORTS: Viewport[] = [
   { width: 1920, height: 1080 },
 ];
 
+/** The three widths of the UI contract (section 2.9), one in each band of the layout. */
+export const CONTRACT_VIEWPORTS: Viewport[] = [
+  { width: 1440, height: 900 },
+  { width: 1024, height: 768 },
+  { width: 360, height: 780 },
+];
+
 /** The localStorage key of the Studio's open teach bar; cleared so every run starts collapsed. */
 export const TEACH_BAR_EXPANDED_KEY = 'ontaix.teachBar.expanded';
 
@@ -61,12 +68,54 @@ export async function alignClock(page: Page): Promise<void> {
   if (toFrame) await page.clock.runFor(toFrame);
 }
 
-/** Opens the Studio on the in-browser mock with the fixed seed. */
+/** The name of the ontology the in-browser mock starts with, the organization's first. */
+export const HOME = 'Northwind Industries';
+
+/** Waits until the page with this identifier has settled in a state other than loading. */
+export async function pageSettled(page: Page, id: string): Promise<void> {
+  await page.waitForSelector(`[data-page="${id}"][data-state]:not([data-state="loading"])`);
+}
+
+/**
+ * Opens the Studio on the in-browser mock with the fixed seed, at Workspaces, its first page, and
+ * goes to the Model of the first ontology the way a person does: its name in the table of the
+ * workspace.
+ */
 export async function openStudio(page: Page): Promise<void> {
+  await openWorkspace(page);
+  await page.click(`[data-testid="workspace-items"] a.row-open:text-is("${HOME}")`);
+  await pageSettled(page, 'B-10');
+  await alignClock(page);
+}
+
+/** Opens the Studio on the in-browser mock with the fixed seed, on the workspace of the organization (B-02). */
+export async function openWorkspace(page: Page): Promise<void> {
+  await prepare(page);
+  await page.goto(`/?seed=${SEED}&api=mock`);
+  await page.waitForFunction(() => document.documentElement.dataset.ontaixReady === 'ready');
+  await pageSettled(page, 'B-02');
+}
+
+/** Opens the showcase build, the v1 Studio full screen at `/`, on the in-browser mock with the fixed seed. */
+export async function openShowcase(page: Page): Promise<void> {
   await prepare(page);
   await page.goto(`/?seed=${SEED}&api=mock`);
   await page.waitForFunction(() => document.documentElement.dataset.ontaixReady === 'ready');
   await alignClock(page);
+}
+
+/**
+ * Opens the Changes tab of the inspector of the Model, where the proposals wait; below 1280 px the
+ * inspector is a sheet that starts closed, so it is unfolded first. Answers true when it unfolded
+ * the sheet. The showcase has no tabs.
+ */
+export async function openChanges(page: Page): Promise<boolean> {
+  const unfold = page.locator('button[aria-label="Unfold inspector"]');
+  const unfolded = (await unfold.count()) > 0 && (await page.locator('[data-page="B-10"]').count()) > 0;
+  if (unfolded) await unfold.click();
+  const tab = page.locator('[data-testid="inspector-tab-changes"]');
+  if (await tab.count()) await tab.click();
+  return unfolded;
 }
 
 /** Waits for the UI typeface so the canvas and the DOM use the final glyphs. */
@@ -152,11 +201,22 @@ async function refuseWholeDocument(page: Page): Promise<void> {
   });
 }
 
-/** Imports a text document through the file input and lets every sentence run. */
+/**
+ * Imports a text document the way a person does: Import in the header of the Model opens the
+ * Import page, the file is chosen there and detected, and Import reads it back on the Model. Every
+ * sentence then runs.
+ */
 export async function importText(page: Page, name: string, text: string, ms = 2000): Promise<void> {
   await refuseWholeDocument(page);
+  await openChanges(page);
   const before = await page.locator('#propList .prop').count();
+  await page.click('[data-page="B-10"] .ph-actions button:text-is("Import")');
+  await pageSettled(page, 'B-08');
   await page.setInputFiles('#importFile', { name, mimeType: 'text/plain', buffer: Buffer.from(text, 'utf-8') });
+  await page.waitForSelector('#importConfirm:not([disabled])');
+  await page.click('#importConfirm');
+  await pageSettled(page, 'B-10');
+  await openChanges(page);
   // The file is read in real time; the first sentence is taught at once after the refused
   // whole-document read, so the clock stays put until then.
   const proposals = () => page.locator('#propList .prop').count();
@@ -176,16 +236,22 @@ export async function importText(page: Page, name: string, text: string, ms = 20
   if (spent < ms) await advance(page, ms - spent);
 }
 
-/** Adds a company through the add-company dialog; it starts from one cell and becomes the company being taught. */
+/**
+ * Creates an ontology the way a person does: the workspace in the breadcrumb, New, Ontology, its
+ * name and description, an empty start, Create ontology. Its Model opens and it becomes the
+ * ontology being taught.
+ */
 export async function addCompany(page: Page, name: string, sub: string): Promise<void> {
-  await page.click('#addCo');
-  await advance(page, 300);
-  await page.fill('#acName', name);
-  await page.fill('#acSub', sub);
-  const seq = await captionSeq(page);
-  await page.click('.dlg .df .btn.primary');
+  await page.click('[data-page="B-10"] .ph-crumbs a');
+  await pageSettled(page, 'B-02');
+  await page.click('[data-testid="workspace-new"]');
+  await page.click('[data-testid="workspace-new-menu"] [data-action="new-ontology"]');
+  await pageSettled(page, 'B-09');
+  await page.fill('#noName', name);
+  await page.fill('#noDescription', sub);
+  await page.click('button:text-is("Create ontology")');
+  await page.waitForFunction((n) => document.querySelector('[data-page="B-10"][data-state="ready"]') && document.querySelector('#say')?.getAttribute('placeholder')?.includes(n), name);
   await blur(page);
-  await captioned(page, seq);
 }
 
 /**
@@ -194,6 +260,9 @@ export async function addCompany(page: Page, name: string, sub: string): Promise
  * drag reads the cells' screen positions from the Studio's store.
  */
 export async function relate(page: Page, a: [string, string], b: [string, string], action: string): Promise<void> {
+  // The pointer leaves the canvas first, so the card of a concept it rested on closes and covers nothing.
+  await page.mouse.move(1, 1);
+  await advance(page, 300);
   const [from, to] = await page.evaluate(
     ({ a, b }) => {
       type N = { label: string; x: number; y: number; company: { name: string } | null };
@@ -203,11 +272,12 @@ export async function relate(page: Page, a: [string, string], b: [string, string
         }
       ).__ontaix;
       const { s, renderer } = store;
-      const panel = renderer.v.W > 900 && !document.body.classList.contains('panel-off') ? 320 : 0;
+      // The canvas fills the picture of the Model; no changes panel covers it.
+      const box = (document.getElementById('brain') as HTMLCanvasElement).getBoundingClientRect();
       const screen = ([label, company]: [string, string]): [number, number] => {
         const n = s.nodes.find((x) => x.label === label && x.company?.name === company);
         if (!n) throw new Error(`no cell ${label} in ${company}`);
-        return [(n.x - s.cam.x) * s.cam.s + (renderer.v.W - panel) / 2, (n.y - s.cam.y) * s.cam.s + renderer.v.H / 2];
+        return [box.left + (n.x - s.cam.x) * s.cam.s + renderer.v.W / 2, box.top + (n.y - s.cam.y) * s.cam.s + renderer.v.H / 2];
       };
       return [screen(a), screen(b)];
     },
@@ -271,11 +341,66 @@ export async function openAddress(page: Page, path: string): Promise<void> {
   await page.waitForSelector('[data-page][data-state]:not([data-state="loading"])');
 }
 
-/** Approves every ready proposal from the changes panel. */
+/** Where a cell of the canvas is on the screen, from the camera the Studio's store holds. */
+export async function cellAt(page: Page, label: string, company: string = HOME): Promise<[number, number]> {
+  return page.evaluate(
+    ({ label, company }) => {
+      type N = { label: string; x: number; y: number; company: { name: string } | null };
+      const { store } = (
+        window as unknown as {
+          __ontaix: { store: { s: { nodes: N[]; cam: { x: number; y: number; s: number } }; renderer: { v: { W: number; H: number } } } };
+        }
+      ).__ontaix;
+      const { s, renderer } = store;
+      const box = (document.getElementById('brain') as HTMLCanvasElement).getBoundingClientRect();
+      const n = s.nodes.find((x) => x.label === label && x.company?.name === company);
+      if (!n) throw new Error(`no cell ${label} in ${company}`);
+      return [box.left + (n.x - s.cam.x) * s.cam.s + renderer.v.W / 2, box.top + (n.y - s.cam.y) * s.cam.s + renderer.v.H / 2] as [number, number];
+    },
+    { label, company },
+  );
+}
+
+/**
+ * Answers the requests of the page whose path matches `path` itself, from now on: with a problem of
+ * this status, with this body, or never (`'hold'`), so the page shows its loading state. The
+ * in-browser API answers `fetch` in the page, so the answer wraps `window.fetch` there; a scene
+ * calls it before the page that reads `path` opens for the first time, since a page shows what it
+ * read last while it reads again.
+ */
+export async function answerInPage(page: Page, path: string, answer: { status: number; body?: unknown } | 'hold'): Promise<void> {
+  await page.evaluate(
+    ({ path, answer }) => {
+      const previous = window.fetch.bind(window);
+      const pattern = new RegExp(path);
+      window.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        if (!pattern.test(new URL(url, location.origin).pathname)) return previous(input, init);
+        if (answer === 'hold') return new Promise<Response>(() => undefined);
+        const body = answer.body ?? { title: 'Refused', status: answer.status, code: answer.status === 403 ? 'forbidden' : 'internal', detail: 'answered by the scene' };
+        const type = answer.body ? 'application/json' : 'application/problem+json';
+        return Promise.resolve(new Response(JSON.stringify(body), { status: answer.status, headers: { 'content-type': type } }));
+      };
+    },
+    { path, answer },
+  );
+}
+
+/** Opens the Studio on the in-browser mock with the fixed seed at `path`, a page of an area, and waits until it has settled. */
+export async function openAt(page: Page, path: string, id: string): Promise<void> {
+  await prepare(page);
+  await page.goto(`${path}?seed=${SEED}&api=mock`);
+  await page.waitForFunction(() => document.documentElement.dataset.ontaixReady === 'ready');
+  await pageSettled(page, id);
+}
+/** Approves every ready proposal from Changes. */
 export async function approveAll(page: Page): Promise<void> {
+  const unfolded = await openChanges(page);
   const seq = await captionSeq(page);
   await page.click('#approveAll');
   await captioned(page, seq);
+  // An inspector unfolded to approve folds again: its × below 1280 px, its fold button above.
+  if (unfolded) await page.locator('button[aria-label="Close inspector"]:visible, button[aria-label="Fold inspector"]:visible').first().click();
 }
 
 export interface ShotOptions {

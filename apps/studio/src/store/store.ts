@@ -39,6 +39,7 @@ import { formatDate, formatTime, t } from '../i18n/i18n';
 import { hideLineageState, showLineageState } from '../canvas/lineage';
 import type { LastImport } from '../teach/importReading';
 import type { Renderer } from '../canvas/renderer';
+import { panelW } from '../canvas/view';
 import {
   addCompany,
   addLink,
@@ -1257,7 +1258,7 @@ class StudioStore {
     const v = this.renderer?.v;
     const W = v ? v.W : innerWidth,
       H = v ? v.H : innerHeight;
-    const pw = W > 900 && !this.ui.panelOff ? 320 : 0;
+    const pw = v ? panelW(v) : 0;
     return { left: Math.max(170, Math.min(W - pw - 170, sx)), top: Math.min(sy, H - 230) };
   }
 

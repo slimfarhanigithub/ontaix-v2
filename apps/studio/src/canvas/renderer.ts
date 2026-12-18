@@ -30,6 +30,8 @@ export interface RendererHooks {
   closeLinkBox(): void;
   setActive(c: Company | null): void;
   caption(kicker: string, text: string): void;
+  /** The pointer rests on a cell, or on none (null), at a point in canvas coordinates. */
+  hover?(n: Node | null, x: number, y: number): void;
 }
 
 export interface Renderer {
@@ -79,6 +81,15 @@ export function createRenderer(canvas: HTMLCanvasElement, s: SceneState, hooks: 
   const cancelPress = () => {
     clearTimeout(press);
     press = 0;
+  };
+
+  /**
+   * A pointer's position in canvas coordinates: the canvas fills the picture of a page, so its
+   * origin is its own top left corner, not the window's.
+   */
+  const local = (e: { clientX: number; clientY: number }): [number, number] => {
+    const r = canvas.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
   };
 
   const spread = (): number => {
@@ -156,8 +167,9 @@ export function createRenderer(canvas: HTMLCanvasElement, s: SceneState, hooks: 
       }
       return;
     }
+    const [px, py] = local(e);
     if (s.dragging) {
-      const [wx, wy] = toWorld(v, s.cam, e.clientX, e.clientY);
+      const [wx, wy] = toWorld(v, s.cam, px, py);
       s.dragging.x = wx;
       s.dragging.y = wy;
       s.dragging.vx = s.dragging.vy = 0;
@@ -180,12 +192,13 @@ export function createRenderer(canvas: HTMLCanvasElement, s: SceneState, hooks: 
       countMove(e);
       return;
     }
-    const n = hit(s, v, e.clientX, e.clientY);
+    const n = hit(s, v, px, py);
     if (n !== s.hover) {
       s.hover = n;
       s.focusSet = n ? neighbours(s, n) : s.stickyFocus;
     }
-    canvas.classList.toggle('hover', !!n || !!hitChip(s, v, e.clientX, e.clientY));
+    hooks.hover?.(n, px, py);
+    canvas.classList.toggle('hover', !!n || !!hitChip(s, v, px, py));
   };
 
   const onPointerDown = (e: PointerEvent) => {
@@ -201,8 +214,10 @@ export function createRenderer(canvas: HTMLCanvasElement, s: SceneState, hooks: 
     }
     moved = 0;
     downAt = { x: e.clientX, y: e.clientY };
+    // A press is not pointing: no card opens while a cell is pressed or dragged.
+    hooks.hover?.(null, 0, 0);
     counting = e.pointerType !== 'touch';
-    const n = hit(s, v, e.clientX, e.clientY);
+    const n = hit(s, v, ...local(e));
     if (n) hooks.setActive(n.company);
     if (n && !n.fixed && (e.shiftKey || e.ctrlKey || e.metaKey)) {
       modClick = n;
@@ -275,11 +290,12 @@ export function createRenderer(canvas: HTMLCanvasElement, s: SceneState, hooks: 
       s.focusSet = s.stickyFocus;
       return;
     }
+    const [px, py] = local(e);
     if (!s.dragging && !clickedRoot && moved <= 3) {
-      const l = hitChip(s, v, e.clientX, e.clientY);
-      if (l) hooks.openLinkBox(l.a, l.b, e.clientX, e.clientY, l);
+      const l = hitChip(s, v, px, py);
+      if (l) hooks.openLinkBox(l.a, l.b, px, py, l);
       else {
-        const d = hitDomain(s, v, e.clientX, e.clientY);
+        const d = hitDomain(s, v, px, py);
         if (d && d !== s.domainFocus) {
           s.cellFocus = null;
           focusOnDomain(s, d);
@@ -314,7 +330,7 @@ export function createRenderer(canvas: HTMLCanvasElement, s: SceneState, hooks: 
         const a = s.dragging,
           b = s.dropTarget;
         a.tween = { fx: a.x, fy: a.y, tx: dragStart.x, ty: dragStart.y, start: now(), pin: a.pinned };
-        hooks.openLinkBox(a, b, e.clientX, e.clientY);
+        hooks.openLinkBox(a, b, px, py);
       }
     }
     s.dragging = null;
@@ -325,7 +341,7 @@ export function createRenderer(canvas: HTMLCanvasElement, s: SceneState, hooks: 
   };
 
   const onDblClick = (e: MouseEvent) => {
-    const n = hit(s, v, e.clientX, e.clientY);
+    const n = hit(s, v, ...local(e));
     if (n) {
       s.userZoomed = true;
       s.cam.tx = n.x;
@@ -356,7 +372,10 @@ export function createRenderer(canvas: HTMLCanvasElement, s: SceneState, hooks: 
   const onPointerLeave = () => {
     s.hover = null;
     s.focusSet = s.stickyFocus;
+    hooks.hover?.(null, 0, 0);
   };
+  /** The picture grows and shrinks with the inspector and the panel beside it, not only with the window. */
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
 
   return {
     v,
@@ -371,6 +390,7 @@ export function createRenderer(canvas: HTMLCanvasElement, s: SceneState, hooks: 
       canvas.addEventListener('dblclick', onDblClick);
       canvas.addEventListener('wheel', onWheel, { passive: false });
       canvas.addEventListener('pointerleave', onPointerLeave);
+      observer?.observe(canvas);
       resize(v);
       last = now();
       frame();
@@ -388,6 +408,7 @@ export function createRenderer(canvas: HTMLCanvasElement, s: SceneState, hooks: 
       canvas.removeEventListener('dblclick', onDblClick);
       canvas.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('pointerleave', onPointerLeave);
+      observer?.disconnect();
     },
   };
 }

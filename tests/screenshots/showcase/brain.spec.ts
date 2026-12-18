@@ -17,7 +17,7 @@
  * `--update-snapshots` writes the baselines of the running platform.
  */
 import { test, type Page } from '../../../apps/studio/test-support/playwright';
-import { advance, approveAll, expectScene, openStudio, teachFirstModel, type Viewport } from '../harness';
+import { advance, approveAll, expectScene, openShowcase, teachFirstModel, type Viewport } from '../harness';
 
 const DESKTOP: Viewport = { width: 1440, height: 900 };
 const PHONE: Viewport = { width: 390, height: 844 };
@@ -95,7 +95,7 @@ for (const scene of scenes) {
       const ctx = await browser.newContext(phone ? { viewport: vp, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : { viewport: vp });
       const page = await ctx.newPage();
       try {
-        await openStudio(page);
+        await openShowcase(page);
         const plan = await startDemo(page, phone);
         await advance(page, Math.round(scene.at(plan) * 1000));
         await expectScene(page, name, vp, phone ? { animations: 'disabled', caret: 'hide' } : {});
