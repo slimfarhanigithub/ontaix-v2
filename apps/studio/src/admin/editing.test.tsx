@@ -49,13 +49,13 @@ function model(): { a: Company; b: Company; plant: Node; line: Node; valve: Node
   store.ui.domains = templates();
   store.ui.settings = { ...settings };
   store.ui.appearance = { colors: {}, accent: '#3fb8a9', source: '#d6bd8a', defaults: { colors: {}, accent: '#3fb8a9', source: '#d6bd8a' } };
-  const a = addCompany(s, 'Northwind Industries', '');
+  const a = addCompany(s, 'First line', '');
   a.sid = 'co-1';
   const production = domainOf(s, 'production', a);
   if (production) production.sid = 'dp-1';
   const plant = addNode(s, { label: 'Plant', kind: 'concept', company: a, domain: production, parent: a.root ?? undefined, sid: 'c-plant' });
   const line = addNode(s, { label: 'Line', kind: 'concept', company: a, domain: production, parent: plant, sid: 'c-line' });
-  const b = addCompany(s, 'Aurora Valves', 'valves');
+  const b = addCompany(s, 'Second line', 'valves');
   b.sid = 'co-2';
   const bProduction = domainOf(s, 'production', b);
   if (bProduction) bProduction.sid = 'dp-2';
@@ -152,7 +152,7 @@ describe('domains', () => {
     await act(() => deleteDomainDialog(a.domains[0]));
     expect(read).toHaveBeenCalledWith({ companyId: 'co-1', domainProductIds: ['dp-1'] });
     const dlg = dialog.container.querySelector('.dlg');
-    expect(dlg?.querySelector('.dh b')?.textContent).toBe('Delete Production of Northwind Industries?');
+    expect(dlg?.querySelector('.dh b')?.textContent).toBe('Delete Production of First line?');
     expect(dlg?.querySelector('.db')?.textContent).toBe(
       'Its 2 concepts (Plant, Line), 0 descendants, 5 relations (1 across companies), 2 bindings and 4 attributes go with it. This proposes a change for approval.',
     );
@@ -173,7 +173,7 @@ describe('domains', () => {
     expect((page.container.querySelector('input.search') as HTMLInputElement).placeholder).toBe('Find a domain product');
     expect(page.container.querySelector('.lst-foot .pg')).not.toBeNull();
     const rows = Array.from(page.container.querySelectorAll('tbody tr'));
-    expect(rows.map((r) => r.querySelectorAll('td')[2].textContent)).toEqual(['Northwind Industries', 'Aurora Valves']);
+    expect(rows.map((r) => r.querySelectorAll('td')[2].textContent)).toEqual(['First line', 'Second line']);
     for (const r of rows) expect((r.querySelector('input[type="checkbox"]') as HTMLInputElement).disabled).toBe(false);
     fireEvent.click(rows[0].querySelector('td.act button.more') as HTMLButtonElement);
     expect(Array.from(document.querySelectorAll('.dr-menu [role^="menuitem"]')).map((b) => b.textContent)).toEqual(['Rename…', 'Change colour…', 'Delete…']);

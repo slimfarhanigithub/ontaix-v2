@@ -9,7 +9,7 @@ describe('the subtitle over an ontology on the canvas', () => {
 
   it('states the counts only: no description of the ontology and no data sources', () => {
     const s = createScene();
-    const c = addCompany(s, 'Northwind Industries', 'industrial pumps · 4 plants · 2,300 people');
+    const c = addCompany(s, 'First line', 'what the first line makes');
     const production = domainOf(s, 'production', c);
     const plant = addNode(s, { label: 'Plant', kind: 'concept', domain: production, company: c, x: 0, y: 0 });
     addNode(s, { label: 'ERP', kind: 'source', domain: production, company: c, x: 10, y: 0 });

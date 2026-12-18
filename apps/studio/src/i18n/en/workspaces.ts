@@ -37,7 +37,7 @@ export const workspaces = {
   'workspaces.newOntology.firstDomainProduct': 'First domain product',
   'workspaces.newOntology.firstDomainProductHelp': 'Every concept belongs to a domain product. More can be added in the Model.',
   'workspaces.newOntology.firstDomainProductMissing': 'Enter a name for the first domain product.',
-  'workspaces.newOntology.firstDomainProductTaken': 'A domain product named {name} exists.',
+  'workspaces.newOntology.firstDomainProductTaken': 'A domain product named {name} exists in the organization.',
   'workspaces.create.location': 'Location',
   'workspaces.start.empty': 'Empty',
   'workspaces.start.file': 'Ontology file',

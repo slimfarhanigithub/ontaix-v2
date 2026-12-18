@@ -29,7 +29,7 @@ describe('hitDomain nearest-cell rule', () => {
 
   it('picks the domain whose nearest member is closest when two padded shapes overlap', () => {
     const s = createScene();
-    const c = addCompany(s, 'Northwind Industries', '');
+    const c = addCompany(s, 'First line', '');
     const production = domainOf(s, 'production', c);
     const sales = domainOf(s, 'sales', c);
     // Two members of Production at x = 0 and 100, one Sales member at x = 160: their 86 px
@@ -46,7 +46,7 @@ describe('hitDomain nearest-cell rule', () => {
 
   it('ignores hidden domains and empty space beyond the padding', () => {
     const s = createScene();
-    const c = addCompany(s, 'Northwind Industries', '');
+    const c = addCompany(s, 'First line', '');
     const production = domainOf(s, 'production', c);
     addNode(s, { label: 'Plant', domain: production, company: c, x: 0, y: 0 });
     expect(hitDomainAt(s, 0, 86)).toBe(production);

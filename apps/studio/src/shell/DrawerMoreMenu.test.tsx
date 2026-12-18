@@ -20,7 +20,7 @@ function model(): { c: Company; plant: Node; line: Node } {
   s.lineageNode = null;
   s.SKIP = false;
   store.ui.domains = DOMAIN_TEMPLATES.map((t, position) => ({ key: t.key, name: t.name, owner: t.owner, color: t.color, defaultColor: t.color, template: true, position, revision: 0 }));
-  const c = addCompany(s, 'Northwind Industries', '');
+  const c = addCompany(s, 'First line', '');
   c.sid = 'co-1';
   if (c.root) c.root.sid = 'root-1';
   const plant = addNode(s, { label: 'Plant', kind: 'concept', company: c, domain: domainOf(s, 'production', c), parent: c.root ?? undefined, sid: 'c-plant' });

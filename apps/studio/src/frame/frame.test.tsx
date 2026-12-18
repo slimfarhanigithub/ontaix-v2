@@ -56,7 +56,7 @@ function model(): void {
   s.links.length = 0;
   s.companies.length = 0;
   s.DOMAINS = [];
-  const a = addCompany(s, 'Northwind Industries', '');
+  const a = addCompany(s, 'First line', '');
   const sales = domainOf(s, 'sales', a);
   if (sales) sales.sid = 'dp-sales';
   addNode(s, { label: 'Customer', kind: 'concept', company: a, domain: sales, parent: a.root ?? undefined });
@@ -231,7 +231,7 @@ describe('the inspector', () => {
     const inspector = screen.getByTestId('shell-inspector');
     expect(inspector.getAttribute('aria-label')).toBe('Inspector');
     expect(screen.getByTestId('property-type').textContent).toBe('TypeDomain product');
-    expect(screen.getByTestId('property-ontology').textContent).toBe('OntologyNorthwind Industries');
+    expect(screen.getByTestId('property-ontology').textContent).toBe('OntologyFirst line');
     expect(screen.getByTestId('property-concepts').textContent).toBe('Concepts1');
 
     const handle = screen.getByRole('separator', { name: 'Resize inspector' });

@@ -310,7 +310,8 @@ function ItemDetails({ ontology, deleting, onCancelDelete, onDeleted }: ItemDeta
 
 /**
  * The impact of deleting an ontology, in place: nothing uses an ontology in wave 0, so the block
- * names what leaves the model with it and who approves, then proposes its deletion.
+ * names what leaves the model with it, then proposes its deletion; the Changes card names who
+ * approves it.
  */
 function DeleteImpact({ ontology, onCancel, onDone }: { ontology: Ontology; onCancel: () => void; onDone: () => void }) {
   const { item } = ontology;
@@ -353,8 +354,6 @@ function DeleteImpact({ ontology, onCancel, onDone }: { ontology: Ontology; onCa
               { id: 'impact-proposals', label: 'workspaces.delete.proposals', value: formatNumber(impact.cascadedProposals) },
             ]}
           />
-          <b>{t('common.impact.approval')}</b>
-          <PropertyList rows={[{ id: 'approval-owner', label: 'common.impact.owner', value: t('common.impact.owners', { name: item.name }) }]} />
         </>
       ) : refusal ? null : (
         <div className="ps-block" style={{ height: '120px' }}></div>

@@ -16,10 +16,10 @@ function twoCompanies(): void {
   s.selected.clear();
   store.ui.newBox = null;
   store.ui.domains = DOMAIN_TEMPLATES.map((t, position) => ({ key: t.key, name: t.name, owner: t.owner, color: t.color, defaultColor: t.color, template: true, position, revision: 0 }));
-  const a = addCompany(s, 'Northwind Industries', '');
+  const a = addCompany(s, 'First line', '');
   a.sid = 'co-1';
   addNode(s, { label: 'Plant', kind: 'concept', company: a, domain: domainOf(s, 'production', a), parent: a.root ?? undefined, sid: 'c-plant' });
-  const b = addCompany(s, 'Aurora Mobility', '');
+  const b = addCompany(s, 'Seventh line', '');
   b.sid = 'co-2';
   addNode(s, { label: 'Depot', kind: 'concept', company: b, domain: domainOf(s, 'production', b), parent: b.root ?? undefined, sid: 'c-depot' });
 }

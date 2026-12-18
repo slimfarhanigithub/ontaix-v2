@@ -31,7 +31,7 @@ afterEach(() => {
   history.pushState(null, '', '/');
 });
 
-const HOME = 'Northwind Industries';
+const HOME = 'First line';
 const flush = () => act(() => new Promise((r) => setTimeout(r, 20)));
 const page = (id: string) => document.querySelector(`[data-page="${id}"]`) as HTMLElement;
 const HINT = 'Describe a change to this model';
@@ -117,38 +117,40 @@ describe('Workspaces (B-02)', () => {
   // proves: US-025/C1 [part]
   it('Delete… of an ontology shows its impact in the inspector, then proposes the deletion; the first ontology offers no Delete', async () => {
     await workspace();
-    await created('Aurora Valves');
+    await created('Second line');
     const remove = vi.spyOn(api, 'proposeRemoveCompany');
     const rows = [...screen.getByTestId('workspace-items').querySelectorAll('tbody tr')] as HTMLElement[];
     const home = rows.find((r) => r.textContent?.includes(HOME)) as HTMLElement;
     fireEvent.click(home.querySelector('button.more') as HTMLElement);
     expect(document.querySelector('.dr-menu [data-action="delete"]')).toBeNull();
     fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
-    const other = rows.find((r) => r.textContent?.includes('Aurora Valves')) as HTMLElement;
+    const other = rows.find((r) => r.textContent?.includes('Second line')) as HTMLElement;
     fireEvent.click(other.querySelector('button.more') as HTMLElement);
     fireEvent.click(document.querySelector('.dr-menu [data-action="delete"]') as HTMLElement);
     const impact = await screen.findByTestId('delete-impact');
     await waitFor(() => expect(within(impact).getByTestId('property-impact-concepts')).toBeInTheDocument());
-    expect(impact.textContent).toContain('Delete Aurora Valves');
-    expect(impact.textContent).toContain('Nothing uses Aurora Valves.');
+    expect(impact.textContent).toContain('Delete Second line');
+    expect(impact.textContent).toContain('Nothing uses Second line.');
     // What leaves the model names properties, and who approves is a row of Approval, not a sentence.
     expect(within(impact).getByTestId('property-impact-properties').textContent).toMatch(/^Properties\d+$/);
     expect(impact.textContent).not.toContain('Attributes');
-    expect(within(impact).getByTestId('property-approval-owner').textContent).toBe('OwnerOwners of Aurora Valves');
+    // Wave 0 names no approver in the impact: the Changes card names them.
+    expect(within(impact).queryByTestId('property-approval-owner')).toBeNull();
+    expect(impact.textContent).not.toContain('Approval');
     expect(impact.textContent).not.toContain('Nothing changes until');
     expect(remove).not.toHaveBeenCalled();
     fireEvent.click(within(impact).getByRole('button', { name: 'Propose' }));
     await flush();
     expect(remove).toHaveBeenCalledWith(other.getAttribute('data-row-id'));
-    expect(store.ui.toasts.map((t) => t.text)).toContain('The deletion of Aurora Valves waits for approval');
+    expect(store.ui.toasts.map((t) => t.text)).toContain('The deletion of Second line waits for approval');
     expect(store.ui.proposals.some((p) => p.type === 'change')).toBe(true);
   });
 
   it('keeps a refused deletion on the page, in the impact, not as Proposed', async () => {
     await workspace();
-    await created('Contoso Pumps');
+    await created('Fifth line');
     vi.spyOn(api, 'proposeRemoveCompany').mockRejectedValue(new ApiError(403, { title: 'Forbidden', status: 403, code: 'forbidden', detail: 'only an administrator removes an ontology' }));
-    const row = [...screen.getByTestId('workspace-items').querySelectorAll('tbody tr')].find((r) => r.textContent?.includes('Contoso Pumps')) as HTMLElement;
+    const row = [...screen.getByTestId('workspace-items').querySelectorAll('tbody tr')].find((r) => r.textContent?.includes('Fifth line')) as HTMLElement;
     fireEvent.click(row.querySelector('button.more') as HTMLElement);
     fireEvent.click(document.querySelector('.dr-menu [data-action="delete"]') as HTMLElement);
     const impact = await screen.findByTestId('delete-impact');
@@ -175,13 +177,13 @@ describe('New ontology (B-09)', () => {
   it('creates an empty ontology with its name and what it describes, once, and opens its Model', async () => {
     await workspace();
     const create = vi.spyOn(api, 'createOntology');
-    await created('Fabrikam Logistics');
+    await created('Fourth line');
     expect(create).toHaveBeenCalledTimes(1);
     const [workspaceId, body, key] = create.mock.calls[0];
     expect(location.pathname).toBe(`/workspaces/${workspaceId}`);
-    expect(body).toEqual({ name: 'Fabrikam Logistics', description: '', firstDomainProduct: { name: 'Fabrikam Logistics products' }, start: { kind: 'empty' } });
+    expect(body).toEqual({ name: 'Fourth line', description: '', firstDomainProduct: { name: 'Fourth line products' }, start: { kind: 'empty' } });
     expect(key).toMatch(/.{8,}/);
-    expect(store.s.companies.map((c) => c.name)).toContain('Fabrikam Logistics');
+    expect(store.s.companies.map((c) => c.name)).toContain('Fourth line');
   });
 
   it('asks for a name before it sends anything, and keeps what was typed when the person comes back', async () => {
@@ -217,14 +219,14 @@ describe('New ontology (B-09)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
     await screen.findByText(`An ontology named ${HOME} exists in Main organization.`);
     // A first domain product named as a domain of the organization is refused beside its field.
-    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'Northwind Three' } });
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'First line three' } });
     fireEvent.change(screen.getByLabelText(/^First domain product/), { target: { value: 'Sales' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
-    await screen.findByText('A domain product named Sales exists.');
+    await screen.findByText('A domain product named Sales exists in the organization.');
     expect(screen.getByLabelText(/^First domain product/)).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.queryByText(/An ontology named Northwind Three/)).toBeNull();
+    expect(screen.queryByText(/An ontology named First line three/)).toBeNull();
     vi.spyOn(api, 'createOntology').mockRejectedValue(new ApiError(409, { title: 'Conflict', status: 409, code: 'company_creation_disabled', detail: 'adding companies is off in the settings' }));
-    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'Northwind Two' } });
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'First line two' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
     expect((await screen.findByRole('alert')).textContent).toBe('Refused adding companies is off in the settings');
   });
@@ -503,14 +505,14 @@ describe('the proposal bar of the Model (B-10)', () => {
 
   it('belongs to the open ontology: no picker of ontologies, the field shown with several ontologies', async () => {
     await workspace();
-    await created('Litware Valves');
-    fireEvent.click(screen.getByRole('link', { name: 'Litware Valves' }));
-    await modelOf('Litware Valves');
+    await created('Sixth line');
+    fireEvent.click(screen.getByRole('link', { name: 'Sixth line' }));
+    await modelOf('Sixth line');
     const form = screen.getByTestId('proposal-bar');
     expect(form.querySelector('select')).toBeNull();
     expect(document.getElementById('companySel')).toBeNull();
     expect(screen.getByTestId('proposal-bar-input')).toBeVisible();
-    expect(store.s.activeCompany?.name).toBe('Litware Valves');
+    expect(store.s.activeCompany?.name).toBe('Sixth line');
   });
 });
 

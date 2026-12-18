@@ -41,9 +41,9 @@ interface SceneScript {
   viewports?: Viewport[];
 }
 
-const HOME = 'Northwind Industries';
-const AURORA = 'Aurora Valves';
-const AURORA_SUB = 'industrial valves · 2 plants · 640 people';
+const HOME = 'First line';
+const SECOND = 'Second line';
+const SECOND_SUB = 'the second line of business · two plants';
 
 /** A small document taught after the first model: each sentence names a concept already there. */
 const DOCUMENT = 'Every sales order is billed by invoices. A customer holds contracts. Short line.';
@@ -81,7 +81,7 @@ const scenes: SceneScript[] = [
     play: async (page) => {
       await settle(page, 500);
       await animationsOff(page);
-      await addCompany(page, AURORA, AURORA_SUB);
+      await addCompany(page, SECOND, SECOND_SUB);
       await showOntology(page, HOME);
       await advance(page, 5000);
     },
@@ -91,11 +91,11 @@ const scenes: SceneScript[] = [
     viewports: [CONTRACT_VIEWPORTS[0]],
     play: async (page) => {
       await teachFirstModel(page);
-      await importText(page, 'northwind-sales.txt', DOCUMENT);
+      await importText(page, 'firstLine-sales.txt', DOCUMENT);
       await advance(page, 1000);
       await approveAll(page);
       await advance(page, 2000);
-      await addCompany(page, AURORA, AURORA_SUB);
+      await addCompany(page, SECOND, SECOND_SUB);
       await showOntology(page, HOME);
       await advance(page, 1500);
       await teachSecondModel(page);
@@ -110,7 +110,7 @@ const scenes: SceneScript[] = [
         ['Client order', 'Sales order'],
         ['Article', 'Product'],
       ]) {
-        await relate(page, [a, AURORA], [b, HOME], 'equivalent to');
+        await relate(page, [a, SECOND], [b, HOME], 'equivalent to');
         await advance(page, 400);
       }
       await approveAll(page);

@@ -182,7 +182,7 @@ describe('mock API: import detection', () => {
   it('reads a CSV or XLSX as an ontology only with a hierarchy header', async () => {
     expect(await detect('tree.csv', 'label;parent\nSales;\n')).toEqual({ kind: 'ontology', format: 'csv', mediaType: 'text/csv' });
     expect(await detect('levels.csv', 'Level 1,Level 2\nSales,Orders\n')).toMatchObject({ kind: 'ontology', format: 'csv' });
-    expect(await detect('table.csv', 'Customer,City\nAurora,Lyon\n')).toEqual({ kind: 'document', format: null, mediaType: 'text/csv' });
+    expect(await detect('table.csv', 'Customer,City\nFirst client,Lyon\n')).toEqual({ kind: 'document', format: null, mediaType: 'text/csv' });
     expect(await detect('tree.xlsx', workbook(['Level 1', 'Level 2']))).toMatchObject({ kind: 'ontology', format: 'xlsx' });
     expect(await detect('table.xlsx', workbook(['Customer', 'City']))).toMatchObject({ kind: 'document', format: null });
   });

@@ -17,8 +17,8 @@ function model() {
   s.links.length = 0;
   s.companies.length = 0;
   s.DOMAINS = [];
-  const home = addCompany(s, 'Northwind Industries', '');
-  const other = addCompany(s, 'Aurora Valves', '');
+  const home = addCompany(s, 'First line', '');
+  const other = addCompany(s, 'Second line', '');
   home.sid = 'co-1';
   other.sid = 'co-2';
   const n = addNode(s, { label: 'Plant', sub: '', kind: 'concept', company: home, domain: domainOf(s, 'production', home) });

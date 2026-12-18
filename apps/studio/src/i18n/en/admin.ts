@@ -6,8 +6,6 @@ export const admin = {
   'admin.list.nothingMatches': 'Nothing matches.',
   'admin.list.count': '{shown} of {total}',
 
-  'admin.col.company': 'Company',
-  'admin.col.domain': 'Domain product',
 
   'admin.panel.settings': 'Settings',
   'admin.org.title': 'Organization',

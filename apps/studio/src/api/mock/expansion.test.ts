@@ -57,8 +57,8 @@ describe('mock API: concept expansion', () => {
     const [planning] = body<Proposal[]>(server.handle('POST', `/expansions/${first.expansionId}/proposals`, { indexes: [0] }), 202);
     const again = body<ExpansionResult>(server.handle('POST', `/concepts/${co.rootId}/expand`, {}));
     expect(again.skipped).toEqual([
-      { label: 'Northwind Industries planning', reason: 'existing_label' },
-      { label: 'Northwind Industries schedule', reason: 'parent_skipped' },
+      { label: 'First line planning', reason: 'existing_label' },
+      { label: 'First line schedule', reason: 'parent_skipped' },
     ]);
     expect(code(server.handle('POST', `/concepts/${planning.conceptId}/expand`, {}))).toBe('concept_pending');
   });

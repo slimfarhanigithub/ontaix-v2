@@ -15,8 +15,8 @@ function model() {
   s.links.length = 0;
   s.companies.length = 0;
   s.DOMAINS = [];
-  const home = addCompany(s, 'Northwind Industries', '');
-  const other = addCompany(s, 'Aurora Valves', '');
+  const home = addCompany(s, 'First line', '');
+  const other = addCompany(s, 'Second line', '');
   home.sid = 'company-home';
   other.sid = 'company-other';
   const production = domainOf(s, 'production', home) as Domain;
@@ -77,7 +77,7 @@ describe('Export of an ontology', () => {
     model();
     const exported = vi
       .spyOn(api, 'exportOntology')
-      .mockResolvedValue({ blob: new Blob(['@prefix ox: <https://ontaix.dev/ns#> .']), fileName: 'ontaix-northwind-industries-2026-09-30.ttl' });
+      .mockResolvedValue({ blob: new Blob(['@prefix ox: <https://ontaix.dev/ns#> .']), fileName: 'ontaix-first-line-2026-09-30.ttl' });
     const createUrl = vi.fn(() => 'blob:export');
     Object.assign(URL, { createObjectURL: createUrl, revokeObjectURL: vi.fn() });
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
@@ -94,7 +94,7 @@ describe('Export of an ontology', () => {
     expect(exported).toHaveBeenCalledWith({ scope: 'company', companyId: 'company-home', format: 'turtle' });
     expect(createUrl).toHaveBeenCalledTimes(1);
     expect(click).toHaveBeenCalledTimes(1);
-    expect(store.ui.toasts.map((t) => `${t.strong} ${t.text}`)).toContain('Exported ontaix-northwind-industries-2026-09-30.ttl');
+    expect(store.ui.toasts.map((t) => `${t.strong} ${t.text}`)).toContain('Exported ontaix-first-line-2026-09-30.ttl');
     expect(dialogs.container.querySelector('.dlg')).toBeNull();
   });
 

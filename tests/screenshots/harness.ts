@@ -69,7 +69,7 @@ export async function alignClock(page: Page): Promise<void> {
 }
 
 /** The name of the ontology the in-browser mock starts with, the organization's first. */
-export const HOME = 'Northwind Industries';
+export const HOME = 'First line';
 
 /** Waits until the page with this identifier has settled in a state other than loading. */
 export async function pageSettled(page: Page, id: string): Promise<void> {
@@ -308,15 +308,15 @@ export async function relate(page: Page, a: [string, string], b: [string, string
 
 /** Sentences that grow the home company one concept at a time, each from a concept already there. */
 export const FIRST_MODEL = [
-  'In sales, Northwind Industries serves customers.',
+  'In sales, First line serves customers.',
   'In sales, a customer places sales orders.',
   'In sales, a sales order contains products.',
   'In logistics, a sales order is fulfilled by deliveries.',
 ];
 
-/** Sentences that grow a second company, Aurora Valves, after it was added; each from a concept already there. */
+/** Sentences that grow a second company, Second line, after it was added; each from a concept already there. */
 export const SECOND_MODEL = [
-  'In sales, Aurora Valves serves clients.',
+  'In sales, Second line serves clients.',
   'In sales, a client places client orders.',
   'In sales, a client order contains articles.',
 ];

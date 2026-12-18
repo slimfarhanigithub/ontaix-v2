@@ -40,7 +40,7 @@ afterEach(() => {
   history.pushState(null, '', '/');
 });
 
-const HOME = 'Northwind Industries';
+const HOME = 'First line';
 const HINT = 'Describe a change to this model';
 const flush = () => act(() => new Promise((r) => setTimeout(r, 20)));
 const page = (id: string) => document.querySelector(`[data-page="${id}"]`) as HTMLElement;
@@ -100,26 +100,26 @@ describe('the Ontologies menu of the toolbar', () => {
     await model();
     const { addCompany } = await import('../canvas/state');
     act(() => {
-      const c = addCompany(store.s, 'Aurora Valves', '');
-      c.sid = 'co-aurora';
+      const c = addCompany(store.s, 'Second line', '');
+      c.sid = 'co-secondLine';
       c.hidden = true;
       store.bump();
     });
-    const aurora = store.s.companies.find((c) => c.name === 'Aurora Valves');
-    expect(aurora).toBeDefined();
+    const secondLine = store.s.companies.find((c) => c.name === 'Second line');
+    expect(secondLine).toBeDefined();
     fireEvent.click(screen.getByTestId('toolbar-ontologies'));
     const box = within(screen.getByTestId('toolbar-ontologies-popover'));
-    const auroraItem = box.getByRole('menuitemcheckbox', { name: 'Aurora Valves' });
+    const secondItem = box.getByRole('menuitemcheckbox', { name: 'Second line' });
     act(() => {
-      fireEvent.click(auroraItem);
+      fireEvent.click(secondItem);
     });
-    expect(aurora?.hidden).toBe(false);
+    expect(secondLine?.hidden).toBe(false);
     expect(screen.getByTestId('toolbar-ontologies').textContent).toBe('Ontologies2 shown');
-    fireEvent.click(within(screen.getByTestId('toolbar-ontologies-popover')).getByRole('menuitemcheckbox', { name: 'Aurora Valves' }));
-    expect(aurora?.hidden).toBe(true);
+    fireEvent.click(within(screen.getByTestId('toolbar-ontologies-popover')).getByRole('menuitemcheckbox', { name: 'Second line' }));
+    expect(secondLine?.hidden).toBe(true);
     expect(screen.getByTestId('toolbar-ontologies').textContent).toBe('Ontologies1 shown');
     act(() => {
-      store.s.companies.splice(store.s.companies.indexOf(aurora as NonNullable<typeof aurora>), 1);
+      store.s.companies.splice(store.s.companies.indexOf(secondLine as NonNullable<typeof secondLine>), 1);
       store.s.DOMAINS = store.s.companies.flatMap((c) => c.domains);
       store.bump();
     });

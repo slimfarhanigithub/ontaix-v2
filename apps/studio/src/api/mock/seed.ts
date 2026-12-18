@@ -1,11 +1,12 @@
 /**
  * Fixture data of the in-browser mock API, verbatim from reference/ontaix-studio-reference.html:
- * `SEED` (line 612), `ATTR` (280-297), `generic` (298-299), `RECORDS` (300) and the home company
- * of `reset()` (736).
+ * `SEED` (line 612), `ATTR` (280-297), `generic` (298-299) and `RECORDS` (300); the first ontology,
+ * named neutrally and with no description, as no company is named in the product.
  */
 import type { DomainKey } from '../types';
 
-export const HOME_COMPANY = { name: 'Northwind Industries', sub: 'industrial pumps · 4 plants · 2,300 people' };
+/** The ontology the in-browser API starts with. */
+export const HOME_COMPANY = { name: 'First line', sub: '' };
 
 /** Starter vocabulary: child, domain, action, parent (null means the company root). */
 export const SEED: [string, DomainKey, string, string | null][] = [

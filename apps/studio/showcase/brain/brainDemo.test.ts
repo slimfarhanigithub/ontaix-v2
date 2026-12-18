@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { createScene } from '../../src/canvas/state';
-import { fixtureModel, northwindModel, settleTweens } from '../../src/canvas/testModels';
+import { fixtureModel, firstLineModel, settleTweens } from '../../src/canvas/testModels';
 import { ease } from '../../src/canvas/colour';
 import { DOMAIN_TEMPLATES } from '../../src/canvas/constants';
 import { dimOf, hitAt } from '../../src/canvas/focus';
@@ -35,9 +35,9 @@ const DOMAINS = DOMAIN_TEMPLATES.map((d) => ({ key: d.key, name: d.name, color: 
 
 const view = (W: number, H: number): View => ({ W, H, panelOff: () => false }) as unknown as View;
 
-/** Northwind Industries with its root only: a company with no concept yet. */
+/** First line with its root only: a company with no concept yet. */
 function companyAlone(s: ReturnType<typeof createScene>): Company {
-  const company = northwindModel(s);
+  const company = firstLineModel(s);
   s.nodes = s.nodes.filter((n) => n === company.root);
   s.links = [];
   return company;
@@ -144,16 +144,16 @@ describe('the demo brain', () => {
 
   it('builds on the model already there: every concept joins the lobe of its domain, other companies are set aside', () => {
     const s = createScene();
-    const { northwind, aurora } = fixtureModel(s);
+    const { firstLine, secondLine } = fixtureModel(s);
     settleTweens(s);
     const before = new Map(s.nodes.map((n) => [n, [n.x, n.y]]));
-    const concepts = s.nodes.filter((n) => n.company === northwind && n.kind === 'concept' && !n.dying);
-    s.activeCompany = northwind;
+    const concepts = s.nodes.filter((n) => n.company === firstLine && n.kind === 'concept' && !n.dying);
+    s.activeCompany = firstLine;
     const d = startBrain(s, DOMAINS, 100, { spacing: SPACING_SMALL });
     expect(d.stories).toBeGreaterThan(0);
     expect(d.storyDomains).toBe(0);
     expect([...d.joined.keys()].sort((a, b) => a.id - b.id)).toEqual(concepts.sort((a, b) => a.id - b.id));
-    for (const n of s.nodes.filter((x) => x.company === aurora)) expect(d.aside.has(n)).toBe(true);
+    for (const n of s.nodes.filter((x) => x.company === secondLine)) expect(d.aside.has(n)).toBe(true);
     for (const n of d.joined.keys()) expect(d.aside.has(n)).toBe(false);
     // Joined concepts never touch one another and never share a place with a brain cell.
     const places = [...d.joined.values()];
@@ -171,7 +171,7 @@ describe('the demo brain', () => {
     }
     expect(home).toBeGreaterThan(d.joined.size * 0.8);
     // The model stands where it was through the first act, then the root and its concepts leave together.
-    const root = northwind.root as Node;
+    const root = firstLine.root as Node;
     for (const n of [...d.joined.keys(), root]) {
       expect([n.x, n.y]).toEqual(before.get(n));
       expect(n.tween?.start).toBe(100 + d.act3);
@@ -188,16 +188,16 @@ describe('the demo brain', () => {
 
   it('builds on the company being taught, or on the company that holds concepts when the one taught has none', () => {
     const s = createScene();
-    const { aurora } = fixtureModel(s);
-    s.activeCompany = aurora;
+    const { secondLine } = fixtureModel(s);
+    s.activeCompany = secondLine;
     const d = startBrain(s, DOMAINS, 0, { spacing: SPACING_SMALL });
-    expect(d.company).toBe(aurora.name);
-    expect([...d.joined.keys()].every((n) => n.company === aurora)).toBe(true);
+    expect(d.company).toBe(secondLine.name);
+    expect([...d.joined.keys()].every((n) => n.company === secondLine)).toBe(true);
     expect(d.joined.size).toBeGreaterThan(0);
 
     // A company added after a reset is taught while the home company is empty: the brain builds on the one with concepts.
     const t = createScene();
-    const { northwind: home, aurora: added } = fixtureModel(t);
+    const { firstLine: home, secondLine: added } = fixtureModel(t);
     t.nodes = t.nodes.filter((n) => n.company !== home || n === home.root);
     t.links = t.links.filter((l) => l.a.company !== home && l.b.company !== home);
     t.activeCompany = home;
@@ -209,7 +209,7 @@ describe('the demo brain', () => {
 
   it('grows the brain on from the concepts already there, once they have reached their places', () => {
     const s = createScene();
-    northwindModel(s);
+    firstLineModel(s);
     const d = startBrain(s, DOMAINS, 0, { spacing: SPACING_SMALL });
     expect(brainPhase(d, 1)).toBe('company');
     expect(brainPhase(d, d.act3 + 0.1)).toBe('brain');
@@ -227,7 +227,7 @@ describe('the demo brain', () => {
 
   it('lights the sources up under the model, maps them to its concepts, then grows new concepts, each mapped to a source', () => {
     const s = createScene();
-    northwindModel(s);
+    firstLineModel(s);
     settleTweens(s);
     const d = startBrain(s, DOMAINS, 0, { spacing: SPACING_SMALL });
     const story = d.cells.slice(0, d.stories);
@@ -276,7 +276,7 @@ describe('the demo brain', () => {
 
   it('stands the sources over the brain, each connected to the brain cells nearest it once they bud, more joining as it grows', () => {
     const s = createScene();
-    northwindModel(s);
+    firstLineModel(s);
     settleTweens(s);
     const d = startBrain(s, DOMAINS, 0, { spacing: SPACING_SMALL });
     // The cells stay in the order they are born.
@@ -420,7 +420,7 @@ describe('the demo brain', () => {
 
   it('builds on the model at once when animations are skipped', () => {
     const s = createScene();
-    northwindModel(s);
+    firstLineModel(s);
     const d = startBrain(s, DOMAINS, 0, { spacing: SPACING_SMALL, instant: true });
     expect(brainGrown(d, 0)).toBe(true);
     for (const [n, p] of d.joined) {

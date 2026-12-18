@@ -40,7 +40,7 @@ function relate(): void {
 
 /** Opens the Model of the home ontology the way a person does: Workspaces, then its name in the table. */
 async function openModel(): Promise<void> {
-  const link = await screen.findByRole('link', { name: 'Northwind Industries' });
+  const link = await screen.findByRole('link', { name: 'First line' });
   fireEvent.click(link);
   await screen.findByPlaceholderText('Describe a change to this model');
 }
@@ -54,7 +54,7 @@ describe('Workspaces, the Model and the pages of the areas', () => {
   // proves: US-020/C1 [part]
   it('opens on Workspaces, whose table opens the Model: the canvas, the bar, the toolbar and the inspector with Changes', async () => {
     render(<App />);
-    await screen.findByRole('link', { name: 'Northwind Industries' });
+    await screen.findByRole('link', { name: 'First line' });
     expect(location.pathname).toMatch(/^\/workspaces\/[^/]+$/);
     expect(document.querySelector('[data-page="B-02"]')?.getAttribute('data-state')).toBe('ready');
     await openModel();

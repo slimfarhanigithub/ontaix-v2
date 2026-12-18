@@ -39,7 +39,7 @@ interface SceneScript {
   play: (page: Page) => Promise<void>;
 }
 
-const SECOND = 'Aurora Valves';
+const SECOND = 'Second line';
 const SECOND_DESCRIPTION = 'industrial valves';
 const TURTLE = '@prefix ex: <https://example.org/> .\nex:Pump a <http://www.w3.org/2002/07/owl#Class> .\n';
 const NOTES = 'A customer places sales orders. A sales order contains products.';

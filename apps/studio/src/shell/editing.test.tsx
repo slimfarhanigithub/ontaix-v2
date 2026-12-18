@@ -46,7 +46,7 @@ function model(): { c: Company; plant: Node; line: Node } {
   s.selected.clear();
   store.ui.domains = DOMAIN_TEMPLATES.map((t, position) => ({ key: t.key, name: t.name, owner: t.owner, color: t.color, defaultColor: t.color, template: true, position, revision: 0 }));
   store.ui.settings = { ...settings };
-  const c = addCompany(s, 'Northwind Industries', '');
+  const c = addCompany(s, 'First line', '');
   c.sid = 'co-1';
   const plant = addNode(s, { label: 'Plant', kind: 'concept', company: c, domain: domainOf(s, 'production', c), parent: c.root ?? undefined, sid: 'c-plant' });
   const line = addNode(s, { label: 'Line', kind: 'concept', company: c, domain: domainOf(s, 'production', c), parent: plant, sid: 'c-line' });
@@ -62,7 +62,7 @@ const proposal = (extra: Partial<Proposal> = {}): Proposal =>
     color: '#d30c55',
     deps: [],
     ready: true,
-    html: '<b>Plant</b> <em>· Northwind Industries <b>operates</b> Plant</em>',
+    html: '<b>Plant</b> <em>· First line <b>operates</b> Plant</em>',
     relationIds: [],
     bindingIds: [],
     proposer: { kind: 'user' },
@@ -241,7 +241,7 @@ describe('selection bar', () => {
 
   it('explains a selection across companies instead of sending it', async () => {
     const { plant } = model();
-    const b = addCompany(store.s, 'Aurora Valves', '');
+    const b = addCompany(store.s, 'Second line', '');
     b.sid = 'co-2';
     const valve = addNode(store.s, { label: 'Valve', kind: 'concept', company: b, sid: 'c-valve' });
     const read = vi.spyOn(api, 'deletionImpact').mockResolvedValue(impact);

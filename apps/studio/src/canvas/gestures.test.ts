@@ -1,7 +1,7 @@
 import { hit } from './focus';
 import { createRenderer, type RendererHooks } from './renderer';
 import { createScene, neighbours, type SceneState } from './state';
-import { northwindModel, settleTweens } from './testModels';
+import { firstLineModel, settleTweens } from './testModels';
 import type { Node } from './types';
 import { CX } from './view';
 
@@ -20,7 +20,7 @@ function setup() {
   vi.stubGlobal('requestAnimationFrame', () => 0);
   vi.stubGlobal('cancelAnimationFrame', () => {});
   const s: SceneState = createScene();
-  northwindModel(s);
+  firstLineModel(s);
   settleTweens(s);
   const hooks: RendererHooks = {
     openDrawer: vi.fn(),
