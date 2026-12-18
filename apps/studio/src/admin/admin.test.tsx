@@ -4,9 +4,10 @@ import { MemoryRouter } from 'react-router';
 import { api } from '../api/client';
 import { ApiError, type CostSummary } from '../api/types';
 import { addCompany, addLink, addNode, domainOf } from '../canvas/state';
+import { t } from '../i18n/i18n';
 import { store } from '../store/store';
 import { directory } from './adminData';
-import { AuditLog, auditCsv, CostPage } from './pages/GovernancePages';
+import { AuditLog, auditCsv, auditState, CostPage } from './pages/GovernancePages';
 import { DomainProducts, Entities, Relationships } from './pages/ModelPages';
 import { OrganizationSettings, Overview, PolicySettings } from './pages/PortalPages';
 
@@ -156,25 +157,72 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(button('saveChanges').disabled).toBe(true);
   });
 
+  it('Relationships reads one plain domain product per row, the one of its From concept, never a pair with an arrow', () => {
+    const { n, m } = hostileModel();
+    n.label = 'Order';
+    m.label = 'Customer';
+    const { container } = render(<Relationships />);
+    const cells = [...container.querySelectorAll('tbody tr td')].map((td) => td.textContent);
+    expect(cells.slice(0, 4)).toEqual(['Order', PAYLOAD, 'Customer', n.domain?.name]);
+    expect(container.querySelector('tbody')?.textContent).not.toContain('→');
+  });
+
+  it('Relationships name the chip of a relationship without a domain product, while its cell reads a dash', () => {
+    const { n, m, a } = hostileModel();
+    const o = addNode(store.s, { label: 'Note', sub: '', kind: 'concept', company: a, domain: null });
+    addLink(store.s, o, m, 'rel', 560, 'mentions');
+    const { container } = render(<Relationships />);
+    const chips = [...container.querySelectorAll('.filters button')].map((b) => b.textContent);
+    expect(chips).toContain('No domain product');
+    expect(chips).not.toContain('—');
+    expect(chips).toContain(n.domain?.name);
+    const row = [...container.querySelectorAll('tbody tr')].find((tr) => tr.textContent?.includes('mentions')) as HTMLElement;
+    expect(row.querySelectorAll('td')[3].textContent).toBe('—');
+  });
+
   // proves: US-001/C9
   it('Audit log lists Date, Actor, Subject, Event and Object, with full dates, chips by category, a search and a CSV export of what they keep', () => {
     hostileModel();
     directory.audit = [
       { id: 2, at: '2026-11-25T15:24:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'concept', what: 'Approved Customer', ok: true, origin: null, companyIds: [] },
-      { id: 1, at: '2026-11-24T09:05:00Z', actor: { kind: 'user', name: 'Ben Ode' }, kind: 'settings', what: 'Voice input, "off"', ok: false, origin: null, companyIds: [] },
+      { id: 1, at: '2026-11-24T09:05:00Z', actor: { kind: 'user', name: 'Ben Ode' }, kind: 'setting', what: 'Voice input, "off"', ok: false, origin: null, companyIds: [] },
     ];
     directory.auditTotal = 2;
+    directory.audit[0].proposalId = 'p-1';
+    directory.audit.push(
+      { id: 0, at: '2026-11-23T08:00:00Z', actor: { kind: 'user', id: 'u-77' }, kind: 'membership_added', what: 'Added to Builders', ok: true, origin: null, companyIds: [] },
+    );
+    directory.auditTotal = 3;
     const { container } = render(<AuditLog />);
     expect([...container.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Date', 'Actor', 'Subject', 'Event', 'Object']);
     const first = [...container.querySelectorAll('tbody tr')][0];
     expect([...first.querySelectorAll('td')].map((td) => td.textContent)).toEqual([expect.stringMatching(/^25 Nov 2026, \d{2}:\d{2}$/), 'Ana Ruiz', '—', 'concept Approved', 'Approved Customer']);
     expect(first.querySelector('[role="status"]')?.textContent).toBe('Approved');
+    // A person with no name reads as their identifier, never as a role.
+    expect([...container.querySelectorAll('tbody tr')][2].querySelectorAll('td')[1].textContent).toBe('u-77');
     expect((container.querySelector('input.search') as HTMLInputElement).placeholder).toBe('Find an entry');
-    expect([...container.querySelectorAll('.filters button')].map((b) => b.textContent)).toEqual(['All', 'concept', 'settings']);
+    expect([...container.querySelectorAll('.filters button')].map((b) => b.textContent)).toEqual(['All', 'Approvals', 'Access', 'Settings']);
     fireEvent.click(container.querySelector('.filters button[data-f="settings"]') as HTMLButtonElement);
     expect(container.querySelectorAll('tbody tr')).toHaveLength(1);
-    const rows = [{ id: 1, e: directory.audit[1], at: '', date: '24 Nov 2026, 10:05', actor: 'Ben Ode', subject: '—', event: 'settings', object: 'Voice input, "off"' }];
-    expect(auditCsv(rows)).toBe('Date,Actor,Subject,Event,Object\r\n"24 Nov 2026, 10:05",Ben Ode,—,settings,"Voice input, ""off"""\r\n');
+    const rows = [{ id: 1, e: directory.audit[1], at: '', date: '24 Nov 2026, 10:05', actor: 'Ben Ode', subject: '—', event: 'setting', category: 'settings' as const, object: 'Voice input, "off"' }];
+    expect(auditCsv(rows)).toBe('Date,Actor,Subject,Event,Object\r\n"24 Nov 2026, 10:05",Ben Ode,—,setting,"Voice input, ""off"""\r\n');
+  });
+
+  it('Audit log names a changed setting and its new value in words, and states the change with no approval badge', () => {
+    hostileModel();
+    directory.audit = [
+      { id: 3, at: '2026-11-25T15:24:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'setting', what: 'twoApprovers enabled', ok: true, origin: null, companyIds: [] },
+      { id: 2, at: '2026-11-25T15:20:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'setting', what: 'voice disabled', ok: true, origin: null, companyIds: [] },
+    ];
+    directory.auditTotal = 2;
+    const { container } = render(<AuditLog />);
+    const cells = [...container.querySelectorAll('tbody tr')].map((tr) => [...tr.querySelectorAll('td')].slice(3).map((td) => td.textContent));
+    expect(cells).toEqual([
+      ['Setting changed', 'Four-eyes approval: Enabled'],
+      ['Setting changed', 'Voice input: Disabled'],
+    ]);
+    expect(container.querySelector('tbody [role="status"]')).toBeNull();
+    expect(container.querySelector('tbody')?.textContent).not.toMatch(/twoApprovers|voice /);
   });
 
   // proves: US-001/C9
@@ -192,6 +240,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
       ['Estimated cost', '€1.87'],
     ]);
     expect([...container.querySelectorAll('.tbl thead th')].map((th) => th.textContent)).toEqual(['Purpose', 'Calls', 'Pages', 'Cost']);
+    // A header of numbers aligns right with them.
+    expect([...container.querySelectorAll('.tbl thead th')].map((th) => th.classList.contains('num'))).toEqual([false, true, true, true]);
     const rows = [...container.querySelectorAll('.tbl tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent));
     expect(rows).toEqual([
       ['Proposal bar', '121', '—', '€0.62'],
@@ -228,3 +278,16 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
 
 });
 
+
+describe('the audit log with no entry', () => {
+  it('reads No entries and what is written there, with no action', () => {
+    directory.audit = [];
+    directory.loaded = true;
+    const state = auditState();
+    expect(state.kind).toBe('empty');
+    if (state.kind !== 'empty') return;
+    expect(t(state.title.key)).toBe('No entries');
+    expect(state.sentence && t(state.sentence.key)).toBe('Every proposal, approval, sign-in and setting change is written here.');
+    expect(state.action).toBeUndefined();
+  });
+});

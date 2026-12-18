@@ -10,7 +10,7 @@ import json
 import logging
 import uuid
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -32,7 +32,7 @@ from app.clients.speech_token_client import (
 )
 from app.config import Settings, get_settings
 from app.models.storage.audit_entry import AuditEntry
-from tests.conftest import Persona, TenantFixture
+from tests.conftest import Persona, TenantFixture, WallClock
 from tests.test_teach import set_settings
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
@@ -215,10 +215,16 @@ async def test_the_hourly_speech_budget_refuses_with_retry_after(
     tenant: TenantFixture,
     speech: FakeSpeechTokenClient,
     monkeypatch: pytest.MonkeyPatch,
+    wall_clock: WallClock,
+    budget_hour: datetime,
 ) -> None:
+    # Issue #202: every mint falls in one budget hour even when the wall clock crosses the
+    # hour after the first.
     monkeypatch.setattr(get_settings(), "speech_tokens_per_hour", 2)
 
-    statuses = [(await mint(client, tenant)).status_code for _ in range(3)]
+    statuses = [(await mint(client, tenant)).status_code]
+    wall_clock.at += timedelta(seconds=2)
+    statuses += [(await mint(client, tenant)).status_code for _ in range(2)]
     refused = await mint(client, tenant)
 
     assert statuses == [200, 200, 429]
@@ -229,8 +235,15 @@ async def test_the_hourly_speech_budget_refuses_with_retry_after(
 
 
 async def test_no_speech_resource_answers_503_without_charging(
-    client: httpx.AsyncClient, tenant: TenantFixture, monkeypatch: pytest.MonkeyPatch
+    client: httpx.AsyncClient,
+    tenant: TenantFixture,
+    monkeypatch: pytest.MonkeyPatch,
+    wall_clock: WallClock,
+    budget_hour: datetime,
 ) -> None:
+    # Issue #202: both calls fall in one budget hour, so a charge made before the missing
+    # resource is found would refuse the second call even when the wall clock crosses the
+    # hour between them.
     settings = get_settings()
     monkeypatch.setattr(settings, "speech_tokens_per_hour", 1)
     monkeypatch.setattr(settings, "speech_resource_id", None)
@@ -238,6 +251,7 @@ async def test_no_speech_resource_answers_503_without_charging(
     reset_speech_token_client()
 
     first = await mint(client, tenant)
+    wall_clock.at += timedelta(seconds=2)
     second = await mint(client, tenant)
 
     assert (first.status_code, second.status_code) == (503, 503)

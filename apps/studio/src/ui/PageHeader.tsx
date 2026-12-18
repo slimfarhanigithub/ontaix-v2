@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
+import { PageTitle } from '../frame/AreaPanel';
 import { t } from '../i18n/i18n';
 
 export interface Crumb {
@@ -37,7 +38,7 @@ export function PageHeader({ crumbs, title, status, actions }: PageHeaderProps) 
           </nav>
         ) : null}
         <div className="ph-title">
-          <h1>{title}</h1>
+          <PageTitle title={title} />
           {status}
         </div>
       </div>

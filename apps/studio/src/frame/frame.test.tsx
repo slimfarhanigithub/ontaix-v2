@@ -174,6 +174,8 @@ describe('the pages of the frame', () => {
   it('shows the error page when the person could not be read, and Try again reads it again', async () => {
     await openAt('/catalog/concepts', new Error('down'));
     expect(page().getAttribute('data-state')).toBe('error');
+    expect(screen.getByTestId('shell-header')).toBeInTheDocument();
+    expect(screen.queryAllByTestId(/^rail-item-/)).toHaveLength(0);
     vi.mocked(api.getMe).mockResolvedValue(person(ALL));
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await flush();
@@ -338,7 +340,7 @@ describe('the command menu', () => {
     const dialog = screen.getByRole('dialog', { name: 'Command menu' });
     const input = screen.getByRole('combobox');
     expect(document.activeElement).toBe(input);
-    expect(input.getAttribute('placeholder')).toBe('Search items, concepts and pages');
+    expect(input.getAttribute('placeholder')).toBe('Search pages and actions');
     fireEvent.keyDown(dialog, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Search' }));
@@ -367,5 +369,46 @@ describe('the command menu', () => {
     await flush();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(page().getAttribute('data-page')).toBe('G-01');
+  });
+});
+
+describe('the person button', () => {
+  it('shows the initials of the name, else of the email, else a neutral glyph, always named Account menu', async () => {
+    await openAt('/catalog/concepts', person(['catalog']));
+    expect(screen.getByRole('button', { name: 'Account menu' }).textContent).toBe('AR');
+    cleanup();
+    meStore.reset();
+    await openAt('/catalog/concepts', { ...person(['catalog']), user: { id: 'u-1', name: null, email: 'ben.okafor@acme.example', groups: [] } });
+    expect(screen.getByRole('button', { name: 'Account menu' }).textContent).toBe('BO');
+    cleanup();
+    meStore.reset();
+    await openAt('/catalog/concepts', { ...person(['catalog']), user: { id: 'u-1', name: null, email: null, groups: [] } });
+    const glyph = screen.getByRole('button', { name: 'Account menu' });
+    expect(glyph.textContent).toBe('');
+    expect(glyph.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+  });
+});
+
+describe('the sections below 900 px', () => {
+  it('open from the title of the page, with no separate strip, and list the pages of the area', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('max-width: 899px') || q.includes('max-width: 1279px'), media: q, addEventListener() {}, removeEventListener() {} }));
+    await openAt('/catalog/concepts', ALL);
+    expect(document.querySelector('.sections-bar')).toBeNull();
+    const heading = screen.getByRole('heading', { level: 1, name: 'Concepts' });
+    const opener = heading.querySelector('button') as HTMLButtonElement;
+    expect(opener.getAttribute('aria-haspopup')).toBe('menu');
+    expect(opener.getAttribute('aria-expanded')).toBe('false');
+    expect(opener.getAttribute('aria-description') ?? document.getElementById(opener.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Sections');
+    fireEvent.click(opener);
+    expect(opener.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(screen.getByTestId('panel-item-relationships'));
+    await flush();
+    expect(page().getAttribute('data-page')).toBe('G-08');
+    expect(screen.getByRole('heading', { level: 1, name: 'Relationships' })).toBeInTheDocument();
+  });
+
+  it('leave the title a plain heading at 900 px and above', async () => {
+    await openAt('/catalog/concepts', ALL);
+    expect(screen.getByRole('heading', { level: 1, name: 'Concepts' }).querySelector('button')).toBeNull();
   });
 });

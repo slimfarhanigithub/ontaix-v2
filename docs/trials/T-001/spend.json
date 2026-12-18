@@ -1,0 +1,82 @@
+{
+  "run": "spend",
+  "at": "2026-12-18T00:53:18+00:00",
+  "commit": "3b76aef3c1c9151a5589e7c388489eee604fd451",
+  "eur_total": 5.57,
+  "by_run_and_route": [
+    {
+      "run": "confinement-engine-check",
+      "route": "reasoning",
+      "calls": 3.0,
+      "failed": 0.0,
+      "prompt_tokens": 7438.0,
+      "cached_tokens": 5336.0,
+      "completion_tokens": 140.0,
+      "reasoning_tokens": 0.0,
+      "retries_429": 0.0,
+      "eur": 0.0073
+    },
+    {
+      "run": "discovery-native",
+      "route": "native",
+      "calls": 40.0,
+      "failed": 0.0,
+      "prompt_tokens": 22939.0,
+      "cached_tokens": 0.0,
+      "completion_tokens": 2426.0,
+      "reasoning_tokens": 290.0,
+      "retries_429": 0.0,
+      "eur": 0.0767
+    },
+    {
+      "run": "discovery-nvidia",
+      "route": "native",
+      "calls": 16.0,
+      "failed": 0.0,
+      "prompt_tokens": 38279.0,
+      "cached_tokens": 0.0,
+      "completion_tokens": 2060.0,
+      "reasoning_tokens": 884.0,
+      "retries_429": 0.0,
+      "eur": 0.1063
+    },
+    {
+      "run": "discovery-nvidia",
+      "route": "reasoning",
+      "calls": 1363.0,
+      "failed": 25.0,
+      "prompt_tokens": 1059197.0,
+      "cached_tokens": 163972.0,
+      "completion_tokens": 261716.0,
+      "reasoning_tokens": 105191.0,
+      "retries_429": 0.0,
+      "eur": 4.8571
+    },
+    {
+      "run": "drafting-nvidia",
+      "route": "reasoning",
+      "calls": 83.0,
+      "failed": 15.0,
+      "prompt_tokens": 571999.0,
+      "cached_tokens": 467499.0,
+      "completion_tokens": 3869.0,
+      "reasoning_tokens": 0.0,
+      "retries_429": 0.0,
+      "eur": 0.3732
+    },
+    {
+      "run": "pilot-wms-contracts",
+      "route": "reasoning",
+      "calls": 57.0,
+      "failed": 0.0,
+      "prompt_tokens": 37890.0,
+      "cached_tokens": 8312.0,
+      "completion_tokens": 7221.0,
+      "reasoning_tokens": 2294.0,
+      "retries_429": 0.0,
+      "eur": 0.1455
+    }
+  ],
+  "embedding_calls": 2394,
+  "rerank_calls": 0
+}

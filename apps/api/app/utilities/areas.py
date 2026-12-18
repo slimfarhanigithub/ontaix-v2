@@ -35,11 +35,12 @@ RAIL_ORDER: tuple[Area, ...] = (
 # What every signed-in person opens, roles or not.
 EVERYONE_AREAS: frozenset[Area] = frozenset({"home", "inbox", "apps"})
 # What each role adds. An Auditor reads Governance only; an Administrator runs the
-# organization but does not govern it.
+# organization but does not govern it. A Governor opens Workspaces while approvals have no
+# Inbox: the Model and Changes of an ontology, where a proposal is approved, live there.
 ROLE_AREAS: dict[Role, frozenset[Area]] = {
     "builder": frozenset({"workspaces", "catalog", "monitor"}),
     "owner": frozenset({"workspaces", "catalog", "monitor", "governance"}),
-    "governor": frozenset({"catalog", "monitor", "governance"}),
+    "governor": frozenset({"workspaces", "catalog", "monitor", "governance"}),
     "auditor": frozenset({"governance"}),
     "administrator": frozenset({"workspaces", "catalog", "monitor", "admin_portal"}),
 }

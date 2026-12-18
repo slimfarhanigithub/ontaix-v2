@@ -4,6 +4,10 @@ The files sit in a volume that every engine mounts read-only at /refdata, so eac
 itself (PostgreSQL COPY, SQL Server BULK INSERT, MySQL LOAD DATA). Each source gets a read-only
 account for the product. A marker in the database refdata_meta records the seed and the digest of
 what was loaded, so a second start loads nothing.
+
+TPC-H is generated and loaded only when asked: REFDATA_WITH_TPCH=1, or `--source tpch`. Its licence
+(TPC End User License Agreement, clause 3) allows its use only on machines the team controls, so a
+run that sets nothing, such as one on a hosted CI runner, never generates it.
 """
 
 from __future__ import annotations
@@ -56,6 +60,14 @@ TPCH_DDL = [
 TPCH_TABLES = ["region", "nation", "supplier", "customer", "part", "partsupp", "orders", "lineitem"]
 
 
+def with_tpch() -> bool:
+    """REFDATA_WITH_TPCH: 1 loads TPC-H with the other sources, 0 or unset leaves it out."""
+    value = os.environ.get("REFDATA_WITH_TPCH", "0").strip()
+    if value not in ("0", "1", ""):
+        raise RuntimeError(f"REFDATA_WITH_TPCH must be 0 or 1, not {value!r}")
+    return value == "1"
+
+
 def env(name: str, default: str | None = None) -> str:
     value = os.environ.get(name, default)
     if value is None:
@@ -104,8 +116,11 @@ def run(out: Path, source: str, force: bool, seed: int) -> None:
     if manifest is None or manifest["seed"] != seed or manifest.get("code_sha256") != cli.code_digest():
         cli.generate(seed, out)
         manifest = json.loads(manifest_path.read_text("utf-8"))
-    if not (out / "tpch" / "lineitem.csv").exists():
+    load_tpch = source == "tpch" or (source == "all" and with_tpch())
+    if load_tpch and not (out / "tpch" / "lineitem.csv").exists():
         cli.tpch(out)
+    if source == "all" and not load_tpch:
+        logger.info("tpch not loaded: set REFDATA_WITH_TPCH=1 on a machine the team controls to load it")
     _ensure_meta()
     reader_password = env("REFDATA_READER_PASSWORD")
     digest = manifest["data_sha256"]
@@ -114,7 +129,7 @@ def run(out: Path, source: str, force: bool, seed: int) -> None:
     _store_truth(digest, (out / "truth.json").read_text("utf-8"))
     loaders = {"erp": _load_erp, "fin": _load_fin, "wms": _load_wms, "tpch": _load_tpch}
     for name, loader in loaders.items():
-        if source not in ("all", name):
+        if source not in ("all", name) or (name == "tpch" and not load_tpch):
             continue
         marker = digest if name != "tpch" else "tpch-sf1"
         if not force and _marker(name) == (seed if name != "tpch" else 0, marker):

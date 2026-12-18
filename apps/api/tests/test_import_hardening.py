@@ -14,7 +14,7 @@ import uuid
 import zipfile
 import zlib
 from collections.abc import AsyncIterator
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import httpx
 import pytest
@@ -27,7 +27,7 @@ from app.models.storage.document_import import DocumentImport
 from app.services import extraction_service, import_service, rate_limit_service
 from app.services.rate_limit_service import Budget
 from app.utilities import document_text
-from tests.conftest import TenantFixture
+from tests.conftest import TenantFixture, WallClock
 from tests.test_imports import DOCX_TYPE, TXT, pdf, upload
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
@@ -203,12 +203,19 @@ async def test_separators_and_zero_width_characters_are_refused_in_file_names(
 
 
 async def test_resource_endpoints_spend_the_proposal_budget(
-    client: httpx.AsyncClient, tenant: TenantFixture, monkeypatch: pytest.MonkeyPatch
+    client: httpx.AsyncClient,
+    tenant: TenantFixture,
+    monkeypatch: pytest.MonkeyPatch,
+    wall_clock: WallClock,
+    budget_hour: datetime,
 ) -> None:
+    # Issue #202: the three calls fall in one budget hour even when the wall clock crosses
+    # the hour after the first.
     monkeypatch.setitem(rate_limit_service.UNITS_PER_WINDOW, Budget.PROPOSAL, 1)
     first = await client.post(
         "/concepts", json=concept(tenant, "Plant"), headers=tenant.builder.headers
     )
+    wall_clock.at += timedelta(seconds=2)
     second = await client.post(
         "/concepts", json=concept(tenant, "Line"), headers=tenant.builder.headers
     )

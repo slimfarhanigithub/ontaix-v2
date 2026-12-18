@@ -1,0 +1,16 @@
+{
+  "catalogs": [
+    { "user": "t001_setup", "allow": "all" },
+    { "user": "ds-erp", "catalog": "(erp|system)", "allow": "read-only" },
+    { "user": "ds-fin", "catalog": "(fin|system)", "allow": "read-only" },
+    { "user": "ds-wms", "catalog": "(wms|system)", "allow": "read-only" },
+    { "user": "ds-contracts", "catalog": "(contracts|system)", "allow": "read-only" },
+    { "user": "native|t001_check|trino", "allow": "read-only" },
+    { "allow": "none" }
+  ],
+  "functions": [
+    { "user": "t001_setup|native|t001_check", "privileges": ["EXECUTE", "GRANT_EXECUTE"] },
+    { "catalog": "system", "schema": "builtin", "privileges": ["EXECUTE"] },
+    { "privileges": [] }
+  ]
+}

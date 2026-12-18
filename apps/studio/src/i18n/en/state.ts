@@ -10,6 +10,7 @@ export const state = {
   'state.failed': '{page} did not load.',
   'state.error.title': 'This page did not load',
   'state.error.sentence': 'Nothing was changed. Try again, or give this reference to support.',
+  'state.error.sentenceNoReference': 'Nothing was changed. Try again.',
   'state.error.reference': 'Reference {reference}',
   'state.error.tryAgain': 'Try again',
   'state.noPermission.title': 'No access',

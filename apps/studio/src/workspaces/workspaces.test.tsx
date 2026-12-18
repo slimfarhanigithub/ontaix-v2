@@ -78,7 +78,7 @@ describe('Workspaces (B-02)', () => {
     const row = table.querySelector('tbody tr') as HTMLElement;
     expect(row.getAttribute('data-row-id')).toBe(store.s.companies[0].sid);
     expect([...row.querySelectorAll('td')].slice(0, 3).map((c) => c.textContent)).toEqual([HOME, 'Ontology', 'Draft']);
-    expect(screen.getByTestId('shell-panel').textContent).toContain('Organization');
+    expect(screen.getByTestId('shell-panel').textContent).toContain('Main organization');
   });
 
   // proves: US-025/C4
@@ -187,7 +187,7 @@ describe('New ontology (B-09)', () => {
     await go(`${path}/new/ontology`);
     fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: HOME } });
     fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
-    await screen.findByText(`An ontology named ${HOME} exists in Organization.`);
+    await screen.findByText(`An ontology named ${HOME} exists in Main organization.`);
     vi.spyOn(api, 'createOntology').mockRejectedValue(new ApiError(409, { title: 'Conflict', status: 409, code: 'company_creation_disabled', detail: 'adding companies is off in the settings' }));
     fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'Northwind Two' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));

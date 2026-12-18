@@ -222,9 +222,18 @@ export interface MockHooks {
 
 /** The person `GET /v2/me` answers in the mock. */
 const MOCK_ME: T.Me = {
-  user: { id: 'u-mock', name: null, email: null, groups: [] },
-  organization: { id: 'o-mock', name: 'Organization' },
-  roles: [],
+  user: { id: '00000000-0000-4000-8000-0000000000a1', name: 'Elena Varga', email: 'elena.varga@org.example', groups: [{ id: 'g-admins', name: 'Administrators' }] },
+  organization: { id: 'o-mock', name: 'Main organization' },
+  roles: [
+    {
+      id: 'r-admin',
+      group: { id: 'g-admins', name: 'Administrators' },
+      role: 'administrator',
+      scope: { kind: 'organization', id: null, name: 'Main organization' },
+      grantedBy: null,
+      grantedAt: '2026-09-01T09:00:00Z',
+    },
+  ],
   areas: ['workspaces', 'catalog', 'monitor', 'governance', 'admin_portal'],
 };
 
@@ -259,7 +268,8 @@ const ONTOLOGY_IMPORT_LIFETIME_MS = 24 * 60 * 60 * 1000;
 const ONTOLOGY_FORMATS: T.OntologyFormat[] = ['rdf_xml', 'turtle', 'owl_xml', 'json_ld', 'n_triples', 'obo', 'csv', 'xlsx'];
 /** A cited sentence may be parsed this many times. */
 const IMPORT_PARSES_PER_SENTENCE = 3;
-const ACTOR: T.Actor = { kind: 'user', id: '00000000-0000-4000-8000-0000000000a1', name: 'Owner' };
+/** Every act of the mock is the act of the person signed in. */
+const ACTOR: T.Actor = { kind: 'user', id: MOCK_ME.user.id, name: MOCK_ME.user.name ?? undefined };
 const KIND_HEADING: Record<T.ProposalType, string> = {
   concept: 'New concept',
   spec: 'Specialisation',

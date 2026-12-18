@@ -169,6 +169,7 @@ describe('domains', () => {
     const dialog = render(<Dialog />);
     const page = render(<DomainProducts />);
     expect(Array.from(page.container.querySelectorAll('thead th')).map((h) => h.textContent)).toEqual(['Select', 'Domain product', 'Ontology', 'Owner', 'Version', 'Concepts', '']);
+    expect(Array.from(page.container.querySelectorAll('thead th')).map((h) => h.classList.contains('num'))).toEqual([false, false, false, false, false, true, false]);
     expect((page.container.querySelector('input.search') as HTMLInputElement).placeholder).toBe('Find a domain product');
     expect(page.container.querySelector('.lst-foot .pg')).not.toBeNull();
     const rows = Array.from(page.container.querySelectorAll('tbody tr'));
@@ -291,6 +292,16 @@ describe('Empty model', () => {
     store.ui.proposals = [];
   });
 
+  it('labels the field Ontologies when the reset empties several', () => {
+    model();
+    addCompany(store.s, 'Second ontology', '');
+    const page = render(<Entities />);
+    act(() => (page.container.querySelector('#entResetModel') as HTMLButtonElement).click());
+    const field = page.container.querySelector('[data-testid="empty-model"] dl') as HTMLElement;
+    expect(field.querySelector('dt')?.textContent).toBe('Ontologies');
+    expect(field.querySelector('dd')?.textContent).toBe(store.s.companies.map((c) => c.name).join(', '));
+  });
+
   it('shows in place what leaves the model, then proposes one reset_model change', async () => {
     model();
     store.ui.proposals = [change('rename')];
@@ -303,6 +314,10 @@ describe('Empty model', () => {
     const relations = store.s.links.filter((l) => l.kind !== 'bind' && !l.dying).length;
     act(() => button.click());
     const block = page.container.querySelector('[data-testid="empty-model"]') as HTMLElement;
+    // The field Ontology comes first; the reset empties every ontology, so it names them all.
+    const field = block.firstElementChild as HTMLElement;
+    expect(field.querySelector('dt')?.textContent).toBe(store.s.companies.length === 1 ? 'Ontology' : 'Ontologies');
+    expect(field.querySelector('dd')?.textContent).toBe(store.s.companies.map((c) => c.name).join(', '));
     expect(block.textContent).toContain(`3 concepts and ${relations} relationship${relations === 1 ? '' : 's'} leave the model, and 1 open proposal is rejected.`);
     expect(dialog.container.querySelector('.dlg')).toBeNull();
     act(() => (block.querySelector('[data-act="proposeEmptyModel"]') as HTMLButtonElement).click());

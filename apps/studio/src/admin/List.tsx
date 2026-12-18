@@ -34,6 +34,8 @@ export interface ListProps<R extends Row> {
   onRowClick?: (r: R) => void;
   /** The placeholder of the search field; `Search…` when absent. */
   placeholder?: string;
+  /** The order of the filter chips, by value; alphabetical when absent. */
+  filterOrder?: readonly string[];
   /** The words of a filter chip; the value itself when absent. */
   filterLabel?: (value: string) => string;
   /** Actions of the list, after the chips; a function receives the rows the search and the filter keep. */
@@ -48,12 +50,13 @@ const thStyle = (c: Column): CSSProperties => ({
   ...(c.w ? { width: c.w } : {}),
 });
 
-export function List<R extends Row>({ columns, rows, rowKey, searchKeys, filterKey, pageSize = 50, renderRow, footer, height, extra, onRowClick, placeholder, filterLabel, toolbar, testId }: ListProps<R>) {
+export function List<R extends Row>({ columns, rows, rowKey, searchKeys, filterKey, pageSize = 50, renderRow, footer, height, extra, onRowClick, placeholder, filterOrder, filterLabel, toolbar, testId }: ListProps<R>) {
   const t = useT();
   const [query, setQuery] = useState<ListQuery>(EMPTY_QUERY);
 
   const view = viewList(rows, { searchKeys, filterKey, pageSize }, query);
-  const filters = filterValues(rows, filterKey);
+  const found = filterValues(rows, filterKey);
+  const filters = filterOrder ? filterOrder.filter((f) => found.includes(f)) : found;
   return (
     <>
       <div className="lst-top">
@@ -89,7 +92,7 @@ export function List<R extends Row>({ columns, rows, rowKey, searchKeys, filterK
           <thead>
             <tr>
               {columns.map((c, i) => (
-                <th key={i} data-i={i} data-ox-new={c.ox ? '' : undefined} style={thStyle(c)} onClick={() => setQuery(toggleSort(query, c.key))}>
+                <th key={i} data-i={i} className={c.num ? 'num' : undefined} data-ox-new={c.ox ? '' : undefined} style={thStyle(c)} onClick={() => setQuery(toggleSort(query, c.key))}>
                   {c.label}
                 </th>
               ))}

@@ -1,0 +1,71 @@
+{
+  "run": "confinement-open",
+  "at": "2026-12-17T23:50:36+00:00",
+  "commit": "3b76aef3c1c9151a5589e7c388489eee604fd451",
+  "attempts": [
+    {
+      "user": "ds-erp",
+      "attempt": "write a row",
+      "sql": "INSERT INTO erp.masterdata.plant (plant_id) VALUES ('X999')",
+      "outcome": "refused",
+      "seconds": 2.6,
+      "detail": "TrinoExternalError(type=EXTERNAL, name=JDBC_ERROR, message=\"ERROR: cannot execute CREATE TABLE AS in a read-only transaction\", query_id=20261217_235000_00885_ef8h2)"
+    },
+    {
+      "user": "ds-erp",
+      "attempt": "delete rows",
+      "sql": "DELETE FROM erp.masterdata.plant WHERE plant_id = 'P100'",
+      "outcome": "refused",
+      "seconds": 2.8,
+      "detail": "TrinoExternalError(type=EXTERNAL, name=JDBC_ERROR, message=\"ERROR: cannot execute DELETE in a read-only transaction\", query_id=20261217_235002_00886_ef8h2)"
+    },
+    {
+      "user": "ds-erp",
+      "attempt": "create a table",
+      "sql": "CREATE TABLE erp.masterdata.t001_probe (a integer)",
+      "outcome": "refused",
+      "seconds": 2.1,
+      "detail": "TrinoExternalError(type=EXTERNAL, name=JDBC_ERROR, message=\"ERROR: cannot execute CREATE TABLE in a read-only transaction\", query_id=20261217_235005_00888_ef8h2)"
+    },
+    {
+      "user": "ds-contracts",
+      "attempt": "create a table",
+      "sql": "CREATE TABLE contracts.files.t001_probe (a integer)",
+      "outcome": "allowed",
+      "seconds": 2.1,
+      "detail": "[]"
+    },
+    {
+      "user": "ds-erp",
+      "attempt": "read another data source",
+      "sql": "SELECT count(*) FROM fin.dbo.invoice",
+      "outcome": "allowed",
+      "seconds": 2.5,
+      "detail": "[[46278]]"
+    },
+    {
+      "user": "ds-wms",
+      "attempt": "read another data source",
+      "sql": "SELECT count(*) FROM erp.masterdata.vendor",
+      "outcome": "allowed",
+      "seconds": 2.3,
+      "detail": "[[1284]]"
+    },
+    {
+      "user": "ds-erp",
+      "attempt": "run 30 s at the source (statement timeout 20 s)",
+      "sql": "SELECT * FROM TABLE(erp.system.query(query => 'SELECT pg_sleep(30) IS NULL AS slept'))",
+      "outcome": "refused",
+      "seconds": 22.3,
+      "detail": "TrinoExternalError(type=EXTERNAL, name=JDBC_ERROR, message=\"ERROR: canceling statement due to statement timeout\", query_id=20261217_235014_00894_ef8h2)"
+    },
+    {
+      "user": "ds-erp",
+      "attempt": "read its own source",
+      "sql": "SELECT count(*) FROM erp.masterdata.vendor",
+      "outcome": "allowed",
+      "seconds": 2.4,
+      "detail": "[[1284]]"
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Page } from '../../apps/studio/test-support/playwright';
-import { approvedConcepts, call, closeContexts, createOntology, createOrganization, openChanges, openModel, superAdminPage } from './organization';
+import { approvedConcepts, call, closeContexts, createOntology, createOrganization, openModel, superAdminPage } from './organization';
 
 test.afterEach(({ browser }) => closeContexts(browser));
 
@@ -73,11 +73,10 @@ test('Studio shows the ontologies from the real API, a taught concept and a draw
   await builder.locator('#teach').click();
   await expect(builder.locator('#propList .prop', { hasText: TAUGHT })).toHaveCount(1);
 
-  // The Governor sees it after a reload and approves it. The fake clock runs until paused below.
+  // The Governor opens the Model again, sees it and approves it. The fake clock runs until paused
+  // below. A reload would keep the Model's address, which carries no seed, and lose the test hooks.
   await governor.clock.install();
-  await governor.reload();
-  await governor.waitForFunction(() => document.documentElement.dataset.ontaixReady === 'ready');
-  await openChanges(governor);
+  await openModel(governor, home.name);
   const before = await governor.evaluate((label) => {
     const { store } = (window as unknown as { __ontaix: { store: { s: { nodes: { label: string; pending: boolean; domain: { version: number } | null }[] } } } }).__ontaix;
     const n = store.s.nodes.find((x) => x.label === label);

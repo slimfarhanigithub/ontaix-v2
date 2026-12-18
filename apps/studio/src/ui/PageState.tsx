@@ -26,7 +26,8 @@ export type PageState =
   | { kind: 'error'; failed: Message; reference: string | null; onRetry: () => void }
   | { kind: 'no-permission'; what: Message; grantedBy: Message }
   | { kind: 'not-found' }
-  | { kind: 'no-data'; canBind: 'bind' | 'ask-owner'; onBind?: () => void }
+  | { kind: 'no-data'; canBind: 'bind'; onBind: () => void }
+  | { kind: 'no-data'; canBind: 'ask-owner'; domainProduct: string }
   | { kind: 'unavailable'; line: Message };
 
 export type PageStateKind = PageState['kind'];
@@ -85,7 +86,7 @@ export function PageStateView({ state, skeleton, children }: PageStateViewProps)
         <div className="ps-centre" role="alert">
           <h2 className="ps-title">{t('state.error.title')}</h2>
           <p className="ps-sentence">{say(state.failed)}</p>
-          <p className="ps-sentence">{t('state.error.sentence')}</p>
+          <p className="ps-sentence">{t(state.reference ? 'state.error.sentence' : 'state.error.sentenceNoReference')}</p>
           {state.reference ? <p className="ps-reference">{t('state.error.reference', { reference: state.reference })}</p> : null}
           <button className="btn primary" onClick={state.onRetry}>
             {t('state.error.tryAgain')}
@@ -109,11 +110,13 @@ export function PageStateView({ state, skeleton, children }: PageStateViewProps)
       return (
         <div className="ps-centre">
           <h2 className="ps-title">{t('state.noData.title')}</h2>
-          {state.canBind === 'bind' && state.onBind ? (
+          {state.canBind === 'bind' ? (
             <button className="btn primary" onClick={state.onBind}>
               {t('state.noData.bind')}
             </button>
-          ) : null}
+          ) : (
+            <p className="ps-sentence">{t('state.noData.askOwner', { domainProduct: state.domainProduct })}</p>
+          )}
         </div>
       );
     case 'unavailable':

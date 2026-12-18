@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import uuid
+from datetime import datetime, timedelta
 
 import httpx
 import pytest
@@ -20,7 +21,7 @@ from app.config import get_settings
 from app.repositories import teach_session_turn_repository
 from app.repositories.teach_session_turn_repository import SessionKey
 from app.services.ontology_view_service import load_view
-from tests.conftest import TenantFixture, add_ontology
+from tests.conftest import TenantFixture, WallClock, add_ontology
 from tests.llm_fakes import INPUT_TOKENS, OUTPUT_TOKENS, FakeLlmClient, recorded
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
@@ -247,13 +248,18 @@ async def test_the_callers_hourly_llm_budget_is_shared_through_the_database(
     tenant: TenantFixture,
     fake_llm: FakeLlmClient,
     monkeypatch: pytest.MonkeyPatch,
+    wall_clock: WallClock,
+    budget_hour: datetime,
 ) -> None:
+    # Issue #202: both teaches fall in one budget hour even when the wall clock crosses the
+    # hour between them.
     company_id, _ = await add_company(tenant, "Insight")
     await configure(tenant)
     monkeypatch.setattr(get_settings(), "llm_calls_per_hour", 1)
     fake_llm.answer(recorded("insight_sells_services"))
 
     used = await teach(client, tenant, company_id, FIRST)
+    wall_clock.at += timedelta(seconds=2)
     limited = await teach(client, tenant, company_id, FIRST)
 
     assert used["llmOutcome"] == "used"

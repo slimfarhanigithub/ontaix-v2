@@ -105,6 +105,17 @@ const scenes: PhoneScene[] = [
       await advance(page, 1500);
     },
   },
+  {
+    // The panel is a menu opened by the title of the page.
+    name: 'G-08-sections',
+    play: async (page) => {
+      await approvedModel(page);
+      await openAddress(page, '/catalog/concepts');
+      await advance(page, 1500);
+      await page.getByRole('heading', { level: 1, name: 'Concepts' }).getByRole('button').click();
+      await advance(page, 300);
+    },
+  },
 ];
 
 const only = process.env.ONTAIX_SCENE?.split(',');

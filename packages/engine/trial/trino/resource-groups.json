@@ -1,0 +1,29 @@
+{
+  "rootGroups": [
+    {
+      "name": "datasource",
+      "softMemoryLimit": "80%",
+      "hardConcurrencyLimit": 100,
+      "maxQueued": 1000,
+      "subGroups": [
+        {
+          "name": "${DS}",
+          "softMemoryLimit": "80%",
+          "hardConcurrencyLimit": 2,
+          "maxQueued": 50
+        }
+      ]
+    },
+    {
+      "name": "other",
+      "softMemoryLimit": "80%",
+      "hardConcurrencyLimit": 100,
+      "maxQueued": 1000
+    }
+  ],
+  "selectors": [
+    { "user": "(?<DS>ds-[a-z0-9_]+)", "group": "datasource.${DS}" },
+    { "source": "(?<DS>ds-[a-z0-9_]+)", "group": "datasource.${DS}" },
+    { "group": "other" }
+  ]
+}

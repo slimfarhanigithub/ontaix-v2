@@ -23,12 +23,26 @@ const ROLE_NAME: Record<ContractRole, MessageKey> = {
   auditor: 'account.role.auditor',
 };
 
-/** Two letters: the first of the first and of the last word of the name, or the first of the email. */
+/** The first letter of the first and of the last word. */
+const firstAndLast = (words: string[]): string => (words.length ? (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase() : '');
+
+/**
+ * Two letters: the first of the first and of the last word of the name; with no name, the same
+ * from the part of the email before `@`, split on dots, dashes and underscores; with neither, none.
+ */
 export function initials(me: Me): string {
-  const words = (me.user.name || '').trim().split(/\s+/).filter(Boolean);
-  if (words.length) return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
-  return (me.user.email || '').slice(0, 1).toUpperCase();
+  const name = firstAndLast((me.user.name || '').trim().split(/\s+/).filter(Boolean));
+  if (name) return name;
+  return firstAndLast((me.user.email || '').split('@')[0].split(/[._-]+/).filter(Boolean));
 }
+
+/** A head and shoulders, for a person with neither a name nor an email. */
+const PERSON_GLYPH = (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <circle cx="8" cy="5.5" r="2.75" />
+    <path d="M2.75 14c.6-2.6 2.7-4.25 5.25-4.25s4.65 1.65 5.25 4.25" strokeLinecap="round" />
+  </svg>
+);
 
 /** The person's roles in the organization, each once, in the listing order. */
 export function roleNames(me: Me): string[] {
@@ -83,7 +97,7 @@ export function AccountMenu({ me }: { me: Me }) {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {initials(me)}
+        {initials(me) || PERSON_GLYPH}
       </button>
       {open ? (
         <div

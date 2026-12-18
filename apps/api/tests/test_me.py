@@ -59,7 +59,7 @@ def _me_schema() -> dict[str, Any]:
     ("role", "areas"),
     [
         (RoleName.BUILDER, ["workspaces", "catalog", "monitor"]),
-        (RoleName.GOVERNOR, ["catalog", "monitor", "governance"]),
+        (RoleName.GOVERNOR, ["workspaces", "catalog", "monitor", "governance"]),
         (RoleName.AUDITOR, ["governance"]),
         (RoleName.ADMINISTRATOR, ["workspaces", "catalog", "monitor", "admin_portal"]),
     ],

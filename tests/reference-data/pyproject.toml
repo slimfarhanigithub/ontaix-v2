@@ -27,6 +27,7 @@ pythonpath = ["."]
 testpaths = ["tests"]
 markers = [
     "stack: needs the reference-data engines of deploy/compose running and loaded",
+    "tpch: needs TPC-H loaded in the stack (REFDATA_WITH_TPCH=1, machines the team controls only); skipped without it",
 ]
 
 [tool.ruff]
