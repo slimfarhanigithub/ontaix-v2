@@ -46,15 +46,15 @@ Enumerations, numbers, booleans, times and other identifiers are not listed.
 | Tables in the schema | 113 |
 | Tables with a listed column | 91 |
 | Tables with an annotation | 91 |
-| Listed columns | 281 |
-| Classified | 281 |
+| Listed columns | 282 |
+| Classified | 282 |
 | Annotation not in the structured form | 0 |
 | Not classified | 0 |
 | Stores outside the database | 8 |
 
 ```mermaid
 pie showData title Listed columns
-  "Classified" : 281
+  "Classified" : 282
   "Not in the structured form" : 0
   "Not classified" : 0
 ```
@@ -64,7 +64,7 @@ pie showData title Listed columns
 | Category | Columns | Tables |
 |---|---|---|
 | aggregate of client data | 1 | `release_check` |
-| audit | 12 | `audit_chain_head`, `audit_entry`, `platform_audit_entry` |
+| audit | 13 | `audit_chain_head`, `audit_entry`, `platform_audit_entry` |
 | client metadata | 37 | `attribute`, `binding_candidate`, `data_source`, `data_source_limits`, `dataset_column`, `dataset_table`, `drift_event`, `release_catalog_binding`, `restriction_suggestion`, `schema_snapshot`, `source` |
 | client value | 1 | `row_filter_value` |
 | configuration | 37 | `agent`, `connection`, `connector_type`, `data_source_time_window`, `domain_template`, `group_role`, `identity_provider`, `identity_provider_email_domain`, `organization_retention`, `tenant`, `tenant_identity_provider`, `tenant_settings`, `upgrade_report_entry`, `user_group` |
@@ -207,6 +207,7 @@ pie showData title Listed columns
 | `audit_entry` | `what` | `text` | free text | column | audit | the organization retention of category audit, at least 365 days | the version 1 sentence of an entry, labels of the model and no person by name or email | nothing to erase |
 | `audit_entry` | `domain_key` | `text` | free text | table | audit | the organization retention of category audit, at least 365 days (FR-AUD-03) | who did what, for accountability | the identifier stays and no longer resolves to anyone (ADR 0028), no typed text is stored here |
 | `audit_entry` | `detail` | `jsonb` | structured document | column | audit | the organization retention of category audit, at least 365 days | what an entry changed as fields, setting values from fixed vocabularies, never typed text | identifiers only, nothing to erase |
+| `audit_entry` | `action` | `text` | annotated | column | audit | with the entry | names the event of a mirrored entry |  |
 | `audit_entry` | `prev_hash` | `bytea` | bytes or hash | table | audit | the organization retention of category audit, at least 365 days (FR-AUD-03) | who did what, for accountability | the identifier stays and no longer resolves to anyone (ADR 0028), no typed text is stored here |
 | `audit_entry` | `hash` | `bytea` | bytes or hash | table | audit | the organization retention of category audit, at least 365 days (FR-AUD-03) | who did what, for accountability | the identifier stays and no longer resolves to anyone (ADR 0028), no typed text is stored here |
 | `audit_entry` | `subject_id` | `uuid` | person identifier (by name) | column | person reference | the organization retention of category audit, at least 365 days (FR-AUD-03) | who a row is about or who acted, by identifier only (D-115) | the identifier stays and no longer resolves to anyone (ADR 0028) |
