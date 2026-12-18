@@ -190,13 +190,14 @@ export function drawDomains(s: SceneState, v: View, _t: number): void {
 }
 
 /**
- * The line under the name of an ontology: the counts of its domain products and concepts drawn,
- * and with Data coverage the share of concepts with data. Data sources are not on the canvas.
+ * The line under the name of an ontology: the count of its domain products, every one the server
+ * knows as the inspector lists them, with concepts or not; the count of its concepts drawn; and
+ * with Data coverage the share of concepts with data. Data sources are not on the canvas.
  */
 export function companySubtitle(s: SceneState, c: Company, members: Node[]): string {
   const concepts = members.filter((n) => n.kind === 'concept').length;
   const bound = members.filter((n) => n.bound).length;
-  const domains = c.domains.filter((d) => members.some((n) => n.domain === d)).length;
+  const domains = c.domains.filter((d) => !!d.sid).length;
   const coverage = s.COVERAGE ? t('canvas.company.bound', { pct: concepts ? Math.round((bound / concepts) * 100) : 0 }) : '';
   return t('canvas.company.sub', { domains, concepts }) + coverage;
 }

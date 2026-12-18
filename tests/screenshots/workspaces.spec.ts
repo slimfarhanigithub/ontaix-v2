@@ -90,6 +90,15 @@ async function clickCell(page: Page, label: string, modifiers: ('Shift' | 'Contr
   await advance(page, 400);
 }
 
+/** The labels of the living concepts on the canvas, in the order they were drawn. */
+function conceptLabels(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    type N = { label: string; kind: string; dying: unknown };
+    const { store } = (window as unknown as { __ontaix: { store: { s: { nodes: N[] } } } }).__ontaix;
+    return store.s.nodes.filter((n) => n.kind === 'concept' && !n.dying).map((n) => n.label);
+  });
+}
+
 const DEFINITION = 'An item the company sells.';
 const DEFINITION_EDITED = 'An item the company sells, with its unit price and its stock.';
 const DEFINITION_OTHER = 'A good or a service the company sells to its customers.';
@@ -338,6 +347,43 @@ const modelScenes: SceneScript[] = [
       await page.click('button[aria-label="Add property"]');
       await page.fill('#cpPropertyName', 'Unit price');
       await page.selectOption('#cpPropertyType', 'number');
+      await advance(page, 300);
+    },
+  },
+  {
+    // A click on a relationship row opens the relationship form on it, with Delete relationship (decision 101).
+    name: 'B-10-relationship-form',
+    play: async (page) => {
+      await seeded(page);
+      await clickCell(page, 'Sales order');
+      await page.locator('[data-testid="concept-section-relationships"] button.cp-row-open').first().click();
+      await page.waitForSelector('[data-testid="relationship-form"]');
+      await advance(page, 300);
+    },
+  },
+  {
+    // A concept the model suggested through Expand and a person approved: its Evidence row reads
+    // Drafted by AI, then Approved and the date (decision 92).
+    name: 'B-10-evidence-approved',
+    play: async (page) => {
+      await seeded(page);
+      const before = await conceptLabels(page);
+      await clickCell(page, 'Product');
+      await page.click('#drMore');
+      await page.click('#drMoreMenu #drExpand');
+      await page.waitForSelector('.dlg-back .dlg');
+      await page.click('.dlg .df .btn.primary');
+      for (let i = 0; i < 40 && (await page.locator('.dlg-back .dlg').count()); i++) await advance(page, 250);
+      await page.waitForSelector('.dlg-back .dlg', { state: 'detached' });
+      await approveAll(page);
+      // Below 1280 px Changes, opened by Expand, is a sheet over the canvas: its × closes it.
+      await closeInspectorSheet(page);
+      await advance(page, 1500);
+      const grown = (await conceptLabels(page)).filter((l) => !before.includes(l));
+      expect(grown.length, 'concepts Expand added').toBeGreaterThan(0);
+      await clickCell(page, grown[0]);
+      await page.waitForSelector('[data-testid="concept-section-evidence"] .mc-outcome');
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await advance(page, 300);
     },
   },

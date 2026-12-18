@@ -12,9 +12,23 @@ describe('the subtitle over an ontology on the canvas', () => {
     const s = createScene();
     const c = addCompany(s, 'First line', 'what the first line makes');
     const production = domainOf(s, 'production', c);
+    if (production) production.sid = 'dp-production';
     const plant = addNode(s, { label: 'Plant', kind: 'concept', domain: production, company: c, x: 0, y: 0 });
     addNode(s, { label: 'ERP', kind: 'source', domain: production, company: c, x: 10, y: 0 });
     expect(companySubtitle(s, c, [plant])).toBe('1 domain product · 1 concept');
+  });
+
+  // Regression (S1): an empty ontology with its first domain product read "0 domain products".
+  it('counts every domain product of the ontology, as the inspector lists them, with concepts or not', () => {
+    const s = createScene();
+    const c = addCompany(s, 'Second line', '');
+    const valves = domainOf(s, 'production', c);
+    if (valves) valves.sid = 'dp-valves';
+    expect(companySubtitle(s, c, [])).toBe('1 domain product · 0 concepts');
+    const sales = domainOf(s, 'sales', c);
+    if (sales) sales.sid = 'dp-sales';
+    const plant = addNode(s, { label: 'Plant', kind: 'concept', domain: valves, company: c, x: 0, y: 0 });
+    expect(companySubtitle(s, c, [plant])).toBe('2 domain products · 1 concept');
   });
 });
 
