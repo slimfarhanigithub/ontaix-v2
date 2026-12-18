@@ -10,11 +10,20 @@ import { addCompany, addLink, addNode, domainOf } from '../canvas/state';
 import { t } from '../i18n/i18n';
 import { store } from '../store/store';
 import { directory } from './adminData';
-import { AuditLog, auditCsv, auditState, CostPage, settingChangeText } from './pages/GovernancePages';
+import { AuditLog, auditCategory, auditCsv, auditState, CostPage, settingChangeText } from './pages/GovernancePages';
 import { DomainProducts, Entities, Relationships } from './pages/ModelPages';
 import { OrganizationSettings, Overview, PolicySettings } from './pages/PortalPages';
 
 const PAYLOAD = '<img src=x onerror=alert(1)>';
+
+/** Every kind of `AuditEntryV1.kind` in the published contract. */
+function contractKinds(): string[] {
+  const yaml = readFileSync(resolve(__dirname, '../../../../contracts/openapi.yaml'), 'utf8');
+  const start = yaml.indexOf('\n    AuditEntryV1:\n');
+  const line = /\n {8}kind:\n {10}type: string\n {10}enum: \[([^\]]+)\]/.exec(yaml.slice(start));
+  if (start < 0 || !line) throw new Error('AuditEntryV1.kind has no enum in contracts/openapi.yaml');
+  return line[1].split(',').map((s) => s.trim());
+}
 
 const settings = {
   voice: true,
@@ -193,13 +202,13 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     directory.auditTotal = 2;
     directory.audit[0].proposalId = 'p-1';
     directory.audit.push(
-      { id: 0, at: '2026-11-23T08:00:00Z', actor: { kind: 'user', id: 'u-77' }, kind: 'membership_added', what: 'Added to Builders', ok: true, origin: null, companyIds: [] },
+      { id: 0, at: '2026-11-23T08:00:00Z', actor: { kind: 'user', id: 'u-77' }, kind: 'platform', action: 'membership_added', what: 'Added to Builders', ok: true, origin: null, companyIds: [] },
     );
     directory.auditTotal = 3;
     const { container } = render(<AuditLog />);
     expect([...container.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Date', 'Actor', 'Subject', 'Event', 'Object']);
     const first = [...container.querySelectorAll('tbody tr')][0];
-    expect([...first.querySelectorAll('td')].map((td) => td.textContent)).toEqual([expect.stringMatching(/^25 Nov 2026, \d{2}:\d{2}$/), 'Ana Ruiz', '—', 'Concept Approved', 'Approved Customer']);
+    expect([...first.querySelectorAll('td')].map((td) => td.textContent)).toEqual([expect.stringMatching(/^25 Nov 2026, \d{2}:\d{2}$/), 'Ana Ruiz', '—', 'Concept proposal Approved', 'Approved Customer']);
     expect(first.querySelector('[role="status"]')?.textContent).toBe('Approved');
     // A person with no name reads as Account and their identifier, never as a role (decision 87).
     expect([...container.querySelectorAll('tbody tr')][2].querySelectorAll('td')[1].textContent).toBe('Account u-77');
@@ -329,8 +338,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(actors).toEqual(['System', 'Account 9f3c2a71', 'Ana Ruiz']);
   });
 
-  // proves: decision 98 (an event is named from the catalogue, never by its stored kind)
-  it('Audit log names every event from the catalogue and never shows a stored kind', () => {
+  // proves: decision 100 (one catalogue name per kind of `AuditEntryV1.kind`; a kind without one fails here)
+  it('Audit log names every kind of the contract from the catalogue, a badge on a proposal only, never a stored kind', () => {
     hostileModel();
     const entry = (id: number, kind: string, over: Partial<AuditEntry> = {}): AuditEntry => ({
       id,
@@ -343,39 +352,66 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
       companyIds: [],
       ...over,
     });
-    // Every kind `AuditEntryV1.kind` names, the proposal types of a decision, and kinds the API writes that the contract does not list.
-    const kinds = ['concept', 'spec', 'relation', 'attr', 'bind', 'source', 'change', 'setting', 'groups', 'roles', 'company', 'agents', 'list', 'appearance', 'speech', 'learning', 'auth', 'platform', 'edit', 'export', 'ontology', 'governors'];
-    directory.audit = [
-      entry(30, 'concept', { proposalId: 'p-1' }),
-      entry(29, 'relation', { proposalId: 'p-2', ok: false }),
-      entry(28, 'attr', { proposalId: 'p-3' }),
-      entry(27, 'bind', { proposalId: 'p-4' }),
-      entry(26, 'change', { proposalId: 'p-5' }),
-      entry(25, 'setting', { detail: { kind: 'setting_changed', key: 'voice', value: true } }),
-      entry(24, 'platform', { detail: { kind: 'support_session_started', reason: 'Ticket 12', minutes: 60 } }),
-      entry(23, 'auth', { detail: { kind: 'sign_in_failed', reason: 'invalid_credentials' } }),
-      // A mirrored entry without a detail: the API says no action, so the Studio names none.
-      entry(22, 'auth', { detail: null }),
-      ...kinds.map((k, i) => entry(i + 1, k)),
-    ];
+    const kinds = contractKinds();
+    expect(kinds.length).toBeGreaterThan(15);
+    const mirrored = new Set(['auth', 'platform']);
+    directory.audit = kinds.map((k, i) =>
+      entry(kinds.length - i, k, mirrored.has(k) ? { action: k === 'auth' ? 'sign_in' : 'organization_company_mode' } : k === 'setting' ? { detail: { kind: 'setting_changed', key: 'voice', value: true } } : {}),
+    );
     directory.auditTotal = directory.audit.length;
     const { container } = render(<AuditLog />);
-    const events = [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelectorAll('td')[3].textContent ?? '');
-    expect(events.slice(0, 9)).toEqual([
-      'Concept Approved',
-      'Relationship Rejected',
-      'Property Approved',
-      'Binding Approved',
-      'Proposal Approved',
-      'Setting changed',
-      'Support session started',
-      'Sign-in failed',
-      '—',
-    ]);
+    const rows = [...container.querySelectorAll('tbody tr')];
+    const events = rows.map((tr) => tr.querySelectorAll('td')[3].textContent ?? '');
     for (const [i, text] of events.entries()) {
-      for (const k of kinds) expect(text.split(/\s+/), `row ${i}`).not.toContain(k);
-      expect(text, `row ${i}`).not.toMatch(/_/);
+      expect(text, kinds[i]).not.toBe('—');
+      expect(text, kinds[i]).not.toMatch(/_/);
+      expect(kinds, kinds[i]).not.toContain(text.split(/\s+/)[0]);
     }
+    // One name per kind: no two kinds read the same.
+    expect(new Set(events).size).toBe(kinds.length);
+    const proposalKinds = ['concept', 'spec', 'relation', 'source', 'bind', 'attr', 'change', 'reference'];
+    for (const [i, row] of rows.entries()) expect(!!row.querySelector('[role="status"]'), kinds[i]).toBe(proposalKinds.includes(kinds[i]));
+    const named = Object.fromEntries(kinds.map((k, i) => [k, events[i]]));
+    expect(named.concept).toBe('Concept proposal Approved');
+    expect(named.relation).toBe('Relationship proposal Approved');
+    expect(named.company).toBe('Ontology changed');
+    expect(named.setting).toBe('Setting changed');
+    expect(named.auth).toBe('Signed in');
+    expect(named.platform).toBe('Ontology mode changed');
+  });
+
+  // proves: decision 100 (a mirrored entry without an action names no event)
+  it('Audit log reads a dash for a mirrored entry whose action is null, and a rejected proposal with its badge', () => {
+    hostileModel();
+    directory.audit = [
+      { id: 2, at: '2026-11-25T15:24:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'auth', action: null, what: 'Signed in', ok: true, origin: null, companyIds: [] },
+      { id: 1, at: '2026-11-25T15:20:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'relation', what: 'Rejected', ok: false, proposalId: 'p-1', origin: null, companyIds: [] },
+    ];
+    directory.auditTotal = 2;
+    const { container } = render(<AuditLog />);
+    const events = [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelectorAll('td')[3].textContent);
+    expect(events).toEqual(['—', 'Relationship proposal Rejected']);
+  });
+
+  // proves: decision 70 (categories); a mirrored entry is sorted by its action, never by a kind it does not have
+  it('Audit log sorts a mirrored entry into Access or Settings by its action', () => {
+    const entry = (kind: string, action: AuditEntry['action'] = null, over: Partial<AuditEntry> = {}): AuditEntry => ({
+      id: 1, at: '', actor: { kind: 'user' }, kind, action, what: '', ok: true, origin: null, companyIds: [], ...over,
+    });
+    expect(auditCategory(entry('concept', null, { proposalId: 'p-1' }))).toBe('approvals');
+    expect(auditCategory(entry('setting'))).toBe('settings');
+    expect(auditCategory(entry('auth', 'sign_in'))).toBe('access');
+    expect(auditCategory(entry('auth', 'password_changed'))).toBe('access');
+    expect(auditCategory(entry('platform', 'membership_added'))).toBe('access');
+    expect(auditCategory(entry('platform', 'account_disabled'))).toBe('access');
+    expect(auditCategory(entry('platform', 'password_reset'))).toBe('access');
+    expect(auditCategory(entry('platform', 'support_session_started'))).toBe('access');
+    expect(auditCategory(entry('platform', 'organization_renamed'))).toBe('settings');
+    expect(auditCategory(entry('platform', 'organization_company_mode'))).toBe('settings');
+    expect(auditCategory(entry('groups'))).toBe('access');
+    expect(auditCategory(entry('export'))).toBe('other');
+    // An action's code is never read as a kind.
+    expect(auditCategory(entry('membership_added'))).toBe('other');
   });
 
   // proves: US-001/C9
