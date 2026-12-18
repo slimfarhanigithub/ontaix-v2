@@ -18,6 +18,7 @@ from app.models.storage.tenant_settings import TenantSettings
 from app.repositories import tenant_settings_repository
 from app.services import audit_service, outbox_service
 from app.services.ontology_view_service import OntologyView, load_view
+from app.utilities.domain_colors import NOT_CATEGORICAL, is_categorical_color
 from app.utilities.permissions import can_manage, can_read_tenant
 from app.utilities.problems import forbidden, validation_failed
 
@@ -56,14 +57,17 @@ async def update_appearance(
     session: AsyncSession, caller: Caller, patch: AppearancePatch
 ) -> Appearance:
     """Write the colour overrides, accent and source colour the patch names; a colour of an
-    unknown domain key is a validation error. Only values that differ are written, audited
+    unknown domain key, or a domain colour outside the nine categorical colours, is a
+    validation error. Only values that differ are written, audited
     and named in `changed`."""
     if not can_manage(caller.grants):
         raise forbidden(MANAGE_DETAIL)
     view = await load_view(session, caller.tenant_id)
-    for key in patch.colors or {}:
+    for key, color in (patch.colors or {}).items():
         if key not in view.domains:
             raise validation_failed(f"colors.{key}", f"unknown domain key {key!r}")
+        if not is_categorical_color(color):
+            raise validation_failed(f"colors.{key}", NOT_CATEGORICAL)
     settings = await _settings_row(session, view)
     changed: list[str] = []
     texts: list[str] = []

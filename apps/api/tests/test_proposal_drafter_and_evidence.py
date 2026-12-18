@@ -336,7 +336,7 @@ async def test_only_a_governor_decides_a_new_domain(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
     created = await client.post(
-        "/domains", json={"name": "Treasury", "color": "#336699"}, headers=tenant.builder.headers
+        "/domains", json={"name": "Treasury", "color": "#7c3aed"}, headers=tenant.builder.headers
     )
     assert created.status_code == 202, created.text
 
@@ -373,7 +373,7 @@ async def test_can_decide_is_true_exactly_when_approve_is_accepted(
             else:
                 created = await client.post(
                     "/domains",
-                    json={"name": f"Area {index}", "color": "#336699"},
+                    json={"name": f"Area {index}", "color": "#7c3aed"},
                     headers=tenant.builder.headers,
                 )
                 proposal = created.json()

@@ -69,7 +69,7 @@ test.beforeAll(async ({ browser }) => {
   org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
   const ontology = await createOntology(org, ONTOLOGY, 'The purchasing of the organization', FIRST_DOMAIN);
   ontologyId = ontology.id;
-  const keys = { [FIRST_DOMAIN]: ontology.domainKey, [SECOND_DOMAIN]: await createDomain(org, SECOND_DOMAIN, '#5b7f95') };
+  const keys = { [FIRST_DOMAIN]: ontology.domainKey, [SECOND_DOMAIN]: await createDomain(org, SECOND_DOMAIN, '#0e7490') };
   await approvedConcepts(org, ontology, CONCEPTS.map((c) => ({ label: c.label, domainKey: keys[c.domain] })));
 });
 

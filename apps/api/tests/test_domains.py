@@ -41,7 +41,7 @@ async def propose_domain(
     client: httpx.AsyncClient,
     persona: Persona,
     name: str,
-    color: str = "#336699",
+    color: str = "#7c3aed",
     owner: str | None = "Ann",
 ) -> httpx.Response:
     body: dict = {"name": name, "color": color}
@@ -55,7 +55,7 @@ async def approve(client: httpx.AsyncClient, persona: Persona, proposal_id: str)
 
 
 async def created_domain(
-    client: httpx.AsyncClient, tenant: TenantFixture, name: str, color: str = "#336699"
+    client: httpx.AsyncClient, tenant: TenantFixture, name: str, color: str = "#7c3aed"
 ) -> dict:
     """Propose a domain as the tenant Builder, approve it as the Governor, return it."""
     proposed = await propose_domain(client, tenant.builder, name, color)
@@ -104,7 +104,7 @@ async def test_create_domain_is_proposed_at_tenant_scope(
     assert proposal["companyId"] is None and proposal["domainProductId"] is None
     assert proposal["title"] == "New domain Customer care"
     assert proposal["heading"] == "Change"
-    assert proposal["color"] == "#336699"
+    assert proposal["color"] == "#7c3aed"
     assert "Customer care" in proposal["html"]
     assert (await propose_domain(client, tenant.owner, "Retail")).status_code == 403
     assert (await propose_domain(client, tenant.outsider, "Retail")).status_code == 403
@@ -129,8 +129,8 @@ async def test_create_domain_approval_adds_the_domain_for_every_company(
         "key": "customer_care",
         "name": "Customer care",
         "owner": "Ann",
-        "color": "#336699",
-        "defaultColor": "#336699",
+        "color": "#7c3aed",
+        "defaultColor": "#7c3aed",
         "template": False,
         "position": 9,
         "revision": 0,
@@ -144,7 +144,7 @@ async def test_create_domain_approval_adds_the_domain_for_every_company(
         )
     )
     assert [(r.revision, r.name, r.color, r.owner) for r in revisions] == [
-        (0, "Customer care", "#336699", "Ann")
+        (0, "Customer care", "#7c3aed", "Ann")
     ]
     assert revisions[0].proposal_id == uuid.UUID(proposed["id"])
     changed = await events(session, tenant, "domain")
@@ -157,7 +157,7 @@ async def test_create_domain_approval_adds_the_domain_for_every_company(
     home = await client.get(f"/companies/{tenant.company_id}", headers=tenant.builder.headers)
     assert "customer_care" not in {p["key"] for p in home.json()["domainProducts"]}
     concept = await approved(client, tenant, "Help desk", domain_key="customer_care")
-    assert concept["domainKey"] == "customer_care" and concept["color"] == "#336699"
+    assert concept["domainKey"] == "customer_care" and concept["color"] == "#7c3aed"
     home = await client.get(f"/companies/{tenant.company_id}", headers=tenant.builder.headers)
     product = next(p for p in home.json()["domainProducts"] if p["key"] == "customer_care")
     assert product["name"] == "Customer care" and product["revision"] == 1
@@ -166,8 +166,8 @@ async def test_create_domain_approval_adds_the_domain_for_every_company(
     other = await add_company(client, tenant, "Later")
     assert "customer_care" in {p["key"] for p in other["company"]["domainProducts"]}
     scene = (await client.get("/scene", headers=tenant.builder.headers)).json()
-    assert scene["appearance"]["colors"]["customer_care"] == "#336699"
-    assert scene["appearance"]["defaults"]["colors"]["customer_care"] == "#336699"
+    assert scene["appearance"]["colors"]["customer_care"] == "#7c3aed"
+    assert scene["appearance"]["defaults"]["colors"]["customer_care"] == "#7c3aed"
 
 
 async def test_create_domain_refuses_taken_names_and_bad_text(
@@ -240,7 +240,7 @@ async def test_edit_domain_recolours_every_concept_of_the_domain_in_every_compan
 
     proposed = await client.patch(
         "/domains/sales",
-        json={"name": "Commercial", "color": "#123456", "owner": "Bob"},
+        json={"name": "Commercial", "color": "#c2410c", "owner": "Bob"},
         headers=tenant.builder.headers,
     )
 
@@ -249,7 +249,7 @@ async def test_edit_domain_recolours_every_concept_of_the_domain_in_every_compan
     assert proposal["changeKind"] == "edit_domain"
     assert proposal["companyId"] is None and proposal["domainProductId"] is None
     assert proposal["title"] == "Edit domain Sales"
-    assert "Commercial" in proposal["html"] and "#123456" in proposal["html"]
+    assert "Commercial" in proposal["html"] and "#c2410c" in proposal["html"]
     assert (await approve(client, tenant.owner, proposal["id"])).status_code == 403
 
     decided = await approve(client, tenant.governor, proposal["id"])
@@ -258,19 +258,19 @@ async def test_edit_domain_recolours_every_concept_of_the_domain_in_every_compan
     domains = (await client.get("/domains", headers=tenant.owner.headers)).json()
     sales = next(d for d in domains if d["key"] == "sales")
     assert sales["name"] == "Commercial" and sales["owner"] == "Bob"
-    assert sales["color"] == "#123456" and sales["revision"] == 1
+    assert sales["color"] == "#c2410c" and sales["revision"] == 1
     assert sales["template"] is False and sales["defaultColor"] == old_color
     scene = (await client.get("/scene", headers=tenant.governor.headers)).json()
-    assert scene["appearance"]["colors"]["sales"] == "#123456"
+    assert scene["appearance"]["colors"]["sales"] == "#c2410c"
     assert scene["appearance"]["defaults"]["colors"]["sales"] == old_color
     sales_nodes = [n for n in scene["nodes"] if n["domainKey"] == "sales"]
     assert {n["companyId"] for n in sales_nodes} == {str(tenant.company_id), other["id"]}
-    assert all(n["color"] == "#123456" for n in sales_nodes)
+    assert all(n["color"] == "#c2410c" for n in sales_nodes)
     press = next(n for n in scene["nodes"] if n["id"] == home_press["id"])
     assert press["color"] == home_press["color"]
     for company in scene["companies"]:
         product = next(p for p in company["domainProducts"] if p["key"] == "sales")
-        assert product["name"] == "Commercial" and product["color"] == "#123456"
+        assert product["name"] == "Commercial" and product["color"] == "#c2410c"
     revisions = list(
         await session.scalars(
             select(TenantDomainRevision)
@@ -283,7 +283,7 @@ async def test_edit_domain_recolours_every_concept_of_the_domain_in_every_compan
     )
     assert [(r.revision, r.name, r.color, r.owner) for r in revisions] == [
         (0, "Sales", old_color, revisions[0].owner),
-        (1, "Commercial", "#123456", "Bob"),
+        (1, "Commercial", "#c2410c", "Bob"),
     ]
     assert revisions[1].proposal_id == uuid.UUID(proposal["id"])
     domain_events = await events(session, tenant, "domain")
@@ -295,7 +295,7 @@ async def test_edit_domain_recolours_every_concept_of_the_domain_in_every_compan
     assert [(e.action, e.company_ids, e.payload["changed"]) for e in appearance_events] == [
         ("changed", [], ["colors"])
     ]
-    assert appearance_events[0].payload["appearance"]["colors"]["sales"] == "#123456"
+    assert appearance_events[0].payload["appearance"]["colors"]["sales"] == "#c2410c"
     audit = decided.json()["audit"]
     assert audit["what"] == "Edit domain Sales" and audit["companyIds"] == []
 
@@ -373,7 +373,7 @@ async def test_edit_domain_is_approved_by_an_owner_of_that_domain(
 async def test_custom_domain_reaches_the_proposal_paths_and_the_model_answers(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
-    domain = await created_domain(client, tenant, "Customer care", "#445566")
+    domain = await created_domain(client, tenant, "Customer care", "#0e7490")
     # A specialisation needs a parent concept: the ontology itself is not one (D-104).
     client_concept = await approved(client, tenant, "Client", domain_key=domain["key"])
     spec = await client.post(

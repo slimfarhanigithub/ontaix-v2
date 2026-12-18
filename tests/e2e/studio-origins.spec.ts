@@ -116,7 +116,7 @@ test('importing a second file waits for that import to end, not for the caption 
 test('text, speech and document imports become proposals with their origin, and one of each is approved', async ({ browser }) => {
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
   const ontology = await createOntology(org, 'Logistics', 'shipments and suppliers', 'Logistics');
-  const supply = await createDomain(org, 'Supply', '#8a6f4f');
+  const supply = await createDomain(org, 'Supply', '#c2410c');
   await approvedConcepts(org, ontology, [
     ...EXISTING_LOGISTICS.map((label) => ({ label, domainKey: ontology.domainKey })),
     ...EXISTING_SUPPLY.map((label) => ({ label, domainKey: supply })),

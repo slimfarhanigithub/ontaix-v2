@@ -1,7 +1,8 @@
-"""The colour a new domain receives: the design system's categorical palette, in its order.
+"""The colours a domain may take: the design system's categorical palette, in its order.
 
 The palette is the `domain` group of `contracts/design-tokens.json`: accent, link, good, human,
-text-3, violet, teal, orange, olive. Pure constants and functions.
+text-3, violet, teal, orange, olive. A domain takes one of these nine and no other colour; a new
+one takes the first its ontology does not use. Pure constants and functions.
 """
 
 from __future__ import annotations
@@ -19,6 +20,16 @@ CATEGORICAL_COLORS: tuple[str, ...] = (
     "#c2410c",
     "#4d7c0f",
 )
+
+
+NOT_CATEGORICAL = "a domain takes one of the nine categorical colours: " + ", ".join(
+    CATEGORICAL_COLORS
+)
+
+
+def is_categorical_color(color: str) -> bool:
+    """Whether `color` is one of the nine categorical colours, in the lower-case hex form."""
+    return color in CATEGORICAL_COLORS
 
 
 def next_domain_color(used: Collection[str]) -> str:
