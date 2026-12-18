@@ -19404,10 +19404,10 @@ components:
         kind:
           const: support_session_started
         reason:
-          type: string
+          type: [string, 'null']
           minLength: 3
           maxLength: 300
-          description: The reason the operator gave to open the read-only support session, as typed, rendered as text. It justifies reading the organization's data and is shown to its Administrators in their own log.
+          description: The reason the operator gave to open the read-only support session, as typed, rendered as text. It justifies reading the organization's data and is shown to its Administrators in their own log. The log stores only its identifier; the API reads the text from its own erasable record when the log is read, and it is null once the operator was erased (ADR 0028).
         minutes:
           type: integer
           minimum: 1
@@ -19441,7 +19441,7 @@ components:
       type: object
       additionalProperties: false
       required: [kind, key, value]
-      description: One setting an Administrator changed, as its key and its new value. A list setting gives the number of its entries, not the entries.
+      description: One setting an Administrator changed, as its key and its new value. A list setting gives the number of its entries, not the entries. A text value is always one of the fixed values of its setting, never text a person typed; a setting whose value is free text records none.
       properties:
         kind:
           const: setting_changed
