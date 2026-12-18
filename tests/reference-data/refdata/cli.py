@@ -4,6 +4,11 @@ python -m refdata.cli generate [--seed N] [--out DIR]   build the files and the 
 python -m refdata.cli tpch [--out DIR]                  build the TPC-H data set (scale factor 1)
 python -m refdata.cli load [--out DIR] [--source S] [--force]   load the engines of deploy/compose
 python -m refdata.cli knowledge [--out DIR]             write the material of the knowledge item
+python -m refdata.cli truth --to PATH                   write the truth file of the data the stack holds
+python -m refdata.cli verify --truth PATH               fail unless the truth file belongs to that data
+
+`truth` and `verify` reach the stack's PostgreSQL with REFDATA_PG_HOST, REFDATA_PG_PORT and
+REFDATA_ADMIN_PASSWORD.
 """
 
 from __future__ import annotations
@@ -13,6 +18,7 @@ import hashlib
 import json
 import logging
 import shutil
+import sys
 import time
 from pathlib import Path
 
@@ -105,6 +111,10 @@ def main() -> None:
     ld.add_argument("--source", choices=["erp", "fin", "wms", "tpch", "all"], default="all")
     ld.add_argument("--force", action="store_true")
     ld.add_argument("--seed", type=int, default=config.DEFAULT_SEED)
+    tr = sub.add_parser("truth")
+    tr.add_argument("--to", type=Path, required=True)
+    vf = sub.add_parser("verify")
+    vf.add_argument("--truth", type=Path, required=True)
     k = sub.add_parser("knowledge")
     k.add_argument("--out", type=Path, default=KNOWLEDGE_DIR)
     args = parser.parse_args()
@@ -116,10 +126,30 @@ def main() -> None:
         knowledge.render(args.out)
     elif args.command == "tpch":
         tpch(args.out)
+    elif args.command in ("truth", "verify"):
+        _truth_of_the_stack(args)
     else:
         from refdata import load
 
         load.run(args.out, args.source, args.force, args.seed)
+
+
+def _truth_of_the_stack(args: argparse.Namespace) -> None:
+    from refdata import stack
+
+    try:
+        if args.command == "truth":
+            write_truth_to(args.to, stack.stored_truth())
+        else:
+            stack.verify(json.loads(args.truth.read_text("utf-8")))
+    except stack.TruthMismatch as refused:
+        sys.stderr.write(f"{refused}\n")
+        raise SystemExit(1) from None
+
+
+def write_truth_to(path: Path, facts: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes((json.dumps(facts, indent=2, ensure_ascii=False, default=str) + "\n").encode("utf-8"))
 
 
 if __name__ == "__main__":

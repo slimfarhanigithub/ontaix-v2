@@ -40,6 +40,17 @@ uv run python -m refdata.cli generate --seed 20261125 --out out
 
 `out/` then holds the CSV and Parquet files, the DDL of each engine, `manifest.json` (rows and SHA-256 of every file), `truth.json` and the two scripts a test runs against `erp`: `scripts/state_changes.sql` (the scripted changes of state) and `scripts/schema_change.sql` (proof P3: a dropped column, a changed type, a renamed table; revert by `load --source erp --force`).
 
+## Read The Truth File Of The Stack
+
+A truth file belongs to one generated data set, named by `generator.data_sha256`. A test that reads a loaded stack takes the truth file the stack keeps for its data, never one generated from another checkout:
+
+```text
+cd tests/reference-data
+REFDATA_PG_HOST=localhost REFDATA_PG_PORT=15432 REFDATA_ADMIN_PASSWORD=... uv run python -m refdata.cli truth --to some/path/truth.json
+```
+
+`python -m refdata.cli verify --truth some/path/truth.json` (same settings) exits with 1 when a truth file belongs to other data than the stack holds, and says which. The loader keeps the truth file of what it loads in the database `refdata_meta`, which the account `ontaix_reader` cannot open.
+
 ## The Truth File
 
 `truth.json` validates against `schema/truth.schema.json`. Every figure in it is computed with DuckDB from the files the generator wrote, never typed: row counts, the true binding of every concept, property and relationship of the reference model (ontologies Operations and Finance; domain products Supply chain, Logistics, Quality, Finance), the planted defects with their counts, the twelve reference rules (as of the cut-off, by month, by plant, with what each cannot evaluate and why), the ten reference metrics by month and plant (numerator, denominator, excluded records), the states of Purchase order and Inbound delivery, the scripted state changes and the counts after them, the processes Purchase to delivery (three periods) and Invoice to payment, the two real patterns and the noise of proof P6, the two definitions of late delivery in the query history, the figures of the people limited to one plant, the restricted properties, the pages of three suppliers and two orders, the gaps (Payment, Penalty claim), and the schema changes with their impact. What cannot be data in wave 0 is listed under `planned` with the wave that needs it.
