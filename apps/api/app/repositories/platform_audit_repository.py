@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -32,6 +33,7 @@ async def create(
     target_tenant_id: uuid.UUID | None,
     target_account_id: uuid.UUID | None,
     client_ip: str | None,
+    detail: dict[str, Any] | None = None,
 ) -> PlatformAuditEntry:
     entry = PlatformAuditEntry(
         action=action,
@@ -41,6 +43,7 @@ async def create(
         target_tenant_id=target_tenant_id,
         target_account_id=target_account_id,
         client_ip=client_ip,
+        detail=detail,
     )
     session.add(entry)
     await session.flush()

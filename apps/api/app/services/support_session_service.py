@@ -10,12 +10,20 @@ scope and nothing else. Start, end and expiry are written to the platform log an
 from __future__ import annotations
 
 import logging
+import math
 import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import PlatformAdmin
 from app.models.api.actor import Actor
+from app.models.audit_details.support_session_ended_detail import (
+    SupportSessionEndCause,
+    SupportSessionEndedDetail,
+)
+from app.models.audit_details.support_session_started_detail import (
+    SupportSessionStartedDetail,
+)
 from app.models.storage.base import SessionEndReason
 from app.repositories import auth_session_repository
 from app.services import (
@@ -57,7 +65,7 @@ async def start(
     acting = admin.live.resolved.acting_tenant_id
     await auth_session_repository.end(session, admin.live.row.id, SessionEndReason.SUPPORT_CHANGED)
     if previous is not None:
-        await _audit_end(session, admin, previous, ENDED)
+        await _audit_end(session, admin, previous, ENDED, "ended_by_operator")
     if acting is not None:
         await organization_access_audit_service.audit_exit(
             session,
@@ -84,6 +92,7 @@ async def start(
         actor_account_id=admin.account_id,
         client_ip=admin.client_ip,
         organization=OrganizationCopy(tenant_id=tenant_id, actor=admin.actor, kind="platform"),
+        detail=SupportSessionStartedDetail(reason=reason, minutes=_minutes(issued)),
     )
     return await _described(session, admin, issued)
 
@@ -103,7 +112,7 @@ async def end(
         user_agent=user_agent,
         rotates=admin.live.row,
     )
-    await _audit_end(session, admin, previous, ENDED)
+    await _audit_end(session, admin, previous, ENDED, "ended_by_operator")
     return issued
 
 
@@ -118,12 +127,17 @@ async def close_expired(session: AsyncSession) -> int:
             EXPIRED,
             target_account_id=account_id,
             organization=OrganizationCopy(tenant_id=tenant_id, actor=SYSTEM, kind="platform"),
+            detail=SupportSessionEndedDetail(cause="expired"),
         )
     return len(closed)
 
 
 async def _audit_end(
-    session: AsyncSession, admin: PlatformAdmin, tenant_id: uuid.UUID, what: str
+    session: AsyncSession,
+    admin: PlatformAdmin,
+    tenant_id: uuid.UUID,
+    what: str,
+    cause: SupportSessionEndCause,
 ) -> None:
     await platform_audit_service.record(
         session,
@@ -133,6 +147,7 @@ async def _audit_end(
         actor_account_id=admin.account_id,
         client_ip=admin.client_ip,
         organization=OrganizationCopy(tenant_id=tenant_id, actor=admin.actor, kind="platform"),
+        detail=SupportSessionEndedDetail(cause=cause),
     )
 
 
@@ -145,3 +160,11 @@ async def _described(
         session=await session_service.describe(session, issued.row, admin.live.account),
         row=issued.row,
     )
+
+
+def _minutes(issued: IssuedSession) -> int:
+    """How long the support session lasts at most: 60 minutes, less when the session's absolute
+    expiry comes first."""
+    until = issued.row.support_until
+    assert until is not None
+    return max(1, math.ceil((until - issued.row.created_at).total_seconds() / 60))

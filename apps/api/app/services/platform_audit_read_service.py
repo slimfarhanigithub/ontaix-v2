@@ -1,17 +1,23 @@
 """The platform audit log page of the super admin: newest first, filterable by action, outcome,
-organization and time window."""
+organization and time window.
+
+An entry stores accounts by identifier only; the names of its actor and its target account are
+read from the accounts when the page is served, so an erased or unknown account has none.
+"""
 
 from __future__ import annotations
 
 import logging
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.api.organization import OrganizationRef
 from app.models.api.page import PageOf
 from app.models.api.platform_audit import PlatformActor, PlatformAuditEntry
+from app.models.audit_details.audit_detail import PLATFORM_AUDIT_DETAIL, PlatformAuditDetail
 from app.repositories import account_repository, platform_audit_repository, tenant_repository
 from app.repositories.platform_audit_repository import PlatformAuditFilter
 from app.utilities.listing import ListQuery
@@ -38,7 +44,9 @@ async def list_entries(session: AsyncSession, query: ListQuery) -> PageOf[Platfo
     accounts = {
         a.id: a
         for a in await account_repository.list_by_ids(
-            session, {r.actor_account_id for r in rows if r.actor_account_id}
+            session,
+            {r.actor_account_id for r in rows if r.actor_account_id}
+            | {r.target_account_id for r in rows if r.target_account_id},
         )
     }
     tenants = {
@@ -51,11 +59,16 @@ async def list_entries(session: AsyncSession, query: ListQuery) -> PageOf[Platfo
     for r in rows:
         actor = accounts.get(r.actor_account_id) if r.actor_account_id else None
         tenant = tenants.get(r.target_tenant_id) if r.target_tenant_id else None
+        target = accounts.get(r.target_account_id) if r.target_account_id else None
         items.append(
             PlatformAuditEntry(
                 id=r.id,
                 at=r.at,
-                actor=PlatformActor(account_id=actor.id, email=actor.email) if actor else None,
+                actor=(
+                    PlatformActor(account_id=actor.id, email=actor.email, name=actor.name)
+                    if actor
+                    else None
+                ),
                 action=r.action,
                 ok=r.ok,
                 organization=(
@@ -64,13 +77,19 @@ async def list_entries(session: AsyncSession, query: ListQuery) -> PageOf[Platfo
                     else None
                 ),
                 target_account_id=r.target_account_id,
+                target_account_name=target.name if target else None,
                 what=r.what,
+                detail=_detail(r.detail),
                 client_ip=str(r.client_ip) if r.client_ip else None,
             )
         )
     return PageOf[PlatformAuditEntry](
         items=items, page=query.page, page_size=query.page_size, total=total
     )
+
+
+def _detail(stored: dict[str, Any] | None) -> PlatformAuditDetail | None:
+    return PLATFORM_AUDIT_DETAIL.validate_python(stored) if stored is not None else None
 
 
 def _ok(values: list[str] | None) -> bool | None:

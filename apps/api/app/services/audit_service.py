@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.api.actor import Actor
 from app.models.api.audit import AuditEntry as AuditEntryDto
+from app.models.audit_details.audit_detail import AUDIT_DETAIL, AuditDetail
 from app.models.storage.app_user import AppUser
 from app.models.storage.audit_entry import AuditEntry
 from app.models.storage.base import ActorKind, ProposalOrigin
@@ -32,13 +33,15 @@ async def record(
     company_ids: Iterable[uuid.UUID],
     domain_key: str | None = None,
     origin: ProposalOrigin | None = None,
+    detail: AuditDetail | None = None,
 ) -> AuditEntryDto:
     """Append one entry and emit `audit.appended` in the same transaction.
 
     `company_ids` lists every company the entry names; empty is tenant-wide. `domain_key` is the
     template key of the domain product of the proposal the entry records, None for any other
     entry. `origin` is the origin of the proposal the entry records, None for any other entry.
-    The event carries the same audience and key as the entry.
+    `detail` is what the entry changed, as fields: a setting change, or the detail of the
+    platform entry this one copies. The event carries the same audience and key as the entry.
     """
     entry = await audit_repository.create(
         session,
@@ -53,6 +56,7 @@ async def record(
         origin=origin,
         company_ids=audience(company_ids),
         domain_key=domain_key,
+        detail=detail.model_dump(mode="json", by_alias=True) if detail is not None else None,
     )
     dto = to_dto(entry, {actor.id: actor.name} if actor.id else {})
     await outbox_service.emit(
@@ -93,6 +97,7 @@ def to_dto(entry: AuditEntry, names: Mapping[uuid.UUID | None, str | None]) -> A
         origin=entry.origin.value if entry.origin else None,
         company_ids=list(entry.company_ids),
         domain_key=entry.domain_key,
+        detail=AUDIT_DETAIL.validate_python(entry.detail) if entry.detail is not None else None,
     )
 
 

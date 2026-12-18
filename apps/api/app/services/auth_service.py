@@ -22,6 +22,10 @@ from dataclasses import dataclass
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.api.session import Session as SessionDto
+from app.models.audit_details.audit_detail import PlatformAuditDetail
+from app.models.audit_details.password_change_failed_detail import PasswordChangeFailedDetail
+from app.models.audit_details.sign_in_failed_detail import SignInFailedDetail
+from app.models.audit_details.sign_in_locked_detail import SignInLockedDetail
 from app.models.storage.account import Account
 from app.models.storage.base import PasswordSetReason, SessionEndReason, ThrottleKeyKind
 from app.models.storage.tenant import Tenant
@@ -33,6 +37,7 @@ from app.repositories import (
     password_credential_repository,
     sign_in_throttle_repository,
 )
+from app.repositories.sign_in_throttle_repository import LOCK_MINUTES
 from app.services import (
     organization_access_audit_service,
     password_hash_service,
@@ -79,7 +84,14 @@ async def sign_in(
     locked = await _seconds_locked(session, email_key, ip_key)
     account = await account_repository.get_by_email(session, normalized)
     if locked:
-        await _audit_attempt(session, "sign_in_locked", account, attempt, "Sign-in refused: locked")
+        await _audit_attempt(
+            session,
+            "sign_in_locked",
+            account,
+            attempt,
+            "Sign-in refused: locked",
+            detail=SignInLockedDetail(state="refused_while_locked", minutes=LOCK_MINUTES),
+        )
         await session.commit()
         raise _locked(locked)
     credential = await password_credential_repository.get(session, account.id) if account else None
@@ -94,16 +106,33 @@ async def sign_in(
         or (not account.is_platform and not tenants and await _has_membership(session, account))
     ):
         now_locked = await _record_failure(session, email_key, ip_key)
-        await _audit_attempt(session, "sign_in_failed", account, attempt, "Sign-in failed")
+        await _audit_attempt(
+            session,
+            "sign_in_failed",
+            account,
+            attempt,
+            "Sign-in failed",
+            detail=SignInFailedDetail(reason="invalid_credentials"),
+        )
         if now_locked:
             await _audit_attempt(
-                session, "sign_in_locked", account, attempt, "Sign-in locked for 15 minutes"
+                session,
+                "sign_in_locked",
+                account,
+                attempt,
+                f"Sign-in locked for {LOCK_MINUTES} minutes",
+                detail=SignInLockedDetail(state="locked", minutes=LOCK_MINUTES),
             )
         await session.commit()
         raise ProblemError(401, "invalid_credentials", INVALID_CREDENTIALS)
     if not account.is_platform and not tenants:
         await _audit_attempt(
-            session, "sign_in_failed", account, attempt, "Sign-in refused: no organization"
+            session,
+            "sign_in_failed",
+            account,
+            attempt,
+            "Sign-in refused: no organization",
+            detail=SignInFailedDetail(reason="no_organization"),
         )
         await session.commit()
         raise ProblemError(403, "no_organization", NO_ORGANIZATION)
@@ -255,6 +284,7 @@ async def change_password(
             attempt,
             "Password change refused: current password incorrect",
             tenant_id=tenant_id,
+            detail=PasswordChangeFailedDetail(reason="current_password_incorrect"),
         )
         await session.commit()
         raise ProblemError(
@@ -272,6 +302,7 @@ async def change_password(
             attempt,
             "Password change refused: policy",
             tenant_id=tenant_id,
+            detail=PasswordChangeFailedDetail(reason="policy"),
         )
         await session.commit()
         raise password_rejected(refusal, "newPassword")
@@ -398,6 +429,7 @@ async def _audit_attempt(
     *,
     ok: bool = False,
     tenant_id: uuid.UUID | None = None,
+    detail: PlatformAuditDetail | None = None,
 ) -> None:
     """One platform entry, plus the organization's `auth` entry for a member's account: in the
     organization the session is inside (`tenant_id`) when there is one, else in every
@@ -412,9 +444,10 @@ async def _audit_attempt(
         target_account_id=account.id if account is not None else None,
         target_tenant_id=tenant_id,
         client_ip=attempt.client_ip,
+        detail=detail,
     )
     for copy in copies:
-        await platform_audit_service.mirror(session, copy, what, ok)
+        await platform_audit_service.mirror(session, copy, what, ok, detail)
 
 
 async def _organization_copies(
