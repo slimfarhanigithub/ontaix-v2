@@ -41,7 +41,7 @@ class FirstDomainProduct(ApiModel):
     """The domain product an ontology is created with, which is also a new domain of the
     organization. Its owners are not taken yet."""
 
-    name: str = Field(min_length=1, max_length=120)
+    name: str = Field(min_length=1, max_length=60)
 
 
 class OntologyCreate(ApiModel):
