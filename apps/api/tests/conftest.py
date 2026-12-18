@@ -34,6 +34,7 @@ from app.config import get_settings
 from app.main import app
 from app.migrations.runner import upgrade_to_head
 from app.models.storage.base import CompanyMode, RoleName, ScopeKind
+from app.models.storage.company import Company
 from app.repositories import (
     app_user_repository,
     group_member_repository,
@@ -43,9 +44,10 @@ from app.repositories import (
     tenant_settings_repository,
     user_group_repository,
     view_state_repository,
+    workspace_repository,
 )
-from app.services import company_service, super_admin_service
-from app.services.ontology_view_service import load_view
+from app.services import ontology_service, super_admin_service
+from app.services.ontology_view_service import OntologyView, load_view
 from tests.llm_fakes import FakeLlmClient
 
 DEV_ISSUER = "dev"
@@ -70,7 +72,9 @@ class TenantFixture:
     slug: str
     company_id: uuid.UUID
     company_name: str
+    # The ontology's root handle: its own id, the parent of a top-level concept.
     root_id: uuid.UUID
+    workspace_id: uuid.UUID
     builder: Persona
     owner: Persona
     governor: Persona
@@ -151,18 +155,20 @@ async def client(migrated_database: str) -> AsyncIterator[httpx.AsyncClient]:
 
 @pytest_asyncio.fixture(loop_scope="session")
 async def tenant(migrated_database: str) -> TenantFixture:
-    """A fresh tenant with one home company and one user per role."""
+    """A fresh tenant with its first workspace, one home ontology and one user per role."""
     return await make_tenant()
 
 
 async def make_tenant() -> TenantFixture:
-    """A fresh tenant (an organization) with one home company and one dev user per role."""
+    """A fresh tenant (an organization) with its first workspace, one home ontology (the v1
+    company) and one dev user per role."""
     slug = f"t-{uuid.uuid4().hex[:10]}"
     async with db_client.get_platform_session_factory()() as s:
         t = await tenant_repository.create(s, slug, f"Tenant {slug}")
         await tenant_settings_repository.create(s, t.id)
         await organization_settings_repository.create(s, t.id, CompanyMode.MULTIPLE)
         await view_state_repository.create(s, t.id)
+        workspace = await workspace_repository.create(s, t.id, f"Tenant {slug}")
         personas: dict[str, Persona] = {}
         for role in ("builder", "owner", "governor", "second_governor", "admin", "outsider"):
             subject = f"{role}@{slug}.test"
@@ -178,8 +184,8 @@ async def make_tenant() -> TenantFixture:
             )
             personas[role] = Persona(subject=subject, user_id=user.id)
         view = await load_view(s, t.id)
-        company = await company_service.add_company(
-            s, view, f"Home {slug}", "one line of context", is_home=True
+        company = await ontology_service.add_ontology(
+            s, view, workspace.id, f"Home {slug}", "one line of context", is_home=True
         )
         root = view.root_of(company.id)
         assert root is not None
@@ -209,6 +215,7 @@ async def make_tenant() -> TenantFixture:
             company_id=company.id,
             company_name=company.name,
             root_id=root.id,
+            workspace_id=workspace.id,
             builder=personas["builder"],
             owner=personas["owner"],
             governor=personas["governor"],
@@ -216,6 +223,19 @@ async def make_tenant() -> TenantFixture:
             admin=personas["admin"],
             outsider=personas["outsider"],
         )
+
+
+async def add_ontology(
+    session: AsyncSession, view: OntologyView, name: str, description: str, *, is_home: bool
+) -> Company:
+    """An ontology in the organization's first workspace, which is created when the
+    organization has none yet; written through the service, with no proposal."""
+    workspace = await workspace_repository.first(session, view.tenant_id)
+    if workspace is None:
+        workspace = await workspace_repository.create(session, view.tenant_id, "Workspace")
+    return await ontology_service.add_ontology(
+        session, view, workspace.id, name, description, is_home=is_home
+    )
 
 
 def generated_password() -> str:

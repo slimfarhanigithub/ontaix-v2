@@ -1,0 +1,9 @@
+{
+ "set": "english",
+ "NORA": "en-IE-EmilyNeural",
+ "TOMAS": "en-GB-RyanNeural",
+ "INES": "en-GB-SoniaNeural",
+ "MAREK": "en-GB-ElliotNeural",
+ "CLAIRE": "en-US-NancyNeural",
+ "HENRIK": "en-IE-ConnorNeural"
+}

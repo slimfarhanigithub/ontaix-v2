@@ -31,7 +31,7 @@ class OntologyImport(Base):
             ondelete="CASCADE",
         ),
         ForeignKeyConstraint(
-            ["tenant_id", "company_id"], ["company.tenant_id", "company.id"], ondelete="CASCADE"
+            ["tenant_id", "company_id"], ["ontology.tenant_id", "ontology.id"], ondelete="CASCADE"
         ),
         ForeignKeyConstraint(
             ["tenant_id", "parent_concept_id"],

@@ -50,7 +50,10 @@ async def test_edit_concept_label_rebuilds_texts_and_rewrites_dependants(
     client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession
 ) -> None:
     motor = await approved(client, tenant, "Motor")
-    pump = (await propose_concept(client, tenant, tenant.builder, "Pumpp", tenant.root_id)).json()
+    plant = await approved(client, tenant, "Plant")
+    pump = (
+        await propose_concept(client, tenant, tenant.builder, "Pumpp", uuid.UUID(plant["id"]))
+    ).json()
     child = (
         await propose_concept(
             client, tenant, tenant.builder, "Impeller", parent_label="Pumpp", domain_key="quality"
@@ -66,7 +69,7 @@ async def test_edit_concept_label_rebuilds_texts_and_rewrites_dependants(
     edited = response.json()
     assert edited["revision"] == 1
     assert edited["title"] == "Pump"
-    assert edited["html"] == f"<b>Pump</b> <i>· {tenant.company_name} <b>operates</b> Pump</i>"
+    assert edited["html"] == "<b>Pump</b> <i>· Plant <b>operates</b> Pump</i>"
     assert edited["artefacts"]["concepts"][0]["label"] == "Pump"
     assert edited["artefacts"]["relations"][0]["label"] == "operates"
     row = await session.get(Concept, uuid.UUID(pump["conceptId"]))
@@ -110,8 +113,9 @@ async def test_edit_concept_label_rebuilds_texts_and_rewrites_dependants(
 async def test_edit_concept_action_normalises_and_changes_the_birth_relation(
     client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession
 ) -> None:
+    line = await approved(client, tenant, "Line")
     created = (
-        await propose_concept(client, tenant, tenant.builder, "Valve", tenant.root_id)
+        await propose_concept(client, tenant, tenant.builder, "Valve", uuid.UUID(line["id"]))
     ).json()
 
     response = await _patch(
@@ -121,7 +125,7 @@ async def test_edit_concept_action_normalises_and_changes_the_birth_relation(
     assert response.status_code == 200, response.text
     edited = response.json()
     assert edited["revision"] == 1
-    assert edited["html"] == f"<b>Valve</b> <i>· {tenant.company_name} <b>controls</b> Valve</i>"
+    assert edited["html"] == "<b>Valve</b> <i>· Line <b>controls</b> Valve</i>"
     assert edited["artefacts"]["relations"][0]["label"] == "controls"
     relation = await session.get(Relation, uuid.UUID(created["relationId"]))
     assert relation is not None
@@ -343,3 +347,19 @@ async def test_edit_is_isolated_to_the_proposals_company(
         await client.get(f"/proposals/{home_named['id']}", headers=tenant.governor.headers)
     ).json()
     assert untouched["title"] == "Far" and untouched["revision"] == 0
+
+
+async def test_a_top_level_draft_takes_a_new_label_and_has_no_action_to_edit(
+    client: httpx.AsyncClient, tenant: TenantFixture
+) -> None:
+    """US-025 (D-104): a concept proposed at the top of its ontology has no birth relation."""
+    created = (
+        await propose_concept(client, tenant, tenant.builder, "Sitee", tenant.root_id)
+    ).json()
+    assert created["relationId"] is None and created["html"] == "<b>Sitee</b>"
+
+    renamed = await _patch(client, created["id"], tenant.builder.headers, revision=0, label="Site")
+    assert renamed.status_code == 200, renamed.text
+    assert (renamed.json()["title"], renamed.json()["html"]) == ("Site", "<b>Site</b>")
+    action = await _patch(client, created["id"], tenant.builder.headers, revision=1, action="has")
+    assert action.status_code == 422, action.text

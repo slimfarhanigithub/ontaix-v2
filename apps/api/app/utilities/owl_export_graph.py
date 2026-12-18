@@ -25,6 +25,7 @@ from datetime import date
 from rdflib import BNode, Literal, URIRef
 
 from app.models.export.export_snapshot import ExportConcept, ExportSnapshot
+from app.product import PRODUCT_NAME
 from app.utilities import ontaix_vocabulary as ox
 from app.utilities import rdf_terms as T
 from app.utilities.export_iris import (
@@ -123,7 +124,7 @@ class _Builder:
             (
                 ontology,
                 T.RDFS_LABEL,
-                Literal(f"Ontology Builder export · {s.scope_name}", lang=s.language),
+                Literal(f"{PRODUCT_NAME} export · {s.scope_name}", lang=s.language),
             )
         )
         g.add((ontology, T.OWL_VERSION_INFO, Literal(s.exported_at.isoformat())))
@@ -132,7 +133,7 @@ class _Builder:
                 ontology,
                 T.RDFS_COMMENT,
                 Literal(
-                    f"The approved model of {s.scope_name}, exported from Ontology Builder.",
+                    f"The approved model of {s.scope_name}, exported from {PRODUCT_NAME}.",
                     lang=s.language,
                 ),
             )

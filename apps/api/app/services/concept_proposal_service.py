@@ -33,7 +33,7 @@ from app.utilities.action_text import normalise_action
 from app.utilities.clock import get_clock
 from app.utilities.layout import birth_position, company_centre, domain_centre, rest_length
 from app.utilities.permissions import Scope
-from app.utilities.problems import not_found, validation_failed
+from app.utilities.problems import conflict, not_found, validation_failed
 from app.utilities.randomness import get_randomness
 
 logger = logging.getLogger(__name__)
@@ -55,7 +55,8 @@ async def propose_concept(
     if enforce:
         ensure_can_propose(caller, Scope(company.id, product.template_key))
     await ensure_label_free(session, view, company.id, draft.label)
-    await ensure_still_live(session, view, parent)
+    if parent.kind is not NodeKind.ROOT:
+        await ensure_still_live(session, view, parent)
     template = view.domains[product.template_key]
     action = normalise_action(draft.action)
     if not action:
@@ -73,7 +74,12 @@ async def propose_concept(
         reverse=draft.reverse,
         seed=draft.seed,
     )
-    html_text = concept_panel_html(draft.label, parent.label, action, draft.reverse)
+    top_level = relation is None
+    html_text = (
+        top_level_panel_html(draft.label)
+        if top_level
+        else concept_panel_html(draft.label, parent.label, action, draft.reverse)
+    )
     proposal = await store(
         session,
         proposer,
@@ -84,16 +90,16 @@ async def propose_concept(
         color=view.effective_color(template.key),
         company_id=company.id,
         domain_product_id=product.id,
-        parent_label=parent.label,
-        deps=[parent.label],
-        wait_for=parent.label,
+        parent_label=None if top_level else parent.label,
+        deps=[] if top_level else [parent.label],
+        wait_for=None if top_level else parent.label,
         html=html_text,
         why=f"domain product: {template.name}",
         caption=draft.caption,
         payload={},
         touched_company_ids=[company.id],
         concept_id=concept.id,
-        relation_id=relation.id,
+        relation_id=relation.id if relation is not None else None,
         bulk=bulk,
         provenance=provenance,
     )
@@ -116,6 +122,8 @@ async def propose_spec(
     )
     if enforce:
         ensure_can_propose(caller, Scope(company.id, product.template_key))
+    if parent.kind is NodeKind.ROOT:
+        raise conflict("root_concept", "a specialisation needs a parent concept")
     await ensure_label_free(session, view, company.id, draft.label)
     await ensure_still_live(session, view, parent)
     template = view.domains[product.template_key]
@@ -152,7 +160,7 @@ async def propose_spec(
         payload={},
         touched_company_ids=[company.id],
         concept_id=concept.id,
-        relation_id=relation.id,
+        relation_id=relation.id if relation is not None else None,
         bulk=bulk,
         provenance=provenance,
     )
@@ -166,6 +174,11 @@ def concept_panel_html(label: str, parent_label: str, action: str, reverse: bool
     if reverse:
         return f"<b>{label}</b> <i>· {label} <b>{pred}</b> {parent_label}</i>"
     return f"<b>{label}</b> <i>· {parent_label} <b>{pred}</b> {label}</i>"
+
+
+def top_level_panel_html(label: str) -> str:
+    """The panel text of a top-level concept proposal: the label alone, with no parent."""
+    return f"<b>{esc(label)}</b>"
 
 
 def spec_panel_html(label: str, parent_label: str) -> str:
@@ -186,11 +199,14 @@ async def _divide(
     action: str,
     reverse: bool,
     seed: float | None,
-) -> tuple[Concept, Relation]:
-    """Write the pending cell born from `parent` and its pending birth relation."""
+) -> tuple[Concept, Relation | None]:
+    """Write the pending cell born from `parent` and its pending birth relation. Born from the
+    root handle, the cell is a top-level concept: no parent, no birth relation, no birth action,
+    placed in the region of its domain product."""
     rng, clock = get_randomness(), get_clock()
     template = view.domains[product.template_key]
     company_xy = company_centre(company.position, len(view.companies))
+    top_level = parent.kind is NodeKind.ROOT
     x, y = birth_position(
         (parent.x, parent.y), domain_centre(company_xy, template.position), rng.next()
     )
@@ -204,14 +220,16 @@ async def _divide(
         domain_product_id=product.id,
         rule=rule,
         pending=True,
-        parent_id=parent.id,
-        birth_action=action,
-        birth_reverse=reverse,
+        parent_id=None if top_level else parent.id,
+        birth_action=None if top_level else action,
+        birth_reverse=False if top_level else reverse,
         born_at=clock.now(),
         x=x,
         y=y,
     )
     view.register_concept(concept)
+    if top_level:
+        return concept, None
     cross_domain = parent.domain_product_id != product.id
     kind = RelationKind.ISA if isa else RelationKind.REL
     a, b = (concept, parent) if (isa or reverse) else (parent, concept)
@@ -245,11 +263,15 @@ async def _resolve_birth(
     if company is None or company.dying_at is not None:
         raise not_found("company")
     if parent_id is not None:
-        parent = view.concepts.get(parent_id)
+        parent = view.concept_or_root(parent_id)
         if parent is None or parent.company_id != company.id or parent.dying_at is not None:
             raise not_found("parent concept")
     else:
         parent = view.find_label(company.id, parent_label or "")
+        root = view.root_of(company.id)
+        named = (parent_label or "").lower()
+        if parent is None and root is not None and named == root.label.lower():
+            parent = root
         if parent is None:
             raise not_found(f"parent concept {parent_label!r}")
     product = await domain_product_for(session, view, company.id, domain_key)
@@ -262,7 +284,7 @@ async def _emit_born(
     view: OntologyView,
     proposal: Proposal,
     concept: Concept,
-    relation: Relation,
+    relation: Relation | None,
 ) -> None:
     await outbox_service.emit(
         session,
@@ -271,7 +293,11 @@ async def _emit_born(
         "concept.born",
         {
             "concept": view.concept_dto(concept).model_dump(mode="json", by_alias=True),
-            "birthRelation": view.relation_dto(relation).model_dump(mode="json", by_alias=True),
+            "birthRelation": (
+                view.relation_dto(relation).model_dump(mode="json", by_alias=True)
+                if relation is not None
+                else None
+            ),
             "proposalId": str(proposal.id),
         },
         company_ids=[concept.company_id],

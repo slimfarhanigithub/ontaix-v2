@@ -112,6 +112,10 @@ def loaded(truth):
     for source in ("erp", "fin", "wms"):
         assert markers.get(source) == expected, f"{source} holds other data than the truth file"
     assert "tpch" in markers
+    # The command line and refdata.stack reach the engines from the host with these settings.
+    os.environ["REFDATA_ADMIN_PASSWORD"] = setting("REFDATA_ADMIN_PASSWORD")
+    os.environ["REFDATA_PG_HOST"] = "localhost"
+    os.environ["REFDATA_PG_PORT"] = setting("REFDATA_PG_HOST_PORT", "15432")
     return True
 
 

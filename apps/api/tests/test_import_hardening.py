@@ -220,24 +220,18 @@ async def test_resource_endpoints_spend_the_proposal_budget(
     assert second.json()["code"] == "rate_limited"
 
 
-async def test_a_company_with_its_starter_vocabulary_spends_thirteen_units(
+async def test_a_new_company_spends_no_proposal_unit(
     client: httpx.AsyncClient, tenant: TenantFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setitem(rate_limit_service.UNITS_PER_WINDOW, Budget.PROPOSAL, 12)
-    refused = await client.post(
-        "/companies",
-        json={"name": f"Aurora {uuid.uuid4().hex[:6]}", "start": "starter_vocabulary"},
-        headers=tenant.admin.headers,
-    )
-    monkeypatch.setitem(rate_limit_service.UNITS_PER_WINDOW, Budget.PROPOSAL, 13)
+    """D-105: no starter vocabulary is proposed, so creating an ontology charges no proposal."""
+    monkeypatch.setitem(rate_limit_service.UNITS_PER_WINDOW, Budget.PROPOSAL, 0)
     added = await client.post(
         "/companies",
-        json={"name": f"Aurora {uuid.uuid4().hex[:6]}", "start": "starter_vocabulary"},
+        json={"name": f"Second {uuid.uuid4().hex[:6]}", "start": "one_cell"},
         headers=tenant.admin.headers,
     )
-    assert refused.status_code == 429, refused.text
     assert added.status_code == 201, added.text
-    assert len(added.json()["proposals"]) == 13
+    assert added.json()["proposals"] == []
 
 
 async def test_the_app_lifespan_purges_expired_imports_on_a_schedule(

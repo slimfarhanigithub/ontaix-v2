@@ -15,7 +15,7 @@ class AppUser(Base):
     __tablename__ = "app_user"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["tenant_id", "company_id"], ["company.tenant_id", "company.id"], ondelete="SET NULL"
+            ["tenant_id", "company_id"], ["ontology.tenant_id", "ontology.id"], ondelete="SET NULL"
         ),
     )
 
