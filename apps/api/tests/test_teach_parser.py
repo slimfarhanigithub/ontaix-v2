@@ -41,9 +41,12 @@ def test_parser_reads_like_the_studio() -> None:
             "spec", subj="machine due for maintenance", rule="has run 5,000 hours", obj="machine"
         )
     ]
-    assert domain_prefix("In quality, a defect is raised") == ("quality", "a defect is raised")
-    assert domain_prefix("In HR, people train")[0] == "people"
-    assert domain_prefix("Plants run lines")[0] is None
+    domains = [("quality", "Quality"), ("people", "People")]
+    assert domain_prefix("In quality, a defect is raised", domains) == (
+        "quality",
+        "a defect is raised",
+    )
+    assert domain_prefix("Plants run lines", domains)[0] is None
     assert content_words("The plants have many downtimes!") == ["plant", "downtime"]
     assert split_list("a, b and c") == ["a", "b", "c"]
 

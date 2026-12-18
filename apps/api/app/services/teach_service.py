@@ -316,7 +316,7 @@ async def prepare(session: AsyncSession, caller: Caller, body: TeachRequest) -> 
         result = _result("rules", "not_triggered", empty, None, NOT_UNDERSTOOD, source, [])
         prepared.ready = (result, empty)
         return prepared
-    dom_key, text = domain_prefix(sentence)
+    dom_key, text = domain_prefix(sentence, _domain_names(view))
     drafter = Drafter(view, company.id, root, dom_key, source.draft_extras)
     grammar: GrammarPlan | None = None
     triggers: set = set()
@@ -449,7 +449,7 @@ def _grammar_by_segment(
     segments = kept
     planned: list[PlannedIntent] = []
     for i, (start, end) in enumerate(segments):
-        dom_key, text = domain_prefix(sentence[start:end])
+        dom_key, text = domain_prefix(sentence[start:end], _domain_names(drafter.view))
         segment_drafter = Drafter(
             drafter.view, drafter.company_id, drafter.root, dom_key, drafter.extras
         )
@@ -462,6 +462,11 @@ def _grammar_by_segment(
     if statements:
         return GrammarPlan(planned, "understood", caption_for(planned), beyond), segments
     return GrammarPlan(planned, "not_understood", NOT_UNDERSTOOD, beyond), segments
+
+
+def _domain_names(view: OntologyView) -> list[tuple[str, str]]:
+    """The organization's domains as (key, name) pairs, for the "In <domain>, " prefix."""
+    return [(key, domain.name) for key, domain in view.domains.items()]
 
 
 def _cap(speech: bool) -> int:

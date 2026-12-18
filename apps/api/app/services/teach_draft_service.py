@@ -27,6 +27,7 @@ from typing import Any
 from app.models.api.teach import DraftNote, Intent, UnresolvedPhrase
 from app.models.storage.base import NodeKind
 from app.models.storage.concept import Concept
+from app.services.capture_domain_service import fallback_domain_key
 from app.services.ontology_view_service import OntologyView
 from app.utilities.action_text import normalise_action
 from app.utilities.label_forms import label_key
@@ -40,7 +41,6 @@ MAX_UNRESOLVED = 20
 MAX_TRANSCRIPT_INTENTS = 150
 MAX_TRANSCRIPT_UNRESOLVED = 40
 MAX_PHRASE_CHARS = 400
-DEFAULT_DOMAIN = "production"
 RULES_NOTE = DraftNote(extractor="rules", confidence=1)
 # Appended to the statement of an intent that restates a relation the model already holds; such
 # an intent is kept and drafts nothing.
@@ -147,7 +147,9 @@ class Drafter:
         )
 
     def key(self, fallback: str | None) -> str:
-        return self.dom_key or fallback or DEFAULT_DOMAIN
+        """The domain of a new concept: the sentence's domain prefix, else the domain it
+        inherits, else the ontology's fallback domain."""
+        return self.dom_key or fallback or fallback_domain_key(self.view, self.company_id)
 
     def spec(
         self,

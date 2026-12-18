@@ -215,9 +215,10 @@ async def tenant(migrated_database: str) -> TenantFixture:
     return await make_tenant()
 
 
-async def make_tenant() -> TenantFixture:
-    """A fresh tenant (an organization) with its first workspace, one home ontology (the v1
-    company) and one dev user per role."""
+async def make_tenant(domains: Iterable[str] = TEST_DOMAINS) -> TenantFixture:
+    """A fresh tenant (an organization) with its first workspace, the domains named, in that
+    order, one home ontology (the v1 company) with a domain product per domain, and one dev user
+    per role."""
     slug = f"t-{uuid.uuid4().hex[:10]}"
     async with db_client.get_platform_session_factory()() as s:
         t = await tenant_repository.create(s, slug, f"Tenant {slug}")
@@ -240,7 +241,7 @@ async def make_tenant() -> TenantFixture:
             )
             personas[role] = Persona(subject=subject, user_id=user.id)
         view = await load_view(s, t.id)
-        await add_domains(s, view, TEST_DOMAINS)
+        await add_domains(s, view, domains)
         company = await ontology_service.add_ontology(
             s,
             view,

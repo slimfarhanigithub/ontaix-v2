@@ -52,6 +52,7 @@ from app.models.storage.concept import Concept
 from app.repositories import concept_expansion_repository
 from app.repositories.llm_call_repository import CallRecord
 from app.services import learning_service, llm_usage_service
+from app.services.capture_domain_service import fallback_domain_key
 from app.services.ontology_view_service import OntologyView, load_view
 from app.services.rate_limit_service import Budget, charge, try_charge
 from app.utilities.action_text import has_refused_character, normalise_action
@@ -67,7 +68,6 @@ DEEP: LlmProfile = "deep"
 
 ROOT_HANDLE = "e0"
 MIN_CONFIDENCE = 0.4
-DEFAULT_DOMAIN = "production"
 REFUSED_ACTIONS = frozenset({"is a", "equivalent to"})
 MAX_SKIP_LABEL = 130
 PURGE_AFTER_EXPIRY = timedelta(hours=24)
@@ -417,7 +417,9 @@ def _interpret(
             skip(s.key, label, "over_cap")
             continue
         if s.parent == ROOT_HANDLE:
-            domain = (s.domain_key or DEFAULT_DOMAIN) if is_root else root_domain or DEFAULT_DOMAIN
+            domain = (s.domain_key if is_root else root_domain) or fallback_domain_key(
+                view, concept.company_id
+            )
         else:
             domain = kept[s.parent].domain
         kept[s.key] = _Kept(s, label, depth, domain)

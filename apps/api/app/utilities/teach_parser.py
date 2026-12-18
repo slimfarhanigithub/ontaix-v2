@@ -1,5 +1,5 @@
 """Rule-based teach parser: subject, action, object; "A is a B"; "A that ... is a B"; lists;
-passives; an "In <domain>, ..." prefix.
+passives; an "In <domain>, ..." prefix naming one of the organization's domains.
 
 The same grammar the Studio's reference runs (`STOP`, `title`, `DET`, `VERBS_LEX`, `CANON`,
 `VERB_RE`, `singular`, `cleanNP`, `splitList`, `understand`, the domain prefix), rule for rule,
@@ -18,7 +18,7 @@ English grammar lowercases as the reference does.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from app.utilities.language import Language
@@ -334,59 +334,14 @@ VERB_RE = re.compile(
     + r")\b"
 )
 
-DOMAIN_PREFIX = re.compile(
-    r"^in (production|supply chain|supply|sales|logistics|quality|maintenance|finance|people|hr"
-    r"|engineering)[,:]?\s*"
+# The words that open an "In <domain>, " prefix; the domain is one of the organization's own.
+_DOMAIN_INTRO = re.compile(r"^in\s+", re.IGNORECASE)
+_DOMAIN_INTRO_FR = re.compile(
+    r"^(?:en|dans la|dans le|dans les|pour la|pour le|côté)\s+", re.IGNORECASE
 )
-DOMAIN_PREFIX_FR = re.compile(
-    r"^(?:en|dans la|dans le|dans les|pour la|pour le|côté) (production|chaîne d'approvisionnement"
-    r"|chaîne d’approvisionnement|approvisionnement|ventes|vente|commercial|logistique"
-    r"|qualité|maintenance|finance|finances|rh|ressources humaines|personnel|ingénierie)[,:]?\s*",
-    re.IGNORECASE,
-)
-DOMAIN_PREFIX_DE = re.compile(
-    r"^(?:in der|in den|im|in|bei der|beim|bei) (produktion|lieferkette|beschaffung|vertrieb"
-    r"|verkauf|logistik|qualität|wartung|instandhaltung|finanzen|finanz|personal|personalwesen"
-    r"|hr|technik|engineering|entwicklung)[,:]?\s*",
-    re.IGNORECASE,
-)
-_DOMAIN_KEYS_FR = {
-    "production": "production",
-    "chaîne d'approvisionnement": "supply",
-    "chaîne d’approvisionnement": "supply",
-    "approvisionnement": "supply",
-    "ventes": "sales",
-    "vente": "sales",
-    "commercial": "sales",
-    "logistique": "logistics",
-    "qualité": "quality",
-    "maintenance": "maintenance",
-    "finance": "finance",
-    "finances": "finance",
-    "rh": "people",
-    "ressources humaines": "people",
-    "personnel": "people",
-    "ingénierie": "engineering",
-}
-_DOMAIN_KEYS_DE = {
-    "produktion": "production",
-    "lieferkette": "supply",
-    "beschaffung": "supply",
-    "vertrieb": "sales",
-    "verkauf": "sales",
-    "logistik": "logistics",
-    "qualität": "quality",
-    "wartung": "maintenance",
-    "instandhaltung": "maintenance",
-    "finanzen": "finance",
-    "finanz": "finance",
-    "personal": "people",
-    "personalwesen": "people",
-    "hr": "people",
-    "technik": "engineering",
-    "engineering": "engineering",
-    "entwicklung": "engineering",
-}
+_DOMAIN_INTRO_DE = re.compile(r"^(?:in der|in den|im|in|bei der|beim|bei)\s+", re.IGNORECASE)
+# What closes the domain's name: the end of a word, then an optional comma or colon.
+_DOMAIN_END = r"(?!\w)[,:]?\s*"
 
 _SPEC_WITH_RULE = re.compile(
     r"^(.+?)\s+(?:that|who|which)\s+(.+?)\s+(?:is|are)\s+(?:a |an |the )?(.+)$"
@@ -476,8 +431,7 @@ class Grammar:
     clause_split: re.Pattern[str]
     prepositional: re.Pattern[str]
     list_split: re.Pattern[str]
-    domain_prefix: re.Pattern[str]
-    domain_keys: Callable[[str], str]
+    domain_intro: re.Pattern[str]
     # The English grammar lowercases the sentence as the reference does; the others keep its
     # casing, so a German noun keeps its capital.
     lowercase: bool
@@ -570,13 +524,36 @@ def understand(text: str, language: Language = "en") -> list[ParsedIntent]:
     return out
 
 
-def domain_prefix(text: str, language: Language = "en") -> tuple[str | None, str]:
-    """Strips an "In <domain>, " prefix; returns the domain key and the remaining text."""
-    grammar = GRAMMARS[language]
-    dm = grammar.domain_prefix.match(text.lower())
-    if not dm:
+def domain_prefix(
+    text: str, domains: Iterable[tuple[str, str]], language: Language = "en"
+) -> tuple[str | None, str]:
+    """Strips an "In <domain>, " prefix that names one of `domains`, the organization's
+    (key, name) pairs, by name or by key, case-insensitively; returns the domain key and the
+    remaining text. A prefix naming no domain of them is no prefix: (None, text)."""
+    intro = GRAMMARS[language].domain_intro.match(text)
+    if not intro:
         return None, text
-    return grammar.domain_keys(dm[1]), text[len(dm[0]) :]
+    keys: dict[str, str] = {}
+    for key, name in domains:
+        for form in (name, key, key.replace("_", " ")):
+            spoken = " ".join(form.split()).lower()
+            if spoken:
+                keys.setdefault(spoken, key)
+    if not keys:
+        return None, text
+    named = re.compile(
+        "("
+        + "|".join(
+            r"\s+".join(re.escape(w) for w in form.split(" "))
+            for form in sorted(keys, key=len, reverse=True)
+        )
+        + ")"
+        + _DOMAIN_END,
+        re.IGNORECASE,
+    ).match(text, intro.end())
+    if not named:
+        return None, text
+    return keys[" ".join(named[1].split()).lower()], text[named.end() :]
 
 
 def content_words(text: str, language: Language = "en") -> list[str]:
@@ -585,10 +562,6 @@ def content_words(text: str, language: Language = "en") -> list[str]:
     letters = r"[^a-z\s-]" if grammar.lowercase else r"[^\w\s-]"
     words = re.split(r"\s+", re.sub(letters, " ", text.lower()))
     return [singular(w, language) for w in words if len(w) > 3 and w not in grammar.stop]
-
-
-def _english_domain_key(name: str) -> str:
-    return "supply" if name.startswith("supply") else "people" if name == "hr" else name
 
 
 def _french_plural(verb: str) -> str:
@@ -714,8 +687,7 @@ GRAMMARS: dict[Language, Grammar] = {
         clause_split=_CLAUSE_SPLIT,
         prepositional=_PREPOSITIONAL,
         list_split=_LIST_SPLIT,
-        domain_prefix=DOMAIN_PREFIX,
-        domain_keys=_english_domain_key,
+        domain_intro=_DOMAIN_INTRO,
         lowercase=True,
     ),
     "fr": Grammar(
@@ -729,8 +701,7 @@ GRAMMARS: dict[Language, Grammar] = {
         clause_split=_CLAUSE_SPLIT_FR,
         prepositional=_PREPOSITIONAL_FR,
         list_split=_LIST_SPLIT_FR,
-        domain_prefix=DOMAIN_PREFIX_FR,
-        domain_keys=lambda name: _DOMAIN_KEYS_FR[name],
+        domain_intro=_DOMAIN_INTRO_FR,
         lowercase=False,
     ),
     "de": Grammar(
@@ -744,8 +715,7 @@ GRAMMARS: dict[Language, Grammar] = {
         clause_split=_CLAUSE_SPLIT_DE,
         prepositional=_PREPOSITIONAL_DE,
         list_split=_LIST_SPLIT_DE,
-        domain_prefix=DOMAIN_PREFIX_DE,
-        domain_keys=lambda name: _DOMAIN_KEYS_DE[name],
+        domain_intro=_DOMAIN_INTRO_DE,
         lowercase=False,
     ),
 }

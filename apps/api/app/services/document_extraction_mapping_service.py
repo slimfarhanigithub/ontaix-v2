@@ -19,7 +19,6 @@ from typing import Any
 from app.models.api.teach import DraftNote
 from app.models.storage.concept import Concept
 from app.services.document_extraction_pass_service import (
-    DEFAULT_DOMAIN,
     INTENT,
     Outline,
     label_key,
@@ -88,7 +87,7 @@ def map_tree(
             depth = parent_depth + 1
         draft.update(
             label=node["label"],
-            domainKey=node.get("domainKey") or DEFAULT_DOMAIN,
+            domainKey=node.get("domainKey") or outline.fallback_domain(),
             action=node["action"],
             reverse=False,
         )

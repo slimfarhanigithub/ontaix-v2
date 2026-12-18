@@ -36,6 +36,7 @@ from app.models.llm.document_extraction_answer import (
 )
 from app.models.storage.base import NodeKind
 from app.models.storage.concept import Concept
+from app.services.capture_domain_service import fallback_domain_key
 from app.services.extraction_event_service import NODE
 from app.services.ontology_view_service import OntologyView
 from app.services.teach_extraction_service import ground_in_sentence, quote_range
@@ -50,7 +51,6 @@ MIN_CONFIDENCE = 0.4
 MAX_ERRORS_SHOWN = 5
 # Actions a `spec` intent may carry and still be a specialisation.
 SPEC_ACTIONS = frozenset({"is a", "is a kind of", "is a type of", "is one of", "is kind of"})
-DEFAULT_DOMAIN = "production"
 REFUSED_ACTIONS = frozenset({"is a", "equivalent to"})
 MAX_UNRESOLVED_LABEL = 120
 
@@ -144,7 +144,11 @@ class Outline:
         if target[0] == "node":
             return str(self.nodes[target[1]]["domainKey"])
         concept = self.view.concept_or_root(target[1])
-        return (self.view.domain_key(concept) if concept else None) or DEFAULT_DOMAIN
+        return (self.view.domain_key(concept) if concept else None) or self.fallback_domain()
+
+    def fallback_domain(self) -> str:
+        """The domain of a node that names none and inherits none."""
+        return fallback_domain_key(self.view, self.company_id)
 
     def label_of(self, target: Target) -> str:
         if target[0] == "node":
@@ -472,7 +476,7 @@ def _accept_node(
         node = _node_for_concept(outline, concept, role, sentence_index, chunk_number)
     else:
         if parent[0] == "concept" and parent[1] == outline.root.id:
-            domain = domain_key or DEFAULT_DOMAIN
+            domain = domain_key or outline.fallback_domain()
         else:
             domain = domain_key or outline.domain_of(parent)
         node = {
@@ -510,7 +514,7 @@ def _node_for_concept(
         "depth": max(1, len(outline.view.ancestors_of(concept.id))),
         "sentenceIndex": sentence_index,
         "action": concept.birth_action or "",
-        "domainKey": outline.view.domain_key(concept) or DEFAULT_DOMAIN,
+        "domainKey": outline.view.domain_key(concept) or outline.fallback_domain(),
         "confidence": 1.0,
         "span": None,
         "chunk": chunk_number,
