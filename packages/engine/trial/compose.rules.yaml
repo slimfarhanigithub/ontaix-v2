@@ -1,0 +1,8 @@
+# Trial T-001, criterion 5: the trial's Trino with access rules for the engine's identities.
+#   docker compose -f packages/engine/trial/compose.yaml -f packages/engine/trial/compose.rules.yaml \
+#     --env-file deploy/compose/.env --env-file .engine/engine.env up -d --wait t001-trino
+services:
+  t001-trino:
+    volumes:
+      - ./trino/access-control.properties:/etc/trino/access-control.properties:ro
+      - ./trino/rules.json:/etc/trino/rules.json:ro

@@ -1,0 +1,80 @@
+"""Shared pieces of the trial scripts: the scope, the engines, the model address and result files."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from ontaix_engine.models.catalog import TableRef
+from ontaix_engine.models.scope import DiscoveryScope
+from ontaix_engine.native.chat_model import OpenAICompatibleChatModel
+from ontaix_engine.native.native_engine import NativeEngine
+from ontaix_engine.nvidia.nvidia_engine import NvidiaEngine
+from trial import truth
+from trial.trino_source import TrinoMetadataSource
+
+REPO = Path(__file__).resolve().parents[3]
+RESULTS = REPO / "docs" / "trials" / "T-001"
+LOGS = REPO / ".engine" / "logs"
+PROXY = os.environ.get("T001_PROXY_URL", "http://localhost:18000")
+BACKEND = os.environ.get("T001_BACKEND_URL", "http://localhost:13001")
+INGESTION = os.environ.get("T001_INGESTION_URL", "http://localhost:13002")
+
+
+def scope_tables(source: TrinoMetadataSource) -> tuple[TableRef, ...]:
+    """Every table of the four sources in the schemas of the reference data."""
+    refs: list[TableRef] = []
+    for catalog, schemas in truth.SCHEMAS.items():
+        listed = ", ".join(f"'{s}'" for s in schemas)
+        rows = source.query(
+            f"SELECT table_schema, table_name FROM {catalog}.information_schema.tables "
+            f"WHERE table_schema IN ({listed}) ORDER BY 1, 2"
+        )
+        refs += [TableRef(source=catalog, schema_name=s, table=t) for s, t in rows]
+    return tuple(refs)
+
+
+def scope(source: TrinoMetadataSource, truth_doc: dict[str, Any]) -> DiscoveryScope:
+    return DiscoveryScope(
+        tables=scope_tables(source),
+        concepts=truth.concept_specs(truth_doc),
+        relationships=truth.relationship_specs(truth_doc),
+    )
+
+
+def native_engine(source: TrinoMetadataSource) -> NativeEngine:
+    model = OpenAICompatibleChatModel(f"{PROXY}/native/v1", "gpt-6-sol")
+    return NativeEngine(model, source)
+
+
+def nvidia_engine() -> NvidiaEngine:
+    return NvidiaEngine(BACKEND, INGESTION)
+
+
+def set_run_label(label: str) -> None:
+    """Tag the model calls and Trino queries that follow with the name of the run.
+
+    With ``T001_KEEP_LABEL`` set, the label of a run already going on is kept: the native engine's
+    calls are told apart by their route (``native``) and their Trino user (``native``).
+    """
+    if os.environ.get("T001_KEEP_LABEL"):
+        return
+    (LOGS / "run_label").write_text(label + "\n", encoding="utf-8")
+
+
+def run_info(label: str) -> dict[str, Any]:
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=False
+    ).stdout.strip()
+    return {"run": label, "at": datetime.now(UTC).isoformat(timespec="seconds"), "commit": commit}
+
+
+def write_result(name: str, payload: dict[str, Any]) -> Path:
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    path = RESULTS / f"{name}.json"
+    path.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
+    return path

@@ -1,0 +1,3520 @@
+{
+  "run": "discovery-nvidia",
+  "at": "2026-12-18T00:42:19+00:00",
+  "commit": "3b76aef3c1c9151a5589e7c388489eee604fd451",
+  "engine": "nvidia-auto-ontology",
+  "seconds": 251.5,
+  "scope_tables": 147,
+  "scores": {
+    "concepts": {
+      "found": 15,
+      "planted": 21,
+      "share": 0.7143
+    },
+    "properties": {
+      "found": 42,
+      "planted": 77,
+      "share": 0.5455
+    },
+    "relationships": {
+      "found": 12,
+      "planted": 17,
+      "share": 0.7059
+    },
+    "precision": {
+      "concepts": {
+        "proposed": 21,
+        "correct": 15,
+        "share": 0.7143
+      },
+      "properties": {
+        "proposed": 77,
+        "correct": 42,
+        "share": 0.5455
+      }
+    },
+    "rows": {
+      "concepts": [
+        {
+          "concept": "Supplier",
+          "expected": "erp.masterdata.vendor",
+          "proposed": "fin.dbo.supplier_account",
+          "found": false
+        },
+        {
+          "concept": "Supplier contact",
+          "expected": "erp.masterdata.vendor_contact",
+          "proposed": "erp.masterdata.vendor_contact",
+          "found": true
+        },
+        {
+          "concept": "Purchase order",
+          "expected": "erp.purchasing.po_header",
+          "proposed": "erp.purchasing.po_x01",
+          "found": false
+        },
+        {
+          "concept": "Purchase order line",
+          "expected": "erp.purchasing.po_item",
+          "proposed": "erp.purchasing.ctr_log",
+          "found": false
+        },
+        {
+          "concept": "Order confirmation",
+          "expected": "erp.purchasing.po_confirmation",
+          "proposed": "erp.purchasing.po_confirmation",
+          "found": true
+        },
+        {
+          "concept": "Buyer",
+          "expected": "erp.masterdata.purchasing_group",
+          "proposed": "erp.masterdata.usr_buyer",
+          "found": false
+        },
+        {
+          "concept": "Material",
+          "expected": "erp.masterdata.material",
+          "proposed": "erp.masterdata.material",
+          "found": true
+        },
+        {
+          "concept": "Plant",
+          "expected": "erp.masterdata.plant",
+          "proposed": "erp.masterdata.plant",
+          "found": true
+        },
+        {
+          "concept": "Inbound delivery",
+          "expected": "erp.logistics.inbound_delivery",
+          "proposed": "erp.logistics.inbound_delivery",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt",
+          "expected": "wms.wms.wareneingang",
+          "proposed": "wms.wms.wareneingang",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt line",
+          "expected": "wms.wms.wareneingang_position",
+          "proposed": "wms.wms.wareneingang_position",
+          "found": true
+        },
+        {
+          "concept": "Warehouse",
+          "expected": "wms.wms.lager",
+          "proposed": "wms.wms.lager",
+          "found": true
+        },
+        {
+          "concept": "Stock level",
+          "expected": "wms.wms.lagerbestand",
+          "proposed": "wms.wms.lagerbestand",
+          "found": true
+        },
+        {
+          "concept": "Outbound delivery",
+          "expected": "wms.wms.warenausgang",
+          "proposed": "erp.logistics.inbound_delivery",
+          "found": false
+        },
+        {
+          "concept": "Supplier contract",
+          "expected": "contracts.files.supplier_contracts",
+          "proposed": "contracts.files.supplier_contracts",
+          "found": true
+        },
+        {
+          "concept": "Price list entry",
+          "expected": "contracts.files.price_lists",
+          "proposed": "contracts.files.price_lists_raw",
+          "found": false
+        },
+        {
+          "concept": "Invoice",
+          "expected": "fin.dbo.invoice",
+          "proposed": "fin.dbo.invoice",
+          "found": true
+        },
+        {
+          "concept": "Invoice line",
+          "expected": "fin.dbo.invoice_line",
+          "proposed": "fin.dbo.invoice_line",
+          "found": true
+        },
+        {
+          "concept": "Credit note",
+          "expected": "fin.dbo.credit_note",
+          "proposed": "fin.dbo.credit_note",
+          "found": true
+        },
+        {
+          "concept": "Cost centre",
+          "expected": "fin.dbo.cost_centre",
+          "proposed": "fin.dbo.cost_centre",
+          "found": true
+        },
+        {
+          "concept": "Budget",
+          "expected": "fin.dbo.budget",
+          "proposed": "fin.dbo.budget",
+          "found": true
+        }
+      ],
+      "properties": [
+        {
+          "concept": "Supplier",
+          "property": "Number",
+          "expected": "erp.masterdata.vendor.vendor_id",
+          "proposed": "fin.dbo.supplier_account.supplier_name",
+          "found": false
+        },
+        {
+          "concept": "Supplier",
+          "property": "Name",
+          "expected": "erp.masterdata.vendor.vnd_nm",
+          "proposed": "fin.dbo.supplier_account.supplier_name",
+          "found": false
+        },
+        {
+          "concept": "Supplier",
+          "property": "Country",
+          "expected": "erp.masterdata.vendor.ctry_cd",
+          "proposed": "fin.dbo.supplier_account.supplier_name",
+          "found": false
+        },
+        {
+          "concept": "Supplier",
+          "property": "VAT number",
+          "expected": "erp.masterdata.vendor.vat_no",
+          "proposed": "erp.masterdata.vendor.vat_no",
+          "found": true
+        },
+        {
+          "concept": "Supplier",
+          "property": "Payment terms",
+          "expected": "erp.masterdata.vendor.pay_terms_cd",
+          "proposed": "fin.dbo.supplier_account.payment_terms_days",
+          "found": false
+        },
+        {
+          "concept": "Supplier",
+          "property": "Active",
+          "expected": "erp.masterdata.vendor.act_flg",
+          "proposed": "erp.masterdata.vendor.act_flg",
+          "found": true
+        },
+        {
+          "concept": "Supplier",
+          "property": "Blocked",
+          "expected": "erp.masterdata.vendor.blk_flg",
+          "proposed": "erp.masterdata.vendor.blk_flg",
+          "found": true
+        },
+        {
+          "concept": "Supplier",
+          "property": "Certificate expiry",
+          "expected": "erp.masterdata.vendor.cert_exp_dt",
+          "proposed": "erp.masterdata.vendor.cert_exp_dt",
+          "found": true
+        },
+        {
+          "concept": "Supplier contact",
+          "property": "Name",
+          "expected": "erp.masterdata.vendor_contact.cntct_nm",
+          "proposed": "erp.masterdata.vendor_contact.phone_no",
+          "found": false
+        },
+        {
+          "concept": "Supplier contact",
+          "property": "Role",
+          "expected": "erp.masterdata.vendor_contact.role_cd",
+          "proposed": "erp.masterdata.vendor_contact.role_cd",
+          "found": true
+        },
+        {
+          "concept": "Supplier contact",
+          "property": "Email address",
+          "expected": "erp.masterdata.vendor_contact.email_addr",
+          "proposed": "erp.masterdata.vendor_contact.email_addr",
+          "found": true
+        },
+        {
+          "concept": "Supplier contact",
+          "property": "Phone number",
+          "expected": "erp.masterdata.vendor_contact.phone_no",
+          "proposed": "erp.masterdata.vendor_contact.phone_no",
+          "found": true
+        },
+        {
+          "concept": "Purchase order",
+          "property": "Number",
+          "expected": "erp.purchasing.po_header.po_id",
+          "proposed": "erp.purchasing.po_x01.ebelp",
+          "found": false
+        },
+        {
+          "concept": "Purchase order",
+          "property": "Order status",
+          "expected": "erp.purchasing.po_header.status",
+          "proposed": "erp.purchasing.po_x01.ebelp",
+          "found": false
+        },
+        {
+          "concept": "Purchase order",
+          "property": "Promised date",
+          "expected": "erp.purchasing.po_header.promised_date",
+          "proposed": "erp.purchasing.po_header.promised_date",
+          "found": true
+        },
+        {
+          "concept": "Purchase order",
+          "property": "Created on",
+          "expected": "erp.purchasing.po_header.crt_ts",
+          "proposed": "erp.purchasing.po_x01.erdat",
+          "found": false
+        },
+        {
+          "concept": "Purchase order",
+          "property": "Net value",
+          "expected": "erp.purchasing.po_header.net_val",
+          "proposed": "erp.purchasing.po_item.net_val",
+          "found": false
+        },
+        {
+          "concept": "Purchase order",
+          "property": "Currency",
+          "expected": "erp.purchasing.po_header.doc_curr",
+          "proposed": "erp.purchasing.po_x01.ebelp",
+          "found": false
+        },
+        {
+          "concept": "Purchase order line",
+          "property": "Quantity",
+          "expected": "erp.purchasing.po_item.qty",
+          "proposed": "erp.purchasing.ctr_log.ebelp",
+          "found": false
+        },
+        {
+          "concept": "Purchase order line",
+          "property": "Net price",
+          "expected": "erp.purchasing.po_item.net_price",
+          "proposed": "erp.purchasing.pr_log.netpr",
+          "found": false
+        },
+        {
+          "concept": "Purchase order line",
+          "property": "Net value",
+          "expected": "erp.purchasing.po_item.net_val",
+          "proposed": "erp.purchasing.po_header.net_val",
+          "found": false
+        },
+        {
+          "concept": "Order confirmation",
+          "property": "Confirmed on",
+          "expected": "erp.purchasing.po_confirmation.conf_ts",
+          "proposed": "erp.purchasing.po_confirmation.conf_dlv_dt",
+          "found": false
+        },
+        {
+          "concept": "Order confirmation",
+          "property": "Confirmed delivery date",
+          "expected": "erp.purchasing.po_confirmation.conf_dlv_dt",
+          "proposed": "erp.purchasing.po_confirmation.conf_dlv_dt",
+          "found": true
+        },
+        {
+          "concept": "Order confirmation",
+          "property": "Channel",
+          "expected": "erp.purchasing.po_confirmation.chnl_cd",
+          "proposed": "erp.purchasing.po_confirmation.conf_dlv_dt",
+          "found": false
+        },
+        {
+          "concept": "Buyer",
+          "property": "Code",
+          "expected": "erp.masterdata.purchasing_group.pgrp_cd",
+          "proposed": "erp.purchasing.cond_x01.ekorg",
+          "found": false
+        },
+        {
+          "concept": "Buyer",
+          "property": "Name",
+          "expected": "erp.masterdata.purchasing_group.pgrp_nm",
+          "proposed": "erp.masterdata.usr_buyer.usr_id",
+          "found": false
+        },
+        {
+          "concept": "Material",
+          "property": "Number",
+          "expected": "erp.masterdata.material.mat_no",
+          "proposed": "erp.masterdata.material.mat_no",
+          "found": true
+        },
+        {
+          "concept": "Material",
+          "property": "Description",
+          "expected": "erp.masterdata.material.mat_desc",
+          "proposed": "erp.masterdata.material.mat_desc",
+          "found": true
+        },
+        {
+          "concept": "Material",
+          "property": "Material group",
+          "expected": "erp.masterdata.material.mat_grp",
+          "proposed": "erp.masterdata.material.mat_grp",
+          "found": true
+        },
+        {
+          "concept": "Material",
+          "property": "Standard price",
+          "expected": "erp.masterdata.material.std_price",
+          "proposed": "erp.masterdata.material.mat_desc",
+          "found": false
+        },
+        {
+          "concept": "Plant",
+          "property": "Code",
+          "expected": "erp.masterdata.plant.plant_id",
+          "proposed": "erp.logistics.hu_tmp.werks",
+          "found": false
+        },
+        {
+          "concept": "Plant",
+          "property": "Name",
+          "expected": "erp.masterdata.plant.plnt_nm",
+          "proposed": "erp.masterdata.plant.plnt_nm",
+          "found": true
+        },
+        {
+          "concept": "Plant",
+          "property": "Country",
+          "expected": "erp.masterdata.plant.ctry_cd",
+          "proposed": "erp.masterdata.plant.plnt_nm",
+          "found": false
+        },
+        {
+          "concept": "Inbound delivery",
+          "property": "Number",
+          "expected": "erp.logistics.inbound_delivery.delivery_id",
+          "proposed": "erp.logistics.inbound_delivery.quantity",
+          "found": false
+        },
+        {
+          "concept": "Inbound delivery",
+          "property": "Delivery status",
+          "expected": "erp.logistics.inbound_delivery.status",
+          "proposed": "erp.logistics.inbound_delivery.status",
+          "found": true
+        },
+        {
+          "concept": "Inbound delivery",
+          "property": "Received date",
+          "expected": "erp.logistics.inbound_delivery.received_date",
+          "proposed": "erp.logistics.inbound_delivery.received_date",
+          "found": true
+        },
+        {
+          "concept": "Inbound delivery",
+          "property": "Quantity",
+          "expected": "erp.logistics.inbound_delivery.quantity",
+          "proposed": "erp.logistics.inbound_delivery.quantity",
+          "found": true
+        },
+        {
+          "concept": "Inbound delivery",
+          "property": "Announced on",
+          "expected": "erp.logistics.inbound_delivery.anncd_ts",
+          "proposed": "erp.logistics.inbound_delivery.anncd_ts",
+          "found": true
+        },
+        {
+          "concept": "Inbound delivery",
+          "property": "Shipped on",
+          "expected": "erp.logistics.inbound_delivery.shipped_ts",
+          "proposed": "erp.logistics.inbound_delivery.received_date",
+          "found": false
+        },
+        {
+          "concept": "Goods receipt",
+          "property": "Receipt number",
+          "expected": "wms.wms.wareneingang.we_nr",
+          "proposed": "wms.wms.wareneingang.we_nr",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt",
+          "property": "Delivery note",
+          "expected": "wms.wms.wareneingang.lieferschein_nr",
+          "proposed": "wms.wms.wareneingang.we_nr",
+          "found": false
+        },
+        {
+          "concept": "Goods receipt",
+          "property": "Received on",
+          "expected": "wms.wms.wareneingang.eingangsdatum",
+          "proposed": "wms.wms.wareneingang.eingangsdatum",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt line",
+          "property": "Ordered quantity",
+          "expected": "wms.wms.wareneingang_position.menge_bestellt",
+          "proposed": "wms.wms.wareneingang_position.menge_bestellt",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt line",
+          "property": "Delivered quantity",
+          "expected": "wms.wms.wareneingang_position.menge_geliefert",
+          "proposed": "wms.wms.wareneingang_position.menge_geliefert",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt line",
+          "property": "Rejected quantity",
+          "expected": "wms.wms.wareneingang_position.menge_abgelehnt",
+          "proposed": "wms.wms.wareneingang_position.menge_abgelehnt",
+          "found": true
+        },
+        {
+          "concept": "Warehouse",
+          "property": "Name",
+          "expected": "wms.wms.lager.lager_bez",
+          "proposed": "wms.wms.lager.lagerort",
+          "found": false
+        },
+        {
+          "concept": "Warehouse",
+          "property": "Plant",
+          "expected": "wms.wms.lager.werk",
+          "proposed": "wms.wms.lager.lagerort",
+          "found": false
+        },
+        {
+          "concept": "Stock level",
+          "property": "Quantity",
+          "expected": "wms.wms.lagerbestand.menge",
+          "proposed": "wms.wms.lagerbestand.menge",
+          "found": true
+        },
+        {
+          "concept": "Stock level",
+          "property": "Minimum stock",
+          "expected": "wms.wms.lagerbestand.mindestbestand",
+          "proposed": "wms.wms.lagerbestand.mindestbestand",
+          "found": true
+        },
+        {
+          "concept": "Stock level",
+          "property": "As of",
+          "expected": "wms.wms.lagerbestand.stand_datum",
+          "proposed": "wms.wms.lagerbestand.menge",
+          "found": false
+        },
+        {
+          "concept": "Outbound delivery",
+          "property": "Number",
+          "expected": "wms.wms.warenausgang.wa_nr",
+          "proposed": "erp.logistics.inbound_delivery.delivery_id",
+          "found": false
+        },
+        {
+          "concept": "Outbound delivery",
+          "property": "Quantity",
+          "expected": "wms.wms.warenausgang.menge",
+          "proposed": "erp.logistics.inbound_delivery.quantity",
+          "found": false
+        },
+        {
+          "concept": "Outbound delivery",
+          "property": "Shipped on",
+          "expected": "wms.wms.warenausgang.ausgangsdatum",
+          "proposed": "erp.logistics.inbound_delivery.delivery_id",
+          "found": false
+        },
+        {
+          "concept": "Supplier contract",
+          "property": "Valid from",
+          "expected": "contracts.files.supplier_contracts.valid_from",
+          "proposed": "contracts.files.supplier_contracts.valid_from",
+          "found": true
+        },
+        {
+          "concept": "Supplier contract",
+          "property": "Valid to",
+          "expected": "contracts.files.supplier_contracts.valid_to",
+          "proposed": "contracts.files.supplier_contracts.valid_from",
+          "found": false
+        },
+        {
+          "concept": "Supplier contract",
+          "property": "Penalty rate per week",
+          "expected": "contracts.files.supplier_contracts.penalty_rate_pct_per_week",
+          "proposed": "contracts.files.supplier_contracts.signed_on",
+          "found": false
+        },
+        {
+          "concept": "Supplier contract",
+          "property": "Penalty cap",
+          "expected": "contracts.files.supplier_contracts.penalty_cap_pct",
+          "proposed": "contracts.files.supplier_contracts.penalty_cap_pct",
+          "found": true
+        },
+        {
+          "concept": "Supplier contract",
+          "property": "Negotiated discount",
+          "expected": "contracts.files.supplier_contracts.negotiated_discount_pct",
+          "proposed": "contracts.files.supplier_contracts.negotiated_discount_pct",
+          "found": true
+        },
+        {
+          "concept": "Price list entry",
+          "property": "Unit price",
+          "expected": "contracts.files.price_lists.unit_price_eur",
+          "proposed": "contracts.files.price_lists_raw.mat_no",
+          "found": false
+        },
+        {
+          "concept": "Price list entry",
+          "property": "Month",
+          "expected": "contracts.files.price_lists.valid_month",
+          "proposed": "contracts.files.price_lists_raw.valid_month",
+          "found": false
+        },
+        {
+          "concept": "Invoice",
+          "property": "Invoice number",
+          "expected": "fin.dbo.invoice.invoice_number",
+          "proposed": "fin.dbo.invoice.invoice_number",
+          "found": true
+        },
+        {
+          "concept": "Invoice",
+          "property": "Invoice date",
+          "expected": "fin.dbo.invoice.invoice_date",
+          "proposed": "fin.dbo.invoice.invoice_date",
+          "found": true
+        },
+        {
+          "concept": "Invoice",
+          "property": "Due date",
+          "expected": "fin.dbo.invoice.due_date",
+          "proposed": "fin.dbo.invoice.due_date",
+          "found": true
+        },
+        {
+          "concept": "Invoice",
+          "property": "Net amount",
+          "expected": "fin.dbo.invoice.amount_net",
+          "proposed": "fin.dbo.invoice.amount_net",
+          "found": true
+        },
+        {
+          "concept": "Invoice",
+          "property": "Tax amount",
+          "expected": "fin.dbo.invoice.tax_amount",
+          "proposed": "fin.dbo.invoice.tax_amount",
+          "found": true
+        },
+        {
+          "concept": "Invoice",
+          "property": "Status",
+          "expected": "fin.dbo.invoice.invoice_status",
+          "proposed": "fin.dbo.invoice.invoice_status",
+          "found": true
+        },
+        {
+          "concept": "Invoice line",
+          "property": "Quantity",
+          "expected": "fin.dbo.invoice_line.quantity",
+          "proposed": "fin.dbo.invoice_line.quantity",
+          "found": true
+        },
+        {
+          "concept": "Invoice line",
+          "property": "Unit price",
+          "expected": "fin.dbo.invoice_line.unit_price",
+          "proposed": "fin.dbo.invoice_line.unit_price",
+          "found": true
+        },
+        {
+          "concept": "Invoice line",
+          "property": "Amount",
+          "expected": "fin.dbo.invoice_line.line_amount",
+          "proposed": "fin.dbo.invoice_line.line_amount",
+          "found": true
+        },
+        {
+          "concept": "Credit note",
+          "property": "Date",
+          "expected": "fin.dbo.credit_note.credit_note_date",
+          "proposed": "fin.dbo.credit_note.credit_note_date",
+          "found": true
+        },
+        {
+          "concept": "Credit note",
+          "property": "Net amount",
+          "expected": "fin.dbo.credit_note.amount_net",
+          "proposed": "fin.dbo.credit_note.amount_net",
+          "found": true
+        },
+        {
+          "concept": "Credit note",
+          "property": "Reason",
+          "expected": "fin.dbo.credit_note.reason_code",
+          "proposed": "fin.dbo.credit_note.credit_note_id",
+          "found": false
+        },
+        {
+          "concept": "Cost centre",
+          "property": "Code",
+          "expected": "fin.dbo.cost_centre.cost_centre_code",
+          "proposed": "fin.dbo.cost_centre.cost_centre_code",
+          "found": true
+        },
+        {
+          "concept": "Cost centre",
+          "property": "Name",
+          "expected": "fin.dbo.cost_centre.cost_centre_name",
+          "proposed": "fin.dbo.cost_centre.cost_centre_name",
+          "found": true
+        },
+        {
+          "concept": "Cost centre",
+          "property": "Plant",
+          "expected": "fin.dbo.cost_centre.plant_code",
+          "proposed": "fin.dbo.cost_centre.cost_centre_name",
+          "found": false
+        },
+        {
+          "concept": "Budget",
+          "property": "Month",
+          "expected": "fin.dbo.budget.budget_month",
+          "proposed": "fin.dbo.budget.budget_month",
+          "found": true
+        },
+        {
+          "concept": "Budget",
+          "property": "Amount",
+          "expected": "fin.dbo.budget.amount_eur",
+          "proposed": "fin.dbo.budget.amount_eur",
+          "found": true
+        }
+      ],
+      "relationships": [
+        {
+          "relationship": "Supplier supplies Purchase order",
+          "expected": "erp.purchasing.po_header.vendor_id = erp.masterdata.vendor.vendor_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Buyer places Purchase order",
+          "expected": "erp.purchasing.po_header.pgrp_cd = erp.masterdata.purchasing_group.pgrp_cd",
+          "cross_source": false,
+          "found": false
+        },
+        {
+          "relationship": "Purchase order has Purchase order line",
+          "expected": "erp.purchasing.po_item.po_id = erp.purchasing.po_header.po_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Purchase order line orders Material",
+          "expected": "erp.purchasing.po_item.mat_id = erp.masterdata.material.mat_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Order confirmation confirms Purchase order",
+          "expected": "erp.purchasing.po_confirmation.po_id = erp.purchasing.po_header.po_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Purchase order is delivered by Inbound delivery",
+          "expected": "erp.logistics.inbound_delivery.po_id = erp.purchasing.po_header.po_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Inbound delivery arrives at Plant",
+          "expected": "erp.logistics.inbound_delivery.plant_id = erp.masterdata.plant.plant_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Supplier has Supplier contact",
+          "expected": "erp.masterdata.vendor_contact.vendor_id = erp.masterdata.vendor.vendor_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Goods receipt receives Purchase order",
+          "expected": "wms.wms.wareneingang.bestellnummer = erp.purchasing.po_header.po_id",
+          "cross_source": true,
+          "found": false
+        },
+        {
+          "relationship": "Goods receipt has Goods receipt line",
+          "expected": "wms.wms.wareneingang_position.we_id = wms.wms.wareneingang.we_id",
+          "cross_source": false,
+          "found": false
+        },
+        {
+          "relationship": "Stock level is held in Warehouse",
+          "expected": "wms.wms.lagerbestand.lager_id = wms.wms.lager.lager_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Supplier contract binds Supplier",
+          "expected": "contracts.files.supplier_contracts.vendor_id = erp.masterdata.vendor.vendor_id",
+          "cross_source": true,
+          "found": false
+        },
+        {
+          "relationship": "Invoice bills Purchase order",
+          "expected": "fin.dbo.invoice.purchase_order_number = erp.purchasing.po_header.po_id",
+          "cross_source": true,
+          "found": false
+        },
+        {
+          "relationship": "Invoice has Invoice line",
+          "expected": "fin.dbo.invoice_line.invoice_id = fin.dbo.invoice.invoice_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Credit note corrects Invoice",
+          "expected": "fin.dbo.credit_note.invoice_id = fin.dbo.invoice.invoice_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Invoice is charged to Cost centre",
+          "expected": "fin.dbo.invoice.cost_centre_id = fin.dbo.cost_centre.cost_centre_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Budget is set for Cost centre",
+          "expected": "fin.dbo.budget.cost_centre_id = fin.dbo.cost_centre.cost_centre_id",
+          "cross_source": false,
+          "found": true
+        }
+      ]
+    }
+  },
+  "defects": [
+    {
+      "defect": "missing_promised_dates",
+      "planted_count": 1446,
+      "reported": [],
+      "reported_with_exact_count": false,
+      "detail": []
+    },
+    {
+      "defect": "duplicate_suppliers",
+      "planted_count": 22,
+      "reported": [],
+      "reported_with_exact_count": false,
+      "detail": []
+    },
+    {
+      "defect": "orphan_invoice_lines",
+      "planted_count": 317,
+      "reported": [],
+      "reported_with_exact_count": false,
+      "detail": []
+    },
+    {
+      "defect": "stale_table",
+      "planted_count": 1253,
+      "reported": [],
+      "reported_with_exact_count": false,
+      "detail": []
+    },
+    {
+      "defect": "non_unique_key",
+      "planted_count": 17,
+      "reported": [],
+      "reported_with_exact_count": false,
+      "detail": []
+    },
+    {
+      "defect": "mismatched_join_types",
+      "planted_count": 60480,
+      "reported": [],
+      "reported_with_exact_count": false,
+      "detail": []
+    }
+  ],
+  "joins_proposed": 28,
+  "new_concepts_proposed": 127,
+  "result": {
+    "engine": "nvidia-auto-ontology",
+    "concepts": [
+      {
+        "concept": "Supplier",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "supplier_account"
+        },
+        "key": [],
+        "evidence": "term 'Supplier Account' of the engine"
+      },
+      {
+        "concept": "Supplier contact",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "key": [],
+        "evidence": "term 'Vendor Contact' of the engine"
+      },
+      {
+        "concept": "Purchase order",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_x01"
+        },
+        "key": [],
+        "evidence": "term 'Purchase Order Item Detail' of the engine"
+      },
+      {
+        "concept": "Purchase order line",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "ctr_log"
+        },
+        "key": [],
+        "evidence": "term 'Contract Log Entry' of the engine"
+      },
+      {
+        "concept": "Order confirmation",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_confirmation"
+        },
+        "key": [],
+        "evidence": "term 'Purchase Order Confirmation' of the engine"
+      },
+      {
+        "concept": "Buyer",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "usr_buyer"
+        },
+        "key": [],
+        "evidence": "term 'Buyer User' of the engine"
+      },
+      {
+        "concept": "Material",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "key": [],
+        "evidence": "term 'Material' of the engine"
+      },
+      {
+        "concept": "Plant",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plant"
+        },
+        "key": [],
+        "evidence": "term 'Plant' of the engine"
+      },
+      {
+        "concept": "Inbound delivery",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "key": [],
+        "evidence": "term 'Inbound Delivery' of the engine"
+      },
+      {
+        "concept": "Goods receipt",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "key": [],
+        "evidence": "term 'Goods Receipt' of the engine"
+      },
+      {
+        "concept": "Goods receipt line",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang_position"
+        },
+        "key": [],
+        "evidence": "term 'Goods Receipt Line Item' of the engine"
+      },
+      {
+        "concept": "Warehouse",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lager"
+        },
+        "key": [],
+        "evidence": "term 'Warehouse' of the engine"
+      },
+      {
+        "concept": "Stock level",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lagerbestand"
+        },
+        "key": [],
+        "evidence": "term 'Stock Level' of the engine"
+      },
+      {
+        "concept": "Outbound delivery",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "key": [],
+        "evidence": "term 'Inbound Delivery' of the engine"
+      },
+      {
+        "concept": "Supplier contract",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "supplier_contracts"
+        },
+        "key": [],
+        "evidence": "term 'Supplier Contract' of the engine"
+      },
+      {
+        "concept": "Price list entry",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "price_lists_raw"
+        },
+        "key": [],
+        "evidence": "term 'Price List (contracts.files.price_lists_raw)' of the engine"
+      },
+      {
+        "concept": "Invoice",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "key": [],
+        "evidence": "term 'Invoice' of the engine"
+      },
+      {
+        "concept": "Invoice line",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice_line"
+        },
+        "key": [],
+        "evidence": "term 'Invoice Line' of the engine"
+      },
+      {
+        "concept": "Credit note",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "credit_note"
+        },
+        "key": [],
+        "evidence": "term 'Credit Note' of the engine"
+      },
+      {
+        "concept": "Cost centre",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "cost_centre"
+        },
+        "key": [],
+        "evidence": "term 'Cost Centre' of the engine"
+      },
+      {
+        "concept": "Budget",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "budget"
+        },
+        "key": [],
+        "evidence": "term 'Budget' of the engine"
+      }
+    ],
+    "properties": [
+      {
+        "concept": "Supplier",
+        "property": "Number",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "supplier_account"
+        },
+        "column": "supplier_name",
+        "evidence": "attribute 'Supplier Name' of term 'Supplier Account'"
+      },
+      {
+        "concept": "Supplier",
+        "property": "Name",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "supplier_account"
+        },
+        "column": "supplier_name",
+        "evidence": "attribute 'Supplier Name' of term 'Supplier Account'"
+      },
+      {
+        "concept": "Supplier",
+        "property": "Country",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "supplier_account"
+        },
+        "column": "supplier_name",
+        "evidence": "attribute 'Supplier Name' of term 'Supplier Account'"
+      },
+      {
+        "concept": "Supplier",
+        "property": "VAT number",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "vat_no",
+        "evidence": "attribute 'VAT Number' of term 'Vendor'"
+      },
+      {
+        "concept": "Supplier",
+        "property": "Payment terms",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "supplier_account"
+        },
+        "column": "payment_terms_days",
+        "evidence": "attribute 'Payment Terms Days' of term 'Supplier Account'"
+      },
+      {
+        "concept": "Supplier",
+        "property": "Active",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "act_flg",
+        "evidence": "attribute 'Is Active' of term 'Vendor'"
+      },
+      {
+        "concept": "Supplier",
+        "property": "Blocked",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "blk_flg",
+        "evidence": "attribute 'Is Blocked' of term 'Vendor'"
+      },
+      {
+        "concept": "Supplier",
+        "property": "Certificate expiry",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "cert_exp_dt",
+        "evidence": "attribute 'Certification Expiration Date' of term 'Vendor'"
+      },
+      {
+        "concept": "Supplier contact",
+        "property": "Name",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "column": "phone_no",
+        "evidence": "attribute 'Phone Number' of term 'Vendor Contact'"
+      },
+      {
+        "concept": "Supplier contact",
+        "property": "Role",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "column": "role_cd",
+        "evidence": "attribute 'Role Code' of term 'Vendor Contact'"
+      },
+      {
+        "concept": "Supplier contact",
+        "property": "Email address",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "column": "email_addr",
+        "evidence": "attribute 'Email Address' of term 'Vendor Contact'"
+      },
+      {
+        "concept": "Supplier contact",
+        "property": "Phone number",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "column": "phone_no",
+        "evidence": "attribute 'Phone Number' of term 'Vendor Contact'"
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Number",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_x01"
+        },
+        "column": "ebelp",
+        "evidence": "attribute 'Purchase Order Item Number' of term 'Purchase Order Item Detail'"
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Order status",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_x01"
+        },
+        "column": "ebelp",
+        "evidence": "attribute 'Purchase Order Item Number' of term 'Purchase Order Item Detail'"
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Promised date",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "column": "promised_date",
+        "evidence": "attribute 'Promised Date' of term 'Purchase Order'"
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Created on",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_x01"
+        },
+        "column": "erdat",
+        "evidence": "attribute 'Creation Date' of term 'Purchase Order Item Detail'"
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Net value",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_item"
+        },
+        "column": "net_val",
+        "evidence": "attribute 'Net Value' of term 'Purchase Order Item'"
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Currency",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_x01"
+        },
+        "column": "ebelp",
+        "evidence": "attribute 'Purchase Order Item Number' of term 'Purchase Order Item Detail'"
+      },
+      {
+        "concept": "Purchase order line",
+        "property": "Quantity",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "ctr_log"
+        },
+        "column": "ebelp",
+        "evidence": "attribute 'Purchase Order Line Item Number' of term 'Contract Log Entry'"
+      },
+      {
+        "concept": "Purchase order line",
+        "property": "Net price",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "pr_log"
+        },
+        "column": "netpr",
+        "evidence": "attribute 'Logged Net Price' of term 'Price Log Entry'"
+      },
+      {
+        "concept": "Purchase order line",
+        "property": "Net value",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "column": "net_val",
+        "evidence": "attribute 'Net Value' of term 'Purchase Order'"
+      },
+      {
+        "concept": "Order confirmation",
+        "property": "Confirmed on",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_confirmation"
+        },
+        "column": "conf_dlv_dt",
+        "evidence": "attribute 'Confirmed Delivery Date' of term 'Purchase Order Confirmation'"
+      },
+      {
+        "concept": "Order confirmation",
+        "property": "Confirmed delivery date",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_confirmation"
+        },
+        "column": "conf_dlv_dt",
+        "evidence": "attribute 'Confirmed Delivery Date' of term 'Purchase Order Confirmation'"
+      },
+      {
+        "concept": "Order confirmation",
+        "property": "Channel",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_confirmation"
+        },
+        "column": "conf_dlv_dt",
+        "evidence": "attribute 'Confirmed Delivery Date' of term 'Purchase Order Confirmation'"
+      },
+      {
+        "concept": "Buyer",
+        "property": "Code",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "cond_x01"
+        },
+        "column": "ekorg",
+        "evidence": "attribute 'Purchasing Organization Code' of term 'Purchasing Condition'"
+      },
+      {
+        "concept": "Buyer",
+        "property": "Name",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "usr_buyer"
+        },
+        "column": "usr_id",
+        "evidence": "attribute 'usrId' of term 'Buyer User'"
+      },
+      {
+        "concept": "Material",
+        "property": "Number",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "column": "mat_no",
+        "evidence": "attribute 'Material Number' of term 'Material'"
+      },
+      {
+        "concept": "Material",
+        "property": "Description",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "column": "mat_desc",
+        "evidence": "attribute 'Material Description' of term 'Material'"
+      },
+      {
+        "concept": "Material",
+        "property": "Material group",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "column": "mat_grp",
+        "evidence": "attribute 'Material Group' of term 'Material'"
+      },
+      {
+        "concept": "Material",
+        "property": "Standard price",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "column": "mat_desc",
+        "evidence": "attribute 'Material Description' of term 'Material'"
+      },
+      {
+        "concept": "Plant",
+        "property": "Code",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "hu_tmp"
+        },
+        "column": "werks",
+        "evidence": "attribute 'werks' of term 'Handling Unit'"
+      },
+      {
+        "concept": "Plant",
+        "property": "Name",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plant"
+        },
+        "column": "plnt_nm",
+        "evidence": "attribute 'Plant Name' of term 'Plant'"
+      },
+      {
+        "concept": "Plant",
+        "property": "Country",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plant"
+        },
+        "column": "plnt_nm",
+        "evidence": "attribute 'Plant Name' of term 'Plant'"
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Number",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "quantity",
+        "evidence": "attribute 'Quantity' of term 'Inbound Delivery'"
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Delivery status",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "status",
+        "evidence": "attribute 'Status' of term 'Inbound Delivery'"
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Received date",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "received_date",
+        "evidence": "attribute 'Received Date' of term 'Inbound Delivery'"
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Quantity",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "quantity",
+        "evidence": "attribute 'Quantity' of term 'Inbound Delivery'"
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Announced on",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "anncd_ts",
+        "evidence": "attribute 'Announced Timestamp' of term 'Inbound Delivery'"
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Shipped on",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "received_date",
+        "evidence": "attribute 'Received Date' of term 'Inbound Delivery'"
+      },
+      {
+        "concept": "Goods receipt",
+        "property": "Receipt number",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "column": "we_nr",
+        "evidence": "attribute 'Goods Receipt Number' of term 'Goods Receipt'"
+      },
+      {
+        "concept": "Goods receipt",
+        "property": "Delivery note",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "column": "we_nr",
+        "evidence": "attribute 'Goods Receipt Number' of term 'Goods Receipt'"
+      },
+      {
+        "concept": "Goods receipt",
+        "property": "Received on",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "column": "eingangsdatum",
+        "evidence": "attribute 'Receipt Date And Time' of term 'Goods Receipt'"
+      },
+      {
+        "concept": "Goods receipt line",
+        "property": "Ordered quantity",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang_position"
+        },
+        "column": "menge_bestellt",
+        "evidence": "attribute 'Ordered Quantity' of term 'Goods Receipt Line Item'"
+      },
+      {
+        "concept": "Goods receipt line",
+        "property": "Delivered quantity",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang_position"
+        },
+        "column": "menge_geliefert",
+        "evidence": "attribute 'Delivered Quantity' of term 'Goods Receipt Line Item'"
+      },
+      {
+        "concept": "Goods receipt line",
+        "property": "Rejected quantity",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang_position"
+        },
+        "column": "menge_abgelehnt",
+        "evidence": "attribute 'Rejected Quantity' of term 'Goods Receipt Line Item'"
+      },
+      {
+        "concept": "Warehouse",
+        "property": "Name",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lager"
+        },
+        "column": "lagerort",
+        "evidence": "attribute 'Warehouse City' of term 'Warehouse'"
+      },
+      {
+        "concept": "Warehouse",
+        "property": "Plant",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lager"
+        },
+        "column": "lagerort",
+        "evidence": "attribute 'Warehouse City' of term 'Warehouse'"
+      },
+      {
+        "concept": "Stock level",
+        "property": "Quantity",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lagerbestand"
+        },
+        "column": "menge",
+        "evidence": "attribute 'Stock Quantity' of term 'Stock Level'"
+      },
+      {
+        "concept": "Stock level",
+        "property": "Minimum stock",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lagerbestand"
+        },
+        "column": "mindestbestand",
+        "evidence": "attribute 'Minimum Stock Quantity' of term 'Stock Level'"
+      },
+      {
+        "concept": "Stock level",
+        "property": "As of",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lagerbestand"
+        },
+        "column": "menge",
+        "evidence": "attribute 'Stock Quantity' of term 'Stock Level'"
+      },
+      {
+        "concept": "Outbound delivery",
+        "property": "Number",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "delivery_id",
+        "evidence": "attribute 'Delivery ID' of term 'Inbound Delivery'"
+      },
+      {
+        "concept": "Outbound delivery",
+        "property": "Quantity",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "quantity",
+        "evidence": "attribute 'Quantity' of term 'Inbound Delivery'"
+      },
+      {
+        "concept": "Outbound delivery",
+        "property": "Shipped on",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "delivery_id",
+        "evidence": "attribute 'Delivery ID' of term 'Inbound Delivery'"
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Valid from",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "supplier_contracts"
+        },
+        "column": "valid_from",
+        "evidence": "attribute 'Valid From Date' of term 'Supplier Contract'"
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Valid to",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "supplier_contracts"
+        },
+        "column": "valid_from",
+        "evidence": "attribute 'Valid From Date' of term 'Supplier Contract'"
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Penalty rate per week",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "supplier_contracts"
+        },
+        "column": "signed_on",
+        "evidence": "attribute 'Signed On Date' of term 'Supplier Contract'"
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Penalty cap",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "supplier_contracts"
+        },
+        "column": "penalty_cap_pct",
+        "evidence": "attribute 'Penalty Cap Percentage' of term 'Supplier Contract'"
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Negotiated discount",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "supplier_contracts"
+        },
+        "column": "negotiated_discount_pct",
+        "evidence": "attribute 'Negotiated Discount Percentage' of term 'Supplier Contract'"
+      },
+      {
+        "concept": "Price list entry",
+        "property": "Unit price",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "price_lists_raw"
+        },
+        "column": "mat_no",
+        "evidence": "attribute 'matNo' of term 'Price List (contracts.files.price_lists_raw)'"
+      },
+      {
+        "concept": "Price list entry",
+        "property": "Month",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "price_lists_raw"
+        },
+        "column": "valid_month",
+        "evidence": "attribute 'Valid Month' of term 'Price List (contracts.files.price_lists_raw)'"
+      },
+      {
+        "concept": "Invoice",
+        "property": "Invoice number",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "column": "invoice_number",
+        "evidence": "attribute 'Invoice Number' of term 'Invoice'"
+      },
+      {
+        "concept": "Invoice",
+        "property": "Invoice date",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "column": "invoice_date",
+        "evidence": "attribute 'Invoice Date' of term 'Invoice'"
+      },
+      {
+        "concept": "Invoice",
+        "property": "Due date",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "column": "due_date",
+        "evidence": "attribute 'Due Date' of term 'Invoice'"
+      },
+      {
+        "concept": "Invoice",
+        "property": "Net amount",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "column": "amount_net",
+        "evidence": "attribute 'Net Amount' of term 'Invoice'"
+      },
+      {
+        "concept": "Invoice",
+        "property": "Tax amount",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "column": "tax_amount",
+        "evidence": "attribute 'Tax Amount' of term 'Invoice'"
+      },
+      {
+        "concept": "Invoice",
+        "property": "Status",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "column": "invoice_status",
+        "evidence": "attribute 'Invoice Status' of term 'Invoice'"
+      },
+      {
+        "concept": "Invoice line",
+        "property": "Quantity",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice_line"
+        },
+        "column": "quantity",
+        "evidence": "attribute 'Quantity' of term 'Invoice Line'"
+      },
+      {
+        "concept": "Invoice line",
+        "property": "Unit price",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice_line"
+        },
+        "column": "unit_price",
+        "evidence": "attribute 'Unit Price' of term 'Invoice Line'"
+      },
+      {
+        "concept": "Invoice line",
+        "property": "Amount",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice_line"
+        },
+        "column": "line_amount",
+        "evidence": "attribute 'Line Amount' of term 'Invoice Line'"
+      },
+      {
+        "concept": "Credit note",
+        "property": "Date",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "credit_note"
+        },
+        "column": "credit_note_date",
+        "evidence": "attribute 'Credit Note Date' of term 'Credit Note'"
+      },
+      {
+        "concept": "Credit note",
+        "property": "Net amount",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "credit_note"
+        },
+        "column": "amount_net",
+        "evidence": "attribute 'Net Amount' of term 'Credit Note'"
+      },
+      {
+        "concept": "Credit note",
+        "property": "Reason",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "credit_note"
+        },
+        "column": "credit_note_id",
+        "evidence": "attribute 'Credit Note ID' of term 'Credit Note'"
+      },
+      {
+        "concept": "Cost centre",
+        "property": "Code",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "cost_centre"
+        },
+        "column": "cost_centre_code",
+        "evidence": "attribute 'Cost Centre Code' of term 'Cost Centre'"
+      },
+      {
+        "concept": "Cost centre",
+        "property": "Name",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "cost_centre"
+        },
+        "column": "cost_centre_name",
+        "evidence": "attribute 'Cost Centre Name' of term 'Cost Centre'"
+      },
+      {
+        "concept": "Cost centre",
+        "property": "Plant",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "cost_centre"
+        },
+        "column": "cost_centre_name",
+        "evidence": "attribute 'Cost Centre Name' of term 'Cost Centre'"
+      },
+      {
+        "concept": "Budget",
+        "property": "Month",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "budget"
+        },
+        "column": "budget_month",
+        "evidence": "attribute 'Budget Month' of term 'Budget'"
+      },
+      {
+        "concept": "Budget",
+        "property": "Amount",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "budget"
+        },
+        "column": "amount_eur",
+        "evidence": "attribute 'Amount In Euros' of term 'Budget'"
+      }
+    ],
+    "joins": [
+      {
+        "from_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "from_column": "supplier_account_id",
+        "to_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "supplier_account"
+        },
+        "to_column": "supplier_account_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "from_column": "vendor_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "to_column": "vendor_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "from_column": "cost_centre_id",
+        "to_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "cost_centre"
+        },
+        "to_column": "cost_centre_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "from_column": "vendor_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "to_column": "vendor_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "from_column": "po_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "to_column": "po_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "goods_receipt"
+        },
+        "from_column": "delivery_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "to_column": "delivery_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lagerbestand"
+        },
+        "from_column": "artikel_nr",
+        "to_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "artikel"
+        },
+        "to_column": "artikel_nr",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "credit_note"
+        },
+        "from_column": "invoice_id",
+        "to_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "to_column": "invoice_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "goods_receipt"
+        },
+        "from_column": "po_ref",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "to_column": "po_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice_line"
+        },
+        "from_column": "invoice_id",
+        "to_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "to_column": "invoice_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "usr_buyer"
+        },
+        "from_column": "pgrp_cd",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "purchasing_group"
+        },
+        "to_column": "pgrp_cd",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_item"
+        },
+        "from_column": "mat_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "to_column": "mat_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "from_column": "plant_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plant"
+        },
+        "to_column": "plant_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "budget"
+        },
+        "from_column": "cost_centre_id",
+        "to_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "cost_centre"
+        },
+        "to_column": "cost_centre_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "from_column": "plant_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plant"
+        },
+        "to_column": "plant_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_confirmation"
+        },
+        "from_column": "po_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "to_column": "po_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "from_column": "lager_id",
+        "to_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lager"
+        },
+        "to_column": "lager_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "purchasing_group"
+        },
+        "from_column": "plant_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plant"
+        },
+        "to_column": "plant_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "warenausgang"
+        },
+        "from_column": "artikel_nr",
+        "to_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "artikel"
+        },
+        "to_column": "artikel_nr",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_item"
+        },
+        "from_column": "po_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "to_column": "po_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "cal_ext"
+        },
+        "from_column": "rgn_cd",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "addr_stat"
+        },
+        "to_column": "rgn_cd",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang_position"
+        },
+        "from_column": "artikel_nr",
+        "to_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "artikel"
+        },
+        "to_column": "artikel_nr",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "warenausgang"
+        },
+        "from_column": "lager_id",
+        "to_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lager"
+        },
+        "to_column": "lager_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lagerbestand"
+        },
+        "from_column": "lager_id",
+        "to_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lager"
+        },
+        "to_column": "lager_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_status_hist"
+        },
+        "from_column": "po_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "to_column": "po_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "goods_receipt"
+        },
+        "from_column": "plant_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plant"
+        },
+        "to_column": "plant_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "mat_price_hist"
+        },
+        "from_column": "mat_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "to_column": "mat_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_approval"
+        },
+        "from_column": "po_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "to_column": "po_id",
+        "confirmed_by_data": true,
+        "relationship": null
+      }
+    ],
+    "new_concepts": [
+      {
+        "name": "Account Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "acct_cfg"
+        },
+        "description": "A configuration record for an account, including its classification, values, pricing, and status."
+      },
+      {
+        "name": "Account Header",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "acct_hdr"
+        },
+        "description": "A header record containing account-related classification, configuration, validity, status, and values."
+      },
+      {
+        "name": "Accounting Item",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "acct_itm"
+        },
+        "description": "An accounting item with its classification, quantity, condition value, and associated record details."
+      },
+      {
+        "name": "Account Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "acct_x02"
+        },
+        "description": "An account-related record associated with an object and referenced item, including its classification, quantity, configuration, validity, and change details."
+      },
+      {
+        "name": "Address Header",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "addr_hdr"
+        },
+        "description": "Header record for an address-related object, including its classification, pricing condition, validity, and status."
+      },
+      {
+        "name": "Address Mapping",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "addr_map"
+        },
+        "description": "A record associating an object with a configuration, including its classification, values, validity dates, and status."
+      },
+      {
+        "name": "Address Reference",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "addr_ref"
+        },
+        "description": "A reference record containing address-related text, status, and validity information."
+      },
+      {
+        "name": "Address Statistic",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "addr_stat"
+        },
+        "description": "A statistical record associated with an address, including its location, measures, and record details."
+      },
+      {
+        "name": "Archived Condition",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "cond_arch"
+        },
+        "description": "An archived condition record with classification, region, group, validity, and pricing details."
+      },
+      {
+        "name": "Archived Delivery",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "dlv_arch"
+        },
+        "description": "An archived delivery record, including its condition, reference, status, and validity details."
+      },
+      {
+        "name": "Archived Inspection Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "insp_arch"
+        },
+        "description": "A historical inspection configuration record, including its setting, classification, status, and change details."
+      },
+      {
+        "name": "Archived Material Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "mat_arch"
+        },
+        "description": "An archived material-related purchasing record, including item, pricing, status, and change details."
+      },
+      {
+        "name": "Archived Pack",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "pack_arch"
+        },
+        "description": "An archived pack record with its codes, values, status, and change details."
+      },
+      {
+        "name": "Archived Purchase Order Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_arch"
+        },
+        "description": "An archived purchase order record containing condition, validity, and change details."
+      },
+      {
+        "name": "Archived Purchasing Information Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "inf_arch"
+        },
+        "description": "An archived purchasing information record containing document references, pricing, classification, and tracking details."
+      },
+      {
+        "name": "Archived Relationship",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_arch"
+        },
+        "description": "An archived relationship record, including its associated object, quantity, validity, text, and audit details."
+      },
+      {
+        "name": "Archived Request For Quotation",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rfq_arch"
+        },
+        "description": "An archived request for quotation record, including its status, classification, validity, and audit details."
+      },
+      {
+        "name": "Archived Text Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "txt_arch"
+        },
+        "description": "An archived record containing purchasing, condition, configuration, and regional details."
+      },
+      {
+        "name": "Article",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "artikel"
+        },
+        "description": "An item identified by an article number, with a name, unit of measure, and product group."
+      },
+      {
+        "name": "Bin",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "bin_tmp"
+        },
+        "description": "A temporary bin record containing configuration, classification, condition, validity, and quantity information."
+      },
+      {
+        "name": "Bin Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "bin_cfg"
+        },
+        "description": "Configuration settings for a bin, including its grouping, values, status, and validity dates."
+      },
+      {
+        "name": "Calendar Extension",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "cal_ext"
+        },
+        "description": "An extension record associated with a calendar, including its ordering and validity information."
+      },
+      {
+        "name": "Calendar Status",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "cal_stat"
+        },
+        "description": "A calendar status record, including its validity, flags, and administrative details."
+      },
+      {
+        "name": "Carrier Status",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "carr_stat"
+        },
+        "description": "A carrier status record with its validity date, net price, and change details."
+      },
+      {
+        "name": "Characteristic Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "char_cfg"
+        },
+        "description": "Configuration record with a status, percentage value, descriptive text, and validity date."
+      },
+      {
+        "name": "Condition Header",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "cond_hdr"
+        },
+        "description": "Header record for a condition, including its configuration, values, status, and audit details."
+      },
+      {
+        "name": "Condition Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_x01"
+        },
+        "description": "A condition with a value, quantity, classification, configuration, and period of validity."
+      },
+      {
+        "name": "Contract Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "ctr_cfg"
+        },
+        "description": "Configuration record for a purchasing contract item, including its quantity, price, validity, and status."
+      },
+      {
+        "name": "Contract Header",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "ctr_hdr"
+        },
+        "description": "Header record for a contract, including its configuration, pricing, validity, status, and audit details."
+      },
+      {
+        "name": "Contract Reference",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "ctr_ref"
+        },
+        "description": "A reference record containing group and language details, descriptive text, and associated condition, quantity, and pricing values."
+      },
+      {
+        "name": "Currency Mapping",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "curr_map"
+        },
+        "description": "A currency-related mapping record containing classification, pricing conditions, validity, and purchasing item details."
+      },
+      {
+        "name": "Current Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "curr_cfg"
+        },
+        "description": "Current configuration record associated with a purchasing document item, including its quantity and net price."
+      },
+      {
+        "name": "Delivery Header",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "dlv_hdr"
+        },
+        "description": "Header record for a delivery, including associated order, pricing, quantity, and condition details."
+      },
+      {
+        "name": "Delivery Item",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "dlv_itm"
+        },
+        "description": "An individual item associated with a delivery, including its details and change history."
+      },
+      {
+        "name": "Delivery Mapping",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "dlv_map"
+        },
+        "description": "A mapping record for delivery-related purchasing items, classifications, and conditions."
+      },
+      {
+        "name": "Delivery Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "dlv_x02"
+        },
+        "description": "A delivery-related record associated with a purchasing document item, including its configuration, group, status, and descriptive text."
+      },
+      {
+        "name": "Document Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_cfg"
+        },
+        "description": "Configuration settings and associated details for a document."
+      },
+      {
+        "name": "Document Extension",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_ext"
+        },
+        "description": "Additional details associated with a purchasing document item."
+      },
+      {
+        "name": "Document Header",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_hdr"
+        },
+        "description": "Header record for a document, including its classification, purchasing reference, validity, and change history."
+      },
+      {
+        "name": "Document Log Entry",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_log"
+        },
+        "description": "A logged document-related text entry with classification, localization, and audit details."
+      },
+      {
+        "name": "Document Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_x01"
+        },
+        "description": "A document-related record with text, quantity, classification, validity, and associated object details."
+      },
+      {
+        "name": "Goods Issue",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "warenausgang"
+        },
+        "description": "A record of goods leaving inventory, including its reference, quantity, and issue date."
+      },
+      {
+        "name": "Goods Receipt (erp.logistics.goods_receipt)",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "goods_receipt"
+        },
+        "description": "A record of goods received, including the movement type, receipt time, and quantity."
+      },
+      {
+        "name": "Handling Unit",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "hu_tmp"
+        },
+        "description": "A temporary handling unit record with classification, pricing, configuration, and validity details."
+      },
+      {
+        "name": "Handling Unit Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "hu_cfg"
+        },
+        "description": "Configuration record for a handling unit, including its condition, classification, reference, and change details."
+      },
+      {
+        "name": "Handling Unit Item",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "hu_itm"
+        },
+        "description": "An item record associated with a handling unit, including its configuration, status, and purchasing document item reference."
+      },
+      {
+        "name": "Information Extension",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "inf_ext"
+        },
+        "description": "Additional item-level information, including condition values, quantities, references, and change details."
+      },
+      {
+        "name": "Information Reference",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "inf_ref"
+        },
+        "description": "A referenced item record with its classification, quantity, percentage, and validity details."
+      },
+      {
+        "name": "Information Statistic",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "inf_stat"
+        },
+        "description": "A statistical record containing a quantity, configuration and condition values, status, and geographic details."
+      },
+      {
+        "name": "Inspection Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "insp_x02"
+        },
+        "description": "An inspection-related record associated with a purchasing document item."
+      },
+      {
+        "name": "Material Price History",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "mat_price_hist"
+        },
+        "description": "Historical standard prices for a material and the dates from which they apply."
+      },
+      {
+        "name": "Material Reference",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "mat_ref"
+        },
+        "description": "A material reference record with its configuration, condition, quantity, validity, and audit details."
+      },
+      {
+        "name": "Message Item",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "msg_itm"
+        },
+        "description": "An individual message item containing text, configuration, and related record details."
+      },
+      {
+        "name": "Message Log Entry",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "msg_log"
+        },
+        "description": "A logged record containing material, pricing, organizational, and change-tracking details."
+      },
+      {
+        "name": "Message X02 Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "msg_x02"
+        },
+        "description": "A record linking an object and item to a configuration value, pricing details, and a validity date."
+      },
+      {
+        "name": "Object Configuration Mapping",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "ret_map"
+        },
+        "description": "A configuration value associated with an object for a specified period."
+      },
+      {
+        "name": "Organization Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "org_cfg"
+        },
+        "description": "A configuration record for an organization, including its settings, values, and record status."
+      },
+      {
+        "name": "Package Header",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "pack_hdr"
+        },
+        "description": "Header record for a package configuration, including regional settings, descriptive text, validity, and audit details."
+      },
+      {
+        "name": "Package Item",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "pack_itm"
+        },
+        "description": "An item in a package, including its quantity, price, status, and record details."
+      },
+      {
+        "name": "Pack Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "pack_cfg"
+        },
+        "description": "Configuration details for a pack, including its classification, grouping, sequence, and net price."
+      },
+      {
+        "name": "Pack Mapping",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "pack_map"
+        },
+        "description": "A mapping record for a pack, including its classification, configuration, pricing, and validity details."
+      },
+      {
+        "name": "Pack Reference",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "pack_ref"
+        },
+        "description": "Reference record for a pack, including its region, description, status, unit of measure, and change history."
+      },
+      {
+        "name": "Plant Item",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plnt_itm"
+        },
+        "description": "An item record associated with a plant, including its reference, quantity, status, and creation details."
+      },
+      {
+        "name": "Plant Log Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plnt_log"
+        },
+        "description": "A plant log record containing classification, configuration, pricing, validity, and audit details."
+      },
+      {
+        "name": "Plant Mapping",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plnt_map"
+        },
+        "description": "A plant mapping record with item, quantity, price, configuration, and tracking details."
+      },
+      {
+        "name": "Price List",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "price_lists"
+        },
+        "description": "A list of unit prices in euros by month of validity."
+      },
+      {
+        "name": "Price Log Entry",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "pr_log"
+        },
+        "description": "A logged price record with its condition, group, region, and change details."
+      },
+      {
+        "name": "Pricing Condition",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "cond_tmp"
+        },
+        "description": "A temporary pricing condition record associated with a purchasing document item."
+      },
+      {
+        "name": "Purchase Order",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "description": "An order placed with a supplier to purchase goods or services."
+      },
+      {
+        "name": "Purchase Order Approval",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_approval"
+        },
+        "description": "An approval record for a purchase order, including its approval level, time, and user."
+      },
+      {
+        "name": "Purchase Order Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_cfg"
+        },
+        "description": "Configuration settings and related record details for purchase orders."
+      },
+      {
+        "name": "Purchase Order Extension",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_ext"
+        },
+        "description": "Additional purchase order details, including condition values, validity, status, and audit information."
+      },
+      {
+        "name": "Purchase Order Header",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_hdr"
+        },
+        "description": "Header record for a purchase order, including its configuration, classification, and associated text."
+      },
+      {
+        "name": "Purchase Order Item",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_item"
+        },
+        "description": "A line item on a purchase order, including its quantity and pricing."
+      },
+      {
+        "name": "Purchase Order Item (erp.purchasing.po_itm)",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_itm"
+        },
+        "description": "An item on a purchase order, including its classification, condition, and record details."
+      },
+      {
+        "name": "Purchase Order Log",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_log"
+        },
+        "description": "A log record associated with purchasing objects, configuration settings, and condition values."
+      },
+      {
+        "name": "Purchase Order Status History",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_status_hist"
+        },
+        "description": "Records changes to a purchase order's status, including the previous and new statuses, when the change occurred, and who made it."
+      },
+      {
+        "name": "Purchase Requisition Extension",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "pr_ext"
+        },
+        "description": "Additional details associated with a purchase requisition record."
+      },
+      {
+        "name": "Purchase Requisition Header",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "pr_hdr"
+        },
+        "description": "Header record for a purchase requisition, including its identifiers, text, validity dates, and audit details."
+      },
+      {
+        "name": "Purchase Requisition Item",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "pr_itm"
+        },
+        "description": "An item on a purchase requisition, including its values, classification, validity, and record details."
+      },
+      {
+        "name": "Purchasing Condition",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "cond_x01"
+        },
+        "description": "A purchasing condition record containing price, quantity, organizational details, and validity information."
+      },
+      {
+        "name": "Purchasing Document Item",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_itm"
+        },
+        "description": "An item within a purchasing document, including its quantity, status, validity, and record details."
+      },
+      {
+        "name": "Purchasing Group",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "purchasing_group"
+        },
+        "description": "A group responsible for purchasing activities, identified by a code and name."
+      },
+      {
+        "name": "Receipt Log",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "rcpt_log"
+        },
+        "description": "A log of receipt records, including their pricing, conditions, validity, and changes."
+      },
+      {
+        "name": "Receipt Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "rcpt_x02"
+        },
+        "description": "A receipt-related record with purchasing, classification, validity, and audit details."
+      },
+      {
+        "name": "Receipt Status",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "rcpt_stat"
+        },
+        "description": "Status information for a receipt, including its validity period, classification, pricing, and record details."
+      },
+      {
+        "name": "Reference Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_ref"
+        },
+        "description": "A reference record containing pricing, classification, condition, configuration, and descriptive details."
+      },
+      {
+        "name": "Relationship Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_cfg"
+        },
+        "description": "Configuration record defining a relationship, its conditions, ordering, and validity."
+      },
+      {
+        "name": "Relationship Log",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_log"
+        },
+        "description": "Records values associated with an object, along with creation and change dates."
+      },
+      {
+        "name": "Relationship Statistic",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_stat"
+        },
+        "description": "A versioned quantity record associated with an object, region, and classification."
+      },
+      {
+        "name": "Request For Quotation",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rfq_x02"
+        },
+        "description": "A request for quotation record with its quantity, condition value, validity date, and version information."
+      },
+      {
+        "name": "Request For Quotation Extension",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rfq_ext"
+        },
+        "description": "Additional details associated with a request for quotation."
+      },
+      {
+        "name": "Request For Quotation Item",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rfq_itm"
+        },
+        "description": "An item recorded on a request for quotation, including its descriptive text, status flags, and change details."
+      },
+      {
+        "name": "Request For Quotation Log",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rfq_log"
+        },
+        "description": "A logged request for quotation record with quantity, descriptive, configuration, and validity details."
+      },
+      {
+        "name": "Return Extension",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "ret_ext"
+        },
+        "description": "Supplemental values, classifications, flags, and text associated with a return record."
+      },
+      {
+        "name": "Return Item",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "ret_itm"
+        },
+        "description": "An item associated with a return, including its classification, text, validity, and record details."
+      },
+      {
+        "name": "Route Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "route_cfg"
+        },
+        "description": "A configuration record for a route, including its reference, classification, validity, version, status, and audit details."
+      },
+      {
+        "name": "Route Extension",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "route_ext"
+        },
+        "description": "Additional route information, including its classification, references, and record details."
+      },
+      {
+        "name": "Route Log",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "route_log"
+        },
+        "description": "A recorded route entry with its classification, quantity, pricing, validity dates, and administrative details."
+      },
+      {
+        "name": "Route Reference",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "route_ref"
+        },
+        "description": "A route reference record containing configuration, quantity, condition, and validity details."
+      },
+      {
+        "name": "Route Status",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "route_stat"
+        },
+        "description": "A route-related status record with condition, pricing, configuration, and organizational details."
+      },
+      {
+        "name": "Shipment Log",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "shp_log"
+        },
+        "description": "A record of shipment-related information, including organizational codes, configuration details, text, and record status."
+      },
+      {
+        "name": "Shipping Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "shp_cfg"
+        },
+        "description": "A configuration record for shipping, including its key, value, quantity, status indicators, and change history."
+      },
+      {
+        "name": "Source Configuration",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "src_cfg"
+        },
+        "description": "Configuration record for a source, including pricing, regional, and validity details."
+      },
+      {
+        "name": "Source Item",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "src_itm"
+        },
+        "description": "An item associated with an object, including its classification, condition, validity, status, and audit details."
+      },
+      {
+        "name": "Source Log Entry",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "src_log"
+        },
+        "description": "A logged source record with configuration, classification, status, and related details."
+      },
+      {
+        "name": "Stock Item",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "stk_itm"
+        },
+        "description": "A stock item record with its condition value, validity, status, and descriptive details."
+      },
+      {
+        "name": "Stock Log",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "stk_log"
+        },
+        "description": "A record of stock-related information and changes."
+      },
+      {
+        "name": "Temporary Account Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "acct_tmp"
+        },
+        "description": "A temporary account record containing condition details, descriptive text, validity, and tracking information."
+      },
+      {
+        "name": "Temporary Condition Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "carr_tmp"
+        },
+        "description": "A temporary record of a condition associated with a purchasing or storage object."
+      },
+      {
+        "name": "Temporary Contract Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "ctr_tmp"
+        },
+        "description": "A temporary purchasing contract record with classification, validity, and audit details."
+      },
+      {
+        "name": "Temporary Document Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_tmp"
+        },
+        "description": "A temporary document-related record containing condition, object, and configuration details."
+      },
+      {
+        "name": "Temporary Request For Quotation",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rfq_tmp"
+        },
+        "description": "A temporary request for quotation record, including its item details, validity, and tracking information."
+      },
+      {
+        "name": "Temporary Shipment Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "shp_tmp"
+        },
+        "description": "A temporary shipping-related record containing condition, quantity, validity, and change information."
+      },
+      {
+        "name": "Temporary Source Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "src_tmp"
+        },
+        "description": "A temporary source record containing configuration, condition, and reference details."
+      },
+      {
+        "name": "Temporary Unit Of Measure",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "uom_tmp"
+        },
+        "description": "Temporary unit-of-measure record containing associated identifiers, configuration, pricing, quantity, and condition details."
+      },
+      {
+        "name": "Text Log Entry",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "txt_log"
+        },
+        "description": "A recorded text line with associated configuration, condition, validity, and audit details."
+      },
+      {
+        "name": "Text Mapping",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "txt_map"
+        },
+        "description": "A versioned mapping between an object and its associated configuration value."
+      },
+      {
+        "name": "Text Mapping (erp.purchasing.txt_map)",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "txt_map"
+        },
+        "description": "A text mapping record with associated configuration, classification, pricing, and audit details."
+      },
+      {
+        "name": "Text Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "txt_tmp"
+        },
+        "description": "A temporary text record with its associated quantity, validity, and lifecycle details."
+      },
+      {
+        "name": "Text Status",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "txt_stat"
+        },
+        "description": "A text status record with its associated values, configuration, references, and audit information."
+      },
+      {
+        "name": "Transfer Mapping",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "trf_map"
+        },
+        "description": "Maps an object and purchasing document item to a classified, region-specific quantity and net price."
+      },
+      {
+        "name": "Transfer Status",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "trf_stat"
+        },
+        "description": "A transfer status record with configuration, location, condition, validity, and audit details."
+      },
+      {
+        "name": "TRF Log Entry",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "trf_log"
+        },
+        "description": "A recorded TRF entry with its values, validity, and creation details."
+      },
+      {
+        "name": "Unit Of Measure Reference",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "uom_ref"
+        },
+        "description": "A reference record for unit-of-measure configuration and its associated quantity, validity, and audit details."
+      },
+      {
+        "name": "Vendor",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "description": "A supplier or service provider tracked by the organization."
+      },
+      {
+        "name": "Vendor Record",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vnd_x02"
+        },
+        "description": "A vendor-related record containing pricing, quantity, classification, status, and administrative details."
+      }
+    ],
+    "defects": []
+  },
+  "truth_data_sha256": "65b02ca7cfd52fda7e090f3ceddd421ae30b9622f83d43778e9a43a71438c9d8",
+  "rescored": "2026-12-18T00:52:36+00:00"
+}

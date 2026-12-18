@@ -1,0 +1,295 @@
+"""The native engine: metadata and profiles from the data plane, mapping and drafting by a model.
+
+Discovery reads the columns and the profiles of the tables of the scope, asks the model to bind each
+concept to a table, each property to a column and each relationship to a join, and checks every join
+against the data. Drafting gives the model the release catalog, checks its SQL with sqlglot against
+that catalog, asks the planner for a plan without running it, and returns the errors to the model at
+most ``max_attempts`` times. The native engine never runs a query: the data plane does.
+
+The native engine keeps no model of its own: its model is the release catalog it is given, so its
+snapshot is empty.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+from datetime import datetime
+from typing import Any
+
+from ontaix_engine.models.answerability import Answerability
+from ontaix_engine.models.candidates import (
+    ConceptCandidate,
+    DefectFinding,
+    DiscoveryResult,
+    JoinCandidate,
+    NewConceptCandidate,
+    PropertyCandidate,
+)
+from ontaix_engine.models.catalog import Catalog, CatalogTable, TableRef
+from ontaix_engine.models.draft import DraftedQuery, DraftRefused
+from ontaix_engine.models.health import EngineHealth
+from ontaix_engine.models.profile import TableProfile
+from ontaix_engine.models.scope import ConceptSpec, DiscoveryScope
+from ontaix_engine.models.snapshot import EngineSnapshot
+from ontaix_engine.native import defects, prompts
+from ontaix_engine.native.chat_model import ChatModel, ChatModelError
+from ontaix_engine.native.metadata_source import MetadataSource
+from ontaix_engine.validation import validate_drafted_sql
+
+logger = logging.getLogger(__name__)
+
+ENGINE_NAME = "native"
+SNAPSHOT_FORMAT = "native-stateless"
+
+#: Frequent values shown to the model for a column with at most this many distinct values.
+MAX_VALUES_SHOWN = 12
+
+
+class NativeEngine:
+    """Our own engine, built on the data plane and one language model."""
+
+    name = ENGINE_NAME
+
+    def __init__(self, model: ChatModel, source: MetadataSource, *, max_attempts: int = 3) -> None:
+        self._model = model
+        self._source = source
+        self._max_attempts = max_attempts
+        self._profiles: dict[TableRef, TableProfile] = {}
+
+    def discover(self, scope: DiscoveryScope, now: datetime | None = None) -> DiscoveryResult:
+        """Bind the concepts, properties and relationships of the scope, then check the data."""
+        tables = {t.ref: t for t in self._source.tables(scope.tables)}
+        profiles = {ref: self._profile(table) for ref, table in tables.items()}
+
+        concepts = self._bind_concepts(scope, tables, profiles)
+        bound = {c.concept: c for c in concepts}
+        properties: list[PropertyCandidate] = []
+        for spec in scope.concepts:
+            candidate = bound.get(spec.name)
+            if candidate is not None and spec.properties:
+                properties.extend(self._bind_properties(spec, profiles[candidate.table]))
+
+        findings: list[DefectFinding] = []
+        joins: list[JoinCandidate] = []
+        for rel in scope.relationships:
+            left, right = bound.get(rel.from_concept), bound.get(rel.to_concept)
+            if left is None or right is None:
+                continue
+            join = self._bind_join(rel.name, profiles[left.table], profiles[right.table])
+            if join is None:
+                continue
+            from_column, to_column = join
+            check = self._source.join_profile(left.table, from_column, right.table, to_column)
+            joins.append(
+                JoinCandidate(
+                    from_table=left.table,
+                    from_column=from_column,
+                    to_table=right.table,
+                    to_column=to_column,
+                    confirmed_by_data=check.rows > check.unmatched,
+                    relationship=rel.name,
+                )
+            )
+            findings.extend(defects.join_defects(left.table, from_column, right.table, check))
+
+        for candidate in concepts:
+            profile = profiles[candidate.table]
+            columns = {p.column for p in properties if p.table == candidate.table}
+            findings.extend(defects.missing_values(profile, columns | set(candidate.key)))
+            findings.extend(defects.repeated_identifiers(profile, candidate.key))
+        findings.extend(defects.stale_tables(list(profiles.values()), now or datetime.now()))
+
+        bound_tables = {c.table for c in concepts}
+        return DiscoveryResult(
+            engine=ENGINE_NAME,
+            concepts=tuple(concepts),
+            properties=tuple(properties),
+            joins=tuple(joins),
+            new_concepts=tuple(
+                NewConceptCandidate(name=ref.table, table=ref)
+                for ref in tables
+                if ref not in bound_tables and profiles[ref].rows > 0
+            ),
+            defects=tuple(findings),
+        )
+
+    def draft_query(self, question: str, catalog: Catalog) -> DraftedQuery | DraftRefused:
+        """Draft SQL from the catalog; check it and plan it; send the errors back to the model."""
+        catalog_text = self._catalog_text(catalog)
+        feedback = ""
+        for attempt in range(1, self._max_attempts + 1):
+            user = f"Catalog:\n{catalog_text}\n\nQuestion: {question}{feedback}"
+            try:
+                answer = self._model.complete_json(prompts.DRAFT_QUERY, user)
+            except ChatModelError as error:
+                feedback = f"\n\nYour previous answer was not usable: {error}"
+                continue
+            if not answer.get("answerable") or not answer.get("sql"):
+                return DraftRefused(
+                    engine=ENGINE_NAME,
+                    reason="the catalog cannot answer the question",
+                    missing=tuple(str(m) for m in answer.get("missing") or ()),
+                    attempts=attempt,
+                )
+            sql = str(answer["sql"]).strip().rstrip(";")
+            check = validate_drafted_sql(sql, catalog)
+            errors = list(check.errors)
+            if check.ok:
+                plan_error = self._source.plan(sql)
+                if plan_error is None:
+                    return DraftedQuery(
+                        engine=ENGINE_NAME,
+                        sql=sql,
+                        dialect="trino",
+                        tables=check.tables,
+                        columns=check.columns,
+                        confidence=_confidence(answer.get("confidence")),
+                        executed_by_engine=False,
+                        attempts=attempt,
+                    )
+                errors.append(f"the planner refused it: {plan_error[:500]}")
+            feedback = f"\n\nYour previous SQL was:\n{sql}\nIt was refused:\n- " + "\n- ".join(errors)
+        return DraftRefused(
+            engine=ENGINE_NAME,
+            reason=f"no valid query after {self._max_attempts} attempts",
+            attempts=self._max_attempts,
+        )
+
+    def check_answerable(self, question: str, catalog: Catalog) -> Answerability:
+        user = f"Catalog:\n{self._catalog_text(catalog)}\n\nQuestion: {question}"
+        answer = self._model.complete_json(prompts.CHECK_ANSWERABLE, user)
+        return Answerability(
+            engine=ENGINE_NAME,
+            answerable=bool(answer.get("answerable")),
+            missing=tuple(str(m) for m in answer.get("missing") or ()),
+        )
+
+    def snapshot(self) -> EngineSnapshot:
+        return EngineSnapshot.of(ENGINE_NAME, SNAPSHOT_FORMAT, "")
+
+    def restore(self, snapshot: EngineSnapshot) -> None:
+        if snapshot.engine != ENGINE_NAME or snapshot.format != SNAPSHOT_FORMAT:
+            raise ValueError(f"not a snapshot of {ENGINE_NAME}: {snapshot.engine}/{snapshot.format}")
+
+    def health(self) -> EngineHealth:
+        return EngineHealth(engine=ENGINE_NAME, available=True, detail="no service of its own")
+
+    def _profile(self, table: CatalogTable) -> TableProfile:
+        if table.ref not in self._profiles:
+            self._profiles[table.ref] = self._source.profile(table)
+        return self._profiles[table.ref]
+
+    def _bind_concepts(
+        self,
+        scope: DiscoveryScope,
+        tables: dict[TableRef, CatalogTable],
+        profiles: dict[TableRef, TableProfile],
+    ) -> list[ConceptCandidate]:
+        listing = "\n".join(
+            f"{ref.qualified} ({profiles[ref].rows} rows): " + ", ".join(c.name for c in table.columns)
+            for ref, table in tables.items()
+        )
+        concepts = "\n".join(
+            f"- {c.name}: {c.description} Properties: {', '.join(c.properties)}" for c in scope.concepts
+        )
+        answer = self._model.complete_json(
+            prompts.BIND_CONCEPTS, f"Concepts:\n{concepts}\n\nTables:\n{listing}"
+        )
+        by_name = {ref.qualified.lower(): ref for ref in tables}
+        candidates = []
+        for item in answer.get("bindings") or []:
+            ref = by_name.get(str(item.get("table") or "").lower())
+            if ref is None:
+                continue
+            columns = {c.name for c in tables[ref].columns}
+            candidates.append(
+                ConceptCandidate(
+                    concept=str(item.get("concept")),
+                    table=ref,
+                    key=tuple(k for k in item.get("key") or () if k in columns),
+                    evidence=str(item.get("reason") or ""),
+                )
+            )
+        return candidates
+
+    def _bind_properties(self, spec: ConceptSpec, profile: TableProfile) -> list[PropertyCandidate]:
+        user = (
+            f"Concept: {spec.name}. {spec.description}\nProperties: {', '.join(spec.properties)}\n\n"
+            f"Table {profile.table.qualified} ({profile.rows} rows):\n{_columns_text(profile)}"
+        )
+        answer = self._model.complete_json(prompts.BIND_PROPERTIES, user)
+        names = {c.column.name for c in profile.columns}
+        return [
+            PropertyCandidate(
+                concept=spec.name,
+                property=str(item.get("property")),
+                table=profile.table,
+                column=str(item["column"]),
+            )
+            for item in answer.get("bindings") or []
+            if item.get("column") in names
+        ]
+
+    def _bind_join(
+        self, relationship: str, left: TableProfile, right: TableProfile
+    ) -> tuple[str, str] | None:
+        user = (
+            f"Relationship: {relationship}\n\nFirst table {left.table.qualified}:\n"
+            f"{_columns_text(left)}\n\nSecond table {right.table.qualified}:\n{_columns_text(right)}"
+        )
+        answer = self._model.complete_json(prompts.BIND_RELATIONSHIP, user)
+        from_column, to_column = answer.get("from_column"), answer.get("to_column")
+        if left.column(str(from_column)) is None or right.column(str(to_column)) is None:
+            return None
+        return str(from_column), str(to_column)
+
+    def _catalog_text(self, catalog: Catalog) -> str:
+        tables = {t.ref: t for t in self._source.tables(tuple({b.table for b in catalog.concepts}))}
+        lines: list[str] = []
+        for binding in catalog.concepts:
+            profile = self._profile(tables[binding.table]) if binding.table in tables else None
+            key = f" key ({', '.join(binding.key)})" if binding.key else ""
+            lines.append(f"Concept {binding.concept}: table {binding.table.qualified}{key}")
+            for prop in catalog.properties:
+                if prop.concept != binding.concept:
+                    continue
+                column = profile.column(prop.column) if profile else None
+                detail = f" {column.column.type}" if column else ""
+                if prop.states:
+                    detail += "; states " + ", ".join(f"{n} = '{v}'" for n, v in prop.states)
+                elif column and column.values and column.distinct <= MAX_VALUES_SHOWN:
+                    detail += "; values " + ", ".join(json.dumps(v) for v in column.values)
+                lines.append(f"  - {prop.property}: {prop.column}{detail}")
+        if catalog.relationships:
+            lines.append("Joins:")
+            for rel in catalog.relationships:
+                lines.append(
+                    f"  - {rel.name}: {rel.from_table.qualified}.{rel.from_column} = "
+                    f"{rel.to_table.qualified}.{rel.to_column}"
+                )
+        return "\n".join(lines)
+
+
+def _columns_text(profile: TableProfile) -> str:
+    lines = []
+    for column in profile.columns:
+        values = (
+            f"; values {', '.join(json.dumps(v) for v in column.values)}"
+            if column.values and column.distinct <= MAX_VALUES_SHOWN
+            else ""
+        )
+        latest = f"; latest {column.latest}" if column.latest else ""
+        lines.append(
+            f"- {column.column.name} {column.column.type}: filled {column.filled}, "
+            f"distinct {column.distinct}{values}{latest}"
+        )
+    return "\n".join(lines)
+
+
+def _confidence(value: Any) -> float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return min(1.0, max(0.0, number))

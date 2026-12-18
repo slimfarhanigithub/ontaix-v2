@@ -40,3 +40,6 @@ tests/screenshots/last-run.log
 tests/screenshots/test-results/
 tests/e2e/output/
 playwright-report/
+
+# Trial T-001: the engine source fetched at a pinned commit, its local state and the short-lived model token.
+.engine/
