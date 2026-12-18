@@ -1,7 +1,7 @@
 /**
  * The toolbar of the canvas, 44 px at the top of the picture, never floating. Left to right:
- * Domains (D), a menu of the domain products, each shown or hidden, a click on a name focusing
- * it; while cells are selected, their count with Delete selected and Clear selection; Arrange (A);
+ * Ontologies, a menu of the ontologies drawn with the open one; Domains (D), a menu of the domain
+ * products, each checked when drawn, a click on a name focusing it; while cells are selected, their count with Delete selected and Clear selection; Arrange (A);
  * then at the right the zoom as a percentage, a menu with Zoom in, Zoom out, Actual size, Fit and
  * Full screen (F); and Legend (L), a popover of the lines of the canvas.
  */
@@ -10,12 +10,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { bulkDeleteSelection } from '../admin/actions';
 import { formatNumber, t, type MessageKey } from '../i18n/i18n';
 import { BusyButton } from '../shell/busy';
-import { DomainsList } from '../shell/DomainsCard';
+import type { Company } from '../canvas/types';
 import { useStore } from '../shell/dom';
 import { LegendCard } from '../shell/Legend';
 import { store } from '../store/store';
 import { toggleFullScreen } from './fullScreen';
 import { closePopover, togglePopover, useModelUi, type ToolbarPopover } from './modelUi';
+import { DomainsMenu, OntologiesMenu, shownDomains, shownOntologies } from './toolbarMenus';
 
 const ZOOM_MIN = 0.3;
 const ZOOM_MAX = 2.4;
@@ -47,19 +48,29 @@ function useZoom(): number {
   return zoom;
 }
 
-export function ModelToolbar() {
+export function ModelToolbar({ open }: { open: Company | null }) {
   const st = useStore();
   const { popover } = useModelUi();
   const zoom = useZoom();
   const s = st.s;
-  const hidden = s.DOMAINS.filter((d) => d.hidden).length;
-  const total = s.DOMAINS.length;
+  const domains = shownDomains();
+  const hidden = domains.filter((d) => d.hidden).length;
+  const total = domains.length;
   const domainsValue = s.focusDomain ? s.focusDomain.name : hidden ? t('model.toolbar.domainsSome', { count: total - hidden, total }) : t('model.toolbar.domainsAll');
   const selected = s.selected.size;
   return (
     <div className="editor-toolbar" role="toolbar" aria-label={t('editor.toolbar.label')}>
-      <Popover id="domains" label="model.toolbar.domains" value={domainsValue} open={popover === 'domains'} shortcut="D">
-        <DomainsList />
+      <Popover
+        id="ontologies"
+        label="model.toolbar.ontologies"
+        value={t('model.toolbar.ontologiesShown', { count: shownOntologies(s.companies).length })}
+        open={popover === 'ontologies'}
+        menu
+      >
+        <OntologiesMenu open={open} />
+      </Popover>
+      <Popover id="domains" label="model.toolbar.domains" value={domainsValue} open={popover === 'domains'} shortcut="D" menu>
+        <DomainsMenu />
       </Popover>
       {selected ? (
         <div className="tb-group" id="selBar" data-testid="toolbar-selection" role="group" aria-label={t('model.toolbar.selected', { count: selected })}>

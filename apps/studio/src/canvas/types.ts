@@ -31,6 +31,8 @@ export interface Company {
   y: number;
   domains: Domain[];
   root: Node | null;
+  /** Not drawn: the Model shows the ontology it opens and the ones the person checks. */
+  hidden?: boolean;
 }
 
 export interface Domain {

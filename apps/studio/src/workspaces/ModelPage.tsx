@@ -3,7 +3,7 @@
  * to edge with its proposal bar, its two small boxes and the card of a concept; one inspector at
  * the right with Details (the ontology and its domain products, or the concept selected) and
  * Changes (the proposals waiting for a decision). Import in the header, the key I and a file
- * dropped on the canvas open the Import page. The open ontology is the one the bar teaches.
+ * dropped on the canvas open the Import page. The bar proposes changes to the open ontology.
  */
 import { useEffect, type DragEvent } from 'react';
 import { useNavigate, useParams } from 'react-router';
@@ -31,6 +31,7 @@ import { closePopover, togglePopover } from './modelUi';
 import { ModelToolbar } from './ModelToolbar';
 import { itemPath, workspacePath, WORKSPACES_PATH } from './paths';
 import { statusOf } from './status';
+import { showOnly } from './toolbarMenus';
 
 export function ModelPage() {
   const { workspaceId = '', itemId = '' } = useParams();
@@ -40,8 +41,10 @@ export function ModelPage() {
   const company = st.s.companies.find((c) => c.sid === itemId) ?? null;
   const importPage = itemPath(workspaceId, itemId, 'import');
   useEffect(() => {
-    if (company) store.setActive(company);
-  }, [company]);
+    if (!company) return;
+    store.setActive(company);
+    showOnly(company);
+  }, [company, st.s.companies.length]);
   // A concept selected on the canvas opens the inspector where it is a sheet.
   const openInspector = useOpenInspector();
   useEffect(() => {
@@ -76,10 +79,10 @@ export function ModelPage() {
     void navigate(importPage);
   };
 
-  return (
+  const page = (
     <Page
       id="B-10"
-      crumbs={[{ label: item?.workspaceName ?? '', to: workspacePath(workspaceId) }, { label: item?.name ?? '' }]}
+      crumbs={item ? [{ label: item.workspaceName, to: workspacePath(workspaceId) }, { label: item.name }] : []}
       title={t('model.title')}
       status={item ? <StatusBadge status={statusOf(item.status)} /> : undefined}
       state={state}
@@ -96,7 +99,12 @@ export function ModelPage() {
       }
     >
       <div className="editor" data-testid="editor">
-        <ModelToolbar />
+        <ModelToolbar open={company} />
+        {st.ui.languageModelDown ? (
+          <p className="state-line" role="status" data-testid="model-unavailable">
+            {t('state.unavailable.languageModel')}
+          </p>
+        ) : null}
         <div className="editor-picture" data-testid="editor-picture" onDragOver={(e) => e.preventDefault()} onDrop={drop}>
           <CanvasView />
           {company && !hasConcepts(st.s.nodes, company) ? <EmptyModel onImport={() => void navigate(importPage)} /> : null}
@@ -113,17 +121,47 @@ export function ModelPage() {
       ) : null}
     </Page>
   );
+  // The content of a page is drawn once it is ready; its skeleton fills the inspector while it loads.
+  return state.kind === 'loading' ? (
+    <>
+      {page}
+      <Inspector>
+        <InspectorSkeleton />
+      </Inspector>
+    </>
+  ) : (
+    page
+  );
 }
 
 const hasConcepts = (nodes: { kind: string; company: Company | null; dying?: unknown }[], c: Company): boolean =>
   nodes.some((n) => n.kind === 'concept' && n.company === c && !n.dying);
 
-/** The toolbar and the canvas in grey while the model loads. */
+/** The toolbar with grey pills and the canvas in grey while the model loads. */
 function ModelSkeleton() {
   return (
     <div className="editor">
-      <div className="editor-toolbar"></div>
-      <div className="editor-picture ps-block"></div>
+      <div className="editor-toolbar">
+        <span className="ps-pill"></span>
+        <span className="ps-pill"></span>
+        <span className="tb-spacer"></span>
+        <span className="ps-pill"></span>
+        <span className="ps-pill"></span>
+      </div>
+      <div className="editor-picture ps-block ps-canvas"></div>
+    </div>
+  );
+}
+
+/** The tabs, the title and the property rows of the inspector in grey while the model loads. */
+function InspectorSkeleton() {
+  return (
+    <div className="inspector-skeleton" data-testid="inspector-skeleton" aria-hidden="true">
+      <div className="ps-block"></div>
+      <div className="ps-block tall"></div>
+      <div className="ps-block"></div>
+      <div className="ps-block"></div>
+      <div className="ps-block"></div>
     </div>
   );
 }
@@ -143,9 +181,9 @@ function EmptyModel({ onImport }: { onImport: () => void }) {
 
 /**
  * The keys of the Model: A arranges, I opens Import, D the Domains menu, L the Legend, F the full
- * screen of the picture, S skips the animation. A letter does nothing while the focus is in a
- * field, while Ctrl, Alt or Meta is held, or while a dialog is open. Escape closes an open menu
- * of the toolbar, else the canvas's own surfaces.
+ * screen of the picture. S does nothing: animation is one switch of the organization, in the Admin
+ * portal. A letter does nothing while the focus is in a field, while Ctrl, Alt or Meta is held, or
+ * while a dialog is open. Escape closes an open menu of the toolbar, else the canvas's own surfaces.
  */
 function useModelKeys(active: boolean, openImport: () => void): void {
   useEffect(() => {
@@ -163,7 +201,6 @@ function useModelKeys(active: boolean, openImport: () => void): void {
       else if (key === 'd') togglePopover('domains');
       else if (key === 'l') togglePopover('legend');
       else if (key === 'f') toggleFullScreen();
-      else if (key === 's') store.toggleSkip();
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);

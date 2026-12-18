@@ -54,11 +54,19 @@
 .drop-zone.over{ border-color:var(--accent); background:var(--accent-soft); }
 .import-chosen{ display:flex; flex-direction:column; gap:10px; }
 .import-chosen p{ margin:0; font-size:13px; }
+/* Below 900 px the steps sit above the step, and the step takes the width of the page. */
+@media (max-width:899px){
+  .step-page{ flex-direction:column; gap:16px; }
+  .steps{ width:auto; display:flex; gap:4px; }
+  .step-body{ width:100%; min-width:0; }
+  .drop-zone{ padding:24px 16px; }
+  .import-chosen select{ max-width:100%; }
+}
 
 /* The editor: the toolbar, then the picture edge to edge under the page header. */
 .page[data-page="B-10"] .page-content{ padding:0; overflow:hidden; }
 .editor{ flex:1; min-height:0; display:flex; flex-direction:column; }
-.editor-toolbar{ flex:none; position:relative; z-index:5; height:44px; box-sizing:border-box; display:flex; align-items:center; gap:6px; padding:0 12px; background:var(--surface); border-bottom:1px solid var(--border); }
+.editor-toolbar{ flex:none; position:relative; z-index:1; height:44px; box-sizing:border-box; display:flex; align-items:center; gap:6px; padding:0 12px; background:var(--surface); border-bottom:1px solid var(--border); }
 .tb-pill{ all:unset; cursor:pointer; box-sizing:border-box; height:30px; display:inline-flex; align-items:center; gap:6px; padding:0 12px; border:1px solid var(--border); border-radius:var(--radius-full); background:var(--surface); font-size:12.5px; color:var(--text); white-space:nowrap; }
 .tb-pill:hover{ background:var(--hover); }
 .tb-pill[aria-expanded="true"]{ background:var(--chip); }
@@ -82,8 +90,16 @@
 .editor-picture.ps-block{ border-radius:0; height:auto; }
 .editor-picture canvas#brain{ position:absolute; }
 .model-empty{ position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:2; margin-top:96px; padding:16px 24px; border-radius:var(--radius-card); background:var(--surface); border:1px solid var(--border); }
-.concept-card.drawer{ position:absolute; z-index:4; overflow:auto; box-sizing:border-box; animation:none; }
+/* The proposal bar belongs to the picture: 600 px at most, the docks of v1 being gone. */
+.editor-picture form.bar{ width:min(600px,calc(100% - 32px)); max-width:none; }
 @media (max-width:900px){ .editor-picture form.bar{ bottom:18px; } }
+
+/* The Model while it loads: grey pills in the toolbar, a grey canvas, grey rows in the inspector. */
+.ps-pill{ display:inline-block; width:88px; height:30px; border-radius:var(--radius-full); background:var(--surface-2); }
+.editor-picture.ps-canvas{ background:var(--surface-2); }
+.inspector-skeleton{ display:flex; flex-direction:column; gap:12px; }
+.inspector-skeleton .ps-block{ height:20px; }
+.inspector-skeleton .ps-block.tall{ height:120px; }
 
 /* The inspector of the Model: its tabs, 44 px, the open one underlined in the accent. */
 .model-inspector{ display:flex; flex-direction:column; min-height:100%; }
@@ -106,3 +122,71 @@
 .inspector .panel.embedded{ position:static; display:flex; flex:1; width:auto; padding:0; border:0; background:none; }
 .inspector .drawer{ position:relative; display:block; width:auto; max-height:none; padding:0; border:0; border-radius:0; box-shadow:none; background:none; animation:none; }
 .inspector .drawer .x{ top:0; right:0; }
+
+/* The toolbar's menus of the Model: a check for what is drawn, a colour dot and a name to focus. */
+.tb-check{ justify-content:flex-start; }
+.tb-check:disabled{ cursor:default; color:var(--text-3); }
+.tb-tick{ flex:none; width:14px; height:14px; fill:none; stroke:var(--accent-text); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.tb-label{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tb-domain{ display:flex; align-items:center; }
+.tb-domain .tb-check{ width:32px; flex:none; padding:0 9px; }
+.tb-name{ justify-content:flex-start; flex:1; min-width:0; }
+.tb-name.on{ background:var(--accent-soft); }
+.tb-dot{ flex:none; width:9px; height:9px; border-radius:50%; }
+.tb-pop[role="menu"] .sep{ height:1px; margin:4px; background:var(--border); }
+.tb-pop[role="menu"]{ max-height:min(60vh,520px); overflow:auto; min-width:236px; }
+.state-line{ flex:none; margin:0; padding:8px 16px; font-size:13px; color:var(--text-2); background:var(--surface); border-bottom:1px solid var(--border); }
+
+/* Every ⋯ of the inspector of the Model: a 32 px square, the dots in the text colour, no frame. */
+.model-inspector button.more{ all:unset; box-sizing:border-box; flex:none; width:32px; height:32px; display:inline-grid; place-items:center; border-radius:var(--radius-md); cursor:pointer; font-size:16px; line-height:1; color:var(--text-2); }
+.model-inspector button.more:hover, .model-inspector button.more[aria-expanded="true"]{ background:var(--hover); color:var(--text); }
+.model-inspector button.more:focus-visible{ outline:2.5px solid var(--link); outline-offset:2px; }
+.model-inspector button.more span{ font-size:16px; color:inherit; }
+
+/* The panel of a concept: the title block, the facts, then the sections, each folding on its heading. */
+.cp-name{ display:flex; align-items:center; gap:10px; min-width:0; }
+.cp-name h2{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cp-name button.more{ margin-left:auto; }
+.cp-title .badge{ font-size:12px; }
+.cp-title .badge-pass{ color:var(--text); }
+.cp-title .badge-person{ color:var(--human-text); }
+.cp-definition{ margin:0 0 8px; font-size:13px; line-height:1.5; color:var(--text-2); }
+.cp-section{ margin-top:16px; }
+.cp-section .section-title{ display:flex; align-items:center; gap:6px; }
+.cp-head{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--text); }
+span.cp-head{ cursor:default; }
+.cp-head svg{ width:14px; height:14px; fill:none; stroke:var(--text-3); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.cp-head[aria-expanded="false"] svg{ transform:rotate(-90deg); }
+.cp-head:focus-visible, .cp-add:focus-visible{ outline:2.5px solid var(--link); outline-offset:2px; border-radius:var(--radius-md); }
+.cp-add{ all:unset; cursor:pointer; margin-left:auto; width:28px; height:28px; display:grid; place-items:center; border-radius:var(--radius-md); font-size:16px; color:var(--text-2); }
+.cp-add:hover, .cp-add[aria-expanded="true"]{ background:var(--hover); color:var(--text); }
+.cp-rows{ list-style:none; margin:0; padding:0; }
+.cp-rows li{ min-height:36px; display:flex; align-items:center; border-bottom:1px solid var(--border); font-size:13px; color:var(--text); }
+.cp-form{ margin:4px 0 8px; }
+.cp-form .field input, .cp-form .field select{ font-size:13px; padding:6px 8px; }
+.cp-form input[type="color"]{ width:48px; height:32px; padding:2px; }
+.cp-add-domain{ margin-top:12px; }
+
+/* The card of a concept: the same panel, read only, beside the concept. */
+.concept-card{ position:absolute; z-index:4; overflow:auto; box-sizing:border-box; padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-card); box-shadow:var(--shadow-pop); }
+
+/* Changes: the bulk decisions, the empty state and the card of a proposal. */
+.model-changes{ display:flex; flex-direction:column; gap:12px; }
+.mc-bulk{ display:flex; gap:8px; }
+.btn.gold{ background:var(--human-text); color:var(--bg); border-color:transparent; font-weight:600; }
+.btn.gold:hover{ background:var(--human-text); color:var(--bg); filter:brightness(1.08); }
+.btn.gold:disabled, .mc-bulk .btn:disabled{ background:var(--surface-2); color:var(--text-4); border-color:var(--border); font-weight:400; cursor:default; filter:none; }
+.mc-empty{ padding:24px 8px; text-align:center; }
+.mc-empty h3{ margin:0 0 6px; font-size:14px; font-weight:600; color:var(--text); }
+.mc-empty p{ margin:0; font-size:13px; color:var(--text-2); }
+.mc-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.mc-card.prop{ animation:none; border:1px solid var(--border); border-radius:var(--radius-xl); padding:12px; }
+.mc-top{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-3); }
+.mc-dot{ width:9px; height:9px; border-radius:50%; flex:none; }
+.mc-origin.badge{ height:20px; padding:0 7px; font-size:11.5px; }
+.mc-heading{ margin-top:6px; font-size:13px; font-weight:600; color:var(--text); }
+.mc-evidence{ margin-top:6px; font-size:12px; color:var(--text-2); }
+.mc-governor{ margin-top:6px; font-size:12px; color:var(--danger); }
+.mc-card .act{ align-items:center; }
+.mc-card .act button.more{ all:unset; box-sizing:border-box; width:32px; height:30px; display:inline-grid; place-items:center; border-radius:var(--radius-md); cursor:pointer; font-size:16px; color:var(--text-2); }
+.mc-card .act button.more:hover, .mc-card .act button.more[aria-expanded="true"]{ background:var(--hover); color:var(--text); }

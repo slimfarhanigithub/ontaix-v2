@@ -197,7 +197,7 @@ export const domainOf = (s: SceneState, key: string | null | undefined, company?
   return (c ? c.domains : s.DOMAINS).find((d) => d.key === key) || null;
 };
 
-export const shown = (n: Node): boolean => !(n.domain && n.domain.hidden);
+export const shown = (n: Node): boolean => !(n.domain && n.domain.hidden) && !n.company?.hidden;
 
 /**
  * The nine templates sit on the reference's ring, at the reference's angles whatever else the

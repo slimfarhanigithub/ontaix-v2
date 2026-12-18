@@ -60,7 +60,7 @@ test('Studio shows the ontologies from the real API, a taught concept and a draw
   // Both ontologies render, with the API's concept counts.
   const governor = org.pages.governor;
   await openModel(governor, home.name);
-  await expect(governor.locator('#companySel option')).toHaveText(companies.map((c) => c.name));
+  expect(await governor.evaluate(() => (window as unknown as { __ontaix: { store: { s: { companies: { name: string }[] } } } }).__ontaix.store.s.companies.map((c) => c.name))).toEqual(companies.map((c) => c.name));
   expect(await conceptCounts(governor)).toEqual(expected);
   await governor.waitForTimeout(4000);
   mkdirSync(OUTPUT_DIR, { recursive: true });

@@ -64,7 +64,12 @@ export function WorkspacePage() {
   const refused = refusedWith(ontologies) ?? refusedWith(workspaces);
   const create = () => void navigate(newOntologyPath(workspaceId));
   let state: PageState;
-  if (refused === 403) state = { kind: 'no-permission', what: { key: 'state.noPermission.page', params: { page: name || t('workspaces.type.workspace') } }, grantedBy: { key: 'state.noPermission.admins' } };
+  if (refused === 403)
+    state = {
+      kind: 'no-permission',
+      what: { key: 'state.noPermission.item', params: { type: t('workspaces.type.workspace'), name } },
+      grantedBy: name ? { key: 'state.noPermission.workspaceAdmins', params: { workspace: name } } : { key: 'state.noPermission.admins' },
+    };
   else if (workspaces.status === 'error' || ontologies.status === 'error')
     state = {
       kind: 'error',
@@ -260,6 +265,7 @@ function WorkspaceDetails({ workspace }: { workspace: Workspace }) {
           { id: 'type', label: 'common.column.type', value: t('workspaces.type.workspace') },
           { id: 'description', label: 'common.field.description', value: workspace.description },
           { id: 'items', label: 'workspaces.property.items', value: formatNumber(workspace.counts.items) },
+          { id: 'created', label: 'common.field.created', value: formatDateTime(workspace.createdAt) },
         ]}
       />
     </>
@@ -304,7 +310,7 @@ function ItemDetails({ ontology, deleting, onCancelDelete, onDeleted }: ItemDeta
 
 /**
  * The impact of deleting an ontology, in place: nothing uses an ontology in wave 0, so the block
- * names what leaves the model with it, then proposes its deletion.
+ * names what leaves the model with it and who approves, then proposes its deletion.
  */
 function DeleteImpact({ ontology, onCancel, onDone }: { ontology: Ontology; onCancel: () => void; onDone: () => void }) {
   const { item } = ontology;
@@ -343,11 +349,12 @@ function DeleteImpact({ ontology, onCancel, onDone }: { ontology: Ontology; onCa
             rows={[
               { id: 'impact-concepts', label: 'workspaces.delete.concepts', value: formatNumber(impact.concepts + impact.descendants) },
               { id: 'impact-relationships', label: 'workspaces.delete.relationships', value: formatNumber(impact.relations) },
-              { id: 'impact-attributes', label: 'workspaces.delete.attributes', value: formatNumber(impact.attributes) },
+              { id: 'impact-properties', label: 'workspaces.delete.properties', value: formatNumber(impact.attributes) },
               { id: 'impact-proposals', label: 'workspaces.delete.proposals', value: formatNumber(impact.cascadedProposals) },
             ]}
           />
-          <p>{t('workspaces.delete.approval')}</p>
+          <b>{t('common.impact.approval')}</b>
+          <PropertyList rows={[{ id: 'approval-owner', label: 'common.impact.owner', value: t('common.impact.owners', { name: item.name }) }]} />
         </>
       ) : refusal ? null : (
         <div className="ps-block" style={{ height: '120px' }}></div>

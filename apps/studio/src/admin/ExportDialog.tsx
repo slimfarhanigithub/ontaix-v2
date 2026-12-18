@@ -1,7 +1,7 @@
 /**
- * The Export dialog of the admin portal's Companies page (ADR 0016),
- * an owner addition absent from the reference, in the reference's own `dialog()` markup: a format
- * and a scope, then the file the API writes from the approved model, saved by the browser.
+ * The Export dialog of the Model (B-10), in the reference's own `dialog()` markup: a format and a
+ * scope — everything the person can read, the open ontology or one of its domain products — then
+ * the file the API writes from the approved model, saved by the browser.
  */
 import { useState } from 'react';
 
@@ -16,18 +16,18 @@ type ExportScope = ExportRequest['scope'];
 
 /** The formats in the order the select lists them, each with the key of its label. */
 export const EXPORT_FORMATS: [ExportFormat, MessageKey][] = [
-  ['owl', 'admin.export.format.owl'],
-  ['owx', 'admin.export.format.owx'],
-  ['turtle', 'admin.export.format.turtle'],
-  ['jsonld', 'admin.export.format.jsonld'],
-  ['skos', 'admin.export.format.skos'],
-  ['docx', 'admin.export.format.docx'],
+  ['owl', 'model.export.format.owl'],
+  ['owx', 'model.export.format.owx'],
+  ['turtle', 'model.export.format.turtle'],
+  ['jsonld', 'model.export.format.jsonld'],
+  ['skos', 'model.export.format.skos'],
+  ['docx', 'model.export.format.docx'],
 ];
 
 export const EXPORT_SCOPES: [ExportScope, MessageKey][] = [
-  ['all', 'admin.export.scope.all'],
-  ['company', 'admin.export.scope.company'],
-  ['domain', 'admin.export.scope.domain'],
+  ['all', 'model.export.scopeAll'],
+  ['company', 'model.export.scopeOntology'],
+  ['domain', 'model.export.scopeDomain'],
 ];
 
 /** Domain products of the company that hold a concept, in ring order. */
@@ -39,14 +39,11 @@ function domainsOf(c: Company | undefined) {
 function ExportForm() {
   const st = useStore();
   const t = useT();
-  const companies = st.s.companies.filter((c) => c.sid);
-  const active = st.s.activeCompany && st.s.activeCompany.sid ? st.s.activeCompany : companies[0];
   const [scope, setScope] = useState<ExportScope>('all');
-  const [companySid, setCompanySid] = useState(active?.sid || '');
-  const company = companies.find((c) => c.sid === companySid);
+  const ontology = st.s.activeCompany?.sid ? st.s.activeCompany : undefined;
   return (
     <div className="form">
-      <label>{t('admin.export.format')}</label>
+      <label htmlFor="exFormat">{t('model.export.format')}</label>
       <select id="exFormat" defaultValue="owl">
         {EXPORT_FORMATS.map(([value, label]) => (
           <option key={value} value={value}>
@@ -54,7 +51,7 @@ function ExportForm() {
           </option>
         ))}
       </select>
-      <label>{t('admin.export.scope')}</label>
+      <label htmlFor="exScope">{t('model.export.scope')}</label>
       <select id="exScope" value={scope} onChange={(e) => setScope(e.target.value as ExportScope)}>
         {EXPORT_SCOPES.map(([value, label]) => (
           <option key={value} value={value}>
@@ -62,23 +59,11 @@ function ExportForm() {
           </option>
         ))}
       </select>
-      {scope !== 'all' ? (
-        <>
-          <label>{t('admin.col.company')}</label>
-          <select id="exCompany" value={companySid} onChange={(e) => setCompanySid(e.target.value)}>
-            {companies.map((c) => (
-              <option key={c.sid} value={c.sid || ''}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </>
-      ) : null}
       {scope === 'domain' ? (
         <>
-          <label>{t('admin.col.domain')}</label>
-          <select id="exDomain" key={companySid}>
-            {domainsOf(company).map((d) => (
+          <label htmlFor="exDomain">{t('model.export.domainProduct')}</label>
+          <select id="exDomain">
+            {domainsOf(ontology).map((d) => (
               <option key={d.sid} value={d.sid || ''}>
                 {d.name}
               </option>
@@ -90,13 +75,13 @@ function ExportForm() {
   );
 }
 
-/** The request the form describes, or null when a company or domain product is missing. */
+/** The request the form describes for the open ontology, or null when it or its domain product is missing. */
 export function exportRequest(root: HTMLElement): ExportRequest | null {
   const format = (root.querySelector<HTMLSelectElement>('#exFormat')?.value || 'owl') as ExportFormat;
   const scope = (root.querySelector<HTMLSelectElement>('#exScope')?.value || 'all') as ExportScope;
   if (scope === 'all') return { scope, format };
   if (scope === 'company') {
-    const companyId = root.querySelector<HTMLSelectElement>('#exCompany')?.value;
+    const companyId = store.s.activeCompany?.sid;
     return companyId ? { scope, companyId, format } : null;
   }
   const domainProductId = root.querySelector<HTMLSelectElement>('#exDomain')?.value;
@@ -118,12 +103,12 @@ function save(blob: Blob, fileName: string): void {
 
 export function openExport(): void {
   store.openDialog({
-    title: t('admin.export.title'),
-    sub: t('admin.export.sub'),
+    title: t('model.export.title'),
     body: <ExportForm />,
     buttons: [
+      { label: t('common.cancel') },
       {
-        label: t('admin.export.action'),
+        label: t('model.export.confirm'),
         cls: 'primary',
         onClick: (bk) => {
           const request = exportRequest(bk);
@@ -131,7 +116,7 @@ export function openExport(): void {
           return attempt(() => api.exportOntology(request)).then((file) => {
             if (!file) return false;
             save(file.blob, file.fileName);
-            store.toast2(t('admin.export.exportedLead'), file.fileName);
+            store.toast2(t('model.export.done'), file.fileName);
           });
         },
       },

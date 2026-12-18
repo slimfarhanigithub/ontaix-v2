@@ -1,14 +1,14 @@
 /**
- * The card of a concept (US-021): after 300 ms of pointing at a concept on the canvas, what the
- * inspector would say about it, read only, in a card beside it on the side with more room. It
+ * The card of a concept (US-021): after 300 ms of pointing at a concept on the canvas, the panel
+ * the inspector shows for it, read only, in a card beside it on the side with more room. It
  * stays while the pointer is on the concept or on the card, and it never opens for the concept
  * the inspector shows.
  */
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 import type { Node } from '../canvas/types';
-import { ConceptCardBody } from '../shell/Drawer';
 import { useStore } from '../shell/dom';
+import { ConceptPanel } from './ConceptPanel';
 
 /** How long the pointer rests on a concept before its card opens. */
 export const CARD_DELAY_MS = 300;
@@ -96,7 +96,7 @@ export function ConceptCard() {
   return (
     <div
       ref={ref}
-      className="drawer on concept-card"
+      className="concept-card"
       data-testid="concept-card"
       role="tooltip"
       aria-label={pointed.node.label}
@@ -110,7 +110,7 @@ export function ConceptCard() {
         if (!candidate) close();
       }}
     >
-      <ConceptCardBody n={pointed.node} />
+      <ConceptPanel n={pointed.node} readOnly />
     </div>
   );
 }

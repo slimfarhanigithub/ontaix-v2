@@ -44,23 +44,31 @@ describe('Export of an ontology', () => {
     act(() => openExport());
     const dlg = dialogs.container.querySelector('.dlg') as HTMLElement;
     expect(dlg.querySelector('.dh b')?.textContent).toBe('Export ontology');
-    expect(dlg.querySelector('.dh span')?.textContent).toBe('the approved model as OWL, SKOS or a Word document');
+    expect(dlg.querySelector('.dh span')).toBeNull();
     const format = dlg.querySelector<HTMLSelectElement>('#exFormat') as HTMLSelectElement;
     expect(Array.from(format.options).map((o) => o.textContent)).toEqual(EXPORT_FORMATS.map(([, label]) => t(label)));
     expect(format.value).toBe('owl');
     const scope = dlg.querySelector<HTMLSelectElement>('#exScope') as HTMLSelectElement;
     expect(Array.from(scope.options).map((o) => o.textContent)).toEqual(EXPORT_SCOPES.map(([, label]) => t(label)));
     expect(dlg.querySelector('#exCompany')).toBeNull();
-    expect(Array.from(dlg.querySelectorAll('.df .btn')).map((b) => b.textContent)).toEqual(['Export']);
+    expect(Array.from(dlg.querySelectorAll('.df .btn')).map((b) => b.textContent)).toEqual(['Cancel', 'Export']);
 
+    // The scope is the open ontology: its domain products, and no choice of another ontology.
     fireEvent.change(scope, { target: { value: 'domain' } });
-    const company = dlg.querySelector<HTMLSelectElement>('#exCompany') as HTMLSelectElement;
-    expect(company.value).toBe('company-home');
+    expect(dlg.querySelector('#exCompany')).toBeNull();
+    expect(dlg.querySelector('label[for="exDomain"]')?.textContent).toBe('Domain product');
     const domain = dlg.querySelector<HTMLSelectElement>('#exDomain') as HTMLSelectElement;
     expect(Array.from(domain.options).map((o) => o.value)).toEqual(['dp-production']);
     expect(exportRequest(dlg)).toEqual({ scope: 'domain', domainProductId: 'dp-production', format: 'owl' });
+  });
 
-    fireEvent.change(company, { target: { value: 'company-other' } });
+  it('exports nothing for a domain product when the open ontology has none with a concept', () => {
+    const { other } = model();
+    store.s.activeCompany = other;
+    const dialogs = render(<Dialog />);
+    act(() => openExport());
+    const dlg = dialogs.container.querySelector('.dlg') as HTMLElement;
+    fireEvent.change(dlg.querySelector('#exScope') as HTMLElement, { target: { value: 'domain' } });
     expect(dlg.querySelectorAll('#exDomain option')).toHaveLength(0);
     expect(exportRequest(dlg)).toBeNull();
   });
@@ -79,7 +87,7 @@ describe('Export of an ontology', () => {
     fireEvent.change(dlg.querySelector('#exFormat') as HTMLElement, { target: { value: 'turtle' } });
     fireEvent.change(dlg.querySelector('#exScope') as HTMLElement, { target: { value: 'company' } });
     act(() => {
-      fireEvent.click(dlg.querySelector('.df .btn') as HTMLElement);
+      fireEvent.click(dlg.querySelector('.df .btn.primary') as HTMLElement);
     });
     await settle();
 
@@ -98,7 +106,7 @@ describe('Export of an ontology', () => {
     const dialogs = render(<Dialog />);
     act(() => openExport());
     act(() => {
-      fireEvent.click(dialogs.container.querySelector('.df .btn') as HTMLElement);
+      fireEvent.click(dialogs.container.querySelector('.df .btn.primary') as HTMLElement);
     });
     await settle();
 

@@ -1,9 +1,9 @@
 /**
- * New ontology (B-09), a full page: where it goes, its name and description, and how it starts,
- * empty or from an ontology file. An empty start opens its Model; a file start creates the
- * ontology empty, opens its Model and imports the file there, so its proposals arrive in Changes.
- * What the person typed stays if they leave and come back, per workspace, in this browser; a
- * chosen file does not. A resend after a lost answer carries the same idempotency key, so it
+ * New ontology (B-09), a full page: where it goes, its name and description, its first domain
+ * product, and how it starts, empty or from an ontology file. An empty start opens its Model; a
+ * file start creates the ontology empty, opens its Model and imports the file there, so its
+ * proposals arrive in Changes. What the person typed stays if they leave and come back, per
+ * workspace, in this browser; a chosen file does not. A resend after a lost answer carries the same idempotency key, so it
  * creates one ontology.
  */
 import { useRef, useState, type FormEvent } from 'react';
@@ -23,9 +23,15 @@ import { itemPath, workspacePath } from './paths';
 
 type Start = 'empty' | 'file';
 
+/** The longest name of a domain product, as the API takes it. */
+const FIRST_DOMAIN_MAX = 60;
+/** The field of the request a refusal of the first domain product names. */
+const FIRST_DOMAIN_FIELD = 'firstDomainProduct.name';
+
 interface Draft {
   name: string;
   description: string;
+  firstDomainProduct: string;
   start: Start;
 }
 
@@ -34,9 +40,9 @@ const DRAFT_KEY = 'ontaix.newOntology.';
 function storedDraft(workspaceId: string): Draft {
   try {
     const v = JSON.parse(localStorage.getItem(DRAFT_KEY + workspaceId) || 'null') as Partial<Draft> | null;
-    return { name: v?.name ?? '', description: v?.description ?? '', start: v?.start === 'file' ? 'file' : 'empty' };
+    return { name: v?.name ?? '', description: v?.description ?? '', firstDomainProduct: v?.firstDomainProduct ?? '', start: v?.start === 'file' ? 'file' : 'empty' };
   } catch {
-    return { name: '', description: '', start: 'empty' };
+    return { name: '', description: '', firstDomainProduct: '', start: 'empty' };
   }
 }
 
@@ -57,7 +63,7 @@ export function NewOntologyPage() {
   const workspaces = useWorkspaces();
   const [draft, setDraft] = useState<Draft>(() => storedDraft(workspaceId));
   const [file, setFile] = useState<File | null>(null);
-  const [errors, setErrors] = useState<{ name?: string; file?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; firstDomainProduct?: string; file?: string }>({});
   const [refusal, setRefusal] = useState<string | null>(null);
   const idempotencyKey = useRef(newKey());
   const workspace = workspaces.status === 'ready' ? workspaces.value.find((w) => w.id === workspaceId) : undefined;
@@ -73,15 +79,21 @@ export function NewOntologyPage() {
 
   const create = async () => {
     const name = draft.name.trim();
-    const found = { name: name ? undefined : t('workspaces.newOntology.nameMissing'), file: draft.start === 'file' && !file ? t('workspaces.newOntology.fileMissing') : undefined };
+    const firstDomainProduct = draft.firstDomainProduct.trim();
+    const found = {
+      name: name ? undefined : t('workspaces.newOntology.nameMissing'),
+      firstDomainProduct: firstDomainProduct ? undefined : t('workspaces.newOntology.firstDomainProductMissing'),
+      file: draft.start === 'file' && !file ? t('workspaces.newOntology.fileMissing') : undefined,
+    };
     setErrors(found);
     setRefusal(null);
-    if (found.name || found.file) {
-      document.getElementById(found.name ? 'noName' : 'noFile')?.focus();
+    const first = found.name ? 'noName' : found.firstDomainProduct ? 'noFirstDomain' : found.file ? 'noFile' : null;
+    if (first) {
+      document.getElementById(first)?.focus();
       return;
     }
     try {
-      const created = await api.createOntology(workspaceId, { name, description: draft.description.trim(), start: { kind: 'empty' } }, idempotencyKey.current);
+      const created = await api.createOntology(workspaceId, { name, description: draft.description.trim(), firstDomainProduct: { name: firstDomainProduct }, start: { kind: 'empty' } }, idempotencyKey.current);
       const id = created.ontology.item.id;
       keepDraft(workspaceId, null);
       invalidate('workspaces');
@@ -92,7 +104,10 @@ export function NewOntologyPage() {
       void navigate(itemPath(workspaceId, id, 'model'));
       if (draft.start === 'file' && file) void importFile(file);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 409 && err.problem.code === 'duplicate_label') {
+      if (err instanceof ApiError && err.status === 409 && err.problem.code === 'duplicate_label' && err.problem.errors?.some((e) => e.field === FIRST_DOMAIN_FIELD)) {
+        setErrors({ firstDomainProduct: t('workspaces.newOntology.firstDomainProductTaken', { name: firstDomainProduct }) });
+        document.getElementById('noFirstDomain')?.focus();
+      } else if (err instanceof ApiError && err.status === 409 && err.problem.code === 'duplicate_label') {
         setErrors({ name: t('workspaces.newOntology.nameTaken', { name, workspace: workspaceName }) });
         document.getElementById('noName')?.focus();
       } else setRefusal(err instanceof ApiError ? err.problem.detail || err.problem.title : (err as Error).message);
@@ -135,6 +150,27 @@ export function NewOntologyPage() {
         <div className="field">
           <label htmlFor="noDescription">{t('common.field.description')}</label>
           <textarea id="noDescription" rows={3} value={draft.description} onChange={(e) => change({ description: e.target.value })} />
+        </div>
+        <div className="field">
+          <label htmlFor="noFirstDomain">
+            {t('workspaces.newOntology.firstDomainProduct')} <span className="req">{t('common.form.required')}</span>
+          </label>
+          <input
+            id="noFirstDomain"
+            maxLength={FIRST_DOMAIN_MAX}
+            value={draft.firstDomainProduct}
+            aria-invalid={errors.firstDomainProduct ? 'true' : undefined}
+            aria-describedby={errors.firstDomainProduct ? 'noFirstDomainHelp noFirstDomainError' : 'noFirstDomainHelp'}
+            onChange={(e) => change({ firstDomainProduct: e.target.value })}
+          />
+          <span className="field-help" id="noFirstDomainHelp">
+            {t('workspaces.newOntology.firstDomainProductHelp')}
+          </span>
+          {errors.firstDomainProduct ? (
+            <span className="field-error" id="noFirstDomainError">
+              {errors.firstDomainProduct}
+            </span>
+          ) : null}
         </div>
         <fieldset className="field">
           <legend>{t('workspaces.newOntology.startFrom')}</legend>

@@ -60,7 +60,7 @@ export function hitDomainAt(s: SceneState, wx: number, wy: number): Domain | nul
   let best: Domain | null = null,
     bd = 1e9;
   for (const d of s.DOMAINS) {
-    if (d.hidden) continue;
+    if (d.hidden || d.company.hidden) continue;
     const members = s.nodes.filter((n) => n.domain === d && !n.dying);
     if (!members.length) continue;
     const pts = hull(members.map((n) => [n.x, n.y] as Pt));

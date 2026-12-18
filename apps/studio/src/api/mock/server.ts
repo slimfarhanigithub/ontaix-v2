@@ -237,11 +237,16 @@ const MOCK_ME: T.Me = {
   areas: ['workspaces', 'catalog', 'monitor', 'governance', 'admin_portal'],
 };
 
+/** The longest name of a domain. */
+const MAX_DOMAIN_NAME = 60;
+
 class Refusal extends Error {
   constructor(
     public status: number,
     public code: string,
     public detail: string,
+    /** The field of the request the refusal is about, when there is one. */
+    public field: string | null = null,
   ) {
     super(detail);
   }
@@ -2816,7 +2821,14 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
 
   const json = (status: number, body: unknown): MockResponse => ({ status, body });
   const problem = (r: Refusal): MockResponse =>
-    json(r.status, { type: 'about:blank', title: r.code, status: r.status, detail: r.detail, code: r.code } satisfies T.Problem);
+    json(r.status, {
+      type: 'about:blank',
+      title: r.code,
+      status: r.status,
+      detail: r.detail,
+      code: r.code,
+      ...(r.field ? { errors: [{ field: r.field, message: r.detail }] } : {}),
+    } satisfies T.Problem);
 
   function proposeChange(draft: T.ChangeDraft): MockResponse {
     const p = pChange(draft);
@@ -2885,8 +2897,27 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       const name = create?.name?.trim() || '';
       if (companies.some((c) => c.name.toLowerCase() === name.toLowerCase()))
         throw new Refusal(409, 'duplicate_label', `an ontology named ${name} already exists`);
+      // The first domain product is also a new domain of the organization: 1 to 60 characters, a name no domain holds.
+      const domainName = create?.firstDomainProduct?.name ?? '';
+      if (domainName.length < 1 || domainName.length > MAX_DOMAIN_NAME || domainName !== domainName.trim())
+        throw new Refusal(422, 'validation_failed', `a domain name has 1 to ${MAX_DOMAIN_NAME} characters`, 'firstDomainProduct.name');
+      if (domains.some((d) => d.name.toLowerCase() === domainName.toLowerCase()))
+        throw new Refusal(409, 'duplicate_label', `a domain called ${domainName} already exists`, 'firstDomainProduct.name');
+      if (domains.length >= MAX_DOMAINS) throw new Refusal(409, 'domain_limit', `a tenant holds at most ${MAX_DOMAINS} domains`);
       const made = createCompany({ name, sub: (create?.description || '').trim(), start: 'one_cell' });
       const c = companyOf(made.company.id) as MCompany;
+      const domain: MTenantDomain = {
+        key: keyFromName(domainName),
+        name: domainName,
+        owner: '',
+        defaultColor: DOMAIN_TEMPLATES[domains.length % DOMAIN_TEMPLATES.length].color,
+        template: false,
+        position: Math.max(-1, ...domains.map((d) => d.position)) + 1,
+        revision: 0,
+      };
+      domains.push(domain);
+      c.domains.push({ id: uuid(), companyId: c.id, key: domain.key, revision: 0, hidden: false });
+      emit('domain.changed', { domain: toTenantDomain(domain), created: true });
       return json(201, { ontology: ontology(c), discoveryRunId: null } satisfies T.OntologyCreated);
     }
     return null;

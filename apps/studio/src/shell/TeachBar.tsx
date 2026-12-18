@@ -1,5 +1,5 @@
 /**
- * The teach bar: company selector, sentence input, microphone and Teach. Markup from
+ * The proposal bar of the Model: sentence input, microphone and Propose. Markup from
  * reference/ontaix-studio-reference.html lines 202-208 without the Next button; behaviours from
  * lines 610-611, 885-886 and 1091-1095 (voice). Typed sentences are taught as `text`. The
  * microphone listens until the speaker stops (a pause, or a second press) and queues each sentence
@@ -8,9 +8,10 @@
  * pressed again, or after a pause, it stops at once and the words never finished join the queue as
  * the last sentence, which drains.
  *
- * The bar is one line: the caption as a disclosure button, the company selector, the input, the
- * Processing status, the microphone and Teach. Opened, it grows upward with the last captions and
- * the whole current sentence in a text area of up to five lines; Escape closes it and gives focus
+ * The bar is one line: the caption as a disclosure button, the input with the hint of the Model,
+ * the Processing status, the microphone and Propose; it belongs to the ontology open in the Model.
+ * Opened, it grows upward with the last captions and the whole current sentence in a text area of
+ * up to five lines; Escape closes it and gives focus
  * back to the disclosure button. Whether it is open is remembered per browser. A typed sentence
  * stays in the input until its parse answers: it clears once taught, and when the model did not
  * understand it or the API refused it, it is put back, selected, to be fixed.
@@ -68,8 +69,7 @@ const SR: SpeechRecognitionCtor | undefined =
 export function TeachBar() {
   const st = useStore();
   const t = useT();
-  const { say, sayPlaceholder, settings, listening } = st.ui;
-  const companies = st.s.companies;
+  const { say, settings, listening } = st.ui;
   const recording = useRef<Recording | null>(null);
   /** Ends the current recording and queues its unfinished words; null while nothing records. */
   const live = useRef<Live | null>(null);
@@ -135,7 +135,7 @@ export function TeachBar() {
     };
   }, []);
 
-  const noVoiceTitle = t('teach.bar.noVoice');
+  const noVoiceTitle = t('editor.bar.noVoice');
   useEffect(() => {
     const el = mic.current;
     if (el && !SR) {
@@ -313,7 +313,7 @@ export function TeachBar() {
       silence.current = setTimeout(() => rec.end(), SILENCE_MS);
     };
     r.onerror = () => {
-      setErrorPlaceholder(t('teach.bar.micFailed'));
+      setErrorPlaceholder(t('editor.bar.micFailed'));
     };
     r.onend = () => {
       ended = true;
@@ -353,13 +353,14 @@ export function TeachBar() {
   };
 
   const liveTeaching = !settings || settings.liveTeaching;
-  const placeholder = !liveTeaching ? t('teach.bar.disabled') : errorPlaceholder || sayPlaceholder;
+  const placeholder = !liveTeaching ? t('editor.bar.disabled') : errorPlaceholder || t('model.bar.hint');
 
   const fieldProps = {
     id: 'say',
     ref: field,
     placeholder,
-    'aria-label': t('teach.bar.field'),
+    'aria-label': t('model.bar.hint'),
+    'data-testid': 'proposal-bar-input',
     value: say,
     disabled: !liveTeaching,
     onChange: (e: { target: { value: string } }) => st.setSay(e.target.value),
@@ -369,6 +370,7 @@ export function TeachBar() {
     <form
       className={`bar${expanded ? ' open' : ''}`}
       id="bar-form"
+      data-testid="proposal-bar"
       autoComplete="off"
       ref={form}
       onKeyDown={onKeyDown}
@@ -379,20 +381,6 @@ export function TeachBar() {
     >
       <Caption expanded={expanded} onToggle={toggle} heard={heard} buttonRef={more} />
       <span className="sep" aria-hidden="true"></span>
-      <select
-        id="companySel"
-        aria-label={t('teach.bar.company')}
-        title={t('teach.bar.companyTitle')}
-        style={{ display: companies.length > 1 ? undefined : 'none' }}
-        value={st.s.activeCompany?.key ?? ''}
-        onChange={(e) => st.selectCompany(e.target.value)}
-      >
-        {companies.map((c) => (
-          <option key={c.key} value={c.key}>
-            {c.name}
-          </option>
-        ))}
-      </select>
       {expanded ? (
         <textarea
           {...fieldProps}
@@ -412,9 +400,10 @@ export function TeachBar() {
         type="button"
         className={`mic${listening ? ' on' : ''}`}
         id="mic"
-        aria-label={t('teach.bar.speak')}
+        aria-label={t('editor.bar.speak')}
+        data-testid="proposal-bar-mic"
         aria-pressed={listening}
-        title={listening ? t('teach.bar.micListening') : t('teach.bar.micIdle')}
+        title={listening ? t('editor.bar.stopTitle') : t('editor.bar.speakTitle')}
         ref={mic}
         style={{ display: settings && !settings.voice ? 'none' : undefined }}
         onClick={speak}
@@ -430,8 +419,8 @@ export function TeachBar() {
           </svg>
         )}
       </button>
-      <button type="submit" id="teach">
-        {t('teach.bar.teach')}
+      <button type="submit" id="teach" data-testid="proposal-bar-submit">
+        {t('editor.bar.propose')}
       </button>
       <TeachLog expanded={expanded} />
     </form>

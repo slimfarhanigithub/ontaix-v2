@@ -93,10 +93,6 @@ export function drawCompanies(s: SceneState, v: View, _t: number): void {
   }
   if (any) compositeLayer(v, TH.hullA, false);
   for (const [c, members, minY, cx] of heads) {
-    const concepts = members.filter((n) => n.kind === 'concept').length,
-      bound = members.filter((n) => n.bound).length,
-      doms = c.domains.filter((d) => members.some((n) => n.domain === d)).length,
-      src = s.nodes.filter((n) => n.kind === 'source' && n.company === c && !n.pending && !n.dying).length;
     // The title and its subtitle grow together when the camera zooms out, and the gap between them with them.
     const k = 1 / Math.max(s.cam.s, 0.5);
     ctx.textAlign = 'center';
@@ -106,7 +102,7 @@ export function drawCompanies(s: SceneState, v: View, _t: number): void {
     ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
     ctx.font = `300 ${Math.round(11 * k)}px ${FONT_SANS}`;
     ctx.fillText(
-      `${c.sub ? c.sub + ' · ' : ''}${t('canvas.company.sub', { domains: doms, concepts })}${src ? t('canvas.company.sources', { n: src }) : ''}${s.COVERAGE ? t('canvas.company.bound', { pct: concepts ? Math.round((bound / concepts) * 100) : 0 }) : ''}`,
+      companySubtitle(s, c, members),
       cx,
       minY - pad - 8,
     );
@@ -120,7 +116,7 @@ export function drawDomains(s: SceneState, v: View, _t: number): void {
   const headers: [Domain, Node[], number, number][] = [];
   let any = false;
   for (const d of s.DOMAINS) {
-    if (d.hidden) continue;
+    if (d.hidden || d.company.hidden) continue;
     const members = s.nodes.filter((n) => n.domain === d && !n.dying);
     if (!members.length) continue;
     any = true;
@@ -147,4 +143,16 @@ export function drawDomains(s: SceneState, v: View, _t: number): void {
       minY - pad - 3,
     );
   }
+}
+
+/**
+ * The line under the name of an ontology: the counts of its domain products and concepts drawn,
+ * and with Data coverage the share of concepts with data. Data sources are not on the canvas.
+ */
+export function companySubtitle(s: SceneState, c: Company, members: Node[]): string {
+  const concepts = members.filter((n) => n.kind === 'concept').length;
+  const bound = members.filter((n) => n.bound).length;
+  const domains = c.domains.filter((d) => members.some((n) => n.domain === d)).length;
+  const coverage = s.COVERAGE ? t('canvas.company.bound', { pct: concepts ? Math.round((bound / concepts) * 100) : 0 }) : '';
+  return t('canvas.company.sub', { domains, concepts }) + coverage;
 }

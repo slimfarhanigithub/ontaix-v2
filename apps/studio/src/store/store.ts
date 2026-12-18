@@ -132,7 +132,6 @@ export interface UiState {
   /** The last captions and refusals, oldest first, at most HISTORY_SIZE; identical neighbours merge. */
   history: CaptionEntry[];
   say: string;
-  sayPlaceholder: string;
   panelOff: boolean;
   /** Under 900 px the changes panel is a full-screen sheet over the canvas, closed until asked for (`body.panel-sheet`). */
   panelSheet: boolean;
@@ -154,6 +153,8 @@ export interface UiState {
   lastImport: LastImport | null;
   /** Teach bar parses in flight: typed sentences, queued spoken sentences and document imports. */
   processing: number;
+  /** The last sentence the bar sent reached no language model: it timed out or its provider failed. */
+  languageModelDown: boolean;
   /** The cell whose Expand suggestions are loading. */
   expanding: Node | null;
   listening: boolean;
@@ -205,7 +206,6 @@ class StudioStore {
       caption: { kicker: '', text: '', seq: 0 },
       history: [],
       say: '',
-      sayPlaceholder: '',
       panelOff: false,
       panelSheet: false,
       legendOff: false,
@@ -224,6 +224,7 @@ class StudioStore {
       importing: false,
       lastImport: null,
       processing: 0,
+      languageModelDown: false,
       expanding: null,
       listening: false,
       skipAnimation: readSkipAnimation(),
@@ -928,10 +929,8 @@ class StudioStore {
     }, 3000);
   }
 
-  /** Company selector and teach placeholder follow the active company, whatever the number of companies. */
+  /** Redraws what follows the active company once the companies change. */
   renderCompanies(): void {
-    const s = this.s;
-    this.ui.sayPlaceholder = s.activeCompany ? t('teach.bar.placeholder', { company: s.activeCompany.name }) : '';
     this.bump();
   }
 

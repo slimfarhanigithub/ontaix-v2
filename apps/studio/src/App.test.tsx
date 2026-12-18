@@ -42,7 +42,7 @@ function relate(): void {
 async function openModel(): Promise<void> {
   const link = await screen.findByRole('link', { name: 'Northwind Industries' });
   fireEvent.click(link);
-  await screen.findByPlaceholderText('Teach Northwind Industries…');
+  await screen.findByPlaceholderText('Describe a change to this model');
 }
 
 describe('Workspaces, the Model and the pages of the areas', () => {
@@ -79,7 +79,7 @@ describe('Workspaces, the Model and the pages of the areas', () => {
     await flush();
     expect(document.querySelector('[data-page="G-01"]')).not.toBeNull();
     await go(model);
-    await screen.findByPlaceholderText('Teach Northwind Industries…');
+    await screen.findByPlaceholderText('Describe a change to this model');
     expect(document.getElementById('teachMore')?.textContent).toContain('Understood 1 statement');
     expect(store.ui.caption.text).toBe('Pump is a product.');
   });

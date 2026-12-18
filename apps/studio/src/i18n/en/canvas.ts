@@ -6,7 +6,6 @@ export const canvas = {
   'canvas.source.concepts': ' · {n, plural, one {# concept} other {# concepts}}',
   'canvas.source.awaitingApproval': ' · awaiting approval',
   'canvas.company.sub': '{domains, plural, one {# domain product} other {# domain products}} · {concepts, plural, one {# concept} other {# concepts}}',
-  'canvas.company.sources': ' · {n, plural, one {# source} other {# sources}}',
   'canvas.company.bound': ' · {pct}% with data',
   'canvas.domain.sub': '{owner} · version {version} · {n, plural, one {# concept} other {# concepts}}',
   'canvas.domain.pending': ' · {n} awaiting approval',

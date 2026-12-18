@@ -18,6 +18,13 @@ async function ontologyNames(page: Page): Promise<string[]> {
   return scene.companies.map((c) => c.name).sort();
 }
 
+/** The names of the ontologies the Studio loaded for the Model. */
+async function studioOntologies(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    (window as unknown as { __ontaix: { store: { s: { companies: { name: string }[] } } } }).__ontaix.store.s.companies.map((c) => c.name).sort(),
+  );
+}
+
 // proves: US-007/C1
 test('a member signs in and sees only their own organization', async ({ browser }) => {
   const admin = await superAdminPage(browser);
@@ -41,8 +48,8 @@ test('a member signs in and sees only their own organization', async ({ browser 
   const names = await ontologyNames(firstPage);
   expect(names).toEqual([...FIRST].sort());
   expect(names).not.toContain(OTHER);
-  await expect(firstPage.locator('#companySel option')).not.toContainText([OTHER]);
-  await expect(firstPage.locator('#companySel option', { hasText: 'Billing' })).toHaveCount(1);
+  // The ontologies the Studio holds for the Model are those of the first organization only.
+  expect(await studioOntologies(firstPage)).toEqual([...FIRST].sort());
   const otherWorkspace = await call<{ items: unknown[] }>(
     firstPage,
     'GET',

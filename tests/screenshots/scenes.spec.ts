@@ -18,6 +18,8 @@ import { test, type Page } from '../../apps/studio/test-support/playwright';
 import {
   addCompany,
   advance,
+  animationsOff,
+  showOntology,
   approveAll,
   expectScene,
   fontsReady,
@@ -78,8 +80,9 @@ const scenes: SceneScript[] = [
     name: 'B-10-several-ontologies',
     play: async (page) => {
       await settle(page, 500);
-      await page.keyboard.press('s');
+      await animationsOff(page);
       await addCompany(page, AURORA, AURORA_SUB);
+      await showOntology(page, HOME);
       await advance(page, 5000);
     },
   },
@@ -93,6 +96,7 @@ const scenes: SceneScript[] = [
       await approveAll(page);
       await advance(page, 2000);
       await addCompany(page, AURORA, AURORA_SUB);
+      await showOntology(page, HOME);
       await advance(page, 1500);
       await teachSecondModel(page);
       await advance(page, 1000);

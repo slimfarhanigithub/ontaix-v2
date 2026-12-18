@@ -236,10 +236,13 @@ export async function importText(page: Page, name: string, text: string, ms = 20
   if (spent < ms) await advance(page, ms - spent);
 }
 
+/** The first domain product a new ontology is created with. */
+export const FIRST_DOMAIN_PRODUCT = 'Valves';
+
 /**
  * Creates an ontology the way a person does: the workspace in the breadcrumb, New, Ontology, its
- * name and description, an empty start, Create ontology. Its Model opens and it becomes the
- * ontology being taught.
+ * name, description and first domain product, an empty start, Create ontology. Its Model opens and
+ * it becomes the ontology the bar proposes to.
  */
 export async function addCompany(page: Page, name: string, sub: string): Promise<void> {
   await page.click('[data-page="B-10"] .ph-crumbs a');
@@ -249,9 +252,17 @@ export async function addCompany(page: Page, name: string, sub: string): Promise
   await pageSettled(page, 'B-09');
   await page.fill('#noName', name);
   await page.fill('#noDescription', sub);
+  await page.fill('#noFirstDomain', FIRST_DOMAIN_PRODUCT);
   await page.click('button:text-is("Create ontology")');
-  await page.waitForFunction((n) => document.querySelector('[data-page="B-10"][data-state="ready"]') && document.querySelector('#say')?.getAttribute('placeholder')?.includes(n), name);
+  await page.waitForFunction((n) => document.querySelector('[data-page="B-10"][data-state="ready"] .ph-crumbs')?.textContent?.includes(n), name);
   await blur(page);
+}
+
+/** Draws another ontology beside the open one: its check in the Ontologies menu of the toolbar. */
+export async function showOntology(page: Page, name: string): Promise<void> {
+  await page.click('[data-testid="toolbar-ontologies"]');
+  await page.click(`[data-testid="toolbar-ontologies-popover"] [role="menuitemcheckbox"]:has-text("${name}")`);
+  await page.keyboard.press('Escape');
 }
 
 /**
@@ -318,11 +329,41 @@ export async function teachSecondModel(page: Page): Promise<void> {
   }
 }
 
+/**
+ * Turns the organization's Animations off the way an administrator does, in Admin portal ›
+ * Organization, then comes back to the page the scene was on. The key S of v1 does nothing on the
+ * Model; the showcase build, the v1 Studio alone, still takes it.
+ */
+export async function animationsOff(page: Page): Promise<void> {
+  const back = await page.evaluate(() => location.pathname);
+  const model = (await page.locator('[data-page="B-10"]').count()) > 0;
+  if (!model) {
+    await page.keyboard.press('s');
+    return;
+  }
+  await page.evaluate(() => {
+    history.pushState(null, '', '/admin/organization');
+    dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await pageSettled(page, 'G-19');
+  const animations = page.locator('button[role="switch"][data-set="animations"]');
+  if ((await animations.getAttribute('aria-checked')) === 'true') {
+    await animations.click();
+    await page.click('[data-act="saveChanges"]');
+    await page.waitForFunction(() => (window as unknown as { __ontaix: { store: { s: { SKIP: boolean } } } }).__ontaix.store.s.SKIP);
+  }
+  await page.evaluate((to) => {
+    history.pushState(null, '', to);
+    dispatchEvent(new PopStateEvent('popstate'));
+  }, back);
+  await pageSettled(page, 'B-10');
+}
+
 /** Fonts, animations off, then the first model taught sentence by sentence. */
 export async function teachFirstModel(page: Page): Promise<void> {
   await fontsReady(page);
   await advance(page, 500);
-  await page.keyboard.press('s');
+  await animationsOff(page);
   for (const sentence of FIRST_MODEL) {
     await teachText(page, sentence);
     await advance(page, 400);

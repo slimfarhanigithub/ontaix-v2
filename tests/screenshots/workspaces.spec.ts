@@ -12,7 +12,7 @@
  *
  * `--update-snapshots` writes the baselines of the running platform.
  */
-import { test, type Page } from '../../apps/studio/test-support/playwright';
+import { expect, test, type Page } from '../../apps/studio/test-support/playwright';
 import {
   advance,
   answerInPage,
@@ -21,6 +21,7 @@ import {
   CONTRACT_VIEWPORTS,
   HOME,
   expectScene,
+  FIRST_DOMAIN_PRODUCT,
   fontsReady,
   openAt,
   openChanges,
@@ -106,6 +107,7 @@ const scenes: SceneScript[] = [
       await newOntology(page);
       await page.fill('#noName', SECOND);
       await page.fill('#noDescription', SECOND_DESCRIPTION);
+      await page.fill('#noFirstDomain', FIRST_DOMAIN_PRODUCT);
       await page.click('button:text-is("Create ontology")');
       await pageSettled(page, 'B-10');
       await backToWorkspace(page);
@@ -142,6 +144,7 @@ const scenes: SceneScript[] = [
       await newOntology(page);
       await page.fill('#noName', SECOND);
       await page.fill('#noDescription', SECOND_DESCRIPTION);
+      await page.fill('#noFirstDomain', FIRST_DOMAIN_PRODUCT);
     },
   },
   {
@@ -150,6 +153,7 @@ const scenes: SceneScript[] = [
       await fontsReady(page);
       await newOntology(page);
       await page.fill('#noName', SECOND);
+      await page.fill('#noFirstDomain', FIRST_DOMAIN_PRODUCT);
       await page.check('input[name="noStart"][value="file"]');
       await page.setInputFiles('#noFile', { name: 'valves.ttl', mimeType: 'text/turtle', buffer: Buffer.from(TURTLE, 'utf-8') });
     },
@@ -193,6 +197,7 @@ const modelScenes: SceneScript[] = [
       await seeded(page);
       await clickCell(page, 'Sales order');
       await page.click('#drMore');
+      await page.waitForSelector('#drMoreMenu [role^="menuitem"]');
       await advance(page, 300);
     },
   },
@@ -261,7 +266,65 @@ const modelScenes: SceneScript[] = [
     },
     play: (page) => fontsReady(page),
   },
+  {
+    name: 'B-10-delete-impact',
+    play: async (page) => {
+      await seeded(page);
+      await clickCell(page, 'Product');
+      await page.click('#drMore');
+      await page.click('#drMoreMenu #drDelete');
+      await page.waitForSelector('[data-testid="concept-delete-impact"] .props');
+      await advance(page, 300);
+    },
+  },
+  {
+    name: 'B-10-language-model-unavailable',
+    play: async (page) => {
+      await fontsReady(page);
+      await advance(page, 500);
+      await languageModelDown(page);
+      await page.fill('#say', 'A customer places sales orders.');
+      await page.press('#say', 'Enter');
+      await page.waitForSelector('[data-testid="model-unavailable"]');
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await advance(page, 1500);
+    },
+  },
 ];
+
+/**
+ * The language model does not answer: the parse of a sentence answers as the API does when its
+ * provider fails, nothing drafted and the outcome `provider_error`. The in-browser API has no
+ * language model to fail, so the answer is given in the page, for the plain and the streamed parse.
+ */
+async function languageModelDown(page: Page) {
+  await page.evaluate(() => {
+    const result = {
+      outcome: 'not_understood',
+      domainKey: null,
+      intents: [],
+      drafts: [],
+      caption: 'The language model did not answer.',
+      origin: 'text',
+      originDetail: null,
+      extractor: 'rules+llm',
+      degraded: true,
+      llmOutcome: 'provider_error',
+      draftNotes: [],
+      unresolved: [],
+      segments: [],
+    };
+    const previous = window.fetch.bind(window);
+    window.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const path = new URL(url, location.origin).pathname;
+      if (/\/teach\/parse\/stream$/.test(path))
+        return Promise.resolve(new Response(JSON.stringify({ type: 'result', result }) + '\n', { status: 200, headers: { 'content-type': 'application/x-ndjson' } }));
+      if (/\/teach\/parse$/.test(path)) return Promise.resolve(new Response(JSON.stringify(result), { status: 200, headers: { 'content-type': 'application/json' } }));
+      return previous(input, init);
+    };
+  });
+}
 
 /** Optional filters for a partial run: scene name fragments (comma-separated), one viewport. */
 const only = process.env.ONTAIX_SCENE?.split(',');
@@ -289,3 +352,54 @@ for (const vp of CONTRACT_VIEWPORTS) {
     }
   }
 }
+
+/** What the baselines cannot say in numbers: the proposal bar's width and the Import page on a phone. */
+test.describe('the layout of the Model and of Import', () => {
+  test('the proposal bar is up to 600 px wide at 1440 px, its field readable', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: CONTRACT_VIEWPORTS.find((v) => v.width === 1440) });
+    const page = await ctx.newPage();
+    try {
+      await openStudio(page);
+      const bar = (await page.getByTestId('proposal-bar').boundingBox()) as { width: number };
+      expect(bar.width).toBeGreaterThan(560);
+      expect(bar.width).toBeLessThanOrEqual(600);
+      const field = (await page.getByTestId('proposal-bar-input').boundingBox()) as { width: number };
+      expect(field.width).toBeGreaterThan(280);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('the inspector sheet at 1024 px lies over the toolbar: Approve all takes the click at its centre', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: CONTRACT_VIEWPORTS.find((v) => v.width === 1024) });
+    const page = await ctx.newPage();
+    try {
+      await openStudio(page);
+      await openChanges(page);
+      const top = await page.evaluate(() => {
+        const r = (document.getElementById('approveAll') as HTMLElement).getBoundingClientRect();
+        return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('#approveAll') !== null;
+      });
+      expect(top).toBe(true);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('the drop zone, Choose file and Import fit a 360 px screen', async ({ browser }) => {
+    const vp = CONTRACT_VIEWPORTS.find((v) => v.width === 360) as { width: number; height: number };
+    const ctx = await browser.newContext({ viewport: vp });
+    const page = await ctx.newPage();
+    try {
+      await openStudio(page);
+      await importPage(page, { name: 'sales-notes.txt', mimeType: 'text/plain', buffer: Buffer.from(NOTES, 'utf-8') });
+      for (const target of [page.locator('.drop-zone'), page.locator('.drop-zone button'), page.locator('[data-page="B-08"] button:text-is("Import")')]) {
+        const box = (await target.boundingBox()) as { x: number; width: number };
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
+      }
+    } finally {
+      await ctx.close();
+    }
+  });
+});

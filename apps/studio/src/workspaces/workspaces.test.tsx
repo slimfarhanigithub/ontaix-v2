@@ -34,6 +34,12 @@ afterEach(() => {
 const HOME = 'Northwind Industries';
 const flush = () => act(() => new Promise((r) => setTimeout(r, 20)));
 const page = (id: string) => document.querySelector(`[data-page="${id}"]`) as HTMLElement;
+const HINT = 'Describe a change to this model';
+/** Waits for the Model of `name`: its bar and its breadcrumb. */
+const modelOf = async (name: string) => {
+  await screen.findByPlaceholderText(HINT);
+  await waitFor(() => expect(page('B-10').querySelector('.ph-crumbs')?.textContent).toContain(name));
+};
 const go = (path: string) =>
   act(() => {
     history.pushState(null, '', path);
@@ -51,7 +57,7 @@ async function workspace(): Promise<string> {
 async function model(): Promise<string> {
   await workspace();
   fireEvent.click(screen.getByRole('link', { name: HOME }));
-  await screen.findByPlaceholderText(`Teach ${HOME}…`);
+  await modelOf(HOME);
   return location.pathname;
 }
 
@@ -61,8 +67,9 @@ async function created(name: string): Promise<void> {
   fireEvent.click(within(screen.getByTestId('workspace-new-menu')).getByRole('menuitem', { name: 'Ontology' }));
   await waitFor(() => expect(page('B-09')).not.toBeNull());
   fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: name } });
+  fireEvent.change(screen.getByLabelText(/^First domain product/), { target: { value: `${name} products` } });
   fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
-  await screen.findByPlaceholderText(`Teach ${name}…`);
+  await modelOf(name);
   fireEvent.click(within(page('B-10').querySelector('.ph-crumbs') as HTMLElement).getAllByRole('link')[0]);
   await screen.findByRole('link', { name });
 }
@@ -98,6 +105,9 @@ describe('Workspaces (B-02)', () => {
     const inspector = screen.getByTestId('shell-inspector');
     expect(inspector.textContent).toContain('Workspace');
     expect(within(inspector).getByTestId('property-items').textContent).toBe('Items1');
+    // A workspace serves when it was created, and no date or author of change.
+    expect(within(inspector).getByTestId('property-created').textContent).toMatch(/^Created\d/);
+    expect(within(inspector).queryByTestId('property-modified')).toBeNull();
     fireEvent.click(screen.getByTestId('workspace-items').querySelector('tbody tr td:nth-child(2)') as HTMLElement);
     expect(within(inspector).getByTestId('property-type').textContent).toBe('TypeOntology');
     expect(within(inspector).getByTestId('property-domain-products').textContent).toBe('Domain products9');
@@ -121,6 +131,11 @@ describe('Workspaces (B-02)', () => {
     await waitFor(() => expect(within(impact).getByTestId('property-impact-concepts')).toBeInTheDocument());
     expect(impact.textContent).toContain('Delete Aurora Valves');
     expect(impact.textContent).toContain('Nothing uses Aurora Valves.');
+    // What leaves the model names properties, and who approves is a row of Approval, not a sentence.
+    expect(within(impact).getByTestId('property-impact-properties').textContent).toMatch(/^Properties\d+$/);
+    expect(impact.textContent).not.toContain('Attributes');
+    expect(within(impact).getByTestId('property-approval-owner').textContent).toBe('OwnerOwners of Aurora Valves');
+    expect(impact.textContent).not.toContain('Nothing changes until');
     expect(remove).not.toHaveBeenCalled();
     fireEvent.click(within(impact).getByRole('button', { name: 'Propose' }));
     await flush();
@@ -149,6 +164,9 @@ describe('Workspaces (B-02)', () => {
     render(<App />);
     await waitFor(() => expect(page('B-02')?.getAttribute('data-state')).toBe('no-permission'));
     expect(page('B-02').textContent).toContain('No access');
+    // What the page is, by its type and name, and who can grant it: the workspace's administrators.
+    expect(page('B-02').textContent).toContain('Workspace: Main organization');
+    expect(page('B-02').textContent).toContain('Administrators of Main organization can give you access.');
   });
 });
 
@@ -161,7 +179,7 @@ describe('New ontology (B-09)', () => {
     expect(create).toHaveBeenCalledTimes(1);
     const [workspaceId, body, key] = create.mock.calls[0];
     expect(location.pathname).toBe(`/workspaces/${workspaceId}`);
-    expect(body).toEqual({ name: 'Fabrikam Logistics', description: '', start: { kind: 'empty' } });
+    expect(body).toEqual({ name: 'Fabrikam Logistics', description: '', firstDomainProduct: { name: 'Fabrikam Logistics products' }, start: { kind: 'empty' } });
     expect(key).toMatch(/.{8,}/);
     expect(store.s.companies.map((c) => c.name)).toContain('Fabrikam Logistics');
   });
@@ -174,20 +192,37 @@ describe('New ontology (B-09)', () => {
     await flush();
     expect(create).not.toHaveBeenCalled();
     expect(screen.getByText('Enter a name.')).toBeInTheDocument();
+    expect(screen.getByText('Enter a name for the first domain product.')).toBeInTheDocument();
+    expect(screen.getByText('Every concept belongs to a domain product. More can be added in the Model.')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'Half typed' } });
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
+    await flush();
+    expect(create).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/^First domain product/)).toHaveFocus();
+    fireEvent.change(screen.getByLabelText(/^First domain product/), { target: { value: 'Valves' } });
     fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'valves' } });
     await go(path);
     await go(`${path}/new/ontology`);
     expect((await screen.findByLabelText(/^Name/) as HTMLInputElement).value).toBe('Half typed');
     expect((screen.getByLabelText('Description') as HTMLTextAreaElement).value).toBe('valves');
+    expect((screen.getByLabelText(/^First domain product/) as HTMLInputElement).value).toBe('Valves');
   });
 
   it('says a name is taken beside the field, and shows any other refusal at the top of the form', async () => {
     const path = await workspace();
     await go(`${path}/new/ontology`);
     fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: HOME } });
+    fireEvent.change(screen.getByLabelText(/^First domain product/), { target: { value: 'Sales' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
     await screen.findByText(`An ontology named ${HOME} exists in Main organization.`);
+    // A first domain product named as a domain of the organization is refused beside its field.
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'Northwind Three' } });
+    fireEvent.change(screen.getByLabelText(/^First domain product/), { target: { value: 'Sales' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
+    await screen.findByText('A domain product named Sales exists.');
+    expect(screen.getByLabelText(/^First domain product/)).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByText(/An ontology named Northwind Three/)).toBeNull();
     vi.spyOn(api, 'createOntology').mockRejectedValue(new ApiError(409, { title: 'Conflict', status: 409, code: 'company_creation_disabled', detail: 'adding companies is off in the settings' }));
     fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'Northwind Two' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
@@ -200,6 +235,7 @@ describe('New ontology (B-09)', () => {
     await go(`${path}/new/ontology`);
     const imported = vi.spyOn(importing, 'importFile').mockResolvedValue();
     fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: 'From a file' } });
+    fireEvent.change(screen.getByLabelText(/^First domain product/), { target: { value: 'Valve parts' } });
     fireEvent.click(screen.getByLabelText('Ontology file'));
     fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
     await flush();
@@ -207,7 +243,7 @@ describe('New ontology (B-09)', () => {
     const file = new File(['@prefix ex: <https://example.org/> .'], 'valves.ttl', { type: 'text/turtle' });
     fireEvent.change(screen.getByLabelText('File'), { target: { files: [file] } });
     fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
-    await screen.findByPlaceholderText('Teach From a file…');
+    await modelOf('From a file');
     expect(imported).toHaveBeenCalledWith(file);
     expect(store.s.activeCompany?.name).toBe('From a file');
   });
@@ -243,7 +279,7 @@ describe('the Model (B-10)', () => {
     const root = store.s.companies[0].root;
     act(() => store.openDrawer(root as NonNullable<typeof root>));
     expect(screen.getByTestId('inspector-tab-details').getAttribute('aria-selected')).toBe('true');
-    expect(inspector.querySelector('#drawer #drName')?.textContent).toContain(HOME);
+    expect(inspector.querySelector('[data-testid="concept-panel"] h2')?.textContent).toContain(HOME);
     expect(inspector.querySelector('#drMore')).not.toBeNull();
     expect(screen.getByTestId('editor-picture').querySelector('.drawer')).toBeNull();
   });
@@ -257,7 +293,7 @@ describe('the Model (B-10)', () => {
     const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined });
     act(() => store.openDrawer(pump));
     const inspector = screen.getByRole('complementary', { name: 'Inspector' });
-    expect(inspector.querySelector('#drawer #drName')?.textContent).toBe('Pump');
+    expect(inspector.querySelector('[data-testid="concept-panel"] h2')?.textContent).toBe('Pump');
     const main = screen.getByTestId('shell-main');
     expect(main.contains(inspector)).toBe(false);
     expect(main.nextElementSibling).toBe(inspector);
@@ -274,9 +310,10 @@ describe('the Model (B-10)', () => {
     const pump = addNode(s, { label: 'Valve', kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined, sid: 'c-valve' });
     act(() => store.openDrawer(pump));
     const inspector = screen.getByRole('complementary', { name: 'Inspector' });
-    const actions = inspector.querySelector('#drawer .actions') as HTMLElement;
-    expect([...actions.querySelectorAll('button')].map((b) => b.id)).toEqual(['drMore']);
-    fireEvent.click(actions.querySelector('#drMore') as HTMLElement);
+    const panel = inspector.querySelector('[data-testid="concept-panel"]') as HTMLElement;
+    const actions = [...panel.querySelectorAll('button')].filter((b) => !b.classList.contains('cp-head') && !b.classList.contains('cp-add'));
+    expect(actions.map((b) => b.id)).toEqual(['drMore']);
+    fireEvent.click(panel.querySelector('#drMore') as HTMLElement);
     expect([...document.querySelectorAll('#drMoreMenu [role^="menuitem"]')].map((b) => b.textContent)).toEqual([
       'Grow concept',
       'Lineage',
@@ -308,11 +345,11 @@ describe('the Model (B-10)', () => {
     fireEvent.click(within(page('B-10').querySelector('.ph-actions') as HTMLElement).getByRole('button', { name: 'Import' }));
     await waitFor(() => expect(location.pathname).toBe(importPage));
     await go(path);
-    await screen.findByPlaceholderText(`Teach ${HOME}…`);
+    await modelOf(HOME);
     fireEvent.keyDown(window, { key: 'i' });
     await waitFor(() => expect(location.pathname).toBe(importPage));
     await go(path);
-    await screen.findByPlaceholderText(`Teach ${HOME}…`);
+    await modelOf(HOME);
     const detect = vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'document', mediaType: 'text/plain', format: null } as unknown as ImportDetection);
     const file = new File(['A customer places orders.'], 'notes.txt', { type: 'text/plain' });
     fireEvent.drop(screen.getByTestId('editor-picture'), { dataTransfer: { files: [file] } });
@@ -327,7 +364,7 @@ describe('the Model (B-10)', () => {
     fireEvent.keyDown(window, { key: 'a' });
     expect(arrange).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(window, { key: 'd' });
-    expect(screen.getByTestId('toolbar-domains-popover').querySelector('#domains')).not.toBeNull();
+    expect(screen.getByTestId('toolbar-domains-popover').getAttribute('role')).toBe('menu');
     fireEvent.keyDown(window, { key: 'l' });
     expect(screen.queryByTestId('toolbar-domains-popover')).toBeNull();
     expect(screen.getByTestId('toolbar-legend-popover').querySelector('#legend')).not.toBeNull();
@@ -425,7 +462,7 @@ describe('the first page and the keys of the frame', () => {
     cleanup();
     history.pushState(null, '', path);
     render(<App />);
-    await screen.findByPlaceholderText(`Teach ${HOME}…`);
+    await modelOf(HOME);
     expect(location.pathname).toBe(path);
   });
 
@@ -445,5 +482,75 @@ describe('the pages of the other areas, reached from the Model', () => {
     await go('/governance/audit-log');
     await flush();
     expect(read).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the proposal bar of the Model (B-10)', () => {
+  /** Every word the bar shows or says: its text, its placeholder, its titles and its labels. */
+  const words = (form: HTMLElement) =>
+    [form.textContent, ...[form, ...form.querySelectorAll('*')].flatMap((el) => ['placeholder', 'title', 'aria-label'].map((a) => el.getAttribute(a) ?? ''))].join(' ');
+
+  it('proposes with the hint of the contract, and never says Teach', async () => {
+    await model();
+    const form = screen.getByTestId('proposal-bar');
+    expect(form.id).toBe('bar-form');
+    expect(screen.getByTestId('proposal-bar-input').getAttribute('placeholder')).toBe(HINT);
+    const submit = screen.getByTestId('proposal-bar-submit');
+    expect(submit.textContent).toBe('Propose');
+    expect(submit.id).toBe('teach');
+    expect(words(form)).not.toMatch(/teach/i);
+  });
+
+  it('belongs to the open ontology: no picker of ontologies, the field shown with several ontologies', async () => {
+    await workspace();
+    await created('Litware Valves');
+    fireEvent.click(screen.getByRole('link', { name: 'Litware Valves' }));
+    await modelOf('Litware Valves');
+    const form = screen.getByTestId('proposal-bar');
+    expect(form.querySelector('select')).toBeNull();
+    expect(document.getElementById('companySel')).toBeNull();
+    expect(screen.getByTestId('proposal-bar-input')).toBeVisible();
+    expect(store.s.activeCompany?.name).toBe('Litware Valves');
+  });
+});
+
+describe('the legend of the Model (B-10)', () => {
+  it('reads the five lines with the words of V2', async () => {
+    await model();
+    fireEvent.keyDown(window, { key: 'l' });
+    const legend = screen.getByTestId('toolbar-legend-popover');
+    expect([...legend.querySelectorAll('li b')].map((b) => b.textContent)).toEqual(['Relationship', 'Is a', 'Equivalent to', 'Conflict', 'Waiting for approval']);
+    expect(legend.textContent).not.toMatch(/compan/i);
+  });
+});
+
+describe('the Export of the Model (B-10)', () => {
+  it('opens with its title only, the scopes of the contract and a Cancel', async () => {
+    await model();
+    fireEvent.click(within(page('B-10').querySelector('.ph-actions') as HTMLElement).getByRole('button', { name: 'Export' }));
+    const dlg = await waitFor(() => document.querySelector('.dlg') as HTMLElement);
+    expect(dlg.querySelector('.dh b')?.textContent).toBe('Export ontology');
+    expect(dlg.querySelector('.dh span')).toBeNull();
+    const scope = dlg.querySelector('#exScope') as HTMLSelectElement;
+    expect([...scope.options].map((o) => o.textContent)).toEqual(['Everything you can read', 'This ontology', 'One domain product']);
+    expect([...dlg.querySelectorAll('.df .btn')].map((b) => b.textContent)).toEqual(['Cancel', 'Export']);
+  });
+});
+
+describe('the Model while it loads (B-10)', () => {
+  it('shows the skeleton of the toolbar and of the inspector, a grey canvas and no empty breadcrumb', async () => {
+    const path = await model();
+    cleanup();
+    vi.spyOn(api, 'getOntology').mockReturnValue(new Promise(() => undefined));
+    const { forgetAll } = await import('./data');
+    forgetAll();
+    history.pushState(null, '', path);
+    render(<App />);
+    await waitFor(() => expect(page('B-10')?.getAttribute('data-state')).toBe('loading'));
+    const root = page('B-10');
+    expect(root.querySelector('.ph-crumbs')).toBeNull();
+    expect(root.querySelectorAll('.editor-toolbar .ps-pill').length).toBeGreaterThan(0);
+    expect(root.querySelector('.editor-picture.ps-canvas')).not.toBeNull();
+    expect(within(screen.getByTestId('shell-inspector')).getByTestId('inspector-skeleton')).toBeInTheDocument();
   });
 });

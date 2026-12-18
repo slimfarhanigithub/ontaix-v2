@@ -49,13 +49,13 @@ beforeEach(() => {
 });
 
 describe('the relationship legend', () => {
-  it('labels each line in one or two words, with the explanation as tooltip and screen-reader text', () => {
+  it('labels each line with the words of the contract, the explanation as tooltip and screen-reader text', () => {
     const { container } = render(<Legend />);
     const rows = [...container.querySelectorAll('#legend li.row')];
-    expect(rows.map((r) => r.querySelector('b')?.textContent)).toEqual(['Relation', 'Is a', 'Equivalent', 'Conflict', 'Pending']);
+    expect(rows.map((r) => r.querySelector('b')?.textContent)).toEqual(['Relationship', 'Is a', 'Equivalent to', 'Conflict', 'Waiting for approval']);
     for (const [i, row] of rows.entries()) {
       const label = row.querySelector('b')?.textContent ?? '';
-      expect(label.split(' ').length).toBeLessThanOrEqual(2);
+      expect(label.split(' ').length).toBeLessThanOrEqual(3);
       expect(row.getAttribute('title')).toBe(t(LEGEND[i].detail));
       expect(row.querySelector('.sr')?.textContent).toBe(`: ${t(LEGEND[i].detail)}`);
       expect(row.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');

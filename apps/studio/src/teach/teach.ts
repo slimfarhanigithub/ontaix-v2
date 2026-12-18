@@ -346,6 +346,7 @@ async function parse(request: TeachRequest): Promise<TeachResult | null> {
  * its batch, if any, is accepted. `early` holds the drafts the parse streamed before its result.
  */
 async function propose(result: TeachResult, early: EarlyDrafts = new EarlyDrafts()): Promise<boolean> {
+  noteLanguageModel(result.llmOutcome);
   // All drafts of one parse leave as one all-or-nothing batch.
   let accepted: boolean;
   try {
@@ -364,6 +365,15 @@ async function propose(result: TeachResult, early: EarlyDrafts = new EarlyDrafts
   }
   store.caption(t('teach.caption.notUnderstood'), notUnderstoodText(result));
   return false;
+}
+
+/** Whether the language model answered the last parse: down after a timeout or a provider
+ * failure, up again once it answers; a parse that did not need it says nothing either way. */
+function noteLanguageModel(outcome: TeachResult['llmOutcome']): void {
+  const down = outcome === 'timeout' || outcome === 'provider_error' ? true : outcome === 'used' ? false : store.ui.languageModelDown;
+  if (down === store.ui.languageModelDown) return;
+  store.ui.languageModelDown = down;
+  store.bump();
 }
 
 /** The caption text of a sentence not understood: why the model did not answer a typed or

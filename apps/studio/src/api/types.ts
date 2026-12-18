@@ -824,6 +824,8 @@ export interface Problem {
   status: number;
   detail?: string;
   code: string;
+  /** The fields a refusal is about, when it is about fields of the request. */
+  errors?: { field: string; message: string }[];
 }
 
 export class ApiError extends Error {
@@ -1211,6 +1213,8 @@ export interface Ontology {
 export interface OntologyCreate {
   name: string;
   description?: string;
+  /** The first domain product, which every concept of an empty ontology starts in. */
+  firstDomainProduct: { name: string };
   start: { kind: 'empty' };
 }
 
