@@ -416,7 +416,7 @@ describe('the Changes tab', () => {
     ]);
   });
 
-  // proves: US-022/C2, US-022/C3
+  // proves: US-022/C2, US-022/C3, US-022/C4
   it('reads the actions from decision: Approve and Reject, four-eyes with its line, and who approves when the person may not', async () => {
     const cards = await changesOf([
       proposal({ title: 'A' }),

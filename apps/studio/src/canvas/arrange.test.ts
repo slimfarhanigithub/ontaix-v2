@@ -40,6 +40,7 @@ describe('arrange', () => {
     });
   });
 
+  // proves: FR-MOD-08
   it('lays First line out with one clear region per domain product, nothing covered, at most two crossings', () => {
     const s = createScene();
     const c = firstLineModel(s);
@@ -126,6 +127,7 @@ describe('arrange', () => {
     expect(Math.abs(loose.x - c.x)).toBeGreaterThan(100);
   });
 
+  // proves: FR-MOD-08
   it('stages a lineage left to right in a clear area, with nothing crossing or covered', () => {
     const s = createScene();
     const c = firstLineModel(s);

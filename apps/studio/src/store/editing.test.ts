@@ -258,6 +258,7 @@ describe('custom domain placement', () => {
 });
 
 describe('canvas selection', () => {
+  // proves: FR-MOD-08
   it('toggles approved cells in and out, shows them as the sticky focus set, and clears on Escape', () => {
     const c = reset();
     const plant = addNode(store.s, { label: 'Plant', kind: 'concept', company: c, sid: 'c-plant' });

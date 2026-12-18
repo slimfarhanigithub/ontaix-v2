@@ -334,7 +334,7 @@ describe('the Model (B-10)', () => {
     for (const area of ['Catalog', 'Monitor', 'Governance', 'Admin portal']) expect(within(screen.getByTestId('shell-rail')).getByRole('link', { name: area })).toBeInTheDocument();
   });
 
-  // proves: US-020/C6 [part]
+  // proves: US-020/C6
   it('shows the ontology and its domain products with nothing selected, and a selected concept in Details with its ⋯ menu', async () => {
     await model();
     const inspector = screen.getByTestId('shell-inspector');
@@ -355,6 +355,67 @@ describe('the Model (B-10)', () => {
     expect(inspector.querySelector('[data-testid="concept-panel"] h2')?.textContent).toBe('Gearbox');
     expect(inspector.querySelector('#drMore')).not.toBeNull();
     expect(screen.getByTestId('editor-picture').querySelector('.drawer')).toBeNull();
+  });
+
+  // proves: US-020/C6
+  it('adds, renames, recolours and deletes a domain product from the inspector with nothing selected, each sent as a proposal and applied by none', async () => {
+    await model();
+    const inner = window.fetch;
+    const sent: [string, string, unknown][] = [];
+    vi.spyOn(window, 'fetch').mockImplementation((input, init) => {
+      const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, location.origin);
+      const method = (init?.method ?? 'GET').toUpperCase();
+      if (method !== 'GET') sent.push([method, url.pathname, init?.body ? JSON.parse(String(init.body)) : undefined]);
+      return inner(input, init);
+    });
+    const inspector = screen.getByTestId('shell-inspector');
+    const section = () => within(inspector).getByTestId('inspector-section-domain-products');
+    const names = () => [...section().querySelectorAll('li b')].map((b) => b.textContent);
+    const company = store.s.companies[0];
+    const first = company.domains.filter((d) => d.sid)[0];
+    const before = names();
+    expect(before.length).toBeGreaterThan(0);
+    const changes = () => Number(screen.getByTestId('inspector-tab-changes').querySelector('.insp-count')?.textContent);
+    const open = changes();
+    const proposed = () => sent.filter(([method, path]) => !path.endsWith('/deletion-impact') && method !== 'GET');
+    const menu = (action: string) => {
+      fireEvent.click(section().querySelector(`li[data-row-id="${first.sid}"] button.more`) as HTMLElement);
+      fireEvent.click(document.querySelector(`.dr-menu [data-action="${action}"]`) as HTMLElement);
+    };
+    const dialog = () => document.querySelector('.dlg') as HTMLElement;
+
+    fireEvent.click(within(section()).getByRole('button', { name: 'Add domain product' }));
+    const form = within(section()).getByTestId('domain-form');
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Sustainability' } });
+    const colour = (within(form).getByLabelText('Colour') as HTMLInputElement).value;
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    await waitFor(() => expect(proposed()).toHaveLength(1));
+    expect(proposed()[0]).toEqual(['POST', '/api/v1/domains', { name: 'Sustainability', color: colour }]);
+
+    menu('rename');
+    fireEvent.change(dialog().querySelector('#dmName') as HTMLInputElement, { target: { value: 'Manufacturing' } });
+    act(() => (dialog().querySelectorAll('.df .btn')[1] as HTMLButtonElement).click());
+    await waitFor(() => expect(proposed()).toHaveLength(2));
+    expect(proposed()[1]).toEqual(['PATCH', `/api/v1/domains/${first.key}`, { name: 'Manufacturing' }]);
+
+    menu('colour');
+    fireEvent.change(dialog().querySelector('#dmColor') as HTMLInputElement, { target: { value: '#abcdef' } });
+    act(() => (dialog().querySelectorAll('.df .btn')[1] as HTMLButtonElement).click());
+    await waitFor(() => expect(proposed()).toHaveLength(3));
+    expect(proposed()[2]).toEqual(['PATCH', `/api/v1/domains/${first.key}`, { color: '#abcdef' }]);
+
+    menu('delete');
+    await waitFor(() => expect(dialog()?.querySelector('.df .btn.danger')).not.toBeNull());
+    act(() => (dialog().querySelector('.df .btn.danger') as HTMLButtonElement).click());
+    await waitFor(() => expect(proposed()).toHaveLength(4));
+    expect(proposed()[3]).toEqual(['DELETE', `/api/v1/domain-products/${first.sid}`, undefined]);
+
+    await flush();
+    expect(names()).toEqual(before);
+    await waitFor(() => expect(changes()).toBe(open + 4));
+    expect(store.ui.toasts.map((x) => x.strong).filter((x) => x === 'Proposed').length).toBeGreaterThanOrEqual(3);
   });
 
   // proves: US-020/C1
@@ -432,6 +493,7 @@ describe('the Model (B-10)', () => {
     expect(screen.getByTestId('import-chosen').textContent).toContain('notes.txt');
   });
 
+  // proves: FR-MOD-08
   it('keeps the keys of the canvas: A arranges, D opens Domains, L the Legend, Escape closes the open menu', async () => {
     await model();
     const arrange = vi.spyOn(store, 'arrange');
@@ -449,6 +511,7 @@ describe('the Model (B-10)', () => {
     expect(arrange).toHaveBeenCalledTimes(1);
   });
 
+  // proves: FR-MOD-08
   it('zooms from the menu of the toolbar, which shows the zoom as a percentage', async () => {
     await model();
     fireEvent.click(screen.getByTestId('toolbar-zoom'));

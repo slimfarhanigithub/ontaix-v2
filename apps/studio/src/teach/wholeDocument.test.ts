@@ -80,4 +80,13 @@ describe('whole-document reading', () => {
     expect(await readWholeDocument(imported, 'co-1')).toBe('nothing');
     expect(store.ui.caption.text).toBe('Nothing to propose from handbook.docx');
   });
+
+  // proves: FR-CAP-13 [part]
+  it('tells the person the monthly model allowance is used up when the cap stopped the reading', async () => {
+    vi.spyOn(api, 'startDocumentExtraction').mockResolvedValue(job({ state: 'failed', failureReason: 'budget_exhausted', finishedAt: 'x' }));
+    await readWholeDocument(imported, 'co-1');
+    // Not the caption of a reading that is merely not available: the person learns why.
+    expect(store.ui.caption.text).not.toBe('Whole-document reading is not available');
+    expect(store.ui.caption.text).toMatch(/allowance|budget|cap/i);
+  });
 });

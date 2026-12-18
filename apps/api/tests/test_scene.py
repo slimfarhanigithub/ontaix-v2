@@ -63,6 +63,7 @@ async def test_the_scene_holds_both_ontologies_with_their_counts(
 
 
 # proves: US-025/C1 [part]
+# proves: FR-MOD-08
 async def test_the_lineage_starts_at_the_ontology(
     client: httpx.AsyncClient, built: tuple[TenantFixture, dict]
 ) -> None:

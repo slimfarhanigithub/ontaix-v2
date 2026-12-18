@@ -57,6 +57,7 @@ function propose(page: Page, draft: Record<string, unknown>): Promise<unknown> {
 }
 
 // proves: US-025/C3 US-025/C6 FR-MOD-13
+// proves: FR-MOD-08
 test('the canvas has no cell for the ontology, a concept with no parent stands in its domain product, and one taught from another divides from it', async ({ browser }) => {
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
   const ontology = await createOntology(org, 'Maintenance', 'the upkeep of the plant', 'Assets');

@@ -194,7 +194,7 @@ def test_the_word_document_has_the_sections_and_no_ids() -> None:
     assert "urn:" not in text and not any(str(c.id) in text for c in snapshot().concepts)
 
 
-# proves: US-001/C4 [part]
+# proves: US-001/C4
 def test_every_export_names_the_product_ontaix() -> None:
     """The Word document's title, author and heading, and the label and comment of the
     ontology in the OWL and SKOS exports, name the product Ontaix."""

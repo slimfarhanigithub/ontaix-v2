@@ -205,7 +205,8 @@ async def b_snapshot(b: OrganizationB) -> dict[str, Any]:
     return counts
 
 
-# proves: US-007/C2 NFR-SEC-01 [part]
+# proves: US-007/C2
+# proves: NFR-SEC-01 [part]
 async def test_every_list_and_read_of_a_shows_nothing_of_b(
     member_a: tuple[Browser, TenantFixture], organization_b: OrganizationB
 ) -> None:
@@ -224,7 +225,8 @@ async def test_every_list_and_read_of_a_shows_nothing_of_b(
     assert [c["id"] for c in scene["companies"]] == [str(a.company_id)]
 
 
-# proves: US-007/C2 NFR-SEC-01 [part]
+# proves: US-007/C2
+# proves: NFR-SEC-01 [part]
 async def test_every_read_by_id_of_b_is_not_found(
     member_a: tuple[Browser, TenantFixture], organization_b: OrganizationB
 ) -> None:
@@ -241,7 +243,8 @@ async def test_every_read_by_id_of_b_is_not_found(
     assert swept >= 6
 
 
-# proves: US-007/C2 NFR-SEC-01 [part]
+# proves: US-007/C2
+# proves: NFR-SEC-01 [part]
 async def test_no_write_of_a_changes_b(
     member_a: tuple[Browser, TenantFixture], organization_b: OrganizationB
 ) -> None:
@@ -280,7 +283,8 @@ async def test_the_dev_header_of_a_reads_nothing_of_b(
     assert response.status_code == 404
 
 
-# proves: US-007/C2 NFR-SEC-01 [part]
+# proves: US-007/C2
+# proves: NFR-SEC-01 [part]
 async def test_row_level_security_fails_closed_without_an_organization(
     organization_b: OrganizationB,
 ) -> None:
@@ -291,7 +295,8 @@ async def test_row_level_security_fails_closed_without_an_organization(
             assert count == 0, table
 
 
-# proves: US-007/C2 NFR-SEC-01 [part]
+# proves: US-007/C2
+# proves: NFR-SEC-01 [part]
 async def test_row_level_security_confines_the_application_role_to_one_organization(
     tenant: TenantFixture, organization_b: OrganizationB
 ) -> None:
@@ -499,7 +504,8 @@ async def _tenant_tables() -> list[str]:
         return [name for name in rows.scalars() if name not in SIGN_IN_TABLES]
 
 
-# proves: US-007/C2 NFR-SEC-01 [part]
+# proves: US-007/C2
+# proves: NFR-SEC-01 [part]
 async def test_every_table_carries_its_organization_under_row_level_security_or_is_closed(
     migrated_database: str,
 ) -> None:
@@ -690,7 +696,8 @@ async def objects_of_b(client: httpx.AsyncClient) -> ObjectsOfB:
     return ObjectsOfB(organization=organization, ids=ids)
 
 
-# proves: US-007/C2 NFR-SEC-01 [part]
+# proves: US-007/C2
+# proves: NFR-SEC-01 [part]
 async def test_every_route_that_names_a_real_object_of_another_organization_refuses_it(
     client: httpx.AsyncClient, member_a: tuple[Browser, TenantFixture], objects_of_b: ObjectsOfB
 ) -> None:

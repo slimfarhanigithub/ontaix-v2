@@ -542,7 +542,7 @@ async def test_under_four_eyes_the_proposer_gives_no_approval_of_their_own_propo
     assert other.status_code == 200, other.text
 
 
-# proves: US-022/C3
+# proves: US-022/C3 US-022/C4
 # proves: FR-MOD-04 [part]
 async def test_without_four_eyes_the_proposer_approves_their_own_proposal(
     client: httpx.AsyncClient, tenant: TenantFixture

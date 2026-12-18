@@ -14,8 +14,15 @@ test without counting it as proof.
 
 - `--report Wn` never fails. Its summary lists the gaps of waves W0 to Wn.
 - `--gate Wn` fails (exit 1) when an acceptance criterion of a story of W0 to Wn, or a requirement
-  marked Must or Version 1.1 whose first story is in W0 to Wn, has no passing test, or when a tag
-  is malformed or names something that does not exist.
+  marked Must or Version 1.1 whose first story is in W0 to Wn, does not pass, or when a tag is
+  malformed or names something that does not exist.
+
+A requirement whose stories all belong to W0 to Wn passes a gate Wn on a passing test that proves
+it whole. A requirement that a story of a later wave also cites passes a gate Wn when every
+criterion of the stories of W0 to Wn that cite it passes and at least one of its tests, full or
+`[part]`, passed while none failed; the report shows it as "passing for Wn, continues in W...",
+and its later parts are gated at their own waves, where it must pass whole once its last story is
+in the gate.
 
 Standard library only; Python 3.12; Windows and Linux.
 """
@@ -369,20 +376,36 @@ def build_trace(
     for story in kit.stories.values():
         for c in story.criteria:
             criteria.append({"id": c.id, "story": c.story, "wave": c.wave, "text": c.text, **entry(c.id)})
+    criterion_status = {c["id"]: c["status"] for c in criteria}
     requirements = []
     for r in kit.requirements.values():
         if r.priority == "Later":
             continue
-        requirements.append(
-            {
-                "id": r.id,
-                "priority": r.priority,
-                "wave": r.wave,
-                "stories": sorted(r.stories),
-                "text": r.text,
-                **entry(r.id),
-            }
-        )
+        listed = {
+            "id": r.id,
+            "priority": r.priority,
+            "wave": r.wave,
+            "stories": sorted(r.stories),
+            "text": r.text,
+            **entry(r.id),
+            "continues_in": [],
+            "open_criteria": [],
+        }
+        listed["gate_status"] = listed["status"]
+        if limit is not None and r.wave is not None and int(r.wave[1:]) <= limit:
+            later = {kit.stories[s].wave for s in r.stories if int(kit.stories[s].wave[1:]) > limit}
+            if later:
+                # Its later parts are gated at their own waves: for this gate it passes on the
+                # criteria of waves up to the gate that cite it and on one passing test.
+                listed["continues_in"] = sorted(later, key=lambda w: int(w[1:]))
+                listed["open_criteria"] = [
+                    c.id
+                    for s in sorted(r.stories)
+                    for c in kit.stories[s].criteria
+                    if int(c.wave[1:]) <= limit and criterion_status[c.id] != "passing"
+                ]
+                listed["gate_status"] = _status_for_wave(by_name.get(r.id, []), listed["open_criteria"])
+        requirements.append(listed)
     blocking = []
     if limit is not None:
         for c in criteria:
@@ -393,9 +416,9 @@ def build_trace(
                 r["priority"] in GATED_PRIORITIES
                 and r["wave"] is not None
                 and int(r["wave"][1:]) <= limit
-                and r["status"] != "passing"
+                and r["gate_status"] != "passing"
             ):
-                blocking.append({"id": r["id"], "status": r["status"]})
+                blocking.append({"id": r["id"], "status": _requirement_status_text(r, wave)})
         blocking += [{"id": f"{p.file}:{p.line}", "status": p.message} for p in problems]
     return {
         "mode": mode,
@@ -459,7 +482,7 @@ def render_markdown(trace: dict, *, full: bool) -> str:
         ]
         for r in reqs:
             out.append(
-                f"| {r['id']} | {r['priority']} | {r['wave']} | {r['status']} | "
+                f"| {r['id']} | {r['priority']} | {r['wave']} | {_requirement_status_text(r, wave)} | "
                 f"{_cell(r['tests'] + r['partial_tests'])} |"
             )
         out.append("")
@@ -730,6 +753,30 @@ def _status(proving: list[TaggedTest], partial: list[TaggedTest]) -> str:
     return "not run"
 
 
+def _status_for_wave(tests: list[TaggedTest], open_criteria: list[str]) -> str:
+    """The status, for a gate, of a requirement that continues in a later wave: every criterion
+    of the gated waves that cites it passes, and at least one of its tests, full or `[part]`,
+    passed while none failed."""
+    statuses = {t.status for t in tests}
+    if "failed" in statuses:
+        return "failing"
+    if open_criteria:
+        return "criteria open"
+    if "passed" in statuses:
+        return "passing"
+    return "not run" if tests else "no test"
+
+
+def _requirement_status_text(r: dict, wave: str | None) -> str:
+    if not r.get("continues_in"):
+        return r["gate_status"]
+    later = ", ".join(r["continues_in"])
+    if r["gate_status"] == "passing":
+        return f"passing for {wave}, continues in {later}"
+    opened = f" ({', '.join(r['open_criteria'])})" if r["gate_status"] == "criteria open" else ""
+    return f"{r['gate_status']}{opened} for {wave}, continues in {later}"
+
+
 def _summary(criteria: list[dict], requirements: list[dict]) -> dict:
     waves = sorted(
         {c["wave"] for c in criteria} | {r["wave"] for r in requirements if r["wave"]},
@@ -750,7 +797,7 @@ def _summary(criteria: list[dict], requirements: list[dict]) -> dict:
             "requirements_must": {
                 "total": len(rs),
                 "with_test": sum(1 for r in rs if r["tests"]),
-                "passing": sum(1 for r in rs if r["status"] == "passing"),
+                "passing": sum(1 for r in rs if r["gate_status"] == "passing"),
             },
         }
     return out

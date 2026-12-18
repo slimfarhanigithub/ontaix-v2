@@ -42,6 +42,7 @@ async def products_of(client: httpx.AsyncClient, tenant: TenantFixture) -> dict[
 
 
 # proves: FR-MOD-12
+# proves: FR-MOD-08
 async def test_move_proposal_and_approval(
     client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession
 ) -> None:

@@ -14,7 +14,7 @@ FORMER_NAMES = re.compile(r"ontology[ _-]?builder", re.IGNORECASE)
 TEXT_SUFFIXES = {".py", ".json", ".md", ".mako", ".sql", ".txt", ".html"}
 
 
-# proves: US-001/C4 [part]
+# proves: US-001/C4
 def test_the_product_is_named_ontaix_and_no_file_of_the_api_writes_another_name() -> None:
     files = [p for p in APP.rglob("*") if p.is_file() and p.suffix in TEXT_SUFFIXES]
     named = [

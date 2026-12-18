@@ -64,6 +64,15 @@ python tools/trace.py --gate W3 --results junit/     # fails when W0 to W3 has a
 
 A requirement belongs to the wave of the first story that names it. The gate of wave `Wn` fails when a criterion of a story of W0 to Wn, or a requirement marked Must or Version 1.1 of W0 to Wn, is not passing, or when a tag has a problem. A requirement marked Should never blocks: it is in the trace when a test names it.
 
+A requirement passes the gate of `Wn` in one of two ways:
+
+| Its stories | It passes the gate of `Wn` when |
+|---|---|
+| All in W0 to Wn | A test that proves it whole (no `[part]`) passed, as the table above says |
+| Some in a wave after Wn | Every criterion of its stories of W0 to Wn passes, and at least one of its tests, with or without `[part]`, passed while none failed. The report shows it as "passing for Wn, continues in W…", or with the criteria still open |
+
+Its later parts are gated at their own waves: at the gate of the wave of its last story it must pass whole again. The stories that cite a requirement are those whose `Refs:` line names it, so a part of a requirement that no later story cites is gated in the wave of its first story.
+
 ### Results
 
 The trace matches a JUnit test case to a tag by its file and its name, as each runner writes them:
