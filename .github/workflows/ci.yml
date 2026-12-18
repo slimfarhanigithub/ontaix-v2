@@ -1,7 +1,7 @@
 name: ci
 
 # Application checks, run only for the parts a change touches (GitHub Free minutes).
-#   Python packages (api, gateway, connectors): uv sync, ruff, pytest - when the package or contracts change
+#   Python packages (api, gateway, connectors, engine): uv sync, ruff, pytest - when the package or contracts change
 #   Studio: pnpm install, vitest, vite build (with its bundle guard), showcase build - when the Studio, tests or contracts change
 #   E2E: the Studio against the real API - on pull requests that touch the API, the Studio or tests/e2e
 #   Screens: screenshot regression against the reference, in 4 shards - on demand, through the
@@ -79,6 +79,7 @@ jobs:
           hit "^apps/api/|^\.dockerignore$|$shared" && packages="$packages\"apps/api\","
           hit "^apps/gateway/|$shared" && packages="$packages\"apps/gateway\","
           hit "^packages/connectors/|$shared" && packages="$packages\"packages/connectors\","
+          hit "^packages/engine/|^docs/trials/|$shared" && packages="$packages\"packages/engine\","
           echo "packages=[${packages%,}]" >> "$GITHUB_OUTPUT"
           hit "^apps/studio/|^tests/|^pnpm-lock\.yaml|^package\.json|$shared" && echo studio=true >> "$GITHUB_OUTPUT" || echo studio=false >> "$GITHUB_OUTPUT"
           hit "^apps/api/|^apps/studio/|^tests/e2e/|^scripts/|$shared" && echo e2e=true >> "$GITHUB_OUTPUT" || echo e2e=false >> "$GITHUB_OUTPUT"
@@ -425,6 +426,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: test:screens
         working-directory: apps/studio
+        env:
+          PLAYWRIGHT_JUNIT_SUITE_NAME: tests/screenshots
         run: pnpm exec playwright test -c ../../tests/screenshots/playwright.config.ts --shard=${{ matrix.shard }}/4
       - name: upload diffs
         if: failure()
@@ -433,6 +436,14 @@ jobs:
           name: screenshots-${{ matrix.shard }}
           path: tests/screenshots/output/
           retention-days: 7
+      - name: upload junit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: junit-screens-${{ matrix.shard }}
+          path: tests/screenshots/output/junit.xml
+          retention-days: 7
+          if-no-files-found: ignore
 
   e2e:
     name: e2e (Studio against the API)
@@ -507,7 +518,7 @@ jobs:
     # the jobs above that ran. A report: it lists the gaps of the waves up to the one named below
     # (raise it when a wave closes) and never blocks; a gate runs `tools/trace.py --gate Wn`.
     name: trace
-    needs: [changes, python, studio, e2e]
+    needs: [changes, python, studio, e2e, screens]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
