@@ -36,8 +36,8 @@ As any user, I want one application with one navigation, so that I always know w
 - The rail shows only the areas my roles open — Home, Inbox, Workspaces, Catalog, Apps, Monitor, Governance, Admin portal — and an area I may not open is absent. An area joins the rail in the wave of its first working page; a person whose roles open no area yet, a Member in wave 0, sees "No area". There is no switch between interfaces.
 - An area shows its second level in the panel beside the rail and remembers my last page.
 - A deep link opens the right area and page after sign-in, or a clear "no access" page.
-- The product carries one name, Ontaix: in the header, on the sign-in page, in emails and in exports.
-- Every page, message, email, export and help article is in English.
+- The product carries one name, Ontaix: in the header, on the sign-in page and in exports. Emails carry it from wave 1, when the first email is sent (US-004).
+- Every page, message and export is in English; emails from wave 1 (US-004), help articles from wave 7 (US-148).
 - Navigation is on the left, the work in the centre and one inspector on the right. Nothing floats over the work except the proposal bar, a menu, the card of a concept, the two small boxes of the canvas and a short message.
 - A new organization is empty: no sample company, no seeded figure, no demo animation.
 - Every page works with the keyboard alone and shows where the focus is.
@@ -81,6 +81,7 @@ As an Administrator, I want to give roles to groups on a scope, so that people s
 - Each list of the Catalog, of Monitor and of Governance shows only what my scope allows.
 - The operator invites the first Administrator of a new organization the same way, from the operator's portal.
 - Mail leaves from the operator's domain, which publishes SPF, DKIM and DMARC, so that an invitation reaches the inbox.
+- Every email the product sends — an invitation, a Forgot password link — carries the one name Ontaix and is in English.
 
 Refs: FR-ACC-04, FR-ACC-06, FR-GOV-07.
 
@@ -112,7 +113,7 @@ Pages: G-19.
 ### US-007 Organizations, memberships and the operator's portal — W0
 As the operator and as a user of several organizations, I want what v1 offered, unchanged, so that nothing that already works is lost when the product changes its structure.
 - The v1 acceptance tests for sign-in, sessions, organizations, memberships in several organizations, the operator's portal (the super admin portal of v1) and platform audit pass in V2, except the reading of the canvas by a Member: a Member works in Home, Inbox and Apps (FR-WSP-25), so in wave 0 a Member signs in and sees "No area" (US-001).
-- A person of one organization never reads or changes anything of another: every table carries its organization and is covered by row-level security, each organization has its own engine store, and the isolation test runs on every table and every endpoint, the new ones included as they arrive.
+- A person of one organization never reads or changes anything of another: every table carries its organization and is covered by row-level security, and the isolation test runs on every table and every endpoint, the new ones included as they arrive. The engine store of each organization arrives with discovery, in wave 1 (US-032).
 - My profile keeps the password of v1 and has no setting for motion: Animations is one switch of the organization, in the Admin portal (D-172). The language choice of v1 goes: the product is in English only.
 
 Refs: FR-ACC-01, FR-ACC-05, FR-ACC-07, FR-AUD-04, FR-ADM-04, NFR-SEC-01.
@@ -179,10 +180,11 @@ As a Builder, I want to see and create the items of my workspace, so that I find
 - New ontology names the first domain product and its owners; I am its Owner until I name others.
 - The canvas, the proposal bar and the proposals of a model exist only inside the editor of an ontology.
 - I create a concept directly in an ontology, in one of its domain products: there is no company to create or to link first.
+- With nothing selected, the inspector of an ontology lets me change the owners of a domain product; the change is a proposal.
 
 Refs: FR-WSP-02, FR-WSP-04, FR-WSP-08, FR-WSP-11, FR-WSP-15, FR-MOD-16, FR-CAP-11.
 
-Pages: B-02, B-09, B-60.
+Pages: B-02, B-09, B-60, B-10.
 
 ### US-152 Connection with approval — W1
 As an Owner, I want to approve what connects to my ontology, so that I know who uses it.
@@ -375,7 +377,7 @@ Pages: B-22, B-10, G-02.
 As a Builder, I want my ontology to generate its business concepts from a knowledge item, so that modelling starts from what people said.
 - I connect the ontology to the knowledge item; once the connection is approved, proposals arrive in the ontology's Changes.
 - Existing concepts are reused, new ones are placed in a domain product, and each proposal shows who said what and when.
-- Nothing enters the ontology until its Owner approves.
+- Nothing enters the ontology until its Owner approves, even when that Owner made the connection or added the material (D-111).
 
 Refs: FR-KNW-06, FR-KNW-07, FR-WSP-05.
 
@@ -503,7 +505,7 @@ As a Builder, I want everything about a concept in one fixed panel, so that I ne
 - Sections whose server side is not yet delivered are absent, not empty.
 - From a section I change a definition, a property or a relationship; my change is a proposal for the owner. The client's data is never edited from here.
 - One ⋯ menu in the header of the inspector holds every action on the concept — grow a concept from it, lineage, expand, rename, move to a domain product, delete — and there is no row of buttons (the owner's requirement in v1).
-- With nothing selected, the inspector shows the ontology and its domain products. There I add a domain product, rename it, change its colour or its owners, or delete it; each is a proposal.
+- With nothing selected, the inspector shows the ontology and its domain products. There I add a domain product, rename it, change its colour or delete it; each is a proposal. Its owners change from wave 1, with owner groups (US-151).
 - The sections that hold elements — Properties, Relationships, States, Rules, Metrics — have a "+"; a click on a row opens its form in place. The States section shows, for each state, the step that leads to it, its value in the data and its records.
 
 Refs: FR-MOD-02, FR-MOD-06, UX specification section 5, FR-MOD-12.
@@ -525,8 +527,8 @@ As an Owner, I want every pending change in one list with its evidence, so that 
 - The Changes tab lists proposals with type, origin and evidence; I approve or reject one, a branch or all.
 - Sensitive changes show that a Governor is also needed and who can give it.
 - With four-eyes on, I cannot give the required approval on my own proposal, and the reason is stated.
-- When four-eyes does not apply and I am an Owner of what my proposal touches, one action proposes and approves a change I composed myself — a rule or a metric on its page, an edit in the inspector — and both are recorded.
-- What a model, the engine or a file produced — the drafts of a sentence I taught on the canvas, the proposals from knowledge, the bindings of discovery — waits here for my approval, even when I started it. Approve all makes it one click (D-111).
+- With four-eyes off, I may approve my own proposal in Changes, as in v1. From wave 1, one action proposes and approves a change an Owner composed (US-200).
+- What a model or a file produced — the drafts of a sentence I taught on the canvas, the suggestions of Expand, the proposals of an imported ontology file — waits here for my approval, even when I started it. Approve all makes it one click (D-111). The bindings of discovery (US-032) and the proposals from knowledge (US-015) wait the same way from their waves.
 - A proposal drafted by AI carries the label "Drafted by AI" until a person approves it.
 - I can edit the draft of an open proposal — its label or its action — before I decide; that needs no new approval.
 
@@ -605,6 +607,7 @@ As a Builder, I want a "+" on what I point at, so that I add the next element wh
 - The new element is linked to the element I started from and placed by the canvas.
 - What I can read I can change where I read it: on the picture, in the inspector or in the bar, and the three ways give the same proposal.
 - Renaming an element first shows its impact: the items that use it and who approves; the items follow the new name and the bound value does not change.
+- When four-eyes does not apply and I am an Owner of what my proposal touches, one action proposes and approves a change I composed myself — on the canvas, in the inspector or in the bar, and from wave 2 a rule or a metric on its page — and both are recorded (D-088).
 
 Refs: FR-MOD-28, FR-WSP-19, FR-MOD-11, FR-MOD-02.
 
@@ -656,8 +659,10 @@ As a Builder, I want the system to propose where each concept lives in the data,
 - Proposals name table, column and join with confidence and the checks behind them. Where a column holds few values that repeat, discovery proposes a state list (from wave 2).
 - On the reference data, discovery proposes at least 90% of the planted bindings (proof P1).
 - The run is a durable job: when a worker dies it resumes at its last finished step, and no query and no model call is repeated.
+- The proposed bindings wait as open proposals for an explicit approval, even when the Owner started the run (D-111).
+- Each organization has its own engine store: a run of one organization never reads or writes the store of another, and the isolation test covers it. The same holds for whatever implementation the engine decision keeps (D-186).
 
-Refs: FR-DAT-06, FR-DAT-07, FR-WSP-05, NFR-REL-03.
+Refs: FR-DAT-06, FR-DAT-07, FR-WSP-05, NFR-REL-03, FR-MOD-02, NFR-SEC-01.
 
 Pages: B-31, B-11, B-12.
 
