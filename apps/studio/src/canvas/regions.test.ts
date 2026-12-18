@@ -18,12 +18,24 @@ describe('the subtitle over an ontology on the canvas', () => {
   });
 });
 
+/** A text drawn on the canvas: where, in which font, and its width as `measureText` gave it. */
+interface Drawn {
+  text: string;
+  font: string;
+  x: number;
+  width: number;
+}
+
+/** The width `measureText` gives in the recording context: 0.6 of the font size per character. */
+const widthOf = (text: string, font: string): number => text.length * Number(/(\d+)px/.exec(font)?.[1] ?? 0) * 0.6;
+
 /** A 2D context that records every text it is asked to draw, with the font it was drawn in. */
-function recordingContext(texts: { text: string; font: string }[]): CanvasRenderingContext2D {
+function recordingContext(texts: Drawn[]): CanvasRenderingContext2D {
   const state: Record<string | symbol, unknown> = { font: '' };
   return new Proxy(state, {
     get(target, key) {
-      if (key === 'fillText') return (text: string) => texts.push({ text, font: String(target.font) });
+      if (key === 'fillText') return (text: string, x: number) => texts.push({ text, font: String(target.font), x, width: widthOf(text, String(target.font)) });
+      if (key === 'measureText') return (text: string) => ({ width: widthOf(text, String(target.font)) });
       if (key === 'getTransform') return () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 });
       if (key in target) return target[key];
       return () => undefined;
@@ -46,13 +58,14 @@ describe('the name over an ontology at low zoom', () => {
       addCompany(s, 'First line', '');
       addCompany(s, 'Second line', '');
       s.cam.s = zoom;
-      const texts: { text: string; font: string }[] = [];
+      const texts: Drawn[] = [];
       const v = {
         canvas: { width: 1000, height: 600 },
         off: { width: 0, height: 0 },
         ctx: recordingContext(texts),
         octx: recordingContext([]),
         TH: { hull: '#ccc', hullA: 0.05, INK: '0,0,0', INK2: '0,0,0' },
+        world: [-1e6, -1e6, 1e6, 1e6],
       } as unknown as View;
       drawCompanies(s, v, 0);
       for (const name of ['FIRST LINE', 'SECOND LINE']) {
@@ -62,6 +75,33 @@ describe('the name over an ontology at low zoom', () => {
         expect(px * zoom, `${name} on screen`).toBeGreaterThanOrEqual(13);
       }
     });
+
+  // At 360 px Fit frames the two at its smallest zoom, 10%, each root near an edge of the canvas.
+  it('stays inside the canvas, its subtitle too, when its ontology lies at an edge', () => {
+    const s = createScene();
+    const first = addCompany(s, 'First line', '');
+    const second = addCompany(s, 'Second line', '');
+    const zoom = 0.1;
+    s.cam.s = zoom;
+    const roots = [first.root?.x ?? 0, second.root?.x ?? 0];
+    const left = Math.min(...roots) - 400;
+    const right = Math.max(...roots) + 400;
+    const texts: Drawn[] = [];
+    const v = {
+      canvas: { width: (right - left) * zoom, height: 600 },
+      off: { width: 0, height: 0 },
+      ctx: recordingContext(texts),
+      octx: recordingContext([]),
+      TH: { hull: '#ccc', hullA: 0.05, INK: '0,0,0', INK2: '0,0,0' },
+      world: [left, -3000, right, 3000],
+    } as unknown as View;
+    drawCompanies(s, v, 0);
+    expect(texts).toHaveLength(4);
+    for (const d of texts) {
+      expect(d.x - d.width / 2, `${d.text}: left edge`).toBeGreaterThanOrEqual(left);
+      expect(d.x + d.width / 2, `${d.text}: right edge`).toBeLessThanOrEqual(right);
+    }
+  });
 
   it('keeps its size of 15 px on screen from 50% up', () => {
     for (const zoom of [0.5, 1, 2]) expect(15 * companyHeadScale(zoom) * zoom).toBeCloseTo(15);

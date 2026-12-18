@@ -4,7 +4,8 @@
  * Audit log), Admin portal (Organization, Policies); Empty model shown in place on Concepts; Cost
  * with no language model call (the in-browser API calls none); the relationship box opened from
  * the Relationships page, on the Model of its ontology; the Audit log with an entry of the platform
- * itself and one of an erased account, which the in-browser API cannot make and the page answers.
+ * itself (a support session that expired) and an approval by an erased account, which the in-browser
+ * API cannot make and the page answers.
  * The Studio runs each script under the same seed and clock and is compared with its stored
  * baseline at 0.1 percent tolerance.
  *
@@ -78,7 +79,7 @@ const scenes: SceneScript[] = [
     },
   },
   {
-    // The newest entry made by the platform itself, the next by an account erased since.
+    // An entry of the platform itself on top, then an approval by an account erased since.
     name: 'G-17-actors',
     play: async (page) => {
       await seeded(page);
@@ -109,23 +110,36 @@ const scenes: SceneScript[] = [
 ];
 
 /**
- * The audit log answers its newest entry with a null actor, as the API does for what the platform
- * itself does, and the next with an actor whose name is null, as it does for an erased account.
- * The in-browser API has neither, so the answer is given in the page.
+ * The audit log answers with one more entry on top, written by the platform itself: a support
+ * session that ended because it expired, mirrored from the platform log with a null actor, as the
+ * API writes it; and with the newest approval made by an account erased since, its name null. The
+ * in-browser API has neither, so the answer is given in the page. Every approval keeps a person.
  */
 async function auditActors(page: Page) {
   await page.evaluate(() => {
-    type Entry = { actor: { kind: string; id?: string | null; name?: string | null } };
+    type Entry = { id: number; at: string; actor: { kind: string; id?: string | null; name?: string | null } } & Record<string, unknown>;
     const previous = window.fetch.bind(window);
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       const res = await previous(input, init);
       const method = (init?.method ?? 'GET').toUpperCase();
       if (method !== 'GET' || !/\/audit$/.test(new URL(url, location.origin).pathname) || !res.ok) return res;
-      const page = (await res.json()) as { items: Entry[] };
-      const [system, erased] = page.items;
-      if (system) system.actor = { kind: 'system', id: null, name: null };
-      if (erased) erased.actor = { kind: 'user', id: '3f9c2a7e-51d4-4b8e-9a61-0c2d7e4f8b13', name: null };
+      const page = (await res.json()) as { items: Entry[]; total?: number };
+      const [newest] = page.items;
+      if (!newest) return new Response(JSON.stringify(page), { status: 200, headers: { 'content-type': 'application/json' } });
+      newest.actor = { kind: 'user', id: '3f9c2a7e-51d4-4b8e-9a61-0c2d7e4f8b13', name: null };
+      page.items.unshift({
+        id: Math.max(...page.items.map((e) => e.id)) + 1,
+        at: newest.at,
+        actor: { kind: 'system', id: null, name: null },
+        kind: 'platform',
+        what: 'Support session ended',
+        ok: true,
+        origin: null,
+        companyIds: [],
+        detail: { kind: 'support_session_ended', cause: 'expired' },
+      });
+      if (typeof page.total === 'number') page.total += 1;
       return new Response(JSON.stringify(page), { status: 200, headers: { 'content-type': 'application/json' } });
     };
   });
