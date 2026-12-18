@@ -91,10 +91,12 @@ def _source() -> FakeSource:
     return FakeSource(tables, profiles)
 
 
+# proves: US-141/C3
 def test_the_native_engine_implements_the_engine_interface() -> None:
     assert isinstance(NativeEngine(FakeModel([]), _source()), Engine)
 
 
+# proves: US-141/C3
 def test_a_valid_draft_is_planned_never_run_and_returned_with_its_elements() -> None:
     source = _source()
     model = FakeModel([{"answerable": True, "sql": GOOD_SQL, "confidence": 0.8}])
@@ -138,6 +140,7 @@ def test_a_question_the_catalog_cannot_answer_is_refused_with_what_is_missing() 
     assert draft.missing == ("Payment",)
 
 
+# proves: US-141/C3
 def test_discovery_binds_and_reports_the_defects_of_the_data() -> None:
     source = _source()
     source.joins[(DELIVERY, "po_id", ORDER, "po_id")] = JoinProfile(

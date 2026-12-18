@@ -104,6 +104,7 @@ def _engine() -> NvidiaEngine:
     return NvidiaEngine("http://engine", "http://ingestion", transport=httpx.MockTransport(_handler))
 
 
+# proves: US-141/C3
 def test_the_nvidia_adapter_implements_the_engine_interface() -> None:
     assert isinstance(_engine(), Engine)
 

@@ -445,3 +445,67 @@ def test_the_command_writes_the_trace_and_fails_only_as_a_gate(tmp_path: Path) -
     assert [p["message"].split(":")[0] for p in problems if p["file"].endswith("broken.xml")] == [
         "not a readable JUnit XML file"
     ]
+
+
+# proves: US-147/C3 NFR-PRT-04
+def test_each_gate_checks_the_musts_of_the_waves_it_closes_and_w6_every_must_of_w0_to_w6() -> None:
+    waves = [f"W{n}" for n in range(8)]
+    reqs = {
+        f"FR-MST-{n:02}": trace.Requirement(f"FR-MST-{n:02}", "Must", "", [f"US-{n:03}"], f"W{n}")
+        for n in range(8)
+    }
+    reqs["FR-SHD-01"] = trace.Requirement("FR-SHD-01", "Should", "", ["US-001"], "W1")
+    reqs["FR-SHD-02"] = trace.Requirement("FR-SHD-02", "Should", "", ["US-002"], "W2")
+    stories = {
+        f"US-{n:03}": trace.Story(f"US-{n:03}", f"US-{n:03}", w, [], [f"FR-MST-{n:02}"])
+        for n, w in enumerate(waves)
+    }
+    kit = trace.Kit(reqs, stories)
+
+    def test(names, status):
+        t = trace.TaggedTest("pytest", "t/test_y.py", 1, "test", "test_y", None, names, False)
+        t.status = status
+        return t
+
+    def gate(wave, tests):
+        built = trace.build_trace(kit, tests, [], mode="gate", wave=wave, result_files=[], testcases=0)
+        return built, sorted(b["id"] for b in built["gate"]["blocking"])
+
+    _, untested_w3 = gate("W3", [])
+    assert untested_w3 == ["FR-MST-00", "FR-MST-01", "FR-MST-02", "FR-MST-03"]
+
+    _, untested_w6 = gate("W6", [])
+    assert untested_w6 == [f"FR-MST-{n:02}" for n in range(7)]
+
+    built_shoulds = test(["FR-SHD-01"], "failed")
+    passing_to_w6 = [test([f"FR-MST-{n:02}" for n in range(7)], "passed"), built_shoulds]
+    built, blocking = gate("W6", passing_to_w6)
+    assert blocking == []
+    listed = {r["id"]: r for r in built["requirements"]}
+    assert listed["FR-SHD-01"]["status"] == "failing"
+    assert listed["FR-SHD-01"]["tests"] == [built_shoulds.id]
+    assert listed["FR-SHD-02"]["status"] == "no test"
+    assert listed["FR-MST-07"]["status"] == "no test"
+
+    _, w7 = gate("W7", passing_to_w6)
+    assert w7 == ["FR-MST-07"]
+
+
+# proves: US-147/C3 NFR-PRT-04
+def test_gate_w6_on_the_kit_blocks_on_every_gated_requirement_of_w0_to_w6_and_no_should(kit) -> None:
+    built = trace.build_trace(kit, [], [], mode="gate", wave="W6", result_files=[], testcases=0)
+    blocked = {b["id"] for b in built["gate"]["blocking"]}
+    gated = {
+        r.id
+        for r in kit.requirements.values()
+        if r.priority in ("Must", "Version 1.1") and r.wave is not None and int(r.wave[1:]) <= 6
+    }
+    later = {
+        r.id for r in kit.requirements.values() if r.priority == "Must" and r.wave and int(r.wave[1:]) > 6
+    }
+    shoulds = {r.id for r in kit.requirements.values() if r.priority == "Should"}
+
+    assert {r.wave for r in kit.requirements.values() if r.id in gated} == {f"W{n}" for n in range(7)}
+    assert gated <= blocked
+    assert not (blocked & later)
+    assert not (blocked & shoulds)

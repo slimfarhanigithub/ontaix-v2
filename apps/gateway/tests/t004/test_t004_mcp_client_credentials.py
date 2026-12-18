@@ -208,6 +208,7 @@ async def test_t004_input_outside_the_schema_is_refused(trial_gateway: TrialGate
     assert result.structured_content["reason"] == "not_allowed"
 
 
+# proves: US-147/C1 NFR-PRT-03
 async def test_t004_served_tool_definitions_match_the_contract(trial_gateway: TrialGateway) -> None:
     contract = {tool["name"]: tool for tool in yaml.safe_load(_CONTRACT.read_text())["tools"]}
     token = await _framework_token(trial_gateway)
