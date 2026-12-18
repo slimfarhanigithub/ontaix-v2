@@ -2,7 +2,7 @@
  * The frame of every page of an area: the header (the product name, the search that opens the
  * command menu, the person's menu), the rail of the areas the person opens, the panel of the
  * area, the work area and the inspector. Profile sits in the frame outside every area. It reads the person (`GET /v2/me`) and,
- * for the pages, the model of the canvas and the audit log. `/` opens the first page of the
+ * for the pages, the model of the canvas; the audit log is read by its own page. `/` opens the first page of the
  * person. A page of an area the person may not open shows No access in its place; a person whose
  * roles open no area sees No area; an address that names nothing shows Not found. The key G opens
  * Governance from every page.
@@ -10,7 +10,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router';
 
-import { invalidateDirectory, loadDirectory } from '../admin/adminData';
+import { invalidateDirectory } from '../admin/adminData';
 import type { Area } from '../api/types';
 import { firstPage, RAIL, routeAt, type AreaId } from '../areas/routes';
 import { PlatformAccessBanner } from '../auth/PlatformAccessBanner';
@@ -40,12 +40,11 @@ export const OUTSIDE_AREAS = new Set(['/profile']);
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '');
 
 export function Frame() {
-  const st = useStore();
+  useStore();
   const me = useMe();
   const { pathname } = useLocation();
   const [folded, setFolded] = useState(initiallyFolded);
   useTableCellLabels();
-  const rev = st.ui.adminRev;
   useEffect(() => {
     meStore.load();
     void store.load();
@@ -63,15 +62,6 @@ export function Frame() {
     return () => removeEventListener('keydown', onKey);
   }, []);
   const route = routeAt(pathname);
-  // The audit log is read again each time the person enters an area, as the admin portal of v1
-  // read it each time it opened, and after an action changed it.
-  const area = route?.area ?? null;
-  useEffect(() => {
-    invalidateDirectory();
-  }, [area]);
-  useEffect(() => {
-    void loadDirectory();
-  }, [rev, area]);
 
   const areas = me.status === 'ready' ? me.me.areas.map(areaIdOf) : [];
   const person = me.status === 'ready' ? me.me.user.id : '';

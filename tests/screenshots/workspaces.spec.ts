@@ -32,6 +32,7 @@ import {
   pageSettled,
   showOntology,
   teachFirstModel,
+  teachSecondModel,
 } from './harness';
 
 interface SceneScript {
@@ -469,26 +470,69 @@ test.describe('the layout of the Model and of Import', () => {
       }
     });
 
-  test('Fit frames every ontology shown at 1440 px', async ({ browser }) => {
+  test('Fit frames every ontology shown at 1440 px: its region and its name inside the canvas', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: CONTRACT_VIEWPORTS[0] });
     const page = await ctx.newPage();
     try {
       await openStudio(page);
-      await fontsReady(page);
-      await animationsOff(page);
+      await teachFirstModel(page);
       await addCompany(page, SECOND, SECOND_DESCRIPTION);
+      await teachSecondModel(page);
       await showOntology(page, HOME);
-      await advance(page, 5000);
-      const canvas = (await page.locator('#brain').boundingBox()) as { x: number; y: number; width: number; height: number };
-      for (const [label, company] of [
-        [HOME, HOME],
-        [SECOND, SECOND],
-      ]) {
-        const [x, y] = await cellAt(page, label, company);
-        expect(x, `${label} inside the canvas`).toBeGreaterThan(canvas.x);
-        expect(x).toBeLessThan(canvas.x + canvas.width);
-        expect(y).toBeGreaterThan(canvas.y);
-        expect(y).toBeLessThan(canvas.y + canvas.height);
+      await advance(page, 2000);
+      await page.click('[data-testid="toolbar-zoom"]');
+      await page.getByRole('menuitem', { name: 'Fit' }).click();
+      await advance(page, 3000);
+      // Each shown ontology: its region (the hull of its concepts, padded 175 as the renderer
+      // pads it) and the baseline of its name, drawn above the region, in page pixels.
+      const shown = await page.evaluate(() => {
+        type N = { x: number; y: number; dying?: boolean; kind: string; company: { name: string; hidden?: boolean } | null };
+        const { store } = (
+          window as unknown as {
+            __ontaix: { store: { s: { nodes: N[]; companies: { name: string; hidden?: boolean }[]; cam: { x: number; y: number; s: number } }; renderer: { v: { W: number; H: number } } } };
+          }
+        ).__ontaix;
+        const { s, renderer } = store;
+        const box = (document.getElementById('brain') as HTMLCanvasElement).getBoundingClientRect();
+        const sx = (x: number) => box.left + (x - s.cam.x) * s.cam.s + renderer.v.W / 2;
+        const sy = (y: number) => box.top + (y - s.cam.y) * s.cam.s + renderer.v.H / 2;
+        const pad = 175;
+        const k = 1 / Math.max(s.cam.s, 0.5);
+        return {
+          canvas: { left: box.left, top: box.top, right: box.right, bottom: box.bottom },
+          ontologies: s.companies
+            .filter((c) => !c.hidden)
+            .map((c) => {
+              const members = s.nodes.filter((n) => n.company === c && !n.dying && n.kind !== 'source');
+              if (!members.length) return { name: c.name, concepts: 0, region: null, nameAt: null };
+              const xs = members.map((n) => n.x),
+                ys = members.map((n) => n.y);
+              const minY = Math.min(...ys);
+              const cx = xs.reduce((a, x) => a + x, 0) / xs.length;
+              return {
+                name: c.name,
+                concepts: members.length,
+                region: { left: sx(Math.min(...xs) - pad), right: sx(Math.max(...xs) + pad), top: sy(minY - pad), bottom: sy(Math.max(...ys) + pad) },
+                // The name's baseline, and the top of its capitals, 15 px scaled as the renderer draws it.
+                nameAt: { x: sx(cx), baseline: sy(minY - pad - 8 - Math.round(18 * k)), top: sy(minY - pad - 8 - Math.round(18 * k) - Math.round(15 * k)) },
+              };
+            }),
+        };
+      });
+      expect(shown.ontologies.map((o) => o.name).sort()).toEqual([HOME, SECOND].sort());
+      const { canvas } = shown;
+      for (const o of shown.ontologies) {
+        expect(o.concepts, `${o.name} has concepts drawn`).toBeGreaterThan(0);
+        const r = o.region as { left: number; right: number; top: number; bottom: number };
+        const n = o.nameAt as { x: number; baseline: number; top: number };
+        expect.soft(r.left, `${o.name}: region left edge`).toBeGreaterThanOrEqual(canvas.left);
+        expect.soft(r.right, `${o.name}: region right edge`).toBeLessThanOrEqual(canvas.right);
+        expect.soft(r.top, `${o.name}: region top edge`).toBeGreaterThanOrEqual(canvas.top);
+        expect.soft(r.bottom, `${o.name}: region bottom edge`).toBeLessThanOrEqual(canvas.bottom);
+        expect.soft(n.x, `${o.name}: name across`).toBeGreaterThan(canvas.left);
+        expect.soft(n.x, `${o.name}: name across`).toBeLessThan(canvas.right);
+        expect.soft(n.top, `${o.name}: name below the top of the canvas`).toBeGreaterThanOrEqual(canvas.top);
+        expect.soft(n.baseline, `${o.name}: name above the bottom of the canvas`).toBeLessThanOrEqual(canvas.bottom);
       }
     } finally {
       await ctx.close();

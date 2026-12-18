@@ -227,7 +227,7 @@ describe('selection bar', () => {
     await flush();
     expect(bulk).toHaveBeenCalledWith({ companyId: 'co-1', conceptIds: ['c-plant', 'c-line'], domainProductIds: [] });
     expect(store.s.selected.size).toBe(0);
-    expect(store.ui.toasts.map((t) => t.text)).toEqual(['deletion of 2 concepts · approve it on the canvas']);
+    expect(store.ui.toasts.map((t) => t.text)).toEqual(['Deletion of 2 concepts']);
     act(() => store.toggleSelected(plant));
     act(() => bar.container.querySelector<HTMLButtonElement>('#selClear')?.click());
     expect(bar.container.querySelector('#selBar')).toBeNull();

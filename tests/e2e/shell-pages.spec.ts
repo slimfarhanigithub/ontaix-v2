@@ -206,15 +206,38 @@ function overCanvas(page: Page): Promise<string[]> {
   });
 }
 
-/** What the person sees of an element, focused or not. */
-const LOOK = ['outlineStyle', 'outlineWidth', 'outlineColor', 'boxShadow', 'backgroundColor', 'borderTopColor', 'borderBottomColor', 'color', 'textDecorationLine'] as const;
-
 interface Stop {
   key: string;
   desc: string;
   visible: boolean;
-  focused: Record<string, string>;
+  focused: string;
 }
+
+/**
+ * Installs in the page what the person sees of the focus of a control, as one string to compare
+ * focused and unfocused. An outline whose style is none or whose width is 0 is no outline, whatever
+ * its width or colour. A field marked `data-focus-ring="none"` draws no ring of its own: its focus
+ * is the ring of the nearest ancestor that draws an outline while the field holds the focus (the
+ * pill of the proposal bar, by `:focus-within`), and that ancestor is the one read.
+ */
+async function installFocusLook(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const outlined = (cs: CSSStyleDeclaration) => cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0;
+    const look = (el: Element) => {
+      const cs = getComputedStyle(el);
+      const outline = outlined(cs) ? `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineColor}` : 'none';
+      return [outline, cs.boxShadow, cs.backgroundColor, cs.borderTopColor, cs.borderBottomColor, cs.color, cs.textDecorationLine].join(' | ');
+    };
+    const ringOf = (el: Element) => {
+      if (el.getAttribute('data-focus-ring') !== 'none') return el;
+      for (let p = el.parentElement; p; p = p.parentElement) if (outlined(getComputedStyle(p))) return p;
+      return el;
+    };
+    (window as unknown as { __focusLook: unknown }).__focusLook = { look, ringOf };
+  });
+}
+
+type FocusLook = { __focusLook: { look: (el: Element) => string; ringOf: (el: Element) => Element } };
 
 // proves: US-001/C8
 test('every page works with the keyboard alone and shows where the focus is', async ({ browser }) => {
@@ -261,10 +284,12 @@ async function keyboardAlone(page: Page, path: string): Promise<void> {
     document.body.focus();
     document.body.removeAttribute('tabindex');
   });
+  await installFocusLook(page);
   const stops: Stop[] = [];
   for (let n = 0; n < 200; n++) {
     await page.keyboard.press('Tab');
-    const stop = await page.evaluate((look) => {
+    const stop = await page.evaluate(() => {
+      const { look, ringOf } = (window as unknown as FocusLook).__focusLook;
       const el = document.activeElement as HTMLElement | null;
       if (!el || el === document.body) return null;
       let key = el.getAttribute('data-e2e-stop');
@@ -277,13 +302,14 @@ async function keyboardAlone(page: Page, path: string): Promise<void> {
         cy = r.top + r.height / 2;
       const top = document.elementFromPoint(cx, cy);
       const visible = r.width > 0 && r.height > 0 && cx >= 0 && cy >= 0 && cx <= innerWidth && cy <= innerHeight && !!top && (el.contains(top) || top.contains(el));
-      const cs = getComputedStyle(el);
-      const focused = Object.fromEntries(look.map((p) => [p, cs[p as keyof CSSStyleDeclaration] as string]));
+      const ring = ringOf(el);
+      ring.setAttribute('data-e2e-ring', `${ring.getAttribute('data-e2e-ring') ?? ''} ${key}`.trim());
+      const focused = look(ring);
       const field = el as HTMLInputElement;
       const named = el.getAttribute('aria-label') ?? field.labels?.[0]?.textContent ?? el.textContent ?? '';
       const desc = `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${field.type && el.tagName === 'INPUT' ? `[${field.type}]` : ''} "${named.trim().slice(0, 40)}"`;
       return { key, desc, visible, focused };
-    }, LOOK as unknown as string[]);
+    });
     if (!stop) {
       if (stops.length) break;
       continue;
@@ -296,14 +322,10 @@ async function keyboardAlone(page: Page, path: string): Promise<void> {
 
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   const unfocused = await page.evaluate(
-    ({ keys, look }) =>
-      keys.map((k) => {
-        const cs = getComputedStyle(document.querySelector(`[data-e2e-stop="${k}"]`) as HTMLElement);
-        return Object.fromEntries(look.map((p) => [p, cs[p as keyof CSSStyleDeclaration] as string]));
-      }),
-    { keys: stops.map((s) => s.key), look: LOOK as unknown as string[] },
+    (keys) => keys.map((k) => (window as unknown as FocusLook).__focusLook.look(document.querySelector(`[data-e2e-ring~="${k}"]`) as Element)),
+    stops.map((s) => s.key),
   );
-  const unmarked = stops.filter((s, i) => LOOK.every((p) => s.focused[p] === unfocused[i][p])).map((s) => s.desc);
+  const unmarked = stops.filter((s, i) => s.focused === unfocused[i]).map((s) => s.desc);
   expect.soft(unmarked, `${path}: focus that does not show`).toEqual([]);
 
   const missed = await page.evaluate(() => {

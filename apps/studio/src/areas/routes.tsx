@@ -9,7 +9,7 @@
 import type { ReactNode } from 'react';
 import { matchPath } from 'react-router';
 
-import { AuditLog, auditState, CostPage } from '../admin/pages/GovernancePages';
+import { AuditLog, AuditLogReader, auditState, CostPage } from '../admin/pages/GovernancePages';
 import { DomainProducts, Entities, NewDomainProduct, Relationships } from '../admin/pages/ModelPages';
 import { OrganizationSettings, Overview, PolicySettings } from '../admin/pages/PortalPages';
 import type { Area } from '../api/types';
@@ -136,10 +136,23 @@ export const AREA_ROUTES: AreaRoute[] = [
   ),
   { path: '/monitor/cost', area: 'monitor', page: 'G-15', title: 'monitor.cost.title', element: <CostPage /> },
   route('/governance/overview', 'governance', 'G-01', 'governance.overview.title', modelState, <Overview />),
-  route('/governance/audit-log', 'governance', 'G-17', 'governance.audit.title', auditState, <AuditLog />),
+  withReader(route('/governance/audit-log', 'governance', 'G-17', 'governance.audit.title', auditState, <AuditLog />), <AuditLogReader />),
   route('/admin/organization', 'admin', 'G-19', 'admin.org.title', modelState, <OrganizationSettings />, { group: 'admin.panel.settings' }),
   route('/admin/policies', 'admin', 'G-19', 'admin.policies.title', modelState, <PolicySettings />, { group: 'admin.panel.settings' }),
 ];
+
+/** A page whose data is read beside it, so the read runs while the page still shows Loading. */
+function withReader(r: AreaRoute, reader: ReactNode): AreaRoute {
+  return {
+    ...r,
+    element: (
+      <>
+        {reader}
+        {r.element}
+      </>
+    ),
+  };
+}
 
 /** The first page of an area: its first page; null for an area with no page. */
 export function firstPage(area: AreaId): string | null {

@@ -121,7 +121,7 @@ describe('domains', () => {
     act(() => (dlg?.querySelectorAll('.df .btn')[1] as HTMLButtonElement).click());
     await flush();
     expect(create).toHaveBeenCalledWith({ name: 'Sustainability', owner: 'Facilities', color: '#112233' });
-    expect(store.ui.toasts.map((t) => t.text)).toEqual(['new domain Sustainability · approve it on the canvas']);
+    expect(store.ui.toasts.map((t) => t.text)).toEqual(['New domain product Sustainability']);
   });
 
   it('Edit sends only what changed; an unchanged form stays open', async () => {
@@ -172,6 +172,7 @@ describe('domains', () => {
     act(() => (dlg?.querySelector('.df .btn.danger') as HTMLButtonElement).click());
     await flush();
     expect(del).toHaveBeenCalledWith('dp-1');
+    expect(store.ui.toasts.map((t) => [t.strong, t.text])).toEqual([['Proposed', 'Deletion of Production']]);
   });
 
   // proves: US-001/C9
@@ -336,7 +337,7 @@ describe('Empty model', () => {
     act(() => (block.querySelector('[data-act="proposeEmptyModel"]') as HTMLButtonElement).click());
     await flush();
     expect(created).toHaveBeenCalledWith({ type: 'change', changeKind: 'reset_model', payload: {} });
-    expect(store.ui.toasts.map((t) => t.text)).toEqual(['model reset · approve it on the canvas']);
+    expect(store.ui.toasts.map((t) => t.text)).toEqual(['Model reset']);
     expect(page.container.querySelector('[data-testid="empty-model"]')).toBeNull();
   });
 });

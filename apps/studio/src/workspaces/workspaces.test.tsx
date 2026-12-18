@@ -504,7 +504,7 @@ describe('the card of a concept', () => {
     const s = store.s;
     const company = s.companies[0];
     const { addNode, domainOf } = await import('../canvas/state');
-    const valve = addNode(s, { label: 'Valve', kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined });
+    const valve = addNode(s, { label: 'Valve', kind: 'concept', company, domain: domainOf(s, 'production', company) });
     vi.useFakeTimers();
     act(() => pointAt(valve, 100, 120));
     act(() => vi.advanceTimersByTime(CARD_DELAY_MS));
@@ -563,6 +563,20 @@ describe('the first page and the keys of the frame', () => {
     await model();
     fireEvent.keyDown(window, { key: 'g' });
     await waitFor(() => expect(location.pathname).toBe('/governance/overview'));
+  });
+});
+
+describe('the audit log, read only where it is shown', () => {
+  // Regression: every page of every area read the audit log, so a Builder opening the Model got
+  // the toast "Unavailable · Reading the audit log requires Administrator, Governor or Auditor".
+  it('is not read when the Model opens, so no refusal can reach the person', async () => {
+    const read = vi.spyOn(api, 'listAudit').mockRejectedValue(
+      new ApiError(403, { title: 'Forbidden', status: 403, code: 'forbidden', detail: 'Reading the audit log requires Administrator, Governor or Auditor' }),
+    );
+    await model();
+    await flush();
+    expect(read).not.toHaveBeenCalled();
+    expect(store.ui.toasts.map((t) => t.strong)).not.toContain('Unavailable');
   });
 });
 
