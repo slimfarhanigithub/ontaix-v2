@@ -123,7 +123,8 @@ async def import_ontology(
         tenant_id=caller.tenant_id,
         actor_user_id=caller.user_id,
         company_id=company,
-        parent_concept_id=parent_id,
+        # Null when the tree goes to the top of the ontology (its root handle).
+        parent_concept_id=parent_id if parent_id in view.concepts else None,
         file_name=file_name,
         format=fmt,
         sha256=hashlib.sha256(data).digest(),
@@ -205,7 +206,7 @@ def _target(
         if parent is None:
             raise not_found("company root")
     else:
-        parent = view.concepts.get(parent_id)
+        parent = view.concept_or_root(parent_id)
         if parent is None or parent.company_id != company_id or parent.dying_at is not None:
             raise not_found("parent concept")
         if parent.pending:
@@ -235,7 +236,10 @@ def _existing(view: OntologyView, company_id: uuid.UUID) -> list[ExistingConcept
         (c for c in view.live_concepts() if c.company_id == company_id),
         key=lambda c: (c.born_at, str(c.id)),
     )
-    return [ExistingConcept(c.id, c.label, c.parent_id, view.domain_key(c)) for c in concepts]
+    # A top-level concept sits under the ontology's root handle, as the import's root does.
+    return [
+        ExistingConcept(c.id, c.label, view.parent_handle(c), view.domain_key(c)) for c in concepts
+    ]
 
 
 def _existing_relations(

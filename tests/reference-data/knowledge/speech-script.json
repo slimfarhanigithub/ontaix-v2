@@ -1,0 +1,1095 @@
+{
+  "note": "Input for speech synthesis; no audio is produced by the generator.",
+  "speakers": [
+    {
+      "id": "NORA",
+      "name": "Nora",
+      "role": "Facilitator",
+      "team": "Data team",
+      "voice": {
+        "gender": "female",
+        "age_band": "40-49",
+        "accent": "Irish English"
+      }
+    },
+    {
+      "id": "TOMAS",
+      "name": "Tomas",
+      "role": "Purchasing lead",
+      "team": "Operations",
+      "voice": {
+        "gender": "male",
+        "age_band": "50-59",
+        "accent": "Czech-accented English"
+      }
+    },
+    {
+      "id": "INES",
+      "name": "Ines",
+      "role": "Logistics planner",
+      "team": "Operations",
+      "voice": {
+        "gender": "female",
+        "age_band": "30-39",
+        "accent": "Portuguese-accented English"
+      }
+    },
+    {
+      "id": "MAREK",
+      "name": "Marek",
+      "role": "Quality engineer",
+      "team": "Operations",
+      "voice": {
+        "gender": "male",
+        "age_band": "20-29",
+        "accent": "Polish-accented English"
+      }
+    },
+    {
+      "id": "CLAIRE",
+      "name": "Claire",
+      "role": "Accounts payable lead",
+      "team": "Finance",
+      "voice": {
+        "gender": "female",
+        "age_band": "50-59",
+        "accent": "French-accented English"
+      }
+    },
+    {
+      "id": "HENRIK",
+      "name": "Henrik",
+      "role": "Controller",
+      "team": "Finance",
+      "voice": {
+        "gender": "male",
+        "age_band": "30-39",
+        "accent": "Dutch-accented English"
+      }
+    }
+  ],
+  "files": [
+    {
+      "file": "purchase-to-pay-workshop-1",
+      "title": "Purchase-to-pay workshop, session 1",
+      "language": "en",
+      "utterances": [
+        {
+          "n": 1,
+          "start": "00:00:03",
+          "end": "00:00:08",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Good morning, everyone. Henrik, are you on the line?"
+        },
+        {
+          "n": 2,
+          "start": "00:00:09",
+          "end": "00:00:17",
+          "speaker": "HENRIK",
+          "voice": {
+            "gender": "male",
+            "age_band": "30-39",
+            "accent": "Dutch-accented English"
+          },
+          "text": "Yes, I can hear you. The video froze for a moment, but the sound is fine."
+        },
+        {
+          "n": 3,
+          "start": "00:00:18",
+          "end": "00:00:22",
+          "speaker": "MAREK",
+          "voice": {
+            "gender": "male",
+            "age_band": "20-29",
+            "accent": "Polish-accented English"
+          },
+          "text": "Someone has an open microphone, I can hear typing."
+        },
+        {
+          "n": 4,
+          "start": "00:00:23",
+          "end": "00:00:27",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "Sorry, that was me, it is muted now."
+        },
+        {
+          "n": 5,
+          "start": "00:00:28",
+          "end": "00:00:47",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Today we describe how we buy, from the purchase order to the payment of the invoice. Each of you says how it works in your own words, and I only ask questions. We start with purchasing, then the warehouse and quality, then finance."
+        },
+        {
+          "n": 6,
+          "start": "00:00:48",
+          "end": "00:00:51",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Tomas, who do we buy from?"
+        },
+        {
+          "n": 7,
+          "start": "00:00:52",
+          "end": "00:01:09",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "A supplier is a company we buy materials from. Each supplier has a supplier number. For every supplier we keep the name, the country, the VAT number and the payment terms. A supplier can be blocked."
+        },
+        {
+          "n": 8,
+          "start": "00:01:10",
+          "end": "00:01:13",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "What happens when a supplier is blocked?"
+        },
+        {
+          "n": 9,
+          "start": "00:01:14",
+          "end": "00:01:25",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "A purchase order that is not yet received and is placed with a blocked supplier is critical. We look at those every morning."
+        },
+        {
+          "n": 10,
+          "start": "00:01:26",
+          "end": "00:01:29",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "And what is a purchase order exactly?"
+        },
+        {
+          "n": 11,
+          "start": "00:01:30",
+          "end": "00:01:48",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "A purchase order is our order to a supplier for one or more materials. A purchase order has a number, a net value and a promised date. The promised date is the date by which the supplier must deliver."
+        },
+        {
+          "n": 12,
+          "start": "00:01:49",
+          "end": "00:02:05",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "A purchase order line is one material on the order, with a quantity and a net price. A purchase order has one or more purchase order lines. Each purchase order line orders one material."
+        },
+        {
+          "n": 13,
+          "start": "00:02:06",
+          "end": "00:02:09",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "What is a material for you?"
+        },
+        {
+          "n": 14,
+          "start": "00:02:10",
+          "end": "00:02:20",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "A material is anything we buy and keep under a material number, from screws to packaging. Materials are grouped in material groups."
+        },
+        {
+          "n": 15,
+          "start": "00:02:21",
+          "end": "00:02:23",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Who places the orders?"
+        },
+        {
+          "n": 16,
+          "start": "00:02:24",
+          "end": "00:02:37",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "A buyer is the purchasing group that looks after a set of materials. The buyer places the purchase order. Each buyer has a code and a name."
+        },
+        {
+          "n": 17,
+          "start": "00:02:38",
+          "end": "00:02:40",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "And for which site?"
+        },
+        {
+          "n": 18,
+          "start": "00:02:41",
+          "end": "00:02:48",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "A plant is one of our factories. Each plant has a plant code and a name."
+        },
+        {
+          "n": 19,
+          "start": "00:02:49",
+          "end": "00:02:53",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Walk me through the life of a purchase order."
+        },
+        {
+          "n": 20,
+          "start": "00:02:54",
+          "end": "00:03:07",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "The buyer creates the purchase order, and it is in the state Created. When the buyer submits it, the purchasing manager approves the purchase order, and it becomes Approved."
+        },
+        {
+          "n": 21,
+          "start": "00:03:08",
+          "end": "00:03:20",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "An order is approved before it is sent. Once the purchase order is approved, the buyer sends it to the supplier, and it becomes Sent."
+        },
+        {
+          "n": 22,
+          "start": "00:03:21",
+          "end": "00:03:37",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "The supplier then confirms the purchase order, and it becomes Confirmed. An order confirmation is the answer of the supplier that accepts the order and gives a confirmed delivery date. Each order confirmation confirms one purchase order."
+        },
+        {
+          "n": 23,
+          "start": "00:03:38",
+          "end": "00:03:41",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "And when the supplier does not confirm?"
+        },
+        {
+          "n": 24,
+          "start": "00:03:42",
+          "end": "00:03:55",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "An order is unconfirmed when the supplier has not confirmed it within two working days. Then we chase the supplier, it is a warning, not a crisis."
+        },
+        {
+          "n": 25,
+          "start": "00:03:56",
+          "end": "00:03:58",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Do you measure that?"
+        },
+        {
+          "n": 26,
+          "start": "00:03:59",
+          "end": "00:04:07",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "We follow the confirmation rate: the share of the purchase orders sent in a month that the supplier confirms."
+        },
+        {
+          "n": 27,
+          "start": "00:04:08",
+          "end": "00:04:24",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "When the delivery arrives at the plant, the warehouse receives the purchase order, and it becomes Received. When everything is received and the invoice is posted, the buyer closes the purchase order, and it becomes Closed."
+        },
+        {
+          "n": 28,
+          "start": "00:04:25",
+          "end": "00:04:28",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Is that the same for every order?"
+        },
+        {
+          "n": 29,
+          "start": "00:04:29",
+          "end": "00:04:35",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "Mostly, yes. There are always exceptions, but that is the normal path."
+        },
+        {
+          "n": 30,
+          "start": "00:04:36",
+          "end": "00:04:43",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "You use the words open order a lot. What does it mean for you?"
+        },
+        {
+          "n": 31,
+          "start": "00:04:44",
+          "end": "00:04:52",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "For us an open order is a purchase order that is not yet received: Created, Approved, Sent or Confirmed."
+        },
+        {
+          "n": 32,
+          "start": "00:04:53",
+          "end": "00:05:11",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "A supplier supplies our purchase orders, and a purchase order always goes to exactly one supplier. A supplier contract binds a supplier to our prices and penalties for a period. The details are in the contract document, I will share it."
+        },
+        {
+          "n": 33,
+          "start": "00:05:12",
+          "end": "00:05:17",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Ines, what happens on your side when goods come in?"
+        },
+        {
+          "n": 34,
+          "start": "00:05:18",
+          "end": "00:05:44",
+          "speaker": "INES",
+          "voice": {
+            "gender": "female",
+            "age_band": "30-39",
+            "accent": "Portuguese-accented English"
+          },
+          "text": "An inbound delivery is the goods that the supplier announces for an order and that arrive at one of our plants. One purchase order can be delivered by several inbound deliveries. We record when the delivery was announced and the date it was received. On the shop floor we just say PO for a purchase order."
+        },
+        {
+          "n": 35,
+          "start": "00:05:45",
+          "end": "00:05:48",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "When is a delivery late?"
+        },
+        {
+          "n": 36,
+          "start": "00:05:49",
+          "end": "00:06:07",
+          "speaker": "INES",
+          "voice": {
+            "gender": "female",
+            "age_band": "30-39",
+            "accent": "Portuguese-accented English"
+          },
+          "text": "A delivery is late when it is received after the promised date of its purchase order. That is a warning for us. We measure the on-time delivery rate every month: the share of deliveries received on or before the promised date."
+        },
+        {
+          "n": 37,
+          "start": "00:06:08",
+          "end": "00:06:28",
+          "speaker": "INES",
+          "voice": {
+            "gender": "female",
+            "age_band": "30-39",
+            "accent": "Portuguese-accented English"
+          },
+          "text": "A goods receipt is the posting in the warehouse system when the goods are counted in at the dock. The goods receipt carries the number of the purchase order it receives. It also carries the number of the delivery note of the supplier."
+        },
+        {
+          "n": 38,
+          "start": "00:06:29",
+          "end": "00:06:32",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Marek, what does quality check?"
+        },
+        {
+          "n": 39,
+          "start": "00:06:33",
+          "end": "00:06:49",
+          "speaker": "MAREK",
+          "voice": {
+            "gender": "male",
+            "age_band": "20-29",
+            "accent": "Polish-accented English"
+          },
+          "text": "Each goods receipt has goods receipt lines. A goods receipt line is one material with its ordered quantity, its delivered quantity and its rejected quantity. In quality we just say GR for a goods receipt."
+        },
+        {
+          "n": 40,
+          "start": "00:06:50",
+          "end": "00:06:58",
+          "speaker": "MAREK",
+          "voice": {
+            "gender": "male",
+            "age_band": "20-29",
+            "accent": "Polish-accented English"
+          },
+          "text": "Every month we report the rejection rate, the rejected quantity as a share of the delivered quantity."
+        },
+        {
+          "n": 41,
+          "start": "00:06:59",
+          "end": "00:07:11",
+          "speaker": "MAREK",
+          "voice": {
+            "gender": "male",
+            "age_band": "20-29",
+            "accent": "Polish-accented English"
+          },
+          "text": "Every supplier has a quality certificate with an expiry date. When the certificate of an active supplier has expired, that is a warning as well."
+        },
+        {
+          "n": 42,
+          "start": "00:07:12",
+          "end": "00:07:17",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Is there anything else about deliveries before we move on?"
+        },
+        {
+          "n": 43,
+          "start": "00:07:18",
+          "end": "00:07:21",
+          "speaker": "INES",
+          "voice": {
+            "gender": "female",
+            "age_band": "30-39",
+            "accent": "Portuguese-accented English"
+          },
+          "text": "I think that covers it."
+        },
+        {
+          "n": 44,
+          "start": "00:07:22",
+          "end": "00:07:27",
+          "speaker": "MAREK",
+          "voice": {
+            "gender": "male",
+            "age_band": "20-29",
+            "accent": "Polish-accented English"
+          },
+          "text": "Before we move on, did anyone watch the match last night?"
+        },
+        {
+          "n": 45,
+          "start": "00:07:28",
+          "end": "00:07:32",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "Only the second half. The referee was terrible."
+        },
+        {
+          "n": 46,
+          "start": "00:07:33",
+          "end": "00:07:36",
+          "speaker": "INES",
+          "voice": {
+            "gender": "female",
+            "age_band": "30-39",
+            "accent": "Portuguese-accented English"
+          },
+          "text": "I fell asleep before the end."
+        },
+        {
+          "n": 47,
+          "start": "00:07:37",
+          "end": "00:07:40",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Claire, how does an invoice reach you?"
+        },
+        {
+          "n": 48,
+          "start": "00:07:41",
+          "end": "00:08:10",
+          "speaker": "CLAIRE",
+          "voice": {
+            "gender": "female",
+            "age_band": "50-59",
+            "accent": "French-accented English"
+          },
+          "text": "For us a supplier is also a company we buy materials from, with the same supplier number. In the finance system suppliers are called vendors. An invoice is the bill a supplier sends us for a purchase order. Each invoice bills one purchase order. An invoice has an invoice number, an invoice date, a due date, a net amount and a tax amount."
+        },
+        {
+          "n": 49,
+          "start": "00:08:11",
+          "end": "00:08:29",
+          "speaker": "CLAIRE",
+          "voice": {
+            "gender": "female",
+            "age_band": "50-59",
+            "accent": "French-accented English"
+          },
+          "text": "An invoice line is one quantity at one unit price. An invoice has invoice lines. There is never an invoice line without its invoice. What you call a purchase order line is an order item for us."
+        },
+        {
+          "n": 50,
+          "start": "00:08:30",
+          "end": "00:08:36",
+          "speaker": "CLAIRE",
+          "voice": {
+            "gender": "female",
+            "age_band": "50-59",
+            "accent": "French-accented English"
+          },
+          "text": "A credit note is a document from the supplier that corrects an invoice."
+        },
+        {
+          "n": 51,
+          "start": "00:08:37",
+          "end": "00:08:40",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "What do you check before you pay?"
+        },
+        {
+          "n": 52,
+          "start": "00:08:41",
+          "end": "00:09:01",
+          "speaker": "CLAIRE",
+          "voice": {
+            "gender": "female",
+            "age_band": "50-59",
+            "accent": "French-accented English"
+          },
+          "text": "When a purchase order is received, we expect its invoice, and when the invoice arrives we post the invoice, and it is Posted. An invoice that is more than two percent above the value of its purchase order is blocked, and the buyer gets a warning."
+        },
+        {
+          "n": 53,
+          "start": "00:09:02",
+          "end": "00:09:28",
+          "speaker": "CLAIRE",
+          "voice": {
+            "gender": "female",
+            "age_band": "50-59",
+            "accent": "French-accented English"
+          },
+          "text": "When an invoice is blocked, the buyer of the order follows up with the supplier, and once the price is cleared the invoice goes back to Posted. On the due date we pay the invoice, and it is Paid. A payment is the transfer that settles an invoice. We also keep the bank account of each supplier."
+        },
+        {
+          "n": 54,
+          "start": "00:09:29",
+          "end": "00:09:33",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Claire, what is an open order for finance?"
+        },
+        {
+          "n": 55,
+          "start": "00:09:34",
+          "end": "00:09:47",
+          "speaker": "CLAIRE",
+          "voice": {
+            "gender": "female",
+            "age_band": "50-59",
+            "accent": "French-accented English"
+          },
+          "text": "For us an open order is a purchase order whose goods are received but for which no invoice has been posted yet. So we probably mean different things."
+        },
+        {
+          "n": 56,
+          "start": "00:09:48",
+          "end": "00:09:52",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "That is not what we mean in purchasing."
+        },
+        {
+          "n": 57,
+          "start": "00:09:53",
+          "end": "00:09:56",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "I will note both meanings."
+        },
+        {
+          "n": 58,
+          "start": "00:09:57",
+          "end": "00:10:04",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Let us take a ten-minute break. The coffee is in the room next door."
+        },
+        {
+          "n": 59,
+          "start": "00:10:05",
+          "end": "00:10:09",
+          "speaker": "HENRIK",
+          "voice": {
+            "gender": "male",
+            "age_band": "30-39",
+            "accent": "Dutch-accented English"
+          },
+          "text": "I will stay on the line, just muted."
+        },
+        {
+          "n": 60,
+          "start": "00:20:10",
+          "end": "00:20:12",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Is everyone back?"
+        },
+        {
+          "n": 61,
+          "start": "00:20:13",
+          "end": "00:20:21",
+          "speaker": "HENRIK",
+          "voice": {
+            "gender": "male",
+            "age_band": "30-39",
+            "accent": "Dutch-accented English"
+          },
+          "text": "Yes, back. My brother's firm pays all its suppliers within a week, by the way, imagine that."
+        },
+        {
+          "n": 62,
+          "start": "00:20:22",
+          "end": "00:20:23",
+          "speaker": "CLAIRE",
+          "voice": {
+            "gender": "female",
+            "age_band": "50-59",
+            "accent": "French-accented English"
+          },
+          "text": "Lucky them."
+        },
+        {
+          "n": 63,
+          "start": "00:20:24",
+          "end": "00:20:27",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Henrik, what does controlling look at?"
+        },
+        {
+          "n": 64,
+          "start": "00:20:28",
+          "end": "00:20:55",
+          "speaker": "HENRIK",
+          "voice": {
+            "gender": "male",
+            "age_band": "30-39",
+            "accent": "Dutch-accented English"
+          },
+          "text": "A cost centre is a part of our organisation that carries costs. Every invoice is charged to one cost centre. Each cost centre has a code, a name and the plant it belongs to. A budget is the amount a cost centre may spend in a month. The budget is set for each cost centre and each month."
+        },
+        {
+          "n": 65,
+          "start": "00:20:56",
+          "end": "00:21:09",
+          "speaker": "HENRIK",
+          "voice": {
+            "gender": "male",
+            "age_band": "30-39",
+            "accent": "Dutch-accented English"
+          },
+          "text": "Budget consumption is the invoiced amount as a share of the budget of the cost centre, by month. The rest of our reporting is in the invoice checking procedure."
+        },
+        {
+          "n": 66,
+          "start": "00:21:10",
+          "end": "00:21:18",
+          "speaker": "INES",
+          "voice": {
+            "gender": "female",
+            "age_band": "30-39",
+            "accent": "Portuguese-accented English"
+          },
+          "text": "Can I ask a question about the promised date? Who changes it when the supplier is late?"
+        },
+        {
+          "n": 67,
+          "start": "00:21:19",
+          "end": "00:21:26",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "Good question, I am not sure. I will check and come back to you."
+        },
+        {
+          "n": 68,
+          "start": "00:21:27",
+          "end": "00:21:33",
+          "speaker": "HENRIK",
+          "voice": {
+            "gender": "male",
+            "age_band": "30-39",
+            "accent": "Dutch-accented English"
+          },
+          "text": "By the way, the car park at the east gate is closed from Monday."
+        },
+        {
+          "n": 69,
+          "start": "00:21:34",
+          "end": "00:21:38",
+          "speaker": "CLAIRE",
+          "voice": {
+            "gender": "female",
+            "age_band": "50-59",
+            "accent": "French-accented English"
+          },
+          "text": "Again? Where are we supposed to park?"
+        },
+        {
+          "n": 70,
+          "start": "00:21:39",
+          "end": "00:21:42",
+          "speaker": "HENRIK",
+          "voice": {
+            "gender": "male",
+            "age_band": "30-39",
+            "accent": "Dutch-accented English"
+          },
+          "text": "Behind the canteen, they said."
+        },
+        {
+          "n": 71,
+          "start": "00:21:43",
+          "end": "00:21:46",
+          "speaker": "CLAIRE",
+          "voice": {
+            "gender": "female",
+            "age_band": "50-59",
+            "accent": "French-accented English"
+          },
+          "text": "Then I am taking the bus."
+        },
+        {
+          "n": 72,
+          "start": "00:21:47",
+          "end": "00:21:54",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "That is all for today. Thank you all, I will send the notes tomorrow."
+        },
+        {
+          "n": 73,
+          "start": "00:21:55",
+          "end": "00:21:56",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "Thanks, Nora."
+        },
+        {
+          "n": 74,
+          "start": "00:21:57",
+          "end": "00:22:00",
+          "speaker": "CLAIRE",
+          "voice": {
+            "gender": "female",
+            "age_band": "50-59",
+            "accent": "French-accented English"
+          },
+          "text": "Have a good weekend, everyone."
+        },
+        {
+          "n": 75,
+          "start": "00:22:01",
+          "end": "00:22:02",
+          "speaker": "INES",
+          "voice": {
+            "gender": "female",
+            "age_band": "30-39",
+            "accent": "Portuguese-accented English"
+          },
+          "text": "Bye."
+        }
+      ]
+    },
+    {
+      "file": "purchase-to-pay-workshop-2",
+      "title": "Purchase-to-pay workshop, session 2",
+      "language": "en",
+      "utterances": [
+        {
+          "n": 1,
+          "start": "00:00:03",
+          "end": "00:00:08",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Hello again, everyone. Can you all hear me?"
+        },
+        {
+          "n": 2,
+          "start": "00:00:09",
+          "end": "00:00:11",
+          "speaker": "INES",
+          "voice": {
+            "gender": "female",
+            "age_band": "30-39",
+            "accent": "Portuguese-accented English"
+          },
+          "text": "Yes, loud and clear."
+        },
+        {
+          "n": 3,
+          "start": "00:00:12",
+          "end": "00:00:19",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "Today we add the warehouse and the supplier contacts that we did not cover last time."
+        },
+        {
+          "n": 4,
+          "start": "00:00:20",
+          "end": "00:00:34",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "As we said last time, a supplier is a company we buy materials from. And a delivery is late when it is received after the promised date of its purchase order."
+        },
+        {
+          "n": 5,
+          "start": "00:00:35",
+          "end": "00:00:53",
+          "speaker": "TOMAS",
+          "voice": {
+            "gender": "male",
+            "age_band": "50-59",
+            "accent": "Czech-accented English"
+          },
+          "text": "A supplier contact is a person at the supplier we talk to, with a name and a role. Each supplier has one or more supplier contacts. We keep the email address and the phone number of each contact."
+        },
+        {
+          "n": 6,
+          "start": "00:00:54",
+          "end": "00:01:24",
+          "speaker": "INES",
+          "voice": {
+            "gender": "female",
+            "age_band": "30-39",
+            "accent": "Portuguese-accented English"
+          },
+          "text": "A warehouse is a store in one of our plants. A stock level is the quantity of one material we hold in one warehouse. Every stock level is held in a warehouse. Each stock level has a minimum stock. When the stock is below the minimum stock, the planner gets a warning. An outbound delivery is the goods we send out of a warehouse."
+        },
+        {
+          "n": 7,
+          "start": "00:01:25",
+          "end": "00:01:33",
+          "speaker": "CLAIRE",
+          "voice": {
+            "gender": "female",
+            "age_band": "50-59",
+            "accent": "French-accented English"
+          },
+          "text": "Every credit note carries a reason. And as I said, each invoice bills one purchase order."
+        },
+        {
+          "n": 8,
+          "start": "00:01:34",
+          "end": "00:01:40",
+          "speaker": "NORA",
+          "voice": {
+            "gender": "female",
+            "age_band": "40-49",
+            "accent": "Irish English"
+          },
+          "text": "That is all, thank you. Talk to you next week."
+        },
+        {
+          "n": 9,
+          "start": "00:01:41",
+          "end": "00:01:42",
+          "speaker": "CLAIRE",
+          "voice": {
+            "gender": "female",
+            "age_band": "50-59",
+            "accent": "French-accented English"
+          },
+          "text": "Bye."
+        }
+      ]
+    }
+  ]
+}

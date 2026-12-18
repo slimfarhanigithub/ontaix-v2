@@ -19,7 +19,7 @@ class GroupRole(Base):
         ),
         ForeignKeyConstraint(
             ["tenant_id", "scope_company_id"],
-            ["company.tenant_id", "company.id"],
+            ["ontology.tenant_id", "ontology.id"],
             ondelete="CASCADE",
         ),
         ForeignKeyConstraint(

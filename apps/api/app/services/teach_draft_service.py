@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.models.api.teach import DraftNote, Intent, UnresolvedPhrase
+from app.models.storage.base import NodeKind
 from app.models.storage.concept import Concept
 from app.services.ontology_view_service import OntologyView
 from app.utilities.action_text import normalise_action
@@ -110,8 +111,10 @@ class Drafter:
         # Where each of those new concepts is born, by the same key: parent reference and birth
         # action.
         self.placements: dict[str, tuple[dict[str, str], str]] = {}
+        # The root handle is one of the company's concepts here, as the company cell was: a
+        # sentence that names the ontology names the place of its top-level concepts.
         self.mine = sorted(
-            (c for c in view.live_concepts() if c.company_id == company_id),
+            [root, *(c for c in view.live_concepts() if c.company_id == company_id)],
             key=lambda c: (c.born_at, str(c.id)),
         )
 
@@ -133,7 +136,10 @@ class Drafter:
     def known(self, a: Concept, action: str, b: Concept) -> bool:
         """True when the model already holds the relation `a action b`, pending or approved,
         compared as the proposal endpoints compare it; proposing it again would be refused as a
-        duplicate relation."""
+        duplicate relation. The ontology itself (the root handle) already holds every concept of
+        it: a sentence that says it has one of them restates the model."""
+        if a.kind is NodeKind.ROOT or b.kind is NodeKind.ROOT:
+            return a.company_id == b.company_id
         wanted = normalise_action(action)
         return any(
             r.a_id == a.id and r.b_id == b.id and normalise_action(r.label) == wanted

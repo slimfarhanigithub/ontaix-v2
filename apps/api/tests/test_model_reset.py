@@ -87,7 +87,8 @@ async def test_approval_empties_the_model_and_keeps_the_companies(
     assert decided.json()["proposal"]["state"] == "approved"
     assert seal.json()["id"] in {p["id"] for p in decided.json()["cascaded"]}
     scene = (await client.get("/scene", headers=tenant.governor.headers)).json()
-    assert {n["kind"] for n in scene["nodes"]} == {"root"}
+    # No company cell: an emptied model holds no node at all.
+    assert scene["nodes"] == []
     assert [link for link in scene["links"] if link.get("kind") != "bind"] == []
     assert {c["id"] for c in scene["companies"]} == {
         str(tenant.company_id),
@@ -126,4 +127,5 @@ async def test_a_super_admin_inside_the_organization_resets_it(
 
     assert decided.status_code == 200, decided.text
     scene = (await admin.call("GET", "/scene")).json()
-    assert {n["kind"] for n in scene["nodes"]} == {"root"}
+    # No company cell: an emptied model holds no node at all.
+    assert scene["nodes"] == []

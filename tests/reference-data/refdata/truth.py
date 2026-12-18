@@ -8,7 +8,7 @@ from pathlib import Path
 
 import duckdb
 
-from refdata import config, product_spec, reference_model, scripts
+from refdata import config, knowledge, product_spec, reference_model, scripts
 from refdata.model import sql_type
 
 SCHEMA_VERSION = "1.0"
@@ -77,6 +77,7 @@ def build(root: Path, manifest: dict, seed: int, data_sha256: str) -> dict:
         "apps": product_spec.APPS,
         "planned": product_spec.PLANNED,
     }
+    truth["knowledge"] = knowledge.expected(con, truth, manifest)
     con.close()
     return truth
 

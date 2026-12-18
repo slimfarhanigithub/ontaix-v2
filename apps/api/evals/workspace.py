@@ -30,8 +30,9 @@ from app.repositories import (
     tenant_settings_repository,
     user_group_repository,
     view_state_repository,
+    workspace_repository,
 )
-from app.services import company_service, document_extraction_runner_service
+from app.services import document_extraction_runner_service, ontology_service
 from app.services.ontology_view_service import load_view
 from evals.scoring import normalise_label
 from evals.teach_case import TeachCase
@@ -111,8 +112,9 @@ class Workspace:
                 )
                 users[role] = subject
             view = await load_view(s, tenant.id)
-            company = await company_service.add_company(
-                s, view, self.case.company, "", is_home=True
+            workspace = await workspace_repository.create(s, tenant.id, f"Eval {slug}")
+            company = await ontology_service.add_ontology(
+                s, view, workspace.id, self.case.company, "", is_home=True
             )
             root = view.root_of(company.id)
             if root is None:

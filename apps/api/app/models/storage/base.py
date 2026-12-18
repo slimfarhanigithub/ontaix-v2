@@ -16,8 +16,33 @@ SCHEMA = "ontaix"
 
 
 class NodeKind(enum.StrEnum):
+    # The ontology itself as the parent of its top-level concepts: a handle built in memory
+    # (`OntologyView.root_of`), never a stored row.
     ROOT = "root"
     CONCEPT = "concept"
+
+
+class ItemStatus(enum.StrEnum):
+    DRAFT = "draft"
+    LIVE = "live"
+    AT_RISK = "at_risk"
+    NOT_CONNECTED = "not_connected"
+    CONNECTED = "connected"
+    PAUSED = "paused"
+    UNREACHABLE = "unreachable"
+    READY = "ready"
+
+
+class ItemType(enum.StrEnum):
+    DATA_SOURCE = "data_source"
+    DATAFLOW = "dataflow"
+    DATASET = "dataset"
+    KNOWLEDGE = "knowledge"
+    ONTOLOGY = "ontology"
+    PROCESS = "process"
+    AGENT = "agent"
+    ACTION = "action"
+    APP = "app"
 
 
 class RelationKind(enum.StrEnum):

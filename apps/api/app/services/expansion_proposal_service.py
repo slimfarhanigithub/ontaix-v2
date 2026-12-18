@@ -40,7 +40,7 @@ async def propose(
     if row is None or row.actor_user_id != caller.user_id:
         raise not_found("expansion")
     view = await load_view(session, caller.tenant_id)
-    concept = view.concepts.get(row.concept_id)
+    concept = view.concept_or_root(row.concept_id or row.company_id)
     if (
         concept is None
         or concept.dying_at is not None

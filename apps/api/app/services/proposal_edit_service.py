@@ -25,7 +25,11 @@ from app.models.storage.proposal import Proposal
 from app.models.storage.relation import Relation
 from app.repositories import concept_repository, proposal_repository, relation_repository
 from app.services import audit_service, decision_lock_service, outbox_service
-from app.services.concept_proposal_service import concept_panel_html, spec_panel_html
+from app.services.concept_proposal_service import (
+    concept_panel_html,
+    spec_panel_html,
+    top_level_panel_html,
+)
 from app.services.ontology_view_service import OntologyView, load_view
 from app.services.proposal_store_service import ISA_ACTION, SAME_ACTION, ensure_label_free
 from app.services.relation_proposal_service import relation_texts
@@ -124,10 +128,13 @@ def _draft_of(view: OntologyView, proposal: Proposal) -> _Draft:
         if relation is None:
             raise conflict("proposal_not_editable", "the pending relation no longer exists")
         return _Draft(concept=None, relation=relation, parent=None)
-    if concept is None or not concept.pending or relation is None:
+    if concept is None or not concept.pending:
         raise conflict("proposal_not_editable", "the pending concept no longer exists")
-    parent = view.concepts.get(concept.parent_id) if concept.parent_id else None
-    if parent is None:
+    if concept.parent_id is None:
+        # A top-level concept: born from the ontology's root handle, with no birth relation.
+        return _Draft(concept=concept, relation=None, parent=view.root_of(concept.company_id))
+    parent = view.concepts.get(concept.parent_id)
+    if parent is None or relation is None:
         raise conflict("proposal_not_editable", "the birth parent no longer exists")
     return _Draft(concept=concept, relation=relation, parent=parent)
 
@@ -157,7 +164,8 @@ async def _apply_action(
     if proposal.type is ProposalType.SPEC:
         raise validation_failed("action", "a specialisation is always `is a`")
     relation = draft.relation
-    assert relation is not None
+    if relation is None:
+        raise validation_failed("action", "a top-level concept has no birth action")
     normalised = normalise_action(action)
     if not normalised:
         raise validation_failed("action", "an action needs at least one word")
@@ -192,8 +200,10 @@ def _rebuild_texts(view: OntologyView, proposal: Proposal, draft: _Draft) -> tup
         a, b = view.concepts[draft.relation.a_id], view.concepts[draft.relation.b_id]
         texts = relation_texts(view, a, b, draft.relation.label)
         return texts.title, texts.html
-    assert draft.concept is not None and draft.parent is not None and draft.relation is not None
+    assert draft.concept is not None and draft.parent is not None
     concept, parent = draft.concept, draft.parent
+    if draft.relation is None:
+        return concept.label, top_level_panel_html(concept.label)
     if proposal.type is ProposalType.SPEC:
         return concept.label, spec_panel_html(concept.label, parent.label)
     return concept.label, concept_panel_html(
@@ -207,7 +217,9 @@ def _draft_text(view: OntologyView, proposal: Proposal, draft: _Draft) -> str:
         assert draft.relation is not None
         a, b = view.concepts[draft.relation.a_id], view.concepts[draft.relation.b_id]
         return f"{a.label} {draft.relation.label} {b.label}"
-    assert draft.concept is not None and draft.parent is not None and draft.relation is not None
+    assert draft.concept is not None and draft.parent is not None
+    if draft.relation is None:
+        return draft.concept.label
     concept, parent, action = draft.concept, draft.parent, draft.relation.label
     if proposal.type is ProposalType.SPEC:
         return f"{concept.label} is a {parent.label}"

@@ -32,7 +32,12 @@ from app.repositories import (
     user_group_repository,
     view_state_repository,
 )
-from app.services import organization_access_audit_service, outbox_service, platform_audit_service
+from app.services import (
+    organization_access_audit_service,
+    outbox_service,
+    platform_audit_service,
+    workspace_service,
+)
 from app.services.platform_audit_service import OrganizationCopy
 from app.services.scene_service import settings_dto
 from app.utilities.db_errors import constraint_name
@@ -106,6 +111,9 @@ async def create_organization(
     await tenant_settings_repository.create(session, tenant.id)
     await organization_settings_repository.create(session, tenant.id, mode)
     await view_state_repository.create(session, tenant.id)
+    # In wave 0 an organization receives its first workspace at once, as the upgrade of a v1
+    # database gives one to each of its organizations.
+    await workspace_service.create_first_workspace(session, tenant.id, name)
     for group_name, description, role in STARTER_GROUPS:
         group = await user_group_repository.create(session, tenant.id, group_name, description)
         await group_role_repository.create(

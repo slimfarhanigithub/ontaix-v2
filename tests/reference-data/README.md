@@ -4,13 +4,21 @@ The databases that stand for a client's systems in the tests (test plan section 
 
 ## Start The Data Sources
 
-One command, from the repository root, after copying `deploy/compose/.env.example` to `deploy/compose/.env` and setting its passwords:
+One command, from the repository root, after copying `deploy/compose/.env.example` to `deploy/compose/.env` and setting its passwords and `ONTAIX_COMPOSE_PROJECT` (see Several Worktrees on One Machine, below):
 
 ```text
 docker compose -f deploy/compose/reference-data.yaml run --rm --build refdata-load
 ```
 
 It starts the three engines, waits until they are healthy, generates the files from the seed into the volume `refdata-files` (unless the volume already holds them), builds TPC-H, loads every engine and exits with 0 when all is loaded. A second run finds the load markers and loads nothing. `docker compose -f deploy/compose/compose.yaml up` starts the same services with the rest of the local stack. Stop with `docker compose -f deploy/compose/reference-data.yaml down` (add `-v` to drop the data).
+
+### Several Worktrees on One Machine
+
+Every worktree runs its own stack under its own Compose project, named by `ONTAIX_COMPOSE_PROJECT` in its `deploy/compose/.env`: the containers are `<project>-refdata-pg-1`, `<project>-refdata-mssql-1` and `<project>-refdata-mysql-1`, and the volumes `<project>_refdata-*`. The variable has no default, so a worktree cannot fall back on a name another one uses, and `up`, `down` or a load in one worktree never stops or reloads the engines of another. The name of the worktree folder prefixed with `ontaix-` is a good choice, for example `ontaix-backend-data--t-002`.
+
+- A new name starts empty engines: the first `refdata-load` of a project generates and loads everything again.
+- Two stacks that run at the same time also need different host ports: `REFDATA_PG_HOST_PORT`, `REFDATA_MSSQL_HOST_PORT` and `REFDATA_MYSQL_HOST_PORT` in `.env`.
+- Several worktrees can share one stack on purpose by setting the same name; the stack started before this setting existed runs under the name `ontaix`, so `ONTAIX_COMPOSE_PROJECT=ontaix` keeps using it and its loaded data.
 
 | Source | Engine | Where | Content |
 |---|---|---|---|
@@ -38,6 +46,12 @@ uv run python -m refdata.cli generate --seed 20261125 --out out
 
 The generator's calendar ends at 25 Nov 2026 06:00 (`as_of`). The figures of the first day hold exactly: 48,210 purchase orders in six states (130, 290, 212, 1,780, 510, 45,288), 61,930 inbound deliveries (720 announced, 480 shipped, 60,730 arrived), and for 1-25 Nov 2026 2,480 deliveries of which 74 cannot be evaluated and 130 of 2,406 are late (on-time rate 94.6%); October 2026 is 93.9%.
 
+## The Knowledge Item
+
+The material of the knowledge item "Purchase-to-pay workshop" (test plan section 3.3, row Knowledge) is in `knowledge/`, as a person uploads it: the first workshop (six speakers, two teams, as TXT with speaker labels and as WebVTT), three documents (Markdown, one in French) for the first upload, and the second workshop for a second upload. `speech-script.json` gives every utterance its speaker, text and a voice profile; no audio is produced (item `workshop_audio` of `planned`). The text is written in `refdata/knowledge_material.py`; `python -m refdata.cli knowledge` writes `knowledge/` again and `generate` writes the same files to `out/knowledge/`. A test fails when the two differ.
+
+`truth.knowledge` holds what the product must find, every figure computed from the generated files: the topic of the item; the result of every sentence (Used, No fact, Off topic, with the planted side talk: start, end, a break, two exchanges off the topic) and the counts per file; the statements by type with their parts, the origin of each part (Said, Inferred, Not said), their four checks and confidence; three conflicts and four duplicates; the three parts nobody says, each a question; the verdict of the data on each statement (Confirmed with its figure, Contradicted with its records, No data); the questions from the data that nobody said (a state value, a transition that is not designed, late delivery computed in two ways); and the proposals each ontology receives after the first upload, the ones the second upload adds and the ones it must not propose again.
+
 ## Tests
 
 ```text
@@ -45,7 +59,7 @@ cd tests/reference-data
 uv run pytest
 ```
 
-`test_determinism.py` needs no engine: the same seed gives byte-identical files and truth file, another seed gives other data, the truth file validates against its schema. `test_truth_against_databases.py` and `test_read_only_accounts.py` (marker `stack`) need the loaded engines: every figure is recomputed with the engine's own SQL (PostgreSQL, MySQL, T-SQL, and Python across two sources) and must equal the truth file; each read-only account is refused every write.
+`test_determinism.py` needs no engine: the same seed gives byte-identical files and truth file, another seed gives other data, the truth file validates against its schema. `test_knowledge.py` needs no engine either: the material parses, every sentence has one result and the counts add up, every statement cites only used sentences and none off the topic, every said part is in its quotes, and every figure equals the truth file and the generated files. `test_truth_against_databases.py` and `test_read_only_accounts.py` (marker `stack`) need the loaded engines: every figure is recomputed with the engine's own SQL (PostgreSQL, MySQL, T-SQL, and Python across two sources) and must equal the truth file; each read-only account is refused every write.
 
 ## Licences
 

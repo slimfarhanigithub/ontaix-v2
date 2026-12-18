@@ -17,8 +17,7 @@ app/
   models/api/            Pydantic DTOs, camelCase on the wire, one file per shape
   models/storage/        SQLAlchemy mappings, one file per table
   repositories/          DB access, one module per table; the only users of the session
-  services/              orchestration: proposals, decisions, scene, companies, seed
-  seed/                  seed data constants and the `python -m app.seed` command
+  services/              orchestration: proposals, decisions, scene, workspaces, ontologies
   utilities/             pure helpers: permissions, layout maths, listing, problems
 tests/                   pytest against a real PostgreSQL (embedded pgserver or CI service)
 ```
@@ -34,8 +33,7 @@ tests/                   pytest against a real PostgreSQL (embedded pgserver or 
 
 ```bash
 uv sync
-uv run python -m app.seed            # migrate, then load the demo tenant (idempotent)
-ONTAIX_SEED=empty uv run python -m app.seed   # the tenant and its users only, no company
+uv run alembic upgrade head          # migrate; the product starts empty, nothing is seeded
 uv run uvicorn app.main:app --reload --port 8000
 uv run pytest
 uv run ruff check
@@ -50,7 +48,7 @@ uv run python -m app.admin create-super-admin <email>   # prompts twice, no echo
 uv run python -m app.admin set-password <email>         # the super admin's own recovery
 ```
 
-The super admin then creates organizations and their accounts from the platform portal. Only with `ONTAIX_ENVIRONMENT` `dev` or `test` and `ONTAIX_DEV_IDENTITY_HEADER=true` does the header `X-Ontaix-User: <email>` identify a seeded user instead (the seeded users live in `app/seed/directory.py` and have no password); `pnpm dev:stack` and the tests turn it on. On Windows the async driver needs a selector event loop: run uvicorn with `--loop asyncio` after setting `asyncio.WindowsSelectorEventLoopPolicy`, as the seed command does.
+The super admin then creates organizations and their accounts from the platform portal. Only with `ONTAIX_ENVIRONMENT` `dev` or `test` and `ONTAIX_DEV_IDENTITY_HEADER=true` does the header `X-Ontaix-User: <email>` identify a user of issuer `dev` instead, which only a test creates (it has no password); `pnpm dev:stack` and the tests turn it on. On Windows the async driver needs a selector event loop: run uvicorn with `--loop asyncio` after setting `asyncio.WindowsSelectorEventLoopPolicy`, as `scripts/dev-stack.mjs` does.
 
 ## Tests
 

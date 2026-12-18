@@ -18,7 +18,7 @@ export default defineConfig({
   timeout: 120_000,
   // The JUnit file feeds the trace of requirements to tests (tools/trace.py).
   reporter: [['list'], ['junit', { outputFile: resolve(here, 'output/junit.xml') }]],
-  // Boots scripts/dev-stack.mjs (embedded PostgreSQL, seed, API, Vite) and stops it afterwards.
+  // Boots scripts/dev-stack.mjs (embedded PostgreSQL, migrations, API, Vite) and stops it afterwards.
   globalSetup: resolve(here, 'stack.ts'),
   use: {
     browserName: 'chromium',

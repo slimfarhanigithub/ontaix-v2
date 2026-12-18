@@ -144,8 +144,9 @@ async def test_bulk_is_all_or_nothing_and_needs_approval_rights_everywhere(
     proposal = response.json()
     assert proposal["changeKind"] == "delete_bulk"
     assert proposal["title"] == "Delete 1 concept and 1 domain"
+    # The descendants' births only: Mill and Inspector are top-level, with no birth relation.
     assert proposal["html"] == (
-        "Delete <b>Mill</b>, <b>Inspector</b> with their 2 descendants, 4 relations"
+        "Delete <b>Mill</b>, <b>Inspector</b> with their 2 descendants, 2 relations"
         " and 1 open proposal"
     )
     assert proposal["companyId"] == home and proposal["domainProductId"] is None

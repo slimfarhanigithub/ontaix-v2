@@ -90,7 +90,8 @@ async def test_move_proposal_and_approval(
     assert moved["color"] == sales_color
     assert (moved["x"], moved["y"]) != (plant["x"], plant["y"])
     assert moved["parentId"] == plant["parentId"]
-    assert moved["relationCount"] == plant_before["relationCount"] == 3
+    # Plant is top-level: its relations are its two children's births, none to the ontology.
+    assert moved["relationCount"] == plant_before["relationCount"] == 2
     assert {p["key"] for p in result["artefacts"]["domainProducts"]} == {"production", "sales"}
     after = await products_of(client, tenant)
     assert after["production"]["revision"] == before["production"]["revision"] + 1

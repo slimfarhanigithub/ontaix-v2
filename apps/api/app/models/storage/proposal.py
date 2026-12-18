@@ -25,7 +25,7 @@ class Proposal(Base):
     __tablename__ = "proposal"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["tenant_id", "company_id"], ["company.tenant_id", "company.id"], ondelete="CASCADE"
+            ["tenant_id", "company_id"], ["ontology.tenant_id", "ontology.id"], ondelete="CASCADE"
         ),
         ForeignKeyConstraint(
             ["tenant_id", "domain_product_id"],

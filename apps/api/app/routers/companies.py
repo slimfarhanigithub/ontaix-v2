@@ -1,5 +1,6 @@
-"""Companies: list, read, immediate creation, the model language, the removal proposal, and
-usage learning."""
+"""Companies, the v1 name of ontologies: list, read, immediate creation, the model language, the
+removal proposal, and usage learning. List, read and creation are deprecated: their replacements
+are the ontologies of a workspace (`/workspaces/{workspace_id}/ontologies`)."""
 
 from __future__ import annotations
 
@@ -25,23 +26,43 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["Companies"])
 
+# The deprecation of the company paths that V2 replaces: since 2027-02-04 (RFC 9745, a Unix
+# time), served until 2027-08-31 (RFC 8594).
+DEPRECATION = "@1801699200"
+SUNSET = "Tue, 31 Aug 2027 00:00:00 GMT"
 
-@router.get("/companies", response_model=list[Company])
-async def list_companies(session: SessionDependency, caller: CallerDependency) -> list[Company]:
+
+def _deprecated(response: Response) -> None:
+    response.headers["Deprecation"] = DEPRECATION
+    response.headers["Sunset"] = SUNSET
+
+
+@router.get("/companies", response_model=list[Company], deprecated=True)
+async def list_companies(
+    response: Response, session: SessionDependency, caller: CallerDependency
+) -> list[Company]:
+    _deprecated(response)
     return await company_service.list_companies(session, caller)
 
 
-@router.post("/companies", response_model=CompanyCreated, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/companies",
+    response_model=CompanyCreated,
+    status_code=status.HTTP_201_CREATED,
+    deprecated=True,
+)
 async def create_company(
-    body: CompanyCreate, session: SessionDependency, caller: CallerDependency
+    body: CompanyCreate, response: Response, session: SessionDependency, caller: CallerDependency
 ) -> CompanyCreated:
+    _deprecated(response)
     return await company_service.create_company(session, caller, body)
 
 
-@router.get("/companies/{company_id}", response_model=Company)
+@router.get("/companies/{company_id}", response_model=Company, deprecated=True)
 async def get_company(
-    company_id: uuid.UUID, session: SessionDependency, caller: CallerDependency
+    company_id: uuid.UUID, response: Response, session: SessionDependency, caller: CallerDependency
 ) -> Company:
+    _deprecated(response)
     return await company_service.get_company(session, caller, company_id)
 
 

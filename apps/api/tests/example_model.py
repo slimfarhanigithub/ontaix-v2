@@ -1,4 +1,4 @@
-"""Northwind Industries: the dev and test fixture's home company and its concepts.
+"""An example model for tests: the concepts of one ontology, proposed and approved batch by batch.
 
 Each batch lists the proposals of one domain product in order; a batch is proposed, then
 approved, before the next one. A `concept` row is `(parent label, label, domain key,
@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-COMPANY_NAME = "Northwind Industries"
-COMPANY_SUB = "industrial pumps · 4 plants · 2,300 people"
+# The parent label that names the ontology itself: a row born from it is a top-level concept.
+COMPANY_NAME = "Example Industries"
 
 
 @dataclass(frozen=True)

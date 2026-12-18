@@ -1,0 +1,37 @@
+WEBVTT
+
+1
+00:00:03.000 --> 00:00:08.000
+<v Nora>Hello again, everyone. Can you all hear me?
+
+2
+00:00:09.000 --> 00:00:11.000
+<v Ines>Yes, loud and clear.
+
+3
+00:00:12.000 --> 00:00:19.000
+<v Nora>Today we add the warehouse and the supplier contacts that we did not cover last time.
+
+4
+00:00:20.000 --> 00:00:34.000
+<v Tomas>As we said last time, a supplier is a company we buy materials from. And a delivery is late when it is received after the promised date of its purchase order.
+
+5
+00:00:35.000 --> 00:00:53.000
+<v Tomas>A supplier contact is a person at the supplier we talk to, with a name and a role. Each supplier has one or more supplier contacts. We keep the email address and the phone number of each contact.
+
+6
+00:00:54.000 --> 00:01:24.000
+<v Ines>A warehouse is a store in one of our plants. A stock level is the quantity of one material we hold in one warehouse. Every stock level is held in a warehouse. Each stock level has a minimum stock. When the stock is below the minimum stock, the planner gets a warning. An outbound delivery is the goods we send out of a warehouse.
+
+7
+00:01:25.000 --> 00:01:33.000
+<v Claire>Every credit note carries a reason. And as I said, each invoice bills one purchase order.
+
+8
+00:01:34.000 --> 00:01:40.000
+<v Nora>That is all, thank you. Talk to you next week.
+
+9
+00:01:41.000 --> 00:01:42.000
+<v Claire>Bye.

@@ -18,6 +18,7 @@ from app.repositories import (
     concept_repository,
     document_extraction_job_repository,
     document_import_repository,
+    item_repository,
     proposal_repository,
     relation_repository,
 )
@@ -302,4 +303,5 @@ async def delete_removed_company(
     )
     await document_import_repository.delete_many(session, caller.tenant_id, import_ids)
     await company_repository.delete(session, company)
+    await item_repository.delete_by_id(session, caller.tenant_id, company.id)
     view.forget_company(company.id)

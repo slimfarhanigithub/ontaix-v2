@@ -246,14 +246,17 @@ def approved_structure(view: OntologyView, proposal: Proposal) -> dict[str, Any]
     draft: dict[str, Any] | None = None
     if proposal.type in (ProposalType.CONCEPT, ProposalType.SPEC) and proposal.concept_id:
         concept = view.concepts.get(proposal.concept_id)
-        parent = view.concepts.get(concept.parent_id) if concept and concept.parent_id else None
+        # A top-level concept was born from its ontology's root handle.
+        parent = view.concept_or_root(view.parent_handle(concept)) if concept else None
         if concept is None or parent is None:
             return None
         draft = {"type": proposal.type.value, "label": concept.label, "parent": parent.label}
         if proposal.type is ProposalType.CONCEPT:
-            draft["action"] = concept.birth_action or "relates to"
-            if concept.birth_reverse:
-                draft["reverse"] = True
+            # A top-level concept has no birth action.
+            if concept.parent_id is not None:
+                draft["action"] = concept.birth_action or "relates to"
+                if concept.birth_reverse:
+                    draft["reverse"] = True
         elif concept.rule:
             draft["rule"] = concept.rule
         domain = view.domain_key(concept)
