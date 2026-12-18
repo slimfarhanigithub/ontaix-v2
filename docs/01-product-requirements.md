@@ -129,7 +129,7 @@ actions, approvals, recommendations, value, governance — on the perimeter of s
 | FR-CAP-10 | The system detects probable duplicates (singular and plural, alias, synonym already in the model) and offers "same as" instead of a new concept. (Carried, extended to knowledge) |
 | FR-CAP-11 | Ontaix works in English: the proposal bar, typed or spoken, the model it writes, proposals and answers. Knowledge material in another language is read, and what Ontaix writes from it is in English; each statement keeps its evidence excerpt in the original words. (Changed by D-131) |
 | FR-CAP-12 | Capture learns from human decisions per ontology, silently. (Carried) |
-| FR-CAP-13 | Language-model and OCR usage is capped per organization and per month; when the cap is reached the step is skipped and the user is told. (Carried) |
+| FR-CAP-13 | Language-model and OCR usage is capped per organization and per month. When the language-model cap is reached the model step is skipped and the user is told. A document that needs OCR beyond the cap is refused as a whole and nothing of it is stored; the user is told that the monthly OCR cap is reached. A document is never imported without its scanned pages. (Carried) |
 | FR-CAP-14 | After material is read, the builder sees a summary: statements by type, conflicts, and the sentences by result — used, no fact, off topic (FR-KNW-21, FR-KNW-23). |
 
 ### 4.1a Knowledge (KNW)
