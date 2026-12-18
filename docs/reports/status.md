@@ -23,28 +23,29 @@ W0, Foundations. Started 2026-12-17.
 | 6 | QA: reference data, truth file and local data sources; the product owner's corrections; dependencies upgraded | #166, #179, #180 |
 | 6 | Platform: pull request, nightly and gate pipelines; dependency, secret and static scans from the base commit; Linux screenshot baseline workflow; Helm lint and template in CI | #161, #174, #178, #181, #186 |
 | 6 | Back end: `GET /v2/me` with the areas of the rail | #182 |
+| 6 | Back end: upgrade of a v1 database to workspaces and ontologies; the product starts empty (seeds removed); follow-ups: the upgrade report and items to the contract, permission before setting, the name Ontaix in the API (#171) | #193, #198 |
+| 6 | Front end: the demo animation out of the product build, with a bundle guard; the name Ontaix; Linux baselines regenerated and reviewed | #168 |
+| 6 | QA: the scripted workshop and its truth; the stack keeps the truth file of its data | #194, #195, #199 |
+| 6 | Dependencies: no known vulnerability left in any lockfile | #179, #184, #188, #196 |
+| 6 | Trial T-002, Trino: federation in version 1, with conditions | #189 |
+| 6 | Trial T-003, speakers: recordings stay in version 1 (measured on synthetic voices) | #197 |
 | 6 | Trial T-005, cost estimate: every estimate under its cap | #159 |
 | 6 | Trial T-006, EU data zone model: `gpt-6-sol` DataZoneStandard passes capture with no regression; the digest half waits for its gold set (wave 2) | #175 |
 | 6 | Trial T-004, part A: early gateway, MCP and A2A with an outside agent, every point green | #177 |
-| — | Defects fixed test first: a flaky end-to-end wait (#162), the evaluation bake-off refused every case, the Helm chart did not lint, the dependency scan blamed main's findings on pull requests, the baseline workflow failed when a shard changed nothing | #167, #175, #178, #181, #186 |
+| — | Defects fixed test first: a flaky end-to-end wait (#162), the evaluation bake-off refused every case, the Helm chart did not lint, the dependency scan blamed main's findings on pull requests, the baseline workflow failed when a shard changed nothing, parallel tracks shared one Compose project, a trial scored against a stale truth file | #167, #175, #178, #181, #186, #190, #195 |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
-| Front end: the demo out of the product build, the name Ontaix, Linux baselines regenerated and reviewed | #168, CI running |
-| Front end: the shell — c3 (v1 admin pages into Catalog, Monitor, Governance, Admin portal), then c1 (frame, rail from `GET /v2/me`), c2 (menus), then (d) the Studio in the ontology editor | `frontend-workspaces/w0-shell-frame` |
-| Back end: upgrade of a v1 database to workspaces and ontologies, seeds removed; QA verifying the merge with main; then the follow-ups of #185 | `backend-structure/w0-upgrade` |
-| Back end: the API's vulnerable dependencies upgraded | `backend-knowledge/api-dependencies` |
+| Front end: the shell — c3 (the v1 admin pages into Catalog, Monitor, Governance, Admin portal) back from UX review; then c1 (frame, rail from `GET /v2/me`), c2 (menus), then (d) the Studio in the ontology editor | #192 |
 | Trial T-001, the engine, with the native implementation | `backend-ask-apps/t-001-engine` |
-| Trial T-002, Trino | `backend-data/t-002-trino` |
-| The API's exports and emails still write the former name | issue #171 |
 | A flaky import-budget test | issue #183 |
-| The win32 screenshot baselines of the 85 changed scenes, regenerated locally | to come |
+| The win32 screenshot baselines of the changed scenes, regenerated locally | to come |
 
 ## Next
 
-T-001 and T-002 reports; the upgrade merged; the shell; trial T-003 (speakers) when the workshop recording exists; then gate W0.
+The T-001 report (the owner decides if a criterion fails, D-186); the shell to piece (d); then the gate W0 pipeline run and its report.
 
 ## Waits For The Owner
 
@@ -54,3 +55,4 @@ T-001 and T-002 reports; the upgrade merged; the shell; trial T-003 (speakers) w
 | For trial T-004 part B: the name of a Microsoft Copilot Studio environment, his own sign-in at run time, and approval of a short-lived public address for the early gateway | D-175, D-185 |
 | A paid GitHub plan for `slimfarhanigithub`, only if `main` must be protected by GitHub | L-005 |
 | Information: `certifi` (MPL-2.0) is accepted unmodified as an exception to the permissive-only list | L-028 |
+| A decision on the Trino image, which bundles MySQL Connector/J (GPL-2.0 with the Universal FOSS Exception); Trino is not deployed before it | L-041 |
