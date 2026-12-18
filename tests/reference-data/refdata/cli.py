@@ -3,6 +3,7 @@
 python -m refdata.cli generate [--seed N] [--out DIR]   build the files and the truth file
 python -m refdata.cli tpch [--out DIR]                  build the TPC-H data set (scale factor 1)
 python -m refdata.cli load [--out DIR] [--source S] [--force]   load the engines of deploy/compose
+python -m refdata.cli knowledge [--out DIR]             write the material of the knowledge item
 python -m refdata.cli truth --to PATH                   write the truth file of the data the stack holds
 python -m refdata.cli verify --truth PATH               fail unless the truth file belongs to that data
 
@@ -26,6 +27,7 @@ from refdata import config
 logger = logging.getLogger("refdata")
 
 DEFAULT_OUT = Path(__file__).resolve().parent.parent / "out"
+KNOWLEDGE_DIR = Path(__file__).resolve().parent.parent / "knowledge"
 
 
 def code_digest() -> str:
@@ -41,10 +43,10 @@ def code_digest() -> str:
 
 
 def generate(seed: int, out: Path) -> dict:
-    from refdata import contracts, erp, fin, truth, wms, writer
+    from refdata import contracts, erp, fin, knowledge, truth, wms, writer
 
     started = time.monotonic()
-    for sub in ("erp", "fin", "wms", "contracts", "ddl", "scripts"):
+    for sub in ("erp", "fin", "wms", "contracts", "ddl", "scripts", "knowledge"):
         if (out / sub).exists():
             shutil.rmtree(out / sub)
     world = erp.build(seed)
@@ -61,6 +63,7 @@ def generate(seed: int, out: Path) -> dict:
     (out / "manifest.json").write_bytes((json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
     facts = truth.build(out, manifest, seed, digest)
     write_truth(out, facts)
+    knowledge.render(out / "knowledge")
     scripts_dir = out / "scripts"
     scripts_dir.mkdir(exist_ok=True)
     (scripts_dir / "state_changes.sql").write_bytes(
@@ -112,9 +115,15 @@ def main() -> None:
     tr.add_argument("--to", type=Path, required=True)
     vf = sub.add_parser("verify")
     vf.add_argument("--truth", type=Path, required=True)
+    k = sub.add_parser("knowledge")
+    k.add_argument("--out", type=Path, default=KNOWLEDGE_DIR)
     args = parser.parse_args()
     if args.command == "generate":
         generate(args.seed, args.out)
+    elif args.command == "knowledge":
+        from refdata import knowledge
+
+        knowledge.render(args.out)
     elif args.command == "tpch":
         tpch(args.out)
     elif args.command in ("truth", "verify"):

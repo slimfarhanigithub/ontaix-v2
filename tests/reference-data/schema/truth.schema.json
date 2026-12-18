@@ -9,7 +9,7 @@
     "schema_version", "generator", "data_sources", "reference_model", "defects", "rules", "metrics", "states",
     "state_changes", "processes", "patterns", "noise", "query_history", "row_level_security",
     "restricted_properties", "records", "gaps", "schema_changes", "workspaces", "items", "connections",
-    "groups", "apps", "planned"
+    "groups", "apps", "planned", "knowledge"
   ],
   "$defs": {
     "count": {"type": "integer", "minimum": 0},
@@ -33,6 +33,13 @@
       "required": ["state", "value", "records"],
       "properties": {"state": {"type": "string"}, "value": {"type": "string"}, "records": {"$ref": "#/$defs/count"}}
     }
+,
+    "origin": {"enum": ["Said", "Inferred", "Not said"]},
+    "sentenceResult": {"enum": ["Used", "No fact", "Off topic"]},
+    "part": {"type": "object", "required": ["value", "origin", "required", "raises_question"], "properties": {"value": {"type": ["string", "null"]}, "origin": {"$ref": "#/$defs/origin"}, "said_as": {"type": "string"}, "source": {"type": "string"}, "required": {"type": "boolean"}, "raises_question": {"type": "boolean"}, "question": {"type": "string"}}, "allOf": [{"if": {"properties": {"origin": {"const": "Said"}}}, "then": {"required": ["said_as"], "properties": {"value": {"type": "string"}}}}, {"if": {"properties": {"origin": {"const": "Inferred"}}}, "then": {"required": ["source"], "properties": {"value": {"type": "string"}}}}, {"if": {"properties": {"origin": {"const": "Not said"}}}, "then": {"properties": {"value": {"type": "null"}}}}, {"if": {"properties": {"raises_question": {"const": true}}}, "then": {"required": ["question"]}}]},
+    "verdict": {"type": "object", "required": ["verdict"], "properties": {"verdict": {"enum": ["Confirmed", "Contradicted", "No data", null]}, "records": {"$ref": "#/$defs/count"}, "figure": {"type": "object"}, "why": {"type": "string"}, "from_wave": {"type": "string", "pattern": "^W[0-9]$"}}, "allOf": [{"if": {"properties": {"verdict": {"const": "Contradicted"}}}, "then": {"required": ["records", "figure", "why"]}}, {"if": {"properties": {"verdict": {"const": "Confirmed"}}}, "then": {"required": ["figure"]}}, {"if": {"properties": {"verdict": {"enum": ["No data", null]}}}, "then": {"required": ["why"]}}]},
+    "proposal": {"type": "object", "required": ["kind", "name", "statements", "upload"], "properties": {"kind": {"enum": ["concept", "property", "relationship", "reuse", "same as", "conflict"]}, "statements": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "upload": {"enum": [1, 2]}}},
+    "ontologyProposals": {"type": "object", "required": ["after_upload_1", "added_by_upload_2", "not_proposed_again_by_upload_2", "counts"], "properties": {"after_upload_1": {"type": "array", "items": {"$ref": "#/$defs/proposal"}}, "added_by_upload_2": {"type": "array", "items": {"$ref": "#/$defs/proposal"}}, "not_proposed_again_by_upload_2": {"type": "array", "items": {"$ref": "#/$defs/proposal"}}}}
   },
   "properties": {
     "schema_version": {"const": "1.0"},
@@ -182,6 +189,385 @@
         "type": "object",
         "required": ["id", "status", "wave", "kind", "spec"],
         "properties": {"status": {"enum": ["planned", "built"]}, "wave": {"pattern": "^W[0-9]$"}}
+      }
+    },
+    "knowledge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item",
+        "ontology_descriptions",
+        "speakers",
+        "teams_naming_supplier",
+        "rules_of_this_file",
+        "files",
+        "totals",
+        "sentences",
+        "statements",
+        "conflicts",
+        "duplicates",
+        "questions",
+        "summary",
+        "proposals",
+        "conformance",
+        "first_day"
+      ],
+      "properties": {
+        "item": {
+          "type": "object",
+          "required": [
+            "name",
+            "workspace",
+            "folder",
+            "topic",
+            "connected_by"
+          ],
+          "properties": {
+            "topic": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "ontology_descriptions": {
+          "type": "object",
+          "required": [
+            "Operations",
+            "Finance"
+          ]
+        },
+        "speakers": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "role",
+              "team"
+            ]
+          }
+        },
+        "teams_naming_supplier": {
+          "type": "array",
+          "minItems": 2
+        },
+        "rules_of_this_file": {
+          "type": "object"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "file",
+              "kind",
+              "language",
+              "upload",
+              "title",
+              "sentences",
+              "by_result"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "transcript",
+                  "document"
+                ]
+              },
+              "language": {
+                "enum": [
+                  "en",
+                  "fr"
+                ]
+              },
+              "upload": {
+                "enum": [
+                  1,
+                  2
+                ]
+              },
+              "sentences": {
+                "$ref": "#/$defs/count"
+              }
+            }
+          }
+        },
+        "totals": {
+          "type": "object",
+          "required": [
+            "sentences",
+            "by_result",
+            "statements",
+            "statements_by_type"
+          ]
+        },
+        "sentences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sentence",
+              "file",
+              "text",
+              "result",
+              "types",
+              "statements",
+              "planted_side_talk"
+            ],
+            "properties": {
+              "sentence": {
+                "type": "string",
+                "pattern": "^(W[12]|D[123])-[0-9]{3}$"
+              },
+              "file": {
+                "type": "string"
+              },
+              "speaker": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string",
+                "pattern": "^[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+              },
+              "page": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "paragraph": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "result": {
+                "$ref": "#/$defs/sentenceResult"
+              },
+              "types": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "Concept",
+                    "Property",
+                    "Relationship",
+                    "Process step",
+                    "Rule",
+                    "Metric"
+                  ]
+                }
+              },
+              "statements": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "planted_side_talk": {
+                "enum": [
+                  null,
+                  "start",
+                  "end",
+                  "break",
+                  "off_topic_1",
+                  "off_topic_2"
+                ]
+              }
+            }
+          }
+        },
+        "statements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "type",
+              "wording",
+              "parts",
+              "evidence",
+              "status",
+              "checks",
+              "confidence",
+              "verdict"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^ST[0-9]{2,3}$"
+              },
+              "type": {
+                "enum": [
+                  "concept",
+                  "property",
+                  "relationship",
+                  "process_step",
+                  "rule",
+                  "metric"
+                ]
+              },
+              "parts": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/part"
+                }
+              },
+              "evidence": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "sentence",
+                    "file",
+                    "excerpt",
+                    "language"
+                  ]
+                }
+              },
+              "status": {
+                "enum": [
+                  "Ready",
+                  "With a question"
+                ]
+              },
+              "checks": {
+                "type": "object",
+                "required": [
+                  "quote_in_material",
+                  "names_and_numbers_in_quotes",
+                  "second_reading",
+                  "required_parts"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "quote_in_material": {
+                    "enum": [
+                      "Passed",
+                      "Failed"
+                    ]
+                  },
+                  "names_and_numbers_in_quotes": {
+                    "enum": [
+                      "Passed",
+                      "Failed"
+                    ]
+                  },
+                  "second_reading": {
+                    "enum": [
+                      "Passed",
+                      "Failed"
+                    ]
+                  },
+                  "required_parts": {
+                    "enum": [
+                      "Passed",
+                      "Failed"
+                    ]
+                  }
+                }
+              },
+              "confidence": {
+                "enum": [
+                  "High",
+                  "Medium",
+                  "Low"
+                ]
+              },
+              "verdict": {
+                "$ref": "#/$defs/verdict"
+              }
+            }
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "duplicates": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "statement",
+              "part",
+              "question"
+            ]
+          }
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "Ontology",
+            "Process",
+            "Business logic"
+          ]
+        },
+        "proposals": {
+          "type": "object",
+          "required": [
+            "Operations",
+            "Finance",
+            "not_proposed"
+          ],
+          "properties": {
+            "Operations": {
+              "$ref": "#/$defs/ontologyProposals"
+            },
+            "Finance": {
+              "$ref": "#/$defs/ontologyProposals"
+            }
+          }
+        },
+        "first_day": {
+          "type": "object",
+          "required": ["file", "statements", "conflicts", "questions"],
+          "properties": {
+            "conflicts": {"type": "array", "items": {"type": "string"}},
+            "questions": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "conformance": {
+          "type": "object",
+          "required": [
+            "contradicted",
+            "conflicts",
+            "open_questions",
+            "questions_from_data",
+            "verdicts"
+          ],
+          "properties": {
+            "questions_from_data": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "kind",
+                  "records"
+                ]
+              }
+            }
+          }
+        }
       }
     }
   }
