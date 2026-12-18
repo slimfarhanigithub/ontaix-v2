@@ -166,8 +166,8 @@ interface MProposal {
   originDetail: T.OriginDetail | null;
   draftedBy: T.DraftedBy | null;
   evidence: T.ProposalEvidence | null;
-  /** For `edit_definition`: the concept and its proposed definition, null to clear it. */
-  definitionOf?: { conceptId: string; definition: string | null };
+  /** For `edit_definition`: the concept, its definition when proposed, and the proposed one (null clears it). */
+  definitionOf?: { conceptId: string; before: string | null; definition: string | null };
   apply?: () => void;
   onReject?: () => void;
 }
@@ -452,6 +452,14 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     bus.emit({ id: uuid(), type, occurredAt: iso(), tenantId: TENANT_ID, sequence: ++sequence, actor: ACTOR, bulk, payload: body });
   }
 
+  /** What a change proposal changes, typed by its kind; null for other proposals. */
+  function changeOf(p: MProposal): T.ProposalChange | null {
+    const d = p.definitionOf;
+    if (!d) return null;
+    const c = conceptById(d.conceptId);
+    return { kind: 'edit_definition', conceptId: d.conceptId, conceptLabel: c?.label ?? '', before: d.before, after: d.definition };
+  }
+
   /** Whether the mock's person may decide a proposal now: the checks of approve, for that person. */
   function decisionOf(p: MProposal): T.ProposalDecision {
     if (p.state === 'approved' || p.state === 'rejected') return { canDecide: false, reason: 'decided', approvers: [] };
@@ -649,6 +657,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     draftedBy: p.draftedBy,
     evidence: p.evidence,
     decision: decisionOf(p),
+    change: changeOf(p),
     approvals: [],
     revision: p.revision,
     createdAt: p.createdAt,
@@ -1159,13 +1168,13 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       html: definition ? `Define <b>${e(n.label)}</b> <i>· ${e(definition)}</i>` : `Clear the definition of <b>${e(n.label)}</b>`,
       why: '',
       caption: draft.caption ?? (definition ? `${n.label} has a new definition.` : `${n.label} has no definition.`),
-      conceptId: null,
+      conceptId: n.id,
       relationId: null,
       relationIds: [],
       sourceId: null,
       bindingIds: [],
       attributeId: null,
-      definitionOf: { conceptId: n.id, definition },
+      definitionOf: { conceptId: n.id, before: n.definition ?? null, definition },
       apply() {
         n.definition = definition;
         this.conceptIds = [n.id];
@@ -2115,6 +2124,9 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     if (expectedRevision !== undefined && expectedRevision !== p.revision)
       throw new Refusal(409, 'proposal_changed', `${p.title} was edited since you read it`);
     if (!p.ready()) throw new Refusal(409, 'proposal_not_ready', `${p.title} waits for ${p.waitFor || 'a previous item'}`);
+    // Nobody overwrites a definition they did not see: the concept's must still be the one proposed over.
+    if (p.definitionOf && (conceptById(p.definitionOf.conceptId)?.definition ?? null) !== p.definitionOf.before)
+      throw new Refusal(409, 'definition_changed', 'the definition changed since this proposal was made');
     if (settings.twoApprovers && p.type === 'change' && !p.second) {
       p.second = true;
       p.state = 'half_approved';
@@ -2210,12 +2222,19 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     let guard = 0,
       approved = 0,
       rounds = 0;
-    const decidable = (p: MProposal) => p.ready() && decisionOf(p).canDecide;
+    // A proposal its approval refuses (a definition that moved on) is left open, and the rest go on.
+    const refused = new Set<MProposal>();
+    const decidable = (p: MProposal) => p.ready() && decisionOf(p).canDecide && !refused.has(p);
     while (open().some(decidable) && guard++ < 200) {
       rounds++;
       for (const p of open().filter(decidable)) {
-        approve(p, true);
-        approved++;
+        try {
+          approve(p, true);
+          approved++;
+        } catch (err) {
+          if (!(err instanceof Refusal)) throw err;
+          refused.add(p);
+        }
       }
     }
     return { approved, rejected: 0, rounds, remaining: open().length, caption: 'All pending proposals are now part of the model.' };

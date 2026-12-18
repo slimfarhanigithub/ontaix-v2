@@ -26,6 +26,8 @@ import { ApiError } from '../api/types';
 import { speechPhrases, startAzureSpeech } from '../teach/azureSpeech';
 import { speechStream, teach } from '../teach/teach';
 import { Caption } from './Caption';
+import { useOpenInspector } from '../frame/Inspector';
+import { openTab } from '../workspaces/modelUi';
 import { useT } from '../i18n/i18n';
 import { useStore } from './dom';
 import { readExpanded, writeExpanded } from './teachBarState';
@@ -70,6 +72,7 @@ export function TeachBar() {
   const st = useStore();
   const t = useT();
   const { say, settings, listening } = st.ui;
+  const openInspector = useOpenInspector();
   const recording = useRef<Recording | null>(null);
   /** Ends the current recording and queues its unfinished words; null while nothing records. */
   const live = useRef<Live | null>(null);
@@ -355,6 +358,10 @@ export function TeachBar() {
   const liveTeaching = !settings || settings.liveTeaching;
   const placeholder = !liveTeaching ? t('editor.bar.disabled') : errorPlaceholder || t('model.bar.hint');
 
+  // A line on a draft already proposed offers Open, to Changes, where its proposal waits.
+  const latest = st.ui.history[st.ui.history.length - 1];
+  const offersChanges = !listening && latest?.action === 'openChanges';
+
   const fieldProps = {
     id: 'say',
     ref: field,
@@ -380,6 +387,19 @@ export function TeachBar() {
       }}
     >
       <Caption expanded={expanded} onToggle={toggle} heard={heard} buttonRef={more} />
+      {offersChanges ? (
+        <button
+          type="button"
+          className="bar-open"
+          data-testid="proposal-bar-open"
+          onClick={() => {
+            openTab('changes');
+            openInspector();
+          }}
+        >
+          {t('common.open')}
+        </button>
+      ) : null}
       <span className="sep" aria-hidden="true"></span>
       {expanded ? (
         <textarea

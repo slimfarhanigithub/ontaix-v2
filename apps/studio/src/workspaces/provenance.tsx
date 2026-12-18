@@ -17,6 +17,8 @@ export function OriginLine({ draftedBy, proposer, evidence }: { draftedBy: Draft
 
 export function EvidenceLine({ evidence }: { evidence: ProposalEvidence | null | undefined }) {
   if (!evidence) return null;
+  // Its author was erased: the sentence and the file left with their personal data, the row stays.
+  if (evidence.erased) return <div className="mc-evidence mc-erased">{t('model.proposal.evidenceErased')}</div>;
   if (evidence.kind === 'sentence' && evidence.sentence) {
     const where = evidence.fileName ? [evidence.fileName, placeOf(evidence)].filter(Boolean).join(' · ') : '';
     return (

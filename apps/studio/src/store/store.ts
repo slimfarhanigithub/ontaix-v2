@@ -105,7 +105,12 @@ export interface CaptionEntry {
   text: string;
   /** A refusal or a sentence the model did not understand; its kicker shows in the conflict colour. */
   refused: boolean;
+  /** What the line offers beside it: Open, to Changes, where a proposal already waits. */
+  action?: CaptionAction;
 }
+
+/** The one action a line of the bar may offer. */
+export type CaptionAction = 'openChanges';
 
 /** Captions the teach bar history keeps, newest last. */
 export const HISTORY_SIZE = 5;
@@ -914,11 +919,19 @@ class StudioStore {
     this.bump();
   }
 
+  /** A refusal of the API answered in the bar's caption, with the action the line offers, if any. */
+  captionRefused(text: string, action?: CaptionAction): void {
+    const kicker = t('common.lead.refused');
+    this.ui.caption = { kicker, text, seq: this.ui.caption.seq + 1 };
+    this.remember(kicker, text, true, action);
+    this.bump();
+  }
+
   /** Adds an entry to the teach bar history unless it repeats the newest one. */
-  private remember(kicker: string, text: string, refused: boolean): void {
+  private remember(kicker: string, text: string, refused: boolean, action?: CaptionAction): void {
     const last = this.ui.history[this.ui.history.length - 1];
-    if (last && last.kicker === kicker && last.text === text) return;
-    const entry = { seq: ++this.historySeq, kicker, text, refused };
+    if (last && last.kicker === kicker && last.text === text && last.action === action) return;
+    const entry: CaptionEntry = { seq: ++this.historySeq, kicker, text, refused, ...(action ? { action } : {}) };
     this.ui.history = [...this.ui.history, entry].slice(-HISTORY_SIZE);
   }
 

@@ -11,7 +11,7 @@
 import { useState } from 'react';
 
 import { confirmDialog } from '../admin/actions';
-import type { Proposal, ProposalDecision } from '../api/types';
+import type { DefinitionChange, Proposal, ProposalDecision } from '../api/types';
 import { NEUTRAL } from '../canvas/constants';
 import { themedColour } from '../design/tokens';
 import { useMe } from '../frame/meStore';
@@ -23,6 +23,7 @@ import { branchSize, rejectWithBranch } from '../shell/Panel';
 import { editableFields, PendingEdit } from '../shell/PendingEdit';
 import { sanitizeHtml } from '../shell/sanitize';
 import { store } from '../store/store';
+import { PropertyList } from '../ui/PropertyList';
 import { EvidenceLine, OriginLine } from './provenance';
 
 export function ModelChanges() {
@@ -82,7 +83,9 @@ function ProposalCard({ p, editing, onEdit }: { p: Proposal; editing: boolean; o
         <OriginLine draftedBy={p.draftedBy} proposer={p.proposer} evidence={p.evidence} />
       </div>
       {p.heading ? <div className="mc-heading">{p.heading}</div> : null}
-      {editing && editableFields(p) ? (
+      {p.change?.kind === 'edit_definition' ? (
+        <DefinitionChangeView change={p.change} />
+      ) : editing && editableFields(p) ? (
         <PendingEdit p={p} onDone={() => onEdit(false)} />
       ) : (
         <div className="what" dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.html) }} />
@@ -103,6 +106,21 @@ function ProposalCard({ p, editing, onEdit }: { p: Proposal; editing: boolean; o
       ) : null}
       {why ? <div className="mc-why">{why}</div> : null}
     </li>
+  );
+}
+
+/** A change of definition: the concept, then Before and After in full, or Definition removed. */
+function DefinitionChangeView({ change }: { change: DefinitionChange }) {
+  return (
+    <div className="mc-definition">
+      <b>{change.conceptLabel}</b>
+      <PropertyList
+        rows={[
+          { id: 'definition-before', label: 'model.proposal.definitionBefore', value: change.before ?? t('model.concept.noDefinition') },
+          { id: 'definition-after', label: 'model.proposal.definitionAfter', value: change.after ?? t('model.proposal.definitionCleared') },
+        ]}
+      />
+    </div>
   );
 }
 

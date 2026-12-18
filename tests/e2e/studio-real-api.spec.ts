@@ -140,3 +140,26 @@ test('Studio shows the ontologies from the real API, a taught concept and a draw
     .toBe(false);
   await approver.close();
 });
+
+// proves: decision 82, US-020/C4 [part]
+test('a change of definition reaches Changes with the concept, Before and After, and changes it on approval', async ({ browser }) => {
+  const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
+  const home = await createOntology(org, 'Billing', 'invoices and payments', 'Finance');
+  await approvedConcepts(org, home, [{ label: 'Invoice', domainKey: home.domainKey }]);
+  const scene = await call<{ nodes: { id: string; label: string; definition?: string | null }[] }>(org.pages.governor, 'GET', '/scene');
+  const invoice = scene.nodes.find((n) => n.label === 'Invoice');
+  expect(invoice?.definition ?? null).toBeNull();
+  const definition = 'A request for payment for goods or services delivered.';
+  await call(org.pages.builder, 'POST', '/proposals', { type: 'change', changeKind: 'edit_definition', payload: { conceptId: invoice?.id, definition } });
+
+  const governor = org.pages.governor;
+  await openModel(governor, home.name);
+  const card = governor.locator('#propList .prop', { hasText: 'Invoice' });
+  await expect(card.locator('.mc-type')).toHaveText('Definition');
+  await expect(card.locator('.mc-definition dt')).toHaveText(['Before', 'After']);
+  await expect(card.locator('.mc-definition dd')).toHaveText(['No definition', definition]);
+  await card.locator('button.ok').click();
+  await expect(card).toHaveCount(0);
+  const after = await call<{ nodes: { id: string; definition?: string | null }[] }>(governor, 'GET', '/scene');
+  expect(after.nodes.find((n) => n.id === invoice?.id)?.definition).toBe(definition);
+});

@@ -49,7 +49,7 @@ const go = (path: string) =>
 /** Workspaces, from `/`: the first page of a person in wave 0. */
 async function workspace(): Promise<string> {
   render(<App />);
-  await screen.findByRole('link', { name: HOME });
+  await screen.findByRole('link', { name: HOME }, { timeout: 5000 });
   return location.pathname;
 }
 

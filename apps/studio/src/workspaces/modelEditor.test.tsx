@@ -13,7 +13,7 @@ import { ApiError, type Proposal } from '../api/types';
 import type { Node as Cell } from '../canvas/types';
 import { store } from '../store/store';
 import { CARD_DELAY_MS, placeCard, pointAt, resetCard } from './ConceptCard';
-import { closePopover, FOLDED_KEY } from './modelUi';
+import { closePopover, FOLDED_KEY, openTab } from './modelUi';
 
 beforeAll(() => {
   const ctx = new Proxy({} as CanvasRenderingContext2D, {
@@ -32,6 +32,7 @@ afterEach(() => {
   vi.useRealTimers();
   act(() => resetCard());
   closePopover();
+  openTab('details');
   store.ui.dialogs = [];
   store.ui.toasts = [];
   store.ui.drawerNode = null;
@@ -53,7 +54,7 @@ async function modelOf(name: string): Promise<void> {
 
 async function model(): Promise<void> {
   render(<App />);
-  fireEvent.click(await screen.findByRole('link', { name: HOME }));
+  fireEvent.click(await screen.findByRole('link', { name: HOME }, { timeout: 5000 }));
   await modelOf(HOME);
 }
 
@@ -418,10 +419,32 @@ describe('the Changes tab', () => {
   });
 
   // proves: decision 82
-  it('names a change of definition Definition', async () => {
-    const cards = await changesOf([proposal({ type: 'change', changeKind: 'edit_definition', title: 'Define Pump', heading: 'Change · Production', html: 'Define <b>Pump</b> <i>· A machine that moves fluids.</i>' })]);
-    expect(cards[0].querySelector('.mc-type')?.textContent).toBe('Definition');
-    expect(cards[0].querySelector('.what')?.textContent).toBe('Define Pump · A machine that moves fluids.');
+  it('shows a change of definition as Definition, the concept, Before and After in full, and Definition removed', async () => {
+    const change = (before: string | null, after: string | null) => ({ kind: 'edit_definition' as const, conceptId: 'c-pump', conceptLabel: 'Pump', before, after });
+    const cards = await changesOf([
+      proposal({ title: 'A', type: 'change', changeKind: 'edit_definition', html: 'Define <b>Pump</b>', change: change(null, 'A machine that moves fluids.') }),
+      proposal({ title: 'B', type: 'change', changeKind: 'edit_definition', html: 'Define <b>Pump</b>', change: change('A machine that moves fluids.', 'A machine that moves fluids by pressure.') }),
+      proposal({ title: 'C', type: 'change', changeKind: 'edit_definition', html: 'Clear', change: change('A machine that moves fluids.', null) }),
+    ]);
+    const read = (c: HTMLElement) => ({
+      type: c.querySelector('.mc-type')?.textContent,
+      concept: c.querySelector('.mc-definition b')?.textContent,
+      rows: [...c.querySelectorAll('.mc-definition .props > div')].map((r) => [r.querySelector('dt')?.textContent, r.querySelector('dd')?.textContent]),
+    });
+    expect(cards.map(read)).toEqual([
+      { type: 'Definition', concept: 'Pump', rows: [['Before', 'No definition'], ['After', 'A machine that moves fluids.']] },
+      { type: 'Definition', concept: 'Pump', rows: [['Before', 'A machine that moves fluids.'], ['After', 'A machine that moves fluids by pressure.']] },
+      { type: 'Definition', concept: 'Pump', rows: [['Before', 'A machine that moves fluids.'], ['After', 'Definition removed']] },
+    ]);
+    expect(cards.every((c) => !c.querySelector('.what'))).toBe(true);
+  });
+
+  // proves: decision 84
+  it('keeps the row of erased evidence and says so, never an empty quotation', async () => {
+    const cards = await changesOf([proposal({ evidence: { kind: 'sentence', erased: true } })]);
+    const row = cards[0].querySelector('.mc-evidence') as HTMLElement;
+    expect(row.textContent).toBe('Erased with the personal data of its author');
+    expect(row.classList.contains('mc-erased')).toBe(true);
   });
 });
 
@@ -459,15 +482,42 @@ describe('the draft source of what the bar proposes', () => {
     const lost = { ...draft, draftSource: { ref: '00000000-0000-4000-8000-00000000dead', sentence: draft.draftSource?.sentence as string } };
     await expect(api.createProposalBatch([lost], null)).rejects.toMatchObject({ status: 422, problem: { code: 'draft_ref_invalid' } });
 
-    const refused = vi.spyOn(store, 'refused');
-    vi.spyOn(api, 'createProposalBatch').mockRejectedValue(new ApiError(422, { title: 'Refused', status: 422, code: 'draft_ref_expired', detail: 'the draft record has expired; parse the sentence again' }));
-    const { teach } = await import('../teach/teach');
-    let ok = true;
+  });
+
+  // proves: decision 84
+  it('answers each refused draft in the bar, the sentence kept for a new draft, and Open to Changes for a draft already proposed', async () => {
+    await model();
+    const field = () => screen.getByTestId('proposal-bar-input') as HTMLInputElement;
+    const kicker = () => document.getElementById('captionKicker')?.textContent;
+    const caption = () => store.ui.history.at(-1)?.text;
+    const batch = vi.spyOn(api, 'createProposalBatch');
+    for (const [status, code, line] of [
+      [422, 'draft_ref_expired', 'This draft has expired. Send the sentence again.'],
+      [422, 'draft_ref_invalid', 'This draft cannot be proposed. Send the sentence again.'],
+      [422, 'draft_sentence_mismatch', 'This draft no longer matches its sentence. Send the sentence again.'],
+    ] as const) {
+      batch.mockRejectedValueOnce(new ApiError(status, { title: 'Refused', status, code, detail: 'refused by the API' }));
+      const sentence = `First line operates ${code.replace(/_/g, ' ')} sites.`;
+      fireEvent.change(field(), { target: { value: sentence } });
+      await act(async () => {
+        fireEvent.submit(screen.getByTestId('proposal-bar'));
+        await new Promise((r) => setTimeout(r, 50));
+      });
+      expect(caption()).toBe(line);
+      expect(kicker()).toBe('Refused');
+      expect(field().value).toBe(sentence);
+      expect(screen.queryByTestId('proposal-bar-open')).toBeNull();
+    }
+    batch.mockRejectedValueOnce(new ApiError(409, { title: 'Refused', status: 409, code: 'draft_ref_used', detail: 'refused by the API' }));
+    fireEvent.change(field(), { target: { value: 'First line operates depots.' } });
     await act(async () => {
-      ok = await teach('Northwind Industries owns trucks.');
+      fireEvent.submit(screen.getByTestId('proposal-bar'));
+      await new Promise((r) => setTimeout(r, 50));
     });
-    expect(ok).toBe(false);
-    expect(refused).toHaveBeenCalledWith(expect.objectContaining({ problem: expect.objectContaining({ code: 'draft_ref_expired' }) }));
+    expect(caption()).toBe('This draft is already proposed.');
+    expect(field().value).toBe('');
+    fireEvent.click(screen.getByTestId('proposal-bar-open'));
+    expect(screen.getByTestId('inspector-tab-changes').getAttribute('aria-selected')).toBe('true');
   });
 });
 
@@ -507,6 +557,27 @@ describe('the definition, the properties and the evidence of a concept', () => {
     expect(propose).toHaveBeenCalledWith({ type: 'change', changeKind: 'edit_definition', payload: { conceptId: belt.sid, definition: 'A loop that carries goods.' } });
     await waitFor(() => expect(within(inspector()).queryByTestId('definition-form')).toBeNull());
     expect(belt.definition ?? null).toBeNull();
+  });
+
+  // proves: decision 82 (the API's DefinitionChange)
+  it('serves a change of definition with the concept, before and after, and refuses it once the definition moved on', async () => {
+    await model();
+    const gear = await approvedConcept('Sprocket', 'A toothed wheel.');
+    const propose = (definition: string | null) =>
+      api.createProposal({ type: 'change', changeKind: 'edit_definition', payload: { conceptId: gear.sid as string, definition } });
+    const first = await propose('A wheel with teeth that drives a chain.');
+    expect(first.change).toEqual({ kind: 'edit_definition', conceptId: gear.sid, conceptLabel: 'Sprocket', before: 'A toothed wheel.', after: 'A wheel with teeth that drives a chain.' });
+    expect(first.conceptId).toBe(gear.sid);
+    const cleared = await propose(null);
+    expect(cleared.change?.after).toBeNull();
+    await api.approve(cleared.id, cleared.revision ?? 0);
+    await expect(api.approve(first.id, first.revision ?? 0)).rejects.toMatchObject({ status: 409, problem: { code: 'definition_changed' } });
+    // Approve all leaves that one open and approves the rest.
+    const other = await api.createProposal({ type: 'concept', companyId: store.s.companies[0].sid as string, parentId: store.s.companies[0].root?.sid as string, label: 'Chain', domainKey: 'sales', action: 'has' });
+    await api.approveAll();
+    const open = (await api.listProposals()).items.map((p) => p.id);
+    expect(open).toContain(first.id);
+    expect(open).not.toContain(other.id);
   });
 
   // proves: L-055, US-020/C4

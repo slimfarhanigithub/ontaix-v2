@@ -22,5 +22,9 @@ export const editor = {
   'editor.bar.hide': 'Hide',
   'editor.bar.hideHistory': 'Hide recent captions',
   'editor.bar.noVoice': 'Voice input is not available in this browser',
+  'editor.bar.draftExpired': 'This draft has expired. Send the sentence again.',
+  'editor.bar.draftInvalid': 'This draft cannot be proposed. Send the sentence again.',
+  'editor.bar.draftChanged': 'This draft no longer matches its sentence. Send the sentence again.',
+  'editor.bar.draftUsed': 'This draft is already proposed.',
   'editor.bar.micFailed': 'The microphone did not respond. Type instead.',
 };

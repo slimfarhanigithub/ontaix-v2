@@ -211,3 +211,14 @@ span.cp-head{ cursor:default; }
 
 /* On a narrow screen the toolbar's controls take a second row rather than leave the screen. */
 @media (max-width:899px){ .editor-toolbar{ height:auto; min-height:44px; flex-wrap:wrap; padding:6px 12px; } .tb-group{ flex-wrap:wrap; } }
+
+/* A change of definition on its card: the concept, then Before and After, each in full under its label. */
+.mc-definition{ margin-top:6px; font-size:13px; color:var(--text); }
+.mc-definition .props{ margin-top:4px; }
+.mc-definition .props > div{ flex-direction:column; align-items:flex-start; gap:2px; padding:6px 0; }
+.mc-definition .props dd{ line-height:1.45; }
+.mc-evidence.mc-erased{ color:var(--text-3); }
+
+/* Open, beside a line of the bar on a draft already proposed. */
+form.bar .bar-open{ all:unset; cursor:pointer; flex:none; font-size:12.5px; font-weight:500; color:var(--link); padding:0 6px; }
+form.bar .bar-open:focus-visible{ outline:2.5px solid var(--link); outline-offset:2px; border-radius:var(--radius-md); }

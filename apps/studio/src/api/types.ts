@@ -249,6 +249,18 @@ export interface ProposalDecision {
   approvers: { kind: 'domain_product_owners' | 'governors'; domainProductId?: string; domainProductName?: string }[];
 }
 
+/** What an `edit_definition` proposal changes: the definition when it was proposed, and the proposed one (null removes it). */
+export interface DefinitionChange {
+  kind: 'edit_definition';
+  conceptId: string;
+  conceptLabel: string;
+  before: string | null;
+  after: string | null;
+}
+
+/** What a `change` proposal changes, typed by its kind. */
+export type ProposalChange = DefinitionChange;
+
 /** `GET /v2/concepts/{conceptId}/evidence`: one proposal that created or changed a concept. */
 export interface ConceptEvidence {
   proposalId: string;
@@ -503,6 +515,8 @@ export interface Proposal {
   evidence?: ProposalEvidence | null;
   /** Built for the reader of an answer; absent from events. */
   decision?: ProposalDecision;
+  /** What a `change` proposal changes, typed by kind; null for other proposals. */
+  change?: ProposalChange | null;
   approvals: { ordinal: 1 | 2; userId: string; userName?: string; approvedAt: string }[];
   bulk?: boolean;
   /** Incremented by every in-place edit of a pending draft; 0 when never edited. */
