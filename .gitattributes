@@ -14,6 +14,3 @@
 *.toml  text eol=lf
 *.lock  text eol=lf
 Dockerfile text eol=lf
-
-# The knowledge material is compared byte for byte with what the generator renders.
-tests/reference-data/knowledge/** text eol=lf
