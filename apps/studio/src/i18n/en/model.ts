@@ -123,6 +123,7 @@ export const model = {
   'model.proposal.definitionBefore': 'Before',
   'model.proposal.definitionAfter': 'After',
   'model.proposal.definitionCleared': 'Definition removed',
+  'model.proposal.definitionChanged': 'The definition changed after this proposal. Reject it, then propose again from the current definition.',
   'model.proposal.evidenceErased': 'Erased with the personal data of its author',
   'model.proposal.fourEyes': 'Another person approves your own proposal.',
   'model.proposal.fourEyesGiven': 'You gave the first approval. Another person gives the second.',

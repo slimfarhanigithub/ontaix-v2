@@ -65,6 +65,7 @@ export function ModelChanges() {
 }
 
 function ProposalCard({ p, editing, onEdit }: { p: Proposal; editing: boolean; onEdit: (on: boolean) => void }) {
+  const st = useStore();
   const me = useMe();
   const myId = me.status === 'ready' ? me.me.user.id : null;
   const decision = p.decision;
@@ -84,7 +85,7 @@ function ProposalCard({ p, editing, onEdit }: { p: Proposal; editing: boolean; o
       </div>
       {p.heading ? <div className="mc-heading">{p.heading}</div> : null}
       {p.change?.kind === 'edit_definition' ? (
-        <DefinitionChangeView change={p.change} />
+        <DefinitionChangeView change={p.change} stale={st.ui.definitionChanged.has(p.id)} />
       ) : editing && editableFields(p) ? (
         <PendingEdit p={p} onDone={() => onEdit(false)} />
       ) : (
@@ -94,7 +95,7 @@ function ProposalCard({ p, editing, onEdit }: { p: Proposal; editing: boolean; o
       {governor ? <div className="mc-governor">{t('model.proposal.needsGovernor')}</div> : null}
       {acts ? (
         <div className="act">
-          <BusyButton className="ok btn gold" disabled={!p.ready || !decision?.canDecide} onClick={() => store.approve(p)}>
+          <BusyButton className="ok btn gold" disabled={!p.ready || !decision?.canDecide || st.ui.definitionChanged.has(p.id)} onClick={() => store.approve(p)}>
             {t('shell.panel.approve')}
           </BusyButton>
           <BusyButton className="no btn" onClick={() => rejectWithBranch(p, (q) => store.reject(q))}>
@@ -110,7 +111,7 @@ function ProposalCard({ p, editing, onEdit }: { p: Proposal; editing: boolean; o
 }
 
 /** A change of definition: the concept, then Before and After in full, or Definition removed. */
-function DefinitionChangeView({ change }: { change: DefinitionChange }) {
+function DefinitionChangeView({ change, stale }: { change: DefinitionChange; stale: boolean }) {
   return (
     <div className="mc-definition">
       <b>{change.conceptLabel}</b>
@@ -120,6 +121,7 @@ function DefinitionChangeView({ change }: { change: DefinitionChange }) {
           { id: 'definition-after', label: 'model.proposal.definitionAfter', value: change.after ?? t('model.proposal.definitionCleared') },
         ]}
       />
+      {stale ? <p className="mc-stale">{t('model.proposal.definitionChanged')}</p> : null}
     </div>
   );
 }

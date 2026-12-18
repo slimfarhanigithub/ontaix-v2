@@ -439,6 +439,32 @@ describe('the Changes tab', () => {
     expect(cards.every((c) => !c.querySelector('.what'))).toBe(true);
   });
 
+  // proves: decision 89
+  it('keeps a definition change whose definition moved on open, says so under Before and After, and disables its Approve until the list is read again', async () => {
+    const change = { kind: 'edit_definition' as const, conceptId: 'c-pump', conceptLabel: 'Pump', before: null, after: 'A machine that moves fluids.' };
+    const p = proposal({ type: 'change', changeKind: 'edit_definition', html: 'Define <b>Pump</b>', change });
+    const [card] = await changesOf([p]);
+    vi.spyOn(api, 'approve').mockRejectedValue(new ApiError(409, { title: 'Conflict', status: 409, code: 'definition_changed', detail: 'the definition changed' }));
+    await act(async () => {
+      fireEvent.click(within(card).getByRole('button', { name: 'Approve' }));
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    const now = within(inspector()).getByTestId('proposal-card');
+    const line = now.querySelector('.mc-definition .mc-stale') as HTMLElement;
+    expect(line.textContent).toBe('The definition changed after this proposal. Reject it, then propose again from the current definition.');
+    const rows = now.querySelector('.mc-definition .props') as HTMLElement;
+    expect(rows.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(now).getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(within(now).getByRole('button', { name: 'Reject' })).not.toBeDisabled();
+    expect(store.ui.toasts).toEqual([]);
+    await act(async () => {
+      await store.refreshProposals();
+    });
+    const read = within(inspector()).getByTestId('proposal-card');
+    expect(read.querySelector('.mc-stale')).toBeNull();
+    expect(within(read).getByRole('button', { name: 'Approve' })).not.toBeDisabled();
+  });
+
   // proves: decision 84
   it('keeps the row of erased evidence and says so, never an empty quotation', async () => {
     const cards = await changesOf([proposal({ evidence: { kind: 'sentence', erased: true } })]);

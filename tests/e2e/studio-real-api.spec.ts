@@ -163,3 +163,26 @@ test('a change of definition reaches Changes with the concept, Before and After,
   const after = await call<{ nodes: { id: string; definition?: string | null }[] }>(governor, 'GET', '/scene');
   expect(after.nodes.find((n) => n.id === invoice?.id)?.definition).toBe(definition);
 });
+
+// proves: decision 89
+test('a definition change whose definition moved on stays open, says so, and cannot be approved', async ({ browser }) => {
+  const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
+  const home = await createOntology(org, 'Billing', 'invoices and payments', 'Finance');
+  await approvedConcepts(org, home, [{ label: 'Invoice', domainKey: home.domainKey }]);
+  const scene = await call<{ nodes: { id: string; label: string }[] }>(org.pages.governor, 'GET', '/scene');
+  const invoice = scene.nodes.find((n) => n.label === 'Invoice');
+  const propose = (definition: string) =>
+    call<{ id: string; revision?: number }>(org.pages.builder, 'POST', '/proposals', { type: 'change', changeKind: 'edit_definition', payload: { conceptId: invoice?.id, definition } });
+  await propose('A request for payment.');
+  const second = await propose('A bill for goods delivered.');
+
+  const governor = org.pages.governor;
+  await openModel(governor, home.name);
+  // The second is approved first, elsewhere: the first no longer changes what it saw.
+  await call(governor, 'POST', `/proposals/${second.id}/approve?expectedRevision=${second.revision ?? 0}`);
+  const card = governor.locator('#propList .prop', { hasText: 'A request for payment.' });
+  await card.locator('button.ok').click();
+  await expect(card.locator('.mc-stale')).toHaveText('The definition changed after this proposal. Reject it, then propose again from the current definition.');
+  await expect(card.locator('button.ok')).toBeDisabled();
+  await expect(card.locator('button.no')).toBeEnabled();
+});

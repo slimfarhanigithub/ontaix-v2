@@ -160,6 +160,8 @@ export interface UiState {
   processing: number;
   /** The last sentence the bar sent reached no language model: it timed out or its provider failed. */
   languageModelDown: boolean;
+  /** Definition changes whose approval was refused because the definition moved on, until the list is read again. */
+  definitionChanged: ReadonlySet<string>;
   /** The cell whose Expand suggestions are loading. */
   expanding: Node | null;
   listening: boolean;
@@ -230,6 +232,7 @@ class StudioStore {
       lastImport: null,
       processing: 0,
       languageModelDown: false,
+      definitionChanged: new Set(),
       expanding: null,
       listening: false,
       skipAnimation: readSkipAnimation(),
@@ -528,6 +531,7 @@ class StudioStore {
     try {
       const page = await api.listProposals();
       this.ui.proposals = page.items;
+      this.ui.definitionChanged = new Set();
     } catch (err) {
       console.error('proposal refresh failed', err);
     }
@@ -992,6 +996,12 @@ class StudioStore {
     try {
       await api.approve(p.id, p.revision ?? 0);
     } catch (err) {
+      // The definition moved on under the proposal: its card says so in place, never a toast.
+      if (err instanceof ApiError && err.status === 409 && err.problem.code === 'definition_changed') {
+        this.ui.definitionChanged = new Set([...this.ui.definitionChanged, p.id]);
+        this.bump();
+        return;
+      }
       await this.decisionRefused(err);
     }
   }
