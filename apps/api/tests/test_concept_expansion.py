@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from datetime import datetime, timedelta
 
 import httpx
 import pytest
@@ -17,7 +18,7 @@ from app.clients.llm_client import LlmRefused, LlmTimeout, set_llm_client
 from app.config import get_settings
 from app.repositories import teach_session_turn_repository
 from app.repositories.teach_session_turn_repository import SessionKey
-from tests.conftest import TenantFixture
+from tests.conftest import TenantFixture, WallClock
 from tests.llm_fakes import FakeLlmClient
 from tests.test_proposals import approved, propose_concept
 
@@ -325,12 +326,17 @@ async def test_the_expand_budget_is_charged_first(
     tenant: TenantFixture,
     fake_llm: FakeLlmClient,
     monkeypatch: pytest.MonkeyPatch,
+    wall_clock: WallClock,
+    budget_hour: datetime,
 ) -> None:
+    # Issue #202: both expansions fall in one budget hour even when the wall clock crosses
+    # the hour between them.
     monkeypatch.setenv("ONTAIX_EXPAND_CALLS_PER_HOUR", "1")
     get_settings.cache_clear()
     try:
         fake_llm.answer(json.dumps({"suggestions": [], "links": []}))
         assert (await expand(client, tenant, str(tenant.root_id))).status_code == 200
+        wall_clock.at += timedelta(seconds=2)
         second = await expand(client, tenant, str(tenant.root_id))
     finally:
         monkeypatch.delenv("ONTAIX_EXPAND_CALLS_PER_HOUR")

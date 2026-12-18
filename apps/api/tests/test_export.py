@@ -9,6 +9,7 @@ import io
 import re
 import uuid
 import zipfile
+from datetime import datetime, timedelta
 from typing import Any
 
 import httpx
@@ -26,7 +27,7 @@ from app.routers import export as export_router
 from app.services.ontology_view_service import load_view
 from app.utilities.ontaix_vocabulary import OX
 from tests import example_model
-from tests.conftest import TenantFixture, add_ontology
+from tests.conftest import TenantFixture, WallClock, add_ontology
 from tests.test_proposals import add_company
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
@@ -467,8 +468,14 @@ async def test_a_domain_scope_exports_that_domain_product_only(
 
 
 async def test_bad_parameters_limit_budget_and_audit(
-    client: httpx.AsyncClient, tenant: TenantFixture, monkeypatch: pytest.MonkeyPatch
+    client: httpx.AsyncClient,
+    tenant: TenantFixture,
+    monkeypatch: pytest.MonkeyPatch,
+    wall_clock: WallClock,
+    budget_hour: datetime,
 ) -> None:
+    # Issue #202: both exports fall in one budget hour even when the wall clock crosses the
+    # hour between them.
     unknown_format = await export(client, tenant.builder, "pdf", scope="all")
     missing_id = await export(client, tenant.builder, "owl", scope="company")
     assert unknown_format.status_code == 400 and missing_id.status_code == 400
@@ -503,6 +510,7 @@ async def test_bad_parameters_limit_budget_and_audit(
     get_settings.cache_clear()
     try:
         first = await export(client, tenant.admin, "turtle", scope="all")
+        wall_clock.at += timedelta(seconds=2)
         second = await export(client, tenant.admin, "turtle", scope="all")
     finally:
         monkeypatch.delenv("ONTAIX_EXPORT_PER_HOUR")
