@@ -32,7 +32,6 @@ export const admin = {
   'admin.companies.lead':
     'Each company is its own business-as-a-product: its domain products, owners and vocabulary. Nothing is merged between companies; alignment is explicit.',
   'admin.companies.remove': 'Remove',
-  'admin.companies.add': '+ Add a company',
 
 
   'admin.proposesChange': 'This proposes a change for approval.',

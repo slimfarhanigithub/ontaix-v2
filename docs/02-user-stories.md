@@ -56,7 +56,7 @@ As a member of a client organization, I want to sign in with single sign-on, so 
 - A first sign-in creates the user in the default group; authorisation stays in Ontaix.
 - Local accounts keep working when the organization allows them.
 - Forgot password sends a link by email that works once, for one hour; the page says the same thing whether or not the address has an account; the new password ends my other sessions, and the change is audited.
-- A session ends after 60 minutes without activity and after 12 hours in all, as set by the organization.
+- A session ends after 60 minutes without activity and after 12 hours in all, by default; an Administrator changes both limits in Policies.
 
 Refs: FR-ACC-01, FR-ACC-02, FR-ACC-11.
 
@@ -105,16 +105,18 @@ As an Administrator, I want to set the organization's policies in one page, so t
 - Each type of data has a retention period I can set, never below its floor; the purge runs on schedule and each run is audited.
 - I can switch off live capture, voice input and uploads for the organization, as in v1.
 - I set the retention of the recycle bin and the review period of agents.
+- The Owner of the domain product approves; a Governor's second approval is also needed for a sensitive change: a conflict, renaming or deleting an approved element, a relationship across domain products, an increase of an agent's permissions, a change to a Live rule or metric. In Changes such a proposal shows that a Governor is also needed and who can give it; under four-eyes "sensitive" its proposer never gives that approval.
 
-Refs: FR-ADM-01, FR-ADM-02, FR-MOD-04, FR-DAT-14, NFR-PRV-02, NFR-PRV-04.
+Refs: FR-ADM-01, FR-ADM-02, FR-MOD-03, FR-MOD-04, FR-DAT-14, NFR-PRV-02, NFR-PRV-04.
 
-Pages: G-19.
+Pages: G-19, B-10.
 
 ### US-007 Organizations, memberships and the operator's portal — W0
 As the operator and as a user of several organizations, I want what v1 offered, unchanged, so that nothing that already works is lost when the product changes its structure.
 - The v1 acceptance tests for sign-in, sessions, organizations, memberships in several organizations, the operator's portal (the super admin portal of v1) and platform audit pass in V2, except the reading of the canvas by a Member: a Member works in Home, Inbox and Apps (FR-WSP-25), so in wave 0 a Member signs in and sees "No area" (US-001).
 - A person of one organization never reads or changes anything of another: every table carries its organization and is covered by row-level security, and the isolation test runs on every table and every endpoint, the new ones included as they arrive. The engine store of each organization arrives with discovery, in wave 1 (US-032).
 - My profile keeps the password of v1 and has no setting for motion: Animations is one switch of the organization, in the Admin portal (D-172). The language choice of v1 goes: the product is in English only.
+- In wave 0 a session keeps the limits of v1, which are stricter: it ends after 30 minutes without activity and after 12 hours in all (A-043). The limits of 60 minutes and 12 hours, as settings of the organization, are a criterion of US-002 (wave 1).
 
 Refs: FR-ACC-01, FR-ACC-05, FR-ACC-07, FR-AUD-04, FR-ADM-04, NFR-SEC-01.
 
@@ -525,14 +527,14 @@ Pages: B-10.
 ### US-022 Review changes — W0
 As an Owner, I want every pending change in one list with its evidence, so that I approve quickly and safely.
 - The Changes tab lists proposals with type, origin and evidence; I approve or reject one, a branch or all.
-- Sensitive changes show that a Governor is also needed and who can give it.
+- A proposal that waits for another approval shows it and who can give it: in wave 0 the second approval of four-eyes and a decision only a Governor takes. The sensitive changes that need a Governor's second approval are a criterion of US-006 (wave 1).
 - With four-eyes on, I cannot give the required approval on my own proposal, and the reason is stated.
 - With four-eyes off, I may approve my own proposal in Changes, as in v1. From wave 1, one action proposes and approves a change an Owner composed (US-200).
 - What a model or a file produced — the drafts of a sentence I taught on the canvas, the suggestions of Expand, the proposals of an imported ontology file — waits here for my approval, even when I started it. Approve all makes it one click (D-111). The bindings of discovery (US-032) and the proposals from knowledge (US-015) wait the same way from their waves.
 - A proposal drafted by AI carries the label "Drafted by AI" until a person approves it.
 - I can edit the draft of an open proposal — its label or its action — before I decide; that needs no new approval.
 
-Refs: FR-MOD-02 to FR-MOD-05, NFR-PRV-05.
+Refs: FR-MOD-02, FR-MOD-04, FR-MOD-05, NFR-PRV-05.
 
 Pages: B-10.
 
@@ -545,6 +547,7 @@ As a Builder, I want the canvas and model functions of v1 unchanged in the new l
 - In wave 0 an organization that the operator creates receives its first workspace at once, as the upgrade gives one to an organization of v1. From wave 1 a new organization starts with none, and its Administrator creates the first (US-150).
 - A concept taught from another is born from it by division, as in v1. A concept with no parent appears directly in the region of its domain product (D-104). The starter vocabulary of v1 is not carried: a new ontology receives only what someone said, typed or imported.
 - The canvas is drawn by the renderer of v1 from the design tokens: matte spheres in the colour of their domain product, an element waiting for approval drawn lighter with "awaiting approval" under its name, a green rim on approval, a red fade on rejection, and no glow, halo, ring or particle (UX specification section 2).
+- In wave 0 an ontology holds what v1 held: domain products, concepts, their properties and their relationships. States and transitions join it in wave 2 (US-028, US-029), and so do rules and metrics (US-050, US-060).
 
 Refs: FR-MOD-01, FR-MOD-08, FR-MOD-11 to FR-MOD-14, FR-MOD-16.
 
@@ -586,7 +589,7 @@ As an Owner, I want each record of a concept to have one state from a list I app
 - A value mapped to no state is counted and shown.
 - Where the data source keeps no history, Ontaix records each change of state it sees, with a hashed record identifier and no other content, from the day the list goes Live.
 
-Refs: FR-MOD-23, FR-MOD-24, FR-MOD-26, NFR-PRV-01.
+Refs: FR-MOD-01, FR-MOD-23, FR-MOD-24, FR-MOD-26, NFR-PRV-01.
 
 Pages: B-10, B-11.
 
@@ -596,7 +599,7 @@ As an Owner, I want to say which changes of state are allowed, so that the model
 - A transition is proposed and approved like any other element, and is released with its domain product.
 - Rules, metrics and transitions name concepts, properties and states only: binding the concept to another dataset leaves every one of them passing.
 
-Refs: FR-MOD-25, NFR-PRT-05.
+Refs: FR-MOD-01, FR-MOD-25, NFR-PRT-05.
 
 Pages: B-10.
 

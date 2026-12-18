@@ -54,3 +54,5 @@ class AuditEntry(Base):
     domain_key: Mapped[str | None]
     # The structured detail of a setting change or of a mirrored platform entry; null otherwise.
     detail: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    # The platform action an `auth` or `platform` entry mirrors; null for every other kind.
+    action: Mapped[str | None]

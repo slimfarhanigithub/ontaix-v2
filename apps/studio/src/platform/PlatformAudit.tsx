@@ -13,6 +13,8 @@ import { List, type Column } from '../admin/List';
 import { api } from '../api/client';
 import type { PlatformAuditAction, PlatformAuditEntry } from '../api/types';
 import { formatDateTime, t, useT, type MessageKey } from '../i18n/i18n';
+import { Page } from '../ui/Page';
+import type { PageState } from '../ui/PageState';
 import { accountText, personText, platformDetailText } from './platformAuditText';
 
 interface AuditRow extends Record<string, unknown> {
@@ -95,7 +97,8 @@ export function platformAuditCsv(rows: AuditRow[]): string {
 
 export function PlatformAudit() {
   const t = useT();
-  const [entries, setEntries] = useState<PlatformAuditEntry[] | null>(null);
+  const [entries, setEntries] = useState<PlatformAuditEntry[] | 'failed' | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     api.listPlatformAudit({ page: 1, pageSize: AUDIT_SHOWN }).then(
@@ -104,45 +107,47 @@ export function PlatformAudit() {
       },
       (err: unknown) => {
         failed(err, t('common.lead.unavailable'));
-        if (live) setEntries([]);
+        if (live) setEntries('failed');
       },
     );
     return () => {
       live = false;
     };
-  }, []);
-  const rows = (entries || []).map(auditRow);
+  }, [attempt]);
+  const title = t('operator.audit.title');
+  let state: PageState;
+  if (entries === null) state = { kind: 'loading' };
+  else if (entries === 'failed') state = { kind: 'error', failed: { key: 'state.failed', params: { page: title } }, reference: null, onRetry: () => setAttempt((n) => n + 1) };
+  else state = { kind: 'ready' };
+  const rows = Array.isArray(entries) ? entries.map(auditRow) : [];
   const columns: Column[] = COLUMNS.map(([label, key]) => ({ label: t(label), key: key === 'date' ? 'at' : key }));
   return (
-    <>
-      <h2>{t('operator.audit.title')}</h2>
-      <div className="lst-host" id="lstPlatformAudit" style={{ height: 'calc(100% - 48px)' }}>
-        {entries ? (
-          <List
-            columns={columns}
-            rows={rows}
-            rowKey={(r) => r.id}
-            searchKeys={['person', 'event', 'organization', 'account', 'detail']}
-            pageSize={40}
-            toolbar={(matching) => (
-              <button className="btn" data-act="exportCsv" onClick={() => downloadCsv('platform-audit-log.csv', platformAuditCsv(matching))}>
-                {t('common.table.export')}
-              </button>
-            )}
-            renderRow={(r) => (
-              <>
-                <td className="mono">{r.date}</td>
-                <td>{r.person}</td>
-                <td>{r.event}</td>
-                <td>{r.organization}</td>
-                <td>{r.account}</td>
-                {/* The detail, a support session's reason included, is a text node: never HTML or Markdown. */}
-                <td className="wrap">{r.detail}</td>
-              </>
-            )}
-          />
-        ) : null}
-      </div>
-    </>
-  );
+    <Page id="O-01" crumbs={[]} title={title} state={state}>
+      <div className="lst-host" id="lstPlatformAudit" style={{ height: '100%' }}>
+        <List
+          columns={columns}
+          rows={rows}
+          rowKey={(r) => r.id}
+          searchKeys={['person', 'event', 'organization', 'account', 'detail']}
+          pageSize={40}
+          toolbar={(matching) => (
+            <button className="btn" data-act="exportCsv" onClick={() => downloadCsv('platform-audit-log.csv', platformAuditCsv(matching))}>
+              {t('common.table.export')}
+            </button>
+          )}
+          renderRow={(r) => (
+            <>
+              <td className="mono">{r.date}</td>
+              <td>{r.person}</td>
+              <td>{r.event}</td>
+              <td>{r.organization}</td>
+              <td>{r.account}</td>
+              {/* The detail, a support session's reason included, is a text node: never HTML or Markdown. */}
+              <td className="wrap">{r.detail}</td>
+            </>
+          )}
+        />
+    </div>
+  </Page>
+);
 }

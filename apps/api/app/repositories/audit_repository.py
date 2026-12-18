@@ -34,6 +34,7 @@ async def create(
     origin: ProposalOrigin | None = None,
     actor_account_id: uuid.UUID | None = None,
     detail: dict[str, Any] | None = None,
+    action: str | None = None,
 ) -> AuditEntry:
     entry = AuditEntry(
         tenant_id=tenant_id,
@@ -48,6 +49,7 @@ async def create(
         company_ids=company_ids,
         domain_key=domain_key,
         detail=detail,
+        action=action,
     )
     session.add(entry)
     await session.flush()

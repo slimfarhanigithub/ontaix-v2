@@ -10,6 +10,7 @@ from pydantic import Field
 from app.models.api.actor import Actor
 from app.models.api.base import ApiModel
 from app.models.api.origin import Origin
+from app.models.api.platform_action import PlatformAction
 from app.models.audit_details.audit_detail import AuditDetail
 
 
@@ -25,3 +26,4 @@ class AuditEntry(ApiModel):
     company_ids: list[uuid.UUID] = Field(default_factory=list)
     domain_key: str | None = None
     detail: AuditDetail | None = None
+    action: PlatformAction | None = None
