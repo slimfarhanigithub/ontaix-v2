@@ -12,7 +12,7 @@ import { createMockServer } from '../api/mock/server';
 import { ApiError, type Proposal } from '../api/types';
 import type { Node as Cell } from '../canvas/types';
 import { store } from '../store/store';
-import { CARD_DELAY_MS, pointAt, resetCard } from './ConceptCard';
+import { CARD_DELAY_MS, placeCard, pointAt, resetCard } from './ConceptCard';
 import { closePopover, FOLDED_KEY } from './modelUi';
 
 beforeAll(() => {
@@ -250,6 +250,33 @@ describe('the panel of a concept (D-188)', () => {
   });
 });
 
+describe('where the card of a concept goes (UI contract 10.1)', () => {
+  // proves: US-021/C2
+  it('stays beside the concept on the side with more room, above the proposal bar, within 60% of the canvas', () => {
+    const space = { W: 1100, H: 740, x: 300, y: 620, floor: 660, height: 600 };
+    const p = placeCard(space);
+    expect(p.width).toBe(360);
+    expect(p.left).toBeGreaterThan(space.x);
+    expect(p.maxHeight).toBeLessThanOrEqual(space.H * 0.6);
+    expect(p.top + Math.min(space.height, p.maxHeight)).toBeLessThanOrEqual(space.floor - 12);
+    expect(p.top).toBeGreaterThanOrEqual(12);
+    // A card measured short that grows once its evidence arrives scrolls before it reaches the bar.
+    const grown = placeCard({ ...space, height: 120 });
+    expect(grown.top + grown.maxHeight).toBeLessThanOrEqual(space.floor - 12);
+  });
+
+  it('fits a phone: inside the canvas, above or below the concept, never over it, and above the bar', () => {
+    const space = { W: 360, H: 560, x: 190, y: 200, floor: 480, height: 500 };
+    const p = placeCard(space);
+    expect(p.left).toBeGreaterThanOrEqual(12);
+    expect(p.left + p.width).toBeLessThanOrEqual(space.W - 12);
+    const h = Math.min(space.height, p.maxHeight);
+    expect(p.top >= space.y + 20 || p.top + h <= space.y - 20).toBe(true);
+    expect(p.top + h).toBeLessThanOrEqual(space.floor - 12);
+    expect(p.top).toBeGreaterThanOrEqual(12);
+  });
+});
+
 describe('the ⋯ of the inspector and Add domain product', () => {
   it('draws the ⋯ of a domain product as every other ⋯, with the words of V2', async () => {
     await model();
@@ -449,7 +476,7 @@ describe('the definition, the properties and the evidence of a concept', () => {
   async function approvedConcept(label: string, definition?: string): Promise<Cell> {
     const company = store.s.companies[0];
     await act(async () => {
-      await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.root?.sid as string, label, domainKey: 'production', action: 'makes', ...(definition ? { definition } : {}) });
+      await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.root?.sid as string, label, domainKey: 'sales', action: 'makes', ...(definition ? { definition } : {}) });
       await store.approveAll();
     });
     await flush();

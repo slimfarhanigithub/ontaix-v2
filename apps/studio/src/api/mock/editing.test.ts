@@ -2,6 +2,7 @@ import { DOMAIN_TEMPLATES } from '../../canvas/constants';
 import { createEventBus, type Envelope } from '../events';
 import type { Company, DecisionResult, DeletionImpact, Problem, Proposal, Scene, TenantDomain } from '../types';
 import { createMockServer, type MockServer } from './server';
+import { withDomains } from './withDomains';
 
 const body = <T>(res: { status: number; body: unknown }, status = 200): T => {
   expect(res.status).toBe(status);
@@ -18,7 +19,7 @@ function seeded(): { server: MockServer; events: Envelope[]; co: Company; plant:
   const bus = createEventBus();
   const events: Envelope[] = [];
   bus.subscribe((e) => events.push(e));
-  const server = createMockServer(bus);
+  const server = withDomains(createMockServer(bus));
   const co = body<Scene>(server.handle('GET', '/scene')).companies[0];
   const plant = body<Proposal>(
     server.handle('POST', '/proposals', { type: 'concept', companyId: co.id, parentId: co.rootId, label: 'Plant', domainKey: 'production', action: 'operates' }),
@@ -100,15 +101,18 @@ describe('mock API: editing a pending draft (PATCH /proposals/{id})', () => {
 });
 
 describe('mock API: tenant domains', () => {
-  it('lists the nine templates in ring order', () => {
+  it('starts with the first domain product of the first ontology only, and no template', () => {
     const server = createMockServer(createEventBus());
     const domains = body<TenantDomain[]>(server.handle('GET', '/domains'));
-    expect(domains.map((d) => d.key)).toEqual(DOMAIN_TEMPLATES.map((t) => t.key));
-    expect(domains[0]).toMatchObject({ name: 'Production', owner: 'Plant operations', color: '#d30c55', defaultColor: '#d30c55', template: true, position: 0, revision: 0 });
+    expect(domains).toHaveLength(1);
+    expect(domains[0]).toMatchObject({ key: 'sales', name: 'Sales', owner: '', color: DOMAIN_TEMPLATES[0].color, template: false, position: 0, revision: 0 });
+    const scene = body<Scene>(server.handle('GET', '/scene'));
+    expect(scene.companies[0].domainProducts.map((d) => d.key)).toEqual(['sales']);
   });
 
-  it('creates a domain through a proposal; its product joins a company when the first concept does', () => {
+  it('creates a domain through a proposal, a domain product of every ontology once approved', () => {
     const { server, events, co, plant } = seeded();
+    events.length = 0;
     const p = body<Proposal>(server.handle('POST', '/domains', { name: 'Sustainability', color: '#112233', owner: 'Facilities' }), 202);
     expect(p).toMatchObject({ type: 'change', changeKind: 'create_domain', title: 'New domain Sustainability', companyId: null });
     expect(body<TenantDomain[]>(server.handle('GET', '/domains'))).toHaveLength(9);
@@ -119,7 +123,7 @@ describe('mock API: tenant domains', () => {
     const changed = events.find((e) => e.type === 'domain.changed');
     expect(changed?.payload).toMatchObject({ created: true, domain: { key: 'sustainability' } });
     let scene = body<Scene>(server.handle('GET', '/scene'));
-    expect(scene.companies[0].domainProducts).toHaveLength(9);
+    expect(scene.companies[0].domainProducts).toHaveLength(10);
     expect(scene.appearance.colors.sustainability).toBe('#112233');
     const solar = body<Proposal>(
       server.handle('POST', '/proposals', { type: 'concept', companyId: co.id, parentId: plant.conceptId, label: 'Solar roof', domainKey: 'sustainability', action: 'has' }),
@@ -136,7 +140,7 @@ describe('mock API: tenant domains', () => {
   });
 
   it('refuses a duplicate name and the 65th domain', () => {
-    const server = createMockServer(createEventBus());
+    const server = withDomains(createMockServer(createEventBus()));
     expect(code(server.handle('POST', '/domains', { name: 'sales', color: '#112233' }), 409)).toBe('duplicate_label');
     expect(code(server.handle('POST', '/domains', { name: 'Fresh', color: 'blue' }), 422)).toBe('validation_failed');
     for (let i = 0; i < 55; i++) {
@@ -156,15 +160,13 @@ describe('mock API: tenant domains', () => {
     const p = body<Proposal>(server.handle('PATCH', '/domains/production', { name: 'Manufacturing', color: '#abcdef', owner: 'Works' }), 202);
     expect(p).toMatchObject({ changeKind: 'edit_domain', title: 'Edit domain Production' });
     const res = body<DecisionResult>(server.handle('POST', `/proposals/${p.id}/approve`));
-    expect(res.artefacts.domainProducts?.map((d) => [d.name, d.color, d.owner])).toEqual([
-      ['Manufacturing', '#abcdef', 'Works'],
-      ['Manufacturing', '#abcdef', 'Works'],
-    ]);
+    // Second line was created after Production: it holds its own domain products, not Production.
+    expect(res.artefacts.domainProducts?.map((d) => [d.name, d.color, d.owner])).toEqual([['Manufacturing', '#abcdef', 'Works']]);
     expect(events.map((e) => e.type)).toEqual(expect.arrayContaining(['domain.changed', 'appearance.changed']));
     const domains = body<TenantDomain[]>(server.handle('GET', '/domains'));
-    expect(domains[0]).toMatchObject({ key: 'production', name: 'Manufacturing', owner: 'Works', color: '#abcdef', revision: 1 });
+    expect(domains.find((d) => d.key === 'production')).toMatchObject({ name: 'Manufacturing', owner: 'Works', color: '#abcdef', revision: 1 });
     const scene = body<Scene>(server.handle('GET', '/scene'));
-    expect(scene.companies.every((c) => c.domainProducts[0].name === 'Manufacturing')).toBe(true);
+    expect(scene.companies[0].domainProducts.find((d) => d.key === 'production')?.name).toBe('Manufacturing');
     expect(scene.nodes.find((n) => n.id === plant.conceptId)).toMatchObject({ color: '#abcdef' });
     expect(scene.companies[0].id).toBe(co.id);
   });
@@ -178,7 +180,7 @@ describe('mock API: tenant domains', () => {
     const p = body<Proposal>(server.handle('POST', `/concepts/${plant.conceptId}/move`, { domainKey: 'sales' }), 202);
     expect(p).toMatchObject({ changeKind: 'move_concept_domain', title: 'Move Plant to Sales', conceptId: plant.conceptId });
     const res = body<DecisionResult>(server.handle('POST', `/proposals/${p.id}/approve`));
-    expect(res.artefacts.concepts?.[0]).toMatchObject({ domainKey: 'sales', color: '#0e8a6a' });
+    expect(res.artefacts.concepts?.[0]).toMatchObject({ domainKey: 'sales', color: DOMAIN_TEMPLATES[0].color });
     expect(res.artefacts.domainProducts?.map((d) => [d.key, d.revision]).sort()).toEqual([
       ['production', 2],
       ['sales', 1],
@@ -286,7 +288,7 @@ describe('mock API: deletion impact, bulk deletion, domain deletion, company rem
 
 describe('mock API: company creation setting', () => {
   it('refuses POST /companies while companyCreation is off', () => {
-    const server = createMockServer(createEventBus());
+    const server = withDomains(createMockServer(createEventBus()));
     expect(body<Scene>(server.handle('GET', '/scene')).settings.companyCreation).toBe(true);
     server.handle('PATCH', '/settings', { companyCreation: false });
     expect(code(server.handle('POST', '/companies', { name: 'Second line', start: 'one_cell' }), 409)).toBe('company_creation_disabled');

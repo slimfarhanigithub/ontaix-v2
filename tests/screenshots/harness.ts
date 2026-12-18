@@ -306,12 +306,15 @@ export async function relate(page: Page, a: [string, string], b: [string, string
   await captioned(page, seq);
 }
 
-/** Sentences that grow the home company one concept at a time, each from a concept already there. */
+/**
+ * Sentences that grow the home company one concept at a time, each from a concept already there,
+ * in Sales, the first domain product of the first ontology and the one domain it holds.
+ */
 export const FIRST_MODEL = [
   'In sales, First line serves customers.',
   'In sales, a customer places sales orders.',
   'In sales, a sales order contains products.',
-  'In logistics, a sales order is fulfilled by deliveries.',
+  'In sales, a sales order is fulfilled by deliveries.',
 ];
 
 /** Sentences that grow a second company, Second line, after it was added; each from a concept already there. */

@@ -17,7 +17,7 @@ const files = (dir: string): string[] =>
 
 describe('the in-browser API and the screenshot fixtures name no company (D-153)', () => {
   it('seeds its first ontology with a neutral name and no description', () => {
-    expect(HOME_COMPANY).toEqual({ name: 'First line', sub: '' });
+    expect(HOME_COMPANY).toEqual({ name: 'First line', sub: '', firstDomainProduct: 'Sales' });
   });
 
   it('holds no company name or demo tagline in the mock, the canvas test models or the screenshot suite', () => {

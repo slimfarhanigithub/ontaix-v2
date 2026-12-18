@@ -203,5 +203,5 @@ export const shell = {
   'shell.link.reverse': 'Reverse direction',
   'shell.link.actionPlaceholder': 'action, e.g. uses, produces, belongs to',
   'shell.link.proposeChange': 'Propose change',
-  'shell.link.deleteRelation': 'Delete this relation',
+  'shell.link.deleteRelation': 'Delete relationship',
 };

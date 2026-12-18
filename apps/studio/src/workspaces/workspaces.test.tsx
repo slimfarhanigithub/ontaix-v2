@@ -110,7 +110,8 @@ describe('Workspaces (B-02)', () => {
     expect(within(inspector).queryByTestId('property-modified')).toBeNull();
     fireEvent.click(screen.getByTestId('workspace-items').querySelector('tbody tr td:nth-child(2)') as HTMLElement);
     expect(within(inspector).getByTestId('property-type').textContent).toBe('TypeOntology');
-    expect(within(inspector).getByTestId('property-domain-products').textContent).toBe('Domain products9');
+    // The first ontology holds its first domain product only; others come through a proposal.
+    expect(within(inspector).getByTestId('property-domain-products').textContent).toBe('Domain products1');
     expect(within(inspector).getByRole('button', { name: 'Open' })).toBeInTheDocument();
   });
 

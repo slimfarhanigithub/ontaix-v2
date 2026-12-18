@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { bulkDeleteSelection } from '../admin/actions';
 import { formatNumber, t, type MessageKey } from '../i18n/i18n';
 import { BusyButton } from '../shell/busy';
+import { FIT_MIN } from '../canvas/physics';
 import type { Company } from '../canvas/types';
 import { useStore } from '../shell/dom';
 import { LegendCard } from '../shell/Legend';
@@ -18,7 +19,7 @@ import { toggleFullScreen } from './fullScreen';
 import { closePopover, togglePopover, useModelUi, type ToolbarPopover } from './modelUi';
 import { DomainsMenu, OntologiesMenu, shownDomains, shownOntologies } from './toolbarMenus';
 
-const ZOOM_MIN = 0.3;
+const ZOOM_MIN = FIT_MIN;
 const ZOOM_MAX = 2.4;
 const ZOOM_STEP = 1.25;
 

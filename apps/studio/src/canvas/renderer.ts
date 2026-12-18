@@ -12,7 +12,7 @@ import { focusOnCell, focusOnDomain, hit, hitAt, hitChip } from './focus';
 import { hitDomain } from './hulls';
 import { drawLinks } from './links';
 import { drawNeck } from './neck';
-import { step } from './physics';
+import { FIT_MIN, step } from './physics';
 import { background, drawCompanies, drawDomains } from './regions';
 import { neighbours, shown, type SceneState } from './state';
 import type { Company, Link, Node, SplitInfo } from './types';
@@ -43,7 +43,7 @@ export interface Renderer {
 const clampN = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /** How far the wheel and a pinch zoom out: 0.3, or as far as a scene overlay allows while one is on. */
-const minZoom = (s: SceneState): number => (s.overlay ? s.overlay.minZoom : 0.3);
+const minZoom = (s: SceneState): number => (s.overlay ? s.overlay.minZoom : FIT_MIN);
 
 /** A move count far above the 3 moves that end a click: set after a pinch or a cancelled pointer, so neither acts as one. */
 const PINCHED = 1000;

@@ -1,6 +1,6 @@
 import { mulberry32 } from '../runtime/mulberry32';
 import { random, setSource } from '../runtime/rng';
-import { repel } from './physics';
+import { fitTarget, repel } from './physics';
 import { addNode, createScene } from './state';
 import type { Node } from './types';
 
@@ -65,6 +65,27 @@ function crowd(seed: number, count: number, spread: number): Node[] {
   }
   return s.nodes;
 }
+
+describe('Fit', () => {
+  // proves: UI contract 10.1, B-10-several-ontologies
+  it('frames every ontology shown, side by side, in the canvas of the Model at 1440 px', () => {
+    const s = createScene();
+    const west = addNode(s, { x: -1500, y: 0 });
+    const east = addNode(s, { x: 1500, y: 120 });
+    const width = 700,
+      height = 560;
+    const fit = fitTarget(s.nodes, width, height);
+    expect(fit).not.toBeNull();
+    const { ts, tx } = fit as { ts: number; tx: number };
+    // Both cells and the room of their hulls fit across the canvas.
+    expect((east.x - west.x + 2 * 255) * ts).toBeLessThanOrEqual(width);
+    expect(tx).toBe(0);
+  });
+
+  it('frames nothing when no cell is drawn', () => {
+    expect(fitTarget([], 700, 560)).toBeNull();
+  });
+});
 
 describe('repulsion', () => {
   afterEach(() => setSource(null));

@@ -716,7 +716,8 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       sub,
       position: companies.length,
       rootId: '',
-      domains: domains.filter((t) => t.template).map((t) => ({ id: uuid(), companyId: id, key: t.key, revision: 0, hidden: false })),
+      // An ontology holds the domain products it was given: none until its first one is added.
+      domains: [],
       createdAt: iso(),
     };
     const root: MConcept = {
@@ -1732,6 +1733,22 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
   // ------------------------------------------------------------ domains
 
   /** A key from a name: lower case ASCII letters, digits and `_`, starting with a letter, unique in the tenant. */
+  /** The first domain product of an ontology: a new domain of the organization, held by this ontology. */
+  function addFirstDomain(c: MCompany, name: string): MTenantDomain {
+    const domain: MTenantDomain = {
+      key: keyFromName(name),
+      name,
+      owner: '',
+      defaultColor: DOMAIN_TEMPLATES[domains.length % DOMAIN_TEMPLATES.length].color,
+      template: false,
+      position: Math.max(-1, ...domains.map((d) => d.position)) + 1,
+      revision: 0,
+    };
+    domains.push(domain);
+    c.domains.push({ id: uuid(), companyId: c.id, key: domain.key, revision: 0, hidden: false });
+    return domain;
+  }
+
   function keyFromName(name: string): T.DomainKey {
     let base = name
       .toLowerCase()
@@ -1782,11 +1799,11 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
         if (domains.length >= MAX_DOMAINS) throw new Refusal(409, 'domain_limit', `a tenant holds at most ${MAX_DOMAINS} domains`);
         if (domains.some((d) => d.name.toLowerCase() === name.toLowerCase()))
           throw new Refusal(409, 'duplicate_label', `${name} is already a domain of the tenant`);
-        const taken = new Set(domains.map((d) => d.position));
-        let position = DOMAIN_TEMPLATES.length;
-        while (taken.has(position)) position++;
+        const position = Math.max(-1, ...domains.map((d) => d.position)) + 1;
         const d: MTenantDomain = { key: keyFromName(name), name, owner, defaultColor: color, template: false, position, revision: 0 };
         domains.push(d);
+        // A new domain is a domain product of every ontology, as in v1.
+        for (const co of companies) co.domains.push({ id: uuid(), companyId: co.id, key: d.key, revision: 0, hidden: false });
         emit('domain.changed', { domain: toTenantDomain(d), created: true });
       },
     });
@@ -2221,8 +2238,9 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     appearance.colors = {};
     appearance.accent = DEFAULT_ACCENT;
     appearance.source = DEFAULT_BRASS;
-    domains = DOMAIN_TEMPLATES.map((t, position) => ({ key: t.key, name: t.name, owner: t.owner, defaultColor: t.color, template: true, position, revision: 0 }));
-    addCompany(HOME_COMPANY.name, HOME_COMPANY.sub);
+    // An organization holds no domain until an ontology names its first domain product.
+    domains = [];
+    addFirstDomain(addCompany(HOME_COMPANY.name, HOME_COMPANY.sub), HOME_COMPANY.firstDomainProduct);
   }
 
   function createCompany(body: T.CompanyCreate): T.CompanyCreated {
@@ -2315,7 +2333,8 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       return body.importRef ? { ...d, importRef: body.importRef, draftSource } : { ...d, origin: declared as T.InputOrigin, draftSource };
     };
     const { domainKey: domKey, text } = domainPrefix(text0);
-    const key = (fallback: string | null | undefined) => (domKey || fallback || 'production') as T.DomainKey;
+    // Without a domain named, a concept goes to its host's domain product, else the ontology's first one.
+    const key = (fallback: string | null | undefined) => (domKey || fallback || co.domains[0]?.key || '') as T.DomainKey;
     const root = conceptById(co.rootId) as MConcept;
     const intents: T.Intent[] = [];
     const drafts: T.ProposalDraft[] = [];
@@ -3110,17 +3129,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       if (domains.length >= MAX_DOMAINS) throw new Refusal(409, 'domain_limit', `a tenant holds at most ${MAX_DOMAINS} domains`);
       const made = createCompany({ name, sub: (create?.description || '').trim(), start: 'one_cell' });
       const c = companyOf(made.company.id) as MCompany;
-      const domain: MTenantDomain = {
-        key: keyFromName(domainName),
-        name: domainName,
-        owner: '',
-        defaultColor: DOMAIN_TEMPLATES[domains.length % DOMAIN_TEMPLATES.length].color,
-        template: false,
-        position: Math.max(-1, ...domains.map((d) => d.position)) + 1,
-        revision: 0,
-      };
-      domains.push(domain);
-      c.domains.push({ id: uuid(), companyId: c.id, key: domain.key, revision: 0, hidden: false });
+      const domain = addFirstDomain(c, domainName);
       emit('domain.changed', { domain: toTenantDomain(domain), created: true });
       return json(201, { ontology: ontology(c), discoveryRunId: null } satisfies T.OntologyCreated);
     }

@@ -1,6 +1,7 @@
 import { createEventBus, type Envelope } from '../events';
 import type { AuditEntry, DecisionResult, ImportResult, Me, Page, Proposal, Scene, TeachResult } from '../types';
 import { createMockServer } from './server';
+import { withDomains } from './withDomains';
 
 const body = <T>(res: { status: number; body: unknown }, status = 200): T => {
   expect(res.status).toBe(status);
@@ -9,7 +10,7 @@ const body = <T>(res: { status: number; body: unknown }, status = 200): T => {
 
 describe('mock API: propose, pending, approve, reject', () => {
   it('serves the fresh home company from GET /scene', () => {
-    const server = createMockServer(createEventBus());
+    const server = withDomains(createMockServer(createEventBus()));
     const scene = body<Scene>(server.handle('GET', '/scene'));
     expect(scene.companies).toHaveLength(1);
     expect(scene.companies[0].name).toBe('First line');
@@ -25,7 +26,9 @@ describe('mock API: propose, pending, approve, reject', () => {
     const bus = createEventBus();
     const events: Envelope[] = [];
     bus.subscribe((e) => events.push(e));
-    const server = createMockServer(bus);
+    const server = withDomains(createMockServer(bus));
+    // The domains the run made are not what this test reads.
+    events.length = 0;
     const scene = body<Scene>(server.handle('GET', '/scene'));
     const co = scene.companies[0];
     const plant = body<Proposal>(
@@ -76,7 +79,7 @@ describe('mock API: propose, pending, approve, reject', () => {
   });
 
   it('rejecting a parent cascades to the proposals born from it and removes the cells', () => {
-    const server = createMockServer(createEventBus());
+    const server = withDomains(createMockServer(createEventBus()));
     const scene = body<Scene>(server.handle('GET', '/scene'));
     const co = scene.companies[0];
     const plant = body<Proposal>(
@@ -98,7 +101,7 @@ describe('mock API: propose, pending, approve, reject', () => {
   });
 
   it('approve-all loops until nothing is ready and refuses a cross-company relation when the switch is off', () => {
-    const server = createMockServer(createEventBus());
+    const server = withDomains(createMockServer(createEventBus()));
     const scene = body<Scene>(server.handle('GET', '/scene'));
     const co = scene.companies[0];
     const plant = body<Proposal>(
@@ -131,7 +134,7 @@ describe('mock API: propose, pending, approve, reject', () => {
 
 describe('mock API: drafts in the contract shape', () => {
   it('refuses a relation end given by both id and label with the same 422 as the API', () => {
-    const server = createMockServer(createEventBus());
+    const server = withDomains(createMockServer(createEventBus()));
     const scene = body<Scene>(server.handle('GET', '/scene'));
     const root = scene.companies[0].rootId;
     const mixed = { type: 'relation', aId: root, bId: root, aLabel: 'First line', action: 'runs' };
@@ -149,7 +152,7 @@ describe('mock API: drafts in the contract shape', () => {
 
 describe('mock API: text, speech and document origins', () => {
   const fresh = () => {
-    const server = createMockServer(createEventBus());
+    const server = withDomains(createMockServer(createEventBus()));
     const co = body<Scene>(server.handle('GET', '/scene')).companies[0];
     return { server, co };
   };
@@ -237,12 +240,12 @@ describe('mock API: import refusals mirror the API', () => {
   const enc = (t: string) => new TextEncoder().encode(t);
 
   it.each(['\u2028', '\u2029', '\u200b', '\u200c', '\u200d'])('refuses the file-name character %j', async (ch) => {
-    const server = createMockServer(createEventBus());
+    const server = withDomains(createMockServer(createEventBus()));
     expect((await server.importDocument(upload(`plan${ch}s.txt`, enc('Every plant runs production lines.')))).status).toBe(422);
   });
 
   it('refuses content that does not match its media type with 415', async () => {
-    const server = createMockServer(createEventBus());
+    const server = withDomains(createMockServer(createEventBus()));
     for (const [name, bytes] of [
       ['notes.txt', enc('%PDF-1.4 BT (Machines have sensors today) Tj ET')],
       ['notes.txt', new Uint8Array([0xc3, 0x28, 0x41, 0x42])],
@@ -255,7 +258,7 @@ describe('mock API: import refusals mirror the API', () => {
 
 describe('mock API: the person signed in', () => {
   it('GET /me names a person with an email and a neutral organization, and the audit log names that person, never a role', () => {
-    const server = createMockServer(createEventBus());
+    const server = withDomains(createMockServer(createEventBus()));
     const me = body<Me>(server.handle('GET', '/me'));
     expect(me.user.name).toMatch(/^\p{Lu}\p{L}+ \p{Lu}\p{L}+$/u);
     expect(me.user.email).toMatch(/^[a-z.]+@[a-z.-]+\.example$/);

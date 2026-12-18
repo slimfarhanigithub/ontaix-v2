@@ -4,7 +4,7 @@
  * stays while the pointer is on the concept or on the card, and it never opens for the concept
  * the inspector shows.
  */
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import type { Node } from '../canvas/types';
 import { useStore } from '../shell/dom';
@@ -16,6 +16,8 @@ export const CARD_DELAY_MS = 300;
 const LEAVE_GRACE_MS = 150;
 const CARD_WIDTH = 360;
 const GAP = 28;
+/** The space the card keeps from the edges of the canvas and from the proposal bar. */
+const EDGE = 12;
 
 interface Pointed {
   node: Node;
@@ -80,19 +82,83 @@ function useShown(): Pointed | null {
   );
 }
 
+export interface CardSpace {
+  /** The canvas: its width and height. */
+  W: number;
+  H: number;
+  /** The concept on the canvas. */
+  x: number;
+  y: number;
+  /** Where the room for the card ends at the bottom: the top of the proposal bar, or the canvas's height. */
+  floor: number;
+  /** The card's natural height, as drawn. */
+  height: number;
+}
+
+export interface CardPlace {
+  left: number;
+  top: number;
+  width: number;
+  maxHeight: number;
+}
+
+/**
+ * Where the card goes: 360 px wide, or the canvas's width less its edges; at most 60% of the
+ * canvas's height, above the proposal bar, and scrolling past that. Beside the concept on the side
+ * with more room when the card fits there; else above or below it, whichever has more room. It
+ * never covers its concept and keeps 12 px from every edge.
+ */
+export function placeCard({ W, H, x, y, floor, height }: CardSpace): CardPlace {
+  const width = Math.min(CARD_WIDTH, W - 2 * EDGE);
+  const bottom = Math.min(floor, H) - EDGE;
+  let maxHeight = Math.max(0, Math.min(H * 0.6, bottom - EDGE));
+  const roomRight = W - EDGE - (x + GAP);
+  const roomLeft = x - GAP - EDGE;
+  if (Math.max(roomRight, roomLeft) >= width) {
+    const h = Math.min(height, maxHeight);
+    const left = roomRight >= roomLeft ? x + GAP : x - GAP - width;
+    const top = Math.max(EDGE, Math.min(y - 40, bottom - h));
+    // A card that grows once drawn (its evidence arrives later) scrolls rather than reach the bar.
+    return { left, top, width, maxHeight: Math.max(0, Math.min(maxHeight, bottom - top)) };
+  }
+  const left = Math.max(EDGE, Math.min(x - width / 2, W - EDGE - width));
+  const roomBelow = bottom - (y + GAP);
+  const roomAbove = y - GAP - EDGE;
+  if (roomBelow >= roomAbove) {
+    maxHeight = Math.max(0, Math.min(maxHeight, roomBelow));
+    return { left, top: y + GAP, width, maxHeight };
+  }
+  maxHeight = Math.max(0, Math.min(maxHeight, roomAbove));
+  const top = y - GAP - Math.min(height, maxHeight);
+  return { left, top, width, maxHeight: Math.max(0, y - GAP - top) };
+}
+
+/** The top of the proposal bar in the picture, or null when the picture holds none. */
+function barTop(card: HTMLElement | null): number | null {
+  const picture = card?.closest('.editor-picture');
+  const bar = picture?.querySelector('form.bar');
+  if (!picture || !bar) return null;
+  return bar.getBoundingClientRect().top - picture.getBoundingClientRect().top;
+}
+
 export function ConceptCard() {
   const st = useStore();
   const pointed = useShown();
   const ref = useRef<HTMLDivElement>(null);
+  const [measured, setMeasured] = useState<{ height: number; floor: number | null } | null>(null);
   useEffect(() => resetCard, []);
+  // Once drawn, the card is measured with the bar under it and placed again.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return setMeasured(null);
+    const next = { height: el.scrollHeight, floor: barTop(el) };
+    setMeasured((m) => (m && m.height === next.height && m.floor === next.floor ? m : next));
+  }, [pointed]);
   if (!pointed || pointed.node === st.ui.drawerNode || pointed.node.dying) return null;
   const v = st.renderer?.v;
   const W = v ? v.W : innerWidth;
   const H = v ? v.H : innerHeight;
-  // The side with more room, never over the concept; the card keeps 12 px from the edges.
-  const right = pointed.x < W / 2;
-  const left = right ? Math.min(pointed.x + GAP, W - CARD_WIDTH - 12) : Math.max(12, pointed.x - GAP - CARD_WIDTH);
-  const top = Math.max(12, Math.min(pointed.y - 40, H * 0.4 - 12));
+  const place = placeCard({ W, H, x: pointed.x, y: pointed.y, floor: measured?.floor ?? H, height: measured?.height ?? H * 0.6 });
   return (
     <div
       ref={ref}
@@ -100,7 +166,7 @@ export function ConceptCard() {
       data-testid="concept-card"
       role="tooltip"
       aria-label={pointed.node.label}
-      style={{ left: `${left}px`, top: `${top}px`, width: `${CARD_WIDTH}px`, maxHeight: `${Math.round(H * 0.6)}px` }}
+      style={{ left: `${place.left}px`, top: `${place.top}px`, width: `${place.width}px`, maxHeight: `${Math.round(place.maxHeight)}px` }}
       onPointerEnter={() => {
         onCard = true;
         clearTimeout(closeTimer);

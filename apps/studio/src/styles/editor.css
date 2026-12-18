@@ -72,7 +72,7 @@
 .tb-pill[aria-expanded="true"]{ background:var(--chip); }
 .tb-pill:disabled{ opacity:.5; cursor:default; }
 .tb-value{ color:var(--text-3); }
-.tb-text{ font-size:12.5px; color:var(--text-2); padding:0 4px; }
+.tb-text{ font-size:12.5px; color:var(--text-2); padding:0 4px; white-space:nowrap; }
 .tb-group{ display:flex; align-items:center; gap:6px; }
 .tb-spacer{ flex:1; }
 .tb-pop-start{ left:0; } .tb-pop-end{ right:0; }
@@ -208,3 +208,6 @@ span.cp-head{ cursor:default; }
 
 /* The name that opens a row keeps the focus ring its unset style would drop. */
 .row-open:focus-visible{ outline:2.5px solid var(--link); outline-offset:2px; border-radius:var(--radius-md); }
+
+/* On a narrow screen the toolbar's controls take a second row rather than leave the screen. */
+@media (max-width:899px){ .editor-toolbar{ height:auto; min-height:44px; flex-wrap:wrap; padding:6px 12px; } .tb-group{ flex-wrap:wrap; } }

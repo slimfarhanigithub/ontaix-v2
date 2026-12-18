@@ -14,7 +14,9 @@
  */
 import { expect, test, type Page } from '../../apps/studio/test-support/playwright';
 import {
+  addCompany,
   advance,
+  animationsOff,
   answerInPage,
   approveAll,
   cellAt,
@@ -28,6 +30,7 @@ import {
   openStudio,
   openWorkspace,
   pageSettled,
+  showOntology,
   teachFirstModel,
 } from './harness';
 
@@ -433,6 +436,81 @@ test.describe('the layout of the Model and of Import', () => {
         return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('#approveAll') !== null;
       });
       expect(top).toBe(true);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  for (const vp of [CONTRACT_VIEWPORTS[0], CONTRACT_VIEWPORTS[2]])
+    test(`the card of a concept stays inside the canvas and clear of the proposal bar at ${vp.width} px`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: vp });
+      const page = await ctx.newPage();
+      try {
+        await openStudio(page);
+        await seeded(page);
+        for (const label of ['Product', 'Delivery', 'Customer']) {
+          await page.mouse.move(1, 1);
+          await advance(page, 300);
+          const [x, y] = await cellAt(page, label);
+          await page.mouse.move(x, y, { steps: 4 });
+          await advance(page, 600);
+          const card = (await page.getByTestId('concept-card').boundingBox()) as { x: number; y: number; width: number; height: number };
+          const canvas = (await page.locator('#brain').boundingBox()) as { x: number; y: number; width: number; height: number };
+          const bar = (await page.getByTestId('proposal-bar').boundingBox()) as { y: number };
+          expect(card.x, `${label}: left edge`).toBeGreaterThanOrEqual(canvas.x);
+          expect(card.x + card.width, `${label}: right edge`).toBeLessThanOrEqual(canvas.x + canvas.width);
+          expect(card.y + card.height, `${label}: above the bar`).toBeLessThanOrEqual(bar.y);
+          const r = 12;
+          const overConcept = x > card.x - r && x < card.x + card.width + r && y > card.y - r && y < card.y + card.height + r;
+          expect(overConcept, `${label}: never over its concept`).toBe(false);
+        }
+      } finally {
+        await ctx.close();
+      }
+    });
+
+  test('Fit frames every ontology shown at 1440 px', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: CONTRACT_VIEWPORTS[0] });
+    const page = await ctx.newPage();
+    try {
+      await openStudio(page);
+      await fontsReady(page);
+      await animationsOff(page);
+      await addCompany(page, SECOND, SECOND_DESCRIPTION);
+      await showOntology(page, HOME);
+      await advance(page, 5000);
+      const canvas = (await page.locator('#brain').boundingBox()) as { x: number; y: number; width: number; height: number };
+      for (const [label, company] of [
+        [HOME, HOME],
+        [SECOND, SECOND],
+      ]) {
+        const [x, y] = await cellAt(page, label, company);
+        expect(x, `${label} inside the canvas`).toBeGreaterThan(canvas.x);
+        expect(x).toBeLessThan(canvas.x + canvas.width);
+        expect(y).toBeGreaterThan(canvas.y);
+        expect(y).toBeLessThan(canvas.y + canvas.height);
+      }
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('the count of a selection stays on one line, and the toolbar stays inside a 360 px screen', async ({ browser }) => {
+    const vp = CONTRACT_VIEWPORTS[2];
+    const ctx = await browser.newContext({ viewport: vp });
+    const page = await ctx.newPage();
+    try {
+      await openStudio(page);
+      await seeded(page);
+      await clickCell(page, 'Product', ['Shift']);
+      await clickCell(page, 'Customer', ['Shift']);
+      const count = page.locator('#selBar .tb-text');
+      const lineHeight = await count.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight) || 18);
+      expect(((await count.boundingBox()) as { height: number }).height).toBeLessThan(lineHeight * 1.5);
+      for (const control of await page.locator('.editor-toolbar > *').all()) {
+        const box = (await control.boundingBox()) as { x: number; width: number };
+        expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
+      }
     } finally {
       await ctx.close();
     }

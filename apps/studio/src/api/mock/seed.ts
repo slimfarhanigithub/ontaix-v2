@@ -6,7 +6,7 @@
 import type { DomainKey } from '../types';
 
 /** The ontology the in-browser API starts with. */
-export const HOME_COMPANY = { name: 'First line', sub: '' };
+export const HOME_COMPANY = { name: 'First line', sub: '', firstDomainProduct: 'Sales' };
 
 /** Starter vocabulary: child, domain, action, parent (null means the company root). */
 export const SEED: [string, DomainKey, string, string | null][] = [
