@@ -31,9 +31,14 @@ const firstAndLast = (words: string[]): string => (words.length ? (words[0][0] +
  * from the part of the email before `@`, split on dots, dashes and underscores; with neither, none.
  */
 export function initials(me: Me): string {
-  const name = firstAndLast((me.user.name || '').trim().split(/\s+/).filter(Boolean));
-  if (name) return name;
-  return firstAndLast((me.user.email || '').split('@')[0].split(/[._-]+/).filter(Boolean));
+  return initialsOf(me.user.name, me.user.email);
+}
+
+/** The initials of a name, or of an email when there is no name. */
+export function initialsOf(name: string | null | undefined, email: string | null | undefined): string {
+  const fromName = firstAndLast((name || '').trim().split(/\s+/).filter(Boolean));
+  if (fromName) return fromName;
+  return firstAndLast((email || '').split('@')[0].split(/[._-]+/).filter(Boolean));
 }
 
 /** A head and shoulders, for a person with neither a name nor an email. */
@@ -50,7 +55,7 @@ export function roleNames(me: Me): string[] {
   return ROLE_ORDER.filter((r) => held.has(r)).map((r) => t(ROLE_NAME[r]));
 }
 
-interface Item {
+export interface PersonMenuItem {
   id: string;
   label: string;
   aside?: string;
@@ -60,10 +65,7 @@ interface Item {
 export function AccountMenu({ me }: { me: Me }) {
   const { session } = useAuth();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  const items: Item[] = [];
+  const items: PersonMenuItem[] = [];
   if (session) {
     items.push({ id: 'profile', label: t('shell.account.profile'), act: () => navigate('/profile') });
     const several = session.kind === 'member' && (session.organizations ?? []).length > 1;
@@ -71,6 +73,23 @@ export function AccountMenu({ me }: { me: Me }) {
     if (session.support) items.push({ id: 'endSupport', label: t('shell.account.endSupport'), act: () => auth.endSupport().catch(failed) });
     items.push({ id: 'signOut', label: t('shell.account.signOut'), act: () => auth.signOut() });
   }
+  return <PersonMenu letters={initials(me)} name={me.user.name || me.user.email || ''} roles={roleNames(me)} items={items} />;
+}
+
+interface PersonMenuProps {
+  /** The initials on the person button; the person glyph when empty. */
+  letters: string;
+  /** The name at the top of the menu. */
+  name: string;
+  roles: string[];
+  items: PersonMenuItem[];
+}
+
+/** The person button of the header and the menu it opens, Sign out last after a divider. */
+export function PersonMenu({ letters, name, roles, items }: PersonMenuProps) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const close = (focusButton: boolean) => {
     setOpen(false);
     if (focusButton) button.current?.focus();
@@ -85,7 +104,6 @@ export function AccountMenu({ me }: { me: Me }) {
     addEventListener('mousedown', outside);
     return () => removeEventListener('mousedown', outside);
   }, [open]);
-  const roles = roleNames(me);
   return (
     <div className="account">
       <button
@@ -97,7 +115,7 @@ export function AccountMenu({ me }: { me: Me }) {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {initials(me) || PERSON_GLYPH}
+        {letters || PERSON_GLYPH}
       </button>
       {open ? (
         <div
@@ -127,7 +145,7 @@ export function AccountMenu({ me }: { me: Me }) {
           }}
         >
           <div className="account-who" role="none">
-            <div className="account-name">{me.user.name || me.user.email || ''}</div>
+            <div className="account-name">{name}</div>
             {roles.length ? <div className="account-roles">{roles.join(', ')}</div> : null}
           </div>
           {items.length ? <div className="account-divider" role="separator"></div> : null}

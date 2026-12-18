@@ -1,21 +1,25 @@
 /**
- * `Users of <organization>`: the organization's accounts in the reference's list dialog, with
- * `+ Add a user`, `Add existing account`, the row actions Edit, Reset password, Disable or
- * Enable and Remove from organization, and the dialogs behind them. Passwords typed here live
+ * `Users of <organization>`: the organization's accounts on a page of the operator's portal, with
+ * Add user and Add existing account in its header, the row actions Edit, Reset password, Disable
+ * or Enable and Remove from organization, and the dialogs behind them. Passwords typed here live
  * in component state only until the call answers, and are cleared after every submit.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useNavigate, useParams } from 'react-router';
 
 import { confirmDialog } from '../admin/actions';
 import { attempt, failed, fetchAll } from '../admin/adminData';
 import { List, type Column } from '../admin/List';
+import { RowActions } from '../admin/RowActions';
 import { api } from '../api/client';
 import { ApiError, type Group, type Organization, type OrganizationUser } from '../api/types';
 import { t, useT } from '../i18n/i18n';
-import { DialogFrame } from '../shell/Dialog';
+import { BusyButton } from '../shell/busy';
 import { store } from '../store/store';
+import { Page } from '../ui/Page';
+import type { PageState } from '../ui/PageState';
+import { addUserPath, OPERATOR_ORGANIZATIONS, usersPath } from './operatorPaths';
 import { PlatformDialog } from './PlatformDialog';
-import { RowActions } from '../admin/RowActions';
 
 const ACT = (w: number) => ({ width: `${w}px`, textAlign: 'center' as const });
 
@@ -47,39 +51,61 @@ interface UserRow extends Record<string, unknown> {
   status: string;
 }
 
-export function usersDialog(org: Organization, changed: () => void): void {
-  store.openDialog({ render: (close) => <UsersDialog org={org} close={close} changed={changed} /> });
-}
+type Load = { kind: 'loading' } | { kind: 'failed' } | { kind: 'missing' } | { kind: 'ready'; org: Organization; users: OrganizationUser[] };
 
-function UsersDialog({ org, close, changed }: { org: Organization; close: () => void; changed: () => void }) {
-  const t = useT();
-  const [users, setUsers] = useState<OrganizationUser[] | null>(null);
-  const [rev, setRev] = useState(0);
-  const back = useRef<HTMLDivElement>(null);
-  const refresh = useCallback(() => {
-    setRev((r) => r + 1);
-    changed();
-  }, [changed]);
+/**
+ * The organization and its users, read again whenever `rev` changes; what was read before stays
+ * shown while the next answer loads. An organization the API does not know is Not found; any
+ * other refusal is the error state of the page, with a toast.
+ */
+function useOrganizationUsers(organizationId: string, rev: number): Load {
+  const [load, setLoad] = useState<Load>({ kind: 'loading' });
   useEffect(() => {
     let live = true;
-    fetchAll((p) => api.listOrganizationUsers(org.id, p)).then(
-      (items) => {
-        if (live) setUsers(items);
+    Promise.all([api.getOrganization(organizationId), fetchAll((p) => api.listOrganizationUsers(organizationId, p))]).then(
+      ([org, users]) => {
+        if (live) setLoad({ kind: 'ready', org, users });
       },
       (err: unknown) => {
+        if (!live) return;
+        if (err instanceof ApiError && err.status === 404) {
+          setLoad({ kind: 'missing' });
+          return;
+        }
         failed(err, t('common.lead.unavailable'));
-        if (live) setUsers([]);
+        setLoad({ kind: 'failed' });
       },
     );
     return () => {
       live = false;
     };
-  }, [org.id, rev]);
-  useEffect(() => {
-    const t = setTimeout(() => back.current?.querySelector<HTMLInputElement>('.search')?.focus(), 40);
-    return () => clearTimeout(t);
-  }, []);
-  const rows: UserRow[] = (users || []).map((u) => ({
+  }, [organizationId, rev]);
+  return load;
+}
+
+/**
+ * The users of one organization, a page of the operator's portal at
+ * `/operator/organizations/:organizationId/users`: the breadcrumb back to Organizations, the
+ * header with Add user and Add existing account, the table and its row actions.
+ */
+export function OrganizationUsersPage() {
+  const t = useT();
+  const { organizationId = '' } = useParams();
+  const [rev, setRev] = useState(0);
+  const refresh = useCallback(() => setRev((r) => r + 1), []);
+  const load = useOrganizationUsers(organizationId, rev);
+  const org = load.kind === 'ready' ? load.org : null;
+  const users = load.kind === 'ready' ? load.users : [];
+  const title = org ? t('platform.users.title', { organization: org.name }) : t('operator.rail.organizations');
+  const navigate = useNavigate();
+  const addUser = () => void navigate(addUserPath(organizationId));
+  let state: PageState;
+  if (load.kind === 'loading') state = { kind: 'loading' };
+  else if (load.kind === 'missing') state = { kind: 'not-found' };
+  else if (load.kind === 'failed') state = { kind: 'error', failed: { key: 'state.failed', params: { page: title } }, reference: null, onRetry: refresh };
+  else if (!users.length) state = { kind: 'empty', title: { key: 'operator.users.empty.title' }, action: { label: 'platform.users.addUser', onClick: addUser } };
+  else state = { kind: 'ready' };
+  const rows: UserRow[] = users.map((u) => ({
     id: u.id,
     u,
     name: u.name,
@@ -98,24 +124,26 @@ function UsersDialog({ org, close, changed }: { org: Organization; close: () => 
     { label: '', w: '290px' },
   ];
   return (
-    <DialogFrame
-      title={t('platform.users.title', { organization: org.name })}
-      large
-      onClose={close}
-      backRef={back}
-      footer={
-        <>
-          <button className="btn primary" data-i="0" onClick={() => addUserDialog(org, refresh)}>
-            {t('platform.users.addUser')}
-          </button>
-          <button className="btn" data-i="1" data-act="addExisting" onClick={() => addExistingAccountDialog(org, refresh)}>
-            {t('platform.users.addExisting')}
-          </button>
-        </>
+    <Page
+      id="O-01"
+      crumbs={[{ label: t('operator.rail.organizations'), to: OPERATOR_ORGANIZATIONS }]}
+      title={title}
+      state={state}
+      actions={
+        org ? (
+          <>
+            <button className="btn primary" data-act="addUser" onClick={addUser}>
+              {t('platform.users.addUser')}
+            </button>
+            <button className="btn" data-act="addExisting" onClick={() => addExistingAccountDialog(org, refresh)}>
+              {t('platform.users.addExisting')}
+            </button>
+          </>
+        ) : undefined
       }
     >
-      <div className="lst-host">
-        {users ? (
+      <div className="lst-host" id="lstOrganizationUsers" style={{ height: '100%' }}>
+        {org ? (
           <List
             key={rev}
             columns={columns}
@@ -160,12 +188,12 @@ function UsersDialog({ org, close, changed }: { org: Organization; close: () => 
           />
         ) : null}
       </div>
-    </DialogFrame>
+    </Page>
   );
 }
 
 /** The organization's groups as checkboxes, in the reference's `.chk` rows. */
-function GroupChecks({ orgId, selected, onChange }: { orgId: string; selected: string[]; onChange: (ids: string[]) => void }) {
+function GroupChoices({ orgId, selected, onChange }: { orgId: string; selected: string[]; onChange: (ids: string[]) => void }) {
   const t = useT();
   const [groups, setGroups] = useState<Group[]>([]);
   useEffect(() => {
@@ -182,74 +210,181 @@ function GroupChecks({ orgId, selected, onChange }: { orgId: string; selected: s
   }, [orgId]);
   const toggle = (id: string, on: boolean) => onChange(on ? [...selected, id] : selected.filter((x) => x !== id));
   return (
+    <div style={{ display: 'grid', gap: '6px' }}>
+      {groups.map((g) => (
+        <label className="chk" key={g.id}>
+          <input type="checkbox" checked={selected.includes(g.id)} onChange={(e) => toggle(g.id, e.target.checked)} />
+          <span>
+            <b>{g.name}</b>
+            <small>{g.description}</small>
+          </span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** The groups field of a dialog form: its label, then the checkboxes. */
+function GroupChecks(props: { orgId: string; selected: string[]; onChange: (ids: string[]) => void }) {
+  const t = useT();
+  return (
     <>
       <label>{t('platform.user.groups')}</label>
-      <div style={{ display: 'grid', gap: '6px' }}>
-        {groups.map((g) => (
-          <label className="chk" key={g.id}>
-            <input type="checkbox" checked={selected.includes(g.id)} onChange={(e) => toggle(g.id, e.target.checked)} />
-            <span>
-              <b>{g.name}</b>
-              <small>{g.description}</small>
-            </span>
-          </label>
-        ))}
-      </div>
+      <GroupChoices {...props} />
     </>
   );
 }
 
-export function addUserDialog(org: Organization, done: () => void): void {
-  store.openDialog({ render: (close) => <AddUser org={org} close={close} done={done} /> });
-}
+type AddUserField = 'name' | 'email' | 'password';
 
-function AddUser({ org, close, done }: { org: Organization; close: () => void; done: () => void }) {
+/** The identifier of the input of each field that can show an error. */
+const FIELD_ID: Record<AddUserField, string> = { name: 'auName', email: 'auEmail', password: 'auPassword' };
+
+/**
+ * Add user, a page of the operator's portal at `/operator/organizations/:organizationId/users/new`,
+ * as a form of five fields is never a dialog: Name, Email, Department, Initial password and
+ * Groups, with Cancel and Add user. What is missing, an email that already has an account and a
+ * refused password are said beside their field; any other refusal at the top. The password lives
+ * in component state only until the call answers, and is cleared after every submit.
+ */
+export function AddUserPage() {
   const t = useT();
+  const navigate = useNavigate();
+  const { organizationId = '' } = useParams();
+  const [load, setLoad] = useState<{ kind: 'loading' } | { kind: 'failed' } | { kind: 'missing' } | { kind: 'ready'; org: Organization }>({ kind: 'loading' });
+  const [attempt, setAttempt] = useState(0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [department, setDepartment] = useState('');
   const [password, setPassword] = useState('');
   const [groupIds, setGroupIds] = useState<string[]>([]);
+  const [errors, setErrors] = useState<Partial<Record<AddUserField, string>>>({});
+  const [refusal, setRefusal] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    api.getOrganization(organizationId).then(
+      (org) => {
+        if (live) setLoad({ kind: 'ready', org });
+      },
+      (err: unknown) => {
+        if (!live) return;
+        if (err instanceof ApiError && err.status === 404) return setLoad({ kind: 'missing' });
+        failed(err, t('common.lead.unavailable'));
+        setLoad({ kind: 'failed' });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [organizationId, attempt]);
+  const org = load.kind === 'ready' ? load.org : null;
+  const back = usersPath(organizationId);
+  const title = t('platform.users.addUser');
+  const showErrors = (found: Partial<Record<AddUserField, string>>) => {
+    setErrors(found);
+    const first = (['name', 'email', 'password'] as AddUserField[]).find((f) => found[f]);
+    if (first) document.getElementById(FIELD_ID[first])?.focus();
+  };
+  const add = async () => {
+    setRefusal(null);
+    const missing: Partial<Record<AddUserField, string>> = {
+      name: name.trim() ? undefined : t('platform.user.nameMissing'),
+      email: email.trim() ? undefined : t('platform.user.emailMissing'),
+      password: password ? undefined : t('platform.user.passwordMissing'),
+    };
+    showErrors(missing);
+    if (missing.name || missing.email || missing.password) return;
+    try {
+      const u = await api.createOrganizationUser(organizationId, { name: name.trim(), email: email.trim(), department: department.trim() || null, password, groupIds });
+      setPassword('');
+      store.toast2(t('platform.user.added'), u.name);
+      void navigate(back);
+    } catch (err) {
+      setPassword('');
+      // An email that already has an account is added through Add existing account instead.
+      if (err instanceof ApiError && err.problem.code === 'email_taken') showErrors({ email: emailTaken() });
+      else if (err instanceof ApiError && err.problem.code === 'password_rejected') showErrors({ password: err.problem.detail || err.problem.title });
+      else setRefusal(err instanceof ApiError ? err.problem.detail || err.problem.title : (err as Error).message);
+    }
+  };
+  let state: PageState;
+  if (load.kind === 'loading') state = { kind: 'loading' };
+  else if (load.kind === 'missing') state = { kind: 'not-found' };
+  else if (load.kind === 'failed') state = { kind: 'error', failed: { key: 'state.failed', params: { page: title } }, reference: null, onRetry: () => setAttempt((n) => n + 1) };
+  else state = { kind: 'ready' };
+  const field = (f: AddUserField, label: string, input: (described: string | undefined) => ReactNode, help?: { id: string; text: string }) => (
+    <div className="field">
+      <label htmlFor={FIELD_ID[f]}>
+        {label} <span className="req">{t('common.form.required')}</span>
+      </label>
+      {input([help?.id, errors[f] ? `${FIELD_ID[f]}Error` : undefined].filter(Boolean).join(' ') || undefined)}
+      {help ? (
+        <span className="field-help" id={help.id}>
+          {help.text}
+        </span>
+      ) : null}
+      {errors[f] ? (
+        <span className="field-error" id={`${FIELD_ID[f]}Error`}>
+          {errors[f]}
+        </span>
+      ) : null}
+    </div>
+  );
   return (
-    <PlatformDialog
-      title={t('platform.user.addTitle')}
-      close={close}
-      label={t('platform.user.add')}
-      note={addUserNote()}
-      onRefused={() => setPassword('')}
-      onSave={() =>
-        api
-          .createOrganizationUser(org.id, {
-            name: name.trim(),
-            email: email.trim(),
-            department: department.trim() || null,
-            password,
-            groupIds,
-          })
-          .then(
-            (u) => {
-              setPassword('');
-              store.toast2(t('platform.user.added'), u.name);
-              done();
-            },
-            (err: unknown) => {
-              // An email that already has an account is added through Add existing account instead.
-              if (err instanceof ApiError && err.problem.code === 'email_taken') throw new ApiError(err.status, { ...err.problem, detail: emailTaken() });
-              throw err;
-            },
-          )
-      }
+    <Page
+      id="O-01"
+      crumbs={[
+        { label: t('operator.rail.organizations'), to: OPERATOR_ORGANIZATIONS },
+        { label: org ? t('platform.users.title', { organization: org.name }) : t('operator.rail.organizations'), to: back },
+      ]}
+      title={title}
+      state={state}
     >
-      <label htmlFor="auName">{t('platform.user.name')}</label>
-      <input id="auName" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
-      <label htmlFor="auEmail">{t('platform.user.email')}</label>
-      <input id="auEmail" type="email" autoComplete="off" value={email} maxLength={254} onChange={(e) => setEmail(e.target.value)} />
-      <label htmlFor="auDept">{t('platform.user.department')}</label>
-      <input id="auDept" value={department} maxLength={120} onChange={(e) => setDepartment(e.target.value)} />
-      <label htmlFor="auPassword">{t('platform.user.initialPassword')}</label>
-      <input id="auPassword" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-      <GroupChecks orgId={org.id} selected={groupIds} onChange={setGroupIds} />
-    </PlatformDialog>
+      <form
+        className="create-form"
+        noValidate
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault();
+          void add();
+        }}
+      >
+        {refusal ? (
+          <p className="ps-line" role="alert">
+            <b>{t('common.lead.refused')}</b> {refusal}
+          </p>
+        ) : null}
+        {field('name', t('platform.user.name'), (d) => (
+          <input id="auName" value={name} maxLength={120} aria-invalid={errors.name ? 'true' : undefined} aria-describedby={d} onChange={(e) => setName(e.target.value)} />
+        ))}
+        {field('email', t('platform.user.email'), (d) => (
+          <input id="auEmail" type="email" autoComplete="off" value={email} maxLength={254} aria-invalid={errors.email ? 'true' : undefined} aria-describedby={d} onChange={(e) => setEmail(e.target.value)} />
+        ))}
+        <div className="field">
+          <label htmlFor="auDept">{t('platform.user.department')}</label>
+          <input id="auDept" value={department} maxLength={120} onChange={(e) => setDepartment(e.target.value)} />
+        </div>
+        {field(
+          'password',
+          t('platform.user.initialPassword'),
+          (d) => (
+            <input id="auPassword" type="password" autoComplete="new-password" value={password} aria-invalid={errors.password ? 'true' : undefined} aria-describedby={d} onChange={(e) => setPassword(e.target.value)} />
+          ),
+          { id: 'auPasswordHelp', text: addUserNote() },
+        )}
+        <fieldset className="field">
+          <legend>{t('platform.user.groups')}</legend>
+          <GroupChoices orgId={organizationId} selected={groupIds} onChange={setGroupIds} />
+        </fieldset>
+        <div className="form-actions">
+          <button type="button" className="btn" onClick={() => void navigate(back)}>
+            {t('common.cancel')}
+          </button>
+          <BusyButton type="button" className="btn primary" onClick={add}>
+            {t('platform.user.add')}
+          </BusyButton>
+        </div>
+      </form>
+    </Page>
   );
 }
 

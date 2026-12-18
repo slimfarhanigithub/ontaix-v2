@@ -295,11 +295,23 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
         detail: { kind: 'support_session_started', reason: PAYLOAD, minutes: 60 },
       },
       { id: 1, at: '2026-11-25T15:20:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'auth', what: 'Sign-in failed', ok: false, origin: null, companyIds: [], detail: { kind: 'sign_in_failed', reason: 'no_organization' } },
+      // proves: decision 93 (an erased operator's reason)
+      {
+        id: 0,
+        at: '2026-11-25T15:10:00Z',
+        actor: { kind: 'user', id: '5e0c41d2-7a3b-4c19-9d2e-1f6a8b3c4d50', name: null },
+        kind: 'platform',
+        what: 'Opened a read-only support session for 60 minutes',
+        ok: true,
+        origin: null,
+        companyIds: [],
+        detail: { kind: 'support_session_started', reason: null, minutes: 60 },
+      },
     ];
-    directory.auditTotal = 2;
+    directory.auditTotal = 3;
     const { container } = render(<AuditLog />);
     const objects = [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelectorAll('td')[4].textContent);
-    expect(objects).toEqual([`Reason: ${PAYLOAD} · 60 min`, 'No active organization']);
+    expect(objects).toEqual([`Reason: ${PAYLOAD} · 60 min`, 'No active organization', 'Reason erased · 60 min']);
     expect(container.querySelector('tbody img')).toBeNull();
   });
 
