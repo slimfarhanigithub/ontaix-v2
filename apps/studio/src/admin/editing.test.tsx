@@ -5,6 +5,7 @@ import type { DeletionImpact, Proposal, TenantDomain } from '../api/types';
 import { DOMAIN_TEMPLATES } from '../canvas/constants';
 import { addCompany, addNode, domainOf } from '../canvas/state';
 import type { Company, Node } from '../canvas/types';
+import { InspectorHost } from '../frame/Inspector';
 import { Dialog } from '../shell/Dialog';
 import { store } from '../store/store';
 import { bulkWhat, deleteDomainDialog, editDomainDialog, newDomainDialog } from './actions';
@@ -105,7 +106,8 @@ describe('domains', () => {
     store.ui.toasts = [];
   });
 
-  it('New domain proposes name, owner and colour', async () => {
+  // proves: decision 105 (no domain product owner in wave 0)
+  it('New domain proposes a name and a colour, and never an owner', async () => {
     model();
     const create = vi.spyOn(api, 'proposeCreateDomain').mockResolvedValue(change('create_domain'));
     const dialog = render(<Dialog />);
@@ -115,12 +117,15 @@ describe('domains', () => {
     const dlg = dialog.container.querySelector('.dlg');
     expect(dlg?.querySelector('.dh b')?.textContent).toBe('New domain product');
     expect(dlg?.querySelector('.col input[type="color"]')).not.toBeNull();
+    expect(Array.from(dlg?.querySelectorAll('.form > label:not(.col)') ?? []).map((l) => l.textContent)).toEqual(['Name', 'Colour']);
+    expect(dlg?.querySelector('#dmOwner')).toBeNull();
+    expect(dlg?.textContent).not.toMatch(/owner/i);
     fireEvent.change(dlg?.querySelector('#dmName') as HTMLInputElement, { target: { value: 'Sustainability' } });
-    fireEvent.change(dlg?.querySelector('#dmOwner') as HTMLInputElement, { target: { value: 'Facilities' } });
     fireEvent.change(dlg?.querySelector('#dmColor') as HTMLInputElement, { target: { value: '#112233' } });
     act(() => (dlg?.querySelectorAll('.df .btn')[1] as HTMLButtonElement).click());
     await flush();
-    expect(create).toHaveBeenCalledWith({ name: 'Sustainability', owner: 'Facilities', color: '#112233' });
+    expect(create).toHaveBeenCalledWith({ name: 'Sustainability', color: '#112233' });
+    expect(Object.keys(create.mock.calls[0][0])).not.toContain('owner');
     expect(store.ui.toasts.map((t) => t.text)).toEqual(['New domain product Sustainability']);
   });
 
@@ -175,6 +180,20 @@ describe('domains', () => {
     expect(store.ui.toasts.map((t) => [t.strong, t.text])).toEqual([['Proposed', 'Deletion of Production']]);
   });
 
+  // proves: decision 105 (no domain product owner in wave 0)
+  it('the inspector of a domain product holds no Owner row', () => {
+    model();
+    const page = render(
+      <InspectorHost>
+        <DomainProducts />
+      </InspectorHost>,
+    );
+    fireEvent.click(page.container.querySelector('tbody tr button.row-open') as HTMLButtonElement);
+    const labels = Array.from(page.container.querySelectorAll('dl.props dt')).map((d) => d.textContent);
+    expect(labels).toEqual(['Type', 'Ontology', 'Version', 'Concepts']);
+    expect(page.container.querySelector('[data-testid="property-owner"]')).toBeNull();
+  });
+
   // proves: US-001/C9
   it('the Domain products page lists the domain products of the ontologies, each selectable, and bulk-deletes the picked ones', async () => {
     model();
@@ -182,8 +201,8 @@ describe('domains', () => {
     const bulk = vi.spyOn(api, 'proposeBulkDelete').mockResolvedValue(change('delete_bulk'));
     const dialog = render(<Dialog />);
     const page = render(<DomainProducts />);
-    expect(Array.from(page.container.querySelectorAll('thead th')).map((h) => h.textContent)).toEqual(['Select', 'Domain product', 'Ontology', 'Owner', 'Version', 'Concepts', '']);
-    expect(Array.from(page.container.querySelectorAll('thead th')).map((h) => h.classList.contains('num'))).toEqual([false, false, false, false, false, true, false]);
+    expect(Array.from(page.container.querySelectorAll('thead th')).map((h) => h.textContent)).toEqual(['Select', 'Domain product', 'Ontology', 'Version', 'Concepts', '']);
+    expect(Array.from(page.container.querySelectorAll('thead th')).map((h) => h.classList.contains('num'))).toEqual([false, false, false, false, true, false]);
     expect((page.container.querySelector('input.search') as HTMLInputElement).placeholder).toBe('Find a domain product');
     expect(page.container.querySelector('.lst-foot .pg')).not.toBeNull();
     const rows = Array.from(page.container.querySelectorAll('tbody tr'));

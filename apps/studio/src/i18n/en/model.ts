@@ -40,6 +40,7 @@ export const model = {
   'model.import.readAs': 'Read as',
   'model.import.confirm': 'Import',
   'model.import.failed': '{file} could not be read: {reason}',
+  'model.import.ocrCapReached': "{file} was not read: this month's pages for text recognition are used up. Ask an administrator to raise the limit.",
 
   'model.bar.hint': 'Describe a change to this model',
 

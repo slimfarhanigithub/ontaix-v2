@@ -5,12 +5,12 @@
  * `#imAs` can import the same file again read another way.
  */
 import { api } from '../api/client';
-import { ApiError, type ImportDetection } from '../api/types';
+import { ApiError, type ImportDetection, type ImportResult } from '../api/types';
 import { t } from '../i18n/i18n';
 import { store } from '../store/store';
 import { detectedReading, type ImportReading } from './importReading';
 import { importOntology } from './ontology';
-import { importDocument } from './teach';
+import { importDocument, readImportedDocument } from './teach';
 
 /** Detects what the file is, then imports it read that way. */
 export async function importFile(file: File | null | undefined): Promise<void> {
@@ -43,6 +43,17 @@ export async function importDetected(file: File, detection: ImportDetection, rea
   store.ui.lastImport = { file, detection, reading };
   store.bump();
   await readFile(reading);
+}
+
+/**
+ * Reads a document the Import page has already uploaded, so a refusal of the upload stays on that
+ * page: whole or sentence by sentence, as the person chose.
+ */
+export async function importUploaded(file: File, detection: ImportDetection, reading: 'whole' | 'sentences', imported: ImportResult): Promise<void> {
+  if (store.ui.importing) return;
+  store.ui.lastImport = { file, detection, reading };
+  store.bump();
+  await readImportedDocument(file, imported, reading === 'whole' ? 'document' : 'sentences');
 }
 
 /** Imports the last imported file again, read the way the owner chose. */

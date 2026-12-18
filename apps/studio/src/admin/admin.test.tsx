@@ -220,7 +220,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(auditCsv(rows)).toBe('Date,Actor,Subject,Event,Object\r\n"24 Nov 2026, 10:05",Ben Ode,—,Setting changed,"Voice input, ""off"""\r\n');
   });
 
-  // proves: decision 88
+  // proves: US-001/C9 [part]
+  // see decision 88
   it('Audit log names a changed setting and its new value in words from the entry\'s detail, and states the change with no approval badge', () => {
     hostileModel();
     const setting = (id: number, key: string, value: SettingChangedDetail['value'], what = `${key} changed`): AuditEntry => ({
@@ -264,7 +265,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(container.querySelector('tbody')?.textContent).not.toMatch(/twoApprovers|voice|changed:|daily|egress|true|false/);
   });
 
-  // proves: decision 88 (a test fails on a key of Settings without a name)
+  // proves: US-001/C9 [part]
+  // see decision 88 (a test fails on a key of Settings without a name)
   it('Audit log has a name for every setting key of Settings that an Administrator can change', () => {
     const yaml = readFileSync(resolve(__dirname, '../../../../contracts/openapi.yaml'), 'utf8');
     const propertiesOf = (schema: string): string[] => {
@@ -288,7 +290,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(settingChangeText({ kind: 'setting_changed', key: 'someNewSetting', value: true })).toBe('—');
   });
 
-  // proves: decision 88 (a mirrored platform entry reads the Detail text of O-01)
+  // proves: US-001/C9 [part]
+  // see decision 88 (a mirrored platform entry reads the Detail text of O-01)
   it('Audit log reads an entry mirrored from the platform log with the Detail text of the platform audit log, its reason as text', () => {
     hostileModel();
     directory.audit = [
@@ -304,7 +307,7 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
         detail: { kind: 'support_session_started', reason: PAYLOAD, minutes: 60 },
       },
       { id: 1, at: '2026-11-25T15:20:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'auth', what: 'Sign-in failed', ok: false, origin: null, companyIds: [], detail: { kind: 'sign_in_failed', reason: 'no_organization' } },
-      // proves: decision 93 (an erased operator's reason)
+      // see decision 93 (an erased operator's reason)
       {
         id: 0,
         at: '2026-11-25T15:10:00Z',
@@ -338,7 +341,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(actors).toEqual(['System', 'Account 9f3c2a71', 'Ana Ruiz']);
   });
 
-  // proves: decision 87 (System is the platform itself, never the person behind an approval)
+  // proves: US-001/C9 [part]
+  // see decision 87 (System is the platform itself, never the person behind an approval)
   it('Audit log reads System only for what the platform itself does: an approval without a name reads Account {id}, or — without an account', () => {
     hostileModel();
     directory.audit = [
@@ -367,7 +371,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     for (const approval of rows.slice(1)) expect(approval[1]).not.toBe('System');
   });
 
-  // proves: decision 100 (one catalogue name per kind of `AuditEntryV1.kind`; a kind without one fails here)
+  // proves: US-001/C9 [part]
+  // see decision 100 (one catalogue name per kind of `AuditEntryV1.kind`; a kind without one fails here)
   it('Audit log names every kind of the contract from the catalogue, a badge on a proposal only, never a stored kind', () => {
     hostileModel();
     const entry = (id: number, kind: string, over: Partial<AuditEntry> = {}): AuditEntry => ({
@@ -409,7 +414,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(named.platform).toBe('Ontology mode changed');
   });
 
-  // proves: decision 100 (a mirrored entry without an action names no event)
+  // proves: US-001/C9 [part]
+  // see decision 100 (a mirrored entry without an action names no event)
   it('Audit log reads a dash for a mirrored entry whose action is null, and a rejected proposal with its badge', () => {
     hostileModel();
     directory.audit = [
@@ -422,7 +428,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(events).toEqual(['—', 'Relationship proposal Rejected']);
   });
 
-  // proves: decision 70 (categories); a mirrored entry is sorted by its action, never by a kind it does not have
+  // proves: US-001/C9 [part]
+  // see decision 70 (categories); a mirrored entry is sorted by its action, never by a kind it does not have
   it('Audit log sorts a mirrored entry into Access or Settings by its action', () => {
     const entry = (kind: string, action: AuditEntry['action'] = null, over: Partial<AuditEntry> = {}): AuditEntry => ({
       id: 1, at: '', actor: { kind: 'user' }, kind, action, what: '', ok: true, origin: null, companyIds: [], ...over,

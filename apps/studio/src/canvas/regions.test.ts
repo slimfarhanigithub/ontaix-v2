@@ -1,6 +1,6 @@
 import { mulberry32 } from '../runtime/mulberry32';
 import { setSource } from '../runtime/rng';
-import { companyHeadScale, companySubtitle, drawCompanies } from './regions';
+import { companyHeadScale, companySubtitle, domainSubtitle, drawCompanies } from './regions';
 import type { View } from './view';
 import { addCompany, addNode, createScene, domainOf } from './state';
 
@@ -29,6 +29,24 @@ describe('the subtitle over an ontology on the canvas', () => {
     if (sales) sales.sid = 'dp-sales';
     const plant = addNode(s, { label: 'Plant', kind: 'concept', domain: valves, company: c, x: 0, y: 0 });
     expect(companySubtitle(s, c, [plant])).toBe('2 domain products · 1 concept');
+  });
+});
+
+describe('the subtitle over a domain product on the canvas', () => {
+  beforeEach(() => setSource(mulberry32(1)));
+  afterEach(() => setSource(null));
+
+  // proves: US-020/C6
+  it('names no owner in wave 0: its version and its concepts, then what awaits approval', () => {
+    const s = createScene();
+    const c = addCompany(s, 'First line', '');
+    const production = domainOf(s, 'production', c);
+    if (!production) throw new Error('no production domain product');
+    production.owner = 'Operations';
+    const plant = addNode(s, { label: 'Plant', kind: 'concept', domain: production, company: c, x: 0, y: 0 });
+    const line = addNode(s, { label: 'Line', kind: 'concept', domain: production, company: c, x: 10, y: 0, pending: true });
+    expect(domainSubtitle(s, production, [plant])).toBe('version 1.0 · 1 concept');
+    expect(domainSubtitle(s, production, [plant, line])).toBe('version 1.0 · 1 concept · 1 awaiting approval');
   });
 });
 

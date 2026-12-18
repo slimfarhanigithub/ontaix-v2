@@ -354,7 +354,8 @@ async def test_the_monthly_page_cap_and_the_page_limit_bound_ocr(
     await set_settings(tenant, ocr_monthly_page_cap=1)
 
     capped = await upload(client, tenant.builder, "scan.pdf", pdf(["", ""]))
-    assert capped.status_code == 503, capped.text
+    assert capped.status_code == 429, capped.text
+    assert capped.json()["code"] == "ocr_monthly_cap_reached"
 
     monkeypatch.setattr(get_settings(), "ocr_max_pages", 1)
     too_many = await upload(client, tenant.builder, "scan.pdf", pdf(["", ""]))

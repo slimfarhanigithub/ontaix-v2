@@ -9,7 +9,7 @@ last month, or for another organization this month, then runs the real step thro
 from __future__ import annotations
 
 import uuid
-from datetime import date
+from datetime import UTC, date, datetime
 
 import httpx
 import pytest
@@ -24,7 +24,7 @@ from tests.llm_fakes import FakeLlmClient, recorded
 from tests.test_concept_expansion import SALES_ANSWER, expand
 from tests.test_document_extraction import OUTLINE, SECTIONS, imported, start
 from tests.test_document_extraction import no_waiting_jobs as no_waiting_jobs  # noqa: F401
-from tests.test_import_formats import FakeOcr
+from tests.test_import_formats import FakeOcr, _import_count
 from tests.test_imports import pdf, upload
 from tests.test_teach import set_settings
 from tests.test_teach_extraction import FIRST, add_company, teach
@@ -187,7 +187,8 @@ async def test_ocr_stops_at_the_monthly_page_cap_of_its_organization_only(
         response = await upload(client, tenant.builder, "scan.pdf", pdf([""]))
 
         if where == "this month":
-            assert response.status_code == 503, response.text
+            assert response.status_code == 429, response.text
+            assert response.json()["code"] == "ocr_monthly_cap_reached"
             assert fake.requests == []
         else:
             assert response.status_code == 200, response.text
@@ -201,22 +202,32 @@ async def test_ocr_stops_at_the_monthly_page_cap_of_its_organization_only(
 async def test_ocr_at_its_monthly_cap_tells_the_person_so(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
-    """The answer at the cap is not the answer of OCR turned off: the person can tell that the
-    month's pages are used up, as teach and Expand tell it for the model."""
+    """A document over the monthly OCR cap is refused whole, its text pages too, and the answer
+    is not the answer of OCR turned off: the person is told the month's OCR pages are used up."""
     set_ocr_client(None)
     off = await upload(client, tenant.builder, "scan.pdf", pdf([""]))
-    set_ocr_client(FakeOcr({1: "A scanned page lists every machine."}))
+    fake = FakeOcr({2: "A scanned page lists every machine."})
+    set_ocr_client(fake)
     try:
         await _caps(tenant)
         await _usage_at_cap(tenant, "this month", ocr_pages=PAGE_CAP)
-        capped = await upload(client, tenant.builder, "scan.pdf", pdf([""]))
+        capped = await upload(
+            client, tenant.builder, "mixed.pdf", pdf(["A warehouse holds finished stock.", ""])
+        )
     finally:
         set_ocr_client(None)
 
-    assert off.status_code == 503 and capped.status_code == 503
-    told, turned_off = capped.json(), off.json()
-    assert (told.get("code"), told.get("detail")) != (
-        turned_off.get("code"),
-        turned_off.get("detail"),
-    )
-    assert "month" in f"{told.get('code')} {told.get('detail')}".lower(), told
+    assert off.status_code == 503, off.text
+    assert off.json()["code"] == "unavailable"
+    assert capped.status_code == 429, capped.text
+    assert fake.requests == []
+    assert await _import_count(tenant) == 0
+    told = capped.json()
+    assert told["code"] == "ocr_monthly_cap_reached"
+    assert "month" in told["detail"].lower(), told
+    # Retry-After counts the seconds to the first instant of the next calendar month (UTC).
+    now = get_clock().now().astimezone(UTC)
+    first = datetime(now.year + (now.month == 12), now.month % 12 + 1, 1, tzinfo=UTC)
+    left = (first - now).total_seconds()
+    retry_after = int(capped.headers["Retry-After"])
+    assert left - 60 < retry_after <= left + 1, (retry_after, left)

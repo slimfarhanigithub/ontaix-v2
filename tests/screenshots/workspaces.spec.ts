@@ -667,7 +667,7 @@ function emptyNameBoxes(page: Page): Promise<{ name: string; x0: number; y0: num
   });
 }
 
-// proves: decision 102
+// see decision 102
 for (const vp of [
   { width: 390, height: 844 },
   { width: 360, height: 780 },

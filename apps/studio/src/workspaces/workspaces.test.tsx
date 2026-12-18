@@ -4,7 +4,7 @@ import { App } from '../App';
 import { api, API_V2_BASE } from '../api/client';
 import { installMockFetch } from '../api/mock/install';
 import { createMockServer } from '../api/mock/server';
-import { ApiError, type ImportDetection } from '../api/types';
+import { ApiError, type ImportDetection, type ImportResult } from '../api/types';
 import { store } from '../store/store';
 import * as importing from '../teach/importFile';
 import { CARD_DELAY_MS, pointAt, resetCard } from './ConceptCard';
@@ -342,6 +342,9 @@ describe('the Model (B-10)', () => {
     expect(inspector.querySelector('.insp-title')?.textContent).toBe(`Ontology${HOME}`);
     const products = within(inspector).getByTestId('inspector-section-domain-products');
     expect(products.querySelectorAll('li').length).toBe(store.s.companies[0].domains.filter((d) => d.sid).length);
+    // Wave 0 has no owner of a domain product: a row holds its name, never an owner under it, nor an Owner row of the ontology.
+    for (const li of products.querySelectorAll('li')) expect([...(li.querySelector('div')?.children ?? [])].map((e) => e.tagName)).toEqual(['B']);
+    expect(within(inspector).queryByText('Owner')).toBeNull();
     fireEvent.click(products.querySelector('li button.more') as HTMLElement);
     expect([...document.querySelectorAll('.dr-menu [data-action]')].map((b) => b.getAttribute('data-action'))).toEqual(['rename', 'colour', 'delete']);
     fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
@@ -388,13 +391,21 @@ describe('the Model (B-10)', () => {
     const form = within(section()).getByTestId('domain-form');
     fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Sustainability' } });
     const colour = (within(form).getByLabelText('Colour') as HTMLInputElement).value;
+    expect(form.querySelectorAll('input:not([type=hidden]), select, textarea')).toHaveLength(2);
+    expect([...form.querySelectorAll('label, input')].filter((e) => /owner/i.test(`${e.textContent} ${e.id}`))).toEqual([]);
     await act(async () => {
       fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
     });
     await waitFor(() => expect(proposed()).toHaveLength(1));
     expect(proposed()[0]).toEqual(['POST', '/api/v1/domains', { name: 'Sustainability', color: colour }]);
 
+    // Wave 0 has no owner of a domain product to change: the add form and the dialog hold Name and Colour only.
+    const owner = (root: HTMLElement) => [...root.querySelectorAll('label, input')].filter((e) => /owner/i.test(`${e.textContent} ${e.id} ${e.getAttribute('aria-label') ?? ''}`));
     menu('rename');
+    expect(dialog().querySelectorAll('input:not([type=hidden]), select, textarea')).toHaveLength(2);
+    expect(dialog().querySelector('#dmName')).not.toBeNull();
+    expect(dialog().querySelector('#dmColor')).not.toBeNull();
+    expect(owner(dialog())).toEqual([]);
     fireEvent.change(dialog().querySelector('#dmName') as HTMLInputElement, { target: { value: 'Manufacturing' } });
     act(() => (dialog().querySelectorAll('.df .btn')[1] as HTMLButtonElement).click());
     await waitFor(() => expect(proposed()).toHaveLength(2));
@@ -588,7 +599,9 @@ describe('Import (B-08)', () => {
     await go(path.replace(/\/model$/, '/import'));
     await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('ready'));
     vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'document', mediaType: 'text/plain', format: null } as unknown as ImportDetection);
-    const read = vi.spyOn(importing, 'importDetected').mockResolvedValue();
+    const imported = { importId: 'imp-1', fileName: 'notes.txt', sentences: ['A customer places orders.'], skipped: 0 } as unknown as ImportResult;
+    const upload = vi.spyOn(api, 'importSentences').mockResolvedValue(imported);
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
     expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
     const file = new File(['A customer places orders.'], 'notes.txt', { type: 'text/plain' });
     fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [file] } });
@@ -596,7 +609,47 @@ describe('Import (B-08)', () => {
     fireEvent.change(screen.getByLabelText('Read as'), { target: { value: 'sentences' } });
     fireEvent.click(screen.getByRole('button', { name: 'Import' }));
     await waitFor(() => expect(location.pathname).toBe(path));
-    expect(read).toHaveBeenCalledWith(file, expect.objectContaining({ kind: 'document' }), 'sentences');
+    expect(upload).toHaveBeenCalledWith(file, 'text/plain');
+    expect(read).toHaveBeenCalledWith(file, expect.objectContaining({ kind: 'document' }), 'sentences', imported);
+  });
+
+  // proves: US-010/C4
+  it('keeps a document refused at the monthly cap of text recognition chosen, says why, and disables Import for it', async () => {
+    const path = await model();
+    const importPath = path.replace(/\/model$/, '/import');
+    await go(importPath);
+    await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('ready'));
+    vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'document', mediaType: 'application/pdf', format: null } as unknown as ImportDetection);
+    // The API's refusal of an upload whose scanned pages would pass the organization's monthly OCR page cap.
+    vi.spyOn(api, 'importSentences').mockRejectedValue(
+      new ApiError(429, { title: 'Too Many Requests', status: 429, code: 'ocr_monthly_cap_reached', detail: 'the monthly OCR page cap is reached' }),
+    );
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
+    fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [new File(['%PDF-1.7'], 'scan.pdf', { type: 'application/pdf' })] } });
+    await screen.findByTestId('import-detected');
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      "scan.pdf was not read: this month's pages for text recognition are used up. Ask an administrator to raise the limit.",
+    );
+    expect(location.pathname).toBe(importPath);
+    expect(screen.getByTestId('import-chosen').textContent).toContain('scan.pdf');
+    expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('tells a document refused because text recognition is off from one refused at the monthly cap', async () => {
+    const path = await model();
+    await go(path.replace(/\/model$/, '/import'));
+    await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('ready'));
+    vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'document', mediaType: 'application/pdf', format: null } as unknown as ImportDetection);
+    vi.spyOn(api, 'importSentences').mockRejectedValue(
+      new ApiError(503, { title: 'Unavailable', status: 503, code: 'unavailable', detail: 'scanned pages cannot be read right now; the document was not imported' }),
+    );
+    fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [new File(['%PDF-1.7'], 'scan.pdf', { type: 'application/pdf' })] } });
+    await screen.findByTestId('import-detected');
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('scan.pdf could not be read: scanned pages cannot be read right now; the document was not imported');
+    expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
   });
 
   it('shows why a file cannot be read, in place of what it was detected as', async () => {

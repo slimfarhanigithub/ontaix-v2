@@ -11,6 +11,7 @@ import { api } from '../api/client';
 import {
   ApiError,
   type ImportMediaType,
+  type ImportResult,
   type ImportRef,
   type InputOrigin,
   type ProposalDraft,
@@ -598,8 +599,28 @@ export async function importDocument(
   if (!file || store.ui.importing) return;
   store.ui.importing = true;
   const end = beginProcessing();
+  let imported: ImportResult;
   try {
-    const imported = await api.importSentences(file, mediaType);
+    imported = await api.importSentences(file, mediaType);
+  } catch (err) {
+    showUnreadable(file, err);
+    return;
+  } finally {
+    store.ui.importing = false;
+    end();
+  }
+  await readImportedDocument(file, imported, mode);
+}
+
+/**
+ * Reads a document the API has already extracted and stored: sentence by sentence, or as a whole
+ * with the sentences taught one by one when that reading is not available.
+ */
+export async function readImportedDocument(file: File, imported: ImportResult, mode: ImportMode): Promise<void> {
+  if (store.ui.importing) return;
+  store.ui.importing = true;
+  const end = beginProcessing();
+  try {
     const co = store.s.activeCompany;
     if (mode === 'document' && co?.sid) {
       if ((await readWholeDocument(imported, co.sid)) !== 'unavailable') return;
@@ -621,10 +642,14 @@ export async function importDocument(
       t('teach.import.finishedText', { file: imported.fileName, n: sents.length, added, skipped: skippedText(imported.skipped) }),
     );
   } catch (err) {
-    const reason = err instanceof ApiError ? err.problem.detail || err.problem.title : (err as Error).message;
-    store.caption(t('teach.import.failed'), t('teach.import.unreadableTypes', { file: file.name, reason }));
+    showUnreadable(file, err);
   } finally {
     store.ui.importing = false;
     end();
   }
+}
+
+function showUnreadable(file: File, err: unknown): void {
+  const reason = err instanceof ApiError ? err.problem.detail || err.problem.title : (err as Error).message;
+  store.caption(t('teach.import.failed'), t('teach.import.unreadableTypes', { file: file.name, reason }));
 }

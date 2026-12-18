@@ -86,7 +86,7 @@ describe('Fit', () => {
     expect(fitTarget([], 700, 560)).toBeNull();
   });
 
-  // proves: decision 102
+  // see decision 102
   // The canvas of the Model at 360, 1024 and 1440 px, as the physics step hands it to Fit: its
   // width less 60 px and its height less 250 px, the room of the bar and the docked No concepts block.
   for (const [label, width, height] of [
@@ -114,7 +114,7 @@ describe('Fit', () => {
       expect(at(second)[0] - at(first)[0], 'room between the two names').toBeGreaterThanOrEqual(130);
     });
 
-  // proves: decision 102
+  // see decision 102
   it('lifts the frame of empty ontologies, so their names stand above the middle, clear of the block docked at the bottom', () => {
     const s = createScene();
     const first = addCompany(s, 'First line', '');
@@ -124,7 +124,7 @@ describe('Fit', () => {
     expect((first.y - ty) * ts).toBeLessThanOrEqual(-40);
   });
 
-  // proves: decision 102
+  // see decision 102
   it('frames one ontology with no concept and nothing else at its centre, at full size, where its name stands', () => {
     const s = createScene();
     const c = addCompany(s, 'First line', '');

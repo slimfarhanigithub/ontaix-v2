@@ -36,6 +36,11 @@ export async function readWholeDocument(imported: ImportResult, companyId: strin
     store.caption(kicker, t('teach.import.nothing', { file: imported.fileName }));
     return 'nothing';
   }
+  if (job.state === 'failed' && job.failureReason === 'budget_exhausted') {
+    // The reading falls back to sentence by sentence, whose rules need no model; the caption says why.
+    store.caption(kicker, t('teach.model.budgetExhausted'));
+    return 'unavailable';
+  }
   if (job.state !== 'succeeded') {
     store.caption(kicker, t('teach.import.unavailable'));
     return 'unavailable';

@@ -3,11 +3,13 @@
 In order: at most `ocr_max_pages` image-only pages per import (`413` above); OCR must be
 configured and on - the tenant's `llmMonthlyTokenCap` and `ocrMonthlyPageCap` both above 0 -
 else `503`; one unit of the caller's hourly `ocr` budget per page (`429`); the pages reserved
-against the tenant's monthly page cap in a short transaction of their own (`503` when it would
-pass). Then one call with the page list within `ocr_timeout_seconds`. The reservation settles to
-the pages the provider processed and one `llm_call` row with purpose `document_ocr` is stored,
-whatever the outcome. A timeout, a failure or a result missing any asked page refuses the whole
-import with `503`, so a document is never stored with pages silently missing.
+against the tenant's monthly page cap in a short transaction of their own (`429
+ocr_monthly_cap_reached` when it would pass, with `Retry-After` until the next calendar month in
+UTC, so the person can tell it from OCR being off). Then one call with the page list within
+`ocr_timeout_seconds`. The reservation settles to the pages the provider processed and one
+`llm_call` row with purpose `document_ocr` is stored, whatever the outcome. A timeout, a failure
+or a result missing any asked page refuses the whole import with `503`, so a document is never
+stored with pages silently missing.
 """
 
 from __future__ import annotations
@@ -28,6 +30,10 @@ from app.utilities.problems import ProblemError
 logger = logging.getLogger(__name__)
 
 UNAVAILABLE_DETAIL = "scanned pages cannot be read right now; the document was not imported"
+MONTHLY_CAP_DETAIL = (
+    "the monthly OCR page allowance is used up; the document was not imported. "
+    "Ask an administrator to raise it"
+)
 
 
 async def recognise(
@@ -51,7 +57,13 @@ async def recognise(
     await charge(Budget.OCR, caller.tenant_id, caller.actor_kind.value, caller.user_id, len(pages))
     reservation = await llm_usage_service.reserve_pages(caller.tenant_id, len(pages), page_cap)
     if reservation is None:
-        raise _unavailable("the monthly OCR page cap is reached")
+        logger.warning("OCR refused an import: the monthly OCR page cap is reached")
+        raise ProblemError(
+            429,
+            "ocr_monthly_cap_reached",
+            MONTHLY_CAP_DETAIL,
+            headers={"Retry-After": str(llm_usage_service.seconds_to_next_month())},
+        )
     # Page i of the image-only PDF is page pages[i - 1] of the uploaded document.
     subset = list(range(1, len(pages) + 1))
     request = OcrRequest(pdf=image_pdf, pages=subset, timeout_seconds=config.ocr_timeout_seconds)

@@ -189,6 +189,16 @@ def test_a_tag_naming_something_that_does_not_exist_is_a_problem(kit) -> None:
     ]
 
 
+def test_every_tag_of_the_repository_is_well_formed_and_names_what_exists(kit) -> None:
+    """A `proves:` line names criteria and requirements only, and stands above a test; a pointer
+    to a decision, an issue or a section of a document is a plain comment (`// see decision 88`)."""
+    tests, problems = trace.scan_sources(ROOT, trace._source_files(ROOT))
+    problems += trace.check_names(kit, tests)
+
+    assert tests, "the scan found no tag"
+    assert [f"{p.file}:{p.line}: {p.message}" for p in problems] == []
+
+
 def test_results_of_a_real_pytest_run_are_matched_to_the_tagged_tests(tmp_path: Path) -> None:
     project = tmp_path / "pkg"
     (project / "tests").mkdir(parents=True)

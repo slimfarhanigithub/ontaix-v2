@@ -1,19 +1,20 @@
 /**
  * Import (B-08), wave 0: the File step. A file chosen here, or dropped on the canvas of the
  * Model, is detected at once from its bytes: its name and size, then what it was detected as,
- * with Read as to read it another way. Import goes back to the Model and reads the file there, so
- * the proposals it makes arrive in Changes while the bar's caption follows the reading. A file the
- * API cannot read shows why, in place of the detected line.
+ * with Read as to read it another way. Import uploads a document here, then goes back to the Model
+ * and reads the file there, so the proposals it makes arrive in Changes while the bar's caption
+ * follows the reading. A file the API cannot read, or a document refused at the monthly cap of
+ * text recognition, shows why with the file still chosen, and Import stays disabled for it.
  */
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { api } from '../api/client';
-import { ApiError, type ImportDetection } from '../api/types';
+import { ApiError, type ImportDetection, type ImportResult } from '../api/types';
 import { formatNumber, t } from '../i18n/i18n';
 import { IMPORT_ACCEPT } from '../shell/ImportAs';
 import { useStore } from '../shell/dom';
-import { importDetected } from '../teach/importFile';
+import { importDetected, importUploaded } from '../teach/importFile';
 import { detectedReading, READINGS, type ImportReading } from '../teach/importReading';
 import { Page } from '../ui/Page';
 import type { PageState } from '../ui/PageState';
@@ -31,7 +32,14 @@ export function handOver(file: File): void {
 type Chosen =
   | { file: File; status: 'detecting' }
   | { file: File; status: 'detected'; detection: ImportDetection; reading: ImportReading }
-  | { file: File; status: 'failed'; reason: string };
+  | { file: File; status: 'uploading'; detection: ImportDetection; reading: ImportReading }
+  | { file: File; status: 'failed'; reason: string }
+  | { file: File; status: 'capped' };
+
+/** The API's refusal of a document whose scanned pages would pass the organization's monthly OCR page cap. */
+const ocrCapReached = (err: unknown): boolean => err instanceof ApiError && err.problem.code === 'ocr_monthly_cap_reached';
+
+const reasonOf = (err: unknown): string => (err instanceof ApiError ? err.problem.detail || err.problem.title : (err as Error).message);
 
 export function ImportPage() {
   const { workspaceId = '', itemId = '' } = useParams();
@@ -54,8 +62,7 @@ export function ImportPage() {
       },
       (err: unknown) => {
         if (seq.current !== mine) return;
-        const reason = err instanceof ApiError ? err.problem.detail || err.problem.title : (err as Error).message;
-        setChosen({ file, status: 'failed', reason });
+        setChosen({ file, status: 'failed', reason: reasonOf(err) });
       },
     );
   };
@@ -74,10 +81,27 @@ export function ImportPage() {
   const model = itemPath(workspaceId, itemId, 'model');
   const state: PageState = ontology.status === 'loading' ? { kind: 'loading' } : { kind: 'ready' };
 
-  const confirm = () => {
+  const confirm = async () => {
     if (chosen?.status !== 'detected') return;
+    const { file, detection, reading } = chosen;
+    if (reading !== 'whole' && reading !== 'sentences') {
+      void navigate(model);
+      void importDetected(file, detection, reading);
+      return;
+    }
+    // A document is uploaded here, so a refusal of its upload stays on this page with the file chosen.
+    const mine = seq.current;
+    setChosen({ file, status: 'uploading', detection, reading });
+    let imported: ImportResult;
+    try {
+      imported = await api.importSentences(file, detection.mediaType);
+    } catch (err) {
+      if (seq.current === mine) setChosen(ocrCapReached(err) ? { file, status: 'capped' } : { file, status: 'failed', reason: reasonOf(err) });
+      return;
+    }
+    if (seq.current !== mine) return;
     void navigate(model);
-    void importDetected(chosen.file, chosen.detection, chosen.reading);
+    void importUploaded(file, detection, reading, imported);
   };
 
   return (
@@ -136,11 +160,21 @@ export function ImportPage() {
                   {t('model.import.failed', { file: chosen.file.name, reason: chosen.reason })}
                 </p>
               ) : null}
-              {chosen.status === 'detected' ? (
+              {chosen.status === 'capped' ? (
+                <p className="ps-line" role="alert">
+                  {t('model.import.ocrCapReached', { file: chosen.file.name })}
+                </p>
+              ) : null}
+              {chosen.status === 'detected' || chosen.status === 'uploading' ? (
                 <div className="field">
                   <p data-testid="import-detected">{t('model.import.detected', { reading: READINGS.find((r) => r.reading === detectedReading(chosen.detection))?.label ?? '' })}</p>
                   <label htmlFor="importReadAs">{t('model.import.readAs')}</label>
-                  <select id="importReadAs" value={chosen.reading} onChange={(e) => setChosen({ ...chosen, reading: e.target.value as ImportReading })}>
+                  <select
+                    id="importReadAs"
+                    value={chosen.reading}
+                    disabled={chosen.status === 'uploading'}
+                    onChange={(e) => setChosen({ ...chosen, reading: e.target.value as ImportReading })}
+                  >
                     {READINGS.map((r) => (
                       <option key={r.reading} value={r.reading}>
                         {r.label}
@@ -155,7 +189,7 @@ export function ImportPage() {
             <button type="button" className="btn" onClick={() => void navigate(model)}>
               {t('common.cancel')}
             </button>
-            <button type="button" className="btn primary" id="importConfirm" disabled={chosen?.status !== 'detected' || st.ui.importing} onClick={confirm}>
+            <button type="button" className="btn primary" id="importConfirm" disabled={chosen?.status !== 'detected' || st.ui.importing} onClick={() => void confirm()}>
               {t('model.import.confirm')}
             </button>
           </div>
