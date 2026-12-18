@@ -440,18 +440,25 @@ async function notOwner(page: Page) {
 }
 
 /**
- * Ends the entrance of a dialog for the capture. Its CSS animations (`fade`, `propin`) follow the
- * fake clock on the main thread, but the compositor plays its own copy of an opacity or transform
- * animation and can keep showing a frame of it once the page has finished it, a different one on
- * every run. Each finished animation is cancelled: the element keeps the style it ends on, its own,
- * and the compositor drops its copy.
+ * Ends the animations of a dialog for the capture: its entrance (`fade`, `propin`) and any
+ * other finite animation of its elements. They follow the fake clock on the main thread, but one
+ * can still be short of its end when the capture is taken, and the compositor plays its own copy
+ * of an opacity or transform animation and can keep showing a frame of it after the page has
+ * finished it, a different one on every run. Each is jumped to its end, then cancelled: the element
+ * keeps the style it ends on, its own, and the compositor drops its copy. An endless animation in
+ * the dialog is a state of its own, not an entrance, and fails the scene.
  */
 async function entranceFinished(page: Page) {
-  await page.evaluate(() => {
-    for (const a of document.getAnimations()) {
+  await page.evaluate(async () => {
+    const own = document.getAnimations().filter((a) => {
       const target = (a.effect as KeyframeEffect | null)?.target;
-      if (!(target instanceof Element) || !target.closest('.dlg-back')) continue;
-      if (a.playState !== 'finished') throw new Error('an animation of the dialog has not finished');
+      return target instanceof Element && !!target.closest('.dlg-back');
+    });
+    for (const a of own) {
+      if (!Number.isFinite(a.effect?.getComputedTiming().endTime ?? Infinity))
+        throw new Error(`an endless animation runs in the dialog: ${(a as CSSAnimation).animationName ?? 'transition'}`);
+      a.finish();
+      await a.finished;
       a.cancel();
     }
   });
