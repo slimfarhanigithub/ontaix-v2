@@ -1,0 +1,54 @@
+[project]
+name = "ontaix-engine"
+version = "0.1.0"
+description = "The adapter to the discovery and query engine of Ontaix, with the NVIDIA Auto Ontology and native implementations."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pydantic>=2.9",
+    "httpx>=0.27",
+    "sqlglot>=27.0",
+    "pyyaml>=6.0.5",
+]
+
+[project.optional-dependencies]
+trial = [
+    "trino>=0.336",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "pyright>=1.1.400",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ontaix_engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 110
+src = ["ontaix_engine", "tests", "trial"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "TID"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.isort]
+known-first-party = ["ontaix_engine", "trial"]
+
+[tool.pyright]
+include = ["ontaix_engine"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"

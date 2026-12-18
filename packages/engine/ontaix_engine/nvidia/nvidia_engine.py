@@ -1,0 +1,299 @@
+"""NVIDIA Auto Ontology behind our engine interface, through its REST API.
+
+The engine keeps a model of its own (terms over tables, column attributes over columns, semantic
+foreign keys). This adapter turns that model into our candidates, and grounds each concept and
+property of the scope with the engine's own retrieval (``question-entity-coverage``), the step its
+agents use before they answer.
+
+Its answering agent runs every query it drafts: the ``sql`` event it streams comes just before it
+executes the query, and there is no setting that turns execution off. ``executed_by_engine`` says so
+on every draft, and its connections must therefore be confined (read-only account, statement
+timeout, a resource group per data source).
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import time
+from collections.abc import Iterator
+from typing import Any
+
+import httpx
+
+from ontaix_engine.engine import EngineUnavailableError
+from ontaix_engine.models.answerability import Answerability
+from ontaix_engine.models.candidates import (
+    ConceptCandidate,
+    DiscoveryResult,
+    JoinCandidate,
+    NewConceptCandidate,
+    PropertyCandidate,
+)
+from ontaix_engine.models.catalog import Catalog, TableRef
+from ontaix_engine.models.draft import DraftedQuery, DraftRefused
+from ontaix_engine.models.health import EngineHealth
+from ontaix_engine.models.scope import DiscoveryScope
+from ontaix_engine.models.snapshot import EngineSnapshot
+from ontaix_engine.nvidia.export_model import ExportedModel, ExportedTerm, parse_export
+from ontaix_engine.validation import validate_drafted_sql
+
+logger = logging.getLogger(__name__)
+
+ENGINE_NAME = "nvidia-auto-ontology"
+SNAPSHOT_FORMAT = "auto-ontology-native-yaml"
+
+
+class NvidiaEngine:
+    """The engine of NVIDIA Auto Ontology, reached on its private network."""
+
+    name = ENGINE_NAME
+
+    def __init__(
+        self,
+        backend_url: str,
+        ingestion_url: str,
+        *,
+        answerable_coverage: float = 1.0,
+        compile_timeout_s: float = 3600.0,
+        request_timeout_s: float = 900.0,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
+        self._backend = httpx.Client(
+            base_url=backend_url.rstrip("/"), timeout=request_timeout_s, transport=transport
+        )
+        self._ingestion = httpx.Client(base_url=ingestion_url.rstrip("/"), timeout=60.0, transport=transport)
+        self._answerable_coverage = answerable_coverage
+        self._compile_timeout_s = compile_timeout_s
+
+    def discover(self, scope: DiscoveryScope) -> DiscoveryResult:
+        """Compile the engine's model, then read its candidates for the tables of the scope."""
+        self.compile_and_wait()
+        return self.candidates(scope, self.export())
+
+    def compile_and_wait(self) -> None:
+        """Ask the engine for a compilation pass and wait until it has finished."""
+        before = self._status().get("last_success_at")
+        self._call(self._ingestion.post, "/semantic/compile")
+        deadline = time.monotonic() + self._compile_timeout_s
+        while time.monotonic() < deadline:
+            time.sleep(10)
+            status = self._status()
+            if not status.get("running") and status.get("last_success_at") != before:
+                return
+            if not status.get("running") and status.get("last_failure_at"):
+                raise EngineUnavailableError(f"compilation failed at {status['last_failure_at']}")
+        raise EngineUnavailableError("compilation did not finish in time")
+
+    def export(self) -> ExportedModel:
+        """The engine's catalog and semantic layer, as one parsed export."""
+        return parse_export(self.snapshot().content)
+
+    def candidates(self, scope: DiscoveryScope, model: ExportedModel) -> DiscoveryResult:
+        """Our candidates from the engine's model, grounded by the engine's own retrieval."""
+        in_scope = set(scope.tables)
+        terms_by_name = {t.name.lower(): t for t in model.terms}
+        attributes = model.attributes
+
+        concepts: list[ConceptCandidate] = []
+        properties: list[PropertyCandidate] = []
+        bound_terms: set[str] = set()
+        for spec in scope.concepts:
+            term = self._ground_term(spec.name, terms_by_name, attributes)
+            if term is None or not term.tables or term.tables[0] not in in_scope:
+                continue
+            bound_terms.add(term.id)
+            table = term.tables[0]
+            concepts.append(
+                ConceptCandidate(
+                    concept=spec.name,
+                    table=table,
+                    key=_key_of(model, table),
+                    evidence=f"term {term.name!r} of the engine",
+                )
+            )
+            for prop in spec.properties:
+                found = self._ground_attribute(f"{prop} of {spec.name}", attributes)
+                if found is None:
+                    continue
+                attr_term, attribute = found
+                column = model.columns.get(attribute.column_id)
+                if column is None or column.table not in in_scope:
+                    continue
+                properties.append(
+                    PropertyCandidate(
+                        concept=spec.name,
+                        property=prop,
+                        table=column.table,
+                        column=column.name,
+                        evidence=f"attribute {attribute.name!r} of term {attr_term.name!r}",
+                    )
+                )
+
+        joins: list[JoinCandidate] = []
+        for fk in model.foreign_keys:
+            source_column = model.columns.get(fk.column_id)
+            target = attributes.get(fk.attribute_id)
+            if source_column is None or target is None:
+                continue
+            target_column = model.columns.get(target[1].column_id)
+            if target_column is None:
+                continue
+            if source_column.table not in in_scope or target_column.table not in in_scope:
+                continue
+            joins.append(
+                JoinCandidate(
+                    from_table=source_column.table,
+                    from_column=source_column.name,
+                    to_table=target_column.table,
+                    to_column=target_column.name,
+                    confirmed_by_data=fk.join_verified,
+                )
+            )
+
+        new_concepts = tuple(
+            NewConceptCandidate(name=t.name, table=t.tables[0], description=t.description)
+            for t in model.terms
+            if t.id not in bound_terms and t.tables and t.tables[0] in in_scope
+        )
+        return DiscoveryResult(
+            engine=ENGINE_NAME,
+            concepts=tuple(concepts),
+            properties=tuple(properties),
+            joins=tuple(joins),
+            new_concepts=new_concepts,
+        )
+
+    def draft_query(self, question: str, catalog: Catalog) -> DraftedQuery | DraftRefused:
+        """Ask the engine's agent. It drafts from its own model and runs its query before it answers."""
+        sql, response = None, ""
+        for event in self._stream("/api/chat/completions", {"question": question}):
+            kind = event.get("type")
+            if kind == "sql" and event.get("sql"):
+                sql = str(event["sql"])
+            elif kind == "result":
+                answer = event.get("answer") or {}
+                sql = answer.get("sql_code") or sql
+                response = str(answer.get("response") or "")
+            elif kind == "error":
+                return DraftRefused(
+                    engine=ENGINE_NAME,
+                    reason=str(event.get("message") or ""),
+                    executed_by_engine=True,
+                )
+        if not sql:
+            return DraftRefused(engine=ENGINE_NAME, reason=response, executed_by_engine=True)
+        check = validate_drafted_sql(sql, catalog)
+        return DraftedQuery(
+            engine=ENGINE_NAME,
+            sql=sql,
+            dialect="trino",
+            tables=check.tables,
+            columns=check.columns,
+            confidence=None,
+            executed_by_engine=True,
+        )
+
+    def check_answerable(self, question: str, catalog: Catalog) -> Answerability:
+        """The engine's coverage grade of the question over its own model."""
+        data = self._coverage(question)
+        coverage = float(data.get("coverage") or 0.0)
+        return Answerability(
+            engine=ENGINE_NAME,
+            answerable=coverage >= self._answerable_coverage,
+            missing=tuple(data.get("uncovered_entities") or ()),
+            coverage=coverage,
+        )
+
+    def snapshot(self) -> EngineSnapshot:
+        response = self._call(self._backend.post, "/api/model/export", json={})
+        return EngineSnapshot.of(ENGINE_NAME, SNAPSHOT_FORMAT, response.text)
+
+    def restore(self, snapshot: EngineSnapshot) -> None:
+        if snapshot.engine != ENGINE_NAME or snapshot.format != SNAPSHOT_FORMAT:
+            raise ValueError(f"not a snapshot of {ENGINE_NAME}: {snapshot.engine}/{snapshot.format}")
+        self._call(
+            self._backend.post,
+            "/api/model/import",
+            params={"replace": "true", "embed": "true"},
+            content=snapshot.content.encode(),
+            headers={"Content-Type": "application/x-yaml"},
+        )
+
+    def health(self) -> EngineHealth:
+        try:
+            response = self._backend.get("/api/health")
+        except httpx.HTTPError as error:
+            return EngineHealth(engine=ENGINE_NAME, available=False, detail=str(error))
+        return EngineHealth(
+            engine=ENGINE_NAME,
+            available=response.status_code == 200,
+            detail=f"GET /api/health answered {response.status_code}",
+        )
+
+    def _ground_term(
+        self,
+        concept: str,
+        terms_by_name: dict[str, ExportedTerm],
+        attributes: dict[str, tuple[ExportedTerm, Any]],
+    ) -> ExportedTerm | None:
+        for candidate in self._coverage(concept).get("candidates") or []:
+            name = str(candidate.get("term") or "").lower()
+            if name in terms_by_name:
+                return terms_by_name[name]
+            if candidate.get("id") in attributes:
+                return attributes[candidate["id"]][0]
+        return None
+
+    def _ground_attribute(
+        self, phrase: str, attributes: dict[str, tuple[ExportedTerm, Any]]
+    ) -> tuple[ExportedTerm, Any] | None:
+        for candidate in self._coverage(phrase).get("candidates") or []:
+            if candidate.get("id") in attributes:
+                return attributes[candidate["id"]]
+        return None
+
+    def _coverage(self, question: str) -> dict[str, Any]:
+        """The engine's grade of a question. A 422 means its model step failed: that is the engine
+        being unavailable, never an answer of "nothing found"."""
+        response = self._backend.post("/api/question-entity-coverage", json={"question": question})
+        if response.status_code != 200:
+            raise EngineUnavailableError(
+                f"entity coverage answered {response.status_code}: {response.text[:200]}"
+            )
+        return response.json().get("data") or {}
+
+    def _status(self) -> dict[str, Any]:
+        return self._call(self._ingestion.get, "/semantic/status").json()
+
+    def _stream(self, path: str, body: dict[str, Any]) -> Iterator[dict[str, Any]]:
+        try:
+            with self._backend.stream("POST", path, json=body) as response:
+                if response.status_code != 200:
+                    raise EngineUnavailableError(f"{path} answered {response.status_code}")
+                for line in response.iter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    payload = line.removeprefix("data:").strip()
+                    if payload == "[DONE]":
+                        return
+                    yield json.loads(payload)
+        except httpx.HTTPError as error:
+            raise EngineUnavailableError(str(error)) from error
+
+    @staticmethod
+    def _call(method: Any, path: str, **kwargs: Any) -> httpx.Response:
+        try:
+            response = method(path, **kwargs)
+        except httpx.HTTPError as error:
+            raise EngineUnavailableError(str(error)) from error
+        if response.status_code >= 400:
+            raise EngineUnavailableError(f"{path} answered {response.status_code}: {response.text[:300]}")
+        return response
+
+
+def _key_of(model: ExportedModel, table: TableRef) -> tuple[str, ...]:
+    for table_id, ref in model.tables.items():
+        if ref == table:
+            return model.table_keys.get(table_id, ())
+    return ()
