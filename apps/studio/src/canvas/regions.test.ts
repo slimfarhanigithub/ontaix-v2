@@ -1,6 +1,6 @@
 import { mulberry32 } from '../runtime/mulberry32';
 import { setSource } from '../runtime/rng';
-import { companyHeadScale, companySubtitle, drawCompanies } from './regions';
+import { companyHeadPx, companyHeadScale, companySubtitle, drawCompanies } from './regions';
 import type { View } from './view';
 import { addCompany, addNode, createScene, domainOf } from './state';
 
@@ -90,20 +90,20 @@ describe('the name over an ontology at low zoom', () => {
     ['with concepts', withOneConcept],
     ['with no concept', empty],
   ] as const) {
-    // Fit frames two ontologies far apart at 10% to 24%.
-    for (const zoom of [0.1, 0.24])
-      it(`is drawn at ${zoom * 100}% at a readable size on screen, ${kind}`, () => {
+    // Fit frames two ontologies far apart at 10% to 24%; at 1024 px, several ontologies at 29%.
+    for (const zoom of [0.1, 0.24, 0.29, 0.5])
+      it(`is drawn at ${Math.round(zoom * 100)}% at a readable size on screen, its subtitle too, ${kind}`, () => {
         const s = createScene();
         make(s, 'First line');
         make(s, 'Second line');
         s.cam.s = zoom;
         const texts: Drawn[] = [];
         drawCompanies(s, viewOf(texts, [-1e6, -1e6, 1e6, 1e6], zoom), 0);
-        for (const name of ['FIRST LINE', 'SECOND LINE']) {
-          const drawn = texts.find((x) => x.text === name);
-          expect(drawn, name).toBeDefined();
-          const px = Number(/(\d+)px/.exec(drawn?.font ?? '')?.[1]);
-          expect(px * zoom, `${name} on screen`).toBeGreaterThanOrEqual(13);
+        expect(texts).toHaveLength(4);
+        const onScreen = (d: Drawn) => Number(/(\d+)px/.exec(d.font)?.[1]) * zoom;
+        for (const d of texts) {
+          const isName = d.text === 'FIRST LINE' || d.text === 'SECOND LINE';
+          expect(onScreen(d), `${d.text} on screen`).toBeGreaterThanOrEqual(isName ? 13.5 : 9.9);
         }
       });
 
@@ -157,5 +157,20 @@ describe('the name over an ontology at low zoom', () => {
 
   it('keeps its size of 15 px on screen from 50% up', () => {
     for (const zoom of [0.5, 1, 2]) expect(15 * companyHeadScale(zoom) * zoom).toBeCloseTo(15);
+  });
+
+  it('never draws the name below 13.5 px nor the subtitle below 9.9 px on screen, at any zoom', () => {
+    // Every whole percent from 5% to 300%; 1e-9 absorbs the floating-point error of the product.
+    for (let percent = 5; percent <= 300; percent++) {
+      const zoom = percent / 100;
+      expect(companyHeadPx(15, zoom) * zoom, `name at ${percent}%`).toBeGreaterThanOrEqual(13.5 - 1e-9);
+      expect(companyHeadPx(11, zoom) * zoom, `subtitle at ${percent}%`).toBeGreaterThanOrEqual(9.9 - 1e-9);
+    }
+  });
+
+  it('draws the name as v1 where that is readable: 15 px at 100%, 30 px in the world at 45%', () => {
+    expect(companyHeadPx(15, 1)).toBe(15);
+    expect(companyHeadPx(15, 0.46)).toBe(30);
+    expect(companyHeadPx(11, 0.46)).toBe(22);
   });
 });

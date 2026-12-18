@@ -101,10 +101,10 @@ export function drawCompanies(s: SceneState, v: View, _t: number): void {
     const subtitle = companySubtitle(s, c, members);
     ctx.textAlign = 'center';
     ctx.fillStyle = `rgba(${TH.INK},0.95)`;
-    ctx.font = `600 ${Math.round(15 * k)}px ${FONT_SANS}`;
+    ctx.font = `600 ${companyHeadPx(15, s.cam.s)}px ${FONT_SANS}`;
     ctx.fillText(title, insideCanvas(ctx, v, s.cam.s, title, cx), minY - pad - 8 - Math.round(18 * k));
     ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
-    ctx.font = `300 ${Math.round(11 * k)}px ${FONT_SANS}`;
+    ctx.font = `300 ${companyHeadPx(11, s.cam.s)}px ${FONT_SANS}`;
     ctx.fillText(subtitle, insideCanvas(ctx, v, s.cam.s, subtitle, cx), minY - pad - 8);
   }
   // An ontology with no concept has no region: its name and subtitle stand at its centre, by the same rules.
@@ -113,10 +113,10 @@ export function drawCompanies(s: SceneState, v: View, _t: number): void {
     const subtitle = companySubtitle(s, c, []);
     ctx.textAlign = 'center';
     ctx.fillStyle = `rgba(${TH.INK},0.95)`;
-    ctx.font = `600 ${Math.round(15 * k)}px ${FONT_SANS}`;
+    ctx.font = `600 ${companyHeadPx(15, s.cam.s)}px ${FONT_SANS}`;
     ctx.fillText(title, insideCanvas(ctx, v, s.cam.s, title, c.x), c.y - Math.round(2 * k));
     ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
-    ctx.font = `300 ${Math.round(11 * k)}px ${FONT_SANS}`;
+    ctx.font = `300 ${companyHeadPx(11, s.cam.s)}px ${FONT_SANS}`;
     ctx.fillText(subtitle, insideCanvas(ctx, v, s.cam.s, subtitle, c.x), c.y + Math.round(16 * k));
   }
 }
@@ -138,19 +138,25 @@ function insideCanvas(ctx: CanvasRenderingContext2D, v: View, zoom: number, text
   return Math.min(Math.max(x, left + half), right - half);
 }
 
-/** The zoom under which the name over an ontology stops shrinking with the camera. */
-export const COMPANY_HEAD_FLOOR_ZOOM = 0.28;
-/** The scale on screen of the name over an ontology below that zoom: 13.5 px for its 15 px title, 9.9 px for its subtitle. */
+/** The least scale on screen of the name over an ontology: 13.5 px for its 15 px title, 9.9 px for its subtitle. */
 export const COMPANY_HEAD_FLOOR = 0.9;
 
 /**
  * The world scale of the name and the subtitle over an ontology at the zoom `s`: the same size on
- * screen from 50% up, smaller with the camera down to `COMPANY_HEAD_FLOOR_ZOOM`, and below it a
- * fixed readable size on screen, so the name of every ontology Fit frames, down to its smallest
- * zoom, can be read.
+ * screen from 50% up, smaller with the camera below 50%, but never under `COMPANY_HEAD_FLOOR` on
+ * screen, so the name of every ontology Fit frames, at any zoom, can be read.
  */
 export function companyHeadScale(s: number): number {
-  return s > COMPANY_HEAD_FLOOR_ZOOM ? 1 / Math.max(s, 0.5) : COMPANY_HEAD_FLOOR / s;
+  return Math.max(1 / Math.max(s, 0.5), COMPANY_HEAD_FLOOR / s);
+}
+
+/**
+ * The font size in the world, in whole pixels, of a line of the name over an ontology whose size
+ * is `base` at 100%, at the zoom `s`: rounded, and rounded up where rounding would draw it under
+ * its least size on screen.
+ */
+export function companyHeadPx(base: number, s: number): number {
+  return Math.max(Math.round(base * companyHeadScale(s)), Math.ceil(base * COMPANY_HEAD_FLOOR / s));
 }
 
 export function drawDomains(s: SceneState, v: View, _t: number): void {
