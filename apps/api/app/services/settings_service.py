@@ -1,8 +1,9 @@
 """Tenant settings: the read, the immediate audited change, and the companies-may-interact
 switch with the removal of every cross-company relation it implies.
 
-Every change is immediate: no proposal, one audit entry per changed key, and a
-`settings.changed` event carrying the full settings. The one exception is turning
+Every change is immediate: no proposal, one audit entry per changed key, its detail the key and
+the new value (a list setting: the number of its entries), and a `settings.changed` event
+carrying the full settings. The one exception is turning
 `crossCompany` off while cross-company relations or proposals exist: that goes through the
 dedicated disable endpoint, where the Administrator's typed confirmation creates and approves a
 bulk `remove_cross_company_links` change proposal in the same transaction.
@@ -29,6 +30,8 @@ from app.models.api.settings import (
     Settings,
     SettingsPatch,
 )
+from app.models.audit_details.setting_changed_detail import SettingChangedDetail
+from app.models.audit_details.setting_entries import SettingEntries
 from app.models.decisions.decision_outcome import DecisionOutcome
 from app.models.storage.base import (
     ChangeKind,
@@ -123,6 +126,7 @@ async def update_settings(session: AsyncSession, caller: Caller, patch: Settings
             _audit_text(key, value),
             True,
             company_ids=[],
+            detail=_setting_detail(key, value),
         )
     dto = settings_dto(settings, mode)
     await _emit_settings_changed(session, caller, dto, [to_camel(key) for key in values])
@@ -200,6 +204,7 @@ async def disable_cross_company(
         True,
         proposal.id,
         company_ids=[],
+        detail=_setting_detail("cross_company", False),
     )
     await emit_proposal_event(session, caller, view, proposal, "proposal.approved", outcome, True)
     await outbox_service.emit(
@@ -240,7 +245,18 @@ def _stored_value(key: str, value: Any) -> Any:
     return value
 
 
+def _setting_detail(key: str, value: Any) -> SettingChangedDetail:
+    """The detail of one setting change: its camelCase key and its new value; the refresh
+    interval as its name, a list as the number of its entries."""
+    if isinstance(value, RefreshInterval):
+        return SettingChangedDetail(key=to_camel(key), value=value.value)
+    if isinstance(value, list):
+        return SettingChangedDetail(key=to_camel(key), value=SettingEntries(entries=len(value)))
+    return SettingChangedDetail(key=to_camel(key), value=value)
+
+
 def _audit_text(key: str, value: Any) -> str:
+    """The sentence of a setting change, kept for version 1 clients."""
     name = to_camel(key)
     if isinstance(value, bool):
         return f"{name} {'enabled' if value else 'disabled'}"

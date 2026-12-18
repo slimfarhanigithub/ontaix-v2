@@ -33,6 +33,6 @@ export const auth = {
   'auth.chooseOrganization.sub': 'Your account belongs to more than one',
   'auth.chooseOrganization.organizations': 'Organizations',
   'auth.chooseOrganization.note': 'You can switch to another organization later from the admin portal.',
-  'auth.banner.acting': 'Acting in {organization} as platform super admin · {minutes} min left',
+  'auth.banner.acting': 'Acting in {organization} as platform operator · {minutes} min left',
   'auth.banner.exit': 'Exit',
 };

@@ -19240,6 +19240,10 @@ components:
                   $ref: '#/components/schemas/Id'
                 email:
                   type: string
+                name:
+                  x-wave: W0
+                  type: [string, 'null']
+                  description: The account's display name, resolved by the API when the log is read and never stored; operators (super admins) are resolved too. Null for an erased or unknown account.
             - type: 'null'
           description: The account that acted; null for a failed sign-in with an unknown email and for the system (an expired support session).
         action:
@@ -19255,11 +19259,204 @@ components:
         targetAccountId:
           type: [string, 'null']
           format: uuid
+        targetAccountName:
+          x-wave: W0
+          type: [string, 'null']
+          description: The display name of `targetAccountId`, resolved by the API when the log is read and never stored, so an entry holds identifiers only (D-115). Null when there is no target, and for an erased or unknown account.
         what:
           type: string
-          description: One English sentence; never a password, token, hash, or an email that matches no account.
+          description: One English sentence, kept for version 1 clients; never a password, token, hash, or an email that matches no account. The Studio shows `detail`, never this sentence.
+        detail:
+          x-wave: W0
+          oneOf:
+            - $ref: '#/components/schemas/PlatformAuditDetail'
+            - type: 'null'
+          description: 'What the event changed, as fields, chosen by `action` (its `kind` equals `action`). Null for an action whose columns say everything - ''sign_in'', ''organization_chosen'', ''sign_out'', ''session_expired'', ''password_changed'', ''password_reset'', ''account_created'', ''account_disabled'', ''account_enabled'', ''membership_added'', ''membership_removed'', ''organization_disabled'', ''organization_enabled'', ''organization_entered'', ''super_admin_created'', ''super_admin_password_set'' - and for entries written before details were recorded. A person is named by identifier only (`actor`, `targetAccountId`, D-115); names appear only where the contract already shows them, those of organizations.'
         clientIp:
           type: [string, 'null']
+
+    PlatformAuditDetail:
+      description: The structured detail of a platform audit entry, one shape per action that has one.
+      oneOf:
+        - $ref: '#/components/schemas/SignInFailedDetail'
+        - $ref: '#/components/schemas/SignInLockedDetail'
+        - $ref: '#/components/schemas/PasswordChangeFailedDetail'
+        - $ref: '#/components/schemas/AccountUpdatedDetail'
+        - $ref: '#/components/schemas/OrganizationCreatedDetail'
+        - $ref: '#/components/schemas/OrganizationRenamedDetail'
+        - $ref: '#/components/schemas/OrganizationCompanyModeDetail'
+        - $ref: '#/components/schemas/SupportSessionStartedDetail'
+        - $ref: '#/components/schemas/SupportSessionEndedDetail'
+        - $ref: '#/components/schemas/OrganizationExitedDetail'
+      discriminator:
+        propertyName: kind
+        mapping:
+          sign_in_failed: '#/components/schemas/SignInFailedDetail'
+          sign_in_locked: '#/components/schemas/SignInLockedDetail'
+          password_change_failed: '#/components/schemas/PasswordChangeFailedDetail'
+          account_updated: '#/components/schemas/AccountUpdatedDetail'
+          organization_created: '#/components/schemas/OrganizationCreatedDetail'
+          organization_renamed: '#/components/schemas/OrganizationRenamedDetail'
+          organization_company_mode: '#/components/schemas/OrganizationCompanyModeDetail'
+          support_session_started: '#/components/schemas/SupportSessionStartedDetail'
+          support_session_ended: '#/components/schemas/SupportSessionEndedDetail'
+          organization_exited: '#/components/schemas/OrganizationExitedDetail'
+
+    SignInFailedDetail:
+      type: object
+      additionalProperties: false
+      required: [kind, reason]
+      properties:
+        kind:
+          const: sign_in_failed
+        reason:
+          type: string
+          enum: [invalid_credentials, no_organization]
+          description: '`invalid_credentials` - a wrong password, an unknown email, a disabled account or organization, which the person is told alike; `no_organization` - the account has no active membership in an enabled organization.'
+
+    SignInLockedDetail:
+      type: object
+      additionalProperties: false
+      required: [kind, state, minutes]
+      properties:
+        kind:
+          const: sign_in_locked
+        state:
+          type: string
+          enum: [locked, refused_while_locked]
+          description: '`locked` - this failure locked the email; `refused_while_locked` - an attempt during the lock.'
+        minutes:
+          type: integer
+          minimum: 1
+          description: The length of the lock.
+
+    PasswordChangeFailedDetail:
+      type: object
+      additionalProperties: false
+      required: [kind, reason]
+      properties:
+        kind:
+          const: password_change_failed
+        reason:
+          type: string
+          enum: [current_password_incorrect, policy]
+
+    AccountUpdatedDetail:
+      type: object
+      additionalProperties: false
+      required: [kind, fields]
+      description: Which fields of the account's directory user changed, never their values; a change of groups is also recorded per group in the organization's log.
+      properties:
+        kind:
+          const: account_updated
+        fields:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            enum: [name, department, groups]
+
+    OrganizationCreatedDetail:
+      type: object
+      additionalProperties: false
+      required: [kind, name, companyMode]
+      properties:
+        kind:
+          const: organization_created
+        name:
+          type: string
+        companyMode:
+          type: string
+          enum: [single, multiple]
+
+    OrganizationRenamedDetail:
+      type: object
+      additionalProperties: false
+      required: [kind, before, after]
+      properties:
+        kind:
+          const: organization_renamed
+        before:
+          type: string
+        after:
+          type: string
+
+    OrganizationCompanyModeDetail:
+      type: object
+      additionalProperties: false
+      required: [kind, companyMode]
+      properties:
+        kind:
+          const: organization_company_mode
+        companyMode:
+          type: string
+          enum: [single, multiple]
+
+    SupportSessionStartedDetail:
+      type: object
+      additionalProperties: false
+      required: [kind, reason, minutes]
+      properties:
+        kind:
+          const: support_session_started
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 300
+          description: The reason the operator gave to open the read-only support session, as typed, rendered as text. It justifies reading the organization's data and is shown to its Administrators in their own log.
+        minutes:
+          type: integer
+          minimum: 1
+          description: How long the session lasts at most.
+
+    SupportSessionEndedDetail:
+      type: object
+      additionalProperties: false
+      required: [kind, cause]
+      properties:
+        kind:
+          const: support_session_ended
+        cause:
+          type: string
+          enum: [ended_by_operator, expired, entered_organization]
+          description: '`entered_organization` - the operator ended it to enter the organization with every role.'
+
+    OrganizationExitedDetail:
+      type: object
+      additionalProperties: false
+      required: [kind, cause]
+      properties:
+        kind:
+          const: organization_exited
+        cause:
+          type: string
+          enum: [left, signed_out, session_expired, access_expired, password_changed, password_reset, account_disabled, organization_disabled, session_limit, role_revoked]
+          description: Why the super admin's access to the organization ended; `access_expired` - its 60 minutes ended.
+
+    SettingChangedDetail:
+      type: object
+      additionalProperties: false
+      required: [kind, key, value]
+      description: One setting an Administrator changed, as its key and its new value. A list setting gives the number of its entries, not the entries.
+      properties:
+        kind:
+          const: setting_changed
+        key:
+          type: string
+          description: The setting's key as `Settings` names it, for example `liveTeaching`; the Studio shows the setting's name from its catalogue.
+        value:
+          oneOf:
+            - type: boolean
+            - type: string
+            - type: number
+            - type: object
+              additionalProperties: false
+              required: [entries]
+              properties:
+                entries:
+                  type: integer
+                  minimum: 0
 
     CompanyLearning:
       type: object
@@ -19822,6 +20019,13 @@ components:
             - $ref: '#/components/schemas/DomainKey'
             - type: 'null'
           description: Template key of the domain product of the proposal the entry records, when that proposal has one; null for every other entry. A caller holding `audit.read` on the domain scope with this key reads the entry whatever its `companyIds`, because that scope covers the domain product in every company and matches the proposals it may decide.
+        detail:
+          x-wave: W0
+          oneOf:
+            - $ref: '#/components/schemas/SettingChangedDetail'
+            - $ref: '#/components/schemas/PlatformAuditDetail'
+            - type: 'null'
+          description: What the entry changed, as fields. `setting` entries carry `SettingChangedDetail`, one entry per setting changed; `platform` and `auth` entries mirrored from the platform log carry the same detail as their platform entry (a support session's reason included). Null for other kinds and for entries written before details were recorded. `what` stays for version 1 clients; the Studio shows `detail`.
     Timestamp:
       type: string
       format: date-time

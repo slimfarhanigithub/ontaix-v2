@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import (
     BigInteger,
@@ -18,7 +19,7 @@ from sqlalchemy import (
     Uuid,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.storage.base import ActorKind, Base, ProposalOrigin, pg_enum
@@ -51,3 +52,5 @@ class AuditEntry(Base):
     company_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(Uuid), server_default=text("'{}'"))
     # The tenant domain key of the proposal's domain product, when it has one.
     domain_key: Mapped[str | None]
+    # The structured detail of a setting change or of a mirrored platform entry; null otherwise.
+    detail: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))

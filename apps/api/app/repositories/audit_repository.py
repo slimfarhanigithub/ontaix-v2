@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -32,6 +33,7 @@ async def create(
     domain_key: str | None,
     origin: ProposalOrigin | None = None,
     actor_account_id: uuid.UUID | None = None,
+    detail: dict[str, Any] | None = None,
 ) -> AuditEntry:
     entry = AuditEntry(
         tenant_id=tenant_id,
@@ -45,6 +47,7 @@ async def create(
         origin=origin,
         company_ids=company_ids,
         domain_key=domain_key,
+        detail=detail,
     )
     session.add(entry)
     await session.flush()

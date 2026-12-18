@@ -1199,6 +1199,8 @@ export type PlatformAuditAction =
   | 'organization_enabled'
   | 'support_session_started'
   | 'support_session_ended'
+  | 'organization_entered'
+  | 'organization_exited'
   | 'super_admin_created'
   | 'super_admin_password_set';
 
