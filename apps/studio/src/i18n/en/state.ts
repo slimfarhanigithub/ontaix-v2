@@ -19,6 +19,8 @@ export const state = {
   'state.noPermission.page': 'Page: {page}',
   'state.failed.person': 'Your areas did not load.',
   'state.noPermission.admins': 'Administrators of the organization',
+  'state.noPermission.item': '{type}: {name}',
+  'state.noPermission.workspaceAdmins': 'Administrators of {workspace}',
   'state.noArea': `Your roles open no area of ${PRODUCT_NAME}. An administrator of {organization} can give you a role.`,
   'state.notFound.title': 'Page not found',
   'state.notFound.sentence': 'This page does not exist, or what it showed was deleted.',

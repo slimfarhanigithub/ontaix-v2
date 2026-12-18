@@ -5,7 +5,7 @@ import { ApiError, type Proposal } from '../api/types';
 import { addCompany, addNode, domainOf } from '../canvas/state';
 import { Dialog } from '../shell/Dialog';
 import { store } from '../store/store';
-import { removeCompanyDialog, renameDialog } from './actions';
+import { renameDialog } from './actions';
 import { toggleDomainVisible } from './pages/ModelPages';
 
 const refusal = (status: number, code: string) => new ApiError(status, { title: code, status, code, detail: `${code} detail` });
@@ -17,8 +17,8 @@ function model() {
   s.links.length = 0;
   s.companies.length = 0;
   s.DOMAINS = [];
-  const home = addCompany(s, 'Northwind Industries', '');
-  const other = addCompany(s, 'Aurora Valves', '');
+  const home = addCompany(s, 'First line', '');
+  const other = addCompany(s, 'Second line', '');
   home.sid = 'co-1';
   other.sid = 'co-2';
   const n = addNode(s, { label: 'Plant', sub: '', kind: 'concept', company: home, domain: domainOf(s, 'production', home) });
@@ -54,17 +54,6 @@ describe('admin review fixes', () => {
     propose.mockResolvedValueOnce({ id: 'p1' } as Proposal);
     await renameTo('works');
     expect(store.ui.toasts.find((t) => t.strong === 'Proposed')?.text).toBe('rename to Works');
-  });
-
-  it('a refused company removal shows the refusal, not Proposed', async () => {
-    const { other } = model();
-    vi.spyOn(api, 'deletionImpact').mockResolvedValue({ concepts: 1, descendants: 0, relations: 0, crossCompanyRelations: 0, bindings: 0, attributes: 0, sources: 0, cascadedProposals: 0, names: ['Valve'] });
-    vi.spyOn(api, 'proposeRemoveCompany').mockRejectedValue(refusal(403, 'forbidden'));
-    const { container } = render(<Dialog />);
-    await act(() => removeCompanyDialog(other));
-    fireEvent.click(container.querySelector('.df .btn.danger') as HTMLButtonElement);
-    await flush();
-    expect(toastLeads()).toEqual(['Refused']);
   });
 
   it('a refused domain visibility change is put back', async () => {

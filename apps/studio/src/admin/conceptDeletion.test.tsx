@@ -16,7 +16,7 @@ function reset(): Company {
   s.links.length = 0;
   s.companies.length = 0;
   s.DOMAINS = [];
-  return addCompany(s, 'Northwind Industries', '');
+  return addCompany(s, 'First line', '');
 }
 
 const rootOf = (c: Company): Node => {

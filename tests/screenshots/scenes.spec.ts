@@ -1,15 +1,16 @@
 /**
- * Screenshot regression of the canvas scenes: the Studio, same seed, same clock, same viewport,
- * compared with its stored baseline at 0.1 percent tolerance.
+ * Screenshot regression of the canvas scenes of the Model (B-10): the Studio, same seed, same
+ * clock, same viewport, compared with its stored baseline at 0.1 percent tolerance.
  *
- * The Studio is driven through the paths the product keeps: sentences through teach, documents
- * through the file input, companies through the add-company dialog, relations through the
- * relationship box, decisions through Approve all.
+ * The Studio is driven through the paths the product keeps: Workspaces to open the Model,
+ * sentences through the bar, documents through the Import page, ontologies through New ontology,
+ * relations through the relationship box, decisions through Approve all in Changes.
  *
- * Scenes: empty canvas (the home company's root only), a first model taught through text and
- * approved, pending proposals, a company added from one cell, legend
- * hidden, each at 1440x900 and 1920x1080; the full fixture model (text, document import, a
- * second company taught through text, equivalences, everything approved) at 1440x900.
+ * Scenes: no concepts yet (the first ontology's root only), a first model taught through text and
+ * approved, its proposals waiting in Changes, a second ontology created from New ontology, the
+ * Legend open, each at the three widths of the UI contract; the full model (text, document import, a second
+ * ontology taught through text, the panel and the inspector folded for room, equivalences, everything
+ * approved) at 1440x900.
  *
  * `--update-snapshots` writes the baselines of the running platform.
  */
@@ -17,15 +18,18 @@ import { test, type Page } from '../../apps/studio/test-support/playwright';
 import {
   addCompany,
   advance,
+  animationsOff,
+  showOntology,
   approveAll,
   expectScene,
   fontsReady,
   importText,
+  openChanges,
   openStudio,
   relate,
   teachFirstModel,
   teachSecondModel,
-  VIEWPORTS,
+  CONTRACT_VIEWPORTS,
   type Viewport,
 } from './harness';
 
@@ -37,9 +41,9 @@ interface SceneScript {
   viewports?: Viewport[];
 }
 
-const HOME = 'Northwind Industries';
-const AURORA = 'Aurora Valves';
-const AURORA_SUB = 'industrial valves · 2 plants · 640 people';
+const HOME = 'First line';
+const SECOND = 'Second line';
+const SECOND_SUB = 'the second line of business · two plants';
 
 /** A small document taught after the first model: each sentence names a concept already there. */
 const DOCUMENT = 'Every sales order is billed by invoices. A customer holds contracts. Short line.';
@@ -52,11 +56,11 @@ async function settle(page: Page, ms: number) {
 
 const scenes: SceneScript[] = [
   {
-    name: 'empty-canvas',
+    name: 'B-10-empty',
     play: (page) => settle(page, 5000),
   },
   {
-    name: 'first-model-approved',
+    name: 'B-10-ready',
     play: async (page) => {
       await teachFirstModel(page);
       await advance(page, 1100);
@@ -65,42 +69,48 @@ const scenes: SceneScript[] = [
     },
   },
   {
-    name: 'pending-proposals',
+    name: 'B-10-changes',
     play: async (page) => {
       await teachFirstModel(page);
+      await openChanges(page);
       await advance(page, 5000);
     },
   },
   {
-    name: 'company-added',
+    name: 'B-10-several-ontologies',
     play: async (page) => {
       await settle(page, 500);
-      await page.keyboard.press('s');
-      await addCompany(page, AURORA, AURORA_SUB);
+      await animationsOff(page);
+      await addCompany(page, SECOND, SECOND_SUB);
+      await showOntology(page, HOME);
       await advance(page, 5000);
     },
   },
   {
-    name: 'full-fixture-model',
-    viewports: [VIEWPORTS[0]],
+    name: 'B-10-full-model',
+    viewports: [CONTRACT_VIEWPORTS[0]],
     play: async (page) => {
       await teachFirstModel(page);
-      await importText(page, 'northwind-sales.txt', DOCUMENT);
+      await importText(page, 'firstLine-sales.txt', DOCUMENT);
       await advance(page, 1000);
       await approveAll(page);
       await advance(page, 2000);
-      await addCompany(page, AURORA, AURORA_SUB);
+      await addCompany(page, SECOND, SECOND_SUB);
+      await showOntology(page, HOME);
       await advance(page, 1500);
       await teachSecondModel(page);
       await advance(page, 1000);
       await approveAll(page);
+      // Two ontologies side by side need the room of the panel and the inspector: both fold.
+      await page.click('button[aria-label="Fold panel"]');
+      await page.click('button[aria-label="Fold inspector"]');
       await advance(page, 3000);
       for (const [a, b] of [
         ['Client', 'Customer'],
         ['Client order', 'Sales order'],
         ['Article', 'Product'],
       ]) {
-        await relate(page, [a, AURORA], [b, HOME], 'equivalent to');
+        await relate(page, [a, SECOND], [b, HOME], 'equivalent to');
         await advance(page, 400);
       }
       await approveAll(page);
@@ -108,7 +118,7 @@ const scenes: SceneScript[] = [
     },
   },
   {
-    name: 'legend-hidden',
+    name: 'B-10-legend',
     play: async (page) => {
       await settle(page, 500);
       await page.keyboard.press('l');
@@ -121,7 +131,7 @@ const scenes: SceneScript[] = [
 const only = process.env.ONTAIX_SCENE?.split(',');
 const onlyViewport = process.env.ONTAIX_VIEWPORT;
 
-for (const vp of VIEWPORTS) {
+for (const vp of CONTRACT_VIEWPORTS) {
   if (onlyViewport && onlyViewport !== `${vp.width}x${vp.height}`) continue;
   for (const scene of scenes) {
     if (scene.viewports && !scene.viewports.includes(vp)) continue;

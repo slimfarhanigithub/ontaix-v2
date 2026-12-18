@@ -19,8 +19,8 @@ export function TeachLog({ expanded }: { expanded: boolean }) {
     if (el && expanded) el.scrollTop = el.scrollHeight;
   }, [expanded, newest]);
   return (
-    <div className="hist" id="teachLog" role="log" aria-label={t('teach.bar.recentCaptions')} tabIndex={0} hidden={!expanded} ref={ref}>
-      <h3>{t('teach.bar.recent')}</h3>
+    <div className="hist" id="teachLog" data-testid="proposal-bar-history" role="log" aria-label={t('editor.bar.historyLabel')} tabIndex={0} hidden={!expanded} ref={ref}>
+      <h3>{t('editor.bar.history')}</h3>
       {history.map((h) => (
         <div key={h.seq} className={h.refused ? 'refused' : undefined}>
           <b>{h.kicker}</b>

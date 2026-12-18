@@ -1,0 +1,662 @@
+/**
+ * The Model (B-10) around the canvas: the toolbar's Ontologies and Domains menus, the keys, the
+ * panel of a concept in the inspector and in its card, the ⋯ menus of the inspector, Add domain
+ * product and the Changes tab. Every test runs the App on the in-browser API.
+ */
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+
+import { App } from '../App';
+import { api, API_V2_BASE } from '../api/client';
+import { installMockFetch } from '../api/mock/install';
+import { createMockServer } from '../api/mock/server';
+import { ApiError, type Proposal } from '../api/types';
+import type { Node as Cell } from '../canvas/types';
+import { store } from '../store/store';
+import { CARD_DELAY_MS, placeCard, pointAt, resetCard } from './ConceptCard';
+import { closePopover, FOLDED_KEY, openTab } from './modelUi';
+
+beforeAll(() => {
+  const ctx = new Proxy({} as CanvasRenderingContext2D, {
+    get: (_t, prop) => (prop === 'canvas' ? {} : () => ({ addColorStop() {} })),
+    set: () => true,
+  });
+  HTMLCanvasElement.prototype.getContext = (() => ctx) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+  const server = createMockServer();
+  installMockFetch('/api/v1', server);
+  installMockFetch(API_V2_BASE, server);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  act(() => resetCard());
+  closePopover();
+  openTab('details');
+  store.ui.dialogs = [];
+  store.ui.toasts = [];
+  store.ui.drawerNode = null;
+  store.ui.languageModelDown = false;
+  localStorage.clear();
+  history.pushState(null, '', '/');
+});
+
+const HOME = 'First line';
+const HINT = 'Describe a change to this model';
+const flush = () => act(() => new Promise((r) => setTimeout(r, 20)));
+const page = (id: string) => document.querySelector(`[data-page="${id}"]`) as HTMLElement;
+const inspector = () => screen.getByTestId('shell-inspector');
+
+async function modelOf(name: string): Promise<void> {
+  await screen.findByPlaceholderText(HINT);
+  await waitFor(() => expect(page('B-10').querySelector('.ph-crumbs')?.textContent).toContain(name));
+}
+
+async function model(): Promise<void> {
+  render(<App />);
+  fireEvent.click(await screen.findByRole('link', { name: HOME }, { timeout: 5000 }));
+  await modelOf(HOME);
+}
+
+/** Two approved concepts, Pump and Valve, Pump `feeds` Valve, in the first ontology. */
+async function twoConcepts(): Promise<{ pump: Cell; valve: Cell }> {
+  const { addNode, addLink, domainOf } = await import('../canvas/state');
+  const s = store.s;
+  const company = s.companies[0];
+  const domain = domainOf(s, 'production', company);
+  const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain, parent: company.root ?? undefined, sid: 'c-pump' });
+  const valve = addNode(s, { label: 'Valve', kind: 'concept', company, domain, parent: company.root ?? undefined, sid: 'c-valve' });
+  addLink(s, pump, valve, 'rel', 230, 'feeds');
+  return { pump, valve };
+}
+
+describe('the keys of the Model', () => {
+  // proves: D-172
+  it('S does nothing: animation is one switch of the organization', async () => {
+    await model();
+    const skip = vi.spyOn(store, 'toggleSkip');
+    const before = store.s.SKIP;
+    fireEvent.keyDown(window, { key: 's' });
+    fireEvent.keyDown(window, { key: 'S' });
+    expect(skip).not.toHaveBeenCalled();
+    expect(store.s.SKIP).toBe(before);
+  });
+});
+
+describe('the Ontologies menu of the toolbar', () => {
+  it('comes first, counts the ontologies shown, and keeps the open one checked', async () => {
+    await model();
+    const toolbar = screen.getByRole('toolbar');
+    const first = toolbar.querySelector('button') as HTMLElement;
+    expect(first.getAttribute('data-testid')).toBe('toolbar-ontologies');
+    expect(first.textContent).toBe('Ontologies1 shown');
+    fireEvent.click(first);
+    const items = within(screen.getByTestId('toolbar-ontologies-popover')).getAllByRole('menuitemcheckbox');
+    expect(items.map((i) => i.textContent)).toEqual([HOME]);
+    expect(items[0].getAttribute('aria-checked')).toBe('true');
+    expect(items[0]).toBeDisabled();
+  });
+
+  it('draws only the open ontology, and another one once it is checked', async () => {
+    await model();
+    const { addCompany } = await import('../canvas/state');
+    act(() => {
+      const c = addCompany(store.s, 'Second line', '');
+      c.sid = 'co-secondLine';
+      c.hidden = true;
+      store.bump();
+    });
+    const secondLine = store.s.companies.find((c) => c.name === 'Second line');
+    expect(secondLine).toBeDefined();
+    fireEvent.click(screen.getByTestId('toolbar-ontologies'));
+    const box = within(screen.getByTestId('toolbar-ontologies-popover'));
+    const secondItem = box.getByRole('menuitemcheckbox', { name: 'Second line' });
+    act(() => {
+      fireEvent.click(secondItem);
+    });
+    expect(secondLine?.hidden).toBe(false);
+    expect(screen.getByTestId('toolbar-ontologies').textContent).toBe('Ontologies2 shown');
+    fireEvent.click(within(screen.getByTestId('toolbar-ontologies-popover')).getByRole('menuitemcheckbox', { name: 'Second line' }));
+    expect(secondLine?.hidden).toBe(true);
+    expect(screen.getByTestId('toolbar-ontologies').textContent).toBe('Ontologies1 shown');
+    act(() => {
+      store.s.companies.splice(store.s.companies.indexOf(secondLine as NonNullable<typeof secondLine>), 1);
+      store.s.DOMAINS = store.s.companies.flatMap((c) => c.domains);
+      store.bump();
+    });
+  });
+});
+
+describe('the Domains menu of the toolbar', () => {
+  it('checks each domain product, offers Show all, and focuses a domain product on its name; no switch, no disable all', async () => {
+    await model();
+    await twoConcepts();
+    fireEvent.keyDown(window, { key: 'd' });
+    const pop = screen.getByTestId('toolbar-domains-popover');
+    expect(pop.querySelector('[role="switch"]')).toBeNull();
+    expect(pop.textContent).not.toMatch(/disable all|enable all/i);
+    const check = within(pop).getByRole('menuitemcheckbox', { name: 'Show Production' });
+    expect(check.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(check);
+    const production = store.s.DOMAINS.find((d) => d.key === 'production' && d.company === store.s.companies[0]);
+    expect(production?.hidden).toBe(true);
+    expect(within(pop).getByRole('menuitemcheckbox', { name: 'Show Production' }).getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(within(pop).getByRole('menuitem', { name: 'Show all' }));
+    expect(production?.hidden).toBe(false);
+    fireEvent.click(within(pop).getByRole('menuitem', { name: 'Production' }));
+    expect(store.s.focusDomain).toBe(production);
+    expect(screen.getByTestId('toolbar-domains').textContent).toBe('DomainsProduction');
+  });
+});
+
+describe('the panel of a concept (D-188)', () => {
+  it('shows Concept, the name, its status and its ⋯ in the title block, its facts, then Properties and Relationships', async () => {
+    await model();
+    const { pump } = await twoConcepts();
+    act(() => store.openDrawer(pump));
+    const panel = within(inspector()).getByTestId('concept-panel');
+    const title = panel.querySelector('.insp-title') as HTMLElement;
+    expect(title.querySelector('span')?.textContent).toBe('Concept');
+    expect(title.querySelector('h2')?.textContent).toBe('Pump');
+    expect(title.querySelector('.badge')?.textContent).toBe('Approved');
+    const more = title.querySelector('button.more') as HTMLElement;
+    expect(more.id).toBe('drMore');
+    expect(within(panel).getByTestId('property-domain-product').textContent).toBe('Domain productProduction');
+    expect(within(panel).getByTestId('property-version').textContent).toMatch(/^Version\d/);
+    const headings = [...panel.querySelectorAll('.cp-section .cp-head')].map((b) => b.textContent);
+    expect(headings).toEqual(['Properties 0', 'Relationships 1', 'Evidence']);
+    expect(within(panel).getByRole('button', { name: 'Add relationship' })).toBeInTheDocument();
+    expect(within(panel).getByTestId('concept-section-relationships').querySelector('li')?.textContent).toBe('Pump feeds Valve');
+  });
+
+  it('folds a section on a click on its heading and remembers it for the next concept', async () => {
+    await model();
+    const { pump, valve } = await twoConcepts();
+    act(() => store.openDrawer(pump));
+    const heading = within(inspector()).getByRole('button', { name: /^Relationships/ });
+    expect(heading.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(heading);
+    expect(within(inspector()).getByTestId('concept-section-relationships').querySelector('li')).toBeNull();
+    expect(JSON.parse(localStorage.getItem(FOLDED_KEY) ?? '[]')).toEqual(['relationships']);
+    act(() => store.openDrawer(valve));
+    expect(within(inspector()).getByRole('button', { name: /^Relationships/ }).getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(within(inspector()).getByRole('button', { name: /^Relationships/ }));
+  });
+
+  it('proposes a relationship from the + of Relationships, with its action and the concept it goes to', async () => {
+    await model();
+    const { pump } = await twoConcepts();
+    act(() => store.openDrawer(pump));
+    const propose = vi.spyOn(store, 'propose').mockResolvedValue({ id: 'p-1' } as Proposal);
+    fireEvent.click(within(inspector()).getByRole('button', { name: 'Add relationship' }));
+    const form = within(inspector()).getByTestId('relationship-form');
+    fireEvent.change(within(form).getByLabelText('Action'), { target: { value: 'drives' } });
+    fireEvent.change(within(form).getByLabelText('To'), { target: { value: 'c-valve' } });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    expect(propose).toHaveBeenCalledWith({ type: 'relation', aId: 'c-pump', bId: 'c-valve', aLabel: 'Pump', bLabel: 'Valve', action: 'drives' });
+    await waitFor(() => expect(within(inspector()).queryByTestId('relationship-form')).toBeNull());
+  });
+
+  it('holds every action on the concept in its ⋯, with the words of V2, and Delete shows the impact in place first', async () => {
+    await model();
+    const { pump } = await twoConcepts();
+    act(() => store.openDrawer(pump));
+    fireEvent.click(within(inspector()).getByRole('button', { name: 'More actions' }));
+    const menu = document.getElementById('drMoreMenu') as HTMLElement;
+    expect([...menu.querySelectorAll('[role^="menuitem"]')].map((b) => b.textContent)).toEqual([
+      'Grow concept',
+      'Lineage',
+      'Expand…',
+      'Rename…',
+      'Move to domain product…',
+      'Delete',
+    ]);
+    vi.spyOn(api, 'deletionImpact').mockResolvedValue({
+      concepts: 1,
+      descendants: 0,
+      relations: 1,
+      crossCompanyRelations: 0,
+      bindings: 0,
+      attributes: 0,
+      sources: 0,
+      cascadedProposals: 0,
+      names: ['Pump'],
+    });
+    await act(async () => {
+      fireEvent.click(within(menu).getByRole('menuitem', { name: 'Delete' }));
+    });
+    const impact = await within(inspector()).findByTestId('concept-delete-impact');
+    expect(impact.querySelector('h3')?.textContent).toBe('Delete Pump');
+    await waitFor(() => expect(within(impact).getByTestId('property-impact-relationships').textContent).toBe('Relationships1'));
+    expect(store.ui.dialogs.length).toBe(0);
+    const propose = vi.spyOn(store, 'propose').mockResolvedValue({ id: 'p-2' } as Proposal);
+    fireEvent.click(within(impact).getByRole('button', { name: 'Propose' }));
+    expect((await screen.findByRole('dialog', { name: 'Delete Pump?' })).textContent).toContain('Its 1 relationship go with it. This is a proposal.');
+    expect(propose).not.toHaveBeenCalled();
+  });
+
+  it('reads 1 relationship on the card of a concept, the same panel without ⋯ or +', async () => {
+    await model();
+    const { pump } = await twoConcepts();
+    vi.useFakeTimers();
+    act(() => pointAt(pump, 100, 120));
+    act(() => vi.advanceTimersByTime(CARD_DELAY_MS));
+    const card = screen.getByTestId('concept-card');
+    expect(card.textContent).not.toMatch(/relations\b/);
+    expect(card.querySelector('.insp-title h2')?.textContent).toBe('Pump');
+    expect(within(card).getByTestId('concept-section-relationships').querySelector('li')?.textContent).toBe('Pump feeds Valve');
+    expect(card.querySelector('button.more, button.cp-add')).toBeNull();
+  });
+});
+
+describe('where the card of a concept goes (UI contract 10.1)', () => {
+  // proves: US-021/C2
+  it('stays beside the concept on the side with more room, above the proposal bar, within 60% of the canvas', () => {
+    const space = { W: 1100, H: 740, x: 300, y: 620, floor: 660, height: 600 };
+    const p = placeCard(space);
+    expect(p.width).toBe(360);
+    expect(p.left).toBeGreaterThan(space.x);
+    expect(p.maxHeight).toBeLessThanOrEqual(space.H * 0.6);
+    expect(p.top + Math.min(space.height, p.maxHeight)).toBeLessThanOrEqual(space.floor - 12);
+    expect(p.top).toBeGreaterThanOrEqual(12);
+    // A card measured short that grows once its evidence arrives scrolls before it reaches the bar.
+    const grown = placeCard({ ...space, height: 120 });
+    expect(grown.top + grown.maxHeight).toBeLessThanOrEqual(space.floor - 12);
+  });
+
+  it('fits a phone: inside the canvas, above or below the concept, never over it, and above the bar', () => {
+    const space = { W: 360, H: 560, x: 190, y: 200, floor: 480, height: 500 };
+    const p = placeCard(space);
+    expect(p.left).toBeGreaterThanOrEqual(12);
+    expect(p.left + p.width).toBeLessThanOrEqual(space.W - 12);
+    const h = Math.min(space.height, p.maxHeight);
+    expect(p.top >= space.y + 20 || p.top + h <= space.y - 20).toBe(true);
+    expect(p.top + h).toBeLessThanOrEqual(space.floor - 12);
+    expect(p.top).toBeGreaterThanOrEqual(12);
+  });
+});
+
+describe('the ⋯ of the inspector and Add domain product', () => {
+  it('draws the ⋯ of a domain product as every other ⋯, with the words of V2', async () => {
+    await model();
+    const row = within(inspector()).getByTestId('inspector-section-domain-products').querySelector('li') as HTMLElement;
+    const more = row.querySelector('button.more') as HTMLElement;
+    expect(more.closest('.model-inspector')).not.toBeNull();
+    fireEvent.click(more);
+    expect([...document.querySelectorAll('.dr-menu [role="menuitem"]')].map((b) => b.textContent)).toEqual(['Rename…', 'Change colour…', 'Delete…']);
+  });
+
+  it('proposes a domain product from Add domain product, with its name and the first colour no domain product uses', async () => {
+    await model();
+    const create = vi.spyOn(api, 'proposeCreateDomain').mockResolvedValue({ id: 'p-3' } as Proposal);
+    fireEvent.click(within(inspector()).getByRole('button', { name: 'Add domain product' }));
+    const form = within(inspector()).getByTestId('domain-form');
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Sustainability' } });
+    const colour = (within(form).getByLabelText('Colour') as HTMLInputElement).value;
+    expect(colour).toMatch(/^#[0-9a-f]{6}$/);
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    expect(create).toHaveBeenCalledWith({ name: 'Sustainability', color: colour });
+    await waitFor(() => expect(within(inspector()).queryByTestId('domain-form')).toBeNull());
+  });
+});
+
+/** A pending proposal as `GET /proposals` answers it to the reader; `over` gives what the test is about. */
+function proposal(over: Partial<Proposal>): Proposal {
+  return {
+    id: `p-${Math.random().toString(36).slice(2)}`,
+    type: 'concept',
+    changeKind: null,
+    state: 'pending',
+    title: 'Pump',
+    heading: 'New concept · Production',
+    color: '#c62c51',
+    deps: [],
+    ready: true,
+    html: '<b>Pump</b> · Northwind makes Pump',
+    relationIds: [],
+    bindingIds: [],
+    proposer: { kind: 'user', id: ME, name: 'Elena Varga' },
+    origin: 'text',
+    originDetail: null,
+    draftedBy: 'person',
+    evidence: null,
+    decision: { canDecide: true, reason: null, approvers: [{ kind: 'domain_product_owners', domainProductId: 'd-1', domainProductName: 'Production' }] },
+    approvals: [],
+    createdAt: '2026-12-18T09:00:00Z',
+    ...over,
+  };
+}
+
+/** The Changes tab holding these proposals. */
+async function changesOf(proposals: Proposal[]): Promise<HTMLElement[]> {
+  await model();
+  vi.spyOn(api, 'listProposals').mockResolvedValue({ items: proposals, page: 1, pageSize: 200, total: proposals.length });
+  await act(async () => {
+    await store.refreshProposals();
+  });
+  fireEvent.click(screen.getByTestId('inspector-tab-changes'));
+  return within(inspector()).queryAllByTestId('proposal-card');
+}
+
+const ME = '00000000-0000-4000-8000-0000000000a1';
+
+describe('the Changes tab', () => {
+  it('says No changes waiting with nothing to decide, and Approve all stays disabled', async () => {
+    const cards = await changesOf([]);
+    expect(cards).toHaveLength(0);
+    const empty = within(inspector()).getByTestId('changes-empty');
+    expect(empty.querySelector('h3')?.textContent).toBe('No changes waiting');
+    expect(empty.querySelector('p')?.textContent).toBe('What the bar, an import or a person proposes waits here for approval.');
+    expect(document.getElementById('approveAll')).toBeDisabled();
+    expect(document.getElementById('rejectAll')).toBeDisabled();
+  });
+
+  // proves: decision 81
+  it('reads the origin line from draftedBy: Drafted by AI, Proposed by, From a file, and none when it is null', async () => {
+    const cards = await changesOf([
+      proposal({ title: 'A', draftedBy: 'model' }),
+      proposal({ title: 'B', draftedBy: 'person' }),
+      proposal({ title: 'C', draftedBy: 'file', origin: 'ontology_import', evidence: { kind: 'file', fileName: 'plant.owl' } }),
+      proposal({ title: 'D', draftedBy: null }),
+    ]);
+    expect(cards.map((c) => c.querySelector('.mc-origin')?.textContent ?? null)).toEqual(['Drafted by AI', 'Proposed by Elena Varga', 'From plant.owl', null]);
+    expect(cards[0].querySelector('.mc-origin')?.classList.contains('badge')).toBe(true);
+    expect(cards.every((c) => c.querySelector('.mc-type')?.textContent === 'Concept')).toBe(true);
+  });
+
+  // proves: US-022/C1
+  it('shows the evidence sentence in quotation marks, with the file and its place for a document, and no row without evidence', async () => {
+    const cards = await changesOf([
+      proposal({ title: 'A', evidence: { kind: 'sentence', sentence: 'A customer places orders.' } }),
+      proposal({ title: 'B', origin: 'document', evidence: { kind: 'sentence', sentence: 'Pumps feed valves.', fileName: 'plant.docx', position: { unit: 'paragraph', index: 2 } } }),
+      proposal({ title: 'C', evidence: null }),
+    ]);
+    expect(cards.map((c) => c.querySelector('.mc-evidence')?.textContent ?? null)).toEqual([
+      '“A customer places orders.”',
+      '“Pumps feed valves.” plant.docx · paragraph 2',
+      null,
+    ]);
+  });
+
+  // proves: US-022/C2, US-022/C3
+  it('reads the actions from decision: Approve and Reject, four-eyes with its line, and who approves when the person may not', async () => {
+    const cards = await changesOf([
+      proposal({ title: 'A' }),
+      proposal({ title: 'B', decision: { canDecide: false, reason: 'four_eyes', approvers: [] } }),
+      proposal({ title: 'C', state: 'half_approved', approvals: [{ ordinal: 1, userId: ME, approvedAt: '2026-12-18T09:05:00Z' }], decision: { canDecide: false, reason: 'four_eyes', approvers: [] } }),
+      proposal({ title: 'D', decision: { canDecide: false, reason: 'not_approver', approvers: [{ kind: 'domain_product_owners', domainProductId: 'd-2', domainProductName: 'Sales' }] } }),
+      proposal({ title: 'E', type: 'change', changeKind: 'resolve_conflict', decision: { canDecide: false, reason: 'governor_needed', approvers: [{ kind: 'governors' }] } }),
+    ]);
+    const titles = ['A', 'B', 'C', 'D', 'E'];
+    const ids = new Map(store.ui.proposals.map((p) => [p.title, p.id]));
+    const byTitle = (i: number) => cards.find((c) => c.getAttribute('data-proposal-id') === ids.get(titles[i])) as HTMLElement;
+    expect(within(byTitle(0)).getByRole('button', { name: 'Approve' })).not.toBeDisabled();
+    expect(within(byTitle(0)).getByRole('button', { name: 'Reject' })).toBeInTheDocument();
+    expect(within(byTitle(1)).getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(byTitle(1).querySelector('.mc-why')?.textContent).toBe('Another person approves your own proposal.');
+    expect(byTitle(2).querySelector('.mc-why')?.textContent).toBe('You gave the first approval. Another person gives the second.');
+    for (const i of [3, 4]) {
+      expect(byTitle(i).querySelector('.act')).toBeNull();
+      expect(byTitle(i).querySelector('button.more')).toBeNull();
+    }
+    expect(byTitle(3).querySelector('.mc-why')?.textContent).toBe('Owners of Sales approve this.');
+    expect(byTitle(4).querySelector('.mc-why')?.textContent).toBe('Governors approve this.');
+    expect(document.getElementById('approveAll')).not.toBeNull();
+  });
+
+  it('holds no Approve all and no Reject all when no card is the person’s to decide, and drops what is decided', async () => {
+    const cards = await changesOf([
+      proposal({ title: 'D', decision: { canDecide: false, reason: 'not_approver', approvers: [{ kind: 'domain_product_owners', domainProductId: 'd-2', domainProductName: 'Sales' }] } }),
+      proposal({ title: 'X', state: 'approved', decision: { canDecide: false, reason: 'decided', approvers: [] } }),
+    ]);
+    expect(cards).toHaveLength(1);
+    expect(document.getElementById('approveAll')).toBeNull();
+    expect(document.getElementById('rejectAll')).toBeNull();
+  });
+
+  // proves: decision 82
+  it('shows a change of definition as Definition, the concept, Before and After in full, and Definition removed', async () => {
+    const change = (before: string | null, after: string | null) => ({ kind: 'edit_definition' as const, conceptId: 'c-pump', conceptLabel: 'Pump', before, after });
+    const cards = await changesOf([
+      proposal({ title: 'A', type: 'change', changeKind: 'edit_definition', html: 'Define <b>Pump</b>', change: change(null, 'A machine that moves fluids.') }),
+      proposal({ title: 'B', type: 'change', changeKind: 'edit_definition', html: 'Define <b>Pump</b>', change: change('A machine that moves fluids.', 'A machine that moves fluids by pressure.') }),
+      proposal({ title: 'C', type: 'change', changeKind: 'edit_definition', html: 'Clear', change: change('A machine that moves fluids.', null) }),
+    ]);
+    const read = (c: HTMLElement) => ({
+      type: c.querySelector('.mc-type')?.textContent,
+      concept: c.querySelector('.mc-definition b')?.textContent,
+      rows: [...c.querySelectorAll('.mc-definition .props > div')].map((r) => [r.querySelector('dt')?.textContent, r.querySelector('dd')?.textContent]),
+    });
+    expect(cards.map(read)).toEqual([
+      { type: 'Definition', concept: 'Pump', rows: [['Before', 'No definition'], ['After', 'A machine that moves fluids.']] },
+      { type: 'Definition', concept: 'Pump', rows: [['Before', 'A machine that moves fluids.'], ['After', 'A machine that moves fluids by pressure.']] },
+      { type: 'Definition', concept: 'Pump', rows: [['Before', 'A machine that moves fluids.'], ['After', 'Definition removed']] },
+    ]);
+    expect(cards.every((c) => !c.querySelector('.what'))).toBe(true);
+  });
+
+  // proves: decision 89
+  it('keeps a definition change whose definition moved on open, says so under Before and After, and disables its Approve until the list is read again', async () => {
+    const change = { kind: 'edit_definition' as const, conceptId: 'c-pump', conceptLabel: 'Pump', before: null, after: 'A machine that moves fluids.' };
+    const p = proposal({ type: 'change', changeKind: 'edit_definition', html: 'Define <b>Pump</b>', change });
+    const [card] = await changesOf([p]);
+    vi.spyOn(api, 'approve').mockRejectedValue(new ApiError(409, { title: 'Conflict', status: 409, code: 'definition_changed', detail: 'the definition changed' }));
+    await act(async () => {
+      fireEvent.click(within(card).getByRole('button', { name: 'Approve' }));
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    const now = within(inspector()).getByTestId('proposal-card');
+    const line = now.querySelector('.mc-definition .mc-stale') as HTMLElement;
+    expect(line.textContent).toBe('The definition changed after this proposal. Reject it, then propose again from the current definition.');
+    const rows = now.querySelector('.mc-definition .props') as HTMLElement;
+    expect(rows.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(now).getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(within(now).getByRole('button', { name: 'Reject' })).not.toBeDisabled();
+    expect(store.ui.toasts).toEqual([]);
+    await act(async () => {
+      await store.refreshProposals();
+    });
+    const read = within(inspector()).getByTestId('proposal-card');
+    expect(read.querySelector('.mc-stale')).toBeNull();
+    expect(within(read).getByRole('button', { name: 'Approve' })).not.toBeDisabled();
+  });
+
+  // proves: decision 84
+  it('keeps the row of erased evidence and says so, never an empty quotation', async () => {
+    const cards = await changesOf([proposal({ evidence: { kind: 'sentence', erased: true } })]);
+    const row = cards[0].querySelector('.mc-evidence') as HTMLElement;
+    expect(row.textContent).toBe('Erased with the personal data of its author');
+    expect(row.classList.contains('mc-erased')).toBe(true);
+  });
+});
+
+describe('the draft source of what the bar proposes', () => {
+  // proves: L-052
+  it('sends back each draft of the parse result with its draft source unchanged, and the server records the drafter and the sentence', async () => {
+    await model();
+    const company = store.s.companies[0];
+    const sentence = 'Northwind Industries operates plants.';
+    const parse = vi.spyOn(api, 'teachParse');
+    const batch = vi.spyOn(api, 'createProposalBatch');
+    const { teach } = await import('../teach/teach');
+    await act(async () => {
+      await teach(sentence);
+    });
+    const result = await (parse.mock.results[0].value as Promise<{ drafts: { draftSource?: { ref: string; sentence: string } }[] }>);
+    const sent = batch.mock.calls[0][0];
+    expect(result.drafts.length).toBeGreaterThan(0);
+    expect(sent.map((d) => d.draftSource)).toEqual(result.drafts.map((d) => d.draftSource));
+    expect(sent.every((d) => d.draftSource?.sentence === sentence)).toBe(true);
+    const made = (await api.listProposals()).items.find((p) => p.title === 'Plant' && p.companyId === company.sid);
+    expect(made?.draftedBy).toBe('person');
+    expect(made?.evidence).toEqual({ kind: 'sentence', sentence });
+  });
+
+  it('refuses a draft source whose sentence differs or whose record was used, and the bar shows the refusal', async () => {
+    await model();
+    const company = store.s.companies[0];
+    const parsed = await api.teachParse({ companyId: company.sid as string, text: 'Northwind Industries runs warehouses.', origin: 'text' });
+    const draft = parsed.drafts[0];
+    const other = { ...draft, draftSource: { ref: draft.draftSource?.ref as string, sentence: 'Something else.' } };
+    await expect(api.createProposalBatch([other], null)).rejects.toMatchObject({ status: 422, problem: { code: 'draft_sentence_mismatch' } });
+    await api.createProposalBatch([draft], null);
+    await expect(api.createProposalBatch([draft], null)).rejects.toMatchObject({ status: 409, problem: { code: 'draft_ref_used' } });
+    const lost = { ...draft, draftSource: { ref: '00000000-0000-4000-8000-00000000dead', sentence: draft.draftSource?.sentence as string } };
+    await expect(api.createProposalBatch([lost], null)).rejects.toMatchObject({ status: 422, problem: { code: 'draft_ref_invalid' } });
+
+  });
+
+  // proves: decision 84
+  it('answers each refused draft in the bar, the sentence kept for a new draft, and Open to Changes for a draft already proposed', async () => {
+    await model();
+    const field = () => screen.getByTestId('proposal-bar-input') as HTMLInputElement;
+    const kicker = () => document.getElementById('captionKicker')?.textContent;
+    const caption = () => store.ui.history.at(-1)?.text;
+    const batch = vi.spyOn(api, 'createProposalBatch');
+    for (const [status, code, line] of [
+      [422, 'draft_ref_expired', 'This draft has expired. Send the sentence again.'],
+      [422, 'draft_ref_invalid', 'This draft cannot be proposed. Send the sentence again.'],
+      [422, 'draft_sentence_mismatch', 'This draft no longer matches its sentence. Send the sentence again.'],
+    ] as const) {
+      batch.mockRejectedValueOnce(new ApiError(status, { title: 'Refused', status, code, detail: 'refused by the API' }));
+      const sentence = `First line operates ${code.replace(/_/g, ' ')} sites.`;
+      fireEvent.change(field(), { target: { value: sentence } });
+      await act(async () => {
+        fireEvent.submit(screen.getByTestId('proposal-bar'));
+        await new Promise((r) => setTimeout(r, 50));
+      });
+      expect(caption()).toBe(line);
+      expect(kicker()).toBe('Refused');
+      expect(field().value).toBe(sentence);
+      expect(screen.queryByTestId('proposal-bar-open')).toBeNull();
+    }
+    batch.mockRejectedValueOnce(new ApiError(409, { title: 'Refused', status: 409, code: 'draft_ref_used', detail: 'refused by the API' }));
+    fireEvent.change(field(), { target: { value: 'First line operates depots.' } });
+    await act(async () => {
+      fireEvent.submit(screen.getByTestId('proposal-bar'));
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    expect(caption()).toBe('This draft is already proposed.');
+    expect(field().value).toBe('');
+    fireEvent.click(screen.getByTestId('proposal-bar-open'));
+    expect(screen.getByTestId('inspector-tab-changes').getAttribute('aria-selected')).toBe('true');
+  });
+});
+
+describe('the definition, the properties and the evidence of a concept', () => {
+  /** An approved concept of the first ontology, made through the API, and its cell. */
+  async function approvedConcept(label: string, definition?: string): Promise<Cell> {
+    const company = store.s.companies[0];
+    await act(async () => {
+      await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.root?.sid as string, label, domainKey: 'sales', action: 'makes', ...(definition ? { definition } : {}) });
+      await store.approveAll();
+    });
+    await flush();
+    const n = store.s.nodes.find((x) => x.label === label && !x.dying);
+    if (!n) throw new Error(`no cell ${label}`);
+    return n;
+  }
+
+  // proves: decision 82, US-020/C4
+  it('shows the definition, or No definition, and proposes a new one in place', async () => {
+    await model();
+    const gear = await approvedConcept('Gear', 'A toothed wheel.');
+    act(() => store.openDrawer(gear));
+    expect(within(inspector()).getByTestId('concept-definition').textContent).toBe('A toothed wheel.');
+    expect(within(inspector()).getByRole('button', { name: 'Edit definition' })).toBeInTheDocument();
+    const belt = await approvedConcept('Belt');
+    act(() => store.openDrawer(belt));
+    const none = within(inspector()).getByTestId('concept-definition');
+    expect(none.textContent).toBe('No definition');
+    expect(none.classList.contains('cp-none')).toBe(true);
+    const propose = vi.spyOn(store, 'propose');
+    fireEvent.click(within(inspector()).getByRole('button', { name: 'Add definition' }));
+    const form = within(inspector()).getByTestId('definition-form');
+    fireEvent.change(within(form).getByLabelText('Definition'), { target: { value: 'A loop that carries goods.' } });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    expect(propose).toHaveBeenCalledWith({ type: 'change', changeKind: 'edit_definition', payload: { conceptId: belt.sid, definition: 'A loop that carries goods.' } });
+    await waitFor(() => expect(within(inspector()).queryByTestId('definition-form')).toBeNull());
+    expect(belt.definition ?? null).toBeNull();
+  });
+
+  // proves: decision 82 (the API's DefinitionChange)
+  it('serves a change of definition with the concept, before and after, and refuses it once the definition moved on', async () => {
+    await model();
+    const gear = await approvedConcept('Sprocket', 'A toothed wheel.');
+    const propose = (definition: string | null) =>
+      api.createProposal({ type: 'change', changeKind: 'edit_definition', payload: { conceptId: gear.sid as string, definition } });
+    const first = await propose('A wheel with teeth that drives a chain.');
+    expect(first.change).toEqual({ kind: 'edit_definition', conceptId: gear.sid, conceptLabel: 'Sprocket', before: 'A toothed wheel.', after: 'A wheel with teeth that drives a chain.' });
+    expect(first.conceptId).toBe(gear.sid);
+    const cleared = await propose(null);
+    expect(cleared.change?.after).toBeNull();
+    await api.approve(cleared.id, cleared.revision ?? 0);
+    await expect(api.approve(first.id, first.revision ?? 0)).rejects.toMatchObject({ status: 409, problem: { code: 'definition_changed' } });
+    // Approve all leaves that one open and approves the rest.
+    const other = await api.createProposal({ type: 'concept', companyId: store.s.companies[0].sid as string, parentId: store.s.companies[0].root?.sid as string, label: 'Chain', domainKey: 'sales', action: 'has' });
+    await api.approveAll();
+    const open = (await api.listProposals()).items.map((p) => p.id);
+    expect(open).toContain(first.id);
+    expect(open).not.toContain(other.id);
+  });
+
+  // proves: L-055, US-020/C4
+  it('proposes a declared property from the + of Properties, with a name and a type but never a reference', async () => {
+    await model();
+    const valve = await approvedConcept('Gate valve');
+    act(() => store.openDrawer(valve));
+    const propose = vi.spyOn(store, 'propose');
+    fireEvent.click(within(inspector()).getByRole('button', { name: 'Add property' }));
+    const form = within(inspector()).getByTestId('property-form');
+    const type = within(form).getByLabelText('Type') as HTMLSelectElement;
+    expect([...type.options].map((o) => o.value)).toEqual(['text', 'number', 'date', 'id']);
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Diameter' } });
+    fireEvent.change(type, { target: { value: 'number' } });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    expect(propose).toHaveBeenCalledWith({ type: 'attr', conceptId: valve.sid, name: 'Diameter', attributeType: 'number' });
+    await waitFor(() => expect(within(inspector()).queryByTestId('property-form')).toBeNull());
+    const made = (await api.listProposals()).items.find((p) => p.title === 'Gate valve.Diameter');
+    expect(made?.draftedBy).toBe('person');
+  });
+
+  // proves: L-053, FR-MOD-06
+  it('lists in Evidence each proposal that created or changed the concept, with its origin line and its evidence', async () => {
+    await model();
+    const company = store.s.companies[0];
+    const { teach } = await import('../teach/teach');
+    await act(async () => {
+      await teach('Northwind Industries employs welders.');
+      await store.approveAll();
+    });
+    await flush();
+    const welder = store.s.nodes.find((x) => x.label === 'Welder' && x.company === company && !x.dying) as Cell;
+    act(() => store.openDrawer(welder));
+    const section = within(inspector()).getByTestId('concept-section-evidence');
+    await waitFor(() => expect(section.querySelectorAll('li').length).toBe(1));
+    const row = section.querySelector('li') as HTMLElement;
+    expect(row.querySelector('.mc-origin')?.textContent).toBe('Proposed by Elena Varga');
+    expect(row.querySelector('.mc-evidence')?.textContent).toBe('“Northwind Industries employs welders.”');
+  });
+});
+
+describe('the language model unavailable', () => {
+  it('puts the line of the state under the toolbar while the language model does not answer', async () => {
+    await model();
+    expect(screen.queryByTestId('model-unavailable')).toBeNull();
+    act(() => {
+      store.ui.languageModelDown = true;
+      store.bump();
+    });
+    expect(screen.getByTestId('model-unavailable').textContent).toBe('The language model is unavailable. Proposals by hand still work.');
+    const picture = screen.getByTestId('editor-picture');
+    expect(screen.getByTestId('model-unavailable').compareDocumentPosition(picture) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});

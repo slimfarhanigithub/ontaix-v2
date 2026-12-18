@@ -7,8 +7,7 @@ import { addCompany, addNode, domainOf } from '../canvas/state';
 import type { Domain } from '../canvas/types';
 import { Dialog } from '../shell/Dialog';
 import { store } from '../store/store';
-import { EXPORT_FORMATS, EXPORT_SCOPES, exportRequest } from './ExportDialog';
-import { Companies } from './pages/ModelPages';
+import { EXPORT_FORMATS, EXPORT_SCOPES, exportRequest, openExport } from './ExportDialog';
 
 function model() {
   const s = store.s;
@@ -16,8 +15,8 @@ function model() {
   s.links.length = 0;
   s.companies.length = 0;
   s.DOMAINS = [];
-  const home = addCompany(s, 'Northwind Industries', '');
-  const other = addCompany(s, 'Aurora Valves', '');
+  const home = addCompany(s, 'First line', '');
+  const other = addCompany(s, 'Second line', '');
   home.sid = 'company-home';
   other.sid = 'company-other';
   const production = domainOf(s, 'production', home) as Domain;
@@ -32,50 +31,44 @@ async function settle() {
   await act(() => new Promise((r) => setTimeout(r, 5)));
 }
 
-describe('Export in the admin portal', () => {
+describe('Export of an ontology', () => {
   afterEach(() => {
     store.ui.dialogs = [];
     store.ui.toasts = [];
     vi.restoreAllMocks();
   });
 
-  it('adds an Export button marked as an owner addition after Add a company', () => {
-    model();
-    const { container } = render(<Companies />);
-    const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('.btn'));
-    const exportButton = container.querySelector<HTMLButtonElement>('[data-act="export"]');
-    expect(exportButton?.textContent).toBe('Export');
-    expect(exportButton?.hasAttribute('data-ox-new')).toBe(true);
-    expect(buttons.indexOf(exportButton as HTMLButtonElement)).toBe(buttons.length - 1);
-    expect(buttons[buttons.length - 2].textContent).toBe('+ Add a company');
-  });
-
   it('opens a dialog with the formats and scopes, and a domain choice for the domain scope', async () => {
     model();
-    const page = render(<Companies />);
     const dialogs = render(<Dialog />);
-    act(() => {
-      fireEvent.click(page.container.querySelector('[data-act="export"]') as HTMLElement);
-    });
+    act(() => openExport());
     const dlg = dialogs.container.querySelector('.dlg') as HTMLElement;
     expect(dlg.querySelector('.dh b')?.textContent).toBe('Export ontology');
-    expect(dlg.querySelector('.dh span')?.textContent).toBe('the approved model as OWL, SKOS or a Word document');
+    expect(dlg.querySelector('.dh span')).toBeNull();
     const format = dlg.querySelector<HTMLSelectElement>('#exFormat') as HTMLSelectElement;
     expect(Array.from(format.options).map((o) => o.textContent)).toEqual(EXPORT_FORMATS.map(([, label]) => t(label)));
     expect(format.value).toBe('owl');
     const scope = dlg.querySelector<HTMLSelectElement>('#exScope') as HTMLSelectElement;
     expect(Array.from(scope.options).map((o) => o.textContent)).toEqual(EXPORT_SCOPES.map(([, label]) => t(label)));
     expect(dlg.querySelector('#exCompany')).toBeNull();
-    expect(Array.from(dlg.querySelectorAll('.df .btn')).map((b) => b.textContent)).toEqual(['Export']);
+    expect(Array.from(dlg.querySelectorAll('.df .btn')).map((b) => b.textContent)).toEqual(['Cancel', 'Export']);
 
+    // The scope is the open ontology: its domain products, and no choice of another ontology.
     fireEvent.change(scope, { target: { value: 'domain' } });
-    const company = dlg.querySelector<HTMLSelectElement>('#exCompany') as HTMLSelectElement;
-    expect(company.value).toBe('company-home');
+    expect(dlg.querySelector('#exCompany')).toBeNull();
+    expect(dlg.querySelector('label[for="exDomain"]')?.textContent).toBe('Domain product');
     const domain = dlg.querySelector<HTMLSelectElement>('#exDomain') as HTMLSelectElement;
     expect(Array.from(domain.options).map((o) => o.value)).toEqual(['dp-production']);
     expect(exportRequest(dlg)).toEqual({ scope: 'domain', domainProductId: 'dp-production', format: 'owl' });
+  });
 
-    fireEvent.change(company, { target: { value: 'company-other' } });
+  it('exports nothing for a domain product when the open ontology has none with a concept', () => {
+    const { other } = model();
+    store.s.activeCompany = other;
+    const dialogs = render(<Dialog />);
+    act(() => openExport());
+    const dlg = dialogs.container.querySelector('.dlg') as HTMLElement;
+    fireEvent.change(dlg.querySelector('#exScope') as HTMLElement, { target: { value: 'domain' } });
     expect(dlg.querySelectorAll('#exDomain option')).toHaveLength(0);
     expect(exportRequest(dlg)).toBeNull();
   });
@@ -84,27 +77,24 @@ describe('Export in the admin portal', () => {
     model();
     const exported = vi
       .spyOn(api, 'exportOntology')
-      .mockResolvedValue({ blob: new Blob(['@prefix ox: <https://ontaix.dev/ns#> .']), fileName: 'ontaix-northwind-industries-2026-09-30.ttl' });
+      .mockResolvedValue({ blob: new Blob(['@prefix ox: <https://ontaix.dev/ns#> .']), fileName: 'ontaix-first-line-2026-09-30.ttl' });
     const createUrl = vi.fn(() => 'blob:export');
     Object.assign(URL, { createObjectURL: createUrl, revokeObjectURL: vi.fn() });
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    const page = render(<Companies />);
     const dialogs = render(<Dialog />);
-    act(() => {
-      fireEvent.click(page.container.querySelector('[data-act="export"]') as HTMLElement);
-    });
+    act(() => openExport());
     const dlg = dialogs.container.querySelector('.dlg') as HTMLElement;
     fireEvent.change(dlg.querySelector('#exFormat') as HTMLElement, { target: { value: 'turtle' } });
     fireEvent.change(dlg.querySelector('#exScope') as HTMLElement, { target: { value: 'company' } });
     act(() => {
-      fireEvent.click(dlg.querySelector('.df .btn') as HTMLElement);
+      fireEvent.click(dlg.querySelector('.df .btn.primary') as HTMLElement);
     });
     await settle();
 
     expect(exported).toHaveBeenCalledWith({ scope: 'company', companyId: 'company-home', format: 'turtle' });
     expect(createUrl).toHaveBeenCalledTimes(1);
     expect(click).toHaveBeenCalledTimes(1);
-    expect(store.ui.toasts.map((t) => `${t.strong} ${t.text}`)).toContain('Exported ontaix-northwind-industries-2026-09-30.ttl');
+    expect(store.ui.toasts.map((t) => `${t.strong} ${t.text}`)).toContain('Exported ontaix-first-line-2026-09-30.ttl');
     expect(dialogs.container.querySelector('.dlg')).toBeNull();
   });
 
@@ -113,13 +103,10 @@ describe('Export in the admin portal', () => {
     vi.spyOn(api, 'exportOntology').mockRejectedValue(
       new ApiError(429, { title: 'Rate limited', status: 429, code: 'rate_limited', detail: 'the export budget of 20 units per hour is spent' }),
     );
-    const page = render(<Companies />);
     const dialogs = render(<Dialog />);
+    act(() => openExport());
     act(() => {
-      fireEvent.click(page.container.querySelector('[data-act="export"]') as HTMLElement);
-    });
-    act(() => {
-      fireEvent.click(dialogs.container.querySelector('.df .btn') as HTMLElement);
+      fireEvent.click(dialogs.container.querySelector('.df .btn.primary') as HTMLElement);
     });
     await settle();
 

@@ -91,20 +91,28 @@ export function Legend() {
       >
         {off ? t('shell.legend.show') : t('shell.legend.hide')}
       </button>
-      <aside className={`legend${off ? ' off' : ''}`} id="legend" aria-label={t('shell.legend.label')}>
-        <div className="title">{t('shell.legend.title')}</div>
-        <ul>
-          {LEGEND.map((e) => (
-            <li className="row" key={e.key} data-k={e.key} title={t(e.detail)}>
-              <svg viewBox="0 0 36 14" aria-hidden="true">
-                {e.icon}
-              </svg>
-              <b>{t(e.label)}</b>
-              <span className="sr">{`: ${t(e.detail)}`}</span>
-            </li>
-          ))}
-        </ul>
-      </aside>
+      <LegendCard off={off} />
     </>
+  );
+}
+
+/** The rows of the legend, each an icon and a label with its explanation; `off` hides the card. */
+export function LegendCard({ off = false }: { off?: boolean }) {
+  const t = useT();
+  return (
+    <aside className={`legend${off ? ' off' : ''}`} id="legend" aria-label={t('shell.legend.label')}>
+      <div className="title">{t('shell.legend.title')}</div>
+      <ul>
+        {LEGEND.map((e) => (
+          <li className="row" key={e.key} data-k={e.key} title={t(e.detail)}>
+            <svg viewBox="0 0 36 14" aria-hidden="true">
+              {e.icon}
+            </svg>
+            <b>{t(e.label)}</b>
+            <span className="sr">{`: ${t(e.detail)}`}</span>
+          </li>
+        ))}
+      </ul>
+    </aside>
   );
 }

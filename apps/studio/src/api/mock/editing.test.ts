@@ -2,6 +2,7 @@ import { DOMAIN_TEMPLATES } from '../../canvas/constants';
 import { createEventBus, type Envelope } from '../events';
 import type { Company, DecisionResult, DeletionImpact, Problem, Proposal, Scene, TenantDomain } from '../types';
 import { createMockServer, type MockServer } from './server';
+import { withDomains } from './withDomains';
 
 const body = <T>(res: { status: number; body: unknown }, status = 200): T => {
   expect(res.status).toBe(status);
@@ -18,7 +19,7 @@ function seeded(): { server: MockServer; events: Envelope[]; co: Company; plant:
   const bus = createEventBus();
   const events: Envelope[] = [];
   bus.subscribe((e) => events.push(e));
-  const server = createMockServer(bus);
+  const server = withDomains(createMockServer(bus));
   const co = body<Scene>(server.handle('GET', '/scene')).companies[0];
   const plant = body<Proposal>(
     server.handle('POST', '/proposals', { type: 'concept', companyId: co.id, parentId: co.rootId, label: 'Plant', domainKey: 'production', action: 'operates' }),
@@ -84,7 +85,7 @@ describe('mock API: editing a pending draft (PATCH /proposals/{id})', () => {
     const rel = body<Proposal>(server.handle('POST', '/proposals', { type: 'relation', aId: plant.conceptId, bId: co.rootId, action: 'belongs to' }), 202);
     expect(code(server.handle('PATCH', `/proposals/${rel.id}`, { revision: 0, action: 'is a' }), 422)).toBe('validation_failed');
     const edited = body<Proposal>(server.handle('PATCH', `/proposals/${rel.id}`, { revision: 0, action: 'reports to' }));
-    expect(edited.title).toBe('Plant reports to Northwind Industries');
+    expect(edited.title).toBe('Plant reports to First line');
     expect(edited.artefacts?.relations?.[0].label).toBe('reports to');
   });
 
@@ -100,15 +101,18 @@ describe('mock API: editing a pending draft (PATCH /proposals/{id})', () => {
 });
 
 describe('mock API: tenant domains', () => {
-  it('lists the nine templates in ring order', () => {
+  it('starts with the first domain product of the first ontology only, and no template', () => {
     const server = createMockServer(createEventBus());
     const domains = body<TenantDomain[]>(server.handle('GET', '/domains'));
-    expect(domains.map((d) => d.key)).toEqual(DOMAIN_TEMPLATES.map((t) => t.key));
-    expect(domains[0]).toMatchObject({ name: 'Production', owner: 'Plant operations', color: '#d30c55', defaultColor: '#d30c55', template: true, position: 0, revision: 0 });
+    expect(domains).toHaveLength(1);
+    expect(domains[0]).toMatchObject({ key: 'sales', name: 'Sales', owner: '', color: DOMAIN_TEMPLATES[0].color, template: false, position: 0, revision: 0 });
+    const scene = body<Scene>(server.handle('GET', '/scene'));
+    expect(scene.companies[0].domainProducts.map((d) => d.key)).toEqual(['sales']);
   });
 
-  it('creates a domain through a proposal; its product joins a company when the first concept does', () => {
+  it('creates a domain through a proposal, a domain product of every ontology once approved', () => {
     const { server, events, co, plant } = seeded();
+    events.length = 0;
     const p = body<Proposal>(server.handle('POST', '/domains', { name: 'Sustainability', color: '#112233', owner: 'Facilities' }), 202);
     expect(p).toMatchObject({ type: 'change', changeKind: 'create_domain', title: 'New domain Sustainability', companyId: null });
     expect(body<TenantDomain[]>(server.handle('GET', '/domains'))).toHaveLength(9);
@@ -119,7 +123,7 @@ describe('mock API: tenant domains', () => {
     const changed = events.find((e) => e.type === 'domain.changed');
     expect(changed?.payload).toMatchObject({ created: true, domain: { key: 'sustainability' } });
     let scene = body<Scene>(server.handle('GET', '/scene'));
-    expect(scene.companies[0].domainProducts).toHaveLength(9);
+    expect(scene.companies[0].domainProducts).toHaveLength(10);
     expect(scene.appearance.colors.sustainability).toBe('#112233');
     const solar = body<Proposal>(
       server.handle('POST', '/proposals', { type: 'concept', companyId: co.id, parentId: plant.conceptId, label: 'Solar roof', domainKey: 'sustainability', action: 'has' }),
@@ -136,7 +140,7 @@ describe('mock API: tenant domains', () => {
   });
 
   it('refuses a duplicate name and the 65th domain', () => {
-    const server = createMockServer(createEventBus());
+    const server = withDomains(createMockServer(createEventBus()));
     expect(code(server.handle('POST', '/domains', { name: 'sales', color: '#112233' }), 409)).toBe('duplicate_label');
     expect(code(server.handle('POST', '/domains', { name: 'Fresh', color: 'blue' }), 422)).toBe('validation_failed');
     for (let i = 0; i < 55; i++) {
@@ -149,22 +153,20 @@ describe('mock API: tenant domains', () => {
 
   it('renames, recolours and re-owns a domain in every company on approval', () => {
     const { server, events, co, plant } = seeded();
-    body<{ company: Company }>(server.handle('POST', '/companies', { name: 'Aurora Valves', sub: '', start: 'one_cell' }), 201);
+    body<{ company: Company }>(server.handle('POST', '/companies', { name: 'Second line', sub: '', start: 'one_cell' }), 201);
     expect(code(server.handle('PATCH', '/domains/nowhere', { name: 'X' }), 404)).toBe('not_found');
     expect(code(server.handle('PATCH', '/domains/production', {}), 422)).toBe('validation_failed');
     expect(code(server.handle('PATCH', '/domains/production', { name: 'Sales' }), 409)).toBe('duplicate_label');
     const p = body<Proposal>(server.handle('PATCH', '/domains/production', { name: 'Manufacturing', color: '#abcdef', owner: 'Works' }), 202);
     expect(p).toMatchObject({ changeKind: 'edit_domain', title: 'Edit domain Production' });
     const res = body<DecisionResult>(server.handle('POST', `/proposals/${p.id}/approve`));
-    expect(res.artefacts.domainProducts?.map((d) => [d.name, d.color, d.owner])).toEqual([
-      ['Manufacturing', '#abcdef', 'Works'],
-      ['Manufacturing', '#abcdef', 'Works'],
-    ]);
+    // Second line was created after Production: it holds its own domain products, not Production.
+    expect(res.artefacts.domainProducts?.map((d) => [d.name, d.color, d.owner])).toEqual([['Manufacturing', '#abcdef', 'Works']]);
     expect(events.map((e) => e.type)).toEqual(expect.arrayContaining(['domain.changed', 'appearance.changed']));
     const domains = body<TenantDomain[]>(server.handle('GET', '/domains'));
-    expect(domains[0]).toMatchObject({ key: 'production', name: 'Manufacturing', owner: 'Works', color: '#abcdef', revision: 1 });
+    expect(domains.find((d) => d.key === 'production')).toMatchObject({ name: 'Manufacturing', owner: 'Works', color: '#abcdef', revision: 1 });
     const scene = body<Scene>(server.handle('GET', '/scene'));
-    expect(scene.companies.every((c) => c.domainProducts[0].name === 'Manufacturing')).toBe(true);
+    expect(scene.companies[0].domainProducts.find((d) => d.key === 'production')?.name).toBe('Manufacturing');
     expect(scene.nodes.find((n) => n.id === plant.conceptId)).toMatchObject({ color: '#abcdef' });
     expect(scene.companies[0].id).toBe(co.id);
   });
@@ -178,7 +180,7 @@ describe('mock API: tenant domains', () => {
     const p = body<Proposal>(server.handle('POST', `/concepts/${plant.conceptId}/move`, { domainKey: 'sales' }), 202);
     expect(p).toMatchObject({ changeKind: 'move_concept_domain', title: 'Move Plant to Sales', conceptId: plant.conceptId });
     const res = body<DecisionResult>(server.handle('POST', `/proposals/${p.id}/approve`));
-    expect(res.artefacts.concepts?.[0]).toMatchObject({ domainKey: 'sales', color: '#0e8a6a' });
+    expect(res.artefacts.concepts?.[0]).toMatchObject({ domainKey: 'sales', color: DOMAIN_TEMPLATES[0].color });
     expect(res.artefacts.domainProducts?.map((d) => [d.key, d.revision]).sort()).toEqual([
       ['production', 2],
       ['sales', 1],
@@ -187,7 +189,7 @@ describe('mock API: tenant domains', () => {
 });
 
 describe('mock API: deletion impact, bulk deletion, domain deletion, company removal', () => {
-  /** Plant (approved) with Line and Machine under it, a relation to Client, and Aurora with one cell. */
+  /** Plant (approved) with Line and Machine under it, a relation to Client, and Second line with one cell. */
   function model() {
     const { server, co, plant, line } = seeded();
     body<DecisionResult>(server.handle('POST', `/proposals/${line.id}/approve`));
@@ -203,29 +205,29 @@ describe('mock API: deletion impact, bulk deletion, domain deletion, company rem
     body<DecisionResult>(server.handle('POST', `/proposals/${client.id}/approve`));
     const rel = body<Proposal>(server.handle('POST', '/proposals', { type: 'relation', aId: plant.conceptId, bId: client.conceptId, action: 'supplies' }), 202);
     body<DecisionResult>(server.handle('POST', `/proposals/${rel.id}/approve`));
-    const aurora = body<{ company: Company; root: { id: string } }>(server.handle('POST', '/companies', { name: 'Aurora Valves', sub: '', start: 'one_cell' }), 201);
+    const secondLine = body<{ company: Company; root: { id: string } }>(server.handle('POST', '/companies', { name: 'Second line', sub: '', start: 'one_cell' }), 201);
     const valve = body<Proposal>(
-      server.handle('POST', '/proposals', { type: 'concept', companyId: aurora.company.id, parentId: aurora.company.rootId, label: 'Valve', domainKey: 'production', action: 'makes' }),
+      server.handle('POST', '/proposals', { type: 'concept', companyId: secondLine.company.id, parentId: secondLine.company.rootId, label: 'Valve', domainKey: 'production', action: 'makes' }),
       202,
     );
     body<DecisionResult>(server.handle('POST', `/proposals/${valve.id}/approve`));
     const same = body<Proposal>(server.handle('POST', '/proposals', { type: 'relation', aId: valve.conceptId, bId: plant.conceptId, action: 'equivalent to' }), 202);
     body<DecisionResult>(server.handle('POST', `/proposals/${same.id}/approve`));
-    return { server, co, plant, line, machine, client, aurora: aurora.company, valve };
+    return { server, co, plant, line, machine, client, secondLine: secondLine.company, valve };
   }
 
   it('names what a concept deletion, a domain deletion and a company removal would remove', () => {
-    const { server, co, plant, aurora } = model();
+    const { server, co, plant, secondLine } = model();
     const one = body<DeletionImpact>(server.handle('POST', '/deletion-impact', { companyId: co.id, conceptIds: [plant.conceptId] }));
     expect(one).toMatchObject({ concepts: 1, descendants: 2, relations: 5, crossCompanyRelations: 1, bindings: 0, attributes: 0, sources: 0, cascadedProposals: 0 });
     expect(one.names).toEqual(['Plant', 'Production line', 'Machine']);
     const production = body<Scene>(server.handle('GET', '/scene')).companies[0].domainProducts.find((d) => d.key === 'production');
     const dom = body<DeletionImpact>(server.handle('POST', '/deletion-impact', { companyId: co.id, domainProductIds: [production?.id] }));
     expect(dom).toMatchObject({ concepts: 2, descendants: 1, relations: 5, crossCompanyRelations: 1 });
-    const whole = body<DeletionImpact>(server.handle('POST', '/deletion-impact', { companyId: aurora.id, wholeCompany: true }));
+    const whole = body<DeletionImpact>(server.handle('POST', '/deletion-impact', { companyId: secondLine.id, wholeCompany: true }));
     expect(whole).toMatchObject({ concepts: 1, descendants: 0, relations: 2, crossCompanyRelations: 1, sources: 0, cascadedProposals: 0 });
-    body<Proposal>(server.handle('POST', '/proposals', { type: 'concept', companyId: aurora.id, parentId: aurora.rootId, label: 'Seat', domainKey: 'production', action: 'has' }), 202);
-    const withDraft = body<DeletionImpact>(server.handle('POST', '/deletion-impact', { companyId: aurora.id, wholeCompany: true }));
+    body<Proposal>(server.handle('POST', '/proposals', { type: 'concept', companyId: secondLine.id, parentId: secondLine.rootId, label: 'Seat', domainKey: 'production', action: 'has' }), 202);
+    const withDraft = body<DeletionImpact>(server.handle('POST', '/deletion-impact', { companyId: secondLine.id, wholeCompany: true }));
     expect(withDraft).toMatchObject({ concepts: 1, relations: 2, cascadedProposals: 1 });
     expect(code(server.handle('POST', '/deletion-impact', { companyId: co.id, conceptIds: [co.rootId] }), 409)).toBe('root_concept');
     expect(code(server.handle('POST', '/deletion-impact', { companyId: co.id, conceptIds: [plant.conceptId, plant.conceptId] }), 422)).toBe('validation_failed');
@@ -241,16 +243,16 @@ describe('mock API: deletion impact, bulk deletion, domain deletion, company rem
     const p = body<Proposal>(server.handle('POST', '/proposals/bulk-delete', { companyId: co.id, conceptIds: [plant.conceptId], domainProductIds: [sales?.id] }), 202);
     expect(p).toMatchObject({ changeKind: 'delete_bulk', title: 'Delete 1 concept and 1 domain product' });
     expect(p.html).toBe(
-      'Delete 1 concept and 1 domain product of Northwind Industries: 2 concepts (Plant, Client, Production line, Machine), 2 descendants, 6 relations (1 cross-company), 0 bindings, 0 attributes',
+      'Delete 1 concept and 1 domain product of First line: 2 concepts (Plant, Client, Production line, Machine), 2 descendants, 6 relations (1 cross-company), 0 bindings, 0 attributes',
     );
     const res = body<DecisionResult>(server.handle('POST', `/proposals/${p.id}/approve`));
     expect(res.artefacts.concepts?.map((c) => c.label).sort()).toEqual(['Client', 'Machine', 'Plant', 'Production line']);
     expect(res.artefacts.concepts?.every((c) => c.dyingAt)).toBe(true);
     expect(res.artefacts.relations?.every((r) => r.dyingAt)).toBe(true);
     const scene = body<Scene>(server.handle('GET', '/scene'));
-    expect(scene.nodes.filter((n) => n.companyId === co.id).map((n) => n.label)).toEqual(['Northwind Industries']);
+    expect(scene.nodes.filter((n) => n.companyId === co.id).map((n) => n.label)).toEqual(['First line']);
     expect(scene.nodes.map((n) => n.label)).toContain('Valve');
-    // Only Aurora's birth line is left.
+    // Only Second line's birth line is left.
     expect(scene.links).toHaveLength(1);
     expect(client.conceptId).toBeTruthy();
   });
@@ -260,24 +262,24 @@ describe('mock API: deletion impact, bulk deletion, domain deletion, company rem
     const production = body<Scene>(server.handle('GET', '/scene')).companies[0].domainProducts.find((d) => d.key === 'production');
     expect(code(server.handle('DELETE', '/domain-products/nope'), 404)).toBe('not_found');
     const p = body<Proposal>(server.handle('DELETE', `/domain-products/${production?.id}`), 202);
-    expect(p).toMatchObject({ changeKind: 'delete_domain', title: 'Delete Production of Northwind Industries', domainProductId: production?.id });
+    expect(p).toMatchObject({ changeKind: 'delete_domain', title: 'Delete Production of First line', domainProductId: production?.id });
     body<DecisionResult>(server.handle('POST', `/proposals/${p.id}/approve`));
     const scene = body<Scene>(server.handle('GET', '/scene'));
-    expect(scene.nodes.map((n) => n.label).sort()).toEqual(['Aurora Valves', 'Client', 'Northwind Industries', 'Valve']);
+    expect(scene.nodes.map((n) => n.label).sort()).toEqual(['Client', 'First line', 'Second line', 'Valve']);
     expect(scene.nodes.find((n) => n.id === machine.conceptId)).toBeUndefined();
     expect(body<TenantDomain[]>(server.handle('GET', '/domains'))).toHaveLength(9);
   });
 
   it('removes a company completely, naming the impact and rejecting its open proposals by cascade', () => {
-    const { server, co, aurora, valve } = model();
-    body<Proposal>(server.handle('POST', '/proposals', { type: 'concept', companyId: aurora.id, parentId: valve.conceptId, label: 'Seat', domainKey: 'production', action: 'has' }), 202);
+    const { server, co, secondLine, valve } = model();
+    body<Proposal>(server.handle('POST', '/proposals', { type: 'concept', companyId: secondLine.id, parentId: valve.conceptId, label: 'Seat', domainKey: 'production', action: 'has' }), 202);
     expect(code(server.handle('DELETE', `/companies/${co.id}`), 409)).toBe('home_company');
-    const p = body<Proposal>(server.handle('DELETE', `/companies/${aurora.id}`), 202);
-    expect(p.html).toBe('Remove <b>Aurora Valves</b> from the portfolio with its 1 concept (Valve), 0 descendants, 2 relations (1 cross-company), 0 sources, 0 bindings, 0 attributes');
+    const p = body<Proposal>(server.handle('DELETE', `/companies/${secondLine.id}`), 202);
+    expect(p.html).toBe('Remove <b>Second line</b> from the portfolio with its 1 concept (Valve), 0 descendants, 2 relations (1 cross-company), 0 sources, 0 bindings, 0 attributes');
     const res = body<DecisionResult>(server.handle('POST', `/proposals/${p.id}/approve`));
     expect(res.proposal.state).toBe('approved');
     const scene = body<Scene>(server.handle('GET', '/scene'));
-    expect(scene.companies.map((c) => c.name)).toEqual(['Northwind Industries']);
+    expect(scene.companies.map((c) => c.name)).toEqual(['First line']);
     expect(scene.nodes.map((n) => n.label)).not.toContain('Valve');
     expect(scene.links.some((l) => 'kind' in l && l.kind === 'same')).toBe(false);
     expect(scene.proposals).toHaveLength(0);
@@ -286,12 +288,12 @@ describe('mock API: deletion impact, bulk deletion, domain deletion, company rem
 
 describe('mock API: company creation setting', () => {
   it('refuses POST /companies while companyCreation is off', () => {
-    const server = createMockServer(createEventBus());
+    const server = withDomains(createMockServer(createEventBus()));
     expect(body<Scene>(server.handle('GET', '/scene')).settings.companyCreation).toBe(true);
     server.handle('PATCH', '/settings', { companyCreation: false });
-    expect(code(server.handle('POST', '/companies', { name: 'Aurora Valves', start: 'one_cell' }), 409)).toBe('company_creation_disabled');
+    expect(code(server.handle('POST', '/companies', { name: 'Second line', start: 'one_cell' }), 409)).toBe('company_creation_disabled');
     server.handle('PATCH', '/settings', { companyCreation: true });
-    body(server.handle('POST', '/companies', { name: 'Aurora Valves', start: 'one_cell' }), 201);
+    body(server.handle('POST', '/companies', { name: 'Second line', start: 'one_cell' }), 201);
   });
 });
 

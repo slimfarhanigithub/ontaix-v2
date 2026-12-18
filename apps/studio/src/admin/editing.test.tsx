@@ -7,10 +7,9 @@ import { addCompany, addNode, domainOf } from '../canvas/state';
 import type { Company, Node } from '../canvas/types';
 import { Dialog } from '../shell/Dialog';
 import { store } from '../store/store';
-import { bulkWhat, deleteDomainDialog, editDomainDialog, newDomainDialog, removeCompanyDialog } from './actions';
+import { bulkWhat, deleteDomainDialog, editDomainDialog, newDomainDialog } from './actions';
 import { impactText } from './conceptDeletion';
-import { openAddCompany } from '../shell/AddCompany';
-import { Companies, DomainProducts, Entities, NewDomainProduct } from './pages/ModelPages';
+import { DomainProducts, Entities, NewDomainProduct } from './pages/ModelPages';
 
 const flush = () => act(() => new Promise((r) => setTimeout(r, 0)));
 
@@ -50,13 +49,13 @@ function model(): { a: Company; b: Company; plant: Node; line: Node; valve: Node
   store.ui.domains = templates();
   store.ui.settings = { ...settings };
   store.ui.appearance = { colors: {}, accent: '#3fb8a9', source: '#d6bd8a', defaults: { colors: {}, accent: '#3fb8a9', source: '#d6bd8a' } };
-  const a = addCompany(s, 'Northwind Industries', '');
+  const a = addCompany(s, 'First line', '');
   a.sid = 'co-1';
   const production = domainOf(s, 'production', a);
   if (production) production.sid = 'dp-1';
   const plant = addNode(s, { label: 'Plant', kind: 'concept', company: a, domain: production, parent: a.root ?? undefined, sid: 'c-plant' });
   const line = addNode(s, { label: 'Line', kind: 'concept', company: a, domain: production, parent: plant, sid: 'c-line' });
-  const b = addCompany(s, 'Aurora Valves', 'valves');
+  const b = addCompany(s, 'Second line', 'valves');
   b.sid = 'co-2';
   const bProduction = domainOf(s, 'production', b);
   if (bProduction) bProduction.sid = 'dp-2';
@@ -96,50 +95,6 @@ describe('deletion impact text', () => {
     expect(bulkWhat(3, 1)).toBe('3 concepts and 1 domain product');
     expect(bulkWhat(1, 0)).toBe('1 concept');
     expect(bulkWhat(0, 2)).toBe('2 domain products');
-  });
-});
-
-describe('company removal', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    store.ui.dialogs = [];
-    store.ui.toasts = [];
-  });
-
-  it('reads the impact of the whole company, confirms with it, then proposes the removal; the home company has no Remove', async () => {
-    const { b } = model();
-    const read = vi.spyOn(api, 'deletionImpact').mockResolvedValue(impact({ names: ['Valve', '<img src=x onerror=alert(1)>'] }));
-    const remove = vi.spyOn(api, 'proposeRemoveCompany').mockResolvedValue(change('remove_company'));
-    const dialog = render(<Dialog />);
-    const page = render(<Companies />);
-    const buttons = page.container.querySelectorAll('[data-act="removeCompany"]');
-    expect(buttons).toHaveLength(1);
-    expect(page.container.querySelector('[data-act="addCompany"]')).not.toBeNull();
-    act(() => (buttons[0] as HTMLButtonElement).click());
-    await flush();
-    expect(read).toHaveBeenCalledWith({ companyId: 'co-2', wholeCompany: true });
-    const dlg = dialog.container.querySelector('.dlg');
-    expect(dlg?.querySelector('.dh b')?.textContent).toBe('Remove Aurora Valves?');
-    expect(dlg?.querySelector('.db')?.textContent).toBe(
-      'Its 3 concepts (Valve, <img src=x onerror=alert(1)> and 3 more), 2 descendants, 5 relations (1 across companies), 1 source, 2 bindings and 4 attributes go with it. 2 open proposals are rejected with them. This proposes a change for approval.',
-    );
-    expect(dlg?.querySelector('img')).toBeNull();
-    const yes = dlg?.querySelector('.df .btn.danger') as HTMLButtonElement;
-    expect(yes.textContent).toBe('Propose removal');
-    act(() => yes.click());
-    await flush();
-    expect(remove).toHaveBeenCalledWith('co-2');
-    expect(store.ui.toasts.map((t) => t.text)).toEqual(['removal of Aurora Valves · approve it on the canvas']);
-    expect(b.sid).toBe('co-2');
-  });
-
-  it('a refused impact read shows the toast and opens nothing', async () => {
-    const { b } = model();
-    const { ApiError } = await import('../api/types');
-    vi.spyOn(api, 'deletionImpact').mockRejectedValue(new ApiError(403, { title: 'Forbidden', status: 403, code: 'forbidden', detail: 'not yours' }));
-    await removeCompanyDialog(b);
-    expect(store.ui.dialogs).toHaveLength(0);
-    expect(store.ui.toasts.map((t) => [t.strong, t.text])).toEqual([['Refused', 'not yours']]);
   });
 });
 
@@ -197,7 +152,7 @@ describe('domains', () => {
     await act(() => deleteDomainDialog(a.domains[0]));
     expect(read).toHaveBeenCalledWith({ companyId: 'co-1', domainProductIds: ['dp-1'] });
     const dlg = dialog.container.querySelector('.dlg');
-    expect(dlg?.querySelector('.dh b')?.textContent).toBe('Delete Production of Northwind Industries?');
+    expect(dlg?.querySelector('.dh b')?.textContent).toBe('Delete Production of First line?');
     expect(dlg?.querySelector('.db')?.textContent).toBe(
       'Its 2 concepts (Plant, Line), 0 descendants, 5 relations (1 across companies), 2 bindings and 4 attributes go with it. This proposes a change for approval.',
     );
@@ -218,7 +173,7 @@ describe('domains', () => {
     expect((page.container.querySelector('input.search') as HTMLInputElement).placeholder).toBe('Find a domain product');
     expect(page.container.querySelector('.lst-foot .pg')).not.toBeNull();
     const rows = Array.from(page.container.querySelectorAll('tbody tr'));
-    expect(rows.map((r) => r.querySelectorAll('td')[2].textContent)).toEqual(['Northwind Industries', 'Aurora Valves']);
+    expect(rows.map((r) => r.querySelectorAll('td')[2].textContent)).toEqual(['First line', 'Second line']);
     for (const r of rows) expect((r.querySelector('input[type="checkbox"]') as HTMLInputElement).disabled).toBe(false);
     fireEvent.click(rows[0].querySelector('td.act button.more') as HTMLButtonElement);
     expect(Array.from(document.querySelectorAll('.dr-menu [role^="menuitem"]')).map((b) => b.textContent)).toEqual(['Rename…', 'Change colour…', 'Delete…']);
@@ -296,8 +251,9 @@ describe('Concepts on the canvas', () => {
     history.pushState(null, '', '/');
   });
 
-  it('Open shows the concept on the canvas: its drawer opens and the address goes back to the canvas', () => {
+  it('Open shows the concept on the Model of its ontology: its details open and the address goes to the Model', async () => {
     const { plant } = model();
+    vi.spyOn(api, 'getOntology').mockResolvedValue({ item: { id: 'co-1', workspaceId: 'ws-1' } } as Awaited<ReturnType<typeof api.getOntology>>);
     history.pushState(null, '', '/catalog/concepts');
     const goTo = vi.spyOn(store, 'goTo').mockImplementation(() => undefined);
     const page = render(<Entities />);
@@ -305,39 +261,14 @@ describe('Concepts on the canvas', () => {
     fireEvent.click(row.querySelector('td.act button.more') as HTMLButtonElement);
     act(() => (document.querySelector('.dr-menu button[data-fn="open"]') as HTMLButtonElement).click());
     expect(goTo).toHaveBeenCalledWith(plant);
-    expect(location.pathname).toBe('/');
+    await flush();
+    expect(location.pathname).toBe('/workspaces/ws-1/items/co-1/model');
   });
 });
 
-describe('company creation', () => {
+describe('new domain product', () => {
   afterEach(() => {
     vi.restoreAllMocks();
-  });
-
-  // The setting row of company creation is not carried (D-105); the organization's setting still hides Add a company.
-  it('Add a company leaves the Companies page while the organization turns company creation off', () => {
-    model();
-    const on = render(<Companies />);
-    expect((on.container.querySelector('[data-act="addCompany"]')?.parentElement as HTMLElement).style.display).toBe('');
-    on.unmount();
-    store.ui.settings = { ...settings, companyCreation: false };
-    const off = render(<Companies />);
-    expect((off.container.querySelector('[data-act="addCompany"]')?.parentElement as HTMLElement).style.display).toBe('none');
-  });
-
-  it('Add a company offers no starter vocabulary: the company starts from one cell', async () => {
-    model();
-    const create = vi.spyOn(api, 'createCompany').mockResolvedValue({ company: { id: 'co-3' } } as Awaited<ReturnType<typeof api.createCompany>>);
-    const dialog = render(<Dialog />);
-    act(() => openAddCompany());
-    const dlg = dialog.container.querySelector('.dlg') as HTMLElement;
-    expect(dlg.querySelector('input[type="radio"]')).toBeNull();
-    expect(dlg.textContent).not.toMatch(/starter/i);
-    fireEvent.change(dlg.querySelector('#acName') as HTMLInputElement, { target: { value: 'Contoso' } });
-    act(() => (dlg.querySelector('.df .btn.primary') as HTMLButtonElement).click());
-    await flush();
-    expect(create).toHaveBeenCalledWith({ name: 'Contoso', sub: '', start: 'one_cell' });
-    store.ui.dialogs = [];
   });
 
   it('newDomainDialog focuses the name when it is empty and sends nothing', async () => {

@@ -4,7 +4,7 @@ import { arrangeAll, arrangeCell, arrangeDomain, arrangeLineage, stageOrigin } f
 import { DOMAIN_R } from './constants';
 import { sceneMetrics } from './sceneMetrics';
 import { addCompany, addLink, addNode, addSource, createScene, domainOf, find, type SceneState } from './state';
-import { fixtureModel, northwindModel, settleTweens, syntheticModel } from './testModels';
+import { fixtureModel, firstLineModel, settleTweens, syntheticModel } from './testModels';
 import type { Node } from './types';
 import type { View } from './view';
 
@@ -40,9 +40,9 @@ describe('arrange', () => {
     });
   });
 
-  it('lays Northwind out with one clear region per domain product, nothing covered, at most two crossings', () => {
+  it('lays First line out with one clear region per domain product, nothing covered, at most two crossings', () => {
     const s = createScene();
-    const c = northwindModel(s);
+    const c = firstLineModel(s);
     arrangeAll(s);
     expect(c.root!.tween).toBeNull();
     expect([c.root!.x, c.root!.y]).toEqual([c.x, c.y]);
@@ -63,7 +63,7 @@ describe('arrange', () => {
 
   it('keeps the camera at a zoom that draws labels when the fit would be smaller', () => {
     const s = createScene();
-    northwindModel(s);
+    firstLineModel(s);
     arrangeAll(s, undefined, view);
     expect(s.userZoomed).toBe(true);
     expect(s.cam.ts).toBeCloseTo(0.55, 9);
@@ -71,7 +71,7 @@ describe('arrange', () => {
 
   it('lays the fixture model out with no overlap and keeps the two companies apart', () => {
     const s = createScene();
-    const { northwind, aurora } = fixtureModel(s);
+    const { firstLine, secondLine } = fixtureModel(s);
     arrangeAll(s);
     settleTweens(s);
     const m = sceneMetrics(s);
@@ -84,8 +84,8 @@ describe('arrange', () => {
       headerOverlaps: 0,
     });
     expect(m.crossings).toBeLessThanOrEqual(20);
-    const right = Math.max(...s.nodes.filter((n) => n.company === northwind).map((n) => n.x));
-    const left = Math.min(...s.nodes.filter((n) => n.company === aurora).map((n) => n.x));
+    const right = Math.max(...s.nodes.filter((n) => n.company === firstLine).map((n) => n.x));
+    const left = Math.min(...s.nodes.filter((n) => n.company === secondLine).map((n) => n.x));
     expect(left - right).toBeGreaterThan(400);
   });
 
@@ -103,7 +103,7 @@ describe('arrange', () => {
 
   it('puts a source beside the first concept bound to it and anchors it there', () => {
     const s = createScene();
-    const c = northwindModel(s);
+    const c = firstLineModel(s);
     const plant = find(s, 'Plant', c)!;
     const src = addSource(s, c, 'SAP S/4HANA', 'ERP');
     addLink(s, src, plant, 'bind', 300, 'bound to');
@@ -119,7 +119,7 @@ describe('arrange', () => {
 
   it('hangs a cell without a living parent from its company root', () => {
     const s = createScene();
-    const c = addCompany(s, 'Northwind Industries', '');
+    const c = addCompany(s, 'First line', '');
     const loose = addNode(s, { label: 'Loose', domain: domainOf(s, 'sales', c), company: c, x: 900, y: 900 });
     arrangeAll(s);
     settleTweens(s);
@@ -129,7 +129,7 @@ describe('arrange', () => {
 
   it('stages a lineage left to right in a clear area, with nothing crossing or covered', () => {
     const s = createScene();
-    const c = northwindModel(s);
+    const c = firstLineModel(s);
     const product = find(s, 'Product', c)!;
     const moved = staged(s, (sc) => arrangeLineage(sc, view, product));
     const restRight = Math.max(...s.nodes.filter((n) => !moved.has(n)).map((n) => n.x));
@@ -148,7 +148,7 @@ describe('arrange', () => {
 
   it('stages a cell with what points to it on the left and what it points to on the right', () => {
     const s = createScene();
-    const c = northwindModel(s);
+    const c = firstLineModel(s);
     const order = find(s, 'Sales order', c)!;
     const moved = staged(s, (sc) => arrangeCell(sc, view, order));
     expect(find(s, 'Quotation', c)!.x).toBeLessThan(order.x);
@@ -158,7 +158,7 @@ describe('arrange', () => {
 
   it('stages a domain and the cells it relates to with nothing crossing', () => {
     const s = createScene();
-    const c = northwindModel(s);
+    const c = firstLineModel(s);
     const production = domainOf(s, 'production', c)!;
     const moved = staged(s, (sc) => arrangeDomain(sc, view, production));
     expect(s.domainFocus).toBe(production);
@@ -174,7 +174,7 @@ describe('arrange', () => {
 
   it('stages the highlighted set to the right of everything else', () => {
     const s = createScene();
-    const c = addCompany(s, 'Northwind Industries', '');
+    const c = addCompany(s, 'First line', '');
     const production = domainOf(s, 'production', c);
     const kept = addNode(s, { label: 'Plant', domain: production, company: c, x: 300, y: 10 });
     addNode(s, { label: 'Far', domain: production, company: c, x: 900, y: -50 });

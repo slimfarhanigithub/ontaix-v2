@@ -1,16 +1,15 @@
 /**
  * The tool row above the teach bar. Markup from reference/ontaix-studio-reference.html lines
  * 194-201 without the Finalise all, Skip animation and Coverage buttons (Skip animation is a
- * setting on the admin portal's Appearance page; no cell has data behind it to cover); behaviours
- * from lines 548-565 (arrange), 616 (add a company) and 904-906 (import, drag and drop). The file is read the way its detection says;
- * `#imAs` reads it another way. Add company is hidden while the `companyCreation` setting is off,
- * as well as while `multiCompany` is off. `extra` is placed at the end of the row.
+ * setting on the admin portal's Appearance page; no cell has data behind it to cover) and without
+ * Add company (an ontology is created in Workspaces); behaviours from lines 548-565 (arrange) and
+ * 904-906 (import, drag and drop). The file is read the way its detection says; `#imAs` reads it
+ * another way. `extra` is placed at the end of the row.
  */
 import { useEffect, useRef, type ReactNode } from 'react';
 
 import { useT } from '../i18n/i18n';
 import { importFile } from '../teach/importFile';
-import { openAddCompany } from './AddCompany';
 import { useDelayed } from './busy';
 import { IMPORT_ACCEPT, ImportAsPill } from './ImportAs';
 import { useStore } from './dom';
@@ -39,18 +38,6 @@ export function Tools({ extra }: { extra?: ReactNode }) {
 
   return (
     <div className="tools" id="tools">
-      <button
-        type="button"
-        id="addCo"
-        title={t('shell.tools.addCompanyTitle')}
-        style={{ display: settings && (!settings.multiCompany || settings.companyCreation === false) ? 'none' : undefined }}
-        onClick={openAddCompany}
-      >
-        <svg viewBox="0 0 16 16">
-          <path d="M8 3v10M3 8h10" />
-        </svg>
-        {t('shell.tools.company')}
-      </button>
       <button
         type="button"
         id="importBtn"

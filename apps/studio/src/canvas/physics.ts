@@ -137,22 +137,12 @@ export function step(s: SceneState, v: View, dt: number): void {
   if (s.overlay) {
     // A scene overlay moves the camera itself (`SceneOverlay.step`).
   } else if (!s.userZoomed && nodes.length > 1 && !s.dragging && !s.panning) {
-    let x0 = 1e9,
-      y0 = 1e9,
-      x1 = -1e9,
-      y1 = -1e9;
-    for (const n of nodes) {
-      if (n.dying || !shown(n)) continue;
-      x0 = Math.min(x0, n.x);
-      y0 = Math.min(y0, n.y);
-      x1 = Math.max(x1, n.x);
-      y1 = Math.max(y1, n.y);
+    const fit = fitTarget(nodes, v.W - panelW(v) - 60, v.H - 250);
+    if (fit) {
+      cam.ts = fit.ts;
+      cam.tx = fit.tx;
+      cam.ty = fit.ty;
     }
-    const bw = x1 - x0 + 2 * (175 + 80),
-      bh = y1 - y0 + 2 * (175 + 70);
-    cam.ts = clamp(Math.min((v.W - panelW(v) - 60) / bw, (v.H - 250) / bh), 0.32, 1);
-    cam.tx = (x0 + x1) / 2;
-    cam.ty = (y0 + y1) / 2 + 20;
   } else if (t - s.lastInteract > 6 && cam.ts === 1 && !s.running && !nodes.some((n) => n.pinned)) {
     cam.tx = Math.sin(t * 0.11) * 30 * MOTION;
     cam.ty = Math.cos(t * 0.09) * 22 * MOTION;
@@ -160,6 +150,34 @@ export function step(s: SceneState, v: View, dt: number): void {
   cam.s += (cam.ts - cam.s) * Math.min(1, dt * 2.4);
   cam.x += (cam.tx - cam.x) * Math.min(1, dt * 2.4);
   cam.y += (cam.ty - cam.y) * Math.min(1, dt * 2.4);
+}
+
+/**
+ * The smallest zoom Fit takes: low enough to frame several ontologies side by side, each with its
+ * hull, at the narrowest canvas of the contract.
+ */
+export const FIT_MIN = 0.1;
+
+/**
+ * The camera that frames every cell drawn, with the room of a hull around them, in a canvas of
+ * `width` by `height`; null when no cell is drawn.
+ */
+export function fitTarget(nodes: Node[], width: number, height: number): { ts: number; tx: number; ty: number } | null {
+  let x0 = 1e9,
+    y0 = 1e9,
+    x1 = -1e9,
+    y1 = -1e9;
+  for (const n of nodes) {
+    if (n.dying || !shown(n)) continue;
+    x0 = Math.min(x0, n.x);
+    y0 = Math.min(y0, n.y);
+    x1 = Math.max(x1, n.x);
+    y1 = Math.max(y1, n.y);
+  }
+  if (x1 < x0) return null;
+  const bw = x1 - x0 + 2 * (175 + 80),
+    bh = y1 - y0 + 2 * (175 + 70);
+  return { ts: clamp(Math.min(width / bw, height / bh), FIT_MIN, 1), tx: (x0 + x1) / 2, ty: (y0 + y1) / 2 + 20 };
 }
 
 /** Grid keys are packed into one number; the offset keeps a cell index positive. */

@@ -8,7 +8,7 @@ import { t } from '../i18n/i18n';
 import { store } from '../store/store';
 import { directory } from './adminData';
 import { AuditLog, auditCsv, auditState, CostPage } from './pages/GovernancePages';
-import { Companies, DomainProducts, Entities, Relationships } from './pages/ModelPages';
+import { DomainProducts, Entities, Relationships } from './pages/ModelPages';
 import { OrganizationSettings, Overview, PolicySettings } from './pages/PortalPages';
 
 const PAYLOAD = '<img src=x onerror=alert(1)>';
@@ -88,7 +88,6 @@ describe('admin pages render user text as text', () => {
   it.each([
     ['Entities', Entities],
     ['Relationships', Relationships],
-    ['Companies', Companies],
     ['Domain products', DomainProducts],
     ['Audit log', AuditLog],
   ])('%s', async (_, Page) => {
@@ -112,10 +111,10 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     const { container } = render(<Overview />, { wrapper: MemoryRouter });
     const kpis = [...container.querySelectorAll('.kpis a')].map((d) => [`${d.querySelector('b')?.textContent} ${d.querySelector('span')?.textContent}`, d.getAttribute('href')]);
     expect(kpis).toEqual([
-      ['2 Ontologies', '/'],
+      ['2 Ontologies', '/workspaces'],
       ['2 Concepts', '/catalog/concepts'],
       ['1 Relationships', '/catalog/relationships'],
-      ['0 Proposals waiting', '/'],
+      ['0 Proposals waiting', '/workspaces'],
     ]);
     expect(container.textContent).not.toMatch(/bound|data source|agent/i);
   });
@@ -131,9 +130,6 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     };
     expect(keys(OrganizationSettings)).toEqual(['liveTeaching', 'voice', 'importDocs', 'notifyOwners', 'animations']);
     expect(keys(PolicySettings)).toEqual(['twoApprovers']);
-    // The settings of companies are not carried (D-105): the Companies page holds none.
-    const companies = render(<Companies />);
-    expect(companies.container.querySelector('[data-set]')).toBeNull();
   });
 
   it('a settings form changes nothing until Save changes, which sends what changed in one call; Discard puts the saved values back', async () => {
@@ -202,8 +198,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     const first = [...container.querySelectorAll('tbody tr')][0];
     expect([...first.querySelectorAll('td')].map((td) => td.textContent)).toEqual([expect.stringMatching(/^25 Nov 2026, \d{2}:\d{2}$/), 'Ana Ruiz', '—', 'concept Approved', 'Approved Customer']);
     expect(first.querySelector('[role="status"]')?.textContent).toBe('Approved');
-    // A person with no name reads as their identifier, never as a role.
-    expect([...container.querySelectorAll('tbody tr')][2].querySelectorAll('td')[1].textContent).toBe('u-77');
+    // A person with no name reads as Account and their identifier, never as a role (decision 87).
+    expect([...container.querySelectorAll('tbody tr')][2].querySelectorAll('td')[1].textContent).toBe('Account u-77');
     expect((container.querySelector('input.search') as HTMLInputElement).placeholder).toBe('Find an entry');
     expect([...container.querySelectorAll('.filters button')].map((b) => b.textContent)).toEqual(['All', 'Approvals', 'Access', 'Settings']);
     fireEvent.click(container.querySelector('.filters button[data-f="settings"]') as HTMLButtonElement);
@@ -227,6 +223,20 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     ]);
     expect(container.querySelector('tbody [role="status"]')).toBeNull();
     expect(container.querySelector('tbody')?.textContent).not.toMatch(/twoApprovers|voice /);
+  });
+
+  // proves: L-065, decision 87
+  it('Audit log names a system actor System and an erased one Account with the first eight characters of its id, inventing no name', () => {
+    hostileModel();
+    directory.audit = [
+      { id: 3, at: '2026-11-25T15:24:00Z', actor: { kind: 'system', id: null, name: null }, kind: 'expire', what: 'session expired', ok: true, origin: null, companyIds: [] },
+      { id: 2, at: '2026-11-25T15:20:00Z', actor: { kind: 'user', id: '9f3c2a71-5d1e-4b8a-9c0f-2e6d7a1b3c4d', name: null }, kind: 'approve', what: 'Pump approved', ok: true, origin: null, companyIds: [] },
+      { id: 1, at: '2026-11-25T15:10:00Z', actor: { kind: 'user', id: '1b2c3d4e-0000-4000-8000-000000000001', name: 'Ana Ruiz' }, kind: 'approve', what: 'Valve approved', ok: true, origin: null, companyIds: [] },
+    ];
+    directory.auditTotal = 3;
+    const { container } = render(<AuditLog />);
+    const actors = [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelectorAll('td')[1]?.textContent);
+    expect(actors).toEqual(['System', 'Account 9f3c2a71', 'Ana Ruiz']);
   });
 
   // proves: US-001/C9

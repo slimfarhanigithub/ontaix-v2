@@ -3,19 +3,12 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { api } from '../api/client';
 import type { Proposal } from '../api/types';
 import { store } from '../store/store';
-import { AdminOverlay } from './AdminOverlay';
 import { BUSY_DELAY_MS } from './busy';
 import { Dialog } from './Dialog';
 import { Panel } from './Panel';
 import { useKeyboard } from './useKeyboard';
 import type { Area } from '../api/types';
 import { meStore, type MeState } from '../frame/meStore';
-
-// The portal's pages load the audit log; one button each stands in for them here.
-vi.mock('../admin/AdminPortal', () => ({
-  AdminNav: () => <button data-page="overview">Overview</button>,
-  AdminMain: () => <button>Add</button>,
-}));
 
 /** A promise with its resolve in hand. */
 function deferred<T = void>() {
@@ -123,30 +116,6 @@ describe('dialogs', () => {
     fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
     expect(dlg()).toBeNull();
     wait.resolve();
-  });
-});
-
-describe('the admin portal', () => {
-  it('is named by its heading, keeps Tab inside its window and gives focus back when it closes', () => {
-    const from = opener();
-    const { container } = render(<AdminOverlay />);
-    const admin = container.querySelector('#admin') as HTMLElement;
-    expect(document.getElementById(admin.getAttribute('aria-labelledby') as string)?.textContent).toBe('Ontaix admin portal');
-    act(() => {
-      store.ui.adminOpen = true;
-      store.bump();
-    });
-    const win = admin.querySelector('.win') as HTMLElement;
-    const tabKey = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
-    from.dispatchEvent(tabKey);
-    expect(tabKey.defaultPrevented).toBe(true);
-    expect(win.contains(document.activeElement)).toBe(true);
-    act(() => {
-      store.ui.adminOpen = false;
-      store.bump();
-    });
-    expect(document.activeElement).toBe(from);
-    from.remove();
   });
 });
 

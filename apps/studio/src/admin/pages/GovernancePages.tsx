@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 
 import { api } from '../../api/client';
-import type { AuditEntry, CostSummary, LlmPurpose } from '../../api/types';
+import type { Actor, AuditEntry, CostSummary, LlmPurpose } from '../../api/types';
 import { formatAmount, formatDateTime, formatNumber, formatPeriod, t, type MessageKey } from '../../i18n/i18n';
 import { useStore } from '../../shell/dom';
 import { Page } from '../../ui/Page';
@@ -89,12 +89,23 @@ export function auditCsv(rows: AuditRow[]): string {
   );
 }
 
+/**
+ * Who acted, as the API resolves it when the log is read: a person by name; what the system did
+ * as System; an account whose name is gone (erased) by the first eight characters of its
+ * identifier, never a name made up; null when the entry names nobody.
+ */
+export function actorName(actor: Actor): string | null {
+  if (actor.name) return actor.name;
+  if (actor.kind === 'system') return t('operator.audit.person.system');
+  if (actor.id) return t('operator.audit.account.unresolved', { id: actor.id.slice(0, 8) });
+  return null;
+}
+
 export function AuditLog() {
   useStore();
   const none = t('common.none');
   const rows: AuditRow[] = directory.audit.map((e) => {
-    // A person by name; with no name, by identifier, never by a role.
-    const name = e.actor.name || e.actor.id || none;
+    const name = actorName(e.actor) ?? none;
     const setting = e.kind === 'setting';
     return {
       id: e.id,

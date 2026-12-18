@@ -1,14 +1,16 @@
 /**
  * What the command menu offers in wave 0: the pages of the areas the person opens, matched in the
- * browser, and the actions of the page the person is on, each with its shortcut. On the canvas,
- * the actions of the model: Import, Export ontology, Arrange and Full screen.
+ * browser, and the actions of the page the person is on, each with its shortcut. On the Model of
+ * an ontology: Import, Export ontology, Arrange and Full screen.
  */
 import { openExport } from '../admin/ExportDialog';
 import type { Area } from '../api/types';
-import { CANVAS_PATH } from '../areas/navigation';
+import { navigateTo } from '../areas/navigation';
 import { AREA_ROUTES, RAIL, type AreaId } from '../areas/routes';
 import { t, type MessageKey } from '../i18n/i18n';
 import { store } from '../store/store';
+import { toggleFullScreen } from '../workspaces/fullScreen';
+import { itemPath, placeOf, WORKSPACES_PATH } from '../workspaces/paths';
 
 export interface PageCommand {
   kind: 'page';
@@ -36,8 +38,8 @@ export function pageCommands(areas: Area[]): PageCommand[] {
   const out: PageCommand[] = [];
   for (const area of RAIL) {
     if (!open.has(area.id)) continue;
-    if (area.id === 'workspaces') out.push({ kind: 'page', id: 'workspaces', name: t(area.name), where: t(area.name), path: CANVAS_PATH });
-    for (const r of AREA_ROUTES.filter((x) => x.area === area.id))
+    if (area.id === 'workspaces') out.push({ kind: 'page', id: 'workspaces', name: t(area.name), where: t(area.name), path: WORKSPACES_PATH });
+    for (const r of AREA_ROUTES.filter((x) => x.area === area.id && x.entry !== false))
       out.push({ kind: 'page', id: r.path, name: t(r.title), where: t(area.name), path: r.path });
   }
   return out;
@@ -47,14 +49,12 @@ const action = (id: string, name: MessageKey, shortcut: string | null, run: () =
 
 /** The actions of the page at `path`. */
 export function actionCommands(path: string): ActionCommand[] {
-  if (path !== CANVAS_PATH) return [];
+  const { workspaceId, itemId, section } = placeOf(path);
+  if (!workspaceId || !itemId || section !== 'model') return [];
   return [
-    action('import', 'command.action.import', 'I', () => (document.getElementById('importFile') as HTMLInputElement | null)?.click()),
+    action('import', 'command.action.import', 'I', () => navigateTo(itemPath(workspaceId, itemId, 'import'))),
     action('export', 'command.action.export', null, () => openExport()),
     action('arrange', 'command.action.arrange', 'A', () => store.arrange()),
-    action('full-screen', 'command.action.fullScreen', 'F', () => {
-      if (document.fullscreenElement) void document.exitFullscreen();
-      else void document.documentElement.requestFullscreen?.();
-    }),
+    action('full-screen', 'command.action.fullScreen', 'F', () => toggleFullScreen()),
   ];
 }

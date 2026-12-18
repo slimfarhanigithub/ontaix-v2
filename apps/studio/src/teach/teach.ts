@@ -346,13 +346,17 @@ async function parse(request: TeachRequest): Promise<TeachResult | null> {
  * its batch, if any, is accepted. `early` holds the drafts the parse streamed before its result.
  */
 async function propose(result: TeachResult, early: EarlyDrafts = new EarlyDrafts()): Promise<boolean> {
+  noteLanguageModel(result.llmOutcome);
   // All drafts of one parse leave as one all-or-nothing batch.
   let accepted: boolean;
+  const before = store.ui.caption.seq;
   try {
     accepted = result.drafts.length ? await submitBatch(early.seeded(result.drafts), result.parseId ?? null) : true;
   } finally {
     early.settle();
   }
+  // A refused draft was answered in the bar's caption while the batch was sent: that line stays.
+  if (store.ui.history.at(-1)?.refused && store.ui.caption.seq !== before) return accepted;
   if (result.outcome === 'understood') {
     const n = result.statements?.length ?? result.drafts.length;
     store.caption(t('teach.caption.understood', { n }), result.caption);
@@ -364,6 +368,15 @@ async function propose(result: TeachResult, early: EarlyDrafts = new EarlyDrafts
   }
   store.caption(t('teach.caption.notUnderstood'), notUnderstoodText(result));
   return false;
+}
+
+/** Whether the language model answered the last parse: down after a timeout or a provider
+ * failure, up again once it answers; a parse that did not need it says nothing either way. */
+function noteLanguageModel(outcome: TeachResult['llmOutcome']): void {
+  const down = outcome === 'timeout' || outcome === 'provider_error' ? true : outcome === 'used' ? false : store.ui.languageModelDown;
+  if (down === store.ui.languageModelDown) return;
+  store.ui.languageModelDown = down;
+  store.bump();
 }
 
 /** The caption text of a sentence not understood: why the model did not answer a typed or
@@ -388,6 +401,8 @@ async function submitBatch(drafts: ProposalDraft[], parseId: string | null): Pro
     await api.createProposalBatch(drafts, parseId);
     return true;
   } catch (err) {
+    const drafted = draftRefusal(err);
+    if (drafted !== null) return drafted;
     if (err instanceof ApiError && err.status === 409 && DUPLICATE_CODES.has(err.problem.code)) {
       const plan = withoutKnown(drafts);
       if (!plan.fresh.length || !plan.known.length) {
@@ -397,8 +412,7 @@ async function submitBatch(drafts: ProposalDraft[], parseId: string | null): Pro
       try {
         await api.createProposalBatch(plan.fresh, parseId);
       } catch (e) {
-        store.refused(e);
-        return false;
+        return refusedAgain(e);
       }
       store.toast2(t('teach.caption.alreadyThere'), leftOutText(plan));
       return true;
@@ -409,14 +423,40 @@ async function submitBatch(drafts: ProposalDraft[], parseId: string | null): Pro
       return false;
     }
     await new Promise((r) => setTimeout(r, wait * 1000));
-    return api.createProposalBatch(drafts).then(
-      () => true,
-      (e) => {
-        store.refused(e);
-        return false;
-      },
-    );
+    return api.createProposalBatch(drafts).then(() => true, refusedAgain);
   }
+}
+
+/** The bar's line for a draft whose record the API refuses; the sentence stays to be sent again. */
+const DRAFT_REFUSALS: Record<string, MessageKey> = {
+  draft_ref_expired: 'editor.bar.draftExpired',
+  draft_ref_invalid: 'editor.bar.draftInvalid',
+  draft_sentence_mismatch: 'editor.bar.draftChanged',
+};
+
+/**
+ * A batch refused for the record of one of its drafts, answered in the bar's caption: false keeps
+ * the sentence in the field, to be parsed again into new drafts; a draft already proposed is true,
+ * the field cleared, with Open to Changes, where its proposal waits. Null for any other error.
+ */
+function draftRefusal(err: unknown): boolean | null {
+  if (!(err instanceof ApiError)) return null;
+  if (err.status === 409 && err.problem.code === 'draft_ref_used') {
+    store.captionRefused(t('editor.bar.draftUsed'), 'openChanges');
+    return true;
+  }
+  const line = err.status === 422 ? DRAFT_REFUSALS[err.problem.code] : undefined;
+  if (!line) return null;
+  store.captionRefused(t(line));
+  return false;
+}
+
+/** A batch sent again and refused: a refused draft record is answered in the bar, anything else as a refusal. */
+function refusedAgain(err: unknown): boolean {
+  const drafted = draftRefusal(err);
+  if (drafted !== null) return drafted;
+  store.refused(err);
+  return false;
 }
 
 /** A refused batch split for its one resubmission. */

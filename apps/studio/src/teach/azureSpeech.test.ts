@@ -126,7 +126,7 @@ describe('the phrase list', () => {
   function scene() {
     const s = createScene();
     const company = { name: 'Insight', key: 'insight' } as Company;
-    const other = { name: 'Aurora', key: 'aurora' } as Company;
+    const other = { name: 'Second line', key: 'secondLine' } as Company;
     const sales = { key: 'sales' } as Domain;
     let order = 0;
     const node = (label: string, extra: Partial<Node> = {}): Node => {

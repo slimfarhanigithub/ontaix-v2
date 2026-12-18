@@ -15,6 +15,3 @@ export function registerNavigate(fn: Navigate): void {
 export function navigateTo(to: string): void {
   navigateImpl(to);
 }
-
-/** The address of the v1 Studio, which holds the canvas until the model page replaces it. */
-export const CANVAS_PATH = '/';

@@ -22,9 +22,9 @@ export interface View {
   TH: CanvasTheme;
   /** The world rectangle the whole canvas shows under the last world transform. */
   world: WorldRect;
-  /** True while the changes panel is hidden (`body.panel-off`). */
+  /** True while no changes panel lies over the right of the canvas. */
   panelOff: () => boolean;
-  /** Viewport size in CSS pixels. */
+  /** Size of the drawing surface in CSS pixels. */
   viewport: () => [number, number];
 }
 
@@ -43,8 +43,8 @@ export function createView(canvas: HTMLCanvasElement): View {
     DPR: 1,
     TH: canvasTheme(),
     world: [0, 0, 0, 0],
-    panelOff: () => document.body.classList.contains('panel-off'),
-    viewport: () => [innerWidth, innerHeight],
+    panelOff: () => !canvas.closest('.studio-root') || document.body.classList.contains('panel-off'),
+    viewport: () => [canvas.clientWidth || innerWidth, canvas.clientHeight || innerHeight],
   };
   resize(v);
   return v;

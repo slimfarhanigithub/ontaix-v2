@@ -2,7 +2,7 @@ import { cellInView, drawCell } from './cells';
 import { drawLinks } from './links';
 import { createRenderer, type RendererHooks } from './renderer';
 import { addLink, addNode, createScene, type SceneState } from './state';
-import { northwindModel, settleTweens } from './testModels';
+import { firstLineModel, settleTweens } from './testModels';
 import type { View } from './view';
 
 /** A 2D context that counts its calls; jsdom draws nothing. */
@@ -45,7 +45,7 @@ function frameAt(x: number, zoom: number): { s: SceneState; calls: Map<string, n
   vi.stubGlobal('requestAnimationFrame', () => 0);
   vi.stubGlobal('cancelAnimationFrame', () => {});
   const s = createScene();
-  northwindModel(s);
+  firstLineModel(s);
   settleTweens(s);
   s.userZoomed = true;
   s.cam.x = s.cam.tx = x;

@@ -10,6 +10,7 @@ import type {
   Scene,
 } from '../types';
 import { createMockServer } from './server';
+import { withDomains } from './withDomains';
 
 const body = <T>(res: { status: number; body: unknown }, status = 200): T => {
   expect(res.status).toBe(status);
@@ -21,7 +22,7 @@ function setup() {
   const bus = createEventBus();
   const events: Envelope[] = [];
   bus.subscribe((e) => events.push(e));
-  const server = createMockServer(bus);
+  const server = withDomains(createMockServer(bus));
   const scene = body<Scene>(server.handle('GET', '/scene'));
   const co = scene.companies[0];
   return { server, events, co };
@@ -57,8 +58,8 @@ describe('mock API: concept expansion', () => {
     const [planning] = body<Proposal[]>(server.handle('POST', `/expansions/${first.expansionId}/proposals`, { indexes: [0] }), 202);
     const again = body<ExpansionResult>(server.handle('POST', `/concepts/${co.rootId}/expand`, {}));
     expect(again.skipped).toEqual([
-      { label: 'Northwind Industries planning', reason: 'existing_label' },
-      { label: 'Northwind Industries schedule', reason: 'parent_skipped' },
+      { label: 'First line planning', reason: 'existing_label' },
+      { label: 'First line schedule', reason: 'parent_skipped' },
     ]);
     expect(code(server.handle('POST', `/concepts/${planning.conceptId}/expand`, {}))).toBe('concept_pending');
   });

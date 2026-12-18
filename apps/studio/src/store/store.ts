@@ -39,6 +39,7 @@ import { formatDate, formatTime, t } from '../i18n/i18n';
 import { hideLineageState, showLineageState } from '../canvas/lineage';
 import type { LastImport } from '../teach/importReading';
 import type { Renderer } from '../canvas/renderer';
+import { panelW } from '../canvas/view';
 import {
   addCompany,
   addLink,
@@ -104,7 +105,12 @@ export interface CaptionEntry {
   text: string;
   /** A refusal or a sentence the model did not understand; its kicker shows in the conflict colour. */
   refused: boolean;
+  /** What the line offers beside it: Open, to Changes, where a proposal already waits. */
+  action?: CaptionAction;
 }
+
+/** The one action a line of the bar may offer. */
+export type CaptionAction = 'openChanges';
 
 /** Captions the teach bar history keeps, newest last. */
 export const HISTORY_SIZE = 5;
@@ -131,7 +137,6 @@ export interface UiState {
   /** The last captions and refusals, oldest first, at most HISTORY_SIZE; identical neighbours merge. */
   history: CaptionEntry[];
   say: string;
-  sayPlaceholder: string;
   panelOff: boolean;
   /** Under 900 px the changes panel is a full-screen sheet over the canvas, closed until asked for (`body.panel-sheet`). */
   panelSheet: boolean;
@@ -153,6 +158,10 @@ export interface UiState {
   lastImport: LastImport | null;
   /** Teach bar parses in flight: typed sentences, queued spoken sentences and document imports. */
   processing: number;
+  /** The last sentence the bar sent reached no language model: it timed out or its provider failed. */
+  languageModelDown: boolean;
+  /** Definition changes whose approval was refused because the definition moved on, until the list is read again. */
+  definitionChanged: ReadonlySet<string>;
   /** The cell whose Expand suggestions are loading. */
   expanding: Node | null;
   listening: boolean;
@@ -204,7 +213,6 @@ class StudioStore {
       caption: { kicker: '', text: '', seq: 0 },
       history: [],
       say: '',
-      sayPlaceholder: '',
       panelOff: false,
       panelSheet: false,
       legendOff: false,
@@ -223,6 +231,8 @@ class StudioStore {
       importing: false,
       lastImport: null,
       processing: 0,
+      languageModelDown: false,
+      definitionChanged: new Set(),
       expanding: null,
       listening: false,
       skipAnimation: readSkipAnimation(),
@@ -342,6 +352,7 @@ class StudioStore {
         pinned: !!n.pinned,
       });
       node._rule = n.rule || undefined;
+      node.definition = n.definition ?? null;
       node.attrs = n.attributes.map((a) => toAttr(a));
       node.alpha = 1;
       node.labelAlpha = 1;
@@ -520,6 +531,7 @@ class StudioStore {
     try {
       const page = await api.listProposals();
       this.ui.proposals = page.items;
+      this.ui.definitionChanged = new Set();
     } catch (err) {
       console.error('proposal refresh failed', err);
     }
@@ -640,6 +652,7 @@ class StudioStore {
         });
         n.sid = c.id;
         n.pending = true;
+        n.definition = c.definition ?? null;
         if (n.birthLink) {
           n.birthLink.sid = r.id;
           n.birthLink.pending = true;
@@ -772,6 +785,7 @@ class StudioStore {
       if (!n) continue;
       n.label = c.label;
       if (c.sub) n.sub = c.sub;
+      n.definition = c.definition ?? null;
       n.conflict = c.conflict;
       n.pending = c.pending;
       if (c.dyingAt && !n.dying) n.dying = { start: now(), color: RED };
@@ -909,11 +923,19 @@ class StudioStore {
     this.bump();
   }
 
+  /** A refusal of the API answered in the bar's caption, with the action the line offers, if any. */
+  captionRefused(text: string, action?: CaptionAction): void {
+    const kicker = t('common.lead.refused');
+    this.ui.caption = { kicker, text, seq: this.ui.caption.seq + 1 };
+    this.remember(kicker, text, true, action);
+    this.bump();
+  }
+
   /** Adds an entry to the teach bar history unless it repeats the newest one. */
-  private remember(kicker: string, text: string, refused: boolean): void {
+  private remember(kicker: string, text: string, refused: boolean, action?: CaptionAction): void {
     const last = this.ui.history[this.ui.history.length - 1];
-    if (last && last.kicker === kicker && last.text === text) return;
-    const entry = { seq: ++this.historySeq, kicker, text, refused };
+    if (last && last.kicker === kicker && last.text === text && last.action === action) return;
+    const entry: CaptionEntry = { seq: ++this.historySeq, kicker, text, refused, ...(action ? { action } : {}) };
     this.ui.history = [...this.ui.history, entry].slice(-HISTORY_SIZE);
   }
 
@@ -927,10 +949,8 @@ class StudioStore {
     }, 3000);
   }
 
-  /** Company selector and teach placeholder follow the active company, whatever the number of companies. */
+  /** Redraws what follows the active company once the companies change. */
   renderCompanies(): void {
-    const s = this.s;
-    this.ui.sayPlaceholder = s.activeCompany ? t('teach.bar.placeholder', { company: s.activeCompany.name }) : '';
     this.bump();
   }
 
@@ -976,6 +996,12 @@ class StudioStore {
     try {
       await api.approve(p.id, p.revision ?? 0);
     } catch (err) {
+      // The definition moved on under the proposal: its card says so in place, never a toast.
+      if (err instanceof ApiError && err.status === 409 && err.problem.code === 'definition_changed') {
+        this.ui.definitionChanged = new Set([...this.ui.definitionChanged, p.id]);
+        this.bump();
+        return;
+      }
       await this.decisionRefused(err);
     }
   }
@@ -1257,7 +1283,7 @@ class StudioStore {
     const v = this.renderer?.v;
     const W = v ? v.W : innerWidth,
       H = v ? v.H : innerHeight;
-    const pw = W > 900 && !this.ui.panelOff ? 320 : 0;
+    const pw = v ? panelW(v) : 0;
     return { left: Math.max(170, Math.min(W - pw - 170, sx)), top: Math.min(sy, H - 230) };
   }
 

@@ -22,6 +22,9 @@ const PAGES: { path: string; role: Role }[] = [
   { path: '/profile', role: 'administrator' },
 ];
 
+/** Every page, the workspace of the run's organization included, which exists once the run made it. */
+const pages = (): { path: string; role: Role }[] => [...PAGES, { path: `/workspaces/${org.workspaceId}`, role: 'administrator' }];
+
 const ONTOLOGY = 'Purchasing';
 /** The ontology's first domain product, and a second domain the run creates for it. */
 const FIRST_DOMAIN = 'Supply';
@@ -58,7 +61,7 @@ async function open(path: string, role: Role): Promise<Page> {
 
 // proves: US-001/C6 US-001/C8 US-001/C12 [part]
 test('the list of pages holds every page of the panels of the areas the members open', async () => {
-  const listed = new Set(PAGES.map((p) => p.path));
+  const listed = new Set(pages().map((p) => p.path));
   const found = new Set<string>();
   for (const role of ['administrator', 'governor'] as const) {
     const page = await open(PAGES.find((p) => p.role === role)!.path, role);
@@ -76,7 +79,7 @@ test('the list of pages holds every page of the panels of the areas the members 
 
 // proves: US-001/C6 [part]
 test('navigation is on the left, the work in the centre, one inspector on the right, and nothing floats over the work', async () => {
-  for (const { path, role } of PAGES) {
+  for (const { path, role } of pages()) {
     const page = await open(path, role);
     const rail = await page.getByRole('navigation', { name: 'Areas' }).boundingBox();
     const main = await page.getByRole('main').boundingBox();
@@ -150,7 +153,7 @@ interface Stop {
 
 // proves: US-001/C8 [part]
 test('every page works with the keyboard alone and shows where the focus is', async () => {
-  for (const { path, role } of PAGES) {
+  for (const { path, role } of pages()) {
     const page = await open(path, role);
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     const stops: Stop[] = [];
@@ -213,7 +216,7 @@ test('every page works with the keyboard alone and shows where the focus is', as
   }
 
   const page = await open(PAGES[0].path, 'administrator');
-  for (const { path } of PAGES.filter((p) => p.role === 'administrator' && p.path !== '/profile')) {
+  for (const { path } of pages().filter((p) => p.role === 'administrator' && p.path !== '/profile')) {
     const area = `/${path.split('/')[1]}/`;
     if (!new URL(page.url()).pathname.startsWith(area)) {
       await keyTo(page, (href) => !!href?.startsWith(area), `the rail link to ${area}`);
@@ -278,7 +281,7 @@ const VERBS = new Set([
 test('a label is a noun, an action starts with a verb and has no article, a status comes from the fixed list, one word per thing', async () => {
   const data = new Set([org.name, ONTOLOGY, ...CONCEPTS.map((c) => c.label), 'E2E administrator', 'E2E governor', 'E2E builder']);
   const problems: string[] = [];
-  for (const { path, role } of PAGES) {
+  for (const { path, role } of pages()) {
     const page = await open(path, role);
     const seen = await page.evaluate(() => {
       const shown = (el: Element) => {

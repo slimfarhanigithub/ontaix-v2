@@ -1,6 +1,6 @@
 /**
- * Models for the arrange tests and measurements: the fixture model (Northwind Industries taught
- * domain by domain, Aurora Valves with its starter vocabulary, nine equivalences between them),
+ * Models for the arrange tests and measurements: the fixture model (First line taught
+ * domain by domain, Second line with its starter vocabulary, nine equivalences between them),
  * the same rows the API seeds with `ONTAIX_SEED=fixture`, and a seeded synthetic model of any
  * size. Cells are placed where they were born, as division leaves them before physics settles.
  */
@@ -13,12 +13,12 @@ type Row =
   | { k: 'spec'; parent: string; label: string; rule: string; domain: string }
   | { k: 'relation'; subject: string; action: string; object: string };
 
-const NW = 'Northwind Industries';
+const NW = 'First line';
 const c = (parent: string, label: string, domain: string, action: string): Row => ({ k: 'concept', parent, label, domain, action });
 const r = (subject: string, action: string, object: string): Row => ({ k: 'relation', subject, action, object });
 
-/** Northwind Industries, batch by batch, as `apps/api/app/seed/northwind.py` lists it. */
-const NORTHWIND: Row[] = [
+/** The first line's model, batch by batch, as the v1 seed listed it. */
+const FIRST_LINE: Row[] = [
   c(NW, 'Plant', 'production', 'operates'),
   c('Plant', 'Production line', 'production', 'runs'),
   c('Production line', 'Machine', 'production', 'has'),
@@ -64,9 +64,9 @@ const NORTHWIND: Row[] = [
   r('Engineering change', 'updates', 'Bill of materials'),
 ];
 
-const AV = 'Aurora Valves';
+const AV = 'Second line';
 /** The thirteen-concept starter vocabulary, as `apps/api/app/seed/starter_vocabulary.py` lists it. */
-const AURORA: Row[] = [
+const SECOND: Row[] = [
   c(AV, 'Site', 'production', 'operates'),
   c('Site', 'Line', 'production', 'runs'),
   c('Line', 'Equipment', 'production', 'has'),
@@ -82,7 +82,7 @@ const AURORA: Row[] = [
   c('Client order', 'Ledger entry', 'finance', 'posted by'),
 ];
 
-/** Aurora label and the Northwind label it is the same concept as (`apps/api/app/seed/aurora.py`). */
+/** Second line label and the First line label it is the same concept as (`apps/api/app/seed/secondLine.py`). */
 const EQUIVALENCES: [string, string][] = [
   ['Site', 'Plant'],
   ['Line', 'Production line'],
@@ -129,29 +129,29 @@ function grow(s: SceneState, company: Company, rows: Row[], rnd: () => number): 
   }
 }
 
-/** Northwind Industries alone, every batch approved. */
-export function northwindModel(s: SceneState, seed = 7): Company {
+/** First line alone, every batch approved. */
+export function firstLineModel(s: SceneState, seed = 7): Company {
   const rnd = mulberry32(seed);
-  const nw = addCompany(s, NW, 'industrial pumps · 4 plants · 2,300 people');
-  grow(s, nw, NORTHWIND, rnd);
+  const nw = addCompany(s, NW, '');
+  grow(s, nw, FIRST_LINE, rnd);
   return nw;
 }
 
-/** The fixture model: Northwind Industries, Aurora Valves and the nine equivalences. */
-export function fixtureModel(s: SceneState, seed = 7): { northwind: Company; aurora: Company } {
+/** The fixture model: First line, Second line and the nine equivalences. */
+export function fixtureModel(s: SceneState, seed = 7): { firstLine: Company; secondLine: Company } {
   const rnd = mulberry32(seed);
-  const northwind = addCompany(s, NW, 'industrial pumps · 4 plants · 2,300 people');
-  const aurora = addCompany(s, AV, 'industrial valves · 2 plants · 640 people');
-  grow(s, northwind, NORTHWIND, rnd);
-  grow(s, aurora, AURORA, rnd);
+  const firstLine = addCompany(s, NW, 'the first line of business and its plants');
+  const secondLine = addCompany(s, AV, 'the second line of business · two plants');
+  grow(s, firstLine, FIRST_LINE, rnd);
+  grow(s, secondLine, SECOND, rnd);
   for (const [a, b] of EQUIVALENCES)
-    addLink(s, find(s, a, aurora) as Node, find(s, b, northwind) as Node, 'same', 230, 'equivalent to', rnd());
+    addLink(s, find(s, a, secondLine) as Node, find(s, b, firstLine) as Node, 'same', 230, 'equivalent to', rnd());
   // A company root sits on its company, as the physics step keeps it once companies are laid out.
-  for (const c of [northwind, aurora]) {
+  for (const c of [firstLine, secondLine]) {
     (c.root as Node).x = c.x;
     (c.root as Node).y = c.y;
   }
-  return { northwind, aurora };
+  return { firstLine, secondLine };
 }
 
 const WORDS = [

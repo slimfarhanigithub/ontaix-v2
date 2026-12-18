@@ -1,13 +1,13 @@
 /**
  * Screenshot regression of the Studio on a phone: 390x844, a touch screen (coarse pointer), the
  * same seed and fake clock as the canvas scenes, compared with its stored baseline at 0.1 percent
- * tolerance. Under 900 px the changes panel is a full-screen sheet opened from `Show changes`, the
- * tool row and the domains card stay on the canvas, and every control a finger aims at offers at
- * least 40 px.
+ * tolerance. Under 900 px the inspector of the Model is a full-screen sheet, closed until a concept
+ * is selected or it is unfolded, the rail is a bar at the bottom, and every control a finger aims at
+ * offers at least 40 px.
  *
- * Scenes: empty canvas; pending proposals; the changes sheet open; the first model approved
- * through the sheet; the domains card open; the drawer of a cell; Governance Overview; the Catalog's
- * Concepts list, one card per row.
+ * Scenes: the Model with no concepts; pending proposals; Changes open in the sheet; the first
+ * model approved through the sheet; the Domains menu open; a concept selected, in the sheet;
+ * Governance Overview; the Catalog's Concepts list, one card per row.
  *
  * `--update-snapshots` writes the baselines of the running platform.
  */
@@ -22,54 +22,60 @@ interface PhoneScene {
   play: (page: Page) => Promise<void>;
 }
 
-/** Teaches the first model, approves it from the changes sheet and closes the sheet. */
+/** Unfolds the inspector, a full-screen sheet on a phone. */
+const openSheet = (page: Page) => page.tap('button[aria-label="Unfold inspector"]');
+/** Closes the sheet with its ×. */
+const closeSheet = (page: Page) => page.tap('button[aria-label="Close inspector"]');
+
+/** Teaches the first model, approves it from Changes in the sheet and closes the sheet. */
 async function approvedModel(page: Page): Promise<void> {
   await teachFirstModel(page);
   await advance(page, 1100);
-  await page.tap('#panelShow');
+  await openSheet(page);
   await approveAll(page);
-  await page.tap('#panelHide');
+  await closeSheet(page);
   await advance(page, 4000);
 }
 
 const scenes: PhoneScene[] = [
   {
-    name: 'empty-canvas',
+    name: 'B-10-empty',
     play: async (page) => {
       await fontsReady(page);
       await advance(page, 5000);
     },
   },
   {
-    name: 'pending-proposals',
+    name: 'B-10-pending-proposals',
     play: async (page) => {
       await teachFirstModel(page);
       await advance(page, 5000);
     },
   },
   {
-    name: 'changes-sheet',
+    name: 'B-10-changes',
     play: async (page) => {
       await teachFirstModel(page);
       await advance(page, 1100);
-      await page.tap('#panelShow');
+      await openSheet(page);
+      await page.tap('[data-testid="inspector-tab-changes"]');
       await advance(page, 1000);
     },
   },
   {
-    name: 'first-model-approved',
+    name: 'B-10-ready',
     play: approvedModel,
   },
   {
-    name: 'domains-open',
+    name: 'B-10-domains-menu',
     play: async (page) => {
       await approvedModel(page);
-      await page.tap('#domainsToggle');
+      await page.tap('[data-testid="toolbar-domains"]');
       await advance(page, 1000);
     },
   },
   {
-    name: 'drawer',
+    name: 'B-10-concept-selected',
     play: async (page) => {
       await approvedModel(page);
       await page.evaluate(() => {

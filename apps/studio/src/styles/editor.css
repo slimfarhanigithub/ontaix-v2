@@ -1,0 +1,227 @@
+/*
+ * The area Workspaces and the editor pattern: the menus of a page header, the table of a
+ * workspace, the creation and step pages, the toolbar of a picture, the picture that holds the
+ * canvas of v1, and the inspector with its tabs. Surfaces are separated by hairlines, never
+ * shadows; only menus, popovers and the card of a concept float.
+ */
+
+/* The panel of Workspaces: the count of each workspace, the way back and the head of an item. */
+.panel-label{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.panel-count{ font-size:12px; color:var(--text-3); font-variant-numeric:tabular-nums; }
+.panel-back{ height:32px; display:flex; align-items:center; gap:6px; padding:0 8px; font-size:11px; color:var(--text-3); text-decoration:none; border-radius:var(--radius-lg); }
+.panel-back:hover{ background:var(--hover); color:var(--text); }
+.panel-item-head{ display:flex; flex-direction:column; gap:2px; padding:8px 8px 12px; }
+.panel-item-head b{ font-size:14px; font-weight:600; color:var(--text); }
+.panel-item-head span{ font-size:12px; color:var(--text-3); }
+
+/* A menu or a popover under the control that opened it. */
+.new-menu, .tb-anchor{ position:relative; }
+.menu, .tb-pop{ position:absolute; z-index:8; top:calc(100% + 6px); min-width:200px; box-sizing:border-box; padding:4px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-pop); }
+.new-menu .menu{ right:0; }
+.menu-heading{ padding:8px 10px 4px; font-size:11px; color:var(--text-3); }
+.menu-item{ all:unset; cursor:pointer; box-sizing:border-box; width:100%; height:32px; padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-radius:var(--radius-md); font-size:13px; color:var(--text); }
+.menu-item:hover, .menu-item:focus-visible{ background:var(--hover); outline:none; }
+
+/* The table of a workspace: a selected row takes the accent's soft tone. */
+.tbl tr[data-row-id]{ cursor:pointer; }
+.tbl tr.sel td{ background:var(--accent-soft); }
+.insp-actions{ display:flex; gap:8px; margin:16px 0; }
+.impact .props{ margin:4px 0 8px; }
+
+/* New ontology: a form 720 px at most, labels above fields, help under them, an error beside its field. */
+.create-form{ max-width:720px; display:flex; flex-direction:column; gap:20px; }
+.create-form .props{ max-width:720px; }
+.field{ display:flex; flex-direction:column; gap:6px; border:0; margin:0; padding:0; }
+.field label, .field legend{ font-size:13px; font-weight:500; color:var(--text); padding:0; }
+.field .req{ font-weight:400; color:var(--text-3); margin-left:6px; }
+.field input:not([type="radio"]):not([type="file"]), .field textarea, .field select{ font:inherit; font-size:14px; color:var(--text); background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--radius-lg); padding:8px 10px; outline:0; }
+.field input:focus, .field textarea:focus, .field select:focus{ border-color:var(--link); }
+.field input[aria-invalid="true"]{ border-color:var(--danger); }
+.field-help{ font-size:12px; color:var(--text-3); }
+.field-error{ font-size:12px; color:var(--danger); }
+.choice-cards{ display:flex; gap:12px; flex-wrap:wrap; margin-top:6px; }
+.choice-card{ display:flex; align-items:center; gap:10px; min-width:200px; padding:14px 16px; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); cursor:pointer; font-size:14px; color:var(--text); }
+.choice-card.on{ border-color:var(--accent); background:var(--accent-soft); }
+
+/* Import: the steps at the left, 216 px wide, the drop zone and the file chosen. */
+.step-page{ display:flex; gap:32px; align-items:flex-start; }
+.steps{ flex:none; width:216px; margin:0; padding:0; list-style:none; }
+.steps li{ display:flex; align-items:center; gap:10px; height:36px; padding:0 8px; border-radius:var(--radius-lg); font-size:13px; color:var(--text-2); }
+.steps li[aria-current="step"]{ background:var(--chip); color:var(--text); }
+.step-n{ width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:11px; background:var(--surface); border:1px solid var(--border); }
+.step-body{ flex:1; max-width:720px; display:flex; flex-direction:column; gap:16px; }
+.drop-zone{ display:flex; flex-direction:column; align-items:center; gap:10px; padding:32px 24px; border:1px dashed var(--border-strong); border-radius:var(--radius-card); background:var(--surface); text-align:center; font-size:14px; color:var(--text-2); }
+.drop-zone.over{ border-color:var(--accent); background:var(--accent-soft); }
+.import-chosen{ display:flex; flex-direction:column; gap:10px; }
+.import-chosen p{ margin:0; font-size:13px; }
+/* Below 900 px the steps sit above the step, and the step takes the width of the page. */
+@media (max-width:899px){
+  .step-page{ flex-direction:column; gap:16px; }
+  .steps{ width:auto; display:flex; gap:4px; }
+  .step-body{ width:100%; min-width:0; }
+  .drop-zone{ padding:24px 16px; }
+  .import-chosen select{ max-width:100%; }
+}
+
+/* The editor: the toolbar, then the picture edge to edge under the page header. */
+.page[data-page="B-10"] .page-content{ padding:0; overflow:hidden; }
+.editor{ flex:1; min-height:0; display:flex; flex-direction:column; }
+.editor-toolbar{ flex:none; position:relative; z-index:1; height:44px; box-sizing:border-box; display:flex; align-items:center; gap:6px; padding:0 12px; background:var(--surface); border-bottom:1px solid var(--border); }
+.tb-pill{ all:unset; cursor:pointer; box-sizing:border-box; height:30px; display:inline-flex; align-items:center; gap:6px; padding:0 12px; border:1px solid var(--border); border-radius:var(--radius-full); background:var(--surface); font-size:12.5px; color:var(--text); white-space:nowrap; }
+.tb-pill:hover{ background:var(--hover); }
+.tb-pill[aria-expanded="true"]{ background:var(--chip); }
+.tb-pill:disabled{ opacity:.5; cursor:default; }
+.tb-value{ color:var(--text-3); }
+.tb-text{ font-size:12.5px; color:var(--text-2); padding:0 4px; white-space:nowrap; }
+.tb-group{ display:flex; align-items:center; gap:6px; }
+.tb-spacer{ flex:1; }
+.tb-pop-start{ left:0; } .tb-pop-end{ right:0; }
+.tb-pop{ padding:10px 12px; }
+.tb-pop[role="menu"]{ padding:4px; }
+.tb-pop .domains, .tb-pop .legend{ position:static; display:block; width:236px; max-height:min(60vh,520px); padding:0; border:0; background:none; pointer-events:auto; }
+.tb-pop kbd{ font-size:11px; }
+
+/*
+ * The picture contains the canvas of v1 and the surfaces drawn over it: layout containment makes
+ * it the containing block of their fixed positions, so they sit in the picture as they sat on the
+ * screen, and no changes panel takes width from it.
+ */
+.editor-picture{ flex:1; min-height:0; position:relative; overflow:hidden; contain:layout paint; --panel-w:0px; background:var(--bg); }
+.editor-picture.ps-block{ border-radius:0; height:auto; }
+.editor-picture canvas#brain{ position:absolute; }
+.model-empty{ position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:2; margin-top:96px; padding:16px 24px; border-radius:var(--radius-card); background:var(--surface); border:1px solid var(--border); }
+/* The proposal bar belongs to the picture: 600 px at most, the docks of v1 being gone. */
+.editor-picture form.bar{ width:min(600px,calc(100% - 32px)); max-width:none; }
+@media (max-width:900px){ .editor-picture form.bar{ bottom:18px; } }
+
+/* The Model while it loads: grey pills in the toolbar, a grey canvas, grey rows in the inspector. */
+.ps-pill{ display:inline-block; width:88px; height:30px; border-radius:var(--radius-full); background:var(--surface-2); }
+.editor-picture.ps-canvas{ background:var(--surface-2); }
+.inspector-skeleton{ display:flex; flex-direction:column; gap:12px; }
+.inspector-skeleton .ps-block{ height:20px; }
+.inspector-skeleton .ps-block.tall{ height:120px; }
+
+/* The inspector of the Model: its tabs, 44 px, the open one underlined in the accent. */
+.model-inspector{ display:flex; flex-direction:column; min-height:100%; }
+.insp-tabs{ display:flex; gap:4px; height:44px; margin:-40px -16px 16px; padding:0 16px 0 40px; border-bottom:1px solid var(--border); }
+.insp-tabs [role="tab"]{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; padding:0 10px; font-size:13px; color:var(--text-2); border-bottom:2px solid transparent; }
+.insp-tabs [role="tab"][aria-selected="true"]{ color:var(--text); border-bottom-color:var(--accent); }
+.insp-tabs [role="tab"]:focus-visible{ outline:2.5px solid var(--link); outline-offset:-2px; }
+.insp-count{ font-size:12px; color:var(--text-3); font-weight:400; font-variant-numeric:tabular-nums; }
+.insp-panel{ flex:1; display:flex; flex-direction:column; }
+.insp-section{ margin-top:20px; }
+.insp-title .badge{ align-self:flex-start; margin-top:4px; }
+.domain-rows{ list-style:none; margin:0; padding:0; }
+.domain-rows li{ display:grid; grid-template-columns:10px minmax(0,1fr) auto auto auto; align-items:center; gap:10px; min-height:48px; border-bottom:1px solid var(--border); font-size:13px; }
+.domain-rows li > i{ width:10px; height:10px; border-radius:50%; }
+.domain-rows li div{ display:flex; flex-direction:column; min-width:0; }
+.domain-rows li div b{ font-weight:500; color:var(--text); }
+.domain-rows li div span, .domain-version{ font-size:12px; color:var(--text-3); }
+
+/* The changes and the concept of v1, docked in the inspector instead of over the canvas. */
+.inspector .panel.embedded{ position:static; display:flex; flex:1; width:auto; padding:0; border:0; background:none; }
+.inspector .drawer{ position:relative; display:block; width:auto; max-height:none; padding:0; border:0; border-radius:0; box-shadow:none; background:none; animation:none; }
+.inspector .drawer .x{ top:0; right:0; }
+
+/* The toolbar's menus of the Model: a check for what is drawn, a colour dot and a name to focus. */
+.tb-check{ justify-content:flex-start; }
+.tb-check:disabled{ cursor:default; color:var(--text-3); }
+.tb-tick{ flex:none; width:14px; height:14px; fill:none; stroke:var(--accent-text); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.tb-label{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tb-domain{ display:flex; align-items:center; }
+.tb-domain .tb-check{ width:32px; flex:none; padding:0 9px; }
+.tb-name{ justify-content:flex-start; flex:1; min-width:0; }
+.tb-name.on{ background:var(--accent-soft); }
+.tb-dot{ flex:none; width:9px; height:9px; border-radius:50%; }
+.tb-pop[role="menu"] .sep{ height:1px; margin:4px; background:var(--border); }
+.tb-pop[role="menu"]{ max-height:min(60vh,520px); overflow:auto; min-width:236px; }
+.state-line{ flex:none; margin:0; padding:8px 16px; font-size:13px; color:var(--text-2); background:var(--surface); border-bottom:1px solid var(--border); }
+
+/* Every ⋯ of the inspector of the Model: a 32 px square, the dots in the text colour, no frame. */
+.model-inspector button.more{ all:unset; box-sizing:border-box; flex:none; width:32px; height:32px; display:inline-grid; place-items:center; border-radius:var(--radius-md); cursor:pointer; font-size:16px; line-height:1; color:var(--text-2); }
+.model-inspector button.more:hover, .model-inspector button.more[aria-expanded="true"]{ background:var(--hover); color:var(--text); }
+.model-inspector button.more:focus-visible{ outline:2.5px solid var(--link); outline-offset:2px; }
+.model-inspector button.more span{ font-size:16px; color:inherit; }
+
+/* The panel of a concept: the title block, the facts, then the sections, each folding on its heading. */
+.cp-name{ display:flex; align-items:center; gap:10px; min-width:0; }
+.cp-name h2{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cp-name button.more{ margin-left:auto; }
+.cp-title .badge{ font-size:12px; }
+.cp-title .badge-pass{ color:var(--text); }
+.cp-title .badge-person{ color:var(--human-text); }
+.cp-definition{ margin:0 0 8px; font-size:13px; line-height:1.5; color:var(--text-2); }
+.cp-section{ margin-top:16px; }
+.cp-section .section-title{ display:flex; align-items:center; gap:6px; }
+.cp-head{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--text); }
+span.cp-head{ cursor:default; }
+.cp-head svg{ width:14px; height:14px; fill:none; stroke:var(--text-3); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.cp-head[aria-expanded="false"] svg{ transform:rotate(-90deg); }
+.cp-head:focus-visible, .cp-add:focus-visible{ outline:2.5px solid var(--link); outline-offset:2px; border-radius:var(--radius-md); }
+.cp-add{ all:unset; cursor:pointer; margin-left:auto; width:28px; height:28px; display:grid; place-items:center; border-radius:var(--radius-md); font-size:16px; color:var(--text-2); }
+.cp-add:hover, .cp-add[aria-expanded="true"]{ background:var(--hover); color:var(--text); }
+.cp-rows{ list-style:none; margin:0; padding:0; }
+.cp-rows li{ min-height:36px; display:flex; align-items:center; border-bottom:1px solid var(--border); font-size:13px; color:var(--text); }
+.cp-form{ margin:4px 0 8px; }
+.cp-form .field input, .cp-form .field select{ font-size:13px; padding:6px 8px; }
+.cp-form input[type="color"]{ width:48px; height:32px; padding:2px; }
+.cp-add-domain{ margin-top:12px; }
+
+/* The card of a concept: the same panel, read only, beside the concept. */
+.concept-card{ position:absolute; z-index:4; overflow:auto; box-sizing:border-box; padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-card); box-shadow:var(--shadow-pop); }
+
+/* Changes: the bulk decisions, the empty state and the card of a proposal. */
+.model-changes{ display:flex; flex-direction:column; gap:12px; }
+.mc-bulk{ display:flex; gap:8px; }
+.btn.gold{ background:var(--human-text); color:var(--bg); border-color:transparent; font-weight:600; }
+.btn.gold:hover{ background:var(--human-text); color:var(--bg); filter:brightness(1.08); }
+.btn.gold:disabled, .mc-bulk .btn:disabled{ background:var(--surface-2); color:var(--text-4); border-color:var(--border); font-weight:400; cursor:default; filter:none; }
+.mc-empty{ padding:24px 8px; text-align:center; }
+.mc-empty h3{ margin:0 0 6px; font-size:14px; font-weight:600; color:var(--text); }
+.mc-empty p{ margin:0; font-size:13px; color:var(--text-2); }
+.mc-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.mc-card.prop{ animation:none; border:1px solid var(--border); border-radius:var(--radius-xl); padding:12px; }
+.mc-top{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-3); }
+.mc-dot{ width:9px; height:9px; border-radius:50%; flex:none; }
+.mc-origin.badge{ height:20px; padding:0 7px; font-size:11.5px; }
+.mc-heading{ margin-top:6px; font-size:13px; font-weight:600; color:var(--text); }
+.mc-evidence{ margin-top:6px; font-size:12px; color:var(--text-2); }
+.mc-governor{ margin-top:6px; font-size:12px; color:var(--danger); }
+.mc-card .act{ align-items:center; }
+.mc-card .act button.more{ all:unset; box-sizing:border-box; width:32px; height:30px; display:inline-grid; place-items:center; border-radius:var(--radius-md); cursor:pointer; font-size:16px; color:var(--text-2); }
+.mc-card .act button.more:hover, .mc-card .act button.more[aria-expanded="true"]{ background:var(--hover); color:var(--text); }
+
+/* The definition of a concept, the link that proposes it, and the rows of its evidence. */
+.cp-definition-block{ margin:0 0 8px; }
+.cp-definition.cp-none{ color:var(--text-3); }
+.cp-link{ all:unset; cursor:pointer; font-size:13px; color:var(--link); }
+.cp-link:hover{ text-decoration:underline; }
+.cp-link:focus-visible{ outline:2.5px solid var(--link); outline-offset:2px; border-radius:var(--radius-md); }
+.cp-form textarea{ font:inherit; font-size:13px; color:var(--text); background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--radius-lg); padding:6px 8px; resize:vertical; outline:0; }
+.cp-form textarea:focus{ border-color:var(--link); }
+.cp-rows li.cp-evidence{ flex-direction:column; align-items:flex-start; gap:4px; padding:8px 0; }
+.cp-evidence .mc-evidence{ margin-top:0; }
+
+/* The line of a Changes card on four-eyes or on who approves, and the place of a sentence. */
+.mc-why{ margin-top:8px; font-size:12px; color:var(--text-2); }
+.mc-where{ color:var(--text-3); }
+
+/* The name that opens a row keeps the focus ring its unset style would drop. */
+.row-open:focus-visible{ outline:2.5px solid var(--link); outline-offset:2px; border-radius:var(--radius-md); }
+
+/* On a narrow screen the toolbar's controls take a second row rather than leave the screen. */
+@media (max-width:899px){ .editor-toolbar{ height:auto; min-height:44px; flex-wrap:wrap; padding:6px 12px; } .tb-group{ flex-wrap:wrap; } }
+
+/* A change of definition on its card: the concept, then Before and After, each in full under its label. */
+.mc-definition{ margin-top:6px; font-size:13px; color:var(--text); }
+.mc-definition .props{ margin-top:4px; }
+.mc-definition .props > div{ flex-direction:column; align-items:flex-start; gap:2px; padding:6px 0; }
+.mc-definition .props dd{ line-height:1.45; }
+.mc-evidence.mc-erased{ color:var(--text-3); }
+
+/* Open, beside a line of the bar on a draft already proposed. */
+form.bar .bar-open{ all:unset; cursor:pointer; flex:none; font-size:12.5px; font-weight:500; color:var(--link); padding:0 6px; }
+form.bar .bar-open:focus-visible{ outline:2.5px solid var(--link); outline-offset:2px; border-radius:var(--radius-md); }
+
+/* A definition change whose definition moved on: the line under Before and After that says what to do. */
+.mc-stale{ margin:6px 0 0; padding:8px 10px; border-radius:var(--radius-md); background:var(--danger-soft); color:var(--text); font-size:12.5px; line-height:1.45; }
