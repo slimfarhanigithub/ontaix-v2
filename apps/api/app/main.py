@@ -62,6 +62,7 @@ from app.services import (
     retention_purge_service,
 )
 from app.services.import_purge_service import purge_periodically
+from app.utilities.access_log import install_access_log_filter
 from app.utilities.contention import is_contention
 from app.utilities.db_errors import constraint_name
 from app.utilities.problems import ProblemError, busy, conflict
@@ -128,6 +129,7 @@ def create_app() -> FastAPI:
     groups of V2 under /api/v2."""
     settings = get_settings()
     logging.basicConfig(level=settings.log_level)
+    install_access_log_filter()
     check_llm_configuration(settings)
     check_ocr_configuration(settings)
     if settings.accepts_dev_identity_header:
