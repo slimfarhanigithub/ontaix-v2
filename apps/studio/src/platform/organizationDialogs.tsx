@@ -39,9 +39,9 @@ function CreateOrganization({ close, done }: { close: () => void; done: () => vo
   const [mode, setMode] = useState<CompanyMode>('multiple');
   return (
     <PlatformDialog
-      title={t('platform.organization.createTitle')}
+      title={t('operator.new')}
       close={close}
-      label={t('platform.organization.create')}
+      label={t('operator.create')}
       onSave={() =>
         api.createOrganization({ name: name.trim(), companyMode: mode }).then((org) => {
           store.toast2(t('platform.organization.created'), org.name);
@@ -159,7 +159,11 @@ function OpenSupport({ org, close }: { org: Organization; close: () => void }) {
       onSave={() => api.startSupportSession(org.id, reason.trim()).then((session) => auth.replaceSession(session))}
     >
       <label htmlFor="supportReason">{t('platform.organization.reason')}</label>
-      <input id="supportReason" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
+      <input id="supportReason" value={reason} maxLength={300} aria-describedby="supportReasonHelp" onChange={(e) => setReason(e.target.value)} />
+      {/* The reason is shown in the organization's own audit log, so the operator is told who reads it. */}
+      <span className="field-help" id="supportReasonHelp">
+        {t('operator.support.reasonHelp', { organization: org.name })}
+      </span>
     </PlatformDialog>
   );
 }

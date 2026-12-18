@@ -1,13 +1,16 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { act, fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 import { api } from '../api/client';
-import { ApiError, type CostSummary } from '../api/types';
+import { ApiError, type AuditEntry, type CostSummary, type SettingChangedDetail } from '../api/types';
 import { addCompany, addLink, addNode, domainOf } from '../canvas/state';
 import { t } from '../i18n/i18n';
 import { store } from '../store/store';
 import { directory } from './adminData';
-import { AuditLog, auditCsv, auditState, CostPage } from './pages/GovernancePages';
+import { AuditLog, auditCsv, auditState, CostPage, settingChangeText } from './pages/GovernancePages';
 import { DomainProducts, Entities, Relationships } from './pages/ModelPages';
 import { OrganizationSettings, Overview, PolicySettings } from './pages/PortalPages';
 
@@ -208,21 +211,96 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(auditCsv(rows)).toBe('Date,Actor,Subject,Event,Object\r\n"24 Nov 2026, 10:05",Ben Ode,—,setting,"Voice input, ""off"""\r\n');
   });
 
-  it('Audit log names a changed setting and its new value in words, and states the change with no approval badge', () => {
+  // proves: decision 88
+  it('Audit log names a changed setting and its new value in words from the entry\'s detail, and states the change with no approval badge', () => {
     hostileModel();
+    const setting = (id: number, key: string, value: SettingChangedDetail['value'], what = `${key} changed`): AuditEntry => ({
+      id,
+      at: '2026-11-25T15:24:00Z',
+      actor: { kind: 'user', name: 'Ana Ruiz' },
+      kind: 'setting',
+      what,
+      ok: true,
+      origin: null,
+      companyIds: [],
+      detail: { kind: 'setting_changed', key, value },
+    });
     directory.audit = [
-      { id: 3, at: '2026-11-25T15:24:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'setting', what: 'twoApprovers enabled', ok: true, origin: null, companyIds: [] },
-      { id: 2, at: '2026-11-25T15:20:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'setting', what: 'voice disabled', ok: true, origin: null, companyIds: [] },
+      setting(9, 'twoApprovers', true),
+      setting(8, 'voice', false),
+      setting(7, 'refresh', 'daily'),
+      setting(6, 'refresh', '15 min'),
+      setting(5, 'llmMonthlyTokenCap', 2_500_000),
+      setting(4, 'ocrMonthlyPageCap', 0),
+      setting(3, 'egressAllowlist', { entries: 1 }),
+      setting(2, 'egressAllowlist', { entries: 3 }),
+      // An entry written before details were recorded: its text is never shown in Object.
+      { ...setting(1, 'voice', true, 'voice enabled'), detail: null },
     ];
-    directory.auditTotal = 2;
+    directory.auditTotal = directory.audit.length;
     const { container } = render(<AuditLog />);
     const cells = [...container.querySelectorAll('tbody tr')].map((tr) => [...tr.querySelectorAll('td')].slice(3).map((td) => td.textContent));
     expect(cells).toEqual([
       ['Setting changed', 'Four-eyes approval: Enabled'],
       ['Setting changed', 'Voice input: Disabled'],
+      ['Setting changed', 'Refresh interval: Daily'],
+      ['Setting changed', 'Refresh interval: 15 min'],
+      ['Setting changed', 'Monthly token cap: 2,500,000'],
+      ['Setting changed', 'Monthly text recognition pages: Disabled'],
+      ['Setting changed', 'Allowed hosts: 1 host'],
+      ['Setting changed', 'Allowed hosts: 3 hosts'],
+      ['Setting changed', '—'],
     ]);
     expect(container.querySelector('tbody [role="status"]')).toBeNull();
-    expect(container.querySelector('tbody')?.textContent).not.toMatch(/twoApprovers|voice /);
+    expect(container.querySelector('tbody')?.textContent).not.toMatch(/twoApprovers|voice|changed:|daily|egress|true|false/);
+  });
+
+  // proves: decision 88 (a test fails on a key of Settings without a name)
+  it('Audit log has a name for every setting key of Settings that an Administrator can change', () => {
+    const yaml = readFileSync(resolve(__dirname, '../../../../contracts/openapi.yaml'), 'utf8');
+    const propertiesOf = (schema: string): string[] => {
+      const start = yaml.indexOf(`\n    ${schema}:\n`);
+      const end = yaml.slice(start + 1).search(/\n {4}[A-Za-z]/);
+      const block = yaml.slice(start, start + 1 + end);
+      return [...block.matchAll(/\n {8}([A-Za-z]+):\n/g)].map((m) => m[1]);
+    };
+    const keys = propertiesOf('Settings');
+    const changeable = new Set(propertiesOf('SettingsPatch'));
+    // Locked on (`approvalRequired`, `readOnlyConnectors`) or set by the platform operator (`companyMode`): never in a setting entry.
+    const unchangeable = keys.filter((k) => !changeable.has(k));
+    expect(unchangeable.sort()).toEqual(['approvalRequired', 'companyMode', 'readOnlyConnectors']);
+    const changeableKeys = keys.filter((k) => changeable.has(k));
+    expect(changeableKeys.length).toBeGreaterThan(15);
+    for (const key of changeableKeys) {
+      const text = settingChangeText({ kind: 'setting_changed', key, value: true });
+      expect(text, key).not.toBe('—');
+      expect(text.split(': ')[0], key).not.toBe(key);
+    }
+    expect(settingChangeText({ kind: 'setting_changed', key: 'someNewSetting', value: true })).toBe('—');
+  });
+
+  // proves: decision 88 (a mirrored platform entry reads the Detail text of O-01)
+  it('Audit log reads an entry mirrored from the platform log with the Detail text of the platform audit log, its reason as text', () => {
+    hostileModel();
+    directory.audit = [
+      {
+        id: 2,
+        at: '2026-11-25T15:24:00Z',
+        actor: { kind: 'user', name: 'Platform admin' },
+        kind: 'platform',
+        what: `Opened a read-only support session: ${PAYLOAD}`,
+        ok: true,
+        origin: null,
+        companyIds: [],
+        detail: { kind: 'support_session_started', reason: PAYLOAD, minutes: 60 },
+      },
+      { id: 1, at: '2026-11-25T15:20:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'auth', what: 'Sign-in failed', ok: false, origin: null, companyIds: [], detail: { kind: 'sign_in_failed', reason: 'no_organization' } },
+    ];
+    directory.auditTotal = 2;
+    const { container } = render(<AuditLog />);
+    const objects = [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelectorAll('td')[4].textContent);
+    expect(objects).toEqual([`Reason: ${PAYLOAD} · 60 min`, 'No active organization']);
+    expect(container.querySelector('tbody img')).toBeNull();
   });
 
   // proves: US-001/C9

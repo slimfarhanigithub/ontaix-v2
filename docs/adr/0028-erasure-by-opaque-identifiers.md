@@ -12,7 +12,7 @@ The right to erasure of the GDPR and a hash-chained audit log must both hold: pe
 
 ### One Place Holds a Person
 
-Only `user` holds a person's name and email address; every other table refers to a person by identifier (architecture section 5, group People). Audit entries hold identifiers only, never a name, an address or a text that a person typed (ADR 0015).
+Two tables hold a person's name and email address, each for its own purpose, and every other table refers to a person by identifier (architecture section 5, group People): `account`, the sign-in identity of one person across the organizations they belong to (ADR 0020), and `app_user`, the directory entry of that person in one organization, with the identity of single sign-on (`issuer`, `subject`). Erasure in one organization erases its `app_user` row; the `account` is erased when it holds no other membership (FR-ACC-10). Audit entries hold identifiers only, never a name, an address or a text that a person typed (ADR 0015). Text a person typed that an audit entry needs, such as the reason of a support session, lives in an erasable table of its own that the entry names by identifier (`support_session_reason`); the API resolves it when the log is read.
 
 ### What Erasure Does
 
@@ -20,7 +20,7 @@ On request, an Administrator erases a person (FR-ACC-10):
 
 | Erased | Kept |
 |---|---|
-| name and email address | the identifier, which no longer resolves to anyone |
+| name and email address, and the single sign-on `issuer` and `subject` of their `app_user` | the identifier, which no longer resolves to anyone |
 | the text of their questions and messages | their approvals and proposals, under the identifier |
 | their personal agents and their notifications | the audit entries and the chain |
 
@@ -46,5 +46,4 @@ A person provisioned by SCIM is erased once the identity provider has removed th
 
 ## Open Points
 
-- Architecture section 5 names one table, `user` (carried), as the only holder of a person's name and email. The carried v1 schema holds the email on `account` and the per-organization directory on `app_user`, and one account can belong to several organizations through `account_membership` (v1 ADR 0020, FR-ACC-05). The kit does not say whether an Administrator of one organization erases the membership's directory user only, or the account across all its organizations.
 - FR-KNW-16 removes the sentences of a file deleted for the erasure of a person; the kit does not say which files an erasure deletes (those the person uploaded, or those in which the person speaks), and FR-CAP-08 says evidence survives the deletion of its source file (ADR 0004).

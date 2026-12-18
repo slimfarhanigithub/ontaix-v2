@@ -554,6 +554,8 @@ export interface AuditEntry {
   origin: Origin | null;
   companyIds: string[];
   domainKey?: DomainKey | null;
+  /** What the entry changed, as fields: a setting change, or the detail of an entry mirrored from the platform log. */
+  detail?: SettingChangedDetail | PlatformAuditDetail | null;
 }
 
 export interface DecisionResult {
@@ -1212,16 +1214,61 @@ export type PlatformAuditAction =
   | 'super_admin_created'
   | 'super_admin_password_set';
 
+/** The mode of an organization as a platform audit detail records it. */
+type DetailCompanyMode = 'single' | 'multiple';
+
+/** The structured detail of a platform audit entry, one shape per action that has one; `kind` equals the action. */
+export type PlatformAuditDetail =
+  | { kind: 'sign_in_failed'; reason: 'invalid_credentials' | 'no_organization' }
+  | { kind: 'sign_in_locked'; state: 'locked' | 'refused_while_locked'; minutes: number }
+  | { kind: 'password_change_failed'; reason: 'current_password_incorrect' | 'policy' }
+  | { kind: 'account_updated'; fields: ('name' | 'department' | 'groups')[] }
+  | { kind: 'organization_created'; name: string; companyMode: DetailCompanyMode }
+  | { kind: 'organization_renamed'; before: string; after: string }
+  | { kind: 'organization_company_mode'; companyMode: DetailCompanyMode }
+  /** `reason` is what the operator typed; it is shown as text only. */
+  | { kind: 'support_session_started'; reason: string; minutes: number }
+  | { kind: 'support_session_ended'; cause: 'ended_by_operator' | 'expired' | 'entered_organization' }
+  | {
+      kind: 'organization_exited';
+      cause:
+        | 'left'
+        | 'signed_out'
+        | 'session_expired'
+        | 'access_expired'
+        | 'password_changed'
+        | 'password_reset'
+        | 'account_disabled'
+        | 'organization_disabled'
+        | 'session_limit'
+        | 'role_revoked';
+    };
+
+/** One setting an Administrator changed: its key in `Settings` and its new value; a list setting gives its count. */
+export interface SettingChangedDetail {
+  kind: 'setting_changed';
+  key: string;
+  value: boolean | string | number | { entries: number };
+}
+
 export interface PlatformAuditEntry {
   id: number;
   at: string;
   /** The account that acted; null for a failed sign-in with an unknown email and for the system. */
-  actor?: { accountId: string; email: string } | null;
+  actor?: {
+    accountId: string;
+    email: string;
+    /** The display name, resolved by the API when the log is read; null for an erased or unknown account. */
+    name?: string | null;
+  } | null;
   action: PlatformAuditAction;
   ok: boolean;
   organization?: OrganizationRef | null;
   targetAccountId?: string | null;
+  /** The display name of `targetAccountId`, resolved by the API when the log is read; null for no target or an erased account. */
+  targetAccountName?: string | null;
   what: string;
+  detail?: PlatformAuditDetail | null;
   clientIp?: string | null;
 }
 

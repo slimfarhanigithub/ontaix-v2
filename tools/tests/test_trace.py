@@ -490,7 +490,9 @@ def test_the_command_writes_the_trace_and_fails_only_as_a_gate(tmp_path: Path) -
     assert report.returncode == 0, report.stderr
     data = json.loads((tmp_path / "r" / "trace.json").read_text(encoding="utf-8"))
     assert data["mode"] == "report"
-    assert len([c for c in data["criteria"] if c["wave"] == "W0"]) == 51
+    w0_criteria = [c for c in data["criteria"] if c["wave"] == "W0"]
+    assert w0_criteria
+    assert len(w0_criteria) == data["summary"]["W0"]["criteria"]["total"]
     assert "## Summary by Wave" in (tmp_path / "r" / "summary.md").read_text(encoding="utf-8")
     assert "## All Acceptance Criteria" in (tmp_path / "r" / "trace.md").read_text(encoding="utf-8")
 

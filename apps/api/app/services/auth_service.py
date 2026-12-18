@@ -447,7 +447,7 @@ async def _audit_attempt(
         detail=detail,
     )
     for copy in copies:
-        await platform_audit_service.mirror(session, copy, what, ok, detail)
+        await platform_audit_service.mirror(session, copy, action, what, ok, detail)
 
 
 async def _organization_copies(

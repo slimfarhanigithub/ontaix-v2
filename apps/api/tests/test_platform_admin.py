@@ -298,11 +298,12 @@ async def test_a_support_session_is_read_only_audited_and_ends(
         response = await admin.call(method, target, json={"name": "X", "sub": "Y"})
         assert response.status_code == 403, (target, response.text)
     copies = await platform_rows(
-        "SELECT kind, actor_kind::text, what FROM ontaix.audit_entry"
+        "SELECT kind, actor_kind::text, what, detail->>'reasonId' FROM ontaix.audit_entry"
         " WHERE tenant_id = :t AND kind = 'platform' ORDER BY id",
         t=tenant.tenant_id,
     )
-    assert copies and copies[-1][1] == "platform" and "Customer ticket 42" in copies[-1][2]
+    assert copies and copies[-1][1] == "platform" and copies[-1][3] is not None
+    assert "Customer ticket 42" not in copies[-1][2]
 
     ended = await admin.call("DELETE", "/admin/support-session")
     assert ended.status_code == 200 and ended.json()["support"] is None

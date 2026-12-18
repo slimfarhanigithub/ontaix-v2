@@ -501,6 +501,7 @@ interface ProposalBarProps {
 
 - A draft the API refuses on Propose is answered in the bar's caption, as Not understood is, and the sentence stays in the field so that Propose sends it again as a new draft (decision 84): `422 draft_ref_expired` (the draft is older than seven days) reads `editor.bar.draftExpired`; `422 draft_ref_invalid` reads `editor.bar.draftInvalid`; `422 draft_sentence_mismatch` reads `editor.bar.draftChanged`; `409 draft_ref_used` reads `editor.bar.draftUsed` with `common.open` = `Open`, which opens Changes, where the proposal already waits, and the field is cleared.
 
+- Focus: the field draws no ring of its own inside the pill (it carries `data-focus-ring="none"`, design system section 8); while the field has the focus, the pill itself shows the global ring — `2.5px solid var(--link)`, 2 px offset, following the pill's round corners — through `:focus-within`, so the focus is seen on the whole bar and the ring is never cut by the pill's edge. The microphone, Propose and Recent keep the global ring of their own buttons (US-001, WCAG 2.4.7; decision 91).
 - The microphone is shown only while voice is `available`; with `disabled-by-organization` or `unsupported` it is absent.
 - What the bar produces is a draft: on the model, proposals in Changes, lighter on the canvas (D-111); in another editor, a draft on the picture, lighter, and in the inspector under `editor.draft.label` = `Drafted by AI`, with `editor.draft.accept` = `Accept` and `editor.draft.discard` = `Discard`. Nothing is saved before Accept (US-158).
 - The bar exists in an editor only where the API drafts changes for that type; elsewhere it is absent, not disabled.
@@ -832,6 +833,8 @@ The switch Model or Process joins the toolbar as its last control in wave 4, and
 | `canvas.cell.bound` | `{records} records · {source} · fresh {fresh}` | `{records} records · {source} · {fresh}` (W1, with Data coverage) |
 | `canvas.cell.noData` | `no data behind it` | Unchanged (W1, with Data coverage) |
 
+Below 28% zoom the name of an ontology and its subtitle stay readable: they are drawn at a fixed screen size, 13.5 px for the name and 9.9 px for the subtitle, instead of shrinking out of sight, so the frame Fit gives to several ontologies names each one. At 28% and above they scale with the canvas as in v1. No cell, hull, region or relationship changes shape or size (decision 97).
+
 The canvas keys carried from v1 keep their plural form inside the key, as the renderer formats them. No key lies on the canvas.
 
 **Proposal bar.** Section 5.4, hint `Describe a change to this model`. What it produces arrives in Changes and lighter on the canvas (D-111).
@@ -856,7 +859,7 @@ The canvas keys carried from v1 keep their plural form inside the key, as the re
 | `Rules`, `Metrics`, with `+` | — | W2 |
 | `model.concept.usedBy` = `Used by` | Process, agent, action; Show on model on a process | W4 |
 | `model.concept.history` = `History` | Its versions, newest first: version and date; two selected open `model.history.compare` = `Compare` | W1 |
-| `model.concept.evidence` = `Evidence` | One row per proposal that created or changed the concept (`GET /v2/concepts/{conceptId}/evidence`), with its origin line as on the Changes card and its evidence: the sentence in quotation marks, and for a document its file and its place in it; or the ontology file; the speaker and the minute of a recording from W2. A proposal with no evidence (made before evidence was recorded) shows its origin line only, and one with `draftedBy` null shows its evidence only (decision 81). Evidence with `erased` true reads `model.proposal.evidenceErased` (decision 84) | W0 |
+| `model.concept.evidence` = `Evidence` | One row per proposal that created or changed the concept (`GET /v2/concepts/{conceptId}/evidence`), with its origin line as on the Changes card and its evidence: the sentence in quotation marks, and for a document its file and its place in it; or the ontology file; the speaker and the minute of a recording from W2. A proposal with no evidence (made before evidence was recorded) shows its origin line only, and one with `draftedBy` null shows its evidence only (decision 81). Evidence with `erased` true reads `model.proposal.evidenceErased` (decision 84). After the origin line, the row states what became of the proposal, from its `state` and `decidedAt`: ` · ` then `model.evidence.approvedOn` = `Approved {date}` or `model.evidence.rejectedOn` = `Rejected {date}`; nothing while it is open (`pending`, `half_approved`). So a model's draft reads `Drafted by AI · Approved {date}` once a person approved it: the origin stays told and the label no longer stands alone as an unapproved draft (NFR-PRV-05; decision 92). The approver's name joins as `model.evidence.approvedBy` = `Approved by {name} on {date}` when `ConceptEvidence` serves it; it does not yet | W0 |
 
 A click on the heading of a section folds it, and the inspector remembers it. A `+` opens its form in place; a click on a row opens the same form on it. The forms:
 
@@ -881,7 +884,7 @@ The ⋯ menu of a concept, in the order of v1, with the wording of section 10 of
 
 | Line | Content |
 |---|---|
-| Type and origin | `model.proposal.type.<type>` (`Concept`, `Relationship`, `Property`, `Domain product`, `Binding`, `Deletion`, `Rename`, `Move`, `Conflict`) and its origin, from `draftedBy`, which the server records: `model` reads `editor.draft.label` = `Drafted by AI`; `person` reads `model.proposal.by` = `Proposed by {name}`; `file` reads `model.proposal.fromFile` = `From {file}`; `engine` (W1, discovery) and `agent` (W4) take their lines with their waves. `draftedBy` null — a proposal made before the server recorded it — shows no origin line, only the type: never `Drafted by AI` and never `Proposed by`, which the server cannot vouch for (decision 81) |
+| Type and origin | `model.proposal.type.<type>` (`Concept`, `Relationship`, `Property`, `Domain product`, `Binding`, `Deletion`, `Rename`, `Move`, `Conflict`) and its origin, from `draftedBy`, which the server records: `model` reads `editor.draft.label` = `Drafted by AI`; `person` reads `model.proposal.by` = `Proposed by {name}`; `file` reads `model.proposal.fromFile` = `From {file}`; `engine` (W1, discovery) and `agent` (W4) take their lines with their waves. `draftedBy` null — a proposal made before the server recorded it — shows no origin line, only the type: never `Drafted by AI` and never `Proposed by`, which the server cannot vouch for (decision 81). A card is an open proposal, so `Drafted by AI` always holds on it, also after a first approval under four-eyes: the proposal is approved only when it leaves the list (NFR-PRV-05; decision 92) |
 | What changes | For `edit_definition` (type `model.proposal.type.definition` = `Definition`): the concept's name, then `model.proposal.definitionBefore` = `Before` with the current definition (or `No definition`) and `model.proposal.definitionAfter` = `After` with the proposed one, in full; a proposal that clears it reads `model.proposal.definitionCleared` = `Definition removed` under After (decision 82). Otherwise: the server's heading (`New concept · Supply chain`), then the element's name and what was drafted for it, in full: the definition of a concept; the action and the two concepts of a relationship; the type and column of a property; the table and key of a binding; the old and new name of a rename. When a model drafted it, this block sits under `Drafted by AI`, so that the click that approves sees what it approves (D-111). |
 | Evidence | From `evidence`: the sentence in quotation marks, and for a document its file and its place in it (W0); or the ontology file (W0); the counts and checks of a binding (W1); the speaker and the minute of a recording (W2). A proposal with no `evidence` (made before it was recorded) has no Evidence row. Evidence with `erased` true — its proposer was erased, and the sentence, the speaker and the file name were deleted with their personal data (FR-ACC-10) — keeps its row and reads, in `--text-3`, `model.proposal.evidenceErased` = `Erased with the personal data of its author`, never an empty quotation (decision 84) |
 | Governor | `model.proposal.needsGovernor` = `Needs a Governor`, when it applies, in `--danger` |
@@ -1057,6 +1060,33 @@ Agents, Actions and Approvals join Monitor in waves 4 and 5.
 | Releases (G-06) `/governance/releases` | W1 | Chips by status; table `Release`, Ontology, Status, Live since, Approved by, `governance.releases.changes` = `Changes`, Checks; two rows selected enable `Compare`. A row opens B-18. Empty: `governance.releases.empty.title` = `No releases`; `governance.releases.empty.sentence` = `A release appears here once a domain product is sent to Test.` |
 | Audit log (G-17) `/governance/audit-log` | W0 filter, search, export; W1 verify the chain, actor and subject | Chips by category, each with the rule that puts an entry in it: `governance.audit.category.approvals` = `Approvals` (an entry tied to a proposal: proposed, approved, rejected), `governance.audit.category.access` = `Access` (sign-in, account and membership), `governance.audit.category.settings` = `Settings` (a change of a setting), `governance.audit.category.other` = `Other` (every other entry). A chip shows only when its category holds entries, and the row of chips only when two or more chips show. A setting change reads, in Event, `governance.audit.event.settingChanged` = `Setting changed`, and in Object the setting's name and its new value, `governance.audit.object.setting` = `{setting}: {value}` (`Four-eyes approval: Enabled`), read from the entry's `detail` (`setting_changed`: `key` and `value`, L-063), never from its text, with the names and values of the table "Settings in the audit log" below; it carries no approval badge, as it is not an approval (decision 70). Search `governance.audit.search` = `Find an entry`; table `governance.audit.date` = `Date`, `governance.audit.actor` = `Actor`, `governance.audit.subject` = `Subject` (W1: the person whose rights applied, or `—`), `governance.audit.event` = `Event`, `governance.audit.object` = `Object`. Names come from identifiers at display time (FR-AUD-01). An entry written by the platform operator in a support session reads, in Actor, `governance.audit.actorSupport` = `{actor} · support session`, `{actor}` the operator's name, in waves 0 and 1 alike; from W1 its Subject also reads `governance.audit.supportSession` = `Support session` (decision 74). Empty: `governance.audit.empty.title` = `No entries`; `governance.audit.empty.sentence` = `Every proposal, approval, sign-in and setting change is written here.`; no action (decision 75). With filters or a search that match nothing, Empty, filtered of section 7. W1 action `governance.audit.verify` = `Verify chain`, whose result stays on the page: `governance.audit.verified` = `Chain verified on {date}: {count} entries, no broken link.` or, in `--danger`, `governance.audit.broken` = `Broken link at entry {number}, {date}.` |
 
+**Events in the audit log.** The Event column names the entry's `kind` (`AuditEntryV1.kind`, L-102) from the catalogue, never the code, in the words of V2; a kind the catalogue does not name fails the wording test (decision 100). A decision on a proposal reads its proposal and, beside it, the status badge `Approved` or `Rejected` from `ok`:
+
+| `kind` | Event |
+|---|---|
+| `concept` | `governance.audit.event.concept` = `Concept proposal` |
+| `spec` | `governance.audit.event.spec` = `Specialisation proposal` |
+| `relation` | `governance.audit.event.relation` = `Relationship proposal` |
+| `source` | `governance.audit.event.source` = `Data source proposal` |
+| `bind` | `governance.audit.event.bind` = `Binding proposal` |
+| `attr` | `governance.audit.event.attr` = `Property proposal` |
+| `change` | `governance.audit.event.change` = `Change proposal` |
+| `reference` (W1) | `governance.audit.event.reference` = `Concept reference proposal` |
+| `setting` | `governance.audit.event.settingChanged` = `Setting changed`, no badge (decision 70) |
+| `appearance` | `governance.audit.event.appearance` = `Appearance changed` |
+| `company` | `governance.audit.event.company` = `Ontology changed` |
+| `edit` | `governance.audit.event.edit` = `Proposal edited` |
+| `export` | `governance.audit.event.export` = `Model exported` |
+| `groups` | `governance.audit.event.groups` = `Group membership changed` |
+| `learning` | `governance.audit.event.learning` = `Learning changed` |
+| `list` | `governance.audit.event.list` = `Domain product shown or hidden` |
+| `speech` | `governance.audit.event.speech` = `Voice input token issued` |
+| `roles` | `governance.audit.event.roles` = `Role changed` |
+| `agents` | `governance.audit.event.agents` = `Agent changed` |
+| `auth`, `platform` | The O-01 name of the entry's `action`, `operator.audit.event.<action>` (section 12.5); `—` when `action` is null |
+
+Only the decisions on a proposal, from `concept` to `reference`, take a badge.
+
 **Settings in the audit log.** Every setting key the organization's settings hold has a name in the catalogue, so that an entry stays readable after its setting leaves the pages (L-039); a test fails when a key of `Settings` has none. `{setting}` is the name below; `{value}` is `common.value.enabled` = `Enabled` or `common.value.disabled` = `Disabled` for a switch, the interval as `5 min`, `15 min`, `1 h` or `governance.audit.value.daily` = `Daily` for Refresh, the number through `format.ts` for a cap (`Disabled` at 0), and for a list setting, whose value is the number of its entries (`{ entries }`), never the entries, `governance.audit.value.hosts.one` = `1 host`, `.other` = `{count} hosts` for the allowed hosts. These come from the entry's `detail` of kind `setting_changed` (`key`, `value`, L-063). An entry mirrored from the platform log carries the platform detail and reads, in Object, the same Detail text as O-01 (section 12.5), so the reason of a support session is read in the organization's own log. `approvalRequired` and `readOnlyConnectors` are locked on and never change, so they have no entry (decision 88).
 
 | Key | `{setting}` |
@@ -1103,36 +1133,9 @@ Panel headings: `admin.panel.access` = `Access` — Users, Groups, Roles and sco
 
 `/operator/organizations`, `/operator/audit-log`; W0 (carried), invitation of the first Administrator W1; US-007, US-004. For the platform operator only, apart from the shell of an organization: the same header with `operator.place` = `Operator's portal` beside the product name, and a rail of its own, 120 px wide, with two items, `operator.rail.organizations` = `Organizations` and `operator.rail.audit` = `Audit log`. No other area.
 
-- **Organizations**: primary `operator.new` = `New organization` (a dialog: `Name`; from W1 also `operator.firstAdmin` = `First administrator's email`; action `operator.create` = `Create organization`). Table `operator.column.organization` = `Organization`, `operator.column.access` = `Access` (`Enabled`, `Disabled`), `operator.column.users` = `Users`, `operator.column.workspaces` = `Workspaces` (their names), `operator.column.created` = `Created`. Row ⋯: `operator.users` = `Users`, `operator.support` = `Open support session…`, `operator.rename` = `Rename…`, a divider, `operator.disable` = `Disable…` / `operator.enable` = `Enable`. The support session, its banner and its audit suffix keep the behaviour of v1, with "Ontology Builder" read as "Ontaix".
+- **Organizations**: primary `operator.new` = `New organization` (a dialog: `Name`; from W1 also `operator.firstAdmin` = `First administrator's email`; action `operator.create` = `Create organization`). Table `operator.column.organization` = `Organization`, `operator.column.access` = `Access` (`Enabled`, `Disabled`), `operator.column.users` = `Users`, `operator.column.workspaces` = `Workspaces` (their names; absent until the API serves them on the list of organizations, which it does not yet — the column joins with that contract item), `operator.column.created` = `Created`. Row ⋯: `operator.users` = `Users`, `operator.support` = `Open support session…`, `operator.rename` = `Rename…`, a divider, `operator.disable` = `Disable…` / `operator.enable` = `Enable`. The support session, its banner and its audit suffix keep the behaviour of v1, with "Ontology Builder" read as "Ontaix". Under the Reason field of Open support session, the helper `operator.support.reasonHelp` = `The Administrators of {organization} read this reason in their audit log.` (decision 90).
 - Empty, the first screen of a new deployment (UX specification section 8.26): `operator.empty.title` = `No organizations`; `operator.empty.sentence` = `Create the first organization.` in wave 0, and from wave 1, with invitations, `operator.empty.sentenceInvite` = `Create the first organization, then invite its first administrator.`; action `New organization`.
-- **Audit log**: title `operator.audit.title` = `Platform audit log`; table `governance.audit.date` = `Date`, `operator.audit.person` = `Person`, `governance.audit.event` = `Event`, `operator.column.organization` = `Organization`, in this order; `common.table.export` = `Export CSV` of the rows the list holds, as the audit log of G-17. The event shows the name of its action code from the catalogue, never the code (decision 86), and a code the catalogue does not name shows `—`. One key per action code of `PlatformAuditEntry.action`:
-  - `operator.audit.event.sign_in` = `Signed in`
-  - `operator.audit.event.sign_in_failed` = `Sign-in failed`
-  - `operator.audit.event.sign_in_locked` = `Sign-in locked`
-  - `operator.audit.event.sign_out` = `Signed out`
-  - `operator.audit.event.session_expired` = `Session expired`
-  - `operator.audit.event.organization_chosen` = `Organization chosen`
-  - `operator.audit.event.organization_entered` = `Organization entered`
-  - `operator.audit.event.organization_exited` = `Organization exited`
-  - `operator.audit.event.password_changed` = `Password changed`
-  - `operator.audit.event.password_change_failed` = `Password change failed`
-  - `operator.audit.event.password_reset` = `Password reset`
-  - `operator.audit.event.support_session_started` = `Support session started`
-  - `operator.audit.event.support_session_ended` = `Support session ended`
-  - `operator.audit.event.organization_created` = `Organization created`
-  - `operator.audit.event.organization_renamed` = `Organization renamed`
-  - `operator.audit.event.organization_disabled` = `Organization disabled`
-  - `operator.audit.event.organization_enabled` = `Organization enabled`
-  - `operator.audit.event.organization_company_mode` = `Companies changed`
-  - `operator.audit.event.account_created` = `Account created`
-  - `operator.audit.event.account_updated` = `Account updated`
-  - `operator.audit.event.account_disabled` = `Account disabled`
-  - `operator.audit.event.account_enabled` = `Account enabled`
-  - `operator.audit.event.membership_added` = `Member added`
-  - `operator.audit.event.membership_removed` = `Member removed`
-  - `operator.audit.event.super_admin_created` = `Platform operator created`
-  - `operator.audit.event.super_admin_password_set` = `Platform operator password set`
-- **Audit log**: title `operator.audit.title` = `Platform audit log`; table Date, `operator.audit.person` = `Person`, Event, Organization, `operator.audit.account` = `Account`, `operator.audit.detail` = `Detail`; Export CSV, which carries Account and Detail as columns with the same text. People are named by identifier in the entry (D-115) and resolved by the Studio for display; Detail is built from the entry's `detail`, chosen by its action, never from its sentence `what`; every value is rendered as text (decision 87).
+- **Audit log**: title `operator.audit.title` = `Platform audit log`; table `governance.audit.date` = `Date`, `operator.audit.person` = `Person`, `governance.audit.event` = `Event`, `operator.column.organization` = `Organization`, `operator.audit.account` = `Account`, `operator.audit.detail` = `Detail`, in this order; `common.table.export` = `Export CSV` of the rows the list holds, as the audit log of G-17, which carries Account and Detail as columns with the same text. People are named by identifier in the entry (D-115) and resolved by the Studio for display; Detail is built from the entry's `detail`, chosen by its action, never from its sentence `what`; every value is rendered as text (decision 87).
   - **Person** reads `actor.name`, which the API resolves when the entry is read and never stores; never an email (L-062). A null `actor.name` — an erased or unknown account — reads `operator.audit.account.unresolved` = `Account {id}`, the first eight characters of `actor.accountId`; a null `actor` reads `operator.audit.person.system` = `System` only for what the platform itself does (`session_expired`, and `support_session_ended` with cause `expired`), and `—` for a sign-in refusal whose email matches no account (`sign_in_failed`, `sign_in_locked`), where nobody known acted.
   - **Account** reads `targetAccountName`, resolved the same way by the API; a null name with a `targetAccountId` reads `Account {id}`, the first eight characters of the identifier (erased, D-127, or unknown); an entry with no target account reads `—`. The Studio reads no member list to name people.
   - **Detail**, per kind of `detail`; a null `detail` reads `—`, its other columns saying everything:
@@ -1151,6 +1154,34 @@ Panel headings: `admin.panel.access` = `Access` — Users, Groups, Roles and sco
   | `organization_exited` | `cause`: `operator.audit.exit.left` = `Left`; `operator.audit.exit.signedOut` = `Signed out`; `operator.audit.exit.sessionExpired` = `Session expired`; `operator.audit.exit.accessExpired` = `Access time ended`; `operator.audit.exit.passwordChanged` = `Password changed`; `operator.audit.exit.passwordReset` = `Password reset`; `operator.audit.exit.accountDisabled` = `Account disabled`; `operator.audit.exit.organizationDisabled` = `Organization disabled`; `operator.audit.exit.sessionLimit` = `Session limit reached`; `operator.audit.exit.roleRevoked` = `Role revoked` |
 
   `{mode}` reads `operator.audit.mode.single` = `One ontology` or `operator.audit.mode.multiple` = `Several ontologies`. A value of `reason`, `state` or `cause` that the catalogue does not name fails the wording test; the Studio never shows the raw value.
+
+  **Event** shows the name of its action code from the catalogue, never the code (decision 86), and a code the catalogue does not name shows `—`. One key per action code of `PlatformAuditEntry.action`:
+  - `operator.audit.event.sign_in` = `Signed in`
+  - `operator.audit.event.sign_in_failed` = `Sign-in failed`
+  - `operator.audit.event.sign_in_locked` = `Sign-in locked`
+  - `operator.audit.event.sign_out` = `Signed out`
+  - `operator.audit.event.session_expired` = `Session expired`
+  - `operator.audit.event.organization_chosen` = `Organization chosen`
+  - `operator.audit.event.organization_entered` = `Organization entered`
+  - `operator.audit.event.organization_exited` = `Organization exited`
+  - `operator.audit.event.password_changed` = `Password changed`
+  - `operator.audit.event.password_change_failed` = `Password change failed`
+  - `operator.audit.event.password_reset` = `Password reset`
+  - `operator.audit.event.support_session_started` = `Support session started`
+  - `operator.audit.event.support_session_ended` = `Support session ended`
+  - `operator.audit.event.organization_created` = `Organization created`
+  - `operator.audit.event.organization_renamed` = `Organization renamed`
+  - `operator.audit.event.organization_disabled` = `Organization disabled`
+  - `operator.audit.event.organization_enabled` = `Organization enabled`
+  - `operator.audit.event.organization_company_mode` = `Ontology mode changed`
+  - `operator.audit.event.account_created` = `Account created`
+  - `operator.audit.event.account_updated` = `Account updated`
+  - `operator.audit.event.account_disabled` = `Account disabled`
+  - `operator.audit.event.account_enabled` = `Account enabled`
+  - `operator.audit.event.membership_added` = `Member added`
+  - `operator.audit.event.membership_removed` = `Member removed`
+  - `operator.audit.event.super_admin_created` = `Platform operator created`
+  - `operator.audit.event.super_admin_password_set` = `Platform operator password set`
 
 ## 13. What The Pictures Add, And Where They Disagree
 
@@ -1249,6 +1280,11 @@ A picture adds no feature (`AGENTS.md` section 3). Below is what the pictures of
 | 87 | Account and detail in the platform audit log | O-01 listed Date, Person, Event and Organization; `what` is an English sentence the Studio cannot reword; L-062 adds a structured `detail` per action and names people by identifier only (D-115) | Person reads `actor.name` and a new column `Account`, after Organization, reads `targetAccountName`, both resolved by the API at read time and never stored; a null name reads `Account {id}` (first eight characters), a null actor `System` for what the platform itself does and `—` for a sign-in refusal with an unknown email, no target `—`; the Studio reads no member list. Then the column `Detail`, one catalogue text per kind of `detail` and per value of its `reason`, `state` and `cause` — the fields changed by name never by value, `{before} → {after}`, `{name} · {mode}`, `Reason: {reason} · {minutes} min` — and `—` when `detail` is null; both carried into Export CSV (section 12.5) |
 | 88 | Settings in the audit log | Decision 70 named one setting; the log holds entries for every setting key of the organization, also those that L-039 removed from the pages; L-063 gives each entry `detail` `setting_changed` with its key and value, a list setting as its count | Object reads `{setting}: {value}` from `detail`, with a catalogue name for every key of `Settings` and its value as `Enabled`, `Disabled`, an interval, a number or a count of hosts; a test fails on a key without a name; an entry mirrored from the platform log reads the Detail text of O-01 (section 12.3) |
 | 89 | A definition changed under its proposal | L-059: approving an `edit_definition` whose concept's definition is no longer its `before` is refused with `409 definition_changed`; a toast would vanish while the card still offers Approve | The card keeps the proposal open and shows, under Before and After, `The definition changed after this proposal. Reject it, then propose again from the current definition.`; Approve is disabled on it, Reject stays (section 10.1) |
+| 90 | The reason of a support session | The reason an operator gives to open a support session is shown to the organization's Administrators in their own audit log (L-062, L-063); the security reviewer asks that the operator be told so where the reason is typed | Under the Reason field of Open support session, the helper `The Administrators of {organization} read this reason in their audit log.` (section 12.5) |
+| 91 | Focus in the proposal bar | The field of the bar carried `outline: 0` from v1, so its focus was invisible; US-001 asks every page to show where the focus is, and WCAG 2.4.7 asks a visible focus; design system section 8 lets a control draw its focus another way only if it shows it | The field opts out of the global ring inside the pill, and the pill shows the global ring (`2.5px solid var(--link)`, 2 px offset, round) through `:focus-within` while the field has the focus; the bar's buttons keep their own ring (section 5.4) |
+| 92 | "Drafted by AI" after approval | NFR-PRV-05: a drafted element keeps "Drafted by AI" until a person approves it; the Evidence section kept the label alone after approval, as if the draft were still unapproved | The Changes card, which holds only open proposals, keeps `Drafted by AI`; the Evidence section adds the outcome after the origin line, `Drafted by AI · Approved {date}` (or `Rejected {date}`), from `state` and `decidedAt`; the approver's name joins when the API serves it (section 10.1) |
+| 97 | Ontology names at low zoom | The renderer of v1 scales the name of an ontology and its subtitle with the canvas, so below 28% they vanish and the frame Fit gives to several ontologies names none of them; the renderer is carried, not redesigned (`AGENTS.md` section 3) | Below 28% the name and the subtitle are drawn at a fixed screen size, 13.5 px and 9.9 px; at 28% and above nothing changes; no cell, hull, region or relationship changes shape (section 10.1) |
+| 100 | Events of the organization's audit log | G-17's Event column named setting changes only; L-102 makes `AuditEntryV1.kind` an enumeration of every kind the API writes, with `action` for the entries mirrored from the platform log | One catalogue name per kind in V2 words (ontology for company, relationship for relation, property for attr), the v1-only kinds named as what they recorded; a decision on a proposal reads `{type} proposal` with the badge `Approved` or `Rejected` from `ok`; `auth` and `platform` read the O-01 name of their `action`, `—` when it is null, so each `operator.audit.event.*` name is shared by O-01 and G-17 and is written in V2 words: `organization_company_mode` reads `Ontology mode changed`, and the codes `super_admin_*` read `Platform operator …` (sections 12.3, 12.5) |
 
 ### 13.2 Questions For The Product Owner
 

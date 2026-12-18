@@ -119,4 +119,4 @@ async def set_password(session: AsyncSession, email: str, password: str) -> None
     )
     for membership in await account_membership_repository.list_for_account(session, account.id):
         copy = OrganizationCopy(tenant_id=membership.tenant_id, actor=SYSTEM, kind="platform")
-        await platform_audit_service.mirror(session, copy, what, True)
+        await platform_audit_service.mirror(session, copy, "super_admin_password_set", what, True)

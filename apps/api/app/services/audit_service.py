@@ -10,12 +10,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.api.actor import Actor
 from app.models.api.audit import AuditEntry as AuditEntryDto
+from app.models.api.audit_kind import AUDIT_KINDS, MIRRORED_KINDS
+from app.models.api.platform_action import PlatformAction
 from app.models.audit_details.audit_detail import AUDIT_DETAIL, AuditDetail
+from app.models.audit_details.support_session_started_record import (
+    SupportSessionStartedRecord,
+)
 from app.models.storage.app_user import AppUser
 from app.models.storage.audit_entry import AuditEntry
 from app.models.storage.base import ActorKind, ProposalOrigin
 from app.repositories import audit_repository
-from app.services import outbox_service
+from app.services import outbox_service, support_session_reason_service
 from app.utilities.audience import audience
 
 logger = logging.getLogger(__name__)
@@ -33,16 +38,24 @@ async def record(
     company_ids: Iterable[uuid.UUID],
     domain_key: str | None = None,
     origin: ProposalOrigin | None = None,
-    detail: AuditDetail | None = None,
+    detail: AuditDetail | SupportSessionStartedRecord | None = None,
+    action: PlatformAction | None = None,
 ) -> AuditEntryDto:
     """Append one entry and emit `audit.appended` in the same transaction.
 
-    `company_ids` lists every company the entry names; empty is tenant-wide. `domain_key` is the
-    template key of the domain product of the proposal the entry records, None for any other
-    entry. `origin` is the origin of the proposal the entry records, None for any other entry.
-    `detail` is what the entry changed, as fields: a setting change, or the detail of the
-    platform entry this one copies. The event carries the same audience and key as the entry.
+    `kind` is one of `AUDIT_KINDS`. `company_ids` lists every company the entry names; empty is
+    tenant-wide. `domain_key` is the template key of the domain product of the proposal the
+    entry records, None for any other entry. `origin` is the origin of the proposal the entry
+    records, None for any other entry. `detail` is what the entry changed, as fields: a setting
+    change, or the detail of the platform entry this one copies. `action` is the platform action
+    an `auth` or `platform` entry copies, None for every other kind. The event carries the same
+    audience and key as the entry, and identifiers only: the reason of a support session is null
+    in it.
     """
+    if kind not in AUDIT_KINDS:
+        raise ValueError(f"{kind} is not a kind of the audit log")
+    if action is not None and kind not in MIRRORED_KINDS:
+        raise ValueError(f"only an auth or platform entry names a platform action, not {kind}")
     entry = await audit_repository.create(
         session,
         tenant_id=tenant_id,
@@ -57,8 +70,9 @@ async def record(
         company_ids=audience(company_ids),
         domain_key=domain_key,
         detail=detail.model_dump(mode="json", by_alias=True) if detail is not None else None,
+        action=action,
     )
-    dto = to_dto(entry, {actor.id: actor.name} if actor.id else {})
+    dto = to_dto(entry, {actor.id: actor.name} if actor.id else {}, reasons={})
     await outbox_service.emit(
         session,
         tenant_id,
@@ -72,7 +86,14 @@ async def record(
     return dto
 
 
-def to_dto(entry: AuditEntry, names: Mapping[uuid.UUID | None, str | None]) -> AuditEntryDto:
+def to_dto(
+    entry: AuditEntry,
+    names: Mapping[uuid.UUID | None, str | None],
+    *,
+    reasons: Mapping[uuid.UUID, str | None],
+) -> AuditEntryDto:
+    """The entry as served; `reasons` holds the text of each support session reason the entry
+    may name, read by `support_session_reason_service.texts`."""
     platform_account_id = None
     if entry.actor_kind is ActorKind.USER:
         actor_id = entry.actor_user_id
@@ -97,7 +118,8 @@ def to_dto(entry: AuditEntry, names: Mapping[uuid.UUID | None, str | None]) -> A
         origin=entry.origin.value if entry.origin else None,
         company_ids=list(entry.company_ids),
         domain_key=entry.domain_key,
-        detail=AUDIT_DETAIL.validate_python(entry.detail) if entry.detail is not None else None,
+        detail=support_session_reason_service.served(entry.detail, reasons, AUDIT_DETAIL),
+        action=entry.action,
     )
 
 

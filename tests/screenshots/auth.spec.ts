@@ -1,7 +1,7 @@
 /**
  * Studio-only baselines of the screens the reference does not have (ADR 0017 section 9):
  * the sign-in page, the "Choose a new password" page, the "Choose an organization" page,
- * the platform portal's Organizations and Platform audit log pages, and its Add an existing
+ * the platform portal's Organizations and Audit log pages, and its Add an existing
  * account and Remove from organization dialogs. Each is captured at 1440x900 and 1920x1080 and
  * compared with a stored baseline under tests/screenshots/baselines at 0.1 percent tolerance.
  *
@@ -101,12 +101,15 @@ const USERS = [
   user('u-3', 'acc-3', 'Mia Chen', 'mia@first-organization.example', 'Finance', [{ id: 'g-2', name: 'Builders' }, { id: 'g-3', name: 'Governors' }], '2026-09-12T14:20:00Z', 'disabled'),
 ];
 
+/** The operator as the API names an actor: identifiers, and the name it resolves when the log is read. */
+const OPERATOR = { accountId: 'acc-sa', email: 'admin@platform.example', name: 'Platform admin' };
+
 const AUDIT = [
-  { id: 5, at: '2026-09-28T08:55:00Z', actor: { accountId: 'acc-sa', email: 'admin@platform.example' }, action: 'support_session_started', ok: true, organization: { id: 'org-1', name: 'First organization', slug: 'first-organization' }, what: 'Opened a read-only support session: bindings check', clientIp: '10.0.0.4' },
-  { id: 4, at: '2026-09-28T08:40:00Z', actor: { accountId: 'acc-sa', email: 'admin@platform.example' }, action: 'account_created', ok: true, organization: { id: 'org-2', name: 'Second organization', slug: 'second-organization' }, what: 'Created the account of Mia Chen', clientIp: '10.0.0.4' },
-  { id: 3, at: '2026-09-28T08:12:00Z', actor: null, action: 'sign_in_failed', ok: false, organization: null, what: 'A sign-in with an unknown email failed', clientIp: '10.0.0.9' },
-  { id: 2, at: '2026-09-28T07:58:00Z', actor: { accountId: 'acc-sa', email: 'admin@platform.example' }, action: 'organization_disabled', ok: true, organization: { id: 'org-3', name: 'Third organization', slug: 'third-organization' }, what: 'Disabled the organization Third organization', clientIp: '10.0.0.4' },
-  { id: 1, at: '2026-09-28T07:30:00Z', actor: { accountId: 'acc-sa', email: 'admin@platform.example' }, action: 'sign_in', ok: true, organization: null, what: 'Signed in', clientIp: '10.0.0.4' },
+  { id: 5, at: '2026-09-28T08:55:00Z', actor: OPERATOR, action: 'support_session_started', ok: true, organization: FIRST_ORG, targetAccountId: null, targetAccountName: null, what: 'Opened a read-only support session: bindings check', detail: { kind: 'support_session_started', reason: 'bindings check', minutes: 60 }, clientIp: '10.0.0.4' },
+  { id: 4, at: '2026-09-28T08:40:00Z', actor: OPERATOR, action: 'account_created', ok: true, organization: SECOND_ORG, targetAccountId: 'acc-3', targetAccountName: 'Mia Chen', what: 'Created the account of Mia Chen', detail: null, clientIp: '10.0.0.4' },
+  { id: 3, at: '2026-09-28T08:12:00Z', actor: null, action: 'sign_in_failed', ok: false, organization: null, targetAccountId: null, targetAccountName: null, what: 'A sign-in with an unknown email failed', detail: { kind: 'sign_in_failed', reason: 'invalid_credentials' }, clientIp: '10.0.0.9' },
+  { id: 2, at: '2026-09-28T07:58:00Z', actor: OPERATOR, action: 'organization_disabled', ok: true, organization: THIRD_ORG, targetAccountId: null, targetAccountName: null, what: 'Disabled the organization Third organization', detail: null, clientIp: '10.0.0.4' },
+  { id: 1, at: '2026-09-28T07:30:00Z', actor: OPERATOR, action: 'sign_in', ok: true, organization: null, targetAccountId: null, targetAccountName: null, what: 'Signed in', detail: null, clientIp: '10.0.0.4' },
 ];
 
 type Answer = { status: number; contentType: string; body: string };
