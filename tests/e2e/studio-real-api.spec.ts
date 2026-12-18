@@ -2,7 +2,7 @@
  * The Studio against the real API on the local stack. The run creates what it needs through the
  * product: an organization with an Administrator, a Builder and a Governor, two ontologies in
  * its first workspace and approved concepts in one of them. Both ontologies render with the
- * concept counts the API reports, a Builder teaches one concept, a Governor approves it, and
+ * concept counts the API reports on the Model of the first, a Builder teaches one concept, a Governor approves it in Changes, and
  * the cell turns green while its domain product's revision goes up. A Builder then draws one
  * relation between two approved cells through the link dialog and a Governor approves it.
  */
@@ -12,7 +12,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Page } from '../../apps/studio/test-support/playwright';
-import { approvedConcepts, call, closeContexts, createOntology, createOrganization, superAdminPage } from './organization';
+import { approvedConcepts, call, closeContexts, createOntology, createOrganization, openModel, superAdminPage } from './organization';
 
 test.afterEach(({ browser }) => closeContexts(browser));
 
@@ -44,11 +44,6 @@ function conceptCounts(page: Page): Promise<Record<string, number>> {
   });
 }
 
-async function openStudio(page: Page): Promise<void> {
-  await page.goto('/?seed=7');
-  await page.waitForFunction(() => document.documentElement.dataset.ontaixReady !== undefined);
-  expect(await page.evaluate(() => document.documentElement.dataset.ontaixReady)).toBe('ready');
-}
 
 // proves: US-025/C7 [part]
 test('Studio shows the ontologies from the real API, a taught concept and a drawn relation are approved', async ({ browser }) => {
@@ -64,8 +59,8 @@ test('Studio shows the ontologies from the real API, a taught concept and a draw
 
   // Both ontologies render, with the API's concept counts.
   const governor = org.pages.governor;
-  await openStudio(governor);
-  await expect(governor.locator('#companySel option')).toHaveText(companies.map((c) => c.name));
+  await openModel(governor, home.name);
+  expect(await governor.evaluate(() => (window as unknown as { __ontaix: { store: { s: { companies: { name: string }[] } } } }).__ontaix.store.s.companies.map((c) => c.name))).toEqual(companies.map((c) => c.name));
   expect(await conceptCounts(governor)).toEqual(expected);
   await governor.waitForTimeout(4000);
   mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -73,15 +68,22 @@ test('Studio shows the ontologies from the real API, a taught concept and a draw
 
   // A Builder teaches one concept; it divides off Invoice as a pending cell.
   const builder = org.pages.builder;
-  await openStudio(builder);
+  await openModel(builder, home.name);
   await builder.locator('#say').fill(SENTENCE);
   await builder.locator('#teach').click();
-  await expect(builder.locator('#propList .prop', { hasText: TAUGHT })).toHaveCount(1);
+  const taught = builder.locator('#propList .prop', { hasText: TAUGHT });
+  await expect(taught).toHaveCount(1);
+  // The grammar drafted it from the Builder's own sentence: the server records the person and the
+  // sentence. A Builder who is not an Owner decides nothing: the card names who approves.
+  await expect(taught.locator('.mc-origin')).toHaveText(/^Proposed by \S/);
+  await expect(taught.locator('.mc-evidence')).toHaveText(`“${SENTENCE}”`);
+  await expect(taught.locator('button.ok')).toHaveCount(0);
+  await expect(taught.locator('.mc-why')).toHaveText(/ approve this\.$/);
 
-  // The Governor sees it after a reload and approves it. The fake clock runs until paused below.
+  // The Governor opens the Model again, sees it and approves it. The fake clock runs until paused
+  // below. A reload would keep the Model's address, which carries no seed, and lose the test hooks.
   await governor.clock.install();
-  await governor.reload();
-  await governor.waitForFunction(() => document.documentElement.dataset.ontaixReady === 'ready');
+  await openModel(governor, home.name);
   const before = await governor.evaluate((label) => {
     const { store } = (window as unknown as { __ontaix: { store: { s: { nodes: { label: string; pending: boolean; domain: { version: number } | null }[] } } } }).__ontaix;
     const n = store.s.nodes.find((x) => x.label === label);
@@ -92,6 +94,7 @@ test('Studio shows the ontologies from the real API, a taught concept and a draw
   // Freeze frames so the 0.9 s green flash is still on the cell when it is read.
   await governor.clock.pauseAt(new Date(Date.now() + 1000));
   const row = governor.locator('#propList .prop', { hasText: TAUGHT });
+  await expect(row.locator('.mc-why')).toHaveCount(0);
   await row.locator('button.ok').click();
   await expect(row).toHaveCount(0);
   const after = await governor.evaluate((label) => {
@@ -106,7 +109,7 @@ test('Studio shows the ontologies from the real API, a taught concept and a draw
 
   // A Builder draws a relation through the link dialog; the draft reaches the API by ids.
   const drawer = builder;
-  await openStudio(drawer);
+  await openModel(drawer, home.name);
   await drawer.evaluate(({ a, b, ontology }) => {
     type N = { label: string; kind: string; company: { name: string } | null };
     const { store } = (window as unknown as { __ontaix: { store: { s: { nodes: N[] }; openLinkBox(a: N, b: N, x: number, y: number): void } } }).__ontaix;
@@ -120,7 +123,7 @@ test('Studio shows the ontologies from the real API, a taught concept and a draw
 
   // The Governor approves it and the relation is no longer pending.
   const approver = await (await browser.newContext({ storageState: await governor.context().storageState() })).newPage();
-  await openStudio(approver);
+  await openModel(approver, home.name);
   const relationRow = approver.locator('#propList .prop', { hasText: RELATION.action });
   await expect(relationRow).toHaveCount(1);
   await relationRow.locator('button.ok').click();
@@ -136,4 +139,50 @@ test('Studio shows the ontologies from the real API, a taught concept and a draw
     )
     .toBe(false);
   await approver.close();
+});
+
+// proves: decision 82, US-020/C4 [part]
+test('a change of definition reaches Changes with the concept, Before and After, and changes it on approval', async ({ browser }) => {
+  const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
+  const home = await createOntology(org, 'Billing', 'invoices and payments', 'Finance');
+  await approvedConcepts(org, home, [{ label: 'Invoice', domainKey: home.domainKey }]);
+  const scene = await call<{ nodes: { id: string; label: string; definition?: string | null }[] }>(org.pages.governor, 'GET', '/scene');
+  const invoice = scene.nodes.find((n) => n.label === 'Invoice');
+  expect(invoice?.definition ?? null).toBeNull();
+  const definition = 'A request for payment for goods or services delivered.';
+  await call(org.pages.builder, 'POST', '/proposals', { type: 'change', changeKind: 'edit_definition', payload: { conceptId: invoice?.id, definition } });
+
+  const governor = org.pages.governor;
+  await openModel(governor, home.name);
+  const card = governor.locator('#propList .prop', { hasText: 'Invoice' });
+  await expect(card.locator('.mc-type')).toHaveText('Definition');
+  await expect(card.locator('.mc-definition dt')).toHaveText(['Before', 'After']);
+  await expect(card.locator('.mc-definition dd')).toHaveText(['No definition', definition]);
+  await card.locator('button.ok').click();
+  await expect(card).toHaveCount(0);
+  const after = await call<{ nodes: { id: string; definition?: string | null }[] }>(governor, 'GET', '/scene');
+  expect(after.nodes.find((n) => n.id === invoice?.id)?.definition).toBe(definition);
+});
+
+// proves: decision 89
+test('a definition change whose definition moved on stays open, says so, and cannot be approved', async ({ browser }) => {
+  const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
+  const home = await createOntology(org, 'Billing', 'invoices and payments', 'Finance');
+  await approvedConcepts(org, home, [{ label: 'Invoice', domainKey: home.domainKey }]);
+  const scene = await call<{ nodes: { id: string; label: string }[] }>(org.pages.governor, 'GET', '/scene');
+  const invoice = scene.nodes.find((n) => n.label === 'Invoice');
+  const propose = (definition: string) =>
+    call<{ id: string; revision?: number }>(org.pages.builder, 'POST', '/proposals', { type: 'change', changeKind: 'edit_definition', payload: { conceptId: invoice?.id, definition } });
+  await propose('A request for payment.');
+  const second = await propose('A bill for goods delivered.');
+
+  const governor = org.pages.governor;
+  await openModel(governor, home.name);
+  // The second is approved first, elsewhere: the first no longer changes what it saw.
+  await call(governor, 'POST', `/proposals/${second.id}/approve?expectedRevision=${second.revision ?? 0}`);
+  const card = governor.locator('#propList .prop', { hasText: 'A request for payment.' });
+  await card.locator('button.ok').click();
+  await expect(card.locator('.mc-stale')).toHaveText('The definition changed after this proposal. Reject it, then propose again from the current definition.');
+  await expect(card.locator('button.ok')).toBeDisabled();
+  await expect(card.locator('button.no')).toBeEnabled();
 });

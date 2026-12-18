@@ -49,13 +49,13 @@ beforeEach(() => {
 });
 
 describe('the relationship legend', () => {
-  it('labels each line in one or two words, with the explanation as tooltip and screen-reader text', () => {
+  it('labels each line with the words of the contract, the explanation as tooltip and screen-reader text', () => {
     const { container } = render(<Legend />);
     const rows = [...container.querySelectorAll('#legend li.row')];
-    expect(rows.map((r) => r.querySelector('b')?.textContent)).toEqual(['Relation', 'Is a', 'Equivalent', 'Conflict', 'Pending']);
+    expect(rows.map((r) => r.querySelector('b')?.textContent)).toEqual(['Relationship', 'Is a', 'Equivalent to', 'Conflict', 'Waiting for approval']);
     for (const [i, row] of rows.entries()) {
       const label = row.querySelector('b')?.textContent ?? '';
-      expect(label.split(' ').length).toBeLessThanOrEqual(2);
+      expect(label.split(' ').length).toBeLessThanOrEqual(3);
       expect(row.getAttribute('title')).toBe(t(LEGEND[i].detail));
       expect(row.querySelector('.sr')?.textContent).toBe(`: ${t(LEGEND[i].detail)}`);
       expect(row.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
@@ -91,10 +91,10 @@ describe('the canvas docks', () => {
     expect(dock.firstElementChild?.getAttribute('aria-controls')).toBe('domains');
   });
 
-  it('puts Show changes in the header row after the admin button, never on top of it', () => {
+  it('puts Show changes in the header row, never on top of the wordmark', () => {
     const { container } = render(<Header />);
     const row = container.querySelector('header .scene > div') as HTMLElement;
-    expect([...row.querySelectorAll('button')].map((b) => b.id)).toEqual(['adminOpen', 'panelShow']);
+    expect([...row.querySelectorAll('button')].map((b) => b.id)).toEqual(['panelShow']);
     expect(row.querySelector('#panelShow')?.className).toBe('admin-open');
     expect((row.querySelector('#panelShow') as HTMLElement).style.position).toBe('');
   });
@@ -106,7 +106,7 @@ describe('Skip animation', () => {
     expect(container.querySelector('#skip')).toBeNull();
     expect(container.querySelector('#coverage')).toBeNull();
     expect(container.textContent).not.toMatch(/skip|animations off|coverage/i);
-    expect([...container.querySelectorAll('button')].map((b) => b.id)).toEqual(['addCo', 'importBtn', 'arrange']);
+    expect([...container.querySelectorAll('button')].map((b) => b.id)).toEqual(['importBtn', 'arrange']);
   });
 
   it('the C key does nothing', () => {

@@ -1,7 +1,7 @@
 /**
- * Baselines of the compact teach bar in each of its states (the
- * canvas scenes capture it at rest). Each state is captured at 1440x900 and 1920x1080, and at
- * 390x844, and compared with a stored baseline under
+ * Baselines of the proposal bar of the Model (B-10), the compact teach bar of v1, in each of its
+ * states (the canvas scenes capture it at rest). Each state is captured at the three widths of the
+ * UI contract and compared with a stored baseline under
  * tests/screenshots/baselines at 0.1 percent tolerance. Only the bottom of the page, where the
  * bar, the tools row and the open history sit, is captured.
  *
@@ -12,10 +12,8 @@
  * `--update-snapshots` writes the baselines of the running platform.
  */
 import { test, expect, type Page } from '../../apps/studio/test-support/playwright';
-import { advance, fontsReady, openStudio, TOLERANCE, VIEWPORTS, type Viewport } from './harness';
+import { advance, CONTRACT_VIEWPORTS, fontsReady, openStudio, TOLERANCE } from './harness';
 
-/** The narrow viewport of the proposal's mobile layout. */
-const PHONE: Viewport = { width: 390, height: 844 };
 /** Height of the captured strip at the bottom of the page. */
 const STRIP = 440;
 
@@ -113,11 +111,11 @@ const STATES: State[] = [
 
 const only = process.env.ONTAIX_SCENE?.split(',');
 
-for (const vp of [...VIEWPORTS, PHONE]) {
+for (const vp of CONTRACT_VIEWPORTS) {
   for (const state of STATES) {
     if (only && !only.some((o) => state.name.includes(o))) continue;
     // `light` names the Studio's one theme.
-    const name = `teachbar-${state.name}-light-${vp.width}x${vp.height}`;
+    const name = `B-10-bar-${state.name}-light-${vp.width}x${vp.height}`;
     test(`${state.name} · ${vp.width}x${vp.height}`, async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: vp });
       const page = await ctx.newPage();

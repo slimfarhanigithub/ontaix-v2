@@ -189,7 +189,7 @@ describe('the microphone', () => {
     const say = () => (container.querySelector('#say') as HTMLInputElement).value;
     expect(mic.getAttribute('aria-label')).toBe('Speak');
     expect(mic.getAttribute('aria-pressed')).toBe('true');
-    expect(mic.title).toBe('Stop listening and teach what was heard');
+    expect(mic.title).toBe('Stop listening and propose what was heard');
     // A real recogniser reports its end some time after stop(); nothing waits for it.
     const stop = vi.spyOn(rec, 'stop').mockImplementation(() => undefined);
 
@@ -199,7 +199,7 @@ describe('the microphone', () => {
     expect(sentence.mock.calls).toEqual([['Insight sells services. '], ['They focus on']]);
     expect(stop).toHaveBeenCalledTimes(1);
     expect(mic.getAttribute('aria-pressed')).toBe('false');
-    expect(mic.title).toBe('Speak: press again to stop and teach');
+    expect(mic.title).toBe('Speak: press again to stop and propose');
     expect(say()).toBe('');
 
     // What the recogniser still reports after the press is not sent again.

@@ -17,7 +17,7 @@
  * `--update-snapshots` writes the baselines of the running platform.
  */
 import { test, type Page } from '../../../apps/studio/test-support/playwright';
-import { advance, approveAll, expectScene, openStudio, teachFirstModel, type Viewport } from '../harness';
+import { advance, approveAll, expectScene, openShowcase, teachFirstModel, type Viewport } from '../harness';
 
 const DESKTOP: Viewport = { width: 1440, height: 900 };
 const PHONE: Viewport = { width: 390, height: 844 };
@@ -49,8 +49,38 @@ const scenes: BrainScene[] = [
   { name: 'brain-agents', at: (p) => p.agents, viewports: [DESKTOP, PHONE] },
 ];
 
+/**
+ * The demo's agents work across the domains of v1's templates; the in-browser API starts with the
+ * first ontology's first domain product only, so the others are proposed and approved through its
+ * API first, as a person adds them, and the scene reloads them.
+ */
+async function templateDomains(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const names: [string, string][] = [
+      ['Production', '#d30c55'],
+      ['Supply', '#2563eb'],
+      ['Logistics', '#a16207'],
+      ['Quality', '#64748b'],
+      ['Maintenance', '#7c3aed'],
+      ['Finance', '#0e7490'],
+      ['People', '#c2410c'],
+      ['Engineering', '#4d7c0f'],
+    ];
+    const json = { 'content-type': 'application/json' };
+    for (const [name, color] of names) {
+      const res = await fetch('/api/v1/domains', { method: 'POST', headers: json, body: JSON.stringify({ name, color }) });
+      if (!res.ok) throw new Error(`the domain ${name} was refused: ${res.status}`);
+      const p = (await res.json()) as { id: string };
+      const ok = await fetch(`/api/v1/proposals/${p.id}/approve`, { method: 'POST', headers: json });
+      if (!ok.ok) throw new Error(`the domain ${name} was not approved: ${ok.status}`);
+    }
+    await (window as unknown as { __ontaix: { store: { reloadScene(): Promise<void> } } }).__ontaix.store.reloadScene();
+  });
+}
+
 /** Teaches and approves the first model, turns animations back on and starts the demo; answers its plan. */
 async function startDemo(page: Page, phone: boolean): Promise<Plan> {
+  await templateDomains(page);
   await teachFirstModel(page);
   await advance(page, 1100);
   if (phone) await page.tap('#panelShow');
@@ -95,7 +125,7 @@ for (const scene of scenes) {
       const ctx = await browser.newContext(phone ? { viewport: vp, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : { viewport: vp });
       const page = await ctx.newPage();
       try {
-        await openStudio(page);
+        await openShowcase(page);
         const plan = await startDemo(page, phone);
         await advance(page, Math.round(scene.at(plan) * 1000));
         await expectScene(page, name, vp, phone ? { animations: 'disabled', caret: 'hide' } : {});

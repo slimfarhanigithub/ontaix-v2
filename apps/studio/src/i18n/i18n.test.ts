@@ -7,7 +7,7 @@ import { formatDate, formatNumber, t, useT } from './i18n';
 
 describe('formatMessage', () => {
   it('fills parameters and leaves a missing one visible', () => {
-    expect(formatMessage('Teach {name}…', { name: 'Northwind' }, 'en-GB')).toBe('Teach Northwind…');
+    expect(formatMessage('Teach {name}…', { name: 'First line' }, 'en-GB')).toBe('Teach First line…');
     expect(formatMessage('Teach {name}…', {}, 'en-GB')).toBe('Teach {name}…');
     expect(formatMessage('No braces', undefined, 'en-GB')).toBe('No braces');
   });

@@ -42,7 +42,7 @@ function reset(): Company {
   s.focusSet = null;
   store.ui.domains = DOMAIN_TEMPLATES.map((t, position) => ({ key: t.key, name: t.name, owner: t.owner, color: t.color, defaultColor: t.color, template: true, position, revision: 0 }));
   store.ui.appearance = { colors: {}, accent: '#3fb8a9', source: '#d6bd8a', defaults: { colors: {}, accent: '#3fb8a9', source: '#d6bd8a' } };
-  const c = addCompany(s, 'Northwind Industries', '');
+  const c = addCompany(s, 'First line', '');
   c.sid = 'co-1';
   return c;
 }
@@ -146,7 +146,7 @@ describe('live events of editing and domains', () => {
 
   it('domain.changed gives every company the domain with its colour and position, and renames a template everywhere', () => {
     const a = reset();
-    const b = addCompany(store.s, 'Aurora Valves', '');
+    const b = addCompany(store.s, 'Second line', '');
     const created: TenantDomain = { key: 'sustainability', name: 'Sustainability', owner: 'Facilities', color: '#112233', defaultColor: '#112233', template: false, position: 9, revision: 0 };
 
     store.handleEvent(envelope('domain.changed', { domain: created, created: true }));

@@ -31,6 +31,8 @@ export interface Company {
   y: number;
   domains: Domain[];
   root: Node | null;
+  /** Not drawn: the Model shows the ontology it opens and the ones the person checks. */
+  hidden?: boolean;
 }
 
 export interface Domain {
@@ -145,6 +147,8 @@ export interface Node {
   disabled?: boolean;
   /** Rule text of a specialisation, shown as the cell's sub once it has settled. */
   _rule?: string;
+  /** What the concept means, as the server holds it; null until a proposal gives it. */
+  definition?: string | null;
 }
 
 export interface Link {

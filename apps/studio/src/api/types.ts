@@ -10,8 +10,10 @@ export type ActorKind = 'user' | 'agent' | 'system';
 
 export interface Actor {
   kind: ActorKind;
-  id?: string;
-  name?: string;
+  /** Null exactly when `kind` is `system`. */
+  id?: string | null;
+  /** Resolved when read, never stored; null for `system` and for an erased account. */
+  name?: string | null;
   /** On a `user` actor: the super admin's platform account when the user is him acting inside the organization he entered. */
   platformAccountId?: string | null;
 }
@@ -98,6 +100,8 @@ export interface Concept {
   domainKey?: DomainKey | null;
   color?: string;
   rule?: string | null;
+  /** What the concept means, plain text; null until a proposal gives it. */
+  definition?: string | null;
   pending: boolean;
   conflict: boolean;
   parentId?: string | null;
@@ -211,10 +215,65 @@ export interface OriginDetail {
   position?: DocumentPosition;
 }
 
+/**
+ * A draft's record of `POST /teach/parse` and the sentence it came from, returned with each draft
+ * of the parse's result and sent back unchanged with it; the server reads who drafted it from the
+ * record, never from the client.
+ */
+export interface DraftSource {
+  ref: string;
+  sentence: string;
+}
+
 /** Provenance fields every draft may carry. */
 export interface DraftOrigin {
   origin?: InputOrigin;
   importRef?: ImportRef;
+  draftSource?: DraftSource;
+}
+
+/** Who drafted a proposal, recorded by the server when it is created. */
+export type DraftedBy = 'person' | 'model' | 'file' | 'engine' | 'agent';
+
+/** What a proposal was drafted from: a sentence (with its file and place for a document), or a file. */
+export interface ProposalEvidence {
+  kind: 'sentence' | 'file' | 'data';
+  erased?: boolean;
+  sentence?: string;
+  fileName?: string;
+  position?: DocumentPosition;
+}
+
+/** Whether the caller may decide a proposal now, and who may; computed by the server for the caller. */
+export interface ProposalDecision {
+  canDecide: boolean;
+  reason: 'four_eyes' | 'not_approver' | 'governor_needed' | 'decided' | null;
+  approvers: { kind: 'domain_product_owners' | 'governors'; domainProductId?: string; domainProductName?: string }[];
+}
+
+/** What an `edit_definition` proposal changes: the definition when it was proposed, and the proposed one (null removes it). */
+export interface DefinitionChange {
+  kind: 'edit_definition';
+  conceptId: string;
+  conceptLabel: string;
+  before: string | null;
+  after: string | null;
+}
+
+/** What a `change` proposal changes, typed by its kind. */
+export type ProposalChange = DefinitionChange;
+
+/** `GET /v2/concepts/{conceptId}/evidence`: one proposal that created or changed a concept. */
+export interface ConceptEvidence {
+  proposalId: string;
+  type: 'concept' | 'spec' | 'relation' | 'attr' | 'change';
+  changeKind: string | null;
+  state: ProposalState;
+  draftedBy: DraftedBy | null;
+  proposer: Actor;
+  createdAt: string;
+  decidedAt: string | null;
+  evidence: ProposalEvidence | null;
 }
 
 /** `POST /import/sentences`: the stored import and its sentences. */
@@ -294,6 +353,7 @@ export interface ConceptDraft extends DraftSeed, DraftOrigin {
   parentId: string;
   parentLabel?: string;
   label: string;
+  definition?: string;
   domainKey: DomainKey;
   action: string;
   reverse?: boolean;
@@ -306,6 +366,7 @@ export interface SpecDraft extends DraftSeed, DraftOrigin {
   parentId: string;
   parentLabel?: string;
   label: string;
+  definition?: string;
   rule?: string;
   domainKey: DomainKey;
   caption?: string;
@@ -374,7 +435,8 @@ export type ChangeKind =
   | 'delete_domain'
   | 'move_concept_domain'
   | 'delete_bulk'
-  | 'reset_model';
+  | 'reset_model'
+  | 'edit_definition';
 
 export interface ChangeDraft extends DraftOrigin {
   type: 'change';
@@ -396,6 +458,8 @@ export interface ChangeDraft extends DraftOrigin {
     owner?: string;
     conceptIds?: string[];
     domainProductIds?: string[];
+    /** For `edit_definition`: the new definition, or null to clear it. */
+    definition?: string | null;
   };
   caption?: string;
 }
@@ -448,6 +512,13 @@ export interface Proposal {
   proposer: Actor;
   origin: Origin;
   originDetail: OriginDetail | null;
+  /** Null for a proposal made before the server recorded who drafted it. */
+  draftedBy?: DraftedBy | null;
+  evidence?: ProposalEvidence | null;
+  /** Built for the reader of an answer; absent from events. */
+  decision?: ProposalDecision;
+  /** What a `change` proposal changes, typed by kind; null for other proposals. */
+  change?: ProposalChange | null;
   approvals: { ordinal: 1 | 2; userId: string; userName?: string; approvedAt: string }[];
   bulk?: boolean;
   /** Incremented by every in-place edit of a pending draft; 0 when never edited. */
@@ -824,6 +895,8 @@ export interface Problem {
   status: number;
   detail?: string;
   code: string;
+  /** The fields a refusal is about, when it is about fields of the request. */
+  errors?: { field: string; message: string }[];
 }
 
 export class ApiError extends Error {
@@ -1169,4 +1242,56 @@ export interface Me {
   organization: { id: string; name: string };
   roles: MeRoleAssignment[];
   areas: Area[];
+}
+
+// ------------------------------------------------------------ workspaces and ontologies (version 2)
+
+/** `GET /v2/workspaces`: the wave 0 part of the contract's `Workspace`. */
+export interface Workspace {
+  id: string;
+  name: string;
+  description: string;
+  status: 'active' | 'archived';
+  createdAt: string;
+  counts: { items: number; folders: number };
+}
+
+/** The status of an item; wave 0 gives an ontology `draft`, `live` or `at_risk`. */
+export type ItemStatus = 'draft' | 'live' | 'at_risk' | 'not_connected' | 'connected' | 'paused' | 'unreachable' | 'ready';
+
+/** The record common to every type of item, as wave 0 answers it. */
+export interface Item {
+  id: string;
+  type: 'ontology';
+  family: string;
+  workspaceId: string;
+  workspaceName: string;
+  folderId: string | null;
+  folderPath: { id: string; name: string }[];
+  name: string;
+  description: string;
+  status: ItemStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** `GET /v2/ontologies`: an ontology item, its domain products and its counts. */
+export interface Ontology {
+  item: Item;
+  domainProducts: { id: string; key: string; name: string; draftVersion: number }[];
+  counts: { concepts: number; relationships: number };
+}
+
+/** `POST /v2/workspaces/{workspaceId}/ontologies`: wave 0 offers the empty start only. */
+export interface OntologyCreate {
+  name: string;
+  description?: string;
+  /** The first domain product, which every concept of an empty ontology starts in. */
+  firstDomainProduct: { name: string };
+  start: { kind: 'empty' };
+}
+
+export interface OntologyCreated {
+  ontology: Ontology;
+  discoveryRunId: string | null;
 }

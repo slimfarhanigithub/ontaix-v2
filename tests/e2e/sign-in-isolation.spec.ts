@@ -6,7 +6,7 @@
  * ontologies in it; the Studio then shows only the ontologies of their own organization.
  */
 import { expect, test, type Page } from '../../apps/studio/test-support/playwright';
-import { call, closeContexts, createOntology, createOrganization, superAdminPage } from './organization';
+import { call, closeContexts, createOntology, createOrganization, openModel, superAdminPage } from './organization';
 
 test.afterEach(({ browser }) => closeContexts(browser));
 
@@ -20,6 +20,13 @@ const OTHER = 'Elsewhere';
 async function ontologyNames(page: Page): Promise<string[]> {
   const scene = await call<{ companies: { name: string }[] }>(page, 'GET', '/scene');
   return scene.companies.map((c) => c.name).sort();
+}
+
+/** The names of the ontologies the Studio loaded for the Model. */
+async function studioOntologies(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    (window as unknown as { __ontaix: { store: { s: { companies: { name: string }[] } } } }).__ontaix.store.s.companies.map((c) => c.name).sort(),
+  );
 }
 
 // proves: US-007/C1
@@ -41,13 +48,12 @@ test('a member signs in and sees only their own organization', async ({ browser 
   expect(await ontologyNames(otherPage)).toEqual([OTHER]);
 
   const firstPage = first.pages.administrator;
-  await firstPage.reload();
-  await firstPage.waitForFunction(() => document.documentElement.dataset.ontaixReady === 'ready');
+  await openModel(firstPage, 'Billing');
   const names = await ontologyNames(firstPage);
   expect(names).toEqual(FIRST.map((o) => o.name).sort());
   expect(names).not.toContain(OTHER);
-  await expect(firstPage.locator('#companySel option')).not.toContainText([OTHER]);
-  await expect(firstPage.locator('#companySel option', { hasText: 'Billing' })).toHaveCount(1);
+  // The ontologies the Studio holds for the Model are those of the first organization only.
+  expect(await studioOntologies(firstPage)).toEqual(FIRST.map((o) => o.name).sort());
   const otherWorkspace = await call<{ items: unknown[] }>(
     firstPage,
     'GET',

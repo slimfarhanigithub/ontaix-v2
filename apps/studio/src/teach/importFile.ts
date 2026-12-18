@@ -5,7 +5,7 @@
  * `#imAs` can import the same file again read another way.
  */
 import { api } from '../api/client';
-import { ApiError } from '../api/types';
+import { ApiError, type ImportDetection } from '../api/types';
 import { t } from '../i18n/i18n';
 import { store } from '../store/store';
 import { detectedReading, type ImportReading } from './importReading';
@@ -29,6 +29,17 @@ export async function importFile(file: File | null | undefined): Promise<void> {
     store.bump();
   }
   const reading = detectedReading(detection);
+  store.ui.lastImport = { file, detection, reading };
+  store.bump();
+  await readFile(reading);
+}
+
+/**
+ * Imports a file whose detection the person has seen, read the way they chose: the Import page
+ * detects first and imports on its Import button.
+ */
+export async function importDetected(file: File, detection: ImportDetection, reading: ImportReading): Promise<void> {
+  if (store.ui.importing) return;
   store.ui.lastImport = { file, detection, reading };
   store.bump();
   await readFile(reading);

@@ -64,6 +64,37 @@ export function Drawer() {
     );
   }
 
+  return (
+    <section className="drawer on" id="drawer" aria-live="polite">
+      <button className="x" id="drawerClose" aria-label={t('common.close')} onClick={() => st.closeDrawer()}>
+        ×
+      </button>
+      <Summary n={n} ids />
+      <div className="actions">
+        {/* Keyed by the cell, so another selection starts with the menu closed. */}
+        <DrawerMoreMenu key={n.id} node={n} expanding={expanding} />
+      </div>
+      <div id="drLine" style={{ display: lineageOn ? undefined : 'none' }}>
+        {lineageOn ? <Lineage n={n} /> : null}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The card of a concept: what the drawer says about it, read only, with no action and no
+ * lineage, for the concept the pointer rests on.
+ */
+export function ConceptCardBody({ n }: { n: Node }) {
+  return <Summary n={n} ids={false} />;
+}
+
+/** The name, the facts and the attributes of a cell; `ids` gives them the drawer's element ids. */
+function Summary({ n, ids }: { n: Node; ids: boolean }) {
+  const st = useStore();
+  const t = useT();
+  const s = st.s;
+  const id = (name: string) => (ids ? name : undefined);
   const d = n.domain;
   const meta =
     n.kind === 'root' ? (
@@ -90,21 +121,18 @@ export function Drawer() {
     );
 
   return (
-    <section className="drawer on" id="drawer" aria-live="polite">
-      <button className="x" id="drawerClose" aria-label={t('common.close')} onClick={() => st.closeDrawer()}>
-        ×
-      </button>
+    <>
       <h2>
-        <i id="drDot" style={{ color: themedColour(safeColour(n.color, NEUTRAL)) }}></i>
-        <span id="drName">{n.label + (n.sub ? ' · ' + n.sub : '')}</span>
+        <i id={id('drDot')} style={{ color: themedColour(safeColour(n.color, NEUTRAL)) }}></i>
+        <span id={id('drName')}>{n.label + (n.sub ? ' · ' + n.sub : '')}</span>
       </h2>
-      <div className="meta" id="drMeta">
+      <div className="meta" id={id('drMeta')}>
         {meta}
       </div>
-      <h3 id="drAttrTitle" style={{ display: n.attrs && n.attrs.length ? undefined : 'none' }}>
+      <h3 id={id('drAttrTitle')} style={{ display: n.attrs && n.attrs.length ? undefined : 'none' }}>
         {t('shell.drawer.attributes')}
       </h3>
-      <div id="drAttrs">
+      <div id={id('drAttrs')} className="dr-attrs">
         {(n.attrs || []).map((a) => (
           <div className="attr" key={a.sid || a.name}>
             <b>{a.name}</b>
@@ -121,16 +149,10 @@ export function Drawer() {
           </div>
         ))}
       </div>
-      <div className="actions">
-        {/* Keyed by the cell, so another selection starts with the menu closed. */}
-        <DrawerMoreMenu key={n.id} node={n} expanding={expanding} />
-      </div>
-      <div id="drLine" style={{ display: lineageOn ? undefined : 'none' }}>
-        {lineageOn ? <Lineage n={n} /> : null}
-      </div>
-    </section>
+    </>
   );
 }
+
 
 /** Ancestry and descendants of a cell. */
 function Lineage({ n }: { n: Node }) {

@@ -1,10 +1,13 @@
 /**
- * The areas of the rail and the pages of wave 0 at their addresses: the lists and settings of the
- * v1 admin portal, each at its place in Catalog, Monitor, Governance or the Admin portal. Each
- * page has its identifier, its area as breadcrumb, its title and its state, read from what it
- * shows. The order of the pages of an area is the order of the entries of its panel.
+ * The areas of the rail and the pages of wave 0 at their addresses: Workspaces with a workspace,
+ * New ontology, the Model of an ontology and its Import page; the lists and settings of the v1
+ * admin portal, each at its place in Catalog, Monitor, Governance or the Admin portal. Each page
+ * has its identifier, its area as breadcrumb, its title and its state, read from what it shows.
+ * The order of the pages of an area is the order of the entries of its panel; the pages of
+ * Workspaces are reached through its panel of workspaces, not through entries of their own.
  */
 import type { ReactNode } from 'react';
+import { matchPath } from 'react-router';
 
 import { AuditLog, auditState, CostPage } from '../admin/pages/GovernancePages';
 import { DomainProducts, Entities, NewDomainProduct, Relationships } from '../admin/pages/ModelPages';
@@ -14,7 +17,11 @@ import { t, type MessageKey } from '../i18n/i18n';
 import { useStore } from '../shell/dom';
 import { Page } from '../ui/Page';
 import type { PageState } from '../ui/PageState';
-import { CANVAS_PATH } from './navigation';
+import { ImportPage } from '../workspaces/ImportPage';
+import { ModelPage } from '../workspaces/ModelPage';
+import { NewOntologyPage } from '../workspaces/NewOntologyPage';
+import { WORKSPACES_PATH } from '../workspaces/paths';
+import { WorkspacePage, WorkspacesIndex } from '../workspaces/WorkspacePage';
 
 /** An area by the name its selectors use (`rail-item-admin`). */
 export type AreaId = 'home' | 'inbox' | 'workspaces' | 'catalog' | 'apps' | 'monitor' | 'governance' | 'admin';
@@ -46,6 +53,8 @@ export interface AreaRoute {
   title: MessageKey;
   /** The heading the page's panel entry sits under, where its area groups its entries. */
   group?: MessageKey;
+  /** False for a page the panel lists no entry for. */
+  entry?: false;
   element: ReactNode;
 }
 
@@ -102,6 +111,11 @@ function route(
 }
 
 export const AREA_ROUTES: AreaRoute[] = [
+  { path: WORKSPACES_PATH, area: 'workspaces', page: 'B-02', title: 'workspaces.title', entry: false, element: <WorkspacesIndex /> },
+  { path: '/workspaces/:workspaceId', area: 'workspaces', page: 'B-02', title: 'workspaces.title', entry: false, element: <WorkspacePage /> },
+  { path: '/workspaces/:workspaceId/new/ontology', area: 'workspaces', page: 'B-09', title: 'workspaces.newOntology.title', entry: false, element: <NewOntologyPage /> },
+  { path: '/workspaces/:workspaceId/items/:itemId/model', area: 'workspaces', page: 'B-10', title: 'model.title', entry: false, element: <ModelPage /> },
+  { path: '/workspaces/:workspaceId/items/:itemId/import', area: 'workspaces', page: 'B-08', title: 'model.import.title', entry: false, element: <ImportPage /> },
   route(
     '/catalog/domain-products',
     'catalog',
@@ -127,13 +141,12 @@ export const AREA_ROUTES: AreaRoute[] = [
   route('/admin/policies', 'admin', 'G-19', 'admin.policies.title', modelState, <PolicySettings />, { group: 'admin.panel.settings' }),
 ];
 
-/** The first page of an area: its first panel entry, or the canvas for Workspaces in wave 0; null for an area with no page. */
+/** The first page of an area: its first page; null for an area with no page. */
 export function firstPage(area: AreaId): string | null {
-  if (area === 'workspaces') return CANVAS_PATH;
   return AREA_ROUTES.find((r) => r.area === area)?.path ?? null;
 }
 
 /** The page at an address, when it is a page of an area. */
 export function routeAt(path: string): AreaRoute | null {
-  return AREA_ROUTES.find((r) => r.path === path) ?? null;
+  return AREA_ROUTES.find((r) => matchPath(r.path, path)) ?? null;
 }

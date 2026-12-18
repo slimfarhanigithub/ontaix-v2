@@ -19,7 +19,7 @@ function model(): { c: Company; sales: Node } {
   s.links.length = 0;
   s.companies.length = 0;
   s.DOMAINS = [];
-  const c = addCompany(s, 'Northwind Industries', '');
+  const c = addCompany(s, 'First line', '');
   c.sid = 'co-1';
   if (c.root) c.root.sid = 'root-1';
   const sales = addNode(s, { label: 'Sales', kind: 'concept', company: c, domain: domainOf(s, 'sales', c), parent: c.root ?? undefined, sid: 'c-sales' });

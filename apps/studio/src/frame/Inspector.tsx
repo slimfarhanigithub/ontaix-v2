@@ -3,7 +3,8 @@
  * by rendering `<Inspector>`; while no page renders one, the inspector is absent. It folds with its button
  * and with the key P, and its width, from 320 to 520 px, moves with its handle or the arrow keys
  * on the handle. Both are kept for the person in this browser. Below 1280 px it opens as a sheet
- * over the work area, closed by its × or Escape.
+ * over the work area, closed by its × or Escape: there it starts closed, and a page opens it with
+ * what the person selects (`useOpenInspector`).
  */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -24,9 +25,19 @@ interface Slot {
   target: HTMLElement | null;
   /** Counts a page's inspector in while it is shown, and out when it leaves. */
   claim: () => () => void;
+  /** Unfolds the inspector, for a page that has just shown a selection in it. */
+  open: () => void;
 }
 
-const InspectorContext = createContext<Slot>({ target: null, claim: () => () => undefined });
+const InspectorContext = createContext<Slot>({ target: null, claim: () => () => undefined, open: () => undefined });
+
+/** Unfolds the inspector; a page calls it when the person selects something, so a closed sheet opens with it. */
+export function useOpenInspector(): () => void {
+  return useContext(InspectorContext).open;
+}
+
+/** Below 1280 px the inspector is a sheet over the work area, which starts closed. */
+const narrow = () => typeof matchMedia === 'function' && matchMedia('(max-width: 1279px)').matches;
 
 /** What the page shows in the inspector, for as long as the page renders it. */
 export function Inspector({ children }: { children: ReactNode }) {
@@ -58,13 +69,15 @@ export function InspectorHost({ children }: { children: ReactNode }) {
     setClaims((n) => n + 1);
     return () => setClaims((n) => n - 1);
   });
-  const [folded, setFolded] = useState(() => localStorage.getItem(INSPECTOR_FOLDED_KEY) === '1');
+  const [folded, setFolded] = useState(() => narrow() || localStorage.getItem(INSPECTOR_FOLDED_KEY) === '1');
   const [width, setWidth] = useState(storedWidth);
   const drag = useRef<number | null>(null);
   const fold = (next: boolean) => {
     setFolded(next);
-    store_(INSPECTOR_FOLDED_KEY, next ? '1' : '0');
+    // The sheet of a narrow screen opens and closes with the selection; only the docked inspector keeps the choice.
+    if (!narrow()) store_(INSPECTOR_FOLDED_KEY, next ? '1' : '0');
   };
+  const [open] = useState(() => () => setFolded(false));
   const resize = (next: number) => {
     const w = clamp(next);
     setWidth(w);
@@ -76,13 +89,13 @@ export function InspectorHost({ children }: { children: ReactNode }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.altKey || e.metaKey || isEditable(e.target) || store.ui.dialogs.length) return;
       if (e.key === 'p' || e.key === 'P') fold(!folded);
-      else if (e.key === 'Escape' && !folded && matchMedia('(max-width: 1279px)').matches) fold(true);
+      else if (e.key === 'Escape' && !folded && narrow()) fold(true);
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
   }, [present, folded]);
   return (
-    <InspectorContext.Provider value={{ target: present && !folded ? target : null, claim }}>
+    <InspectorContext.Provider value={{ target: present && !folded ? target : null, claim, open }}>
       {children}
       {present ? (
         folded ? (

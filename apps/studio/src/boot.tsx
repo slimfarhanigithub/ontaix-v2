@@ -13,6 +13,7 @@ import './styles/reference.css';
 import './styles/studio.css';
 import './styles/admin-rows.css';
 import './styles/areas.css';
+import './styles/editor.css';
 
 /**
  * Test hooks (seeded random source, in-browser mock API, `window.__ontaix`) exist only in dev

@@ -23,15 +23,15 @@ const problem = (status: number, code: string, detail: string) => ({
 const json = (body: unknown, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
 const paged = (items: unknown[]) => json({ items, page: 1, pageSize: 200, total: items.length });
 
-const NORTHWIND = { id: 'org-1', name: 'Northwind Industries', slug: 'northwind' };
-const AURORA = { id: 'org-2', name: 'Aurora Valves', slug: 'aurora-valves' };
-const CONTOSO = { id: 'org-3', name: 'Contoso Logistics', slug: 'contoso-logistics' };
+const FIRST_ORG = { id: 'org-1', name: 'First organization', slug: 'first-organization' };
+const SECOND_ORG = { id: 'org-2', name: 'Second organization', slug: 'second-organization' };
+const THIRD_ORG = { id: 'org-3', name: 'Third organization', slug: 'third-organization' };
 
 const member = (mustChangePassword: boolean) => ({
   kind: 'member',
-  account: { id: 'acc-1', email: 'ana@northwind.example', name: 'Ana Ruiz' },
-  organization: NORTHWIND,
-  organizations: [NORTHWIND],
+  account: { id: 'acc-1', email: 'ana@first-organization.example', name: 'Ana Ruiz' },
+  organization: FIRST_ORG,
+  organizations: [FIRST_ORG],
   userId: 'u-1',
   support: null,
   csrfToken: CSRF,
@@ -41,7 +41,7 @@ const member = (mustChangePassword: boolean) => ({
 });
 
 /** A member of three organizations, none chosen yet. */
-const unchosen = { ...member(false), organization: null, organizations: [NORTHWIND, AURORA, CONTOSO], userId: null };
+const unchosen = { ...member(false), organization: null, organizations: [FIRST_ORG, SECOND_ORG, THIRD_ORG], userId: null };
 
 const platform = {
   kind: 'platform',
@@ -70,9 +70,9 @@ const org = (id: string, name: string, slug: string, companyMode: string, status
 });
 
 const ORGANIZATIONS = [
-  org('org-1', 'Northwind Industries', 'northwind', 'multiple', 'active', 2, 9, '2026-09-01T09:00:00Z'),
-  org('org-2', 'Aurora Valves', 'aurora-valves', 'single', 'active', 1, 4, '2026-09-12T14:20:00Z'),
-  org('org-3', 'Contoso Logistics', 'contoso-logistics', 'multiple', 'disabled', 3, 12, '2026-08-19T08:05:00Z'),
+  org('org-1', 'First organization', 'first-organization', 'multiple', 'active', 2, 9, '2026-09-01T09:00:00Z'),
+  org('org-2', 'Second organization', 'second-organization', 'single', 'active', 1, 4, '2026-09-12T14:20:00Z'),
+  org('org-3', 'Third organization', 'third-organization', 'multiple', 'disabled', 3, 12, '2026-08-19T08:05:00Z'),
 ];
 
 const user = (id: string, accountId: string, name: string, email: string, department: string, groups: { id: string; name: string }[], createdAt: string, status = 'active') => ({
@@ -96,16 +96,16 @@ const GROUPS = [
 ];
 
 const USERS = [
-  user('u-1', 'acc-1', 'Ana Ruiz', 'ana@northwind.example', 'Sales', [{ id: 'g-1', name: 'Administrators' }], '2026-09-02T09:00:00Z'),
-  user('u-2', 'acc-2', 'Ben Okafor', 'ben@northwind.example', 'Logistics', [{ id: 'g-2', name: 'Builders' }], '2026-09-05T10:30:00Z'),
-  user('u-3', 'acc-3', 'Mia Chen', 'mia@northwind.example', 'Finance', [{ id: 'g-2', name: 'Builders' }, { id: 'g-3', name: 'Governors' }], '2026-09-12T14:20:00Z', 'disabled'),
+  user('u-1', 'acc-1', 'Ana Ruiz', 'ana@first-organization.example', 'Sales', [{ id: 'g-1', name: 'Administrators' }], '2026-09-02T09:00:00Z'),
+  user('u-2', 'acc-2', 'Ben Okafor', 'ben@first-organization.example', 'Logistics', [{ id: 'g-2', name: 'Builders' }], '2026-09-05T10:30:00Z'),
+  user('u-3', 'acc-3', 'Mia Chen', 'mia@first-organization.example', 'Finance', [{ id: 'g-2', name: 'Builders' }, { id: 'g-3', name: 'Governors' }], '2026-09-12T14:20:00Z', 'disabled'),
 ];
 
 const AUDIT = [
-  { id: 5, at: '2026-09-28T08:55:00Z', actor: { accountId: 'acc-sa', email: 'admin@platform.example' }, action: 'support_session_started', ok: true, organization: { id: 'org-1', name: 'Northwind Industries', slug: 'northwind' }, what: 'Opened a read-only support session: bindings check', clientIp: '10.0.0.4' },
-  { id: 4, at: '2026-09-28T08:40:00Z', actor: { accountId: 'acc-sa', email: 'admin@platform.example' }, action: 'account_created', ok: true, organization: { id: 'org-2', name: 'Aurora Valves', slug: 'aurora-valves' }, what: 'Created the account of Mia Chen', clientIp: '10.0.0.4' },
+  { id: 5, at: '2026-09-28T08:55:00Z', actor: { accountId: 'acc-sa', email: 'admin@platform.example' }, action: 'support_session_started', ok: true, organization: { id: 'org-1', name: 'First organization', slug: 'first-organization' }, what: 'Opened a read-only support session: bindings check', clientIp: '10.0.0.4' },
+  { id: 4, at: '2026-09-28T08:40:00Z', actor: { accountId: 'acc-sa', email: 'admin@platform.example' }, action: 'account_created', ok: true, organization: { id: 'org-2', name: 'Second organization', slug: 'second-organization' }, what: 'Created the account of Mia Chen', clientIp: '10.0.0.4' },
   { id: 3, at: '2026-09-28T08:12:00Z', actor: null, action: 'sign_in_failed', ok: false, organization: null, what: 'A sign-in with an unknown email failed', clientIp: '10.0.0.9' },
-  { id: 2, at: '2026-09-28T07:58:00Z', actor: { accountId: 'acc-sa', email: 'admin@platform.example' }, action: 'organization_disabled', ok: true, organization: { id: 'org-3', name: 'Contoso Logistics', slug: 'contoso-logistics' }, what: 'Disabled the organization Contoso Logistics', clientIp: '10.0.0.4' },
+  { id: 2, at: '2026-09-28T07:58:00Z', actor: { accountId: 'acc-sa', email: 'admin@platform.example' }, action: 'organization_disabled', ok: true, organization: { id: 'org-3', name: 'Third organization', slug: 'third-organization' }, what: 'Disabled the organization Third organization', clientIp: '10.0.0.4' },
   { id: 1, at: '2026-09-28T07:30:00Z', actor: { accountId: 'acc-sa', email: 'admin@platform.example' }, action: 'sign_in', ok: true, organization: null, what: 'Signed in', clientIp: '10.0.0.4' },
 ];
 
@@ -131,7 +131,7 @@ interface Screen {
   drive?: (page: Page) => Promise<void>;
 }
 
-/** The platform routes behind the users dialog of Northwind Industries. */
+/** The platform routes behind the users dialog of First organization. */
 const USERS_ROUTES: Record<string, Answer> = {
   'GET /auth/session': json(platform),
   'GET /admin/organizations': paged(ORGANIZATIONS),

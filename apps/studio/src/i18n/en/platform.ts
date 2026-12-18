@@ -42,6 +42,8 @@ export const platform = {
   'platform.organization.reason': 'Reason',
   'operator.audit.title': 'Platform audit log',
   'operator.audit.person': 'Person',
+  'operator.audit.person.system': 'System',
+  'operator.audit.account.unresolved': 'Account {id}',
   'operator.column.organization': 'Organization',
   'operator.audit.event.sign_in': 'Signed in',
   'operator.audit.event.sign_in_failed': 'Sign-in failed',

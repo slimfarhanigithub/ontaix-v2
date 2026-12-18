@@ -38,7 +38,7 @@ export function TeachStatus() {
   const t = useT();
   const pending = st.ui.processing;
   const shown = useShownAtLeast(pending > 0);
-  const label = pending > 1 ? t('teach.bar.processingQueued', { n: pending - 1 }) : t('teach.bar.processing');
+  const label = pending > 1 ? t('editor.bar.processingQueued', { count: pending - 1 }) : t('editor.bar.processing');
   return (
     <span id="teachStatus" className="status2" role="status">
       {shown ? (
