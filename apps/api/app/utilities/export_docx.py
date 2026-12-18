@@ -31,6 +31,7 @@ from app.models.export.export_snapshot import (
     ExportRelation,
     ExportSnapshot,
 )
+from app.product import PRODUCT_NAME
 
 HEADING_DOMAINS = "Domains"
 HEADING_HIERARCHY = "Entity hierarchy"
@@ -80,16 +81,16 @@ class _Writer:
 
     def _properties(self) -> None:
         props = self.doc.core_properties
-        props.title = _text(f"Ontology Builder export · {self.s.scope_name}")
-        props.author = "Ontology Builder"
-        props.last_modified_by = "Ontology Builder"
+        props.title = _text(f"{PRODUCT_NAME} export · {self.s.scope_name}")
+        props.author = PRODUCT_NAME
+        props.last_modified_by = PRODUCT_NAME
         props.created = self.s.exported_at
         props.modified = self.s.exported_at
         props.comments = ""
 
     def _title_page(self) -> None:
         doc, s = self.doc, self.s
-        doc.add_heading("Ontology Builder export", level=0)
+        doc.add_heading(f"{PRODUCT_NAME} export", level=0)
         for name, value in (
             ("Scope", s.scope_name),
             ("Date", s.exported_at.date().isoformat()),

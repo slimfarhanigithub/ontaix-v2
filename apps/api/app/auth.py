@@ -41,6 +41,7 @@ from app.clients.db_client import platform_session_dependency, session_dependenc
 from app.config import get_settings
 from app.models.api.actor import Actor
 from app.models.storage.base import ActorKind, PlatformRoleName, RoleName, ScopeKind
+from app.product import PRODUCT_NAME
 from app.repositories import (
     app_user_repository,
     auth_session_repository,
@@ -64,7 +65,7 @@ DEV_USER_HEADER = "X-Ontaix-User"
 CSRF_HEADER = "X-CSRF-Token"
 DEV_ISSUER = "dev"
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
-SUPPORT_ACTOR_NAME = "Ontology Builder support"
+SUPPORT_ACTOR_NAME = f"{PRODUCT_NAME} support"
 # Auditor at tenant scope reads the model, the directory and the audit log, and nothing else.
 SUPPORT_GRANTS = (Grant(role=RoleName.AUDITOR, scope_kind=ScopeKind.TENANT),)
 

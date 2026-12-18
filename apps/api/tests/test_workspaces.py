@@ -8,7 +8,9 @@ from collections.abc import Callable
 
 import httpx
 import pytest
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.storage.tenant_settings import TenantSettings
 from tests.auth_helpers import (
     create_member,
     create_organization,
@@ -17,6 +19,7 @@ from tests.auth_helpers import (
     signed_in,
 )
 from tests.conftest import AccountFixture, Browser, TenantFixture
+from tests.contract_answers import assert_answer
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
 
@@ -24,14 +27,19 @@ V2 = "http://test/api/v2"
 EMPTY = {"kind": "empty"}
 
 
+CREATE_ONTOLOGY = "/v2/workspaces/{workspaceId}/ontologies"
+
+
 async def new_ontology(
     client: httpx.AsyncClient, tenant: TenantFixture, name: str, **extra: object
 ) -> httpx.Response:
-    return await client.post(
+    created = await client.post(
         f"{V2}/workspaces/{tenant.workspace_id}/ontologies",
         json={"name": name, "start": EMPTY, **extra},
         headers={**tenant.admin.headers, "Idempotency-Key": uuid.uuid4().hex},
     )
+    assert_answer("post", CREATE_ONTOLOGY, created)
+    return created
 
 
 async def ontologies_of(
@@ -43,7 +51,7 @@ async def ontologies_of(
         headers=headers,
     )
     assert listed.status_code == 200, listed.text
-    return listed.json()["items"]
+    return assert_answer("get", "/v2/ontologies", listed)["items"]
 
 
 # proves: US-025/C5
@@ -63,13 +71,14 @@ async def test_an_organization_created_by_the_operator_receives_its_first_worksp
 
     workspaces = await member.call("GET", "https://test/api/v2/workspaces")
     assert workspaces.status_code == 200, workspaces.text
-    body = workspaces.json()
+    body = assert_answer("get", "/v2/workspaces", workspaces)
     assert [(w["name"], w["status"], w["counts"]) for w in body["items"]] == [
         (name, "active", {"items": 0, "folders": 0})
     ]
     assert body["total"] == 1
     ontologies = await member.call("GET", "https://test/api/v2/ontologies")
-    assert ontologies.status_code == 200 and ontologies.json()["items"] == []
+    assert ontologies.status_code == 200
+    assert assert_answer("get", "/v2/ontologies", ontologies)["items"] == []
 
 
 # proves: US-025/C4 [part]
@@ -79,9 +88,8 @@ async def test_the_workspace_lists_its_ontologies(
     """US-025: Workspaces opens on the workspace, whose page lists its ontologies."""
     workspaces = await client.get(f"{V2}/workspaces", headers=tenant.builder.headers)
     assert workspaces.status_code == 200, workspaces.text
-    assert [(w["id"], w["counts"]["items"]) for w in workspaces.json()["items"]] == [
-        (str(tenant.workspace_id), 1)
-    ]
+    listed = assert_answer("get", "/v2/workspaces", workspaces)["items"]
+    assert [(w["id"], w["counts"]["items"]) for w in listed] == [(str(tenant.workspace_id), 1)]
 
     (home,) = await ontologies_of(client, tenant, tenant.builder.headers)
     item = home["item"]
@@ -92,7 +100,8 @@ async def test_the_workspace_lists_its_ontologies(
         "one line of context",
         "draft",
     )
-    assert (item["workspaceId"], item["folderId"]) == (str(tenant.workspace_id), None)
+    assert (item["family"], item["workspaceId"]) == ("meaning", str(tenant.workspace_id))
+    assert (item["folderId"], item["folderPath"]) == (None, [])
     assert len(home["domainProducts"]) == 9
     assert home["counts"] == {"concepts": 0, "relationships": 0}
 
@@ -101,9 +110,11 @@ async def test_the_workspace_lists_its_ontologies(
         params={"filter[workspaceId]": str(uuid.uuid4())},
         headers=tenant.builder.headers,
     )
-    assert elsewhere.status_code == 200 and elsewhere.json()["items"] == []
+    assert elsewhere.status_code == 200
+    assert assert_answer("get", "/v2/ontologies", elsewhere)["items"] == []
     outsider = await client.get(f"{V2}/workspaces", headers=tenant.outsider.headers)
     assert outsider.status_code == 403
+    assert_answer("get", "/v2/workspaces", outsider)
 
 
 # proves: US-025/C4 [part]
@@ -148,6 +159,7 @@ async def test_new_ontology_is_refused_to_a_builder_twice_and_outside_the_worksp
         headers={**tenant.builder.headers, "Idempotency-Key": uuid.uuid4().hex},
     )
     assert builder.status_code == 403
+    assert_answer("post", CREATE_ONTOLOGY, builder)
     assert (await new_ontology(client, tenant, "Twice")).status_code == 201
     again = await new_ontology(client, tenant, "Twice")
     assert again.status_code == 409 and again.json()["code"] == "duplicate_label"
@@ -157,6 +169,7 @@ async def test_new_ontology_is_refused_to_a_builder_twice_and_outside_the_worksp
         headers={**tenant.admin.headers, "Idempotency-Key": uuid.uuid4().hex},
     )
     assert elsewhere.status_code == 404
+    assert_answer("post", CREATE_ONTOLOGY, elsewhere)
     from_datasets = await new_ontology(
         client, tenant, "From data", start={"kind": "dataset", "datasetIds": [str(uuid.uuid4())]}
     )
@@ -171,9 +184,12 @@ async def test_an_ontology_is_read_by_its_id_and_the_v1_read_is_deprecated(
     with the Deprecation and Sunset headers."""
     one = await client.get(f"{V2}/ontologies/{tenant.company_id}", headers=tenant.builder.headers)
     assert one.status_code == 200, one.text
-    assert one.json()["item"]["name"] == tenant.company_name
+    assert assert_answer("get", "/v2/ontologies/{ontologyId}", one)["item"]["name"] == (
+        tenant.company_name
+    )
     missing = await client.get(f"{V2}/ontologies/{uuid.uuid4()}", headers=tenant.builder.headers)
     assert missing.status_code == 404
+    assert_answer("get", "/v2/ontologies/{ontologyId}", missing)
     old = await client.get(f"/companies/{tenant.company_id}", headers=tenant.builder.headers)
     assert old.status_code == 200
     assert (old.headers["Deprecation"], old.headers["Sunset"]) == (
@@ -279,9 +295,56 @@ async def test_the_upgrade_report_of_an_organization_not_from_v1_is_empty(
 ) -> None:
     """US-025: only an Administrator reads the upgrade report; a new organization has none."""
     report = await client.get(f"{V2}/upgrade-report", headers=tenant.admin.headers)
-    assert report.status_code == 200 and report.json() == []
+    assert report.status_code == 200, report.text
+    assert assert_answer("get", "/v2/upgrade-report", report) == {
+        "items": [],
+        "page": 1,
+        "pageSize": 40,
+        "total": 0,
+    }
     refused = await client.get(f"{V2}/upgrade-report", headers=tenant.governor.headers)
     assert refused.status_code == 403
+    assert_answer("get", "/v2/upgrade-report", refused)
+
+
+# proves: US-025/C4 [part]
+async def test_creating_an_ontology_checks_the_right_before_the_setting(
+    client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession
+) -> None:
+    """A caller without the right to create an ontology is refused for that, and learns
+    nothing of the organization's `companyCreation` setting or of the workspace; an
+    Administrator is refused for the setting."""
+    url = f"{V2}/workspaces/{tenant.workspace_id}/ontologies"
+    settings = await session.get(TenantSettings, tenant.tenant_id)
+    assert settings is not None
+    settings.company_creation = False
+    await session.commit()
+    try:
+        builder = await client.post(
+            url,
+            json={"name": "Not mine", "start": EMPTY},
+            headers={**tenant.builder.headers, "Idempotency-Key": uuid.uuid4().hex},
+        )
+        nowhere = await client.post(
+            f"{V2}/workspaces/{uuid.uuid4()}/ontologies",
+            json={"name": "Not mine", "start": EMPTY},
+            headers={**tenant.builder.headers, "Idempotency-Key": uuid.uuid4().hex},
+        )
+        admin = await client.post(
+            url,
+            json={"name": "Off", "start": EMPTY},
+            headers={**tenant.admin.headers, "Idempotency-Key": uuid.uuid4().hex},
+        )
+    finally:
+        settings.company_creation = True
+        await session.commit()
+
+    assert builder.status_code == 403, builder.text
+    assert assert_answer("post", CREATE_ONTOLOGY, builder)["code"] == "forbidden"
+    assert nowhere.status_code == 403, nowhere.text
+    assert assert_answer("post", CREATE_ONTOLOGY, nowhere)["code"] == "forbidden"
+    assert admin.status_code == 409, admin.text
+    assert assert_answer("post", CREATE_ONTOLOGY, admin)["code"] == "company_creation_disabled"
 
 
 # proves: US-025/C4 [part]
