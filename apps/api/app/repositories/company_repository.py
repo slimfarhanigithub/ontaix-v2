@@ -1,4 +1,4 @@
-"""Database access for the `company` table."""
+"""Database access for the `ontology` table (the v1 company)."""
 
 from __future__ import annotations
 
@@ -52,24 +52,24 @@ async def next_position(session: AsyncSession, tenant_id: uuid.UUID) -> int:
 async def create(
     session: AsyncSession,
     tenant_id: uuid.UUID,
+    item_id: uuid.UUID,
     key: str,
-    name: str,
-    sub: str,
     position: int,
     is_home: bool,
     language: str = "en",
 ) -> Company:
+    """The ontology row of the item `item_id`, which holds its name and description."""
     company = Company(
+        id=item_id,
         tenant_id=tenant_id,
         key=key,
-        name=name,
-        sub=sub,
         position=position,
         is_home=is_home,
         language=language,
     )
     session.add(company)
     await session.flush()
+    await session.refresh(company)
     return company
 
 

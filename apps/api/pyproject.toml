@@ -67,8 +67,8 @@ src = ["app", "evals", "tests"]
 select = ["E", "F", "I", "UP", "B", "TID"]
 
 [tool.ruff.lint.per-file-ignores]
-# Seed captions are verbatim reference copy and must not be wrapped.
-"app/seed/*.py" = ["E501"]
+# The example model's captions are verbatim copy and must not be wrapped.
+"tests/example_model.py" = ["E501"]
 # Migration DDL is the schema contract's text, verbatim.
 "app/migrations/versions/*.py" = ["E501"]
 

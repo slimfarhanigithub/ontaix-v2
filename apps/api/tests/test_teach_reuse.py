@@ -116,8 +116,9 @@ async def test_a_new_relation_between_existing_concepts_is_still_drafted(
 
     result = await teach(client, tenant, company_id, SENTENCE)
 
-    assert births(result)[0] == ("relation", None, None, "has")
-    assert births(result)[1:] == split_into(services_id)
+    # The ontology holds Services, a top-level concept of it: "Insight has services" restates
+    # the model, whatever action Services was taught with.
+    assert births(result) == split_into(services_id)
     await submit(client, tenant, result["drafts"])
 
 

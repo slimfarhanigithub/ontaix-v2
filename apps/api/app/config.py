@@ -38,9 +38,6 @@ ReasoningEffort = Literal["none", "minimal", "low", "medium", "high"]
 # matters, and `deep` for document sentences, concept expansion and whole-document extraction.
 LlmProfile = Literal["live", "deep"]
 LLM_PROFILES: tuple[LlmProfile, ...] = ("live", "deep")
-# What `python -m app.seed` loads into the demo tenant: only its directory, or the directory
-# with the Northwind and Aurora example companies.
-SeedMode = Literal["empty", "fixture"]
 # The locale of English speech recognition. A company whose model language is French or German
 # is recognised in `fr-FR` or `de-DE` whatever this setting; the Studio passes the locale of
 # `POST /speech/token` to the Speech SDK.
@@ -111,7 +108,7 @@ class Settings(BaseSettings):
     # The login name inside `platform_database_url`, granted `ontaix_platform` by the same
     # command; unset, `app_database_login` holds both roles.
     platform_database_login: str | None = None
-    # `X-Ontaix-User: <email>` names a seeded `dev` user without a session. Accepted only when
+    # `X-Ontaix-User: <email>` names a `dev` user without a session. Accepted only when
     # this is true and `environment` is dev or test; true anywhere else stops start-up.
     dev_identity_header: bool = False
     # Origins allowed to send cookie-authenticated writes and sign-in (`Origin` header), as a
@@ -121,7 +118,6 @@ class Settings(BaseSettings):
     # socket peer, 1 the entry the ingress appended, and so on.
     trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
     test_seed: int | None = None
-    seed: SeedMode = "fixture"
     import_purge_interval_seconds: float = Field(default=15 * 60, gt=0)
     extraction_concurrency: int | None = Field(default=None, ge=1)
     extraction_memory_limit_bytes: int = Field(default=512 * 1024 * 1024, ge=0)

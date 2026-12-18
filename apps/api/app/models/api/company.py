@@ -1,4 +1,4 @@
-"""Company DTOs."""
+"""Company DTOs: the v1 shape of an ontology, served by the deprecated company paths."""
 
 from __future__ import annotations
 
@@ -31,6 +31,7 @@ class Company(ApiModel):
     sub: str
     position: int
     is_home: bool
+    # The root handle: the ontology's own id, the parent a draft names for a top-level concept.
     root_id: uuid.UUID
     # The model language: speech, extraction, expansion, drafts and export.
     language: Language
@@ -42,7 +43,8 @@ class Company(ApiModel):
 class CompanyCreate(ApiModel):
     name: str = Field(min_length=1, max_length=120)
     sub: str = Field(default="", max_length=200)
-    start: Literal["starter_vocabulary", "one_cell"]
+    # The v1 starter vocabulary is not carried: an ontology starts with no concept.
+    start: Literal["one_cell"]
     language: Language = "en"
 
 

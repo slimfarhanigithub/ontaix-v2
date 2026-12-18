@@ -150,7 +150,8 @@ async def propose_move(
 
 
 def _readable_concept(caller: Caller, view: OntologyView, concept_id: uuid.UUID) -> Concept:
-    concept = view.concepts.get(concept_id)
+    """The concept, or the root handle of an ontology, which the v1 paths still name."""
+    concept = view.concept_or_root(concept_id)
     if concept is None or concept.dying_at is not None:
         raise not_found("concept")
     if not can_read(caller.grants, concept.company_id):

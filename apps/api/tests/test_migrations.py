@@ -1,9 +1,12 @@
-"""Revision 0002 brings a database of the earlier schema contract to the current one.
+"""The migrations: revisions 0002 to 0015 bring a database of the earlier schema contract to the
+v1 baseline, and every database reaches one schema at head.
 
-Database A is created by revision 0001 from the earlier contract (tests/fixtures/schema_0001.sql)
-and then upgraded to head; database B is `contracts/schema.sql` loaded directly. Their catalogs
-must be identical: columns (not their ordinal positions, which a dropped column shifts),
-constraints, indexes, enum labels, triggers, functions and comments.
+`contracts/schema.sql` is the frozen v1 baseline that revision 0001 executes; every later change
+is a revision (ADR 0036). A database created by revision 0001 from the earlier contract
+(tests/fixtures/schema_0001.sql) and upgraded to 0015 has the catalog of the baseline loaded
+directly, and once both are upgraded to head their catalogs are identical again: columns (not
+their ordinal positions, which a dropped column shifts), constraints, indexes, enum labels,
+triggers, functions and comments.
 """
 
 from __future__ import annotations
@@ -78,6 +81,9 @@ CATALOG_QUERIES: dict[str, str] = {
 }
 
 
+V1_HEAD = "0015"
+
+
 @pytest.fixture
 def scratch_databases(database_url: str) -> Iterator[tuple[str, str]]:
     names = [f"ontaix_mig_{uuid.uuid4().hex[:8]}" for _ in range(2)]
@@ -106,25 +112,39 @@ def test_upgrade_from_0001_matches_the_schema_contract(
         ).fetchone()
     assert demo_story is not None, "the fixture must build the earlier schema"
     monkeypatch.delenv("ONTAIX_SCHEMA_SQL")
-    _upgrade(migrated_url, "head")
+    _upgrade(migrated_url, V1_HEAD)
 
     with psycopg.connect(contract_url, autocommit=True) as conn:
         conn.execute(CONTRACT.read_text(encoding="utf-8"))
 
-    with psycopg.connect(migrated_url) as a, psycopg.connect(contract_url) as b:
-        for name, query in CATALOG_QUERIES.items():
-            got, want = a.execute(query).fetchall(), b.execute(query).fetchall()
-            assert got == want, f"{name} differ: {sorted(set(got) ^ set(want))[:10]}"
+    _assert_same_catalog(migrated_url, contract_url)
 
 
-def test_upgrade_is_a_no_op_on_a_database_created_from_the_contract(
+def test_an_old_and_a_new_database_reach_one_schema_at_head(
+    scratch_databases: tuple[str, str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A database of the earlier contract and a new one, each upgraded to head, are identical."""
+    old_url, new_url = scratch_databases
+    monkeypatch.setenv("ONTAIX_SCHEMA_SQL", str(OLD_SCHEMA))
+    _upgrade(old_url, "0001")
+    monkeypatch.delenv("ONTAIX_SCHEMA_SQL")
+    _upgrade(old_url, "head")
+    _upgrade(new_url, "head")
+    _assert_same_catalog(old_url, new_url)
+
+
+def test_revisions_0002_to_0015_are_a_no_op_on_the_baseline(
     scratch_databases: tuple[str, str],
 ) -> None:
     migrated_url, contract_url = scratch_databases
-    _upgrade(migrated_url, "head")
+    _upgrade(migrated_url, V1_HEAD)
     with psycopg.connect(contract_url, autocommit=True) as conn:
         conn.execute(CONTRACT.read_text(encoding="utf-8"))
-    with psycopg.connect(migrated_url) as a, psycopg.connect(contract_url) as b:
+    _assert_same_catalog(migrated_url, contract_url)
+
+
+def _assert_same_catalog(url_a: str, url_b: str) -> None:
+    with psycopg.connect(url_a) as a, psycopg.connect(url_b) as b:
         for name, query in CATALOG_QUERIES.items():
             got, want = a.execute(query).fetchall(), b.execute(query).fetchall()
             assert got == want, f"{name} differ: {sorted(set(got) ^ set(want))[:10]}"

@@ -27,10 +27,10 @@ from app.repositories import (
     user_group_repository,
     view_state_repository,
 )
-from app.services import company_service, learning_service
+from app.services import learning_service
 from app.services.ontology_view_service import load_view
 from app.services.teach_extraction_service import alias_grounding
-from tests.conftest import DEV_ISSUER, Persona, TenantFixture
+from tests.conftest import DEV_ISSUER, Persona, TenantFixture, add_ontology
 from tests.llm_fakes import FakeLlmClient
 from tests.test_teach_extraction import configure
 
@@ -145,7 +145,7 @@ async def other_tenant() -> OtherTenant:
             company_id=None,
         )
         view = await load_view(s, t.id)
-        company = await company_service.add_company(s, view, f"Other {slug}", "", is_home=True)
+        company = await add_ontology(s, view, f"Other {slug}", "", is_home=True)
         group = await user_group_repository.create(s, t.id, "admins", "")
         await group_member_repository.add(s, t.id, group.id, user.id)
         await group_role_repository.create(
@@ -241,7 +241,6 @@ async def test_approve_reject_and_a_re_teach_become_lessons_and_a_correction(
                 "type": "concept",
                 "label": "Customer",
                 "parent": tenant.company_name,
-                "action": "has",
                 "domain": "sales",
             }
         ]
@@ -446,7 +445,8 @@ async def test_administrators_list_switch_delete_and_reset_learning(
     assert lesson["signal"] == "approve" and lesson["sourceText"] == SENTENCE
     assert lesson["retiredAt"] is None and lesson["retiredReason"] is None
     assert body["aliases"] == []
-    assert body["habits"]["verbs"][0]["action"] == "has"
+    # Customer is a top-level concept: no relation, so no verb habit yet.
+    assert body["habits"]["verbs"] == []
     filtered = await client.get(f"{url}?filter[signal]=reject", headers=tenant.admin.headers)
     assert filtered.json()["total"] == 0
     assert (
