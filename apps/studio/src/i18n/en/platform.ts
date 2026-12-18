@@ -92,7 +92,7 @@ export const platform = {
   'operator.audit.event.organization_renamed': 'Organization renamed',
   'operator.audit.event.organization_disabled': 'Organization disabled',
   'operator.audit.event.organization_enabled': 'Organization enabled',
-  'operator.audit.event.organization_company_mode': 'Companies changed',
+  'operator.audit.event.organization_company_mode': 'Ontology mode changed',
   'operator.audit.event.account_created': 'Account created',
   'operator.audit.event.account_updated': 'Account updated',
   'operator.audit.event.account_disabled': 'Account disabled',
