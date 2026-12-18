@@ -242,7 +242,7 @@ function PropertyEditForm({ n, a, onClose }: { n: Node; a: Attr; onClose: () => 
       onClose();
     } catch (err) {
       if (!(err instanceof ApiError)) throw err;
-      if (err.status === 409 && err.problem.code === 'property_in_use') setUses((err.problem.errors ?? []).map((e) => e.message));
+      if (err.status === 409 && err.problem.code === 'property_in_use') setUses(useIds(err.problem.errors ?? []));
       else if (err.status === 409 && err.problem.code === 'duplicate_label') {
         setNameError(t('model.property.nameTaken', { name: nextName.toLowerCase(), concept: n.label }));
         document.getElementById(nameId)?.focus();
@@ -308,13 +308,10 @@ function PropertyEditForm({ n, a, onClose }: { n: Node; a: Attr; onClose: () => 
         <div className="mc-stale cp-in-use" data-testid="property-in-use">
           <p>{t('model.property.inUse', { property: a.name })}</p>
           <ul>
-            {uses.map((u, i) => (
-              <li key={i}>{u}</li>
+            {uses.map((id) => (
+              <PropertyUse key={id} proposalId={id} />
             ))}
           </ul>
-          <button type="button" className="cp-link" onClick={() => openTab('changes')}>
-            {t('common.open')}
-          </button>
         </div>
       ) : null}
       <div className="in-place-actions">
@@ -329,6 +326,52 @@ function PropertyEditForm({ n, a, onClose }: { n: Node; a: Attr; onClose: () => 
         </button>
       </div>
     </form>
+  );
+}
+
+/** The proposals a `property_in_use` refusal names, from the `proposal:{id}` of each entry; its message is never shown. */
+function useIds(errors: { field: string }[]): string[] {
+  const PREFIX = 'proposal:';
+  return errors.filter((e) => e.field.startsWith(PREFIX)).map((e) => e.field.slice(PREFIX.length));
+}
+
+/**
+ * One use of a property in its form: the open proposal that changes it, named from the proposal
+ * and the catalogue (`Property change · {property}`, `Property removal · {property}`), read by its id
+ * when the Studio does not hold it, and Open to its card in Changes. A use that cannot be read as a
+ * property change shows no line.
+ */
+function PropertyUse({ proposalId }: { proposalId: string }) {
+  const st = useStore();
+  const held = st.ui.proposals.find((p) => p.id === proposalId) ?? null;
+  const [read, setRead] = useState<Proposal | null>(null);
+  useEffect(() => {
+    if (held) return;
+    let live = true;
+    api.getProposal(proposalId).then(
+      (p) => {
+        if (live) setRead(p);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [proposalId, held]);
+  const change = (held ?? read)?.change;
+  if (!change || (change.kind !== 'edit_property' && change.kind !== 'remove_property')) return null;
+  const text = t(change.kind === 'remove_property' ? 'model.property.use.removal' : 'model.property.use.change', { property: change.before.name });
+  const open = () => {
+    openTab('changes');
+    setTimeout(() => document.querySelector(`[data-testid="proposal-card"][data-proposal-id="${proposalId}"]`)?.scrollIntoView?.({ block: 'nearest' }), 0);
+  };
+  return (
+    <li>
+      <span className="cp-use">{text}</span>
+      <button type="button" className="cp-link" onClick={open}>
+        {t('common.open')}
+      </button>
+    </li>
   );
 }
 

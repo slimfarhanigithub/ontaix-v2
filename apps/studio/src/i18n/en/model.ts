@@ -152,6 +152,8 @@ export const model = {
   'model.form.type.ref': 'Reference',
   'model.property.remove': 'Remove property',
   'model.property.inUse': '{property} is in use and cannot change yet.',
+  'model.property.use.change': 'Property change · {property}',
+  'model.property.use.removal': 'Property removal · {property}',
   'model.property.nameTaken': 'A property named {name} exists on {concept}.',
   'model.concept.evidence': 'Evidence',
 };

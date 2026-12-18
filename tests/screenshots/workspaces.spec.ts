@@ -157,10 +157,36 @@ async function declaredProperty(page: Page) {
   await advance(page, 1500);
 }
 
-/** The form of the declared property of Product, opened from its row. */
-async function propertyRowForm(page: Page) {
+const TAUGHT = 'list price';
+
+/**
+ * A first model approved, then a property of Product taught with a value and approved in Changes.
+ * The in-browser API makes no taught property from a sentence or an ontology file, so the scene
+ * proposes it through that API in the page, as the import of an ontology file with
+ * `ox:attributeType` does on the API.
+ */
+async function taughtProperty(page: Page) {
+  await seeded(page);
+  await page.evaluate(async (name) => {
+    type N = { label: string; sid?: string; dying?: unknown };
+    const { store } = (window as unknown as { __ontaix: { store: { s: { nodes: N[] } } } }).__ontaix;
+    const product = store.s.nodes.find((n) => n.label === 'Product' && !n.dying);
+    const res = await fetch('/api/v1/proposals', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'attr', conceptId: product?.sid, name, attributeType: 'number', value: '12.50' }),
+    });
+    if (!res.ok) throw new Error(`the taught property was refused: ${res.status}`);
+  }, TAUGHT);
+  await advance(page, 400);
+  await approveAll(page);
+  await advance(page, 1500);
+}
+
+/** The form of a property of Product, opened from its row. */
+async function propertyRowForm(page: Page, property = PROPERTY) {
   await clickCell(page, 'Product');
-  await page.locator('[data-testid="concept-section-properties"] button.cp-row-open', { hasText: PROPERTY }).click();
+  await page.locator('[data-testid="concept-section-properties"] button.cp-row-open', { hasText: property }).click();
   await page.waitForSelector('[data-testid="property-edit-form"]');
 }
 
@@ -435,6 +461,16 @@ const modelScenes: SceneScript[] = [
     play: async (page) => {
       await declaredProperty(page);
       await propertyRowForm(page);
+      await advance(page, 300);
+    },
+  },
+  {
+    // A taught property's row opens its form with its type as text: only a declared property changes type (decision 103).
+    name: 'B-10-property-row-form-taught',
+    play: async (page) => {
+      await taughtProperty(page);
+      await propertyRowForm(page, TAUGHT);
+      await page.waitForSelector('[data-testid="property-edit-form"] [data-testid="property-type"]');
       await advance(page, 300);
     },
   },

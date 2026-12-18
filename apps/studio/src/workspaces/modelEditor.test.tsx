@@ -1040,11 +1040,40 @@ describe('a property row of the panel of a concept (decision 103)', () => {
     const refusal = within(section()).getByTestId('property-in-use');
     expect(refusal.classList.contains('mc-stale')).toBe(true);
     expect(refusal.querySelector('p')?.textContent).toBe('diameter is in use and cannot change yet.');
-    expect([...refusal.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Remove Nozzle.diameter']);
+    // Each use is named from its proposal and the catalogue, never from the problem's message.
+    await waitFor(() => expect([...refusal.querySelectorAll('li .cp-use')].map((x) => x.textContent)).toEqual(['Property removal · diameter']));
+    expect(refusal.textContent).not.toContain('Nozzle.diameter');
     expect(within(section()).getByTestId('property-edit-form')).toBeInTheDocument();
     expect(store.ui.toasts).toEqual([]);
-    fireEvent.click(within(refusal).getByRole('button', { name: 'Open' }));
+    const removal = (await api.listProposals()).items.find((p) => p.changeKind === 'remove_property') as Proposal;
+    fireEvent.click(within(refusal.querySelector('li') as HTMLElement).getByRole('button', { name: 'Open' }));
     expect(screen.getByTestId('inspector-tab-changes').getAttribute('aria-selected')).toBe('true');
+    await waitFor(() => expect(document.querySelector(`[data-testid="proposal-card"][data-proposal-id="${removal.id}"]`)).not.toBeNull());
+  });
+
+  // proves: US-020/C7 [part]
+  it('reads a use that is not among the proposals it holds, and never shows the message of the refusal', async () => {
+    await model();
+    const n = await withProperties('Flange', ['declared']);
+    act(() => store.openDrawer(n));
+    const attributeId = n.attrs[0].sid as string;
+    const open = await api.createProposal({ type: 'change', changeKind: 'edit_property', payload: { attributeId, propertyName: 'bore' } });
+    await flush();
+    // The Studio has not read the list since: the use is read by its id.
+    store.ui.proposals = store.ui.proposals.filter((p) => p.id !== open.id);
+    const read = vi.spyOn(api, 'getProposal');
+    const canary = 'SERVER SENTENCE Flange.diameter';
+    vi.spyOn(api, 'createProposal').mockRejectedValue(
+      new ApiError(409, { title: 'Conflict', status: 409, code: 'property_in_use', detail: canary, errors: [{ field: `proposal:${open.id}`, message: canary }] }),
+    );
+    const removeForm = openRow('diameter');
+    await act(async () => {
+      fireEvent.click(within(removeForm).getByRole('button', { name: 'Remove property' }));
+    });
+    const refusal = within(section()).getByTestId('property-in-use');
+    await waitFor(() => expect([...refusal.querySelectorAll('li .cp-use')].map((x) => x.textContent)).toEqual(['Property change · diameter']));
+    expect(read).toHaveBeenCalledWith(open.id);
+    expect(section().textContent).not.toContain(canary);
   });
 
   // proves: US-020/C7 [part]
