@@ -419,7 +419,15 @@ async def test_sources_hide_nothing_and_cycles_are_broken() -> None:
         parsed.items.append(item)
     root = uuid.uuid4()
     target = MappingTarget(
-        uuid.uuid4(), root, None, frozenset({"production"}), None, ("en",), "skip", 100
+        uuid.uuid4(),
+        root,
+        None,
+        frozenset({"production"}),
+        None,
+        "production",
+        ("en",),
+        "skip",
+        100,
     )
 
     tree = map_ontology(parsed, target, [], set())

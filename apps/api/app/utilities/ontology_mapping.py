@@ -50,7 +50,6 @@ MAX_RULE_CHARS = 200
 MAX_ATTRIBUTE_NAME_CHARS = 80
 MAX_ATTRIBUTE_VALUE_CHARS = 200
 TAUGHT_TYPES = ("text", "number", "date")
-DEFAULT_DOMAIN = "production"
 INCLUDES = "includes"
 HAS_INSTANCE = "has instance"
 IS_A = "is a"
@@ -74,13 +73,15 @@ class ExistingConcept:
 @dataclass(frozen=True)
 class MappingTarget:
     """Where the tree goes and how it is chosen: the company, the concept the top items hang
-    under, the company's domain keys, and the caller's options."""
+    under, the organization's domain keys, the domain of an item that names none and inherits
+    none, and the caller's options."""
 
     company_id: uuid.UUID
     parent_id: uuid.UUID
     parent_domain_key: str | None
     domain_keys: frozenset[str]
     domain_key: str | None
+    fallback_domain_key: str
     languages: tuple[str, ...]
     individuals: str
     max_nodes: int
@@ -331,7 +332,7 @@ class _Mapper:
         parent_domain = parent.domain if parent is not None else self.target.parent_domain_key
         node.depth = parent.depth + 1 if parent is not None else 1
         if node.existing is not None:
-            node.domain = node.existing.domain_key or DEFAULT_DOMAIN
+            node.domain = node.existing.domain_key or self.target.fallback_domain_key
             expected_parent = (
                 (parent.existing.id if parent.existing else None)
                 if parent is not None
@@ -395,7 +396,7 @@ class _Mapper:
             return self.target.domain_key
         if parent_domain and parent_domain in keys:
             return parent_domain
-        return DEFAULT_DOMAIN
+        return self.target.fallback_domain_key
 
     def _relations(self) -> None:
         for node in self.nodes.values():
