@@ -124,9 +124,8 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      # The values checked by name in the loop of this step (speech_resource_id, database_url_secret,
-      # database_url_api_secret) are read through ${!name}, which ShellCheck cannot follow: hence
-      # their SC2034 directives.
+      # speech_resource_id is checked by name in the loop of this step, through ${!name}, which
+      # ShellCheck cannot follow: hence its SC2034 directive.
       - name: resolve the deployment values (read-only)
         id: values
         env:
@@ -158,17 +157,14 @@ jobs:
           speech_endpoint=$(az cognitiveservices account show -g "$rg" -n "$speech_account" \
             --query properties.endpoint -o tsv)
           postgres_fqdn=$(az postgres flexible-server list -g "$rg" --query "[0].fullyQualifiedDomainName" -o tsv)
-          # Names only: the administrator's URL (migrations, the login step, the admin terminal)
-          # and the API's own URL (the API process).
-          # shellcheck disable=SC2034
-          database_url_secret=$(az keyvault secret list --vault-name "$key_vault" \
-            --query "[?name=='database-url'].name" -o tsv)
-          # shellcheck disable=SC2034
-          database_url_api_secret=$(az keyvault secret list --vault-name "$key_vault" \
-            --query "[?name=='database-url-api'].name" -o tsv)
+          # Secret names only, never a value: the administrator's URL (migrations, the login step,
+          # the admin terminal), the API's own URL and the key that signs the drafts of /teach/parse.
+          secret_names=$(az keyvault secret list --vault-name "$key_vault" --query "[].name" -o tsv)
+          for secret in database-url database-url-api draft-hmac-key; do
+            grep -qx "$secret" <<<"$secret_names" || fail "the secret $secret was not found in $key_vault: Terraform (infra.yml) has not created it yet"
+          done
           for name in registry login_server key_vault workload_client_id speech_client_id foundry_endpoint \
-                      foundry_deployment speech_account speech_resource_id speech_endpoint postgres_fqdn \
-                      database_url_secret database_url_api_secret; do
+                      foundry_deployment speech_account speech_resource_id speech_endpoint postgres_fqdn; do
             [ -n "${!name}" ] || fail "$name was not found in $rg: Terraform (infra.yml) has not created it yet"
           done
           # Terraform's fixed ingress address, when it exists. A list answers [] for a missing IP
@@ -201,7 +197,7 @@ jobs:
             echo "postgres_fqdn=$postgres_fqdn"
           } >> "$GITHUB_OUTPUT"
           echo "images $login_server/ontaix/{api,gateway,studio}:$tag → https://$host"
-          echo "Key Vault $key_vault (secrets database-url and database-url-api present), Postgres $postgres_fqdn, Foundry $foundry_endpoint ($foundry_deployment)"
+          echo "Key Vault $key_vault (secrets database-url, database-url-api and draft-hmac-key present), Postgres $postgres_fqdn, Foundry $foundry_endpoint ($foundry_deployment)"
       - name: check the rights this run needs (fail fast)
         env:
           REGISTRY: ${{ steps.values.outputs.registry }}

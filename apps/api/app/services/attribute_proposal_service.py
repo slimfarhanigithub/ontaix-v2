@@ -1,4 +1,5 @@
-"""Taught attribute proposals: a value a person stated about a concept, as a proposed attribute.
+"""Taught and declared attribute proposals: a value a person stated about a concept, or a
+property declared with a name and a type only, as a proposed attribute.
 
 The concept is given by id, or by label when an earlier draft of the same batch introduces it;
 a proposal on a pending concept waits for that concept's approval. Approval turns the attribute
@@ -29,6 +30,9 @@ from app.utilities.problems import ProblemError, conflict, not_found
 
 logger = logging.getLogger(__name__)
 
+TAUGHT_WHY = "taught · not yet in the model"
+DECLARED_WHY = "declared · no data behind it"
+
 
 async def propose_attribute(
     session: AsyncSession,
@@ -40,7 +44,7 @@ async def propose_attribute(
     enforce: bool,
     provenance: Provenance = TYPED_TEXT,
 ) -> Proposal:
-    if not draft.taught or draft.value is None:
+    if not (draft.taught or draft.declared):
         raise ProblemError(
             503, "unavailable", "attributes read from a source are served by the bindings module"
         )
@@ -75,12 +79,9 @@ async def propose_attribute(
         parent_label=None,
         deps=[concept.label] if concept.pending else [],
         wait_for=concept.label if concept.pending else None,
-        html=(
-            f"<b>{esc(concept.label)}</b> has <b>{esc(name)}</b>"
-            f" <i>· {esc(draft.attribute_type)} · {esc(draft.value)}</i>"
-        ),
-        why="taught · not yet in the model",
-        caption=f"{concept.label} {name}: {draft.value} is now part of the model.",
+        html=_html(concept, name, draft),
+        why=TAUGHT_WHY if draft.taught else DECLARED_WHY,
+        caption=_caption(concept, name, draft),
         payload={},
         touched_company_ids=[concept.company_id],
         concept_id=None,
@@ -156,3 +157,14 @@ def _concept(view: OntologyView, draft: AttributeDraft) -> Concept:
     if concept is None:
         raise not_found(f"concept {draft.concept_label!r}")
     return concept
+
+
+def _html(concept: Concept, name: str, draft: AttributeDraft) -> str:
+    head = f"<b>{esc(concept.label)}</b> has <b>{esc(name)}</b> <i>· {esc(draft.attribute_type)}"
+    return f"{head} · {esc(draft.value)}</i>" if draft.value is not None else f"{head}</i>"
+
+
+def _caption(concept: Concept, name: str, draft: AttributeDraft) -> str:
+    if draft.value is not None:
+        return f"{concept.label} {name}: {draft.value} is now part of the model."
+    return f"{concept.label} {name} is now part of the model."

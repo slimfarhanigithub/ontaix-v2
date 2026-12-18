@@ -228,8 +228,15 @@ async def test_the_separation_of_approvers_still_holds_inside(
     admin = await signed_in(browsers(), super_admin)
     await entered(admin, tenant.tenant_id)
     created = (await admin.call("POST", "/concepts", json=concept_body(tenant, "Invoice"))).json()
-    assert (await admin.call("POST", f"/proposals/{created['id']}/approve")).status_code == 200
-    rename = await admin.call("PATCH", f"/concepts/{created['conceptId']}", json={"label": "Bill"})
+    own = await admin.call("POST", f"/proposals/{created['id']}/approve")
+    assert own.status_code == 409 and own.json()["code"] == "own_proposal"
+    assert (
+        await client.post(f"/proposals/{created['id']}/approve", headers=tenant.governor.headers)
+    ).status_code == 200
+    # Under four-eyes the proposer approves nothing of their own: the rename is the Builder's.
+    rename = await client.patch(
+        f"/concepts/{created['conceptId']}", json={"label": "Bill"}, headers=tenant.builder.headers
+    )
     assert rename.status_code == 202, rename.text
     change_id = rename.json()["id"]
     first = await admin.call("POST", f"/proposals/{change_id}/approve")

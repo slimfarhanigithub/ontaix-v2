@@ -93,9 +93,9 @@ async def _run_batch(
         session, caller, view, proposals, {p.id for p in candidates}, limit
     )
     members = [p for p in _members(view, proposals, root) if p.state in OPEN_STATES]
-    skipped = sum(1 for p in members if not decision_service.may_approve(caller, view, p))
+    skipped = sum(1 for p in members if not decision_service.can_decide(caller, view, p))
     ready_left = any(
-        decision_service.may_approve(caller, view, p) and view.readiness(p)[0] for p in members
+        decision_service.can_decide(caller, view, p) and view.readiness(p)[0] for p in members
     )
     return _Batch(approved, skipped, len(members), ready_left)
 

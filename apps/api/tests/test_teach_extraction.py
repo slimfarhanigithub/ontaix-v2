@@ -103,6 +103,7 @@ async def test_the_owners_two_sentences_become_services_then_app_data_and_ai(
         "domainKey": "sales",
         "action": "sells",
         "caption": "Services is kept. Insight sells Services.",
+        "draftSource": {"ref": services["draftSource"]["ref"], "sentence": FIRST},
     }
     assert first["draftNotes"] == [
         {

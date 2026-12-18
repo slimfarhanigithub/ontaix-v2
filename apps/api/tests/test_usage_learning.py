@@ -208,7 +208,9 @@ async def test_a_foreign_or_unknown_parse_id_is_ignored_silently(
 ) -> None:
     result = await parse(client, tenant, tenant.owner, "A plant has machines")
 
-    by_another_user = await batch(client, tenant.builder, result)
+    # Another person sends the drafts as their own: a draft's source is its parser's only.
+    unsourced = [{k: v for k, v in d.items() if k != "draftSource"} for d in result["drafts"]]
+    by_another_user = await batch(client, tenant.builder, result, drafts=unsourced)
     unknown = await batch(
         client,
         tenant.owner,

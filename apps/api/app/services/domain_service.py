@@ -14,7 +14,6 @@ from app.models.api.tenant_domain import TenantDomain as TenantDomainDto
 from app.services import proposal_service
 from app.services.ontology_view_service import load_view
 from app.services.rate_limit_service import charge_proposals
-from app.utilities.artefact_visibility import readable_proposal
 from app.utilities.permissions import can_read_tenant
 from app.utilities.problems import forbidden, not_found
 
@@ -37,9 +36,7 @@ async def propose_create(session: AsyncSession, caller: Caller, body: DomainInpu
         payload=ChangePayload(name=body.name, color=body.color, owner=body.owner),
     )
     proposal = await proposal_service.create(session, caller, view, draft)
-    return readable_proposal(
-        caller.grants, view.proposal_dto(proposal, view.proposal_artefacts(proposal))
-    )
+    return view.proposal_answer(caller, proposal)
 
 
 async def propose_edit(
@@ -56,6 +53,4 @@ async def propose_edit(
         ),
     )
     proposal = await proposal_service.create(session, caller, view, draft)
-    return readable_proposal(
-        caller.grants, view.proposal_dto(proposal, view.proposal_artefacts(proposal))
-    )
+    return view.proposal_answer(caller, proposal)

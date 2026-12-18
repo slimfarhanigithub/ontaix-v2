@@ -31,6 +31,7 @@ from app.repositories import (
 )
 from app.services import (
     audit_service,
+    decision_check_service,
     decision_lock_service,
     learning_capture_service,
     outbox_service,
@@ -110,7 +111,7 @@ async def reject(
     proposal = await _load_decidable(session, caller, proposal_id)
     proposals = await proposal_repository.list_open(session, caller.tenant_id)
     view = await load_view(session, caller.tenant_id, proposals)
-    _ensure_can_approve(caller, view, proposal, "reject")
+    _ensure_can_reject(caller, view, proposal)
     outcome = await reject_one(session, caller, view, proposal, proposals, reason, False)
     await learning_capture_service.on_rejected(session, caller, view, proposal)
     return _result(caller, view, proposal, outcome, proposals)
@@ -141,7 +142,7 @@ async def reject_all(session: AsyncSession, caller: Caller) -> BulkResult:
     for proposal in list(proposals):
         if proposal.state not in OPEN_STATES:
             continue
-        if not _may_approve(caller, view, proposal):
+        if not decision_check_service.check(caller, view, proposal).can_decide:
             continue
         await reject_one(session, caller, view, proposal, proposals, None, True)
         rejected += 1
@@ -174,7 +175,7 @@ async def approve_ready(
                 break
             if proposal.id not in candidate_ids or proposal.state is not ProposalState.PENDING:
                 continue
-            if not may_approve(caller, view, proposal) or _needs_second_approval(view, proposal):
+            if not can_decide(caller, view, proposal) or _needs_second_approval(view, proposal):
                 continue
             if _decided_alone(proposal):
                 continue
@@ -184,6 +185,11 @@ async def approve_ready(
             approved += 1
             progressed = True
     return approved
+
+
+def can_decide(caller: Caller, view: OntologyView, proposal: Proposal) -> bool:
+    """The caller's approval of the open proposal would be accepted now, four-eyes included."""
+    return decision_check_service.check(caller, view, proposal).can_decide
 
 
 def may_approve(caller: Caller, view: OntologyView, proposal: Proposal) -> bool:
@@ -219,13 +225,30 @@ def _may_approve(caller: Caller, view: OntologyView, proposal: Proposal) -> bool
     return all(can_approve(caller.grants, scope) for scope in view.proposal_scopes(proposal))
 
 
-def _ensure_can_approve(
-    caller: Caller, view: OntologyView, proposal: Proposal, verb: str = "approve"
-) -> None:
+def _ensure_can_approve(caller: Caller, view: OntologyView, proposal: Proposal) -> None:
+    """Refuse the approval `decision_check_service` refuses, with its problem."""
+    decision = decision_check_service.check(caller, view, proposal)
+    if decision.reason == "four_eyes":
+        if decision_check_service.four_eyes_refusal(caller, view, proposal) == "own_proposal":
+            raise conflict("own_proposal", "Another person approves your own proposal")
+        raise conflict("same_approver", "The same person cannot give both approvals")
+    if decision.reason == "decided":
+        raise conflict("proposal_decided", f"the proposal is already {proposal.state.value}")
+    if not decision.can_decide:
+        _refuse_role(caller, "approve")
+
+
+def _ensure_can_reject(caller: Caller, view: OntologyView, proposal: Proposal) -> None:
+    """A rejection needs an approving role in every scope of the proposal; the first approver
+    of a change may still reject it."""
+    if not _may_approve(caller, view, proposal):
+        _refuse_role(caller, "reject")
+
+
+def _refuse_role(caller: Caller, verb: str) -> None:
     if not holds_approving_role(caller.grants):
         raise forbidden(f"Only a Governor or Owner can {verb}")
-    if not _may_approve(caller, view, proposal):
-        raise forbidden(f"Your roles do not let you {verb} proposals in this scope")
+    raise forbidden(f"Your roles do not let you {verb} proposals in this scope")
 
 
 def _ensure_holds_approving_role(caller: Caller, verb: str = "approve") -> None:
@@ -347,15 +370,13 @@ async def _approve_rounds(
     while rounds < MAX_BULK_ROUNDS:
         progressed = False
         for proposal in list(proposals):
-            if proposal.state not in OPEN_STATES or not _may_approve(caller, view, proposal):
+            if not decision_check_service.check(caller, view, proposal).can_decide:
                 continue
             if _decided_alone(proposal):
                 continue
             if not view.readiness(proposal)[0]:
                 continue
             if proposal.state is ProposalState.HALF_APPROVED:
-                if _first_approver(view, proposal) == caller.user_id:
-                    continue
                 await _complete_approval(session, caller, view, proposal, proposals, 2, True)
             elif _needs_second_approval(view, proposal):
                 await _half_approve(session, caller, view, proposal, True)
@@ -382,11 +403,16 @@ def _result(
         p.id for p in open_proposals if can_read_proposal(caller.grants, proposal_company_ids(p))
     }
     artefacts = readable_artefacts(caller.grants, outcome.artefacts)
+    rows = {p.id: p for p in open_proposals}
     return DecisionResult(
-        proposal=view.proposal_dto(proposal, artefacts),
+        proposal=view.proposal_answer(caller, proposal, artefacts),
         artefacts=artefacts,
         cascaded=[
-            readable_proposal(caller.grants, c) for c in outcome.cascaded if c.id in readable
+            readable_proposal(caller.grants, c).model_copy(
+                update={"decision": decision_check_service.check(caller, view, rows[c.id])}
+            )
+            for c in outcome.cascaded
+            if c.id in readable
         ],
         audit=outcome.audit,
         caption=outcome.caption,

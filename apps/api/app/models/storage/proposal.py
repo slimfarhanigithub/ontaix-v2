@@ -80,6 +80,8 @@ class Proposal(Base):
         pg_enum(ProposalOrigin, "proposal_origin"), server_default=text("'text'")
     )
     origin_detail: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    drafted_by: Mapped[str | None]
+    evidence: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")
     )

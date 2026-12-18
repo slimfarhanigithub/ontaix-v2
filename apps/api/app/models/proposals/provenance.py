@@ -1,4 +1,4 @@
-"""The provenance a new proposal is stored with: its origin and, for a document, the detail."""
+"""The provenance a new proposal is stored with: its origin, who drafted it and what from."""
 
 from __future__ import annotations
 
@@ -13,11 +13,15 @@ class Provenance:
     """`detail` is the `originDetail` object, set exactly when `origin` is `document`. `why`,
     when set, is the proposal's panel line in place of the one its builder writes: the
     confidence and rationale of a model suggestion, or the file and source of an imported
-    ontology item."""
+    ontology item. `drafted_by` is who drafted the content, as the server knows it; None means
+    the proposer did (`person`, or `agent` for an agent). `evidence` is the `ProposalEvidence`
+    object, None when a person composed the proposal in a form."""
 
     origin: ProposalOrigin = ProposalOrigin.TEXT
     detail: dict[str, Any] | None = None
     why: str | None = None
+    drafted_by: str | None = None
+    evidence: dict[str, Any] | None = None
 
 
 TYPED_TEXT = Provenance()

@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.storage.outbox import Outbox
 from app.models.storage.tenant_settings import TenantSettings
-from tests.conftest import TenantFixture
+from tests.conftest import Persona, TenantFixture
 from tests.test_proposals import add_company, approved
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
@@ -57,9 +57,13 @@ async def _home_concept_with_equivalence(
     return home
 
 
-async def _delete_proposal(client: httpx.AsyncClient, tenant: TenantFixture, label: str) -> str:
+async def _delete_proposal(
+    client: httpx.AsyncClient, tenant: TenantFixture, label: str, proposer: Persona | None = None
+) -> str:
     home = await _home_concept_with_equivalence(client, tenant, label)
-    delete = await client.delete(f"/concepts/{home['id']}", headers=tenant.owner.headers)
+    delete = await client.delete(
+        f"/concepts/{home['id']}", headers=(proposer or tenant.owner).headers
+    )
     assert delete.status_code == 202, delete.text
     return delete.json()["id"]
 
@@ -93,7 +97,8 @@ async def test_second_approve_response_omits_other_company_rows(
     settings.two_approvers = True
     await session.commit()
     try:
-        proposal_id = await _delete_proposal(client, tenant, "Invoicee")
+        # Under four-eyes the Owner who approves second is not the proposer.
+        proposal_id = await _delete_proposal(client, tenant, "Invoicee", tenant.builder)
         first = await client.post(
             f"/proposals/{proposal_id}/approve", headers=tenant.governor.headers
         )

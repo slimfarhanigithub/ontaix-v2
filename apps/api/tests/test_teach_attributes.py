@@ -234,6 +234,7 @@ async def test_the_owners_billing_sentences_become_taught_attributes(
             "name": "billing",
             "attributeType": "text",
             "value": "monthly",
+            "draftSource": {"ref": first["drafts"][0]["draftSource"]["ref"], "sentence": MONTHLY},
         }
     ]
     assert first["intents"] == [
@@ -259,6 +260,7 @@ async def test_the_owners_billing_sentences_become_taught_attributes(
             "name": "billing",
             "attributeType": "text",
             "value": "per day",
+            "draftSource": {"ref": second["drafts"][0]["draftSource"]["ref"], "sentence": PER_DAY},
         }
     ]
     assert second["statements"] == ["Advisory billing: per day"]
@@ -328,8 +330,10 @@ async def test_an_attribute_the_concept_holds_is_not_drafted_again(
     assert again["intents"][0]["subjectResolved"] == ids["Managed services"]
     assert changed["drafts"] == [] and changed["statements"] == []
     assert changed["unresolved"] == [{"text": other, "reason": "attribute_exists"}]
+    # Typed again by hand, without the parse's source: the attribute is still held.
+    by_hand = [{k: v for k, v in d.items() if k != "draftSource"} for d in first["drafts"]]
     refused = await client.post(
-        "/proposals/batch", json={"drafts": first["drafts"]}, headers=tenant.builder.headers
+        "/proposals/batch", json={"drafts": by_hand}, headers=tenant.builder.headers
     )
     assert refused.status_code == 409 and "duplicate_attribute" in refused.text
 
@@ -372,6 +376,7 @@ async def test_an_attribute_on_a_concept_the_same_answer_introduces_cites_it_by_
         "name": "billing",
         "attributeType": "text",
         "value": "per session",
+        "draftSource": {"ref": attribute["draftSource"]["ref"], "sentence": sentence},
     }
     assert result["statements"][1] == "Training billing: per session"
     created = await submit(client, tenant, result["drafts"])
@@ -432,7 +437,7 @@ async def test_attribute_drafts_are_one_kind_or_the_other(
     for draft in (
         {**base, "attributeType": "text", "value": "monthly", "col": "a.b", "fill": 3},
         {**base, "attributeType": "id", "value": "monthly"},
-        {**base, "attributeType": "text"},
+        {**base, "attributeType": "ref"},
         {**base, "attributeType": "text", "value": "x", "conceptLabel": "Services"},
     ):
         response = await client.post(
@@ -459,7 +464,7 @@ async def test_the_database_holds_an_attribute_read_or_taught_never_both(
     base = {"tenant": tenant.tenant_id, "concept": concept["id"]}
     refused = (
         {"name": "a", "type": "text", "col": "x.y", "fill": 5, "value": "monthly"},
-        {"name": "b", "type": "text", "col": None, "fill": None, "value": None},
+        {"name": "b", "type": "ref", "col": None, "fill": None, "value": None},
         {"name": "c", "type": "id", "col": None, "fill": None, "value": "monthly"},
         {"name": "d", "type": "text", "col": "x.y", "fill": None, "value": None},
         {"name": "e", "type": "text", "col": None, "fill": None, "value": ""},

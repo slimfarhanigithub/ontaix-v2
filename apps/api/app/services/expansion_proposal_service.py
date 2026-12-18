@@ -57,7 +57,10 @@ async def propose(
     indexes = stored_draft_service.selected(body.indexes, row.notes)
     await charge_proposals(caller, len(indexes))
     drafts = [row.drafts[i] for i in indexes]
-    provenances = [Provenance(ProposalOrigin.SUGGESTION, None, _why(row.notes[i])) for i in indexes]
+    provenances = [
+        Provenance(ProposalOrigin.SUGGESTION, None, _why(row.notes[i]), drafted_by="model")
+        for i in indexes
+    ]
     created = await stored_draft_service.propose(session, caller, view, drafts, provenances)
     await learning_capture_service.link_stored(
         session,

@@ -45,7 +45,14 @@ from app.utilities.item_family import family_of
 from app.utilities.language import Language
 from app.utilities.listing import ListQuery, matches_search, paginate
 from app.utilities.permissions import can_manage, can_read
-from app.utilities.problems import bad_request, conflict, forbidden, not_found, validation_failed
+from app.utilities.problems import (
+    ProblemError,
+    bad_request,
+    conflict,
+    forbidden,
+    not_found,
+    validation_failed,
+)
 from app.utilities.slug import company_key
 
 logger = logging.getLogger(__name__)
@@ -177,6 +184,7 @@ async def create_with_first_domain_product(
     problem = domain_name_problem(domain_name)
     if problem is not None:
         raise validation_failed("firstDomainProduct.name", problem)
+    domain_change_service.ensure_name_free(view, domain_name, None, "firstDomainProduct.name")
     domain = await domain_change_service.create_domain(
         session,
         caller,
@@ -309,7 +317,10 @@ async def _ensure_creation_allowed(
         raise conflict("company_limit", COMPANY_LIMIT_DETAIL)
     key = company_key(name)
     if any(c.key == key for c in view.companies.values()):
-        raise conflict("duplicate_label", f"an ontology with key {key!r} already exists")
+        detail = f"an ontology with key {key!r} already exists"
+        raise ProblemError(
+            409, "duplicate_label", detail, errors=[{"field": "name", "message": detail}]
+        )
 
 
 async def _announce(

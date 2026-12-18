@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -195,9 +195,13 @@ async def create(
     bulk: bool,
     origin: ProposalOrigin,
     origin_detail: dict[str, Any] | None,
+    drafted_by: str,
+    evidence: dict[str, Any] | None,
     attribute_id: uuid.UUID | None = None,
 ) -> Proposal:
     proposal = Proposal(
+        drafted_by=drafted_by,
+        evidence=evidence,
         tenant_id=tenant_id,
         type=type,
         change_kind=change_kind,
@@ -225,3 +229,26 @@ async def create(
     session.add(proposal)
     await session.flush()
     return proposal
+
+
+async def list_for_concept(
+    session: AsyncSession,
+    tenant_id: uuid.UUID,
+    concept_id: uuid.UUID,
+    attribute_ids: list[uuid.UUID],
+) -> list[Proposal]:
+    """Every proposal that created or changed the concept: its own (`concept_id`), a change
+    naming it (`payload.conceptId`), and a proposal of one of its attributes; newest first."""
+    result = await session.scalars(
+        select(Proposal)
+        .where(
+            Proposal.tenant_id == tenant_id,
+            or_(
+                Proposal.concept_id == concept_id,
+                Proposal.payload["conceptId"].astext == str(concept_id),
+                Proposal.attribute_id.in_(attribute_ids),
+            ),
+        )
+        .order_by(Proposal.created_at.desc(), Proposal.id)
+    )
+    return list(result)

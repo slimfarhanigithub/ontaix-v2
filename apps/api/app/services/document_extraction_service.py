@@ -47,6 +47,7 @@ from app.utilities.chunking import chunk_bounds
 from app.utilities.clock import get_clock
 from app.utilities.permissions import Scope, can_propose_as_builder, can_read
 from app.utilities.problems import ProblemError, conflict, forbidden, not_found
+from app.utilities.proposal_evidence import sentence_evidence
 
 logger = logging.getLogger(__name__)
 
@@ -159,9 +160,14 @@ async def propose(
     indexes = stored_draft_service.selected(body.indexes, job.notes)
     await charge_proposals(caller, len(indexes))
     drafts = [job.drafts[i] for i in indexes]
-    provenances = [
-        Provenance(ProposalOrigin.DOCUMENT, job.notes[i][ORIGIN_DETAIL]) for i in indexes
-    ]
+    texts = await _sentence_texts(session, caller, job, [job.notes[i] for i in indexes])
+    provenances = []
+    for i in indexes:
+        detail = job.notes[i][ORIGIN_DETAIL]
+        evidence = sentence_evidence(texts.get(int(job.notes[i]["sentenceIndex"])), detail)
+        provenances.append(
+            Provenance(ProposalOrigin.DOCUMENT, detail, drafted_by="model", evidence=evidence)
+        )
     created = await stored_draft_service.propose(session, caller, view, drafts, provenances)
     company = view.companies.get(job.company_id)
     if company is not None:
@@ -175,6 +181,19 @@ async def propose(
             [p.id for p in created],
         )
     return created
+
+
+async def _sentence_texts(
+    session: AsyncSession, caller: Caller, job: DocumentExtractionJob, notes: list[dict[str, Any]]
+) -> dict[int, str]:
+    """The texts of the sentences the selected drafts cite, while the import is stored; empty
+    once it is purged, when the evidence keeps the file name and position alone."""
+    if job.import_id is None or not notes:
+        return {}
+    cited = [int(n["sentenceIndex"]) for n in notes]
+    return await document_import_sentence_repository.texts_between(
+        session, caller.tenant_id, job.import_id, min(cited), max(cited)
+    )
 
 
 async def purge_expired() -> int:

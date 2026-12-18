@@ -16,7 +16,6 @@ from app.models.api.proposal import Proposal as ProposalDto
 from app.models.proposals.provenance import Provenance
 from app.services import proposal_service
 from app.services.ontology_view_service import OntologyView
-from app.utilities.artefact_visibility import readable_proposal
 from app.utilities.draft_selection import selection_problem
 from app.utilities.problems import validation_failed
 
@@ -44,7 +43,4 @@ async def propose(
     """Create one proposal per stored draft, in order, in the caller's transaction."""
     parsed = [_DRAFT.validate_python(d) for d in drafts]
     created = await proposal_service.create_batch(session, caller, view, parsed, provenances)
-    return [
-        readable_proposal(caller.grants, view.proposal_dto(p, view.proposal_artefacts(p)))
-        for p in created
-    ]
+    return [view.proposal_answer(caller, p) for p in created]

@@ -211,6 +211,13 @@ async def test_a_document_becomes_one_grounded_tree_of_proposals(
         0,
     )
     assert proposals[4]["originDetail"]["sentenceIndex"] == 3
+    assert {p["draftedBy"] for p in proposals} == {"model"}
+    assert proposals[0]["evidence"] == {
+        "kind": "sentence",
+        "sentence": "Our company runs a paint shop for its customers.",
+        "fileName": "plant.txt",
+        **({"position": detail["position"]} if "position" in detail else {}),
+    }
 
     again = await client.post(
         f"/extractions/{job['id']}/proposals", json={"indexes": [0]}, headers=tenant.builder.headers

@@ -27,7 +27,6 @@ from app.services import (
 )
 from app.services.ontology_view_service import OntologyView, load_view
 from app.services.rate_limit_service import charge_proposals
-from app.utilities.artefact_visibility import readable_proposal
 from app.utilities.language import LANGUAGE_NAMES
 from app.utilities.permissions import can_manage, can_read
 from app.utilities.problems import forbidden, not_found
@@ -128,6 +127,4 @@ async def propose_remove_company(
         raise not_found("company")
     draft = ChangeDraft(change_kind="remove_company", payload=ChangePayload(company_id=company_id))
     proposal = await proposal_service.create(session, caller, view, draft)
-    return readable_proposal(
-        caller.grants, view.proposal_dto(proposal, view.proposal_artefacts(proposal))
-    )
+    return view.proposal_answer(caller, proposal)

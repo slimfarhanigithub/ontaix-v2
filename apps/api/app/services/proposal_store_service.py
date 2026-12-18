@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import Caller
 from app.models.api.actor import Actor
+from app.models.api.proposal import EVENT_EXCLUDED_FIELDS
 from app.models.proposals.provenance import TYPED_TEXT, Provenance
 from app.models.storage.base import ActorKind, ChangeKind, ProposalType
 from app.models.storage.company import Company
@@ -149,6 +150,8 @@ async def store(
         bulk=bulk,
         origin=provenance.origin,
         origin_detail=provenance.detail,
+        drafted_by=provenance.drafted_by or _proposer_drafted_by(proposer),
+        evidence=provenance.evidence,
     )
     dto = view.proposal_dto(proposal, view.proposal_artefacts(proposal))
     await outbox_service.emit(
@@ -157,7 +160,7 @@ async def store(
         proposer,
         "proposal.created",
         {
-            "proposal": dto.model_dump(mode="json", by_alias=True, exclude={"artefacts"}),
+            "proposal": dto.model_dump(mode="json", by_alias=True, exclude=EVENT_EXCLUDED_FIELDS),
             "artefacts": dto.artefacts.model_dump(mode="json", by_alias=True)
             if dto.artefacts
             else {},
@@ -168,3 +171,8 @@ async def store(
         bulk=bulk,
     )
     return proposal
+
+
+def _proposer_drafted_by(proposer: Actor) -> str:
+    """Who drafted a proposal whose provenance names no drafter: the proposer itself."""
+    return "agent" if proposer.kind == "agent" else "person"

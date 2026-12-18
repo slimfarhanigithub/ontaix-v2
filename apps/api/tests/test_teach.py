@@ -52,6 +52,10 @@ async def test_typed_text_is_understood_and_its_drafts_become_text_proposals(
         "label": "Customer",
         "domainKey": "sales",
         "action": "has",
+        "draftSource": {
+            "ref": first["draftSource"]["ref"],
+            "sentence": "In sales, a customer places orders.",
+        },
     }
     assert second["parentLabel"] == "Customer" and "parentId" not in second
     assert result["caption"].endswith("Waiting for your approval on the right.")

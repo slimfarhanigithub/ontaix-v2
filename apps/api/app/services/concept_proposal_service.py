@@ -96,7 +96,7 @@ async def propose_concept(
         html=html_text,
         why=f"domain product: {template.name}",
         caption=draft.caption,
-        payload={},
+        payload=_definition_payload(draft.definition),
         touched_company_ids=[company.id],
         concept_id=concept.id,
         relation_id=relation.id if relation is not None else None,
@@ -157,7 +157,7 @@ async def propose_spec(
         html=spec_panel_html(draft.label, parent.label),
         why=why,
         caption=draft.caption,
-        payload={},
+        payload=_definition_payload(draft.definition),
         touched_company_ids=[company.id],
         concept_id=concept.id,
         relation_id=relation.id if relation is not None else None,
@@ -303,3 +303,8 @@ async def _emit_born(
         company_ids=[concept.company_id],
         bulk=proposal.bulk,
     )
+
+
+def _definition_payload(definition: str | None) -> dict[str, str]:
+    """The definition the concept receives when the proposal is approved, when it carries one."""
+    return {"definition": definition} if definition is not None else {}

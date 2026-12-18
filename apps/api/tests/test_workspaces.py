@@ -168,6 +168,7 @@ async def test_new_ontology_is_refused_to_a_builder_twice_and_outside_the_worksp
     assert (await new_ontology(client, tenant, "Twice")).status_code == 201
     again = await new_ontology(client, tenant, "Twice")
     assert again.status_code == 409 and again.json()["code"] == "duplicate_label"
+    assert [e["field"] for e in assert_answer("post", CREATE_ONTOLOGY, again)["errors"]] == ["name"]
     elsewhere = await client.post(
         f"{V2}/workspaces/{uuid.uuid4()}/ontologies",
         json=body("Nowhere"),

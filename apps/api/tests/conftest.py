@@ -188,6 +188,7 @@ def migrated_database(database_url: str) -> str:
     os.environ["ONTAIX_DEV_IDENTITY_HEADER"] = "true"
     os.environ["ONTAIX_ALLOWED_ORIGINS"] = f'["{TEST_ORIGIN}"]'
     os.environ["ONTAIX_DATABASE_URL"] = database_url
+    os.environ["ONTAIX_DRAFT_HMAC_KEY"] = secrets.token_urlsafe(48)
     get_settings.cache_clear()
     upgrade_to_head(database_url)
     db_client.configure_engine(database_url)
