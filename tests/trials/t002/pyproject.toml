@@ -1,0 +1,35 @@
+[project]
+name = "ontaix-trial-t002"
+version = "0.1.0"
+description = "Trial T-002: Trino federation, push-down, pass-through, limits, cancellation and the plan check on the reference data."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "trino==0.341.0",
+    "pg8000==1.31.5",
+    "pymysql==1.1.2",
+    "python-tds==1.17.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.1.1",
+    "ruff==0.14.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "stack: needs the reference-data engines and the Trino of the profile trial-t002 running",
+    "tpch: reads the TPC-H data; runs only on machines we control, never in hosted CI",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
