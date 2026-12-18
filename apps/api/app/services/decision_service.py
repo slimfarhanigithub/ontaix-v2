@@ -35,6 +35,7 @@ from app.services import (
     decision_lock_service,
     learning_capture_service,
     outbox_service,
+    property_change_service,
 )
 from app.services.decision_event_service import emit_proposal_event
 from app.services.ontology_view_service import OntologyView, load_view
@@ -82,6 +83,7 @@ async def approve(
     if not ready:
         raise conflict("proposal_not_ready", f"after {wait_for}")
     _ensure_definition_unchanged(view, proposal)
+    property_change_service.ensure_can_apply(view, proposal, proposals)
     if proposal.state is ProposalState.HALF_APPROVED:
         outcome = await _complete_approval(session, caller, view, proposal, proposals, 2, bulk)
     elif _needs_second_approval(view, proposal):
@@ -104,6 +106,7 @@ async def second_approve(
     if not ready:
         raise conflict("proposal_not_ready", f"after {wait_for}")
     _ensure_definition_unchanged(view, proposal)
+    property_change_service.ensure_can_apply(view, proposal, proposals)
     outcome = await _complete_approval(session, caller, view, proposal, proposals, 2, False)
     return _result(caller, view, proposal, outcome, proposals)
 
@@ -182,7 +185,7 @@ async def approve_ready(
                 continue
             if _decided_alone(proposal):
                 continue
-            if not view.readiness(proposal)[0] or _stale_definition(view, proposal):
+            if not view.readiness(proposal)[0] or _stale(view, proposal, proposals):
                 continue
             await _complete_approval(session, caller, view, proposal, proposals, 1, True)
             approved += 1
@@ -252,6 +255,14 @@ def _stale_definition(view: OntologyView, proposal: Proposal) -> bool:
     concept_id = changed_concept_id(proposal)
     concept = view.concepts.get(concept_id) if concept_id else None
     return definition_changed(proposal, concept)
+
+
+def _stale(view: OntologyView, proposal: Proposal, open_proposals: list[Proposal]) -> bool:
+    """A bulk approval leaves pending a change whose definition or property moved since it was
+    proposed, and a property change that `property_change_service.blocked` refuses."""
+    return _stale_definition(view, proposal) or (
+        property_change_service.blocked(view, proposal, open_proposals) is not None
+    )
 
 
 def _ensure_can_reject(caller: Caller, view: OntologyView, proposal: Proposal) -> None:
@@ -390,7 +401,7 @@ async def _approve_rounds(
                 continue
             if _decided_alone(proposal):
                 continue
-            if not view.readiness(proposal)[0] or _stale_definition(view, proposal):
+            if not view.readiness(proposal)[0] or _stale(view, proposal, proposals):
                 continue
             if proposal.state is ProposalState.HALF_APPROVED:
                 await _complete_approval(session, caller, view, proposal, proposals, 2, True)
