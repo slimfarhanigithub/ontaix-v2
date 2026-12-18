@@ -26,6 +26,7 @@ from app.repositories import (
     app_user_repository,
     group_member_repository,
     group_role_repository,
+    tenant_domain_repository,
     tenant_repository,
     tenant_settings_repository,
     user_group_repository,
@@ -34,6 +35,8 @@ from app.repositories import (
 )
 from app.services import document_extraction_runner_service, ontology_service
 from app.services.ontology_view_service import load_view
+from app.utilities.domain_colors import next_domain_color
+from app.utilities.domain_key import derive_domain_key
 from evals.scoring import normalise_label
 from evals.teach_case import TeachCase
 
@@ -42,6 +45,18 @@ DEV_ISSUER = "dev"
 MONTHLY_TOKEN_CAP = 1_000_000_000
 JOB_STATES_IN_PROGRESS = ("queued", "running")
 JOB_POLL_SECONDS = 0.2
+# The domains of a case's organization; a case names them by key (`production`, `sales`, ...).
+EVAL_DOMAINS = (
+    "Production",
+    "Supply",
+    "Sales",
+    "Logistics",
+    "Quality",
+    "Maintenance",
+    "Finance",
+    "People",
+    "Engineering",
+)
 
 
 @dataclass
@@ -112,9 +127,27 @@ class Workspace:
                 )
                 users[role] = subject
             view = await load_view(s, tenant.id)
+            for name in EVAL_DOMAINS:
+                domain = await tenant_domain_repository.create(
+                    s,
+                    tenant.id,
+                    key=derive_domain_key(name, view.domains),
+                    name=name,
+                    owner="",
+                    color=next_domain_color([d.default_color for d in view.domains.values()]),
+                    position=await tenant_domain_repository.next_position(s, tenant.id),
+                    proposal_id=None,
+                )
+                view.domains[domain.key] = domain
             workspace = await workspace_repository.create(s, tenant.id, f"Eval {slug}")
             company = await ontology_service.add_ontology(
-                s, view, workspace.id, self.case.company, "", is_home=True
+                s,
+                view,
+                workspace.id,
+                self.case.company,
+                "",
+                is_home=True,
+                domain_keys=list(view.domains),
             )
             root = view.root_of(company.id)
             if root is None:

@@ -17,7 +17,7 @@ import secrets
 import sys
 import tempfile
 import uuid
-from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, tzinfo
 from pathlib import Path
@@ -41,6 +41,7 @@ from app.repositories import (
     group_member_repository,
     group_role_repository,
     organization_settings_repository,
+    tenant_domain_repository,
     tenant_repository,
     tenant_settings_repository,
     user_group_repository,
@@ -50,10 +51,24 @@ from app.repositories import (
 from app.services import ontology_service, super_admin_service
 from app.services.ontology_view_service import OntologyView, load_view
 from app.utilities import clock as clock_module
+from app.utilities.domain_colors import next_domain_color
+from app.utilities.domain_key import derive_domain_key
 from tests.llm_fakes import FakeLlmClient
 
 DEV_ISSUER = "dev"
 TEST_ORIGIN = "https://test"
+# The domains of a test organization, in the order the tests name them by key.
+TEST_DOMAINS = (
+    "Production",
+    "Supply",
+    "Sales",
+    "Logistics",
+    "Quality",
+    "Maintenance",
+    "Finance",
+    "People",
+    "Engineering",
+)
 
 
 @dataclass(frozen=True)
@@ -224,8 +239,15 @@ async def make_tenant() -> TenantFixture:
             )
             personas[role] = Persona(subject=subject, user_id=user.id)
         view = await load_view(s, t.id)
+        await add_domains(s, view, TEST_DOMAINS)
         company = await ontology_service.add_ontology(
-            s, view, workspace.id, f"Home {slug}", "one line of context", is_home=True
+            s,
+            view,
+            workspace.id,
+            f"Home {slug}",
+            "one line of context",
+            is_home=True,
+            domain_keys=list(view.domains),
         )
         root = view.root_of(company.id)
         assert root is not None
@@ -269,13 +291,40 @@ async def add_ontology(
     session: AsyncSession, view: OntologyView, name: str, description: str, *, is_home: bool
 ) -> Company:
     """An ontology in the organization's first workspace, which is created when the
-    organization has none yet; written through the service, with no proposal."""
+    organization has none yet, with a domain product per domain of the organization; an
+    organization with no domain receives the test domains first. Written through the service,
+    with no proposal."""
     workspace = await workspace_repository.first(session, view.tenant_id)
     if workspace is None:
         workspace = await workspace_repository.create(session, view.tenant_id, "Workspace")
+    if not view.domains:
+        await add_domains(session, view, TEST_DOMAINS)
     return await ontology_service.add_ontology(
-        session, view, workspace.id, name, description, is_home=is_home
+        session,
+        view,
+        workspace.id,
+        name,
+        description,
+        is_home=is_home,
+        domain_keys=list(view.domains),
     )
+
+
+async def add_domains(session: AsyncSession, view: OntologyView, names: Iterable[str]) -> None:
+    """Domains of the organization as the product writes them: the key derived from the name,
+    the next colour of the palette, no owner and no proposal."""
+    for name in names:
+        domain = await tenant_domain_repository.create(
+            session,
+            view.tenant_id,
+            key=derive_domain_key(name, view.domains),
+            name=name,
+            owner="",
+            color=next_domain_color([d.default_color for d in view.domains.values()]),
+            position=await tenant_domain_repository.next_position(session, view.tenant_id),
+            proposal_id=None,
+        )
+        view.domains[domain.key] = domain
 
 
 def generated_password() -> str:

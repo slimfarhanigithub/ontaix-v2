@@ -98,6 +98,38 @@ async def apply(
             return await _apply_move_concept(session, caller, view, proposal, bulk)
 
 
+async def create_domain(
+    session: AsyncSession,
+    caller: Caller,
+    view: OntologyView,
+    *,
+    key: str,
+    name: str,
+    owner: str,
+    color: str,
+    proposal_id: uuid.UUID | None,
+    bulk: bool = False,
+) -> TenantDomain:
+    """A new domain of the organization, registered in `view` and announced: refused past the
+    organization's limit and for a name another domain holds. `proposal_id` is the approved
+    proposal that created it, or None for the first domain product named by New ontology."""
+    _ensure_room(view)
+    _ensure_name_free(view, name, None)
+    domain = await tenant_domain_repository.create(
+        session,
+        view.tenant_id,
+        key=key,
+        name=name,
+        owner=owner,
+        color=color,
+        position=await tenant_domain_repository.next_position(session, view.tenant_id),
+        proposal_id=proposal_id,
+    )
+    view.domains[domain.key] = domain
+    await _emit_domain_changed(session, caller, view, domain, created=True, bulk=bulk)
+    return domain
+
+
 async def _propose_create_domain(
     session: AsyncSession,
     caller: Caller,
@@ -260,23 +292,20 @@ async def _apply_create_domain(
     session: AsyncSession, caller: Caller, view: OntologyView, proposal: Proposal, bulk: bool
 ) -> DecisionOutcome:
     name = str(proposal.payload["name"])
-    _ensure_room(view)
-    _ensure_name_free(view, name, None)
     key = str(proposal.payload.get("key") or "")
     if not key or key in view.domains:
         key = derive_domain_key(name, view.domains)
-    domain = await tenant_domain_repository.create(
+    await create_domain(
         session,
-        view.tenant_id,
+        caller,
+        view,
         key=key,
         name=name,
         owner=str(proposal.payload.get("owner") or ""),
         color=str(proposal.payload["color"]),
-        position=await tenant_domain_repository.next_position(session, view.tenant_id),
         proposal_id=proposal.id,
+        bulk=bulk,
     )
-    view.domains[domain.key] = domain
-    await _emit_domain_changed(session, caller, view, domain, created=True, bulk=bulk)
     return DecisionOutcome(artefacts=Artefacts())
 
 

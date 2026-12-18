@@ -18,10 +18,6 @@ from tests.conftest import AccountFixture, Browser
 
 
 # proves: US-001/C7
-@pytest.mark.xfail(
-    strict=True,
-    reason="an ontology needs one domain product until its creation names the first one",
-)
 @pytest.mark.asyncio(loop_scope="session")
 async def test_a_new_organization_holds_no_domain(
     browsers: Callable[[], Browser], super_admin: AccountFixture

@@ -9,6 +9,7 @@ from collections.abc import Callable
 
 from app.services import auth_upkeep_service
 from tests.auth_helpers import (
+    create_first_ontology,
     create_member,
     create_organization,
     group_ids,
@@ -87,10 +88,7 @@ async def test_company_mode_caps_the_organization_at_one_company(
     )
     browser, _ = await ready_member(browsers(), member)
 
-    first = await browser.call(
-        "POST", "/companies", json={"name": "Only Co", "sub": "one line", "start": "one_cell"}
-    )
-    assert first.status_code == 201, first.text
+    await create_first_ontology(browser, "Only Co")
     second = await browser.call(
         "POST", "/companies", json={"name": "Second Co", "sub": "line", "start": "one_cell"}
     )
