@@ -1,0 +1,1894 @@
+{
+ "trial": "T-003",
+ "script": "smoke-six",
+ "scriptFile": "evals/speakers/scripts/smoke-six.json",
+ "synthetic": true,
+ "date": "2026-12-17T23:46:50+00:00",
+ "service": {
+  "endpoint": "https://spch-ontaix-dev-frc-02a13.cognitiveservices.azure.com",
+  "api": "fast transcription, api-version 2024-11-15",
+  "locale": "en-GB",
+  "synthesis": "neural text to speech, riff-16khz-16bit-mono-pcm"
+ },
+ "voices": {
+  "S1": {
+   "role": "Facilitator",
+   "voice": "en-GB-RyanNeural",
+   "rate": "+0%",
+   "pitch": "+0%",
+   "style": null
+  },
+  "S2": {
+   "role": "Operations lead",
+   "voice": "en-GB-SoniaNeural",
+   "rate": "+0%",
+   "pitch": "+0%",
+   "style": null
+  },
+  "S3": {
+   "role": "Finance controller",
+   "voice": "en-US-GuyNeural",
+   "rate": "+0%",
+   "pitch": "+0%",
+   "style": null
+  },
+  "S4": {
+   "role": "Sales manager",
+   "voice": "en-US-AriaNeural",
+   "rate": "+0%",
+   "pitch": "+0%",
+   "style": null
+  },
+  "S5": {
+   "role": "IT architect",
+   "voice": "en-GB-ThomasNeural",
+   "rate": "+0%",
+   "pitch": "+0%",
+   "style": null
+  },
+  "S6": {
+   "role": "Customer service lead",
+   "voice": "en-GB-LibbyNeural",
+   "rate": "+0%",
+   "pitch": "+0%",
+   "style": null
+  }
+ },
+ "turns": 40,
+ "referenceWords": 589,
+ "seed": 3,
+ "gapsMs": [
+  250,
+  900
+ ],
+ "overlapsMs": {
+  "22": 900
+ },
+ "snrDb": 20.0,
+ "audioSeconds": {
+  "clean": 262.02,
+  "noisy": 260.46
+ },
+ "costEstimateEur": {
+  "synthesis": 0.0439,
+  "transcription": 0.1747
+ },
+ "runs": [
+  {
+   "variant": "clean",
+   "maxSpeakers": 6,
+   "detectedSpeakers": 5,
+   "wder": 0.129,
+   "wordsAttributed": 589,
+   "wordsWrongSpeaker": 76,
+   "turnAccuracy": 0.875,
+   "turnsRight": 35,
+   "turns": 40,
+   "wer": 0.0,
+   "edits": {
+    "correct": 589,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0
+   },
+   "der": 0.2229,
+   "derCollar025": 0.1472,
+   "derParts": {
+    "referenceSeconds": 164.88,
+    "missedSeconds": 3.23,
+    "falseAlarmSeconds": 12.71,
+    "confusionSeconds": 20.81
+   },
+   "mapping": {
+    "1": "S1",
+    "2": "S6",
+    "3": "S2",
+    "4": "S3",
+    "5": "S5"
+   },
+   "elapsedSeconds": 4.1,
+   "durationMilliseconds": 262021,
+   "phrases": [
+    {
+     "speaker": 1,
+     "offsetMs": 190,
+     "durationMs": 1520,
+     "text": "Good morning, everyone."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 2590,
+     "durationMs": 1040,
+     "text": "Thanks for joining."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 4430,
+     "durationMs": 6640,
+     "text": "Today we want to walk through how an order becomes cash from the moment a customer asks for a quote to the moment the payment is matched."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 12430,
+     "durationMs": 1440,
+     "text": "Let's start with sales."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 14710,
+     "durationMs": 1600,
+     "text": "Where does an order begin for you?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 18110,
+     "durationMs": 1280,
+     "text": "It begins with a quote."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 20270,
+     "durationMs": 6080,
+     "text": "A customer sends a request, we prepare a quote in the sales system, and the quote is valid for 30 days."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 28100,
+     "durationMs": 3800,
+     "text": "And when the customer accepts the quote, it becomes a sales order."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 32260,
+     "durationMs": 2960,
+     "text": "That is the point where operations gets involved."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 36100,
+     "durationMs": 2080,
+     "text": "Is every order checked before it is released?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 39700,
+     "durationMs": 3040,
+     "text": "Every order above the customer's credit limit is held."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 43620,
+     "durationMs": 3920,
+     "text": "Finance reviews it, and either raises the limit or asks for a prepayment."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 49300,
+     "durationMs": 4320,
+     "text": "That hold can take two days, which is a real problem for our larger accounts."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 55350,
+     "durationMs": 2800,
+     "text": "I understand, but a credit hold protects us."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 58950,
+     "durationMs": 3920,
+     "text": "Last year we wrote off a lot of debt from customers who had no limit at all."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 64710,
+     "durationMs": 560,
+     "text": "Right."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 66150,
+     "durationMs": 2000,
+     "text": "So a credit hold is a state of the order."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 69030,
+     "durationMs": 2080,
+     "text": "What happens after the order is released?"
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 72790,
+     "durationMs": 2080,
+     "text": "We pick, pack, and ship."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 75190,
+     "durationMs": 5360,
+     "text": "Each shipment belongs to one order, but one order can have several shipments when stock is short."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 81270,
+     "durationMs": 2320,
+     "text": "That is where most of our complaints come from."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 84460,
+     "durationMs": 4240,
+     "text": "Customers receive half an order and they don't know when the rest will arrive."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 90460,
+     "durationMs": 480,
+     "text": "Yes."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 92540,
+     "durationMs": 2320,
+     "text": "The warehouse system knows the backorder date."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 95660,
+     "durationMs": 2400,
+     "text": "It just isn't sent to the customer portal today."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 99660,
+     "durationMs": 640,
+     "text": "Could it be?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 102060,
+     "durationMs": 400,
+     "text": "It could."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 103340,
+     "durationMs": 4640,
+     "text": "The portal reads shipments every hour, so adding the expected date is a small change."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 109660,
+     "durationMs": 1200,
+     "text": "Let me capture that."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 111760,
+     "durationMs": 4880,
+     "text": "a shipment has an expected date, and a backorder is the part of an order that is not shipped yet."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 117920,
+     "durationMs": 1760,
+     "text": "Can we move on to invoicing?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 120480,
+     "durationMs": 2400,
+     "text": "That is where my team spends most of its time."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 124240,
+     "durationMs": 1280,
+     "text": "Please, go ahead."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 127120,
+     "durationMs": 2400,
+     "text": "We invoice each shipment, not each order."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 130320,
+     "durationMs": 4080,
+     "text": "The invoice is due within 45 days, unless the contract says otherwise."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 136160,
+     "durationMs": 2240,
+     "text": "Some of our key accounts have 60 days."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 139280,
+     "durationMs": 2160,
+     "text": "That is written in their framework agreement."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 143120,
+     "durationMs": 2080,
+     "text": "Exactly, and that is the problem."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 146000,
+     "durationMs": 5280,
+     "text": "The payment terms live in the contract, but the invoice takes the default terms from the customer record."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 152880,
+     "durationMs": 2640,
+     "text": "So the customer record and the contract disagree."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 157040,
+     "durationMs": 1520,
+     "text": "They do, quite often."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 159840,
+     "durationMs": 1040,
+     "text": "Which one should win?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 162240,
+     "durationMs": 1760,
+     "text": "The contract, always."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 164800,
+     "durationMs": 1840,
+     "text": "The customer signed the contract."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 168480,
+     "durationMs": 1200,
+     "text": "From the service side,"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 169920,
+     "durationMs": 4400,
+     "text": "When an invoice is wrong the customer calls us first and we open a dispute."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 175640,
+     "durationMs": 1960,
+     "text": "What is a dispute, in your words?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 179280,
+     "durationMs": 2960,
+     "text": "A dispute is a disagreement about an invoice."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 183040,
+     "durationMs": 2640,
+     "text": "It has a reason, an amount, and an owner."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 186480,
+     "durationMs": 3680,
+     "text": "While it is open, we do not send reminders for that invoice."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 191760,
+     "durationMs": 2960,
+     "text": "And we do not count it as overdue in the monthly report."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 195920,
+     "durationMs": 2400,
+     "text": "Do disputes come back to operations?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 199090,
+     "durationMs": 3120,
+     "text": "Only when the reason is a damaged or missing item."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 202930,
+     "durationMs": 2160,
+     "text": "Then the warehouse checks the shipment."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 206450,
+     "durationMs": 400,
+     "text": "Good."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 207730,
+     "durationMs": 1680,
+     "text": "Last step, the payment."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 210290,
+     "durationMs": 2000,
+     "text": "How is a payment matched to an invoice?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 214050,
+     "durationMs": 1920,
+     "text": "The bank file arrives every morning."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 216850,
+     "durationMs": 3920,
+     "text": "Each payment carries a reference and we match the reference to the invoice number."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 221970,
+     "durationMs": 2800,
+     "text": "About one payment in 10 has no usable reference."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 225650,
+     "durationMs": 2160,
+     "text": "Those go to a queue for manual matching."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 229260,
+     "durationMs": 2560,
+     "text": "That queue is the slowest part of the whole process."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 233020,
+     "durationMs": 3280,
+     "text": "Could the customer portal ask for the invoice number when they pay?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 237740,
+     "durationMs": 1760,
+     "text": "It could, for card payments."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 240380,
+     "durationMs": 2400,
+     "text": "Bank transfers are outside our control."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 244460,
+     "durationMs": 800,
+     "text": "Thank you all."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 246140,
+     "durationMs": 6240,
+     "text": "To sum up, quote, order, credit check, shipment, invoice, dispute, and payment."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 253260,
+     "durationMs": 2560,
+     "text": "We'll write these up and send them round for review."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 257600,
+     "durationMs": 1680,
+     "text": "Thanks, that was useful."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 260320,
+     "durationMs": 640,
+     "text": "Thank you!"
+    }
+   ]
+  },
+  {
+   "variant": "clean",
+   "maxSpeakers": 10,
+   "detectedSpeakers": 7,
+   "wder": 0.1375,
+   "wordsAttributed": 589,
+   "wordsWrongSpeaker": 81,
+   "turnAccuracy": 0.85,
+   "turnsRight": 34,
+   "turns": 40,
+   "wer": 0.0,
+   "edits": {
+    "correct": 589,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0
+   },
+   "der": 0.23,
+   "derCollar025": 0.1486,
+   "derParts": {
+    "referenceSeconds": 164.88,
+    "missedSeconds": 3.23,
+    "falseAlarmSeconds": 12.71,
+    "confusionSeconds": 21.98
+   },
+   "mapping": {
+    "1": "S1",
+    "2": "S6",
+    "3": "S2",
+    "4": "S3",
+    "5": "S5"
+   },
+   "elapsedSeconds": 2.4,
+   "durationMilliseconds": 262021,
+   "phrases": [
+    {
+     "speaker": 1,
+     "offsetMs": 190,
+     "durationMs": 1520,
+     "text": "Good morning, everyone."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 2590,
+     "durationMs": 1040,
+     "text": "Thanks for joining."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 4430,
+     "durationMs": 6640,
+     "text": "Today we want to walk through how an order becomes cash from the moment a customer asks for a quote to the moment the payment is matched."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 12430,
+     "durationMs": 1440,
+     "text": "Let's start with sales."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 14710,
+     "durationMs": 1600,
+     "text": "Where does an order begin for you?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 18110,
+     "durationMs": 1280,
+     "text": "It begins with a quote."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 20270,
+     "durationMs": 6080,
+     "text": "A customer sends a request, we prepare a quote in the sales system, and the quote is valid for 30 days."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 28100,
+     "durationMs": 3800,
+     "text": "And when the customer accepts the quote, it becomes a sales order."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 32260,
+     "durationMs": 2960,
+     "text": "That is the point where operations gets involved."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 36100,
+     "durationMs": 2080,
+     "text": "Is every order checked before it is released?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 39700,
+     "durationMs": 3040,
+     "text": "Every order above the customer's credit limit is held."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 43620,
+     "durationMs": 3920,
+     "text": "Finance reviews it, and either raises the limit or asks for a prepayment."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 49300,
+     "durationMs": 4320,
+     "text": "That hold can take two days, which is a real problem for our larger accounts."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 55350,
+     "durationMs": 2800,
+     "text": "I understand, but a credit hold protects us."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 58950,
+     "durationMs": 3920,
+     "text": "Last year we wrote off a lot of debt from customers who had no limit at all."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 64710,
+     "durationMs": 560,
+     "text": "Right."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 66150,
+     "durationMs": 2000,
+     "text": "So a credit hold is a state of the order."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 69030,
+     "durationMs": 2080,
+     "text": "What happens after the order is released?"
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 72790,
+     "durationMs": 2080,
+     "text": "We pick, pack, and ship."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 75190,
+     "durationMs": 5360,
+     "text": "Each shipment belongs to one order, but one order can have several shipments when stock is short."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 81270,
+     "durationMs": 2320,
+     "text": "That is where most of our complaints come from."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 84460,
+     "durationMs": 4240,
+     "text": "Customers receive half an order and they don't know when the rest will arrive."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 90460,
+     "durationMs": 480,
+     "text": "Yes."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 92540,
+     "durationMs": 2320,
+     "text": "The warehouse system knows the backorder date."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 95660,
+     "durationMs": 2400,
+     "text": "It just isn't sent to the customer portal today."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 99660,
+     "durationMs": 640,
+     "text": "Could it be?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 102060,
+     "durationMs": 400,
+     "text": "It could."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 103340,
+     "durationMs": 4640,
+     "text": "The portal reads shipments every hour, so adding the expected date is a small change."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 109660,
+     "durationMs": 1200,
+     "text": "Let me capture that."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 111760,
+     "durationMs": 4880,
+     "text": "a shipment has an expected date, and a backorder is the part of an order that is not shipped yet."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 117920,
+     "durationMs": 1760,
+     "text": "Can we move on to invoicing?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 120480,
+     "durationMs": 2400,
+     "text": "That is where my team spends most of its time."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 124240,
+     "durationMs": 1280,
+     "text": "Please, go ahead."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 127120,
+     "durationMs": 2400,
+     "text": "We invoice each shipment, not each order."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 130320,
+     "durationMs": 4080,
+     "text": "The invoice is due within 45 days, unless the contract says otherwise."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 136160,
+     "durationMs": 2240,
+     "text": "Some of our key accounts have 60 days."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 139280,
+     "durationMs": 2160,
+     "text": "That is written in their framework agreement."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 143120,
+     "durationMs": 2080,
+     "text": "Exactly, and that is the problem."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 146000,
+     "durationMs": 5280,
+     "text": "The payment terms live in the contract, but the invoice takes the default terms from the customer record."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 152880,
+     "durationMs": 2640,
+     "text": "So the customer record and the contract disagree."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 157040,
+     "durationMs": 1520,
+     "text": "They do, quite often."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 159840,
+     "durationMs": 1040,
+     "text": "Which one should win?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 162240,
+     "durationMs": 1760,
+     "text": "The contract, always."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 164800,
+     "durationMs": 1840,
+     "text": "The customer signed the contract."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 168480,
+     "durationMs": 1200,
+     "text": "From the service side,"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 169920,
+     "durationMs": 4400,
+     "text": "When an invoice is wrong the customer calls us first and we open a dispute."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 175640,
+     "durationMs": 1960,
+     "text": "What is a dispute, in your words?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 179280,
+     "durationMs": 2960,
+     "text": "A dispute is a disagreement about an invoice."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 183040,
+     "durationMs": 2640,
+     "text": "It has a reason, an amount, and an owner."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 186480,
+     "durationMs": 3680,
+     "text": "While it is open, we do not send reminders for that invoice."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 191760,
+     "durationMs": 2960,
+     "text": "And we do not count it as overdue in the monthly report."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 195920,
+     "durationMs": 2400,
+     "text": "Do disputes come back to operations?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 199090,
+     "durationMs": 3120,
+     "text": "Only when the reason is a damaged or missing item."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 202930,
+     "durationMs": 2160,
+     "text": "Then the warehouse checks the shipment."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 206450,
+     "durationMs": 400,
+     "text": "Good."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 207730,
+     "durationMs": 1680,
+     "text": "Last step, the payment."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 210290,
+     "durationMs": 2000,
+     "text": "How is a payment matched to an invoice?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 214050,
+     "durationMs": 1920,
+     "text": "The bank file arrives every morning."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 216850,
+     "durationMs": 3920,
+     "text": "Each payment carries a reference and we match the reference to the invoice number."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 221970,
+     "durationMs": 2800,
+     "text": "About one payment in 10 has no usable reference."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 225650,
+     "durationMs": 2160,
+     "text": "Those go to a queue for manual matching."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 229260,
+     "durationMs": 2560,
+     "text": "That queue is the slowest part of the whole process."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 233020,
+     "durationMs": 3280,
+     "text": "Could the customer portal ask for the invoice number when they pay?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 237740,
+     "durationMs": 1760,
+     "text": "It could, for card payments."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 240380,
+     "durationMs": 2400,
+     "text": "Bank transfers are outside our control."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 244460,
+     "durationMs": 800,
+     "text": "Thank you all."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 246140,
+     "durationMs": 6240,
+     "text": "To sum up, quote, order, credit check, shipment, invoice, dispute, and payment."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 253260,
+     "durationMs": 2560,
+     "text": "We'll write these up and send them round for review."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 257600,
+     "durationMs": 1680,
+     "text": "Thanks, that was useful."
+    },
+    {
+     "speaker": 7,
+     "offsetMs": 260320,
+     "durationMs": 640,
+     "text": "Thank you!"
+    }
+   ]
+  },
+  {
+   "variant": "noisy",
+   "maxSpeakers": 6,
+   "detectedSpeakers": 5,
+   "wder": 0.1307,
+   "wordsAttributed": 589,
+   "wordsWrongSpeaker": 77,
+   "turnAccuracy": 0.875,
+   "turnsRight": 35,
+   "turns": 40,
+   "wer": 0.0,
+   "edits": {
+    "correct": 589,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0
+   },
+   "der": 0.2146,
+   "derCollar025": 0.1558,
+   "derParts": {
+    "referenceSeconds": 164.88,
+    "missedSeconds": 5.2,
+    "falseAlarmSeconds": 9.52,
+    "confusionSeconds": 20.67
+   },
+   "mapping": {
+    "1": "S1",
+    "2": "S6",
+    "3": "S2",
+    "4": "S3",
+    "5": "S5"
+   },
+   "elapsedSeconds": 3.4,
+   "durationMilliseconds": 260464,
+   "phrases": [
+    {
+     "speaker": 1,
+     "offsetMs": 190,
+     "durationMs": 1440,
+     "text": "Good morning, everyone."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 2590,
+     "durationMs": 960,
+     "text": "Thanks for joining."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 4430,
+     "durationMs": 6560,
+     "text": "Today we want to walk through how an order becomes cash from the moment a customer asks for a quote to the moment the payment is matched."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 12430,
+     "durationMs": 1360,
+     "text": "Let's start with sales."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 14710,
+     "durationMs": 1520,
+     "text": "Where does an order begin for you?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 18110,
+     "durationMs": 1280,
+     "text": "It begins with a quote."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 20350,
+     "durationMs": 6000,
+     "text": "A customer sends a request, we prepare a quote in the sales system, and the quote is valid for 30 days."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 28110,
+     "durationMs": 3800,
+     "text": "And when the customer accepts the quote, it becomes a sales order."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 32310,
+     "durationMs": 2960,
+     "text": "That is the point where operations gets involved."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 36070,
+     "durationMs": 2080,
+     "text": "Is every order checked before it is released?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 39750,
+     "durationMs": 2960,
+     "text": "Every order above the customer's credit limit is held."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 43670,
+     "durationMs": 3840,
+     "text": "Finance reviews it and either raises the limit or asks for a prepayment."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 49350,
+     "durationMs": 4200,
+     "text": "That hold can take two days, which is a real problem for our larger accounts."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 55360,
+     "durationMs": 2720,
+     "text": "I understand, but a credit hold protects us."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 58960,
+     "durationMs": 3920,
+     "text": "Last year we wrote off a lot of debt from customers who had no limit at all."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 64720,
+     "durationMs": 480,
+     "text": "Right."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 66160,
+     "durationMs": 2000,
+     "text": "So a credit hold is a state of the order."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 69040,
+     "durationMs": 2000,
+     "text": "What happens after the order is released?"
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 72800,
+     "durationMs": 2000,
+     "text": "We pick, pack, and ship."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 75200,
+     "durationMs": 5360,
+     "text": "Each shipment belongs to one order, but one order can have several shipments when stock is short."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 81280,
+     "durationMs": 2320,
+     "text": "That is where most of our complaints come from."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 84520,
+     "durationMs": 4120,
+     "text": "Customers receive half an order and they don't know when the rest will arrive."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 90440,
+     "durationMs": 560,
+     "text": "Yes."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 92600,
+     "durationMs": 2040,
+     "text": "The warehouse system knows the backorder date."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 94640,
+     "durationMs": 3320,
+     "text": "It just isn't sent to the customer portal today."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 99640,
+     "durationMs": 640,
+     "text": "Could it be?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 102040,
+     "durationMs": 480,
+     "text": "It could."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 103320,
+     "durationMs": 4640,
+     "text": "The portal reads shipments every hour, so adding the expected date is a small change."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 109720,
+     "durationMs": 1120,
+     "text": "Let me capture that."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 111770,
+     "durationMs": 4800,
+     "text": "A shipment has an expected date, and a backorder is the part of an order that is not shipped yet."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 117930,
+     "durationMs": 1680,
+     "text": "Can we move on to invoicing?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 120490,
+     "durationMs": 2320,
+     "text": "That is where my team spends most of its time."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 124250,
+     "durationMs": 1280,
+     "text": "Please, go ahead."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 127130,
+     "durationMs": 2320,
+     "text": "We invoice each shipment, not each order."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 130330,
+     "durationMs": 4080,
+     "text": "The invoice is due within 45 days, unless the contract says otherwise."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 136170,
+     "durationMs": 2240,
+     "text": "Some of our key accounts have 60 days."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 139290,
+     "durationMs": 2080,
+     "text": "That is written in their framework agreement."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 143100,
+     "durationMs": 2080,
+     "text": "Exactly, and that is the problem."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 145980,
+     "durationMs": 5280,
+     "text": "The payment terms live in the contract, but the invoice takes the default terms from the customer record."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 152940,
+     "durationMs": 2480,
+     "text": "So the customer record and the contract disagree?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 155500,
+     "durationMs": 1440,
+     "text": "They do, quite often."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 158300,
+     "durationMs": 1040,
+     "text": "Which one should win?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 160700,
+     "durationMs": 1600,
+     "text": "The contract, always."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 163260,
+     "durationMs": 1840,
+     "text": "The customer signed the contract."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 167030,
+     "durationMs": 5680,
+     "text": "From the service side, when an invoice is wrong the customer calls us first and we open a dispute."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 174070,
+     "durationMs": 1920,
+     "text": "What is a dispute, in your words?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 177750,
+     "durationMs": 2800,
+     "text": "A dispute is a disagreement about an invoice."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 181510,
+     "durationMs": 2640,
+     "text": "It has a reason, an amount, and an owner."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 184950,
+     "durationMs": 3600,
+     "text": "While it is open, we do not send reminders for that invoice."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 190230,
+     "durationMs": 2880,
+     "text": "And we do not count it as overdue in the monthly report."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 194430,
+     "durationMs": 2360,
+     "text": "Do disputes come back to operations?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 197550,
+     "durationMs": 3040,
+     "text": "Only when the reason is a damaged or missing item."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 201470,
+     "durationMs": 2000,
+     "text": "Then the warehouse checks the shipment."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 204910,
+     "durationMs": 400,
+     "text": "Good."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 206190,
+     "durationMs": 1600,
+     "text": "Last step, the payment."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 208750,
+     "durationMs": 1920,
+     "text": "How is a payment matched to an invoice?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 212430,
+     "durationMs": 2000,
+     "text": "The bank file arrives every morning."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 215310,
+     "durationMs": 3840,
+     "text": "Each payment carries a reference and we match the reference to the invoice number."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 220430,
+     "durationMs": 2800,
+     "text": "About one payment in 10 has no usable reference."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 224110,
+     "durationMs": 2080,
+     "text": "Those go to a queue for manual matching."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 227680,
+     "durationMs": 2560,
+     "text": "That queue is the slowest part of the whole process."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 231520,
+     "durationMs": 3200,
+     "text": "Could the customer portal ask for the invoice number when they pay?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 236240,
+     "durationMs": 1680,
+     "text": "It could, for card payments."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 238880,
+     "durationMs": 2320,
+     "text": "Bank transfers are outside our control."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 242960,
+     "durationMs": 720,
+     "text": "Thank you all."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 244560,
+     "durationMs": 6240,
+     "text": "To sum up, quote, order, credit check, shipment, invoice, dispute, and payment."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 251680,
+     "durationMs": 2560,
+     "text": "We'll write these up and send them round for review."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 256080,
+     "durationMs": 1680,
+     "text": "Thanks, that was useful."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 258800,
+     "durationMs": 720,
+     "text": "Thank you."
+    }
+   ]
+  },
+  {
+   "variant": "noisy",
+   "maxSpeakers": 10,
+   "detectedSpeakers": 7,
+   "wder": 0.1358,
+   "wordsAttributed": 589,
+   "wordsWrongSpeaker": 80,
+   "turnAccuracy": 0.875,
+   "turnsRight": 35,
+   "turns": 40,
+   "wer": 0.0,
+   "edits": {
+    "correct": 589,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0
+   },
+   "der": 0.2181,
+   "derCollar025": 0.1565,
+   "derParts": {
+    "referenceSeconds": 164.88,
+    "missedSeconds": 5.2,
+    "falseAlarmSeconds": 9.52,
+    "confusionSeconds": 21.24
+   },
+   "mapping": {
+    "1": "S1",
+    "2": "S6",
+    "3": "S2",
+    "4": "S3",
+    "5": "S5"
+   },
+   "elapsedSeconds": 2.7,
+   "durationMilliseconds": 260464,
+   "phrases": [
+    {
+     "speaker": 1,
+     "offsetMs": 190,
+     "durationMs": 1440,
+     "text": "Good morning, everyone."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 2590,
+     "durationMs": 960,
+     "text": "Thanks for joining."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 4430,
+     "durationMs": 6560,
+     "text": "Today we want to walk through how an order becomes cash from the moment a customer asks for a quote to the moment the payment is matched."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 12430,
+     "durationMs": 1360,
+     "text": "Let's start with sales."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 14710,
+     "durationMs": 1520,
+     "text": "Where does an order begin for you?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 18110,
+     "durationMs": 1280,
+     "text": "It begins with a quote."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 20350,
+     "durationMs": 6000,
+     "text": "A customer sends a request, we prepare a quote in the sales system, and the quote is valid for 30 days."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 28110,
+     "durationMs": 3800,
+     "text": "And when the customer accepts the quote, it becomes a sales order."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 32310,
+     "durationMs": 2960,
+     "text": "That is the point where operations gets involved."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 36070,
+     "durationMs": 2080,
+     "text": "Is every order checked before it is released?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 39750,
+     "durationMs": 2960,
+     "text": "Every order above the customer's credit limit is held."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 43670,
+     "durationMs": 3840,
+     "text": "Finance reviews it and either raises the limit or asks for a prepayment."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 49350,
+     "durationMs": 4200,
+     "text": "That hold can take two days, which is a real problem for our larger accounts."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 55360,
+     "durationMs": 2720,
+     "text": "I understand, but a credit hold protects us."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 58960,
+     "durationMs": 3920,
+     "text": "Last year we wrote off a lot of debt from customers who had no limit at all."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 64720,
+     "durationMs": 480,
+     "text": "Right."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 66160,
+     "durationMs": 2000,
+     "text": "So a credit hold is a state of the order."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 69040,
+     "durationMs": 2000,
+     "text": "What happens after the order is released?"
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 72800,
+     "durationMs": 2000,
+     "text": "We pick, pack, and ship."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 75200,
+     "durationMs": 5360,
+     "text": "Each shipment belongs to one order, but one order can have several shipments when stock is short."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 81280,
+     "durationMs": 2320,
+     "text": "That is where most of our complaints come from."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 84520,
+     "durationMs": 4120,
+     "text": "Customers receive half an order and they don't know when the rest will arrive."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 90440,
+     "durationMs": 560,
+     "text": "Yes."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 92600,
+     "durationMs": 2040,
+     "text": "The warehouse system knows the backorder date."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 94640,
+     "durationMs": 3320,
+     "text": "It just isn't sent to the customer portal today."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 99640,
+     "durationMs": 640,
+     "text": "Could it be?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 102040,
+     "durationMs": 480,
+     "text": "It could."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 103320,
+     "durationMs": 4640,
+     "text": "The portal reads shipments every hour, so adding the expected date is a small change."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 109720,
+     "durationMs": 1120,
+     "text": "Let me capture that."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 111770,
+     "durationMs": 4800,
+     "text": "A shipment has an expected date, and a backorder is the part of an order that is not shipped yet."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 117930,
+     "durationMs": 1680,
+     "text": "Can we move on to invoicing?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 120490,
+     "durationMs": 2320,
+     "text": "That is where my team spends most of its time."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 124250,
+     "durationMs": 1280,
+     "text": "Please, go ahead."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 127130,
+     "durationMs": 2320,
+     "text": "We invoice each shipment, not each order."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 130330,
+     "durationMs": 4080,
+     "text": "The invoice is due within 45 days, unless the contract says otherwise."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 136170,
+     "durationMs": 2240,
+     "text": "Some of our key accounts have 60 days."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 139290,
+     "durationMs": 2080,
+     "text": "That is written in their framework agreement."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 143100,
+     "durationMs": 2080,
+     "text": "Exactly, and that is the problem."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 145980,
+     "durationMs": 5280,
+     "text": "The payment terms live in the contract, but the invoice takes the default terms from the customer record."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 152940,
+     "durationMs": 2480,
+     "text": "So the customer record and the contract disagree?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 155500,
+     "durationMs": 1440,
+     "text": "They do, quite often."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 158300,
+     "durationMs": 1040,
+     "text": "Which one should win?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 160700,
+     "durationMs": 1600,
+     "text": "The contract, always."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 163260,
+     "durationMs": 1840,
+     "text": "The customer signed the contract."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 167030,
+     "durationMs": 5680,
+     "text": "From the service side, when an invoice is wrong the customer calls us first and we open a dispute."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 174070,
+     "durationMs": 1920,
+     "text": "What is a dispute, in your words?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 177750,
+     "durationMs": 2800,
+     "text": "A dispute is a disagreement about an invoice."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 181510,
+     "durationMs": 2640,
+     "text": "It has a reason, an amount, and an owner."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 184950,
+     "durationMs": 3600,
+     "text": "While it is open, we do not send reminders for that invoice."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 190230,
+     "durationMs": 2880,
+     "text": "And we do not count it as overdue in the monthly report."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 194430,
+     "durationMs": 2360,
+     "text": "Do disputes come back to operations?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 197550,
+     "durationMs": 3040,
+     "text": "Only when the reason is a damaged or missing item."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 201470,
+     "durationMs": 2000,
+     "text": "Then the warehouse checks the shipment."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 204910,
+     "durationMs": 400,
+     "text": "Good."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 206190,
+     "durationMs": 1600,
+     "text": "Last step, the payment."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 208750,
+     "durationMs": 1920,
+     "text": "How is a payment matched to an invoice?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 212430,
+     "durationMs": 2000,
+     "text": "The bank file arrives every morning."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 215310,
+     "durationMs": 3840,
+     "text": "Each payment carries a reference and we match the reference to the invoice number."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 220430,
+     "durationMs": 2800,
+     "text": "About one payment in 10 has no usable reference."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 224110,
+     "durationMs": 2080,
+     "text": "Those go to a queue for manual matching."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 227680,
+     "durationMs": 2560,
+     "text": "That queue is the slowest part of the whole process."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 231520,
+     "durationMs": 3200,
+     "text": "Could the customer portal ask for the invoice number when they pay?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 236240,
+     "durationMs": 1680,
+     "text": "It could, for card payments."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 238880,
+     "durationMs": 2320,
+     "text": "Bank transfers are outside our control."
+    },
+    {
+     "speaker": 7,
+     "offsetMs": 242960,
+     "durationMs": 720,
+     "text": "Thank you all."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 244560,
+     "durationMs": 6240,
+     "text": "To sum up, quote, order, credit check, shipment, invoice, dispute, and payment."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 251680,
+     "durationMs": 2560,
+     "text": "We'll write these up and send them round for review."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 256080,
+     "durationMs": 1680,
+     "text": "Thanks, that was useful."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 258800,
+     "durationMs": 720,
+     "text": "Thank you."
+    }
+   ]
+  }
+ ]
+}

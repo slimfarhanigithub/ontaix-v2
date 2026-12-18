@@ -1,0 +1,3634 @@
+{
+ "trial": "T-003",
+ "script": "purchase-to-pay-workshop-1-synthetic-accent",
+ "scriptFile": "C:/Users/Slim/AppData/Local/Temp/claude/s/135085014014/scratchpad/workshop-1-synthetic-accent.json",
+ "synthetic": true,
+ "date": "2026-12-18T00:13:27+00:00",
+ "service": {
+  "endpoint": "https://spch-ontaix-dev-frc-02a13.cognitiveservices.azure.com",
+  "api": "fast transcription, api-version 2024-11-15",
+  "locale": "en-GB",
+  "synthesis": "neural text to speech, riff-16khz-16bit-mono-pcm"
+ },
+ "voices": {
+  "NORA": {
+   "role": "Facilitator (female, 40-49, Irish English)",
+   "voice": "en-IE-EmilyNeural",
+   "rate": "+0%",
+   "pitch": "+0%",
+   "style": null
+  },
+  "HENRIK": {
+   "role": "Controller (male, 30-39, Dutch-accented English)",
+   "voice": "nl-NL-MaartenNeural",
+   "rate": "+0%",
+   "pitch": "+0%",
+   "style": null
+  },
+  "MAREK": {
+   "role": "Quality engineer (male, 20-29, Polish-accented English)",
+   "voice": "pl-PL-MarekNeural",
+   "rate": "+0%",
+   "pitch": "+0%",
+   "style": null
+  },
+  "TOMAS": {
+   "role": "Purchasing lead (male, 50-59, Czech-accented English)",
+   "voice": "cs-CZ-AntoninNeural",
+   "rate": "+0%",
+   "pitch": "+0%",
+   "style": null
+  },
+  "INES": {
+   "role": "Logistics planner (female, 30-39, Portuguese-accented English)",
+   "voice": "pt-PT-RaquelNeural",
+   "rate": "+0%",
+   "pitch": "+0%",
+   "style": null
+  },
+  "CLAIRE": {
+   "role": "Accounts payable lead (female, 50-59, French-accented English)",
+   "voice": "fr-FR-DeniseNeural",
+   "rate": "+0%",
+   "pitch": "+0%",
+   "style": null
+  }
+ },
+ "turns": 75,
+ "referenceWords": 1382,
+ "seed": 3,
+ "gapsMs": [
+  250,
+  900
+ ],
+ "overlapsMs": {
+  "44": 800
+ },
+ "snrDb": 20.0,
+ "audioSeconds": {
+  "clean": 591.03,
+  "noisy": 589.84
+ },
+ "costEstimateEur": {
+  "synthesis": 0.1015,
+  "transcription": 0.3947
+ },
+ "runs": [
+  {
+   "variant": "clean",
+   "maxSpeakers": 6,
+   "detectedSpeakers": 6,
+   "wder": 0.0,
+   "wordsAttributed": 1331,
+   "wordsWrongSpeaker": 0,
+   "turnAccuracy": 1.0,
+   "turnsRight": 75,
+   "turns": 75,
+   "wer": 0.1035,
+   "edits": {
+    "correct": 1249,
+    "substitutions": 82,
+    "deletions": 51,
+    "insertions": 10
+   },
+   "der": 0.1052,
+   "derCollar025": 0.0339,
+   "derParts": {
+    "referenceSeconds": 382.17,
+    "missedSeconds": 15.95,
+    "falseAlarmSeconds": 24.26,
+    "confusionSeconds": 0.0
+   },
+   "mapping": {
+    "1": "NORA",
+    "2": "HENRIK",
+    "3": "MAREK",
+    "4": "TOMAS",
+    "5": "INES",
+    "6": "CLAIRE"
+   },
+   "bySpeaker": {
+    "CLAIRE": {
+     "words": 221,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 10,
+     "turnsRight": 10,
+     "givenTo": "CLAIRE"
+    },
+    "HENRIK": {
+     "words": 147,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 7,
+     "turnsRight": 7,
+     "givenTo": "HENRIK"
+    },
+    "INES": {
+     "words": 162,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 7,
+     "turnsRight": 7,
+     "givenTo": "INES"
+    },
+    "MAREK": {
+     "words": 97,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 5,
+     "turnsRight": 5,
+     "givenTo": "MAREK"
+    },
+    "NORA": {
+     "words": 222,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 25,
+     "turnsRight": 25,
+     "givenTo": "NORA"
+    },
+    "TOMAS": {
+     "words": 482,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 21,
+     "turnsRight": 21,
+     "givenTo": "TOMAS"
+    }
+   },
+   "elapsedSeconds": 3.8,
+   "durationMilliseconds": 591028,
+   "phrases": [
+    {
+     "speaker": 1,
+     "offsetMs": 190,
+     "durationMs": 1760,
+     "text": "Good morning, everyone."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 2750,
+     "durationMs": 2160,
+     "text": "Henrik, are you on the line?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 6350,
+     "durationMs": 1600,
+     "text": "Yes, I can hear you."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 8910,
+     "durationMs": 2880,
+     "text": "The video froze for a moment, but the sound is fine."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 13550,
+     "durationMs": 3280,
+     "text": "Someone has an open microphone, I can hear typing."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 18510,
+     "durationMs": 2000,
+     "text": "Sorry, that was me, it is muted now."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 21950,
+     "durationMs": 4720,
+     "text": "Today we describe how we buy, from the purchase order to the payment of the inverse."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 27580,
+     "durationMs": 4720,
+     "text": "Each of you says how it works in your own words, and I only ask questions."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 33180,
+     "durationMs": 4480,
+     "text": "We start with purchasing, then the warehouse and quality, then finance."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 39180,
+     "durationMs": 2240,
+     "text": "Thomas, who do we buy from?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 43420,
+     "durationMs": 2400,
+     "text": "A supplier is a company we buy materials from."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 47020,
+     "durationMs": 1840,
+     "text": "Each supplier has a supplier number."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 49900,
+     "durationMs": 4160,
+     "text": "For every supplier we keep the name, the country, the VAT number and the payment terms."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 55180,
+     "durationMs": 1280,
+     "text": "A supplier can be blocked."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 58130,
+     "durationMs": 2400,
+     "text": "What happens when a supplier is blocked?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 62610,
+     "durationMs": 4240,
+     "text": "A purchase order that is not yet received and is placed with a blocked supplier is critical."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 67970,
+     "durationMs": 1760,
+     "text": "We look at those every morning."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 71570,
+     "durationMs": 2160,
+     "text": "And what is a purchase order exactly?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 75250,
+     "durationMs": 3520,
+     "text": "A purchase order is our order to a supplier for one or more materials."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 80050,
+     "durationMs": 3120,
+     "text": "A purchase order has a number, a net value and a promised date."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 84310,
+     "durationMs": 2960,
+     "text": "The promised date is the date by which the supplier must deliver."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 89430,
+     "durationMs": 4400,
+     "text": "A purchase order line is 1 material on the order with a quantity and a net price."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 95030,
+     "durationMs": 2560,
+     "text": "A purchase order has one or more purchase order lines."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 98710,
+     "durationMs": 2480,
+     "text": "Each purchase order line orders 1 material."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 102430,
+     "durationMs": 1440,
+     "text": "What is a material for you?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 105830,
+     "durationMs": 4480,
+     "text": "A material is anything we buy and keep under a material number from screws to packaging."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 111430,
+     "durationMs": 2320,
+     "text": "Materials are grouped in material groups."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 115310,
+     "durationMs": 1440,
+     "text": "Who places the orders?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 118670,
+     "durationMs": 3120,
+     "text": "A buyer is the purchasing group that looks after a set of materials."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 122990,
+     "durationMs": 1760,
+     "text": "The buyer places the purchase order."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 125830,
+     "durationMs": 1800,
+     "text": "Each buyer has a code and a name."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 129230,
+     "durationMs": 1200,
+     "text": "And for which site?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 132030,
+     "durationMs": 1680,
+     "text": "A plant is one of our factories."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 134830,
+     "durationMs": 2080,
+     "text": "Each plant has a plant code and a name."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 138750,
+     "durationMs": 2560,
+     "text": "Walk me through the life of a purchase order."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 143170,
+     "durationMs": 3440,
+     "text": "The buyer creates the purchase order and it is in the state created."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 147650,
+     "durationMs": 4480,
+     "text": "When the buyer submits it, the purchasing manager approves the purchase order and it becomes approved."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 154130,
+     "durationMs": 2000,
+     "text": "An order is approved before it is sent."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 157090,
+     "durationMs": 4320,
+     "text": "Once the purchase order is approved, the buyer sends it to the supplier and it becomes sent."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 163250,
+     "durationMs": 3280,
+     "text": "The supplier then confirms the purchase order and it becomes confirmed."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 167690,
+     "durationMs": 5160,
+     "text": "An order confirmation is the answer of the supplier that accepts the order and gives a confirmed delivery date."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 173950,
+     "durationMs": 2400,
+     "text": "Each order confirmation confirms one purchase order."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 178030,
+     "durationMs": 2080,
+     "text": "And when the supplier does not confirm?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 181550,
+     "durationMs": 4000,
+     "text": "An order is unconfirmed when the supplier has not confirmed it within two working days."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 186670,
+     "durationMs": 3200,
+     "text": "Then we chase the supplier it is a warning, not a crisis."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 191390,
+     "durationMs": 1200,
+     "text": "Do you measure that?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 194510,
+     "durationMs": 5040,
+     "text": "We follow the confirmation rate, the share of the purchase order sent in a month that the supplier confirms."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 201210,
+     "durationMs": 4720,
+     "text": "When the delivery arrives at the plant, the warehouse receives the purchase order and it becomes received."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 206970,
+     "durationMs": 5440,
+     "text": "When everything is received and the invoice is posted, the buyer closes the purchase order and it becomes closed."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 214170,
+     "durationMs": 1840,
+     "text": "Is that the same for every order?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 217610,
+     "durationMs": 960,
+     "text": "Mostly yes."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 219610,
+     "durationMs": 2800,
+     "text": "There are always exceptions but that is the normal path."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 223690,
+     "durationMs": 2400,
+     "text": "You use the words open order a lot."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 226890,
+     "durationMs": 1280,
+     "text": "What does it mean for you?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 229620,
+     "durationMs": 5440,
+     "text": "For us an open order is a purchase order that is not yet received, created, approved, sent or confirmed."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 236660,
+     "durationMs": 4800,
+     "text": "A supplier supplies our purchase orders and a purchase order always goes to exactly 1 supplier."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 242580,
+     "durationMs": 4080,
+     "text": "A supplier contract binds a supplier to our prices and penalties for a period."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 247780,
+     "durationMs": 2800,
+     "text": "The details are in the contract document, we will share it."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 252420,
+     "durationMs": 3120,
+     "text": "INS, what happens on your side when goods come in?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 256780,
+     "durationMs": 5640,
+     "text": "An inbound delivery is the goods that the supplier knows for an order and that arrive at one of our plans."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 263300,
+     "durationMs": 4160,
+     "text": "When pushas order can be delivered by several inbound deliveries."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 268340,
+     "durationMs": 4640,
+     "text": "WA record when the delivery was announced and that it was saved."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 273860,
+     "durationMs": 3440,
+     "text": "On shop floor WA just say pay for a pushas order."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 278700,
+     "durationMs": 1560,
+     "text": "When is a delivery late?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 281530,
+     "durationMs": 5200,
+     "text": "A delivery is lot when it is saved after the promised date of ETS pushas order."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 287610,
+     "durationMs": 8080,
+     "text": "That is a warning for as WM Azure the on-time delivery hat every month, the share of delivery is saved on our before the promised date."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 297290,
+     "durationMs": 5200,
+     "text": "A goods received is the posting in the waryhouse system when the goods are counted in a TedDoc."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 303370,
+     "durationMs": 4000,
+     "text": "The goods received carries the number of the pushas order it saves."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 308290,
+     "durationMs": 3840,
+     "text": "It tells the number of the delivery note of the supply."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 313730,
+     "durationMs": 2400,
+     "text": "Marek, what does quality check?"
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 317970,
+     "durationMs": 2240,
+     "text": "Each goat's receipt has goat's receipt lines."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 321090,
+     "durationMs": 6720,
+     "text": "A goat's receipt line is on a material with it as ordered quantity, it as delivered quantity and it as rejected quantity."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 328690,
+     "durationMs": 2560,
+     "text": "In quality of a guest says groche for a goat's receipt."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 332910,
+     "durationMs": 5280,
+     "text": "Every month we report the rejection rate the rejected quantity as a share of the delivered quantity."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 339790,
+     "durationMs": 3520,
+     "text": "Every supplier has a quality certificate with an expiry date."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 344190,
+     "durationMs": 4800,
+     "text": "When the certificate of an active supplier has expired, that is a warning as well."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 350670,
+     "durationMs": 3120,
+     "text": "Is there anything else about deliveries before we move on?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 355710,
+     "durationMs": 1600,
+     "text": "I think that covers it."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 358910,
+     "durationMs": 2960,
+     "text": "Before we move on, did anyone watch the match last night?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 363300,
+     "durationMs": 1040,
+     "text": "Only the second-half."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 365380,
+     "durationMs": 1280,
+     "text": "The referee was terrible."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 368300,
+     "durationMs": 1960,
+     "text": "He fell asleep before the end."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 371540,
+     "durationMs": 2320,
+     "text": "Claire, how does an inverse reach you?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 374980,
+     "durationMs": 5600,
+     "text": "For us, a supplier is also a company we buy material from with the same supplier number."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 381460,
+     "durationMs": 2640,
+     "text": "In the finance system, suppliers are called vendors."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 385060,
+     "durationMs": 6440,
+     "text": "In invoices, the bill a supplier is in US for a purchase order."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 392560,
+     "durationMs": 10160,
+     "text": "An invoice line is one quantity at one uniprice."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 403640,
+     "durationMs": 1960,
+     "text": "An invoice is an invoice lines."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 406400,
+     "durationMs": 3040,
+     "text": "There is never an invoice line without ETS invoice."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 410280,
+     "durationMs": 3560,
+     "text": "What you call a purchase order line is an order item for us."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 415680,
+     "durationMs": 3600,
+     "text": "A credit notice a document from the supplier that correct invoice."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 420690,
+     "durationMs": 1760,
+     "text": "What do you check before you pay?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 423810,
+     "durationMs": 7680,
+     "text": "When a purchase order is received, we expect ETS invoice, and when the invoice arrives we post the invoice, and it is posted."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 432530,
+     "durationMs": 6240,
+     "text": "A invoice debt is more than two pairs above the value of ETS purchase order is blocked, and the BIA is warning."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 440370,
+     "durationMs": 8000,
+     "text": "When an invoice is blocked, the BIA of the order follow up with the supplier, and once the price is cleared the invoice goes back to posted."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 449330,
+     "durationMs": 2760,
+     "text": "and it is paid."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 453050,
+     "durationMs": 6000,
+     "text": "A payment is the transfer that we also keep the bank account of each supplier."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 460970,
+     "durationMs": 3040,
+     "text": "Claire, what is an open order for finance?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 465450,
+     "durationMs": 6400,
+     "text": "For us, an open order is a purchase order whose goods are received before which no invoice has been posted yet."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 472810,
+     "durationMs": 2160,
+     "text": "So we probably mean differences."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 476650,
+     "durationMs": 1920,
+     "text": "That is not what we mean in purchasing."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 480380,
+     "durationMs": 1760,
+     "text": "I will note both meanings."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 483740,
+     "durationMs": 1920,
+     "text": "Let us take a 10-minute break."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 486500,
+     "durationMs": 2120,
+     "text": "The coffee is in the room next door."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 490380,
+     "durationMs": 2240,
+     "text": "He will stay on the line, just mute it."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 494220,
+     "durationMs": 1360,
+     "text": "Is everyone back?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 497260,
+     "durationMs": 1280,
+     "text": "Yes, back."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 499420,
+     "durationMs": 2880,
+     "text": "My brother's firm pays all ETS suppliers within a wake."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 502540,
+     "durationMs": 1760,
+     "text": "By the way, imagine that."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 506060,
+     "durationMs": 720,
+     "text": "Lucky them."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 508620,
+     "durationMs": 2480,
+     "text": "Henrik, what does controlling look at?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 513100,
+     "durationMs": 3520,
+     "text": "A cost centre is a part of our organisation that carries costs."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 517580,
+     "durationMs": 3040,
+     "text": "Every invoice is charged to one cost centre."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 521500,
+     "durationMs": 4000,
+     "text": "Each cost centre has a code, a name and a plant ite belongs to."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 526540,
+     "durationMs": 3360,
+     "text": "A budget is the amount a cost centre may spend in a month."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 530860,
+     "durationMs": 2720,
+     "text": "The budget is set for each cost centre and each month."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 535130,
+     "durationMs": 5360,
+     "text": "Budget consumption is the invoice amount as a share of the budget of the cost centre by month."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 541450,
+     "durationMs": 3520,
+     "text": "The rest of our reporting is in the invoice checking procedure."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 546490,
+     "durationMs": 2800,
+     "text": "Can I ask you a question about the promise date?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 550210,
+     "durationMs": 2040,
+     "text": "Who changes when supplies?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 554010,
+     "durationMs": 1520,
+     "text": "Good question, I am not sure."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 556730,
+     "durationMs": 1360,
+     "text": "I will check and come back to you."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 559690,
+     "durationMs": 3680,
+     "text": "By the way, the car park at the East Gate is closed from Monday."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 565190,
+     "durationMs": 520,
+     "text": "Again?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 566590,
+     "durationMs": 1840,
+     "text": "Where are we supposed to park?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 569870,
+     "durationMs": 1840,
+     "text": "Behind the contain, Thai shade."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 573230,
+     "durationMs": 1600,
+     "text": "Denis, I am taking the bus."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 576510,
+     "durationMs": 1520,
+     "text": "That is all for today."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 578830,
+     "durationMs": 880,
+     "text": "Thank you all."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 579950,
+     "durationMs": 1760,
+     "text": "I will send the notes tomorrow."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 583470,
+     "durationMs": 800,
+     "text": "Thanks, Nora."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 586070,
+     "durationMs": 1960,
+     "text": "Have a good weekend, everyone."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 589390,
+     "durationMs": 480,
+     "text": "Bye."
+    }
+   ]
+  },
+  {
+   "variant": "clean",
+   "maxSpeakers": 10,
+   "detectedSpeakers": 6,
+   "wder": 0.0,
+   "wordsAttributed": 1331,
+   "wordsWrongSpeaker": 0,
+   "turnAccuracy": 1.0,
+   "turnsRight": 75,
+   "turns": 75,
+   "wer": 0.1035,
+   "edits": {
+    "correct": 1249,
+    "substitutions": 82,
+    "deletions": 51,
+    "insertions": 10
+   },
+   "der": 0.1052,
+   "derCollar025": 0.0339,
+   "derParts": {
+    "referenceSeconds": 382.17,
+    "missedSeconds": 15.95,
+    "falseAlarmSeconds": 24.26,
+    "confusionSeconds": 0.0
+   },
+   "mapping": {
+    "1": "NORA",
+    "2": "HENRIK",
+    "3": "MAREK",
+    "4": "TOMAS",
+    "5": "INES",
+    "6": "CLAIRE"
+   },
+   "bySpeaker": {
+    "CLAIRE": {
+     "words": 221,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 10,
+     "turnsRight": 10,
+     "givenTo": "CLAIRE"
+    },
+    "HENRIK": {
+     "words": 147,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 7,
+     "turnsRight": 7,
+     "givenTo": "HENRIK"
+    },
+    "INES": {
+     "words": 162,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 7,
+     "turnsRight": 7,
+     "givenTo": "INES"
+    },
+    "MAREK": {
+     "words": 97,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 5,
+     "turnsRight": 5,
+     "givenTo": "MAREK"
+    },
+    "NORA": {
+     "words": 222,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 25,
+     "turnsRight": 25,
+     "givenTo": "NORA"
+    },
+    "TOMAS": {
+     "words": 482,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 21,
+     "turnsRight": 21,
+     "givenTo": "TOMAS"
+    }
+   },
+   "elapsedSeconds": 3.5,
+   "durationMilliseconds": 591028,
+   "phrases": [
+    {
+     "speaker": 1,
+     "offsetMs": 190,
+     "durationMs": 1760,
+     "text": "Good morning, everyone."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 2750,
+     "durationMs": 2160,
+     "text": "Henrik, are you on the line?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 6350,
+     "durationMs": 1600,
+     "text": "Yes, I can hear you."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 8910,
+     "durationMs": 2880,
+     "text": "The video froze for a moment, but the sound is fine."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 13550,
+     "durationMs": 3280,
+     "text": "Someone has an open microphone, I can hear typing."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 18510,
+     "durationMs": 2000,
+     "text": "Sorry, that was me, it is muted now."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 21950,
+     "durationMs": 4720,
+     "text": "Today we describe how we buy, from the purchase order to the payment of the inverse."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 27580,
+     "durationMs": 4720,
+     "text": "Each of you says how it works in your own words, and I only ask questions."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 33180,
+     "durationMs": 4480,
+     "text": "We start with purchasing, then the warehouse and quality, then finance."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 39180,
+     "durationMs": 2240,
+     "text": "Thomas, who do we buy from?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 43420,
+     "durationMs": 2400,
+     "text": "A supplier is a company we buy materials from."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 47020,
+     "durationMs": 1840,
+     "text": "Each supplier has a supplier number."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 49900,
+     "durationMs": 4160,
+     "text": "For every supplier we keep the name, the country, the VAT number and the payment terms."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 55180,
+     "durationMs": 1280,
+     "text": "A supplier can be blocked."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 58130,
+     "durationMs": 2400,
+     "text": "What happens when a supplier is blocked?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 62610,
+     "durationMs": 4240,
+     "text": "A purchase order that is not yet received and is placed with a blocked supplier is critical."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 67970,
+     "durationMs": 1760,
+     "text": "We look at those every morning."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 71570,
+     "durationMs": 2160,
+     "text": "And what is a purchase order exactly?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 75250,
+     "durationMs": 3520,
+     "text": "A purchase order is our order to a supplier for one or more materials."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 80050,
+     "durationMs": 3120,
+     "text": "A purchase order has a number, a net value and a promised date."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 84310,
+     "durationMs": 2960,
+     "text": "The promised date is the date by which the supplier must deliver."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 89430,
+     "durationMs": 4400,
+     "text": "A purchase order line is 1 material on the order with a quantity and a net price."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 95030,
+     "durationMs": 2560,
+     "text": "A purchase order has one or more purchase order lines."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 98710,
+     "durationMs": 2480,
+     "text": "Each purchase order line orders 1 material."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 102430,
+     "durationMs": 1440,
+     "text": "What is a material for you?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 105830,
+     "durationMs": 4480,
+     "text": "A material is anything we buy and keep under a material number from screws to packaging."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 111430,
+     "durationMs": 2320,
+     "text": "Materials are grouped in material groups."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 115310,
+     "durationMs": 1440,
+     "text": "Who places the orders?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 118670,
+     "durationMs": 3120,
+     "text": "A buyer is the purchasing group that looks after a set of materials."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 122990,
+     "durationMs": 1760,
+     "text": "The buyer places the purchase order."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 125830,
+     "durationMs": 1800,
+     "text": "Each buyer has a code and a name."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 129230,
+     "durationMs": 1200,
+     "text": "And for which site?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 132030,
+     "durationMs": 1680,
+     "text": "A plant is one of our factories."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 134830,
+     "durationMs": 2080,
+     "text": "Each plant has a plant code and a name."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 138750,
+     "durationMs": 2560,
+     "text": "Walk me through the life of a purchase order."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 143170,
+     "durationMs": 3440,
+     "text": "The buyer creates the purchase order and it is in the state created."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 147650,
+     "durationMs": 4480,
+     "text": "When the buyer submits it, the purchasing manager approves the purchase order and it becomes approved."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 154130,
+     "durationMs": 2000,
+     "text": "An order is approved before it is sent."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 157090,
+     "durationMs": 4320,
+     "text": "Once the purchase order is approved, the buyer sends it to the supplier and it becomes sent."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 163250,
+     "durationMs": 3280,
+     "text": "The supplier then confirms the purchase order and it becomes confirmed."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 167690,
+     "durationMs": 5160,
+     "text": "An order confirmation is the answer of the supplier that accepts the order and gives a confirmed delivery date."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 173950,
+     "durationMs": 2400,
+     "text": "Each order confirmation confirms one purchase order."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 178030,
+     "durationMs": 2080,
+     "text": "And when the supplier does not confirm?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 181550,
+     "durationMs": 4000,
+     "text": "An order is unconfirmed when the supplier has not confirmed it within two working days."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 186670,
+     "durationMs": 3200,
+     "text": "Then we chase the supplier it is a warning, not a crisis."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 191390,
+     "durationMs": 1200,
+     "text": "Do you measure that?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 194510,
+     "durationMs": 5040,
+     "text": "We follow the confirmation rate, the share of the purchase order sent in a month that the supplier confirms."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 201210,
+     "durationMs": 4720,
+     "text": "When the delivery arrives at the plant, the warehouse receives the purchase order and it becomes received."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 206970,
+     "durationMs": 5440,
+     "text": "When everything is received and the invoice is posted, the buyer closes the purchase order and it becomes closed."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 214170,
+     "durationMs": 1840,
+     "text": "Is that the same for every order?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 217610,
+     "durationMs": 960,
+     "text": "Mostly yes."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 219610,
+     "durationMs": 2800,
+     "text": "There are always exceptions but that is the normal path."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 223690,
+     "durationMs": 2400,
+     "text": "You use the words open order a lot."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 226890,
+     "durationMs": 1280,
+     "text": "What does it mean for you?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 229620,
+     "durationMs": 5440,
+     "text": "For us an open order is a purchase order that is not yet received, created, approved, sent or confirmed."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 236660,
+     "durationMs": 4800,
+     "text": "A supplier supplies our purchase orders and a purchase order always goes to exactly 1 supplier."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 242580,
+     "durationMs": 4080,
+     "text": "A supplier contract binds a supplier to our prices and penalties for a period."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 247780,
+     "durationMs": 2800,
+     "text": "The details are in the contract document, we will share it."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 252420,
+     "durationMs": 3120,
+     "text": "INS, what happens on your side when goods come in?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 256780,
+     "durationMs": 5640,
+     "text": "An inbound delivery is the goods that the supplier knows for an order and that arrive at one of our plans."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 263300,
+     "durationMs": 4160,
+     "text": "When pushas order can be delivered by several inbound deliveries."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 268340,
+     "durationMs": 4640,
+     "text": "WA record when the delivery was announced and that it was saved."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 273860,
+     "durationMs": 3440,
+     "text": "On shop floor WA just say pay for a pushas order."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 278700,
+     "durationMs": 1560,
+     "text": "When is a delivery late?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 281530,
+     "durationMs": 5200,
+     "text": "A delivery is lot when it is saved after the promised date of ETS pushas order."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 287610,
+     "durationMs": 8080,
+     "text": "That is a warning for as WM Azure the on-time delivery hat every month, the share of delivery is saved on our before the promised date."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 297290,
+     "durationMs": 5200,
+     "text": "A goods received is the posting in the waryhouse system when the goods are counted in a TedDoc."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 303370,
+     "durationMs": 4000,
+     "text": "The goods received carries the number of the pushas order it saves."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 308290,
+     "durationMs": 3840,
+     "text": "It tells the number of the delivery note of the supply."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 313730,
+     "durationMs": 2400,
+     "text": "Marek, what does quality check?"
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 317970,
+     "durationMs": 2240,
+     "text": "Each goat's receipt has goat's receipt lines."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 321090,
+     "durationMs": 6720,
+     "text": "A goat's receipt line is on a material with it as ordered quantity, it as delivered quantity and it as rejected quantity."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 328690,
+     "durationMs": 2560,
+     "text": "In quality of a guest says groche for a goat's receipt."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 332910,
+     "durationMs": 5280,
+     "text": "Every month we report the rejection rate the rejected quantity as a share of the delivered quantity."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 339790,
+     "durationMs": 3520,
+     "text": "Every supplier has a quality certificate with an expiry date."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 344190,
+     "durationMs": 4800,
+     "text": "When the certificate of an active supplier has expired, that is a warning as well."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 350670,
+     "durationMs": 3120,
+     "text": "Is there anything else about deliveries before we move on?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 355710,
+     "durationMs": 1600,
+     "text": "I think that covers it."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 358910,
+     "durationMs": 2960,
+     "text": "Before we move on, did anyone watch the match last night?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 363300,
+     "durationMs": 1040,
+     "text": "Only the second-half."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 365380,
+     "durationMs": 1280,
+     "text": "The referee was terrible."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 368300,
+     "durationMs": 1960,
+     "text": "He fell asleep before the end."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 371540,
+     "durationMs": 2320,
+     "text": "Claire, how does an inverse reach you?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 374980,
+     "durationMs": 5600,
+     "text": "For us, a supplier is also a company we buy material from with the same supplier number."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 381460,
+     "durationMs": 2640,
+     "text": "In the finance system, suppliers are called vendors."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 385060,
+     "durationMs": 6440,
+     "text": "In invoices, the bill a supplier is in US for a purchase order."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 392560,
+     "durationMs": 10160,
+     "text": "An invoice line is one quantity at one uniprice."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 403640,
+     "durationMs": 1960,
+     "text": "An invoice is an invoice lines."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 406400,
+     "durationMs": 3040,
+     "text": "There is never an invoice line without ETS invoice."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 410280,
+     "durationMs": 3560,
+     "text": "What you call a purchase order line is an order item for us."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 415680,
+     "durationMs": 3600,
+     "text": "A credit notice a document from the supplier that correct invoice."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 420690,
+     "durationMs": 1760,
+     "text": "What do you check before you pay?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 423810,
+     "durationMs": 7680,
+     "text": "When a purchase order is received, we expect ETS invoice, and when the invoice arrives, we post the invoice and it is posted."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 432530,
+     "durationMs": 6240,
+     "text": "A invoice debt is more than two pairs above the value of ETS purchase order is blocked, and the BIA is warning."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 440370,
+     "durationMs": 8000,
+     "text": "When an invoice is blocked, the BIA of the order follow up with the supplier, and once the price is cleared, the invoice goes back to posted."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 449330,
+     "durationMs": 2760,
+     "text": "and it is paid."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 453050,
+     "durationMs": 6000,
+     "text": "A payment is the transfer that we also keep the bank account of each supplier."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 460970,
+     "durationMs": 3040,
+     "text": "Claire, what is an open order for finance?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 465450,
+     "durationMs": 6400,
+     "text": "For us, an open order is a purchase order whose goods are received before which no invoice has been posted yet."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 472810,
+     "durationMs": 2160,
+     "text": "So we probably mean differences."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 476650,
+     "durationMs": 1920,
+     "text": "That is not what we mean in purchasing."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 480380,
+     "durationMs": 1760,
+     "text": "I will note both meanings."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 483740,
+     "durationMs": 1920,
+     "text": "Let us take a 10-minute break."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 486500,
+     "durationMs": 2120,
+     "text": "The coffee is in the room next door."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 490380,
+     "durationMs": 2240,
+     "text": "He will stay on the line, just mute it."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 494220,
+     "durationMs": 1360,
+     "text": "Is everyone back?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 497260,
+     "durationMs": 1280,
+     "text": "Yes, back."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 499420,
+     "durationMs": 2880,
+     "text": "My brother's firm pays all ETS suppliers within a wake."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 502540,
+     "durationMs": 1760,
+     "text": "By the way, imagine that."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 506060,
+     "durationMs": 720,
+     "text": "Lucky them."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 508620,
+     "durationMs": 2480,
+     "text": "Henrik, what does controlling look at?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 513100,
+     "durationMs": 3520,
+     "text": "A cost centre is a part of our organisation that carries costs."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 517580,
+     "durationMs": 3040,
+     "text": "Every invoice is charged to one cost centre."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 521500,
+     "durationMs": 4000,
+     "text": "Each cost centre has a code, a name and a plant ite belongs to."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 526540,
+     "durationMs": 3360,
+     "text": "A budget is the amount a cost centre may spend in a month."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 530860,
+     "durationMs": 2720,
+     "text": "The budget is set for each cost centre and each month."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 535130,
+     "durationMs": 5360,
+     "text": "Budget consumption is the invoice amount as a share of the budget of the cost centre by month."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 541450,
+     "durationMs": 3520,
+     "text": "The rest of our reporting is in the invoice checking procedure."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 546490,
+     "durationMs": 2800,
+     "text": "Can I ask you a question about the promise date?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 550210,
+     "durationMs": 2040,
+     "text": "Who changes when supplies?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 554010,
+     "durationMs": 1520,
+     "text": "Good question, I am not sure."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 556730,
+     "durationMs": 1360,
+     "text": "I will check and come back to you."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 559690,
+     "durationMs": 3680,
+     "text": "By the way, the car park at the East Gate is closed from Monday."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 565190,
+     "durationMs": 520,
+     "text": "Again?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 566590,
+     "durationMs": 1840,
+     "text": "Where are we supposed to park?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 569870,
+     "durationMs": 1840,
+     "text": "Behind the contain, Thai shade."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 573230,
+     "durationMs": 1600,
+     "text": "Denis, I am taking the bus."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 576510,
+     "durationMs": 1520,
+     "text": "That is all for today."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 578830,
+     "durationMs": 880,
+     "text": "Thank you all."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 579950,
+     "durationMs": 1760,
+     "text": "I will send the notes tomorrow."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 583470,
+     "durationMs": 800,
+     "text": "Thanks, Nora."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 586070,
+     "durationMs": 1960,
+     "text": "Have a good weekend, everyone."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 589390,
+     "durationMs": 480,
+     "text": "Bye."
+    }
+   ]
+  },
+  {
+   "variant": "noisy",
+   "maxSpeakers": 6,
+   "detectedSpeakers": 6,
+   "wder": 0.0008,
+   "wordsAttributed": 1320,
+   "wordsWrongSpeaker": 1,
+   "turnAccuracy": 0.9733,
+   "turnsRight": 73,
+   "turns": 75,
+   "wer": 0.1085,
+   "edits": {
+    "correct": 1238,
+    "substitutions": 82,
+    "deletions": 62,
+    "insertions": 6
+   },
+   "der": 0.1011,
+   "derCollar025": 0.0483,
+   "derParts": {
+    "referenceSeconds": 382.17,
+    "missedSeconds": 22.03,
+    "falseAlarmSeconds": 15.54,
+    "confusionSeconds": 1.06
+   },
+   "mapping": {
+    "1": "NORA",
+    "2": "HENRIK",
+    "3": "MAREK",
+    "4": "TOMAS",
+    "5": "INES",
+    "6": "CLAIRE"
+   },
+   "bySpeaker": {
+    "CLAIRE": {
+     "words": 226,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 10,
+     "turnsRight": 9,
+     "givenTo": "CLAIRE"
+    },
+    "HENRIK": {
+     "words": 147,
+     "wrong": 1,
+     "wder": 0.0068,
+     "turns": 7,
+     "turnsRight": 7,
+     "givenTo": "HENRIK"
+    },
+    "INES": {
+     "words": 151,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 7,
+     "turnsRight": 6,
+     "givenTo": "INES"
+    },
+    "MAREK": {
+     "words": 92,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 5,
+     "turnsRight": 5,
+     "givenTo": "MAREK"
+    },
+    "NORA": {
+     "words": 222,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 25,
+     "turnsRight": 25,
+     "givenTo": "NORA"
+    },
+    "TOMAS": {
+     "words": 482,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 21,
+     "turnsRight": 21,
+     "givenTo": "TOMAS"
+    }
+   },
+   "elapsedSeconds": 4.1,
+   "durationMilliseconds": 589841,
+   "phrases": [
+    {
+     "speaker": 1,
+     "offsetMs": 190,
+     "durationMs": 1760,
+     "text": "Good morning, everyone."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 2830,
+     "durationMs": 2080,
+     "text": "Henrik, are you on the line?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 6350,
+     "durationMs": 1520,
+     "text": "Yes, he can hear you."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 8870,
+     "durationMs": 2920,
+     "text": "The video froze for a moment, but the sound is fine."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 13550,
+     "durationMs": 3160,
+     "text": "Someone has an open microphone, he can hear typing."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 18510,
+     "durationMs": 1960,
+     "text": "Sorry, that was me, it is muted now."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 21950,
+     "durationMs": 4720,
+     "text": "Today we describe how we buy, from the purchase order to the payment of the inverse."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 27590,
+     "durationMs": 4720,
+     "text": "Each of you says how it works in your own words, and I only ask questions."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 33190,
+     "durationMs": 4480,
+     "text": "We start with purchasing, then the warehouse and quality, then finance."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 39190,
+     "durationMs": 2160,
+     "text": "Thomas, who do we buy from?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 43430,
+     "durationMs": 2400,
+     "text": "A supplier is a company we buy materials from."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 47030,
+     "durationMs": 1760,
+     "text": "Each supplier has a supplier number."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 49910,
+     "durationMs": 4080,
+     "text": "For every supplier we keep the name, the country, the VAT number and the payment terms."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 55270,
+     "durationMs": 1080,
+     "text": "A supplier can be blocked."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 58150,
+     "durationMs": 2320,
+     "text": "What happens when a supplier is blocked?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 62630,
+     "durationMs": 4160,
+     "text": "A purchase order that is not yet received and is placed with a blocked supplier is critical."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 67990,
+     "durationMs": 1600,
+     "text": "We look at those every morning."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 71590,
+     "durationMs": 2160,
+     "text": "And what is a purchase order exactly?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 75270,
+     "durationMs": 3440,
+     "text": "A purchase order is our order to a supplier for one or more materials."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 80070,
+     "durationMs": 3040,
+     "text": "A purchase order has a number, a net value and a promised date."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 84310,
+     "durationMs": 2880,
+     "text": "The promised date is the date by which the supplier must deliver."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 89430,
+     "durationMs": 4320,
+     "text": "A purchase order line is 1 material on the order with a quantity and a net price."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 95030,
+     "durationMs": 2560,
+     "text": "A purchase order has one or more purchase order lines."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 98790,
+     "durationMs": 2320,
+     "text": "Each purchase order line orders one material."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 102430,
+     "durationMs": 1360,
+     "text": "What is a material for you?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 105830,
+     "durationMs": 4400,
+     "text": "A material is anything we buy and keep under a material number from screws to packaging."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 111430,
+     "durationMs": 2240,
+     "text": "Materials are grouped in material groups."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 115330,
+     "durationMs": 1320,
+     "text": "Who places the orders?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 118730,
+     "durationMs": 3040,
+     "text": "A buyer is the purchasing group that looks after a set of materials."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 122970,
+     "durationMs": 1680,
+     "text": "The buyer places the purchase order."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 125930,
+     "durationMs": 1680,
+     "text": "Each buyer has a code and a name."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 129210,
+     "durationMs": 1200,
+     "text": "And for which site?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 132010,
+     "durationMs": 1680,
+     "text": "A plant is one of our factories."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 134890,
+     "durationMs": 2000,
+     "text": "Each plant has a plant code and a name."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 138730,
+     "durationMs": 2480,
+     "text": "Walk me through the life of a purchase order."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 143190,
+     "durationMs": 3360,
+     "text": "The buyer creates the purchase order and it is in the state created."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 147670,
+     "durationMs": 4400,
+     "text": "When the buyer submits it, the purchasing manager approves the purchase order and it becomes approved."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 154190,
+     "durationMs": 1880,
+     "text": "An order is approved before it is sent."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 157110,
+     "durationMs": 4200,
+     "text": "Once the purchase order is approved, the buyer sends it to the supplier and it becomes sent."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 163270,
+     "durationMs": 3240,
+     "text": "The supplier then confirms the purchase order and it becomes confirmed."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 167710,
+     "durationMs": 5040,
+     "text": "An order confirmation is the answer of the supplier that accepts the order and gives a confirmed delivery date."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 173910,
+     "durationMs": 2360,
+     "text": "Each order confirmation confirms one purchase order."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 178030,
+     "durationMs": 2000,
+     "text": "And when the supplier does not confirm?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 181590,
+     "durationMs": 3880,
+     "text": "An order is unconfirmed when the supplier has not confirmed it within two working days."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 186670,
+     "durationMs": 3200,
+     "text": "Then we chase the supplier it is a warning, not a crisis."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 191390,
+     "durationMs": 1120,
+     "text": "Do you measure that?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 194510,
+     "durationMs": 4960,
+     "text": "We follow the confirmation rate the share of the purchase order sent in a month that the supplier confirms."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 201230,
+     "durationMs": 4640,
+     "text": "When the delivery arrives at the plant, the warehouse receives the purchase order and it becomes received."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 206990,
+     "durationMs": 5320,
+     "text": "When everything is received and the invoice is posted, the buyer closes the purchase order and it becomes closed."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 214190,
+     "durationMs": 1840,
+     "text": "Is that the same for every order?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 217550,
+     "durationMs": 1040,
+     "text": "Mostly yes."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 219630,
+     "durationMs": 2720,
+     "text": "There are always exceptions, but that is the normal part."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 223710,
+     "durationMs": 2320,
+     "text": "You use the words open order A lot."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 226910,
+     "durationMs": 1160,
+     "text": "What does it mean for you?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 229650,
+     "durationMs": 5320,
+     "text": "For us, an open order is a purchase order that is not yet received, created, approved, sent or confirmed."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 236690,
+     "durationMs": 4720,
+     "text": "A supplier supplies our purchase orders and a purchase order always goes to exactly 1 supplier."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 242610,
+     "durationMs": 4000,
+     "text": "A supplier contract binds a supplier to our prices and penalties for a period."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 247730,
+     "durationMs": 1960,
+     "text": "The details are in the contract document."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 249770,
+     "durationMs": 760,
+     "text": "We will share it."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 252530,
+     "durationMs": 2960,
+     "text": "Ins, what happens on your side when goods come in?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 256780,
+     "durationMs": 5640,
+     "text": "An inbound delivery is the goods that the suppleer knows for an order and that arrive at one of our plants."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 263300,
+     "durationMs": 4080,
+     "text": "When Pushas order can be delivered by several inbound deliveries."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 268340,
+     "durationMs": 4560,
+     "text": "WA record when the delivery was announced and that it was saved."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 273860,
+     "durationMs": 3280,
+     "text": "On shop floor, WA just say pay for Pushas order."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 278700,
+     "durationMs": 1480,
+     "text": "When is a delivery late?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 281540,
+     "durationMs": 5120,
+     "text": "A delivery is lot when it is received after the promised date of ETS Pushas order."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 287620,
+     "durationMs": 4360,
+     "text": "That is a warning for as WM Azure, the on-time delivery hat every month."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 292180,
+     "durationMs": 3440,
+     "text": "The share of delivery is received on our before the promised date."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 297300,
+     "durationMs": 5000,
+     "text": "A good receipt is the posting in the wary house system when the goods are counted in a TED dock."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 303300,
+     "durationMs": 3520,
+     "text": "The good receipt carries the number of the Pushas order ETS."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 308380,
+     "durationMs": 3680,
+     "text": "The delivery note of the supply."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 313740,
+     "durationMs": 2400,
+     "text": "Marek, what does quality check?"
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 317980,
+     "durationMs": 2160,
+     "text": "Each goat's receipt has goat's receipt lines."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 321180,
+     "durationMs": 6560,
+     "text": "A goat's receipt line is on a material with ETAS ordered quantity, ETAS delivered quantity, and ETAS rejected quantity."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 328620,
+     "durationMs": 2480,
+     "text": "In quality, a goat's receipt."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 332920,
+     "durationMs": 5200,
+     "text": "Every month they report the rejection rate, the rejected quantity as a share of the delivered quantity."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 339800,
+     "durationMs": 3440,
+     "text": "Every supplier has a quality certificate with an expiry date."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 344200,
+     "durationMs": 4720,
+     "text": "When the certificate of an active supplier has expired, that is a warning as well."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 350680,
+     "durationMs": 3040,
+     "text": "Is there anything else about deliveries before we move on?"
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 356040,
+     "durationMs": 5760,
+     "text": "Before we move on, did anyone watch the match last night?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 362210,
+     "durationMs": 880,
+     "text": "Only the second-half."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 364210,
+     "durationMs": 1200,
+     "text": "The referee was terrible."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 367090,
+     "durationMs": 1920,
+     "text": "He fell a leap before the end."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 370370,
+     "durationMs": 2160,
+     "text": "Claire, how does an inverse reach you?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 373810,
+     "durationMs": 5520,
+     "text": "For us, a supplier is also a company we buy material from with the same supplier number."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 380290,
+     "durationMs": 10000,
+     "text": "In the finance system, supplier are called vendors."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 391370,
+     "durationMs": 5840,
+     "text": "An invoice is an invoice number, an invoice that, adu that, an etamunt and a tax amount."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 398650,
+     "durationMs": 2800,
+     "text": "An invoice line is one quantity at one uni price."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 402490,
+     "durationMs": 1840,
+     "text": "An invoice is an invoice lines."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 405210,
+     "durationMs": 3040,
+     "text": "There is never an invoice line without ETS invoice."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 409090,
+     "durationMs": 3560,
+     "text": "What you call a purchase order line is an order item for us."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 414490,
+     "durationMs": 3520,
+     "text": "A credit notice a document from the supply that correct invoice."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 419480,
+     "durationMs": 1720,
+     "text": "What do you check before you pay?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 422640,
+     "durationMs": 7640,
+     "text": "When a purchase order is received, we expect ETS invoice, and when the invoice arrives, we post the invoice and it is posted."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 430280,
+     "durationMs": 7320,
+     "text": "A invoice that is more than two pairs above the value of ETS purchase order is blocked, and the bullet is warning."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 439200,
+     "durationMs": 8000,
+     "text": "When an invoice is blocked, the bullet of the order follow up with the supplier, and once the price is cleared, the invoice goes back to posted."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 448150,
+     "durationMs": 2680,
+     "text": "and it is paid."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 451870,
+     "durationMs": 6000,
+     "text": "A payment is the transfer that we also keep the bank account of each supplier."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 459790,
+     "durationMs": 2880,
+     "text": "Claire, what is an open order for finance?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 464270,
+     "durationMs": 6400,
+     "text": "For us, an open order is a purchase order whose goods are received before which no invoice has been posted yet."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 471630,
+     "durationMs": 2080,
+     "text": "So we probably mean different things."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 475470,
+     "durationMs": 1840,
+     "text": "That is not what we mean in purchasing."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 479240,
+     "durationMs": 1680,
+     "text": "I will note both meanings."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 482600,
+     "durationMs": 1760,
+     "text": "Let us take a 10-minute break."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 485320,
+     "durationMs": 2080,
+     "text": "The coffee is in the room next door."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 489200,
+     "durationMs": 2200,
+     "text": "He will stay on the line, just muted."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 493000,
+     "durationMs": 1360,
+     "text": "Is everyone back?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 496120,
+     "durationMs": 1120,
+     "text": "Yes, back."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 498200,
+     "durationMs": 2880,
+     "text": "My brother's firm pays all ETS suppliers within a week."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 501400,
+     "durationMs": 1600,
+     "text": "By the way, imagine"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 505240,
+     "durationMs": 240,
+     "text": "that."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 507480,
+     "durationMs": 2400,
+     "text": "Henrik, what does controlling look at?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 511800,
+     "durationMs": 3600,
+     "text": "Our cost centre is a part of our organisation that carries costs."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 516360,
+     "durationMs": 3040,
+     "text": "Every invoice is charged to one cost centre."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 520360,
+     "durationMs": 4000,
+     "text": "Each cost centre has a code, a name and a plant it belongs to."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 525320,
+     "durationMs": 3360,
+     "text": "Our budget is the amount our cost centre may spend in a month."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 529680,
+     "durationMs": 2680,
+     "text": "The budget is set for each cost centre and each month."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 533950,
+     "durationMs": 5280,
+     "text": "Budget consumption is the invoice amount as a share of the budget of the cost centre by month."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 540270,
+     "durationMs": 3480,
+     "text": "The rest of our reporting is in the invoice checking procedure."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 545310,
+     "durationMs": 2720,
+     "text": "Can I ask you a question about the promise date?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 549030,
+     "durationMs": 2040,
+     "text": "Who changes when supplies?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 552830,
+     "durationMs": 1440,
+     "text": "Good question, I am not sure."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 555550,
+     "durationMs": 1280,
+     "text": "I will check and come back to you."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 558510,
+     "durationMs": 3680,
+     "text": "By the way, the car park at the East Gate is closed from Monday."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 564060,
+     "durationMs": 440,
+     "text": "Again?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 565380,
+     "durationMs": 1840,
+     "text": "Where are we supposed to park?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 568660,
+     "durationMs": 1840,
+     "text": "Behind the contain, high shade."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 572020,
+     "durationMs": 1600,
+     "text": "Denny, I am taking the bus."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 575300,
+     "durationMs": 1440,
+     "text": "That is all for today."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 577700,
+     "durationMs": 800,
+     "text": "Thank you all."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 578740,
+     "durationMs": 1680,
+     "text": "I will send the notes tomorrow."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 582260,
+     "durationMs": 800,
+     "text": "Thanks, Nora."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 584900,
+     "durationMs": 2000,
+     "text": "Have a good weekend, everyone."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 588180,
+     "durationMs": 480,
+     "text": "Bye."
+    }
+   ]
+  },
+  {
+   "variant": "noisy",
+   "maxSpeakers": 10,
+   "detectedSpeakers": 6,
+   "wder": 0.0008,
+   "wordsAttributed": 1320,
+   "wordsWrongSpeaker": 1,
+   "turnAccuracy": 0.9733,
+   "turnsRight": 73,
+   "turns": 75,
+   "wer": 0.1085,
+   "edits": {
+    "correct": 1238,
+    "substitutions": 82,
+    "deletions": 62,
+    "insertions": 6
+   },
+   "der": 0.1011,
+   "derCollar025": 0.0483,
+   "derParts": {
+    "referenceSeconds": 382.17,
+    "missedSeconds": 22.03,
+    "falseAlarmSeconds": 15.54,
+    "confusionSeconds": 1.06
+   },
+   "mapping": {
+    "1": "NORA",
+    "2": "HENRIK",
+    "3": "MAREK",
+    "4": "TOMAS",
+    "5": "INES",
+    "6": "CLAIRE"
+   },
+   "bySpeaker": {
+    "CLAIRE": {
+     "words": 226,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 10,
+     "turnsRight": 9,
+     "givenTo": "CLAIRE"
+    },
+    "HENRIK": {
+     "words": 147,
+     "wrong": 1,
+     "wder": 0.0068,
+     "turns": 7,
+     "turnsRight": 7,
+     "givenTo": "HENRIK"
+    },
+    "INES": {
+     "words": 151,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 7,
+     "turnsRight": 6,
+     "givenTo": "INES"
+    },
+    "MAREK": {
+     "words": 92,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 5,
+     "turnsRight": 5,
+     "givenTo": "MAREK"
+    },
+    "NORA": {
+     "words": 222,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 25,
+     "turnsRight": 25,
+     "givenTo": "NORA"
+    },
+    "TOMAS": {
+     "words": 482,
+     "wrong": 0,
+     "wder": 0.0,
+     "turns": 21,
+     "turnsRight": 21,
+     "givenTo": "TOMAS"
+    }
+   },
+   "elapsedSeconds": 3.9,
+   "durationMilliseconds": 589841,
+   "phrases": [
+    {
+     "speaker": 1,
+     "offsetMs": 190,
+     "durationMs": 1760,
+     "text": "Good morning, everyone."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 2830,
+     "durationMs": 2080,
+     "text": "Henrik, are you on the line?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 6350,
+     "durationMs": 1520,
+     "text": "Yes, he can hear you."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 8870,
+     "durationMs": 2920,
+     "text": "The video froze for a moment, but the sound is fine."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 13550,
+     "durationMs": 3160,
+     "text": "Someone has an open microphone, he can hear typing."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 18510,
+     "durationMs": 1960,
+     "text": "Sorry, that was me, it is muted now."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 21950,
+     "durationMs": 4720,
+     "text": "Today we describe how we buy, from the purchase order to the payment of the inverse."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 27590,
+     "durationMs": 4720,
+     "text": "Each of you says how it works in your own words, and I only ask questions."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 33190,
+     "durationMs": 4480,
+     "text": "We start with purchasing, then the warehouse and quality, then finance."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 39190,
+     "durationMs": 2160,
+     "text": "Thomas, who do we buy from?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 43430,
+     "durationMs": 2400,
+     "text": "A supplier is a company we buy materials from."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 47030,
+     "durationMs": 1760,
+     "text": "Each supplier has a supplier number."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 49910,
+     "durationMs": 4080,
+     "text": "For every supplier we keep the name, the country, the VAT number and the payment terms."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 55270,
+     "durationMs": 1080,
+     "text": "A supplier can be blocked."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 58150,
+     "durationMs": 2320,
+     "text": "What happens when a supplier is blocked?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 62630,
+     "durationMs": 4160,
+     "text": "A purchase order that is not yet received and is placed with a blocked supplier is critical."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 67990,
+     "durationMs": 1600,
+     "text": "We look at those every morning."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 71590,
+     "durationMs": 2160,
+     "text": "And what is a purchase order exactly?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 75270,
+     "durationMs": 3440,
+     "text": "A purchase order is our order to a supplier for one or more materials."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 80070,
+     "durationMs": 3040,
+     "text": "A purchase order has a number, a net value and a promised date."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 84310,
+     "durationMs": 2880,
+     "text": "The promised date is the date by which the supplier must deliver."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 89430,
+     "durationMs": 4320,
+     "text": "A purchase order line is 1 material on the order with a quantity and a net price."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 95030,
+     "durationMs": 2560,
+     "text": "A purchase order has one or more purchase order lines."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 98790,
+     "durationMs": 2320,
+     "text": "Each purchase order line orders one material."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 102430,
+     "durationMs": 1360,
+     "text": "What is a material for you?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 105830,
+     "durationMs": 4400,
+     "text": "A material is anything we buy and keep under a material number from screws to packaging."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 111430,
+     "durationMs": 2240,
+     "text": "Materials are grouped in material groups."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 115330,
+     "durationMs": 1320,
+     "text": "Who places the orders?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 118730,
+     "durationMs": 3040,
+     "text": "A buyer is the purchasing group that looks after a set of materials."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 122970,
+     "durationMs": 1680,
+     "text": "The buyer places the purchase order."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 125930,
+     "durationMs": 1680,
+     "text": "Each buyer has a code and a name."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 129210,
+     "durationMs": 1200,
+     "text": "And for which site?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 132010,
+     "durationMs": 1680,
+     "text": "A plant is one of our factories."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 134890,
+     "durationMs": 2000,
+     "text": "Each plant has a plant code and a name."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 138730,
+     "durationMs": 2480,
+     "text": "Walk me through the life of a purchase order."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 143190,
+     "durationMs": 3360,
+     "text": "The buyer creates the purchase order and it is in the state created."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 147670,
+     "durationMs": 4400,
+     "text": "When the buyer submits it, the purchasing manager approves the purchase order and it becomes approved."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 154190,
+     "durationMs": 1880,
+     "text": "An order is approved before it is sent."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 157110,
+     "durationMs": 4200,
+     "text": "Once the purchase order is approved, the buyer sends it to the supplier and it becomes sent."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 163270,
+     "durationMs": 3240,
+     "text": "The supplier then confirms the purchase order and it becomes confirmed."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 167710,
+     "durationMs": 5040,
+     "text": "An order confirmation is the answer of the supplier that accepts the order and gives a confirmed delivery date."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 173910,
+     "durationMs": 2360,
+     "text": "Each order confirmation confirms one purchase order."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 178030,
+     "durationMs": 2000,
+     "text": "And when the supplier does not confirm?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 181590,
+     "durationMs": 3880,
+     "text": "An order is unconfirmed when the supplier has not confirmed it within two working days."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 186670,
+     "durationMs": 3200,
+     "text": "Then we chase the supplier it is a warning, not a crisis."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 191390,
+     "durationMs": 1120,
+     "text": "Do you measure that?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 194510,
+     "durationMs": 4960,
+     "text": "We follow the confirmation rate the share of the purchase order sent in a month that the supplier confirms."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 201230,
+     "durationMs": 4640,
+     "text": "When the delivery arrives at the plant, the warehouse receives the purchase order and it becomes received."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 206990,
+     "durationMs": 5320,
+     "text": "When everything is received and the invoice is posted, the buyer closes the purchase order and it becomes closed."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 214190,
+     "durationMs": 1840,
+     "text": "Is that the same for every order?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 217550,
+     "durationMs": 1040,
+     "text": "Mostly yes."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 219630,
+     "durationMs": 2720,
+     "text": "There are always exceptions, but that is the normal part."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 223710,
+     "durationMs": 2320,
+     "text": "You use the words open order A lot."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 226910,
+     "durationMs": 1160,
+     "text": "What does it mean for you?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 229650,
+     "durationMs": 5320,
+     "text": "For us, an open order is a purchase order that is not yet received, created, approved, sent or confirmed."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 236690,
+     "durationMs": 4720,
+     "text": "A supplier supplies our purchase orders and a purchase order always goes to exactly 1 supplier."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 242610,
+     "durationMs": 4000,
+     "text": "A supplier contract binds a supplier to our prices and penalties for a period."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 247730,
+     "durationMs": 1960,
+     "text": "The details are in the contract document."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 249770,
+     "durationMs": 760,
+     "text": "We will share it."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 252530,
+     "durationMs": 2960,
+     "text": "Ins, what happens on your side when goods come in?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 256780,
+     "durationMs": 5640,
+     "text": "An inbound delivery is the goods that the suppleer knows for an order and that arrive at one of our plants."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 263300,
+     "durationMs": 4080,
+     "text": "When Pushas order can be delivered by several inbound deliveries."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 268340,
+     "durationMs": 4560,
+     "text": "WA record when the delivery was announced and that it was saved."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 273860,
+     "durationMs": 3280,
+     "text": "On shop floor, WA just say pay for Pushas order."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 278700,
+     "durationMs": 1480,
+     "text": "When is a delivery late?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 281540,
+     "durationMs": 5120,
+     "text": "A delivery is lot when it is received after the promised date of ETS Pushas order."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 287620,
+     "durationMs": 4360,
+     "text": "That is a warning for as WM Azure, the on-time delivery hat every month."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 292180,
+     "durationMs": 3440,
+     "text": "The share of delivery is received on our before the promised date."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 297300,
+     "durationMs": 5000,
+     "text": "A good receipt is the posting in the wary house system when the goods are counted in a TED dock."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 303300,
+     "durationMs": 3520,
+     "text": "The good receipt carries the number of the Pushas order ETS."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 308380,
+     "durationMs": 3680,
+     "text": "The delivery note of the supply."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 313740,
+     "durationMs": 2400,
+     "text": "Marek, what does quality check?"
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 317980,
+     "durationMs": 2160,
+     "text": "Each goat's receipt has goat's receipt lines."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 321180,
+     "durationMs": 6560,
+     "text": "A goat's receipt line is on a material with ETAS ordered quantity, ETAS delivered quantity, and ETAS rejected quantity."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 328620,
+     "durationMs": 2480,
+     "text": "In quality, a goat's receipt."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 332920,
+     "durationMs": 5200,
+     "text": "Every month they report the rejection rate, the rejected quantity as a share of the delivered quantity."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 339800,
+     "durationMs": 3440,
+     "text": "Every supplier has a quality certificate with an expiry date."
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 344200,
+     "durationMs": 4720,
+     "text": "When the certificate of an active supplier has expired, that is a warning as well."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 350680,
+     "durationMs": 3040,
+     "text": "Is there anything else about deliveries before we move on?"
+    },
+    {
+     "speaker": 3,
+     "offsetMs": 356040,
+     "durationMs": 5760,
+     "text": "Before we move on, did anyone watch the match last night?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 362210,
+     "durationMs": 880,
+     "text": "Only the second-half."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 364210,
+     "durationMs": 1200,
+     "text": "The referee was terrible."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 367090,
+     "durationMs": 1920,
+     "text": "He fell a leap before the end."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 370370,
+     "durationMs": 2160,
+     "text": "Claire, how does an inverse reach you?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 373810,
+     "durationMs": 5520,
+     "text": "For us, a supplier is also a company we buy material from with the same supplier number."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 380290,
+     "durationMs": 10000,
+     "text": "In the finance system, supplier are called vendors."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 391370,
+     "durationMs": 5840,
+     "text": "An invoice is an invoice number, an invoice that, adu that, an etamunt and a tax amount."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 398650,
+     "durationMs": 2800,
+     "text": "An invoice line is one quantity at one uni price."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 402490,
+     "durationMs": 1840,
+     "text": "An invoice is an invoice lines."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 405210,
+     "durationMs": 3040,
+     "text": "There is never an invoice line without ETS invoice."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 409090,
+     "durationMs": 3560,
+     "text": "What you call a purchase order line is an order item for us."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 414490,
+     "durationMs": 3520,
+     "text": "A credit notice a document from the supply that correct invoice."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 419480,
+     "durationMs": 1720,
+     "text": "What do you check before you pay?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 422640,
+     "durationMs": 7640,
+     "text": "When a purchase order is received, we expect ETS invoice, and when the invoice arrives, we post the invoice and it is posted."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 430280,
+     "durationMs": 7320,
+     "text": "A invoice that is more than two pairs above the value of ETS purchase order is blocked, and the bullet is warning."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 439200,
+     "durationMs": 8000,
+     "text": "When an invoice is blocked, the bullet of the order follow up with the supplier, and once the price is cleared, the invoice goes back to posted."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 448150,
+     "durationMs": 2680,
+     "text": "and it is paid."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 451870,
+     "durationMs": 6000,
+     "text": "A payment is the transfer that we also keep the bank account of each supplier."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 459790,
+     "durationMs": 2880,
+     "text": "Claire, what is an open order for finance?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 464270,
+     "durationMs": 6400,
+     "text": "For us, an open order is a purchase order whose goods are received before which no invoice has been posted yet."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 471630,
+     "durationMs": 2080,
+     "text": "So we probably mean different things."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 475470,
+     "durationMs": 1840,
+     "text": "That is not what we mean in purchasing."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 479240,
+     "durationMs": 1680,
+     "text": "I will note both meanings."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 482600,
+     "durationMs": 1760,
+     "text": "Let us take a 10-minute break."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 485320,
+     "durationMs": 2080,
+     "text": "The coffee is in the room next door."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 489200,
+     "durationMs": 2200,
+     "text": "He will stay on the line, just muted."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 493000,
+     "durationMs": 1360,
+     "text": "Is everyone back?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 496120,
+     "durationMs": 1120,
+     "text": "Yes, back."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 498200,
+     "durationMs": 2880,
+     "text": "My brother's firm pays all ETS suppliers within a week."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 501400,
+     "durationMs": 1600,
+     "text": "By the way, imagine"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 505240,
+     "durationMs": 240,
+     "text": "that."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 507480,
+     "durationMs": 2400,
+     "text": "Henrik, what does controlling look at?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 511800,
+     "durationMs": 3600,
+     "text": "Our cost centre is a part of our organisation that carries costs."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 516360,
+     "durationMs": 3040,
+     "text": "Every invoice is charged to one cost centre."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 520360,
+     "durationMs": 4000,
+     "text": "Each cost centre has a code, a name and a plant it belongs to."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 525320,
+     "durationMs": 3360,
+     "text": "Our budget is the amount our cost centre may spend in a month."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 529680,
+     "durationMs": 2680,
+     "text": "The budget is set for each cost centre and each month."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 533950,
+     "durationMs": 5280,
+     "text": "Budget consumption is the invoice amount as a share of the budget of the cost centre by month."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 540270,
+     "durationMs": 3480,
+     "text": "The rest of our reporting is in the invoice checking procedure."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 545310,
+     "durationMs": 2720,
+     "text": "Can I ask you a question about the promise date?"
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 549030,
+     "durationMs": 2040,
+     "text": "Who changes when supplies?"
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 552830,
+     "durationMs": 1440,
+     "text": "Good question, I am not sure."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 555550,
+     "durationMs": 1280,
+     "text": "I will check and come back to you."
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 558510,
+     "durationMs": 3680,
+     "text": "By the way, the car park at the East Gate is closed from Monday."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 564060,
+     "durationMs": 440,
+     "text": "Again?"
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 565380,
+     "durationMs": 1840,
+     "text": "Where are we supposed to park?"
+    },
+    {
+     "speaker": 2,
+     "offsetMs": 568660,
+     "durationMs": 1840,
+     "text": "Behind the contain, high shade."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 572020,
+     "durationMs": 1600,
+     "text": "Denny, I am taking the bus."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 575300,
+     "durationMs": 1440,
+     "text": "That is all for today."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 577700,
+     "durationMs": 800,
+     "text": "Thank you all."
+    },
+    {
+     "speaker": 1,
+     "offsetMs": 578740,
+     "durationMs": 1680,
+     "text": "I will send the notes tomorrow."
+    },
+    {
+     "speaker": 4,
+     "offsetMs": 582260,
+     "durationMs": 800,
+     "text": "Thanks, Nora."
+    },
+    {
+     "speaker": 6,
+     "offsetMs": 584900,
+     "durationMs": 2000,
+     "text": "Have a good weekend, everyone."
+    },
+    {
+     "speaker": 5,
+     "offsetMs": 588180,
+     "durationMs": 480,
+     "text": "Bye."
+    }
+   ]
+  }
+ ]
+}

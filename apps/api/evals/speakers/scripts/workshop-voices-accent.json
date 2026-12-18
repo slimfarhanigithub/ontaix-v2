@@ -1,0 +1,9 @@
+{
+ "set": "accent",
+ "NORA": "en-IE-EmilyNeural",
+ "TOMAS": "cs-CZ-AntoninNeural",
+ "INES": "pt-PT-RaquelNeural",
+ "MAREK": "pl-PL-MarekNeural",
+ "CLAIRE": "fr-FR-DeniseNeural",
+ "HENRIK": "nl-NL-MaartenNeural"
+}
