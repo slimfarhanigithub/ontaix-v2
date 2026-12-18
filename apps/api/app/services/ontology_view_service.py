@@ -56,6 +56,7 @@ from app.repositories import (
 )
 from app.services import decision_check_service
 from app.utilities.artefact_visibility import readable_proposal
+from app.utilities.definition_change import changed_concept_id, definition_change
 from app.utilities.language import language_of
 from app.utilities.layout import ROOT_COLOR, company_centre
 from app.utilities.permissions import Scope
@@ -501,6 +502,7 @@ class OntologyView:
         proposer_user = (
             self.users.get(proposal.proposer_user_id) if proposal.proposer_user_id else None
         )
+        changed_id = changed_concept_id(proposal)
         return ProposalDto(
             id=proposal.id,
             type=proposal.type.value,
@@ -518,7 +520,7 @@ class OntologyView:
             html=proposal.html,
             why=proposal.why,
             caption=proposal.caption,
-            concept_id=proposal.concept_id,
+            concept_id=proposal.concept_id or changed_id,
             relation_id=proposal.relation_id,
             relation_ids=list(proposal.relation_ids or []),
             source_id=proposal.source_id,
@@ -533,6 +535,9 @@ class OntologyView:
             origin_detail=proposal.origin_detail,
             drafted_by=proposal.drafted_by,
             evidence=proposal.evidence,
+            change=definition_change(
+                proposal, self.concepts.get(changed_id) if changed_id else None
+            ),
             approvals=[
                 Approval(
                     ordinal=a.ordinal,

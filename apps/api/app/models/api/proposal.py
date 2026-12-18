@@ -14,6 +14,7 @@ from app.models.api.audit import AuditEntry
 from app.models.api.base import ApiModel
 from app.models.api.binding import Binding
 from app.models.api.concept import Concept
+from app.models.api.definition_change import DefinitionChange
 from app.models.api.deletion_impact import ensure_unique_ids
 from app.models.api.domain_product import DomainProduct
 from app.models.api.origin import Origin, OriginDetail
@@ -69,6 +70,8 @@ class Proposal(ApiModel):
     evidence: ProposalEvidence | None
     # Built for the one who reads the answer; absent from events, which every reader receives.
     decision: ProposalDecision | None = Field(default=None, exclude_if=lambda v: v is None)
+    # What a change proposal changes, typed by kind; null for the kinds with no typed shape.
+    change: DefinitionChange | None = None
     approvals: list[Approval] = Field(default_factory=list)
     bulk: bool = False
     revision: int = Field(default=0, ge=0)

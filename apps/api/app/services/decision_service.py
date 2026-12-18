@@ -42,6 +42,7 @@ from app.services.proposal_apply_service import apply, delete_removed_company
 from app.services.rejection_service import OPEN_STATES, reject_one
 from app.utilities.artefact_visibility import readable_artefacts, readable_proposal
 from app.utilities.clock import get_clock
+from app.utilities.definition_change import changed_concept_id, definition_changed
 from app.utilities.permissions import can_approve, can_read_proposal, holds_approving_role
 from app.utilities.problems import conflict, forbidden, not_found
 from app.utilities.proposal_relations import own_relation_ids
@@ -80,6 +81,7 @@ async def approve(
     ready, wait_for = view.readiness(proposal)
     if not ready:
         raise conflict("proposal_not_ready", f"after {wait_for}")
+    _ensure_definition_unchanged(view, proposal)
     if proposal.state is ProposalState.HALF_APPROVED:
         outcome = await _complete_approval(session, caller, view, proposal, proposals, 2, bulk)
     elif _needs_second_approval(view, proposal):
@@ -101,6 +103,7 @@ async def second_approve(
     ready, wait_for = view.readiness(proposal)
     if not ready:
         raise conflict("proposal_not_ready", f"after {wait_for}")
+    _ensure_definition_unchanged(view, proposal)
     outcome = await _complete_approval(session, caller, view, proposal, proposals, 2, False)
     return _result(caller, view, proposal, outcome, proposals)
 
@@ -179,7 +182,7 @@ async def approve_ready(
                 continue
             if _decided_alone(proposal):
                 continue
-            if not view.readiness(proposal)[0]:
+            if not view.readiness(proposal)[0] or _stale_definition(view, proposal):
                 continue
             await _complete_approval(session, caller, view, proposal, proposals, 1, True)
             approved += 1
@@ -236,6 +239,19 @@ def _ensure_can_approve(caller: Caller, view: OntologyView, proposal: Proposal) 
         raise conflict("proposal_decided", f"the proposal is already {proposal.state.value}")
     if not decision.can_decide:
         _refuse_role(caller, "approve")
+
+
+def _ensure_definition_unchanged(view: OntologyView, proposal: Proposal) -> None:
+    """Nobody overwrites a definition they did not see: an `edit_definition` is refused once
+    the concept's definition is no longer the one its proposer saw."""
+    if _stale_definition(view, proposal):
+        raise conflict("definition_changed", "the definition changed since this proposal was made")
+
+
+def _stale_definition(view: OntologyView, proposal: Proposal) -> bool:
+    concept_id = changed_concept_id(proposal)
+    concept = view.concepts.get(concept_id) if concept_id else None
+    return definition_changed(proposal, concept)
 
 
 def _ensure_can_reject(caller: Caller, view: OntologyView, proposal: Proposal) -> None:
@@ -374,7 +390,7 @@ async def _approve_rounds(
                 continue
             if _decided_alone(proposal):
                 continue
-            if not view.readiness(proposal)[0]:
+            if not view.readiness(proposal)[0] or _stale_definition(view, proposal):
                 continue
             if proposal.state is ProposalState.HALF_APPROVED:
                 await _complete_approval(session, caller, view, proposal, proposals, 2, True)
