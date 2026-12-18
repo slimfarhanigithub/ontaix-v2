@@ -14,7 +14,7 @@ This folder is the project kit. The documents come first; the code arrives with 
 ## Version
 
 Kit of 17 December 2026, eighth issue. It holds 344 requirements — 323 for version 1,
-2 more if their condition is met, 10 for version 1.1, 9 for later — 155 user stories with 616
+2 more if their condition is met, 10 for version 1.1, 9 for later — 155 user stories with 624
 acceptance criteria, 80 pages, 195 decisions and 54 assumptions, with 183 screens: every window of
 the product. It replaces every earlier copy of the kit.
 
