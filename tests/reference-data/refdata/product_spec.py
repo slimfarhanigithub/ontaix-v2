@@ -7,6 +7,8 @@ them so that a test knows what to create and what it must then find.
 
 from __future__ import annotations
 
+from refdata.knowledge_material import KNOWLEDGE_ITEM
+
 WORKSPACES = [
     {
         "name": "Operations",
@@ -28,7 +30,9 @@ ITEMS = [
         "name": "Purchase-to-pay workshop",
         "workspace": "Operations",
         "folder": "Procurement",
-        "content": "the scripted workshop (planned, see planned.workshop)",
+        "topic": KNOWLEDGE_ITEM["topic"],
+        "content": "two workshop transcripts and three documents (knowledge.files); the second transcript is added "
+        "in a second upload",
     },
     {"type": "data_source", "name": "ERP", "workspace": "Operations", "folder": "Data platform", "source": "erp"},
     {"type": "data_source", "name": "Warehouse", "workspace": "Operations", "folder": "Data platform", "source": "wms"},
@@ -226,17 +230,26 @@ RESTRICTED_PROPERTIES = [
 PLANNED = [
     {
         "id": "workshop",
+        "status": "built",
+        "wave": "W2",
+        "kind": "knowledge",
+        "spec": "A scripted purchase-to-pay workshop with six speakers, as transcript; three documents, one in French "
+        "whose statements come out in English with French excerpts; expected statements by type with parts and "
+        "origins; three conflicts (one on the meaning of Open order) and four duplicates; planted side talk (start, "
+        "end, a break, two off-topic exchanges) with the result of every sentence; three parts nobody says; the "
+        "verdict of the data for each statement; Supplier named by both teams; a second transcript added later.",
+        "data_now": "knowledge: the material in out/knowledge and tests/reference-data/knowledge, the expected "
+        "results in truth.knowledge; the recording is the separate item workshop_audio",
+    },
+    {
+        "id": "workshop_audio",
         "status": "planned",
         "wave": "W2",
         "kind": "knowledge",
-        "spec": "A scripted purchase-to-pay workshop with six speakers, as audio and as transcript; three "
-        "documents, one in French whose statements come out in English with French excerpts; expected "
-        "statements by type with parts and origins; three conflicts (one on the meaning of Open order) and "
-        "four duplicates; planted side talk (start, end, a break, two off-topic exchanges) with the result of "
-        "every sentence; three parts nobody says; the verdict of the data for each statement; Supplier named "
-        "by both teams; a second transcript added later. Audio is recorded by people, never synthesised to "
-        "look real.",
-        "data_now": "transcript text may be written in a later wave; no audio file is produced by the generator",
+        "spec": "The workshop as audio, for FR-CAP-05 and the check Heard clearly. Audio is recorded by people, never "
+        "synthesised to look real. speech-script.json gives each utterance its speaker, text and a voice profile; "
+        "whether it may drive speech synthesis is open.",
+        "data_now": "no audio file is produced by the generator",
     },
     {
         "id": "second_definition",
