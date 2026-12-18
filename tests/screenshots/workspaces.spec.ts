@@ -205,6 +205,37 @@ const scenes: SceneScript[] = [
     },
   },
   {
+    // Create with Name and First domain product empty: both fields invalid, Name focused.
+    name: 'B-09-error',
+    play: async (page) => {
+      await fontsReady(page);
+      await newOntology(page);
+      await page.click('button:text-is("Create ontology")');
+      await page.waitForSelector('#noName[aria-invalid="true"]');
+      await page.waitForSelector('#noFirstDomain[aria-invalid="true"]');
+      await expect(page.locator('[data-page="B-09"] .field-error')).toHaveCount(2);
+      // Both borders in the danger colour; the focused one keeps the global focus ring as well (US-001/C8).
+      const danger = 'rgb(192, 24, 29)';
+      await expect(page.locator('#noName')).toBeFocused();
+      await expect(page.locator('#noName')).toHaveCSS('border-top-color', danger);
+      await expect(page.locator('#noFirstDomain')).toHaveCSS('border-top-color', danger);
+      await expect(page.locator('#noName')).toHaveCSS('outline-style', 'solid');
+      // Chromium floors a 2.5px outline to whole device pixels: 2px at a device scale factor of 1.
+      await expect(page.locator('#noName')).toHaveCSS('outline-width', '2px');
+      const link = await page.evaluate(() => {
+        const probe = document.createElement('i');
+        probe.style.color = 'var(--link)';
+        document.body.append(probe);
+        const colour = getComputedStyle(probe).color;
+        probe.remove();
+        return colour;
+      });
+      await expect(page.locator('#noName')).toHaveCSS('outline-color', link);
+      await expect(page.locator('#noName')).toHaveCSS('outline-offset', '2px');
+      await expect(page.locator('#noFirstDomain')).toHaveCSS('outline-style', 'none');
+    },
+  },
+  {
     name: 'B-09-file',
     play: async (page) => {
       await fontsReady(page);

@@ -102,17 +102,19 @@ describe('Workspaces (B-02)', () => {
 
   it('shows the workspace in the inspector with nothing selected, and an ontology once its row is selected', async () => {
     await workspace();
-    const inspector = screen.getByTestId('shell-inspector');
-    expect(inspector.textContent).toContain('Workspace');
-    expect(within(inspector).getByTestId('property-items').textContent).toBe('Items1');
+    // Regression: under the load of the whole suite the inspector mounts after the table, so every read waits for it.
+    const wait = { timeout: 5000 };
+    const inspector = await screen.findByTestId('shell-inspector', {}, wait);
+    await waitFor(() => expect(inspector.textContent).toContain('Workspace'), wait);
+    expect((await within(inspector).findByTestId('property-items', {}, wait)).textContent).toBe('Items1');
     // A workspace serves when it was created, and no date or author of change.
-    expect(within(inspector).getByTestId('property-created').textContent).toMatch(/^Created\d/);
+    expect((await within(inspector).findByTestId('property-created', {}, wait)).textContent).toMatch(/^Created\d/);
     expect(within(inspector).queryByTestId('property-modified')).toBeNull();
     fireEvent.click(screen.getByTestId('workspace-items').querySelector('tbody tr td:nth-child(2)') as HTMLElement);
-    expect(within(inspector).getByTestId('property-type').textContent).toBe('TypeOntology');
+    expect((await within(inspector).findByTestId('property-type', {}, wait)).textContent).toBe('TypeOntology');
     // The first ontology holds its first domain product only; others come through a proposal.
-    expect(within(inspector).getByTestId('property-domain-products').textContent).toBe('Domain products1');
-    expect(within(inspector).getByRole('button', { name: 'Open' })).toBeInTheDocument();
+    await waitFor(() => expect(within(inspector).getByTestId('property-domain-products').textContent).toBe('Domain products1'), wait);
+    expect(await within(inspector).findByRole('button', { name: 'Open' }, wait)).toBeInTheDocument();
   });
 
   // proves: US-025/C1 [part]

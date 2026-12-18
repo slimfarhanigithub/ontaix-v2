@@ -58,7 +58,7 @@ As a member of a client organization, I want to sign in with single sign-on, so 
 - Forgot password sends a link by email that works once, for one hour; the page says the same thing whether or not the address has an account; the new password ends my other sessions, and the change is audited.
 - A session ends after 60 minutes without activity and after 12 hours in all, by default; an Administrator changes both limits in Policies.
 
-Refs: FR-ACC-01, FR-ACC-02, FR-ACC-11.
+Refs: FR-ACC-01, FR-ACC-02, FR-ACC-11, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: C-01, G-19.
 
@@ -69,7 +69,7 @@ As an Administrator, I want two-step verification on local accounts, so that a s
 - I enrol from my profile, or at my next sign-in when the organization requires it. An Administrator or a Governor with a local account goes no further before enrolling.
 - A person who lost the device signs in with a recovery code; without one, an Administrator resets the two-step verification, and the reset is audited.
 
-Refs: FR-ACC-03.
+Refs: FR-ACC-03, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: C-02, C-05.
 
@@ -83,7 +83,7 @@ As an Administrator, I want to give roles to groups on a scope, so that people s
 - Mail leaves from the operator's domain, which publishes SPF, DKIM and DMARC, so that an invitation reaches the inbox.
 - Every email the product sends — an invitation, a Forgot password link — carries the one name Ontaix and is in English.
 
-Refs: FR-ACC-04, FR-ACC-06, FR-GOV-07.
+Refs: FR-ACC-04, FR-ACC-06, FR-GOV-07, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-16, C-06, O-01.
 
@@ -92,7 +92,7 @@ As an Administrator, I want to limit the rows a group sees for a concept, so tha
 - I define a scope as allowed values of a property of a concept, per group.
 - Every answer, metric, rule result and agent read applies it; a test proves a scoped user never receives an out-of-scope row or count.
 
-Refs: FR-DAT-13, FR-ASK-08, S3.
+Refs: FR-DAT-13, FR-ASK-08, S3, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-16.
 
@@ -107,7 +107,7 @@ As an Administrator, I want to set the organization's policies in one page, so t
 - I set the retention of the recycle bin and the review period of agents.
 - The Owner of the domain product approves; a Governor's second approval is also needed for a sensitive change: a conflict, renaming or deleting an approved element, a relationship across domain products, an increase of an agent's permissions, a change to a Live rule or metric. In Changes such a proposal shows that a Governor is also needed and who can give it; under four-eyes "sensitive" its proposer never gives that approval.
 
-Refs: FR-ADM-01, FR-ADM-02, FR-MOD-03, FR-MOD-04, FR-DAT-14, NFR-PRV-02, NFR-PRV-04.
+Refs: FR-ADM-01, FR-ADM-02, FR-MOD-03, FR-MOD-04, FR-DAT-14, NFR-PRV-02, NFR-PRV-04, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-19, B-10.
 
@@ -131,7 +131,7 @@ As an Administrator, I want to restrict the properties that hold personal or con
 - The profile of a column that looks like personal data is withheld from language models until I decide; the values and the profile of a restricted property never reach one.
 - The authorization matrix proves that no read path returns a restricted property to a group that may not read it.
 
-Refs: FR-DAT-21, FR-DAT-14, S3.
+Refs: FR-DAT-21, FR-DAT-14, S3, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-16, B-10, B-11.
 
@@ -143,7 +143,7 @@ As an Administrator, I want our identity provider to create, change and deactiva
 - Groups created in Ontaix keep working beside the synchronized ones.
 - Every change that arrives by SCIM is audited.
 
-Refs: FR-ACC-08, FR-ACC-04.
+Refs: FR-ACC-08, FR-ACC-04, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-16, G-19.
 
@@ -154,7 +154,7 @@ As any user, I want one first page with what waits for me and what I use, so tha
 - In an organization with no published app, Home shows the first steps (FR-WSP-16).
 - At a width of 360 px the blocks stack, in the same order.
 
-Refs: FR-USE-10, FR-WSP-25, FR-WSP-16.
+Refs: FR-USE-10, FR-WSP-25, FR-WSP-16, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: H-01.
 
@@ -169,7 +169,7 @@ As an Administrator, I want to arrange our work in workspaces, so that each team
 - The area Workspaces opens on the workspaces I can enter.
 - In an organization that came from v1, the first workspace is the one the upgrade made in wave 0 (US-025); I can rename it and create others beside it.
 
-Refs: FR-WSP-01, FR-WSP-03, FR-WSP-04, FR-WSP-09, FR-WSP-15, FR-MOD-13.
+Refs: FR-WSP-01, FR-WSP-03, FR-WSP-04, FR-WSP-09, FR-WSP-15, FR-MOD-13, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-01, B-05, B-06.
 
@@ -184,7 +184,7 @@ As a Builder, I want to see and create the items of my workspace, so that I find
 - I create a concept directly in an ontology, in one of its domain products: there is no company to create or to link first.
 - With nothing selected, the inspector of an ontology lets me change the owners of a domain product; the change is a proposal.
 
-Refs: FR-WSP-02, FR-WSP-04, FR-WSP-08, FR-WSP-11, FR-WSP-15, FR-MOD-16, FR-CAP-11.
+Refs: FR-WSP-02, FR-WSP-04, FR-WSP-08, FR-WSP-11, FR-WSP-15, FR-MOD-16, FR-CAP-11, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-02, B-09, B-60, B-10.
 
@@ -197,17 +197,17 @@ As an Owner, I want to approve what connects to my ontology, so that I know who 
 - A connection can be asked from either end: from the item that reads, or from the item that is read.
 - The Catalog shows the map of all connections of the organization, each type of item in its column, down to the people each app reaches.
 
-Refs: FR-WSP-05 to FR-WSP-07.
+Refs: FR-WSP-05 to FR-WSP-07, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-19, G-02, G-04.
 
 ### US-153 One home for a concept — W1
 As a Governor, I want each concept defined once in the organization, so that several ontologies do not become several truths.
 - A proposal that would define a concept already defined elsewhere offers to reuse it by reference.
-- Keeping a separate definition raises a conflict for a Governor.
+- Keeping a separate definition raises a conflict for a Governor. The platform joins the two concepts by a "conflicts with" relationship; nobody draws or removes one by hand, and it leaves only when the conflict is resolved.
 - A reused concept follows the Live release of its home; my domain product goes Live only when the concepts it reuses are Live in their home.
 
-Refs: FR-MOD-17, FR-MOD-18.
+Refs: FR-MOD-17, FR-MOD-18, FR-MOD-01, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-10, G-02, G-08.
 
@@ -215,7 +215,7 @@ Pages: B-10, G-02, G-08.
 As a Governor, I want to see our ontologies in one view with their links, so that I understand the whole.
 - The view shows each ontology, the concepts they reuse from each other, and their equivalences and conflicts.
 
-Refs: FR-MOD-19.
+Refs: FR-MOD-19, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-10, G-05.
 
@@ -227,7 +227,7 @@ As a Builder, I want folders in my workspace, so that a large workspace stays ea
 - The workspace page shows folders first, then items; one switch lists everything; search shows where each result is.
 - A folder gives no access and needs no approval; business users never see one.
 
-Refs: FR-WSP-12 to FR-WSP-14.
+Refs: FR-WSP-12 to FR-WSP-14, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-02, B-03, B-04.
 
@@ -239,7 +239,7 @@ As the first Administrator of a new organization, I want the product to show me 
 - The first day runs by script from an empty organization to a first certified answer by a business user: steps 1 to 27, step 29 and the Inbox of step 30 in wave 3; step 28 and the rest of step 30 join the script in wave 6, with personal agents, the demand list and the usage of an app. The script starts from a product that holds no organization.
 - A person who has never seen the product reaches the timed targets of a first use without help, measured by the scripted usability runs.
 
-Refs: FR-WSP-16, NFR-UXA-05, `docs/10-the-first-day.md`.
+Refs: FR-WSP-16, NFR-UXA-05, `docs/10-the-first-day.md`, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: H-01, B-01, and the first-use state of B-02, B-20, B-09, B-30 and B-50.
 
@@ -251,7 +251,7 @@ As a Builder, I want a deleted item to be recoverable for a while, so that one w
 - While it is in the bin nothing reads it: its own connections are suspended, and a deleted app leaves Apps at once.
 - At the end of the period it is purged, and the purge is audited.
 
-Refs: FR-WSP-18, FR-ADM-01.
+Refs: FR-WSP-18, FR-ADM-01, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-07, B-02, B-60.
 
@@ -263,7 +263,7 @@ As a Builder, I want every item to open in the same kind of editor, so that I le
 - Every editor ends with the sections Connections and Settings.
 - In wave 1 the pattern serves the ontology, the data source and the dataset; each later type of item arrives in it.
 
-Refs: FR-WSP-19, FR-WSP-11.
+Refs: FR-WSP-19, FR-WSP-11, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-10, B-31, B-33, B-60.
 
@@ -276,7 +276,7 @@ As a Builder, I want to export an item as a file and import it elsewhere, so tha
 - A domain product exported, imported into an empty workspace and bound to the same data passes the same tests.
 - No build, branch or setting exists for one client: what differs between clients is the definitions they hold.
 
-Refs: FR-WSP-20, FR-WSP-21, NFR-PRT-06.
+Refs: FR-WSP-20, FR-WSP-21, NFR-PRT-06, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-62, B-02.
 
@@ -289,7 +289,7 @@ As an Administrator of a workspace, I want its definitions committed to our repo
 - "Disconnect workspace" leaves the repository as it is. A sync that fails says why and can be retried.
 - Connecting, disconnecting, each sync and each failure are audited.
 
-Refs: FR-WSP-22.
+Refs: FR-WSP-22, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-61.
 
@@ -299,7 +299,7 @@ As an Owner, I want a change made in the repository to reach me as a proposal, s
 - Each change arrives as proposals; I approve or reject them; nothing goes Live by itself.
 - A change that conflicts with a draft is shown side by side.
 
-Refs: FR-WSP-23.
+Refs: FR-WSP-23, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-61, G-02.
 
@@ -310,7 +310,7 @@ As an Owner, I want to export my ontology as OWL, so that any tool that reads on
 - The file passes an OWL 2 validator, and importing it into an empty ontology gives back the same concepts, properties, relationships and states.
 - The export is audited: who, which release, when.
 
-Refs: FR-WSP-24, FR-CAP-04, FR-DAT-21.
+Refs: FR-WSP-24, FR-CAP-04, FR-DAT-21, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-18.
 
@@ -337,7 +337,7 @@ As a Builder, I want to upload a workshop recording to a knowledge item, so that
 - A knowledge item has a Topic that I write when I create it; it cannot be created without one.
 - The reading of a file is a durable job: it survives a restart, resumes at its last finished step, and no model call is paid twice.
 
-Refs: FR-KNW-01, FR-KNW-02, FR-CAP-05, FR-CAP-07, NFR-REL-03.
+Refs: FR-KNW-01, FR-KNW-02, FR-CAP-05, FR-CAP-07, NFR-REL-03, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-20, B-21.
 
@@ -348,7 +348,7 @@ As a Builder, I want to upload a transcript or a document, so that I can use any
 - A file that cannot be read says why, and the other files are not blocked.
 - Each file is checked from its bytes, limited in size and scanned before it is read; it is stored encrypted and removed when our retention says so.
 
-Refs: FR-KNW-02, FR-CAP-03, FR-CAP-06, NFR-SEC-07.
+Refs: FR-KNW-02, FR-CAP-03, FR-CAP-06, NFR-SEC-07, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-21, B-10.
 
@@ -361,7 +361,7 @@ As a Builder, I want the material turned into clear statements, so that I can ch
 - A rule or a metric heard in the material stays a statement of the digest. It becomes evidence when a builder writes that rule or that metric; the digest never creates one by itself.
 - A sentence of the material that reads like an instruction to the system is kept as text and changes nothing: what is read is data, never a command.
 
-Refs: FR-KNW-03 to FR-KNW-05, FR-CAP-08, FR-CAP-14, NFR-SEC-04.
+Refs: FR-KNW-03 to FR-KNW-05, FR-CAP-08, FR-CAP-14, NFR-SEC-04, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-22.
 
@@ -371,7 +371,7 @@ As a Governor, I want conflicts raised as their own proposals, so that two meani
 - A conflict shows both sides with their evidence and offers: keep one, keep both under distinct names, or reject both.
 - A probable duplicate offers "same as" before a new concept is created.
 
-Refs: FR-CAP-09, FR-CAP-10.
+Refs: FR-CAP-09, FR-CAP-10, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-22, B-10, G-02.
 
@@ -381,7 +381,7 @@ As a Builder, I want my ontology to generate its business concepts from a knowle
 - Existing concepts are reused, new ones are placed in a domain product, and each proposal shows who said what and when.
 - Nothing enters the ontology until its Owner approves, even when that Owner made the connection or added the material (D-111).
 
-Refs: FR-KNW-06, FR-KNW-07, FR-WSP-05.
+Refs: FR-KNW-06, FR-KNW-07, FR-WSP-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-23, B-19, B-10.
 
@@ -390,7 +390,7 @@ As a Builder, I want to add a new transcript to a knowledge item later, so that 
 - Every ontology connected to it receives only the new proposals.
 - A statement already approved, rejected or discarded for an ontology is not proposed to it again.
 
-Refs: FR-KNW-08.
+Refs: FR-KNW-08, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-21, B-23.
 
@@ -399,7 +399,7 @@ As a Builder, I want one knowledge item to feed two ontologies, so that we uploa
 - Each ontology receives its own proposals; the knowledge item shows what each one made of it.
 - The material itself is readable only by the roles of its workspace; others see the evidence excerpt of the proposals they can see.
 
-Refs: FR-KNW-06, FR-KNW-09, FR-KNW-10.
+Refs: FR-KNW-06, FR-KNW-09, FR-KNW-10, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-23.
 
@@ -409,7 +409,7 @@ As a Builder, I want to read the transcript and what was understood from it side
 - Selecting a statement shows its sentence; selecting a sentence shows its statements.
 - The material is never changed, whatever I do to the statements.
 
-Refs: FR-KNW-11.
+Refs: FR-KNW-11, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-22.
 
@@ -420,7 +420,7 @@ As a Builder, I want to correct the statements in my own words and see the chang
 - A statement I add keeps my own sentence as its evidence.
 - The bar changes this knowledge item only, and only Builders of its workspace can use it.
 
-Refs: FR-KNW-12, NFR-PRV-05.
+Refs: FR-KNW-12, NFR-PRV-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-22.
 
@@ -432,7 +432,7 @@ As a Builder, I want every version of the statements kept and one version in use
 - Changing the version in use changes no ontology: an open proposal with no statement behind it becomes superseded; an approved element stays and its Owner is told.
 - When a file is deleted for retention or erasure, its sentences leave every version.
 
-Refs: FR-KNW-13 to FR-KNW-16.
+Refs: FR-KNW-13 to FR-KNW-16, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-24, B-22.
 
@@ -445,7 +445,7 @@ As a Builder, I want to open a file and see what each sentence gave, so that I c
 - No statement has an off-topic sentence as its evidence. On the scripted workshop no statement comes from a planted side talk, and at most 2 in 100 sentences on topic are marked Off topic.
 - Changing the Topic in the Settings of the item reads the material again and creates a version.
 
-Refs: FR-KNW-17, FR-KNW-23, FR-KNW-12.
+Refs: FR-KNW-17, FR-KNW-23, FR-KNW-12, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-21, B-60.
 
@@ -458,7 +458,7 @@ As a Builder, I want each statement broken into its parts with where each comes 
 - A statement without a quote is not kept. On the reference material a statement marked High is right 97 times in 100.
 - The inspector has one order: type and statement, Prepared for, Parts, Confidence, Evidence, Question; the actions are Answer, Correct wording, Discard.
 
-Refs: FR-KNW-18, FR-KNW-19, FR-KNW-20, FR-KNW-13.
+Refs: FR-KNW-18, FR-KNW-19, FR-KNW-20, FR-KNW-13, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-22.
 
@@ -469,7 +469,7 @@ As a Builder, I want to see what a knowledge item prepared for the ontology, the
 - Each card gives the number of statements behind it, and the counts add up to the statements of the version in use.
 - A card starts the item — New ontology, New process — or opens the one that exists; nothing is created without me.
 
-Refs: FR-KNW-21, FR-KNW-09, FR-KNW-07.
+Refs: FR-KNW-21, FR-KNW-09, FR-KNW-07, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-25.
 
@@ -480,7 +480,7 @@ As a Builder, I want to hear the seconds of a recording behind a statement, so t
 - The names of the model and of the organization are given to the speech step as a phrase list.
 - The recording is kept until every statement from it is approved, rejected or discarded, then deleted; the policy of the organization can shorten this, and the page says when the recording is gone.
 
-Refs: FR-KNW-22, FR-CAP-07.
+Refs: FR-KNW-22, FR-CAP-07, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-22.
 
@@ -492,7 +492,7 @@ As a Builder, I want each statement checked against the data, so that I know wha
 - The verdicts are computed again when a release of a connected ontology goes Live, once a day, and when I press Run check; the page says when they were computed.
 - On the reference data every verdict equals the truth file.
 
-Refs: FR-KNW-24.
+Refs: FR-KNW-24, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-22.
 
@@ -507,7 +507,7 @@ As a Builder, I want everything about a concept in one fixed panel, so that I ne
 - Sections whose server side is not yet delivered are absent, not empty.
 - From a section I change a definition, a property or a relationship; my change is a proposal for the owner. The client's data is never edited from here.
 - One ⋯ menu in the header of the inspector holds every action on the concept — grow a concept from it, lineage, expand, rename, move to a domain product, delete — and there is no row of buttons (the owner's requirement in v1).
-- With nothing selected, the inspector shows the ontology and its domain products. There I add a domain product, rename it, change its colour or delete it; each is a proposal. Its owners change from wave 1, with owner groups (US-151).
+- With nothing selected, the inspector shows the ontology and its domain products. There I add a domain product, rename it, change its colour or delete it; each is a proposal. In wave 0 a domain product has no owner field, free text or other: its owners are set and changed from wave 1, as owner groups (US-151).
 - The sections that hold elements — Properties, Relationships, States, Rules, Metrics — have a "+"; a click on a row opens its form in place. The States section shows, for each state, the step that leads to it, its value in the data and its records.
 
 Refs: FR-MOD-02, FR-MOD-06, UX specification section 5, FR-MOD-12.
@@ -558,7 +558,7 @@ As any user, I want to find any element and see how it changed, so that I trust 
 - Search returns concepts, relationships, rules, metrics, processes and agents by label, alias or definition.
 - Any element shows its history, and any two versions of a domain product can be compared.
 
-Refs: FR-MOD-09, FR-MOD-10.
+Refs: FR-MOD-09, FR-MOD-10, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-10, G-05, and the command menu.
 
@@ -567,7 +567,7 @@ As a Member, I want to suggest a correction, so that the model improves from dai
 - From a concept or an answer I write a suggestion; it enters the owner's queue with my name.
 - I am told when it is approved or rejected, with the reason.
 
-Refs: FR-MOD-15.
+Refs: FR-MOD-15, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-08, U-02, G-02.
 
@@ -578,7 +578,7 @@ As an Owner, I want to retire a metric, a rule or a concept on an announced date
 - A release that removes it before its date is refused while a Live app or agent still uses it; after the date, it leaves the next release.
 - The notices to agents and personal agents start with them, in wave 3.
 
-Refs: FR-MOD-22, FR-REL-04.
+Refs: FR-MOD-22, FR-REL-04, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-10, B-14, B-15, B-16, B-18, U-04.
 
@@ -589,7 +589,7 @@ As an Owner, I want each record of a concept to have one state from a list I app
 - A value mapped to no state is counted and shown.
 - Where the data source keeps no history, Ontaix records each change of state it sees, with a hashed record identifier and no other content, from the day the list goes Live.
 
-Refs: FR-MOD-01, FR-MOD-23, FR-MOD-24, FR-MOD-26, NFR-PRV-01.
+Refs: FR-MOD-01, FR-MOD-23, FR-MOD-24, FR-MOD-26, NFR-PRV-01, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-10, B-11.
 
@@ -598,8 +598,9 @@ As an Owner, I want to say which changes of state are allowed, so that the model
 - A transition goes from one state to another state of the same concept, with an optional role, rules and system.
 - A transition is proposed and approved like any other element, and is released with its domain product.
 - Rules, metrics and transitions name concepts, properties and states only: binding the concept to another dataset leaves every one of them passing.
+- The States section of the concept's inspector shows its states in order, each with the transition that leads to it, and its transitions with their role, rules and system.
 
-Refs: FR-MOD-01, FR-MOD-25, NFR-PRT-05.
+Refs: FR-MOD-01, FR-MOD-25, NFR-PRT-05, FR-MOD-06, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-10.
 
@@ -612,7 +613,7 @@ As a Builder, I want a "+" on what I point at, so that I add the next element wh
 - Renaming an element first shows its impact: the items that use it and who approves; the items follow the new name and the bound value does not change.
 - When four-eyes does not apply and I am an Owner of what my proposal touches, one action proposes and approves a change I composed myself — on the canvas, in the inspector or in the bar, and from wave 2 a rule or a metric on its page — and both are recorded (D-088).
 
-Refs: FR-MOD-28, FR-WSP-19, FR-MOD-11, FR-MOD-02.
+Refs: FR-MOD-28, FR-WSP-19, FR-MOD-11, FR-MOD-02, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-10.
 
@@ -624,7 +625,7 @@ As an Owner, I want one list of the gaps of my ontology, so that I decide each o
 - I answer a question — my answer becomes a statement under my name — or mark it not relevant, with a reason.
 - A gap that waits for me is in my Inbox; the side panel of the ontology shows how many are open.
 
-Refs: FR-MOD-27, FR-KNW-19, FR-KNW-24, FR-GOV-02.
+Refs: FR-MOD-27, FR-KNW-19, FR-KNW-24, FR-GOV-02, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-27, G-02.
 
@@ -638,7 +639,7 @@ As an Administrator, I want to connect a client database read-only, so that Onta
 - "Test connection" reports reachability, sign-in, visible schemas and any write privilege as a warning I must acknowledge.
 - The password is never shown again and never stored in the application database.
 
-Refs: FR-DAT-01 to FR-DAT-04, FR-DST-02.
+Refs: FR-DAT-01 to FR-DAT-04, FR-DST-02, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-30, B-31.
 
@@ -651,7 +652,7 @@ As an Administrator, I want limits on what Ontaix may ask of a data source, so t
 - Every statement sent to a data source is one read-only SELECT that the policy engine has parsed, checked against the release, planned and limited; anything else is refused before it leaves Ontaix.
 - When the data source cannot be reached, the pages that need it say so, with the time it was last reached, and the rest of the product keeps working.
 
-Refs: FR-DAT-05, FR-DAT-18, NFR-SEC-05, NFR-REL-04.
+Refs: FR-DAT-05, FR-DAT-18, NFR-SEC-05, NFR-REL-04, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-30, B-31.
 
@@ -664,8 +665,9 @@ As a Builder, I want the system to propose where each concept lives in the data,
 - The run is a durable job: when a worker dies it resumes at its last finished step, and no query and no model call is repeated.
 - The proposed bindings wait as open proposals for an explicit approval, even when the Owner started the run (D-111).
 - Each organization has its own engine store: a run of one organization never reads or writes the store of another, and the isolation test covers it. The same holds for whatever implementation the engine decision keeps (D-186).
+- Discovery calls the engine only through our interface in `packages/engine`: no module of the API or the Studio names a type or a call of the engine itself, and a test proves it.
 
-Refs: FR-DAT-06, FR-DAT-07, FR-WSP-05, NFR-REL-03, FR-MOD-02, NFR-SEC-01.
+Refs: FR-DAT-06, FR-DAT-07, FR-WSP-05, NFR-REL-03, FR-MOD-02, NFR-SEC-01, NFR-PRT-02, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-31, B-11, B-12.
 
@@ -677,17 +679,18 @@ As an Owner, I want to see the quality of the data before I accept a binding, so
 - Where discovery found nothing, I choose the table and the column myself, and the same checks run.
 - In version 1 a concept takes its data from one table or view of one data source.
 - The checks are stored as aggregates — counts, rates and times. No row of the client is stored.
+- The inspector of a concept shows its binding — data source, table and column — with the result of each check, or "No data behind it" when it has none.
 
-Refs: FR-DAT-06 to FR-DAT-08, NFR-PRV-01.
+Refs: FR-DAT-06 to FR-DAT-08, NFR-PRV-01, FR-MOD-06, NFR-UXA-01 to NFR-UXA-03.
 
-Pages: B-11, B-12.
+Pages: B-11, B-12, B-10.
 
 ### US-034 See coverage — W1
 As an Owner, I want to see which parts of my model have data behind them, so that I know what can be answered.
 - The model shows a coverage overlay; the Catalog lists coverage per domain product.
 - A concept without data reads "no data behind it" everywhere it appears.
 
-Refs: FR-DAT-09, S6.
+Refs: FR-DAT-09, S6, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-10, B-11, G-05.
 
@@ -695,7 +698,7 @@ Pages: B-10, B-11, G-05.
 As a Governor, I want to follow a column to the people it reaches, so that I can judge the impact of a change.
 - From a column, a property, a concept, a rule or a metric I see the full path and who used it in a period.
 
-Refs: FR-DAT-10, FR-GOV-04.
+Refs: FR-DAT-10, FR-GOV-04, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-07.
 
@@ -705,7 +708,7 @@ As an Owner, I want to be told when the data source changes under my model, so t
 - I am notified with the list of metrics, rules, agents and groups affected (proof P3).
 - A binding whose data is older than its threshold marks dependent answers and metrics "data may be late", with the time of the last row.
 
-Refs: FR-DAT-11, FR-DAT-12, FR-REL-09.
+Refs: FR-DAT-11, FR-DAT-12, FR-REL-09, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-31, G-09, G-02.
 
@@ -714,7 +717,7 @@ As a Builder, I want to import an ontology we already have and map it, so that w
 - I import a file; each element is proposed as new or as equivalent to an existing concept.
 - A later import of a newer file shows only what changed.
 
-Refs: FR-DAT-15, FR-CAP-04.
+Refs: FR-DAT-15, FR-CAP-04, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-08.
 
@@ -722,7 +725,7 @@ Pages: B-08.
 As an Administrator, I want to remove a data source knowingly, so that nothing depends on it by surprise.
 - The impact is shown first; once approved, its bindings go and dependent elements read "no data behind it".
 
-Refs: FR-DAT-17, FR-MOD-11.
+Refs: FR-DAT-17, FR-MOD-11, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-31, B-60.
 
@@ -734,7 +737,7 @@ As a Builder, I want to choose the tables and columns an ontology may read, so t
 - A dataset stores no row; a query on it runs at its data source, inside its limits.
 - An ontology binds its concepts to the tables of a dataset, never to a data source directly; one dataset can serve several ontologies.
 
-Refs: FR-DST-01 to FR-DST-04, FR-DST-06, FR-WSP-05.
+Refs: FR-DST-01 to FR-DST-04, FR-DST-06, FR-WSP-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-30, B-32, B-33.
 
@@ -744,7 +747,7 @@ As a Builder, I want every change to a dataset kept and reversible, so that I ca
 - Removing a table or a column that a binding uses shows the bindings, rules and metrics affected before I confirm.
 - Once confirmed, the dependent elements are marked "at risk" and the releases that depend on them are blocked, as for a schema change.
 
-Refs: FR-DST-05, FR-DAT-11.
+Refs: FR-DST-05, FR-DAT-11, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-33.
 
@@ -753,7 +756,7 @@ As a Governor, I want to see where teams compute the same metric differently, so
 - Where a query history exists, families of similar measures are listed with the gap between them on current data.
 - The list is the section Query history of the data source, shown only where the data source keeps one. From a family I open a new metric already filled in, or the conflict between two definitions.
 
-Refs: FR-DAT-16, FR-MET-05.
+Refs: FR-DAT-16, FR-MET-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-31, B-16.
 
@@ -764,7 +767,7 @@ As a Builder, I want to prepare data in steps I can read, so that a model can us
 - A JSON view shows the same definition and is validated as I type; a dataflow holds no free SQL.
 - Every saved change creates a version I can open, compare and restore.
 
-Refs: FR-DFL-01, FR-DFL-02, FR-DFL-05, FR-DFL-06, FR-DFL-08.
+Refs: FR-DFL-01, FR-DFL-02, FR-DFL-05, FR-DFL-06, FR-DFL-08, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-34, B-35.
 
@@ -776,7 +779,7 @@ As an Administrator, I want a dataflow to refresh on a schedule and store its re
 - Quotas limit the number of dataflows, the stored size and the refreshes per day.
 - The data map, retention and erasure cover the stored tables.
 
-Refs: FR-DFL-03, FR-DFL-04, FR-DFL-05, FR-DFL-07.
+Refs: FR-DFL-03, FR-DFL-04, FR-DFL-05, FR-DFL-07, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-35, G-19.
 
@@ -785,7 +788,7 @@ As a Builder, I want to move a dataset from a live connection to a dataflow, so 
 - A dataset is live on a data source or loaded by a dataflow; I switch from one to the other.
 - No binding changes when I switch; every rule and metric still passes.
 
-Refs: FR-DST-07.
+Refs: FR-DST-07, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-33.
 
@@ -797,7 +800,7 @@ As a Builder, I want a first model proposed from our data, so that I do not star
 - Everything is a proposal that an Owner approves; nothing enters the model by itself.
 - On the reference data the proposals hold at least 90% of the planted concepts and relationships.
 
-Refs: FR-DAT-22, FR-DAT-06, FR-MOD-24.
+Refs: FR-DAT-22, FR-DAT-06, FR-MOD-24, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-09, B-12.
 
@@ -808,7 +811,7 @@ As a Builder, I want the measures of our BI model as proposals, so that the metr
 - Each is compared with the model: the same as a metric — I link it; in conflict with a rule or a metric — I open the conflict, with the figures of both; new — I write the metric from it.
 - A metric written from a measure is certified by an Owner like any other; the measure stays as its evidence.
 
-Refs: FR-DAT-19, FR-MET-01.
+Refs: FR-DAT-19, FR-MET-01, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-14, B-30.
 
@@ -823,7 +826,7 @@ As a Builder, I want to freeze a candidate and run its checks, so that the owner
 - The impact lists what depends on each change: metrics, rules, agents, apps with their audiences, and the ontologies that reuse a changed concept.
 - A candidate that failed a check, or that is no longer wanted, goes back to draft in one action; it stays in the history with the status Retired and no Live date.
 
-Refs: FR-REL-01 to FR-REL-04, FR-REL-08.
+Refs: FR-REL-01 to FR-REL-04, FR-REL-08, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-17, B-18.
 
@@ -834,7 +837,7 @@ As an Owner, I want to release only what passed, so that people and agents never
 - After Live, every read resolves to the new release at once.
 - An open conflict blocks only the element it touches: the release goes Live without that element, and its notes name the conflicts left open.
 
-Refs: FR-REL-05, FR-REL-06, S5.
+Refs: FR-REL-05, FR-REL-06, S5, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-18.
 
@@ -842,7 +845,7 @@ Pages: B-18.
 As an Owner or a Governor, I want to return to the previous release in one action, so that a mistake is short.
 - Rollback asks for a reason, is audited and takes effect on the next read.
 
-Refs: FR-REL-07.
+Refs: FR-REL-07, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-18, G-06.
 
@@ -850,7 +853,7 @@ Pages: B-18, G-06.
 As an Auditor, I want to compare two releases, so that I can state exactly what changed and who approved it.
 - The comparison lists added, changed and removed elements with their approvals.
 
-Refs: FR-REL-10.
+Refs: FR-REL-10, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-18, G-06.
 
@@ -865,7 +868,7 @@ As a Builder, I want to state a rule in words and see it run, so that the busine
 - I add at least one case that must match and one that must not, from real rows or values.
 - I cannot send the proposal while a test case fails.
 
-Refs: FR-RUL-01, FR-RUL-02, FR-RUL-10.
+Refs: FR-RUL-01, FR-RUL-02, FR-RUL-10, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-14, B-15.
 
@@ -877,16 +880,17 @@ As an Owner, I want to approve a rule with its tests, so that it runs the same w
 - "Not evaluated" is shown beside the matches, with the property that was missing.
 - New matches emit an event.
 - I see the result as a trend and broken down by any bound property of the concept.
+- The Rules section of a concept's inspector lists the rules that name the concept, each with its status; a click opens the rule.
 
-Refs: FR-RUL-03, FR-RUL-04, FR-RUL-06, FR-RUL-07, FR-RUL-09, FR-RUL-10.
+Refs: FR-RUL-03, FR-RUL-04, FR-RUL-06, FR-RUL-07, FR-RUL-09, FR-RUL-10, FR-MOD-06, NFR-UXA-01 to NFR-UXA-03.
 
-Pages: B-15, G-09.
+Pages: B-15, G-09, B-10.
 
 ### US-052 Change a Live rule — W2
 As an Owner, I want to see what a change would do before I accept it, so that I do not surprise the business.
 - The proposal shows the records that enter and leave the result on current data.
 
-Refs: FR-RUL-05.
+Refs: FR-RUL-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-15.
 
@@ -894,7 +898,7 @@ Pages: B-15.
 As an Owner, I want to try another threshold on past data, so that I choose with figures.
 - I move a parameter and a period; I see the count and the difference; nothing is saved unless I propose it.
 
-Refs: FR-RUL-08.
+Refs: FR-RUL-08, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-15.
 
@@ -907,10 +911,11 @@ As a Builder, I want to define a metric from a sentence, so that everyone uses t
 - I start in the ontology, section Business logic, tab Metrics. A figure with one agreed definition is called a metric everywhere in the product.
 - I receive name, definition, formula, unit, the query the platform compiled and today's value, with the records excluded for a missing value.
 - I add at least one test with an expected value or bounds.
+- The Metrics section of a concept's inspector lists the metrics that name the concept, each with its status and the Certified mark where it has one; a click opens the metric.
 
-Refs: FR-MET-01, FR-MET-02.
+Refs: FR-MET-01, FR-MET-02, FR-MOD-06, NFR-UXA-01 to NFR-UXA-03.
 
-Pages: B-14, B-16.
+Pages: B-14, B-16, B-10.
 
 ### US-061 Certify a metric — W2
 As an Owner, I want to certify a metric, so that people know it is the official one.
@@ -918,7 +923,7 @@ As an Owner, I want to certify a metric, so that people know it is the official 
 - When I wrote the metric myself and four-eyes does not ask for another person, I certify it from its page, in one action.
 - A competing definition raises a conflict before certification.
 
-Refs: FR-MET-03, FR-MET-05.
+Refs: FR-MET-03, FR-MET-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-16.
 
@@ -928,7 +933,7 @@ As a Governor, I want proof that a metric is the same for a person, an export an
 - A value that is stored and still current is served without a query to the data source; it equals a fresh computation.
 - A stored value is served only to a caller whose row filter and restricted properties are those it was computed under; the authorization matrix tries every stored value against every scope.
 
-Refs: FR-MET-04, FR-MET-06, FR-MET-08.
+Refs: FR-MET-04, FR-MET-06, FR-MET-08, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-16, U-03, U-04.
 
@@ -939,7 +944,7 @@ As an Owner, I want a target and alert thresholds on a certified metric, so that
 - When the stored value is refreshed — at least once a day — and crosses a threshold, the owner group is notified once, with the value, the threshold and the definition one click away.
 - The platform evaluates the condition; no language model takes part (S2).
 
-Refs: FR-MET-07, FR-USE-07, S2.
+Refs: FR-MET-07, FR-USE-07, S2, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-16, U-04.
 
@@ -956,7 +961,7 @@ As a process owner, I want to draw a process as the states a record goes through
 - The editor has three sections: Map, Connections, Settings.
 - A state or a transition without data shows "No data" and is excluded from every measure.
 
-Refs: FR-PRO-01, FR-PRO-02, FR-PRO-05, FR-PRO-08, FR-WSP-05.
+Refs: FR-PRO-01, FR-PRO-02, FR-PRO-05, FR-PRO-08, FR-WSP-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-70, B-71.
 
@@ -967,7 +972,7 @@ As a process owner, I want to compare the designed process with what the data sh
 - A deviation — skipped state, rework, a transition that is not designed — is drawn as a dashed bracket with its name and its records, and listed in the inspector of the process with its share and "View records".
 - On the reference data every figure equals the truth file.
 
-Refs: FR-PRO-03, FR-PRO-04.
+Refs: FR-PRO-03, FR-PRO-04, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-71.
 
@@ -977,7 +982,7 @@ As a process owner, I want to see on the map what is automated, so that I know w
 - "New agent" on a state, or from the "+" of a step, opens the creation of an agent with that trigger filled in.
 - A concept of the ontology lists the processes that use it.
 
-Refs: FR-PRO-06.
+Refs: FR-PRO-06, FR-MOD-06, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-71, B-10.
 
@@ -989,7 +994,7 @@ As a Builder, I want to see a process on the concepts of the ontology, so that I
 - A concept that does steps says them under its name; a trigger is written on the relationship it follows.
 - The inspector lists the processes shown with their status, their concepts, their roles and their triggers. Show lists only the processes I may open.
 
-Refs: FR-PRO-09, FR-PRO-06.
+Refs: FR-PRO-09, FR-PRO-06, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-10.
 
@@ -1001,7 +1006,7 @@ As a Builder, I want one switch between the model and the process, so that I rea
 - The motion lasts 1.3 seconds. With the Animations switch of the organization off, or the device setting "reduce motion", the change is immediate.
 - A process opened from its workspace opens in the process view; Model then opens the model of its ontology with that process shown.
 
-Refs: FR-PRO-10, FR-ADM-01.
+Refs: FR-PRO-10, FR-ADM-01, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-10, B-71.
 
@@ -1016,7 +1021,7 @@ As a process owner, I want the process drawn like a sentence, so that anyone rea
 - Pointing at a step shows a "+": Step before, Step after, Another path, Rule, Action, Agent. A selected step is changed in a form — Name, Role, Action, Rules, Trigger — and Propose sends the change.
 - The inspector of the process lists its steps in order, numbered, each with its concept and what does it or starts it.
 
-Refs: FR-PRO-11, FR-PRO-04, FR-PRO-05, FR-MOD-25, FR-MOD-28.
+Refs: FR-PRO-11, FR-PRO-04, FR-PRO-05, FR-MOD-25, FR-MOD-28, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-71.
 
@@ -1028,7 +1033,7 @@ As a process owner, I want to see several processes of one ontology together, so
 - Choosing another process keeps the mode and the period; the concepts the two share travel to their new place.
 - The toolbar holds, in this order: Process, Designed or Observed, Period, Metric, the zoom, the switch Model or Process.
 
-Refs: FR-PRO-12, FR-PRO-08.
+Refs: FR-PRO-12, FR-PRO-08, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-71, B-10.
 
@@ -1040,7 +1045,7 @@ As a process owner, I want the process the records really follow proposed to me,
 - The process is a Draft; a state or a transition the ontology does not hold is proposed to the Owner of its domain product.
 - On the reference data the proposed transitions equal those of the truth file.
 
-Refs: FR-PRO-02, FR-PRO-03.
+Refs: FR-PRO-02, FR-PRO-03, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-70, B-71.
 
@@ -1057,8 +1062,9 @@ As a business user, I want an answer with its definition and its query, so that 
 - A follow-up question keeps the context. My row filter applies.
 - The rows of a result are shown to me and not stored: the log keeps the question, the mark, the release and the hash of the query.
 - Under an answer, Ask offers at most two next questions, taken from the release and not written by a language model: the same result split by a dimension the metric allows, and a certified metric or rule on the same concept.
+- The drafted path of Ask and the check that a question can be answered call the engine only through our interface in `packages/engine`, as discovery does (US-032).
 
-Refs: FR-ASK-01 to FR-ASK-03, FR-ASK-07, FR-ASK-08, FR-ASK-12, NFR-PRV-05, NFR-PRV-01.
+Refs: FR-ASK-01 to FR-ASK-03, FR-ASK-07, FR-ASK-08, FR-ASK-12, NFR-PRV-05, NFR-PRV-01, NFR-PRT-02, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-02.
 
@@ -1068,7 +1074,7 @@ As a Member, I want to be told why a question cannot be answered, so that I know
 - The question is recorded as demand; the demand list of Governance › Value shows it from wave 3.
 - Where data is missing, "Ask the owners to connect it" sends my need to the Owners as a suggestion.
 
-Refs: FR-ASK-04, FR-VAL-04, S6, FR-MOD-15.
+Refs: FR-ASK-04, FR-VAL-04, S6, FR-MOD-15, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-02.
 
@@ -1078,7 +1084,7 @@ As a Member, I want to flag an answer, so that it gets fixed for everyone.
 - The Owner turns it into an answer test, a proposal or both; I am told the outcome.
 - The flag keeps the question, my reason, the mark, the release and the query hash, never rows; the Owner sees the answer computed again with the Owner's own rights.
 
-Refs: FR-ASK-05, FR-ASK-06, NFR-PRV-01.
+Refs: FR-ASK-05, FR-ASK-06, NFR-PRV-01, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-02, G-02.
 
@@ -1089,7 +1095,7 @@ As a Builder, I want to write the questions the business expects answers to, so 
 - In Test and release I run a target question, check its answer and save it as expected; until then it counts as not answered.
 - A target question that cannot be answered says what is missing and is recorded as demand.
 
-Refs: FR-ASK-11, FR-ASK-06, FR-VAL-04.
+Refs: FR-ASK-11, FR-ASK-06, FR-VAL-04, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-09, B-17.
 
@@ -1097,7 +1103,7 @@ Pages: B-09, B-17.
 As a business user, I want the certified metrics of my app, so that I follow the same figures as my colleagues.
 - I see value, trend, definition, lineage and freshness; I export CSV within the limit.
 
-Refs: FR-USE-02, FR-ASK-10.
+Refs: FR-USE-02, FR-ASK-10, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-03, U-04.
 
@@ -1106,7 +1112,7 @@ As a business user, I want one place with what waits for me across my apps, so t
 - Home and the Inbox show my approvals and the flags that were answered, whatever the app they come from.
 - With nothing waiting and no app, the page tells me who can publish an app to me.
 
-Refs: FR-USE-01, FR-USE-07.
+Refs: FR-USE-01, FR-USE-07, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-01.
 
@@ -1115,7 +1121,7 @@ As a business user, I want to look up what a word means in our company, so that 
 - Inside an app I browse and search the Live model of its ontologies, read-only, and can suggest a change.
 - It opens as a list of words with their meaning; the canvas is a second view.
 
-Refs: FR-USE-06, FR-MOD-15.
+Refs: FR-USE-06, FR-MOD-15, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-08.
 
@@ -1127,7 +1133,7 @@ As a business user, I want to open a supplier, an order or a plant that an answe
 - Each figure opens "How this was worked out".
 - A concept without data behind it has no record page, and says so.
 
-Refs: FR-USE-09, S1, S3, S6.
+Refs: FR-USE-09, S1, S3, S6, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-11, U-02.
 
@@ -1137,7 +1143,7 @@ As a person who received a link to an app or a page I cannot open, I want to ask
 - The request reaches the Administrators who can add me to a group that has access, in their Inbox; the Builders of the app see it too.
 - I am told the outcome; granting it adds me to a group, and the change is audited.
 
-Refs: FR-ACC-09, FR-GOV-02.
+Refs: FR-ACC-09, FR-GOV-02, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: C-04, G-02.
 
@@ -1153,7 +1159,7 @@ As a Builder, I want to describe an agent in words and get a contract, so that s
 - The page shows the class the platform derives from the contract — Read-only, Supervised, Autonomous — and who must approve it.
 - The card Agents says "Allowed agents: None" until I name an agent the contract may send a task to (from wave 5).
 
-Refs: FR-AGT-01, FR-AGT-02, FR-AGT-13, FR-WSP-05.
+Refs: FR-AGT-01, FR-AGT-02, FR-AGT-13, FR-WSP-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-40, B-41.
 
@@ -1162,10 +1168,11 @@ As an Owner, I want to register an agent only when its contract and tests satisf
 - I see the contract and the replay on the last 30 days before I register.
 - The agent is connected to the ontologies it reads; I approve the connection with the contract.
 - A contract that makes the agent Autonomous needs a Governor as well as the Owner. So does any later change that widens what it reads or moves an action to "Automatic".
+- A concept's inspector lists the registered agents whose contract reads it, each with its class and its status, among the agents I may open.
 
-Refs: FR-AGT-03, FR-AGT-07, FR-WSP-05.
+Refs: FR-AGT-03, FR-AGT-07, FR-WSP-05, FR-MOD-06, NFR-UXA-01 to NFR-UXA-03.
 
-Pages: B-40, B-41, G-02.
+Pages: B-40, B-41, G-02, B-10.
 
 ### US-092 Agents work through one door — W4
 As a Governor, I want every agent call checked against its contract, so that no agent exceeds its limits.
@@ -1178,7 +1185,7 @@ As a Governor, I want every agent call checked against its contract, so that no 
 - The gateway is an OAuth 2.1 resource server: it publishes its Protected Resource Metadata (RFC 9728) and accepts only tokens issued for it, as the authorization part of the MCP revision requires.
 - The threat model of the gateway and of the agents covers each risk of the OWASP Top 10 for Agentic Applications (2026 edition), with the control and the test that answer it; those tests run at every gate from this wave.
 
-Refs: FR-GTW-01 to FR-GTW-07, FR-AGT-04, FR-AGT-12, NFR-SEC-04, NFR-SEC-03.
+Refs: FR-GTW-01 to FR-GTW-07, FR-AGT-04, FR-AGT-12, NFR-SEC-04, NFR-SEC-03, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-41, G-10.
 
@@ -1192,7 +1199,7 @@ As a Builder, I want to register an agent from another platform, so that it work
 - The tools of the gateway are documented in the Connection section, generated from the contracts.
 - A change that would break an outside agent is a new version; the previous one keeps working for at least six months, with a notice in each response.
 
-Refs: FR-AGT-11, FR-AGT-17, FR-GTW-02, S6, NFR-PRT-03.
+Refs: FR-AGT-11, FR-AGT-17, FR-GTW-02, S6, NFR-PRT-03, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-40, B-41, G-10.
 
@@ -1200,7 +1207,7 @@ Pages: B-40, B-41, G-10.
 As an Owner, I want a readable trace of each run, so that I can explain any action.
 - A run shows trigger, what was read, tools called, rules and metrics evaluated, outputs, approvals, cost and duration.
 
-Refs: FR-AGT-08, FR-GTW-04.
+Refs: FR-AGT-08, FR-GTW-04, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-41.
 
@@ -1209,7 +1216,7 @@ As a Governor, I want to pause one agent, one platform or all agents, so that I 
 - A paused agent is stopped: it is refused at its next call within 5 seconds and starts no run. The pause and the resume are audited.
 - I pause one agent from its page or from its row in the registry, one platform from its group in the registry, and all agents from the header of the registry, after a confirmation that names how many agents it stops. Resume is the same action reversed.
 
-Refs: FR-AGT-09.
+Refs: FR-AGT-09, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-41, G-10.
 
@@ -1219,7 +1226,7 @@ As an Owner, I want to see what each agent costs and stop it at its budget, so t
 - The monthly budget is a limit of the contract, set in the card Approval and limits; the budget of the organization for all its agents is a policy.
 - The Cost section of the agent shows the spend of the month against its budget; Monitor › Cost shows every agent and every platform against theirs.
 
-Refs: FR-AGT-10, FR-GOV-06, FR-AGT-02.
+Refs: FR-AGT-10, FR-GOV-06, FR-AGT-02, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-40, B-41, G-15.
 
@@ -1228,7 +1235,7 @@ As a business user, I want to see the agents attached to my app, so that I know 
 - I see each agent's purpose, its recent runs in plain words and the approvals it holds.
 - Three lines, written from its contract, say what it does automatically, what requires approval and what it never does.
 
-Refs: FR-USE-03, FR-APP-03.
+Refs: FR-USE-03, FR-APP-03, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-05, B-51.
 
@@ -1238,7 +1245,7 @@ As a Governor, I want every agent reviewed by its Owner at a set interval, so th
 - Before it, its Owner receives the agent's last runs, its cost and its approvals, and confirms it or retires it.
 - An agent not confirmed by its date is paused and listed as an open risk.
 
-Refs: FR-AGT-15, FR-GOV-01.
+Refs: FR-AGT-15, FR-GOV-01, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-41, G-10, G-02.
 
@@ -1248,7 +1255,7 @@ As a Builder, I want to say what starts an agent, so that it works at the right 
 - A trigger starts the agent and does nothing else; it is defined in the contract and only shown on the process map.
 - State and rule triggers are checked on a schedule, inside the limits of the data source; the contract says how often.
 
-Refs: FR-AGT-16.
+Refs: FR-AGT-16, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-41.
 
@@ -1259,7 +1266,7 @@ As an Administrator, I want our own applications to read and act through the gat
 - `request action` is the only tool that changes a client system; no tool writes to the model.
 - An outside system starts an agent with one call that passes identifiers only.
 
-Refs: FR-GTW-08, FR-GTW-09, FR-GTW-05.
+Refs: FR-GTW-08, FR-GTW-09, FR-GTW-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-41, G-10.
 
@@ -1270,7 +1277,7 @@ As a business user, I want to create a small agent for myself in an app, so that
 - It reads only what I can see in this app, and it tells only me, in the app and by email.
 - Each message shows the figure with its definition one click away.
 
-Refs: FR-PAG-01 to FR-PAG-06.
+Refs: FR-PAG-01 to FR-PAG-06, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-09, U-05, U-04, U-02.
 
@@ -1280,7 +1287,7 @@ As a business user, I want to keep my agents under my hand, so that none of them
 - An agent of mine stops when I lose the app, and pauses after 60 days if I opened none of its messages.
 - When I reach the limit, the page says so and tells me which agents I have.
 
-Refs: FR-PAG-07, FR-PAG-09, FR-USE-03.
+Refs: FR-PAG-07, FR-PAG-09, FR-USE-03, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-05, U-10.
 
@@ -1291,7 +1298,7 @@ As a Governor, I want personal agents to stay safe and countable, so that self-s
 - A candidate release lists the personal agents it touches; an agent whose metric no longer exists pauses and tells its person why.
 - A personal agent never returns a row its person may not see, including after a change of role.
 
-Refs: FR-PAG-04, FR-PAG-07, FR-PAG-08, FR-PAG-10, FR-PAG-11.
+Refs: FR-PAG-04, FR-PAG-07, FR-PAG-08, FR-PAG-10, FR-PAG-11, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-10, B-51, G-19, B-18.
 
@@ -1300,7 +1307,7 @@ As a business user, I want to ask for an agent that does more than mine may do, 
 - From the same page I send my wish in my own words; it reaches the builders of the app in their inbox.
 - I am told what they decided.
 
-Refs: FR-PAG-12, FR-GOV-02.
+Refs: FR-PAG-12, FR-GOV-02, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-09, G-02.
 
@@ -1315,7 +1322,7 @@ As a Builder, I want my agent to ask another agent, under rules I can read, so t
 - A task carries the chain of agents: an agent already in the chain is refused, and so is a task beyond a depth of 3 or beyond the tasks per day of the contract, each with a reason the agent can read.
 - What an agent returns reaches the model as untrusted text and changes no contract. A personal agent sends and receives no task.
 
-Refs: FR-AGT-18, FR-AGT-02, FR-AGT-05, FR-WSP-05.
+Refs: FR-AGT-18, FR-AGT-02, FR-AGT-05, FR-WSP-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-41, U-07.
 
@@ -1327,7 +1334,7 @@ As a Builder, I want to give the address of an agent card, so that an agent from
 - The card is stored as approved. Read again compares it: when the address, the skills or the authentication differ, tasks to that agent stop until its Owner accepts the new card, and the Owner is told.
 - A card whose text reads like an instruction changes nothing: it is shown and never followed.
 
-Refs: FR-AGT-19, FR-AGT-11.
+Refs: FR-AGT-19, FR-AGT-11, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-40, B-41.
 
@@ -1340,7 +1347,7 @@ As a Builder, I want other agents to send tasks to my agent through the gateway,
 - A caller with no registered identity is refused and appears under Unregistered callers; pause, limits and budget apply as to every call.
 - Trial and gate: an agent built in an open-source framework and an agent built in Microsoft Copilot Studio each send a task to an agent of Ontaix and receive its result.
 
-Refs: FR-GTW-10, FR-AGT-16, FR-AGT-12, FR-AGT-08.
+Refs: FR-GTW-10, FR-AGT-16, FR-AGT-12, FR-AGT-08, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-41, G-10.
 
@@ -1351,7 +1358,7 @@ As a Builder, I want Ontaix to sign in to an outside agent the way that agent as
 - The secret goes to the secret store and is never shown again; "Credentials: Not set" shows until someone sets them, and no task leaves before.
 - Setting, changing and removing the credentials are audited.
 
-Refs: FR-GTW-11, FR-AGT-19.
+Refs: FR-GTW-11, FR-AGT-19, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-41.
 
@@ -1366,7 +1373,7 @@ As a Builder, I want to create an app on one ontology or several, so that busine
 - The Owners concerned approve the connections.
 - When I am an Owner of a connected domain product, creating the app approves that connection and its audience in the same action.
 
-Refs: FR-APP-01, FR-WSP-05, FR-MOD-02.
+Refs: FR-APP-01, FR-WSP-05, FR-MOD-02, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-50, B-51.
 
@@ -1378,7 +1385,7 @@ As a Builder, I want to choose who the app is for and what it shows first, so th
 - The Owners who approve the connections see the audience. A group I add later is sent to them for approval; a group I remove loses the app at once.
 - A section of the app that has nothing to show is absent: Agents when the app allows no personal agent and has no agent attached, Approvals when no agent is attached.
 
-Refs: FR-APP-02, FR-APP-03, FR-APP-11.
+Refs: FR-APP-02, FR-APP-03, FR-APP-11, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-50, B-51.
 
@@ -1389,7 +1396,7 @@ As a Builder, I want to preview the app as one of its users and then publish it,
 - Later changes stay in the draft until I publish again. Unpublish shows the audience first, then removes the app from Apps at once.
 - Preview never shows what I may not read myself: the member's rights and row filter apply on top of mine, and the audit names me as the actor and the member as the subject.
 
-Refs: FR-APP-04 to FR-APP-06, FR-APP-10, FR-AUD-01.
+Refs: FR-APP-04 to FR-APP-06, FR-APP-10, FR-AUD-01, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-51.
 
@@ -1399,7 +1406,7 @@ As a business user, I want to open Apps and see my apps, so that I start where m
 - I never see a workspace, and I see no app that was not published to me.
 - On a phone the app stays usable from a width of 360 px: Ask, Metrics, my agents and my approvals.
 
-Refs: FR-USE-01, FR-APP-05, NFR-UXA-04.
+Refs: FR-USE-01, FR-APP-05, NFR-UXA-01 to NFR-UXA-04.
 
 Pages: U-01.
 
@@ -1408,7 +1415,7 @@ As a business user, I want to ask a question that crosses two parts of the busin
 - In an app connected to two ontologies that share a concept, the answer combines them and shows both definitions.
 - Where they share nothing, the app answers within each and says that it cannot join them.
 
-Refs: FR-APP-07, FR-ASK-02, FR-ASK-03.
+Refs: FR-APP-07, FR-ASK-02, FR-ASK-03, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-02.
 
@@ -1417,7 +1424,7 @@ As an Owner, I want to know which apps a release touches, so that I do not break
 - A candidate that removes something an app shows lists that app and its audience in the impact.
 - A new Live release reaches the app without republishing.
 
-Refs: FR-APP-08, FR-REL-04.
+Refs: FR-APP-08, FR-REL-04, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-18, B-51, G-11.
 
@@ -1425,7 +1432,7 @@ Pages: B-18, B-51, G-11.
 As a Builder, I want to see how my app is used, so that I improve it.
 - People, questions, answers by mark, refusals and approvals given, per period.
 
-Refs: FR-APP-09.
+Refs: FR-APP-09, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-51, G-11.
 
@@ -1439,7 +1446,7 @@ As a named approver, I want to approve or reject what an agent or a colleague re
 - The approval says how many records or people it touches and whether it can be undone.
 - I can approve or reject in the app, from the email link and on a phone.
 
-Refs: FR-USE-04, FR-USE-08.
+Refs: FR-USE-04, FR-USE-08, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-06, U-07, G-12.
 
@@ -1449,7 +1456,7 @@ As an Owner, I want held approvals to survive any restart, so that an approval a
 - An approval past its delay escalates and shows as escalated.
 - The run of an agent and the execution of an action are durable jobs with an idempotency key: a call that is sent twice has one effect.
 
-Refs: FR-AGT-05, FR-USE-05, S4, NFR-REL-03.
+Refs: FR-AGT-05, FR-USE-05, S4, NFR-REL-03, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-06, G-12.
 
@@ -1461,7 +1468,7 @@ As an Administrator, I want to register how agents may send messages, so that me
 - There is no channel into Microsoft Teams or Copilot, and neither appears anywhere in the product.
 - Channels are a page of the Admin portal. Each channel shows the agents that use it; deleting one shows them first.
 
-Refs: FR-AGT-06, NFR-PRV-05.
+Refs: FR-AGT-06, NFR-PRV-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-19, B-40.
 
@@ -1472,10 +1479,11 @@ As a Builder, I want to define a change that may be made in a client system, so 
 - I set its conditions — the state the record must be in, the rules that must hold — and its permissions: the groups that may request it, and whether agents may.
 - The action is Draft until I submit it for approval; its Owner and the Owner of the domain product of its concept approve it. An action that an agent may run in the mode Automatic needs a Governor.
 - The payload sent to the target is built by the platform from the definition, never from text written by a language model.
+- A concept's inspector lists the actions defined on it, each with the transition it performs and its status.
 
-Refs: FR-ACT-01 to FR-ACT-04, FR-ACT-08, NFR-SEC-09.
+Refs: FR-ACT-01 to FR-ACT-04, FR-ACT-08, NFR-SEC-09, FR-MOD-06, NFR-UXA-01 to NFR-UXA-03.
 
-Pages: B-80, B-81.
+Pages: B-80, B-81, B-10.
 
 ### US-104 Test and preview an action — W5
 As an Owner, I want to see what an action would do before it is Live, so that I approve it knowing its effect.
@@ -1483,7 +1491,7 @@ As an Owner, I want to see what an action would do before it is Live, so that I 
 - A test case names a record, a requester and the expected result, Allowed or Blocked; a test never writes.
 - The values shown are read at that moment and are not stored.
 
-Refs: FR-ACT-05, FR-ACT-08.
+Refs: FR-ACT-05, FR-ACT-08, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-81.
 
@@ -1496,7 +1504,7 @@ As an approver, I want an approved action to run exactly once and to report its 
 - I pause and resume an action; a paused action refuses every request with that reason; a daily limit applies.
 - Every request, approval, rejection, run and failure is in the audit log, with identifiers only.
 
-Refs: FR-ACT-03, FR-ACT-06, FR-ACT-07, FR-ACT-10, FR-ACT-11, FR-AGT-05.
+Refs: FR-ACT-03, FR-ACT-06, FR-ACT-07, FR-ACT-10, FR-ACT-11, FR-AGT-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-81, U-06, G-12, G-14.
 
@@ -1506,7 +1514,7 @@ As a Member, I want to act on a record from its page, so that I do my work where
 - I see the change before I confirm; where approval is required, the request goes to the approvers and I see its status.
 - An agent that requests the same action follows the same conditions, permissions, approval and audit.
 
-Refs: FR-ACT-09, FR-ACT-05.
+Refs: FR-ACT-09, FR-ACT-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: U-11, U-06.
 
@@ -1519,7 +1527,7 @@ As an Owner, I want agents to tell me where the process could work better, so th
 - The Recommendations list names, for each recommendation, the transition, concept, rule or metric it concerns and its strength; a recommendation on a process opens the map on that transition.
 - The strength is computed by the platform; an agent cannot set it.
 
-Refs: FR-REC-01 to FR-REC-03.
+Refs: FR-REC-01 to FR-REC-03, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-13, B-71.
 
@@ -1527,7 +1535,7 @@ Pages: G-13, B-71.
 As an Owner, I want the evidence behind a recommendation, so that I can judge it.
 - I see the statement, the figures, the replay (reach and cost), what it rests on and what accepting would draft.
 
-Refs: FR-REC-02, FR-REC-04.
+Refs: FR-REC-02, FR-REC-04, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-13.
 
@@ -1537,7 +1545,7 @@ As an Owner, I want to accept or dismiss any recommendation, so that the decisio
 - Dismissing needs a reason; the recommendation is kept and is not made again unless the facts change.
 - The planted pattern of the reference data is found and the planted noise is not (proof P6).
 
-Refs: FR-REC-05 to FR-REC-07, FR-REC-09, FR-REC-10.
+Refs: FR-REC-05 to FR-REC-07, FR-REC-09, FR-REC-10, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-13, G-02.
 
@@ -1546,7 +1554,7 @@ As an Owner, I want to see what a accepted recommendation changed, so that I kno
 - The measure and periods are fixed at validation; after release the result appears with its method.
 - The measure is a certified metric or the count of a Live rule. Where none fits, the recommendation says that its effect cannot be measured yet and offers to define the metric.
 
-Refs: FR-REC-08, FR-VAL-01, FR-REC-05.
+Refs: FR-REC-08, FR-VAL-01, FR-REC-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-13, G-03.
 
@@ -1560,7 +1568,7 @@ As a sponsor, I want one page that says what the model changed, so that I can de
 - Money shows only where we defined a rate.
 - A blocked release or a refused call is a protected entry, with the people and agents it would have reached.
 
-Refs: FR-VAL-01, FR-VAL-02, FR-VAL-03, FR-VAL-06.
+Refs: FR-VAL-01, FR-VAL-02, FR-VAL-03, FR-VAL-06, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-03.
 
@@ -1570,7 +1578,7 @@ As an Owner, I want to know what people asked that we could not answer with a ce
 - Questions answered with the mark Generated are listed too, grouped by what they select. Each line says what would certify it: a binding, a metric or a rule.
 - From a line, a Builder opens the binding page of the concept, or a new metric or a new rule already filled with the selection of the question.
 
-Refs: FR-VAL-04.
+Refs: FR-VAL-04, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-03.
 
@@ -1580,7 +1588,7 @@ As a Governor, I want cost beside outcome for each agent, so that I keep the use
 - Where a certified rate exists, the business amount handled is shown beside the cost; without a rate, business units only.
 - Every figure opens the runs and the calls it is computed from.
 
-Refs: FR-VAL-05.
+Refs: FR-VAL-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-15, G-03.
 
@@ -1588,7 +1596,7 @@ Pages: G-15, G-03.
 As an Auditor, I want one export that proves how a metric, a rule, an agent or a release is governed, so that an audit is answered in minutes with evidence nobody can dispute.
 - The pack holds definitions, lineage, tests, approvals, action runs and the audit extract with its integrity proof.
 
-Refs: FR-VAL-07, FR-AUD-02.
+Refs: FR-VAL-07, FR-AUD-02, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-18.
 
@@ -1600,7 +1608,7 @@ As a sponsor, I want one report for a period, so that I can show what Ontaix bro
 - I export it as PDF and JSON.
 - The steps of the first month (`docs/12-the-first-month.md`) run by script on the reference data and end with this report, equal to the truth file.
 
-Refs: FR-VAL-09, FR-VAL-10, S1.
+Refs: FR-VAL-09, FR-VAL-10, S1, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-03.
 
@@ -1610,7 +1618,7 @@ As an Owner, I want one report of what people said against what the data shows, 
 - Every figure of the report opens its query, and the report equals the section Conformance at the moment it is made.
 - I choose the period and what to include; it is exported as PDF or as JSON, with the name of the ontology, its release and the date; the export is audited.
 
-Refs: FR-VAL-08, FR-MOD-27, FR-KNW-24.
+Refs: FR-VAL-08, FR-MOD-27, FR-KNW-24, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: B-27.
 
@@ -1622,7 +1630,7 @@ Pages: B-27.
 As an Owner or Governor, I want one list of everything that waits for me, so that nothing is forgotten.
 - The inbox grows with each wave: proposals, connection requests and releases (W1), flags, audience requests and access requests (W2), contracts, approvals, recommendations and agent reviews (W3).
 
-Refs: FR-GOV-02.
+Refs: FR-GOV-02, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-02.
 
@@ -1631,7 +1639,7 @@ As a Governor, I want the state of the model at a glance, so that I see risk ear
 - Coverage, certified share, usage and open risks, each computed and each linked to its list.
 - In wave 1 it shows coverage and open risks; the certified share and the usage join it with metrics and apps in wave 2, and agents without a contract in wave 3.
 
-Refs: FR-GOV-01.
+Refs: FR-GOV-01, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-01.
 
@@ -1639,7 +1647,7 @@ Pages: G-01.
 As any user of the Catalog, of Monitor or of Governance, I want every list to filter, sort, search, export and link the same way, so that what I learn on one list works on all of them.
 - Every list can be filtered by workspace.
 
-Refs: FR-GOV-03.
+Refs: FR-GOV-03, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: the lists that exist in wave 1: G-04, G-05, G-06, G-08, G-09, G-16. Each later list uses the same component.
 
@@ -1650,7 +1658,7 @@ As a Governor, I want every agent from every platform in one list, so that I kno
 - From a row I can pause the agent or open its contract.
 - I can group the list by platform and see the agents, the calls and the cost of each.
 
-Refs: FR-GOV-05.
+Refs: FR-GOV-05, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-10.
 
@@ -1659,7 +1667,7 @@ As an Auditor, I want an audit log I can verify, so that nobody can dispute it.
 - Entries are chained by hash; verification is one action and reports the first broken link if any.
 - Each entry names its actor and, where someone else's rights applied, its subject: an agent acting for a person, a Builder previewing as a member, an operator in a support session.
 
-Refs: FR-AUD-01 to FR-AUD-03, FR-ACC-07.
+Refs: FR-AUD-01 to FR-AUD-03, FR-ACC-07, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-17.
 
@@ -1669,7 +1677,7 @@ As a Governor, I want to know when a domain product, an app or an agent has nobo
 - Until a new owner is named, the approvals that the missing owners would give come to the Governors.
 - It covers domain products from wave 1, apps from wave 2 and agents from wave 3.
 
-Refs: FR-GOV-08, FR-GOV-01.
+Refs: FR-GOV-08, FR-GOV-01, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-01, G-02, G-05.
 
@@ -1731,7 +1739,7 @@ As the operator, I want to delete a client's data completely on request, so that
 - A platform audit record of the deletion remains, without client content.
 - Deletion is an action of the Organizations list of the operator's portal.
 
-Refs: FR-ADM-03, FR-ACC-07.
+Refs: FR-ADM-03, FR-ACC-07, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: O-01.
 
@@ -1779,7 +1787,7 @@ As a client's Administrator and security officer, I want help on every page and 
 - The security overview states how the product meets each control of OWASP ASVS level 2 that applies, with the test or the review that shows it.
 - The page Data processing of the Admin portal and these documents say the same thing.
 
-Refs: NFR-PRV-03, NFR-SEC-03, FR-ADM-02, FR-ADM-05, FR-ADM-06, NFR-PRV-06, UX specification section 12.
+Refs: NFR-PRV-03, NFR-SEC-03, FR-ADM-02, FR-ADM-05, FR-ADM-06, NFR-PRV-06, UX specification section 12, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: every page, by its help link; G-19.
 
@@ -1792,6 +1800,6 @@ As an Administrator, I want to erase a person's data on request without breaking
 - A person provisioned by SCIM is erased once the identity provider has removed them, so that a later synchronization does not create them again.
 - The data map states where personal data is kept, so that nothing is missed.
 
-Refs: FR-ACC-10, NFR-PRV-03.
+Refs: FR-ACC-10, NFR-PRV-03, NFR-UXA-01 to NFR-UXA-03.
 
 Pages: G-16.

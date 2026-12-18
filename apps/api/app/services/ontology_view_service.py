@@ -60,6 +60,7 @@ from app.utilities.definition_change import changed_concept_id, definition_chang
 from app.utilities.language import language_of
 from app.utilities.layout import ROOT_COLOR, company_centre
 from app.utilities.permissions import Scope
+from app.utilities.property_change import changed_property, property_change
 from app.utilities.proposal_relations import own_relation_ids
 from app.utilities.versions import version_label
 
@@ -502,7 +503,14 @@ class OntologyView:
         proposer_user = (
             self.users.get(proposal.proposer_user_id) if proposal.proposer_user_id else None
         )
-        changed_id = changed_concept_id(proposal)
+        changed_names = changed_property(proposal)
+        changed_id = changed_names[0] if changed_names else changed_concept_id(proposal)
+        changed_concept = self.concepts.get(changed_id) if changed_id else None
+        change = (
+            property_change(proposal, changed_concept)
+            if changed_names
+            else definition_change(proposal, changed_concept)
+        )
         return ProposalDto(
             id=proposal.id,
             type=proposal.type.value,
@@ -525,7 +533,7 @@ class OntologyView:
             relation_ids=list(proposal.relation_ids or []),
             source_id=proposal.source_id,
             binding_ids=list(proposal.binding_ids or []),
-            attribute_id=proposal.attribute_id,
+            attribute_id=proposal.attribute_id or (changed_names[1] if changed_names else None),
             proposer=Actor(
                 kind=proposal.proposer_kind.value,
                 id=proposal.proposer_user_id or proposal.proposer_agent_id,
@@ -535,9 +543,7 @@ class OntologyView:
             origin_detail=proposal.origin_detail,
             drafted_by=proposal.drafted_by,
             evidence=proposal.evidence,
-            change=definition_change(
-                proposal, self.concepts.get(changed_id) if changed_id else None
-            ),
+            change=change,
             approvals=[
                 Approval(
                     ordinal=a.ordinal,

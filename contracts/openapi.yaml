@@ -1731,7 +1731,7 @@ paths:
     post:
       tags: [Proposals]
       summary: Approve a proposal
-      description: Requires Owner in scope or Governor in an enclosing scope. Refused when not ready (`409 proposal_not_ready`). Four-eyes and one's own proposal - when four-eyes applies to the proposal, its proposer gives none of the approvals it needs (`409 own_proposal`); when it does not apply, the proposer approves their own proposal like any approver, in Changes (a model, engine or file draft always waits for this explicit approval, D-111). In wave 0 four-eyes is the setting `twoApprovers` - on, it applies to every proposal; off, to none. From wave 1 it is the organization policy `fourEyes` (FR-MOD-04) - `off` applies to none; `sensitive` (the default) applies to the Governor's approval of a sensitive change (FR-MOD-03 - a conflict, the rename or deletion of an approved element, a relationship across domain products, a permission increase of an agent, a change to a Live rule or metric), so the proposer, even an Owner who approved it first, never gives that one; `all` applies to every approval of every proposal. When `twoApprovers` is on and the type is `change`, the proposal moves to `half_approved` and needs `second-approve` by a different user; calling this endpoint on a `half_approved` proposal behaves as `second-approve`. Otherwise it is applied - pending cleared, domain revision incremented, audit entry written, events emitted. A `rename` or `rename_source` re-checks label uniqueness at approval and is refused with `409 duplicate_label` when the label was taken meanwhile. An `edit_definition` is refused with `409 definition_changed` when the concept's definition is no longer the `before` of its `DefinitionChange`.
+      description: Requires Owner in scope or Governor in an enclosing scope. Refused when not ready (`409 proposal_not_ready`). Four-eyes and one's own proposal - when four-eyes applies to the proposal, its proposer gives none of the approvals it needs (`409 own_proposal`); when it does not apply, the proposer approves their own proposal like any approver, in Changes (a model, engine or file draft always waits for this explicit approval, D-111). In wave 0 four-eyes is the setting `twoApprovers` - on, it applies to every proposal; off, to none. From wave 1 it is the organization policy `fourEyes` (FR-MOD-04) - `off` applies to none; `sensitive` (the default) applies to the Governor's approval of a sensitive change (FR-MOD-03 - a conflict, the rename or deletion of an approved element, a relationship across domain products, a permission increase of an agent, a change to a Live rule or metric), so the proposer, even an Owner who approved it first, never gives that one; `all` applies to every approval of every proposal. When `twoApprovers` is on and the type is `change`, the proposal moves to `half_approved` and needs `second-approve` by a different user; calling this endpoint on a `half_approved` proposal behaves as `second-approve`. Otherwise it is applied - pending cleared, domain revision incremented, audit entry written, events emitted. A `rename` or `rename_source` re-checks label uniqueness at approval and is refused with `409 duplicate_label` when the label was taken meanwhile. An `edit_definition` is refused with `409 definition_changed` when the concept's definition is no longer the `before` of its `DefinitionChange`, and an `edit_property` or `remove_property` with `409 property_changed` when the property is no longer the `before` of its `PropertyChange`.
       operationId: approveProposal
       x-ontaix-permission: proposal.approve
       parameters:
@@ -16571,6 +16571,8 @@ components:
             - same_approver
             - own_proposal
             - definition_changed
+            - property_changed
+            - property_in_use
             - locked_setting
             - confirmation_required
             - confirmation_mismatch
@@ -17438,7 +17440,7 @@ components:
           $ref: '#/components/schemas/DraftSource'
         changeKind:
           type: string
-          enum: [rename, delete_concept, edit_relation, remove_relation, unbind, rename_source, remove_source, remove_company, resolve_conflict, create_domain, edit_domain, delete_domain, move_concept_domain, delete_bulk, reset_model, edit_definition]
+          enum: [rename, delete_concept, edit_relation, remove_relation, unbind, rename_source, remove_source, remove_company, resolve_conflict, create_domain, edit_domain, delete_domain, move_concept_domain, delete_bulk, reset_model, edit_definition, edit_property, remove_property]
         payload:
           type: object
           properties:
@@ -17453,6 +17455,21 @@ components:
               type: [string, 'null']
               maxLength: 2000
               description: For `edit_definition`, with `conceptId` - the new definition of the concept, or null to clear it. Proposed by an Owner or a Builder of its domain product and approved by its Owners, like a rename; the definition changes on approval only. The proposal serves it as `Proposal.change` (`DefinitionChange`) and sets `Proposal.conceptId` to the concept; the same definition as the current one is `422 validation_failed`.
+            attributeId:
+              x-wave: W0
+              $ref: '#/components/schemas/Id'
+              description: For `edit_property` and `remove_property`, the property (an approved attribute) the proposal changes or removes.
+            propertyName:
+              x-wave: W0
+              type: string
+              minLength: 1
+              maxLength: 80
+              description: For `edit_property`, the new name of the property, stored in lower case like the name of a declared property, and unique on its concept, case-insensitive (`409 duplicate_label`, checked again on approval). Any property may be renamed.
+            attributeType:
+              x-wave: W0
+              type: string
+              enum: [id, text, number, date]
+              description: For `edit_property`, the new type, for a declared property only (a name and a type, no source or value); a property read from a source or taught with a value keeps its type, and sending one for it is `422 validation_failed`. Never `ref`, a reference to another concept being a relationship.
             relationId:
               $ref: '#/components/schemas/Id'
             action:
@@ -17599,7 +17616,7 @@ components:
           enum: [concept, spec, relation, source, bind, attr, change, reference]
         changeKind:
           type: [string, 'null']
-          enum: [rename, delete_concept, edit_relation, remove_relation, unbind, rename_source, remove_source, remove_company, resolve_conflict, remove_cross_company_links, create_domain, edit_domain, delete_domain, move_concept_domain, delete_bulk, reset_model, remove_reference, edit_definition, null]
+          enum: [rename, delete_concept, edit_relation, remove_relation, unbind, rename_source, remove_source, remove_company, resolve_conflict, remove_cross_company_links, create_domain, edit_domain, delete_domain, move_concept_domain, delete_bulk, reset_model, remove_reference, edit_definition, edit_property, remove_property, null]
         state:
           type: string
           enum: [pending, half_approved, approved, rejected]
@@ -17733,10 +17750,51 @@ components:
     ProposalChange:
       oneOf:
         - $ref: '#/components/schemas/DefinitionChange'
+        - $ref: '#/components/schemas/PropertyChange'
       discriminator:
         propertyName: kind
         mapping:
           edit_definition: '#/components/schemas/DefinitionChange'
+          edit_property: '#/components/schemas/PropertyChange'
+          remove_property: '#/components/schemas/PropertyChange'
+
+    PropertyChange:
+      type: object
+      additionalProperties: false
+      required: [kind, conceptId, conceptLabel, attributeId, before, after]
+      description: |
+        A property of a concept as an `edit_property` or `remove_property` proposal changes it (US-020, the property form of the inspector). Proposed by an Owner or a Builder of the concept's domain product, approved by its Owners; renaming or removing an approved property is a sensitive change (FR-MOD-03), so under four-eyes `sensitive` a Governor gives the second approval. The proposal sets `Proposal.conceptId` and `Proposal.attributeId`. Only an approved property is changed (one still proposed is `422 validation_failed`: it is decided as its own proposal); at least one of `propertyName` and `attributeType` is sent for `edit_property`, and a change to the values it already has is `422 validation_failed`.
+        `before` is the property when the proposal was created, stored with it, so the card shows what the proposer saw; approval is refused with `409 property_changed` when the property is no longer `before`, and approval of `edit_property` checks the new name again, `409 duplicate_label` when another property of the concept took it meanwhile. Approving `remove_property` deletes the property from the model; the client's data is never touched.
+        A property in use cannot be changed or removed - `409 property_in_use`, its uses named in `errors`, one entry per use, `{field: "proposal:<id>", message: <the proposal's title>}` for an open proposal. In wave 0 the only use of a property is another open proposal that names it (an `edit_property` or `remove_property` of the same property): the second change proposal is refused when it is created, so two never wait on each other. From wave 1 a property is also used by a data binding that fills it and by a restriction on it; from wave 2 by a state list, a rule or a metric. A rename is refused only by an open proposal, since every other use names the property by identifier.
+      properties:
+        kind:
+          type: string
+          enum: [edit_property, remove_property]
+        conceptId:
+          $ref: '#/components/schemas/Id'
+        conceptLabel:
+          type: string
+          description: The concept's current label.
+        attributeId:
+          $ref: '#/components/schemas/Id'
+        before:
+          $ref: '#/components/schemas/PropertyState'
+        after:
+          oneOf:
+            - $ref: '#/components/schemas/PropertyState'
+            - type: 'null'
+          description: The property as the proposal leaves it; null for `remove_property` (Property removed).
+
+    PropertyState:
+      type: object
+      additionalProperties: false
+      required: [name, type]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [id, text, number, ref, date]
 
     DefinitionChange:
       type: object

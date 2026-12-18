@@ -95,6 +95,8 @@ class ChangeKind(enum.StrEnum):
     DELETE_BULK = "delete_bulk"
     RESET_MODEL = "reset_model"
     EDIT_DEFINITION = "edit_definition"
+    EDIT_PROPERTY = "edit_property"
+    REMOVE_PROPERTY = "remove_property"
 
 
 class AttributeType(enum.StrEnum):
