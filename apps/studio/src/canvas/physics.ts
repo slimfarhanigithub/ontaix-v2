@@ -158,18 +158,25 @@ export function step(s: SceneState, v: View, dt: number): void {
  */
 export const FIT_MIN = 0.1;
 
+/** How far above the middle of the canvas Fit sets a frame that holds an empty ontology, in pixels on screen. */
+export const EMPTY_LIFT = 60;
+
 /**
  * The camera Fit takes for the scene: it frames every cell drawn and the centre of every shown
  * ontology with no concept, where its name stands, so several empty ontologies are framed side by
- * side as their cells would be. Null for fewer than two of them: one cell or one empty ontology
- * leaves the camera where it is.
+ * side as their cells would be. Such a frame stands `EMPTY_LIFT` above the middle, so the names
+ * stay clear of the No concepts block docked at the bottom. Null for fewer than two of them: one
+ * cell or one empty ontology leaves the camera where it is.
  */
 export function fitScene(s: SceneState, width: number, height: number): { ts: number; tx: number; ty: number } | null {
   const centres: [number, number][] = s.companies
     .filter((c) => !c.hidden && !s.nodes.some((n) => n.company === c && !n.dying && n.kind !== 'source' && shown(n)))
     .map((c) => [c.x, c.y]);
-  if (s.nodes.length + centres.length < 2) return null;
-  return fitTarget(s.nodes, width, height, centres);
+  // With an empty ontology only living cells count: a cell fading out is nothing to frame.
+  const cells = centres.length ? s.nodes.filter((n) => !n.dying && shown(n)).length : s.nodes.length;
+  if (cells + centres.length < 2) return null;
+  const fit = fitTarget(s.nodes, width, height, centres);
+  return fit && centres.length ? { ...fit, ty: fit.ty + EMPTY_LIFT / fit.ts } : fit;
 }
 
 /**

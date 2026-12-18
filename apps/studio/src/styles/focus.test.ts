@@ -47,6 +47,16 @@ describe('the focus of a field', () => {
   });
 });
 
+describe('Delete relationship in the form of a relationship', () => {
+  // Decision 101: secondary, in --danger, at the left of the foot, apart from Propose and Cancel.
+  it('reads in the danger colour and pushes Propose and Cancel to the right', () => {
+    const rule = rules('editor.css').find((r) => /\.cp-delete$/.test(r.selector));
+    const body = (rule?.body ?? '').replace(/\s+/g, '');
+    expect(body).toContain('color:var(--danger)');
+    expect(body).toContain('margin-right:auto');
+  });
+});
+
 describe('the focus of the proposal bar', () => {
   it('draws the global ring on the whole pill while its field holds the focus', () => {
     const all = [...rules('reference.css'), ...rules('studio.css'), ...rules('editor.css')];

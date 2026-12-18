@@ -645,6 +645,58 @@ for (const vp of CONTRACT_VIEWPORTS) {
 }
 
 /** What the baselines cannot say in numbers: the proposal bar's width and the Import page on a phone. */
+/**
+ * The screen boxes of the names and subtitles of the empty ontologies the canvas draws, as the
+ * renderer places them: at each ontology's centre under the camera, 24 px above and below it and
+ * 90 px to each side, the size of a name and its subtitle on screen.
+ */
+function emptyNameBoxes(page: Page): Promise<{ name: string; x0: number; y0: number; x1: number; y1: number }[]> {
+  return page.evaluate(() => {
+    type C = { name: string; x: number; y: number; hidden?: boolean };
+    type N = { company: C | null; kind: string; dying: unknown };
+    const { store } = (window as unknown as { __ontaix: { store: { s: { companies: C[]; nodes: N[]; cam: { x: number; y: number; s: number } } } } }).__ontaix;
+    const r = (document.getElementById('brain') as HTMLCanvasElement).getBoundingClientRect();
+    const { cam, companies, nodes } = store.s;
+    return companies
+      .filter((c) => !c.hidden && !nodes.some((n) => n.company === c && n.kind === 'concept' && !n.dying))
+      .map((c) => {
+        const x = r.left + r.width / 2 + (c.x - cam.x) * cam.s,
+          y = r.top + r.height / 2 + (c.y - cam.y) * cam.s;
+        return { name: c.name, x0: Math.max(r.left, x - 90), y0: y - 24, x1: Math.min(r.right, x + 90), y1: y + 24 };
+      });
+  });
+}
+
+// proves: decision 102
+for (const vp of [
+  { width: 390, height: 844 },
+  { width: 360, height: 780 },
+])
+  for (const several of [false, true])
+    test(`the No concepts block covers the name of no empty ontology at ${vp.width} px, with ${several ? 'several ontologies' : 'one ontology'}`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: vp, isMobile: vp.width === 390, hasTouch: vp.width === 390 });
+      const page = await ctx.newPage();
+      try {
+        await openStudio(page);
+        await fontsReady(page);
+        await animationsOff(page);
+        if (several) {
+          await addCompany(page, SECOND, SECOND_DESCRIPTION);
+          await showOntology(page, HOME);
+        }
+        await advance(page, 5000);
+        const block = (await page.getByTestId('model-empty').boundingBox()) as { x: number; y: number; width: number; height: number };
+        const names = await emptyNameBoxes(page);
+        expect(names.length).toBe(several ? 2 : 1);
+        for (const n of names) {
+          const apart = n.x1 <= block.x || n.x0 >= block.x + block.width || n.y1 <= block.y || n.y0 >= block.y + block.height;
+          expect(apart, `${n.name} at ${JSON.stringify(n)}, the block at ${JSON.stringify(block)}`).toBe(true);
+        }
+      } finally {
+        await ctx.close();
+      }
+    });
+
 test.describe('the layout of the Model and of Import', () => {
   test('the proposal bar is up to 600 px wide at 1440 px, its field readable', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: CONTRACT_VIEWPORTS.find((v) => v.width === 1440) });

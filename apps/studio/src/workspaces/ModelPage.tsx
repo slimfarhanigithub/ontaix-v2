@@ -23,6 +23,7 @@ import { Page } from '../ui/Page';
 import type { PageState } from '../ui/PageState';
 import { StatusBadge } from '../ui/StatusBadge';
 import { ConceptCard } from './ConceptCard';
+import { emptyBlockTop } from './emptyModelPlace';
 import { invalidate, refusedWith, useOntology } from './data';
 import { toggleFullScreen } from './fullScreen';
 import { handOver } from './ImportPage';
@@ -169,9 +170,10 @@ function InspectorSkeleton() {
 }
 
 /**
- * No concepts yet: what to do, 96 px from the top of the canvas; the bar stays. With several
- * ontologies shown it docks at the bottom centre of the canvas instead, 16 px above the proposal
- * bar and as wide as it, so it covers none of the names over the ontologies.
+ * No concepts yet: what to do, 96 px from the top of the canvas, or under or above the name of the
+ * empty ontology at the centre when 96 px would cover it (`emptyBlockTop`); the bar stays. With
+ * several ontologies shown it docks at the bottom centre of the canvas instead, 16 px above the
+ * proposal bar and as wide as it, so it covers none of the names over the ontologies.
  */
 function EmptyModel({ docked, onImport }: { docked: boolean; onImport: () => void }) {
   const own = useRef<HTMLDivElement>(null);
@@ -179,13 +181,17 @@ function EmptyModel({ docked, onImport }: { docked: boolean; onImport: () => voi
     const el = own.current;
     const picture = el?.parentElement;
     const bar = picture?.querySelector<HTMLElement>('[data-testid="proposal-bar"]');
-    if (!el || !picture || !bar || !docked) {
-      el?.style.removeProperty('bottom');
-      return;
-    }
-    // The bar grows when its history opens: the block follows its top edge.
+    if (!el || !picture || !bar) return;
+    // The bar grows when its history opens: the block follows its top edge, or keeps clear of the name.
     const place = () => {
-      el.style.bottom = `${picture.getBoundingClientRect().bottom - bar.getBoundingClientRect().top + DOCK_GAP}px`;
+      const p = picture.getBoundingClientRect();
+      if (docked) {
+        el.style.removeProperty('top');
+        el.style.bottom = `${p.bottom - bar.getBoundingClientRect().top + DOCK_GAP}px`;
+      } else {
+        el.style.removeProperty('bottom');
+        el.style.top = `${emptyBlockTop(p.height, el.getBoundingClientRect().height, bar.getBoundingClientRect().top - p.top)}px`;
+      }
     };
     place();
     if (typeof ResizeObserver === 'undefined') return;

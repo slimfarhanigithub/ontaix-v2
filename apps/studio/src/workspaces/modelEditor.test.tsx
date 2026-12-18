@@ -791,6 +791,11 @@ describe('a relationship row of the panel of a concept', () => {
     const section = within(inspector()).getByTestId('concept-section-relationships');
     fireEvent.click(within(section).getByRole('button', { name: 'Pump feeds Valve' }));
     const form = within(section).getByTestId('relationship-form');
+    // Decision 101: Delete relationship first in the foot, secondary in --danger, set apart from Propose and Cancel.
+    const foot = [...(form.querySelector('.in-place-actions') as HTMLElement).querySelectorAll('button')];
+    expect(foot.map((b) => b.textContent)).toEqual(['Delete relationship', 'Propose', 'Cancel']);
+    expect(foot[0].classList.contains('cp-delete')).toBe(true);
+    expect(foot[0].classList.contains('primary')).toBe(false);
     const action = within(form).getByLabelText('Action') as HTMLInputElement;
     const to = within(form).getByLabelText('To') as HTMLSelectElement;
     expect(action.value).toBe('feeds');

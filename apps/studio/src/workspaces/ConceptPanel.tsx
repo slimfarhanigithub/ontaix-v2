@@ -365,11 +365,11 @@ function RelationshipEditForm({ n, l, onClose }: { n: Node; l: Link; onClose: ()
         </select>
       </div>
       <div className="in-place-actions">
+        <BusyButton type="button" className="btn danger cp-delete" onClick={() => send(() => api.proposeRemoveRelation(sid))}>
+          {t('shell.link.deleteRelation')}
+        </BusyButton>
         <BusyButton type="button" className="btn primary" disabled={!changed} onClick={() => propose()}>
           {t('common.propose')}
-        </BusyButton>
-        <BusyButton type="button" className="btn danger" onClick={() => send(() => api.proposeRemoveRelation(sid))}>
-          {t('shell.link.deleteRelation')}
         </BusyButton>
         <button type="button" className="btn" onClick={onClose}>
           {t('common.cancel')}
