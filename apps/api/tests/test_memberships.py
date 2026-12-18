@@ -272,9 +272,9 @@ async def test_removal_keeps_the_user_for_history_and_re_adding_gives_it_back(
         t=org["id"],
     )
     assert [c[2] for c in copies] == [
-        f"Account {member.email} created",
-        f"Account {member.email} removed from the organization",
-        f"Account {member.email} added to the organization",
+        f"Account {member.account_id} created",
+        f"Account {member.account_id} removed from the organization",
+        f"Account {member.account_id} added to the organization",
     ]
     assert all(c[0] == "platform" and c[1] == super_admin.account_id for c in copies)
 
