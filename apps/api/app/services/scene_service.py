@@ -22,7 +22,6 @@ from app.repositories import (
     organization_settings_repository,
     outbox_repository,
     proposal_repository,
-    view_state_repository,
 )
 from app.services.appearance_service import appearance_dto
 from app.services.company_service import readable_companies
@@ -54,7 +53,6 @@ async def get_scene(session: AsyncSession, caller: Caller) -> Scene:
     ]
     branches = BranchIndex(view, open_proposals)
     settings = view.settings
-    view_state = await view_state_repository.get(session, caller.tenant_id)
     connectors = await connector_type_repository.list_in_catalogue_order(session)
     return Scene(
         sequence=await outbox_repository.last_sequence(session, caller.tenant_id),
@@ -74,9 +72,8 @@ async def get_scene(session: AsyncSession, caller: Caller) -> Scene:
             settings, await organization_settings_repository.company_mode(session, caller.tenant_id)
         ),
         appearance=appearance_dto(view, settings),
-        view_state=ViewState(
-            coverage=view_state.coverage if view_state else False,
-        ),
+        # No operation stores a coverage flag: the scene opens with the organization's setting.
+        view_state=ViewState(coverage=settings.coverage_default if settings else False),
         connectors=[
             ConnectorTypeDto(code=c.code, name=c.name, category=c.category, scope_text=c.scope_text)
             for c in connectors

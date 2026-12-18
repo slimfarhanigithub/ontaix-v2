@@ -14,7 +14,6 @@ from pydantic import Field
 
 from app.models.api.base import ApiModel
 from app.models.api.organization import OrganizationRef
-from app.utilities.language import Language
 
 MAX_PRESENTED_PASSWORD = 1024
 
@@ -33,14 +32,6 @@ class SessionAccount(ApiModel):
     id: uuid.UUID
     email: str
     name: str
-    # The portal language the person chose; None follows the browser.
-    language: Language | None = None
-
-
-class SessionLanguage(ApiModel):
-    """`PUT /auth/session/language`: the portal language, or null to follow the browser."""
-
-    language: Language | None
 
 
 class SupportInfo(ApiModel):

@@ -1,5 +1,5 @@
-"""`/auth`: sign-in, sign-out, the current session, the choice of an organization, the portal
-language and password change. No sign-up exists."""
+"""`/auth`: sign-in, sign-out, the current session, the choice of an organization and password
+change. No sign-up exists."""
 
 from __future__ import annotations
 
@@ -22,7 +22,6 @@ from app.models.api.session import (
     OrganizationChoice,
     PasswordChange,
     Session,
-    SessionLanguage,
     SignInRequest,
 )
 from app.services import auth_service, session_service
@@ -89,19 +88,6 @@ async def choose_organization(
     )
     set_session_cookie(response, issued.token)
     return issued.session
-
-
-@router.put("/session/language", response_model=Session)
-async def set_session_language(
-    body: SessionLanguage, request: Request, session: PlatformSessionDependency
-) -> Session:
-    live = await session_service.find_live(session, request.cookies.get(SESSION_COOKIE))
-    if live is None:
-        raise unauthorized(SIGN_IN_REQUIRED)
-    require_csrf(request, live.row.csrf_token)
-    if live.resolved.must_change_password:
-        raise ProblemError(403, "password_change_required", PASSWORD_CHANGE_DETAIL)
-    return await auth_service.set_language(session, live, body.language, _attempt(request))
 
 
 @router.put("/password", response_model=Session)

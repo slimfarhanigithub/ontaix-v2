@@ -1,5 +1,5 @@
-"""Sign-in, sign-out, the current session, the choice of an organization, the portal language
-and password change (platform role).
+"""Sign-in, sign-out, the current session, the choice of an organization and password change
+(platform role).
 
 Sign-in checks, in order: the client IP's and the email's throttle (`429 sign_in_locked`), then
 the argon2id verification. An unknown email is verified against a dummy hash and a disabled
@@ -42,7 +42,6 @@ from app.services import (
 )
 from app.services.platform_audit_service import OrganizationCopy, member_actor
 from app.services.session_service import IssuedSession, LiveSession
-from app.utilities.language import LANGUAGE_NAMES, Language
 from app.utilities.problems import ProblemError, conflict, forbidden
 from app.utilities.session_tokens import is_well_formed, key_digest, normalize_email, token_digest
 
@@ -318,26 +317,6 @@ async def change_password(
         tenant_id=tenant_id,
     )
     return issued
-
-
-async def set_language(
-    session: AsyncSession, live: LiveSession, language: Language | None, attempt: Attempt
-) -> SessionDto:
-    """The signed-in account's own portal language, or None to follow the browser; the session
-    keeps its token. Audited as `account_updated`."""
-    account = live.account
-    await account_repository.set_language(session, account.id, language)
-    updated = await account_repository.get(session, account.id)
-    assert updated is not None
-    what = (
-        f"Language set to {LANGUAGE_NAMES[language]}"
-        if language is not None
-        else "Language follows the browser"
-    )
-    await _audit_attempt(
-        session, "account_updated", updated, attempt, what, ok=True, tenant_id=live.row.tenant_id
-    )
-    return await session_service.describe(session, live.row, updated)
 
 
 def password_rejected(detail: str, field: str) -> ProblemError:
