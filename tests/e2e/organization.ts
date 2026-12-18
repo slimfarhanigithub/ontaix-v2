@@ -107,7 +107,7 @@ export async function superAdminPage(browser: Browser): Promise<Page> {
   expect(SUPER_ADMIN.email, 'the global setup creates the super admin').not.toBe('');
   const page = await (await browser.newContext()).newPage();
   await signIn(page, SUPER_ADMIN);
-  await expect(page.getByText('Ontology Builder platform')).toBeVisible();
+  await expect(page.getByText('Ontaix platform')).toBeVisible();
   return page;
 }
 

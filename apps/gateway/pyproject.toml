@@ -5,15 +5,20 @@ description = "Ontaix MCP gateway: exposes the ontology to agents, read and prop
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "a2a-sdk[http-server]>=1.4.1,<2",
     "fastapi>=0.115",
+    "mcp>=2.3,<3",
     "pydantic-settings>=2.6",
+    "pyjwt[crypto]>=2.15",
     "uvicorn[standard]>=0.32",
 ]
 
 [dependency-groups]
 dev = [
     "httpx2>=2.13.1",
+    "pydantic-ai-slim[mcp]>=2.82",
     "pytest>=8.3",
+    "pyyaml>=6.0",
     "ruff>=0.8",
 ]
 

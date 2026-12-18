@@ -624,8 +624,8 @@ def _release_with_one_approver(conninfo: str) -> tuple[uuid.UUID, uuid.UUID, uui
             (ontology_id, tenant_id, workspace_id, author_id, author_id),
         )
         db.execute(
-            "INSERT INTO ontaix.ontology (id, tenant_id, key, name, position)"
-            " VALUES (%s, %s, 'operations', 'Operations', 0)",
+            "INSERT INTO ontaix.ontology (id, tenant_id, key, position)"
+            " VALUES (%s, %s, 'operations', 0)",
             (ontology_id, tenant_id),
         )
         db.execute(

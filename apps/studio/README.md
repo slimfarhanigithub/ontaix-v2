@@ -5,9 +5,14 @@ React 19 + TypeScript + Vite, tested with vitest and a Playwright screenshot sui
 ## Layout
 
 ```text
-index.html                 Vite entry document; fonts are bundled through @fontsource (no external request)
+index.html                 Vite entry document of the product build; fonts are bundled through @fontsource (no external request)
+vite.config.ts             the product build; its bundle guard (build/productBundleGuard.ts) fails a build that carries the
+                           showcase, or the in-browser mock outside a test-hook build
+vite.showcase.config.ts    the showcase build into dist-showcase/: the Studio with the demo brain, deployed nowhere
 src/
-  main.tsx                 seeds the random source (?seed=<n>), installs the mock API, mounts <App />
+  main.tsx                 entry of the product build: boots <App />
+  boot.tsx                 seeds the random source (?seed=<n>), installs the mock API, mounts the Studio
+  canvas/overlay.ts        the scene overlay a showcase may put on the canvas; the Studio sets none
   App.tsx                  the shell, in the reference's element order
   design/                  tokens.css (the design tokens), base.css (typography, focus, motion), tokens.ts, the contrast and raw-colour guards
   styles/reference.css     the component stylesheet grown from the reference, styled through the tokens
@@ -36,6 +41,7 @@ src/
   shell/                   React components producing the reference DOM
   auth/                    session gate, sign-in and password pages, account controls (ADR 0017)
   platform/                the super admin's platform portal: organizations, users, audit log
+showcase/                  the showcase build: main.tsx, brain/ (the demo brain as a scene overlay), messages/
 test-support/playwright.ts re-exports the screenshot suite's dependencies for tests/screenshots
 ```
 
@@ -47,13 +53,14 @@ From the repository root:
 pnpm install
 pnpm --filter studio dev            # http://localhost:5173, mock API in the browser
 pnpm --filter studio test           # vitest
-pnpm --filter studio build
+pnpm --filter studio build          # the product build, checked by its bundle guard
+pnpm --filter studio build:showcase # the showcase build (dist-showcase/)
 pnpm --filter studio test:screens   # Playwright: every scene against its baseline
 pnpm dev:stack                      # Studio on http://127.0.0.1:5173 against the real API (see the root README)
 pnpm --filter studio test:e2e       # Playwright: the Studio against the real API on the local stack
 ```
 
-`pnpm exec playwright install chromium` (inside `apps/studio`) fetches the browser the screenshot suite needs once. The suite builds the Studio with the test hooks, serves it on port 4787, renders each scene under the same seed and fake clock at 1440x900 and 1920x1080 and compares it with its baseline under `tests/screenshots/baselines/` (`--update-snapshots` rewrites the baselines of the running platform); failures write the actual image and the diff into `tests/screenshots/output/`.
+`pnpm exec playwright install chromium` (inside `apps/studio`) fetches the browser the screenshot suite needs once. The suite builds the Studio with the test hooks and serves it on port 4787 (project `studio`), and builds the showcase the same way on port 4788 (project `showcase`, the demo brain scenes of `tests/screenshots/showcase/`, baselines in `tests/screenshots/showcase/baselines/`); it renders each scene under the same seed and fake clock at 1440x900 and 1920x1080 and compares it with its baseline under `tests/screenshots/baselines/` (`--update-snapshots` rewrites the baselines of the running platform); failures write the actual image and the diff into `tests/screenshots/output/`.
 
 ## Test Mode
 

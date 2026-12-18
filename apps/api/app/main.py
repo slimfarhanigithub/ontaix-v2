@@ -43,6 +43,7 @@ from app.routers import (
     extractions,
     health,
     imports,
+    me,
     ontology_imports,
     proposals,
     relations,
@@ -122,7 +123,8 @@ async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
-    """Build the FastAPI application: the v1 surface under /api/v1, V2 groups under /api/v2."""
+    """Build the FastAPI application: the surface carried from v1 under /api/v1, the resource
+    groups of V2 under /api/v2."""
     settings = get_settings()
     logging.basicConfig(level=settings.log_level)
     check_llm_configuration(settings)
@@ -175,7 +177,7 @@ def create_app() -> FastAPI:
     ):
         application.include_router(module.router, prefix=API_PREFIX)
     application.include_router(health.router, prefix=API_PREFIX)
-    for module in (workspaces, upgrade_report):
+    for module in (workspaces, upgrade_report, me):
         application.include_router(module.router, prefix=API_V2_PREFIX)
 
     application.add_exception_handler(ProblemError, _problem_handler)

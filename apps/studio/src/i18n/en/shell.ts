@@ -1,3 +1,5 @@
+import { PRODUCT_NAME } from '../../product';
+
 /** English source strings of the shell: header, tool row, panel, drawer, boxes, dialogs, docks. */
 export const shell = {
   'shell.canvas.label': 'Living ontology visualisation',
@@ -64,7 +66,7 @@ export const shell = {
   'shell.domains.showAll': 'Click again to show all',
   'shell.domains.showOne': 'Show {name} with the domain products it relates to',
 
-  'shell.admin.title': 'Ontology Builder admin portal',
+  'shell.admin.title': `${PRODUCT_NAME} admin portal`,
   'shell.admin.waiting': ' · {n, plural, one {# proposal} other {# proposals}} waiting on the canvas',
 
   'shell.panel.label': 'Proposed changes',

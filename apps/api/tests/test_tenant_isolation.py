@@ -22,9 +22,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, ProgrammingError
 
 from app.clients import db_client
-from app.main import API_PREFIX, app
+from app.main import API_PREFIX, API_V2_PREFIX, app
 from tests.auth_helpers import create_member, group_ids, ready_member, signed_in
-from tests.conftest import AccountFixture, Browser, TenantFixture, make_tenant
+from tests.conftest import TEST_ORIGIN, AccountFixture, Browser, TenantFixture, make_tenant
 from tests.test_domains import created_domain
 from tests.test_usage_learning import batch, decide, parse
 
@@ -125,8 +125,17 @@ def organization_routes() -> list[Route]:
     return [
         Route(path=path, methods={m.upper() for m in operations})
         for path, operations in paths.items()
-        if path.startswith(API_PREFIX) and not path.startswith(EXCLUDED_PREFIXES)
+        if path.startswith((f"{API_PREFIX}/", f"{API_V2_PREFIX}/"))
+        and not path.startswith(EXCLUDED_PREFIXES)
     ]
+
+
+def request_path(path: str) -> str:
+    """A served path as a test browser requests it: relative to its `/api/v1` base, absolute for
+    the other versions."""
+    if path.startswith(f"{API_PREFIX}/"):
+        return path[len(API_PREFIX) :]
+    return f"{TEST_ORIGIN}{path}"
 
 
 def b_path(route: Route, b: OrganizationB) -> str:
@@ -136,7 +145,7 @@ def b_path(route: Route, b: OrganizationB) -> str:
         "proposal_id": b.proposal_id,
         "domain_product_id": b.domain_product_id,
     }
-    path = route.path[len(API_PREFIX) :]
+    path = request_path(route.path)
     return re.sub(r"\{(\w+)\}", lambda m: ids.get(m.group(1), str(uuid.uuid4())), path)
 
 
@@ -198,7 +207,7 @@ async def test_every_list_and_read_of_a_shows_nothing_of_b(
     for route in organization_routes():
         if "GET" not in route.methods or "{" in route.path:
             continue
-        response = await browser.call("GET", route.path[len(API_PREFIX) :])
+        response = await browser.call("GET", request_path(route.path))
         swept += 1
         assert response.status_code < 500, (route.path, response.text)
         for marker in organization_b.markers:

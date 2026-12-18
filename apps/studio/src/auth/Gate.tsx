@@ -1,9 +1,9 @@
 /**
  * The screen for the browser's session against a real API: nothing while the session is read,
  * then the sign-in page, the "Choose a new password" page, the "Choose an organization" page,
- * the platform portal or the Studio.
+ * the platform portal or the Studio (`studio`, `<App />` unless given).
  */
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 
 import { App } from '../App';
 import { PlatformPortal } from '../platform/PlatformPortal';
@@ -12,7 +12,7 @@ import { ChooseOrganization } from './ChooseOrganization';
 import { ChoosePassword } from './ChoosePassword';
 import { SignIn } from './SignIn';
 
-export function Gate() {
+export function Gate({ studio = <App /> }: { studio?: ReactNode }) {
   const { mode } = useAuth();
   useEffect(() => {
     void auth.boot();
@@ -29,6 +29,6 @@ export function Gate() {
     case 'platform':
       return <PlatformPortal />;
     case 'studio':
-      return <App />;
+      return studio;
   }
 }
