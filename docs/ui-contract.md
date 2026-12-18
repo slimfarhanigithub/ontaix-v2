@@ -215,7 +215,7 @@ A person sees the union of the areas of their roles (FR-WSP-25, UX specification
 |---|---|---|---|---|---|---|
 | Home | Yes | Yes | Yes | Yes | Yes | Yes |
 | Inbox | Yes | Yes | Yes | Yes | Yes | Yes |
-| Workspaces | — | Yes | Yes | — | — | Yes |
+| Workspaces | — | Yes | Yes | W0 only | — | Yes |
 | Catalog | — | Yes | Yes | Yes | — | Yes |
 | Apps | Yes | Yes | Yes | Yes | Yes | Yes |
 | Monitor | — | Yes | Yes | Yes | — | Yes |
@@ -223,6 +223,8 @@ A person sees the union of the areas of their roles (FR-WSP-25, UX specification
 | Admin portal | — | — | — | — | — | Yes |
 
 "Builders and above" of UX specification section 4 is read as Builder, Owner, Governor and Administrator; an Auditor reads Governance only (decision to log, section 13.1). The rail is computed by the API, never by the Studio from role names: `GET /v2/me` returns the areas the person may open, from wave 0. In wave 0 they come from the roles of v1; from wave 1 from roles on a scope (US-004).
+
+In wave 0 a Governor also opens Workspaces, to read the Model and to approve in Changes, as v1 allowed: the Inbox, where approvals wait from wave 1 (US-130), does not exist yet. From wave 1 Workspaces leaves the Governor's rail, as the table says (decision 76).
 
 ### 3.2 Pages By Area And Wave
 
@@ -1156,6 +1158,7 @@ A picture adds no feature (`AGENTS.md` section 3). Below is what the pictures of
 | 73 | Active bar on the rail | The pairing of design system section 3.8 puts a 3 px bar on the left of the active item; inside the 64 px rail tile it touches a label as wide as the tile | On the rail the bar sits on the rail's outer edge, in the gutter outside the tile; on a panel entry it stays on the entry's left edge (sections 2.1, 2.3) |
 | 74 | The operator in the audit log | The Studio of wave 0 wrote "platform super admin" beside the actor; this contract names that person the platform operator and the access a support session (sections 12.4, 12.5) | Actor reads `{actor} · support session` for an entry written in a support session, in waves 0 and 1; from W1 Subject also reads `Support session`; "super admin" is not used (section 12.3) |
 | 75 | Empty audit log | G-17 had no empty text | `No entries` and `Every proposal, approval, sign-in and setting change is written here.`, no action, as the log creates nothing (section 12.3) |
+| 76 | Workspaces for a Governor in wave 0 | Section 3.1 keeps Workspaces from a Governor; in wave 0 the Inbox does not exist (US-130, W1), and a Governor approves conflicts in Changes of the Model (decision 17), as v1 allowed | In wave 0 a Governor also opens Workspaces, to read the Model and approve in Changes; from wave 1, with approvals in the Inbox, Workspaces leaves the Governor's rail (section 3.1) |
 
 ### 13.2 Questions For The Product Owner
 
