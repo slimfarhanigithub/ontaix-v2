@@ -52,6 +52,7 @@ async def open_below(client: httpx.AsyncClient, tenant: TenantFixture) -> dict[s
 
 
 # proves: US-022/C1 [part]
+# proves: FR-MOD-05
 async def test_a_branch_is_counted_and_approved_parents_first(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:

@@ -91,6 +91,7 @@ async def test_propose_returns_202_and_keeps_the_concept_pending(
 
 
 # proves: US-022/C1 [part]
+# proves: FR-MOD-05
 async def test_approve_bumps_revision_and_writes_audit_and_outbox(
     client: httpx.AsyncClient, tenant: TenantFixture, session
 ) -> None:
@@ -200,6 +201,7 @@ async def test_blocked_proposal_cannot_be_approved_before_its_parent(
 
 
 # proves: US-022/C1 [part]
+# proves: FR-MOD-05
 async def test_reject_cascades_to_descendants(
     client: httpx.AsyncClient, tenant: TenantFixture, session
 ) -> None:
@@ -370,6 +372,7 @@ async def test_batch_creates_in_order_and_later_drafts_see_earlier_labels(
 
 
 # proves: US-022/C1 [part]
+# proves: FR-MOD-05
 async def test_approve_all_repeats_until_nothing_is_ready(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -396,6 +399,37 @@ async def test_approve_all_repeats_until_nothing_is_ready(
     assert result["approved"] >= 2
     assert result["rounds"] >= 2
     assert result["caption"] == "All pending proposals are now part of the model."
+    open_page = (await client.get("/proposals", headers=tenant.governor.headers)).json()
+    assert open_page["total"] == 0
+
+
+# proves: FR-MOD-05
+async def test_reject_all_rejects_every_open_proposal_and_its_dependants(
+    client: httpx.AsyncClient, tenant: TenantFixture
+) -> None:
+    parent = (
+        await propose_concept(
+            client, tenant, tenant.builder, "Carrier", tenant.root_id, domain_key="logistics"
+        )
+    ).json()
+    child = (
+        await propose_concept(
+            client,
+            tenant,
+            tenant.builder,
+            "Truck",
+            parent_label="Carrier",
+            domain_key="logistics",
+        )
+    ).json()
+
+    response = await client.post("/proposals/reject-all", headers=tenant.governor.headers)
+
+    assert response.status_code == 200, response.text
+    assert response.json()["remaining"] == 0
+    for proposal in (parent, child):
+        read = await client.get(f"/proposals/{proposal['id']}", headers=tenant.governor.headers)
+        assert read.json()["state"] == "rejected"
     open_page = (await client.get("/proposals", headers=tenant.governor.headers)).json()
     assert open_page["total"] == 0
 
@@ -497,6 +531,7 @@ async def test_rejecting_a_relation_change_keeps_the_approved_relation(
     assert after.json()["pending"] is False
 
 
+# proves: FR-MOD-05
 async def test_reject_cascades_to_relations_touching_the_concept(
     client: httpx.AsyncClient, tenant: TenantFixture, session
 ) -> None:

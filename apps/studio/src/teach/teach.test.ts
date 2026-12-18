@@ -39,6 +39,7 @@ describe('a sentence the model did not answer', () => {
     unresolved: [{ text: 'Insight sells services', reason: 'model_unavailable' }],
   });
 
+  // proves: FR-CAP-13 [part]
   it('says why for each outcome of a model step that is on', () => {
     expect(notUnderstoodText(unanswered('budget_exhausted'))).toBe(
       'The monthly model allowance is used up. Ask an administrator to raise it.',

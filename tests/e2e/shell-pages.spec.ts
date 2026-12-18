@@ -69,7 +69,7 @@ test.beforeAll(async ({ browser }) => {
   org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
   const ontology = await createOntology(org, ONTOLOGY, 'The purchasing of the organization', FIRST_DOMAIN);
   ontologyId = ontology.id;
-  const keys = { [FIRST_DOMAIN]: ontology.domainKey, [SECOND_DOMAIN]: await createDomain(org, SECOND_DOMAIN, '#5b7f95') };
+  const keys = { [FIRST_DOMAIN]: ontology.domainKey, [SECOND_DOMAIN]: await createDomain(org, SECOND_DOMAIN, '#0e7490') };
   await approvedConcepts(org, ontology, CONCEPTS.map((c) => ({ label: c.label, domainKey: keys[c.domain] })));
 });
 
@@ -107,6 +107,7 @@ test('the list of pages holds every page of the panels of the areas the members 
 });
 
 // proves: US-001/C6
+// proves: FR-WSP-25 [part]
 test('navigation is on the left, the work in the centre, one inspector on the right, and nothing floats over the work', async () => {
   // The Model: the canvas is the work, its inspector the one on the right, and nothing but the
   // proposal bar lies over the canvas while no menu, card or box is open; a menu may.
@@ -410,6 +411,7 @@ const VERBS = new Set([
 const NAMES_SPELT_AS_VERBS = new Set(['Import', 'Empty']);
 
 // proves: US-001/C12
+// proves: NFR-UXA-01 [part]
 test('a label is a noun, an action starts with a verb and has no article, a status comes from the fixed list, one word per thing', async ({ browser }) => {
   const problems: string[] = [];
   for (const { path, role } of pages()) problems.push(...(await wordingOf(await open(path, role), path)));

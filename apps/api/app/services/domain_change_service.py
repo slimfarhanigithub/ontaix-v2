@@ -37,6 +37,7 @@ from app.services.appearance_service import appearance_dto
 from app.services.domain_membership_service import domain_product_for
 from app.services.ontology_view_service import OntologyView
 from app.services.proposal_store_service import ensure_can_propose, ensure_still_live, esc, store
+from app.utilities.domain_colors import NOT_CATEGORICAL, is_categorical_color
 from app.utilities.domain_key import (
     MAX_DOMAINS,
     derive_domain_key,
@@ -112,7 +113,9 @@ async def create_domain(
 ) -> TenantDomain:
     """A new domain of the organization, registered in `view` and announced: refused past the
     organization's limit and for a name another domain holds. `proposal_id` is the approved
-    proposal that created it, or None for the first domain product named by New ontology."""
+    proposal that created it, or None for the first domain product named by New ontology.
+    A colour outside the nine categorical colours is a validation error."""
+    _ensure_categorical(color)
     _ensure_room(view)
     ensure_name_free(view, name, None)
     domain = await tenant_domain_repository.create(
@@ -145,6 +148,7 @@ async def _propose_create_domain(
     color = draft.payload.color
     if color is None:
         raise validation_failed("payload.color", "color is required")
+    _ensure_categorical(color)
     if enforce:
         ensure_can_propose(caller, Scope.tenant())
     _ensure_room(view)
@@ -193,6 +197,7 @@ async def _propose_edit_domain(
             ensure_name_free(view, name, domain.key)
             changes["name"] = name
     if draft.payload.color is not None and draft.payload.color != view.effective_color(domain.key):
+        _ensure_categorical(draft.payload.color)
         changes["color"] = draft.payload.color
     if draft.payload.owner is not None:
         owner = _checked_owner(draft.payload.owner)
@@ -322,6 +327,8 @@ async def _apply_edit_domain(
     owner = str(payload["owner"]) if "owner" in payload else domain.owner
     color = str(payload.get("color") or view.effective_color(domain.key))
     recoloured = color != view.effective_color(domain.key)
+    if recoloured:
+        _ensure_categorical(color)
     await tenant_domain_repository.update(
         session, domain, name=name, owner=owner, color=color, proposal_id=proposal.id
     )
@@ -444,6 +451,11 @@ def _checked_owner(owner: str | None) -> str:
 def _ensure_room(view: OntologyView) -> None:
     if len(view.domains) >= MAX_DOMAINS:
         raise conflict("domain_limit", f"a tenant has at most {MAX_DOMAINS} domains")
+
+
+def _ensure_categorical(color: str) -> None:
+    if not is_categorical_color(color):
+        raise validation_failed("payload.color", NOT_CATEGORICAL)
 
 
 def ensure_name_free(

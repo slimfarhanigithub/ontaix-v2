@@ -92,6 +92,7 @@ def _source() -> FakeSource:
 
 
 # proves: US-141/C3
+# proves: NFR-PRT-02 [part]
 def test_the_native_engine_implements_the_engine_interface() -> None:
     assert isinstance(NativeEngine(FakeModel([]), _source()), Engine)
 

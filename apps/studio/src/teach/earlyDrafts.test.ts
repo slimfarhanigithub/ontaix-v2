@@ -218,6 +218,7 @@ describe('cells of streamed drafts', () => {
     expect(cells('Services')[0].dying).toBeTruthy();
   });
 
+  // proves: FR-CAP-02
   it('keeps spoken sentences in order: the next is sent, and its cells drawn, once the previous is proposed', async () => {
     const order: string[] = [];
     let batch = 0;

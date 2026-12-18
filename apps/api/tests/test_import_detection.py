@@ -40,6 +40,7 @@ async def detect(
 
 
 # proves: US-010/C4
+# proves: FR-CAP-04
 @pytest.mark.parametrize(
     ("name", "fmt", "media_type"),
     [
@@ -102,6 +103,7 @@ async def test_a_csv_or_xlsx_is_an_ontology_only_with_a_hierarchy_header(
 
 
 # proves: US-010/C4
+# proves: FR-CAP-04
 @pytest.mark.parametrize(
     ("name", "data", "kind", "fmt", "media_type"),
     [

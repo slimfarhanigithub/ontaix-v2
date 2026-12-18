@@ -123,6 +123,7 @@ async def test_the_workspace_lists_its_ontologies(
 
 
 # proves: US-025/C4 [part]
+# proves: FR-MOD-13
 async def test_new_ontology_starts_empty_with_its_name_and_description(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -233,6 +234,7 @@ async def test_the_v1_path_creates_an_ontology_in_the_first_workspace(
 
 
 # proves: US-025/C6 [part]
+# proves: FR-MOD-13
 async def test_a_concept_taught_at_the_top_is_born_with_no_parent(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:

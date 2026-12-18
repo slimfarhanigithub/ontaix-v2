@@ -228,6 +228,7 @@ async def test_a_foreign_or_unknown_parse_id_is_ignored_silently(
     )[0]["n"] == 0
 
 
+# proves: FR-CAP-12
 async def test_approve_reject_and_a_re_teach_become_lessons_and_a_correction(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -305,6 +306,7 @@ async def test_bulk_approvals_are_kept_as_bulk(
     assert [d["label"] for d in lesson["final_structure"]["drafts"]] == ["Plant", "Machine"]
 
 
+# proves: FR-CAP-12
 async def test_a_speech_correction_learns_an_alias_and_the_model_receives_the_learning(
     client: httpx.AsyncClient, tenant: TenantFixture, fake_llm: FakeLlmClient
 ) -> None:
@@ -393,6 +395,7 @@ async def test_an_approved_rename_of_a_concept_born_from_speech_learns_an_alias(
     assert str(alias["concept_id"]) == custommer["conceptId"]
 
 
+# proves: FR-CAP-12
 async def test_lessons_never_cross_a_company_or_a_tenant(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
