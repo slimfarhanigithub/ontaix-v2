@@ -34,6 +34,7 @@ from app.models.storage.base import NodeKind, ProposalOrigin
 from app.models.storage.ontology_import import OntologyImport
 from app.repositories import ontology_import_repository, tenant_settings_repository
 from app.services import child_process_service, proposal_service
+from app.services.capture_domain_service import fallback_domain_key
 from app.services.ontology_view_service import OntologyView, load_view
 from app.services.rate_limit_service import Budget, charge, charge_proposals
 from app.utilities.action_text import normalise_action
@@ -225,6 +226,7 @@ def _target(
         parent_domain_key=view.domain_key(parent) if parent.kind is not NodeKind.ROOT else None,
         domain_keys=keys,
         domain_key=domain_key,
+        fallback_domain_key=fallback_domain_key(view, company_id),
         languages=languages,
         individuals=individuals,
         max_nodes=get_settings().ontology_import_max_nodes,

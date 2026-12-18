@@ -115,6 +115,7 @@ def test_the_four_owl_formats_map_back_to_the_same_drafts() -> None:
         parent_domain_key=None,
         domain_keys=frozenset({"production", "sales"}),
         domain_key=None,
+        fallback_domain_key="production",
         languages=("en",),
         individuals="skip",
         max_nodes=100,
@@ -164,6 +165,7 @@ def test_an_unknown_domain_takes_the_parents_and_is_reported() -> None:
         parent_domain_key=None,
         domain_keys=frozenset({"sales"}),
         domain_key=None,
+        fallback_domain_key="sales",
         languages=("en",),
         individuals="skip",
         max_nodes=100,
@@ -171,7 +173,7 @@ def test_an_unknown_domain_takes_the_parents_and_is_reported() -> None:
     tree = map_ontology(read_ontology(write_export(snap, "turtle"), "turtle"), target, [], set())
 
     assert {s["reason"] for s in tree.skipped} >= {"unknown_domain"}
-    assert {d["domainKey"] for d in tree.drafts if "domainKey" in d} == {"production"}
+    assert {d["domainKey"] for d in tree.drafts if "domainKey" in d} == {"sales"}
 
 
 def test_the_word_document_has_the_sections_and_no_ids() -> None:
