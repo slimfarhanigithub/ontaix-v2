@@ -59,6 +59,7 @@ describe('import routing and #imAs', () => {
   });
 
   // proves: US-010/C4
+  // proves: FR-CAP-04
   it('sends a detected ontology to ontology import in the detected format', async () => {
     detected({ kind: 'ontology', format: 'turtle', mediaType: 'text/plain' });
     const mapping = vi.spyOn(api, 'importOntology').mockResolvedValue(mapped);

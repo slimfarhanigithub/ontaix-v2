@@ -96,6 +96,7 @@ async def test_at_most_four_hashes_run_at_once(monkeypatch: pytest.MonkeyPatch) 
     assert peak <= password_hash_service.MAX_CONCURRENT_HASHES
 
 
+# proves: FR-ACC-01 [part]
 @pytest.mark.parametrize(
     ("length", "refusal"),
     [(11, password_policy_service.TOO_SHORT), (129, password_policy_service.TOO_LONG)],

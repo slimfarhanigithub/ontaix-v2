@@ -67,7 +67,7 @@ function crowd(seed: number, count: number, spread: number): Node[] {
 }
 
 describe('Fit', () => {
-  // proves: UI contract 10.1, B-10-several-ontologies
+  // proves: US-025/C1 [part]
   it('frames every ontology shown, side by side, in the canvas of the Model at 1440 px', () => {
     const s = createScene();
     const west = addNode(s, { x: -1500, y: 0 });

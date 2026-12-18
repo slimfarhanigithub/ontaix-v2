@@ -91,7 +91,7 @@ async def propose_concept(
     return response.json()
 
 
-# proves: US-022/C1 FR-MOD-06
+# proves: US-022/C1
 async def test_a_proposal_written_in_a_form_is_drafted_by_the_person_with_no_evidence(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -104,7 +104,7 @@ async def test_a_proposal_written_in_a_form_is_drafted_by_the_person_with_no_evi
     assert (body["draftedBy"], body["evidence"]) == ("person", None)
 
 
-# proves: US-022/C1 D-111
+# proves: US-022/C1
 async def test_a_grammar_draft_is_recorded_without_its_sentence_and_proposed_as_the_persons(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -134,7 +134,8 @@ async def test_a_grammar_draft_is_recorded_without_its_sentence_and_proposed_as_
     assert {str(r["proposal_id"]) for r in used} == {p["id"] for p in proposals}
 
 
-# proves: US-022/C1 D-111 NFR-PRV-05
+# proves: US-022/C1
+# proves: US-022/C6 NFR-PRV-05 [part]
 async def test_a_model_draft_stays_a_model_draft_when_edited_before_it_is_sent(
     client: httpx.AsyncClient, tenant: TenantFixture, fake_llm: FakeLlmClient
 ) -> None:
@@ -154,7 +155,8 @@ async def test_a_model_draft_stays_a_model_draft_when_edited_before_it_is_sent(
     assert {p["evidence"]["sentence"] for p in created.json()} == {FIRST}
 
 
-# proves: D-111 NFR-SEC-04
+# proves: NFR-SEC-04
+# proves: US-022/C6 [part]
 async def test_a_forged_ref_is_refused_and_creates_nothing(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -169,7 +171,8 @@ async def test_a_forged_ref_is_refused_and_creates_nothing(
     assert await proposal_count(tenant) == before
 
 
-# proves: D-111 NFR-SEC-04
+# proves: NFR-SEC-04
+# proves: US-022/C6 [part]
 async def test_a_changed_sentence_is_refused(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -182,7 +185,7 @@ async def test_a_changed_sentence_is_refused(
     assert refused.status_code == 422 and refused.json()["code"] == "draft_sentence_mismatch"
 
 
-# proves: D-111
+# proves: US-022/C6 [part]
 async def test_an_expired_ref_is_refused_and_not_taken_as_a_model_draft(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -201,7 +204,8 @@ async def test_an_expired_ref_is_refused_and_not_taken_as_a_model_draft(
     assert await proposal_count(tenant) == before
 
 
-# proves: D-111 NFR-SEC-04
+# proves: NFR-SEC-04
+# proves: US-022/C6 [part]
 async def test_the_ref_of_another_person_is_refused(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -212,7 +216,8 @@ async def test_the_ref_of_another_person_is_refused(
     assert refused.status_code == 422 and refused.json()["code"] == "draft_ref_invalid"
 
 
-# proves: D-111 NFR-SEC-04
+# proves: NFR-SEC-04
+# proves: US-022/C6 [part]
 async def test_the_ref_of_another_ontology_is_refused(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -229,7 +234,7 @@ async def test_the_ref_of_another_ontology_is_refused(
     assert refused.status_code == 422 and refused.json()["code"] == "draft_ref_invalid"
 
 
-# proves: D-111
+# proves: US-022/C6 [part]
 async def test_a_ref_makes_one_proposal_only(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -244,7 +249,7 @@ async def test_a_ref_makes_one_proposal_only(
     assert again.status_code == 409 and again.json()["code"] == "draft_ref_used"
 
 
-# proves: D-111
+# proves: US-022/C6 [part]
 async def test_a_draft_sent_without_its_source_is_the_callers_own(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -257,7 +262,7 @@ async def test_a_draft_sent_without_its_source_is_the_callers_own(
     assert {(p["draftedBy"], p["evidence"] is None) for p in created.json()} == {("person", True)}
 
 
-# proves: D-111
+# proves: US-022/C6 [part]
 async def test_drafts_are_recorded_while_learning_is_off(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -274,7 +279,7 @@ async def test_drafts_are_recorded_while_learning_is_off(
     )
 
 
-# proves: D-111 NFR-PRV-04
+# proves: NFR-PRV-04 [part]
 async def test_the_retention_purge_deletes_expired_records_only(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -297,7 +302,7 @@ async def test_the_retention_purge_deletes_expired_records_only(
     assert {r["id"] for r in left} == set(fresh_refs)
 
 
-# proves: US-022/C2 US-022/C3 D-113
+# proves: US-022/C2
 async def test_a_builder_who_is_not_an_owner_cannot_decide_and_is_told_who_can(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -326,7 +331,7 @@ async def test_a_builder_who_is_not_an_owner_cannot_decide_and_is_told_who_can(
     assert as_governor.json()["decision"]["reason"] is None
 
 
-# proves: US-022/C2 D-113
+# proves: US-022/C2
 async def test_only_a_governor_decides_a_new_domain(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -344,7 +349,7 @@ async def test_only_a_governor_decides_a_new_domain(
     }
 
 
-# proves: US-022/C2 D-113 ADR-0003
+# proves: US-022/C2
 async def test_can_decide_is_true_exactly_when_approve_is_accepted(
     client: httpx.AsyncClient, tenant: TenantFixture, session
 ) -> None:
@@ -383,7 +388,8 @@ async def test_can_decide_is_true_exactly_when_approve_is_accepted(
             assert (approved.status_code == 200) is can_decide, (caller.subject, kind)
 
 
-# proves: US-022/C2 D-113 FR-MOD-02
+# proves: US-022/C2
+# proves: FR-MOD-02 [part]
 async def test_the_first_approver_of_two_waits_for_another_and_bulk_runs_skip_it(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -424,7 +430,8 @@ async def test_the_first_approver_of_two_waits_for_another_and_bulk_runs_skip_it
     assert still.json()["state"] == "half_approved"
 
 
-# proves: US-020/C4 FR-MOD-06
+# proves: US-020/C4
+# proves: FR-MOD-06 [part]
 async def test_a_property_is_declared_with_a_name_and_a_type_only(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -470,7 +477,8 @@ async def test_the_database_refuses_a_declared_reference_property(
         await execute(insert, t=tenant.tenant_id, c=concept["conceptId"], name="link", type="ref")
 
 
-# proves: US-022/C1 FR-MOD-06 FR-MOD-02
+# proves: US-022/C1
+# proves: FR-MOD-06 FR-MOD-02 [part]
 async def test_the_evidence_of_a_concept_lists_its_proposals_with_the_callers_rights(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -514,7 +522,8 @@ async def owners_concept(client: httpx.AsyncClient, tenant: TenantFixture, label
     return response.json()
 
 
-# proves: US-022/C3 FR-MOD-04 D-088
+# proves: US-022/C3
+# proves: FR-MOD-04 [part]
 async def test_under_four_eyes_the_proposer_gives_no_approval_of_their_own_proposal(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -533,7 +542,8 @@ async def test_under_four_eyes_the_proposer_gives_no_approval_of_their_own_propo
     assert other.status_code == 200, other.text
 
 
-# proves: US-022/C3 FR-MOD-04 D-013
+# proves: US-022/C3
+# proves: FR-MOD-04 [part]
 async def test_without_four_eyes_the_proposer_approves_their_own_proposal(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -550,7 +560,8 @@ async def test_without_four_eyes_the_proposer_approves_their_own_proposal(
     assert own.status_code == 200, own.text
 
 
-# proves: US-022/C3 FR-MOD-04
+# proves: US-022/C3
+# proves: FR-MOD-04 [part]
 async def test_under_four_eyes_a_change_needs_two_approvers_other_than_its_proposer(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -587,7 +598,8 @@ async def test_under_four_eyes_a_change_needs_two_approvers_other_than_its_propo
     assert second.json()["proposal"]["state"] == "approved"
 
 
-# proves: US-022/C2 D-113 FR-MOD-04
+# proves: US-022/C2
+# proves: FR-MOD-04 [part]
 async def test_can_decide_matches_approve_for_the_proposer_under_four_eyes(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -603,7 +615,6 @@ async def test_can_decide_matches_approve_for_the_proposer_under_four_eyes(
         assert (approved.status_code == 200) is read.json()["decision"]["canDecide"]
 
 
-# proves: D-113 FR-DAT-21
 async def test_proposal_events_carry_the_drafter_but_no_decision_and_no_evidence(
     client: httpx.AsyncClient, tenant: TenantFixture, session
 ) -> None:

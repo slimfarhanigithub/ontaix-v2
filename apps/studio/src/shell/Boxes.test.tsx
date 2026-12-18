@@ -25,7 +25,7 @@ function twoCompanies(): void {
 }
 
 describe('the relationship box on a relationship', () => {
-  // proves: decision 85
+  // proves: US-001/C12 [part]
   it('offers Delete relationship, an action without article in the V2 word', async () => {
     twoCompanies();
     const s = store.s;

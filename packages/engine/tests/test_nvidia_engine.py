@@ -105,6 +105,7 @@ def _engine() -> NvidiaEngine:
 
 
 # proves: US-141/C3
+# proves: NFR-PRT-02 [part]
 def test_the_nvidia_adapter_implements_the_engine_interface() -> None:
     assert isinstance(_engine(), Engine)
 

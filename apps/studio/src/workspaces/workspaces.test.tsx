@@ -470,7 +470,7 @@ describe('the card of a concept', () => {
     act(() => resetCard());
   });
 
-  // proves: US-021/C1, US-021/C2
+  // proves: US-021/C1, US-021/C2 FR-MOD-07
   it('opens after 300 ms of pointing, read only, beside the concept, and never for the concept the inspector shows', async () => {
     await model();
     const s = store.s;
@@ -493,6 +493,25 @@ describe('the card of a concept', () => {
     act(() => store.openDrawer(pump));
     act(() => pointAt(pump, 100, 120));
     act(() => vi.advanceTimersByTime(CARD_DELAY_MS));
+    expect(screen.queryByTestId('concept-card')).toBeNull();
+  });
+
+  // proves: US-021/C1 FR-MOD-07
+  it('stays while the pointer goes from the concept onto the card, and goes when the pointer leaves both', async () => {
+    await model();
+    const s = store.s;
+    const company = s.companies[0];
+    const { addNode, domainOf } = await import('../canvas/state');
+    const valve = addNode(s, { label: 'Valve', kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined });
+    vi.useFakeTimers();
+    act(() => pointAt(valve, 100, 120));
+    act(() => vi.advanceTimersByTime(CARD_DELAY_MS));
+    const card = screen.getByTestId('concept-card');
+    act(() => pointAt(null, 0, 0));
+    fireEvent.pointerEnter(card);
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.getByTestId('concept-card').textContent).toContain('Valve');
+    fireEvent.pointerLeave(card);
     expect(screen.queryByTestId('concept-card')).toBeNull();
   });
 });

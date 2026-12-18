@@ -63,7 +63,8 @@ def edit(concept_id: str, definition: str | None) -> dict:
     }
 
 
-# proves: US-020/C2 FR-MOD-06
+# proves: US-020/C2
+# proves: FR-MOD-06 [part]
 async def test_a_concept_proposed_with_a_definition_holds_it_once_approved(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -80,7 +81,8 @@ async def test_a_concept_proposed_with_a_definition_holds_it_once_approved(
     assert decided["artefacts"]["concepts"][0]["definition"] == MEANING
 
 
-# proves: US-020/C2 FR-MOD-06
+# proves: US-020/C2
+# proves: FR-MOD-06 [part]
 async def test_a_specialisation_proposed_with_a_definition_holds_it_once_approved(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -106,7 +108,8 @@ async def test_a_specialisation_proposed_with_a_definition_holds_it_once_approve
     assert spec["rule"] in (None, "")
 
 
-# proves: US-020/C4 US-022 FR-MOD-06 FR-MOD-02
+# proves: US-020/C4
+# proves: FR-MOD-06 FR-MOD-02 [part]
 async def test_a_definition_changes_and_clears_on_approval_only_with_an_audit_and_an_event(
     client: httpx.AsyncClient, tenant: TenantFixture, session
 ) -> None:
@@ -177,7 +180,7 @@ async def test_clearing_a_definition_that_is_already_absent_is_refused(
     assert cleared.status_code == 422 and cleared.json()["code"] == "validation_failed"
 
 
-# proves: US-022 FR-MOD-06
+# proves: US-022/C1 [part]
 async def test_a_definition_proposal_serves_what_it_changes_on_every_answer(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -208,7 +211,7 @@ async def test_a_definition_proposal_serves_what_it_changes_on_every_answer(
         assert answer["conceptId"] == concept_id
 
 
-# proves: US-022 FR-MOD-06
+# proves: US-022/C1 [part]
 async def test_a_definition_change_keeps_the_definition_its_proposer_saw(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -230,7 +233,7 @@ async def test_a_definition_change_keeps_the_definition_its_proposer_saw(
     assert replaced.json()["change"]["after"] == "A firm that moves our goods."
 
 
-# proves: US-022 FR-MOD-06
+# proves: US-022/C1 [part]
 async def test_other_proposals_serve_no_change(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -253,7 +256,7 @@ async def test_other_proposals_serve_no_change(
     assert renamed.json()["conceptId"] is None
 
 
-# proves: US-022 FR-MOD-06 S4
+# proves: US-022/C1 [part]
 async def test_approval_is_refused_when_the_definition_changed_since_the_proposal(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -274,7 +277,7 @@ async def test_approval_is_refused_when_the_definition_changed_since_the_proposa
     assert (await read_concept(client, tenant, concept_id))["definition"] == MEANING
 
 
-# proves: US-022 FR-MOD-06 S4
+# proves: US-022/C1 [part]
 async def test_approve_all_leaves_a_definition_change_whose_definition_changed(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -295,7 +298,6 @@ async def test_approve_all_leaves_a_definition_change_whose_definition_changed(
     assert (await read_concept(client, tenant, concept_id))["definition"] == applied
 
 
-# proves: US-022 L-058
 async def test_proposal_events_carry_the_change_without_decision_or_evidence(
     client: httpx.AsyncClient, tenant: TenantFixture, session
 ) -> None:

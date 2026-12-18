@@ -26,6 +26,7 @@ from tests.conftest import TEST_ORIGIN, AccountFixture, Browser, generated_passw
 INVALID = {"code": "invalid_credentials", "detail": "Email or password is incorrect."}
 
 
+# proves: FR-ACC-01 [part]
 async def test_sign_in_sets_a_hardened_session_cookie(
     browsers: Callable[[], Browser], super_admin: AccountFixture
 ) -> None:
@@ -93,6 +94,7 @@ async def test_unknown_and_known_emails_cost_one_verification_each(
     assert len(calls) == 2
 
 
+# proves: FR-ACC-01 [part]
 async def test_five_failures_lock_the_email_for_15_minutes(
     browsers: Callable[[], Browser], super_admin: AccountFixture
 ) -> None:
@@ -235,6 +237,7 @@ TIMEOUTS = {
 }
 
 
+# proves: FR-ACC-01 [part]
 @pytest.mark.parametrize("timeout", list(TIMEOUTS))
 async def test_idle_and_absolute_timeouts_end_the_session(
     browsers: Callable[[], Browser], super_admin: AccountFixture, timeout: str

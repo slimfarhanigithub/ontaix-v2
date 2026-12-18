@@ -27,7 +27,7 @@ from tests.llm_fakes import FakeLlmClient
 from tests.test_cross_company_scope import _foreign_concept
 from tests.test_proposals import add_company as add_company_via_api
 from tests.test_proposals import approved
-from tests.test_teach_extraction import add_company, configure, rows
+from tests.test_teach_extraction import add_company, configure, rows, teach
 from tests.test_teach_speech import speak, submit
 
 CONTRACT = json.loads(
@@ -391,6 +391,52 @@ async def test_an_attribute_on_a_concept_the_same_answer_introduces_cites_it_by_
         "SELECT id FROM ontaix.attribute WHERE tenant_id = :tenant", tenant=tenant.tenant_id
     )
     assert left == []
+
+
+# proves: FR-CAP-01
+@pytest.mark.asyncio(loop_scope="session")
+async def test_a_typed_sentence_drafts_a_concept_its_relationship_and_its_property(
+    client: httpx.AsyncClient, tenant: TenantFixture, fake_llm: FakeLlmClient
+) -> None:
+    company_id, _ = await add_company(tenant, "Insight")
+    await configure(tenant)
+    sentence = "Insight offers training and training is billed per session"
+    fake_llm.answer(
+        spoken(
+            sentence,
+            [
+                {
+                    "kind": "rel",
+                    "subject": {"candidate": "c0"},
+                    "action": "offers",
+                    "object": {"newLabel": "Training"},
+                    "confidence": 0.9,
+                    "span": "Insight offers training",
+                    "segment": 0,
+                    "source": {"start": 0, "end": 23},
+                },
+                attr(sentence, {"newLabel": "Training"}, "billing", "per session"),
+            ],
+        )
+    )
+
+    result = await teach(client, tenant, company_id, sentence)
+
+    concept, attribute = result["drafts"]
+    assert (concept["origin"], concept["type"], concept["label"], concept["action"]) == (
+        "text",
+        "concept",
+        "Training",
+        "offers",
+    )
+    assert (attribute["origin"], attribute["type"], attribute["conceptLabel"]) == (
+        "text",
+        "attr",
+        "Training",
+    )
+    assert (attribute["name"], attribute["value"]) == ("billing", "per session")
+    created = await submit(client, tenant, result["drafts"])
+    assert [(p["origin"], p["state"]) for p in created] == [("text", "pending")] * 2
 
 
 @pytest.mark.asyncio(loop_scope="session")

@@ -17,6 +17,7 @@ from app.models.storage.base import RoleName, ScopeKind
 from app.models.storage.outbox import Outbox
 from app.models.storage.tenant_domain_revision import TenantDomainRevision
 from app.repositories import tenant_domain_repository
+from app.utilities.domain_colors import CATEGORICAL_COLORS
 from tests.conftest import Persona, TenantFixture
 from tests.role_grants import persona_with_role
 from tests.test_proposals import add_company, approved, propose_concept
@@ -110,6 +111,7 @@ async def test_create_domain_is_proposed_at_tenant_scope(
     assert (await propose_domain(client, tenant.admin, "Retail")).status_code == 403
 
 
+# proves: FR-MOD-12
 async def test_create_domain_approval_adds_the_domain_for_every_company(
     client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession
 ) -> None:
@@ -213,6 +215,7 @@ async def test_create_domain_refuses_the_65th_domain(
     assert response.json()["code"] == "domain_limit"
 
 
+# proves: FR-MOD-12
 async def test_edit_domain_recolours_every_concept_of_the_domain_in_every_company(
     client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession
 ) -> None:
@@ -320,6 +323,24 @@ async def test_edit_domain_refusals(client: httpx.AsyncClient, tenant: TenantFix
     assert (
         await client.patch("/domains/sales", json={"name": "Deals"}, headers=tenant.owner.headers)
     ).status_code == 403
+
+
+# proves: FR-MOD-12
+async def test_a_domain_product_takes_only_one_of_the_nine_categorical_colours(
+    client: httpx.AsyncClient, tenant: TenantFixture
+) -> None:
+    outside = "#123456"
+    assert outside not in CATEGORICAL_COLORS
+
+    created = await propose_domain(client, tenant.builder, "Treasury", color=outside)
+    recoloured = await client.patch(
+        "/domains/sales", json={"color": outside}, headers=tenant.builder.headers
+    )
+    inside = await propose_domain(client, tenant.builder, "Care", color=CATEGORICAL_COLORS[3])
+
+    assert created.status_code == 422, created.text
+    assert recoloured.status_code == 422, recoloured.text
+    assert inside.status_code == 202, inside.text
 
 
 async def test_edit_domain_is_approved_by_an_owner_of_that_domain(

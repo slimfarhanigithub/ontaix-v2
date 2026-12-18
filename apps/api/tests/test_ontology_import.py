@@ -109,6 +109,7 @@ async def test_turtle_maps_classes_parents_restrictions_and_properties(
     }
 
 
+# proves: FR-CAP-04
 @pytest.mark.parametrize(
     ("name", "fmt", "labels"),
     [
@@ -149,6 +150,7 @@ async def test_every_format_is_detected_and_mapped(
     assert set(by_label(response.json())) == labels
 
 
+# proves: FR-CAP-04
 async def test_skos_broader_and_narrower_give_includes_births(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -179,6 +181,7 @@ async def test_hierarchy_rows_take_their_action_and_refuse_forbidden_ones(
     assert {"source": "row 6", "reason": "unknown_parent"} in result["skipped"]
 
 
+# proves: FR-CAP-04
 async def test_an_xlsx_hierarchy_reads_its_first_sheet(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:

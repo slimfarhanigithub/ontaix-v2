@@ -225,7 +225,7 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(container.querySelector('tbody')?.textContent).not.toMatch(/twoApprovers|voice /);
   });
 
-  // proves: L-065, decision 87
+  // proves: US-001/C9
   it('Audit log names a system actor System and an erased one Account with the first eight characters of its id, inventing no name', () => {
     hostileModel();
     directory.audit = [
@@ -240,6 +240,7 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
   });
 
   // proves: US-001/C9
+  // proves: FR-ADM-04
   it('Cost shows the month\'s calls, tokens and text recognition pages against their caps, the estimate, the period and the purposes', async () => {
     hostileModel();
     vi.spyOn(api, 'getCost').mockResolvedValue(cost);

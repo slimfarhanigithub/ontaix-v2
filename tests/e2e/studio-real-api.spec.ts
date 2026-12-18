@@ -141,7 +141,7 @@ test('Studio shows the ontologies from the real API, a taught concept and a draw
   await approver.close();
 });
 
-// proves: decision 82, US-020/C4 [part]
+// proves: US-020/C4 [part]
 test('a change of definition reaches Changes with the concept, Before and After, and changes it on approval', async ({ browser }) => {
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
   const home = await createOntology(org, 'Billing', 'invoices and payments', 'Finance');
@@ -164,7 +164,7 @@ test('a change of definition reaches Changes with the concept, Before and After,
   expect(after.nodes.find((n) => n.id === invoice?.id)?.definition).toBe(definition);
 });
 
-// proves: decision 89
+// proves: US-022/C1 [part]
 test('a definition change whose definition moved on stays open, says so, and cannot be approved', async ({ browser }) => {
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
   const home = await createOntology(org, 'Billing', 'invoices and payments', 'Finance');

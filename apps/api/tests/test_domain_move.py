@@ -41,6 +41,7 @@ async def products_of(client: httpx.AsyncClient, tenant: TenantFixture) -> dict[
     return {p["key"]: p for p in company.json()["domainProducts"]}
 
 
+# proves: FR-MOD-12
 async def test_move_proposal_and_approval(
     client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession
 ) -> None:

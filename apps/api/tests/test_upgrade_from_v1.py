@@ -139,6 +139,7 @@ def test_each_organization_has_one_workspace_with_its_name(upgraded: Upgraded) -
 
 
 # proves: US-025/C3 [part]
+# proves: FR-MOD-13
 def test_each_company_is_an_ontology_item_with_its_name_and_description(
     upgraded: Upgraded,
 ) -> None:
@@ -161,6 +162,7 @@ def test_each_company_is_an_ontology_item_with_its_name_and_description(
 
 
 # proves: US-025/C3 [part]
+# proves: FR-MOD-13
 def test_no_company_cell_remains(upgraded: Upgraded) -> None:
     """US-025: the company cell is gone, with the relationships that tied it to the model."""
     assert _rows(upgraded.url, "SELECT count(*) FROM concept WHERE kind = 'root'") == [(0,)]

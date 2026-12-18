@@ -156,6 +156,7 @@ async def test_the_stream_ends_with_the_plain_result_and_streams_its_drafts(
     assert [n["extractor"] for n in notes] == [n["extractor"] for n in expected["draftNotes"]]
 
 
+# proves: FR-CAP-02
 async def test_a_draft_is_sent_before_the_answer_ends(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
