@@ -33,6 +33,7 @@ from app.services.concept_removal_service import remove_concepts
 from app.services.ontology_view_service import OntologyView
 from app.services.rejection_service import OPEN_STATES, reject_one, touches_any
 from app.utilities.clock import get_clock
+from app.utilities.definition_change import definition_changed
 from app.utilities.problems import conflict
 from app.utilities.proposal_relations import touched_relation_ids
 from app.utilities.proposal_scope import proposal_company_ids
@@ -134,6 +135,8 @@ async def _apply_edit_definition(
     concept = view.concepts.get(uuid.UUID(proposal.payload["conceptId"]))
     if concept is None:
         raise conflict("proposal_not_ready", "the concept no longer exists")
+    if definition_changed(proposal, concept):
+        raise conflict("definition_changed", "the definition changed since this proposal was made")
     definition = proposal.payload.get("definition")
     await concept_repository.set_definition(
         session, concept, str(definition) if definition is not None else None

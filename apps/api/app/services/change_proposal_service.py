@@ -35,6 +35,7 @@ from app.services.proposal_store_service import (
     store,
 )
 from app.utilities.action_text import normalise_action
+from app.utilities.definition_change import BEFORE_KEY
 from app.utilities.layout import CONFLICT_COLOR, NEUTRAL_COLOR
 from app.utilities.permissions import Scope
 from app.utilities.problems import ProblemError, conflict, not_found, validation_failed
@@ -159,7 +160,8 @@ async def _propose_edit_definition(
     enforce: bool,
     provenance: Provenance = TYPED_TEXT,
 ) -> Proposal:
-    """A new definition of a concept, or none (`definition` null), proposed like a rename."""
+    """A new definition of a concept, or none (`definition` null), proposed like a rename; the
+    current definition is stored as `before`, what the approval is checked against."""
     concept = _payload_concept(view, draft.payload.concept_id)
     definition = draft.payload.definition
     if definition == concept.definition:
@@ -195,7 +197,11 @@ async def _propose_edit_definition(
         html=html,
         why=None,
         caption=draft.caption or caption,
-        payload={"conceptId": str(concept.id), "definition": definition},
+        payload={
+            "conceptId": str(concept.id),
+            "definition": definition,
+            BEFORE_KEY: concept.definition,
+        },
         touched_company_ids=[concept.company_id],
         concept_id=None,
         relation_id=None,
