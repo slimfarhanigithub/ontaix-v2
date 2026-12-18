@@ -41,7 +41,7 @@ The values and the profile of a restricted property never reach a language model
 
 ### Language Models
 
-Each language-model purpose declares the data categories it may send, and the model adapter enforces it (ADR 0034). A language model receives client content only in a deployment that processes data in the EU data zone and does not train on it (NFR-PRV-02, D-019). Prompts and raw answers are not stored; their hashes, token counts and purpose are (carried).
+Each language-model purpose declares the data categories it may send, and the model adapter enforces it (ADR 0034). A language model receives client content only in a deployment that processes data in the EU data zone and does not train on it (NFR-PRV-02, D-019). Prompts and raw answers are not stored; their hashes, token counts and purpose are (carried). A validated, structured result of a model may be stored, for a stated purpose and a stated retention in the data map: the drafts of an expansion, an extraction or an ontology import until a person turns them into proposals, a proposal and its evidence, and the intents and drafts of a parse (`teach_parse.model_output`, `learning_example.model_output`) while the organization's learning switch is on (ADR 0014). Validated means checked against the schema of its purpose and stripped of everything else; the text the model returned is never kept.
 
 ### Recordings and Retention
 
