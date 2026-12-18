@@ -15,5 +15,5 @@ export const monitor = {
   'monitor.purpose.expand': 'Concept expansion',
   'monitor.purpose.documents': 'Document reading',
   'monitor.purpose.ocr': 'Text recognition',
-  'monitor.cost.none': 'No language model call this month.',
+  'monitor.cost.none': 'No language model call this month',
 };
