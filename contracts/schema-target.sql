@@ -1851,11 +1851,17 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
   role_assignment, organization_policy, organization_retention,
   identity_provider, identity_provider_email_domain,
   two_step_enrolment, two_step_recovery_code, password_reset, invitation, invitation_group,
-  idempotency_key, recent_entry, first_steps_state, audit_chain_head
+  idempotency_key, recent_entry, first_steps_state, audit_chain_head,
+  parse_draft, concept_other_name
   TO ontaix_app, ontaix_platform;
 REVOKE ALL ON password_reset FROM ontaix_app;
 REVOKE DELETE ON audit_chain_head FROM ontaix_app, ontaix_platform;
 REVOKE UPDATE, DELETE ON item_definition FROM ontaix_app;
+-- The reason of a support session: the organization reads it in its own log, the platform writes
+-- it and erases its text (UPDATE clears reason and sets erased_at); nobody deletes the row, which
+-- the audit entries name.
+GRANT SELECT ON support_session_reason TO ontaix_app;
+GRANT SELECT, INSERT, UPDATE ON support_session_reason TO ontaix_platform;
 
 -- Every table with tenant_id has row-level security (carried check).
 DO $$
