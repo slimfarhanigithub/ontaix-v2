@@ -10,7 +10,11 @@ import { call, closeContexts, createOntology, createOrganization, superAdminPage
 
 test.afterEach(({ browser }) => closeContexts(browser));
 
-const FIRST = ['Billing', 'Second line'];
+/** Each ontology with the name of its first domain product. */
+const FIRST = [
+  { name: 'Billing', domainProduct: 'Invoicing' },
+  { name: 'Second line', domainProduct: 'Field service' },
+];
 const OTHER = 'Elsewhere';
 
 async function ontologyNames(page: Page): Promise<string[]> {
@@ -24,8 +28,8 @@ test('a member signs in and sees only their own organization', async ({ browser 
   const first = await createOrganization(browser, admin, ['administrator']);
   const other = await createOrganization(browser, admin, ['administrator'], 'single');
 
-  for (const name of FIRST) await createOntology(first, name, 'an ontology of the first organization');
-  await createOntology(other, OTHER, 'the other organization');
+  for (const o of FIRST) await createOntology(first, o.name, 'an ontology of the first organization', o.domainProduct);
+  await createOntology(other, OTHER, 'the other organization', 'Operations');
 
   const otherPage = other.pages.administrator;
   const ontologies = await call<{ items: { item: { name: string } }[] }>(
@@ -40,7 +44,7 @@ test('a member signs in and sees only their own organization', async ({ browser 
   await firstPage.reload();
   await firstPage.waitForFunction(() => document.documentElement.dataset.ontaixReady === 'ready');
   const names = await ontologyNames(firstPage);
-  expect(names).toEqual([...FIRST].sort());
+  expect(names).toEqual(FIRST.map((o) => o.name).sort());
   expect(names).not.toContain(OTHER);
   await expect(firstPage.locator('#companySel option')).not.toContainText([OTHER]);
   await expect(firstPage.locator('#companySel option', { hasText: 'Billing' })).toHaveCount(1);

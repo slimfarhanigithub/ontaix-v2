@@ -53,10 +53,10 @@ async function openStudio(page: Page): Promise<void> {
 // proves: US-025/C7 [part]
 test('Studio shows the ontologies from the real API, a taught concept and a drawn relation are approved', async ({ browser }) => {
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
-  const home = await createOntology(org, 'Billing', 'invoices and payments');
-  const second = await createOntology(org, 'Second line', 'a second line of business');
-  await approvedConcepts(org, home, [{ label: 'Invoice', domainKey: 'finance' }]);
-  await approvedConcepts(org, second, [{ label: 'Valve', domainKey: 'production' }]);
+  const home = await createOntology(org, 'Billing', 'invoices and payments', 'Finance');
+  const second = await createOntology(org, 'Second line', 'a second line of business', 'Production');
+  await approvedConcepts(org, home, [{ label: 'Invoice', domainKey: home.domainKey }]);
+  await approvedConcepts(org, second, [{ label: 'Valve', domainKey: second.domainKey }]);
   const scene = await call<{ companies: ApiCompany[] }>(org.pages.governor, 'GET', '/scene');
   const companies = scene.companies;
   const expected = Object.fromEntries(companies.map((c) => [c.name, c.counts.concepts]));

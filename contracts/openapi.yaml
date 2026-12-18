@@ -314,7 +314,7 @@ paths:
     post:
       tags: [Companies]
       summary: Add a company
-      description: 'Immediate and audited (kind `company`). Creates an empty ontology in the organization''s first workspace, with the domain products of the tenant''s domains and no concept: no cell is stored for the company (D-104), and the starter vocabulary of v1 is not carried (D-105), so `start` is `one_cell` only and `proposals` is always empty. `root` is the root handle of the new company (see `Company.rootId`). Refused with `409 company_creation_disabled` while the `companyCreation` setting is off, and with `409 company_limit` when the organization''s `companyMode` is `single` and it already has a company. Deprecated: replaced by `POST /v2/workspaces/{workspaceId}/ontologies`. Served until 2027-08-31, at least six months after its replacement (NFR-PRT-03); every answer carries `Deprecation` and `Sunset`.'
+      description: 'Immediate and audited (kind `company`). Creates an empty ontology in the organization''s first workspace, with the domain products of the tenant''s domains and no concept: no cell is stored for the company (D-104), and the starter vocabulary of v1 is not carried (D-105), so `start` is `one_cell` only and `proposals` is always empty. `root` is the root handle of the new company (see `Company.rootId`). Refused with `409 company_creation_disabled` while the `companyCreation` setting is off, with `409 company_limit` when the organization''s `companyMode` is `single` and it already has a company, and with `409 no_domain` while the organization holds no domain (a new organization holds none until its first ontology is created through `POST /v2/workspaces/{workspaceId}/ontologies`). Deprecated: replaced by `POST /v2/workspaces/{workspaceId}/ontologies`. Served until 2027-08-31, at least six months after its replacement (NFR-PRT-03); every answer carries `Deprecation` and `Sunset`.'
       operationId: createCompany
       x-ontaix-permission: company.create
       requestBody:
@@ -424,7 +424,7 @@ paths:
     get:
       tags: [Companies]
       summary: List the tenant's domains
-      description: Every domain of the tenant (ADR 0015) - the nine templates, possibly renamed, and custom domains - with effective colour, owner, revision and position. Tenant-wide; readable by any role.
+      description: Every domain of the tenant (ADR 0015) with effective colour, owner, revision and position. A new organization holds none; a domain is made with the first domain product of an ontology (`POST /v2/workspaces/{workspaceId}/ontologies`) or by an approved `create_domain` proposal. Tenant-wide; readable by any role.
       operationId: listDomains
       x-ontaix-permission: model.read
       responses:
@@ -5168,7 +5168,7 @@ paths:
     post:
       tags: [Ontologies]
       summary: Create an ontology
-      description: 'Creates the first domain product and its owners group with the creator in it. A start from datasets requests the connections to them and starts discovery with the purpose `model`. Wave 0 (US-025) builds the empty start: immediate and audited like the v1 company it replaces, with no concept and one domain product, the first domain product named in the request, which is also a new domain of the organization (a new organization holds no domain until then); while workspaces have no roles, it needs Administrator of the organization, and it keeps the refusals of `POST /v1/companies` (`409 company_creation_disabled`, `409 company_limit`). The owners of the first domain product (`ownerUserIds` and its owners group), the folder and the start from datasets arrive in wave 1.'
+      description: 'Creates the first domain product and its owners group with the creator in it. A start from datasets requests the connections to them and starts discovery with the purpose `model`. Wave 0 (US-025) builds the empty start: immediate and audited like the v1 company it replaces, with no concept and one domain product, the first domain product named in the request, which is also a new domain of the organization (a new organization holds no domain until then); a name another domain holds, case-insensitive, is `409 duplicate_label`; while workspaces have no roles, it needs Administrator of the organization, and it keeps the refusals of `POST /v1/companies` (`409 company_creation_disabled`, `409 company_limit`). The owners of the first domain product (`ownerUserIds` and its owners group), the folder and the start from datasets arrive in wave 1.'
       operationId: createOntology
       x-ontaix-permission: item.create
       x-wave: W0
@@ -16570,6 +16570,7 @@ components:
             - duplicate_organization
             - organization_disabled
             - company_limit
+            - no_domain
             - idempotency_key_reused
             - workspace_archived
             - workspace_in_use
@@ -20276,10 +20277,13 @@ components:
           type: object
           additionalProperties: false
           required: [name]
-          description: The first domain product. From wave 1 its owners group is created with the creator in it (FR-WSP-15) and `ownerUserIds` adds others.
+          description: The first domain product, which is also a new domain of the organization. From wave 1 its owners group is created with the creator in it (FR-WSP-15) and `ownerUserIds` adds others.
           properties:
             name:
-              $ref: '#/components/schemas/Name'
+              type: string
+              minLength: 1
+              maxLength: 60
+              description: The name of the domain product and of its domain, within the limit of a domain name. A name another domain of the organization holds, case-insensitive, is `409 duplicate_label`.
             ownerUserIds:
               x-wave: W1
               type: array

@@ -39,6 +39,8 @@ export interface Organization {
 export interface Ontology {
   id: string;
   name: string;
+  /** The key of the domain of the ontology's first domain product, as the API lists it. */
+  domainKey: string;
 }
 
 export function generated(): string {
@@ -140,15 +142,45 @@ export async function createOrganization(
   return { id: org.id, name, workspaceId: workspaces.items[0].id, pages };
 }
 
-/** A new ontology of the organization's first workspace, created by its Administrator. */
-export async function createOntology(org: Organization, name: string, description: string): Promise<Ontology> {
+/**
+ * A new ontology of the organization's first workspace, created by its Administrator with its
+ * first domain product, which is a new domain of the organization.
+ */
+export async function createOntology(
+  org: Organization,
+  name: string,
+  description: string,
+  firstDomainProduct: string,
+): Promise<Ontology> {
   const created = await call<{ ontology: { item: { id: string; name: string } } }>(
     org.pages.administrator,
     'POST',
     `/v2/workspaces/${org.workspaceId}/ontologies`,
-    { name, description, start: { kind: 'empty' } },
+    { name, description, firstDomainProduct: { name: firstDomainProduct }, start: { kind: 'empty' } },
   );
-  return { id: created.ontology.item.id, name: created.ontology.item.name };
+  return {
+    id: created.ontology.item.id,
+    name: created.ontology.item.name,
+    domainKey: await domainKey(org.pages.administrator, firstDomainProduct),
+  };
+}
+
+/**
+ * A new domain of the organization: the Builder proposes it (`create_domain`) and the Governor
+ * approves it. Returns the key the API gave it.
+ */
+export async function createDomain(org: Organization, name: string, color: string): Promise<string> {
+  const proposal = await call<{ id: string }>(org.pages.builder, 'POST', '/domains', { name, color });
+  await call(org.pages.governor, 'POST', `/proposals/${proposal.id}/approve`);
+  return domainKey(org.pages.builder, name);
+}
+
+/** The key of the organization's domain with this name, as the API lists it. */
+async function domainKey(page: Page, name: string): Promise<string> {
+  const domains = await call<{ key: string; name: string }[]>(page, 'GET', '/domains');
+  const found = domains.find((d) => d.name === name);
+  if (!found) throw new Error(`no domain ${name} among ${domains.map((d) => d.name).join(', ')}`);
+  return found.key;
 }
 
 /** Top-level concepts proposed by the Builder and approved by the Governor. */

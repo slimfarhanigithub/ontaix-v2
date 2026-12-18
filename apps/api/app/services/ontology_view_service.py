@@ -290,14 +290,10 @@ class OntologyView:
         return product.template_key if product else None
 
     def proposal_domain_key(self, proposal: Proposal) -> str | None:
-        """The template key of the proposal's domain product, for audit entries and their
-        events: None when the proposal has no domain product and when its domain is a custom
-        one, since those columns name a template only."""
+        """The domain key of the proposal's domain product, for audit entries and their events:
+        None when the proposal has no domain product."""
         key = self._product_key(proposal)
-        if key is None:
-            return None
-        domain = self.domains.get(key)
-        return key if domain is not None and domain.template_key is not None else None
+        return key if key is not None and key in self.domains else None
 
     def proposal_scopes(self, proposal: Proposal) -> list[Scope]:
         """Every scope an approver needs rights in: the proposal's domain product, else its

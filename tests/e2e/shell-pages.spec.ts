@@ -7,7 +7,7 @@
  * a page that joins the frame fails this suite until it is listed here.
  */
 import { expect, test, type Browser, type Page } from '../../apps/studio/test-support/playwright';
-import { approvedConcepts, createOntology, createOrganization, superAdminPage, type Organization, type Role } from './organization';
+import { approvedConcepts, createDomain, createOntology, createOrganization, superAdminPage, type Organization, type Role } from './organization';
 
 /** Each page of the frame, opened by a member whose roles open it. */
 const PAGES: { path: string; role: Role }[] = [
@@ -23,18 +23,22 @@ const PAGES: { path: string; role: Role }[] = [
 ];
 
 const ONTOLOGY = 'Purchasing';
+/** The ontology's first domain product, and a second domain the run creates for it. */
+const FIRST_DOMAIN = 'Supply';
+const SECOND_DOMAIN = 'Logistics';
 const CONCEPTS = [
-  { label: 'Supplier', domainKey: 'supply' },
-  { label: 'Purchase order', domainKey: 'supply' },
-  { label: 'Shipment', domainKey: 'logistics' },
+  { label: 'Supplier', domain: FIRST_DOMAIN },
+  { label: 'Purchase order', domain: FIRST_DOMAIN },
+  { label: 'Shipment', domain: SECOND_DOMAIN },
 ];
 
 let org: Organization;
 
 test.beforeAll(async ({ browser }) => {
   org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
-  const ontology = await createOntology(org, ONTOLOGY, 'The purchasing of the organization');
-  await approvedConcepts(org, ontology, CONCEPTS);
+  const ontology = await createOntology(org, ONTOLOGY, 'The purchasing of the organization', FIRST_DOMAIN);
+  const keys = { [FIRST_DOMAIN]: ontology.domainKey, [SECOND_DOMAIN]: await createDomain(org, SECOND_DOMAIN, '#5b7f95') };
+  await approvedConcepts(org, ontology, CONCEPTS.map((c) => ({ label: c.label, domainKey: keys[c.domain] })));
 });
 
 test.afterAll(async ({ browser }: { browser: Browser }) => {

@@ -52,7 +52,6 @@ CREATION_TABLES = {
 # The tables of the domains of an organization, which
 # `test_a_new_organization_holds_no_domain` asserts empty.
 DOMAIN_TABLES = {"tenant_domain", "tenant_domain_revision"}
-NO_DOMAIN_YET = "an ontology needs one domain product until its creation names the first one"
 
 
 @pytest.fixture
@@ -147,7 +146,6 @@ async def test_an_organization_the_operator_creates_holds_no_sample_and_no_figur
 
 
 # proves: US-001/C7
-@pytest.mark.xfail(strict=True, reason=NO_DOMAIN_YET)
 @pytest.mark.asyncio(loop_scope="session")
 async def test_a_new_organization_holds_no_domain(
     browsers: Callable[[], Browser], super_admin: AccountFixture

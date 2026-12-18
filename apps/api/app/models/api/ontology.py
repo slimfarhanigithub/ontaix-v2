@@ -37,11 +37,19 @@ class OntologyStart(ApiModel):
     kind: Literal["empty"]
 
 
+class FirstDomainProduct(ApiModel):
+    """The domain product an ontology is created with, which is also a new domain of the
+    organization. Its owners are not taken yet."""
+
+    name: str = Field(min_length=1, max_length=60)
+
+
 class OntologyCreate(ApiModel):
     """`POST /v2/workspaces/{workspace_id}/ontologies`."""
 
     name: str = Field(min_length=1, max_length=120)
     description: str = Field(default="", max_length=4000)
+    first_domain_product: FirstDomainProduct
     start: OntologyStart
 
 

@@ -38,6 +38,27 @@ async def create_organization(
     return response.json()
 
 
+async def create_first_ontology(
+    browser: Browser, name: str, domain_name: str = "Operations"
+) -> dict[str, Any]:
+    """New ontology in the organization's first workspace, as an Administrator of it: the
+    ontology with its first domain product, which is the organization's first domain."""
+    workspaces = await browser.call("GET", "https://test/api/v2/workspaces")
+    assert workspaces.status_code == 200, workspaces.text
+    response = await browser.call(
+        "POST",
+        f"https://test/api/v2/workspaces/{workspaces.json()['items'][0]['id']}/ontologies",
+        json={
+            "name": name,
+            "start": {"kind": "empty"},
+            "firstDomainProduct": {"name": domain_name},
+        },
+        headers={"Idempotency-Key": uuid.uuid4().hex},
+    )
+    assert response.status_code == 201, response.text
+    return response.json()["ontology"]
+
+
 async def group_ids(admin: Browser, organization_id: str, *names: str) -> list[str]:
     response = await admin.call("GET", f"/admin/organizations/{organization_id}/groups")
     assert response.status_code == 200, response.text

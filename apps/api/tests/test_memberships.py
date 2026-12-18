@@ -14,6 +14,7 @@ from typing import Any
 from tests.auth_helpers import (
     Member,
     change_password,
+    create_first_ontology,
     create_member,
     create_organization,
     group_ids,
@@ -195,10 +196,7 @@ async def test_switching_moves_the_session_to_the_other_organization(
         browsers(),
         await create_member(admin, a["id"], await group_ids(admin, a["id"], "Administrators")),
     )
-    company = await admin_a.call(
-        "POST", "/companies", json={"name": "Only In A", "sub": "one line", "start": "one_cell"}
-    )
-    assert company.status_code == 201, company.text
+    await create_first_ontology(admin_a, "Only In A")
     browser, _ = await ready_member(browsers(), member)
     assert (await choose(browser, a["id"])).status_code == 200
     scene = (await browser.call("GET", "/scene")).json()
@@ -441,10 +439,7 @@ async def test_the_two_organizations_of_one_person_never_see_each_other(
                 admin, org["id"], await group_ids(admin, org["id"], "Administrators")
             ),
         )
-        made = await owner.call(
-            "POST", "/companies", json={"name": name, "sub": "one line", "start": "one_cell"}
-        )
-        assert made.status_code == 201, made.text
+        await create_first_ontology(owner, name)
     browser, _ = await ready_member(browsers(), member)
 
     for org, seen, hidden in ((a, "Alpha Co", "Beta Co"), (b, "Beta Co", "Alpha Co")):
