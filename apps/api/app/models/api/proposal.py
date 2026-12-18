@@ -18,6 +18,7 @@ from app.models.api.definition_change import DefinitionChange
 from app.models.api.deletion_impact import ensure_unique_ids
 from app.models.api.domain_product import DomainProduct
 from app.models.api.origin import Origin, OriginDetail
+from app.models.api.property_change import PropertyChange
 from app.models.api.proposal_decision import ProposalDecision
 from app.models.api.proposal_evidence import DraftedBy, ProposalEvidence
 from app.models.api.relation import Relation
@@ -71,7 +72,7 @@ class Proposal(ApiModel):
     # Built for the one who reads the answer; absent from events, which every reader receives.
     decision: ProposalDecision | None = Field(default=None, exclude_if=lambda v: v is None)
     # What a change proposal changes, typed by kind; null for the kinds with no typed shape.
-    change: DefinitionChange | None = None
+    change: DefinitionChange | PropertyChange | None = None
     approvals: list[Approval] = Field(default_factory=list)
     bulk: bool = False
     revision: int = Field(default=0, ge=0)
