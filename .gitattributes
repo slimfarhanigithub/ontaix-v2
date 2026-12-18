@@ -16,4 +16,7 @@
 Dockerfile text eol=lf
 
 # The knowledge material is compared byte for byte with what the generator renders.
-tests/reference-data/knowledge/** text eol=lf
+tests/reference-data/knowledge/**/*.txt text eol=lf
+tests/reference-data/knowledge/**/*.vtt text eol=lf
+tests/reference-data/knowledge/**/*.md text eol=lf
+tests/reference-data/knowledge/**/*.json text eol=lf
