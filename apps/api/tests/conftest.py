@@ -19,6 +19,7 @@ import tempfile
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta, tzinfo
 from pathlib import Path
 
 import httpx
@@ -48,6 +49,7 @@ from app.repositories import (
 )
 from app.services import ontology_service, super_admin_service
 from app.services.ontology_view_service import OntologyView, load_view
+from app.utilities import clock as clock_module
 from tests.llm_fakes import FakeLlmClient
 
 DEV_ISSUER = "dev"
@@ -101,6 +103,44 @@ def no_language_model(request: pytest.FixtureRequest) -> Iterator[None]:
     finally:
         reset_llm_client()
         reset_ocr_client()
+
+
+class WallClock:
+    """The time `datetime.now` gives the API's clock while unfrozen; a test sets it."""
+
+    def __init__(self, at: datetime) -> None:
+        self.at = at
+
+
+@pytest.fixture
+def wall_clock(monkeypatch: pytest.MonkeyPatch) -> WallClock:
+    """Replaces the wall clock the API's clock reads, starting one second before the current hour
+    began, so a test can move it across the hour on purpose. The frozen instant of
+    `get_clock().freeze` still wins over it."""
+    now = datetime.now(UTC)
+    wall = WallClock(now.replace(minute=0, second=0, microsecond=0) - timedelta(seconds=1))
+
+    class _Wall(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> datetime:  # type: ignore[override]
+            return wall.at if tz is None else wall.at.astimezone(tz)
+
+    monkeypatch.setattr(clock_module, "datetime", _Wall)
+    return wall
+
+
+@pytest.fixture
+def budget_hour() -> Iterator[datetime]:
+    """Freezes the API's clock half-way through the current hour, so that every charge of a test
+    falls in one budget window whatever the wall clock does meanwhile. A budget is a clock hour:
+    a test that charges twice and reads the wall clock fails when the hour turns between them."""
+    at = datetime.now(UTC).replace(minute=30, second=0, microsecond=0)
+    clock = clock_module.get_clock()
+    clock.freeze(at)
+    try:
+        yield at
+    finally:
+        clock.freeze(None)
 
 
 @pytest.fixture
