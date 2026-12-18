@@ -368,3 +368,40 @@ async def test_creating_an_ontology_takes_an_idempotency_key_and_replays_its_ans
     assert keyless.status_code == 422
     names = [o["item"]["name"] for o in await ontologies_of(client, tenant, tenant.admin.headers)]
     assert names.count("Once") == 1 and "Twice" not in names and "Keyless" not in names
+
+
+# proves: US-001/C1 [part]
+async def test_a_governor_opens_the_workspace_reads_the_ontology_and_approves_there(
+    client: httpx.AsyncClient, tenant: TenantFixture
+) -> None:
+    """In wave 0 a Governor opens Workspaces: the Governor lists the workspace, reads its
+    ontology and approves a proposal on it through the v1 path."""
+    workspaces = await client.get(f"{V2}/workspaces", headers=tenant.governor.headers)
+    assert workspaces.status_code == 200, workspaces.text
+    assert [w["id"] for w in workspaces.json()["items"]] == [str(tenant.workspace_id)]
+    listed = await ontologies_of(client, tenant, tenant.governor.headers)
+    assert [o["item"]["id"] for o in listed] == [str(tenant.company_id)]
+    one = await client.get(f"{V2}/ontologies/{tenant.company_id}", headers=tenant.governor.headers)
+    assert one.status_code == 200, one.text
+    me = await client.get(f"{V2}/me", headers=tenant.governor.headers)
+    assert me.status_code == 200, me.text
+    assert "workspaces" in me.json()["areas"]
+
+    proposed = await client.post(
+        "/concepts",
+        json={
+            "type": "concept",
+            "companyId": str(tenant.company_id),
+            "parentId": str(tenant.root_id),
+            "label": "Warehouse",
+            "domainKey": "production",
+            "action": "operates",
+        },
+        headers=tenant.builder.headers,
+    )
+    assert proposed.status_code == 202, proposed.text
+    approved = await client.post(
+        f"/proposals/{proposed.json()['id']}/approve", headers=tenant.governor.headers
+    )
+    assert approved.status_code == 200, approved.text
+    assert approved.json()["proposal"]["state"] == "approved"
