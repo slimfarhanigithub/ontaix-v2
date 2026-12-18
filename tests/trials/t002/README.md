@@ -49,6 +49,7 @@ Tests marked `tpch` read the TPC-H data of the reference data (`tpch`, lineitem 
 | urllib3 2.8.1, pytz 2026.6, tzlocal 5.4.5, charset-normalizer 3.5.3, asn1crypto 1.5.1 | MIT | https://pypi.org/project/urllib3/2.8.1/ |
 | scramp 1.5.0 | MIT-0 | https://pypi.org/project/scramp/1.5.0/ |
 | certifi 2026.11.20 (through requests) | MPL-2.0 | https://pypi.org/project/certifi/2026.11.20/ |
-| pg8000 1.31.5, PyMySQL 1.1.2, python-tds 1.17.1, pytest 8.4.2, ruff 0.14.0 | as in `tests/reference-data/README.md` | |
+| pg8000 1.31.5, PyMySQL 1.1.2, python-tds 1.17.1, ruff 0.14.0 | as in `tests/reference-data/README.md` | |
+| pytest 9.1.1 | MIT | https://pypi.org/project/pytest/9.1.1/ |
 
 Everything here is a test dependency; nothing is shipped. Two points to review before anything ships: the Trino image carries MySQL Connector/J, GPL-2.0 with the FOSS exception, which a shipped Trino would distribute; certifi is MPL-2.0, a test dependency only.
