@@ -554,6 +554,8 @@ export interface AuditEntry {
   origin: Origin | null;
   companyIds: string[];
   domainKey?: DomainKey | null;
+  /** For an `auth` or `platform` entry, the action of the platform entry it mirrors; null for every other kind. */
+  action?: PlatformAuditAction | null;
   /** What the entry changed, as fields: a setting change, or the detail of an entry mirrored from the platform log. */
   detail?: SettingChangedDetail | PlatformAuditDetail | null;
 }

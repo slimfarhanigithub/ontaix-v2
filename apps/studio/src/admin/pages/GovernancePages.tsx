@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 
 import { api } from '../../api/client';
-import type { Actor, AuditEntry, CostSummary, LlmPurpose, PlatformAuditAction, SettingChangedDetail } from '../../api/types';
+import type { Actor, AuditEntry, CostSummary, LlmPurpose, SettingChangedDetail } from '../../api/types';
 import { formatAmount, formatDateTime, formatNumber, formatPeriod, t, type MessageKey } from '../../i18n/i18n';
 import { eventText as platformEventText } from '../../platform/PlatformAudit';
 import { platformDetailText } from '../../platform/platformAuditText';
@@ -52,9 +52,11 @@ const CATEGORY_LABEL: Record<AuditCategory, MessageKey> = {
   other: 'governance.audit.category.other',
 };
 
-const ACCESS_KINDS = new Set(['auth', 'platform', 'groups', 'password_reset']);
-const ACCESS_PREFIXES = ['account_', 'membership_', 'super_admin_', 'support_session_', 'organization_'];
-const SETTINGS_KINDS = new Set(['setting', 'appearance', 'organization_renamed', 'organization_company_mode']);
+/** The kinds that change a setting of the organization, and the one kind of group membership. */
+const SETTINGS_KINDS = new Set(['setting', 'appearance']);
+const ACCESS_KINDS = new Set(['groups']);
+/** The actions of a mirrored entry that change the organization's settings; every other is access. */
+const SETTINGS_ACTIONS = new Set<string>(['organization_renamed', 'organization_company_mode']);
 
 /**
  * The name of every setting an Administrator can change, by its key in `Settings`: those the
@@ -105,28 +107,47 @@ function settingValueText(value: SettingChangedDetail['value']): string | null {
   return null;
 }
 
-/** The name of a decision's kind, which is the type of its proposal, in the words of the Changes card. */
-const DECISION_KIND: Record<string, MessageKey> = {
-  concept: 'model.proposal.type.concept',
-  spec: 'model.proposal.type.concept',
-  relation: 'model.proposal.type.relationship',
-  attr: 'model.proposal.type.property',
-  bind: 'model.proposal.type.binding',
-  source: 'model.proposal.type.binding',
+/** The kinds that record a decision on a proposal; only these take the Approved or Rejected badge. */
+const PROPOSAL_KINDS = new Set(['concept', 'spec', 'relation', 'source', 'bind', 'attr', 'change', 'reference']);
+
+/** The kinds mirrored from the platform log, named by their action. */
+const MIRRORED_KINDS = new Set(['auth', 'platform']);
+
+/** The name of each kind of `AuditEntryV1.kind` other than `setting`, `auth` and `platform`. */
+const KIND_EVENT: Record<string, MessageKey> = {
+  concept: 'governance.audit.event.concept',
+  spec: 'governance.audit.event.spec',
+  relation: 'governance.audit.event.relation',
+  source: 'governance.audit.event.source',
+  bind: 'governance.audit.event.bind',
+  attr: 'governance.audit.event.attr',
+  change: 'governance.audit.event.change',
+  reference: 'governance.audit.event.reference',
+  appearance: 'governance.audit.event.appearance',
+  company: 'governance.audit.event.company',
+  edit: 'governance.audit.event.edit',
+  export: 'governance.audit.event.export',
+  groups: 'governance.audit.event.groups',
+  learning: 'governance.audit.event.learning',
+  list: 'governance.audit.event.list',
+  speech: 'governance.audit.event.speech',
+  roles: 'governance.audit.event.roles',
+  agents: 'governance.audit.event.agents',
 };
 
 /**
- * The Event of an entry other than a setting change, always from the catalogue, never its stored
- * kind: a decision by the type of its proposal (`Proposal` for a type the catalogue does not
- * name), its approval or rejection shown by its badge; an entry mirrored from the platform log by
- * the platform event its detail names. Any other entry reads a dash, as the entry names no event
- * the catalogue knows.
+ * The Event of an entry, always from the catalogue, never its stored kind: a setting change reads
+ * `Setting changed`; an entry mirrored from the platform log the O-01 name of its action, a dash
+ * when it has none; any other kind its own name. A kind the catalogue does not name reads a dash.
  */
 function eventText(e: AuditEntry): string {
-  if (e.proposalId) return Object.hasOwn(DECISION_KIND, e.kind) ? t(DECISION_KIND[e.kind]) : t('governance.audit.event.proposal');
-  if (e.detail && e.detail.kind !== 'setting_changed') return platformEventText(e.detail.kind as PlatformAuditAction);
-  return t('common.none');
+  if (e.kind === 'setting') return t('governance.audit.event.settingChanged');
+  if (MIRRORED_KINDS.has(e.kind)) return e.action ? platformEventText(e.action) : t('common.none');
+  return Object.hasOwn(KIND_EVENT, e.kind) ? t(KIND_EVENT[e.kind]) : t('common.none');
 }
+
+/** True for an entry that records a decision on a proposal. */
+const isDecision = (e: AuditEntry): boolean => PROPOSAL_KINDS.has(e.kind);
 
 /**
  * The Object of an entry: a setting change from its detail, an entry mirrored from the platform
@@ -141,11 +162,17 @@ function objectText(e: AuditEntry): string {
   return e.what;
 }
 
-/** The category of an entry: a decision on a proposal is an approval; sign-in, accounts and memberships are access; a setting change is a setting. */
+/**
+ * The category of an entry, by its kind: a decision on a proposal is an approval; a setting
+ * change is a setting; a change of group membership is access. An entry mirrored from the platform
+ * log (sign-in, account, membership, support session) is access, or a setting when its action
+ * renamed the organization or changed its mode.
+ */
 export function auditCategory(e: AuditEntry): AuditCategory {
-  if (e.proposalId) return 'approvals';
+  if (isDecision(e) || e.proposalId) return 'approvals';
   if (SETTINGS_KINDS.has(e.kind)) return 'settings';
-  if (ACCESS_KINDS.has(e.kind) || ACCESS_PREFIXES.some((p) => e.kind.startsWith(p))) return 'access';
+  if (MIRRORED_KINDS.has(e.kind)) return e.action && SETTINGS_ACTIONS.has(e.action) ? 'settings' : 'access';
+  if (ACCESS_KINDS.has(e.kind)) return 'access';
   return 'other';
 }
 
@@ -199,7 +226,6 @@ export function AuditLog() {
   const none = t('common.none');
   const rows: AuditRow[] = directory.audit.map((e) => {
     const name = actorName(e.actor) ?? none;
-    const setting = e.kind === 'setting';
     return {
       id: e.id,
       e,
@@ -208,7 +234,7 @@ export function AuditLog() {
       actor: e.actor.platformAccountId ? t('governance.audit.actorSupport', { actor: name }) : name,
       // The person whose rights applied, when they are not the actor's: none in this version.
       subject: none,
-      event: setting ? t('governance.audit.event.settingChanged') : eventText(e),
+      event: eventText(e),
       category: auditCategory(e),
       object: objectText(e),
     };
@@ -239,7 +265,7 @@ export function AuditLog() {
             <td>{r.subject}</td>
             <td>
               {/* Only a decision on a proposal was approved or rejected; other entries state what happened. */}
-              {r.e.proposalId ? (
+              {isDecision(r.e) ? (
                 <span className="event">
                   {r.event} <StatusBadge status={r.e.ok ? 'approved' : 'rejected'} />
                 </span>

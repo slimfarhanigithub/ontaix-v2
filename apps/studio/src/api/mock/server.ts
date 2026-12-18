@@ -436,7 +436,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     domainKey: T.DomainKey | null = null,
     origin: T.Origin | null = null,
   ): T.AuditEntry {
-    const e: T.AuditEntry = { id: audit.length + 1, at: iso(), actor: ACTOR, kind, what, ok, proposalId, origin, companyIds, domainKey };
+    const e: T.AuditEntry = { id: audit.length + 1, at: iso(), actor: ACTOR, kind, action: null, what, ok, proposalId, origin, companyIds, domainKey };
     audit.unshift(e);
     if (audit.length > 400) audit.pop();
     return e;
