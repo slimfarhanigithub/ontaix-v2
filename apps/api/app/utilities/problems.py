@@ -29,6 +29,7 @@ TITLES: dict[str, str] = {
     "proposal_not_half_approved": "Proposal not half approved",
     "proposal_decided": "Proposal already decided",
     "same_approver": "Same approver",
+    "definition_changed": "Definition changed",
     "locked_setting": "Locked setting",
     "confirmation_required": "Confirmation required",
     "confirmation_mismatch": "Confirmation mismatch",
