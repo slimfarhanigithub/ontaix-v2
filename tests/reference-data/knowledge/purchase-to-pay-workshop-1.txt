@@ -1,0 +1,77 @@
+Purchase-to-pay workshop, session 1, 2026-11-12
+
+[00:00:03] Nora (Facilitator): Good morning, everyone. Henrik, are you on the line?
+[00:00:09] Henrik (Controller): Yes, I can hear you. The video froze for a moment, but the sound is fine.
+[00:00:18] Marek (Quality engineer): Someone has an open microphone, I can hear typing.
+[00:00:23] Tomas (Purchasing lead): Sorry, that was me, it is muted now.
+[00:00:28] Nora (Facilitator): Today we describe how we buy, from the purchase order to the payment of the invoice. Each of you says how it works in your own words, and I only ask questions. We start with purchasing, then the warehouse and quality, then finance.
+[00:00:48] Nora (Facilitator): Tomas, who do we buy from?
+[00:00:52] Tomas (Purchasing lead): A supplier is a company we buy materials from. Each supplier has a supplier number. For every supplier we keep the name, the country, the VAT number and the payment terms. A supplier can be blocked.
+[00:01:10] Nora (Facilitator): What happens when a supplier is blocked?
+[00:01:14] Tomas (Purchasing lead): A purchase order that is not yet received and is placed with a blocked supplier is critical. We look at those every morning.
+[00:01:26] Nora (Facilitator): And what is a purchase order exactly?
+[00:01:30] Tomas (Purchasing lead): A purchase order is our order to a supplier for one or more materials. A purchase order has a number, a net value and a promised date. The promised date is the date by which the supplier must deliver.
+[00:01:49] Tomas (Purchasing lead): A purchase order line is one material on the order, with a quantity and a net price. A purchase order has one or more purchase order lines. Each purchase order line orders one material.
+[00:02:06] Nora (Facilitator): What is a material for you?
+[00:02:10] Tomas (Purchasing lead): A material is anything we buy and keep under a material number, from screws to packaging. Materials are grouped in material groups.
+[00:02:21] Nora (Facilitator): Who places the orders?
+[00:02:24] Tomas (Purchasing lead): A buyer is the purchasing group that looks after a set of materials. The buyer places the purchase order. Each buyer has a code and a name.
+[00:02:38] Nora (Facilitator): And for which site?
+[00:02:41] Tomas (Purchasing lead): A plant is one of our factories. Each plant has a plant code and a name.
+[00:02:49] Nora (Facilitator): Walk me through the life of a purchase order.
+[00:02:54] Tomas (Purchasing lead): The buyer creates the purchase order, and it is in the state Created. When the buyer submits it, the purchasing manager approves the purchase order, and it becomes Approved.
+[00:03:08] Tomas (Purchasing lead): An order is approved before it is sent. Once the purchase order is approved, the buyer sends it to the supplier, and it becomes Sent.
+[00:03:21] Tomas (Purchasing lead): The supplier then confirms the purchase order, and it becomes Confirmed. An order confirmation is the answer of the supplier that accepts the order and gives a confirmed delivery date. Each order confirmation confirms one purchase order.
+[00:03:38] Nora (Facilitator): And when the supplier does not confirm?
+[00:03:42] Tomas (Purchasing lead): An order is unconfirmed when the supplier has not confirmed it within two working days. Then we chase the supplier, it is a warning, not a crisis.
+[00:03:56] Nora (Facilitator): Do you measure that?
+[00:03:59] Tomas (Purchasing lead): We follow the confirmation rate: the share of the purchase orders sent in a month that the supplier confirms.
+[00:04:08] Tomas (Purchasing lead): When the delivery arrives at the plant, the warehouse receives the purchase order, and it becomes Received. When everything is received and the invoice is posted, the buyer closes the purchase order, and it becomes Closed.
+[00:04:25] Nora (Facilitator): Is that the same for every order?
+[00:04:29] Tomas (Purchasing lead): Mostly, yes. There are always exceptions, but that is the normal path.
+[00:04:36] Nora (Facilitator): You use the words open order a lot. What does it mean for you?
+[00:04:44] Tomas (Purchasing lead): For us an open order is a purchase order that is not yet received: Created, Approved, Sent or Confirmed.
+[00:04:53] Tomas (Purchasing lead): A supplier supplies our purchase orders, and a purchase order always goes to exactly one supplier. A supplier contract binds a supplier to our prices and penalties for a period. The details are in the contract document, I will share it.
+[00:05:12] Nora (Facilitator): Ines, what happens on your side when goods come in?
+[00:05:18] Ines (Logistics planner): An inbound delivery is the goods that the supplier announces for an order and that arrive at one of our plants. One purchase order can be delivered by several inbound deliveries. We record when the delivery was announced and the date it was received. On the shop floor we just say PO for a purchase order.
+[00:05:45] Nora (Facilitator): When is a delivery late?
+[00:05:49] Ines (Logistics planner): A delivery is late when it is received after the promised date of its purchase order. That is a warning for us. We measure the on-time delivery rate every month: the share of deliveries received on or before the promised date.
+[00:06:08] Ines (Logistics planner): A goods receipt is the posting in the warehouse system when the goods are counted in at the dock. The goods receipt carries the number of the purchase order it receives. It also carries the number of the delivery note of the supplier.
+[00:06:29] Nora (Facilitator): Marek, what does quality check?
+[00:06:33] Marek (Quality engineer): Each goods receipt has goods receipt lines. A goods receipt line is one material with its ordered quantity, its delivered quantity and its rejected quantity. In quality we just say GR for a goods receipt.
+[00:06:50] Marek (Quality engineer): Every month we report the rejection rate, the rejected quantity as a share of the delivered quantity.
+[00:06:59] Marek (Quality engineer): Every supplier has a quality certificate with an expiry date. When the certificate of an active supplier has expired, that is a warning as well.
+[00:07:12] Nora (Facilitator): Is there anything else about deliveries before we move on?
+[00:07:18] Ines (Logistics planner): I think that covers it.
+[00:07:22] Marek (Quality engineer): Before we move on, did anyone watch the match last night?
+[00:07:28] Tomas (Purchasing lead): Only the second half. The referee was terrible.
+[00:07:33] Ines (Logistics planner): I fell asleep before the end.
+[00:07:37] Nora (Facilitator): Claire, how does an invoice reach you?
+[00:07:41] Claire (Accounts payable lead): For us a supplier is also a company we buy materials from, with the same supplier number. In the finance system suppliers are called vendors. An invoice is the bill a supplier sends us for a purchase order. Each invoice bills one purchase order. An invoice has an invoice number, an invoice date, a due date, a net amount and a tax amount.
+[00:08:11] Claire (Accounts payable lead): An invoice line is one quantity at one unit price. An invoice has invoice lines. There is never an invoice line without its invoice. What you call a purchase order line is an order item for us.
+[00:08:30] Claire (Accounts payable lead): A credit note is a document from the supplier that corrects an invoice.
+[00:08:37] Nora (Facilitator): What do you check before you pay?
+[00:08:41] Claire (Accounts payable lead): When a purchase order is received, we expect its invoice, and when the invoice arrives we post the invoice, and it is Posted. An invoice that is more than two percent above the value of its purchase order is blocked, and the buyer gets a warning.
+[00:09:02] Claire (Accounts payable lead): When an invoice is blocked, the buyer of the order follows up with the supplier, and once the price is cleared the invoice goes back to Posted. On the due date we pay the invoice, and it is Paid. A payment is the transfer that settles an invoice. We also keep the bank account of each supplier.
+[00:09:29] Nora (Facilitator): Claire, what is an open order for finance?
+[00:09:34] Claire (Accounts payable lead): For us an open order is a purchase order whose goods are received but for which no invoice has been posted yet. So we probably mean different things.
+[00:09:48] Tomas (Purchasing lead): That is not what we mean in purchasing.
+[00:09:53] Nora (Facilitator): I will note both meanings.
+[00:09:57] Nora (Facilitator): Let us take a ten-minute break. The coffee is in the room next door.
+[00:10:05] Henrik (Controller): I will stay on the line, just muted.
+[00:20:10] Nora (Facilitator): Is everyone back?
+[00:20:13] Henrik (Controller): Yes, back. My brother's firm pays all its suppliers within a week, by the way, imagine that.
+[00:20:22] Claire (Accounts payable lead): Lucky them.
+[00:20:24] Nora (Facilitator): Henrik, what does controlling look at?
+[00:20:28] Henrik (Controller): A cost centre is a part of our organisation that carries costs. Every invoice is charged to one cost centre. Each cost centre has a code, a name and the plant it belongs to. A budget is the amount a cost centre may spend in a month. The budget is set for each cost centre and each month.
+[00:20:56] Henrik (Controller): Budget consumption is the invoiced amount as a share of the budget of the cost centre, by month. The rest of our reporting is in the invoice checking procedure.
+[00:21:10] Ines (Logistics planner): Can I ask a question about the promised date? Who changes it when the supplier is late?
+[00:21:19] Tomas (Purchasing lead): Good question, I am not sure. I will check and come back to you.
+[00:21:27] Henrik (Controller): By the way, the car park at the east gate is closed from Monday.
+[00:21:34] Claire (Accounts payable lead): Again? Where are we supposed to park?
+[00:21:39] Henrik (Controller): Behind the canteen, they said.
+[00:21:43] Claire (Accounts payable lead): Then I am taking the bus.
+[00:21:47] Nora (Facilitator): That is all for today. Thank you all, I will send the notes tomorrow.
+[00:21:55] Tomas (Purchasing lead): Thanks, Nora.
+[00:21:57] Claire (Accounts payable lead): Have a good weekend, everyone.
+[00:22:01] Ines (Logistics planner): Bye.
