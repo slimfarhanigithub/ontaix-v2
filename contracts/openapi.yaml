@@ -1731,7 +1731,7 @@ paths:
     post:
       tags: [Proposals]
       summary: Approve a proposal
-      description: Requires Owner in scope or Governor in an enclosing scope. Refused when not ready (`409 proposal_not_ready`). Four-eyes and one's own proposal - when four-eyes applies to the proposal, its proposer gives none of the approvals it needs (`409 own_proposal`); when it does not apply, the proposer approves their own proposal like any approver, in Changes (a model, engine or file draft always waits for this explicit approval, D-111). In wave 0 four-eyes is the setting `twoApprovers` - on, it applies to every proposal; off, to none. From wave 1 it is the organization policy `fourEyes` (FR-MOD-04) - `off` applies to none; `sensitive` (the default) applies to the Governor's approval of a sensitive change (FR-MOD-03 - a conflict, the rename or deletion of an approved element, a relationship across domain products, a permission increase of an agent, a change to a Live rule or metric), so the proposer, even an Owner who approved it first, never gives that one; `all` applies to every approval of every proposal. When `twoApprovers` is on and the type is `change`, the proposal moves to `half_approved` and needs `second-approve` by a different user; calling this endpoint on a `half_approved` proposal behaves as `second-approve`. Otherwise it is applied - pending cleared, domain revision incremented, audit entry written, events emitted. A `rename` or `rename_source` re-checks label uniqueness at approval and is refused with `409 duplicate_label` when the label was taken meanwhile.
+      description: Requires Owner in scope or Governor in an enclosing scope. Refused when not ready (`409 proposal_not_ready`). Four-eyes and one's own proposal - when four-eyes applies to the proposal, its proposer gives none of the approvals it needs (`409 own_proposal`); when it does not apply, the proposer approves their own proposal like any approver, in Changes (a model, engine or file draft always waits for this explicit approval, D-111). In wave 0 four-eyes is the setting `twoApprovers` - on, it applies to every proposal; off, to none. From wave 1 it is the organization policy `fourEyes` (FR-MOD-04) - `off` applies to none; `sensitive` (the default) applies to the Governor's approval of a sensitive change (FR-MOD-03 - a conflict, the rename or deletion of an approved element, a relationship across domain products, a permission increase of an agent, a change to a Live rule or metric), so the proposer, even an Owner who approved it first, never gives that one; `all` applies to every approval of every proposal. When `twoApprovers` is on and the type is `change`, the proposal moves to `half_approved` and needs `second-approve` by a different user; calling this endpoint on a `half_approved` proposal behaves as `second-approve`. Otherwise it is applied - pending cleared, domain revision incremented, audit entry written, events emitted. A `rename` or `rename_source` re-checks label uniqueness at approval and is refused with `409 duplicate_label` when the label was taken meanwhile. An `edit_definition` is refused with `409 definition_changed` when the concept's definition is no longer the `before` of its `DefinitionChange`.
       operationId: approveProposal
       x-ontaix-permission: proposal.approve
       parameters:
@@ -16561,6 +16561,7 @@ components:
             - proposal_decided
             - same_approver
             - own_proposal
+            - definition_changed
             - locked_setting
             - confirmation_required
             - confirmation_mismatch
@@ -17438,7 +17439,7 @@ components:
               x-wave: W0
               type: [string, 'null']
               maxLength: 2000
-              description: For `edit_definition`, with `conceptId` - the new definition of the concept, or null to clear it. Proposed by an Owner or a Builder of its domain product and approved by its Owners, like a rename; the definition changes on approval only.
+              description: For `edit_definition`, with `conceptId` - the new definition of the concept, or null to clear it. Proposed by an Owner or a Builder of its domain product and approved by its Owners, like a rename; the definition changes on approval only. The proposal serves it as `Proposal.change` (`DefinitionChange`) and sets `Proposal.conceptId` to the concept; the same definition as the current one is `422 validation_failed`.
             relationId:
               $ref: '#/components/schemas/Id'
             action:
@@ -17674,6 +17675,12 @@ components:
         decision:
           x-wave: W0
           $ref: '#/components/schemas/ProposalDecision'
+        change:
+          x-wave: W0
+          oneOf:
+            - $ref: '#/components/schemas/ProposalChange'
+            - type: 'null'
+          description: What a `change` proposal changes, typed by `kind`, so a client shows it without reading `html`. Null for other proposals and for the change kinds that have no typed shape yet; a change kind gains one when a screen needs it.
         approvals:
           type: array
           maxItems: 2
@@ -17709,6 +17716,37 @@ components:
           format: date-time
         artefacts:
           $ref: '#/components/schemas/Artefacts'
+
+    ProposalChange:
+      oneOf:
+        - $ref: '#/components/schemas/DefinitionChange'
+      discriminator:
+        propertyName: kind
+        mapping:
+          edit_definition: '#/components/schemas/DefinitionChange'
+
+    DefinitionChange:
+      type: object
+      additionalProperties: false
+      required: [kind, conceptId, conceptLabel, before, after]
+      description: The definition of a concept, as an `edit_definition` proposal changes it. `before` is the concept's definition when the proposal was created, stored with it, so the card shows what the proposer saw; approval is refused with `409 definition_changed` when the concept's definition is no longer `before`, so nobody overwrites a definition they did not see.
+      properties:
+        kind:
+          type: string
+          const: edit_definition
+        conceptId:
+          $ref: '#/components/schemas/Id'
+        conceptLabel:
+          type: string
+          description: The concept's current label.
+        before:
+          type: [string, 'null']
+          maxLength: 2000
+          description: The definition when the proposal was created; null when the concept had none (Add definition).
+        after:
+          type: [string, 'null']
+          maxLength: 2000
+          description: The proposed definition; null when the proposal removes it (Definition removed).
 
     DraftedBy:
       type: string
