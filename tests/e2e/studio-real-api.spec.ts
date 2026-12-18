@@ -186,3 +186,70 @@ test('a definition change whose definition moved on stays open, says so, and can
   await expect(card.locator('button.ok')).toBeDisabled();
   await expect(card.locator('button.no')).toBeEnabled();
 });
+
+/** The properties of a concept as the API's scene holds them: name and type. */
+async function propertiesOf(page: Page, conceptId: string): Promise<[string, string][]> {
+  const scene = await call<{ nodes: { id: string; attributes?: { name: string; type: string }[] }[] }>(page, 'GET', '/scene');
+  return (scene.nodes.find((n) => n.id === conceptId)?.attributes ?? []).map((a) => [a.name, a.type]);
+}
+
+/** Selects a concept as a click on its cell does, and opens the form of one of its properties from its row. */
+async function openPropertyForm(page: Page, concept: string, property: string) {
+  await page.evaluate((label) => {
+    type N = { label: string; dying?: unknown };
+    const { store } = (window as unknown as { __ontaix: { store: { s: { nodes: N[] }; openDrawer: (n: N) => void } } }).__ontaix;
+    const n = store.s.nodes.find((x) => x.label === label && !x.dying);
+    if (!n) throw new Error(`no cell ${label}`);
+    store.openDrawer(n);
+  }, concept);
+  await page.locator('[data-testid="concept-section-properties"] button.cp-row-open', { hasText: property }).click();
+  return page.getByTestId('property-edit-form');
+}
+
+// proves: US-020/C7 [part]
+test('a declared property is renamed and retyped through its form, approved by the Governor, then removed the same way', async ({ browser }) => {
+  const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
+  const home = await createOntology(org, 'Billing', 'invoices and payments', 'Finance');
+  await approvedConcepts(org, home, [{ label: 'Invoice', domainKey: home.domainKey }]);
+  const scene = await call<{ nodes: { id: string; label: string }[] }>(org.pages.governor, 'GET', '/scene');
+  const invoiceId = scene.nodes.find((n) => n.label === 'Invoice')?.id as string;
+  const declared = await call<{ id: string }>(org.pages.builder, 'POST', '/proposals', { type: 'attr', conceptId: invoiceId, name: 'amount', attributeType: 'number' });
+  await call(org.pages.governor, 'POST', `/proposals/${declared.id}/approve`);
+  expect(await propertiesOf(org.pages.governor, invoiceId)).toEqual([['amount', 'number']]);
+
+  // The Builder renames and retypes it from its row; nothing changes before approval.
+  const builder = org.pages.builder;
+  await openModel(builder, home.name);
+  let form = await openPropertyForm(builder, 'Invoice', 'amount');
+  await expect(form.getByLabel('Type')).toHaveValue('number');
+  await form.getByLabel('Name').fill('Total');
+  await form.getByLabel('Type').selectOption('text');
+  await form.getByRole('button', { name: 'Propose' }).click();
+  await expect(form).toHaveCount(0);
+  expect(await propertiesOf(builder, invoiceId)).toEqual([['amount', 'number']]);
+
+  // The Governor sees Before and After in full on the card and approves it.
+  const governor = org.pages.governor;
+  await openModel(governor, home.name);
+  let card = governor.locator('#propList .prop', { has: governor.locator('.mc-property') });
+  await expect(card.locator('.mc-type')).toHaveText('Property');
+  await expect(card.locator('.mc-property > b')).toHaveText('Invoice');
+  await expect(card.locator('.mc-property dt')).toHaveText(['Before', 'After']);
+  await expect(card.locator('.mc-property dd')).toHaveText(['amount · Number', 'total · Text']);
+  await card.locator('button.ok').click();
+  await expect(card).toHaveCount(0);
+  expect(await propertiesOf(governor, invoiceId)).toEqual([['total', 'text']]);
+
+  // The Builder removes it from its row; it stays until the Governor approves the removal.
+  await openModel(builder, home.name);
+  form = await openPropertyForm(builder, 'Invoice', 'total');
+  await form.getByRole('button', { name: 'Remove property' }).click();
+  await expect(form).toHaveCount(0);
+  expect(await propertiesOf(builder, invoiceId)).toEqual([['total', 'text']]);
+  await openModel(governor, home.name);
+  card = governor.locator('#propList .prop', { has: governor.locator('.mc-property') });
+  await expect(card.locator('.mc-property dd')).toHaveText(['total · Text', 'Property removed']);
+  await card.locator('button.ok').click();
+  await expect(card).toHaveCount(0);
+  expect(await propertiesOf(governor, invoiceId)).toEqual([]);
+});

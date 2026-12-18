@@ -62,6 +62,8 @@ export interface Attr {
   /** A taught attribute's value, shown in place of the column; it has no fill. */
   value?: string;
   state: 'approved' | 'proposed';
+  /** Declared by hand: a name and a type, with no source, column or value. Only such a property changes type. */
+  declared?: boolean;
 }
 
 export interface Split {
