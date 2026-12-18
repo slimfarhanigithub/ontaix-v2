@@ -24,9 +24,9 @@ erasure = "no personal data"
 store = "Terraform state (storage account of rg-ontaix-v2-tfstate-frc, container tfstate)"
 what = "Every attribute of the managed resources, the generated database passwords and draft-hmac-key among them, and the owner's email of the budget alerts (infra/terraform/azure/budget.tf)."
 category = "credentials; contact of the owner"
-kept = "the current state; every earlier version with no limit (versioning on, no lifecycle rule); a deleted blob 30 days (infra/scripts/bootstrap-azure.sh)"
+kept = "the current state; every earlier version until 30 days after it was written, by a lifecycle rule, then 30 more days soft-deleted, so at most 60 days (L-091); a deleted blob 30 days (infra/scripts/bootstrap-azure.sh)"
 reason = "Terraform's record of the infrastructure"
-erasure = "the owner's email stays in the earlier versions; a replaced secret stays in them too"
+erasure = "the owner's email and a replaced secret stay in the earlier versions until those are deleted, at most 60 days after they were written (L-091)"
 
 [[store]]
 store = "Logs (Log Analytics workspace, container logs of the cluster)"
