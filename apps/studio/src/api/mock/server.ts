@@ -3204,6 +3204,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       settings.crossCompany = false;
       const n = cross.length;
       const entry = addAudit('setting', `companies may interact disabled · ${n} cross-company relationship${n === 1 ? '' : 's'} removed`, true);
+      entry.detail = { kind: 'setting_changed', key: 'crossCompany', value: false };
       const bulk = newProposal({
         type: 'change',
         changeKind: 'remove_relation',
@@ -3242,7 +3243,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       appearance.colors = {};
       appearance.accent = DEFAULT_ACCENT;
       appearance.source = DEFAULT_BRASS;
-      addAudit('setting', 'colours reset', true);
+      addAudit('appearance', 'colours reset', true);
       emit('appearance.changed', { appearance: toAppearance() });
       return json(200, toAppearance());
     }
@@ -3408,10 +3409,16 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
         relations.some((l) => !l.dyingAt && conceptById(l.aId)?.companyId !== conceptById(l.bId)?.companyId)
       )
         throw new Refusal(409, 'confirmation_required', 'companies already interact; confirm by typing disable');
+      // Each setting changed writes one entry with its key and new value as its detail, as the API does.
+      const addSettingAudit = (key: keyof T.SettingsPatch, what: string): void => {
+        const value = patch[key];
+        const entry = addAudit('setting', what, true);
+        if (typeof value === 'boolean' || typeof value === 'number' || typeof value === 'string') entry.detail = { kind: 'setting_changed', key, value };
+      };
       for (const k of Object.keys(patch) as (keyof T.SettingsPatch)[]) {
         if (k === 'refresh') {
           settings.refresh = patch.refresh as T.RefreshInterval;
-          addAudit('setting', `refresh interval ${patch.refresh}`, true);
+          addSettingAudit(k, `refresh interval ${patch.refresh}`);
           continue;
         }
         if (k === 'llmMonthlyTokenCap') {
@@ -3419,7 +3426,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
           if (typeof cap !== 'number' || !Number.isInteger(cap) || cap < 0 || cap > 1_000_000_000)
             throw new Refusal(422, 'validation_failed', 'llmMonthlyTokenCap is a whole number from 0 to 1,000,000,000');
           settings.llmMonthlyTokenCap = cap;
-          addAudit('setting', `llmMonthlyTokenCap set to ${cap}`, true);
+          addSettingAudit(k, `llmMonthlyTokenCap set to ${cap}`);
           continue;
         }
         if (k === 'ocrMonthlyPageCap') {
@@ -3427,11 +3434,11 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
           if (typeof cap !== 'number' || !Number.isInteger(cap) || cap < 0 || cap > 1_000_000)
             throw new Refusal(422, 'validation_failed', 'ocrMonthlyPageCap is a whole number from 0 to 1,000,000');
           settings.ocrMonthlyPageCap = cap;
-          addAudit('setting', `ocrMonthlyPageCap set to ${cap}`, true);
+          addSettingAudit(k, `ocrMonthlyPageCap set to ${cap}`);
           continue;
         }
         if (typeof patch[k] === 'boolean') (settings as unknown as Record<string, boolean>)[k] = patch[k] as boolean;
-        addAudit('setting', `${k} ${patch[k] === true ? 'enabled' : patch[k] === false ? 'disabled' : String(patch[k])}`, true);
+        addSettingAudit(k, `${k} ${patch[k] === true ? 'enabled' : patch[k] === false ? 'disabled' : String(patch[k])}`);
       }
       emit('settings.changed', { settings: { ...settings } });
       return json(200, { ...settings });

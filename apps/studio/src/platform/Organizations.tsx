@@ -1,7 +1,9 @@
 /**
  * The platform portal's Organizations page: the list of organizations in the reference's list
- * pattern, `+ Create an organization`, and the row actions Users, Enter, Open, Rename and
- * Disable or Enable. Clicking a row opens `Edit <name>`, where the company mode is changed.
+ * pattern, with Organization, Access, Users and Created; `New organization`; and the row actions
+ * Users, Enter, Open, Rename and Disable or Enable. Clicking a row opens `Edit <name>`, where the
+ * company mode is changed. The list has no Workspaces column, as the API's organization names no
+ * workspace.
  */
 import { useCallback, useEffect, useState } from 'react';
 
@@ -24,10 +26,8 @@ import { RowActions } from '../admin/RowActions';
 
 const ACT = (w: number) => ({ width: `${w}px`, textAlign: 'center' as const });
 
-export const companiesText = (org: Pick<Organization, 'companyMode'>): string =>
-  org.companyMode === 'single' ? t('platform.organizations.oneCompany') : t('platform.organizations.severalCompanies');
-export const statusText = (org: Pick<Organization, 'status'>): string =>
-  org.status === 'disabled' ? t('platform.organizations.disabled') : t('platform.organizations.active');
+/** The access of an organization: Enabled, or Disabled once the operator disabled it. */
+export const accessText = (org: Pick<Organization, 'status'>): string => (org.status === 'disabled' ? t('common.disabled') : t('common.enabled'));
 
 /** `dd Mon yyyy` in the portal language, the way the reference dates its lists. */
 export const dateText = (iso: string): string => formatDate(iso);
@@ -36,9 +36,8 @@ interface OrgRow extends Record<string, unknown> {
   id: string;
   org: Organization;
   name: string;
-  companies: string;
   users: number;
-  status: string;
+  access: string;
   created: string;
 }
 
@@ -72,41 +71,38 @@ export function Organizations() {
     id: org.id,
     org,
     name: org.name,
-    companies: companiesText(org),
     users: org.users,
-    status: statusText(org),
+    access: accessText(org),
     created: dateText(org.createdAt),
     createdAt: org.createdAt,
   }));
   const columns: Column[] = [
-    { label: t('platform.organizations.column.name'), key: 'name' },
-    { label: t('platform.organizations.column.companies'), key: 'companies' },
-    { label: t('platform.organizations.column.users'), key: 'users', num: true },
-    { label: t('platform.organizations.column.status'), key: 'status' },
-    { label: t('platform.organizations.column.created'), key: 'createdAt' },
+    { label: t('operator.column.organization'), key: 'name' },
+    { label: t('operator.column.access'), key: 'access' },
+    { label: t('operator.column.users'), key: 'users', num: true },
+    { label: t('operator.column.created'), key: 'createdAt' },
     // Five buttons (38, 36, 36, 52 and 50 wide plus 16 of padding and border each, the padding
-    // narrowed for this list), four 6px gaps and the cell padding: 336px, which leaves the five
+    // narrowed for this list), four 6px gaps and the cell padding: 336px, which leaves the four
     // text columns their room at 1440 wide.
     { label: '', w: '336px' },
   ];
   return (
     <>
       <h2>{t('platform.organizations.heading')}</h2>
-      <p className="lead">{t('platform.organizations.lead')}</p>
       <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
         <button className="btn primary" data-act="newOrg" onClick={() => createOrganizationDialog(refresh)}>
-          {t('platform.organizations.create')}
+          {t('operator.new')}
         </button>
       </div>
-      <div className="lst-host" id="lstOrganizations" style={{ height: 'calc(100% - 120px)' }}>
+      <div className="lst-host" id="lstOrganizations" style={{ height: 'calc(100% - 96px)' }}>
         {orgs ? (
           <List
             key={rev}
             columns={columns}
             rows={rows}
             rowKey={(r) => r.id}
-            searchKeys={['name', 'companies', 'status']}
-            filterKey="status"
+            searchKeys={['name', 'access']}
+            filterKey="access"
             pageSize={40}
             onRowClick={(r) => editOrganizationDialog(r.org, refresh)}
             renderRow={(r) => (
@@ -114,14 +110,13 @@ export function Organizations() {
                 <td>
                   <b>{r.name}</b>
                 </td>
-                <td>{r.companies}</td>
-                <td className="num">{r.users}</td>
                 <td>
                   <span className={`st${r.org.status === 'disabled' ? ' off' : ''}`}>
                     <i></i>
-                    {r.status}
+                    {r.access}
                   </span>
                 </td>
+                <td className="num">{r.users}</td>
                 <td style={{ color: 'var(--ink-2)' }}>{r.created}</td>
                 <td className="act">
                   <RowActions

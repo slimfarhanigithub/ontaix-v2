@@ -1,7 +1,7 @@
 /**
  * The platform portal, a super admin's home when no support session is open: the reference's
  * admin window with the title `Ontaix platform`, one nav group `Platform` (Organizations,
- * Platform audit log) and `#adminAccount`. It has no × button, because there is nothing behind it.
+ * Audit log) and `#adminAccount`. It has no × button, because there is nothing behind it.
  */
 import { useState } from 'react';
 
@@ -16,8 +16,8 @@ import { PlatformAudit } from './PlatformAudit';
 type PlatformPage = 'organizations' | 'audit';
 
 const NAV: [PlatformPage, MessageKey][] = [
-  ['organizations', 'platform.nav.organizations'],
-  ['audit', 'platform.nav.audit'],
+  ['organizations', 'operator.rail.organizations'],
+  ['audit', 'operator.rail.audit'],
 ];
 
 export function PlatformPortal() {
