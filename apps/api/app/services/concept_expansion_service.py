@@ -112,7 +112,7 @@ async def expand(
                 tenant_id=caller.tenant_id,
                 actor_user_id=caller.user_id,
                 company_id=concept.company_id,
-                concept_id=concept.id,
+                concept_id=concept.id if concept.kind is NodeKind.CONCEPT else None,
                 session_id=body.session_id,
                 depth=body.depth,
                 max_children=body.max_children,
@@ -150,7 +150,7 @@ def expansion_scope(view: OntologyView, concept: Concept) -> Scope:
 def _expandable(caller: Caller, view: OntologyView, concept_id: uuid.UUID) -> Concept:
     """The concept, readable, approved and live, or the company root; the caller's right to
     expand it is checked before its state."""
-    concept = view.concepts.get(concept_id)
+    concept = view.concept_or_root(concept_id)
     if concept is None or concept.dying_at is not None:
         raise not_found("concept")
     company = view.companies.get(concept.company_id)
@@ -284,7 +284,11 @@ def _context(
             for c, depth, parent_label in _descendants(view, concept)
         ]
     )
-    parent = view.concepts.get(concept.parent_id) if concept.parent_id else None
+    parent = (
+        view.concept_or_root(view.parent_handle(concept))
+        if concept.kind is NodeKind.CONCEPT
+        else None
+    )
     siblings = take(
         [c.label for c in view.children_of(parent.id) if c.id != concept.id] if parent else []
     )

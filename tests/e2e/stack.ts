@@ -40,12 +40,11 @@ function createSuperAdmin(databaseUrl: string): void {
 export default async function globalSetup(): Promise<() => Promise<void>> {
   const stack = fork(script, [], {
     cwd: resolve(here, '../..'),
-    // The suite checks the example companies, so it always seeds the fixture.
+    // The stack starts empty: each spec creates its organization, members and ontologies.
     env: {
       ...process.env,
       ONTAIX_API_PORT: String(API_PORT),
       ONTAIX_STUDIO_PORT: String(STUDIO_PORT),
-      ONTAIX_SEED: 'fixture',
       ONTAIX_PGDATA: 'ephemeral',
       VITE_ONTAIX_DEV_USER: '',
     },

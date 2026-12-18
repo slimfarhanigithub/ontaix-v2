@@ -15,7 +15,7 @@ import pytest
 from app.services import teach_extraction_service
 from tests.conftest import TenantFixture
 from tests.llm_fakes import FakeLlmClient, recorded
-from tests.test_teach_extraction import add_company, configure, teach
+from tests.test_teach_extraction import add_company, add_rival, configure, teach
 from tests.test_teach_speech import births, speak, submit
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
@@ -149,8 +149,9 @@ async def test_only_candidates_sent_in_this_call_are_reused_without_grounding(
     assert (line["label"], line["parentId"]) == ("Lines", str(tenant.root_id))
     assert not_sent["drafts"] == []
     assert not_sent["unresolved"] == [{"text": root_only, "reason": "ungrounded_label"}]
-    [link] = grounded["drafts"]
-    assert (link["type"], link["bId"]) == ("relation", plant["conceptId"])
+    # The ontology already holds Plant, a top-level concept of it: nothing to draft.
+    assert grounded["drafts"] == []
+    assert plant["conceptId"]
 
 
 async def test_the_self_join_check_runs_after_reuse(
@@ -168,7 +169,7 @@ async def test_the_self_join_check_runs_after_reuse(
 async def test_member_actions_and_members_are_checked_like_every_end(
     client: httpx.AsyncClient, tenant: TenantFixture, fake_llm: FakeLlmClient
 ) -> None:
-    await add_company(tenant, "Rival")
+    await add_rival(client, tenant)
     await configure(tenant, cross_company=True)
     sentence = "this plant has 2 lines, north and rival"
     fake_llm.answer(

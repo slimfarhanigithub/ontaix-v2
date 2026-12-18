@@ -10,6 +10,7 @@ import pytest
 from app.models.storage.concept import Concept
 from app.models.storage.relation import Relation
 from tests.conftest import TenantFixture
+from tests.test_proposals import approved
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
 
@@ -243,12 +244,13 @@ async def test_structural_relation_cannot_be_relabelled(
 async def test_labels_are_html_escaped_in_panel_markup(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
+    parent = await approved(client, tenant, "Plant")
     response = await client.post(
         "/concepts",
         json={
             "type": "concept",
             "companyId": str(tenant.company_id),
-            "parentId": str(tenant.root_id),
+            "parentId": parent["id"],
             "label": "<script>alert(1)</script>",
             "domainKey": "production",
             "action": "has & holds",
@@ -272,12 +274,13 @@ async def test_there_is_no_finalise_all(client: httpx.AsyncClient, tenant: Tenan
     assert response.status_code in (404, 405)
 
 
-async def test_starter_vocabulary_is_proposed_by_system(
+async def test_a_new_company_proposes_nothing_and_the_starter_vocabulary_is_gone(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
+    """US-025 (D-105): a new ontology receives only what someone says, types or imports."""
     response = await client.post(
         "/companies",
-        json={"name": f"Aurora {tenant.slug}", "sub": "valves", "start": "starter_vocabulary"},
+        json={"name": f"Second {tenant.slug}", "sub": "valves", "start": "one_cell"},
         headers=tenant.admin.headers,
     )
 
@@ -285,9 +288,15 @@ async def test_starter_vocabulary_is_proposed_by_system(
     body = response.json()
     assert body["company"]["isHome"] is False
     assert body["root"]["kind"] == "root"
-    assert len(body["proposals"]) == 13
-    assert {p["proposer"]["kind"] for p in body["proposals"]} == {"system"}
-    assert body["proposals"][0]["caption"].endswith("’s Production.")
+    assert body["proposals"] == []
+    open_proposals = (await client.get("/proposals", headers=tenant.governor.headers)).json()
+    assert open_proposals["total"] == 0
+    starter = await client.post(
+        "/companies",
+        json={"name": f"Third {tenant.slug}", "start": "starter_vocabulary"},
+        headers=tenant.admin.headers,
+    )
+    assert starter.status_code == 422
 
     denied = await client.post(
         "/companies",

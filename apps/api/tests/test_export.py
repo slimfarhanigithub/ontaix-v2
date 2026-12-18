@@ -23,11 +23,10 @@ from app.clients import db_client
 from app.config import get_settings
 from app.repositories import tenant_repository, tenant_settings_repository, view_state_repository
 from app.routers import export as export_router
-from app.seed import northwind
-from app.services import company_service
 from app.services.ontology_view_service import load_view
 from app.utilities.ontaix_vocabulary import OX
-from tests.conftest import TenantFixture
+from tests import example_model
+from tests.conftest import TenantFixture, add_ontology
 from tests.test_proposals import add_company
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
@@ -80,14 +79,14 @@ async def propose(client: httpx.AsyncClient, tenant: TenantFixture, drafts: list
 
 
 async def build_model(client: httpx.AsyncClient, tenant: TenantFixture) -> dict:
-    """The Northwind fixture model in the tenant's home company, with a reversed birth, a
+    """The example model in the tenant's home company, with a reversed birth, a
     further `is a`, taught attributes, a pending concept and a second company linked by an
     equivalence; everything but the pending concept approved."""
     company = str(tenant.company_id)
-    for batch in northwind.BATCHES:
+    for batch in example_model.BATCHES:
         drafts = []
         for row in batch.rows:
-            if isinstance(row, northwind.RelationRow):
+            if isinstance(row, example_model.RelationRow):
                 drafts.append(
                     {
                         "type": "relation",
@@ -103,11 +102,11 @@ async def build_model(client: httpx.AsyncClient, tenant: TenantFixture) -> dict:
                 "label": row.label,
                 "domainKey": row.domain,
             }
-            if row.parent == northwind.COMPANY_NAME:
+            if row.parent == example_model.COMPANY_NAME:
                 draft["parentId"] = str(tenant.root_id)
             else:
                 draft["parentLabel"] = row.parent
-            if isinstance(row, northwind.SpecRow):
+            if isinstance(row, example_model.SpecRow):
                 draft.update({"type": "spec", "rule": row.rule})
             else:
                 draft.update({"type": "concept", "action": row.action})
@@ -206,6 +205,17 @@ def company_model(scene: dict, company_id: str) -> dict[str, Any]:
     concepts = {}
     for node in members.values():
         if node["kind"] == "root":
+            continue
+        if node["parentId"] is None:
+            # A top-level concept: no parent, no birth relation.
+            concepts[node["label"]] = {
+                "parent": "<root>",
+                "spec": False,
+                "action": None,
+                "reverse": False,
+                "domain": node["domainKey"],
+                "rule": None,
+            }
             continue
         birth = links[node["birthRelationId"]]
         parent = nodes[node["parentId"]]
@@ -418,7 +428,7 @@ async def test_another_tenants_company_and_domain_are_not_found(
         await tenant_settings_repository.create(s, foreign.id)
         await view_state_repository.create(s, foreign.id)
         view = await load_view(s, foreign.id)
-        company = await company_service.add_company(s, view, "Foreign Co", "", is_home=True)
+        company = await add_ontology(s, view, "Foreign Co", "", is_home=True)
         product = next(p for p in view.domain_products.values() if p.company_id == company.id)
         await s.commit()
 

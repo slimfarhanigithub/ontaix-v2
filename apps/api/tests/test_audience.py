@@ -25,9 +25,9 @@ from app.repositories import (
     tenant_repository,
     user_group_repository,
 )
-from app.services import company_service, outbox_service
+from app.services import outbox_service
 from app.services.ontology_view_service import load_view
-from tests.conftest import DEV_ISSUER, TenantFixture
+from tests.conftest import DEV_ISSUER, TenantFixture, add_ontology
 from tests.test_proposals import add_company, approved, propose_concept
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
@@ -41,7 +41,7 @@ async def _foreign_tenant_company(session: AsyncSession) -> uuid.UUID:
     slug = f"f-{uuid.uuid4().hex[:10]}"
     foreign = await tenant_repository.create(session, slug, f"Tenant {slug}")
     view = await load_view(session, foreign.id)
-    company = await company_service.add_company(session, view, "Foreign", "", is_home=True)
+    company = await add_ontology(session, view, "Foreign", "", is_home=True)
     await session.commit()
     return company.id
 

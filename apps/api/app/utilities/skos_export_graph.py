@@ -59,7 +59,7 @@ def skos_triples(snapshot: ExportSnapshot) -> list[Triple]:
         g.add((node, T.RDF_TYPE, T.SKOS_CONCEPT))
         g.add((node, T.SKOS_PREF_LABEL, Literal(concept.label, lang=lang)))
         g.add((node, T.SKOS_IN_SCHEME, scheme))
-        if concept.parent_id in roots:
+        if concept.parent_id is None or concept.parent_id in roots:
             g.add((node, T.SKOS_TOP_CONCEPT_OF, scheme))
             g.add((scheme, T.SKOS_HAS_TOP_CONCEPT, node))
         elif concept.parent_id is not None:

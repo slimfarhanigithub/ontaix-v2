@@ -10,7 +10,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.storage.base import RoleName, ScopeKind
 from app.models.storage.concept import Concept
-from app.models.storage.relation import Relation
 from tests.conftest import TenantFixture
 from tests.scoped_users import scoped_user
 from tests.test_deletion_impact import _approved_child, _approved_relation
@@ -64,8 +63,9 @@ async def test_delete_domain_proposal_and_approval_by_a_domain_owner(
     assert proposal["changeKind"] == "delete_domain"
     assert proposal["title"] == "Delete Quality"
     assert proposal["domainProductId"] == product_id
+    # Audit>Sample and Gauge to Press: the top-level concepts have no birth relation.
     assert proposal["html"] == (
-        "Delete <b>Quality</b> with its 3 concepts, 1 descendant, 5 relations and 1 open proposal"
+        "Delete <b>Quality</b> with its 3 concepts, 1 descendant, 2 relations and 1 open proposal"
     )
     assert (
         proposal["why"]
@@ -89,7 +89,8 @@ async def test_delete_domain_proposal_and_approval_by_a_domain_owner(
         assert await session.get(Concept, uuid.UUID(domain[key]["id"])) is None
     assert await session.get(Concept, uuid.UUID(domain["checklist"]["conceptId"])) is None
     assert await session.get(Concept, uuid.UUID(domain["press"]["id"])) is not None
-    assert await session.get(Relation, uuid.UUID(domain["checklist"]["relationId"])) is None
+    # Checklist was proposed at the top of the ontology: it had no birth relation.
+    assert domain["checklist"]["relationId"] is None
     still = await client.get(f"/domain-products/{product_id}", headers=tenant.governor.headers)
     assert still.status_code == 200, still.text
     assert still.json()["counts"]["members"] == 0

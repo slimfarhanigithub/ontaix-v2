@@ -19,9 +19,8 @@ from app.clients.llm_client import LlmProviderError, LlmTimeout
 from app.config import get_settings
 from app.repositories import teach_session_turn_repository
 from app.repositories.teach_session_turn_repository import SessionKey
-from app.services import company_service
 from app.services.ontology_view_service import load_view
-from tests.conftest import TenantFixture
+from tests.conftest import TenantFixture, add_ontology
 from tests.llm_fakes import INPUT_TOKENS, OUTPUT_TOKENS, FakeLlmClient, recorded
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
@@ -34,7 +33,7 @@ CAP = 2_000_000
 async def add_company(tenant: TenantFixture, name: str) -> tuple[uuid.UUID, uuid.UUID]:
     async with db_client.get_platform_session_factory()() as s:
         view = await load_view(s, tenant.tenant_id)
-        company = await company_service.add_company(s, view, name, "", is_home=False)
+        company = await add_ontology(s, view, name, "", is_home=False)
         root = view.root_of(company.id)
         assert root is not None
         await s.commit()
@@ -446,10 +445,33 @@ async def test_a_huge_answer_and_an_injected_concept_label_are_contained(
     assert label not in fake_llm.requests[0].system
 
 
+async def add_rival(client: httpx.AsyncClient, tenant: TenantFixture) -> None:
+    """A second ontology, Rival, holding one approved top-level concept also named Rival: the
+    concept another ontology's sentence can cite across ontologies."""
+    company_id, root_id = await add_company(tenant, "Rival")
+    proposed = await client.post(
+        "/concepts",
+        json={
+            "type": "concept",
+            "companyId": str(company_id),
+            "parentId": str(root_id),
+            "label": "Rival",
+            "domainKey": "sales",
+            "action": "has",
+        },
+        headers=tenant.builder.headers,
+    )
+    assert proposed.status_code == 202, proposed.text
+    decided = await client.post(
+        f"/proposals/{proposed.json()['id']}/approve", headers=tenant.governor.headers
+    )
+    assert decided.status_code == 200, decided.text
+
+
 async def test_a_spec_intent_citing_another_company_is_invalid(
     client: httpx.AsyncClient, tenant: TenantFixture, fake_llm: FakeLlmClient
 ) -> None:
-    await add_company(tenant, "Rival")
+    await add_rival(client, tenant)
     await configure(tenant, cross_company=True)
 
     fake_llm.answer(
@@ -475,7 +497,7 @@ async def test_a_spec_intent_citing_another_company_is_invalid(
     assert sent["candidates"][1] == {
         "handle": "c1",
         "label": "Rival",
-        "domain": None,
+        "domain": "sales",
         "parent": None,
         "pending": False,
         "company": "Rival",
