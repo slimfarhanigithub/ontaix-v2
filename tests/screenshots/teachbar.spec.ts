@@ -7,7 +7,8 @@
  *
  * States: collapsed and idle; collapsed with a long caption; listening; processing with a queued
  * sentence; not understood with the sentence put back; open with the history and a long sentence;
- * live teaching off. Every run starts collapsed.
+ * a draft refused as expired, the sentence kept, and as already proposed, with Open; live teaching
+ * off. Every run starts collapsed.
  *
  * `--update-snapshots` writes the baselines of the running platform.
  */
@@ -34,6 +35,33 @@ type StoreHandle = {
 async function withStore<A>(page: Page, fn: (store: StoreHandle, arg: A) => void, arg?: A): Promise<void> {
   const store = await page.evaluateHandle(() => (window as unknown as { __ontaix: { store: StoreHandle } }).__ontaix.store);
   await store.evaluate(fn, arg as A);
+}
+
+/**
+ * A sentence sent from the bar whose drafts the API refuses for their record: `POST /proposals/batch`
+ * answers with this problem, as the API does for a record older than seven days or one that already
+ * made a proposal. The in-browser API parses and proposes in one go, so neither can happen there,
+ * and the answer is given in the page.
+ */
+async function refusedDraft(page: Page, problem: { status: number; code: string }): Promise<void> {
+  await page.evaluate((problem) => {
+    const previous = window.fetch.bind(window);
+    window.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (!/\/proposals\/batch$/.test(new URL(url, location.origin).pathname)) return previous(input, init);
+      const body = { title: 'Refused', status: problem.status, code: problem.code, detail: 'answered by the scene' };
+      return Promise.resolve(new Response(JSON.stringify(body), { status: problem.status, headers: { 'content-type': 'application/problem+json' } }));
+    };
+  }, problem);
+  await page.fill('#say', 'In sales, a customer places sales orders.');
+  await page.press('#say', 'Enter');
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  // The parse and the batch answer on timers of the page's clock, which runs until the bar says so.
+  const kicker = page.locator('#captionKicker');
+  for (let spent = 0; (await kicker.textContent()) !== 'Refused'; spent += 100) {
+    if (spent >= 10_000) throw new Error('the bar did not show the refusal within 10 s of page time');
+    await advance(page, 100);
+  }
 }
 
 interface State {
@@ -98,6 +126,14 @@ const STATES: State[] = [
       await expect(page.locator('#teachMore')).toHaveAttribute('aria-expanded', 'true');
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     },
+  },
+  {
+    name: 'draft-expired',
+    drive: (page) => refusedDraft(page, { status: 422, code: 'draft_ref_expired' }),
+  },
+  {
+    name: 'draft-used',
+    drive: (page) => refusedDraft(page, { status: 409, code: 'draft_ref_used' }),
   },
   {
     name: 'live-teaching-off',

@@ -8,7 +8,9 @@
  * shows through the product: ontologies through New ontology, concepts through the bar, decisions
  * through Approve all. The loading, error, no-access and empty states of a workspace answer the
  * request for its ontologies in the page (`answerInPage`): the in-browser API always holds the
- * organization's first ontology, and it has no failure or refusal to give.
+ * organization's first ontology, and it has no failure or refusal to give. So are a proposer erased
+ * and a Builder who is not an Owner. A definition changed under its proposal is made through the
+ * product: two changes of one definition, the first approved.
  *
  * `--update-snapshots` writes the baselines of the running platform.
  */
@@ -85,6 +87,48 @@ async function clickCell(page: Page, label: string, modifiers: ('Shift' | 'Contr
   await page.mouse.click(x, y);
   for (const m of modifiers) await page.keyboard.up(m);
   await advance(page, 400);
+}
+
+const DEFINITION = 'An item the company sells.';
+const DEFINITION_EDITED = 'An item the company sells, with its unit price and its stock.';
+const DEFINITION_OTHER = 'A good or a service the company sells to its customers.';
+
+/**
+ * Proposes a definition of a concept from its inspector: the concept selected, Add definition or
+ * Edit definition, the text (empty to remove it), Propose.
+ */
+async function proposeDefinition(page: Page, label: string, text: string) {
+  await clickCell(page, label);
+  await page.click('.cp-definition-block button.cp-link');
+  await page.fill('#cpDefinition', text);
+  await page.click('[data-testid="definition-form"] button.primary');
+  await page.waitForSelector('[data-testid="definition-form"]', { state: 'detached' });
+  await advance(page, 400);
+}
+
+/** A first model approved, then a definition of Product proposed and approved. */
+async function defined(page: Page) {
+  await seeded(page);
+  await proposeDefinition(page, 'Product', DEFINITION);
+  await closeInspectorSheet(page);
+  await approveAll(page);
+  await advance(page, 1500);
+}
+
+/** Below 1280 px the inspector of a selected concept is a sheet over the canvas; its × closes it. */
+async function closeInspectorSheet(page: Page) {
+  const close = page.locator('button[aria-label="Close inspector"]:visible');
+  if (await close.count()) await close.click();
+}
+
+/** The Changes tab, from the inspector the selection left open or folded. */
+async function showChanges(page: Page) {
+  const tab = page.locator('[data-testid="inspector-tab-changes"]:visible');
+  if (await tab.count()) await tab.click();
+  else await openChanges(page);
+  await page.waitForSelector('[data-testid="proposal-card"] .mc-definition');
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await advance(page, 1500);
 }
 
 const scenes: SceneScript[] = [
@@ -255,7 +299,12 @@ const modelScenes: SceneScript[] = [
     play: async (page) => {
       await seeded(page);
       await page.click('[data-page="B-10"] .ph-actions button:text-is("Export")');
+      // The dialog focuses its first field 30 ms of page time after it mounts: the clock runs once
+      // it is there, which also runs its entrance to the end.
+      await page.waitForSelector('.dlg-back .dlg');
       await advance(page, 600);
+      await page.waitForFunction(() => !!document.activeElement?.closest('.dlg'));
+      await entranceFinished(page);
     },
   },
   {
@@ -302,6 +351,49 @@ const modelScenes: SceneScript[] = [
     },
   },
   {
+    name: 'B-10-changes-definition',
+    play: async (page) => {
+      await defined(page);
+      await proposeDefinition(page, 'Product', DEFINITION_EDITED);
+      await showChanges(page);
+    },
+  },
+  {
+    name: 'B-10-changes-definition-removed',
+    play: async (page) => {
+      await defined(page);
+      await proposeDefinition(page, 'Product', '');
+      await showChanges(page);
+    },
+  },
+  {
+    // Two changes of one definition: the first approved, the second is refused `409 definition_changed`.
+    name: 'B-10-changes-definition-changed',
+    play: async (page) => {
+      await defined(page);
+      await proposeDefinition(page, 'Product', DEFINITION_EDITED);
+      await proposeDefinition(page, 'Product', DEFINITION_OTHER);
+      await showChanges(page);
+      await page.locator(`[data-testid="proposal-card"]:has-text("${DEFINITION_EDITED}") button.ok`).click();
+      await page.waitForSelector(`[data-testid="proposal-card"]:has-text("${DEFINITION_EDITED}")`, { state: 'detached' });
+      // The approval shows the concept it changed: Changes is opened again.
+      await showChanges(page);
+      await page.locator(`[data-testid="proposal-card"]:has-text("${DEFINITION_OTHER}") button.ok`).click();
+      await page.waitForSelector('[data-testid="proposal-card"] .mc-stale');
+      await advance(page, 1500);
+    },
+  },
+  {
+    name: 'B-10-evidence-erased',
+    play: async (page) => {
+      await evidenceErased(page);
+      await teachFirstModel(page);
+      await openChanges(page);
+      await page.waitForSelector('[data-testid="proposal-card"] .mc-erased');
+      await advance(page, 1500);
+    },
+  },
+  {
     name: 'B-10-language-model-unavailable',
     play: async (page) => {
       await fontsReady(page);
@@ -341,6 +433,48 @@ async function notOwner(page: Page) {
           reason: 'not_approver',
           approvers: name ? [{ kind: 'domain_product_owners', domainProductId: p.domainProductId, domainProductName: name }] : [{ kind: 'governors' }],
         };
+      }
+      return new Response(JSON.stringify(page), { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+  });
+}
+
+/**
+ * Ends the entrance of a dialog for the capture. Its CSS animations (`fade`, `propin`) follow the
+ * fake clock on the main thread, but the compositor plays its own copy of an opacity or transform
+ * animation and can keep showing a frame of it once the page has finished it, a different one on
+ * every run. Each finished animation is cancelled: the element keeps the style it ends on, its own,
+ * and the compositor drops its copy.
+ */
+async function entranceFinished(page: Page) {
+  await page.evaluate(() => {
+    for (const a of document.getAnimations()) {
+      const target = (a.effect as KeyframeEffect | null)?.target;
+      if (!(target instanceof Element) || !target.closest('.dlg-back')) continue;
+      if (a.playState !== 'finished') throw new Error('an animation of the dialog has not finished');
+      a.cancel();
+    }
+  });
+}
+
+/**
+ * The person who proposed is erased: the list of proposals answers each with its evidence marked
+ * `erased`, its sentence, speaker and file name gone, and its proposer without a name, as the API
+ * does after the erasure of a proposer. The in-browser API erases nobody, so the answer is given in the page.
+ */
+async function evidenceErased(page: Page) {
+  await page.evaluate(() => {
+    type Item = { evidence?: { kind: string; erased?: boolean } | null; proposer?: { name?: string | null } };
+    const previous = window.fetch.bind(window);
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const res = await previous(input, init);
+      const method = (init?.method ?? 'GET').toUpperCase();
+      if (method !== 'GET' || !/\/proposals$/.test(new URL(url, location.origin).pathname) || !res.ok) return res;
+      const page = (await res.json()) as { items: Item[] };
+      for (const p of page.items) {
+        if (p.evidence) p.evidence = { kind: p.evidence.kind, erased: true };
+        if (p.proposer) p.proposer = { ...p.proposer, name: null };
       }
       return new Response(JSON.stringify(page), { status: 200, headers: { 'content-type': 'application/json' } });
     };
