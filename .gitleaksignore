@@ -4,3 +4,7 @@
 # endpoint on the public agent card, not a credential (commit 49e73a0, branch
 # backend-agents/t-004-gateway, reviewed 2026-12-18).
 49e73a0bad4da8e95843325f341ed10789b51076:apps/gateway/app/services/a2a_door.py:generic-api-key:98
+# .github/workflows/nightly.yml: the value of SECRET_SCAN_BASELINE is the commit the nightly scan
+# starts from, not a credential; the variable is named LEAK_SCAN_FROM since (commit 465650f,
+# PR #161, reviewed 2026-12-18).
+465650f34110f6b81d421f443a0e1aaa0ecb7540:.github/workflows/nightly.yml:generic-api-key:93
