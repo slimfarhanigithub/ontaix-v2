@@ -85,9 +85,20 @@ def body(company_id: uuid.UUID, sentence: str, origin: str = "text") -> dict:
 
 
 def same_parse(result: dict) -> dict:
-    """The result without `parseId`: the streamed parse and the plain one are two parses, each
-    recorded for usage learning on its own."""
-    return {k: v for k, v in result.items() if k != "parseId"}
+    """The result without `parseId` and the record id of each draft's source: the streamed parse
+    and the plain one are two parses, each recorded on its own. The source's sentence stays."""
+    same = {k: v for k, v in result.items() if k != "parseId"}
+    same["drafts"] = [
+        {**d, "draftSource": {**d["draftSource"], "ref": None}} if "draftSource" in d else d
+        for d in result["drafts"]
+    ]
+    return same
+
+
+def previews(drafts: list[dict]) -> list[dict]:
+    """The result's drafts as the stream shows them before the result: without their source,
+    which only the result line carries."""
+    return [{k: v for k, v in d.items() if k != "draftSource"} for d in drafts]
 
 
 async def plain(client: httpx.AsyncClient, tenant: TenantFixture, request: dict) -> dict:
@@ -139,7 +150,8 @@ async def test_the_stream_ends_with_the_plain_result_and_streams_its_drafts(
     assert [e["index"] for e in events[:-1]] == list(range(len(events) - 1))
     assert expected["llmOutcome"] == "used" and expected["drafts"]
     # Each answer's drafts are known intent by intent, so every one of them is streamed.
-    assert standing(events) == expected["drafts"]
+    assert standing(events) == previews(expected["drafts"])
+    assert all(d["draftSource"]["ref"] for d in events[-1]["result"]["drafts"])
     notes = [e["note"] for e in events[:-1]]
     assert [n["extractor"] for n in notes] == [n["extractor"] for n in expected["draftNotes"]]
 
@@ -179,7 +191,7 @@ async def test_a_draft_is_sent_before_the_answer_ends(
     released.set()
     rest = [json.loads(line) async for line in lines]
     assert rest[-1]["type"] == "result"
-    assert standing([first, *rest]) == rest[-1]["result"]["drafts"]
+    assert standing([first, *rest]) == previews(rest[-1]["result"]["drafts"])
 
 
 async def test_a_refused_answer_retracts_every_streamed_draft(
@@ -225,7 +237,7 @@ async def test_notes_the_whole_answer_completes_come_with_the_result_and_the_dra
 
     assert events[-1]["type"] == "result"
     assert same_parse(events[-1]["result"]) == same_parse(expected)
-    assert standing(events) == expected["drafts"]
+    assert standing(events) == previews(expected["drafts"])
 
 
 async def test_a_retried_attempt_starts_the_reading_again_without_repeating_drafts(
@@ -244,7 +256,7 @@ async def test_a_retried_attempt_starts_the_reading_again_without_repeating_draf
     assert events[-1]["type"] == "result"
     assert same_parse(events[-1]["result"]) == same_parse(expected)
     drafts = [e["draft"] for e in events if e["type"] == "draft"]
-    assert drafts == expected["drafts"]
+    assert drafts == previews(expected["drafts"])
 
 
 async def test_the_stream_spends_the_same_budget_and_writes_the_same_cost_row(

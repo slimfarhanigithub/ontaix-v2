@@ -48,10 +48,10 @@ function conceptCounts(page: Page): Promise<Record<string, number>> {
 // proves: US-025/C7 [part]
 test('Studio shows the ontologies from the real API, a taught concept and a drawn relation are approved', async ({ browser }) => {
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
-  const home = await createOntology(org, 'Billing', 'invoices and payments');
-  const second = await createOntology(org, 'Second line', 'a second line of business');
-  await approvedConcepts(org, home, [{ label: 'Invoice', domainKey: 'finance' }]);
-  await approvedConcepts(org, second, [{ label: 'Valve', domainKey: 'production' }]);
+  const home = await createOntology(org, 'Billing', 'invoices and payments', 'Finance');
+  const second = await createOntology(org, 'Second line', 'a second line of business', 'Production');
+  await approvedConcepts(org, home, [{ label: 'Invoice', domainKey: home.domainKey }]);
+  await approvedConcepts(org, second, [{ label: 'Valve', domainKey: second.domainKey }]);
   const scene = await call<{ companies: ApiCompany[] }>(org.pages.governor, 'GET', '/scene');
   const companies = scene.companies;
   const expected = Object.fromEntries(companies.map((c) => [c.name, c.counts.concepts]));
@@ -71,7 +71,14 @@ test('Studio shows the ontologies from the real API, a taught concept and a draw
   await openModel(builder, home.name);
   await builder.locator('#say').fill(SENTENCE);
   await builder.locator('#teach').click();
-  await expect(builder.locator('#propList .prop', { hasText: TAUGHT })).toHaveCount(1);
+  const taught = builder.locator('#propList .prop', { hasText: TAUGHT });
+  await expect(taught).toHaveCount(1);
+  // The grammar drafted it from the Builder's own sentence: the server records the person and the
+  // sentence. A Builder who is not an Owner decides nothing: the card names who approves.
+  await expect(taught.locator('.mc-origin')).toHaveText(/^Proposed by \S/);
+  await expect(taught.locator('.mc-evidence')).toHaveText(`“${SENTENCE}”`);
+  await expect(taught.locator('button.ok')).toHaveCount(0);
+  await expect(taught.locator('.mc-why')).toHaveText(/ approve this\.$/);
 
   // The Governor opens the Model again, sees it and approves it. The fake clock runs until paused
   // below. A reload would keep the Model's address, which carries no seed, and lose the test hooks.
@@ -87,6 +94,7 @@ test('Studio shows the ontologies from the real API, a taught concept and a draw
   // Freeze frames so the 0.9 s green flash is still on the cell when it is read.
   await governor.clock.pauseAt(new Date(Date.now() + 1000));
   const row = governor.locator('#propList .prop', { hasText: TAUGHT });
+  await expect(row.locator('.mc-why')).toHaveCount(0);
   await row.locator('button.ok').click();
   await expect(row).toHaveCount(0);
   const after = await governor.evaluate((label) => {

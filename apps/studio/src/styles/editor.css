@@ -190,3 +190,21 @@ span.cp-head{ cursor:default; }
 .mc-card .act{ align-items:center; }
 .mc-card .act button.more{ all:unset; box-sizing:border-box; width:32px; height:30px; display:inline-grid; place-items:center; border-radius:var(--radius-md); cursor:pointer; font-size:16px; color:var(--text-2); }
 .mc-card .act button.more:hover, .mc-card .act button.more[aria-expanded="true"]{ background:var(--hover); color:var(--text); }
+
+/* The definition of a concept, the link that proposes it, and the rows of its evidence. */
+.cp-definition-block{ margin:0 0 8px; }
+.cp-definition.cp-none{ color:var(--text-3); }
+.cp-link{ all:unset; cursor:pointer; font-size:13px; color:var(--link); }
+.cp-link:hover{ text-decoration:underline; }
+.cp-link:focus-visible{ outline:2.5px solid var(--link); outline-offset:2px; border-radius:var(--radius-md); }
+.cp-form textarea{ font:inherit; font-size:13px; color:var(--text); background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--radius-lg); padding:6px 8px; resize:vertical; outline:0; }
+.cp-form textarea:focus{ border-color:var(--link); }
+.cp-rows li.cp-evidence{ flex-direction:column; align-items:flex-start; gap:4px; padding:8px 0; }
+.cp-evidence .mc-evidence{ margin-top:0; }
+
+/* The line of a Changes card on four-eyes or on who approves, and the place of a sentence. */
+.mc-why{ margin-top:8px; font-size:12px; color:var(--text-2); }
+.mc-where{ color:var(--text-3); }
+
+/* The name that opens a row keeps the focus ring its unset style would drop. */
+.row-open:focus-visible{ outline:2.5px solid var(--link); outline-offset:2px; border-radius:var(--radius-md); }

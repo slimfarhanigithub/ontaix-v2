@@ -46,7 +46,7 @@ from app.utilities.domain_key import (
 )
 from app.utilities.layout import birth_position, company_centre, domain_centre
 from app.utilities.permissions import Scope
-from app.utilities.problems import conflict, not_found, validation_failed
+from app.utilities.problems import ProblemError, conflict, not_found, validation_failed
 from app.utilities.randomness import get_randomness
 
 logger = logging.getLogger(__name__)
@@ -98,6 +98,38 @@ async def apply(
             return await _apply_move_concept(session, caller, view, proposal, bulk)
 
 
+async def create_domain(
+    session: AsyncSession,
+    caller: Caller,
+    view: OntologyView,
+    *,
+    key: str,
+    name: str,
+    owner: str,
+    color: str,
+    proposal_id: uuid.UUID | None,
+    bulk: bool = False,
+) -> TenantDomain:
+    """A new domain of the organization, registered in `view` and announced: refused past the
+    organization's limit and for a name another domain holds. `proposal_id` is the approved
+    proposal that created it, or None for the first domain product named by New ontology."""
+    _ensure_room(view)
+    ensure_name_free(view, name, None)
+    domain = await tenant_domain_repository.create(
+        session,
+        view.tenant_id,
+        key=key,
+        name=name,
+        owner=owner,
+        color=color,
+        position=await tenant_domain_repository.next_position(session, view.tenant_id),
+        proposal_id=proposal_id,
+    )
+    view.domains[domain.key] = domain
+    await _emit_domain_changed(session, caller, view, domain, created=True, bulk=bulk)
+    return domain
+
+
 async def _propose_create_domain(
     session: AsyncSession,
     caller: Caller,
@@ -116,7 +148,7 @@ async def _propose_create_domain(
     if enforce:
         ensure_can_propose(caller, Scope.tenant())
     _ensure_room(view)
-    _ensure_name_free(view, name, None)
+    ensure_name_free(view, name, None)
     key = derive_domain_key(name, view.domains)
     return await store(
         session,
@@ -158,7 +190,7 @@ async def _propose_edit_domain(
     if draft.payload.name is not None:
         name = _checked_name(draft.payload.name)
         if name != domain.name:
-            _ensure_name_free(view, name, domain.key)
+            ensure_name_free(view, name, domain.key)
             changes["name"] = name
     if draft.payload.color is not None and draft.payload.color != view.effective_color(domain.key):
         changes["color"] = draft.payload.color
@@ -260,23 +292,20 @@ async def _apply_create_domain(
     session: AsyncSession, caller: Caller, view: OntologyView, proposal: Proposal, bulk: bool
 ) -> DecisionOutcome:
     name = str(proposal.payload["name"])
-    _ensure_room(view)
-    _ensure_name_free(view, name, None)
     key = str(proposal.payload.get("key") or "")
     if not key or key in view.domains:
         key = derive_domain_key(name, view.domains)
-    domain = await tenant_domain_repository.create(
+    await create_domain(
         session,
-        view.tenant_id,
+        caller,
+        view,
         key=key,
         name=name,
         owner=str(proposal.payload.get("owner") or ""),
         color=str(proposal.payload["color"]),
-        position=await tenant_domain_repository.next_position(session, view.tenant_id),
         proposal_id=proposal.id,
+        bulk=bulk,
     )
-    view.domains[domain.key] = domain
-    await _emit_domain_changed(session, caller, view, domain, created=True, bulk=bulk)
     return DecisionOutcome(artefacts=Artefacts())
 
 
@@ -289,7 +318,7 @@ async def _apply_edit_domain(
     payload = proposal.payload
     name = str(payload.get("name") or domain.name)
     if name != domain.name:
-        _ensure_name_free(view, name, domain.key)
+        ensure_name_free(view, name, domain.key)
     owner = str(payload["owner"]) if "owner" in payload else domain.owner
     color = str(payload.get("color") or view.effective_color(domain.key))
     recoloured = color != view.effective_color(domain.key)
@@ -417,11 +446,16 @@ def _ensure_room(view: OntologyView) -> None:
         raise conflict("domain_limit", f"a tenant has at most {MAX_DOMAINS} domains")
 
 
-def _ensure_name_free(view: OntologyView, name: str, except_key: str | None) -> None:
-    """Domain names are unique in the tenant, case-insensitively."""
+def ensure_name_free(
+    view: OntologyView, name: str, except_key: str | None, field: str | None = None
+) -> None:
+    """Domain names are unique in the tenant, case-insensitively. `field` names the request
+    field the refusal points at, when the request has one."""
     for domain in view.domains.values():
         if domain.key != except_key and same_name(domain.name, name):
-            raise conflict("duplicate_label", f"a domain called {domain.name} already exists")
+            detail = f"a domain called {domain.name} already exists"
+            errors = [{"field": field, "message": detail}] if field else None
+            raise ProblemError(409, "duplicate_label", detail, errors=errors)
 
 
 def _payload_domain(view: OntologyView, domain_key: str | None) -> TenantDomain:

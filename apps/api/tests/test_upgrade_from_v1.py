@@ -28,7 +28,7 @@ from tests.test_migrations import OLD_SCHEMA, _upgrade, _url_for
 
 V1_DATA = Path(__file__).parent / "fixtures" / "v1_database" / "v1_data.sql"
 V1_HEAD = "0015"
-NEW_TABLES = {"workspace", "item", "upgrade_report_entry", "idempotency_key"}
+NEW_TABLES = {"workspace", "item", "upgrade_report_entry", "idempotency_key", "parse_draft"}
 V2 = "http://test/api/v2"
 # Rows that describe the company cell itself: they leave with it (D-080).
 CELL_TABLES = {"concept", "relation"}
@@ -183,6 +183,13 @@ def test_every_concept_keeps_its_domain_product_and_its_identifier(upgraded: Upg
     assert set(after) == set(upgraded.concepts_before)
     for concept_id, (company_id, product_id, _, _, _, label) in upgraded.concepts_before.items():
         assert after[concept_id] == (company_id, product_id, label)
+
+
+# proves: US-025/C3 [part] FR-MOD-06
+def test_no_concept_of_v1_receives_a_definition(upgraded: Upgraded) -> None:
+    """v1 stored no definition: neither `sub` nor `rule` becomes one."""
+    rows = _rows(upgraded.url, "SELECT count(*), count(definition) FROM concept")
+    assert rows[0][0] > 0 and rows[0][1] == 0
 
 
 # proves: US-025/C3 [part]

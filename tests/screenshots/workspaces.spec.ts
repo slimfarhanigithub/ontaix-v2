@@ -278,6 +278,27 @@ const modelScenes: SceneScript[] = [
     },
   },
   {
+    name: 'B-10-property-form',
+    play: async (page) => {
+      await seeded(page);
+      await clickCell(page, 'Product');
+      await page.click('button[aria-label="Add property"]');
+      await page.fill('#cpPropertyName', 'Unit price');
+      await page.selectOption('#cpPropertyType', 'number');
+      await advance(page, 300);
+    },
+  },
+  {
+    name: 'B-10-changes-not-owner',
+    play: async (page) => {
+      await notOwner(page);
+      await teachFirstModel(page);
+      await openChanges(page);
+      await page.waitForSelector('[data-testid="proposal-card"] .mc-why');
+      await advance(page, 1500);
+    },
+  },
+  {
     name: 'B-10-language-model-unavailable',
     play: async (page) => {
       await fontsReady(page);
@@ -291,6 +312,37 @@ const modelScenes: SceneScript[] = [
     },
   },
 ];
+
+/**
+ * The person is a Builder who is not an Owner of what the proposals touch: the list of proposals
+ * answers each with the decision the API computes for such a person, `not_approver` and the owners
+ * of its domain product. The in-browser API's person may decide everything, so the answer is given
+ * in the page, as the error and no-access scenes do.
+ */
+async function notOwner(page: Page) {
+  await page.evaluate(() => {
+    type Item = { domainProductId?: string | null; decision?: unknown };
+    type Domain = { sid: string | null; name: string };
+    const domains = () => (window as unknown as { __ontaix: { store: { s: { DOMAINS: Domain[] } } } }).__ontaix.store.s.DOMAINS;
+    const previous = window.fetch.bind(window);
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const res = await previous(input, init);
+      const method = (init?.method ?? 'GET').toUpperCase();
+      if (method !== 'GET' || !/\/proposals$/.test(new URL(url, location.origin).pathname) || !res.ok) return res;
+      const page = (await res.json()) as { items: Item[] };
+      for (const p of page.items) {
+        const name = domains().find((d) => d.sid === p.domainProductId)?.name;
+        p.decision = {
+          canDecide: false,
+          reason: 'not_approver',
+          approvers: name ? [{ kind: 'domain_product_owners', domainProductId: p.domainProductId, domainProductName: name }] : [{ kind: 'governors' }],
+        };
+      }
+      return new Response(JSON.stringify(page), { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+  });
+}
 
 /**
  * The language model does not answer: the parse of a sentence answers as the API does when its

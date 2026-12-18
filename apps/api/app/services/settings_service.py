@@ -218,7 +218,7 @@ async def disable_cross_company(
     return CrossCompanyDisabled(
         removed_relations=count,
         rejected_proposals=len(rejected),
-        proposal=view.proposal_dto(proposal, outcome.artefacts),
+        proposal=view.proposal_answer(caller, proposal, outcome.artefacts),
         audit=outcome.audit,
         settings=dto,
     )

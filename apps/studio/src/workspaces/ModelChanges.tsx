@@ -1,17 +1,20 @@
 /**
  * Changes (US-022): the proposals of the open ontology waiting for a decision, oldest first, the
- * conflicts first. The tab header holds Approve all (gold) and Reject all, both disabled while
- * nothing waits. A card says what kind of change it is and where it came from — Drafted by AI for
- * what a model drafted, Proposed by a person for a change made by hand, From a file for an
- * ontology file — what changes, the file it was read from, and Needs a Governor when a Governor
- * must decide. Approve and Reject stand on the card; Approve branch and Edit sit in its ⋯ menu.
+ * conflicts first. A card says what kind of change it is, where it came from and what it was
+ * drafted from, as the server recorded them (`draftedBy`, `evidence`), what changes, and what the
+ * person may do on it, as the server computed it for them (`decision`): Approve and Reject with
+ * Approve branch and Edit in its ⋯; Approve disabled under four-eyes, with the line that says why;
+ * or, for a person who may not decide it, the line that names who approves. Approve all (gold) and
+ * Reject all act on the cards the person may decide, and are absent when there is none; a decided
+ * proposal leaves the list.
  */
 import { useState } from 'react';
 
 import { confirmDialog } from '../admin/actions';
-import type { Proposal } from '../api/types';
+import type { Proposal, ProposalDecision } from '../api/types';
 import { NEUTRAL } from '../canvas/constants';
 import { themedColour } from '../design/tokens';
+import { useMe } from '../frame/meStore';
 import { t, type MessageKey } from '../i18n/i18n';
 import { BusyButton } from '../shell/busy';
 import { useStore } from '../shell/dom';
@@ -20,26 +23,30 @@ import { branchSize, rejectWithBranch } from '../shell/Panel';
 import { editableFields, PendingEdit } from '../shell/PendingEdit';
 import { sanitizeHtml } from '../shell/sanitize';
 import { store } from '../store/store';
+import { EvidenceLine, OriginLine } from './provenance';
 
 export function ModelChanges() {
   const st = useStore();
-  const proposals = orderOf(st.ui.proposals);
+  const proposals = orderOf(st.ui.proposals.filter((p) => p.decision?.reason !== 'decided' && p.state !== 'approved' && p.state !== 'rejected'));
+  const decidable = proposals.filter((p) => p.decision?.canDecide);
   const [editing, setEditing] = useState<string | null>(null);
   return (
     <div className="model-changes">
-      <div className="mc-bulk">
-        <BusyButton id="approveAll" className="btn gold" disabled={!proposals.some((p) => p.ready)} onClick={() => st.approveAll()}>
-          {t('model.changes.approveAll')}
-        </BusyButton>
-        <BusyButton
-          id="rejectAll"
-          className="btn"
-          disabled={!proposals.length}
-          onClick={() => confirmDialog(t('model.changes.rejectAll.title', { count: proposals.length }), t('model.changes.rejectAll.body'), t('model.changes.rejectAll'), () => st.rejectAll(), true)}
-        >
-          {t('model.changes.rejectAll')}
-        </BusyButton>
-      </div>
+      {decidable.length || !proposals.length ? (
+        <div className="mc-bulk">
+          <BusyButton id="approveAll" className="btn gold" disabled={!decidable.some((p) => p.ready)} onClick={() => st.approveAll()}>
+            {t('model.changes.approveAll')}
+          </BusyButton>
+          <BusyButton
+            id="rejectAll"
+            className="btn"
+            disabled={!decidable.length}
+            onClick={() => confirmDialog(t('model.changes.rejectAll.title', { count: decidable.length }), t('model.changes.rejectAll.body'), t('model.changes.rejectAll'), () => st.rejectAll(), true)}
+          >
+            {t('model.changes.rejectAll')}
+          </BusyButton>
+        </div>
+      ) : null}
       {proposals.length ? (
         <ul className="mc-list" id="propList" aria-label={t('model.changes.list')}>
           {proposals.map((p) => (
@@ -57,11 +64,14 @@ export function ModelChanges() {
 }
 
 function ProposalCard({ p, editing, onEdit }: { p: Proposal; editing: boolean; onEdit: (on: boolean) => void }) {
-  const origin = originOf(p);
-  const governor = p.state === 'half_approved' || p.changeKind === 'resolve_conflict';
-  const evidence = p.origin === 'document' && p.originDetail ? p.originDetail.fileName : null;
+  const me = useMe();
+  const myId = me.status === 'ready' ? me.me.user.id : null;
+  const decision = p.decision;
+  const acts = !!decision && (decision.canDecide || decision.reason === 'four_eyes');
+  const why = decision ? whyLine(decision, p, myId) : null;
+  const governor = !!decision && decision.reason !== 'governor_needed' && decision.approvers.some((a) => a.kind === 'governors');
   const more: MoreMenuItem[] = [];
-  const branch = branchSize(p);
+  const branch = decision?.canDecide ? branchSize(p) : 0;
   if (branch) more.push({ id: `branch-${p.id}`, label: t('model.proposal.approveBranch', { count: branch }), group: 1, attrs: { 'data-action': 'approve-branch' }, act: () => void store.approveBranch(p) });
   if (editableFields(p)) more.push({ id: `edit-${p.id}`, label: t('model.proposal.edit'), icon: 'edit', group: 1, attrs: { 'data-action': 'edit' }, act: () => onEdit(true) });
   return (
@@ -69,7 +79,7 @@ function ProposalCard({ p, editing, onEdit }: { p: Proposal; editing: boolean; o
       <div className="mc-top">
         <i className="mc-dot" style={{ background: themedColour(p.color || NEUTRAL) }} aria-hidden="true"></i>
         <span className="mc-type">{t(typeKey(p))}</span>
-        <span className={origin.ai ? 'mc-origin badge badge-machine' : 'mc-origin'}>{origin.text}</span>
+        <OriginLine draftedBy={p.draftedBy} proposer={p.proposer} evidence={p.evidence} />
       </div>
       {p.heading ? <div className="mc-heading">{p.heading}</div> : null}
       {editing && editableFields(p) ? (
@@ -77,20 +87,40 @@ function ProposalCard({ p, editing, onEdit }: { p: Proposal; editing: boolean; o
       ) : (
         <div className="what" dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.html) }} />
       )}
-      {evidence ? <div className="mc-evidence">{evidence}</div> : null}
+      <EvidenceLine evidence={p.evidence} />
       {governor ? <div className="mc-governor">{t('model.proposal.needsGovernor')}</div> : null}
-      <div className="act">
-        <BusyButton className="ok btn gold" disabled={!p.ready} onClick={() => store.approve(p)}>
-          {t('shell.panel.approve')}
-        </BusyButton>
-        <BusyButton className="no btn" onClick={() => rejectWithBranch(p, (q) => store.reject(q))}>
-          {t('shell.panel.reject')}
-        </BusyButton>
-        {more.length ? <MoreMenu id={`propMore-${p.id}`} menuId={`propMenu-${p.id}`} label={t('common.moreActions')} items={more} /> : null}
-        {p.ready ? null : <span className="wait">{t('model.proposal.after', { what: p.waitFor || t('shell.panel.previousItem') })}</span>}
-      </div>
+      {acts ? (
+        <div className="act">
+          <BusyButton className="ok btn gold" disabled={!p.ready || !decision?.canDecide} onClick={() => store.approve(p)}>
+            {t('shell.panel.approve')}
+          </BusyButton>
+          <BusyButton className="no btn" onClick={() => rejectWithBranch(p, (q) => store.reject(q))}>
+            {t('shell.panel.reject')}
+          </BusyButton>
+          {more.length ? <MoreMenu id={`propMore-${p.id}`} menuId={`propMenu-${p.id}`} label={t('common.moreActions')} items={more} /> : null}
+          {p.ready ? null : <span className="wait">{t('model.proposal.after', { what: p.waitFor || t('shell.panel.previousItem') })}</span>}
+        </div>
+      ) : null}
+      {why ? <div className="mc-why">{why}</div> : null}
     </li>
   );
+}
+
+/** The line that says why the person may not approve, or who approves in their place; none when they may. */
+function whyLine(d: ProposalDecision, p: Proposal, myId: string | null): string | null {
+  if (d.reason === 'four_eyes') {
+    const given = p.state === 'half_approved' && !!myId && p.approvals.some((a) => a.userId === myId);
+    return t(given ? 'model.proposal.fourEyesGiven' : 'model.proposal.fourEyes');
+  }
+  if (d.reason === 'not_approver' || d.reason === 'governor_needed') {
+    const names = d.approvers.map((a) =>
+      a.kind === 'governors' ? t('model.proposal.approver.governors') : t('model.proposal.approver.owners', { domainProduct: a.domainProductName ?? '' }),
+    );
+    if (!names.length) return null;
+    const who = names.reduce((first, second) => t('model.proposal.approver.or', { first, second }));
+    return t('model.proposal.approvedBy', { who });
+  }
+  return null;
 }
 
 /** Oldest first, the conflicts first. */
@@ -99,22 +129,6 @@ function orderOf(proposals: Proposal[]): Proposal[] {
   return [...proposals].sort((a, b) => conflict(a) - conflict(b) || a.createdAt.localeCompare(b.createdAt));
 }
 
-/**
- * Where a proposal came from. What the bar, a document or Expand produced was drafted by a model;
- * a change to what exists (a rename, a move, a deletion) is made by a person through a form; an
- * ontology file is read without a model.
- */
-function originOf(p: Proposal): { ai: boolean; text: string } {
-  if (p.origin === 'ontology_import') {
-    const file = p.originDetail?.fileName;
-    return { ai: false, text: file ? t('model.proposal.fromFile', { file }) : byPerson(p) };
-  }
-  if (p.origin === 'document' || p.origin === 'suggestion') return { ai: true, text: t('editor.draft.label') };
-  if (p.type === 'change' || p.proposer.kind !== 'user') return { ai: false, text: byPerson(p) };
-  return { ai: true, text: t('editor.draft.label') };
-}
-
-const byPerson = (p: Proposal): string => t('model.proposal.by', { name: p.proposer.name || t('common.none') });
 
 /** The kind of change, in the words of the contract. */
 function typeKey(p: Proposal): MessageKey {
@@ -143,6 +157,8 @@ function typeKey(p: Proposal): MessageKey {
       return 'model.proposal.type.domainProduct';
     case 'resolve_conflict':
       return 'model.proposal.type.conflict';
+    case 'edit_definition':
+      return 'model.proposal.type.definition';
     case 'edit_relation':
       return 'model.proposal.type.relationship';
     case 'unbind':

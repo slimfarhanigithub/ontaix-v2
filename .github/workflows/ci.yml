@@ -475,6 +475,13 @@ jobs:
       - name: playwright chromium
         working-directory: apps/studio
         run: pnpm exec playwright install --with-deps chromium
+      - name: draft key for this run
+        # ONTAIX_DRAFT_HMAC_KEY signs the drafts of /teach/parse; without it the API answers 503
+        # there. A throwaway key per run, masked, never stored.
+        run: |
+          key=$(openssl rand -base64 48 | tr -d '\n')
+          echo "::add-mask::$key"
+          echo "ONTAIX_DRAFT_HMAC_KEY=$key" >> "$GITHUB_ENV"
       - name: test:e2e
         env:
           PLAYWRIGHT_JUNIT_SUITE_NAME: tests/e2e

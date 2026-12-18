@@ -14,11 +14,15 @@ from app.models.api.proposal import BulkDeleteRequest
 from app.models.api.proposal import Proposal as ProposalDto
 from app.models.storage.proposal import Proposal
 from app.repositories import proposal_repository
-from app.services import learning_capture_service, proposal_service, provenance_service
+from app.services import (
+    draft_source_service,
+    learning_capture_service,
+    proposal_service,
+    provenance_service,
+)
 from app.services.ontology_view_service import OntologyView, load_view
 from app.services.proposal_branch_service import OPEN_STATES, BranchIndex, annotate
 from app.services.rate_limit_service import Budget, charge
-from app.utilities.artefact_visibility import readable_proposal
 from app.utilities.listing import ListQuery, paginate
 from app.utilities.permissions import can_read_proposal, can_read_tenant
 from app.utilities.problems import forbidden, not_found
@@ -59,7 +63,7 @@ async def list_proposals(
     return PageOf[ProposalDto](
         items=[
             annotate(
-                readable_proposal(caller.grants, view.proposal_dto(p, view.proposal_artefacts(p))),
+                view.proposal_answer(caller, p),
                 p,
                 branches,
             )
@@ -80,18 +84,18 @@ async def get_proposal(
     view = await load_view(session, caller.tenant_id, [proposal])
     _ensure_readable(caller, view, proposal)
     branches = BranchIndex(view, await proposal_repository.list_open(session, caller.tenant_id))
-    dto = view.proposal_dto(proposal, view.proposal_artefacts(proposal))
-    return annotate(readable_proposal(caller.grants, dto), proposal, branches)
+    return annotate(view.proposal_answer(caller, proposal), proposal, branches)
 
 
 async def create_proposal(session: AsyncSession, caller: Caller, draft) -> ProposalDto:
     await charge(Budget.PROPOSAL, caller.tenant_id, caller.actor_kind.value, caller.user_id)
     view = await load_view(session, caller.tenant_id)
-    [provenance] = await provenance_service.resolve(session, caller, view, [draft])
+    provenances = await provenance_service.resolve(session, caller, view, [draft])
+    sources = await draft_source_service.resolve(session, caller, [draft])
+    [provenance] = provenance_service.with_sources(provenances, sources)
     proposal = await proposal_service.create(session, caller, view, draft, provenance=provenance)
-    return readable_proposal(
-        caller.grants, view.proposal_dto(proposal, view.proposal_artefacts(proposal))
-    )
+    await _claim_sources(session, caller, sources, [proposal])
+    return view.proposal_answer(caller, proposal)
 
 
 async def create_batch(
@@ -103,13 +107,14 @@ async def create_batch(
         Budget.PROPOSAL, caller.tenant_id, caller.actor_kind.value, caller.user_id, len(drafts)
     )
     view = await load_view(session, caller.tenant_id)
+    # The channel gates and the import claims refuse first; then each draft source is checked.
     provenances = await provenance_service.resolve(session, caller, view, drafts)
+    sources = await draft_source_service.resolve(session, caller, drafts)
+    provenances = provenance_service.with_sources(provenances, sources)
     created = await proposal_service.create_batch(session, caller, view, drafts, provenances)
+    await _claim_sources(session, caller, sources, created)
     await learning_capture_service.link_batch(session, caller, batch.parse_id, drafts, created)
-    return [
-        readable_proposal(caller.grants, view.proposal_dto(p, view.proposal_artefacts(p)))
-        for p in created
-    ]
+    return [view.proposal_answer(caller, p) for p in created]
 
 
 async def propose_bulk_delete(
@@ -127,9 +132,18 @@ async def propose_bulk_delete(
         ),
     )
     proposal = await proposal_service.create(session, caller, view, draft)
-    return readable_proposal(
-        caller.grants, view.proposal_dto(proposal, view.proposal_artefacts(proposal))
-    )
+    return view.proposal_answer(caller, proposal)
+
+
+async def _claim_sources(
+    session: AsyncSession,
+    caller: Caller,
+    sources: list[draft_source_service.ResolvedSource | None],
+    created: list[Proposal],
+) -> None:
+    for source, proposal in zip(sources, created, strict=True):
+        if source is not None:
+            await draft_source_service.claim(session, caller, source, proposal)
 
 
 def _ensure_readable(caller: Caller, view: OntologyView, proposal: Proposal) -> None:

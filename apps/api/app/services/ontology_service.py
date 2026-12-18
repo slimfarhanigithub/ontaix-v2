@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import uuid
+from collections.abc import Collection
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -35,14 +36,23 @@ from app.repositories import (
     tenant_settings_repository,
     workspace_repository,
 )
-from app.services import audit_service, outbox_service
+from app.services import audit_service, domain_change_service, outbox_service
 from app.services.ontology_view_service import OntologyView, load_view
 from app.utilities.company_creation import COMPANY_LIMIT_DETAIL, company_creation_allowed
+from app.utilities.domain_colors import next_domain_color
+from app.utilities.domain_key import derive_domain_key, domain_name_problem
 from app.utilities.item_family import family_of
 from app.utilities.language import Language
 from app.utilities.listing import ListQuery, matches_search, paginate
 from app.utilities.permissions import can_manage, can_read
-from app.utilities.problems import bad_request, conflict, forbidden, not_found
+from app.utilities.problems import (
+    ProblemError,
+    bad_request,
+    conflict,
+    forbidden,
+    not_found,
+    validation_failed,
+)
 from app.utilities.slug import company_key
 
 logger = logging.getLogger(__name__)
@@ -50,6 +60,7 @@ logger = logging.getLogger(__name__)
 
 FILTERABLE = ("workspaceId",)
 SORTABLE = ("name", "createdAt")
+NO_DOMAIN_DETAIL = "the organization has no domain yet: create an ontology in a workspace first"
 
 
 async def list_ontologies(
@@ -112,7 +123,15 @@ async def create_ontology(
     if workspace is None:
         raise not_found("workspace")
     view = await load_view(session, caller.tenant_id)
-    company = await create(session, caller, view, workspace_id, body.name, body.description, "en")
+    company = await create_with_first_domain_product(
+        session,
+        caller,
+        view,
+        workspace_id,
+        body.name,
+        body.description,
+        body.first_domain_product.name,
+    )
     items = await _items(session, caller.tenant_id)
     return OntologyCreated(
         ontology=ontology_dto(view, company, items[company.id], workspace),
@@ -129,22 +148,12 @@ async def create(
     description: str,
     language: Language,
 ) -> Company:
-    """Immediate and audited: the ontology and its domain products, after the organization's
-    rules for adding one. Refused while the organization's `companyCreation` setting is off
-    (to every caller, as `POST /v1/companies` promises), to anyone but an Administrator, past
-    the organization's limit, and for a name whose key another ontology of the organization
-    holds."""
-    settings = await tenant_settings_repository.get(session, caller.tenant_id)
-    if settings is not None and not settings.company_creation:
-        raise conflict("company_creation_disabled", "adding companies is off in the settings")
-    if not can_manage(caller.grants):
-        raise forbidden("Adding an ontology requires Administrator")
-    mode = await organization_settings_repository.company_mode(session, caller.tenant_id)
-    if not company_creation_allowed(mode, len(view.companies)):
-        raise conflict("company_limit", COMPANY_LIMIT_DETAIL)
-    key = company_key(name)
-    if any(c.key == key for c in view.companies.values()):
-        raise conflict("duplicate_label", f"an ontology with key {key!r} already exists")
+    """The v1 path, `POST /v1/companies`, which names no domain: immediate and audited, the
+    ontology with a domain product per domain of the organization. Refused while the
+    organization holds no domain, and as `_ensure_creation_allowed` says."""
+    await _ensure_creation_allowed(session, caller, view, name)
+    if not view.domains:
+        raise conflict("no_domain", NO_DOMAIN_DETAIL)
     company = await add_ontology(
         session,
         view,
@@ -152,30 +161,50 @@ async def create(
         name,
         description,
         is_home=not view.companies,
+        domain_keys=list(view.domains),
         language=language,
     )
-    root = view.root_of(company.id)
-    assert root is not None
-    await audit_service.record(
+    await _announce(session, caller, view, company, name)
+    return company
+
+
+async def create_with_first_domain_product(
+    session: AsyncSession,
+    caller: Caller,
+    view: OntologyView,
+    workspace_id: uuid.UUID,
+    name: str,
+    description: str,
+    domain_name: str,
+) -> Company:
+    """New ontology: immediate and audited, the ontology with one domain product, the one it
+    names, which is also a new domain of the organization in the next colour of the palette.
+    Refused for a domain name another domain holds, and as `_ensure_creation_allowed` says."""
+    await _ensure_creation_allowed(session, caller, view, name)
+    problem = domain_name_problem(domain_name)
+    if problem is not None:
+        raise validation_failed("firstDomainProduct.name", problem)
+    domain_change_service.ensure_name_free(view, domain_name, None, "firstDomainProduct.name")
+    domain = await domain_change_service.create_domain(
         session,
-        caller.tenant_id,
-        caller.actor,
-        "company",
-        f"{name} added",
-        True,
-        company_ids=[company.id],
+        caller,
+        view,
+        key=derive_domain_key(domain_name, view.domains),
+        name=domain_name,
+        owner="",
+        color=next_domain_color([view.effective_color(k) for k in view.domains]),
+        proposal_id=None,
     )
-    await outbox_service.emit(
+    company = await add_ontology(
         session,
-        caller.tenant_id,
-        caller.actor,
-        "company.created",
-        {
-            "company": view.company_dto(company).model_dump(mode="json", by_alias=True),
-            "root": view.concept_dto(root).model_dump(mode="json", by_alias=True),
-        },
-        company_ids=[company.id],
+        view,
+        workspace_id,
+        name,
+        description,
+        is_home=not view.companies,
+        domain_keys=[domain.key],
     )
+    await _announce(session, caller, view, company, name)
     return company
 
 
@@ -187,10 +216,11 @@ async def add_ontology(
     description: str,
     *,
     is_home: bool,
+    domain_keys: Collection[str],
     language: Language = "en",
 ) -> Company:
-    """Write the ontology item, its ontology row and a domain product per organization domain;
-    no concept and no proposal."""
+    """Write the ontology item, its ontology row and a domain product per domain of
+    `domain_keys`; no concept and no proposal."""
     item = await item_repository.create(
         session,
         view.tenant_id,
@@ -211,10 +241,8 @@ async def add_ontology(
         language=language,
     )
     view.register_company(company)
-    for domain in view.domains.values():
-        product = await domain_product_repository.create(
-            session, view.tenant_id, company.id, domain.key
-        )
+    for key in domain_keys:
+        product = await domain_product_repository.create(session, view.tenant_id, company.id, key)
         view.register_domain_product(product)
     return company
 
@@ -270,3 +298,54 @@ def _uuid(value: str) -> uuid.UUID:
         return uuid.UUID(value)
     except ValueError as exc:
         raise bad_request(f"workspaceId is not an identifier: {value}") from exc
+
+
+async def _ensure_creation_allowed(
+    session: AsyncSession, caller: Caller, view: OntologyView, name: str
+) -> None:
+    """The organization's rules for adding an ontology: refused while its `companyCreation`
+    setting is off (to every caller, as `POST /v1/companies` promises), to anyone but an
+    Administrator, past the organization's limit, and for a name whose key another ontology of
+    the organization holds."""
+    settings = await tenant_settings_repository.get(session, caller.tenant_id)
+    if settings is not None and not settings.company_creation:
+        raise conflict("company_creation_disabled", "adding companies is off in the settings")
+    if not can_manage(caller.grants):
+        raise forbidden("Adding an ontology requires Administrator")
+    mode = await organization_settings_repository.company_mode(session, caller.tenant_id)
+    if not company_creation_allowed(mode, len(view.companies)):
+        raise conflict("company_limit", COMPANY_LIMIT_DETAIL)
+    key = company_key(name)
+    if any(c.key == key for c in view.companies.values()):
+        detail = f"an ontology with key {key!r} already exists"
+        raise ProblemError(
+            409, "duplicate_label", detail, errors=[{"field": "name", "message": detail}]
+        )
+
+
+async def _announce(
+    session: AsyncSession, caller: Caller, view: OntologyView, company: Company, name: str
+) -> None:
+    """The audit entry and the `company.created` event of a new ontology."""
+    root = view.root_of(company.id)
+    assert root is not None
+    await audit_service.record(
+        session,
+        caller.tenant_id,
+        caller.actor,
+        "company",
+        f"{name} added",
+        True,
+        company_ids=[company.id],
+    )
+    await outbox_service.emit(
+        session,
+        caller.tenant_id,
+        caller.actor,
+        "company.created",
+        {
+            "company": view.company_dto(company).model_dump(mode="json", by_alias=True),
+            "root": view.concept_dto(root).model_dump(mode="json", by_alias=True),
+        },
+        company_ids=[company.id],
+    )

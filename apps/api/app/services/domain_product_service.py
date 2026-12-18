@@ -16,7 +16,6 @@ from app.services import audit_service, outbox_service, proposal_service
 from app.services.company_service import readable_companies
 from app.services.ontology_view_service import load_view
 from app.services.rate_limit_service import charge_proposals
-from app.utilities.artefact_visibility import readable_proposal
 from app.utilities.permissions import can_read
 from app.utilities.problems import forbidden, not_found
 
@@ -94,6 +93,4 @@ async def propose_delete(
         change_kind="delete_domain", payload=ChangePayload(domain_product_id=product.id)
     )
     proposal = await proposal_service.create(session, caller, view, draft)
-    return readable_proposal(
-        caller.grants, view.proposal_dto(proposal, view.proposal_artefacts(proposal))
-    )
+    return view.proposal_answer(caller, proposal)

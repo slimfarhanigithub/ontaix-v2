@@ -61,16 +61,6 @@ async def rename(session: AsyncSession, account_id: uuid.UUID, name: str) -> Non
     )
 
 
-async def set_language(session: AsyncSession, account_id: uuid.UUID, language: str | None) -> None:
-    """The account's portal language; None follows the browser."""
-    await session.execute(
-        update(Account)
-        .where(Account.id == account_id)
-        .values(language=language)
-        .execution_options(synchronize_session=False)
-    )
-
-
 async def touch_sign_in(session: AsyncSession, account_id: uuid.UUID) -> None:
     await session.execute(
         update(Account)

@@ -11,7 +11,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Page } from '../../apps/studio/test-support/playwright';
-import { approvedConcepts, call, closeContexts, createOntology, createOrganization, importThroughPage, openModel, superAdminPage } from './organization';
+import { approvedConcepts, call, closeContexts, createDomain, createOntology, createOrganization, importThroughPage, openModel, superAdminPage } from './organization';
 
 test.afterEach(({ browser }) => closeContexts(browser));
 
@@ -25,13 +25,9 @@ const TYPED = { sentence: 'A shipment has pallets.', taught: 'Pallet' };
 const SPOKEN = { transcript: 'A warehouse has loading docks', taught: 'Loading dock' };
 const TEXT_FILE = { file: 'logistics.txt', taught: 'Tracking number' };
 const WORD_FILE = { file: 'purchasing.docx', taught: 'Payment term' };
-/** The existing concepts the four sentences name. */
-const EXISTING = [
-  { label: 'Shipment', domainKey: 'logistics' },
-  { label: 'Warehouse', domainKey: 'logistics' },
-  { label: 'Carrier', domainKey: 'logistics' },
-  { label: 'Supplier', domainKey: 'supply' },
-];
+/** The existing concepts the four sentences name, by the domain each belongs to. */
+const EXISTING_LOGISTICS = ['Shipment', 'Warehouse', 'Carrier'];
+const EXISTING_SUPPLY = ['Supplier'];
 
 interface ApiProposal {
   id: string;
@@ -98,7 +94,7 @@ async function importFile(page: Page, file: string): Promise<void> {
 // a helper that reads the previous caption returns before that upload has even answered.
 test('importing a second file waits for that import to end, not for the caption of the first', async ({ browser }) => {
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder']);
-  await createOntology(org, 'Meetings', 'notes of meetings');
+  await createOntology(org, 'Meetings', 'notes of meetings', 'Meeting notes');
   const page = org.pages.builder;
   await openModel(page, 'Meetings');
   await importFile(page, 'import-wait-first.txt');
@@ -119,8 +115,12 @@ test('importing a second file waits for that import to end, not for the caption 
 // proves: US-010/C1
 test('text, speech and document imports become proposals with their origin, and one of each is approved', async ({ browser }) => {
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
-  const ontology = await createOntology(org, 'Logistics', 'shipments and suppliers');
-  await approvedConcepts(org, ontology, EXISTING);
+  const ontology = await createOntology(org, 'Logistics', 'shipments and suppliers', 'Logistics');
+  const supply = await createDomain(org, 'Supply', '#8a6f4f');
+  await approvedConcepts(org, ontology, [
+    ...EXISTING_LOGISTICS.map((label) => ({ label, domainKey: ontology.domainKey })),
+    ...EXISTING_SUPPLY.map((label) => ({ label, domainKey: supply })),
+  ]);
 
   const builder = org.pages.builder;
   await builder.context().addInitScript(FAKE_SPEECH);

@@ -30,12 +30,17 @@ EMPTY = {"kind": "empty"}
 CREATE_ONTOLOGY = "/v2/workspaces/{workspaceId}/ontologies"
 
 
+def body(name: str) -> dict[str, object]:
+    """New ontology's body: the name, an empty start and the first domain product."""
+    return {"name": name, "start": EMPTY, "firstDomainProduct": {"name": f"{name} work"}}
+
+
 async def new_ontology(
     client: httpx.AsyncClient, tenant: TenantFixture, name: str, **extra: object
 ) -> httpx.Response:
     created = await client.post(
         f"{V2}/workspaces/{tenant.workspace_id}/ontologies",
-        json={"name": name, "start": EMPTY, **extra},
+        json={**body(name), **extra},
         headers={**tenant.admin.headers, "Idempotency-Key": uuid.uuid4().hex},
     )
     assert_answer("post", CREATE_ONTOLOGY, created)
@@ -142,7 +147,7 @@ async def test_new_ontology_starts_empty_with_its_name_and_description(
     scene = (await client.get("/scene", headers=tenant.governor.headers)).json()
     company = next(c for c in scene["companies"] if c["id"] == item["id"])
     assert company["sub"] == "repairs at the client" and company["isHome"] is False
-    assert len(company["domainProducts"]) == 9
+    assert [p["name"] for p in company["domainProducts"]] == ["Field service work"]
     assert [n for n in scene["nodes"] if n["companyId"] == item["id"]] == []
     proposals = (await client.get("/proposals", headers=tenant.governor.headers)).json()
     assert proposals["total"] == 0
@@ -155,7 +160,7 @@ async def test_new_ontology_is_refused_to_a_builder_twice_and_outside_the_worksp
     """US-025: creating an ontology keeps the rules of adding a company in v1."""
     builder = await client.post(
         f"{V2}/workspaces/{tenant.workspace_id}/ontologies",
-        json={"name": "Not mine", "start": EMPTY},
+        json=body("Not mine"),
         headers={**tenant.builder.headers, "Idempotency-Key": uuid.uuid4().hex},
     )
     assert builder.status_code == 403
@@ -163,9 +168,10 @@ async def test_new_ontology_is_refused_to_a_builder_twice_and_outside_the_worksp
     assert (await new_ontology(client, tenant, "Twice")).status_code == 201
     again = await new_ontology(client, tenant, "Twice")
     assert again.status_code == 409 and again.json()["code"] == "duplicate_label"
+    assert [e["field"] for e in assert_answer("post", CREATE_ONTOLOGY, again)["errors"]] == ["name"]
     elsewhere = await client.post(
         f"{V2}/workspaces/{uuid.uuid4()}/ontologies",
-        json={"name": "Nowhere", "start": EMPTY},
+        json=body("Nowhere"),
         headers={**tenant.admin.headers, "Idempotency-Key": uuid.uuid4().hex},
     )
     assert elsewhere.status_code == 404
@@ -322,17 +328,17 @@ async def test_creating_an_ontology_checks_the_right_before_the_setting(
     try:
         builder = await client.post(
             url,
-            json={"name": "Not mine", "start": EMPTY},
+            json=body("Not mine"),
             headers={**tenant.builder.headers, "Idempotency-Key": uuid.uuid4().hex},
         )
         nowhere = await client.post(
             f"{V2}/workspaces/{uuid.uuid4()}/ontologies",
-            json={"name": "Not mine", "start": EMPTY},
+            json=body("Not mine"),
             headers={**tenant.builder.headers, "Idempotency-Key": uuid.uuid4().hex},
         )
         admin = await client.post(
             url,
-            json={"name": "Off", "start": EMPTY},
+            json=body("Off"),
             headers={**tenant.admin.headers, "Idempotency-Key": uuid.uuid4().hex},
         )
     finally:
@@ -355,12 +361,10 @@ async def test_creating_an_ontology_takes_an_idempotency_key_and_replays_its_ans
     again; the same key with another body is refused; no key is refused."""
     url = f"{V2}/workspaces/{tenant.workspace_id}/ontologies"
     key = {**tenant.admin.headers, "Idempotency-Key": uuid.uuid4().hex}
-    first = await client.post(url, json={"name": "Once", "start": EMPTY}, headers=key)
-    again = await client.post(url, json={"name": "Once", "start": EMPTY}, headers=key)
-    other = await client.post(url, json={"name": "Twice", "start": EMPTY}, headers=key)
-    keyless = await client.post(
-        url, json={"name": "Keyless", "start": EMPTY}, headers=tenant.admin.headers
-    )
+    first = await client.post(url, json=body("Once"), headers=key)
+    again = await client.post(url, json=body("Once"), headers=key)
+    other = await client.post(url, json=body("Twice"), headers=key)
+    keyless = await client.post(url, json=body("Keyless"), headers=tenant.admin.headers)
 
     assert first.status_code == 201, first.text
     assert (again.status_code, again.json()) == (201, first.json())

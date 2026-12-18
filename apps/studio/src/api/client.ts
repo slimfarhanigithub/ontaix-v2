@@ -46,6 +46,7 @@ import {
   type ExpansionResult,
   type CompanyCreate,
   type CompanyCreated,
+  type ConceptEvidence,
   type DecisionResult,
   type DomainProduct,
   type ImportDetection,
@@ -277,6 +278,8 @@ export const api = {
   getScene: () => call<Scene>('GET', '/scene'),
   /** `GET /v2/me`: the signed-in person, their roles and the areas of the rail they open. */
   getMe: () => call<Me>('GET', '/v2/me'),
+  /** `GET /v2/concepts/{conceptId}/evidence`: every proposal that created or changed the concept, newest first. */
+  listConceptEvidence: (conceptId: string) => call<Paged<ConceptEvidence>>('GET', `/v2/concepts/${conceptId}/evidence?pageSize=200`),
   listWorkspaces: () => call<Paged<Workspace>>('GET', `/v2/workspaces${listQuery({ pageSize: 200, sort: 'name' })}`),
   listOntologies: (workspaceId: string) =>
     call<Paged<Ontology>>('GET', `/v2/ontologies${listQuery({ pageSize: 200, filter: { workspaceId }, sort: 'name' })}`),

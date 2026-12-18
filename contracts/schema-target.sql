@@ -351,6 +351,71 @@ CREATE POLICY tenant_isolation ON conflict_subject TO ontaix_app USING (tenant_i
 CREATE POLICY platform_access ON conflict_subject TO ontaix_platform USING (true) WITH CHECK (true);
 
 -- ---------------------------------------------------------------------------
+-- Proposals: who drafted them and what from; declared properties; other names of a concept
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE parse_draft (
+  id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id      uuid NOT NULL REFERENCES tenant(id) ON DELETE CASCADE,
+  ontology_id    uuid NOT NULL,
+  actor_user_id  uuid NOT NULL,
+  drafted_by     text NOT NULL CHECK (drafted_by IN ('person', 'model')),
+  origin         proposal_origin NOT NULL CHECK (origin IN ('text', 'speech', 'document')),
+  sentence_hmac  bytea NOT NULL CHECK (octet_length(sentence_hmac) = 32),
+  origin_detail  jsonb CHECK (origin_detail IS NULL OR jsonb_typeof(origin_detail) = 'object'),
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  expires_at     timestamptz NOT NULL DEFAULT now() + interval '7 days',
+  used_at        timestamptz,
+  proposal_id    uuid,
+  UNIQUE (tenant_id, id),
+  FOREIGN KEY (tenant_id, ontology_id) REFERENCES ontology(tenant_id, id) ON DELETE CASCADE,
+  FOREIGN KEY (tenant_id, actor_user_id) REFERENCES app_user(tenant_id, id) ON DELETE CASCADE,
+  FOREIGN KEY (tenant_id, proposal_id) REFERENCES proposal(tenant_id, id) ON DELETE SET NULL (proposal_id),
+  CONSTRAINT parse_draft_proposal_when_used CHECK (proposal_id IS NULL OR used_at IS NOT NULL),
+  CONSTRAINT parse_draft_detail_iff_document CHECK ((origin = 'document') = (origin_detail IS NOT NULL)),
+  CONSTRAINT parse_draft_seven_days CHECK (expires_at = created_at + interval '7 days')
+);
+CREATE INDEX parse_draft_by_expiry ON parse_draft (expires_at);
+COMMENT ON TABLE parse_draft IS 'One draft returned by POST /teach/parse, whatever the learning switch says (its id is DraftSource.ref): who drafted it (person for the grammar, model for the language model), the import detail of a document sentence, and sentence_hmac, the HMAC-SHA-256 under the deployment secret ONTAIX_DRAFT_HMAC_KEY (secret store only) of the tenant, the draft id and the sentence it came from. It stores no text: POST /proposals/batch receives the sentence back with the draft, checks it against sentence_hmac and copies it into proposal.evidence. A draft makes one proposal: used_at and proposal_id are set by UPDATE ... WHERE used_at IS NULL in the transaction that creates it (proposal_id becomes null if that proposal is purged). Data map: category draft provenance, no personal text; kept 7 days (expires_at), for one person and one ontology, to prove who drafted a proposal (D-111). The retention purge of the API, every 15 minutes, deletes rows past expires_at, used or not; the erasure of a person deletes their rows.';
+ALTER TABLE parse_draft ENABLE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON parse_draft TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
+CREATE POLICY platform_access ON parse_draft TO ontaix_platform USING (true) WITH CHECK (true);
+
+ALTER TABLE proposal
+  ADD COLUMN drafted_by text CHECK (drafted_by IN ('person', 'model', 'file', 'engine', 'agent')),
+  ADD COLUMN evidence jsonb CHECK (evidence IS NULL OR (jsonb_typeof(evidence) = 'object' AND evidence ? 'kind' AND evidence->>'kind' IN ('sentence', 'file', 'data') AND octet_length(evidence::text) <= 16384));
+COMMENT ON COLUMN proposal.drafted_by IS 'Who drafted the proposal (Proposal.draftedBy), set by the server when the proposal is created and never changed: model for a draft whose parse_draft says model, a concept expansion suggestion or a whole-document extraction draft; person for a form, a grammar draft or a draft without a draftRef; file for an ontology import; engine for discovery; agent for an agent. Null on a proposal created before it was recorded: nothing is guessed for those.';
+COMMENT ON COLUMN proposal.evidence IS 'What the proposal was drafted from (Proposal.evidence): kind sentence with the sentence, and the file name and position of a document or the speaker and offset of a recording; kind file with the file name; kind data for a binding (wave 1). Copied when the proposal is created, the sentence only after it matched parse_draft.sentence_hmac, so it outlives the parse, the import and the recording. Null when a person composed the proposal in a form. Served only to callers who may see every restricted property the proposal touches (FR-DAT-21). Data map: category text a person said or typed; kept for the life of the proposal, as the evidence of a decision (S4, FR-MOD-02); the erasure of the proposer deletes the sentence, the speaker and the file name and sets erased true (ADR 0028).';
+
+ALTER TABLE concept ADD COLUMN definition text CHECK (definition IS NULL OR char_length(btrim(definition)) BETWEEN 1 AND 2000);
+COMMENT ON COLUMN concept.definition IS 'What the concept means, in the words of its owners (Concept.definition), plain text; null until a proposal gives it one. Written only on approval: by the concept or spec proposal that carries it, or by a change proposal edit_definition. Distinct from rule, the distinguishing rule of a specialisation. Data map: model content written by people, kept for the life of the concept; it is the client''s description of its business, not a client row.';
+ALTER TYPE change_kind ADD VALUE IF NOT EXISTS 'edit_definition';
+
+ALTER TABLE attribute DROP CONSTRAINT attribute_read_or_taught;
+ALTER TABLE attribute
+  ADD CONSTRAINT attribute_read_taught_or_declared CHECK (
+    (col IS NOT NULL AND fill IS NOT NULL AND value IS NULL)
+    OR (value IS NOT NULL AND col IS NULL AND fill IS NULL AND source_id IS NULL AND type IN ('text', 'number', 'date'))
+    OR (value IS NULL AND col IS NULL AND fill IS NULL AND source_id IS NULL AND type <> 'ref')
+  );
+COMMENT ON CONSTRAINT attribute_read_taught_or_declared ON attribute IS 'A property is read from a bound source (col and fill), taught (a value as a person stated it), or declared (a name and a type only, from the property form; no data behind it until a binding fills it). A declared property is never of type ref: a reference to another concept is a relationship.';
+
+CREATE TABLE concept_other_name (
+  tenant_id    uuid NOT NULL REFERENCES tenant(id) ON DELETE CASCADE,
+  ontology_id  uuid NOT NULL,
+  concept_id   uuid NOT NULL,
+  name         text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 120 AND name = btrim(name)),
+  position     smallint NOT NULL CHECK (position BETWEEN 0 AND 19),
+  PRIMARY KEY (concept_id, position),
+  FOREIGN KEY (tenant_id, ontology_id, concept_id) REFERENCES concept(tenant_id, company_id, id) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX concept_other_name_unique_in_ontology ON concept_other_name (tenant_id, ontology_id, lower(name));
+COMMENT ON TABLE concept_other_name IS 'The other names of a concept (Concept.otherNames, wave 1), in the order shown, at most 20. A name is unique in its ontology among other names; the API also refuses one equal to a concept label of the ontology. Written only by an approved proposal.';
+ALTER TABLE concept_other_name ENABLE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON concept_other_name TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
+CREATE POLICY platform_access ON concept_other_name TO ontaix_platform USING (true) WITH CHECK (true);
+
+-- ---------------------------------------------------------------------------
 -- Jobs: job, job_step, schedule (architecture section 10, ADR 0011, ADR 0035)
 -- ---------------------------------------------------------------------------
 

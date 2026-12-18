@@ -49,6 +49,22 @@ resource "azurerm_key_vault_secret" "database_url" {
   depends_on   = [azurerm_role_assignment.ci_secrets_officer, azurerm_role_assignment.owner_secrets_officer]
 }
 
+# The key that signs the drafts of /teach/parse (HMAC-SHA-256, at least 32 characters). Terraform
+# generates it, so no value is ever typed or committed; it lives in the state like the database
+# passwords. Replacing it (terraform apply -replace=random_password.draft_hmac_key) makes the drafts
+# of the last seven days unverifiable, so they can no longer be turned into proposals.
+resource "random_password" "draft_hmac_key" {
+  length  = 64
+  special = false
+}
+
+resource "azurerm_key_vault_secret" "draft_hmac_key" {
+  name         = "draft-hmac-key"
+  value        = random_password.draft_hmac_key.result
+  key_vault_id = azurerm_key_vault.main.id
+  depends_on   = [azurerm_role_assignment.ci_secrets_officer, azurerm_role_assignment.owner_secrets_officer]
+}
+
 # The API's own URL: the one database secret the API process reads.
 resource "azurerm_key_vault_secret" "database_url_api" {
   name         = "database-url-api"

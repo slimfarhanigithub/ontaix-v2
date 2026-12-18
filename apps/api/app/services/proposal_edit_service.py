@@ -17,8 +17,8 @@ from dataclasses import dataclass
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import Caller
+from app.models.api.proposal import EVENT_EXCLUDED_FIELDS, ProposalEdit
 from app.models.api.proposal import Proposal as ProposalDto
-from app.models.api.proposal import ProposalEdit
 from app.models.storage.base import ProposalState, ProposalType, RelationKind
 from app.models.storage.concept import Concept
 from app.models.storage.proposal import Proposal
@@ -34,7 +34,7 @@ from app.services.ontology_view_service import OntologyView, load_view
 from app.services.proposal_store_service import ISA_ACTION, SAME_ACTION, ensure_label_free
 from app.services.relation_proposal_service import relation_texts
 from app.utilities.action_text import normalise_action
-from app.utilities.artefact_visibility import artefact_company_ids, readable_proposal
+from app.utilities.artefact_visibility import artefact_company_ids
 from app.utilities.permissions import can_propose, can_read_proposal
 from app.utilities.problems import conflict, forbidden, not_found, validation_failed
 from app.utilities.proposal_scope import proposal_company_ids
@@ -106,9 +106,7 @@ async def edit_proposal(
         domain_key=view.proposal_domain_key(proposal),
         origin=proposal.origin,
     )
-    return readable_proposal(
-        caller.grants, view.proposal_dto(proposal, view.proposal_artefacts(proposal))
-    )
+    return view.proposal_answer(caller, proposal)
 
 
 def _ensure_can_edit(caller: Caller, view: OntologyView, proposal: Proposal) -> None:
@@ -287,7 +285,7 @@ async def _emit_changes(
         caller.actor,
         PROPOSAL_CHANGED_EVENT,
         {
-            "proposal": dto.model_dump(mode="json", by_alias=True, exclude={"artefacts"}),
+            "proposal": dto.model_dump(mode="json", by_alias=True, exclude=EVENT_EXCLUDED_FIELDS),
             "artefacts": dto.artefacts.model_dump(mode="json", by_alias=True)
             if dto.artefacts
             else {},

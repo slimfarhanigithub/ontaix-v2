@@ -231,9 +231,13 @@ describe('the streamed parse over the mock API', () => {
     const streamed = await api.teachParse(request, (e) => lines.push(e));
     const plain = await api.teachParse(request);
 
-    expect(streamed).toEqual(plain);
+    // Each parse records its drafts anew, so the two answers differ only by the records their drafts cite.
+    const unsourced = (r: typeof plain) => ({ ...r, drafts: r.drafts.map(({ draftSource: _s, ...d }) => d) });
+    expect(unsourced(streamed)).toEqual(unsourced(plain));
     expect(plain.drafts.length).toBeGreaterThan(0);
-    expect(lines.map((e) => e.type === 'draft' && e.draft)).toEqual(plain.drafts);
+    expect(plain.drafts.every((d) => d.draftSource?.sentence === request.text)).toBe(true);
+    // A streamed draft line carries no draft source: the drafts sent back come from the result line.
+    expect(lines.map((e) => e.type === 'draft' && e.draft)).toEqual(unsourced(plain).drafts);
     expect(lines.map((e) => e.type === 'draft' && e.index)).toEqual(plain.drafts.map((_, i) => i));
   });
 });

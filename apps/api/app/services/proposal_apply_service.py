@@ -51,11 +51,15 @@ async def apply(
     """Type-specific apply; the artefacts snapshot is taken before any row is deleted."""
     if proposal.type is ProposalType.ATTR:
         await attribute_proposal_service.approve(session, view, caller, proposal, bulk)
+    if proposal.type in (ProposalType.CONCEPT, ProposalType.SPEC):
+        await _apply_carried_definition(session, view, proposal)
     if proposal.type is not ProposalType.CHANGE:
         return DecisionOutcome(artefacts=view.proposal_artefacts(proposal))
     match proposal.change_kind:
         case ChangeKind.RENAME:
             return await _apply_rename(session, caller, view, proposal, bulk)
+        case ChangeKind.EDIT_DEFINITION:
+            return await _apply_edit_definition(session, caller, view, proposal, bulk)
         case ChangeKind.DELETE_CONCEPT:
             return await _apply_delete_concept(
                 session, caller, view, proposal, open_proposals, bulk
@@ -106,6 +110,43 @@ async def _apply_rename(
         {
             "concept": dto.model_dump(mode="json", by_alias=True),
             "fields": ["label"],
+            "proposalId": str(proposal.id),
+        },
+        company_ids=[concept.company_id],
+        bulk=bulk,
+    )
+    return DecisionOutcome(artefacts=Artefacts(concepts=[dto]))
+
+
+async def _apply_carried_definition(
+    session: AsyncSession, view: OntologyView, proposal: Proposal
+) -> None:
+    """The definition a concept or spec proposal carries becomes the concept's on approval."""
+    definition = (proposal.payload or {}).get("definition")
+    concept = view.concepts.get(proposal.concept_id) if proposal.concept_id else None
+    if definition is not None and concept is not None:
+        await concept_repository.set_definition(session, concept, str(definition))
+
+
+async def _apply_edit_definition(
+    session: AsyncSession, caller: Caller, view: OntologyView, proposal: Proposal, bulk: bool
+) -> DecisionOutcome:
+    concept = view.concepts.get(uuid.UUID(proposal.payload["conceptId"]))
+    if concept is None:
+        raise conflict("proposal_not_ready", "the concept no longer exists")
+    definition = proposal.payload.get("definition")
+    await concept_repository.set_definition(
+        session, concept, str(definition) if definition is not None else None
+    )
+    dto = view.concept_dto(concept)
+    await outbox_service.emit(
+        session,
+        caller.tenant_id,
+        caller.actor,
+        "concept.changed",
+        {
+            "concept": dto.model_dump(mode="json", by_alias=True),
+            "fields": ["definition"],
             "proposalId": str(proposal.id),
         },
         company_ids=[concept.company_id],

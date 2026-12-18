@@ -1,10 +1,11 @@
 /**
  * The panel of a concept (D-188), one component in two places: Details in the inspector, and the
  * card beside a concept the pointer rests on, read only. The title block holds the kind, the name,
- * the status and, in the inspector, the ⋯ menu with every action on the concept. Then its facts
- * (the definition, the domain product and its version) and its sections, each from the wave its
- * server side exists in: Properties, and Relationships with its `+`. A click on the heading of a
- * section folds it, and the panel remembers it. Delete shows its impact in place, then confirms.
+ * the status and, in the inspector, the ⋯ menu with every action on the concept. Then its definition,
+ * or No definition, with Add or Edit definition; the domain product and its version; and its sections,
+ * each from the wave its server side exists in: Properties and Relationships, each with its `+`, and
+ * Evidence. A click on the heading of a section folds it, and the panel remembers it. Delete shows its
+ * impact in place, then confirms.
  */
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
@@ -12,7 +13,7 @@ import { confirmDialog } from '../admin/actions';
 import { failed } from '../admin/adminData';
 import { canDeleteFromDrawer, conceptDeletion } from '../admin/conceptDeletion';
 import { api } from '../api/client';
-import type { DeletionImpact } from '../api/types';
+import type { AttributeType, ConceptEvidence, DeletionImpact } from '../api/types';
 import { ancestorsOf, descendantsOf } from '../canvas/lineage';
 import type { Node } from '../canvas/types';
 import { formatNumber, t } from '../i18n/i18n';
@@ -24,6 +25,7 @@ import { PropertyList } from '../ui/PropertyList';
 import { StatusBadge } from '../ui/StatusBadge';
 import { conceptMenuItems } from './conceptMenu';
 import { toggleSection, useModelUi, type ConceptSection } from './modelUi';
+import { EvidenceLine, OriginLine } from './provenance';
 
 export function ConceptPanel({ n, readOnly = false }: { n: Node; readOnly?: boolean }) {
   const st = useStore();
@@ -55,7 +57,7 @@ export function ConceptPanel({ n, readOnly = false }: { n: Node; readOnly?: bool
           )}
         </div>
       </div>
-      {n.sub ? <p className="cp-definition">{n.sub}</p> : null}
+      {n.kind === 'concept' ? <Definition n={n} readOnly={readOnly} /> : null}
       {d ? (
         <PropertyList
           rows={[
@@ -66,7 +68,14 @@ export function ConceptPanel({ n, readOnly = false }: { n: Node; readOnly?: bool
       ) : null}
       {deleting && !readOnly ? <DeleteImpact n={n} onClose={() => setDeleting(false)} /> : null}
       {n.kind === 'concept' ? (
-        <Section id="properties" title={t('model.concept.properties')} count={n.attrs.length} folded={isFolded('properties')} readOnly={readOnly}>
+        <Section
+          id="properties"
+          title={t('model.concept.properties')}
+          count={n.attrs.length}
+          folded={isFolded('properties')}
+          readOnly={readOnly}
+          add={!readOnly && canDeleteFromDrawer(n) ? { label: t('model.concept.addProperty'), form: (close) => <PropertyForm n={n} onClose={close} /> } : undefined}
+        >
           {n.attrs.map((a) => (
             <li key={a.sid || a.name}>{a.name}</li>
           ))}
@@ -84,14 +93,153 @@ export function ConceptPanel({ n, readOnly = false }: { n: Node; readOnly?: bool
           <li key={`${l.a.id}-${l.label}-${l.b.id}`}>{`${l.a.label} ${l.label} ${l.b.label}`}</li>
         ))}
       </Section>
+      {n.kind === 'concept' && n.sid ? (
+        <Section id="evidence" title={t('model.concept.evidence')} folded={isFolded('evidence')} readOnly={readOnly}>
+          <EvidenceRows conceptId={n.sid} />
+        </Section>
+      ) : null}
     </div>
+  );
+}
+
+/**
+ * The definition of the concept, or No definition, never a drafted or invented one; in the
+ * inspector, Add definition or Edit definition opens a field in place that proposes the change.
+ * An emptied field proposes to clear it. The definition changes on approval only.
+ */
+function Definition({ n, readOnly }: { n: Node; readOnly: boolean }) {
+  const [editing, setEditing] = useState(false);
+  const definition = n.definition ?? null;
+  return (
+    <div className="cp-definition-block">
+      <p className={definition ? 'cp-definition' : 'cp-definition cp-none'} data-testid="concept-definition">
+        {definition ?? t('model.concept.noDefinition')}
+      </p>
+      {!readOnly && canDeleteFromDrawer(n) ? (
+        editing ? (
+          <DefinitionForm n={n} onClose={() => setEditing(false)} />
+        ) : (
+          <button type="button" className="cp-link" onClick={() => setEditing(true)}>
+            {t(definition ? 'model.concept.editDefinition' : 'model.concept.addDefinition')}
+          </button>
+        )
+      ) : null}
+    </div>
+  );
+}
+
+/** The maximum length of a definition. */
+const DEFINITION_MAX = 2000;
+
+function DefinitionForm({ n, onClose }: { n: Node; onClose: () => void }) {
+  const [text, setText] = useState(n.definition ?? '');
+  const next = text.trim() || null;
+  const changed = next !== (n.definition ?? null);
+  const propose = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!changed || !n.sid) return;
+    const p = await store.propose({ type: 'change', changeKind: 'edit_definition', payload: { conceptId: n.sid, definition: next } });
+    if (p) onClose();
+  };
+  return (
+    <form className="in-place cp-form" data-testid="definition-form" onSubmit={(e) => void propose(e)}>
+      <div className="field">
+        <label htmlFor="cpDefinition">{t('model.form.definition')}</label>
+        <textarea id="cpDefinition" value={text} maxLength={DEFINITION_MAX} rows={4} autoFocus onChange={(e) => setText(e.target.value)} />
+      </div>
+      <div className="in-place-actions">
+        <BusyButton type="button" className="btn primary" disabled={!changed} onClick={() => propose()}>
+          {t('common.propose')}
+        </BusyButton>
+        <button type="button" className="btn" onClick={onClose}>
+          {t('common.cancel')}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** The types a declared property takes; a reference is a relationship, never a property. */
+const PROPERTY_TYPES: Exclude<AttributeType, 'ref'>[] = ['text', 'number', 'date', 'id'];
+
+/** A property declared by hand: its name and its type; it has no data behind it until a binding fills it. */
+function PropertyForm({ n, onClose }: { n: Node; onClose: () => void }) {
+  const [name, setName] = useState('');
+  const [type, setType] = useState<Exclude<AttributeType, 'ref'>>('text');
+  const ready = !!name.trim() && !!n.sid;
+  const propose = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!ready || !n.sid) return;
+    const p = await store.propose({ type: 'attr', conceptId: n.sid, name: name.trim(), attributeType: type });
+    if (p) onClose();
+  };
+  return (
+    <form className="in-place cp-form" data-testid="property-form" onSubmit={(e) => void propose(e)}>
+      <div className="field">
+        <label htmlFor="cpPropertyName">{t('common.field.name')}</label>
+        <input id="cpPropertyName" value={name} maxLength={80} autoFocus onChange={(e) => setName(e.target.value)} />
+      </div>
+      <div className="field">
+        <label htmlFor="cpPropertyType">{t('common.column.type')}</label>
+        <select id="cpPropertyType" value={type} onChange={(e) => setType(e.target.value as Exclude<AttributeType, 'ref'>)}>
+          {PROPERTY_TYPES.map((x) => (
+            <option key={x} value={x}>
+              {t(`model.form.type.${x}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="in-place-actions">
+        <BusyButton type="button" className="btn primary" disabled={!ready} onClick={() => propose()}>
+          {t('common.propose')}
+        </BusyButton>
+        <button type="button" className="btn" onClick={onClose}>
+          {t('common.cancel')}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * The proposals that created or changed the concept, newest first, each with its origin line and
+ * its evidence, read again when the proposals change. A list the API refuses shows no rows.
+ */
+function EvidenceRows({ conceptId }: { conceptId: string }) {
+  const st = useStore();
+  const [rows, setRows] = useState<ConceptEvidence[]>([]);
+  const revision = st.ui.proposals.length;
+  useEffect(() => {
+    let live = true;
+    api.listConceptEvidence(conceptId).then(
+      (page) => {
+        if (live) setRows(page.items);
+      },
+      () => {
+        if (live) setRows([]);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [conceptId, revision]);
+  return (
+    <>
+      {rows.map((r) => (
+        <li key={r.proposalId} className="cp-evidence">
+          <OriginLine draftedBy={r.draftedBy} proposer={r.proposer} evidence={r.evidence} />
+          <EvidenceLine evidence={r.evidence} />
+        </li>
+      ))}
+    </>
   );
 }
 
 interface SectionProps {
   id: ConceptSection;
   title: string;
-  count: number;
+  /** Absent for a section whose heading carries no count. */
+  count?: number;
   folded: boolean;
   readOnly: boolean;
   /** The `+` of the section and the form it opens in place. */
@@ -102,11 +250,14 @@ interface SectionProps {
 /** A section of the panel: its heading folds it; its `+` opens its form in place, under the heading. */
 function Section({ id, title, count, folded, readOnly, add, children }: SectionProps) {
   const [adding, setAdding] = useState(false);
-  const head = (
-    <>
-      {title} <span className="insp-count">{formatNumber(count)}</span>
-    </>
-  );
+  const head =
+    count === undefined ? (
+      title
+    ) : (
+      <>
+        {title} <span className="insp-count">{formatNumber(count)}</span>
+      </>
+    );
   return (
     <section className="cp-section" data-testid={`concept-section-${id}`}>
       <h3 className="section-title">

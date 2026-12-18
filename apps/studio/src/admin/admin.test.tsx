@@ -262,7 +262,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     const { container } = render(<CostPage />);
     await act(() => new Promise((r) => setTimeout(r, 1)));
     expect(container.querySelector('[data-page="G-15"]')?.getAttribute('data-state')).toBe('empty');
-    expect(container.querySelector('.page-content')?.textContent).toBe('No language model call this month.');
+    // A title has no full stop.
+    expect(container.querySelector('.page-content')?.textContent).toBe('No language model call this month');
     expect(container.querySelector('.figures')).toBeNull();
   });
 

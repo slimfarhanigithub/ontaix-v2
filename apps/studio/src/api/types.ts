@@ -98,6 +98,8 @@ export interface Concept {
   domainKey?: DomainKey | null;
   color?: string;
   rule?: string | null;
+  /** What the concept means, plain text; null until a proposal gives it. */
+  definition?: string | null;
   pending: boolean;
   conflict: boolean;
   parentId?: string | null;
@@ -211,10 +213,53 @@ export interface OriginDetail {
   position?: DocumentPosition;
 }
 
+/**
+ * A draft's record of `POST /teach/parse` and the sentence it came from, returned with each draft
+ * of the parse's result and sent back unchanged with it; the server reads who drafted it from the
+ * record, never from the client.
+ */
+export interface DraftSource {
+  ref: string;
+  sentence: string;
+}
+
 /** Provenance fields every draft may carry. */
 export interface DraftOrigin {
   origin?: InputOrigin;
   importRef?: ImportRef;
+  draftSource?: DraftSource;
+}
+
+/** Who drafted a proposal, recorded by the server when it is created. */
+export type DraftedBy = 'person' | 'model' | 'file' | 'engine' | 'agent';
+
+/** What a proposal was drafted from: a sentence (with its file and place for a document), or a file. */
+export interface ProposalEvidence {
+  kind: 'sentence' | 'file' | 'data';
+  erased?: boolean;
+  sentence?: string;
+  fileName?: string;
+  position?: DocumentPosition;
+}
+
+/** Whether the caller may decide a proposal now, and who may; computed by the server for the caller. */
+export interface ProposalDecision {
+  canDecide: boolean;
+  reason: 'four_eyes' | 'not_approver' | 'governor_needed' | 'decided' | null;
+  approvers: { kind: 'domain_product_owners' | 'governors'; domainProductId?: string; domainProductName?: string }[];
+}
+
+/** `GET /v2/concepts/{conceptId}/evidence`: one proposal that created or changed a concept. */
+export interface ConceptEvidence {
+  proposalId: string;
+  type: 'concept' | 'spec' | 'relation' | 'attr' | 'change';
+  changeKind: string | null;
+  state: ProposalState;
+  draftedBy: DraftedBy | null;
+  proposer: Actor;
+  createdAt: string;
+  decidedAt: string | null;
+  evidence: ProposalEvidence | null;
 }
 
 /** `POST /import/sentences`: the stored import and its sentences. */
@@ -294,6 +339,7 @@ export interface ConceptDraft extends DraftSeed, DraftOrigin {
   parentId: string;
   parentLabel?: string;
   label: string;
+  definition?: string;
   domainKey: DomainKey;
   action: string;
   reverse?: boolean;
@@ -306,6 +352,7 @@ export interface SpecDraft extends DraftSeed, DraftOrigin {
   parentId: string;
   parentLabel?: string;
   label: string;
+  definition?: string;
   rule?: string;
   domainKey: DomainKey;
   caption?: string;
@@ -374,7 +421,8 @@ export type ChangeKind =
   | 'delete_domain'
   | 'move_concept_domain'
   | 'delete_bulk'
-  | 'reset_model';
+  | 'reset_model'
+  | 'edit_definition';
 
 export interface ChangeDraft extends DraftOrigin {
   type: 'change';
@@ -396,6 +444,8 @@ export interface ChangeDraft extends DraftOrigin {
     owner?: string;
     conceptIds?: string[];
     domainProductIds?: string[];
+    /** For `edit_definition`: the new definition, or null to clear it. */
+    definition?: string | null;
   };
   caption?: string;
 }
@@ -448,6 +498,11 @@ export interface Proposal {
   proposer: Actor;
   origin: Origin;
   originDetail: OriginDetail | null;
+  /** Null for a proposal made before the server recorded who drafted it. */
+  draftedBy?: DraftedBy | null;
+  evidence?: ProposalEvidence | null;
+  /** Built for the reader of an answer; absent from events. */
+  decision?: ProposalDecision;
   approvals: { ordinal: 1 | 2; userId: string; userName?: string; approvedAt: string }[];
   bulk?: boolean;
   /** Incremented by every in-place edit of a pending draft; 0 when never edited. */

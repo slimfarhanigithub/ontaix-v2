@@ -344,6 +344,7 @@ class StudioStore {
         pinned: !!n.pinned,
       });
       node._rule = n.rule || undefined;
+      node.definition = n.definition ?? null;
       node.attrs = n.attributes.map((a) => toAttr(a));
       node.alpha = 1;
       node.labelAlpha = 1;
@@ -642,6 +643,7 @@ class StudioStore {
         });
         n.sid = c.id;
         n.pending = true;
+        n.definition = c.definition ?? null;
         if (n.birthLink) {
           n.birthLink.sid = r.id;
           n.birthLink.pending = true;
@@ -774,6 +776,7 @@ class StudioStore {
       if (!n) continue;
       n.label = c.label;
       if (c.sub) n.sub = c.sub;
+      n.definition = c.definition ?? null;
       n.conflict = c.conflict;
       n.pending = c.pending;
       if (c.dyingAt && !n.dying) n.dying = { start: now(), color: RED };

@@ -1,10 +1,9 @@
 """The languages Ontaix speaks: English, French and German.
 
-Two settings use them. A company's model language (`company.language`) is the language of
-everything that goes through the model for that company: speech recognition, teach and document
-extraction, concept expansion, the instant grammar drafts and the export. A person's portal
-language (`account.language`) is the language of the Studio's own labels; unset, the Studio
-follows the browser. English is the default of both. Pure constants and functions.
+A company's model language (`company.language`) is the language of everything that goes through
+the model for that company: speech recognition, teach and document extraction, concept
+expansion, the instant grammar drafts and the export. English is the default. Pure constants and
+functions.
 """
 
 from __future__ import annotations

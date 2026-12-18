@@ -313,7 +313,8 @@ describe('the Model (B-10)', () => {
     act(() => store.openDrawer(pump));
     const inspector = screen.getByRole('complementary', { name: 'Inspector' });
     const panel = inspector.querySelector('[data-testid="concept-panel"]') as HTMLElement;
-    const actions = [...panel.querySelectorAll('button')].filter((b) => !b.classList.contains('cp-head') && !b.classList.contains('cp-add'));
+    // The headings fold their sections, and + and Add definition open forms in place; every other action is in the ⋯.
+    const actions = [...panel.querySelectorAll('button')].filter((b) => !['cp-head', 'cp-add', 'cp-link'].some((c) => b.classList.contains(c)));
     expect(actions.map((b) => b.id)).toEqual(['drMore']);
     fireEvent.click(panel.querySelector('#drMore') as HTMLElement);
     expect([...document.querySelectorAll('#drMoreMenu [role^="menuitem"]')].map((b) => b.textContent)).toEqual([

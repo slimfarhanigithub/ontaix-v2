@@ -183,6 +183,7 @@ describe('the pages of the frame', () => {
   });
 
   // proves: US-001/C11
+  // proves: US-001/C4 [part]
   it('has the header with the product name linking to the first page, the search, the person and nothing else, and a skip link', async () => {
     await openAt('/governance/overview', ['governance']);
     const header = screen.getByTestId('shell-header');

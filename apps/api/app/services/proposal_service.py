@@ -79,7 +79,7 @@ async def create(
             return await propose_relation(session, caller, who, view, draft, bulk, enforce, prov)
         case ChangeDraft():
             return await propose_change(session, caller, who, view, draft, bulk, enforce, prov)
-        case AttributeDraft() if draft.taught:
+        case AttributeDraft() if draft.taught or draft.declared:
             return await propose_attribute(session, caller, who, view, draft, bulk, enforce, prov)
         case _:
             raise ProblemError(

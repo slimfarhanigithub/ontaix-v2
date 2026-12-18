@@ -16,6 +16,7 @@ secrets:
     # login step and the admin terminal only.
     secrets:
       ONTAIX_DATABASE_URL: database-url-api
+      ONTAIX_DRAFT_HMAC_KEY: draft-hmac-key
     adminSecrets:
       ONTAIX_DATABASE_URL: database-url
       ONTAIX_API_DATABASE_URL: database-url-api

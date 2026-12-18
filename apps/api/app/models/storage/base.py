@@ -94,6 +94,7 @@ class ChangeKind(enum.StrEnum):
     MOVE_CONCEPT_DOMAIN = "move_concept_domain"
     DELETE_BULK = "delete_bulk"
     RESET_MODEL = "reset_model"
+    EDIT_DEFINITION = "edit_definition"
 
 
 class AttributeType(enum.StrEnum):

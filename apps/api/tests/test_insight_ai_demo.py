@@ -482,6 +482,10 @@ async def test_the_insight_ai_demo_replays_end_to_end(
             "rule": "",
             "domainKey": "production",
             "caption": "Customer divides: Enterprise customer inherits everything Customer is.",
+            "draftSource": {
+                "ref": results[2]["drafts"][0]["draftSource"]["ref"],
+                "sentence": "Enterprise customer is a customer.",
+            },
         }
     ]
     assert await demo.parents() == {

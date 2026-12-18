@@ -9,7 +9,7 @@ import { useSyncExternalStore } from 'react';
 export type ModelTab = 'details' | 'changes';
 export type ToolbarPopover = 'ontologies' | 'domains' | 'zoom' | 'legend';
 /** The sections of the panel of a concept that fold. */
-export type ConceptSection = 'properties' | 'relationships';
+export type ConceptSection = 'properties' | 'relationships' | 'evidence';
 
 /** The localStorage key of the folded sections of the panel of a concept. */
 export const FOLDED_KEY = 'ontaix.model.folded';
@@ -70,7 +70,7 @@ export function useModelUi(): ModelUi {
 function readFolded(): ReadonlySet<ConceptSection> {
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(FOLDED_KEY) ?? '[]');
-    return new Set(Array.isArray(raw) ? raw.filter((x): x is ConceptSection => x === 'properties' || x === 'relationships') : []);
+    return new Set(Array.isArray(raw) ? raw.filter((x): x is ConceptSection => x === 'properties' || x === 'relationships' || x === 'evidence') : []);
   } catch {
     return new Set();
   }

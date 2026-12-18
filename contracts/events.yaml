@@ -359,26 +359,6 @@ channels:
     messages:
       auditAppended:
         $ref: '#/components/messages/AuditAppended'
-  viewStateChanged:
-    address: ontaix.{tenantId}.view_state.changed
-    x-ontaix-visibility: model.read
-    x-ontaix-audience: tenant
-    parameters:
-      tenantId:
-        $ref: '#/components/parameters/tenantId'
-    messages:
-      viewStateChanged:
-        $ref: '#/components/messages/ViewStateChanged'
-  positionsChanged:
-    address: ontaix.{tenantId}.positions.changed
-    x-ontaix-visibility: model.read
-    x-ontaix-audience: tenant
-    parameters:
-      tenantId:
-        $ref: '#/components/parameters/tenantId'
-    messages:
-      positionsChanged:
-        $ref: '#/components/messages/PositionsChanged'
   studioStream:
     address: /api/v1/ws
     x-ontaix-visibility: model.read
@@ -1001,14 +981,6 @@ operations:
     action: send
     channel:
       $ref: '#/channels/auditAppended'
-  publishViewStateChanged:
-    action: send
-    channel:
-      $ref: '#/channels/viewStateChanged'
-  publishPositionsChanged:
-    action: send
-    channel:
-      $ref: '#/channels/positionsChanged'
   publishWorkspaceChanged:
     action: send
     channel:
@@ -1763,46 +1735,6 @@ components:
       summary: A row was appended to the audit log. The event's `companyIds` equals the entry's `companyIds`, and its `Ontaix-Domain-Key` header equals the entry's `domainKey` when set.
       payload:
         $ref: '#/components/schemas/AuditEntry'
-    ViewStateChanged:
-      name: ViewStateChanged
-      traits:
-        - $ref: '#/components/messageTraits/Audience'
-      title: view_state.changed
-      summary: Coverage flag changed.
-      payload:
-        type: object
-        required: [coverage]
-        properties:
-          coverage:
-            type: boolean
-    PositionsChanged:
-      name: PositionsChanged
-      traits:
-        - $ref: '#/components/messageTraits/Audience'
-      title: positions.changed
-      summary: Stored positions changed after a drag or an Arrange.
-      payload:
-        type: object
-        required: [nodes]
-        properties:
-          nodes:
-            type: array
-            items:
-              type: object
-              required: [id, kind, x, y, pinned]
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                kind:
-                  type: string
-                  enum: [concept, source]
-                x:
-                  type: number
-                y:
-                  type: number
-                pinned:
-                  type: boolean
     WorkspaceChanged:
       name: WorkspaceChanged
       traits:
@@ -2474,8 +2406,6 @@ components:
             - group.changed
             - agent.changed
             - audit.appended
-            - view_state.changed
-            - positions.changed
             - workspace.changed
             - folder.changed
             - item.changed
@@ -2603,9 +2533,17 @@ components:
 
     Proposal:
       type: object
-      description: Same shape as `Proposal` in contracts/openapi.yaml.
+      description: Same shape as `Proposal` in contracts/openapi.yaml, without `decision` and `evidence`. Both are built for one reader - whether that person may decide, and evidence withheld from a caller outside the groups of a restricted property (FR-DAT-21) - so an event, which many readers receive, never carries them; a client reads them with `GET /v1/proposals`.
       required: [id, type, state, title, color, html, ready, origin, originDetail]
+      not:
+        anyOf:
+          - required: [decision]
+          - required: [evidence]
       properties:
+        draftedBy:
+          type: [string, 'null']
+          enum: [person, model, file, engine, agent, null]
+          description: Same meaning as `Proposal.draftedBy` in contracts/openapi.yaml.
         origin:
           type: string
           enum: [text, speech, document, suggestion, ontology_import]

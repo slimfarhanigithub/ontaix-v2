@@ -39,9 +39,10 @@ async def create_taught(
     concept_id: uuid.UUID,
     name: str,
     type: AttributeType,
-    value: str,
+    value: str | None,
 ) -> Attribute:
-    """A proposed taught attribute: a stated value, with no source, column or fill."""
+    """A proposed taught attribute (a stated value) or declared one (`value` None: a name and a
+    type only), with no source, column or fill."""
     attribute = Attribute(
         tenant_id=tenant_id,
         concept_id=concept_id,

@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth import Caller
 from app.models.api.actor import Actor
 from app.models.api.attribute import Attribute as AttributeDto
 from app.models.api.company import Company as CompanyDto
@@ -53,6 +54,8 @@ from app.repositories import (
     tenant_domain_repository,
     tenant_settings_repository,
 )
+from app.services import decision_check_service
+from app.utilities.artefact_visibility import readable_proposal
 from app.utilities.language import language_of
 from app.utilities.layout import ROOT_COLOR, company_centre
 from app.utilities.permissions import Scope
@@ -290,14 +293,10 @@ class OntologyView:
         return product.template_key if product else None
 
     def proposal_domain_key(self, proposal: Proposal) -> str | None:
-        """The template key of the proposal's domain product, for audit entries and their
-        events: None when the proposal has no domain product and when its domain is a custom
-        one, since those columns name a template only."""
+        """The domain key of the proposal's domain product, for audit entries and their events:
+        None when the proposal has no domain product."""
         key = self._product_key(proposal)
-        if key is None:
-            return None
-        domain = self.domains.get(key)
-        return key if domain is not None and domain.template_key is not None else None
+        return key if key is not None and key in self.domains else None
 
     def proposal_scopes(self, proposal: Proposal) -> list[Scope]:
         """Every scope an approver needs rights in: the proposal's domain product, else its
@@ -430,6 +429,7 @@ class OntologyView:
             domain_key=self.domain_key(concept),
             color=self.concept_color(concept),
             rule=concept.rule,
+            definition=concept.definition,
             pending=concept.pending,
             conflict=concept.conflict,
             parent_id=concept.parent_id,
@@ -531,6 +531,8 @@ class OntologyView:
             ),
             origin=proposal.origin.value,
             origin_detail=proposal.origin_detail,
+            drafted_by=proposal.drafted_by,
+            evidence=proposal.evidence,
             approvals=[
                 Approval(
                     ordinal=a.ordinal,
@@ -545,6 +547,18 @@ class OntologyView:
             created_at=proposal.created_at,
             decided_at=proposal.decided_at,
             artefacts=artefacts,
+        )
+
+    def proposal_answer(
+        self, caller: Caller, proposal: Proposal, artefacts: Artefacts | None = None
+    ) -> ProposalDto:
+        """The proposal as the caller reads it: its artefacts (the current ones unless given)
+        filtered for the caller's grants, and the caller's `decision` on it."""
+        dto = self.proposal_dto(
+            proposal, artefacts if artefacts is not None else self.proposal_artefacts(proposal)
+        )
+        return readable_proposal(caller.grants, dto).model_copy(
+            update={"decision": decision_check_service.check(caller, self, proposal)}
         )
 
     def proposal_artefacts(self, proposal: Proposal) -> Artefacts:

@@ -9,7 +9,7 @@ import { App } from '../App';
 import { api, API_V2_BASE } from '../api/client';
 import { installMockFetch } from '../api/mock/install';
 import { createMockServer } from '../api/mock/server';
-import type { Proposal } from '../api/types';
+import { ApiError, type Proposal } from '../api/types';
 import type { Node as Cell } from '../canvas/types';
 import { store } from '../store/store';
 import { CARD_DELAY_MS, pointAt, resetCard } from './ConceptCard';
@@ -163,7 +163,7 @@ describe('the panel of a concept (D-188)', () => {
     expect(within(panel).getByTestId('property-domain-product').textContent).toBe('Domain productProduction');
     expect(within(panel).getByTestId('property-version').textContent).toMatch(/^Version\d/);
     const headings = [...panel.querySelectorAll('.cp-section .cp-head')].map((b) => b.textContent);
-    expect(headings).toEqual(['Properties 0', 'Relationships 1']);
+    expect(headings).toEqual(['Properties 0', 'Relationships 1', 'Evidence']);
     expect(within(panel).getByRole('button', { name: 'Add relationship' })).toBeInTheDocument();
     expect(within(panel).getByTestId('concept-section-relationships').querySelector('li')?.textContent).toBe('Pump feeds Valve');
   });
@@ -276,10 +276,50 @@ describe('the ⋯ of the inspector and Add domain product', () => {
   });
 });
 
+/** A pending proposal as `GET /proposals` answers it to the reader; `over` gives what the test is about. */
+function proposal(over: Partial<Proposal>): Proposal {
+  return {
+    id: `p-${Math.random().toString(36).slice(2)}`,
+    type: 'concept',
+    changeKind: null,
+    state: 'pending',
+    title: 'Pump',
+    heading: 'New concept · Production',
+    color: '#c62c51',
+    deps: [],
+    ready: true,
+    html: '<b>Pump</b> · Northwind makes Pump',
+    relationIds: [],
+    bindingIds: [],
+    proposer: { kind: 'user', id: ME, name: 'Elena Varga' },
+    origin: 'text',
+    originDetail: null,
+    draftedBy: 'person',
+    evidence: null,
+    decision: { canDecide: true, reason: null, approvers: [{ kind: 'domain_product_owners', domainProductId: 'd-1', domainProductName: 'Production' }] },
+    approvals: [],
+    createdAt: '2026-12-18T09:00:00Z',
+    ...over,
+  };
+}
+
+/** The Changes tab holding these proposals. */
+async function changesOf(proposals: Proposal[]): Promise<HTMLElement[]> {
+  await model();
+  vi.spyOn(api, 'listProposals').mockResolvedValue({ items: proposals, page: 1, pageSize: 200, total: proposals.length });
+  await act(async () => {
+    await store.refreshProposals();
+  });
+  fireEvent.click(screen.getByTestId('inspector-tab-changes'));
+  return within(inspector()).queryAllByTestId('proposal-card');
+}
+
+const ME = '00000000-0000-4000-8000-0000000000a1';
+
 describe('the Changes tab', () => {
   it('says No changes waiting with nothing to decide, and Approve all stays disabled', async () => {
-    await model();
-    fireEvent.click(screen.getByTestId('inspector-tab-changes'));
+    const cards = await changesOf([]);
+    expect(cards).toHaveLength(0);
     const empty = within(inspector()).getByTestId('changes-empty');
     expect(empty.querySelector('h3')?.textContent).toBe('No changes waiting');
     expect(empty.querySelector('p')?.textContent).toBe('What the bar, an import or a person proposes waits here for approval.');
@@ -287,30 +327,199 @@ describe('the Changes tab', () => {
     expect(document.getElementById('rejectAll')).toBeDisabled();
   });
 
-  it('marks what the bar drafted as Drafted by AI, a change by hand with its author, and keeps Approve and Reject on the card', async () => {
+  // proves: decision 81
+  it('reads the origin line from draftedBy: Drafted by AI, Proposed by, From a file, and none when it is null', async () => {
+    const cards = await changesOf([
+      proposal({ title: 'A', draftedBy: 'model' }),
+      proposal({ title: 'B', draftedBy: 'person' }),
+      proposal({ title: 'C', draftedBy: 'file', origin: 'ontology_import', evidence: { kind: 'file', fileName: 'plant.owl' } }),
+      proposal({ title: 'D', draftedBy: null }),
+    ]);
+    expect(cards.map((c) => c.querySelector('.mc-origin')?.textContent ?? null)).toEqual(['Drafted by AI', 'Proposed by Elena Varga', 'From plant.owl', null]);
+    expect(cards[0].querySelector('.mc-origin')?.classList.contains('badge')).toBe(true);
+    expect(cards.every((c) => c.querySelector('.mc-type')?.textContent === 'Concept')).toBe(true);
+  });
+
+  // proves: US-022/C1
+  it('shows the evidence sentence in quotation marks, with the file and its place for a document, and no row without evidence', async () => {
+    const cards = await changesOf([
+      proposal({ title: 'A', evidence: { kind: 'sentence', sentence: 'A customer places orders.' } }),
+      proposal({ title: 'B', origin: 'document', evidence: { kind: 'sentence', sentence: 'Pumps feed valves.', fileName: 'plant.docx', position: { unit: 'paragraph', index: 2 } } }),
+      proposal({ title: 'C', evidence: null }),
+    ]);
+    expect(cards.map((c) => c.querySelector('.mc-evidence')?.textContent ?? null)).toEqual([
+      '“A customer places orders.”',
+      '“Pumps feed valves.” plant.docx · paragraph 2',
+      null,
+    ]);
+  });
+
+  // proves: US-022/C2, US-022/C3
+  it('reads the actions from decision: Approve and Reject, four-eyes with its line, and who approves when the person may not', async () => {
+    const cards = await changesOf([
+      proposal({ title: 'A' }),
+      proposal({ title: 'B', decision: { canDecide: false, reason: 'four_eyes', approvers: [] } }),
+      proposal({ title: 'C', state: 'half_approved', approvals: [{ ordinal: 1, userId: ME, approvedAt: '2026-12-18T09:05:00Z' }], decision: { canDecide: false, reason: 'four_eyes', approvers: [] } }),
+      proposal({ title: 'D', decision: { canDecide: false, reason: 'not_approver', approvers: [{ kind: 'domain_product_owners', domainProductId: 'd-2', domainProductName: 'Sales' }] } }),
+      proposal({ title: 'E', type: 'change', changeKind: 'resolve_conflict', decision: { canDecide: false, reason: 'governor_needed', approvers: [{ kind: 'governors' }] } }),
+    ]);
+    const titles = ['A', 'B', 'C', 'D', 'E'];
+    const ids = new Map(store.ui.proposals.map((p) => [p.title, p.id]));
+    const byTitle = (i: number) => cards.find((c) => c.getAttribute('data-proposal-id') === ids.get(titles[i])) as HTMLElement;
+    expect(within(byTitle(0)).getByRole('button', { name: 'Approve' })).not.toBeDisabled();
+    expect(within(byTitle(0)).getByRole('button', { name: 'Reject' })).toBeInTheDocument();
+    expect(within(byTitle(1)).getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(byTitle(1).querySelector('.mc-why')?.textContent).toBe('Another person approves your own proposal.');
+    expect(byTitle(2).querySelector('.mc-why')?.textContent).toBe('You gave the first approval. Another person gives the second.');
+    for (const i of [3, 4]) {
+      expect(byTitle(i).querySelector('.act')).toBeNull();
+      expect(byTitle(i).querySelector('button.more')).toBeNull();
+    }
+    expect(byTitle(3).querySelector('.mc-why')?.textContent).toBe('Owners of Sales approve this.');
+    expect(byTitle(4).querySelector('.mc-why')?.textContent).toBe('Governors approve this.');
+    expect(document.getElementById('approveAll')).not.toBeNull();
+  });
+
+  it('holds no Approve all and no Reject all when no card is the person’s to decide, and drops what is decided', async () => {
+    const cards = await changesOf([
+      proposal({ title: 'D', decision: { canDecide: false, reason: 'not_approver', approvers: [{ kind: 'domain_product_owners', domainProductId: 'd-2', domainProductName: 'Sales' }] } }),
+      proposal({ title: 'X', state: 'approved', decision: { canDecide: false, reason: 'decided', approvers: [] } }),
+    ]);
+    expect(cards).toHaveLength(1);
+    expect(document.getElementById('approveAll')).toBeNull();
+    expect(document.getElementById('rejectAll')).toBeNull();
+  });
+
+  // proves: decision 82
+  it('names a change of definition Definition', async () => {
+    const cards = await changesOf([proposal({ type: 'change', changeKind: 'edit_definition', title: 'Define Pump', heading: 'Change · Production', html: 'Define <b>Pump</b> <i>· A machine that moves fluids.</i>' })]);
+    expect(cards[0].querySelector('.mc-type')?.textContent).toBe('Definition');
+    expect(cards[0].querySelector('.what')?.textContent).toBe('Define Pump · A machine that moves fluids.');
+  });
+});
+
+describe('the draft source of what the bar proposes', () => {
+  // proves: L-052
+  it('sends back each draft of the parse result with its draft source unchanged, and the server records the drafter and the sentence', async () => {
     await model();
     const company = store.s.companies[0];
+    const sentence = 'Northwind Industries operates plants.';
+    const parse = vi.spyOn(api, 'teachParse');
+    const batch = vi.spyOn(api, 'createProposalBatch');
+    const { teach } = await import('../teach/teach');
     await act(async () => {
-      await api.createProposalBatch([{ type: 'concept', companyId: company.sid as string, label: 'Pump', parentId: company.root?.sid as string, domainKey: 'production', action: 'makes' }], null);
+      await teach(sentence);
+    });
+    const result = await (parse.mock.results[0].value as Promise<{ drafts: { draftSource?: { ref: string; sentence: string } }[] }>);
+    const sent = batch.mock.calls[0][0];
+    expect(result.drafts.length).toBeGreaterThan(0);
+    expect(sent.map((d) => d.draftSource)).toEqual(result.drafts.map((d) => d.draftSource));
+    expect(sent.every((d) => d.draftSource?.sentence === sentence)).toBe(true);
+    const made = (await api.listProposals()).items.find((p) => p.title === 'Plant' && p.companyId === company.sid);
+    expect(made?.draftedBy).toBe('person');
+    expect(made?.evidence).toEqual({ kind: 'sentence', sentence });
+  });
+
+  it('refuses a draft source whose sentence differs or whose record was used, and the bar shows the refusal', async () => {
+    await model();
+    const company = store.s.companies[0];
+    const parsed = await api.teachParse({ companyId: company.sid as string, text: 'Northwind Industries runs warehouses.', origin: 'text' });
+    const draft = parsed.drafts[0];
+    const other = { ...draft, draftSource: { ref: draft.draftSource?.ref as string, sentence: 'Something else.' } };
+    await expect(api.createProposalBatch([other], null)).rejects.toMatchObject({ status: 422, problem: { code: 'draft_sentence_mismatch' } });
+    await api.createProposalBatch([draft], null);
+    await expect(api.createProposalBatch([draft], null)).rejects.toMatchObject({ status: 409, problem: { code: 'draft_ref_used' } });
+    const lost = { ...draft, draftSource: { ref: '00000000-0000-4000-8000-00000000dead', sentence: draft.draftSource?.sentence as string } };
+    await expect(api.createProposalBatch([lost], null)).rejects.toMatchObject({ status: 422, problem: { code: 'draft_ref_invalid' } });
+
+    const refused = vi.spyOn(store, 'refused');
+    vi.spyOn(api, 'createProposalBatch').mockRejectedValue(new ApiError(422, { title: 'Refused', status: 422, code: 'draft_ref_expired', detail: 'the draft record has expired; parse the sentence again' }));
+    const { teach } = await import('../teach/teach');
+    let ok = true;
+    await act(async () => {
+      ok = await teach('Northwind Industries owns trucks.');
+    });
+    expect(ok).toBe(false);
+    expect(refused).toHaveBeenCalledWith(expect.objectContaining({ problem: expect.objectContaining({ code: 'draft_ref_expired' }) }));
+  });
+});
+
+describe('the definition, the properties and the evidence of a concept', () => {
+  /** An approved concept of the first ontology, made through the API, and its cell. */
+  async function approvedConcept(label: string, definition?: string): Promise<Cell> {
+    const company = store.s.companies[0];
+    await act(async () => {
+      await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.root?.sid as string, label, domainKey: 'production', action: 'makes', ...(definition ? { definition } : {}) });
+      await store.approveAll();
     });
     await flush();
-    fireEvent.click(screen.getByTestId('inspector-tab-changes'));
-    const card = (await within(inspector()).findAllByTestId('proposal-card'))[0];
-    expect(card.classList.contains('prop')).toBe(true);
-    expect(card.querySelector('.mc-type')?.textContent).toBe('Concept');
-    expect(card.querySelector('.mc-origin')?.textContent).toBe('Drafted by AI');
-    expect(within(card).getByRole('button', { name: 'Approve' }).classList.contains('ok')).toBe(true);
-    expect(within(card).getByRole('button', { name: 'Reject' })).toBeInTheDocument();
-    expect(document.getElementById('approveAll')).not.toBeDisabled();
+    const n = store.s.nodes.find((x) => x.label === label && !x.dying);
+    if (!n) throw new Error(`no cell ${label}`);
+    return n;
+  }
+
+  // proves: decision 82, US-020/C4
+  it('shows the definition, or No definition, and proposes a new one in place', async () => {
+    await model();
+    const gear = await approvedConcept('Gear', 'A toothed wheel.');
+    act(() => store.openDrawer(gear));
+    expect(within(inspector()).getByTestId('concept-definition').textContent).toBe('A toothed wheel.');
+    expect(within(inspector()).getByRole('button', { name: 'Edit definition' })).toBeInTheDocument();
+    const belt = await approvedConcept('Belt');
+    act(() => store.openDrawer(belt));
+    const none = within(inspector()).getByTestId('concept-definition');
+    expect(none.textContent).toBe('No definition');
+    expect(none.classList.contains('cp-none')).toBe(true);
+    const propose = vi.spyOn(store, 'propose');
+    fireEvent.click(within(inspector()).getByRole('button', { name: 'Add definition' }));
+    const form = within(inspector()).getByTestId('definition-form');
+    fireEvent.change(within(form).getByLabelText('Definition'), { target: { value: 'A loop that carries goods.' } });
     await act(async () => {
-      await api.proposeCreateDomain({ name: 'Sustainability', color: '#2a7d5f' });
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    expect(propose).toHaveBeenCalledWith({ type: 'change', changeKind: 'edit_definition', payload: { conceptId: belt.sid, definition: 'A loop that carries goods.' } });
+    await waitFor(() => expect(within(inspector()).queryByTestId('definition-form')).toBeNull());
+    expect(belt.definition ?? null).toBeNull();
+  });
+
+  // proves: L-055, US-020/C4
+  it('proposes a declared property from the + of Properties, with a name and a type but never a reference', async () => {
+    await model();
+    const valve = await approvedConcept('Gate valve');
+    act(() => store.openDrawer(valve));
+    const propose = vi.spyOn(store, 'propose');
+    fireEvent.click(within(inspector()).getByRole('button', { name: 'Add property' }));
+    const form = within(inspector()).getByTestId('property-form');
+    const type = within(form).getByLabelText('Type') as HTMLSelectElement;
+    expect([...type.options].map((o) => o.value)).toEqual(['text', 'number', 'date', 'id']);
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Diameter' } });
+    fireEvent.change(type, { target: { value: 'number' } });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    expect(propose).toHaveBeenCalledWith({ type: 'attr', conceptId: valve.sid, name: 'Diameter', attributeType: 'number' });
+    await waitFor(() => expect(within(inspector()).queryByTestId('property-form')).toBeNull());
+    const made = (await api.listProposals()).items.find((p) => p.title === 'Gate valve.Diameter');
+    expect(made?.draftedBy).toBe('person');
+  });
+
+  // proves: L-053, FR-MOD-06
+  it('lists in Evidence each proposal that created or changed the concept, with its origin line and its evidence', async () => {
+    await model();
+    const company = store.s.companies[0];
+    const { teach } = await import('../teach/teach');
+    await act(async () => {
+      await teach('Northwind Industries employs welders.');
+      await store.approveAll();
     });
     await flush();
-    const byHand = within(inspector())
-      .getAllByTestId('proposal-card')
-      .find((c) => c.querySelector('.mc-type')?.textContent === 'Domain product') as HTMLElement;
-    expect(byHand.querySelector('.mc-origin')?.textContent).toMatch(/^Proposed by \S/);
-    expect(byHand.querySelector('.mc-origin')?.classList.contains('badge')).toBe(false);
+    const welder = store.s.nodes.find((x) => x.label === 'Welder' && x.company === company && !x.dying) as Cell;
+    act(() => store.openDrawer(welder));
+    const section = within(inspector()).getByTestId('concept-section-evidence');
+    await waitFor(() => expect(section.querySelectorAll('li').length).toBe(1));
+    const row = section.querySelector('li') as HTMLElement;
+    expect(row.querySelector('.mc-origin')?.textContent).toBe('Proposed by Elena Varga');
+    expect(row.querySelector('.mc-evidence')?.textContent).toBe('“Northwind Industries employs welders.”');
   });
 });
 

@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-18.
+Updated 2026-12-18, evening.
 
 ## Wave
 
@@ -32,25 +32,36 @@ W0, Foundations. Started 2026-12-17.
 | 6 | Trial T-005, cost estimate: every estimate under its cap | #159 |
 | 6 | Trial T-006, EU data zone model: `gpt-6-sol` DataZoneStandard passes capture with no regression; the digest half waits for its gold set (wave 2) | #175 |
 | 6 | Trial T-004, part A: early gateway, MCP and A2A with an outside agent, every point green | #177 |
+| 6 | Front end: the shell — the frame and its rail from `GET /v2/me`, the menus, the v1 admin pages in Catalog, Monitor, Governance and Admin portal; four UX review rounds | #192, #205, #208 |
+| 6 | Trial T-001, the engine: report with the native implementation; two criteria failed, the owner decides (D-186) | #204 |
+| 7 | Gate W0 pipeline: runs the v1 upgrade suite and the reference data (erp, fin, wms in Docker on hosted runners, TPC-H only on the team's machines, L-012); readable secret-scan findings | #211, #212, #213 |
+| 7 | Gate W0, run 2 (50216558467): every suite passes except the trace of the criteria | gate.yml |
+| 7 | A Governor opens Workspaces in wave 0, to approve in the Model (L-045) | #210, #214 |
+| 7 | Contract gaps found by QA: no language choice (D-131), five unserved v1 operations out, three tokens in, the WebSocket hub in wave 1 (L-046 to L-050) | #218 |
+| 7 | A new organization holds no domain; New ontology names its first domain product (L-049, L-051) | #222, #220 |
+| 7 | QA: the wave 0 criteria outside the editor proven; trace of wave 0: 19 of 51 passing, none failing | #221 |
+| 7 | Wording of section 10 on the list pages: pager names, pressed chips, the Cost empty title | #217 |
 | — | Defects fixed test first: a flaky end-to-end wait (#162), the evaluation bake-off refused every case, the Helm chart did not lint, the dependency scan blamed main's findings on pull requests, the baseline workflow failed when a shard changed nothing, parallel tracks shared one Compose project, a trial scored against a stale truth file | #167, #175, #178, #181, #186, #190, #195 |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
-| Front end: the shell — c3 (the v1 admin pages into Catalog, Monitor, Governance, Admin portal) back from UX review; then c1 (frame, rail from `GET /v2/me`), c2 (menus), then (d) the Studio in the ontology editor | #192 |
-| Trial T-001, the engine, with the native implementation | `backend-ask-apps/t-001-engine` |
-| A flaky import-budget test | issue #183 |
+| Front end: Workspaces and the ontology editor (B-02, B-08, B-09, B-10), fixing the UX review's blocking items | #219 |
+| Architect and back end: a proposal says who drafted it, its evidence and who may decide it; a property with a name and a type (L-052 to L-055), with the security reviewer's changes | `architect/w0-proposal-fields` |
+| The data map (NFR-PRV-03) | issue #223 |
+| The issues found on the way: audit fields of a setting change (W1), company names in fixtures | #209, #207 |
 | The win32 screenshot baselines of the changed scenes, regenerated locally | to come |
 
 ## Next
 
-The T-001 report (the owner decides if a criterion fails, D-186); the shell to piece (d); then the gate W0 pipeline run and its report.
+The editor merged with its criteria tagged; gate W0 run 3 and `docs/reports/gate-W0.md` once the owner decides on the engine; then wave 1.
 
 ## Waits For The Owner
 
 | What | Why |
 |---|---|
+| The engine after trial T-001: keep and fix, discovery only, or the native implementation (advice: native) | D-186; two criteria failed (`docs/trials/T-001-engine.md`); gate W0 waits for it |
 | Running the Azure bootstrap and the first `terraform apply` of V2 dev (steps in `infra/scripts/README.md`) | L-006; his tenant grants role assignments only through him; unlocks V2's own environment |
 | For trial T-004 part B: the name of a Microsoft Copilot Studio environment, his own sign-in at run time, and approval of a short-lived public address for the early gateway | D-175, D-185 |
 | A paid GitHub plan for `slimfarhanigithub`, only if `main` must be protected by GitHub | L-005 |

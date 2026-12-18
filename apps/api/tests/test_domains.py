@@ -75,7 +75,7 @@ async def events(session: AsyncSession, tenant: TenantFixture, aggregate: str) -
     )
 
 
-async def test_get_domains_lists_the_templates_in_ring_order_for_any_role(
+async def test_get_domains_lists_the_domains_in_ring_order_for_any_role(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
     response = await client.get("/domains", headers=tenant.owner.headers)
@@ -84,7 +84,7 @@ async def test_get_domains_lists_the_templates_in_ring_order_for_any_role(
     domains = response.json()
     assert [d["key"] for d in domains] == TEMPLATE_KEYS
     assert [d["position"] for d in domains] == list(range(9))
-    assert all(d["template"] is True and d["revision"] == 0 for d in domains)
+    assert all(d["template"] is False and d["revision"] == 0 for d in domains)
     assert all(d["color"] == d["defaultColor"] for d in domains)
     sales = next(d for d in domains if d["key"] == "sales")
     assert sales["name"] == "Sales"
@@ -256,7 +256,7 @@ async def test_edit_domain_recolours_every_concept_of_the_domain_in_every_compan
     sales = next(d for d in domains if d["key"] == "sales")
     assert sales["name"] == "Commercial" and sales["owner"] == "Bob"
     assert sales["color"] == "#123456" and sales["revision"] == 1
-    assert sales["template"] is True and sales["defaultColor"] == old_color
+    assert sales["template"] is False and sales["defaultColor"] == old_color
     scene = (await client.get("/scene", headers=tenant.governor.headers)).json()
     assert scene["appearance"]["colors"]["sales"] == "#123456"
     assert scene["appearance"]["defaults"]["colors"]["sales"] == old_color

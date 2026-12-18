@@ -15,7 +15,7 @@ from typing import Any
 
 # The draft keys that never change what a draft states: its layout seed, its panel caption and
 # its provenance. Two drafts equal on every other key state the same fact.
-PRESENTATION_KEYS = frozenset({"seed", "caption", "origin", "importRef"})
+PRESENTATION_KEYS = frozenset({"seed", "caption", "origin", "importRef", "draftSource"})
 
 _WORD = re.compile(r"\w+")
 

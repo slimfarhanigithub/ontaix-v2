@@ -84,6 +84,8 @@ interface MConcept {
   sub: string;
   domainKey: T.DomainKey | null;
   rule: string | null;
+  /** What the concept means; null until a proposal gives it. */
+  definition?: string | null;
   pending: boolean;
   conflict: boolean;
   parentId: string | null;
@@ -162,8 +164,51 @@ interface MProposal {
   second: boolean;
   origin: T.Origin;
   originDetail: T.OriginDetail | null;
+  draftedBy: T.DraftedBy | null;
+  evidence: T.ProposalEvidence | null;
+  /** For `edit_definition`: the concept and its proposed definition, null to clear it. */
+  definitionOf?: { conceptId: string; definition: string | null };
   apply?: () => void;
   onReject?: () => void;
+}
+
+/** Who drafted the proposals a request creates, and what from. */
+interface MProvenance {
+  origin: T.Origin;
+  originDetail: T.OriginDetail | null;
+  why?: string;
+  draftedBy: T.DraftedBy | null;
+  evidence: T.ProposalEvidence | null;
+}
+
+/** A person's own proposal, written in a form or sent without a draft source. */
+const typed = (): MProvenance => ({ origin: 'text', originDetail: null, draftedBy: 'person', evidence: null });
+
+/** The evidence of a sentence, with its file and place for a document sentence. */
+const sentenceEvidence = (sentence: string, detail: T.OriginDetail | null): T.ProposalEvidence => ({
+  kind: 'sentence',
+  sentence,
+  ...(detail ? { fileName: detail.fileName, ...(detail.position ? { position: detail.position } : {}) } : {}),
+});
+
+/** The server's record of one draft of `POST /teach/parse`, kept seven days. */
+interface MParseDraft {
+  drafter: 'person' | 'model';
+  sentence: string;
+  companyId: string;
+  detail: T.OriginDetail | null;
+  expiresAt: number;
+  used: boolean;
+}
+
+/** How long the record of a parsed draft is kept. */
+const PARSE_DRAFT_MS = 7 * 24 * 3600 * 1000;
+
+/** A draft as a stream line carries it: without its draft source. */
+function withoutSource(d: T.ProposalDraft): T.ProposalDraft {
+  const { draftSource: _source, ...rest } = d;
+  void _source;
+  return rest as T.ProposalDraft;
 }
 
 export interface MockResponse {
@@ -306,7 +351,9 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
   let extractions: MExtraction[] = [];
   let sequence = 0;
   /** Provenance given to the proposals the current request creates. */
-  let provenance: { origin: T.Origin; originDetail: T.OriginDetail | null; why?: string } = { origin: 'text', originDetail: null };
+  let provenance: MProvenance = typed();
+  /** The records of the drafts POST /teach/parse returned, by their reference. */
+  const parseDrafts = new Map<string, MParseDraft>();
   const settings: T.Settings = {
     voice: true,
     importDocs: true,
@@ -391,7 +438,30 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
   }
 
   function emit(type: EventType, payload: Record<string, unknown>, bulk = false): void {
-    bus.emit({ id: uuid(), type, occurredAt: iso(), tenantId: TENANT_ID, sequence: ++sequence, actor: ACTOR, bulk, payload });
+    // An event carries a proposal without its evidence and decision, which are built for one reader.
+    const forEveryone = (p: unknown): unknown => {
+      if (!p || typeof p !== 'object') return p;
+      const { evidence: _e, decision: _d, ...rest } = p as T.Proposal;
+      void _e;
+      void _d;
+      return rest;
+    };
+    const body = { ...payload };
+    if ('proposal' in body) body.proposal = forEveryone(body.proposal);
+    if (Array.isArray(body.cascaded)) body.cascaded = body.cascaded.map(forEveryone);
+    bus.emit({ id: uuid(), type, occurredAt: iso(), tenantId: TENANT_ID, sequence: ++sequence, actor: ACTOR, bulk, payload: body });
+  }
+
+  /** Whether the mock's person may decide a proposal now: the checks of approve, for that person. */
+  function decisionOf(p: MProposal): T.ProposalDecision {
+    if (p.state === 'approved' || p.state === 'rejected') return { canDecide: false, reason: 'decided', approvers: [] };
+    const dom = domainById(p.domainId);
+    const owners: T.ProposalDecision['approvers'] = dom
+      ? [{ kind: 'domain_product_owners', domainProductId: dom.id, domainProductName: nameOf(dom) }]
+      : [{ kind: 'governors' }];
+    // Under two approvers the person who gave the first approval does not give the second.
+    if (p.state === 'half_approved') return { canDecide: false, reason: 'four_eyes', approvers: [{ kind: 'governors' }] };
+    return { canDecide: true, reason: null, approvers: owners };
   }
 
   // ------------------------------------------------------------ projections
@@ -420,6 +490,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       domainKey: c.domainKey,
       color: c.kind === 'root' ? C.root : d ? colourOf(d) : NEUTRAL,
       rule: c.rule,
+      definition: c.definition ?? null,
       pending: c.pending,
       conflict: c.conflict,
       parentId: c.parentId,
@@ -575,6 +646,9 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     proposer: ACTOR,
     origin: p.origin,
     originDetail: p.originDetail,
+    draftedBy: p.draftedBy,
+    evidence: p.evidence,
+    decision: decisionOf(p),
     approvals: [],
     revision: p.revision,
     createdAt: p.createdAt,
@@ -625,9 +699,10 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
   }
 
   function newProposal(
-    p: Omit<MProposal, 'id' | 'state' | 'revision' | 'createdAt' | 'decidedAt' | 'second' | 'origin' | 'originDetail'>,
+    p: Omit<MProposal, 'id' | 'state' | 'revision' | 'createdAt' | 'decidedAt' | 'second' | 'origin' | 'originDetail' | 'draftedBy' | 'evidence'>,
   ): MProposal {
-    const full: MProposal = { ...p, id: uuid(), state: 'pending', revision: 0, createdAt: iso(), decidedAt: null, second: false, ...provenance };
+    const { why: provenanceWhy, ...made } = provenance;
+    const full: MProposal = { ...p, id: uuid(), state: 'pending', revision: 0, createdAt: iso(), decidedAt: null, second: false, ...made, ...(provenanceWhy ? { why: provenanceWhy } : {}) };
     proposals.push(full);
     return full;
   }
@@ -1008,8 +1083,98 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     });
   }
 
+  /** A concept or a specialisation proposed with its definition: the new concept carries it. */
+  function withDefinition(p: MProposal, definition: string | undefined): MProposal {
+    const text = definition?.trim();
+    const c = conceptById(p.conceptId);
+    if (text && c) {
+      if (text.length > 2000) throw new Refusal(422, 'validation_failed', 'a definition has at most 2,000 characters');
+      c.definition = text;
+    }
+    return p;
+  }
+
+  /** A declared property: a name and a type only, no data behind it until a binding fills it. */
+  function pDeclared(n: MConcept, name: string, type: T.AttributeType): MProposal {
+    if (type === 'ref') throw new Refusal(422, 'validation_failed', 'a declared attribute is not a ref: that is a relationship');
+    const key = name.trim();
+    if (!key) throw new Refusal(422, 'validation_failed', 'a property needs a name');
+    if (n.attributes.some((x) => x.name.toLowerCase() === key.toLowerCase())) throw new Refusal(409, 'duplicate_attribute', `${n.label} already has ${key}`);
+    const attr: MAttr = { id: uuid(), conceptId: n.id, sourceId: null, name: key, type, col: null, fill: null, value: null, state: 'proposed' };
+    n.attributes.push(attr);
+    const d = domainOfConcept(n);
+    return newProposal({
+      type: 'attr',
+      changeKind: null,
+      title: `${n.label}.${key}`,
+      heading: KIND_HEADING.attr + (d ? ` · ${nameOf(d)}` : ''),
+      color: toConcept(n).color ?? NEUTRAL,
+      companyId: n.companyId,
+      domainId: d ? d.id : null,
+      parentLabel: null,
+      deps: n.pending ? [n.label] : [],
+      ready: () => !n.pending,
+      waitFor: n.pending ? n.label : null,
+      html: `<b>${e(n.label)}</b> has <b>${e(key)}</b> <i>· ${e(type)}</i>`,
+      why: '',
+      caption: `${n.label} has ${key}.`,
+      conceptId: n.id,
+      relationId: null,
+      relationIds: [],
+      sourceId: null,
+      bindingIds: [],
+      attributeId: attr.id,
+      apply() {
+        attr.state = 'approved';
+      },
+      onReject() {
+        const i = n.attributes.indexOf(attr);
+        if (i >= 0) n.attributes.splice(i, 1);
+      },
+    });
+  }
+
+  /** A new definition of a concept, or none, proposed like a rename; it changes on approval only. */
+  function pEditDefinition(draft: T.ChangeDraft): MProposal {
+    const n = conceptById(draft.payload.conceptId);
+    if (!n) throw new Refusal(404, 'concept_not_found', 'concept does not exist');
+    const raw = draft.payload.definition;
+    const definition = typeof raw === 'string' && raw.trim() ? raw.trim() : null;
+    if (definition && definition.length > 2000) throw new Refusal(422, 'validation_failed', 'a definition has at most 2,000 characters');
+    if (definition === (n.definition ?? null)) throw new Refusal(422, 'validation_failed', 'the definition equals the current one');
+    const d = domainOfConcept(n);
+    return newProposal({
+      type: 'change',
+      changeKind: 'edit_definition',
+      title: definition ? `Define ${n.label}` : `Clear the definition of ${n.label}`,
+      heading: KIND_HEADING.change + (d ? ` · ${nameOf(d)}` : ''),
+      color: d ? colourOf(d) : C.root,
+      companyId: n.companyId,
+      domainId: d ? d.id : null,
+      parentLabel: null,
+      deps: [],
+      ready: () => true,
+      waitFor: null,
+      html: definition ? `Define <b>${e(n.label)}</b> <i>· ${e(definition)}</i>` : `Clear the definition of <b>${e(n.label)}</b>`,
+      why: '',
+      caption: draft.caption ?? (definition ? `${n.label} has a new definition.` : `${n.label} has no definition.`),
+      conceptId: null,
+      relationId: null,
+      relationIds: [],
+      sourceId: null,
+      bindingIds: [],
+      attributeId: null,
+      definitionOf: { conceptId: n.id, definition },
+      apply() {
+        n.definition = definition;
+        this.conceptIds = [n.id];
+      },
+    });
+  }
+
   function pChange(draft: T.ChangeDraft): MProposal {
     const pl = draft.payload;
+    if (draft.changeKind === 'edit_definition') return pEditDefinition(draft);
     if (draft.changeKind === 'resolve_conflict') {
       const ids = pl.conflictConceptIds;
       if (!ids) throw new Refusal(422, 'missing_conflict_ids', 'conflictConceptIds is required');
@@ -1856,12 +2021,12 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
         if (!host) throw new Refusal(404, 'parent_not_found', 'the parent concept does not exist');
         if (findConcept(draft.label, host.companyId))
           throw new Refusal(409, 'duplicate_label', `${draft.label} is already in the model.`);
-        return pConcept(host, draft.label, draft.domainKey, draft.action || 'relates to', draft.caption, !!draft.reverse, draft.seed);
+        return withDefinition(pConcept(host, draft.label, draft.domainKey, draft.action || 'relates to', draft.caption, !!draft.reverse, draft.seed), draft.definition);
       }
       case 'spec': {
         const host = conceptById(draft.parentId) || (draft.parentLabel ? findConcept(draft.parentLabel, draft.companyId) : null);
         if (!host) throw new Refusal(404, 'parent_not_found', 'the parent concept does not exist');
-        return pSpec(host, draft.label, draft.rule || '', draft.caption, draft.domainKey, draft.seed);
+        return withDefinition(pSpec(host, draft.label, draft.rule || '', draft.caption, draft.domainKey, draft.seed), draft.definition);
       }
       case 'relation': {
         const a = conceptById(draft.aId),
@@ -1885,6 +2050,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
         const n = conceptById(draft.conceptId) || (draft.conceptLabel && draft.companyId ? findConcept(draft.conceptLabel, draft.companyId) : null);
         if (!n) throw new Refusal(404, 'concept_not_found', 'concept does not exist');
         if (draft.value !== undefined) return pTaught(n, draft.name, draft.attributeType, draft.value);
+        if (draft.col === undefined && draft.fill === undefined && !draft.sourceId) return pDeclared(n, draft.name, draft.attributeType);
         return pAttr(n, [draft.name, draft.attributeType, draft.col ?? '', draft.fill ?? 0, 'new'], draft.sourceId ?? null);
       }
       case 'change':
@@ -2027,9 +2193,10 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     let guard = 0,
       approved = 0,
       rounds = 0;
-    while (open().some((p) => p.ready()) && guard++ < 200) {
+    const decidable = (p: MProposal) => p.ready() && decisionOf(p).canDecide;
+    while (open().some(decidable) && guard++ < 200) {
       rounds++;
-      for (const p of open().filter((p) => p.ready())) {
+      for (const p of open().filter(decidable)) {
         approve(p, true);
         approved++;
       }
@@ -2091,7 +2258,8 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
 
   /** The lines of `POST /teach/parse/stream` for a parse the grammar answers whole: each draft, then the result. */
   function streamedParse(result: T.TeachResult): T.TeachStreamEvent[] {
-    const drafts: T.TeachStreamEvent[] = result.drafts.map((draft, index) => ({ type: 'draft', index, draft, note: result.draftNotes[index] }));
+    // A streamed draft line carries no draft source: the drafts sent back come from the result line.
+    const drafts: T.TeachStreamEvent[] = result.drafts.map((draft, index) => ({ type: 'draft', index, draft: withoutSource(draft), note: result.draftNotes[index] }));
     return [...drafts, { type: 'result', result }];
   }
 
@@ -2139,8 +2307,13 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       if (!text0) throw new Refusal(422, 'validation_failed', 'a sentence is needed');
     }
     const declared = origin;
-    const stamp = <D extends T.ProposalDraft>(d: D): D =>
-      body.importRef ? { ...d, importRef: body.importRef } : { ...d, origin: declared as T.InputOrigin };
+    // Each draft carries its record: the grammar drafted it, so the person did, from this sentence.
+    const stamp = <D extends T.ProposalDraft>(d: D): D => {
+      const ref = uuid();
+      parseDrafts.set(ref, { drafter: 'person', sentence: text0, companyId: co.id, detail: originDetail, expiresAt: nowDate().getTime() + PARSE_DRAFT_MS, used: false });
+      const draftSource = { ref, sentence: text0 };
+      return body.importRef ? { ...d, importRef: body.importRef, draftSource } : { ...d, origin: declared as T.InputOrigin, draftSource };
+    };
     const { domainKey: domKey, text } = domainPrefix(text0);
     const key = (fallback: string | null | undefined) => (domKey || fallback || 'production') as T.DomainKey;
     const root = conceptById(co.rootId) as MConcept;
@@ -2280,7 +2453,8 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
    */
   function provenanceOf(drafts: T.ProposalDraft[], batch: { origin?: T.InputOrigin; importRef?: T.ImportRef } = {}) {
     const claimed = new Map<string, { imp: MImport; index: number }>();
-    const each = drafts.map((d) => {
+    const parsed: MParseDraft[] = [];
+    const each = drafts.map((d): MProvenance => {
       const ref = d.importRef ?? batch.importRef;
       if (ref) {
         if (!settings.importDocs) throw new Refusal(409, 'channel_disabled', 'document import is disabled in the admin portal');
@@ -2290,16 +2464,44 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
           if (cited.imp.drafted[cited.index]) throw new Refusal(409, 'import_sentence_used', 'this sentence was already drafted');
           claimed.set(key, cited);
         }
-        return { origin: 'document' as T.Origin, originDetail: detailOf(cited.imp, cited.index) as T.OriginDetail | null };
+        return { origin: 'document' as T.Origin, originDetail: detailOf(cited.imp, cited.index) as T.OriginDetail | null, ...drafterOf(d, parsed) };
       }
       const origin: T.Origin = (d.origin ?? batch.origin) === 'speech' ? 'speech' : 'text';
       if (origin === 'speech' && !settings.voice) throw new Refusal(409, 'channel_disabled', 'voice input is disabled in the admin portal');
-      return { origin, originDetail: null as T.OriginDetail | null };
+      return { origin, originDetail: null as T.OriginDetail | null, ...drafterOf(d, parsed) };
     });
     const claim = () => {
       for (const { imp, index } of claimed.values()) imp.drafted[index] = true;
+      for (const r of parsed) r.used = true;
     };
     return { each, claim };
+  }
+
+  /**
+   * Who drafted one draft and what from, read from its record of `POST /teach/parse`, never from
+   * what the client declares: a draft without a source is the caller's own, with no evidence. A
+   * source that does not resolve refuses the whole call; a resolved record is collected in
+   * `parsed`, to be claimed once the call succeeds.
+   */
+  function drafterOf(d: T.ProposalDraft, parsed: MParseDraft[]): Pick<MProvenance, 'draftedBy' | 'evidence'> {
+    const source = d.draftSource;
+    if (!source) return { draftedBy: 'person', evidence: null };
+    const record = parseDrafts.get(source.ref);
+    const companyId = draftCompanyId(d);
+    if (!record || (companyId && record.companyId !== companyId)) throw new Refusal(422, 'draft_ref_invalid', 'no draft record of this caller and ontology');
+    if (nowDate().getTime() >= record.expiresAt) throw new Refusal(422, 'draft_ref_expired', 'the draft record has expired; parse the sentence again');
+    if (record.sentence !== source.sentence) throw new Refusal(422, 'draft_sentence_mismatch', 'the sentence does not match the draft record');
+    if (record.used || parsed.includes(record)) throw new Refusal(409, 'draft_ref_used', 'the draft record already made a proposal');
+    parsed.push(record);
+    return { draftedBy: record.drafter, evidence: sentenceEvidence(record.sentence, record.detail) };
+  }
+
+  /** The ontology a draft belongs to, when the draft names it. */
+  function draftCompanyId(d: T.ProposalDraft): string | null {
+    if (d.type === 'concept' || d.type === 'spec' || d.type === 'source') return d.companyId;
+    if (d.type === 'relation') return conceptById(d.aId)?.companyId ?? null;
+    if (d.type === 'attr') return d.companyId ?? conceptById(d.conceptId)?.companyId ?? null;
+    return null;
   }
 
   /** Creates drafts in order under their provenance; the import claims land only when all succeed. */
@@ -2316,7 +2518,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
         outs.push(out);
       });
     } finally {
-      provenance = { origin: 'text', originDetail: null };
+      provenance = typed();
     }
     claim();
     return outs;
@@ -2525,7 +2727,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     drafts: (T.ProposalDraft | T.ExpansionDraft)[],
     chosen: number[],
     companyId: string,
-    origin: (i: number) => { origin: T.Origin; originDetail: T.OriginDetail | null },
+    origin: (i: number) => MProvenance,
     each: (i: number, p: MProposal) => void = () => undefined,
   ): T.Proposal[] {
     for (const i of chosen) {
@@ -2551,7 +2753,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
         outs.push(out);
       }
     } finally {
-      provenance = { origin: 'text', originDetail: null };
+      provenance = typed();
     }
     return outs;
   }
@@ -2566,7 +2768,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       x.drafts,
       chosen,
       x.companyId,
-      () => ({ origin: 'suggestion', originDetail: null }),
+      () => ({ origin: 'suggestion', originDetail: null, draftedBy: 'model', evidence: null }),
       (i, p) => {
         const n = x.notes[i];
         p.heading = `${p.heading} · suggested`;
@@ -2712,6 +2914,8 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     const outs = proposeStored(result.drafts, chosen, x.job.companyId, (i) => ({
       origin: 'document',
       originDetail: detailOf(x.imp, result.notes[i].sentenceIndex),
+      draftedBy: 'model',
+      evidence: sentenceEvidence(x.imp.sentences[result.notes[i].sentenceIndex], detailOf(x.imp, result.notes[i].sentenceIndex)),
     }));
     x.job.submittedAt = iso();
     return outs;
@@ -2805,13 +3009,13 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     const outs: T.Proposal[] = [];
     try {
       for (const i of [...chosen].sort((a, b) => a - b)) {
-        provenance = { origin: 'ontology_import', originDetail: null, why: `Imported from ${imp.fileName} · ${notes[i].source.slice(0, 200)}` };
+        provenance = { origin: 'ontology_import', originDetail: null, why: `Imported from ${imp.fileName} · ${notes[i].source.slice(0, 200)}`, draftedBy: 'file', evidence: { kind: 'file', fileName: imp.fileName } };
         const out = toProposal(createFromDraft(drafts[i], []));
         emit('proposal.created', { proposal: out, artefacts: out.artefacts, cascaded: [] });
         outs.push(out);
       }
     } finally {
-      provenance = { origin: 'text', originDetail: null };
+      provenance = typed();
     }
     imp.submitted = true;
     return outs;
@@ -3071,6 +3275,26 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     // sessions, so its person acts as a super admin who entered the organization does, with every
     // area that has a page and no role of their own.
     if (is('GET', 'me')) return json(200, MOCK_ME);
+    if (is('GET', 'concepts', null, 'evidence')) {
+      const c = conceptById(seg[1]);
+      if (!c) throw new Refusal(404, 'not_found', 'concept not found in this tenant');
+      const attributeIds = new Set(c.attributes.map((a) => a.id));
+      const items: T.ConceptEvidence[] = proposals
+        .filter((p) => p.conceptId === c.id || p.definitionOf?.conceptId === c.id || (p.attributeId !== null && attributeIds.has(p.attributeId)))
+        .reverse()
+        .map((p) => ({
+          proposalId: p.id,
+          type: p.type === 'concept' || p.type === 'spec' || p.type === 'relation' || p.type === 'attr' ? p.type : 'change',
+          changeKind: p.changeKind,
+          state: p.state,
+          draftedBy: p.draftedBy,
+          proposer: ACTOR,
+          createdAt: p.createdAt,
+          decidedAt: p.decidedAt,
+          evidence: p.evidence,
+        }));
+      return json(200, { items, page: 1, pageSize: 200, total: items.length });
+    }
     if (is('GET', 'proposals')) {
       const items = open().map(toProposal);
       return json(200, { items, page: 1, pageSize: items.length || 1, total: items.length });
@@ -3096,7 +3320,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     if (is('POST', 'proposals', 'reject-all')) {
       let rejected = 0;
       for (const p of open()) {
-        if (p.state !== 'pending' && p.state !== 'half_approved') continue;
+        if ((p.state !== 'pending' && p.state !== 'half_approved') || !decisionOf(p).canDecide) continue;
         reject(p, []);
         rejected++;
       }

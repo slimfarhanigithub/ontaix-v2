@@ -37,7 +37,6 @@ from app.services import child_process_service, proposal_service
 from app.services.ontology_view_service import OntologyView, load_view
 from app.services.rate_limit_service import Budget, charge, charge_proposals
 from app.utilities.action_text import normalise_action
-from app.utilities.artefact_visibility import readable_proposal
 from app.utilities.channels import ensure_import_allowed
 from app.utilities.clock import get_clock
 from app.utilities.document_errors import (
@@ -51,6 +50,7 @@ from app.utilities.ontology_mapping import ExistingConcept, MappedTree, MappingT
 from app.utilities.ontology_reader import read_and_map
 from app.utilities.permissions import Scope, can_propose, can_propose_anywhere
 from app.utilities.problems import ProblemError, conflict, forbidden, not_found, validation_failed
+from app.utilities.proposal_evidence import file_evidence
 
 logger = logging.getLogger(__name__)
 
@@ -170,16 +170,17 @@ async def propose(
             raise validation_failed("indexes", f"draft {index} is not a valid draft") from exc
         source = row.notes[index].get("source", "")[:MAX_WHY_SOURCE_CHARS]
         provenance = Provenance(
-            ProposalOrigin.ONTOLOGY_IMPORT, None, f"Imported from {row.file_name} · {source}"
+            ProposalOrigin.ONTOLOGY_IMPORT,
+            None,
+            f"Imported from {row.file_name} · {source}",
+            drafted_by="file",
+            evidence=file_evidence(row.file_name),
         )
         created.append(
             await proposal_service.create(session, caller, view, draft, provenance=provenance)
         )
     logger.info("ontology import %s: %d proposals", row.id, len(created))
-    return [
-        readable_proposal(caller.grants, view.proposal_dto(p, view.proposal_artefacts(p)))
-        for p in created
-    ]
+    return [view.proposal_answer(caller, p) for p in created]
 
 
 async def purge_expired(session: AsyncSession) -> int:

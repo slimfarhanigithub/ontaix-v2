@@ -34,6 +34,7 @@ from app.routers import (
     audit,
     auth,
     companies,
+    concept_evidence,
     concepts,
     cost,
     domain_products,
@@ -177,7 +178,7 @@ def create_app() -> FastAPI:
     ):
         application.include_router(module.router, prefix=API_PREFIX)
     application.include_router(health.router, prefix=API_PREFIX)
-    for module in (workspaces, upgrade_report, me):
+    for module in (workspaces, upgrade_report, me, concept_evidence):
         application.include_router(module.router, prefix=API_V2_PREFIX)
 
     application.add_exception_handler(ProblemError, _problem_handler)

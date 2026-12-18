@@ -1,5 +1,5 @@
-"""Change proposals: rename, delete a concept, edit or remove a relation, remove a company,
-reset the model.
+"""Change proposals: rename, edit a definition, delete a concept, edit or remove a relation,
+remove a company, reset the model.
 
 A change proposal writes no pending artefact: it points at the live row it would change through
 its payload, and the row changes only when the proposal is approved. A change to a relation
@@ -65,6 +65,10 @@ async def propose_change(
     match draft.change_kind:
         case "rename":
             return await _propose_rename(
+                session, caller, proposer, view, draft, bulk, enforce, provenance
+            )
+        case "edit_definition":
+            return await _propose_edit_definition(
                 session, caller, proposer, view, draft, bulk, enforce, provenance
             )
         case "delete_concept":
@@ -137,6 +141,61 @@ async def _propose_rename(
         why=f"{relations} relations keep pointing at it",
         caption=draft.caption or f"{concept.label} is now called {new_label}.",
         payload={"conceptId": str(concept.id), "newLabel": new_label},
+        touched_company_ids=[concept.company_id],
+        concept_id=None,
+        relation_id=None,
+        bulk=bulk,
+        provenance=provenance,
+    )
+
+
+async def _propose_edit_definition(
+    session: AsyncSession,
+    caller: Caller,
+    proposer: Actor,
+    view: OntologyView,
+    draft: ChangeDraft,
+    bulk: bool,
+    enforce: bool,
+    provenance: Provenance = TYPED_TEXT,
+) -> Proposal:
+    """A new definition of a concept, or none (`definition` null), proposed like a rename."""
+    concept = _payload_concept(view, draft.payload.concept_id)
+    definition = draft.payload.definition
+    if definition == concept.definition:
+        raise validation_failed("payload.definition", "the definition equals the current one")
+    if enforce:
+        ensure_can_propose(caller, Scope(concept.company_id, view.domain_key(concept)))
+    await ensure_still_live(session, view, concept)
+    if definition is None:
+        title, html = (
+            f"Clear the definition of {concept.label}",
+            f"Clear the definition of <b>{esc(concept.label)}</b>",
+        )
+        caption = f"{concept.label} has no definition."
+    else:
+        title, html = (
+            f"Define {concept.label}",
+            f"Define <b>{esc(concept.label)}</b> <i>· {esc(definition)}</i>",
+        )
+        caption = f"{concept.label} has a new definition."
+    return await store(
+        session,
+        proposer,
+        view,
+        type=ProposalType.CHANGE,
+        change_kind=ChangeKind.EDIT_DEFINITION,
+        title=title,
+        color=view.concept_color(concept),
+        company_id=concept.company_id,
+        domain_product_id=concept.domain_product_id,
+        parent_label=None,
+        deps=[],
+        wait_for=None,
+        html=html,
+        why=None,
+        caption=draft.caption or caption,
+        payload={"conceptId": str(concept.id), "definition": definition},
         touched_company_ids=[concept.company_id],
         concept_id=None,
         relation_id=None,

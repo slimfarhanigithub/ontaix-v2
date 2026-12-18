@@ -13,6 +13,7 @@ import logging
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import Caller
+from app.models.api.proposal import EVENT_EXCLUDED_FIELDS
 from app.models.decisions.decision_outcome import DecisionOutcome
 from app.models.storage.proposal import Proposal
 from app.services import outbox_service
@@ -43,10 +44,11 @@ async def emit_proposal_event(
         caller.actor,
         event_type,
         {
-            "proposal": dto.model_dump(mode="json", by_alias=True, exclude={"artefacts"}),
+            "proposal": dto.model_dump(mode="json", by_alias=True, exclude=EVENT_EXCLUDED_FIELDS),
             "artefacts": outcome.artefacts.model_dump(mode="json", by_alias=True),
             "cascaded": [
-                c.model_dump(mode="json", by_alias=True, exclude={"artefacts"}) for c in cascaded
+                c.model_dump(mode="json", by_alias=True, exclude=EVENT_EXCLUDED_FIELDS)
+                for c in cascaded
             ],
             "caption": outcome.caption,
         },

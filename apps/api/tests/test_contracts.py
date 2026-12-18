@@ -316,6 +316,7 @@ def test_a2a_contract_names_operations_wire_formats_cards_and_task_states() -> N
         assert state["runStatus"], state["name"]
 
 
+# proves: US-147/C1 NFR-PRT-03
 def test_schema_baseline_is_frozen() -> None:
     """US-147: `contracts/schema.sql`, which migration 0001 executes, does not change; the
     database changes only through migrations."""

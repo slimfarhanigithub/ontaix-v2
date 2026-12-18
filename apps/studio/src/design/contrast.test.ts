@@ -64,7 +64,8 @@ describe('tokens.css contrast', () => {
     expect(tokens['--line']).toBe(tokens['--border']);
   });
 
-  // proves: US-001/C10 NFR-UXA-02 [part]
+  // proves: US-001/C10
+  // proves: NFR-UXA-02 [part]
   it.each(CHECKED.filter((p) => !ledgered(p)).map((p) => [describePair(p), p] as const))('%s meets its threshold', (_, p) => {
     expect(ratio(p), describePair(p)).toBeGreaterThanOrEqual(p.min);
   });
