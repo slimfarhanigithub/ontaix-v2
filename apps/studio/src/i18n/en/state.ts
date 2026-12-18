@@ -1,3 +1,5 @@
+import { PRODUCT_NAME } from '../../product';
+
 /** English source strings of the states every page shares: loading, empty, partial, error, no access, no data, unavailable, not found. */
 export const state = {
   'state.loading': 'Loading {page}',
@@ -13,6 +15,13 @@ export const state = {
   'state.noPermission.title': 'No access',
   'state.noPermission.grantedBy': '{who} can give you access.',
   'state.back': 'Back',
+  'state.noPermission.page': 'Page: {page}',
+  'state.failed.person': 'Your areas did not load.',
+  'state.noPermission.admins': 'Administrators of the organization',
+  'state.noArea': `Your roles open no area of ${PRODUCT_NAME}. An administrator of {organization} can give you a role.`,
+  'state.notFound.title': 'Page not found',
+  'state.notFound.sentence': 'This page does not exist, or what it showed was deleted.',
+  'state.notFound.firstArea': 'Go to {area}',
   'state.noData.title': 'No data behind it',
   'state.noData.bind': 'Bind data',
   'state.noData.askOwner': 'The owners of {domainProduct} can bind it.',

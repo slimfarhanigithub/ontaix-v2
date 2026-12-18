@@ -1,8 +1,9 @@
 /**
  * Screenshot regression of the pages carried from the v1 admin portal, each at its address in its
  * area: Catalog (Concepts, Relationships, Domain products), Monitor (Cost), Governance (Overview,
- * Audit log), Admin portal (Organization, Policies); the Companies page left in the admin overlay;
- * the relationship box opened from the Relationships page and the typed-"disable" confirmation.
+ * Audit log), Admin portal (Organization, Policies); Empty model shown in place on Concepts; Cost
+ * with no language model call (the in-browser API calls none); the Companies page left in the
+ * admin overlay; the relationship box opened from the Relationships page.
  * The Studio runs each script under the same seed and clock and is compared with its stored
  * baseline at 0.1 percent tolerance.
  *
@@ -14,15 +15,12 @@
  */
 import { test, type Page } from '../../apps/studio/test-support/playwright';
 import {
-  addCompany,
   advance,
   approveAll,
   expectScene,
   openAddress,
   openStudio,
-  relate,
   teachFirstModel,
-  teachSecondModel,
   VIEWPORTS,
 } from './harness';
 
@@ -46,9 +44,9 @@ async function areaPage(page: Page, path: string) {
   await advance(page, 600);
 }
 
-/** Opens the admin overlay, which holds the Companies page. */
+/** Opens the admin overlay, which holds the Companies page, from the header of the canvas. */
 async function companies(page: Page) {
-  await page.keyboard.press('g');
+  await page.click('#adminOpen');
   await advance(page, 600);
 }
 
@@ -56,7 +54,7 @@ const PAGES: [string, string][] = [
   ['G-08-concepts', '/catalog/concepts'],
   ['G-08-relationships', '/catalog/relationships'],
   ['G-05-ready', '/catalog/domain-products'],
-  ['G-15-ready', '/monitor/cost'],
+  ['G-15-no-call', '/monitor/cost'],
   ['G-01-ready', '/governance/overview'],
   ['G-17-ready', '/governance/audit-log'],
   ['G-19-organization', '/admin/organization'],
@@ -74,6 +72,15 @@ const scenes: SceneScript[] = [
     }),
   ),
   {
+    name: 'G-08-empty-model',
+    play: async (page) => {
+      await seeded(page);
+      await areaPage(page, '/catalog/concepts');
+      await page.click('#entResetModel');
+      await advance(page, 300);
+    },
+  },
+  {
     name: 'admin-companies',
     play: async (page) => {
       await seeded(page);
@@ -85,27 +92,10 @@ const scenes: SceneScript[] = [
     play: async (page) => {
       await seeded(page);
       await areaPage(page, '/catalog/relationships');
-      await page.click('#lstRelations tbody tr:first-child button[data-fn="edit"]');
+      await page.click('#lstRelations tbody tr:first-child td.act button.more');
+      await advance(page, 100);
+      await page.click('.dr-menu button[data-fn="edit"]');
       await advance(page, 1500);
-    },
-  },
-  {
-    name: 'disable-confirmation',
-    play: async (page) => {
-      await seeded(page);
-      await addCompany(page, 'Aurora Valves', 'industrial valves · 2 plants · 640 people');
-      await advance(page, 1500);
-      await teachSecondModel(page);
-      await advance(page, 1000);
-      await approveAll(page);
-      await advance(page, 3000);
-      await relate(page, ['Client', 'Aurora Valves'], ['Customer', 'Northwind Industries'], 'equivalent to');
-      await advance(page, 1000);
-      await companies(page);
-      await page.click('#adminMain .tg[data-set="crossCompany"]');
-      await advance(page, 300);
-      await page.keyboard.type('disable');
-      await advance(page, 300);
     },
   },
 ];

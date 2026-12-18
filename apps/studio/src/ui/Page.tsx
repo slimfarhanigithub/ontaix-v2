@@ -15,6 +15,8 @@ interface PageProps {
   crumbs: Crumb[];
   title: string;
   state: PageState;
+  /** The status badge, the version or the period after the title. */
+  status?: ReactNode;
   actions?: ReactNode;
   /** Grey blocks in the shape of the content; a single block when absent. */
   skeleton?: ReactNode;
@@ -23,11 +25,11 @@ interface PageProps {
 
 const BLOCK = <div className="ps-block"></div>;
 
-export function Page({ id, crumbs, title, state, actions, skeleton = BLOCK, children }: PageProps) {
+export function Page({ id, crumbs, title, state, status, actions, skeleton = BLOCK, children }: PageProps) {
   const loading = state.kind === 'loading';
   return (
     <section className="page" data-page={id} data-state={state.kind} aria-busy={loading ? 'true' : undefined}>
-      <PageHeader crumbs={crumbs} title={title} actions={state.kind === 'ready' ? actions : undefined} />
+      <PageHeader crumbs={crumbs} title={title} status={status} actions={state.kind === 'ready' ? actions : undefined} />
       <div className="page-content">
         <PageStateView state={state} skeleton={skeleton}>
           {children}

@@ -1,0 +1,22 @@
+/** English source strings of the statuses: the one list every badge reads from. */
+export const status = {
+  'status.draft': 'Draft',
+  'status.proposed': 'Proposed',
+  'status.approved': 'Approved',
+  'status.inTest': 'In test',
+  'status.live': 'Live',
+  'status.published': 'Published',
+  'status.deprecated': 'Deprecated',
+  'status.atRisk': 'At risk',
+  'status.blocked': 'Blocked',
+  'status.rejected': 'Rejected',
+  'status.retired': 'Retired',
+  'status.paused': 'Paused',
+  'status.passed': 'Passed',
+  'status.failed': 'Failed',
+  'status.running': 'Running',
+  'status.waiting': 'Waiting',
+  'status.expired': 'Expired',
+  'status.open': 'Open',
+  'status.resolved': 'Resolved',
+};

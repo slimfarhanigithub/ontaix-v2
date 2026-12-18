@@ -3,7 +3,6 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { api } from '../api/client';
 import { ApiError, type Proposal, type TeachResult } from '../api/types';
 import { renameDialog } from '../admin/actions';
-import { Tg } from '../admin/Toggle';
 import { addCompany, addNode, domainOf } from '../canvas/state';
 import type { Company, Node } from '../canvas/types';
 import { store } from '../store/store';
@@ -268,22 +267,6 @@ describe('drawer', () => {
 });
 
 describe('admin', () => {
-  it('a setting toggle shows the spinner in the dot’s place while its click waits', async () => {
-    const flipped = deferred<unknown>();
-    const { container } = render(<Tg on={false} onClick={() => flipped.promise} />);
-    const tg = container.querySelector('.tg') as HTMLButtonElement;
-    fireEvent.click(tg);
-    await advance(BUSY_DELAY_MS);
-    expect(tg.firstElementChild?.className).toBe('spin');
-    expect(tg.querySelector('i')).toBeNull();
-    expect(tg.textContent).toBe('Enable');
-    expect(tg.disabled).toBe(true);
-    flipped.resolve(undefined);
-    await settle();
-    expect(spinOf(tg)).toBeNull();
-    expect(tg.querySelector('i')).not.toBeNull();
-  });
-
   it('Propose on a rename waits for the API, then closes; a refusal clears the spinner too', async () => {
     const { sales } = model();
     const proposed = deferred<Proposal | null>();

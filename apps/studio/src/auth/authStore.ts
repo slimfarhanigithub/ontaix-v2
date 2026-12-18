@@ -13,6 +13,7 @@ import { api, hasDevIdentity } from '../api/client';
 import { authSignals, forgetSession } from '../api/session';
 import { ApiError, type Session } from '../api/types';
 import { t } from '../i18n/i18n';
+import { meStore } from '../frame/meStore';
 import { store } from '../store/store';
 
 export type AuthMode = 'loading' | 'signIn' | 'password' | 'organization' | 'studio' | 'platform';
@@ -204,6 +205,7 @@ class AuthStore {
     if (sessionKey(session) !== sessionKey(this.state.session)) {
       store.nextSession();
       resetDirectory();
+      meStore.reset();
     }
     this.state.mode = mode;
     this.state.session = session;

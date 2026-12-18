@@ -32,6 +32,14 @@ export interface ListProps<R extends Row> {
   extra?: ReactNode;
   /** A click on a row outside its action buttons. */
   onRowClick?: (r: R) => void;
+  /** The placeholder of the search field; `Search…` when absent. */
+  placeholder?: string;
+  /** The words of a filter chip; the value itself when absent. */
+  filterLabel?: (value: string) => string;
+  /** Actions of the list, after the chips; a function receives the rows the search and the filter keep. */
+  toolbar?: ReactNode | ((matching: R[]) => ReactNode);
+  /** `data-testid` of the table. */
+  testId?: string;
 }
 
 const thStyle = (c: Column): CSSProperties => ({
@@ -40,7 +48,7 @@ const thStyle = (c: Column): CSSProperties => ({
   ...(c.w ? { width: c.w } : {}),
 });
 
-export function List<R extends Row>({ columns, rows, rowKey, searchKeys, filterKey, pageSize = 50, renderRow, footer, height, extra, onRowClick }: ListProps<R>) {
+export function List<R extends Row>({ columns, rows, rowKey, searchKeys, filterKey, pageSize = 50, renderRow, footer, height, extra, onRowClick, placeholder, filterLabel, toolbar, testId }: ListProps<R>) {
   const t = useT();
   const [query, setQuery] = useState<ListQuery>(EMPTY_QUERY);
 
@@ -51,7 +59,7 @@ export function List<R extends Row>({ columns, rows, rowKey, searchKeys, filterK
       <div className="lst-top">
         <input
           className="search"
-          placeholder={t('admin.list.searchPlaceholder')}
+          placeholder={placeholder ?? t('admin.list.searchPlaceholder')}
           value={query.q}
           onChange={(e) => setQuery({ ...query, q: e.target.value, page: 0 })}
         />
@@ -63,12 +71,13 @@ export function List<R extends Row>({ columns, rows, rowKey, searchKeys, filterK
                 </button>,
                 ...filters.map((f) => (
                   <button key={f} data-f={f} className={query.filter === f ? 'on' : undefined} onClick={() => setQuery({ ...query, filter: f, page: 0 })}>
-                    {f}
+                    {filterLabel ? filterLabel(f) : f}
                   </button>
                 )),
               ]
             : null}
         </div>
+        {toolbar ? <div className="lst-tools">{typeof toolbar === 'function' ? toolbar(view.matching) : toolbar}</div> : null}
         {extra ? (
           <div data-ox-new="" style={{ display: 'flex', gap: '8px' }}>
             {extra}
@@ -76,7 +85,7 @@ export function List<R extends Row>({ columns, rows, rowKey, searchKeys, filterK
         ) : null}
       </div>
       <div className="lst-wrap" style={height ? { maxHeight: height } : undefined}>
-        <table className="tbl">
+        <table className="tbl" data-testid={testId}>
           <thead>
             <tr>
               {columns.map((c, i) => (

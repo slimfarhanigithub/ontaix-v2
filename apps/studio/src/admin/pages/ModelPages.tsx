@@ -1,28 +1,25 @@
 /**
- * The lists of the model: Concepts (`Entities`) and Relationships of the Catalog, Domain products
- * of the Catalog, and Companies of the admin portal (`pageEntities` to `pageDomains`, reference
- * lines 991-1014). Rows come from the scene the canvas shows; every change they offer is a
- * proposal. Open, Lineage and Edit show their concept or relationship on the canvas. The owner
- * additions for editing, each marked `data-ox-new` and hidden from the screenshot suite: a
- * checkbox column and `Delete selected` on Concepts and Domain products, `Move to domain product…`
- * per concept, `New domain`, `Edit` and `Delete` per domain product, rows for tenant domains no
- * company has cells in yet, and `Empty model…` on Concepts. The Companies page also holds the
- * settings that govern companies.
+ * The lists of the model: Concepts, Relationships and Domain products of the Catalog (G-08,
+ * G-05), and Companies of the admin overlay. Rows come from the scene the canvas shows; every
+ * change they offer is a proposal. Open, Lineage and Edit show their concept or relationship on
+ * the canvas. Each list searches, filters, sorts and pages as in v1; Concepts and Domain products
+ * select rows for a bulk deletion. A concept reads its status as a badge: Proposed while it waits
+ * for approval, Approved once approved.
  */
 import { useEffect, useState } from 'react';
 
+import { api } from '../../api/client';
+import { CANVAS_PATH, navigateTo } from '../../areas/navigation';
 import type { Domain, Link, Node } from '../../canvas/types';
-import { store } from '../../store/store';
-import { attempt } from '../adminData';
+import { themedColour } from '../../design/tokens';
+import { Inspector } from '../../frame/Inspector';
+import { formatNumber, t } from '../../i18n/i18n';
 import { openAddCompany } from '../../shell/AddCompany';
 import { BusyButton } from '../../shell/busy';
-import { openExport } from '../ExportDialog';
 import { useStore } from '../../shell/dom';
-import { CANVAS_PATH, navigateTo } from '../../areas/navigation';
-import { t } from '../../i18n/i18n';
-import { SetRow, Tg } from '../Toggle';
-import { themedColour } from '../../design/tokens';
-import { api } from '../../api/client';
+import { store } from '../../store/store';
+import { PropertyList } from '../../ui/PropertyList';
+import { StatusBadge } from '../../ui/StatusBadge';
 import {
   bulkDeleteDialog,
   deleteDomainDialog,
@@ -31,18 +28,19 @@ import {
   editDomainDialog,
   moveDialog,
   newDomainDialog,
+  proposeEmptyModel,
   removeCompanyDialog,
   renameDialog,
-  resetModelDialog,
 } from '../actions';
+import { attempt } from '../adminData';
+import { openExport } from '../ExportDialog';
 import { List, type Column } from '../List';
 import { RowActions } from '../RowActions';
 
 const HOST_STYLE = { height: '100%' };
-const ACT = (w: number) => ({ width: `${w}px`, textAlign: 'center' as const });
 
-/** A set of picked row keys that empties whenever the portal re-renders from scratch. */
-function usePicked<K>(rev: number): [Set<K>, (k: K, on: boolean) => void, () => void] {
+/** A set of picked row keys that empties whenever the lists re-render from scratch. */
+function usePicked<K>(rev: number): [Set<K>, (k: K, on: boolean) => void] {
   const [picked, setPicked] = useState<Set<K>>(() => new Set());
   useEffect(() => setPicked(new Set()), [rev]);
   const pick = (k: K, on: boolean) =>
@@ -52,151 +50,156 @@ function usePicked<K>(rev: number): [Set<K>, (k: K, on: boolean) => void, () => 
       else next.delete(k);
       return next;
     });
-  return [picked, pick, () => setPicked(new Set())];
+  return [picked, pick];
 }
 
-/** Opens the bulk deletion for picked rows of one company; a pick across companies is explained, not sent. */
+/** Opens the bulk deletion for picked rows of one ontology; a pick across ontologies is explained, not sent. */
 function deletePicked(concepts: Node[], products: Domain[]): Promise<void> {
   const companies = [...new Set([...concepts.map((n) => n.company), ...products.map((d) => d.company)])];
   if (!concepts.length && !products.length) return Promise.resolve();
   if (companies.length > 1 || !companies[0]) {
-    store.toast2('One company at a time', 'a bulk deletion covers the cells of one company');
+    store.toast2(t('admin.bulk.oneCompanyLead'), t('admin.bulk.oneCompanyText'));
     return Promise.resolve();
   }
   return bulkDeleteDialog(companies[0], concepts, products);
 }
 
-interface EntityRow extends Record<string, unknown> {
+/** Shows a concept on the canvas, with its drawer open. The canvas shows first. */
+function openOnCanvas(n: Node): void {
+  navigateTo(CANVAS_PATH);
+  store.goTo(n);
+}
+
+interface ConceptRow extends Record<string, unknown> {
   id: number;
   n: Node;
   name: string;
-  company: string;
   domain: string;
-  state: string;
-  rels: number;
-  kind: string;
+  home: string;
+  status: string;
 }
+
+/** The status of a concept or a relationship: Proposed while it waits for approval, Approved once approved. */
+const statusOf = (pending: boolean): 'proposed' | 'approved' => (pending ? 'proposed' : 'approved');
 
 export function Entities() {
   const st = useStore();
   const { nodes, links } = st.s;
   const [picked, pick] = usePicked<number>(st.ui.adminRev);
-  const rows: EntityRow[] = nodes
+  const [emptying, setEmptying] = useState(false);
+  const rows: ConceptRow[] = nodes
     .filter((n) => n.kind === 'concept' && !n.dying)
-    .map((n) => ({
-      id: n.id,
-      n,
-      name: n.label,
-      company: n.company?.name || '',
-      domain: n.domain ? n.domain.name : '—',
-      state: n.pending ? 'awaiting approval' : n.sub && /certified/.test(n.sub) ? 'certified' : 'approved',
-      rels: links.filter((l) => (l.a === n || l.b === n) && l.kind !== 'bind' && !l.dying).length,
-      kind: links.some((l) => l.a === n && l.kind === 'isa') ? 'specialisation' : 'concept',
-    }));
+    .map((n) => ({ id: n.id, n, name: n.label, domain: n.domain ? n.domain.name : t('common.none'), home: n.company?.name || '', status: statusOf(n.pending) }));
   const columns: Column[] = [
-    { label: 'Select', w: '32px', ox: true },
-    { label: 'Entity', key: 'name' },
-    { label: 'Kind', key: 'kind' },
-    { label: 'Company', key: 'company' },
-    { label: 'Domain product', key: 'domain' },
-    { label: 'State', key: 'state' },
-    { label: 'Relations', key: 'rels', num: true },
-    { label: '', w: '300px' },
+    { label: t('catalog.column.select'), w: '32px' },
+    { label: t('catalog.column.concept'), key: 'name' },
+    { label: t('catalog.column.domainProduct'), key: 'domain' },
+    { label: t('catalog.column.home'), key: 'home' },
+    { label: t('catalog.column.status'), key: 'status' },
+    { label: '', w: '48px' },
   ];
   const chosen = rows.filter((r) => picked.has(r.id)).map((r) => r.n);
+  const relations = links.filter((l) => l.kind !== 'bind' && !l.dying).length;
   return (
     <>
+      {emptying ? (
+        <div className="in-place" data-testid="empty-model">
+          <p>
+            {t('catalog.concepts.emptyModelCounts', {
+              concepts: rows.length,
+              relationships: relations,
+              proposals: st.ui.proposals.length,
+            })}
+          </p>
+          <div className="in-place-actions">
+            <BusyButton className="btn danger" data-act="proposeEmptyModel" onClick={() => proposeEmptyModel().then(() => setEmptying(false))}>
+              {t('admin.rename.propose')}
+            </BusyButton>
+            <button className="btn" onClick={() => setEmptying(false)}>
+              {t('common.cancel')}
+            </button>
+          </div>
+        </div>
+      ) : null}
       <div className="lst-host" id="lstEntities" style={HOST_STYLE}>
         <List
           key={st.ui.adminRev}
+          testId="catalog-concepts"
           columns={columns}
           rows={rows}
           rowKey={(r) => r.id}
-          searchKeys={['name', 'company', 'domain', 'kind']}
-          filterKey="company"
-          pageSize={40}
-          extra={
+          searchKeys={['name', 'domain', 'home']}
+          filterKey="home"
+          pageSize={50}
+          placeholder={t('catalog.concepts.search')}
+          toolbar={
             <>
               <BusyButton className="btn danger" id="entDeleteSelected" disabled={!chosen.length} onClick={() => deletePicked(chosen, [])}>
-                {`Delete selected (${chosen.length})`}
+                {t('catalog.deleteSelected', { count: chosen.length })}
               </BusyButton>
-              <button className="btn danger" id="entResetModel" onClick={resetModelDialog}>
+              <button className="btn danger" id="entResetModel" aria-expanded={emptying} onClick={() => setEmptying(true)}>
                 {t('catalog.concepts.emptyModel')}
               </button>
             </>
           }
           renderRow={(r) => (
             <>
-              <td data-ox-new="">
+              <td>
                 <input
                   type="checkbox"
-                  aria-label={`Select ${r.name}`}
+                  aria-label={t('catalog.selectRow', { name: r.name })}
                   checked={picked.has(r.id)}
-                  disabled={r.state === 'awaiting approval'}
+                  disabled={r.n.pending}
                   onChange={(e) => pick(r.id, e.target.checked)}
                 />
               </td>
               <td>
                 <b>{r.name}</b>
               </td>
-              <td>{r.kind}</td>
-              <td>{r.company}</td>
               <td>{r.domain}</td>
+              <td>{r.home}</td>
               <td>
-                <span className={`st ${r.state === 'awaiting approval' ? 'pend' : ''}`}>
-                  <i></i>
-                  {r.state}
-                </span>
+                <StatusBadge status={statusOf(r.n.pending)} />
               </td>
-              <td className="num">{r.rels}</td>
               <td className="act">
                 <RowActions
                   id={`ent${r.n.id}`}
-                  primary={
-                    <button data-fn="open" style={ACT(54)} onClick={() => openOnCanvas(r.n)}>
-                      Open
-                    </button>
-                  }
                   items={[
+                    { label: t('common.open'), icon: 'open', group: 1, attrs: { 'data-fn': 'open' }, act: () => openOnCanvas(r.n) },
                     {
-                      label: 'Lineage',
+                      label: t('admin.entities.lineage'),
                       icon: 'lineage',
                       group: 1,
                       attrs: { 'data-fn': 'lineage' },
                       act: () => {
+                        navigateTo(CANVAS_PATH);
                         st.goTo(r.n);
                         st.showLineage(r.n);
-                        navigateTo(CANVAS_PATH);
                       },
                     },
-                    { label: 'Rename', icon: 'rename', group: 2, attrs: { 'data-fn': 'rename' }, act: () => renameDialog(r.n) },
-                    { label: t('admin.entities.move'), icon: 'move', group: 2, attrs: { 'data-fn': 'move', 'data-ox-new': '' }, disabled: r.state === 'awaiting approval', act: () => moveDialog(r.n) },
-                    { label: 'Delete', icon: 'delete', group: 3, danger: true, attrs: { 'data-fn': 'del' }, act: () => deleteNodeDialog(r.n) },
+                    { label: t('catalog.action.rename'), icon: 'rename', group: 2, attrs: { 'data-fn': 'rename' }, act: () => renameDialog(r.n) },
+                    { label: t('admin.entities.move'), icon: 'move', group: 2, attrs: { 'data-fn': 'move' }, disabled: r.n.pending, act: () => moveDialog(r.n) },
+                    { label: t('catalog.action.delete'), icon: 'delete', group: 3, danger: true, attrs: { 'data-fn': 'del' }, act: () => deleteNodeDialog(r.n) },
                   ]}
                 />
               </td>
             </>
           )}
-          footer={(l) => `${l.filter((r) => r.state === 'awaiting approval').length} pending`}
         />
       </div>
     </>
   );
 }
 
-const KIND_TEXT: Record<string, string> = { rel: 'relation', isa: 'is a', same: 'equivalence', clash: 'conflict' };
-
 interface RelationRow extends Record<string, unknown> {
   id: number;
   l: Link;
   name: string;
-  subject: string;
-  action: string;
-  object: string;
-  kind: string;
-  company: string;
-  scope: string;
-  state: string;
+  from: string;
+  relationship: string;
+  to: string;
+  domain: string;
+  status: string;
 }
 
 export function Relationships() {
@@ -206,87 +209,81 @@ export function Relationships() {
     .map((l, i) => {
       const ad = l.a.domain,
         bd = l.b.domain;
+      const none = t('common.none');
       return {
         id: i,
         l,
         name: `${l.a.label} ${l.label} ${l.b.label}`,
-        subject: l.a.label,
-        action: l.label,
-        object: l.b.label,
-        kind: KIND_TEXT[l.kind] || l.kind,
-        company: l.a.company === l.b.company ? l.a.company?.name || '' : `${l.a.company?.name} ↔ ${l.b.company?.name}`,
-        scope: ad === bd ? (ad ? ad.name : 'company') : `${ad ? ad.name : 'company'} → ${bd ? bd.name : 'company'}`,
-        state: l.pending ? 'awaiting approval' : 'approved',
+        from: l.a.label,
+        relationship: l.label,
+        to: l.b.label,
+        domain: ad === bd ? (ad ? ad.name : none) : `${ad ? ad.name : none} → ${bd ? bd.name : none}`,
+        status: statusOf(l.pending),
       };
     });
   const columns: Column[] = [
-    { label: 'Subject', key: 'subject' },
-    { label: 'Action', key: 'action' },
-    { label: 'Object', key: 'object' },
-    { label: 'Kind', key: 'kind' },
-    { label: 'Company', key: 'company' },
-    { label: 'Scope', key: 'scope' },
-    { label: 'State', key: 'state' },
-    { label: '', w: '200px' },
+    { label: t('catalog.column.from'), key: 'from' },
+    { label: t('catalog.column.relationship'), key: 'relationship' },
+    { label: t('catalog.column.to'), key: 'to' },
+    { label: t('catalog.column.domainProduct'), key: 'domain' },
+    { label: t('catalog.column.status'), key: 'status' },
+    { label: '', w: '48px' },
   ];
   return (
-    <>
-      <div className="lst-host" id="lstRelations" style={HOST_STYLE}>
-        <List
-          key={st.ui.adminRev}
-          columns={columns}
-          rows={rows}
-          rowKey={(r) => r.id}
-          searchKeys={['subject', 'action', 'object', 'kind', 'company', 'scope']}
-          filterKey="kind"
-          pageSize={40}
-          renderRow={(r) => (
+    <div className="lst-host" id="lstRelations" style={HOST_STYLE}>
+      <List
+        key={st.ui.adminRev}
+        testId="catalog-relationships"
+        columns={columns}
+        rows={rows}
+        rowKey={(r) => r.id}
+        searchKeys={['from', 'relationship', 'to', 'domain']}
+        filterKey="domain"
+        pageSize={50}
+        placeholder={t('catalog.relationships.search')}
+        renderRow={(r) => {
+          // A conflict between two concepts is not edited or deleted as a relationship.
+          const conflict = r.l.kind === 'clash';
+          return (
             <>
               <td>
-                <b>{r.subject}</b>
+                <b>{r.from}</b>
               </td>
+              <td>{r.relationship}</td>
               <td>
-                <em style={{ color: 'var(--ink-2)', fontStyle: 'normal' }}>{r.action}</em>
+                <b>{r.to}</b>
               </td>
+              <td>{r.domain}</td>
               <td>
-                <b>{r.object}</b>
-              </td>
-              <td>{r.kind}</td>
-              <td>{r.company}</td>
-              <td>{r.scope}</td>
-              <td>
-                <span className={`st ${r.state === 'awaiting approval' ? 'pend' : ''}`}>
-                  <i></i>
-                  {r.state}
-                </span>
+                <StatusBadge status={statusOf(r.l.pending)} />
               </td>
               <td className="act">
                 <RowActions
                   id={`rel${r.l.a.id}-${r.l.b.id}`}
-                  primary={
-                    <button
-                      data-fn="edit"
-                      style={ACT(64)}
-                      disabled={r.kind === 'conflict'}
-                      onClick={() => {
+                  items={[
+                    {
+                      label: t('catalog.action.edit'),
+                      icon: 'edit',
+                      group: 1,
+                      disabled: conflict,
+                      attrs: { 'data-fn': 'edit' },
+                      act: () => {
                         st.closeAdmin();
+                        // The canvas shows first, so the box opens on it and its field takes the focus.
+                        navigateTo(CANVAS_PATH);
                         const v = st.renderer?.v;
                         st.openLinkBox(r.l.a, r.l.b, (v ? v.W : innerWidth) * 0.4, (v ? v.H : innerHeight) * 0.4, r.l);
-                        navigateTo(CANVAS_PATH);
-                      }}
-                    >
-                      Edit
-                    </button>
-                  }
-                  items={[{ label: 'Delete', icon: 'delete', group: 1, danger: true, disabled: r.kind === 'conflict', attrs: { 'data-fn': 'del' }, act: () => deleteRelationDialog(r.l, r.name) }]}
+                      },
+                    },
+                    { label: t('catalog.action.delete'), icon: 'delete', group: 2, danger: true, disabled: conflict, attrs: { 'data-fn': 'del' }, act: () => deleteRelationDialog(r.l, r.name) },
+                  ]}
                 />
               </td>
             </>
-          )}
-          footer={(l) => `${l.filter((r) => r.state === 'awaiting approval').length} pending`}
-        />
-      </div>
-    </>
+          );
+        }}
+      />
+    </div>
   );
 }
 
@@ -340,119 +337,131 @@ export function Companies() {
           Export
         </button>
       </div>
-      <h3>{t('admin.companies.settings')}</h3>
-      <SetRow k="multiCompany" title={t('admin.settings.multiCompany.title')} desc={t('admin.settings.multiCompany.desc')} />
-      <SetRow ox k="companyCreation" title={t('admin.settings.companyCreation.title')} desc={t('admin.settings.companyCreation.desc')} />
-      <SetRow k="crossCompany" title={t('admin.settings.crossCompany.title')} desc={t('admin.settings.crossCompany.desc')} />
     </>
   );
 }
 
+interface ProductRow extends Record<string, unknown> {
+  id: string;
+  d: Domain;
+  name: string;
+  ontology: string;
+  owner: string;
+  version: string;
+  concepts: number;
+}
+
+/** The domain products of the ontologies, each a row the person may select. */
 export function DomainProducts() {
   const st = useStore();
   const { DOMAINS, nodes } = st.s;
   const [picked, pick] = usePicked<string>(st.ui.adminRev);
-  const shown = DOMAINS.filter((d) => nodes.some((n) => n.domain === d));
-  const chosen = shown.filter((d) => d.sid && picked.has(d.sid));
-  const tenant = (d: Domain) => st.ui.domains.find((t) => t.key === d.key);
-  /** Tenant domains no company has cells in: shown as owner-addition rows so they can be edited. */
-  const idle = st.ui.domains.filter((t) => !shown.some((d) => d.key === t.key));
+  const [selected, setSelected] = useState<string | null>(null);
+  const rows: ProductRow[] = DOMAINS.filter((d) => !!d.sid).map((d) => ({
+    id: d.sid as string,
+    d,
+    name: d.name,
+    ontology: d.company.name,
+    owner: d.owner,
+    version: `v${d.version.toFixed(1)}`,
+    concepts: nodes.filter((n) => n.domain === d && !n.dying).length,
+  }));
+  const chosen = rows.filter((r) => picked.has(r.id)).map((r) => r.d);
+  const shownOne = rows.find((r) => r.id === selected) ?? null;
+  const tenant = (d: Domain) => st.ui.domains.find((x) => x.key === d.key);
+  const columns: Column[] = [
+    { label: t('catalog.column.select'), w: '32px' },
+    { label: t('catalog.column.domainProduct'), key: 'name' },
+    { label: t('catalog.column.ontology'), key: 'ontology' },
+    { label: t('catalog.column.owner'), key: 'owner' },
+    { label: t('catalog.column.version'), key: 'version' },
+    { label: t('catalog.column.concepts'), key: 'concepts', num: true },
+    { label: '', w: '48px' },
+  ];
   return (
     <>
-      <table className="tbl">
-        <thead>
-          <tr>
-            <th data-ox-new="" style={{ width: '32px' }}>
-              Select
-            </th>
-            <th>Company</th>
-            <th>Domain product</th>
-            <th>Owner</th>
-            <th>Version</th>
-            <th>Concepts</th>
-            <th>Visible</th>
-            <th data-ox-new=""></th>
-          </tr>
-        </thead>
-        <tbody>
-          {shown.map((d) => {
-            const ms = nodes.filter((n) => n.domain === d && !n.dying);
-            const td = tenant(d);
+      <div className="lst-host" id="lstDomains" style={HOST_STYLE}>
+        <List
+          key={st.ui.adminRev}
+          testId="catalog-domain-products"
+          columns={columns}
+          rows={rows}
+          rowKey={(r) => r.id}
+          searchKeys={['name', 'ontology', 'owner']}
+          filterKey="ontology"
+          pageSize={50}
+          placeholder={t('catalog.domains.search')}
+          toolbar={
+            <BusyButton className="btn danger" id="domDeleteSelected" disabled={!chosen.length} onClick={() => deletePicked([], chosen)}>
+              {t('catalog.deleteSelected', { count: chosen.length })}
+            </BusyButton>
+          }
+          onRowClick={(r) => setSelected(r.id)}
+          renderRow={(r) => {
+            const td = tenant(r.d);
             return (
-              <tr key={`${d.company.key}:${d.key}`}>
-                <td data-ox-new="">
+              <>
+                <td className="act-free">
                   <input
                     type="checkbox"
-                    aria-label={`Select ${d.name} of ${d.company.name}`}
-                    checked={!!d.sid && picked.has(d.sid)}
-                    disabled={!d.sid}
-                    onChange={(e) => d.sid && pick(d.sid, e.target.checked)}
+                    aria-label={t('catalog.selectProduct', { name: r.name, ontology: r.ontology })}
+                    checked={picked.has(r.id)}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={(e) => pick(r.id, e.target.checked)}
                   />
                 </td>
-                <td>{d.company.name}</td>
                 <td>
-                  <b style={{ color: themedColour(d.color) }}>{d.name}</b>
+                  <button className="row-open" data-fn="select" aria-pressed={selected === r.id} style={{ color: themedColour(r.d.color) }} onClick={() => setSelected(r.id)}>
+                    {r.name}
+                  </button>
                 </td>
-                <td>{d.owner}</td>
-                <td>{`v${d.version.toFixed(1)}`}</td>
-                <td>{ms.length}</td>
-                <td style={{ width: '100px' }}>
-                  <Tg
-                    on={!d.hidden}
-                    data-act="domVis"
-                    onClick={() => toggleDomainVisible(d)}
-                  />
-                </td>
-                <td className="act" data-ox-new="">
+                <td>{r.ontology}</td>
+                <td>{r.owner}</td>
+                <td>{r.version}</td>
+                <td className="num">{formatNumber(r.concepts)}</td>
+                <td className="act">
                   <RowActions
-                    id={`dom-${d.key}`}
-                    primary={
-                      <button data-fn="editDomain" style={ACT(54)} disabled={!td} onClick={() => td && editDomainDialog(td)}>
-                        Edit
-                      </button>
-                    }
-                    items={[{ label: 'Delete', icon: 'delete', group: 1, danger: true, disabled: !d.sid, attrs: { 'data-fn': 'delDomain' }, act: () => deleteDomainDialog(d) }]}
+                    id={`dom-${r.id}`}
+                    items={[
+                      { label: t('catalog.action.rename'), icon: 'rename', group: 1, disabled: !td, attrs: { 'data-fn': 'editDomain' }, act: () => td && editDomainDialog(td) },
+                      { label: t('catalog.action.changeColour'), icon: 'edit', group: 1, disabled: !td, attrs: { 'data-fn': 'colourDomain' }, act: () => td && editDomainDialog(td) },
+                      { label: t('catalog.action.delete'), icon: 'delete', group: 2, danger: true, attrs: { 'data-fn': 'delDomain' }, act: () => deleteDomainDialog(r.d) },
+                    ]}
                   />
                 </td>
-              </tr>
+              </>
             );
-          })}
-          {idle.map((t) => (
-            <tr key={`tenant:${t.key}`} data-ox-new="">
-              <td></td>
-              <td>—</td>
-              <td>
-                <b style={{ color: themedColour(t.color) }}>{t.name}</b>
-              </td>
-              <td>{t.owner}</td>
-              <td>—</td>
-              <td>0</td>
-              <td style={{ width: '100px' }}></td>
-              <td className="act">
-                <button data-fn="editDomain" style={ACT(54)} onClick={() => editDomainDialog(t)}>
-                  Edit
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div data-ox-new="" style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
-        <button className="btn primary" data-act="newDomain" onClick={() => newDomainDialog()}>
-          + New domain
-        </button>
-        <BusyButton className="btn danger" id="domDeleteSelected" disabled={!chosen.length} onClick={() => deletePicked([], chosen)}>
-          {`Delete selected (${chosen.length})`}
-        </BusyButton>
+          }}
+        />
       </div>
+      {shownOne ? (
+        <Inspector>
+          <div className="insp-title">
+            <span>{t('catalog.domain.kind')}</span>
+            <h2>{shownOne.name}</h2>
+          </div>
+          <PropertyList
+            rows={[
+              { id: 'type', label: 'catalog.property.type', value: t('catalog.domain.kind') },
+              { id: 'owner', label: 'catalog.property.owner', value: shownOne.owner },
+              { id: 'ontology', label: 'catalog.property.ontology', value: shownOne.ontology },
+              { id: 'version', label: 'catalog.property.version', value: shownOne.version },
+              { id: 'concepts', label: 'catalog.property.concepts', value: formatNumber(shownOne.concepts) },
+            ]}
+          />
+        </Inspector>
+      ) : null}
     </>
   );
 }
 
-/** Shows a concept on the canvas, with its drawer open. */
-function openOnCanvas(n: Node): void {
-  store.goTo(n);
-  navigateTo(CANVAS_PATH);
+/** The primary action of the Domain products page: a new domain product, proposed through its dialog. */
+export function NewDomainProduct() {
+  return (
+    <button className="btn primary" data-act="newDomain" onClick={() => newDomainDialog()}>
+      {t('catalog.domain.new')}
+    </button>
+  );
 }
 
 /** Shows or hides a domain product at once; a refusal puts it back and shows the toast. */

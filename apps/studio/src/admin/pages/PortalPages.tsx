@@ -9,6 +9,7 @@ import { Link } from 'react-router';
 
 import { api } from '../../api/client';
 import { useAuth } from '../../auth/authStore';
+import { useMe } from '../../frame/meStore';
 import { formatNumber, t, type MessageKey } from '../../i18n/i18n';
 import { BusyButton } from '../../shell/busy';
 import { useStore } from '../../shell/dom';
@@ -44,7 +45,7 @@ export function Overview() {
 type SwitchSpec = [keyof SettingsPatchable, MessageKey, MessageKey];
 
 /** The settings these forms change. */
-type SettingsPatchable = Record<'liveTeaching' | 'voice' | 'importDocs' | 'notifyOwners' | 'animations' | 'everyoneTeaches' | 'legend' | 'twoApprovers', boolean>;
+type SettingsPatchable = Record<'liveTeaching' | 'voice' | 'importDocs' | 'notifyOwners' | 'animations' | 'twoApprovers', boolean>;
 
 const FEATURES: SwitchSpec[] = [
   ['liveTeaching', 'admin.feature.liveCapture', 'admin.feature.liveCaptureHelp'],
@@ -52,15 +53,14 @@ const FEATURES: SwitchSpec[] = [
   ['importDocs', 'admin.feature.uploads', 'admin.feature.uploadsHelp'],
   ['notifyOwners', 'admin.feature.notifyOwners', 'admin.feature.notifyOwnersHelp'],
   ['animations', 'admin.feature.animations', 'admin.feature.animationsHelp'],
-  ['everyoneTeaches', 'admin.feature.everyoneTeaches', 'admin.feature.everyoneTeachesHelp'],
-  ['legend', 'admin.feature.legend', 'admin.feature.legendHelp'],
 ];
 
 const APPROVALS: SwitchSpec[] = [['twoApprovers', 'admin.policy.fourEyes', 'admin.policy.fourEyesHelp']];
 
 export function OrganizationSettings() {
+  const me = useMe();
   const { session } = useAuth();
-  const name = session?.organization?.name;
+  const name = me.status === 'ready' ? me.me.organization.name : session?.organization?.name;
   return (
     <SettingsForm
       sections={[{ heading: 'admin.org.features', switches: FEATURES }]}

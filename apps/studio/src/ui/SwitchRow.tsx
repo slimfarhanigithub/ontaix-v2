@@ -31,9 +31,6 @@ export function SwitchRow({ id, label, help, on, locked, onChange }: SwitchRowPr
         <span className="sw-state">{t('common.locked')}</span>
       ) : (
         <span className="sw-control">
-          <span className="sw-state" aria-hidden="true">
-            {on ? t('common.enabled') : t('common.disabled')}
-          </span>
           <button
             type="button"
             role="switch"
@@ -46,6 +43,9 @@ export function SwitchRow({ id, label, help, on, locked, onChange }: SwitchRowPr
           >
             <i></i>
           </button>
+          <span className="sw-state" aria-hidden="true">
+            {on ? t('common.enabled') : t('common.disabled')}
+          </span>
         </span>
       )}
     </div>

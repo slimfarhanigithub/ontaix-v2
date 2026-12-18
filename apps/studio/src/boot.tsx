@@ -1,7 +1,7 @@
 import { StrictMode, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { API_BASE } from './api/client';
+import { API_BASE, API_V2_BASE } from './api/client';
 import { t } from './i18n/i18n';
 import '@fontsource-variable/hanken-grotesk';
 import '@fontsource-variable/source-serif-4';
@@ -53,7 +53,9 @@ export async function boot(studio: ReactElement): Promise<void> {
         import('./store/store'),
       ]);
       // Concepts the mock proposes by itself divide with the draws it made, in the reference's order.
-      installMockFetch(API_BASE, createMockServer(liveEvents, { rememberBirth: (c, l, d) => store.rememberBirth(c, l, d) }));
+      const server = createMockServer(liveEvents, { rememberBirth: (c, l, d) => store.rememberBirth(c, l, d) });
+      installMockFetch(API_BASE, server);
+      installMockFetch(API_V2_BASE, server);
     }
   }
   let root = studio;

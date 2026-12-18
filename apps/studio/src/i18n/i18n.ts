@@ -36,3 +36,23 @@ export function formatTime(date: Date | string, options?: Intl.DateTimeFormatOpt
 }
 
 const toDate = (d: Date | string): Date => (d instanceof Date ? d : new Date(d));
+
+/** `25 Nov 2026, 15:24`, in the person's time zone. */
+export function formatDateTime(date: Date | string): string {
+  return toDate(date).toLocaleString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+/** `1–17 Dec 2026`; across months or years, each end is written in full as far as it differs. */
+export function formatPeriod(from: Date | string, to: Date | string): string {
+  const a = toDate(from),
+    b = toDate(to);
+  const end = b.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
+  if (a.getFullYear() !== b.getFullYear()) return `${a.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })}–${end}`;
+  if (a.getMonth() !== b.getMonth()) return `${a.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })}–${end}`;
+  return `${a.getDate()}–${end}`;
+}
+
+/** An amount in euro, `€38.60`. */
+export function formatAmount(eur: number): string {
+  return eur.toLocaleString(LOCALE, { style: 'currency', currency: 'EUR' });
+}

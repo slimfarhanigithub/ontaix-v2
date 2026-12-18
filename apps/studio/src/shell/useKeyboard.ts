@@ -2,11 +2,13 @@
  * Keyboard shortcuts: the two `keydown` listeners of reference/ontaix-studio-reference.html
  * lines 887 and 1069, without the Space, ArrowRight and R shortcuts. A letter does nothing while
  * the focus is in a text field, a select, a text area or editable content, while Ctrl, Alt or
- * Meta is held, or while a dialog is open; with the admin portal open only G (close it) works.
- * Escape is left to an open dialog, which closes itself.
+ * Meta is held, or while a dialog is open. G opens Governance for a person who may open it; with
+ * the admin overlay open, G closes it and no other letter works. Escape is left to an open dialog,
+ * which closes itself.
  */
 import { useEffect } from 'react';
 
+import { openGovernance } from '../frame/governanceKey';
 import { store } from '../store/store';
 
 /** True when the key goes to a field the user is typing in. */
@@ -21,8 +23,10 @@ function letterBlocked(e: KeyboardEvent): boolean {
   return e.ctrlKey || e.altKey || e.metaKey || isEditable(e.target) || store.ui.dialogs.length > 0;
 }
 
-export function useKeyboard(): void {
+/** `active` is false while the v1 Studio waits behind a page of an area: its keys then do nothing. */
+export function useKeyboard(active = true): void {
   useEffect(() => {
+    if (!active) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (!store.ui.dialogs.length) store.escape();
@@ -48,7 +52,7 @@ export function useKeyboard(): void {
       if (letterBlocked(e)) return;
       if (e.key === 'g' || e.key === 'G') {
         if (store.ui.adminOpen) store.closeAdmin();
-        else store.openAdmin();
+        else openGovernance();
       }
     };
     addEventListener('keydown', onKey);
@@ -57,5 +61,5 @@ export function useKeyboard(): void {
       removeEventListener('keydown', onKey);
       removeEventListener('keydown', onAdminKey);
     };
-  }, []);
+  }, [active]);
 }

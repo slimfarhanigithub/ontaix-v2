@@ -1,0 +1,134 @@
+/**
+ * The one inspector, docked at the right of the work area. A page puts what is selected in it
+ * by rendering `<Inspector>`; while no page renders one, the inspector is absent. It folds with its button
+ * and with the key P, and its width, from 320 to 520 px, moves with its handle or the arrow keys
+ * on the handle. Both are kept for the person in this browser. Below 1280 px it opens as a sheet
+ * over the work area, closed by its × or Escape.
+ */
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+
+import { t } from '../i18n/i18n';
+import { isEditable } from '../shell/useKeyboard';
+import { store } from '../store/store';
+
+export const INSPECTOR_WIDTH_KEY = 'ontaix.inspector.width';
+export const INSPECTOR_FOLDED_KEY = 'ontaix.inspector.folded';
+export const INSPECTOR_MIN = 320;
+export const INSPECTOR_MAX = 520;
+const INSPECTOR_DEFAULT = 376;
+const STEP = 16;
+
+interface Slot {
+  /** The element the inspector's content is drawn into, once the inspector is open. */
+  target: HTMLElement | null;
+  /** Counts a page's inspector in while it is shown, and out when it leaves. */
+  claim: () => () => void;
+}
+
+const InspectorContext = createContext<Slot>({ target: null, claim: () => () => undefined });
+
+/** What the page shows in the inspector, for as long as the page renders it. */
+export function Inspector({ children }: { children: ReactNode }) {
+  const { target, claim } = useContext(InspectorContext);
+  useEffect(() => claim(), [claim]);
+  return target ? createPortal(children, target) : null;
+}
+
+const clamp = (w: number) => Math.min(INSPECTOR_MAX, Math.max(INSPECTOR_MIN, w));
+
+function storedWidth(): number {
+  const n = Number(localStorage.getItem(INSPECTOR_WIDTH_KEY));
+  return Number.isFinite(n) && n > 0 ? clamp(n) : INSPECTOR_DEFAULT;
+}
+
+function store_(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Storage may be unavailable; the choice holds for this page.
+  }
+}
+
+/** Holds what the pages put in the inspector, and draws the inspector beside `children`. */
+export function InspectorHost({ children }: { children: ReactNode }) {
+  const [claims, setClaims] = useState(0);
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  const [claim] = useState(() => () => {
+    setClaims((n) => n + 1);
+    return () => setClaims((n) => n - 1);
+  });
+  const [folded, setFolded] = useState(() => localStorage.getItem(INSPECTOR_FOLDED_KEY) === '1');
+  const [width, setWidth] = useState(storedWidth);
+  const drag = useRef<number | null>(null);
+  const fold = (next: boolean) => {
+    setFolded(next);
+    store_(INSPECTOR_FOLDED_KEY, next ? '1' : '0');
+  };
+  const resize = (next: number) => {
+    const w = clamp(next);
+    setWidth(w);
+    store_(INSPECTOR_WIDTH_KEY, String(w));
+  };
+  const present = claims > 0;
+  useEffect(() => {
+    if (!present) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.altKey || e.metaKey || isEditable(e.target) || store.ui.dialogs.length) return;
+      if (e.key === 'p' || e.key === 'P') fold(!folded);
+      else if (e.key === 'Escape' && !folded && matchMedia('(max-width: 1279px)').matches) fold(true);
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [present, folded]);
+  return (
+    <InspectorContext.Provider value={{ target: present && !folded ? target : null, claim }}>
+      {children}
+      {present ? (
+        folded ? (
+          <div className="inspector-folded">
+            <button className="fold-btn" aria-label={t('shell.inspector.unfold')} title={t('shell.inspector.unfold')} onClick={() => fold(false)}>
+              ‹
+            </button>
+          </div>
+        ) : (
+          <aside className="inspector" aria-label={t('shell.inspector.label')} data-testid="shell-inspector" style={{ width: `${width}px` }}>
+            <div
+              className="inspector-resize"
+              role="separator"
+              tabIndex={0}
+              aria-orientation="vertical"
+              aria-label={t('shell.inspector.resize')}
+              aria-valuemin={INSPECTOR_MIN}
+              aria-valuemax={INSPECTOR_MAX}
+              aria-valuenow={width}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowLeft') resize(width + STEP);
+                else if (e.key === 'ArrowRight') resize(width - STEP);
+                else return;
+                e.preventDefault();
+              }}
+              onPointerDown={(e) => {
+                drag.current = e.clientX + width;
+                e.currentTarget.setPointerCapture?.(e.pointerId);
+              }}
+              onPointerMove={(e) => {
+                if (drag.current !== null) resize(drag.current - e.clientX);
+              }}
+              onPointerUp={() => {
+                drag.current = null;
+              }}
+            ></div>
+            <button className="fold-btn" aria-label={t('shell.inspector.fold')} title={t('shell.inspector.fold')} onClick={() => fold(true)}>
+              ›
+            </button>
+            <button className="inspector-close" aria-label={t('shell.inspector.close')} onClick={() => fold(true)}>
+              ×
+            </button>
+            <div className="inspector-body" ref={setTarget}></div>
+          </aside>
+        )
+      ) : null}
+    </InspectorContext.Provider>
+  );
+}

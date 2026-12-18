@@ -20,7 +20,7 @@ export interface Action {
 export type PageState =
   | { kind: 'loading' }
   | { kind: 'ready' }
-  | { kind: 'empty'; title: Message; sentence: Message; action?: Action }
+  | { kind: 'empty'; title: Message; sentence?: Message; action?: Action }
   | { kind: 'filtered-empty'; onClearFilters: () => void }
   | { kind: 'partial'; missing: Message; onRetry: () => void }
   | { kind: 'error'; failed: Message; reference: string | null; onRetry: () => void }
@@ -51,7 +51,7 @@ export function PageStateView({ state, skeleton, children }: PageStateViewProps)
       return (
         <div className="ps-centre">
           <h2 className="ps-title">{say(state.title)}</h2>
-          <p className="ps-sentence">{say(state.sentence)}</p>
+          {state.sentence ? <p className="ps-sentence">{say(state.sentence)}</p> : null}
           {state.action ? (
             <button className="btn primary" onClick={state.action.onClick}>
               {t(state.action.label)}
