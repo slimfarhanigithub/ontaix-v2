@@ -1,5 +1,7 @@
 /**
- * The Studio against the real API on the local stack: both seeded companies render with the
+ * The Studio against the real API on the local stack. The run creates what it needs through the
+ * product: an organization with an Administrator, a Builder and a Governor, two ontologies in
+ * its first workspace and approved concepts in one of them. Both ontologies render with the
  * concept counts the API reports, a Builder teaches one concept, a Governor approves it, and
  * the cell turns green while its domain product's revision goes up. A Builder then draws one
  * relation between two approved cells through the link dialog and a Governor approves it.
@@ -10,13 +12,14 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Page } from '../../apps/studio/test-support/playwright';
+import { approvedConcepts, call, closeContexts, createOntology, createOrganization, superAdminPage } from './organization';
+
+test.afterEach(({ browser }) => closeContexts(browser));
 
 const here = dirname(fileURLToPath(import.meta.url));
 const OUTPUT_DIR = resolve(here, 'output');
 
-const BUILDER = 'sam.okafor@northwind.com';
-const GOVERNOR = 'hugo.brandt@northwind.com';
-/** Names an existing Northwind concept and one new one. */
+/** Names an existing concept and one new one. */
 const SENTENCE = 'Invoice has due date';
 const TAUGHT = 'Due date';
 /** The taught cell and the cell it divided off, joined by an action they do not hold yet. */
@@ -41,22 +44,27 @@ function conceptCounts(page: Page): Promise<Record<string, number>> {
   });
 }
 
-async function openStudio(page: Page, user: string): Promise<void> {
-  await page.goto(`/?seed=7&user=${encodeURIComponent(user)}`);
+async function openStudio(page: Page): Promise<void> {
+  await page.goto('/?seed=7');
   await page.waitForFunction(() => document.documentElement.dataset.ontaixReady !== undefined);
   expect(await page.evaluate(() => document.documentElement.dataset.ontaixReady)).toBe('ready');
 }
 
 // proves: US-025/C7 [part]
-test('Studio shows Northwind and Aurora from the real API, a taught concept and a drawn relation are approved', async ({ browser, request }) => {
-  const scene = await (await request.get('/api/v1/scene', { headers: { 'X-Ontaix-User': GOVERNOR } })).json();
-  const companies = scene.companies as ApiCompany[];
+test('Studio shows the ontologies from the real API, a taught concept and a drawn relation are approved', async ({ browser }) => {
+  const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
+  const home = await createOntology(org, 'Billing', 'invoices and payments');
+  const second = await createOntology(org, 'Second line', 'a second line of business');
+  await approvedConcepts(org, home, [{ label: 'Invoice', domainKey: 'finance' }]);
+  await approvedConcepts(org, second, [{ label: 'Valve', domainKey: 'production' }]);
+  const scene = await call<{ companies: ApiCompany[] }>(org.pages.governor, 'GET', '/scene');
+  const companies = scene.companies;
   const expected = Object.fromEntries(companies.map((c) => [c.name, c.counts.concepts]));
-  expect(Object.keys(expected)).toEqual(expect.arrayContaining(['Northwind Industries', expect.stringMatching(/^Aurora/)]));
+  expect(expected).toEqual({ Billing: 1, 'Second line': 1 });
 
-  // Both companies render, with the API's concept counts.
-  const governor = await browser.newPage();
-  await openStudio(governor, GOVERNOR);
+  // Both ontologies render, with the API's concept counts.
+  const governor = org.pages.governor;
+  await openStudio(governor);
   await expect(governor.locator('#companySel option')).toHaveText(companies.map((c) => c.name));
   expect(await conceptCounts(governor)).toEqual(expected);
   await governor.waitForTimeout(4000);
@@ -64,12 +72,11 @@ test('Studio shows Northwind and Aurora from the real API, a taught concept and 
   await governor.screenshot({ path: resolve(OUTPUT_DIR, 'studio-both-companies.png') });
 
   // A Builder teaches one concept; it divides off Invoice as a pending cell.
-  const builder = await browser.newPage();
-  await openStudio(builder, BUILDER);
+  const builder = org.pages.builder;
+  await openStudio(builder);
   await builder.locator('#say').fill(SENTENCE);
   await builder.locator('#teach').click();
   await expect(builder.locator('#propList .prop', { hasText: TAUGHT })).toHaveCount(1);
-  await builder.close();
 
   // The Governor sees it after a reload and approves it. The fake clock runs until paused below.
   await governor.clock.install();
@@ -95,26 +102,25 @@ test('Studio shows Northwind and Aurora from the real API, a taught concept and 
   expect(after?.pending).toBe(false);
   expect(after?.flash).toBe(GREEN);
   expect(after?.version).toBeGreaterThan(before!.version as number);
-  await governor.close();
+  await governor.clock.resume();
 
   // A Builder draws a relation through the link dialog; the draft reaches the API by ids.
-  const drawer = await browser.newPage();
-  await openStudio(drawer, BUILDER);
-  await drawer.evaluate(({ a, b }) => {
+  const drawer = builder;
+  await openStudio(drawer);
+  await drawer.evaluate(({ a, b, ontology }) => {
     type N = { label: string; kind: string; company: { name: string } | null };
     const { store } = (window as unknown as { __ontaix: { store: { s: { nodes: N[] }; openLinkBox(a: N, b: N, x: number, y: number): void } } }).__ontaix;
-    const find = (label: string) => store.s.nodes.find((n) => n.label === label && n.company?.name === 'Northwind Industries')!;
+    const find = (label: string) => store.s.nodes.find((n) => n.label === label && n.company?.name === ontology)!;
     store.openLinkBox(find(a), find(b), 400, 300);
-  }, RELATION);
+  }, { ...RELATION, ontology: home.name });
   await drawer.locator('#lbAction').fill(RELATION.action);
   await drawer.locator('#lbAction').press('Enter');
   const drawn = drawer.locator('#propList .prop', { hasText: RELATION.action });
   await expect(drawn).toHaveCount(1);
-  await drawer.close();
 
   // The Governor approves it and the relation is no longer pending.
-  const approver = await browser.newPage();
-  await openStudio(approver, GOVERNOR);
+  const approver = await (await browser.newContext({ storageState: await governor.context().storageState() })).newPage();
+  await openStudio(approver);
   const relationRow = approver.locator('#propList .prop', { hasText: RELATION.action });
   await expect(relationRow).toHaveCount(1);
   await relationRow.locator('button.ok').click();

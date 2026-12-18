@@ -50,12 +50,11 @@ A sync that fails is retried by the job and shown on the page with its reason (a
 
 A commit made on the linked branch by someone else arrives as proposals on the items it touches, with the Git status "Update required"; the owner of each item approves or rejects them, and nothing goes Live by itself (FR-WSP-23).
 
+### Ownership and Triggers
+
+The `definitions` module owns `git_link` and `git_sync` (architecture sections 4 and 5, group Definitions). A sync is created by a release, an approval, a publication, and a saved version of a dataset (FR-WSP-22, which architecture section 6.6b follows).
+
 ## Consequences
 
 - The client's repository becomes a readable history of approved definitions, with no client row in it.
 - The gate suite "Git integration" runs against a test repository.
-
-## Open Points
-
-- Architecture section 4 puts Git sync in the `definitions` module; architecture section 5 lists `git_link` and `git_sync` in the group Workspaces, which the `workspaces` module owns. The kit does not say which module owns the two tables (ADR 0037).
-- Architecture section 6.6b names release, approval and publication as the events that create a sync; FR-WSP-22 adds each saved version of a dataset. This ADR follows FR-WSP-22.

@@ -118,6 +118,28 @@ def test_us140_reference_rule_counts_equal_the_truth_file(rule_id, truth, erp, f
     assert reasons["any"] == sum(expected["not_evaluated_by_reason"].values())
 
 
+def test_us140_not_evaluated_names_the_missing_property_and_zero_is_a_value(truth, wms):
+    for rule in truth["rules"]:
+        reasons = rule["not_evaluated_by_reason"]
+        if rule["as_of"]["not_evaluated"]:
+            assert list(reasons) == [rule["not_evaluated_when"]], rule["name"]
+            assert rule["not_evaluated_when"].endswith(" is empty"), rule["name"]
+        else:
+            assert reasons == {}, rule["name"]
+    invoice = next(r for r in truth["rules"] if r["id"] == "R12")
+    assert invoice["sources"] == ["fin", "erp"]
+    zero, empty, lines = my_rows(
+        wms,
+        "SELECT SUM(menge_geliefert = 0), SUM(menge_geliefert IS NULL), COUNT(*) FROM wareneingang_position",
+    )[0]
+    assert zero > 0 and empty > 0
+    rejected = next(r for r in truth["rules"] if r["id"] == "R10")
+    assert rejected["as_of"]["not_evaluated"] == empty
+    assert rejected["as_of"]["evaluated"] == lines - empty
+    rate = next(m for m in truth["metrics"] if m["id"] == "M07")
+    assert sum(v["excluded"] for v in rate["values"] if v["plant"] is None) == empty
+
+
 def test_us140_first_day_rule_and_metric_figures(truth):
     rule = next(r for r in truth["rules"] if r["name"] == "Late delivery")
     assert rule["by_month"]["2026-11"] == {"evaluated": 2406, "matches": 130, "no_match": 2276, "not_evaluated": 74}
@@ -141,14 +163,17 @@ def test_us140_reference_metric_values_equal_the_truth_file(metric_id, truth, er
     rows = metric_values(metric_id, erp, fin, wms)
     plant_rows: dict = {}
     months: dict = {}
+    without_plant: dict = {}
     for month, plant, num, den, excluded in rows:
         num, den = _dec(num), _dec(den)
         m = months.setdefault(month, [Decimal(0), Decimal(0), 0])
-        m[2] += int(excluded)
-        if plant is None and den == 0 and num == 0:
-            continue
         m[0] += num
         m[1] += den
+        m[2] += int(excluded)
+        if plant is None:
+            # Counted in the month total, absent from the breakdown by plant.
+            without_plant[month] = den
+            continue
         plant_rows[(month, plant)] = (num, den, int(excluded))
     for v in expected["values"]:
         if v["plant"] is None:
@@ -158,6 +183,14 @@ def test_us140_reference_metric_values_equal_the_truth_file(metric_id, truth, er
         assert (_dec(v["numerator"]), _dec(v["denominator"])) == (num, den), (v["month"], v["plant"])
         assert v["excluded"] == excluded, (v["month"], v["plant"])
     assert {v["month"] for v in expected["values"]} == set(months)
+    assert {(v["month"], v["plant"]) for v in expected["values"] if v["plant"]} == set(plant_rows)
+    totals = {v["month"]: v["without_plant"] for v in expected["values"] if v["plant"] is None}
+    if metric_id == "M09":
+        # The denominator of a credit-note row is its count of credit notes.
+        assert totals == {m: int(without_plant.get(m, 0)) for m in totals}
+        assert sum(totals.values()) > 0, "credit notes of deleted invoices are planted"
+    else:
+        assert set(totals.values()) == {0} and without_plant == {}
 
 
 def test_us140_defects_equal_the_truth_file(truth, erp, fin, wms):

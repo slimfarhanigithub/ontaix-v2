@@ -43,12 +43,15 @@ from app.routers import (
     extractions,
     health,
     imports,
+    me,
     ontology_imports,
     proposals,
     relations,
     scene,
     speech,
     teach,
+    upgrade_report,
+    workspaces,
 )
 from app.routers import settings as tenant_settings
 from app.services import (
@@ -65,6 +68,8 @@ from app.utilities.problems import ProblemError, busy, conflict
 logger = logging.getLogger(__name__)
 
 API_PREFIX = "/api/v1"
+# The resource groups of V2; `API_PREFIX` serves the surface carried from v1.
+API_V2_PREFIX = "/api/v2"
 PROBLEM_MEDIA_TYPE = "application/problem+json"
 CONTENTION_DETAIL = "the request met concurrent work on the same data; try again"
 # Constraints the company-mode triggers raise, answered as the conflicts they stand for.
@@ -118,7 +123,8 @@ async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
-    """Build the FastAPI application and mount every router under /api/v1."""
+    """Build the FastAPI application: the surface carried from v1 under /api/v1, the resource
+    groups of V2 under /api/v2."""
     settings = get_settings()
     logging.basicConfig(level=settings.log_level)
     check_llm_configuration(settings)
@@ -171,6 +177,8 @@ def create_app() -> FastAPI:
     ):
         application.include_router(module.router, prefix=API_PREFIX)
     application.include_router(health.router, prefix=API_PREFIX)
+    for module in (workspaces, upgrade_report, me):
+        application.include_router(module.router, prefix=API_V2_PREFIX)
 
     application.add_exception_handler(ProblemError, _problem_handler)
     application.add_exception_handler(RequestValidationError, _validation_handler)

@@ -4,12 +4,10 @@
  * setting on the admin portal's Appearance page; no cell has data behind it to cover); behaviours
  * from lines 548-565 (arrange), 616 (add a company) and 904-906 (import, drag and drop). The file is read the way its detection says;
  * `#imAs` reads it another way. Add company is hidden while the `companyCreation` setting is off,
- * as well as while `multiCompany` is off. The brain button at the end grows the demo brain
- * (`demo/BrainControls.tsx`).
+ * as well as while `multiCompany` is off. `extra` is placed at the end of the row.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
-import { BrainButton } from '../demo/BrainControls';
 import { useT } from '../i18n/i18n';
 import { importFile } from '../teach/importFile';
 import { openAddCompany } from './AddCompany';
@@ -17,7 +15,7 @@ import { useDelayed } from './busy';
 import { IMPORT_ACCEPT, ImportAsPill } from './ImportAs';
 import { useStore } from './dom';
 
-export function Tools() {
+export function Tools({ extra }: { extra?: ReactNode }) {
   const st = useStore();
   const t = useT();
   const settings = st.ui.settings;
@@ -93,7 +91,7 @@ export function Tools() {
         </svg>
         {t('shell.tools.arrange')}
       </button>
-      <BrainButton />
+      {extra}
     </div>
   );
 }

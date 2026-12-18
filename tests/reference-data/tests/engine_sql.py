@@ -60,7 +60,8 @@ RULES_PG = {
 }
 RULES_MYSQL = {
     "R07": """SELECT DATE_FORMAT(w.eingangsdatum, '%Y-%m'), w.werk,
-                CASE WHEN p.menge_geliefert < p.menge_bestellt THEN 'match' ELSE 'no_match' END, COUNT(*)
+                CASE WHEN p.menge_geliefert IS NULL THEN 'not_evaluated'
+                     WHEN p.menge_geliefert < p.menge_bestellt THEN 'match' ELSE 'no_match' END, COUNT(*)
               FROM wareneingang_position p JOIN wareneingang w ON w.we_id = p.we_id GROUP BY 1, 2, 3""",
     "R08": """SELECT NULL, l.werk,
                 CASE WHEN s.mindestbestand IS NULL THEN 'not_evaluated'
@@ -70,7 +71,7 @@ RULES_MYSQL = {
                 CASE WHEN lieferschein_nr IS NULL THEN 'match' ELSE 'no_match' END, COUNT(*)
               FROM wareneingang GROUP BY 1, 2, 3""",
     "R10": """SELECT DATE_FORMAT(w.eingangsdatum, '%Y-%m'), w.werk,
-                CASE WHEN p.menge_geliefert = 0 THEN 'not_evaluated'
+                CASE WHEN p.menge_geliefert IS NULL THEN 'not_evaluated'
                      WHEN p.menge_abgelehnt * 100 > p.menge_geliefert * 2 THEN 'match' ELSE 'no_match' END, COUNT(*)
               FROM wareneingang_position p JOIN wareneingang w ON w.we_id = p.we_id GROUP BY 1, 2, 3""",
 }
@@ -172,12 +173,13 @@ METRICS_PG = {
               GROUP BY 1, 2""",
 }
 METRICS_MYSQL = {
-    "M06": """SELECT DATE_FORMAT(w.eingangsdatum, '%Y-%m'), w.werk, SUM(p.menge_geliefert), COUNT(*), 0
+    "M06": """SELECT DATE_FORMAT(w.eingangsdatum, '%Y-%m'), w.werk, COALESCE(SUM(p.menge_geliefert), 0),
+                COUNT(p.menge_geliefert), SUM(CASE WHEN p.menge_geliefert IS NULL THEN 1 ELSE 0 END)
               FROM wareneingang_position p JOIN wareneingang w ON w.we_id = p.we_id GROUP BY 1, 2""",
     "M07": """SELECT DATE_FORMAT(w.eingangsdatum, '%Y-%m'), w.werk,
-                COALESCE(SUM(CASE WHEN p.menge_geliefert > 0 THEN p.menge_abgelehnt END), 0),
-                COALESCE(SUM(CASE WHEN p.menge_geliefert > 0 THEN p.menge_geliefert END), 0),
-                SUM(CASE WHEN p.menge_geliefert = 0 THEN 1 ELSE 0 END)
+                COALESCE(SUM(CASE WHEN p.menge_geliefert IS NOT NULL THEN p.menge_abgelehnt END), 0),
+                COALESCE(SUM(p.menge_geliefert), 0),
+                SUM(CASE WHEN p.menge_geliefert IS NULL THEN 1 ELSE 0 END)
               FROM wareneingang_position p JOIN wareneingang w ON w.we_id = p.we_id GROUP BY 1, 2""",
 }
 METRICS_TDS = {
@@ -185,9 +187,7 @@ METRICS_TDS = {
               FROM dbo.invoice i JOIN dbo.cost_centre c ON c.cost_centre_id = i.cost_centre_id
               GROUP BY CONVERT(char(7), i.invoice_date, 126), c.plant_code""",
     "M09": """SELECT CONVERT(char(7), n.credit_note_date, 126), c.plant_code,
-                COALESCE(SUM(CASE WHEN i.invoice_id IS NOT NULL THEN n.amount_net END), 0),
-                SUM(CASE WHEN i.invoice_id IS NOT NULL THEN 1 ELSE 0 END),
-                SUM(CASE WHEN i.invoice_id IS NULL THEN 1 ELSE 0 END)
+                SUM(n.amount_net), COUNT(*), 0
               FROM dbo.credit_note n LEFT JOIN dbo.invoice i ON i.invoice_id = n.invoice_id
               LEFT JOIN dbo.cost_centre c ON c.cost_centre_id = i.cost_centre_id
               GROUP BY CONVERT(char(7), n.credit_note_date, 126), c.plant_code""",

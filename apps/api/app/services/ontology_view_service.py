@@ -54,7 +54,7 @@ from app.repositories import (
     tenant_settings_repository,
 )
 from app.utilities.language import language_of
-from app.utilities.layout import ROOT_COLOR
+from app.utilities.layout import ROOT_COLOR, company_centre
 from app.utilities.permissions import Scope
 from app.utilities.proposal_relations import own_relation_ids
 from app.utilities.versions import version_label
@@ -91,6 +91,7 @@ class OntologyView:
     attributes: dict[uuid.UUID, list[Attribute]]
     users: dict[uuid.UUID, AppUser]
     approvals: dict[uuid.UUID, list[ProposalApproval]] = field(default_factory=dict)
+    roots: dict[uuid.UUID, Concept] = field(default_factory=dict)
 
     def register_concept(self, concept: Concept) -> None:
         self.concepts[concept.id] = concept
@@ -142,6 +143,7 @@ class OntologyView:
         for pid in [p.id for p in self.domain_products.values() if p.company_id == company_id]:
             self.domain_products.pop(pid, None)
         self.companies.pop(company_id, None)
+        self.roots.pop(company_id, None)
 
     def live_concepts(self) -> list[Concept]:
         return [c for c in self.concepts.values() if c.dying_at is None]
@@ -158,10 +160,49 @@ class OntologyView:
         return None
 
     def root_of(self, company_id: uuid.UUID) -> Concept | None:
-        for c in self.concepts.values():
-            if c.company_id == company_id and c.kind is NodeKind.ROOT:
-                return c
-        return None
+        """The ontology itself as the parent of its top-level concepts: a handle with the
+        ontology's id, name and description, kind `root`, built in memory and never stored or
+        added to a session. A concept born from it is written as a top-level concept (no
+        parent, no birth link). None when the ontology is not in the view."""
+        company = self.companies.get(company_id)
+        if company is None:
+            return None
+        root = self.roots.get(company_id)
+        if root is None:
+            x, y = company_centre(company.position, len(self.companies))
+            root = Concept(
+                id=company.id,
+                tenant_id=company.tenant_id,
+                company_id=company.id,
+                kind=NodeKind.ROOT,
+                label=company.name,
+                sub=company.sub,
+                domain_product_id=None,
+                rule=None,
+                pending=False,
+                conflict=False,
+                parent_id=None,
+                birth_relation_id=None,
+                birth_action=None,
+                birth_reverse=False,
+                born_at=company.created_at,
+                x=x,
+                y=y,
+                pinned=False,
+                dying_at=company.dying_at,
+                created_at=company.created_at,
+                updated_at=company.created_at,
+            )
+            self.roots[company_id] = root
+        return root
+
+    def concept_or_root(self, concept_id: uuid.UUID) -> Concept | None:
+        """The concept with that id, or the root handle when the id is an ontology's."""
+        return self.concepts.get(concept_id) or self.root_of(concept_id)
+
+    def parent_handle(self, concept: Concept) -> uuid.UUID:
+        """The concept's parent, or its ontology's root handle when it is top-level."""
+        return concept.parent_id if concept.parent_id is not None else concept.company_id
 
     def domain_product_by_key(self, company_id: uuid.UUID, key: str) -> DomainProduct | None:
         for p in self.domain_products.values():
@@ -173,8 +214,11 @@ class OntologyView:
         return [r for r in self.live_relations() if concept_id in (r.a_id, r.b_id)]
 
     def children_of(self, concept_id: uuid.UUID) -> list[Concept]:
+        """The live children of a concept; of a root handle, its ontology's top-level concepts."""
         return [
-            c for c in self.concepts.values() if c.parent_id == concept_id and c.dying_at is None
+            c
+            for c in self.concepts.values()
+            if c.dying_at is None and self.parent_handle(c) == concept_id
         ]
 
     def descendants_of(self, concept_id: uuid.UUID) -> list[Concept]:
@@ -192,7 +236,7 @@ class OntologyView:
         return out
 
     def ancestors_of(self, concept_id: uuid.UUID) -> list[Concept]:
-        """From the root down to the parent."""
+        """From the root handle of the ontology down to the parent."""
         out: list[Concept] = []
         current = self.concepts.get(concept_id)
         hops = 0
@@ -203,10 +247,16 @@ class OntologyView:
             out.insert(0, parent)
             current = parent
             hops += 1
+        if current is not None and current.parent_id is None and current.kind is NodeKind.CONCEPT:
+            root = self.root_of(current.company_id)
+            if root is not None:
+                out.insert(0, root)
         return out
 
     def descends(self, concept_id: uuid.UUID, ancestor_id: uuid.UUID) -> bool:
         current = self.concepts.get(concept_id)
+        if current is not None and ancestor_id in self.companies:
+            return current.company_id == ancestor_id
         hops = 0
         while current is not None and current.parent_id is not None and hops < MAX_LINEAGE_HOPS:
             if current.parent_id == ancestor_id:
@@ -325,7 +375,6 @@ class OntologyView:
         return sorted(products, key=lambda p: self.domains[p.template_key].position)
 
     def company_dto(self, company: Company) -> CompanyDto:
-        root = self.root_of(company.id)
         concepts = [
             c
             for c in self.live_concepts()
@@ -346,7 +395,7 @@ class OntologyView:
             sub=company.sub,
             position=company.position,
             is_home=company.is_home,
-            root_id=root.id if root else uuid.UUID(int=0),
+            root_id=company.id,
             language=language_of(company.language),
             domain_products=[
                 self.domain_product_dto(p) for p in self.company_domain_products(company.id)

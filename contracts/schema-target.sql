@@ -41,7 +41,7 @@ CREATE TABLE workspace (
   status                    text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'archived')),
   administrators_group_id   uuid NOT NULL,
   builders_group_id         uuid NOT NULL,
-  created_by                uuid NOT NULL,
+  created_by                uuid,
   created_at                timestamptz NOT NULL DEFAULT now(),
   archived_by               uuid,
   archived_at               timestamptz,
@@ -57,7 +57,8 @@ CREATE TABLE workspace (
   )
 );
 CREATE UNIQUE INDEX workspace_name_unique ON workspace (tenant_id, lower(name));
-COMMENT ON TABLE workspace IS 'A workspace of an organization (FR-WSP-01): it holds items in folders. Creating one creates its two groups, administrators and builders, with the creator in both (FR-WSP-15); roles on it are role_assignment rows with scope workspace, which is why the architecture''s workspace_role needs no table of its own. An archived workspace is read-only and its Live content keeps serving what is connected to it (FR-WSP-09).';
+COMMENT ON TABLE workspace IS 'A workspace of an organization (FR-WSP-01): it holds items in folders. Creating one creates its two groups, administrators and builders, with the creator in both (FR-WSP-15); roles on it are role_assignment rows with scope workspace, which is why the architecture''s workspace_role needs no table of its own. An archived workspace is read-only and its Live content keeps serving what is connected to it (FR-WSP-09). A workspace that existed before its groups (the one the upgrade of a v1 database gave each organization, and the first workspace the operator''s new organization received in wave 0) receives its two groups with no member when they arrive, so no right widens (A-038); the Administrators of the organization manage it and add its members.';
+COMMENT ON COLUMN workspace.created_by IS 'The person who created the workspace; null when no person of the organization did: the workspace the upgrade of a v1 database made, or the first workspace the operator''s new organization received in wave 0. The service always sets it when a person creates one.';
 ALTER TABLE workspace ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON workspace TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
 CREATE POLICY platform_access ON workspace TO ontaix_platform USING (true) WITH CHECK (true);
@@ -97,9 +98,9 @@ CREATE TABLE item (
   description     text NOT NULL DEFAULT '' CHECK (char_length(description) <= 4000),
   status          text NOT NULL CHECK (status IN ('draft', 'live', 'at_risk', 'not_connected', 'connected', 'paused', 'unreachable', 'ready')),
   owner_group_id  uuid,
-  created_by      uuid NOT NULL,
+  created_by      uuid,
   created_at      timestamptz NOT NULL DEFAULT now(),
-  updated_by      uuid NOT NULL,
+  updated_by      uuid,
   updated_at      timestamptz NOT NULL DEFAULT now(),
   deleted_at      timestamptz,
   deleted_by      uuid,
@@ -130,6 +131,8 @@ CREATE INDEX item_by_folder ON item (folder_id) WHERE folder_id IS NOT NULL;
 CREATE INDEX item_to_purge ON item (purge_at) WHERE purge_at IS NOT NULL AND purged_at IS NULL;
 COMMENT ON TABLE item IS 'What is common to the nine item types (FR-WSP-02, FR-WSP-11): type, workspace, folder, name, description, status, owner group. An item''s id is the id of its row in its type''s table (ontology, data_source, dataset, ...), which points back here through (tenant_id, id, type). The type never changes. The name is unique for its type in the workspace among items not deleted, whatever the folder (FR-WSP-14). folder_id null is the top level; moving an item changes that column alone. A deleted item keeps its row with deleted_at, deleted_by and purge_at (recycle bin, FR-WSP-18): every read path leaves it out and its connections are suspended. At purge_at the purge job deletes the type''s content and definitions, sets the connections to removed and sets purged_at; the row stays as a tombstone so that identifiers in proposals, releases and the audit chain stay valid.';
 COMMENT ON COLUMN item.status IS 'From the fixed list of the UX specification. Wave 1 values: draft, live, at_risk for an ontology; not_connected, connected, paused, unreachable for a data source; ready, at_risk for a dataset. Later types add their own values, and the CHECK, in the wave that builds them.';
+COMMENT ON COLUMN item.created_by IS 'The person who created the item; null for an item no person of the organization created: an ontology the upgrade of a v1 database made from a company, or one created before wave 1 through a path that recorded no creator. The service always sets it when a person creates an item.';
+COMMENT ON COLUMN item.updated_by IS 'The person who last changed the item; null until a person changes an item whose created_by is null. The service always sets it on a change.';
 ALTER TABLE item ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON item TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
 CREATE POLICY platform_access ON item TO ontaix_platform USING (true) WITH CHECK (true);
@@ -144,10 +147,11 @@ CREATE TABLE item_definition (
   document        jsonb NOT NULL,
   hash            bytea NOT NULL CHECK (octet_length(hash) = 32),
   origin          text NOT NULL CHECK (origin IN ('editor', 'import', 'git', 'restore', 'upgrade')),
-  saved_by        uuid NOT NULL,
+  saved_by        uuid,
   saved_at        timestamptz NOT NULL DEFAULT now(),
   UNIQUE (tenant_id, id),
   UNIQUE (item_id, version),
+  CONSTRAINT item_definition_saved_by_a_person CHECK (saved_by IS NOT NULL OR origin = 'upgrade'),
   FOREIGN KEY (tenant_id, item_id, item_type) REFERENCES item(tenant_id, id, type) ON DELETE CASCADE,
   FOREIGN KEY (tenant_id, saved_by) REFERENCES app_user(tenant_id, id),
   CONSTRAINT item_definition_document_header CHECK (
@@ -158,7 +162,7 @@ CREATE TABLE item_definition (
   CONSTRAINT item_definition_size CHECK (octet_length(document::text) <= 8388608)
 );
 COMMENT ON TABLE item_definition IS 'The definition of an item, one row per saved version (FR-WSP-20): the JSON document validated against contracts/definitions/<type>.v<schema_version>.schema.json, its schema version and the SHA-256 of its canonical form. Versions are never changed; a restore saves a new version. A document names elements by keys local to it and other items by name; it holds no client row, no credential, no organization identifier, no group and no person.';
-COMMENT ON COLUMN item_definition.origin IS 'How the version was written: editor (a save in the editor or the API), import (FR-WSP-21), git (a Git sync), restore (a former version saved again), upgrade (the upgrade of a v1 database).';
+COMMENT ON COLUMN item_definition.origin IS 'How the version was written: editor (a save in the editor or the API), import (FR-WSP-21), git (a Git sync), restore (a former version saved again), upgrade (the upgrade of a v1 database). Only a version of origin upgrade has no saved_by: no person saved it.';
 ALTER TABLE item_definition ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON item_definition TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
 CREATE POLICY platform_access ON item_definition TO ontaix_platform USING (true) WITH CHECK (true);
@@ -233,9 +237,45 @@ ALTER TABLE ontology
 ALTER TABLE ontology
   ADD CONSTRAINT ontology_is_item FOREIGN KEY (tenant_id, id, item_type) REFERENCES item(tenant_id, id, type) ON DELETE RESTRICT;
 COMMENT ON COLUMN ontology.item_type IS 'Always ontology: with id it points at the item row of the same id, so an ontology''s id is its item id and a v1 company keeps its identifier (ADR 0001). Name, description, workspace, folder, status and owner of the ontology live on item.';
+ALTER TABLE ontology DROP COLUMN name;
+ALTER TABLE ontology DROP COLUMN sub;
+ALTER TABLE ontology ALTER COLUMN id DROP DEFAULT;
+COMMENT ON TABLE ontology IS 'An ontology item: the model of one business, process or product line (the v1 company, carried with its id); its name and description are those of its item, its id is given by its item. Columns and foreign keys that name it keep the v1 name company_id, and the baseline trigger functions that read the v1 table read this one. The home ontology (position 0) cannot be removed. Removing an ontology puts its item in the recycle bin; the purge deletes this row and the ontology''s content and keeps the item row as a tombstone (purged_at).';
 
+-- No row stands for the ontology itself (D-104): the v1 company cell (kind root) is gone, a
+-- concept with no parent is a top-level concept in the region of its domain product, and every
+-- concept is in a domain product. The type node_kind keeps its baseline values.
+ALTER TABLE concept DROP CONSTRAINT concept_root_has_no_domain;
+ALTER TABLE concept DROP CONSTRAINT concept_root_has_no_parent;
+ALTER TABLE concept DROP CONSTRAINT concept_non_root_has_domain;
+ALTER TABLE concept DROP CONSTRAINT concept_non_root_has_birth_action;
+DROP INDEX concept_one_root_per_company;
+ALTER TABLE concept ALTER COLUMN domain_product_id SET NOT NULL;
 ALTER TABLE concept
+  ADD CONSTRAINT concept_is_concept CHECK (kind = 'concept'),
+  ADD CONSTRAINT concept_born_has_birth_action CHECK (parent_id IS NULL OR birth_action IS NOT NULL),
   ADD CONSTRAINT concept_tenant_ontology_id_key UNIQUE (tenant_id, company_id, id);
+COMMENT ON TABLE concept IS 'A cell on the canvas: a concept of one ontology, in one domain product, with its lineage (parent, birth link, birth action and direction, born_at) and stored position. A concept born from another keeps it as its parent; a top-level concept has no parent, no birth link and no birth action, and appears directly in the region of its domain product (D-104). No row stands for the ontology itself: kind is always concept.';
+
+ALTER TABLE concept_expansion ALTER COLUMN concept_id DROP NOT NULL;
+COMMENT ON COLUMN concept_expansion.concept_id IS 'The concept expanded; null when the ontology itself was expanded, whose suggestions are top-level concepts.';
+
+CREATE TABLE upgrade_report_entry (
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id         uuid NOT NULL REFERENCES tenant(id) ON DELETE CASCADE,
+  finding           text NOT NULL CHECK (finding IN ('role_narrower_than_organization')),
+  group_id          uuid NOT NULL,
+  role              role_name NOT NULL,
+  scope_kind        scope_kind NOT NULL,
+  scope_company_id  uuid,
+  scope_domain_key  text,
+  found_at          timestamptz NOT NULL DEFAULT now(),
+  FOREIGN KEY (tenant_id, group_id) REFERENCES user_group(tenant_id, id) ON DELETE CASCADE
+);
+COMMENT ON TABLE upgrade_report_entry IS 'What the upgrade of a v1 database found for an Administrator to decide (A-038), read through GET /v2/upgrade-report. role_narrower_than_organization: a group held Governor or Auditor on one ontology (scope_kind company) or one domain (scope_kind domain), while both roles cover the whole organization; the role keeps working on its scope, unchanged, so no right widens. scope_company_id and scope_domain_key are plain values, so the entry outlives what it names. An entry records what the upgrade found and is never changed; the Administrator decides by changing the group''s roles.';
+ALTER TABLE upgrade_report_entry ENABLE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON upgrade_report_entry TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
+CREATE POLICY platform_access ON upgrade_report_entry TO ontaix_platform USING (true) WITH CHECK (true);
 
 ALTER TABLE domain_product
   ADD COLUMN colour text CHECK (colour IN ('accent', 'link', 'good', 'human', 'text-3', 'violet', 'teal', 'orange', 'olive')),
@@ -1616,10 +1656,13 @@ CREATE TABLE audit_chain_head (
   tenant_id      uuid NOT NULL PRIMARY KEY REFERENCES tenant(id) ON DELETE RESTRICT,
   last_sequence  bigint NOT NULL CHECK (last_sequence >= 0),
   last_hash      bytea CHECK (octet_length(last_hash) = 32),
+  anchor_sequence   bigint NOT NULL DEFAULT 1 CHECK (anchor_sequence >= 1),
+  anchor_prev_hash  bytea CHECK (octet_length(anchor_prev_hash) = 32),
   updated_at     timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT audit_chain_head_shape CHECK ((last_sequence = 0) = (last_hash IS NULL))
+  CONSTRAINT audit_chain_head_shape CHECK ((last_sequence = 0) = (last_hash IS NULL)),
+  CONSTRAINT audit_chain_head_anchor_shape CHECK ((anchor_sequence = 1) = (anchor_prev_hash IS NULL))
 );
-COMMENT ON TABLE audit_chain_head IS 'The head of the audit chain of each organization: the sequence and hash of its last entry. Writers take SELECT ... FOR UPDATE on it, which serialises the entries of one organization and keeps the chain linear. Created with the organization at sequence 0.';
+COMMENT ON TABLE audit_chain_head IS 'The head of the audit chain of each organization: the sequence and hash of its last entry. Writers take SELECT ... FOR UPDATE on it, which serialises the entries of one organization and keeps the chain linear. Created with the organization at sequence 0. The anchor is where verification starts: anchor_sequence is the first entry kept and anchor_prev_hash the hash its prev_hash must equal, null while nothing was purged. A retention purge (FR-AUD-03) moves the anchor to the first entry kept and appends an entry that records the purge and the anchor.';
 ALTER TABLE audit_chain_head ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON audit_chain_head TO ontaix_app USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
 CREATE POLICY platform_access ON audit_chain_head TO ontaix_platform USING (true) WITH CHECK (true);

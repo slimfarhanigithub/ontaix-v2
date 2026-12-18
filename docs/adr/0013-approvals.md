@@ -37,13 +37,15 @@ In the web app, from a signed link in an email, and on a phone (FR-USE-04). The 
 
 An approval is stored before it is acknowledged. Approval, or the mode Automatic, creates one `action_run`, unique per request; the worker runs it as a job with a lease and a step journal (ADR 0011, ADR 0035), so a restart never runs it twice (ADR 0021).
 
+### Two Subjects, One Approval
+
+An approval belongs to exactly one subject: a requested action, or a task between agents in the mode Requires approval (FR-AGT-18). For a task it shows the receiver and the text; the task leaves only once it is approved, and is refused if the approval is rejected or expires. The statuses are the same seven for both; `executed` means the action ran or the task was sent. The `approvals` module owns the tables (ADR 0037).
+
+### Escalation and the Link in an Email
+
+Escalation is an event of an approval that stays Waiting: it names the approver it went to and when (FR-USE-05). A link in an email carries a random token that the database keeps only as a hash, bound to one approval and one approver, usable once, until the delay of the approval ends.
+
 ## Consequences
 
 - Proof P5 kills services at five points of an approval's life and expects exactly one execution, consistent statuses and a complete audit trail.
 - An approval can be listed in the Inbox and in Monitor › Approvals from one table.
-
-## Open Points
-
-- Architecture section 5 says an approval belongs to one requested action. Architecture section 6.6c and FR-AGT-18 say a task between agents in the mode Requires approval also creates an `approval` that shows the receiver and the text. The kit does not say whether `approval` gains a second subject (a task) or a task approval lives elsewhere. ADR 0024 depends on it.
-- FR-USE-05 says an escalated approval "is shown as escalated", but escalated is not one of the seven statuses. The kit does not say whether escalation is a status or an event of an approval that stays waiting.
-- The kit does not say how the link in an email is signed or how long it is valid.

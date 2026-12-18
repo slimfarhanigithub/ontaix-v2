@@ -366,7 +366,7 @@ def _ensure_can_propose_on_ends(caller: Caller, view: OntologyView, a: Concept, 
 def _payload_concept(view: OntologyView, concept_id: uuid.UUID | None) -> Concept:
     if concept_id is None:
         raise validation_failed("payload.conceptId", "conceptId is required")
-    concept = view.concepts.get(concept_id)
+    concept = view.concept_or_root(concept_id)
     if concept is None or concept.dying_at is not None:
         raise not_found("concept")
     if concept.kind is NodeKind.ROOT:

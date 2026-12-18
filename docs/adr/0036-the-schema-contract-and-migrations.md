@@ -29,6 +29,21 @@ When a wave's migrations have landed, the target of the next wave replaces the s
 
 The architect owns `schema.sql` (frozen) and `schema-target.sql`. A role that owns a module writes the migrations of its tables (for wave 0, the Back end (structure) role writes the revision that adds `workspace` and `item` and renames `company`); the architect reviews each against the target.
 
+### The Upgrade of a v1 Database in Wave 0
+
+Revisions 0016 to 0019 (expand, migrate, contract, then `idempotency_key`) bring a v1 database to workspaces. Where they differ from the target, the architect decided on 2026-12-18:
+
+| Difference | Decision |
+|---|---|
+| `upgrade_report_entry` (A-038) | The target takes the table as built. It is read by `GET /v2/upgrade-report` (wave 0, `identity.manage`). An entry is never changed; the Administrator decides by changing the group's roles. |
+| `concept_expansion.concept_id` nullable | The target follows: null when the ontology itself was expanded. |
+| `concept_is_concept`, `concept_born_has_birth_action`, required domain product; `ontology` without `name` and `sub`, its id given by its item | The target follows (D-104): no row stands for the ontology, a concept with no parent is a top-level concept, every concept is in a domain product. |
+| `created_by` of a workspace or an item no person made | The target makes `workspace.created_by`, `item.created_by` and `item.updated_by` nullable, and `item_definition.saved_by` nullable for the origin `upgrade` only. Null means that no person of the organization made the row: the upgrade, or the first workspace the operator gave a new organization in wave 0. No system user is created: a person that does not exist would be shown as one. |
+| `workspace` without groups and archive; `item` without folder, owner group, creator, updater and recycle bin; removal of an ontology deletes its item row | The implementation reaches the target in wave 1. Its migration gives each existing workspace its two groups with no member, so no right widens; the Administrators of the organization add members. From wave 1 the removal of an ontology goes through the recycle bin, and its purge keeps the item row as a tombstone. |
+| DTOs of `Workspace`, `Item`, `Ontology`, `DomainProductSummary`, `OntologyCreate` | The four operations served in wave 0 (`listWorkspaces`, `listOntologies`, `getOntology`, `createOntology`) are marked `x-wave: W0`; the properties that wave 1 brings carry `x-wave: W1`, and an answer leaves them out until then. `Item.family` and `Item.folderPath` are served in wave 0: the family follows from the type, and the path is empty while no folder exists. |
+| `/v1/companies` still lists the starter vocabulary and the root cell | The contract follows D-104 and D-105: `start` is `one_cell` only, `proposals` is always empty, and `rootId` is the root handle, equal to the company id and never stored. |
+| `GET /v2/upgrade-report` had no contract | Added, as a page of `UpgradeReportEntry`. The scope reads `ontology` or `domain`, and the group is a `GroupRef`. |
+
 ## Consequences
 
 - An empty database and a v1 database reach the same schema through the same chain of revisions; the upgrade of a v1 database is a migration like any other.

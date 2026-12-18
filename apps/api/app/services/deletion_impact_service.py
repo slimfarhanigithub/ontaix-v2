@@ -166,7 +166,7 @@ def _named(
     named: list[Concept] = []
     seen: set[uuid.UUID] = set()
     for concept_id in target.concept_ids or []:
-        concept = view.concepts.get(concept_id)
+        concept = view.concept_or_root(concept_id)
         if concept is None or concept.dying_at is not None:
             raise not_found("concept")
         if concept.company_id != company.id:

@@ -22,7 +22,7 @@ class ConceptExpansion(Base):
             ondelete="CASCADE",
         ),
         ForeignKeyConstraint(
-            ["tenant_id", "company_id"], ["company.tenant_id", "company.id"], ondelete="CASCADE"
+            ["tenant_id", "company_id"], ["ontology.tenant_id", "ontology.id"], ondelete="CASCADE"
         ),
         ForeignKeyConstraint(
             ["tenant_id", "concept_id"], ["concept.tenant_id", "concept.id"], ondelete="CASCADE"
@@ -35,7 +35,8 @@ class ConceptExpansion(Base):
     tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("tenant.id", ondelete="CASCADE"))
     actor_user_id: Mapped[uuid.UUID] = mapped_column(Uuid)
     company_id: Mapped[uuid.UUID] = mapped_column(Uuid)
-    concept_id: Mapped[uuid.UUID] = mapped_column(Uuid)
+    # Null when the ontology itself (its root handle) was expanded.
+    concept_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     session_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     depth: Mapped[int | None] = mapped_column(Integer)
     max_children: Mapped[int | None] = mapped_column(Integer)

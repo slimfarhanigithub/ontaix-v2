@@ -64,7 +64,7 @@ form.bar .hist p{ margin:2px 0 0; font-size:13px; line-height:1.5; color:var(--i
 .dock-l > *, .dock-r > *{ position:static; pointer-events:auto; }
 .dock-l .domains{ width:236px; }
 .dock-r .legend{ width:100%; }
-/* While the demo brain grows both docks fade away, so the canvas is the brain's alone; Stop brings them back. */
+/* While a scene overlay shows both docks fade away, so the canvas is the overlay's alone; they come back when it stops. */
 .dock-l, .dock-r{ transition:opacity .3s, visibility 0s; }
 .dock-l.away, .dock-r.away{ opacity:0; visibility:hidden; transition:opacity .3s, visibility 0s .3s; }
 @media (min-width:1360px){
@@ -272,11 +272,3 @@ body.panel-off #panelShow{ display:inline-flex !important; }
   .tbl .act button{ white-space:nowrap; }
 }
 
-/*
- * The demo brain: the tool row's icon-only brain button, 40 px on a touch screen.
- */
-.tools button.icon{ width:32px; padding:0; }
-.tools button.icon svg{ width:16px; height:16px; }
-@media (pointer:coarse){
-  .tools button.icon{ width:40px; }
-}

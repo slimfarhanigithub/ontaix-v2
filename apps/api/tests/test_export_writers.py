@@ -178,7 +178,7 @@ def test_the_word_document_has_the_sections_and_no_ids() -> None:
     document = Document(io.BytesIO(write_export(snapshot(), "docx")))
 
     headings = [(p.style.name, p.text) for p in document.paragraphs if p.style.name != "Normal"]
-    assert ("Title", "Ontology Builder export") in headings
+    assert ("Title", "Ontaix export") in headings
     assert ("Heading 1", "Northwind") in headings
     for name in ("Domains", "Entity hierarchy", "Relationships", "Equivalences"):
         assert ("Heading 2", name) in headings
@@ -190,6 +190,34 @@ def test_the_word_document_has_the_sections_and_no_ids() -> None:
     assert ["Crew", "services", TRICKY] in rows and ["Crew", "works in", "Plant"] in rows
     text = " ".join([p.text for p in document.paragraphs] + [c for r in rows for c in r])
     assert "urn:" not in text and not any(str(c.id) in text for c in snapshot().concepts)
+
+
+# proves: US-001/C4 [part]
+def test_every_export_names_the_product_ontaix() -> None:
+    """The Word document's title, author and heading, and the label and comment of the
+    ontology in the OWL and SKOS exports, name the product Ontaix."""
+    document = Document(io.BytesIO(write_export(snapshot(), "docx")))
+    props = document.core_properties
+    assert (props.title, props.author, props.last_modified_by) == (
+        "Ontaix export · Northwind",
+        "Ontaix",
+        "Ontaix",
+    )
+    assert document.paragraphs[0].text == "Ontaix export"
+
+    owl = Graph().parse(data=write_export(snapshot(), "turtle"), format="turtle")
+    (ontology,) = owl.subjects(RDF.type, OWL.Ontology)
+    assert set(owl.objects(ontology, RDFS.label)) == {
+        Literal("Ontaix export · Northwind", lang="en")
+    }
+    assert set(owl.objects(ontology, RDFS.comment)) == {
+        Literal("The approved model of Northwind, exported from Ontaix.", lang="en")
+    }
+    skos = Graph().parse(data=write_export(snapshot(), "skos"), format="turtle")
+    (scheme,) = skos.subjects(RDF.type, OWL.Ontology)
+    assert set(skos.objects(scheme, SKOS.prefLabel)) == {
+        Literal("Ontaix export · Northwind", lang="en")
+    }
 
 
 def test_slugs_are_ascii_and_never_empty() -> None:

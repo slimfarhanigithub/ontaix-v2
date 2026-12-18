@@ -44,13 +44,14 @@ sequenceDiagram
 
 `packages/jobs` hides the mechanism behind three calls, enqueue, step and schedule, so that a durable-execution library can replace it later without touching the callers (architecture section 10). DBOS Transact was examined and not adopted for version 1 (D-065).
 
+### No Message Broker
+
+The outbox stays in PostgreSQL and is its own delivery mechanism, as D-022 says: the WebSocket hub, the notifications and the gateway event stream read outbox rows by tenant sequence, woken by `LISTEN`/`NOTIFY`, and each keeps its own cursor. There is no NATS in V2. Nothing in the carried code or infrastructure runs NATS; it remains only as text: the `servers.nats` entry, the subject wording and the header names of `contracts/events.yaml`, and the comment on the `outbox` table of migration 0005. The event names `ontaix.{tenantId}.{aggregate}.{action}` stay as the names of event types. The contract text leaves in wave 1, with the first version 2 events, by a contract change; the comment changes with the first migration that touches the `outbox` table.
+
+Idempotency keys follow NFR-REL-03: every mutating call of the Studio and of agents carries one (`contracts/openapi.yaml`, `IdempotencyKey`), except the sign-in operations, which are single-use by their token.
+
 ## Consequences
 
 - No new infrastructure: PostgreSQL holds the system of record, the queue and the outbox.
 - Proof P5 (durable approvals) kills services at five points of an approval's life and expects exactly one execution each.
 - Job backlog is a dashboard and an alert of NFR-OPS-01.
-
-## Open Points
-
-- D-022 says no message broker in version 1, and architecture section 10 says the outbox feeds the WebSocket (carried). The carried v1 code publishes the outbox to NATS JetStream through a relay (v1 ADR 0005; the comment on the `outbox` table in `apps/api/app/migrations/versions/0005_expansion_and_document_extraction.py`; `contracts/events.yaml`, `info.description`). The kit does not say whether NATS is removed in V2 or kept as the internal relay of the WebSocket.
-- Architecture section 10 requires idempotency keys on mutating calls from agents. NFR-REL-03 requires them on mutating calls from agents and from the Studio. This ADR records the architecture; the contracts should follow NFR-REL-03 unless `docs/07` says otherwise.

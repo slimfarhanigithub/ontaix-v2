@@ -49,6 +49,12 @@ async function click(button: Element): Promise<void> {
   });
 }
 
+// Transforms the TeachBar module graph once, before any test runs: vi.resetModules clears the module registry but keeps
+// the transforms, so the first test is not charged seconds of cold compilation against its timeout.
+beforeAll(async () => {
+  await import('./TeachBar');
+});
+
 describe('the microphone', () => {
   beforeEach(() => {
     vi.resetModules();

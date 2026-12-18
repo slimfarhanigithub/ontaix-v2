@@ -2,10 +2,9 @@
  * The Studio: the canvas and the shell around it, in the element order of
  * reference/ontaix-studio-reference.html lines 185-233.
  */
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 
 import { PlatformAccessBanner } from './auth/PlatformAccessBanner';
-import { BrainStatus } from './demo/BrainControls';
 import { AdminOverlay } from './shell/AdminOverlay';
 import { NewBox, LinkBox } from './shell/Boxes';
 import { CanvasView } from './shell/CanvasView';
@@ -25,7 +24,8 @@ import { useTableCellLabels } from './shell/tableCellLabels';
 import { useKeyboard } from './shell/useKeyboard';
 import { store } from './store/store';
 
-export function App() {
+/** `tool` is placed at the end of the tool row. */
+export function App({ tool }: { tool?: ReactNode }) {
   useKeyboard();
   useTableCellLabels();
   useEffect(() => {
@@ -38,8 +38,7 @@ export function App() {
       <PlatformAccessBanner />
       <Toasts />
       <AdminOverlay />
-      <Tools />
-      <BrainStatus />
+      <Tools extra={tool} />
       <SelectionBar />
       <TeachBar />
       <Panel />

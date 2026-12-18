@@ -22,7 +22,7 @@ async def create(
     tenant_id: uuid.UUID,
     actor_user_id: uuid.UUID,
     company_id: uuid.UUID,
-    concept_id: uuid.UUID,
+    concept_id: uuid.UUID | None,
     session_id: uuid.UUID | None,
     depth: int | None,
     max_children: int | None,
