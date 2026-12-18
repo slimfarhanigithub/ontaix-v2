@@ -380,13 +380,37 @@ async function outsideTheFrame(browser: Browser): Promise<{ label: string; page:
   await expect(member.locator('section[data-page="C-04"]')).toHaveAttribute('data-state', 'no-permission');
   out.push({ label: 'No area (C-04)', page: member });
 
+  // The operator's portal: its header, its rail of Organizations and Audit log, and the users of an
+  // organization with Add user, each a page of its own (decisions 95 and 96).
+  const rail = (page: Page, name: string) => page.getByTestId('operator-rail').getByRole('link', { name, exact: true });
+  const portal = async (path: string): Promise<Page> => {
+    const page = await (await browser.newContext({ storageState: await operator.context().storageState() })).newPage();
+    await page.goto(path);
+    await expect(page.getByTestId('shell-header').getByText("Operator's portal", { exact: true })).toBeVisible();
+    return page;
+  };
+  await expect(rail(operator, 'Organizations')).toHaveAttribute('aria-current', 'page');
   out.push({ label: 'Organizations (O-01)', page: operator });
-  const audit = await (await browser.newContext({ storageState: await operator.context().storageState() })).newPage();
-  await audit.goto('/');
-  await expect(audit.getByText('Ontaix platform')).toBeVisible();
-  await audit.locator('#platformNav button[data-page="audit"]').click();
-  await expect(audit.locator('#platformNav button[data-page="audit"]')).toHaveClass(/\bon\b/);
+
+  const audit = await portal('/operator/organizations');
+  await rail(audit, 'Audit log').click();
+  await expect(audit).toHaveURL(/\/operator\/audit-log$/);
+  await expect(rail(audit, 'Audit log')).toHaveAttribute('aria-current', 'page');
+  await expect(audit.locator('section[data-page="O-01"]')).toHaveAttribute('data-state', /^(ready|empty)$/);
   out.push({ label: 'Platform audit log (O-01)', page: audit });
+
+  const users = await portal(`/operator/organizations/${org.id}/users`);
+  await expect(rail(users, 'Organizations')).toHaveAttribute('aria-current', 'page');
+  await expect(users.locator('section[data-page="O-01"]')).toHaveAttribute('data-state', 'ready');
+  out.push({ label: 'Users of an organization (O-01)', page: users });
+
+  const addUser = await portal(`/operator/organizations/${org.id}/users`);
+  await expect(addUser.locator('section[data-page="O-01"]')).toHaveAttribute('data-state', 'ready');
+  await addUser.locator('[data-act="addUser"]').click();
+  await expect(addUser).toHaveURL(new RegExp(`/operator/organizations/${org.id}/users/new$`));
+  await expect(addUser.locator('#auName')).toBeVisible();
+  await expect(rail(addUser, 'Organizations')).toHaveAttribute('aria-current', 'page');
+  out.push({ label: 'Add user (O-01)', page: addUser });
   for (const { page } of out) await page.mouse.move(0, 0);
   return out;
 }
@@ -428,9 +452,11 @@ const VERBS = new Set([
 
 /**
  * Whole labels the UI contract gives that are names spelt like a verb: the page Import
- * (`model.import.title`, B-08) and the start Empty of a new ontology (`workspaces.start.empty`, B-09).
+ * (`model.import.title`, B-08), the start Empty of a new ontology (`workspaces.start.empty`, B-09)
+ * and the page Add user of the operator's portal (`platform.users.addUser`, O-01, its title by
+ * section 12.5 of the UI contract).
  */
-const NAMES_SPELT_AS_VERBS = new Set(['Import', 'Empty']);
+const NAMES_SPELT_AS_VERBS = new Set(['Import', 'Empty', 'Add user']);
 
 // proves: US-001/C12
 // proves: NFR-UXA-01 [part]

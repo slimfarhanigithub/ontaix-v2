@@ -124,17 +124,27 @@ describe('Fit', () => {
     expect((first.y - ty) * ts).toBeLessThanOrEqual(-40);
   });
 
-  it('frames one ontology with no concept as it framed one cell: not at all, the camera stays', () => {
-    const s = createScene();
-    addCompany(s, 'First line', '');
-    expect(fitScene(s, 700, 560)).toBeNull();
-  });
-
-  // Regression: a cell fading out (a draft taken back) made one empty ontology look like two things to frame.
-  it('counts no fading cell beside one empty ontology', () => {
+  // proves: decision 102
+  it('frames one ontology with no concept and nothing else at its centre, at full size, where its name stands', () => {
     const s = createScene();
     const c = addCompany(s, 'First line', '');
-    addNode(s, { kind: 'concept', company: c, x: 40, y: 0, dying: { start: 0 } });
+    expect(fitScene(s, 700, 560)).toEqual({ ts: 1, tx: c.x, ty: c.y });
+  });
+
+  // Regression: cells of a refused draft lived for a frame, Fit framed them, and once they faded
+  // the camera stayed on the empty place where they stood, the name of the ontology out of view.
+  it('frames the empty ontology again once the cells of a refused draft are fading', () => {
+    const s = createScene();
+    const c = addCompany(s, 'First line', '');
+    addNode(s, { kind: 'concept', company: c, x: -48, y: -702, dying: { start: 0 } });
+    addNode(s, { kind: 'concept', company: c, x: -48, y: -702, dying: { start: 0 } });
+    expect(fitScene(s, 700, 560)).toEqual({ ts: 1, tx: c.x, ty: c.y });
+  });
+
+  it('leaves the camera where it is for one cell, as v1 did', () => {
+    const s = createScene();
+    const c = addCompany(s, 'First line', '');
+    addNode(s, { kind: 'concept', company: c, x: 40, y: 0 });
     expect(fitScene(s, 700, 560)).toBeNull();
   });
 

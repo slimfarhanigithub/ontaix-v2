@@ -165,8 +165,9 @@ export const EMPTY_LIFT = 60;
  * The camera Fit takes for the scene: it frames every cell drawn and the centre of every shown
  * ontology with no concept, where its name stands, so several empty ontologies are framed side by
  * side as their cells would be. Such a frame stands `EMPTY_LIFT` above the middle, so the names
- * stay clear of the No concepts block docked at the bottom. Null for fewer than two of them: one
- * cell or one empty ontology leaves the camera where it is.
+ * stay clear of the No concepts block docked at the bottom. One empty ontology and nothing else
+ * drawn is framed at its centre at full size, where its name stands, so the camera never stays on
+ * the empty place of cells that faded. Null for one cell alone: the camera stays where it is.
  */
 export function fitScene(s: SceneState, width: number, height: number): { ts: number; tx: number; ty: number } | null {
   const centres: [number, number][] = s.companies
@@ -174,6 +175,7 @@ export function fitScene(s: SceneState, width: number, height: number): { ts: nu
     .map((c) => [c.x, c.y]);
   // With an empty ontology only living cells count: a cell fading out is nothing to frame.
   const cells = centres.length ? s.nodes.filter((n) => !n.dying && shown(n)).length : s.nodes.length;
+  if (!cells && centres.length === 1) return { ts: 1, tx: centres[0][0], ty: centres[0][1] };
   if (cells + centres.length < 2) return null;
   const fit = fitTarget(s.nodes, width, height, centres);
   return fit && centres.length ? { ...fit, ty: fit.ty + EMPTY_LIFT / fit.ts } : fit;

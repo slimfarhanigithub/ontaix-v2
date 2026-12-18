@@ -47,6 +47,24 @@ describe('the focus of a field', () => {
   });
 });
 
+describe('the focus of a checkbox or a radio in a field', () => {
+  // Regression: the Groups checkboxes of Add user lost the global ring to the rule that draws text fields.
+  it('is never taken away by the rule that draws the text fields', () => {
+    const offending = rules('editor.css').filter(
+      (r) => /^\.field input/.test(r.selector) && /outline\s*:\s*(0|none)/.test(r.body) && !(r.selector.includes(':not([type="checkbox"])') && r.selector.includes(':not([type="radio"])')),
+    );
+    expect(offending.map((r) => r.selector)).toEqual([]);
+  });
+
+  // The same checkboxes sit in the dialog forms of Edit user and Add existing account (`.form`).
+  it('keeps the ring in the dialog forms too', () => {
+    const offending = rules('reference.css').filter(
+      (r) => /^\.form input/.test(r.selector) && /outline\s*:\s*(0|none)/.test(r.body) && !(r.selector.includes(':not([type="checkbox"])') && r.selector.includes(':not([type="radio"])')),
+    );
+    expect(offending.map((r) => r.selector)).toEqual([]);
+  });
+});
+
 describe('Delete relationship in the form of a relationship', () => {
   // Decision 101: secondary, in --danger, at the left of the foot, apart from Propose and Cancel.
   it('reads in the danger colour and pushes Propose and Cancel to the right', () => {
