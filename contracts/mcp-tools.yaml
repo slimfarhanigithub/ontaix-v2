@@ -222,7 +222,7 @@ tools:
           format: uuid
   - name: get_events
     title: Get events
-    description: 'The events the agent may receive, after a cursor; no long-lived connection (FR-GTW-07). Each event carries identifiers and statuses only: its actor by kind and identifier, never a name, and no property restricted for the agent''s contract.'
+    description: 'The events the agent may receive, after a cursor; no long-lived connection (FR-GTW-07). Each event carries identifiers and statuses only: its actor by kind and identifier, never a name, and no property restricted for the agent''s contract. The events are read from the outbox, which keeps a published event 7 days (L-082), so a cursor reaches back 7 days at most; an older cursor is refused with `cursor_expired`, and the agent starts again without a cursor, from the events of now.'
     x-wave: W4
     x-requirements: [FR-GTW-07]
     x-kind: read
