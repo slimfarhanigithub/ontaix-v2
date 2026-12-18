@@ -1,0 +1,5 @@
+-- The files of the contracts data source as external tables of the Hive catalog (no data written).
+CREATE SCHEMA IF NOT EXISTS contracts.files;
+CREATE TABLE IF NOT EXISTS contracts.files.supplier_contracts (contract_id varchar, vendor_id bigint, valid_from date, valid_to date, signed_on date, penalty_rate_pct_per_week decimal(5,2), penalty_cap_pct decimal(5,2), negotiated_discount_pct decimal(5,2), currency_code varchar) WITH (format = 'PARQUET', external_location = 'local:///refdata/contracts');
+CREATE TABLE IF NOT EXISTS contracts.files.price_lists_raw (vendor_id varchar, mat_no varchar, valid_month varchar, unit_price_eur varchar) WITH (format = 'CSV', skip_header_line_count = 1, external_location = 'local:///refdata/contracts/price_lists');
+CREATE OR REPLACE VIEW contracts.files.price_lists SECURITY INVOKER AS SELECT CAST(vendor_id AS bigint) AS vendor_id, mat_no, CAST(valid_month AS date) AS valid_month, CAST(unit_price_eur AS decimal(11,2)) AS unit_price_eur FROM contracts.files.price_lists_raw;

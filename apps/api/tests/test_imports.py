@@ -7,7 +7,7 @@ from __future__ import annotations
 import io
 import uuid
 import zipfile
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import httpx
 import pytest
@@ -18,7 +18,7 @@ from app.models.storage.document_import import DocumentImport
 from app.models.storage.document_import_sentence import DocumentImportSentence
 from app.services import import_service, rate_limit_service
 from app.services.rate_limit_service import Budget
-from tests.conftest import Persona, TenantFixture
+from tests.conftest import Persona, TenantFixture, WallClock
 from tests.test_teach import set_settings
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
@@ -310,10 +310,17 @@ async def test_resource_endpoints_refuse_an_import_ref(
 
 
 async def test_the_import_budget_is_charged_before_the_upload_is_read(
-    client: httpx.AsyncClient, tenant: TenantFixture, monkeypatch: pytest.MonkeyPatch
+    client: httpx.AsyncClient,
+    tenant: TenantFixture,
+    monkeypatch: pytest.MonkeyPatch,
+    wall_clock: WallClock,
+    budget_hour: datetime,
 ) -> None:
+    # Issue #183: the two uploads must fall in one budget hour even when the wall clock crosses
+    # the hour between them, as it did once in a full run started just before midnight.
     monkeypatch.setitem(rate_limit_service.UNITS_PER_WINDOW, Budget.IMPORT, 1)
     empty = await upload(client, tenant.builder, "empty.txt", b"no")
+    wall_clock.at += timedelta(seconds=2)
     refused = await upload(client, tenant.builder, "a.txt", TXT)
 
     assert empty.status_code == 200 and empty.json()["sentences"] == []

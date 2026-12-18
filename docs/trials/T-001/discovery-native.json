@@ -1,0 +1,4396 @@
+{
+  "run": "discovery-native",
+  "at": "2026-12-17T23:30:00+00:00",
+  "commit": "3b76aef3c1c9151a5589e7c388489eee604fd451",
+  "engine": "native",
+  "seconds": 974.5,
+  "scope_tables": 147,
+  "scores": {
+    "concepts": {
+      "found": 21,
+      "planted": 21,
+      "share": 1.0
+    },
+    "properties": {
+      "found": 77,
+      "planted": 77,
+      "share": 1.0
+    },
+    "relationships": {
+      "found": 17,
+      "planted": 17,
+      "share": 1.0
+    },
+    "precision": {
+      "concepts": {
+        "proposed": 21,
+        "correct": 21,
+        "share": 1.0
+      },
+      "properties": {
+        "proposed": 77,
+        "correct": 77,
+        "share": 1.0
+      }
+    },
+    "rows": {
+      "concepts": [
+        {
+          "concept": "Supplier",
+          "expected": "erp.masterdata.vendor",
+          "proposed": "erp.masterdata.vendor",
+          "found": true
+        },
+        {
+          "concept": "Supplier contact",
+          "expected": "erp.masterdata.vendor_contact",
+          "proposed": "erp.masterdata.vendor_contact",
+          "found": true
+        },
+        {
+          "concept": "Purchase order",
+          "expected": "erp.purchasing.po_header",
+          "proposed": "erp.purchasing.po_header",
+          "found": true
+        },
+        {
+          "concept": "Purchase order line",
+          "expected": "erp.purchasing.po_item",
+          "proposed": "erp.purchasing.po_item",
+          "found": true
+        },
+        {
+          "concept": "Order confirmation",
+          "expected": "erp.purchasing.po_confirmation",
+          "proposed": "erp.purchasing.po_confirmation",
+          "found": true
+        },
+        {
+          "concept": "Buyer",
+          "expected": "erp.masterdata.purchasing_group",
+          "proposed": "erp.masterdata.purchasing_group",
+          "found": true
+        },
+        {
+          "concept": "Material",
+          "expected": "erp.masterdata.material",
+          "proposed": "erp.masterdata.material",
+          "found": true
+        },
+        {
+          "concept": "Plant",
+          "expected": "erp.masterdata.plant",
+          "proposed": "erp.masterdata.plant",
+          "found": true
+        },
+        {
+          "concept": "Inbound delivery",
+          "expected": "erp.logistics.inbound_delivery",
+          "proposed": "erp.logistics.inbound_delivery",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt",
+          "expected": "wms.wms.wareneingang",
+          "proposed": "wms.wms.wareneingang",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt line",
+          "expected": "wms.wms.wareneingang_position",
+          "proposed": "wms.wms.wareneingang_position",
+          "found": true
+        },
+        {
+          "concept": "Warehouse",
+          "expected": "wms.wms.lager",
+          "proposed": "wms.wms.lager",
+          "found": true
+        },
+        {
+          "concept": "Stock level",
+          "expected": "wms.wms.lagerbestand",
+          "proposed": "wms.wms.lagerbestand",
+          "found": true
+        },
+        {
+          "concept": "Outbound delivery",
+          "expected": "wms.wms.warenausgang",
+          "proposed": "wms.wms.warenausgang",
+          "found": true
+        },
+        {
+          "concept": "Supplier contract",
+          "expected": "contracts.files.supplier_contracts",
+          "proposed": "contracts.files.supplier_contracts",
+          "found": true
+        },
+        {
+          "concept": "Price list entry",
+          "expected": "contracts.files.price_lists",
+          "proposed": "contracts.files.price_lists",
+          "found": true
+        },
+        {
+          "concept": "Invoice",
+          "expected": "fin.dbo.invoice",
+          "proposed": "fin.dbo.invoice",
+          "found": true
+        },
+        {
+          "concept": "Invoice line",
+          "expected": "fin.dbo.invoice_line",
+          "proposed": "fin.dbo.invoice_line",
+          "found": true
+        },
+        {
+          "concept": "Credit note",
+          "expected": "fin.dbo.credit_note",
+          "proposed": "fin.dbo.credit_note",
+          "found": true
+        },
+        {
+          "concept": "Cost centre",
+          "expected": "fin.dbo.cost_centre",
+          "proposed": "fin.dbo.cost_centre",
+          "found": true
+        },
+        {
+          "concept": "Budget",
+          "expected": "fin.dbo.budget",
+          "proposed": "fin.dbo.budget",
+          "found": true
+        }
+      ],
+      "properties": [
+        {
+          "concept": "Supplier",
+          "property": "Number",
+          "expected": "erp.masterdata.vendor.vendor_id",
+          "proposed": "erp.masterdata.vendor.vendor_id",
+          "found": true
+        },
+        {
+          "concept": "Supplier",
+          "property": "Name",
+          "expected": "erp.masterdata.vendor.vnd_nm",
+          "proposed": "erp.masterdata.vendor.vnd_nm",
+          "found": true
+        },
+        {
+          "concept": "Supplier",
+          "property": "Country",
+          "expected": "erp.masterdata.vendor.ctry_cd",
+          "proposed": "erp.masterdata.vendor.ctry_cd",
+          "found": true
+        },
+        {
+          "concept": "Supplier",
+          "property": "VAT number",
+          "expected": "erp.masterdata.vendor.vat_no",
+          "proposed": "erp.masterdata.vendor.vat_no",
+          "found": true
+        },
+        {
+          "concept": "Supplier",
+          "property": "Payment terms",
+          "expected": "erp.masterdata.vendor.pay_terms_cd",
+          "proposed": "erp.masterdata.vendor.pay_terms_cd",
+          "found": true
+        },
+        {
+          "concept": "Supplier",
+          "property": "Active",
+          "expected": "erp.masterdata.vendor.act_flg",
+          "proposed": "erp.masterdata.vendor.act_flg",
+          "found": true
+        },
+        {
+          "concept": "Supplier",
+          "property": "Blocked",
+          "expected": "erp.masterdata.vendor.blk_flg",
+          "proposed": "erp.masterdata.vendor.blk_flg",
+          "found": true
+        },
+        {
+          "concept": "Supplier",
+          "property": "Certificate expiry",
+          "expected": "erp.masterdata.vendor.cert_exp_dt",
+          "proposed": "erp.masterdata.vendor.cert_exp_dt",
+          "found": true
+        },
+        {
+          "concept": "Supplier contact",
+          "property": "Name",
+          "expected": "erp.masterdata.vendor_contact.cntct_nm",
+          "proposed": "erp.masterdata.vendor_contact.cntct_nm",
+          "found": true
+        },
+        {
+          "concept": "Supplier contact",
+          "property": "Role",
+          "expected": "erp.masterdata.vendor_contact.role_cd",
+          "proposed": "erp.masterdata.vendor_contact.role_cd",
+          "found": true
+        },
+        {
+          "concept": "Supplier contact",
+          "property": "Email address",
+          "expected": "erp.masterdata.vendor_contact.email_addr",
+          "proposed": "erp.masterdata.vendor_contact.email_addr",
+          "found": true
+        },
+        {
+          "concept": "Supplier contact",
+          "property": "Phone number",
+          "expected": "erp.masterdata.vendor_contact.phone_no",
+          "proposed": "erp.masterdata.vendor_contact.phone_no",
+          "found": true
+        },
+        {
+          "concept": "Purchase order",
+          "property": "Number",
+          "expected": "erp.purchasing.po_header.po_id",
+          "proposed": "erp.purchasing.po_header.po_id",
+          "found": true
+        },
+        {
+          "concept": "Purchase order",
+          "property": "Order status",
+          "expected": "erp.purchasing.po_header.status",
+          "proposed": "erp.purchasing.po_header.status",
+          "found": true
+        },
+        {
+          "concept": "Purchase order",
+          "property": "Promised date",
+          "expected": "erp.purchasing.po_header.promised_date",
+          "proposed": "erp.purchasing.po_header.promised_date",
+          "found": true
+        },
+        {
+          "concept": "Purchase order",
+          "property": "Created on",
+          "expected": "erp.purchasing.po_header.crt_ts",
+          "proposed": "erp.purchasing.po_header.crt_ts",
+          "found": true
+        },
+        {
+          "concept": "Purchase order",
+          "property": "Net value",
+          "expected": "erp.purchasing.po_header.net_val",
+          "proposed": "erp.purchasing.po_header.net_val",
+          "found": true
+        },
+        {
+          "concept": "Purchase order",
+          "property": "Currency",
+          "expected": "erp.purchasing.po_header.doc_curr",
+          "proposed": "erp.purchasing.po_header.doc_curr",
+          "found": true
+        },
+        {
+          "concept": "Purchase order line",
+          "property": "Quantity",
+          "expected": "erp.purchasing.po_item.qty",
+          "proposed": "erp.purchasing.po_item.qty",
+          "found": true
+        },
+        {
+          "concept": "Purchase order line",
+          "property": "Net price",
+          "expected": "erp.purchasing.po_item.net_price",
+          "proposed": "erp.purchasing.po_item.net_price",
+          "found": true
+        },
+        {
+          "concept": "Purchase order line",
+          "property": "Net value",
+          "expected": "erp.purchasing.po_item.net_val",
+          "proposed": "erp.purchasing.po_item.net_val",
+          "found": true
+        },
+        {
+          "concept": "Order confirmation",
+          "property": "Confirmed on",
+          "expected": "erp.purchasing.po_confirmation.conf_ts",
+          "proposed": "erp.purchasing.po_confirmation.conf_ts",
+          "found": true
+        },
+        {
+          "concept": "Order confirmation",
+          "property": "Confirmed delivery date",
+          "expected": "erp.purchasing.po_confirmation.conf_dlv_dt",
+          "proposed": "erp.purchasing.po_confirmation.conf_dlv_dt",
+          "found": true
+        },
+        {
+          "concept": "Order confirmation",
+          "property": "Channel",
+          "expected": "erp.purchasing.po_confirmation.chnl_cd",
+          "proposed": "erp.purchasing.po_confirmation.chnl_cd",
+          "found": true
+        },
+        {
+          "concept": "Buyer",
+          "property": "Code",
+          "expected": "erp.masterdata.purchasing_group.pgrp_cd",
+          "proposed": "erp.masterdata.purchasing_group.pgrp_cd",
+          "found": true
+        },
+        {
+          "concept": "Buyer",
+          "property": "Name",
+          "expected": "erp.masterdata.purchasing_group.pgrp_nm",
+          "proposed": "erp.masterdata.purchasing_group.pgrp_nm",
+          "found": true
+        },
+        {
+          "concept": "Material",
+          "property": "Number",
+          "expected": "erp.masterdata.material.mat_no",
+          "proposed": "erp.masterdata.material.mat_no",
+          "found": true
+        },
+        {
+          "concept": "Material",
+          "property": "Description",
+          "expected": "erp.masterdata.material.mat_desc",
+          "proposed": "erp.masterdata.material.mat_desc",
+          "found": true
+        },
+        {
+          "concept": "Material",
+          "property": "Material group",
+          "expected": "erp.masterdata.material.mat_grp",
+          "proposed": "erp.masterdata.material.mat_grp",
+          "found": true
+        },
+        {
+          "concept": "Material",
+          "property": "Standard price",
+          "expected": "erp.masterdata.material.std_price",
+          "proposed": "erp.masterdata.material.std_price",
+          "found": true
+        },
+        {
+          "concept": "Plant",
+          "property": "Code",
+          "expected": "erp.masterdata.plant.plant_id",
+          "proposed": "erp.masterdata.plant.plant_id",
+          "found": true
+        },
+        {
+          "concept": "Plant",
+          "property": "Name",
+          "expected": "erp.masterdata.plant.plnt_nm",
+          "proposed": "erp.masterdata.plant.plnt_nm",
+          "found": true
+        },
+        {
+          "concept": "Plant",
+          "property": "Country",
+          "expected": "erp.masterdata.plant.ctry_cd",
+          "proposed": "erp.masterdata.plant.ctry_cd",
+          "found": true
+        },
+        {
+          "concept": "Inbound delivery",
+          "property": "Number",
+          "expected": "erp.logistics.inbound_delivery.delivery_id",
+          "proposed": "erp.logistics.inbound_delivery.delivery_id",
+          "found": true
+        },
+        {
+          "concept": "Inbound delivery",
+          "property": "Delivery status",
+          "expected": "erp.logistics.inbound_delivery.status",
+          "proposed": "erp.logistics.inbound_delivery.status",
+          "found": true
+        },
+        {
+          "concept": "Inbound delivery",
+          "property": "Received date",
+          "expected": "erp.logistics.inbound_delivery.received_date",
+          "proposed": "erp.logistics.inbound_delivery.received_date",
+          "found": true
+        },
+        {
+          "concept": "Inbound delivery",
+          "property": "Quantity",
+          "expected": "erp.logistics.inbound_delivery.quantity",
+          "proposed": "erp.logistics.inbound_delivery.quantity",
+          "found": true
+        },
+        {
+          "concept": "Inbound delivery",
+          "property": "Announced on",
+          "expected": "erp.logistics.inbound_delivery.anncd_ts",
+          "proposed": "erp.logistics.inbound_delivery.anncd_ts",
+          "found": true
+        },
+        {
+          "concept": "Inbound delivery",
+          "property": "Shipped on",
+          "expected": "erp.logistics.inbound_delivery.shipped_ts",
+          "proposed": "erp.logistics.inbound_delivery.shipped_ts",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt",
+          "property": "Receipt number",
+          "expected": "wms.wms.wareneingang.we_nr",
+          "proposed": "wms.wms.wareneingang.we_nr",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt",
+          "property": "Delivery note",
+          "expected": "wms.wms.wareneingang.lieferschein_nr",
+          "proposed": "wms.wms.wareneingang.lieferschein_nr",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt",
+          "property": "Received on",
+          "expected": "wms.wms.wareneingang.eingangsdatum",
+          "proposed": "wms.wms.wareneingang.eingangsdatum",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt line",
+          "property": "Ordered quantity",
+          "expected": "wms.wms.wareneingang_position.menge_bestellt",
+          "proposed": "wms.wms.wareneingang_position.menge_bestellt",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt line",
+          "property": "Delivered quantity",
+          "expected": "wms.wms.wareneingang_position.menge_geliefert",
+          "proposed": "wms.wms.wareneingang_position.menge_geliefert",
+          "found": true
+        },
+        {
+          "concept": "Goods receipt line",
+          "property": "Rejected quantity",
+          "expected": "wms.wms.wareneingang_position.menge_abgelehnt",
+          "proposed": "wms.wms.wareneingang_position.menge_abgelehnt",
+          "found": true
+        },
+        {
+          "concept": "Warehouse",
+          "property": "Name",
+          "expected": "wms.wms.lager.lager_bez",
+          "proposed": "wms.wms.lager.lager_bez",
+          "found": true
+        },
+        {
+          "concept": "Warehouse",
+          "property": "Plant",
+          "expected": "wms.wms.lager.werk",
+          "proposed": "wms.wms.lager.werk",
+          "found": true
+        },
+        {
+          "concept": "Stock level",
+          "property": "Quantity",
+          "expected": "wms.wms.lagerbestand.menge",
+          "proposed": "wms.wms.lagerbestand.menge",
+          "found": true
+        },
+        {
+          "concept": "Stock level",
+          "property": "Minimum stock",
+          "expected": "wms.wms.lagerbestand.mindestbestand",
+          "proposed": "wms.wms.lagerbestand.mindestbestand",
+          "found": true
+        },
+        {
+          "concept": "Stock level",
+          "property": "As of",
+          "expected": "wms.wms.lagerbestand.stand_datum",
+          "proposed": "wms.wms.lagerbestand.stand_datum",
+          "found": true
+        },
+        {
+          "concept": "Outbound delivery",
+          "property": "Number",
+          "expected": "wms.wms.warenausgang.wa_nr",
+          "proposed": "wms.wms.warenausgang.wa_nr",
+          "found": true
+        },
+        {
+          "concept": "Outbound delivery",
+          "property": "Quantity",
+          "expected": "wms.wms.warenausgang.menge",
+          "proposed": "wms.wms.warenausgang.menge",
+          "found": true
+        },
+        {
+          "concept": "Outbound delivery",
+          "property": "Shipped on",
+          "expected": "wms.wms.warenausgang.ausgangsdatum",
+          "proposed": "wms.wms.warenausgang.ausgangsdatum",
+          "found": true
+        },
+        {
+          "concept": "Supplier contract",
+          "property": "Valid from",
+          "expected": "contracts.files.supplier_contracts.valid_from",
+          "proposed": "contracts.files.supplier_contracts.valid_from",
+          "found": true
+        },
+        {
+          "concept": "Supplier contract",
+          "property": "Valid to",
+          "expected": "contracts.files.supplier_contracts.valid_to",
+          "proposed": "contracts.files.supplier_contracts.valid_to",
+          "found": true
+        },
+        {
+          "concept": "Supplier contract",
+          "property": "Penalty rate per week",
+          "expected": "contracts.files.supplier_contracts.penalty_rate_pct_per_week",
+          "proposed": "contracts.files.supplier_contracts.penalty_rate_pct_per_week",
+          "found": true
+        },
+        {
+          "concept": "Supplier contract",
+          "property": "Penalty cap",
+          "expected": "contracts.files.supplier_contracts.penalty_cap_pct",
+          "proposed": "contracts.files.supplier_contracts.penalty_cap_pct",
+          "found": true
+        },
+        {
+          "concept": "Supplier contract",
+          "property": "Negotiated discount",
+          "expected": "contracts.files.supplier_contracts.negotiated_discount_pct",
+          "proposed": "contracts.files.supplier_contracts.negotiated_discount_pct",
+          "found": true
+        },
+        {
+          "concept": "Price list entry",
+          "property": "Unit price",
+          "expected": "contracts.files.price_lists.unit_price_eur",
+          "proposed": "contracts.files.price_lists.unit_price_eur",
+          "found": true
+        },
+        {
+          "concept": "Price list entry",
+          "property": "Month",
+          "expected": "contracts.files.price_lists.valid_month",
+          "proposed": "contracts.files.price_lists.valid_month",
+          "found": true
+        },
+        {
+          "concept": "Invoice",
+          "property": "Invoice number",
+          "expected": "fin.dbo.invoice.invoice_number",
+          "proposed": "fin.dbo.invoice.invoice_number",
+          "found": true
+        },
+        {
+          "concept": "Invoice",
+          "property": "Invoice date",
+          "expected": "fin.dbo.invoice.invoice_date",
+          "proposed": "fin.dbo.invoice.invoice_date",
+          "found": true
+        },
+        {
+          "concept": "Invoice",
+          "property": "Due date",
+          "expected": "fin.dbo.invoice.due_date",
+          "proposed": "fin.dbo.invoice.due_date",
+          "found": true
+        },
+        {
+          "concept": "Invoice",
+          "property": "Net amount",
+          "expected": "fin.dbo.invoice.amount_net",
+          "proposed": "fin.dbo.invoice.amount_net",
+          "found": true
+        },
+        {
+          "concept": "Invoice",
+          "property": "Tax amount",
+          "expected": "fin.dbo.invoice.tax_amount",
+          "proposed": "fin.dbo.invoice.tax_amount",
+          "found": true
+        },
+        {
+          "concept": "Invoice",
+          "property": "Status",
+          "expected": "fin.dbo.invoice.invoice_status",
+          "proposed": "fin.dbo.invoice.invoice_status",
+          "found": true
+        },
+        {
+          "concept": "Invoice line",
+          "property": "Quantity",
+          "expected": "fin.dbo.invoice_line.quantity",
+          "proposed": "fin.dbo.invoice_line.quantity",
+          "found": true
+        },
+        {
+          "concept": "Invoice line",
+          "property": "Unit price",
+          "expected": "fin.dbo.invoice_line.unit_price",
+          "proposed": "fin.dbo.invoice_line.unit_price",
+          "found": true
+        },
+        {
+          "concept": "Invoice line",
+          "property": "Amount",
+          "expected": "fin.dbo.invoice_line.line_amount",
+          "proposed": "fin.dbo.invoice_line.line_amount",
+          "found": true
+        },
+        {
+          "concept": "Credit note",
+          "property": "Date",
+          "expected": "fin.dbo.credit_note.credit_note_date",
+          "proposed": "fin.dbo.credit_note.credit_note_date",
+          "found": true
+        },
+        {
+          "concept": "Credit note",
+          "property": "Net amount",
+          "expected": "fin.dbo.credit_note.amount_net",
+          "proposed": "fin.dbo.credit_note.amount_net",
+          "found": true
+        },
+        {
+          "concept": "Credit note",
+          "property": "Reason",
+          "expected": "fin.dbo.credit_note.reason_code",
+          "proposed": "fin.dbo.credit_note.reason_code",
+          "found": true
+        },
+        {
+          "concept": "Cost centre",
+          "property": "Code",
+          "expected": "fin.dbo.cost_centre.cost_centre_code",
+          "proposed": "fin.dbo.cost_centre.cost_centre_code",
+          "found": true
+        },
+        {
+          "concept": "Cost centre",
+          "property": "Name",
+          "expected": "fin.dbo.cost_centre.cost_centre_name",
+          "proposed": "fin.dbo.cost_centre.cost_centre_name",
+          "found": true
+        },
+        {
+          "concept": "Cost centre",
+          "property": "Plant",
+          "expected": "fin.dbo.cost_centre.plant_code",
+          "proposed": "fin.dbo.cost_centre.plant_code",
+          "found": true
+        },
+        {
+          "concept": "Budget",
+          "property": "Month",
+          "expected": "fin.dbo.budget.budget_month",
+          "proposed": "fin.dbo.budget.budget_month",
+          "found": true
+        },
+        {
+          "concept": "Budget",
+          "property": "Amount",
+          "expected": "fin.dbo.budget.amount_eur",
+          "proposed": "fin.dbo.budget.amount_eur",
+          "found": true
+        }
+      ],
+      "relationships": [
+        {
+          "relationship": "Supplier supplies Purchase order",
+          "expected": "erp.purchasing.po_header.vendor_id = erp.masterdata.vendor.vendor_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Buyer places Purchase order",
+          "expected": "erp.purchasing.po_header.pgrp_cd = erp.masterdata.purchasing_group.pgrp_cd",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Purchase order has Purchase order line",
+          "expected": "erp.purchasing.po_item.po_id = erp.purchasing.po_header.po_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Purchase order line orders Material",
+          "expected": "erp.purchasing.po_item.mat_id = erp.masterdata.material.mat_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Order confirmation confirms Purchase order",
+          "expected": "erp.purchasing.po_confirmation.po_id = erp.purchasing.po_header.po_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Purchase order is delivered by Inbound delivery",
+          "expected": "erp.logistics.inbound_delivery.po_id = erp.purchasing.po_header.po_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Inbound delivery arrives at Plant",
+          "expected": "erp.logistics.inbound_delivery.plant_id = erp.masterdata.plant.plant_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Supplier has Supplier contact",
+          "expected": "erp.masterdata.vendor_contact.vendor_id = erp.masterdata.vendor.vendor_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Goods receipt receives Purchase order",
+          "expected": "wms.wms.wareneingang.bestellnummer = erp.purchasing.po_header.po_id",
+          "cross_source": true,
+          "found": true
+        },
+        {
+          "relationship": "Goods receipt has Goods receipt line",
+          "expected": "wms.wms.wareneingang_position.we_id = wms.wms.wareneingang.we_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Stock level is held in Warehouse",
+          "expected": "wms.wms.lagerbestand.lager_id = wms.wms.lager.lager_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Supplier contract binds Supplier",
+          "expected": "contracts.files.supplier_contracts.vendor_id = erp.masterdata.vendor.vendor_id",
+          "cross_source": true,
+          "found": true
+        },
+        {
+          "relationship": "Invoice bills Purchase order",
+          "expected": "fin.dbo.invoice.purchase_order_number = erp.purchasing.po_header.po_id",
+          "cross_source": true,
+          "found": true
+        },
+        {
+          "relationship": "Invoice has Invoice line",
+          "expected": "fin.dbo.invoice_line.invoice_id = fin.dbo.invoice.invoice_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Credit note corrects Invoice",
+          "expected": "fin.dbo.credit_note.invoice_id = fin.dbo.invoice.invoice_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Invoice is charged to Cost centre",
+          "expected": "fin.dbo.invoice.cost_centre_id = fin.dbo.cost_centre.cost_centre_id",
+          "cross_source": false,
+          "found": true
+        },
+        {
+          "relationship": "Budget is set for Cost centre",
+          "expected": "fin.dbo.budget.cost_centre_id = fin.dbo.cost_centre.cost_centre_id",
+          "cross_source": false,
+          "found": true
+        }
+      ]
+    }
+  },
+  "defects": [
+    {
+      "defect": "missing_promised_dates",
+      "planted_count": 1446,
+      "reported": [
+        1446
+      ],
+      "reported_with_exact_count": true,
+      "detail": [
+        "46764 of 48210 rows filled"
+      ]
+    },
+    {
+      "defect": "duplicate_suppliers",
+      "planted_count": 22,
+      "reported": [
+        22
+      ],
+      "reported_with_exact_count": true,
+      "detail": [
+        "1262 distinct values on 1284 rows"
+      ]
+    },
+    {
+      "defect": "orphan_invoice_lines",
+      "planted_count": 317,
+      "reported": [
+        317
+      ],
+      "reported_with_exact_count": true,
+      "detail": [
+        "317 of 121400 rows refer to no row of fin.dbo.invoice (110 distinct missing values)"
+      ]
+    },
+    {
+      "defect": "stale_table",
+      "planted_count": 1253,
+      "reported": [
+        1253
+      ],
+      "reported_with_exact_count": true,
+      "detail": [
+        "latest chg_ts is 2023-06-20 14:13:30, 1253 days before the latest date of the scope"
+      ]
+    },
+    {
+      "defect": "non_unique_key",
+      "planted_count": 17,
+      "reported": [
+        17
+      ],
+      "reported_with_exact_count": true,
+      "detail": [
+        "60463 distinct values on 60480 rows"
+      ]
+    },
+    {
+      "defect": "mismatched_join_types",
+      "planted_count": 60480,
+      "reported": [],
+      "reported_with_exact_count": false,
+      "detail": []
+    }
+  ],
+  "joins_proposed": 17,
+  "new_concepts_proposed": 97,
+  "result": {
+    "engine": "native",
+    "concepts": [
+      {
+        "concept": "Supplier",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "key": [
+          "vendor_id"
+        ],
+        "evidence": "Vendor records include name, country, VAT number, payment terms and status flags."
+      },
+      {
+        "concept": "Supplier contact",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "key": [
+          "cntct_id"
+        ],
+        "evidence": "Contacts are linked to vendors and have role, email and phone fields."
+      },
+      {
+        "concept": "Purchase order",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "key": [
+          "po_id"
+        ],
+        "evidence": "Order headers hold status, promised date, creation time, value and currency."
+      },
+      {
+        "concept": "Purchase order line",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_item"
+        },
+        "key": [
+          "po_id",
+          "item_no"
+        ],
+        "evidence": "Order items hold quantity, net price and net value."
+      },
+      {
+        "concept": "Order confirmation",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_confirmation"
+        },
+        "key": [
+          "conf_id"
+        ],
+        "evidence": "Holds confirmation time, confirmed delivery date and channel."
+      },
+      {
+        "concept": "Buyer",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "purchasing_group"
+        },
+        "key": [
+          "pgrp_cd"
+        ],
+        "evidence": "Purchasing groups have a buyer code and name."
+      },
+      {
+        "concept": "Material",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "key": [
+          "mat_id"
+        ],
+        "evidence": "Material records include number, description, group and standard price."
+      },
+      {
+        "concept": "Plant",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plant"
+        },
+        "key": [
+          "plant_id"
+        ],
+        "evidence": "Plant records include name and country."
+      },
+      {
+        "concept": "Inbound delivery",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "key": [
+          "delivery_id"
+        ],
+        "evidence": "Holds delivery status, announcement, shipment and receipt dates, and quantity."
+      },
+      {
+        "concept": "Goods receipt",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "key": [
+          "we_id"
+        ],
+        "evidence": "Receipt headers include a receipt number and delivery-note number."
+      },
+      {
+        "concept": "Goods receipt line",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang_position"
+        },
+        "key": [
+          "we_pos_id"
+        ],
+        "evidence": "Receipt positions hold ordered, delivered and rejected quantities."
+      },
+      {
+        "concept": "Warehouse",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lager"
+        },
+        "key": [
+          "lager_id"
+        ],
+        "evidence": "Warehouse records have a name and plant."
+      },
+      {
+        "concept": "Stock level",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lagerbestand"
+        },
+        "key": [
+          "lager_id",
+          "artikel_nr",
+          "stand_datum"
+        ],
+        "evidence": "Stock records hold quantity, minimum stock and an as-of date."
+      },
+      {
+        "concept": "Outbound delivery",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "warenausgang"
+        },
+        "key": [
+          "wa_id"
+        ],
+        "evidence": "Outbound records include a number, quantity and dispatch date."
+      },
+      {
+        "concept": "Supplier contract",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "supplier_contracts"
+        },
+        "key": [
+          "contract_id"
+        ],
+        "evidence": "Contracts include validity dates, penalty terms and negotiated discount."
+      },
+      {
+        "concept": "Price list entry",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "price_lists"
+        },
+        "key": [
+          "vendor_id",
+          "mat_no",
+          "valid_month"
+        ],
+        "evidence": "A supplier-material-month entry has a unit price."
+      },
+      {
+        "concept": "Invoice",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "key": [
+          "invoice_id"
+        ],
+        "evidence": "Invoice headers include number, dates, amounts and status."
+      },
+      {
+        "concept": "Invoice line",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice_line"
+        },
+        "key": [
+          "invoice_line_id"
+        ],
+        "evidence": "Invoice lines include quantity, unit price and line amount."
+      },
+      {
+        "concept": "Credit note",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "credit_note"
+        },
+        "key": [
+          "credit_note_id"
+        ],
+        "evidence": "Credit notes include date, net amount and reason."
+      },
+      {
+        "concept": "Cost centre",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "cost_centre"
+        },
+        "key": [
+          "cost_centre_id"
+        ],
+        "evidence": "Cost centres have code, name and plant code."
+      },
+      {
+        "concept": "Budget",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "budget"
+        },
+        "key": [
+          "budget_id"
+        ],
+        "evidence": "Budget records hold a month and amount for a cost centre."
+      }
+    ],
+    "properties": [
+      {
+        "concept": "Supplier",
+        "property": "Number",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "vendor_id",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier",
+        "property": "Name",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "vnd_nm",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier",
+        "property": "Country",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "ctry_cd",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier",
+        "property": "VAT number",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "vat_no",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier",
+        "property": "Payment terms",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "pay_terms_cd",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier",
+        "property": "Active",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "act_flg",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier",
+        "property": "Blocked",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "blk_flg",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier",
+        "property": "Certificate expiry",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "cert_exp_dt",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier contact",
+        "property": "Name",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "column": "cntct_nm",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier contact",
+        "property": "Role",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "column": "role_cd",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier contact",
+        "property": "Email address",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "column": "email_addr",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier contact",
+        "property": "Phone number",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "column": "phone_no",
+        "evidence": ""
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Number",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "column": "po_id",
+        "evidence": ""
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Order status",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "column": "status",
+        "evidence": ""
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Promised date",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "column": "promised_date",
+        "evidence": ""
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Created on",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "column": "crt_ts",
+        "evidence": ""
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Net value",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "column": "net_val",
+        "evidence": ""
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Currency",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "column": "doc_curr",
+        "evidence": ""
+      },
+      {
+        "concept": "Purchase order line",
+        "property": "Quantity",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_item"
+        },
+        "column": "qty",
+        "evidence": ""
+      },
+      {
+        "concept": "Purchase order line",
+        "property": "Net price",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_item"
+        },
+        "column": "net_price",
+        "evidence": ""
+      },
+      {
+        "concept": "Purchase order line",
+        "property": "Net value",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_item"
+        },
+        "column": "net_val",
+        "evidence": ""
+      },
+      {
+        "concept": "Order confirmation",
+        "property": "Confirmed on",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_confirmation"
+        },
+        "column": "conf_ts",
+        "evidence": ""
+      },
+      {
+        "concept": "Order confirmation",
+        "property": "Confirmed delivery date",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_confirmation"
+        },
+        "column": "conf_dlv_dt",
+        "evidence": ""
+      },
+      {
+        "concept": "Order confirmation",
+        "property": "Channel",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_confirmation"
+        },
+        "column": "chnl_cd",
+        "evidence": ""
+      },
+      {
+        "concept": "Buyer",
+        "property": "Code",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "purchasing_group"
+        },
+        "column": "pgrp_cd",
+        "evidence": ""
+      },
+      {
+        "concept": "Buyer",
+        "property": "Name",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "purchasing_group"
+        },
+        "column": "pgrp_nm",
+        "evidence": ""
+      },
+      {
+        "concept": "Material",
+        "property": "Number",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "column": "mat_no",
+        "evidence": ""
+      },
+      {
+        "concept": "Material",
+        "property": "Description",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "column": "mat_desc",
+        "evidence": ""
+      },
+      {
+        "concept": "Material",
+        "property": "Material group",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "column": "mat_grp",
+        "evidence": ""
+      },
+      {
+        "concept": "Material",
+        "property": "Standard price",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "column": "std_price",
+        "evidence": ""
+      },
+      {
+        "concept": "Plant",
+        "property": "Code",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plant"
+        },
+        "column": "plant_id",
+        "evidence": ""
+      },
+      {
+        "concept": "Plant",
+        "property": "Name",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plant"
+        },
+        "column": "plnt_nm",
+        "evidence": ""
+      },
+      {
+        "concept": "Plant",
+        "property": "Country",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plant"
+        },
+        "column": "ctry_cd",
+        "evidence": ""
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Number",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "delivery_id",
+        "evidence": ""
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Delivery status",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "status",
+        "evidence": ""
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Received date",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "received_date",
+        "evidence": ""
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Quantity",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "quantity",
+        "evidence": ""
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Announced on",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "anncd_ts",
+        "evidence": ""
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Shipped on",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "shipped_ts",
+        "evidence": ""
+      },
+      {
+        "concept": "Goods receipt",
+        "property": "Receipt number",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "column": "we_nr",
+        "evidence": ""
+      },
+      {
+        "concept": "Goods receipt",
+        "property": "Delivery note",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "column": "lieferschein_nr",
+        "evidence": ""
+      },
+      {
+        "concept": "Goods receipt",
+        "property": "Received on",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "column": "eingangsdatum",
+        "evidence": ""
+      },
+      {
+        "concept": "Goods receipt line",
+        "property": "Ordered quantity",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang_position"
+        },
+        "column": "menge_bestellt",
+        "evidence": ""
+      },
+      {
+        "concept": "Goods receipt line",
+        "property": "Delivered quantity",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang_position"
+        },
+        "column": "menge_geliefert",
+        "evidence": ""
+      },
+      {
+        "concept": "Goods receipt line",
+        "property": "Rejected quantity",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang_position"
+        },
+        "column": "menge_abgelehnt",
+        "evidence": ""
+      },
+      {
+        "concept": "Warehouse",
+        "property": "Name",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lager"
+        },
+        "column": "lager_bez",
+        "evidence": ""
+      },
+      {
+        "concept": "Warehouse",
+        "property": "Plant",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lager"
+        },
+        "column": "werk",
+        "evidence": ""
+      },
+      {
+        "concept": "Stock level",
+        "property": "Quantity",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lagerbestand"
+        },
+        "column": "menge",
+        "evidence": ""
+      },
+      {
+        "concept": "Stock level",
+        "property": "Minimum stock",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lagerbestand"
+        },
+        "column": "mindestbestand",
+        "evidence": ""
+      },
+      {
+        "concept": "Stock level",
+        "property": "As of",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lagerbestand"
+        },
+        "column": "stand_datum",
+        "evidence": ""
+      },
+      {
+        "concept": "Outbound delivery",
+        "property": "Number",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "warenausgang"
+        },
+        "column": "wa_nr",
+        "evidence": ""
+      },
+      {
+        "concept": "Outbound delivery",
+        "property": "Quantity",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "warenausgang"
+        },
+        "column": "menge",
+        "evidence": ""
+      },
+      {
+        "concept": "Outbound delivery",
+        "property": "Shipped on",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "warenausgang"
+        },
+        "column": "ausgangsdatum",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Valid from",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "supplier_contracts"
+        },
+        "column": "valid_from",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Valid to",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "supplier_contracts"
+        },
+        "column": "valid_to",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Penalty rate per week",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "supplier_contracts"
+        },
+        "column": "penalty_rate_pct_per_week",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Penalty cap",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "supplier_contracts"
+        },
+        "column": "penalty_cap_pct",
+        "evidence": ""
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Negotiated discount",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "supplier_contracts"
+        },
+        "column": "negotiated_discount_pct",
+        "evidence": ""
+      },
+      {
+        "concept": "Price list entry",
+        "property": "Unit price",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "price_lists"
+        },
+        "column": "unit_price_eur",
+        "evidence": ""
+      },
+      {
+        "concept": "Price list entry",
+        "property": "Month",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "price_lists"
+        },
+        "column": "valid_month",
+        "evidence": ""
+      },
+      {
+        "concept": "Invoice",
+        "property": "Invoice number",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "column": "invoice_number",
+        "evidence": ""
+      },
+      {
+        "concept": "Invoice",
+        "property": "Invoice date",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "column": "invoice_date",
+        "evidence": ""
+      },
+      {
+        "concept": "Invoice",
+        "property": "Due date",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "column": "due_date",
+        "evidence": ""
+      },
+      {
+        "concept": "Invoice",
+        "property": "Net amount",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "column": "amount_net",
+        "evidence": ""
+      },
+      {
+        "concept": "Invoice",
+        "property": "Tax amount",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "column": "tax_amount",
+        "evidence": ""
+      },
+      {
+        "concept": "Invoice",
+        "property": "Status",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "column": "invoice_status",
+        "evidence": ""
+      },
+      {
+        "concept": "Invoice line",
+        "property": "Quantity",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice_line"
+        },
+        "column": "quantity",
+        "evidence": ""
+      },
+      {
+        "concept": "Invoice line",
+        "property": "Unit price",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice_line"
+        },
+        "column": "unit_price",
+        "evidence": ""
+      },
+      {
+        "concept": "Invoice line",
+        "property": "Amount",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice_line"
+        },
+        "column": "line_amount",
+        "evidence": ""
+      },
+      {
+        "concept": "Credit note",
+        "property": "Date",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "credit_note"
+        },
+        "column": "credit_note_date",
+        "evidence": ""
+      },
+      {
+        "concept": "Credit note",
+        "property": "Net amount",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "credit_note"
+        },
+        "column": "amount_net",
+        "evidence": ""
+      },
+      {
+        "concept": "Credit note",
+        "property": "Reason",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "credit_note"
+        },
+        "column": "reason_code",
+        "evidence": ""
+      },
+      {
+        "concept": "Cost centre",
+        "property": "Code",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "cost_centre"
+        },
+        "column": "cost_centre_code",
+        "evidence": ""
+      },
+      {
+        "concept": "Cost centre",
+        "property": "Name",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "cost_centre"
+        },
+        "column": "cost_centre_name",
+        "evidence": ""
+      },
+      {
+        "concept": "Cost centre",
+        "property": "Plant",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "cost_centre"
+        },
+        "column": "plant_code",
+        "evidence": ""
+      },
+      {
+        "concept": "Budget",
+        "property": "Month",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "budget"
+        },
+        "column": "budget_month",
+        "evidence": ""
+      },
+      {
+        "concept": "Budget",
+        "property": "Amount",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "budget"
+        },
+        "column": "amount_eur",
+        "evidence": ""
+      }
+    ],
+    "joins": [
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "from_column": "vendor_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "to_column": "vendor_id",
+        "confirmed_by_data": true,
+        "relationship": "Supplier supplies Purchase order"
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "from_column": "pgrp_cd",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "purchasing_group"
+        },
+        "to_column": "pgrp_cd",
+        "confirmed_by_data": true,
+        "relationship": "Buyer places Purchase order"
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_item"
+        },
+        "from_column": "po_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "to_column": "po_id",
+        "confirmed_by_data": true,
+        "relationship": "Purchase order has Purchase order line"
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_item"
+        },
+        "from_column": "mat_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "to_column": "mat_id",
+        "confirmed_by_data": true,
+        "relationship": "Purchase order line orders Material"
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_confirmation"
+        },
+        "from_column": "po_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "to_column": "po_id",
+        "confirmed_by_data": true,
+        "relationship": "Order confirmation confirms Purchase order"
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "from_column": "po_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "to_column": "po_id",
+        "confirmed_by_data": true,
+        "relationship": "Purchase order is delivered by Inbound delivery"
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "from_column": "plant_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plant"
+        },
+        "to_column": "plant_id",
+        "confirmed_by_data": true,
+        "relationship": "Inbound delivery arrives at Plant"
+      },
+      {
+        "from_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "from_column": "vendor_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "to_column": "vendor_id",
+        "confirmed_by_data": true,
+        "relationship": "Supplier has Supplier contact"
+      },
+      {
+        "from_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "from_column": "bestellnummer",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "to_column": "po_id",
+        "confirmed_by_data": true,
+        "relationship": "Goods receipt receives Purchase order"
+      },
+      {
+        "from_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang_position"
+        },
+        "from_column": "we_id",
+        "to_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "to_column": "we_id",
+        "confirmed_by_data": true,
+        "relationship": "Goods receipt has Goods receipt line"
+      },
+      {
+        "from_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lagerbestand"
+        },
+        "from_column": "lager_id",
+        "to_table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lager"
+        },
+        "to_column": "lager_id",
+        "confirmed_by_data": true,
+        "relationship": "Stock level is held in Warehouse"
+      },
+      {
+        "from_table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "supplier_contracts"
+        },
+        "from_column": "vendor_id",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "to_column": "vendor_id",
+        "confirmed_by_data": true,
+        "relationship": "Supplier contract binds Supplier"
+      },
+      {
+        "from_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "from_column": "purchase_order_number",
+        "to_table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "to_column": "po_id",
+        "confirmed_by_data": true,
+        "relationship": "Invoice bills Purchase order"
+      },
+      {
+        "from_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice_line"
+        },
+        "from_column": "invoice_id",
+        "to_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "to_column": "invoice_id",
+        "confirmed_by_data": true,
+        "relationship": "Invoice has Invoice line"
+      },
+      {
+        "from_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "credit_note"
+        },
+        "from_column": "invoice_id",
+        "to_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "to_column": "invoice_id",
+        "confirmed_by_data": true,
+        "relationship": "Credit note corrects Invoice"
+      },
+      {
+        "from_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "from_column": "cost_centre_id",
+        "to_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "cost_centre"
+        },
+        "to_column": "cost_centre_id",
+        "confirmed_by_data": true,
+        "relationship": "Invoice is charged to Cost centre"
+      },
+      {
+        "from_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "budget"
+        },
+        "from_column": "cost_centre_id",
+        "to_table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "cost_centre"
+        },
+        "to_column": "cost_centre_id",
+        "confirmed_by_data": true,
+        "relationship": "Budget is set for Cost centre"
+      }
+    ],
+    "new_concepts": [
+      {
+        "name": "bin_cfg",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "bin_cfg"
+        },
+        "description": ""
+      },
+      {
+        "name": "dlv_arch",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "dlv_arch"
+        },
+        "description": ""
+      },
+      {
+        "name": "dlv_hdr",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "dlv_hdr"
+        },
+        "description": ""
+      },
+      {
+        "name": "dlv_itm",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "dlv_itm"
+        },
+        "description": ""
+      },
+      {
+        "name": "dlv_x02",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "dlv_x02"
+        },
+        "description": ""
+      },
+      {
+        "name": "goods_receipt",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "goods_receipt"
+        },
+        "description": ""
+      },
+      {
+        "name": "hu_itm",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "hu_itm"
+        },
+        "description": ""
+      },
+      {
+        "name": "insp_x02",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "insp_x02"
+        },
+        "description": ""
+      },
+      {
+        "name": "pack_arch",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "pack_arch"
+        },
+        "description": ""
+      },
+      {
+        "name": "pack_cfg",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "pack_cfg"
+        },
+        "description": ""
+      },
+      {
+        "name": "pack_hdr",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "pack_hdr"
+        },
+        "description": ""
+      },
+      {
+        "name": "rcpt_log",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "rcpt_log"
+        },
+        "description": ""
+      },
+      {
+        "name": "rcpt_stat",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "rcpt_stat"
+        },
+        "description": ""
+      },
+      {
+        "name": "rcpt_x02",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "rcpt_x02"
+        },
+        "description": ""
+      },
+      {
+        "name": "ret_ext",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "ret_ext"
+        },
+        "description": ""
+      },
+      {
+        "name": "ret_itm",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "ret_itm"
+        },
+        "description": ""
+      },
+      {
+        "name": "ret_map",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "ret_map"
+        },
+        "description": ""
+      },
+      {
+        "name": "route_cfg",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "route_cfg"
+        },
+        "description": ""
+      },
+      {
+        "name": "route_ext",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "route_ext"
+        },
+        "description": ""
+      },
+      {
+        "name": "route_log",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "route_log"
+        },
+        "description": ""
+      },
+      {
+        "name": "route_ref",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "route_ref"
+        },
+        "description": ""
+      },
+      {
+        "name": "shp_cfg",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "shp_cfg"
+        },
+        "description": ""
+      },
+      {
+        "name": "shp_tmp",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "shp_tmp"
+        },
+        "description": ""
+      },
+      {
+        "name": "stk_itm",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "stk_itm"
+        },
+        "description": ""
+      },
+      {
+        "name": "stk_log",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "stk_log"
+        },
+        "description": ""
+      },
+      {
+        "name": "trf_log",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "trf_log"
+        },
+        "description": ""
+      },
+      {
+        "name": "trf_map",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "trf_map"
+        },
+        "description": ""
+      },
+      {
+        "name": "addr_hdr",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "addr_hdr"
+        },
+        "description": ""
+      },
+      {
+        "name": "addr_map",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "addr_map"
+        },
+        "description": ""
+      },
+      {
+        "name": "addr_ref",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "addr_ref"
+        },
+        "description": ""
+      },
+      {
+        "name": "addr_stat",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "addr_stat"
+        },
+        "description": ""
+      },
+      {
+        "name": "cal_ext",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "cal_ext"
+        },
+        "description": ""
+      },
+      {
+        "name": "cal_stat",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "cal_stat"
+        },
+        "description": ""
+      },
+      {
+        "name": "curr_cfg",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "curr_cfg"
+        },
+        "description": ""
+      },
+      {
+        "name": "curr_map",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "curr_map"
+        },
+        "description": ""
+      },
+      {
+        "name": "mat_arch",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "mat_arch"
+        },
+        "description": ""
+      },
+      {
+        "name": "mat_price_hist",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "mat_price_hist"
+        },
+        "description": ""
+      },
+      {
+        "name": "mat_ref",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "mat_ref"
+        },
+        "description": ""
+      },
+      {
+        "name": "org_cfg",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "org_cfg"
+        },
+        "description": ""
+      },
+      {
+        "name": "plnt_itm",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plnt_itm"
+        },
+        "description": ""
+      },
+      {
+        "name": "plnt_log",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plnt_log"
+        },
+        "description": ""
+      },
+      {
+        "name": "plnt_map",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plnt_map"
+        },
+        "description": ""
+      },
+      {
+        "name": "txt_map",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "txt_map"
+        },
+        "description": ""
+      },
+      {
+        "name": "txt_stat",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "txt_stat"
+        },
+        "description": ""
+      },
+      {
+        "name": "uom_tmp",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "uom_tmp"
+        },
+        "description": ""
+      },
+      {
+        "name": "usr_buyer",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "usr_buyer"
+        },
+        "description": ""
+      },
+      {
+        "name": "vnd_x02",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vnd_x02"
+        },
+        "description": ""
+      },
+      {
+        "name": "acct_cfg",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "acct_cfg"
+        },
+        "description": ""
+      },
+      {
+        "name": "acct_hdr",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "acct_hdr"
+        },
+        "description": ""
+      },
+      {
+        "name": "acct_itm",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "acct_itm"
+        },
+        "description": ""
+      },
+      {
+        "name": "acct_x02",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "acct_x02"
+        },
+        "description": ""
+      },
+      {
+        "name": "cond_hdr",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "cond_hdr"
+        },
+        "description": ""
+      },
+      {
+        "name": "cond_tmp",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "cond_tmp"
+        },
+        "description": ""
+      },
+      {
+        "name": "ctr_log",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "ctr_log"
+        },
+        "description": ""
+      },
+      {
+        "name": "ctr_ref",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "ctr_ref"
+        },
+        "description": ""
+      },
+      {
+        "name": "doc_cfg",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_cfg"
+        },
+        "description": ""
+      },
+      {
+        "name": "doc_ext",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_ext"
+        },
+        "description": ""
+      },
+      {
+        "name": "doc_hdr",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_hdr"
+        },
+        "description": ""
+      },
+      {
+        "name": "doc_itm",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_itm"
+        },
+        "description": ""
+      },
+      {
+        "name": "doc_x01",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_x01"
+        },
+        "description": ""
+      },
+      {
+        "name": "inf_arch",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "inf_arch"
+        },
+        "description": ""
+      },
+      {
+        "name": "inf_ext",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "inf_ext"
+        },
+        "description": ""
+      },
+      {
+        "name": "inf_ref",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "inf_ref"
+        },
+        "description": ""
+      },
+      {
+        "name": "inf_stat",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "inf_stat"
+        },
+        "description": ""
+      },
+      {
+        "name": "msg_itm",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "msg_itm"
+        },
+        "description": ""
+      },
+      {
+        "name": "msg_x02",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "msg_x02"
+        },
+        "description": ""
+      },
+      {
+        "name": "po_approval",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_approval"
+        },
+        "description": ""
+      },
+      {
+        "name": "po_arch",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_arch"
+        },
+        "description": ""
+      },
+      {
+        "name": "po_cfg",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_cfg"
+        },
+        "description": ""
+      },
+      {
+        "name": "po_ext",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_ext"
+        },
+        "description": ""
+      },
+      {
+        "name": "po_hdr",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_hdr"
+        },
+        "description": ""
+      },
+      {
+        "name": "po_status_hist",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_status_hist"
+        },
+        "description": ""
+      },
+      {
+        "name": "po_x01",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_x01"
+        },
+        "description": ""
+      },
+      {
+        "name": "pr_ext",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "pr_ext"
+        },
+        "description": ""
+      },
+      {
+        "name": "pr_hdr",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "pr_hdr"
+        },
+        "description": ""
+      },
+      {
+        "name": "pr_itm",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "pr_itm"
+        },
+        "description": ""
+      },
+      {
+        "name": "pr_log",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "pr_log"
+        },
+        "description": ""
+      },
+      {
+        "name": "rel_arch",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_arch"
+        },
+        "description": ""
+      },
+      {
+        "name": "rel_cfg",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_cfg"
+        },
+        "description": ""
+      },
+      {
+        "name": "rel_log",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_log"
+        },
+        "description": ""
+      },
+      {
+        "name": "rel_ref",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_ref"
+        },
+        "description": ""
+      },
+      {
+        "name": "rel_stat",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_stat"
+        },
+        "description": ""
+      },
+      {
+        "name": "rfq_arch",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rfq_arch"
+        },
+        "description": ""
+      },
+      {
+        "name": "rfq_ext",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rfq_ext"
+        },
+        "description": ""
+      },
+      {
+        "name": "rfq_itm",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rfq_itm"
+        },
+        "description": ""
+      },
+      {
+        "name": "rfq_tmp",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rfq_tmp"
+        },
+        "description": ""
+      },
+      {
+        "name": "src_cfg",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "src_cfg"
+        },
+        "description": ""
+      },
+      {
+        "name": "src_itm",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "src_itm"
+        },
+        "description": ""
+      },
+      {
+        "name": "src_log",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "src_log"
+        },
+        "description": ""
+      },
+      {
+        "name": "src_tmp",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "src_tmp"
+        },
+        "description": ""
+      },
+      {
+        "name": "txt_arch",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "txt_arch"
+        },
+        "description": ""
+      },
+      {
+        "name": "txt_log",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "txt_log"
+        },
+        "description": ""
+      },
+      {
+        "name": "txt_map",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "txt_map"
+        },
+        "description": ""
+      },
+      {
+        "name": "txt_tmp",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "txt_tmp"
+        },
+        "description": ""
+      },
+      {
+        "name": "supplier_account",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "supplier_account"
+        },
+        "description": ""
+      },
+      {
+        "name": "artikel",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "artikel"
+        },
+        "description": ""
+      },
+      {
+        "name": "price_lists_raw",
+        "table": {
+          "source": "contracts",
+          "schema_name": "files",
+          "table": "price_lists_raw"
+        },
+        "description": ""
+      }
+    ],
+    "defects": [
+      {
+        "kind": "mismatched_join_types",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "column": "bestellnummer",
+        "count": 60480,
+        "detail": "varchar(10) refers to bigint of erp.purchasing.po_header"
+      },
+      {
+        "kind": "mismatched_join_types",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice"
+        },
+        "column": "purchase_order_number",
+        "count": 45638,
+        "detail": "varchar(10) refers to bigint of erp.purchasing.po_header"
+      },
+      {
+        "kind": "orphans",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "invoice_line"
+        },
+        "column": "invoice_id",
+        "count": 317,
+        "detail": "317 of 121400 rows refer to no row of fin.dbo.invoice (110 distinct missing values)"
+      },
+      {
+        "kind": "orphans",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "credit_note"
+        },
+        "column": "invoice_id",
+        "count": 24,
+        "detail": "24 of 1874 rows refer to no row of fin.dbo.invoice (24 distinct missing values)"
+      },
+      {
+        "kind": "missing_values",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "blk_flg",
+        "count": 1252,
+        "detail": "32 of 1284 rows filled"
+      },
+      {
+        "kind": "missing_values",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "cert_exp_dt",
+        "count": 111,
+        "detail": "1173 of 1284 rows filled"
+      },
+      {
+        "kind": "near_unique_repeats",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor"
+        },
+        "column": "vat_no",
+        "count": 22,
+        "detail": "1262 distinct values on 1284 rows"
+      },
+      {
+        "kind": "missing_values",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "column": "email_addr",
+        "count": 49,
+        "detail": "1680 of 1729 rows filled"
+      },
+      {
+        "kind": "near_unique_repeats",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "column": "email_addr",
+        "count": 2,
+        "detail": "1678 distinct values on 1680 rows"
+      },
+      {
+        "kind": "near_unique_repeats",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vendor_contact"
+        },
+        "column": "phone_no",
+        "count": 1,
+        "detail": "1728 distinct values on 1729 rows"
+      },
+      {
+        "kind": "missing_values",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "column": "promised_date",
+        "count": 1446,
+        "detail": "46764 of 48210 rows filled"
+      },
+      {
+        "kind": "near_unique_repeats",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "column": "crt_ts",
+        "count": 70,
+        "detail": "48140 distinct values on 48210 rows"
+      },
+      {
+        "kind": "near_unique_repeats",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_header"
+        },
+        "column": "chg_ts",
+        "count": 23,
+        "detail": "48187 distinct values on 48210 rows"
+      },
+      {
+        "kind": "missing_values",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_confirmation"
+        },
+        "column": "conf_dlv_dt",
+        "count": 1347,
+        "detail": "43523 of 44870 rows filled"
+      },
+      {
+        "kind": "near_unique_repeats",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_confirmation"
+        },
+        "column": "conf_ts",
+        "count": 18,
+        "detail": "44852 distinct values on 44870 rows"
+      },
+      {
+        "kind": "missing_values",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "shipped_ts",
+        "count": 720,
+        "detail": "61210 of 61930 rows filled"
+      },
+      {
+        "kind": "missing_values",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "received_date",
+        "count": 1200,
+        "detail": "60730 of 61930 rows filled"
+      },
+      {
+        "kind": "near_unique_repeats",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "anncd_ts",
+        "count": 664,
+        "detail": "61266 distinct values on 61930 rows"
+      },
+      {
+        "kind": "near_unique_repeats",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "inbound_delivery"
+        },
+        "column": "shipped_ts",
+        "count": 70,
+        "detail": "61140 distinct values on 61210 rows"
+      },
+      {
+        "kind": "missing_values",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "column": "lieferschein_nr",
+        "count": 768,
+        "detail": "59712 of 60480 rows filled"
+      },
+      {
+        "kind": "near_unique_repeats",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "column": "we_nr",
+        "count": 17,
+        "detail": "60463 distinct values on 60480 rows"
+      },
+      {
+        "kind": "near_unique_repeats",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "column": "lieferschein_nr",
+        "count": 20,
+        "detail": "59692 distinct values on 59712 rows"
+      },
+      {
+        "kind": "near_unique_repeats",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang"
+        },
+        "column": "eingangsdatum",
+        "count": 63,
+        "detail": "60417 distinct values on 60480 rows"
+      },
+      {
+        "kind": "missing_values",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "wareneingang_position"
+        },
+        "column": "menge_geliefert",
+        "count": 144,
+        "detail": "159207 of 159351 rows filled"
+      },
+      {
+        "kind": "missing_values",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "lagerbestand"
+        },
+        "column": "mindestbestand",
+        "count": 636,
+        "detail": "14919 of 15555 rows filled"
+      },
+      {
+        "kind": "near_unique_repeats",
+        "table": {
+          "source": "wms",
+          "schema_name": "wms",
+          "table": "warenausgang"
+        },
+        "column": "ausgangsdatum",
+        "count": 18,
+        "detail": "51982 distinct values on 52000 rows"
+      },
+      {
+        "kind": "near_unique_repeats",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "credit_note"
+        },
+        "column": "amount_net",
+        "count": 10,
+        "detail": "1864 distinct values on 1874 rows"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "bin_cfg"
+        },
+        "column": "ts_chg",
+        "count": 389,
+        "detail": "latest ts_chg is 2025-10-31 13:42:45, 389 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "dlv_arch"
+        },
+        "column": "valid_fr",
+        "count": 405,
+        "detail": "latest valid_fr is 2025-10-16 00:00:00, 405 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "dlv_hdr"
+        },
+        "column": "ts_chg",
+        "count": 549,
+        "detail": "latest ts_chg is 2025-05-24 11:41:21, 549 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "dlv_itm"
+        },
+        "column": "ts_chg",
+        "count": 464,
+        "detail": "latest ts_chg is 2025-08-18 00:26:54, 464 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "dlv_x02"
+        },
+        "column": "ts_chg",
+        "count": 736,
+        "detail": "latest ts_chg is 2024-11-18 09:47:01, 736 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "hu_itm"
+        },
+        "column": "erdat",
+        "count": 494,
+        "detail": "latest erdat is 2025-07-19 00:00:00, 494 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "insp_x02"
+        },
+        "column": "erdat",
+        "count": 851,
+        "detail": "latest erdat is 2024-07-27 00:00:00, 851 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "pack_cfg"
+        },
+        "column": "ts_chg",
+        "count": 381,
+        "detail": "latest ts_chg is 2025-11-08 19:22:53, 381 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "pack_hdr"
+        },
+        "column": "ts_chg",
+        "count": 394,
+        "detail": "latest ts_chg is 2025-10-26 10:02:01, 394 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "rcpt_log"
+        },
+        "column": "valid_to",
+        "count": 385,
+        "detail": "latest valid_to is 2025-11-05 00:00:00, 385 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "rcpt_stat"
+        },
+        "column": "valid_to",
+        "count": 915,
+        "detail": "latest valid_to is 2024-05-24 00:00:00, 915 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "rcpt_x02"
+        },
+        "column": "valid_fr",
+        "count": 733,
+        "detail": "latest valid_fr is 2024-11-22 00:00:00, 733 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "ret_ext"
+        },
+        "column": "ts_crt",
+        "count": 388,
+        "detail": "latest ts_crt is 2025-11-01 19:52:44, 388 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "ret_itm"
+        },
+        "column": "aedat",
+        "count": 396,
+        "detail": "latest aedat is 2025-10-25 00:00:00, 396 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "ret_map"
+        },
+        "column": "valid_to",
+        "count": 406,
+        "detail": "latest valid_to is 2025-10-15 00:00:00, 406 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "route_cfg"
+        },
+        "column": "ts_chg",
+        "count": 385,
+        "detail": "latest ts_chg is 2025-11-04 20:34:43, 385 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "route_log"
+        },
+        "column": "valid_to",
+        "count": 384,
+        "detail": "latest valid_to is 2025-11-06 00:00:00, 384 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "route_ref"
+        },
+        "column": "ts_crt",
+        "count": 843,
+        "detail": "latest ts_crt is 2024-08-03 23:56:19, 843 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "shp_cfg"
+        },
+        "column": "ts_chg",
+        "count": 445,
+        "detail": "latest ts_chg is 2025-09-06 02:06:59, 445 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "shp_tmp"
+        },
+        "column": "ts_chg",
+        "count": 419,
+        "detail": "latest ts_chg is 2025-10-01 08:33:53, 419 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "stk_itm"
+        },
+        "column": "valid_fr",
+        "count": 602,
+        "detail": "latest valid_fr is 2025-04-02 00:00:00, 602 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "stk_log"
+        },
+        "column": "aedat",
+        "count": 382,
+        "detail": "latest aedat is 2025-11-08 00:00:00, 382 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "trf_log"
+        },
+        "column": "ts_crt",
+        "count": 726,
+        "detail": "latest ts_crt is 2024-11-28 15:55:08, 726 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "logistics",
+          "table": "trf_map"
+        },
+        "column": "ts_crt",
+        "count": 414,
+        "detail": "latest ts_crt is 2025-10-06 09:10:50, 414 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "addr_hdr"
+        },
+        "column": "erdat",
+        "count": 422,
+        "detail": "latest erdat is 2025-09-29 00:00:00, 422 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "addr_map"
+        },
+        "column": "valid_to",
+        "count": 707,
+        "detail": "latest valid_to is 2024-12-18 00:00:00, 707 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "addr_ref"
+        },
+        "column": "valid_fr",
+        "count": 382,
+        "detail": "latest valid_fr is 2025-11-08 00:00:00, 382 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "addr_stat"
+        },
+        "column": "aedat",
+        "count": 395,
+        "detail": "latest aedat is 2025-10-26 00:00:00, 395 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "cal_ext"
+        },
+        "column": "valid_to",
+        "count": 384,
+        "detail": "latest valid_to is 2025-11-06 00:00:00, 384 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "cal_stat"
+        },
+        "column": "ts_chg",
+        "count": 383,
+        "detail": "latest ts_chg is 2025-11-06 14:54:40, 383 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "curr_cfg"
+        },
+        "column": "aedat",
+        "count": 385,
+        "detail": "latest aedat is 2025-11-05 00:00:00, 385 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "curr_map"
+        },
+        "column": "erdat",
+        "count": 410,
+        "detail": "latest erdat is 2025-10-11 00:00:00, 410 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "mat_arch"
+        },
+        "column": "ts_chg",
+        "count": 449,
+        "detail": "latest ts_chg is 2025-09-01 22:28:20, 449 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "mat_price_hist"
+        },
+        "column": "chg_ts",
+        "count": 1253,
+        "detail": "latest chg_ts is 2023-06-20 14:13:30, 1253 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "mat_ref"
+        },
+        "column": "valid_to",
+        "count": 409,
+        "detail": "latest valid_to is 2025-10-12 00:00:00, 409 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "material"
+        },
+        "column": "crt_dt",
+        "count": 1112,
+        "detail": "latest crt_dt is 2023-11-09 00:00:00, 1112 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "org_cfg"
+        },
+        "column": "ts_chg",
+        "count": 408,
+        "detail": "latest ts_chg is 2025-10-12 08:23:51, 408 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plant"
+        },
+        "column": "crt_dt",
+        "count": 5717,
+        "detail": "latest crt_dt is 2011-04-01 00:00:00, 5717 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plnt_itm"
+        },
+        "column": "erdat",
+        "count": 381,
+        "detail": "latest erdat is 2025-11-09 00:00:00, 381 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plnt_log"
+        },
+        "column": "valid_to",
+        "count": 406,
+        "detail": "latest valid_to is 2025-10-15 00:00:00, 406 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "plnt_map"
+        },
+        "column": "aedat",
+        "count": 566,
+        "detail": "latest aedat is 2025-05-08 00:00:00, 566 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "txt_map"
+        },
+        "column": "valid_fr",
+        "count": 382,
+        "detail": "latest valid_fr is 2025-11-08 00:00:00, 382 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "txt_stat"
+        },
+        "column": "ts_crt",
+        "count": 1118,
+        "detail": "latest ts_crt is 2023-11-02 12:52:07, 1118 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "uom_tmp"
+        },
+        "column": "ts_crt",
+        "count": 403,
+        "detail": "latest ts_crt is 2025-10-18 00:00:19, 403 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "masterdata",
+          "table": "vnd_x02"
+        },
+        "column": "aedat",
+        "count": 584,
+        "detail": "latest aedat is 2025-04-20 00:00:00, 584 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "acct_cfg"
+        },
+        "column": "ts_chg",
+        "count": 409,
+        "detail": "latest ts_chg is 2025-10-12 03:34:56, 409 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "acct_hdr"
+        },
+        "column": "ts_crt",
+        "count": 401,
+        "detail": "latest ts_crt is 2025-10-20 01:40:24, 401 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "acct_itm"
+        },
+        "column": "erdat",
+        "count": 385,
+        "detail": "latest erdat is 2025-11-05 00:00:00, 385 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "acct_x02"
+        },
+        "column": "valid_fr",
+        "count": 383,
+        "detail": "latest valid_fr is 2025-11-07 00:00:00, 383 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "cond_hdr"
+        },
+        "column": "ts_crt",
+        "count": 902,
+        "detail": "latest ts_crt is 2024-06-05 06:47:18, 902 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "cond_tmp"
+        },
+        "column": "ts_crt",
+        "count": 411,
+        "detail": "latest ts_crt is 2025-10-10 04:05:45, 411 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "ctr_log"
+        },
+        "column": "aedat",
+        "count": 447,
+        "detail": "latest aedat is 2025-09-04 00:00:00, 447 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_cfg"
+        },
+        "column": "erdat",
+        "count": 405,
+        "detail": "latest erdat is 2025-10-16 00:00:00, 405 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_ext"
+        },
+        "column": "valid_to",
+        "count": 882,
+        "detail": "latest valid_to is 2024-06-26 00:00:00, 882 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_hdr"
+        },
+        "column": "ts_chg",
+        "count": 409,
+        "detail": "latest ts_chg is 2025-10-11 06:17:46, 409 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_itm"
+        },
+        "column": "valid_fr",
+        "count": 466,
+        "detail": "latest valid_fr is 2025-08-16 00:00:00, 466 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "doc_x01"
+        },
+        "column": "erdat",
+        "count": 674,
+        "detail": "latest erdat is 2025-01-20 00:00:00, 674 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "inf_arch"
+        },
+        "column": "ts_crt",
+        "count": 390,
+        "detail": "latest ts_crt is 2025-10-30 13:27:47, 390 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "inf_ext"
+        },
+        "column": "ts_chg",
+        "count": 1194,
+        "detail": "latest ts_chg is 2023-08-18 15:09:27, 1194 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "inf_ref"
+        },
+        "column": "ts_chg",
+        "count": 429,
+        "detail": "latest ts_chg is 2025-09-21 17:25:40, 429 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "inf_stat"
+        },
+        "column": "ts_crt",
+        "count": 863,
+        "detail": "latest ts_crt is 2024-07-14 14:55:13, 863 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "msg_itm"
+        },
+        "column": "ts_chg",
+        "count": 505,
+        "detail": "latest ts_chg is 2025-07-07 06:10:04, 505 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "msg_x02"
+        },
+        "column": "valid_to",
+        "count": 396,
+        "detail": "latest valid_to is 2025-10-25 00:00:00, 396 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_arch"
+        },
+        "column": "aedat",
+        "count": 650,
+        "detail": "latest aedat is 2025-02-13 00:00:00, 650 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_cfg"
+        },
+        "column": "erdat",
+        "count": 396,
+        "detail": "latest erdat is 2025-10-25 00:00:00, 396 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_ext"
+        },
+        "column": "valid_to",
+        "count": 396,
+        "detail": "latest valid_to is 2025-10-25 00:00:00, 396 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_hdr"
+        },
+        "column": "ts_crt",
+        "count": 866,
+        "detail": "latest ts_crt is 2024-07-12 04:10:53, 866 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "po_x01"
+        },
+        "column": "ts_chg",
+        "count": 388,
+        "detail": "latest ts_chg is 2025-11-01 14:58:21, 388 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "pr_ext"
+        },
+        "column": "ts_chg",
+        "count": 2573,
+        "detail": "latest ts_chg is 2019-11-08 17:49:57, 2573 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "pr_hdr"
+        },
+        "column": "ts_chg",
+        "count": 385,
+        "detail": "latest ts_chg is 2025-11-04 07:13:03, 385 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "pr_itm"
+        },
+        "column": "ts_chg",
+        "count": 383,
+        "detail": "latest ts_chg is 2025-11-06 10:09:06, 383 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "pr_log"
+        },
+        "column": "erdat",
+        "count": 390,
+        "detail": "latest erdat is 2025-10-31 00:00:00, 390 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_arch"
+        },
+        "column": "ts_chg",
+        "count": 477,
+        "detail": "latest ts_chg is 2025-08-04 17:01:00, 477 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_cfg"
+        },
+        "column": "ts_chg",
+        "count": 390,
+        "detail": "latest ts_chg is 2025-10-30 11:05:34, 390 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_log"
+        },
+        "column": "aedat",
+        "count": 791,
+        "detail": "latest aedat is 2024-09-25 00:00:00, 791 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rel_stat"
+        },
+        "column": "valid_to",
+        "count": 629,
+        "detail": "latest valid_to is 2025-03-06 00:00:00, 629 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rfq_arch"
+        },
+        "column": "valid_fr",
+        "count": 389,
+        "detail": "latest valid_fr is 2025-11-01 00:00:00, 389 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rfq_ext"
+        },
+        "column": "ts_chg",
+        "count": 388,
+        "detail": "latest ts_chg is 2025-11-01 06:45:04, 388 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "rfq_tmp"
+        },
+        "column": "valid_to",
+        "count": 395,
+        "detail": "latest valid_to is 2025-10-26 00:00:00, 395 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "src_cfg"
+        },
+        "column": "aedat",
+        "count": 406,
+        "detail": "latest aedat is 2025-10-15 00:00:00, 406 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "src_itm"
+        },
+        "column": "valid_to",
+        "count": 392,
+        "detail": "latest valid_to is 2025-10-29 00:00:00, 392 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "src_tmp"
+        },
+        "column": "valid_to",
+        "count": 493,
+        "detail": "latest valid_to is 2025-07-20 00:00:00, 493 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "txt_arch"
+        },
+        "column": "ts_crt",
+        "count": 836,
+        "detail": "latest ts_crt is 2024-08-10 12:44:59, 836 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "txt_log"
+        },
+        "column": "valid_fr",
+        "count": 408,
+        "detail": "latest valid_fr is 2025-10-13 00:00:00, 408 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "txt_map"
+        },
+        "column": "erdat",
+        "count": 455,
+        "detail": "latest erdat is 2025-08-27 00:00:00, 455 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "erp",
+          "schema_name": "purchasing",
+          "table": "txt_tmp"
+        },
+        "column": "aedat",
+        "count": 382,
+        "detail": "latest aedat is 2025-11-08 00:00:00, 382 days before the latest date of the scope"
+      },
+      {
+        "kind": "stale_table",
+        "table": {
+          "source": "fin",
+          "schema_name": "dbo",
+          "table": "supplier_account"
+        },
+        "column": "created_on",
+        "count": 752,
+        "detail": "latest created_on is 2024-11-03 00:00:00, 752 days before the latest date of the scope"
+      }
+    ]
+  },
+  "truth_data_sha256": "65b02ca7cfd52fda7e090f3ceddd421ae30b9622f83d43778e9a43a71438c9d8",
+  "rescored": "2026-12-18T00:52:37+00:00"
+}

@@ -1,0 +1,688 @@
+{
+  "run": "nvidia-coverage",
+  "at": "2026-12-18T00:35:34+00:00",
+  "commit": "3b76aef3c1c9151a5589e7c388489eee604fd451",
+  "concepts": {
+    "found": 21,
+    "planted": 21,
+    "share": 1.0
+  },
+  "properties": {
+    "found": 77,
+    "planted": 77,
+    "share": 1.0
+  },
+  "relationships": {
+    "found": 12,
+    "planted": 17,
+    "share": 0.7059
+  },
+  "relationships_within_one_source": {
+    "found": 12,
+    "planted": 14,
+    "share": 0.8571
+  },
+  "rows": {
+    "concepts": [
+      {
+        "concept": "Supplier",
+        "table": "erp.masterdata.vendor",
+        "term": "Vendor"
+      },
+      {
+        "concept": "Supplier contact",
+        "table": "erp.masterdata.vendor_contact",
+        "term": "Vendor Contact"
+      },
+      {
+        "concept": "Purchase order",
+        "table": "erp.purchasing.po_header",
+        "term": "Purchase Order"
+      },
+      {
+        "concept": "Purchase order line",
+        "table": "erp.purchasing.po_item",
+        "term": "Purchase Order Item"
+      },
+      {
+        "concept": "Order confirmation",
+        "table": "erp.purchasing.po_confirmation",
+        "term": "Purchase Order Confirmation"
+      },
+      {
+        "concept": "Buyer",
+        "table": "erp.masterdata.purchasing_group",
+        "term": "Purchasing Group"
+      },
+      {
+        "concept": "Material",
+        "table": "erp.masterdata.material",
+        "term": "Material"
+      },
+      {
+        "concept": "Plant",
+        "table": "erp.masterdata.plant",
+        "term": "Plant"
+      },
+      {
+        "concept": "Inbound delivery",
+        "table": "erp.logistics.inbound_delivery",
+        "term": "Inbound Delivery"
+      },
+      {
+        "concept": "Goods receipt",
+        "table": "wms.wms.wareneingang",
+        "term": "Goods Receipt"
+      },
+      {
+        "concept": "Goods receipt line",
+        "table": "wms.wms.wareneingang_position",
+        "term": "Goods Receipt Line Item"
+      },
+      {
+        "concept": "Warehouse",
+        "table": "wms.wms.lager",
+        "term": "Warehouse"
+      },
+      {
+        "concept": "Stock level",
+        "table": "wms.wms.lagerbestand",
+        "term": "Stock Level"
+      },
+      {
+        "concept": "Outbound delivery",
+        "table": "wms.wms.warenausgang",
+        "term": "Goods Issue"
+      },
+      {
+        "concept": "Supplier contract",
+        "table": "contracts.files.supplier_contracts",
+        "term": "Supplier Contract"
+      },
+      {
+        "concept": "Price list entry",
+        "table": "contracts.files.price_lists",
+        "term": "Price List"
+      },
+      {
+        "concept": "Invoice",
+        "table": "fin.dbo.invoice",
+        "term": "Invoice"
+      },
+      {
+        "concept": "Invoice line",
+        "table": "fin.dbo.invoice_line",
+        "term": "Invoice Line"
+      },
+      {
+        "concept": "Credit note",
+        "table": "fin.dbo.credit_note",
+        "term": "Credit Note"
+      },
+      {
+        "concept": "Cost centre",
+        "table": "fin.dbo.cost_centre",
+        "term": "Cost Centre"
+      },
+      {
+        "concept": "Budget",
+        "table": "fin.dbo.budget",
+        "term": "Budget"
+      }
+    ],
+    "properties": [
+      {
+        "concept": "Supplier",
+        "property": "Number",
+        "column": "erp.masterdata.vendor.vendor_id",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier",
+        "property": "Name",
+        "column": "erp.masterdata.vendor.vnd_nm",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier",
+        "property": "Country",
+        "column": "erp.masterdata.vendor.ctry_cd",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier",
+        "property": "VAT number",
+        "column": "erp.masterdata.vendor.vat_no",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier",
+        "property": "Payment terms",
+        "column": "erp.masterdata.vendor.pay_terms_cd",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier",
+        "property": "Active",
+        "column": "erp.masterdata.vendor.act_flg",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier",
+        "property": "Blocked",
+        "column": "erp.masterdata.vendor.blk_flg",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier",
+        "property": "Certificate expiry",
+        "column": "erp.masterdata.vendor.cert_exp_dt",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier contact",
+        "property": "Name",
+        "column": "erp.masterdata.vendor_contact.cntct_nm",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier contact",
+        "property": "Role",
+        "column": "erp.masterdata.vendor_contact.role_cd",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier contact",
+        "property": "Email address",
+        "column": "erp.masterdata.vendor_contact.email_addr",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier contact",
+        "property": "Phone number",
+        "column": "erp.masterdata.vendor_contact.phone_no",
+        "attribute": true
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Number",
+        "column": "erp.purchasing.po_header.po_id",
+        "attribute": true
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Order status",
+        "column": "erp.purchasing.po_header.status",
+        "attribute": true
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Promised date",
+        "column": "erp.purchasing.po_header.promised_date",
+        "attribute": true
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Created on",
+        "column": "erp.purchasing.po_header.crt_ts",
+        "attribute": true
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Net value",
+        "column": "erp.purchasing.po_header.net_val",
+        "attribute": true
+      },
+      {
+        "concept": "Purchase order",
+        "property": "Currency",
+        "column": "erp.purchasing.po_header.doc_curr",
+        "attribute": true
+      },
+      {
+        "concept": "Purchase order line",
+        "property": "Quantity",
+        "column": "erp.purchasing.po_item.qty",
+        "attribute": true
+      },
+      {
+        "concept": "Purchase order line",
+        "property": "Net price",
+        "column": "erp.purchasing.po_item.net_price",
+        "attribute": true
+      },
+      {
+        "concept": "Purchase order line",
+        "property": "Net value",
+        "column": "erp.purchasing.po_item.net_val",
+        "attribute": true
+      },
+      {
+        "concept": "Order confirmation",
+        "property": "Confirmed on",
+        "column": "erp.purchasing.po_confirmation.conf_ts",
+        "attribute": true
+      },
+      {
+        "concept": "Order confirmation",
+        "property": "Confirmed delivery date",
+        "column": "erp.purchasing.po_confirmation.conf_dlv_dt",
+        "attribute": true
+      },
+      {
+        "concept": "Order confirmation",
+        "property": "Channel",
+        "column": "erp.purchasing.po_confirmation.chnl_cd",
+        "attribute": true
+      },
+      {
+        "concept": "Buyer",
+        "property": "Code",
+        "column": "erp.masterdata.purchasing_group.pgrp_cd",
+        "attribute": true
+      },
+      {
+        "concept": "Buyer",
+        "property": "Name",
+        "column": "erp.masterdata.purchasing_group.pgrp_nm",
+        "attribute": true
+      },
+      {
+        "concept": "Material",
+        "property": "Number",
+        "column": "erp.masterdata.material.mat_no",
+        "attribute": true
+      },
+      {
+        "concept": "Material",
+        "property": "Description",
+        "column": "erp.masterdata.material.mat_desc",
+        "attribute": true
+      },
+      {
+        "concept": "Material",
+        "property": "Material group",
+        "column": "erp.masterdata.material.mat_grp",
+        "attribute": true
+      },
+      {
+        "concept": "Material",
+        "property": "Standard price",
+        "column": "erp.masterdata.material.std_price",
+        "attribute": true
+      },
+      {
+        "concept": "Plant",
+        "property": "Code",
+        "column": "erp.masterdata.plant.plant_id",
+        "attribute": true
+      },
+      {
+        "concept": "Plant",
+        "property": "Name",
+        "column": "erp.masterdata.plant.plnt_nm",
+        "attribute": true
+      },
+      {
+        "concept": "Plant",
+        "property": "Country",
+        "column": "erp.masterdata.plant.ctry_cd",
+        "attribute": true
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Number",
+        "column": "erp.logistics.inbound_delivery.delivery_id",
+        "attribute": true
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Delivery status",
+        "column": "erp.logistics.inbound_delivery.status",
+        "attribute": true
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Received date",
+        "column": "erp.logistics.inbound_delivery.received_date",
+        "attribute": true
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Quantity",
+        "column": "erp.logistics.inbound_delivery.quantity",
+        "attribute": true
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Announced on",
+        "column": "erp.logistics.inbound_delivery.anncd_ts",
+        "attribute": true
+      },
+      {
+        "concept": "Inbound delivery",
+        "property": "Shipped on",
+        "column": "erp.logistics.inbound_delivery.shipped_ts",
+        "attribute": true
+      },
+      {
+        "concept": "Goods receipt",
+        "property": "Receipt number",
+        "column": "wms.wms.wareneingang.we_nr",
+        "attribute": true
+      },
+      {
+        "concept": "Goods receipt",
+        "property": "Delivery note",
+        "column": "wms.wms.wareneingang.lieferschein_nr",
+        "attribute": true
+      },
+      {
+        "concept": "Goods receipt",
+        "property": "Received on",
+        "column": "wms.wms.wareneingang.eingangsdatum",
+        "attribute": true
+      },
+      {
+        "concept": "Goods receipt line",
+        "property": "Ordered quantity",
+        "column": "wms.wms.wareneingang_position.menge_bestellt",
+        "attribute": true
+      },
+      {
+        "concept": "Goods receipt line",
+        "property": "Delivered quantity",
+        "column": "wms.wms.wareneingang_position.menge_geliefert",
+        "attribute": true
+      },
+      {
+        "concept": "Goods receipt line",
+        "property": "Rejected quantity",
+        "column": "wms.wms.wareneingang_position.menge_abgelehnt",
+        "attribute": true
+      },
+      {
+        "concept": "Warehouse",
+        "property": "Name",
+        "column": "wms.wms.lager.lager_bez",
+        "attribute": true
+      },
+      {
+        "concept": "Warehouse",
+        "property": "Plant",
+        "column": "wms.wms.lager.werk",
+        "attribute": true
+      },
+      {
+        "concept": "Stock level",
+        "property": "Quantity",
+        "column": "wms.wms.lagerbestand.menge",
+        "attribute": true
+      },
+      {
+        "concept": "Stock level",
+        "property": "Minimum stock",
+        "column": "wms.wms.lagerbestand.mindestbestand",
+        "attribute": true
+      },
+      {
+        "concept": "Stock level",
+        "property": "As of",
+        "column": "wms.wms.lagerbestand.stand_datum",
+        "attribute": true
+      },
+      {
+        "concept": "Outbound delivery",
+        "property": "Number",
+        "column": "wms.wms.warenausgang.wa_nr",
+        "attribute": true
+      },
+      {
+        "concept": "Outbound delivery",
+        "property": "Quantity",
+        "column": "wms.wms.warenausgang.menge",
+        "attribute": true
+      },
+      {
+        "concept": "Outbound delivery",
+        "property": "Shipped on",
+        "column": "wms.wms.warenausgang.ausgangsdatum",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Valid from",
+        "column": "contracts.files.supplier_contracts.valid_from",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Valid to",
+        "column": "contracts.files.supplier_contracts.valid_to",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Penalty rate per week",
+        "column": "contracts.files.supplier_contracts.penalty_rate_pct_per_week",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Penalty cap",
+        "column": "contracts.files.supplier_contracts.penalty_cap_pct",
+        "attribute": true
+      },
+      {
+        "concept": "Supplier contract",
+        "property": "Negotiated discount",
+        "column": "contracts.files.supplier_contracts.negotiated_discount_pct",
+        "attribute": true
+      },
+      {
+        "concept": "Price list entry",
+        "property": "Unit price",
+        "column": "contracts.files.price_lists.unit_price_eur",
+        "attribute": true
+      },
+      {
+        "concept": "Price list entry",
+        "property": "Month",
+        "column": "contracts.files.price_lists.valid_month",
+        "attribute": true
+      },
+      {
+        "concept": "Invoice",
+        "property": "Invoice number",
+        "column": "fin.dbo.invoice.invoice_number",
+        "attribute": true
+      },
+      {
+        "concept": "Invoice",
+        "property": "Invoice date",
+        "column": "fin.dbo.invoice.invoice_date",
+        "attribute": true
+      },
+      {
+        "concept": "Invoice",
+        "property": "Due date",
+        "column": "fin.dbo.invoice.due_date",
+        "attribute": true
+      },
+      {
+        "concept": "Invoice",
+        "property": "Net amount",
+        "column": "fin.dbo.invoice.amount_net",
+        "attribute": true
+      },
+      {
+        "concept": "Invoice",
+        "property": "Tax amount",
+        "column": "fin.dbo.invoice.tax_amount",
+        "attribute": true
+      },
+      {
+        "concept": "Invoice",
+        "property": "Status",
+        "column": "fin.dbo.invoice.invoice_status",
+        "attribute": true
+      },
+      {
+        "concept": "Invoice line",
+        "property": "Quantity",
+        "column": "fin.dbo.invoice_line.quantity",
+        "attribute": true
+      },
+      {
+        "concept": "Invoice line",
+        "property": "Unit price",
+        "column": "fin.dbo.invoice_line.unit_price",
+        "attribute": true
+      },
+      {
+        "concept": "Invoice line",
+        "property": "Amount",
+        "column": "fin.dbo.invoice_line.line_amount",
+        "attribute": true
+      },
+      {
+        "concept": "Credit note",
+        "property": "Date",
+        "column": "fin.dbo.credit_note.credit_note_date",
+        "attribute": true
+      },
+      {
+        "concept": "Credit note",
+        "property": "Net amount",
+        "column": "fin.dbo.credit_note.amount_net",
+        "attribute": true
+      },
+      {
+        "concept": "Credit note",
+        "property": "Reason",
+        "column": "fin.dbo.credit_note.reason_code",
+        "attribute": true
+      },
+      {
+        "concept": "Cost centre",
+        "property": "Code",
+        "column": "fin.dbo.cost_centre.cost_centre_code",
+        "attribute": true
+      },
+      {
+        "concept": "Cost centre",
+        "property": "Name",
+        "column": "fin.dbo.cost_centre.cost_centre_name",
+        "attribute": true
+      },
+      {
+        "concept": "Cost centre",
+        "property": "Plant",
+        "column": "fin.dbo.cost_centre.plant_code",
+        "attribute": true
+      },
+      {
+        "concept": "Budget",
+        "property": "Month",
+        "column": "fin.dbo.budget.budget_month",
+        "attribute": true
+      },
+      {
+        "concept": "Budget",
+        "property": "Amount",
+        "column": "fin.dbo.budget.amount_eur",
+        "attribute": true
+      }
+    ],
+    "relationships": [
+      {
+        "relationship": "Supplier supplies Purchase order",
+        "cross_source": false,
+        "found": true
+      },
+      {
+        "relationship": "Buyer places Purchase order",
+        "cross_source": false,
+        "found": false
+      },
+      {
+        "relationship": "Purchase order has Purchase order line",
+        "cross_source": false,
+        "found": true
+      },
+      {
+        "relationship": "Purchase order line orders Material",
+        "cross_source": false,
+        "found": true
+      },
+      {
+        "relationship": "Order confirmation confirms Purchase order",
+        "cross_source": false,
+        "found": true
+      },
+      {
+        "relationship": "Purchase order is delivered by Inbound delivery",
+        "cross_source": false,
+        "found": true
+      },
+      {
+        "relationship": "Inbound delivery arrives at Plant",
+        "cross_source": false,
+        "found": true
+      },
+      {
+        "relationship": "Supplier has Supplier contact",
+        "cross_source": false,
+        "found": true
+      },
+      {
+        "relationship": "Goods receipt receives Purchase order",
+        "cross_source": true,
+        "found": false
+      },
+      {
+        "relationship": "Goods receipt has Goods receipt line",
+        "cross_source": false,
+        "found": false
+      },
+      {
+        "relationship": "Stock level is held in Warehouse",
+        "cross_source": false,
+        "found": true
+      },
+      {
+        "relationship": "Supplier contract binds Supplier",
+        "cross_source": true,
+        "found": false
+      },
+      {
+        "relationship": "Invoice bills Purchase order",
+        "cross_source": true,
+        "found": false
+      },
+      {
+        "relationship": "Invoice has Invoice line",
+        "cross_source": false,
+        "found": true
+      },
+      {
+        "relationship": "Credit note corrects Invoice",
+        "cross_source": false,
+        "found": true
+      },
+      {
+        "relationship": "Invoice is charged to Cost centre",
+        "cross_source": false,
+        "found": true
+      },
+      {
+        "relationship": "Budget is set for Cost centre",
+        "cross_source": false,
+        "found": true
+      }
+    ]
+  },
+  "export_sha256": "b234f49927e93c94855f24308dd68f878ed962d4c512b7ca32b77adc6b92734e",
+  "terms_total": 147,
+  "foreign_keys_total": 28
+}

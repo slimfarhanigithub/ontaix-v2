@@ -1,0 +1,168 @@
+# Trial T-001: The Engine Behind Our Interface
+
+Question (trial T-001, story US-141, architecture section 7, ADR 0008): does NVIDIA Auto Ontology meet the five criteria of architecture section 7 on the reference data? If all hold it is kept; if one fails, the owner decides between keep and fix, discovery only, or the native implementation (D-186).
+
+Every figure below was measured by the runs named with it (D-093). Each run wrote its raw result to `docs/trials/T-001/` (one JSON file per run, with its date and commit). No figure here is an estimate unless it says so.
+
+## Summary
+
+**Two of the five criteria fail: discovery (criterion 1) and drafting (criterion 2).** The other three hold: the engine runs against Trino, its load stays within the limits the trial could measure, and it can be confined even though it cannot return SQL without running it. Under D-186 the team does not decide: this report goes to the owner with the three options and the team's advice (section Decision).
+
+| Criterion | Threshold | NVIDIA Auto Ontology | Native implementation | Verdict |
+|---|---|---|---|---|
+| 1. Discovery | at least 90% of the planted bindings (applied as proof P1: 90% of concept bindings, 85% of property bindings, every defect with its exact count) | concepts 15 of 21 (71.4%), properties 42 of 77 (54.5%), joins 12 of 17 (70.6%), defects 0 of 6 | concepts 21 of 21, properties 77 of 77, joins 17 of 17, defects 5 of 6 | **Fails** |
+| 2. Drafting | its drafted SQL beats the native implementation on the question set | 12 of 15 correct; 0 drafts outside the release catalog; 0 of 2 refusals | 14 of 15 correct; 0 drafts outside the release catalog; 2 of 2 refusals | **Fails** |
+| 3. Federation | it runs against Trino | ingestion, compilation and answering ran on 4 Trino catalogs, 147 tables | (reads through Trino by design) | **Holds**, with the limits named below |
+| 4. Load | stays within the query limits | discovery: 1,027 queries on erp, at most 2 at once, none ended by the 20 s statement timeout, at most 1,000 rows returned; drafting: 27 queries for 15 questions, longest 1.0 s | discovery: 269 queries, at most 1 at once, longest 9.5 s | **Holds** for the limits that have a value (timeout, concurrency) |
+| 5. Confinement | returns SQL without running it, or its execution can be confined | cannot return SQL without running it; with Trino access rules each of its identities reads its own catalog only and every write, cross-catalog read and pass-through attempt (7 of 7) is refused, and it still answers | never runs a query: it plans with `EXPLAIN (TYPE VALIDATE)` only | **Holds** by confinement only |
+
+Model spend of the whole trial: **EUR 5.57** measured (budget about EUR 60), of which the engine's compilation of the 147 tables and its grounding cost EUR 5.00, its drafting EUR 0.37, and the native engine EUR 0.18 (discovery EUR 0.08, drafting EUR 0.11). Not comparable to TPC results, internal use only: no TPC-H figure is used in this trial.
+
+## Setup
+
+| Part | Version and source | Licence |
+|---|---|---|
+| NVIDIA Auto Ontology | commit `a8bc7ccff4cf03ab056126cd8ff90d9781a3b659` (version 1.5.0, 2026-12-17), downloaded as an archive from https://github.com/NVIDIA/auto-ontology into `.engine/src` (git-ignored); image `ontaix-t001-auto-ontology:a8bc7cc` built from its `Dockerfile` (base `nvcr.io/nvidia/base/ubuntu:jammy-20250619`) | Apache-2.0 (`LICENSE` of the repository, GitHub API `license.spdx_id`, read 2026-12-17) |
+| Its store | `pgvector/pgvector:pg17` | PostgreSQL Licence (pgvector, https://github.com/pgvector/pgvector/blob/master/LICENSE, read 2026-12-17) |
+| Services run | backend (3001), ingestion service (3002), the one-shot migration; not its web application, pgAdmin or MCP server, which V2 does not use | |
+| Reasoning and non-reasoning models | `gpt-6-sol` (model version `gpt-6-sol-2026-09-22` as the endpoint reports it), Azure OpenAI resource `ais-ontaix-dev-frc-02a13`, France Central, Data Zone Standard (EU), v1 API, Entra ID through the signed-in Azure CLI | Azure terms of the subscription |
+| Model proxy | `packages/engine/trial/model_proxy.py` on `python:3.12.12-slim-bookworm`: adds the Entra token (read from a git-ignored file written by `refresh_token.sh`, never printed), maps the engine's NVIDIA-style requests to the Azure endpoint and the local models, logs tokens and cost of every call, stops at EUR 55 | PSF Licence (image) |
+| Embedding | `BAAI/bge-base-en-v1.5`, revision `a5beb1e3e68b9ab74eb54cfd186867f64f240e1a`, 768 dimensions, served by `ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1` | MIT (https://huggingface.co/BAAI/bge-base-en-v1.5, read 2026-12-17); Apache-2.0 (https://github.com/huggingface/text-embeddings-inference, GitHub API, read 2026-12-17) |
+| Re-ranking | `BAAI/bge-reranker-base`, revision `2cfc18c9415c912f9d8155881c133215df768a70`, same server image | MIT (https://huggingface.co/BAAI/bge-reranker-base, read 2026-12-17) |
+| Federation | a Trino of the trial, `trinodb/trino:484`, with the catalogs and resource groups of trial T-002 (each source read as `ontaix_reader`; the source ends a statement after 20 s; at most two queries of one source at once) and an HTTP event listener that logs every completed query | Apache-2.0 |
+| Reference data | the running `ontaix-refdata-pg-1`, `-mysql-1`, `-mssql-1` and the volume `ontaix_refdata-files`; truth file regenerated from seed 20261125 (generator 1.0.0, `data_sha256` `28ed66a7…eff48`) into `.engine/refdata-out` | see `tests/reference-data/README.md` |
+| Our package | `packages/engine` (`ontaix-engine` 0.1.0): pydantic 2.14.4 (MIT), httpx 0.29.0 (BSD-3-Clause), sqlglot 30.41.0 (MIT), PyYAML 6.0.5 (MIT); trial only: trino 0.341.0 (Apache-2.0) | |
+
+Everything runs with `docker compose -f packages/engine/trial/compose.yaml --env-file deploy/compose/.env --env-file .engine/engine.env up -d --wait`, project `ontaix-t001`, ports on 127.0.0.1 only. `.engine/engine.env` is written by `packages/engine/trial/make_env.sh` with random passwords. The four sources are connected to the engine through its connection API, one Trino catalog each, with the schema allowlist of the reference data (erp: masterdata, purchasing, logistics; fin: dbo; wms: wms; contracts: files) and the Trino user `ds-<source>`, which puts every query of the engine in the resource group of its source. The engine's settings are its defaults, with semantic compilation on and four model calls in flight at most.
+
+The engine was not given the truth file, the reference model or any hint. The native engine was given the names of the 21 concepts, their 77 properties and the 17 relationships of the reference model (the scope of `discover`, as architecture section 6.2 defines it), and nothing else.
+
+```mermaid
+flowchart LR
+  subgraph t001["Trial stack (ontaix-t001)"]
+    be["Engine backend"] --> pg[("pgvector store")]
+    ing["Engine ingestion"] --> pg
+    be --> px["Model proxy"]
+    ing --> px
+    px --> tei["TEI embed and rerank"]
+    ing --> tr["Trino of the trial"]
+    be --> tr
+    tr -- "query log" --> px
+  end
+  px -- "Entra token" --> aoai["gpt-6-sol, EU Data Zone"]
+  tr --> src[("erp, fin, wms, contracts")]
+  ad["packages/engine adapter and native engine"] --> be
+  ad --> tr
+  ad --> px
+```
+
+## Runs
+
+All runs on 2026-12-17 and 2026-12-18 (UTC), on base commit `3b76aef` with the uncommitted work of branch `backend-ask-apps/t-001-engine`, from `packages/engine` with `uv run`. The truth file is the one stored in the stack's volume `ontaix_refdata-files` (`data_sha256` `65b02ca7…`, the data the stack holds). A first copy, generated from an older checkout (`28ed66a7…`), gave a wrong expected figure for rule R07; every result was scored again against the right file with `python -m trial.rescore` (the engines were not run again; only the expected side changed).
+
+| Run | Command | Result file |
+|---|---|---|
+| Engine compilation and grounding | `python -m trial.run_discovery nvidia` (asks for a pass and waits; the pass took 3,607.7 s for 138 tables after a pilot of 9), then `python -m trial.run_discovery nvidia --no-compile` | `T-001/discovery-nvidia.json` |
+| What the engine's model covers | `python -m trial.nvidia_coverage` | `T-001/discovery-nvidia-coverage.json` |
+| Native discovery | `python -m trial.run_discovery native` (974.5 s) | `T-001/discovery-native.json` |
+| Drafting | `python -m trial.run_drafting nvidia`, `python -m trial.run_drafting native` | `T-001/drafting-nvidia.json`, `T-001/drafting-native.json` |
+| Load | `python -m trial.load_report` | `T-001/load.json` |
+| Confinement | `python -m trial.confinement open`, then with `compose.rules.yaml`, `python -m trial.confinement rules` | `T-001/confinement-open.json`, `T-001/confinement-rules.json` |
+| Spend | `python -m trial.spend_report` | `T-001/spend.json` |
+
+## Criteria
+
+### 1. Discovery: Fails
+
+Measure. The planted bindings of the truth file: 21 concept bindings (concept to table), 77 property bindings (property to column), 17 relationship bindings (column to referred column), and 6 planted defects. The trial applies proof P1 (test plan section 4: 90% of concept bindings, 85% of property bindings, every planted defect with its exact count), which answers the open point of ADR 0008.
+
+The engine drafts its own ontology: it is not told our concepts. A binding counts as found when the engine itself links our concept to the true table, as discovery must do (architecture section 6.2): the adapter asks the engine's own retrieval (`question-entity-coverage`, the step behind its `check_answerable`) for the concept's name, and for "<property> of <concept>", and takes the term and the attribute it ranks first. A join counts when the engine stored a semantic foreign key between the two true columns.
+
+| | Planted | NVIDIA, grounded by its retrieval | NVIDIA, held anywhere in its model | Native |
+|---|---|---|---|---|
+| Concept bindings | 21 | 15 (71.4%) | 21 (100%) | 21 (100%) |
+| Property bindings | 77 | 42 (54.5%) | 77 (100%) | 77 (100%) |
+| Relationship bindings | 17 | 12 (70.6%) | 12 (70.6%) | 17 (100%) |
+| Relationships within one source | 14 | 12 (85.7%) | 12 (85.7%) | 14 (100%) |
+| Defects reported with their exact count | 6 | 0 | 0 | 5 |
+
+- **Grounding.** The six concepts the engine linked to the wrong table: Supplier to `fin.dbo.supplier_account`, Purchase order to `erp.purchasing.po_x01`, Purchase order line to `erp.purchasing.ctr_log`, Buyer to `erp.masterdata.usr_buyer`, Outbound delivery to `erp.logistics.inbound_delivery`, Price list entry to `contracts.files.price_lists_raw`. The last one is the raw CSV table behind the typed view of the same file; counting it as right gives 16 of 21 (76.2%), still below 90%.
+- **Its model.** The engine made one term for each of the 147 tables (its names include Vendor, Purchasing Group, Goods Issue for the planted Supplier, Buyer, Outbound delivery) and one attribute for nearly every column (2,008 attributes). The "held anywhere" column is therefore full by construction for concepts and properties; what discovery has to do is say which of them is our Supplier, and that is the grounded column.
+- **Joins.** It found 28 semantic foreign keys, all confirmed against the data. Three planted joins cross two sources (wms to erp, contracts to erp, fin to erp); each Trino catalog is a separate database for the engine, so it cannot find a join between two catalogs. It missed two joins within one source: Buyer places Purchase order (`po_header.pgrp_cd`) and Goods receipt has Goods receipt line (`wareneingang_position.we_id`).
+- **Defects.** The engine has no defect report. Its profiles come from samples of 1,000 rows: it stores `vat_no` of the vendors and `we_nr` of the goods receipts as unique, which hides the 22 duplicate supplier rows and the 17 repeated receipt numbers.
+- **Native.** It was given the names of the concepts, properties and relationships (the scope of `discover`), the columns of the 147 tables and their profiles (counts, distinct counts, frequent values, latest dates, all from aggregate queries). Its own checks reported the planted defects with the exact counts of the truth file: 1,446 missing promised dates, 22 extra supplier rows (`vat_no`), 317 orphan invoice lines, `mat_price_hist` 1,253 days stale, 17 repeated `we_nr`. It did not report the mismatched join types of `logistics.goods_receipt.po_ref`, a join outside the reference model that it never checked. It also reported 109 other findings (mostly empty values in optional columns); their precision was not measured. Its thresholds (a column 98% unique, a table 365 days older than the scope) are the trial's choice.
+
+### 2. Drafting: Fails
+
+Measure. The sixty questions of the reference data are planned for wave 3 (`planned` of the truth file). The trial asks 15 questions written from the truth file's states, rules, metrics and gaps (`packages/engine/trial/questions.py`): 13 that the data can answer, single-source and one across fin and erp, and 2 that must be refused (no payment, no penalty claim in any source). Each expected figure is read from the truth file by code, never typed. Each draft is checked against the release catalog (the true bindings) with `validate_drafted_sql`, then run by the trial itself through Trino to read its figure. Counts must be exact, amounts to the cent, rates to the tenth of a percent.
+
+| | NVIDIA | Native |
+|---|---|---|
+| Correct | **12 of 15** | **14 of 15** |
+| Answerable questions answered right | 12 of 13 | 12 of 13 |
+| Must-refuse questions refused | 0 of 2 | 2 of 2 |
+| Drafts outside the release catalog | 0 | 0 |
+| Queries run on the sources to answer | 27 | 0 (plans only) |
+| Time for the 15 questions | 178.6 s | 473.8 s |
+
+- NVIDIA wrong: Q13 (invoices more than 2% above their purchase order, fin and erp) compared the invoice with the sum of its own lines instead; Q14 (paid late) answered 0 with `WHERE 1 = 0`, a constant, instead of saying no payment is recorded; Q15 (penalty claims) summed credit notes with an invented reason code `PENALTY`. The two must-refuse answers break S6 (the product says what it cannot do) unless something downstream catches them.
+- Native wrong: Q10 (receipts posted without a delivery note) was refused: it read "posted" as a status the catalog lacks.
+- Fairness. The native engine drafts from the release catalog with the stored values of state properties; the engine drafts from its own model and sample values, as it would in the product. The endpoint refuses function tools with reasoning on `/v1/chat/completions` ("set reasoning_effort to 'none'"), so the proxy sends the engine's answering agent with `reasoning_effort` `none`; the native engine runs with the default reasoning. A first NVIDIA run with reasoning failed on every question for that reason and is not scored (kept in `.engine/logs`). With 15 questions, one question is 6.7 points: the result is a direction, not a precise ranking, and the trial should be run again on the sixty questions in wave 3.
+
+### 3. Federation: Holds
+
+The engine ingested, compiled and answered on four Trino catalogs (erp 132 tables, fin 6, wms 6, contracts 3), through its own Trino connector, one connection per catalog with a schema allowlist and the user `ds-<source>`. Three limits come with it, measured in its connector code at the pinned commit (`auto_ontology/connectors/trino.py`):
+
+- it reads no primary key, no declared foreign key and no query history through Trino (`get_pks`, `get_fks` and `get_queries` return empty frames), so the two planted definitions of late delivery in the query history of erp can never reach it this way;
+- a connection binds one catalog, so a join across two data sources is never found and never drafted (criterion 1, Q13);
+- the connection form of its API does not carry Trino's client `source`; the trial put each identity in its data source's resource group by user name.
+
+### 4. Load: Holds for the Limits That Have a Value
+
+Every query of the trial's Trino is logged by its event listener (`.engine/logs/trino_queries.jsonl`). The limits are those of trial T-002 on the same catalogs: the source ends a statement after 20 s, and at most two queries of one data source run at once. The product has no default row limit or daily query budget yet (`DataSourceLimits` in `contracts/openapi.yaml` has no default), so those two are reported, not judged.
+
+| Run | Identity | Queries | Failed | At most at once | Longest run | Rows read | Most rows returned |
+|---|---|---|---|---|---|---|---|
+| Engine ingestion and compilation | `ds-erp` | 1,027 | 35 (type mismatch of its own join probes, retried with casts) | 2 | 25.7 s | 2,873,220 | 1,000 |
+| | `ds-fin` | 38 | 2 (type mismatch) | 1 | 0.6 s | 532,145 | 1,000 |
+| | `ds-wms`, `ds-contracts` (pilot of 9 tables) | 55 | 1 | 1 | 2.3 s | 1,465,357 | 1,000 |
+| Engine drafting, 15 questions | `ds-erp`, `ds-fin`, `ds-wms` | 27 | 1 | 1 | 1.0 s | 384,568 | 6 |
+| Native discovery | `native` | 269 | 0 | 1 | 9.5 s | 4,348,106 | 1,947 |
+
+No query of the engine was ended by the source's statement timeout. The longest (25.7 s, `SELECT DISTINCT bukrs … LIMIT 20` on a table of a few rows) is Trino's wall time while the machine was shared with other tracks; it finished. The resource group held the engine at two queries of erp at once. One compilation sends about 1,100 queries to the sources, and the engine plans one every 24 hours by default.
+
+### 5. Confinement: Holds by Confinement Only
+
+- **Returning SQL without running it: no.** At the pinned commit no setting turns execution off. The answering agent runs its probes (`run_sql`, up to 10 per question) and its final query (`submit`) on the source; the `sql` event of `POST /api/chat/completions` arrives just before the final query runs. The data plane can therefore only check its SQL after the engine already ran it.
+- **Confining its execution: yes.** The trial tried, with the engine's own identities, what an unconfined path would allow (`trial/confinement.py`):
+
+| Attempt | Trino of T-002 as it is | With the trial's access rules (`trino/rules.json`) |
+|---|---|---|
+| Write, delete, create a table on erp | refused by the source's read-only account | refused by Trino |
+| Create a table in `contracts` | **allowed** (a table definition in Trino's own file metastore; no file written, the volume is read-only; dropped after the test) | refused |
+| Read another data source (erp from wms, fin from erp) | **allowed** | refused |
+| Pass a 30 s query through to PostgreSQL (`system.query`) | ended by the source after 20 s | refused |
+| Read its own source | allowed | allowed |
+
+With the rules on, the engine still answered a question end to end. Confinement therefore needs, in the product: one Trino identity per data source for the engine, read-only and limited to its catalog, no table functions, the source's own read-only account and statement timeout, and a resource group per source. Its backend has no authentication of its own: during the trial, `POST /api/model/import` replaced the model with no identity at all. It must stay on the private network of the data plane, as architecture section 7 already says.
+
+## Snapshot, Restore and Health
+
+- NVIDIA: `snapshot` is its native export (32,023 lines of YAML, SHA-256 `b234f499…`); `restore` imported it back and a new export had the same hash. That proves the path, not a restore after a change. `health` reads `GET /api/health`.
+- Native: it keeps no model of its own (its model is the release catalog), so its snapshot is empty and its health is always available.
+
+## The Package
+
+`packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). 25 unit tests (`uv run pytest`), ruff and pyright clean. `trial/` holds the trial's stack, proxy and scripts; it is not product code.
+
+## Decision
+
+Criteria 1 and 2 fail. Under D-186 the team does not decide. The owner chooses:
+
+| Option | What it means | What it costs |
+|---|---|---|
+| Keep and fix | Keep the engine for discovery, `check_answerable` and step three of Ask, and fix the gaps | Grounding of our concepts on its terms (our own matcher, or a person maps each term once); cross-source joins (it binds one catalog per connection); refusals instead of constant answers; a no-execution mode or our own confinement of its path; keys and query history through Trino; the Responses API to give its agent reasoning with tools. Most of this is upstream work in its code, and the trial would run again |
+| Discovery only | Use its model as a first draft of terms, descriptions and joins; draft queries natively | Its discovery is the criterion that failed most (54.5% of properties grounded); it still needs grounding and our own defect checks; one compilation took an hour and about EUR 5 for 147 tables |
+| Native implementation | `packages/engine` native engine for discovery, drafting and `check_answerable`; take the engine's ideas (term index, honest refusals, certification with questions) as the plan already says | No second service to run and confine per organization; already built and tested here; it was ahead on both failed criteria. It depends on a scope of named concepts (from knowledge or a person), which the engine did not need |
+
+**Advice of the team: the native implementation**, keeping the adapter so that the engine can come back. On this trial the native engine found every planted binding and five of six defects, answered as many questions, refused both questions it had to refuse, and never ran a query itself. The engine's strengths (a full first ontology drafted from the data alone, good single-source answers) do not outweigh three structural gaps for V2: it runs every query it drafts, it cannot join across data sources, and it answers questions it should refuse. Because the question set is small, the team proposes to run criterion 2 again on the sixty questions in wave 3, with both engines behind the same adapter, before the engine's code is removed from the plan.
