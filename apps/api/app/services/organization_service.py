@@ -18,6 +18,11 @@ from app.auth import PlatformAdmin
 from app.models.api.group import Group, RoleAssignment, Scope
 from app.models.api.organization import Organization, OrganizationCreate, OrganizationUpdate
 from app.models.api.page import PageOf
+from app.models.audit_details.organization_company_mode_detail import (
+    OrganizationCompanyModeDetail,
+)
+from app.models.audit_details.organization_created_detail import OrganizationCreatedDetail
+from app.models.audit_details.organization_renamed_detail import OrganizationRenamedDetail
 from app.models.storage.base import CompanyMode, RoleName, ScopeKind
 from app.models.storage.tenant import Tenant
 from app.repositories import (
@@ -133,6 +138,7 @@ async def create_organization(
         actor_account_id=admin.account_id,
         target_tenant_id=tenant.id,
         client_ip=admin.client_ip,
+        detail=OrganizationCreatedDetail(name=name, company_mode=mode.value),
     )
     return await _organization(session, tenant)
 
@@ -165,6 +171,7 @@ async def update_organization(
             actor_account_id=admin.account_id,
             client_ip=admin.client_ip,
             organization=copy,
+            detail=OrganizationRenamedDetail(before=old, after=name),
         )
     if body.company_mode is not None:
         await _set_company_mode(session, admin, tenant_id, CompanyMode(body.company_mode))
@@ -281,6 +288,7 @@ async def _set_company_mode(
         actor_account_id=admin.account_id,
         client_ip=admin.client_ip,
         organization=_copy(admin, tenant_id),
+        detail=OrganizationCompanyModeDetail(company_mode=mode.value),
     )
 
 

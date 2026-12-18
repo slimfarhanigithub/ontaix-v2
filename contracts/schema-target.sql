@@ -416,6 +416,15 @@ CREATE POLICY tenant_isolation ON concept_other_name TO ontaix_app USING (tenant
 CREATE POLICY platform_access ON concept_other_name TO ontaix_platform USING (true) WITH CHECK (true);
 
 -- ---------------------------------------------------------------------------
+-- Audit: the structured detail of an entry
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE platform_audit_entry ADD COLUMN detail jsonb CHECK (detail IS NULL OR (jsonb_typeof(detail) = 'object' AND detail->>'kind' = action AND octet_length(detail::text) <= 4096));
+COMMENT ON COLUMN platform_audit_entry.detail IS 'PlatformAuditEntry.detail: what the event changed, as fields, its kind equal to action; null for an action whose columns say everything and for entries written before details were recorded. Never a password, a token, a hash or an email; a person by identifier only (D-115). The reason of a support session is the operator''s typed text, kept with the entry for as long as the log.';
+ALTER TABLE audit_entry ADD COLUMN detail jsonb CHECK (detail IS NULL OR (jsonb_typeof(detail) = 'object' AND detail ? 'kind' AND octet_length(detail::text) <= 4096));
+COMMENT ON COLUMN audit_entry.detail IS 'AuditEntryV1.detail: for a setting entry its key and new value (a list setting: the number of entries); for an entry mirrored from the platform log the same detail as that entry; null otherwise.';
+
+-- ---------------------------------------------------------------------------
 -- Jobs: job, job_step, schedule (architecture section 10, ADR 0011, ADR 0035)
 -- ---------------------------------------------------------------------------
 

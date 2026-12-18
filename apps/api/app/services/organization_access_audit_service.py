@@ -5,8 +5,9 @@ organization or opening a support session, by sign-out, by a password change or 
 account or the organization being disabled, by the session limit, or silently when the session
 or the hour of access expires or the super admin role is revoked. Each path marks the row
 (`acting_exited_at`) and writes `organization_exited` to the platform log and, as kind
-`platform`, to the organization's log; a row already marked is never audited again. The upkeep
-sweep (`close_ended`) catches every end no request path saw, with the system as actor.
+`platform`, to the organization's log, with the cause of the end as its detail; a row already
+marked is never audited again. The upkeep sweep (`close_ended`) catches every end no request path
+saw, with the system as actor.
 """
 
 from __future__ import annotations
@@ -18,6 +19,10 @@ from collections.abc import Iterable
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.api.actor import Actor
+from app.models.audit_details.organization_exited_detail import (
+    OrganizationExitCause,
+    OrganizationExitedDetail,
+)
 from app.repositories import auth_session_repository
 from app.repositories.auth_session_repository import EndedSession
 from app.services import platform_audit_service
@@ -51,6 +56,23 @@ WHAT_BY_REASON = {
     "session_expired": EXPIRED_WHAT,
     "role_revoked": ROLE_REVOKED_WHAT,
 }
+# The cause an exit's detail gives, by the sentence its path writes.
+CAUSE_BY_WHAT: dict[str, OrganizationExitCause] = {
+    LEFT_WHAT: "left",
+    SIGNED_OUT_WHAT: "signed_out",
+    EXPIRED_WHAT: "session_expired",
+    ACCESS_EXPIRED_WHAT: "access_expired",
+    PASSWORD_CHANGED_WHAT: "password_changed",
+    PASSWORD_RESET_WHAT: "password_reset",
+    ACCOUNT_DISABLED_WHAT: "account_disabled",
+    ORGANIZATION_DISABLED_WHAT: "organization_disabled",
+    SESSION_LIMIT_WHAT: "session_limit",
+    ROLE_REVOKED_WHAT: "role_revoked",
+}
+# The cause the sweep writes, by the reason the row gives for the end of the access.
+CAUSE_BY_REASON: dict[str, OrganizationExitCause] = {
+    reason: CAUSE_BY_WHAT[what] for reason, what in WHAT_BY_REASON.items()
+}
 
 
 async def audit_exit(
@@ -63,7 +85,8 @@ async def audit_exit(
     actor: Actor,
     client_ip: str | None = None,
 ) -> bool:
-    """Mark the row's access as ended and audit it in both logs; False when it already was."""
+    """Mark the row's access as ended and audit it in both logs; False when it already was.
+    `what` is one of this module's exit sentences, which names the cause."""
     if not await auth_session_repository.mark_acting_exited(session, session_id):
         return False
     await platform_audit_service.record(
@@ -75,6 +98,7 @@ async def audit_exit(
         target_account_id=account_id,
         client_ip=client_ip,
         organization=OrganizationCopy(tenant_id=tenant_id, actor=actor, kind="platform"),
+        detail=OrganizationExitedDetail(cause=CAUSE_BY_WHAT[what]),
     )
     return True
 
@@ -116,5 +140,6 @@ async def close_ended(session: AsyncSession) -> int:
             WHAT_BY_REASON.get(reason, LEFT_WHAT),
             target_account_id=account_id,
             organization=OrganizationCopy(tenant_id=tenant_id, actor=SYSTEM, kind="platform"),
+            detail=OrganizationExitedDetail(cause=CAUSE_BY_REASON.get(reason, "left")),
         )
     return len(closed)

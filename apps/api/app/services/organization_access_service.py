@@ -18,6 +18,7 @@ import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import PLATFORM_ISSUER, PlatformAdmin, platform_user_subject
+from app.models.audit_details.support_session_ended_detail import SupportSessionEndedDetail
 from app.models.storage.account import Account
 from app.models.storage.app_user import AppUser
 from app.models.storage.base import SessionEndReason
@@ -153,4 +154,5 @@ async def _audit_previous_access(session: AsyncSession, admin: PlatformAdmin) ->
             organization=OrganizationCopy(
                 tenant_id=resolved.support_tenant_id, actor=admin.actor, kind="platform"
             ),
+            detail=SupportSessionEndedDetail(cause="entered_organization"),
         )

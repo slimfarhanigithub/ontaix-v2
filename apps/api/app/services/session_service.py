@@ -21,6 +21,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.api.organization import OrganizationRef
 from app.models.api.session import ActingInfo, SessionAccount, SupportInfo
 from app.models.api.session import Session as SessionDto
+from app.models.audit_details.audit_detail import PLATFORM_AUDIT_DETAIL
+from app.models.audit_details.support_session_started_detail import (
+    SupportSessionStartedDetail,
+)
 from app.models.storage.account import Account
 from app.models.storage.auth_session import AuthSession
 from app.models.storage.base import PlatformRoleName
@@ -179,17 +183,20 @@ async def describe(session: AsyncSession, row: AuthSession, account: Account) ->
 
 
 def support_what(reason: str) -> str:
-    """The audit sentence of a support session start; its reason is read back from it."""
+    """The audit sentence of a support session start, for version 1 clients."""
     return SUPPORT_REASON_PREFIX + reason
 
 
 async def _support_reason(
     session: AsyncSession, account_id: uuid.UUID, tenant_id: uuid.UUID
 ) -> str:
+    """The reason of the latest support session start, read from its detail; empty when that
+    entry has none."""
     entry = await platform_audit_repository.latest(session, SUPPORT_STARTED, account_id, tenant_id)
-    if entry is None or not entry.what.startswith(SUPPORT_REASON_PREFIX):
+    if entry is None or entry.detail is None:
         return ""
-    return entry.what[len(SUPPORT_REASON_PREFIX) :]
+    detail = PLATFORM_AUDIT_DETAIL.validate_python(entry.detail)
+    return detail.reason if isinstance(detail, SupportSessionStartedDetail) else ""
 
 
 def _ref(tenant: Tenant) -> OrganizationRef:
