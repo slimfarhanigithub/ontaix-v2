@@ -581,6 +581,9 @@ describe('the users of an organization', () => {
     expect(input('auPassword').autocomplete).toBe('new-password');
     expect(document.getElementById('auPasswordHelp')?.textContent).toBe(addUserNote());
     expect([...page.querySelectorAll('.chk b')].map((b) => b.textContent)).toEqual(['Administrators', 'Builders']);
+    // A group reads by its name only; its stored description carries v1's words (R4).
+    expect(page.querySelector('.chk small')).toBeNull();
+    expect(page.textContent).not.toMatch(/tenant/i);
     expect([...page.querySelectorAll('.form-actions button')].map((b) => b.textContent)).toEqual(['Cancel', 'Add user']);
     expect(document.body.textContent).not.toMatch(/\+ |Add a user/);
     // Organizations stays the current item of the rail.
@@ -669,6 +672,10 @@ describe('the users of an organization', () => {
     expect(dlg.querySelector('input[type=password]')).toBeNull();
     expect(dialogMsg()?.textContent).toBe(addExistingNote());
     expect([...dlg.querySelectorAll('.chk b')].map((b) => b.textContent)).toEqual(['Administrators', 'Builders']);
+    expect(dlg.querySelector('.chk small')).toBeNull();
+    expect(dlg.textContent).not.toMatch(/tenant/i);
+    // A dialog closes by ×, Escape or Cancel (ui-contract section 2.7).
+    expect([...(dlg.querySelector('.df') as HTMLElement).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Cancel', 'Add account']);
     fireEvent.click(dlg.querySelectorAll<HTMLInputElement>('.chk input[type=checkbox]')[1]);
     fireEvent.change(input('aeEmail'), { target: { value: ' dee@beta.example ' } });
 
@@ -745,6 +752,27 @@ describe('the users of an organization', () => {
     expect(call.body).toEqual({ newPassword: fresh(6) });
     expect(call.headers['x-csrf-token']).toBe(CSRF);
     expect(document.querySelector('.dlg')).toBeNull();
+  });
+
+  // proves: ui-contract section 2.7 (a dialog closes by ×, Escape or Cancel)
+  it('closes a dialog of the portal with Cancel, sending nothing', async () => {
+    const stub = await openPortal();
+    fireEvent.click(rowAction('Acme', 'Open'));
+    fireEvent.change(input('supportReason'), { target: { value: 'Ticket 12' } });
+    fireEvent.click(footerButton('Cancel'));
+    await flush();
+    expect(document.querySelector('.dlg')).toBeNull();
+    expect(stub.to('POST /admin/organizations/org-1/support-session')).toHaveLength(0);
+  });
+
+  // proves: decision 96 (Edit holds three fields, so it stays a dialog)
+  it('edits a user in a dialog of three fields: Name, Department and Groups', async () => {
+    await openUsers();
+    fireEvent.click(rowAction('Ana', 'Edit'));
+    await flush();
+    const dlg = topDialog();
+    expect([...dlg.querySelectorAll('.form > label')].map((l) => l.textContent)).toEqual(['Name', 'Department', 'Groups']);
+    expect([...(dlg.querySelector('.df') as HTMLElement).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Cancel', 'Save']);
   });
 
   it('edits the name, department and groups', async () => {
@@ -910,6 +938,7 @@ describe('a support session', () => {
     expect(help.textContent).toBe('The Administrators of Acme read this reason in their audit log.');
     expect(input('supportReason').getAttribute('aria-describedby')).toBe('supportReasonHelp');
     fireEvent.change(input('supportReason'), { target: { value: 'Ticket 12' } });
+    expect([...(topDialog().querySelector('.df') as HTMLElement).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Cancel', 'Open']);
     fireEvent.click(footerButton('Open'));
     await flush();
     expect(stub.to('POST /admin/organizations/org-1/support-session')[0].body).toEqual({ reason: 'Ticket 12' });

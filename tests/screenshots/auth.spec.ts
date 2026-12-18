@@ -108,6 +108,8 @@ const OPERATOR = { accountId: 'acc-sa', email: 'admin@platform.example', name: '
 const ERASED_OPERATOR = { accountId: '5e0c41d2-7a3b-4c19-9d2e-1f6a8b3c4d50', email: 'former-operator@platform.example', name: null };
 
 const AUDIT = [
+  // The reason of an operator who was erased reads as erased, with its minutes (decision 93).
+  { id: 8, at: '2026-09-28T09:50:00Z', actor: ERASED_OPERATOR, action: 'support_session_started', ok: true, organization: SECOND_ORG, targetAccountId: null, targetAccountName: null, what: 'Opened a read-only support session for 60 minutes', detail: { kind: 'support_session_started', reason: null, minutes: 60 }, clientIp: '10.0.0.4' },
   { id: 7, at: '2026-09-28T09:40:00Z', actor: ERASED_OPERATOR, action: 'account_updated', ok: true, organization: FIRST_ORG, targetAccountId: '8b7a6c5d-4e3f-4a21-b0c9-d8e7f6a5b4c3', targetAccountName: null, what: 'Updated the account', detail: { kind: 'account_updated', fields: ['name', 'groups'] }, clientIp: '10.0.0.4' },
   { id: 6, at: '2026-09-28T09:30:00Z', actor: null, action: 'session_expired', ok: false, organization: null, targetAccountId: null, targetAccountName: null, what: 'The session expired', detail: null, clientIp: null },
   { id: 5, at: '2026-09-28T08:55:00Z', actor: OPERATOR, action: 'support_session_started', ok: true, organization: FIRST_ORG, targetAccountId: null, targetAccountName: null, what: 'Opened a read-only support session for 60 minutes', detail: { kind: 'support_session_started', reason: 'bindings check', minutes: 60 }, clientIp: '10.0.0.4' },
@@ -210,6 +212,18 @@ const SCREENS: Screen[] = [
     drive: async (page) => {
       await openUsers(page);
       await page.click('[data-testid="page-header"] button[data-act="addUser"]');
+    },
+  },
+  {
+    // Edit of a user: three fields (Name, Department, Groups), so a dialog (decision 96).
+    name: 'platform-edit-user',
+    routes: USERS_ROUTES,
+    ready: '.dlg #euName',
+    mounted: '#lstOrganizations .tbl tbody tr',
+    drive: async (page) => {
+      await openUsers(page);
+      await page.click('#lstOrganizationUsers .tbl tbody tr:first-child button[data-fn="edit"]');
+      await page.waitForSelector('.dlg .chk input[type="checkbox"]');
     },
   },
   {

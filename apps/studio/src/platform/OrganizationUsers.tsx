@@ -192,7 +192,10 @@ export function OrganizationUsersPage() {
   );
 }
 
-/** The organization's groups as checkboxes, in the reference's `.chk` rows. */
+/**
+ * The organization's groups as checkboxes, in the reference's `.chk` rows, each by its name. The
+ * group's stored description is not shown: it carries v1's words ("at tenant scope").
+ */
 function GroupChoices({ orgId, selected, onChange }: { orgId: string; selected: string[]; onChange: (ids: string[]) => void }) {
   const t = useT();
   const [groups, setGroups] = useState<Group[]>([]);
@@ -216,7 +219,6 @@ function GroupChoices({ orgId, selected, onChange }: { orgId: string; selected: 
           <input type="checkbox" checked={selected.includes(g.id)} onChange={(e) => toggle(g.id, e.target.checked)} />
           <span>
             <b>{g.name}</b>
-            <small>{g.description}</small>
           </span>
         </label>
       ))}
