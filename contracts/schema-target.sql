@@ -424,6 +424,27 @@ COMMENT ON COLUMN platform_audit_entry.detail IS 'PlatformAuditEntry.detail: wha
 ALTER TABLE audit_entry ADD COLUMN detail jsonb CHECK (detail IS NULL OR (jsonb_typeof(detail) = 'object' AND detail ? 'kind' AND octet_length(detail::text) <= 4096));
 COMMENT ON COLUMN audit_entry.detail IS 'AuditEntryV1.detail: for a setting entry its key and new value (a list setting: the number of entries); for an entry mirrored from the platform log the same detail as that entry; null otherwise.';
 
+CREATE FUNCTION platform_operator_names(ids uuid[]) RETURNS TABLE (id uuid, name text)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ontaix, pg_catalog, pg_temp
+AS $$
+  SELECT a.id, a.name
+    FROM ontaix.account a
+   WHERE a.id = ANY (ids)
+     AND a.is_platform
+     AND EXISTS (
+       SELECT 1 FROM ontaix.audit_entry e
+        WHERE e.tenant_id = ontaix.current_tenant_id()
+          AND e.actor_kind = 'platform'
+          AND e.actor_account_id = a.id
+     )
+$$;
+COMMENT ON FUNCTION platform_operator_names(uuid[]) IS 'The only way the application role reads an account: the id and name of each platform account among ids that is the platform actor of an audit entry of the organization bound to the transaction. No row for a member account, an operator who never acted in that organization, an erased account, or a transaction bound to no organization. Serves Actor.name of GET /audit, resolved when the log is read and never stored (D-115).';
+REVOKE ALL ON FUNCTION platform_operator_names(uuid[]) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION platform_operator_names(uuid[]) TO ontaix_app;
+
 -- ---------------------------------------------------------------------------
 -- Jobs: job, job_step, schedule (architecture section 10, ADR 0011, ADR 0035)
 -- ---------------------------------------------------------------------------
