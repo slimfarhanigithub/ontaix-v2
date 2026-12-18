@@ -16,6 +16,7 @@ import httpx
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.clients import db_client
 from app.services import auth_upkeep_service, super_admin_service
 from tests.auth_helpers import (
     create_member,
@@ -159,3 +160,61 @@ async def test_no_audit_sentence_holds_an_email(
         f"Password of {member.account_id} set from the admin command line",
     ):
         assert expected in whats, (expected, whats)
+
+
+async def operator_names(tenant_id: uuid.UUID | None, *ids: uuid.UUID) -> list[Any]:
+    """What `ontaix.platform_operator_names` answers on the application role, bound to
+    `tenant_id`, or bound to no organization when it is None."""
+    opened = (
+        db_client.tenant_session(tenant_id)
+        if tenant_id is not None
+        else db_client.get_session_factory()()
+    )
+    async with opened as s:
+        rows = await s.execute(
+            text("SELECT id, name FROM ontaix.platform_operator_names(:ids)"), {"ids": list(ids)}
+        )
+        return list(rows.all())
+
+
+async def test_the_operator_names_read_only_the_operators_of_the_bound_organization(
+    browsers: Callable[[], Browser],
+) -> None:
+    here, elsewhere = await make_tenant(), await make_tenant()
+    operator = await fresh_super_admin()
+    admin = await signed_in(browsers(), operator)
+    entered = await admin.call("POST", f"/admin/organizations/{elsewhere.tenant_id}/enter")
+    assert entered.status_code == 200, entered.text
+    name = await account_name(operator.account_id)
+
+    assert await operator_names(elsewhere.tenant_id, operator.account_id) == [
+        (operator.account_id, name)
+    ]
+    # He acted only in the other organization: nothing names him here.
+    assert await operator_names(here.tenant_id, operator.account_id) == []
+    # Bound to no organization, nothing is read.
+    assert await operator_names(None, operator.account_id) == []
+
+
+async def test_the_operator_names_never_name_a_member_account(
+    browsers: Callable[[], Browser], super_admin: AccountFixture
+) -> None:
+    admin = await signed_in(browsers(), super_admin)
+    org = await create_organization(admin)
+    member = await create_member(admin, org["id"])
+
+    async def name_member_as_platform_actor(session: AsyncSession) -> None:
+        await session.execute(
+            text(
+                "INSERT INTO ontaix.audit_entry (tenant_id, actor_kind, actor_account_id, kind,"
+                " what, ok) VALUES (:t, 'platform', :a, 'platform', 'probe', true)"
+            ),
+            {"t": org["id"], "a": member.account_id},
+        )
+
+    await run_as_owner(name_member_as_platform_actor)
+
+    assert await operator_names(uuid.UUID(org["id"]), member.account_id) == []
+    assert await operator_names(uuid.UUID(org["id"]), super_admin.account_id) == [
+        (super_admin.account_id, await account_name(super_admin.account_id))
+    ]

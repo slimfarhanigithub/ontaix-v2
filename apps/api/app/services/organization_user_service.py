@@ -32,6 +32,7 @@ from app.models.api.organization_user import (
     OrganizationUserUpdate,
 )
 from app.models.api.page import PageOf
+from app.models.audit_details.account_updated_detail import AccountField, AccountUpdatedDetail
 from app.models.storage.account import Account
 from app.models.storage.account_membership import AccountMembership
 from app.models.storage.app_user import AppUser
@@ -260,7 +261,8 @@ async def update_user(
     body: OrganizationUserUpdate,
 ) -> OrganizationUser:
     """Rename the directory user (the name is per organization), change its department or
-    replace its groups."""
+    replace its groups. `account_updated` is audited only when a field actually changed, and
+    names those fields, never their values."""
     await require(session, tenant_id)
     _, account, user = await _member(session, tenant_id, user_id)
     fields = body.model_fields_set
@@ -271,6 +273,11 @@ async def update_user(
         profile["name"] = body.name.strip()
     if "department" in fields:
         profile["department"] = _department(body.department)
+    changed: list[AccountField] = []
+    if "name" in profile and profile["name"] != user.name:
+        changed.append("name")
+    if "department" in profile and profile["department"] != user.department:
+        changed.append("department")
     if profile:
         await app_user_repository.update_profile(session, tenant_id, user_id, profile)
     if "group_ids" in fields and body.group_ids is not None:
@@ -287,16 +294,20 @@ async def update_user(
         for group_id in wanted.keys() - current:
             await group_member_repository.add(session, tenant_id, group_id, user_id)
             await _audit_membership(session, admin, tenant_id, user, wanted[group_id], added=True)
-    await platform_audit_service.record(
-        session,
-        "account_updated",
-        True,
-        f"Account {account.id} updated",
-        actor_account_id=admin.account_id,
-        target_account_id=account.id,
-        client_ip=admin.client_ip,
-        organization=_copy(admin, tenant_id),
-    )
+        if wanted.keys() != current:
+            changed.append("groups")
+    if changed:
+        await platform_audit_service.record(
+            session,
+            "account_updated",
+            True,
+            f"Account {account.id} updated",
+            actor_account_id=admin.account_id,
+            target_account_id=account.id,
+            client_ip=admin.client_ip,
+            organization=_copy(admin, tenant_id),
+            detail=AccountUpdatedDetail(fields=changed),
+        )
     return await get_user(session, tenant_id, user_id)
 
 

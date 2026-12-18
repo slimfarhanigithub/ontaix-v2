@@ -13,7 +13,8 @@ from app.models.storage.sign_in_throttle import SignInThrottle
 
 MAX_FAILURES = 5
 WINDOW = "15 minutes"
-LOCK = "15 minutes"
+LOCK_MINUTES = 15
+LOCK = f"{LOCK_MINUTES} minutes"
 
 _RECORD_FAILURE = text(
     f"""

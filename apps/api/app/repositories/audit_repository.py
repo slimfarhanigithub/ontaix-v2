@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.storage.audit_entry import AuditEntry
@@ -32,6 +33,7 @@ async def create(
     domain_key: str | None,
     origin: ProposalOrigin | None = None,
     actor_account_id: uuid.UUID | None = None,
+    detail: dict[str, Any] | None = None,
 ) -> AuditEntry:
     entry = AuditEntry(
         tenant_id=tenant_id,
@@ -45,7 +47,19 @@ async def create(
         origin=origin,
         company_ids=company_ids,
         domain_key=domain_key,
+        detail=detail,
     )
     session.add(entry)
     await session.flush()
     return entry
+
+
+async def operator_names(session: AsyncSession, ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """The names of the platform accounts among `ids` that acted in the organization bound to
+    the session, read through `platform_operator_names`; an erased account has no name."""
+    if not ids:
+        return {}
+    rows = await session.execute(
+        text("SELECT id, name FROM ontaix.platform_operator_names(:ids)"), {"ids": list(ids)}
+    )
+    return {row.id: row.name for row in rows}
