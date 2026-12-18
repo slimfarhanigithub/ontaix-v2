@@ -19250,9 +19250,7 @@ components:
             - type: 'null'
           description: The account that acted; null for a failed sign-in with an unknown email and for the system (an expired support session).
         action:
-          type: string
-          enum: [sign_in, sign_in_failed, sign_in_locked, organization_chosen, sign_out, session_expired, password_changed, password_change_failed, password_reset, account_created, account_updated, account_disabled, account_enabled, membership_added, membership_removed, organization_created, organization_renamed, organization_company_mode, organization_disabled, organization_enabled, support_session_started, support_session_ended, organization_entered, organization_exited, super_admin_created, super_admin_password_set]
-          description: '`organization_chosen` - a member entered one of its organizations after sign-in or switched to it; `membership_added` and `membership_removed` - an account was added to or removed from an organization; `account_disabled`, `account_enabled` and `password_reset` name the membership''s organization. Each is mirrored into the organization''s own audit log.'
+          $ref: '#/components/schemas/PlatformAction'
         ok:
           type: boolean
         organization:
@@ -19277,6 +19275,11 @@ components:
           description: 'What the event changed, as fields, chosen by `action` (its `kind` equals `action`). Null for an action whose columns say everything - ''sign_in'', ''organization_chosen'', ''sign_out'', ''session_expired'', ''password_changed'', ''password_reset'', ''account_created'', ''account_disabled'', ''account_enabled'', ''membership_added'', ''membership_removed'', ''organization_disabled'', ''organization_enabled'', ''organization_entered'', ''super_admin_created'', ''super_admin_password_set'' - and for entries written before details were recorded. A person is named by identifier only (`actor`, `targetAccountId`, D-115); names appear only where the contract already shows them, those of organizations.'
         clientIp:
           type: [string, 'null']
+
+    PlatformAction:
+      type: string
+      enum: [sign_in, sign_in_failed, sign_in_locked, organization_chosen, sign_out, session_expired, password_changed, password_change_failed, password_reset, account_created, account_updated, account_disabled, account_enabled, membership_added, membership_removed, organization_created, organization_renamed, organization_company_mode, organization_disabled, organization_enabled, support_session_started, support_session_ended, organization_entered, organization_exited, super_admin_created, super_admin_password_set]
+      description: '`organization_chosen` - a member entered one of its organizations after sign-in or switched to it; `membership_added` and `membership_removed` - an account was added to or removed from an organization; `account_disabled`, `account_enabled` and `password_reset` name the membership''s organization. Each is mirrored into the organization''s own audit log.'
 
     PlatformAuditDetail:
       description: The structured detail of a platform audit entry, one shape per action that has one.
@@ -19997,7 +20000,36 @@ components:
           $ref: '#/components/schemas/Actor'
         kind:
           type: string
-          description: A proposal type for decisions, or `setting`, `groups`, `roles`, `source`, `company`, `agents`, `list`, `appearance`, `speech` (a speech recognition token was issued, ADR 0013), `learning` (usage learning switched, a lesson deleted or a company's learning reset, ADR 0014), `auth` (a member signed in, failed to, signed out, or changed their password; ADR 0017), `platform` (a super admin created or changed an account, reset a password, renamed, disabled or re-enabled the organization, changed its company mode, opened or ended a support session in it, or entered or left it; actor kind `platform`), `edit` (a pending proposal edited in place, ADR 0015), `export` (an export, ADR 0016). An entry of any kind whose `actor` is a `user` with `platformAccountId` set was written by the super admin acting inside the organization he entered.
+          enum: [concept, spec, relation, source, bind, attr, change, reference, setting, appearance, company, edit, export, groups, learning, list, speech, auth, platform, roles, agents]
+          description: |
+            What the entry records. An entry of any kind whose `actor` is a `user` with `platformAccountId` set was written by the super admin acting inside the organization he entered.
+            - `concept` - a decision on a proposal of a new concept
+            - `spec` - a decision on a proposal of a specialisation
+            - `relation` - a decision on a proposal of a relationship
+            - `source` - a decision on a proposal of a v1 data source
+            - `bind` - a decision on a proposal of a v1 binding
+            - `attr` - a decision on a proposal of a property
+            - `change` - a decision on a proposal that changes something approved (rename, delete, move, definition, domain)
+            - `reference` - a decision on a proposal of a concept reference (wave 1)
+            - `setting` - a setting changed, with `detail` `setting_changed`
+            - `appearance` - the appearance of the organization changed (v1)
+            - `company` - an ontology added, or its model language set (v1)
+            - `edit` - a pending proposal edited in place (ADR 0015)
+            - `export` - an export of the model (ADR 0016)
+            - `groups` - a person added to or removed from a group
+            - `learning` - usage learning switched, a lesson deleted or the learning of an ontology reset (ADR 0014)
+            - `list` - a domain product shown or hidden in the list (v1)
+            - `speech` - a speech recognition token issued (ADR 0013)
+            - `auth` - a member's sign-in event mirrored from the platform log, `action` names it
+            - `platform` - an operator's act mirrored from the platform log, `action` names it
+            - `roles` - a role of a group changed, written by v1 and read in an upgraded database
+            - `agents` - an agent registered or changed, written by v1 and read in an upgraded database
+        action:
+          x-wave: W0
+          oneOf:
+            - $ref: '#/components/schemas/PlatformAction'
+            - type: 'null'
+          description: For an `auth` or `platform` entry, the action of the platform entry it mirrors, so that an entry whose `detail` is null still names its event; null for every other kind.
         what:
           type: string
         ok:

@@ -10,6 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.api.actor import Actor
 from app.models.api.audit import AuditEntry as AuditEntryDto
+from app.models.api.audit_kind import AUDIT_KINDS, MIRRORED_KINDS
+from app.models.api.platform_action import PlatformAction
 from app.models.audit_details.audit_detail import AUDIT_DETAIL, AuditDetail
 from app.models.audit_details.support_session_started_record import (
     SupportSessionStartedRecord,
@@ -37,16 +39,23 @@ async def record(
     domain_key: str | None = None,
     origin: ProposalOrigin | None = None,
     detail: AuditDetail | SupportSessionStartedRecord | None = None,
+    action: PlatformAction | None = None,
 ) -> AuditEntryDto:
     """Append one entry and emit `audit.appended` in the same transaction.
 
-    `company_ids` lists every company the entry names; empty is tenant-wide. `domain_key` is the
-    template key of the domain product of the proposal the entry records, None for any other
-    entry. `origin` is the origin of the proposal the entry records, None for any other entry.
-    `detail` is what the entry changed, as fields: a setting change, or the detail of the
-    platform entry this one copies. The event carries the same audience and key as the entry,
-    and identifiers only: the reason of a support session is null in it.
+    `kind` is one of `AUDIT_KINDS`. `company_ids` lists every company the entry names; empty is
+    tenant-wide. `domain_key` is the template key of the domain product of the proposal the
+    entry records, None for any other entry. `origin` is the origin of the proposal the entry
+    records, None for any other entry. `detail` is what the entry changed, as fields: a setting
+    change, or the detail of the platform entry this one copies. `action` is the platform action
+    an `auth` or `platform` entry copies, None for every other kind. The event carries the same
+    audience and key as the entry, and identifiers only: the reason of a support session is null
+    in it.
     """
+    if kind not in AUDIT_KINDS:
+        raise ValueError(f"{kind} is not a kind of the audit log")
+    if action is not None and kind not in MIRRORED_KINDS:
+        raise ValueError(f"only an auth or platform entry names a platform action, not {kind}")
     entry = await audit_repository.create(
         session,
         tenant_id=tenant_id,
@@ -61,6 +70,7 @@ async def record(
         company_ids=audience(company_ids),
         domain_key=domain_key,
         detail=detail.model_dump(mode="json", by_alias=True) if detail is not None else None,
+        action=action,
     )
     dto = to_dto(entry, {actor.id: actor.name} if actor.id else {}, reasons={})
     await outbox_service.emit(
@@ -109,6 +119,7 @@ def to_dto(
         company_ids=list(entry.company_ids),
         domain_key=entry.domain_key,
         detail=support_session_reason_service.served(entry.detail, reasons, AUDIT_DETAIL),
+        action=entry.action,
     )
 
 

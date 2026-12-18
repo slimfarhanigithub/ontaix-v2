@@ -128,9 +128,7 @@ def test_the_detail_shapes_are_the_ones_the_contract_maps_by_kind() -> None:
 
 
 def test_every_action_with_a_detail_is_an_action_of_the_platform_log() -> None:
-    actions = _served_spec()["components"]["schemas"]["PlatformAuditEntry"]["properties"]["action"][
-        "enum"
-    ]
+    actions = _served_spec()["components"]["schemas"]["PlatformAction"]["enum"]
     mapping = _served_spec()["components"]["schemas"]["PlatformAuditDetail"]["discriminator"][
         "mapping"
     ]
