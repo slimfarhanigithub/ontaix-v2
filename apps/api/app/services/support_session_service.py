@@ -21,15 +21,13 @@ from app.models.audit_details.support_session_ended_detail import (
     SupportSessionEndCause,
     SupportSessionEndedDetail,
 )
-from app.models.audit_details.support_session_started_detail import (
-    SupportSessionStartedDetail,
-)
 from app.models.storage.base import SessionEndReason
 from app.repositories import auth_session_repository
 from app.services import (
     organization_access_audit_service,
     platform_audit_service,
     session_service,
+    support_session_reason_service,
 )
 from app.services.organization_service import require
 from app.services.platform_audit_service import OrganizationCopy
@@ -84,15 +82,22 @@ async def start(
         rotates=admin.live.row,
         support_tenant_id=tenant_id,
     )
+    detail = await support_session_reason_service.record(
+        session,
+        tenant_id=tenant_id,
+        account_id=admin.account_id,
+        reason=reason,
+        minutes=_minutes(issued),
+    )
     await platform_audit_service.record(
         session,
         session_service.SUPPORT_STARTED,
         True,
-        session_service.support_what(reason),
+        session_service.SUPPORT_WHAT,
         actor_account_id=admin.account_id,
         client_ip=admin.client_ip,
         organization=OrganizationCopy(tenant_id=tenant_id, actor=admin.actor, kind="platform"),
-        detail=SupportSessionStartedDetail(reason=reason, minutes=_minutes(issued)),
+        detail=detail,
     )
     return await _described(session, admin, issued)
 

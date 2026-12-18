@@ -1,7 +1,8 @@
 """The structured detail of an audit entry: every platform action that has one writes it in the
 shape the contract gives it, the organization's copy carries the same detail, a setting change
-carries its key and value, both logs serve it, and the reason of a support session is read from
-it. A person is named by identifier only; the platform log resolves names when it is read."""
+carries its key and value, both logs serve it, and the reason of a support session is named by
+the identifier of its own row. A person is named by identifier only; the platform log resolves
+names when it is read."""
 
 # proves: US-007/C1 [file]
 
@@ -405,10 +406,16 @@ async def test_a_support_session_records_its_reason_minutes_and_cause(
     await admin.call("POST", f"/admin/organizations/{tenant.tenant_id}/enter")
     await admin.call("POST", "/admin/exit")
 
+    reasons = await platform_rows(
+        "SELECT id, reason FROM ontaix.support_session_reason WHERE tenant_id = :t"
+        " ORDER BY created_at",
+        t=tenant.tenant_id,
+    )
+    assert [r[1] for r in reasons] == ["Customer ticket 42", "Second look"]
     expected = [
-        {"kind": "support_session_started", "reason": "Customer ticket 42", "minutes": 60},
+        {"kind": "support_session_started", "reasonId": str(reasons[0][0]), "minutes": 60},
         {"kind": "support_session_ended", "cause": "ended_by_operator"},
-        {"kind": "support_session_started", "reason": "Second look", "minutes": 60},
+        {"kind": "support_session_started", "reasonId": str(reasons[1][0]), "minutes": 60},
         {"kind": "support_session_ended", "cause": "entered_organization"},
         None,
         {"kind": "organization_exited", "cause": "left"},
@@ -607,6 +614,10 @@ def test_each_shape_dumps_to_its_contract_schema() -> None:
         (
             "SupportSessionStartedDetail",
             {"kind": "support_session_started", "reason": "abc", "minutes": 60},
+        ),
+        (
+            "SupportSessionStartedDetail",
+            {"kind": "support_session_started", "reason": None, "minutes": 60},
         ),
         ("SupportSessionEndedDetail", {"kind": "support_session_ended", "cause": "expired"}),
         ("OrganizationExitedDetail", {"kind": "organization_exited", "cause": "role_revoked"}),

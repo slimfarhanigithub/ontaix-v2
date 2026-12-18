@@ -28,7 +28,14 @@ from tests.test_migrations import OLD_SCHEMA, _upgrade, _url_for
 
 V1_DATA = Path(__file__).parent / "fixtures" / "v1_database" / "v1_data.sql"
 V1_HEAD = "0015"
-NEW_TABLES = {"workspace", "item", "upgrade_report_entry", "idempotency_key", "parse_draft"}
+NEW_TABLES = {
+    "workspace",
+    "item",
+    "upgrade_report_entry",
+    "idempotency_key",
+    "parse_draft",
+    "support_session_reason",
+}
 V2 = "http://test/api/v2"
 # Rows that describe the company cell itself: they leave with it (D-080).
 CELL_TABLES = {"concept", "relation"}
