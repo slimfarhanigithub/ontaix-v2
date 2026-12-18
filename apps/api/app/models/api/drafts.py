@@ -21,6 +21,8 @@ HEX_PATTERN = r"^#[0-9a-f]{6}$"
 Seed = Annotated[float, Field(ge=0, lt=1)]
 # A definition is plain text of 1 to 2,000 characters once trimmed.
 Definition = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+# A property name is 1 to 80 characters once trimmed.
+PropertyName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 
 
 class DraftSource(ApiModel):
@@ -207,6 +209,10 @@ class ChangePayload(ApiModel):
     concept_ids: list[uuid.UUID] | None = Field(default=None, max_length=200)
     domain_product_ids: list[uuid.UUID] | None = Field(default=None, max_length=20)
     definition: Definition | None = None
+    attribute_id: uuid.UUID | None = None
+    property_name: PropertyName | None = None
+    # A property never becomes a `ref`: a reference to another concept is a relationship.
+    attribute_type: Literal["id", "text", "number", "date"] | None = None
 
 
 class ChangeDraft(ApiModel):
@@ -231,6 +237,8 @@ class ChangeDraft(ApiModel):
         "delete_bulk",
         "reset_model",
         "edit_definition",
+        "edit_property",
+        "remove_property",
     ]
     payload: ChangePayload
     caption: str | None = Field(default=None, max_length=300)

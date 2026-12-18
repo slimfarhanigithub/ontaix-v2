@@ -64,6 +64,14 @@ async def approve(session: AsyncSession, attribute: Attribute) -> None:
     await session.flush()
 
 
+async def update(
+    session: AsyncSession, attribute: Attribute, *, name: str, type: AttributeType
+) -> None:
+    attribute.name = name
+    attribute.type = type
+    await session.flush()
+
+
 async def delete(session: AsyncSession, attribute: Attribute) -> None:
     await session.delete(attribute)
     await session.flush()
