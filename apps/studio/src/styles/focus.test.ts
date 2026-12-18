@@ -47,6 +47,46 @@ describe('the focus of a field', () => {
   });
 });
 
+describe('an invalid field', () => {
+  // Regression: the invalid rule was weaker than the rule that draws the field, so no error border ever showed.
+  const editor = rules('editor.css');
+  const invalid = editor.filter((r) => r.selector.startsWith('.field ') && r.selector.includes('[aria-invalid="true"]'));
+  /** The rules that draw the error border, apart from those that add the focus ring. */
+  const border = invalid.filter((r) => !r.selector.includes(':focus'));
+  const strongest = (kind: string) => Math.max(...border.filter((r) => new RegExp(`^\\.field ${kind}\\b`).test(r.selector)).map((r) => weight(specificity(r.selector))));
+
+  it('draws its border in the danger colour', () => {
+    expect(border.length).toBeGreaterThan(0);
+    for (const r of border) expect(r.body.replace(/\s+/g, ''), r.selector).toContain('border-color:var(--danger)');
+  });
+
+  for (const kind of ['input', 'textarea', 'select'])
+    it(`shows the global focus ring when it holds the focus, a ${kind}, over the rule that takes the outline away`, () => {
+      const ring = invalid.filter((r) => new RegExp(`^\\.field ${kind}\\b`).test(r.selector) && r.selector.includes(':focus'));
+      expect(ring.length, kind).toBeGreaterThan(0);
+      for (const r of ring) {
+        const body = r.body.replace(/\s+/g, '');
+        expect(body, r.selector).toContain('outline:2.5pxsolidvar(--link)');
+        expect(body, r.selector).toContain('outline-offset:2px');
+      }
+      const noOutline = editor.filter((r) => new RegExp(`^\\.field ${kind}\\b`).test(r.selector) && /outline\s*:\s*(0|none)/.test(r.body));
+      for (const n of noOutline) {
+        expect(Math.max(...ring.map((r) => weight(specificity(r.selector)))), n.selector).toBeGreaterThanOrEqual(weight(specificity(n.selector)));
+        expect(Math.min(...ring.map((r) => editor.indexOf(r))), n.selector).toBeGreaterThan(editor.indexOf(n));
+      }
+    });
+
+  for (const kind of ['input', 'textarea', 'select'])
+    it(`outweighs the rules that draw a ${kind} and mark its focus, so the error border shows, focused or not`, () => {
+      const drawing = editor.filter((r) => new RegExp(`^\\.field ${kind}\\b`).test(r.selector) && !r.selector.includes('[aria-invalid') && /border/.test(r.body));
+      expect(drawing.length).toBeGreaterThan(0);
+      for (const d of drawing) expect(strongest(kind), d.selector).toBeGreaterThanOrEqual(weight(specificity(d.selector)));
+      // On equal weight the later rule wins: the invalid rule comes after every rule it must outweigh.
+      const last = Math.max(...drawing.map((d) => editor.indexOf(d)));
+      expect(Math.min(...border.map((r) => editor.indexOf(r)))).toBeGreaterThan(last);
+    });
+});
+
 describe('the focus of a checkbox or a radio in a field', () => {
   // Regression: the Groups checkboxes of Add user lost the global ring to the rule that draws text fields.
   it('is never taken away by the rule that draws the text fields', () => {
