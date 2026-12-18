@@ -90,6 +90,7 @@
 .editor-picture.ps-block{ border-radius:0; height:auto; }
 .editor-picture canvas#brain{ position:absolute; }
 .model-empty{ position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:2; margin-top:96px; padding:16px 24px; border-radius:var(--radius-card); background:var(--surface); border:1px solid var(--border); }
+.model-empty.docked{ top:auto; margin-top:0; width:min(600px,calc(100% - 32px)); max-width:none; box-sizing:border-box; }
 /* The proposal bar belongs to the picture: 600 px at most, the docks of v1 being gone. */
 .editor-picture form.bar{ width:min(600px,calc(100% - 32px)); max-width:none; }
 @media (max-width:900px){ .editor-picture form.bar{ bottom:18px; } }

@@ -439,6 +439,54 @@ async function notOwner(page: Page) {
   });
 }
 
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Where the name and the subtitle over each ontology shown lie on the screen: the box of both
+ * lines, measured in the canvas's own font and placed as the renderer places them, above the
+ * highest cell of the ontology and moved in from an edge of the canvas it would cross.
+ */
+async function ontologyNames(page: Page): Promise<(Box & { text: string })[]> {
+  return page.evaluate(() => {
+    type N = { x: number; y: number; dying?: unknown; kind: string; company: { name: string; hidden?: boolean } | null };
+    const { store } = (
+      window as unknown as {
+        __ontaix: { store: { s: { nodes: N[]; cam: { x: number; y: number; s: number } }; renderer: { v: { W: number; H: number; ctx: CanvasRenderingContext2D } } } };
+      }
+    ).__ontaix;
+    const { s, renderer } = store;
+    const box = (document.getElementById('brain') as HTMLCanvasElement).getBoundingClientRect();
+    const zoom = s.cam.s;
+    // The scale of the name: the same on screen from 50%, smaller down to 28%, then fixed.
+    const k = zoom > 0.28 ? 1 / Math.max(zoom, 0.5) : 0.9 / zoom;
+    const screenX = (x: number) => box.left + (x - s.cam.x) * zoom + renderer.v.W / 2;
+    const screenY = (y: number) => box.top + (y - s.cam.y) * zoom + renderer.v.H / 2;
+    const ctx = renderer.v.ctx;
+    const companies = new Map<string, N[]>();
+    for (const n of s.nodes) {
+      if (!n.company || n.company.hidden || n.dying || n.kind === 'source') continue;
+      companies.set(n.company.name, [...(companies.get(n.company.name) ?? []), n]);
+    }
+    return [...companies].map(([name, members]) => {
+      const minY = Math.min(...members.map((n) => n.y));
+      const cx = members.reduce((a, n) => a + n.x, 0) / members.length;
+      ctx.save();
+      ctx.font = `600 ${Math.round(15 * k)}px sans-serif`;
+      const width = ctx.measureText(name.toUpperCase()).width * zoom;
+      ctx.restore();
+      const top = screenY(minY - 175 - 8 - Math.round(18 * k) - 15 * k);
+      const bottom = screenY(minY - 175 - 8) + 4;
+      const centre = Math.min(Math.max(screenX(cx), box.left + width / 2 + 8), box.right - width / 2 - 8);
+      return { text: name, x: centre - width / 2, y: top, width, height: bottom - top };
+    });
+  });
+}
+
 /**
  * Ends the animations of a dialog for the capture: its entrance (`fade`, `propin`) and any
  * other finite animation of its elements. They follow the fake clock on the main thread, but one
@@ -631,6 +679,47 @@ test.describe('the layout of the Model and of Import', () => {
         expect(y).toBeGreaterThan(canvas.y);
         expect(y).toBeLessThan(canvas.y + canvas.height);
       }
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  for (const vp of CONTRACT_VIEWPORTS)
+    test(`with several ontologies shown, No concepts docks above the bar and covers no ontology name at ${vp.width} px`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: vp });
+      const page = await ctx.newPage();
+      try {
+        await openStudio(page);
+        await fontsReady(page);
+        await animationsOff(page);
+        await addCompany(page, SECOND, SECOND_DESCRIPTION);
+        await showOntology(page, HOME);
+        await advance(page, 5000);
+        const block = (await page.getByTestId('model-empty').boundingBox()) as Box;
+        const bar = (await page.getByTestId('proposal-bar').boundingBox()) as Box;
+        expect(block.y + block.height, 'its bottom, 16 px above the bar').toBeCloseTo(bar.y - 16, 0);
+        expect(block.width, 'as wide as the bar').toBeCloseTo(bar.width, 0);
+        expect(block.x + block.width / 2, 'centred with the bar').toBeCloseTo(bar.x + bar.width / 2, 0);
+        for (const name of await ontologyNames(page)) {
+          const apart = name.x + name.width <= block.x || name.x >= block.x + block.width || name.y + name.height <= block.y || name.y >= block.y + block.height;
+          expect(apart, `${name.text} clear of No concepts`).toBe(true);
+        }
+      } finally {
+        await ctx.close();
+      }
+    });
+
+  test('with one ontology shown, No concepts stays at the top of the canvas', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: CONTRACT_VIEWPORTS[0] });
+    const page = await ctx.newPage();
+    try {
+      await openStudio(page);
+      await fontsReady(page);
+      await advance(page, 500);
+      const block = (await page.getByTestId('model-empty').boundingBox()) as Box;
+      const canvas = (await page.locator('#brain').boundingBox()) as Box;
+      expect(block.y - canvas.y).toBeCloseTo(96, 0);
+      expect(block.x + block.width / 2).toBeCloseTo(canvas.x + canvas.width / 2, 0);
     } finally {
       await ctx.close();
     }

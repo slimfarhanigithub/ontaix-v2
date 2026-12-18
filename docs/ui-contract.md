@@ -901,7 +901,7 @@ The ⋯ menu of a concept, in the order of v1, with the wording of section 10 of
 
 | State | Content |
 |---|---|
-| Empty | Centred on the canvas: `model.empty.title` = `No concepts`; `model.empty.sentence` = `Describe your business in the bar, or import an ontology file.`; action `Import`. The bar stays. |
+| Empty | Centred on the canvas: `model.empty.title` = `No concepts`; `model.empty.sentence` = `Describe your business in the bar, or import an ontology file.`; action `Import`. The bar stays. When several ontologies are shown and the open one has none, the block does not sit over the canvas's middle, where it would hide the other ontologies' names: it docks at the bottom centre of the canvas, 16 px above the proposal bar, as wide as the bar (600 px at most, the canvas's width less 16 px a side below that), at every width (decision 98). |
 | Loading | The skeleton of the toolbar and of the inspector; the canvas grey. |
 | Partial | Changes did not load: the partial line in the tab. |
 | Unavailable | The language model is down: the bar answers Not understood with its reason, and the line `state.unavailable.languageModel` sits under the toolbar. |
@@ -1254,6 +1254,7 @@ A picture adds no feature (`AGENTS.md` section 3). Below is what the pictures of
 | 90 | The reason of a support session | The reason an operator gives to open a support session is shown to the organization's Administrators in their own audit log (L-062, L-063); the security reviewer asks that the operator be told so where the reason is typed | Under the Reason field of Open support session, the helper `The Administrators of {organization} read this reason in their audit log.` (section 12.5) |
 | 91 | Focus in the proposal bar | The field of the bar carried `outline: 0` from v1, so its focus was invisible; US-001 asks every page to show where the focus is, and WCAG 2.4.7 asks a visible focus; design system section 8 lets a control draw its focus another way only if it shows it | The field opts out of the global ring inside the pill, and the pill shows the global ring (`2.5px solid var(--link)`, 2 px offset, round) through `:focus-within` while the field has the focus; the bar's buttons keep their own ring (section 5.4) |
 | 92 | "Drafted by AI" after approval | NFR-PRV-05: a drafted element keeps "Drafted by AI" until a person approves it; the Evidence section kept the label alone after approval, as if the draft were still unapproved | The Changes card, which holds only open proposals, keeps `Drafted by AI`; the Evidence section adds the outcome after the origin line, `Drafted by AI · Approved {date}` (or `Rejected {date}`), from `state` and `decidedAt`; the approver's name joins when the API serves it (section 10.1) |
+| 98 | Empty model among several ontologies | The empty state of B-10 is centred on the canvas; with several ontologies shown it covers their names and subtitles, which decision 97 keeps readable, and at 360 px it hides them all | With one ontology the block stays centred; with several, it docks at the bottom centre of the canvas, 16 px above the proposal bar and as wide as the bar, at every width, so it never covers a region's title (section 10.1) |
 
 ### 13.2 Questions For The Product Owner
 
