@@ -66,7 +66,8 @@ def test_us140_erp_schemas_have_the_size_of_the_first_day_screens(truth, erp):
     assert sum(v["columns"] for v in found.values()) == 1947
 
 
-def test_us140_tpch_holds_scale_factor_one(loaded):
+@pytest.mark.tpch
+def test_us140_tpch_holds_scale_factor_one(tpch_loaded):
     con = pg_admin("tpch")
     counts = {
         t: con.run(f"SELECT count(*) FROM {t}")[0][0]

@@ -41,7 +41,8 @@ def test_us140_erp_reader_cannot_lift_read_only_and_write(loaded):
         con.close()
 
 
-def test_us140_tpch_reader_reads_and_cannot_write(loaded):
+@pytest.mark.tpch
+def test_us140_tpch_reader_reads_and_cannot_write(tpch_loaded):
     con = pg_reader("tpch")
     try:
         assert con.run("SELECT count(*) FROM region")[0][0] == 5
