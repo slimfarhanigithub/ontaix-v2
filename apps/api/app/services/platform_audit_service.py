@@ -5,7 +5,8 @@ a member of an organization, or done inside one, is also written to that organiz
 `audit_entry` in the same transaction: kind `auth` for a member's own sign-in, sign-out and
 password events, kind `platform` for a super admin's actions (actor kind `platform`).
 An entry carries its action's structured detail, when the action has one, and the copy carries
-the same. No entry ever holds a password, a token, a hash, or an email that matches no account.
+the same. No entry ever holds a password, a token, a hash, an email that matches no account, or
+text a person typed: the reason of a support session is named by the identifier of its own row.
 """
 
 from __future__ import annotations
@@ -19,12 +20,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.api.actor import Actor
 from app.models.audit_details.audit_detail import PlatformAuditDetail
+from app.models.audit_details.support_session_started_record import (
+    SupportSessionStartedRecord,
+)
 from app.repositories import platform_audit_repository
 from app.services import audit_service
 
 logger = logging.getLogger(__name__)
 
 OrganizationAuditKind = Literal["auth", "platform"]
+StoredPlatformDetail = PlatformAuditDetail | SupportSessionStartedRecord
 
 
 @dataclass(frozen=True)
@@ -47,7 +52,7 @@ async def record(
     target_account_id: uuid.UUID | None = None,
     client_ip: str | None = None,
     organization: OrganizationCopy | None = None,
-    detail: PlatformAuditDetail | None = None,
+    detail: StoredPlatformDetail | None = None,
 ) -> None:
     """Append one platform entry, and the organization's copy when one is given. `detail` is
     the action's structured detail, its `kind` equal to `action`."""
@@ -73,7 +78,7 @@ async def mirror(
     organization: OrganizationCopy,
     what: str,
     ok: bool,
-    detail: PlatformAuditDetail | None = None,
+    detail: StoredPlatformDetail | None = None,
 ) -> None:
     """The organization's own entry for a platform event already recorded; used for an event
     about a member of several organizations, which is mirrored into each."""
@@ -99,5 +104,5 @@ def member_actor(user_id: uuid.UUID, name: str) -> Actor:
     return Actor(kind="user", id=user_id, name=name)
 
 
-def _stored(detail: PlatformAuditDetail | None) -> dict[str, Any] | None:
+def _stored(detail: StoredPlatformDetail | None) -> dict[str, Any] | None:
     return detail.model_dump(mode="json", by_alias=True) if detail is not None else None

@@ -39,7 +39,7 @@ from app.repositories import (
     tenant_repository,
 )
 from app.repositories.auth_session_repository import ResolvedSession
-from app.services import organization_access_audit_service
+from app.services import organization_access_audit_service, support_session_reason_service
 from app.utilities.clock import get_clock
 from app.utilities.session_tokens import is_well_formed, new_token, token_digest
 
@@ -47,7 +47,7 @@ logger = logging.getLogger(__name__)
 
 MAX_LIVE_SESSIONS = 10
 SUPPORT_STARTED = "support_session_started"
-SUPPORT_REASON_PREFIX = "Opened a read-only support session for 60 minutes. Reason: "
+SUPPORT_WHAT = "Opened a read-only support session for 60 minutes"
 
 
 @dataclass(frozen=True)
@@ -182,21 +182,19 @@ async def describe(session: AsyncSession, row: AuthSession, account: Account) ->
     )
 
 
-def support_what(reason: str) -> str:
-    """The audit sentence of a support session start, for version 1 clients."""
-    return SUPPORT_REASON_PREFIX + reason
-
-
 async def _support_reason(
     session: AsyncSession, account_id: uuid.UUID, tenant_id: uuid.UUID
 ) -> str:
-    """The reason of the latest support session start, read from its detail; empty when that
-    entry has none."""
+    """The reason of the latest support session start, read from the row its detail names;
+    empty when that entry has none or the reason was erased."""
     entry = await platform_audit_repository.latest(session, SUPPORT_STARTED, account_id, tenant_id)
-    if entry is None or entry.detail is None:
+    if entry is None:
         return ""
-    detail = PLATFORM_AUDIT_DETAIL.validate_python(entry.detail)
-    return detail.reason if isinstance(detail, SupportSessionStartedDetail) else ""
+    reasons = await support_session_reason_service.texts(session, [entry.detail])
+    detail = support_session_reason_service.served(entry.detail, reasons, PLATFORM_AUDIT_DETAIL)
+    if not isinstance(detail, SupportSessionStartedDetail):
+        return ""
+    return detail.reason or ""
 
 
 def _ref(tenant: Tenant) -> OrganizationRef:

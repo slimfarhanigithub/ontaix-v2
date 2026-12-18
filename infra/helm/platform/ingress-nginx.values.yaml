@@ -34,6 +34,14 @@ controller:
     # X-Forwarded-For is set by this controller, never taken from the client.
     use-forwarded-headers: "false"
     server-tokens: "false"
+    # The access log keeps the client, the method, the path without its query string ($uri), the
+    # status, the sizes, the times and the upstream, never the query string or the referring page:
+    # both carry what people search for (q=) and the log is kept 30 days in Log Analytics.
+    log-format-upstream: >-
+      $remote_addr [$time_local] "$request_method $uri $server_protocol" $status $body_bytes_sent
+      $request_length $request_time [$proxy_upstream_name] $upstream_addr
+      $upstream_response_length $upstream_response_time $upstream_status $req_id
+      "$http_user_agent"
   # Set on every response that passes the controller (replacing a backend's own value), so the
   # API's JSON carries it too; the Studio's server sends its full header set itself.
   addHeaders:

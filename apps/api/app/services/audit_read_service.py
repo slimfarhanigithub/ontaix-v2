@@ -19,7 +19,7 @@ from app.models.api.page import PageOf
 from app.models.storage.audit_entry import AuditEntry
 from app.models.storage.base import ActorKind
 from app.repositories import app_user_repository, audit_repository
-from app.services import audit_service
+from app.services import audit_service, support_session_reason_service
 from app.utilities.listing import ListQuery, matches_search, paginate
 from app.utilities.permissions import can_read_audit, can_read_audit_entry
 from app.utilities.problems import bad_request, forbidden
@@ -74,8 +74,9 @@ async def list_audit(
     )
     page, total = paginate(rows, ordered, {"at": lambda e: e.id}, "at")
     names = names | await _operator_names(session, page)
+    reasons = await support_session_reason_service.texts(session, (e.detail for e in page))
     return PageOf[AuditEntryDto](
-        items=[audit_service.to_dto(e, names) for e in page],
+        items=[audit_service.to_dto(e, names, reasons=reasons) for e in page],
         page=query.page,
         page_size=query.page_size,
         total=total,

@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 
-import type { Organization, OrganizationUser, PlatformAuditAction, PlatformAuditEntry, Session } from '../api/types';
+import type { Organization, OrganizationUser, PlatformAuditAction, PlatformAuditDetail, PlatformAuditEntry, Session } from '../api/types';
 import { AccountControls } from '../auth/AccountControls';
 import { auth } from '../auth/authStore';
 import { CSRF, json, noContent, platformSession, problem, stubFetch, type FetchStub } from '../auth/fetchStub';
@@ -18,6 +18,7 @@ import { directory } from '../admin/adminData';
 import { addExistingNote, addUserNote, emailTaken, removeText, resetNote, userStatus, userStatusText } from './OrganizationUsers';
 import { formatDateTime } from '../i18n/i18n';
 import { auditRow, platformAuditCsv } from './PlatformAudit';
+import { platformDetailText } from './platformAuditText';
 import { PlatformPortal } from './PlatformPortal';
 
 // The portal renders lists and dialogs, which jsdom lays out slowly under a full run.
@@ -108,9 +109,44 @@ const GROUPS = [
   { id: 'g-2', name: 'Builders', description: 'Builder at tenant scope', memberCount: 0, roles: [] },
 ];
 const AUDIT: PlatformAuditEntry[] = [
-  { id: 2, at: '2026-09-30T08:30:00Z', actor: { accountId: 'acc-sa', email: 'admin@platform.example' }, action: 'organization_created', ok: true, organization: { id: 'org-1', name: 'Acme', slug: 'acme' }, what: 'Created the organization Acme', clientIp: '10.0.0.1' },
-  { id: 1, at: '2026-09-30T08:00:00Z', actor: null, action: 'sign_in_failed', ok: false, organization: null, what: 'A sign-in with an unknown email failed', clientIp: '10.0.0.2' },
+  {
+    id: 2,
+    at: '2026-09-30T08:30:00Z',
+    actor: { accountId: 'acc-sa', email: 'admin@platform.example', name: 'Platform admin' },
+    action: 'organization_created',
+    ok: true,
+    organization: { id: 'org-1', name: 'Acme', slug: 'acme' },
+    what: 'Created the organization Acme',
+    detail: { kind: 'organization_created', name: 'Acme', companyMode: 'multiple' },
+    clientIp: '10.0.0.1',
+  },
+  {
+    id: 1,
+    at: '2026-09-30T08:00:00Z',
+    actor: null,
+    action: 'sign_in_failed',
+    ok: false,
+    organization: null,
+    what: 'A sign-in with an unknown email failed',
+    detail: { kind: 'sign_in_failed', reason: 'invalid_credentials' },
+    clientIp: '10.0.0.2',
+  },
 ];
+
+/** The published contract, read once for the tests that check the catalogue against its enums. */
+const OPENAPI = readFileSync(resolve(__dirname, '../../../../contracts/openapi.yaml'), 'utf8');
+
+/** The values of the enum of `field` in the schema `schema` of the published contract. */
+function contractEnum(schema: string, field: string): string[] {
+  const start = OPENAPI.indexOf(`\n    ${schema}:\n`);
+  if (start < 0) throw new Error(`${schema} is not a schema of contracts/openapi.yaml`);
+  const end = OPENAPI.slice(start + 1).search(/\n {4}[A-Za-z]/);
+  const block = OPENAPI.slice(start, end < 0 ? undefined : start + 1 + end);
+  const at = block.indexOf(`\n        ${field}:\n`);
+  const line = at < 0 ? null : /enum: \[([^\]]+)\]/.exec(block.slice(at));
+  if (!line) throw new Error(`${schema}.${field} has no enum in contracts/openapi.yaml`);
+  return line[1].split(',').map((s) => s.trim());
+}
 
 function routes(): FetchStub {
   return stubFetch({
@@ -152,46 +188,47 @@ describe('the platform portal', () => {
     expect(win.querySelector('.head #platformTitle')?.textContent).toBe('Ontaix platform');
     expect(win.querySelector('.head .x')).toBeNull();
     expect(win.querySelector('nav .grp')?.textContent).toBe('Platform');
-    expect([...win.querySelectorAll('nav button')].map((b) => b.textContent)).toEqual(['Organizations', 'Platform audit log']);
+    expect([...win.querySelectorAll('nav button')].map((b) => b.textContent)).toEqual(['Organizations', 'Audit log']);
     const account = win.querySelector('.head #adminAccount') as HTMLElement;
     expect(account.querySelector('span')?.textContent).toBe('admin@platform.example');
     expect([...account.querySelectorAll('.btn')].map((b) => b.textContent)).toEqual(['Change password', 'Sign out']);
   });
 
-  it('lists the organizations with their companies, users, status and created date', async () => {
+  // proves: issue 231, ui-contract section 12.5
+  it('lists the organizations with Organization, Access, Users and Created, with no lead sentence', async () => {
     await openPortal();
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Organizations');
-    expect(document.querySelector('.lead')?.textContent).toBe(
-      'Each organization is its own instance: its users see only its data. Only the platform operator creates organizations and their accounts.',
-    );
-    expect([...document.querySelectorAll('.tbl th')].map((th) => th.textContent)).toEqual(['Name', 'Companies', 'Users', 'Status', 'Created', '']);
+    expect(document.querySelector('.lead')).toBeNull();
+    // Workspaces is absent: `Organization` of the API names no workspace of the organization.
+    expect([...document.querySelectorAll('.tbl th')].map((th) => th.textContent)).toEqual(['Organization', 'Access', 'Users', 'Created', '']);
     const acme = [...rowOf('Acme').querySelectorAll('td')].map((td) => td.textContent);
-    expect(acme.slice(0, 5)).toEqual(['Acme', 'Several companies', '3', 'Active', '01 Sept 2026']);
+    expect(acme.slice(0, 4)).toEqual(['Acme', 'Enabled', '3', '01 Sept 2026']);
     const beta = [...rowOf('Beta Ltd').querySelectorAll('td')].map((td) => td.textContent);
-    expect(beta.slice(0, 4)).toEqual(['Beta Ltd', 'One company', '0', 'Disabled']);
+    expect(beta.slice(0, 3)).toEqual(['Beta Ltd', 'Disabled', '0']);
+    expect(document.body.textContent).not.toMatch(/Active|companies/);
     expect(rowActionLabels('Acme')).toEqual(['Enter', 'Users', 'Open', 'Rename', 'Disable']);
     expect(rowActionLabels('Beta Ltd')).toEqual(['Enter', 'Users', 'Open', 'Rename', 'Enable']);
   });
 
   it('creates an organization from the dialog, several companies by default, and shows a refusal in .msg', async () => {
     const stub = await openPortal();
-    fireEvent.click(screen.getByRole('button', { name: '+ Create an organization' }));
-    expect(dialogTitle()).toBe('Create an organization');
+    fireEvent.click(screen.getByRole('button', { name: 'New organization' }));
+    expect(dialogTitle()).toBe('New organization');
     const select = document.getElementById('orgMode') as HTMLSelectElement;
     expect(select.value).toBe('multiple');
     expect([...select.options].map((o) => o.textContent)).toEqual(['Several companies', 'One company']);
     stub.on('POST /admin/organizations', problem(409, 'duplicate_organization', 'An organization named Acme already exists'));
     fireEvent.change(input('orgName'), { target: { value: 'Acme' } });
-    fireEvent.click(footerButton('Create'));
+    fireEvent.click(footerButton('Create organization'));
     await flush();
     expect(dialogMsg()?.textContent).toBe('An organization named Acme already exists');
-    expect(dialogTitle()).toBe('Create an organization');
+    expect(dialogTitle()).toBe('New organization');
 
     stub.on('POST /admin/organizations', json(201, org({ id: 'org-3', name: 'Gamma', slug: 'gamma', companyMode: 'single' })));
     stub.on('GET /admin/organizations', paged([...ORGS, org({ id: 'org-3', name: 'Gamma', slug: 'gamma', companyMode: 'single', users: 0 })]));
     fireEvent.change(input('orgName'), { target: { value: 'Gamma' } });
     fireEvent.change(select, { target: { value: 'single' } });
-    fireEvent.click(footerButton('Create'));
+    fireEvent.click(footerButton('Create organization'));
     await flush();
     const call = stub.to('POST /admin/organizations')[1];
     expect(call.body).toEqual({ name: 'Gamma', companyMode: 'single' });
@@ -234,28 +271,95 @@ describe('the platform portal', () => {
     expect(stub.to('POST /admin/organizations/org-1/disable')).toHaveLength(1);
   });
 
-  it('shows the platform audit log with Date, Person, Event and Organization, each event by name', async () => {
+  // proves: decision 87
+  it('shows the platform audit log with Date, Person, Event, Organization, Account and Detail, each person by name, never an email', async () => {
     await openPortal();
-    fireEvent.click(screen.getByRole('button', { name: 'Platform audit log' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Audit log' }));
     await flush();
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Platform audit log');
     expect(document.querySelector('.lead')).toBeNull();
-    expect([...document.querySelectorAll('.tbl th')].map((th) => th.textContent)).toEqual(['Date', 'Person', 'Event', 'Organization']);
+    expect([...document.querySelectorAll('.tbl th')].map((th) => th.textContent)).toEqual(['Date', 'Person', 'Event', 'Organization', 'Account', 'Detail']);
     const created = [...rowOf('Organization created').querySelectorAll('td')].map((td) => td.textContent);
-    expect(created).toEqual([formatDateTime(AUDIT[0].at), 'admin@platform.example', 'Organization created', 'Acme']);
+    expect(created).toEqual([formatDateTime(AUDIT[0].at), 'Platform admin', 'Organization created', 'Acme', '—', 'Acme · Several ontologies']);
     const failed = [...rowOf('Sign-in failed').querySelectorAll('td')].map((td) => td.textContent);
-    expect(failed).toEqual([formatDateTime(AUDIT[1].at), '—', 'Sign-in failed', '—']);
-    expect(document.body.textContent).not.toMatch(/organization_created|sign_in_failed/);
+    expect(failed).toEqual([formatDateTime(AUDIT[1].at), '—', 'Sign-in failed', '—', '—', 'Wrong email or password']);
+    // The header's account controls show the signed-in operator's email; the log shows none.
+    expect(document.getElementById('lstPlatformAudit')?.textContent).not.toMatch(/organization_created|sign_in_failed|invalid_credentials|@platform\.example/);
     expect(screen.getByRole('button', { name: 'Export CSV' }).getAttribute('data-act')).toBe('exportCsv');
   });
 
-  it('exports the rows it shows as CSV with the headers of its columns', () => {
+  // proves: decision 87
+  it('names a person and an account the API could not resolve by the first eight characters of their identifier, and the platform itself System', () => {
+    const erased = '9f3c2a71-5d1e-4b8a-9c0f-2e6d7a1b3c4d';
+    const target = '1b2c3d4e-0000-4000-8000-000000000001';
+    const updated = auditRow({ ...AUDIT[0], actor: { accountId: erased, email: 'gone@acme.example', name: null }, action: 'account_updated', targetAccountId: target, targetAccountName: null, detail: { kind: 'account_updated', fields: ['name', 'groups'] } });
+    expect([updated.person, updated.account, updated.detail]).toEqual(['Account 9f3c2a71', 'Account 1b2c3d4e', 'Changed: Name, Groups']);
+    const named = auditRow({ ...AUDIT[0], action: 'account_disabled', targetAccountId: target, targetAccountName: 'Mia Chen', detail: null });
+    expect([named.account, named.detail]).toEqual(['Mia Chen', '—']);
+    expect(auditRow({ ...AUDIT[0], actor: null, action: 'session_expired', detail: null }).person).toBe('System');
+    expect(auditRow({ ...AUDIT[0], actor: null, action: 'support_session_ended', detail: { kind: 'support_session_ended', cause: 'expired' } }).person).toBe('System');
+    expect(auditRow({ ...AUDIT[0], actor: null, action: 'sign_in_locked', detail: { kind: 'sign_in_locked', state: 'locked', minutes: 15 } }).person).toBe('—');
+  });
+
+  it('exports the rows it shows as CSV with the headers of its columns, Account and Detail included', () => {
     const rows = [auditRow(AUDIT[0]), auditRow({ ...AUDIT[1], organization: { id: 'org-2', name: 'Beta, "Ltd"', slug: 'beta' } })];
     expect(platformAuditCsv(rows)).toBe(
-      'Date,Person,Event,Organization\r\n' +
-        `"${formatDateTime(AUDIT[0].at)}",admin@platform.example,Organization created,Acme\r\n` +
-        `"${formatDateTime(AUDIT[1].at)}",—,Sign-in failed,"Beta, ""Ltd"""\r\n`,
+      'Date,Person,Event,Organization,Account,Detail\r\n' +
+        `"${formatDateTime(AUDIT[0].at)}",Platform admin,Organization created,Acme,—,Acme · Several ontologies\r\n` +
+        `"${formatDateTime(AUDIT[1].at)}",—,Sign-in failed,"Beta, ""Ltd""",—,Wrong email or password\r\n`,
     );
+  });
+
+  // proves: decision 87
+  it('reads each kind of detail in words', () => {
+    const detail = (d: PlatformAuditDetail) => platformDetailText(d);
+    expect(detail({ kind: 'sign_in_locked', state: 'locked', minutes: 15 })).toBe('Locked for 15 min');
+    expect(detail({ kind: 'sign_in_locked', state: 'refused_while_locked', minutes: 15 })).toBe('Refused during a 15 min lock');
+    expect(detail({ kind: 'password_change_failed', reason: 'policy' })).toBe('Password policy not met');
+    expect(detail({ kind: 'organization_renamed', before: 'Acme', after: 'Acme Group' })).toBe('Acme → Acme Group');
+    expect(detail({ kind: 'organization_company_mode', companyMode: 'single' })).toBe('One ontology');
+    expect(detail({ kind: 'support_session_started', reason: 'Ticket 12', minutes: 60 })).toBe('Reason: Ticket 12 · 60 min');
+    expect(detail({ kind: 'support_session_ended', cause: 'entered_organization' })).toBe('Ended to enter the organization');
+    expect(detail({ kind: 'organization_exited', cause: 'access_expired' })).toBe('Access time ended');
+    expect(platformDetailText(null)).toBe('—');
+  });
+
+  // proves: decision 87 (a value the catalogue does not name fails the wording test)
+  it('names every reason, state, cause, field and mode the contract allows, and never shows a raw value', () => {
+    const values: [string, string, (v: string) => PlatformAuditDetail][] = [
+      ['SignInFailedDetail', 'reason', (v) => ({ kind: 'sign_in_failed', reason: v }) as PlatformAuditDetail],
+      ['SignInLockedDetail', 'state', (v) => ({ kind: 'sign_in_locked', state: v, minutes: 15 }) as PlatformAuditDetail],
+      ['PasswordChangeFailedDetail', 'reason', (v) => ({ kind: 'password_change_failed', reason: v }) as PlatformAuditDetail],
+      ['AccountUpdatedDetail', 'fields', (v) => ({ kind: 'account_updated', fields: [v] }) as PlatformAuditDetail],
+      ['OrganizationCompanyModeDetail', 'companyMode', (v) => ({ kind: 'organization_company_mode', companyMode: v }) as PlatformAuditDetail],
+      ['SupportSessionEndedDetail', 'cause', (v) => ({ kind: 'support_session_ended', cause: v }) as PlatformAuditDetail],
+      ['OrganizationExitedDetail', 'cause', (v) => ({ kind: 'organization_exited', cause: v }) as PlatformAuditDetail],
+    ];
+    for (const [schema, field, make] of values) {
+      const allowed = contractEnum(schema, field);
+      expect(allowed.length, `${schema}.${field}`).toBeGreaterThan(1);
+      const texts = allowed.map((v) => platformDetailText(make(v)));
+      for (const [i, text] of texts.entries()) {
+        expect(text, `${schema}.${field} ${allowed[i]}`).not.toMatch(/_|^—$/);
+        expect(text, `${schema}.${field} ${allowed[i]}`).not.toBe(allowed[i]);
+      }
+      expect(new Set(texts).size, `${schema}.${field}`).toBe(allowed.length);
+    }
+    expect(platformDetailText({ kind: 'organization_exited', cause: 'some_new_cause' } as unknown as PlatformAuditDetail)).toBe('—');
+    expect(platformDetailText({ kind: 'some_new_kind' } as unknown as PlatformAuditDetail)).toBe('—');
+  });
+
+  // proves: decision 87 (every value is rendered as text)
+  it('renders the reason of a support session as plain text, never as HTML or Markdown', async () => {
+    const reason = '<img src=x onerror=alert(1)> **bold** [link](http://x.example)';
+    const stub = await openPortal();
+    stub.on('GET /admin/audit', paged([{ ...AUDIT[0], action: 'support_session_started', detail: { kind: 'support_session_started', reason, minutes: 60 } }]));
+    fireEvent.click(screen.getByRole('button', { name: 'Audit log' }));
+    await flush();
+    const cell = rowOf('Support session started').querySelectorAll('td')[5];
+    expect(cell.textContent).toBe(`Reason: ${reason} · 60 min`);
+    expect(cell.children).toHaveLength(0);
+    expect(document.querySelector('#lstPlatformAudit img, #lstPlatformAudit a, #lstPlatformAudit strong')).toBeNull();
   });
 
   /** Every action code the API may write to the platform audit log: the enum of
@@ -595,6 +699,10 @@ describe('a support session', () => {
     fireEvent.click(rowAction('Acme', 'Open'));
     expect(dialogTitle()).toBe('Open Acme');
     expect(topDialog().querySelector('.dh span')?.textContent).toBe('A read-only support session for 60 minutes, recorded in its audit log');
+    // The operator is told who reads the reason before typing it (security review of decision 87).
+    const help = document.getElementById('supportReasonHelp') as HTMLElement;
+    expect(help.textContent).toBe('The Administrators of Acme read this reason in their audit log.');
+    expect(input('supportReason').getAttribute('aria-describedby')).toBe('supportReasonHelp');
     fireEvent.change(input('supportReason'), { target: { value: 'Ticket 12' } });
     fireEvent.click(footerButton('Open'));
     await flush();
