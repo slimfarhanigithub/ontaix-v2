@@ -1,0 +1,301 @@
+WEBVTT
+
+1
+00:00:03.000 --> 00:00:08.000
+<v Nora>Good morning, everyone. Henrik, are you on the line?
+
+2
+00:00:09.000 --> 00:00:17.000
+<v Henrik>Yes, I can hear you. The video froze for a moment, but the sound is fine.
+
+3
+00:00:18.000 --> 00:00:22.000
+<v Marek>Someone has an open microphone, I can hear typing.
+
+4
+00:00:23.000 --> 00:00:27.000
+<v Tomas>Sorry, that was me, it is muted now.
+
+5
+00:00:28.000 --> 00:00:47.000
+<v Nora>Today we describe how we buy, from the purchase order to the payment of the invoice. Each of you says how it works in your own words, and I only ask questions. We start with purchasing, then the warehouse and quality, then finance.
+
+6
+00:00:48.000 --> 00:00:51.000
+<v Nora>Tomas, who do we buy from?
+
+7
+00:00:52.000 --> 00:01:09.000
+<v Tomas>A supplier is a company we buy materials from. Each supplier has a supplier number. For every supplier we keep the name, the country, the VAT number and the payment terms. A supplier can be blocked.
+
+8
+00:01:10.000 --> 00:01:13.000
+<v Nora>What happens when a supplier is blocked?
+
+9
+00:01:14.000 --> 00:01:25.000
+<v Tomas>A purchase order that is not yet received and is placed with a blocked supplier is critical. We look at those every morning.
+
+10
+00:01:26.000 --> 00:01:29.000
+<v Nora>And what is a purchase order exactly?
+
+11
+00:01:30.000 --> 00:01:48.000
+<v Tomas>A purchase order is our order to a supplier for one or more materials. A purchase order has a number, a net value and a promised date. The promised date is the date by which the supplier must deliver.
+
+12
+00:01:49.000 --> 00:02:05.000
+<v Tomas>A purchase order line is one material on the order, with a quantity and a net price. A purchase order has one or more purchase order lines. Each purchase order line orders one material.
+
+13
+00:02:06.000 --> 00:02:09.000
+<v Nora>What is a material for you?
+
+14
+00:02:10.000 --> 00:02:20.000
+<v Tomas>A material is anything we buy and keep under a material number, from screws to packaging. Materials are grouped in material groups.
+
+15
+00:02:21.000 --> 00:02:23.000
+<v Nora>Who places the orders?
+
+16
+00:02:24.000 --> 00:02:37.000
+<v Tomas>A buyer is the purchasing group that looks after a set of materials. The buyer places the purchase order. Each buyer has a code and a name.
+
+17
+00:02:38.000 --> 00:02:40.000
+<v Nora>And for which site?
+
+18
+00:02:41.000 --> 00:02:48.000
+<v Tomas>A plant is one of our factories. Each plant has a plant code and a name.
+
+19
+00:02:49.000 --> 00:02:53.000
+<v Nora>Walk me through the life of a purchase order.
+
+20
+00:02:54.000 --> 00:03:07.000
+<v Tomas>The buyer creates the purchase order, and it is in the state Created. When the buyer submits it, the purchasing manager approves the purchase order, and it becomes Approved.
+
+21
+00:03:08.000 --> 00:03:20.000
+<v Tomas>An order is approved before it is sent. Once the purchase order is approved, the buyer sends it to the supplier, and it becomes Sent.
+
+22
+00:03:21.000 --> 00:03:37.000
+<v Tomas>The supplier then confirms the purchase order, and it becomes Confirmed. An order confirmation is the answer of the supplier that accepts the order and gives a confirmed delivery date. Each order confirmation confirms one purchase order.
+
+23
+00:03:38.000 --> 00:03:41.000
+<v Nora>And when the supplier does not confirm?
+
+24
+00:03:42.000 --> 00:03:55.000
+<v Tomas>An order is unconfirmed when the supplier has not confirmed it within two working days. Then we chase the supplier, it is a warning, not a crisis.
+
+25
+00:03:56.000 --> 00:03:58.000
+<v Nora>Do you measure that?
+
+26
+00:03:59.000 --> 00:04:07.000
+<v Tomas>We follow the confirmation rate: the share of the purchase orders sent in a month that the supplier confirms.
+
+27
+00:04:08.000 --> 00:04:24.000
+<v Tomas>When the delivery arrives at the plant, the warehouse receives the purchase order, and it becomes Received. When everything is received and the invoice is posted, the buyer closes the purchase order, and it becomes Closed.
+
+28
+00:04:25.000 --> 00:04:28.000
+<v Nora>Is that the same for every order?
+
+29
+00:04:29.000 --> 00:04:35.000
+<v Tomas>Mostly, yes. There are always exceptions, but that is the normal path.
+
+30
+00:04:36.000 --> 00:04:43.000
+<v Nora>You use the words open order a lot. What does it mean for you?
+
+31
+00:04:44.000 --> 00:04:52.000
+<v Tomas>For us an open order is a purchase order that is not yet received: Created, Approved, Sent or Confirmed.
+
+32
+00:04:53.000 --> 00:05:11.000
+<v Tomas>A supplier supplies our purchase orders, and a purchase order always goes to exactly one supplier. A supplier contract binds a supplier to our prices and penalties for a period. The details are in the contract document, I will share it.
+
+33
+00:05:12.000 --> 00:05:17.000
+<v Nora>Ines, what happens on your side when goods come in?
+
+34
+00:05:18.000 --> 00:05:44.000
+<v Ines>An inbound delivery is the goods that the supplier announces for an order and that arrive at one of our plants. One purchase order can be delivered by several inbound deliveries. We record when the delivery was announced and the date it was received. On the shop floor we just say PO for a purchase order.
+
+35
+00:05:45.000 --> 00:05:48.000
+<v Nora>When is a delivery late?
+
+36
+00:05:49.000 --> 00:06:07.000
+<v Ines>A delivery is late when it is received after the promised date of its purchase order. That is a warning for us. We measure the on-time delivery rate every month: the share of deliveries received on or before the promised date.
+
+37
+00:06:08.000 --> 00:06:28.000
+<v Ines>A goods receipt is the posting in the warehouse system when the goods are counted in at the dock. The goods receipt carries the number of the purchase order it receives. It also carries the number of the delivery note of the supplier.
+
+38
+00:06:29.000 --> 00:06:32.000
+<v Nora>Marek, what does quality check?
+
+39
+00:06:33.000 --> 00:06:49.000
+<v Marek>Each goods receipt has goods receipt lines. A goods receipt line is one material with its ordered quantity, its delivered quantity and its rejected quantity. In quality we just say GR for a goods receipt.
+
+40
+00:06:50.000 --> 00:06:58.000
+<v Marek>Every month we report the rejection rate, the rejected quantity as a share of the delivered quantity.
+
+41
+00:06:59.000 --> 00:07:11.000
+<v Marek>Every supplier has a quality certificate with an expiry date. When the certificate of an active supplier has expired, that is a warning as well.
+
+42
+00:07:12.000 --> 00:07:17.000
+<v Nora>Is there anything else about deliveries before we move on?
+
+43
+00:07:18.000 --> 00:07:21.000
+<v Ines>I think that covers it.
+
+44
+00:07:22.000 --> 00:07:27.000
+<v Marek>Before we move on, did anyone watch the match last night?
+
+45
+00:07:28.000 --> 00:07:32.000
+<v Tomas>Only the second half. The referee was terrible.
+
+46
+00:07:33.000 --> 00:07:36.000
+<v Ines>I fell asleep before the end.
+
+47
+00:07:37.000 --> 00:07:40.000
+<v Nora>Claire, how does an invoice reach you?
+
+48
+00:07:41.000 --> 00:08:10.000
+<v Claire>For us a supplier is also a company we buy materials from, with the same supplier number. In the finance system suppliers are called vendors. An invoice is the bill a supplier sends us for a purchase order. Each invoice bills one purchase order. An invoice has an invoice number, an invoice date, a due date, a net amount and a tax amount.
+
+49
+00:08:11.000 --> 00:08:29.000
+<v Claire>An invoice line is one quantity at one unit price. An invoice has invoice lines. There is never an invoice line without its invoice. What you call a purchase order line is an order item for us.
+
+50
+00:08:30.000 --> 00:08:36.000
+<v Claire>A credit note is a document from the supplier that corrects an invoice.
+
+51
+00:08:37.000 --> 00:08:40.000
+<v Nora>What do you check before you pay?
+
+52
+00:08:41.000 --> 00:09:01.000
+<v Claire>When a purchase order is received, we expect its invoice, and when the invoice arrives we post the invoice, and it is Posted. An invoice that is more than two percent above the value of its purchase order is blocked, and the buyer gets a warning.
+
+53
+00:09:02.000 --> 00:09:28.000
+<v Claire>When an invoice is blocked, the buyer of the order follows up with the supplier, and once the price is cleared the invoice goes back to Posted. On the due date we pay the invoice, and it is Paid. A payment is the transfer that settles an invoice. We also keep the bank account of each supplier.
+
+54
+00:09:29.000 --> 00:09:33.000
+<v Nora>Claire, what is an open order for finance?
+
+55
+00:09:34.000 --> 00:09:47.000
+<v Claire>For us an open order is a purchase order whose goods are received but for which no invoice has been posted yet. So we probably mean different things.
+
+56
+00:09:48.000 --> 00:09:52.000
+<v Tomas>That is not what we mean in purchasing.
+
+57
+00:09:53.000 --> 00:09:56.000
+<v Nora>I will note both meanings.
+
+58
+00:09:57.000 --> 00:10:04.000
+<v Nora>Let us take a ten-minute break. The coffee is in the room next door.
+
+59
+00:10:05.000 --> 00:10:09.000
+<v Henrik>I will stay on the line, just muted.
+
+60
+00:20:10.000 --> 00:20:12.000
+<v Nora>Is everyone back?
+
+61
+00:20:13.000 --> 00:20:21.000
+<v Henrik>Yes, back. My brother's firm pays all its suppliers within a week, by the way, imagine that.
+
+62
+00:20:22.000 --> 00:20:23.000
+<v Claire>Lucky them.
+
+63
+00:20:24.000 --> 00:20:27.000
+<v Nora>Henrik, what does controlling look at?
+
+64
+00:20:28.000 --> 00:20:55.000
+<v Henrik>A cost centre is a part of our organisation that carries costs. Every invoice is charged to one cost centre. Each cost centre has a code, a name and the plant it belongs to. A budget is the amount a cost centre may spend in a month. The budget is set for each cost centre and each month.
+
+65
+00:20:56.000 --> 00:21:09.000
+<v Henrik>Budget consumption is the invoiced amount as a share of the budget of the cost centre, by month. The rest of our reporting is in the invoice checking procedure.
+
+66
+00:21:10.000 --> 00:21:18.000
+<v Ines>Can I ask a question about the promised date? Who changes it when the supplier is late?
+
+67
+00:21:19.000 --> 00:21:26.000
+<v Tomas>Good question, I am not sure. I will check and come back to you.
+
+68
+00:21:27.000 --> 00:21:33.000
+<v Henrik>By the way, the car park at the east gate is closed from Monday.
+
+69
+00:21:34.000 --> 00:21:38.000
+<v Claire>Again? Where are we supposed to park?
+
+70
+00:21:39.000 --> 00:21:42.000
+<v Henrik>Behind the canteen, they said.
+
+71
+00:21:43.000 --> 00:21:46.000
+<v Claire>Then I am taking the bus.
+
+72
+00:21:47.000 --> 00:21:54.000
+<v Nora>That is all for today. Thank you all, I will send the notes tomorrow.
+
+73
+00:21:55.000 --> 00:21:56.000
+<v Tomas>Thanks, Nora.
+
+74
+00:21:57.000 --> 00:22:00.000
+<v Claire>Have a good weekend, everyone.
+
+75
+00:22:01.000 --> 00:22:02.000
+<v Ines>Bye.
