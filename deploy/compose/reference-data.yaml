@@ -4,7 +4,7 @@
 # Copy .env.example to .env in this folder first. Test environments only: never in production.
 #
 #   erp    PostgreSQL 16, database erp      localhost:${REFDATA_PG_HOST_PORT:-15432}
-#   tpch   PostgreSQL 16, database tpch     same server
+#   tpch   PostgreSQL 16, database tpch     same server, only with REFDATA_WITH_TPCH=1
 #   fin    SQL Server 2022, database fin    localhost:${REFDATA_MSSQL_HOST_PORT:-11433}
 #   wms    MySQL 8, database wms            localhost:${REFDATA_MYSQL_HOST_PORT:-13306}
 #   contracts  Parquet and CSV files in the volume refdata-files, under /refdata/contracts
@@ -75,13 +75,18 @@ services:
       retries: 30
       start_period: 20s
 
-  # Generates the files from the seed (if the volume does not hold them yet), builds TPC-H and loads
-  # every engine, then exits. A second start finds the load markers and loads nothing.
+  # Generates the files from the seed (if the volume does not hold them yet), loads every engine, then
+  # exits. A second start finds the load markers and loads nothing. TPC-H is built and loaded only with
+  # REFDATA_WITH_TPCH=1, on a machine the team controls: its licence allows no other machine, so never on
+  # a hosted CI runner.
   refdata-load:
     build:
       context: ../../tests/reference-data
+      args:
+        WITH_TPCH: ${REFDATA_WITH_TPCH:-0}
     command: ["load", "--out", "/refdata", "--seed", "${REFDATA_SEED:-20261125}"]
     environment:
+      REFDATA_WITH_TPCH: ${REFDATA_WITH_TPCH:-0}
       REFDATA_ADMIN_PASSWORD: ${REFDATA_ADMIN_PASSWORD:?set in .env}
       REFDATA_MSSQL_SA_PASSWORD: ${REFDATA_MSSQL_SA_PASSWORD:?set in .env}
       REFDATA_READER_PASSWORD: ${REFDATA_READER_PASSWORD:?set in .env}
