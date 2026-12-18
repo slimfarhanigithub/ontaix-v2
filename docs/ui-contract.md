@@ -833,6 +833,8 @@ The switch Model or Process joins the toolbar as its last control in wave 4, and
 | `canvas.cell.bound` | `{records} records · {source} · fresh {fresh}` | `{records} records · {source} · {fresh}` (W1, with Data coverage) |
 | `canvas.cell.noData` | `no data behind it` | Unchanged (W1, with Data coverage) |
 
+Below 28% zoom the name of an ontology and its subtitle stay readable: they are drawn at a fixed screen size, 13.5 px for the name and 9.9 px for the subtitle, instead of shrinking out of sight, so the frame Fit gives to several ontologies names each one. At 28% and above they scale with the canvas as in v1. No cell, hull, region or relationship changes shape or size (decision 97).
+
 The canvas keys carried from v1 keep their plural form inside the key, as the renderer formats them. No key lies on the canvas.
 
 **Proposal bar.** Section 5.4, hint `Describe a change to this model`. What it produces arrives in Changes and lighter on the canvas (D-111).
@@ -1254,6 +1256,7 @@ A picture adds no feature (`AGENTS.md` section 3). Below is what the pictures of
 | 90 | The reason of a support session | The reason an operator gives to open a support session is shown to the organization's Administrators in their own audit log (L-062, L-063); the security reviewer asks that the operator be told so where the reason is typed | Under the Reason field of Open support session, the helper `The Administrators of {organization} read this reason in their audit log.` (section 12.5) |
 | 91 | Focus in the proposal bar | The field of the bar carried `outline: 0` from v1, so its focus was invisible; US-001 asks every page to show where the focus is, and WCAG 2.4.7 asks a visible focus; design system section 8 lets a control draw its focus another way only if it shows it | The field opts out of the global ring inside the pill, and the pill shows the global ring (`2.5px solid var(--link)`, 2 px offset, round) through `:focus-within` while the field has the focus; the bar's buttons keep their own ring (section 5.4) |
 | 92 | "Drafted by AI" after approval | NFR-PRV-05: a drafted element keeps "Drafted by AI" until a person approves it; the Evidence section kept the label alone after approval, as if the draft were still unapproved | The Changes card, which holds only open proposals, keeps `Drafted by AI`; the Evidence section adds the outcome after the origin line, `Drafted by AI · Approved {date}` (or `Rejected {date}`), from `state` and `decidedAt`; the approver's name joins when the API serves it (section 10.1) |
+| 97 | Ontology names at low zoom | The renderer of v1 scales the name of an ontology and its subtitle with the canvas, so below 28% they vanish and the frame Fit gives to several ontologies names none of them; the renderer is carried, not redesigned (`AGENTS.md` section 3) | Below 28% the name and the subtitle are drawn at a fixed screen size, 13.5 px and 9.9 px; at 28% and above nothing changes; no cell, hull, region or relationship changes shape (section 10.1) |
 
 ### 13.2 Questions For The Product Owner
 
