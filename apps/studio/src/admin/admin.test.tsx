@@ -329,6 +329,32 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(actors).toEqual(['System', 'Account 9f3c2a71', 'Ana Ruiz']);
   });
 
+  // proves: decision 87 (System is the platform itself, never the person behind an approval)
+  it('Audit log reads System only for what the platform itself does: an approval without a name reads Account {id}, or — without an account', () => {
+    hostileModel();
+    directory.audit = [
+      {
+        id: 3,
+        at: '2026-11-25T15:30:00Z',
+        actor: { kind: 'system', id: null, name: null },
+        kind: 'platform',
+        what: 'Support session ended',
+        ok: true,
+        origin: null,
+        companyIds: [],
+        detail: { kind: 'support_session_ended', cause: 'expired' },
+      },
+      { id: 2, at: '2026-11-25T15:20:00Z', actor: { kind: 'user', id: '9f3c2a71-5d1e-4b8a-9c0f-2e6d7a1b3c4d', name: null }, kind: 'concept', what: 'Pump approved', ok: true, proposalId: 'p-2', origin: null, companyIds: [] },
+      { id: 1, at: '2026-11-25T15:10:00Z', actor: { kind: 'user', id: null, name: null }, kind: 'concept', what: 'Valve approved', ok: true, proposalId: 'p-1', origin: null, companyIds: [] },
+    ];
+    directory.auditTotal = 3;
+    const { container } = render(<AuditLog />);
+    const rows = [...container.querySelectorAll('tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent));
+    expect(rows.map((r) => r[1])).toEqual(['System', 'Account 9f3c2a71', '—']);
+    expect(rows[0][4]).toBe('Expired');
+    for (const approval of rows.slice(1)) expect(approval[1]).not.toBe('System');
+  });
+
   // proves: decision 98 (an event is named from the catalogue, never by its stored kind)
   it('Audit log names every event from the catalogue and never shows a stored kind', () => {
     hostileModel();

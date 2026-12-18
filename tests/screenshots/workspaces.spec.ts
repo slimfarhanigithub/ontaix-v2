@@ -8,7 +8,9 @@
  * shows through the product: ontologies through New ontology, concepts through the bar, decisions
  * through Approve all. The loading, error, no-access and empty states of a workspace answer the
  * request for its ontologies in the page (`answerInPage`): the in-browser API always holds the
- * organization's first ontology, and it has no failure or refusal to give.
+ * organization's first ontology, and it has no failure or refusal to give. So are a proposer erased
+ * and a Builder who is not an Owner. A definition changed under its proposal is made through the
+ * product: two changes of one definition, the first approved.
  *
  * `--update-snapshots` writes the baselines of the running platform.
  */
@@ -85,6 +87,48 @@ async function clickCell(page: Page, label: string, modifiers: ('Shift' | 'Contr
   await page.mouse.click(x, y);
   for (const m of modifiers) await page.keyboard.up(m);
   await advance(page, 400);
+}
+
+const DEFINITION = 'An item the company sells.';
+const DEFINITION_EDITED = 'An item the company sells, with its unit price and its stock.';
+const DEFINITION_OTHER = 'A good or a service the company sells to its customers.';
+
+/**
+ * Proposes a definition of a concept from its inspector: the concept selected, Add definition or
+ * Edit definition, the text (empty to remove it), Propose.
+ */
+async function proposeDefinition(page: Page, label: string, text: string) {
+  await clickCell(page, label);
+  await page.click('.cp-definition-block button.cp-link');
+  await page.fill('#cpDefinition', text);
+  await page.click('[data-testid="definition-form"] button.primary');
+  await page.waitForSelector('[data-testid="definition-form"]', { state: 'detached' });
+  await advance(page, 400);
+}
+
+/** A first model approved, then a definition of Product proposed and approved. */
+async function defined(page: Page) {
+  await seeded(page);
+  await proposeDefinition(page, 'Product', DEFINITION);
+  await closeInspectorSheet(page);
+  await approveAll(page);
+  await advance(page, 1500);
+}
+
+/** Below 1280 px the inspector of a selected concept is a sheet over the canvas; its × closes it. */
+async function closeInspectorSheet(page: Page) {
+  const close = page.locator('button[aria-label="Close inspector"]:visible');
+  if (await close.count()) await close.click();
+}
+
+/** The Changes tab, from the inspector the selection left open or folded. */
+async function showChanges(page: Page) {
+  const tab = page.locator('[data-testid="inspector-tab-changes"]:visible');
+  if (await tab.count()) await tab.click();
+  else await openChanges(page);
+  await page.waitForSelector('[data-testid="proposal-card"] .mc-definition');
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await advance(page, 1500);
 }
 
 const scenes: SceneScript[] = [
@@ -255,7 +299,12 @@ const modelScenes: SceneScript[] = [
     play: async (page) => {
       await seeded(page);
       await page.click('[data-page="B-10"] .ph-actions button:text-is("Export")');
+      // The dialog focuses its first field 30 ms of page time after it mounts: the clock runs once
+      // it is there, which also runs its entrance to the end.
+      await page.waitForSelector('.dlg-back .dlg');
       await advance(page, 600);
+      await page.waitForFunction(() => !!document.activeElement?.closest('.dlg'));
+      await entranceFinished(page);
     },
   },
   {
@@ -302,6 +351,49 @@ const modelScenes: SceneScript[] = [
     },
   },
   {
+    name: 'B-10-changes-definition',
+    play: async (page) => {
+      await defined(page);
+      await proposeDefinition(page, 'Product', DEFINITION_EDITED);
+      await showChanges(page);
+    },
+  },
+  {
+    name: 'B-10-changes-definition-removed',
+    play: async (page) => {
+      await defined(page);
+      await proposeDefinition(page, 'Product', '');
+      await showChanges(page);
+    },
+  },
+  {
+    // Two changes of one definition: the first approved, the second is refused `409 definition_changed`.
+    name: 'B-10-changes-definition-changed',
+    play: async (page) => {
+      await defined(page);
+      await proposeDefinition(page, 'Product', DEFINITION_EDITED);
+      await proposeDefinition(page, 'Product', DEFINITION_OTHER);
+      await showChanges(page);
+      await page.locator(`[data-testid="proposal-card"]:has-text("${DEFINITION_EDITED}") button.ok`).click();
+      await page.waitForSelector(`[data-testid="proposal-card"]:has-text("${DEFINITION_EDITED}")`, { state: 'detached' });
+      // The approval shows the concept it changed: Changes is opened again.
+      await showChanges(page);
+      await page.locator(`[data-testid="proposal-card"]:has-text("${DEFINITION_OTHER}") button.ok`).click();
+      await page.waitForSelector('[data-testid="proposal-card"] .mc-stale');
+      await advance(page, 1500);
+    },
+  },
+  {
+    name: 'B-10-evidence-erased',
+    play: async (page) => {
+      await evidenceErased(page);
+      await teachFirstModel(page);
+      await openChanges(page);
+      await page.waitForSelector('[data-testid="proposal-card"] .mc-erased');
+      await advance(page, 1500);
+    },
+  },
+  {
     name: 'B-10-language-model-unavailable',
     play: async (page) => {
       await fontsReady(page);
@@ -341,6 +433,103 @@ async function notOwner(page: Page) {
           reason: 'not_approver',
           approvers: name ? [{ kind: 'domain_product_owners', domainProductId: p.domainProductId, domainProductName: name }] : [{ kind: 'governors' }],
         };
+      }
+      return new Response(JSON.stringify(page), { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+  });
+}
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Where the name and the subtitle over each ontology shown lie on the screen: the box of both
+ * lines, measured in the canvas's own font and placed as the renderer places them, above the
+ * highest cell of the ontology and moved in from an edge of the canvas it would cross.
+ */
+async function ontologyNames(page: Page): Promise<(Box & { text: string })[]> {
+  return page.evaluate(() => {
+    type N = { x: number; y: number; dying?: unknown; kind: string; company: { name: string; hidden?: boolean } | null };
+    const { store } = (
+      window as unknown as {
+        __ontaix: { store: { s: { nodes: N[]; cam: { x: number; y: number; s: number } }; renderer: { v: { W: number; H: number; ctx: CanvasRenderingContext2D } } } };
+      }
+    ).__ontaix;
+    const { s, renderer } = store;
+    const box = (document.getElementById('brain') as HTMLCanvasElement).getBoundingClientRect();
+    const zoom = s.cam.s;
+    // The scale of the name: the same on screen from 50%, smaller down to 28%, then fixed.
+    const k = zoom > 0.28 ? 1 / Math.max(zoom, 0.5) : 0.9 / zoom;
+    const screenX = (x: number) => box.left + (x - s.cam.x) * zoom + renderer.v.W / 2;
+    const screenY = (y: number) => box.top + (y - s.cam.y) * zoom + renderer.v.H / 2;
+    const ctx = renderer.v.ctx;
+    const companies = new Map<string, N[]>();
+    for (const n of s.nodes) {
+      if (!n.company || n.company.hidden || n.dying || n.kind === 'source') continue;
+      companies.set(n.company.name, [...(companies.get(n.company.name) ?? []), n]);
+    }
+    return [...companies].map(([name, members]) => {
+      const minY = Math.min(...members.map((n) => n.y));
+      const cx = members.reduce((a, n) => a + n.x, 0) / members.length;
+      ctx.save();
+      ctx.font = `600 ${Math.round(15 * k)}px sans-serif`;
+      const width = ctx.measureText(name.toUpperCase()).width * zoom;
+      ctx.restore();
+      const top = screenY(minY - 175 - 8 - Math.round(18 * k) - 15 * k);
+      const bottom = screenY(minY - 175 - 8) + 4;
+      const centre = Math.min(Math.max(screenX(cx), box.left + width / 2 + 8), box.right - width / 2 - 8);
+      return { text: name, x: centre - width / 2, y: top, width, height: bottom - top };
+    });
+  });
+}
+
+/**
+ * Ends the animations of a dialog for the capture: its entrance (`fade`, `propin`) and any
+ * other finite animation of its elements. They follow the fake clock on the main thread, but one
+ * can still be short of its end when the capture is taken, and the compositor plays its own copy
+ * of an opacity or transform animation and can keep showing a frame of it after the page has
+ * finished it, a different one on every run. Each is jumped to its end, then cancelled: the element
+ * keeps the style it ends on, its own, and the compositor drops its copy. An endless animation in
+ * the dialog is a state of its own, not an entrance, and fails the scene.
+ */
+async function entranceFinished(page: Page) {
+  await page.evaluate(async () => {
+    const own = document.getAnimations().filter((a) => {
+      const target = (a.effect as KeyframeEffect | null)?.target;
+      return target instanceof Element && !!target.closest('.dlg-back');
+    });
+    for (const a of own) {
+      if (!Number.isFinite(a.effect?.getComputedTiming().endTime ?? Infinity))
+        throw new Error(`an endless animation runs in the dialog: ${(a as CSSAnimation).animationName ?? 'transition'}`);
+      a.finish();
+      await a.finished;
+      a.cancel();
+    }
+  });
+}
+
+/**
+ * The person who proposed is erased: the list of proposals answers each with its evidence marked
+ * `erased`, its sentence, speaker and file name gone, and its proposer without a name, as the API
+ * does after the erasure of a proposer. The in-browser API erases nobody, so the answer is given in the page.
+ */
+async function evidenceErased(page: Page) {
+  await page.evaluate(() => {
+    type Item = { evidence?: { kind: string; erased?: boolean } | null; proposer?: { name?: string | null } };
+    const previous = window.fetch.bind(window);
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const res = await previous(input, init);
+      const method = (init?.method ?? 'GET').toUpperCase();
+      if (method !== 'GET' || !/\/proposals$/.test(new URL(url, location.origin).pathname) || !res.ok) return res;
+      const page = (await res.json()) as { items: Item[] };
+      for (const p of page.items) {
+        if (p.evidence) p.evidence = { kind: p.evidence.kind, erased: true };
+        if (p.proposer) p.proposer = { ...p.proposer, name: null };
       }
       return new Response(JSON.stringify(page), { status: 200, headers: { 'content-type': 'application/json' } });
     };
@@ -490,6 +679,47 @@ test.describe('the layout of the Model and of Import', () => {
         expect(y).toBeGreaterThan(canvas.y);
         expect(y).toBeLessThan(canvas.y + canvas.height);
       }
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  for (const vp of CONTRACT_VIEWPORTS)
+    test(`with several ontologies shown, No concepts docks above the bar and covers no ontology name at ${vp.width} px`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: vp });
+      const page = await ctx.newPage();
+      try {
+        await openStudio(page);
+        await fontsReady(page);
+        await animationsOff(page);
+        await addCompany(page, SECOND, SECOND_DESCRIPTION);
+        await showOntology(page, HOME);
+        await advance(page, 5000);
+        const block = (await page.getByTestId('model-empty').boundingBox()) as Box;
+        const bar = (await page.getByTestId('proposal-bar').boundingBox()) as Box;
+        expect(block.y + block.height, 'its bottom, 16 px above the bar').toBeCloseTo(bar.y - 16, 0);
+        expect(block.width, 'as wide as the bar').toBeCloseTo(bar.width, 0);
+        expect(block.x + block.width / 2, 'centred with the bar').toBeCloseTo(bar.x + bar.width / 2, 0);
+        for (const name of await ontologyNames(page)) {
+          const apart = name.x + name.width <= block.x || name.x >= block.x + block.width || name.y + name.height <= block.y || name.y >= block.y + block.height;
+          expect(apart, `${name.text} clear of No concepts`).toBe(true);
+        }
+      } finally {
+        await ctx.close();
+      }
+    });
+
+  test('with one ontology shown, No concepts stays at the top of the canvas', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: CONTRACT_VIEWPORTS[0] });
+    const page = await ctx.newPage();
+    try {
+      await openStudio(page);
+      await fontsReady(page);
+      await advance(page, 500);
+      const block = (await page.getByTestId('model-empty').boundingBox()) as Box;
+      const canvas = (await page.locator('#brain').boundingBox()) as Box;
+      expect(block.y - canvas.y).toBeCloseTo(96, 0);
+      expect(block.x + block.width / 2).toBeCloseTo(canvas.x + canvas.width / 2, 0);
     } finally {
       await ctx.close();
     }
