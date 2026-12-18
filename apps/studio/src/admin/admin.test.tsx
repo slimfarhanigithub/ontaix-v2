@@ -198,8 +198,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     const first = [...container.querySelectorAll('tbody tr')][0];
     expect([...first.querySelectorAll('td')].map((td) => td.textContent)).toEqual([expect.stringMatching(/^25 Nov 2026, \d{2}:\d{2}$/), 'Ana Ruiz', '—', 'concept Approved', 'Approved Customer']);
     expect(first.querySelector('[role="status"]')?.textContent).toBe('Approved');
-    // A person with no name reads as their identifier, never as a role.
-    expect([...container.querySelectorAll('tbody tr')][2].querySelectorAll('td')[1].textContent).toBe('u-77');
+    // A person with no name reads as Account and their identifier, never as a role (decision 87).
+    expect([...container.querySelectorAll('tbody tr')][2].querySelectorAll('td')[1].textContent).toBe('Account u-77');
     expect((container.querySelector('input.search') as HTMLInputElement).placeholder).toBe('Find an entry');
     expect([...container.querySelectorAll('.filters button')].map((b) => b.textContent)).toEqual(['All', 'Approvals', 'Access', 'Settings']);
     fireEvent.click(container.querySelector('.filters button[data-f="settings"]') as HTMLButtonElement);
@@ -223,6 +223,20 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     ]);
     expect(container.querySelector('tbody [role="status"]')).toBeNull();
     expect(container.querySelector('tbody')?.textContent).not.toMatch(/twoApprovers|voice /);
+  });
+
+  // proves: L-065, decision 87
+  it('Audit log names a system actor System and an erased one Account with the first eight characters of its id, inventing no name', () => {
+    hostileModel();
+    directory.audit = [
+      { id: 3, at: '2026-11-25T15:24:00Z', actor: { kind: 'system', id: null, name: null }, kind: 'expire', what: 'session expired', ok: true, origin: null, companyIds: [] },
+      { id: 2, at: '2026-11-25T15:20:00Z', actor: { kind: 'user', id: '9f3c2a71-5d1e-4b8a-9c0f-2e6d7a1b3c4d', name: null }, kind: 'approve', what: 'Pump approved', ok: true, origin: null, companyIds: [] },
+      { id: 1, at: '2026-11-25T15:10:00Z', actor: { kind: 'user', id: '1b2c3d4e-0000-4000-8000-000000000001', name: 'Ana Ruiz' }, kind: 'approve', what: 'Valve approved', ok: true, origin: null, companyIds: [] },
+    ];
+    directory.auditTotal = 3;
+    const { container } = render(<AuditLog />);
+    const actors = [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelectorAll('td')[1]?.textContent);
+    expect(actors).toEqual(['System', 'Account 9f3c2a71', 'Ana Ruiz']);
   });
 
   // proves: US-001/C9

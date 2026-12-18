@@ -10,8 +10,10 @@ export type ActorKind = 'user' | 'agent' | 'system';
 
 export interface Actor {
   kind: ActorKind;
-  id?: string;
-  name?: string;
+  /** Null exactly when `kind` is `system`. */
+  id?: string | null;
+  /** Resolved when read, never stored; null for `system` and for an erased account. */
+  name?: string | null;
   /** On a `user` actor: the super admin's platform account when the user is him acting inside the organization he entered. */
   platformAccountId?: string | null;
 }
