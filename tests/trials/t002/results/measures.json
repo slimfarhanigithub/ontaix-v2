@@ -1,0 +1,4279 @@
+{
+  "trial": "T-002",
+  "tpch_label": "not comparable to TPC results, internal use only",
+  "sections": {
+    "cancellation": {
+      "run": {
+        "started": "2026-12-17T23:22:08+00:00",
+        "finished": "2026-12-17T23:33:06+00:00",
+        "commit": "ad28e429233733d0412bdc9d76b5127536d76db7",
+        "working_tree_changed": true,
+        "trino_version": "484",
+        "images": {
+          "trinodb/trino:484": "trinodb/trino@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1",
+          "postgres:16.10-bookworm": "postgres@sha256:38471f330eb885e04de130b768d6db4e10469e2311879c7e5c699f6d2d8a1c74",
+          "mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04": "mcr.microsoft.com/mssql/server@sha256:7c29dfbac885ad7519e219c7fe4aee0e67283e21a10e9c252d13b0fbde1866f8",
+          "mysql:8.4.6": "mysql@sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9"
+        },
+        "reference_data_at_start": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        },
+        "reference_data_at_end": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        }
+      },
+      "entries": [
+        {
+          "route": "pass_through",
+          "catalog": "erp",
+          "seen_at_source_after_s": 0.35,
+          "stopped_at_source_after_kill_s": 0.11,
+          "trino_state": "FAILED",
+          "error": "Query killed by user 't002'. Message: cancelled by trial T-002"
+        },
+        {
+          "route": "pass_through",
+          "catalog": "fin",
+          "seen_at_source_after_s": 1.14,
+          "stopped_at_source_after_kill_s": 0.25,
+          "trino_state": "FAILED",
+          "error": "Query killed by user 't002'. Message: cancelled by trial T-002"
+        },
+        {
+          "route": "pass_through",
+          "catalog": "wms_server_prepare",
+          "seen_at_source_after_s": 1.12,
+          "stopped_at_source_after_kill_s": 0.23,
+          "trino_state": "FAILED",
+          "error": "Query killed by user 't002'. Message: cancelled by trial T-002"
+        },
+        {
+          "route": "pass_through",
+          "catalog": "wms (driver default)",
+          "seen_at_source_after_s": 0.23,
+          "stopped_at_source_after_kill_s": 18.59,
+          "trino_state": "FAILED",
+          "error": "Query killed by user 't002'. Message: cancelled by trial T-002"
+        },
+        {
+          "route": "trino",
+          "catalog": "tpch",
+          "seen_at_source_after_s": 0.07819229998858646,
+          "stopped_at_source_after_kill_s": 0.06,
+          "trino_state": "FAILED"
+        }
+      ]
+    },
+    "pause": {
+      "run": {
+        "started": "2026-12-17T23:22:08+00:00",
+        "finished": "2026-12-17T23:33:06+00:00",
+        "commit": "ad28e429233733d0412bdc9d76b5127536d76db7",
+        "working_tree_changed": true,
+        "trino_version": "484",
+        "images": {
+          "trinodb/trino:484": "trinodb/trino@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1",
+          "postgres:16.10-bookworm": "postgres@sha256:38471f330eb885e04de130b768d6db4e10469e2311879c7e5c699f6d2d8a1c74",
+          "mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04": "mcr.microsoft.com/mssql/server@sha256:7c29dfbac885ad7519e219c7fe4aee0e67283e21a10e9c252d13b0fbde1866f8",
+          "mysql:8.4.6": "mysql@sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9"
+        },
+        "reference_data_at_start": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        },
+        "reference_data_at_end": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        }
+      },
+      "entries": [
+        {
+          "catalog": "erp",
+          "queries": 3,
+          "running_or_queued_before": 3,
+          "killed": 3,
+          "source_idle_after_s": 0.06,
+          "pause_took_s": 0.4,
+          "states": [
+            "FAILED",
+            "FAILED",
+            "FAILED"
+          ]
+        }
+      ]
+    },
+    "conformance": {
+      "run": {
+        "started": "2026-12-17T23:22:08+00:00",
+        "finished": "2026-12-17T23:33:06+00:00",
+        "commit": "ad28e429233733d0412bdc9d76b5127536d76db7",
+        "working_tree_changed": true,
+        "trino_version": "484",
+        "images": {
+          "trinodb/trino:484": "trinodb/trino@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1",
+          "postgres:16.10-bookworm": "postgres@sha256:38471f330eb885e04de130b768d6db4e10469e2311879c7e5c699f6d2d8a1c74",
+          "mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04": "mcr.microsoft.com/mssql/server@sha256:7c29dfbac885ad7519e219c7fe4aee0e67283e21a10e9c252d13b0fbde1866f8",
+          "mysql:8.4.6": "mysql@sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9"
+        },
+        "reference_data_at_start": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        },
+        "reference_data_at_end": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        }
+      },
+      "entries": [
+        {
+          "case": "erp-filter",
+          "variant": null,
+          "operation": "filter",
+          "catalogs": [
+            "erp"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT po_id, vendor_id, net_val FROM erp.purchasing.po_header WHERE plant_id = 'P600' AND status = 'SE'",
+          "native": "SELECT po_id, vendor_id, net_val FROM purchasing.po_header WHERE plant_id = 'P600' AND status = 'SE'",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "erp",
+                "pushed": "erp:purchasing.po_header erp.purchasing.po_header constraint on [plant_id, status] columns=[po_id:bigint:int8, vendor_id:bigint:int8, net_val:decimal(14,2):numeric]",
+                "estimated_rows": 2095.909100148144,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232242_00038_gmhq6",
+              "error": null,
+              "rows_out": 8,
+              "rows_from_source": {
+                "erp": 8
+              },
+              "rows_from_source_total": 8,
+              "elapsed_ms": [
+                308.1,
+                160.3,
+                160.7
+              ],
+              "median_ms": 160.7,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232245_00041_gmhq6",
+              "error": null,
+              "rows_out": 8,
+              "rows_from_source": {
+                "erp": 8
+              },
+              "rows_from_source_total": 8,
+              "elapsed_ms": [
+                168.8,
+                159.7,
+                157.9
+              ],
+              "median_ms": 159.7,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 8,
+              "elapsed_ms": [
+                76.2,
+                72.3,
+                67.0
+              ],
+              "median_ms": 72.3,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 8,
+          "result_hash": {
+            "trino": "fbd4a2db9f8548d7",
+            "pass_through": "fbd4a2db9f8548d7",
+            "direct": "fbd4a2db9f8548d7"
+          },
+          "equal": true
+        },
+        {
+          "case": "erp-agg-text-key",
+          "variant": null,
+          "operation": "aggregation",
+          "catalogs": [
+            "erp"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT plant_id, status, count(*) AS n, sum(net_val) AS v FROM erp.purchasing.po_header GROUP BY plant_id, status",
+          "native": "SELECT plant_id, status, count(*) AS n, CAST(sum(net_val) AS numeric(18,2)) AS v FROM purchasing.po_header GROUP BY plant_id, status",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "erp",
+                "pushed": "erp:purchasing.po_header erp.purchasing.po_header columns=[plant_id:varchar(4):varchar, status:char(2):bpchar, net_val:decimal(14,2):numeric]",
+                "estimated_rows": 48210.0,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232248_00046_gmhq6",
+              "error": null,
+              "rows_out": 36,
+              "rows_from_source": {
+                "erp": 48210
+              },
+              "rows_from_source_total": 48210,
+              "elapsed_ms": [
+                1320.0,
+                701.9,
+                418.9
+              ],
+              "median_ms": 701.9,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232253_00050_gmhq6",
+              "error": null,
+              "rows_out": 36,
+              "rows_from_source": {
+                "erp": 36
+              },
+              "rows_from_source_total": 36,
+              "elapsed_ms": [
+                200.1,
+                142.3,
+                188.4
+              ],
+              "median_ms": 188.4,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 36,
+              "elapsed_ms": [
+                122.8,
+                106.6,
+                88.2
+              ],
+              "median_ms": 106.6,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 36,
+          "result_hash": {
+            "trino": "ebda0f6c350f3c81",
+            "pass_through": "ebda0f6c350f3c81",
+            "direct": "ebda0f6c350f3c81"
+          },
+          "equal": true
+        },
+        {
+          "case": "erp-agg-text-key",
+          "variant": "collate",
+          "operation": "aggregation",
+          "catalogs": [
+            "erp"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT plant_id, status, count(*) AS n, sum(net_val) AS v FROM erp.purchasing.po_header GROUP BY plant_id, status",
+          "native": "SELECT plant_id, status, count(*) AS n, CAST(sum(net_val) AS numeric(18,2)) AS v FROM purchasing.po_header GROUP BY plant_id, status",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "erp",
+                "pushed": "erp:purchasing.po_header erp.purchasing.po_header columns=[plant_id:varchar(4):varchar, status:char(2):bpchar, net_val:decimal(14,2):numeric]",
+                "estimated_rows": 48210.0,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232256_00055_gmhq6",
+              "error": null,
+              "rows_out": 36,
+              "rows_from_source": {
+                "erp": 48210
+              },
+              "rows_from_source_total": 48210,
+              "elapsed_ms": [
+                362.3,
+                422.1,
+                247.5
+              ],
+              "median_ms": 362.3,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            }
+          },
+          "result_rows": 36,
+          "result_hash": {
+            "trino": "ebda0f6c350f3c81"
+          },
+          "equal": true
+        },
+        {
+          "case": "erp-agg-number-key",
+          "variant": null,
+          "operation": "aggregation",
+          "catalogs": [
+            "erp"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT vendor_id, count(*) AS n, sum(net_val) AS v FROM erp.purchasing.po_header GROUP BY vendor_id",
+          "native": "SELECT vendor_id, count(*) AS n, CAST(sum(net_val) AS numeric(18,2)) AS v FROM purchasing.po_header GROUP BY vendor_id",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "erp",
+                "pushed": "erp:Query[SELECT \"vendor_id\", count(*) AS \"_pfgnrtd_0\", sum(\"net_val\") AS \"_pfgnrtd_1\" FROM \"erp\".\"purchasing\".\"po_header\" GROUP BY \"vendor_id\"] columns=[vendor_id:bigint:int8, _pfgnrtd_0:bigint:bigint, _pfgnrtd_1:decimal(38,2):decimal]",
+                "estimated_rows": 1189.0,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232259_00060_gmhq6",
+              "error": null,
+              "rows_out": 1203,
+              "rows_from_source": {
+                "erp": 1203
+              },
+              "rows_from_source_total": 1203,
+              "elapsed_ms": [
+                330.2,
+                209.9,
+                256.7
+              ],
+              "median_ms": 256.7,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232302_00063_gmhq6",
+              "error": null,
+              "rows_out": 1203,
+              "rows_from_source": {
+                "erp": 1203
+              },
+              "rows_from_source_total": 1203,
+              "elapsed_ms": [
+                234.8,
+                317.9,
+                274.8
+              ],
+              "median_ms": 274.8,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 1203,
+              "elapsed_ms": [
+                225.6,
+                166.1,
+                182.2
+              ],
+              "median_ms": 182.2,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 1203,
+          "result_hash": {
+            "trino": "1c7e4095646fbc02",
+            "pass_through": "1c7e4095646fbc02",
+            "direct": "1c7e4095646fbc02"
+          },
+          "equal": true
+        },
+        {
+          "case": "erp-agg-calculation",
+          "variant": null,
+          "operation": "calculation in aggregate",
+          "catalogs": [
+            "erp"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT sum(qty * net_price) AS v FROM erp.purchasing.po_item",
+          "native": "SELECT CAST(sum(qty * net_price) AS numeric(30,5)) AS v FROM purchasing.po_item",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "erp",
+                "pushed": "erp:purchasing.po_item erp.purchasing.po_item columns=[qty:decimal(13,3):numeric, net_price:decimal(11,2):numeric]",
+                "estimated_rows": 127288.0,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232306_00068_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "erp": 127288
+              },
+              "rows_from_source_total": 127288,
+              "elapsed_ms": [
+                1030.0,
+                660.6,
+                422.9
+              ],
+              "median_ms": 660.6,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read purchasing.po_item",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 127288
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232310_00072_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "erp": 1
+              },
+              "rows_from_source_total": 1,
+              "elapsed_ms": [
+                261.0,
+                275.7,
+                229.6
+              ],
+              "median_ms": 261.0,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read purchasing.po_item",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 127288
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 1,
+              "elapsed_ms": [
+                167.4,
+                169.3,
+                194.1
+              ],
+              "median_ms": 169.3,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 1,
+          "result_hash": {
+            "trino": "ea4de98677bc6737",
+            "pass_through": "ea4de98677bc6737",
+            "direct": "ea4de98677bc6737"
+          },
+          "equal": true
+        },
+        {
+          "case": "erp-join",
+          "variant": null,
+          "operation": "join",
+          "catalogs": [
+            "erp"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT d.plant_id, count(*) AS n, count_if(d.received_date <= o.promised_date) AS on_time FROM erp.logistics.inbound_delivery d JOIN erp.purchasing.po_header o ON o.po_id = d.po_id WHERE d.received_date IS NOT NULL AND o.promised_date IS NOT NULL GROUP BY d.plant_id",
+          "native": "SELECT d.plant_id, count(*) AS n, count(*) FILTER (WHERE d.received_date <= o.promised_date) AS on_time FROM logistics.inbound_delivery d JOIN purchasing.po_header o ON o.po_id = d.po_id WHERE d.received_date IS NOT NULL AND o.promised_date IS NOT NULL GROUP BY d.plant_id",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "erp",
+                "pushed": "erp:Query[SELECT \"po_id_0\", \"plant_id_1\", \"received_date_2\", \"po_id_3\", \"promised_date_4\" FROM (SELECT \"po_id\" AS \"po_id_0\", \"plant_id\" AS \"plant_id_1\", \"received_date\" AS \"received_date_2\" FROM (SELECT \"po_id\", \"plant_id\", \"received_date\" FROM \"erp\".\"logistics\".\"inbound_delivery\" WHERE \"received_date\" IS NOT NULL) l) l INNER JOIN (SELECT \"po_id\" AS \"po_id_3\", \"promised_date\" AS \"promised_date_4\" FROM (SELECT \"po_id\", \"promised_date\" FROM \"erp\".\"purchasing\".\"po_header\" WHERE \"promised_date\" IS NOT NULL) r) r ON ((\"po_id_0\") = (\"po_id_3\"))] columns=[plant_id_1:varchar(4):varchar, received_date_2:date:date, promised_date_4:date:date]",
+                "estimated_rows": 60699.6573854424,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232315_00077_gmhq6",
+              "error": null,
+              "rows_out": 6,
+              "rows_from_source": {
+                "erp": 58938
+              },
+              "rows_from_source_total": 58938,
+              "elapsed_ms": [
+                1120.0,
+                615.6,
+                626.4
+              ],
+              "median_ms": 626.4,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read logistics.inbound_delivery",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 61930
+                  },
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 3,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232319_00080_gmhq6",
+              "error": null,
+              "rows_out": 6,
+              "rows_from_source": {
+                "erp": 6
+              },
+              "rows_from_source_total": 6,
+              "elapsed_ms": [
+                407.4,
+                341.6,
+                456.2
+              ],
+              "median_ms": 407.4,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read logistics.inbound_delivery",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 61930
+                  },
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 3,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 6,
+              "elapsed_ms": [
+                412.5,
+                210.9,
+                248.5
+              ],
+              "median_ms": 248.5,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 6,
+          "result_hash": {
+            "trino": "d0e33b3b831e78fd",
+            "pass_through": "d0e33b3b831e78fd",
+            "direct": "d0e33b3b831e78fd"
+          },
+          "equal": true
+        },
+        {
+          "case": "erp-join-count",
+          "variant": null,
+          "operation": "join",
+          "catalogs": [
+            "erp"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT count(*) AS n FROM erp.logistics.inbound_delivery d JOIN erp.purchasing.po_header o ON o.po_id = d.po_id WHERE o.plant_id = 'P600'",
+          "native": "SELECT count(*) AS n FROM logistics.inbound_delivery d JOIN purchasing.po_header o ON o.po_id = d.po_id WHERE o.plant_id = 'P600'",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "erp",
+                "pushed": "erp:Query[SELECT count(*) AS \"_pfgnrtd_2\" FROM (SELECT \"po_id_0\", \"po_id_1\" FROM (SELECT \"po_id\" AS \"po_id_0\" FROM (SELECT \"po_id\" FROM \"erp\".\"logistics\".\"inbound_delivery\") l) l INNER JOIN (SELECT \"po_id\" AS \"po_id_1\" FROM (SELECT \"po_id\" FROM \"erp\".\"purchasing\".\"po_header\" WHERE \"plant_id\" = ?) r) r ON ((\"po_id_0\") = (\"po_id_1\"))) o] columns=[_pfgnrtd_2:bigint:bigint]",
+                "estimated_rows": 1.0,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232324_00086_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "erp": 1
+              },
+              "rows_from_source_total": 1,
+              "elapsed_ms": [
+                438.0,
+                212.0,
+                230.0
+              ],
+              "median_ms": 230.0,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read logistics.inbound_delivery",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 61930
+                  },
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 3,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232327_00089_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "erp": 1
+              },
+              "rows_from_source_total": 1,
+              "elapsed_ms": [
+                181.7,
+                131.1,
+                154.2
+              ],
+              "median_ms": 154.2,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read logistics.inbound_delivery",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 61930
+                  },
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 3,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 1,
+              "elapsed_ms": [
+                130.5,
+                115.5,
+                90.3
+              ],
+              "median_ms": 115.5,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 1,
+          "result_hash": {
+            "trino": "da316c7738c1a6fd",
+            "pass_through": "da316c7738c1a6fd",
+            "direct": "da316c7738c1a6fd"
+          },
+          "equal": true
+        },
+        {
+          "case": "erp-window",
+          "variant": null,
+          "operation": "time window",
+          "catalogs": [
+            "erp"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT count(*) AS deliveries, count_if(o.promised_date IS NULL) AS not_evaluated, count_if(d.received_date > o.promised_date) AS late FROM erp.logistics.inbound_delivery d JOIN erp.purchasing.po_header o ON o.po_id = d.po_id WHERE d.received_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-25'",
+          "native": "SELECT count(*) AS deliveries, count(*) FILTER (WHERE o.promised_date IS NULL) AS not_evaluated, count(*) FILTER (WHERE d.received_date > o.promised_date) AS late FROM logistics.inbound_delivery d JOIN purchasing.po_header o ON o.po_id = d.po_id WHERE d.received_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-25'",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "erp",
+                "pushed": "erp:Query[SELECT \"po_id_0\", \"promised_date_1\", \"po_id_2\", \"received_date_3\" FROM (SELECT \"po_id\" AS \"po_id_0\", \"promised_date\" AS \"promised_date_1\" FROM (SELECT \"po_id\", \"promised_date\" FROM \"erp\".\"purchasing\".\"po_header\") l) l INNER JOIN (SELECT \"po_id\" AS \"po_id_2\", \"received_date\" AS \"received_date_3\" FROM (SELECT \"po_id\", \"received_date\" FROM \"erp\".\"logistics\".\"inbound_delivery\" WHERE (\"received_date\" >= ? AND \"received_date\" <= ?)) r) r ON ((\"po_id_0\") = (\"po_id_2\"))] columns=[promised_date_1:date:date, received_date_3:date:date]",
+                "estimated_rows": 7587.457173180301,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232330_00094_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "erp": 2480
+              },
+              "rows_from_source_total": 2480,
+              "elapsed_ms": [
+                410.9,
+                228.2,
+                310.9
+              ],
+              "median_ms": 310.9,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read logistics.inbound_delivery",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 61930
+                  },
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 3,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232333_00097_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "erp": 1
+              },
+              "rows_from_source_total": 1,
+              "elapsed_ms": [
+                121.3,
+                158.9,
+                162.3
+              ],
+              "median_ms": 158.9,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read logistics.inbound_delivery",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 61930
+                  },
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 3,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 1,
+              "elapsed_ms": [
+                99.5,
+                87.2,
+                93.9
+              ],
+              "median_ms": 93.9,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 1,
+          "result_hash": {
+            "trino": "c9ff7a13594d14ae",
+            "pass_through": "c9ff7a13594d14ae",
+            "direct": "c9ff7a13594d14ae"
+          },
+          "equal": true
+        },
+        {
+          "case": "erp-top-n",
+          "variant": null,
+          "operation": "top-n",
+          "catalogs": [
+            "erp"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT po_id, net_val FROM erp.purchasing.po_header WHERE plant_id = 'P600' ORDER BY net_val DESC, po_id LIMIT 10",
+          "native": "SELECT po_id, net_val FROM purchasing.po_header WHERE plant_id = 'P600' ORDER BY net_val DESC, po_id LIMIT 10",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "erp",
+                "pushed": "erp:purchasing.po_header erp.purchasing.po_header constraint on [plant_id] sortOrder=[net_val:decimal(14,2):numeric DESC NULLS LAST, po_id:bigint:int8 ASC NULLS LAST] limit=10 columns=[po_id:bigint:int8, net_val:decimal(14,2):numeric]",
+                "estimated_rows": 10.0,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232336_00102_gmhq6",
+              "error": null,
+              "rows_out": 10,
+              "rows_from_source": {
+                "erp": 10
+              },
+              "rows_from_source_total": 10,
+              "elapsed_ms": [
+                169.8,
+                215.2,
+                216.6
+              ],
+              "median_ms": 215.2,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232338_00105_gmhq6",
+              "error": null,
+              "rows_out": 10,
+              "rows_from_source": {
+                "erp": 10
+              },
+              "rows_from_source_total": 10,
+              "elapsed_ms": [
+                134.5,
+                151.6,
+                145.0
+              ],
+              "median_ms": 145.0,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 10,
+              "elapsed_ms": [
+                101.8,
+                69.4,
+                73.8
+              ],
+              "median_ms": 73.8,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 10,
+          "result_hash": {
+            "trino": "35c4b2030ab02dd5",
+            "pass_through": "35c4b2030ab02dd5",
+            "direct": "35c4b2030ab02dd5"
+          },
+          "equal": true
+        },
+        {
+          "case": "fin-filter",
+          "variant": null,
+          "operation": "filter",
+          "catalogs": [
+            "fin"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT invoice_id, amount_net FROM fin.dbo.invoice WHERE invoice_status = 'Blocked'",
+          "native": "SELECT invoice_id, amount_net FROM dbo.invoice WHERE invoice_status = 'Blocked'",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "fin",
+                "pushed": "fin:dbo.invoice fin.dbo.invoice constraint on [invoice_status] columns=[invoice_id:integer:int, amount_net:decimal(14,2):numeric, invoice_status:varchar(10):nvarchar]",
+                "estimated_rows": null,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": true,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232342_00111_gmhq6",
+              "error": null,
+              "rows_out": 1380,
+              "rows_from_source": {
+                "fin": 1380
+              },
+              "rows_from_source_total": 1380,
+              "elapsed_ms": [
+                435.3,
+                306.6,
+                202.1
+              ],
+              "median_ms": 306.6,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "(@P0 nvarchar(4000))SELECT \"invoice_id\", \"amount_net\", \"invoice_status\" FROM \"fin\".\"dbo\".\"invoice\" WHERE \"invoice_status\" = @P0",
+                    "calls": 1,
+                    "rows_sent": 1380,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232344_00114_gmhq6",
+              "error": null,
+              "rows_out": 1380,
+              "rows_from_source": {
+                "fin": 1380
+              },
+              "rows_from_source_total": 1380,
+              "elapsed_ms": [
+                94.2,
+                94.2,
+                183.1
+              ],
+              "median_ms": 94.2,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "(@1 varchar(8000))SELECT [invoice_id],[amount_net] FROM [dbo].[invoice] WHERE [invoice_status]=@1",
+                    "calls": 1,
+                    "rows_sent": 0,
+                    "rows_examined": null
+                  },
+                  {
+                    "text": "SELECT \"invoice_id\", \"amount_net\" FROM (SELECT invoice_id, amount_net FROM dbo.invoice WHERE invoice_status = 'Blocked') o",
+                    "calls": 1,
+                    "rows_sent": 1380,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 1380,
+              "elapsed_ms": [
+                60.9,
+                57.3,
+                68.0
+              ],
+              "median_ms": 60.9,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 1380,
+          "result_hash": {
+            "trino": "e31ed3ebdef1939d",
+            "pass_through": "e31ed3ebdef1939d",
+            "direct": "e31ed3ebdef1939d"
+          },
+          "equal": true
+        },
+        {
+          "case": "fin-filter-number",
+          "variant": null,
+          "operation": "filter",
+          "catalogs": [
+            "fin"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT invoice_id, amount_net FROM fin.dbo.invoice WHERE cost_centre_id = 100",
+          "native": "SELECT invoice_id, amount_net FROM dbo.invoice WHERE cost_centre_id = 100",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "fin",
+                "pushed": "fin:dbo.invoice fin.dbo.invoice constraint on [cost_centre_id] columns=[invoice_id:integer:int, amount_net:decimal(14,2):numeric]",
+                "estimated_rows": null,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232345_00119_gmhq6",
+              "error": null,
+              "rows_out": 8675,
+              "rows_from_source": {
+                "fin": 8675
+              },
+              "rows_from_source_total": 8675,
+              "elapsed_ms": [
+                363.7,
+                345.3,
+                380.3
+              ],
+              "median_ms": 363.7,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "(@P0 int)SELECT \"invoice_id\", \"amount_net\" FROM \"fin\".\"dbo\".\"invoice\" WHERE \"cost_centre_id\" = @P0",
+                    "calls": 1,
+                    "rows_sent": 8675,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232347_00122_gmhq6",
+              "error": null,
+              "rows_out": 8675,
+              "rows_from_source": {
+                "fin": 8675
+              },
+              "rows_from_source_total": 8675,
+              "elapsed_ms": [
+                129.6,
+                161.2,
+                183.7
+              ],
+              "median_ms": 161.2,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "(@1 tinyint)SELECT [invoice_id],[amount_net] FROM [dbo].[invoice] WHERE [cost_centre_id]=@1",
+                    "calls": 1,
+                    "rows_sent": 0,
+                    "rows_examined": null
+                  },
+                  {
+                    "text": "SELECT \"invoice_id\", \"amount_net\" FROM (SELECT invoice_id, amount_net FROM dbo.invoice WHERE cost_centre_id = 100) o",
+                    "calls": 1,
+                    "rows_sent": 8675,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 8675,
+              "elapsed_ms": [
+                298.6,
+                253.1,
+                263.9
+              ],
+              "median_ms": 263.9,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 8675,
+          "result_hash": {
+            "trino": "87c26602066d6ac2",
+            "pass_through": "87c26602066d6ac2",
+            "direct": "87c26602066d6ac2"
+          },
+          "equal": true
+        },
+        {
+          "case": "fin-agg-text-key",
+          "variant": null,
+          "operation": "aggregation",
+          "catalogs": [
+            "fin"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT invoice_status, count(*) AS n, sum(amount_net) AS v FROM fin.dbo.invoice GROUP BY invoice_status",
+          "native": "SELECT invoice_status, COUNT_BIG(*) AS n, SUM(amount_net) AS v FROM dbo.invoice GROUP BY invoice_status",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "fin",
+                "pushed": "fin:dbo.invoice fin.dbo.invoice columns=[amount_net:decimal(14,2):numeric, invoice_status:varchar(10):nvarchar]",
+                "estimated_rows": 46278.0,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232349_00127_gmhq6",
+              "error": null,
+              "rows_out": 2,
+              "rows_from_source": {
+                "fin": 46278
+              },
+              "rows_from_source_total": 46278,
+              "elapsed_ms": [
+                372.9,
+                373.6,
+                573.2
+              ],
+              "median_ms": 373.6,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "SELECT \"amount_net\", \"invoice_status\" FROM \"fin\".\"dbo\".\"invoice\"",
+                    "calls": 1,
+                    "rows_sent": 46278,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232351_00130_gmhq6",
+              "error": null,
+              "rows_out": 2,
+              "rows_from_source": {
+                "fin": 2
+              },
+              "rows_from_source_total": 2,
+              "elapsed_ms": [
+                359.6,
+                240.9,
+                236.9
+              ],
+              "median_ms": 240.9,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "SELECT \"invoice_status\", \"n\", \"v\" FROM (SELECT invoice_status, COUNT_BIG(*) AS n, SUM(amount_net) AS v FROM dbo.invoice GROUP BY invoice_status) o",
+                    "calls": 1,
+                    "rows_sent": 2,
+                    "rows_examined": null
+                  },
+                  {
+                    "text": "set fmtonly on SELECT invoice_status, COUNT_BIG(*) AS n, SUM(amount_net) AS v FROM dbo.invoice GROUP BY invoice_status\nset fmtonly off",
+                    "calls": 1,
+                    "rows_sent": 0,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 2,
+              "elapsed_ms": [
+                126.1,
+                127.1,
+                114.4
+              ],
+              "median_ms": 126.1,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 2,
+          "result_hash": {
+            "trino": "38c26e25cdddaf57",
+            "pass_through": "38c26e25cdddaf57",
+            "direct": "38c26e25cdddaf57"
+          },
+          "equal": true
+        },
+        {
+          "case": "fin-agg-number-key",
+          "variant": null,
+          "operation": "aggregation",
+          "catalogs": [
+            "fin"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT cost_centre_id, count(*) AS n, sum(amount_net) AS v FROM fin.dbo.invoice GROUP BY cost_centre_id",
+          "native": "SELECT cost_centre_id, COUNT_BIG(*) AS n, SUM(amount_net) AS v FROM dbo.invoice GROUP BY cost_centre_id",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "fin",
+                "pushed": "fin:Query[SELECT \"cost_centre_id\", count_big(*) AS \"_pfgnrtd_0\", sum(\"amount_net\") AS \"_pfgnrtd_1\" FROM \"fin\".\"dbo\".\"invoice\" GROUP BY \"cost_centre_id\"] columns=[cost_centre_id:integer:int, _pfgnrtd_0:bigint:bigint, _pfgnrtd_1:decimal(38,2):decimal]",
+                "estimated_rows": 18.0,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232353_00135_gmhq6",
+              "error": null,
+              "rows_out": 18,
+              "rows_from_source": {
+                "fin": 18
+              },
+              "rows_from_source_total": 18,
+              "elapsed_ms": [
+                408.9,
+                250.1,
+                263.8
+              ],
+              "median_ms": 263.8,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "SELECT \"cost_centre_id\", \"_pfgnrtd_0\", \"_pfgnrtd_1\" FROM (SELECT \"cost_centre_id\", count_big(*) AS \"_pfgnrtd_0\", sum(\"amount_net\") AS \"_pfgnrtd_1\" FROM \"fin\".\"dbo\".\"invoice\" GROUP BY \"cost_centre_id\") o",
+                    "calls": 1,
+                    "rows_sent": 18,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232355_00139_gmhq6",
+              "error": null,
+              "rows_out": 18,
+              "rows_from_source": {
+                "fin": 18
+              },
+              "rows_from_source_total": 18,
+              "elapsed_ms": [
+                206.1,
+                193.0,
+                183.5
+              ],
+              "median_ms": 193.0,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "SELECT \"cost_centre_id\", \"n\", \"v\" FROM (SELECT cost_centre_id, COUNT_BIG(*) AS n, SUM(amount_net) AS v FROM dbo.invoice GROUP BY cost_centre_id) o",
+                    "calls": 1,
+                    "rows_sent": 18,
+                    "rows_examined": null
+                  },
+                  {
+                    "text": "set fmtonly on SELECT cost_centre_id, COUNT_BIG(*) AS n, SUM(amount_net) AS v FROM dbo.invoice GROUP BY cost_centre_id\nset fmtonly off",
+                    "calls": 1,
+                    "rows_sent": 0,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 18,
+              "elapsed_ms": [
+                93.9,
+                125.4,
+                69.4
+              ],
+              "median_ms": 93.9,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 18,
+          "result_hash": {
+            "trino": "88f7dcc3a4b3c96f",
+            "pass_through": "88f7dcc3a4b3c96f",
+            "direct": "88f7dcc3a4b3c96f"
+          },
+          "equal": true
+        },
+        {
+          "case": "fin-agg-calculation",
+          "variant": null,
+          "operation": "calculation in aggregate",
+          "catalogs": [
+            "fin"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT sum(amount_net + tax_amount) AS v FROM fin.dbo.invoice",
+          "native": "SELECT SUM(amount_net + tax_amount) AS v FROM dbo.invoice",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "fin",
+                "pushed": "fin:dbo.invoice fin.dbo.invoice columns=[amount_net:decimal(14,2):numeric, tax_amount:decimal(14,2):numeric]",
+                "estimated_rows": 46278.0,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232357_00144_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "fin": 46278
+              },
+              "rows_from_source_total": 46278,
+              "elapsed_ms": [
+                326.2,
+                207.6,
+                205.0
+              ],
+              "median_ms": 207.6,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "SELECT \"amount_net\", \"tax_amount\" FROM \"fin\".\"dbo\".\"invoice\"",
+                    "calls": 1,
+                    "rows_sent": 46278,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232358_00147_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "fin": 1
+              },
+              "rows_from_source_total": 1,
+              "elapsed_ms": [
+                114.2,
+                112.2,
+                94.3
+              ],
+              "median_ms": 112.2,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "SELECT \"v\" FROM (SELECT SUM(amount_net + tax_amount) AS v FROM dbo.invoice) o",
+                    "calls": 1,
+                    "rows_sent": 1,
+                    "rows_examined": null
+                  },
+                  {
+                    "text": "set fmtonly on SELECT SUM(amount_net + tax_amount) AS v FROM dbo.invoice\nset fmtonly off",
+                    "calls": 1,
+                    "rows_sent": 0,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 1,
+              "elapsed_ms": [
+                46.5,
+                51.8,
+                64.0
+              ],
+              "median_ms": 51.8,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 1,
+          "result_hash": {
+            "trino": "c142cdebd738e21e",
+            "pass_through": "c142cdebd738e21e",
+            "direct": "c142cdebd738e21e"
+          },
+          "equal": true
+        },
+        {
+          "case": "fin-join",
+          "variant": null,
+          "operation": "join",
+          "catalogs": [
+            "fin"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT c.plant_code, count(*) AS n, sum(i.amount_net) AS v FROM fin.dbo.invoice i JOIN fin.dbo.cost_centre c ON c.cost_centre_id = i.cost_centre_id GROUP BY c.plant_code",
+          "native": "SELECT c.plant_code, COUNT_BIG(*) AS n, SUM(i.amount_net) AS v FROM dbo.invoice i JOIN dbo.cost_centre c ON c.cost_centre_id = i.cost_centre_id GROUP BY c.plant_code",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "fin",
+                "pushed": "fin:dbo.invoice fin.dbo.invoice columns=[cost_centre_id:integer:int, amount_net:decimal(14,2):numeric]",
+                "estimated_rows": 46278.0,
+                "filter_at_source": false
+              },
+              {
+                "catalog": "fin",
+                "pushed": "fin:dbo.cost_centre fin.dbo.cost_centre columns=[cost_centre_id:integer:int, plant_code:varchar(4):nvarchar]",
+                "estimated_rows": 36.0,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": true,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232359_00152_gmhq6",
+              "error": null,
+              "rows_out": 6,
+              "rows_from_source": {
+                "fin": 46314
+              },
+              "rows_from_source_total": 46314,
+              "elapsed_ms": [
+                808.6,
+                606.7,
+                1120.0
+              ],
+              "median_ms": 808.6,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "(@P0 int,@P1 int,@P2 int,@P3 int,@P4 int,@P5 int,@P6 int,@P7 int,@P8 int,@P9 int,@P10 int,@P11 int,@P12 int,@P13 int,@P14 int,@P15 int,@P16 int,@P17 int,@P18 int,@P19 int,@P20 int,@P21 int,@P22 int,@P23 int,@P24 int,@P25 int,@P26 int,@P27 int,@P28 int,@P29 int,@P30 int,@P31 int,@P32 int,@P33 int,@P34 int,@P35 int)SELECT \"cost_centre_id\", \"amount_net\" FROM \"fin\".\"dbo\".\"invoice\" WHERE \"cost_centre_id\" IN (@P0,@P1,@P2,@P3,@P4,@P5,@P6,@P7,@P8,@P9,@P10,@P11,@P12,@P13,@P14,@P15,@P16,@P17,@P18,@P19,@P20,@P21,@P22,@P23,@P24,@P25,@P26,@P27,@P28,@P29,@P30,@P31,@P32,@P33,@P34,@P35)",
+                    "calls": 1,
+                    "rows_sent": 46278,
+                    "rows_examined": null
+                  },
+                  {
+                    "text": "SELECT \"cost_centre_id\", \"plant_code\" FROM \"fin\".\"dbo\".\"cost_centre\"",
+                    "calls": 1,
+                    "rows_sent": 36,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232402_00155_gmhq6",
+              "error": null,
+              "rows_out": 6,
+              "rows_from_source": {
+                "fin": 6
+              },
+              "rows_from_source_total": 6,
+              "elapsed_ms": [
+                183.5,
+                133.6,
+                180.7
+              ],
+              "median_ms": 180.7,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "SELECT \"plant_code\", \"n\", \"v\" FROM (SELECT c.plant_code, COUNT_BIG(*) AS n, SUM(i.amount_net) AS v FROM dbo.invoice i JOIN dbo.cost_centre c ON c.cost_centre_id = i.cost_centre_id GROUP BY c.plant_code) o",
+                    "calls": 1,
+                    "rows_sent": 6,
+                    "rows_examined": null
+                  },
+                  {
+                    "text": "set fmtonly on SELECT c.plant_code, COUNT_BIG(*) AS n, SUM(i.amount_net) AS v FROM dbo.invoice i JOIN dbo.cost_centre c ON c.cost_centre_id = i.cost_centre_id GROUP BY c.plant_code\nset fmtonly off",
+                    "calls": 1,
+                    "rows_sent": 0,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 6,
+              "elapsed_ms": [
+                60.1,
+                55.9,
+                53.2
+              ],
+              "median_ms": 55.9,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 6,
+          "result_hash": {
+            "trino": "a37e6d3869d19579",
+            "pass_through": "a37e6d3869d19579",
+            "direct": "a37e6d3869d19579"
+          },
+          "equal": true
+        },
+        {
+          "case": "fin-window",
+          "variant": null,
+          "operation": "time window",
+          "catalogs": [
+            "fin"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT count(*) AS n, sum(amount_net) AS v FROM fin.dbo.invoice WHERE invoice_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-25'",
+          "native": "SELECT COUNT_BIG(*) AS n, SUM(amount_net) AS v FROM dbo.invoice WHERE invoice_date BETWEEN '2026-11-01' AND '2026-11-25'",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "fin",
+                "pushed": "fin:Query[SELECT count_big(*) AS \"_pfgnrtd_0\", sum(\"amount_net\") AS \"_pfgnrtd_1\" FROM \"fin\".\"dbo\".\"invoice\" WHERE (\"invoice_date\" >= ? AND \"invoice_date\" <= ?)] columns=[_pfgnrtd_0:bigint:bigint, _pfgnrtd_1:decimal(38,2):decimal]",
+                "estimated_rows": 1.0,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232404_00160_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "fin": 1
+              },
+              "rows_from_source_total": 1,
+              "elapsed_ms": [
+                373.0,
+                229.6,
+                227.5
+              ],
+              "median_ms": 229.6,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "(@P0 nvarchar(4000),@P1 nvarchar(4000))SELECT \"_pfgnrtd_0\", \"_pfgnrtd_1\" FROM (SELECT count_big(*) AS \"_pfgnrtd_0\", sum(\"amount_net\") AS \"_pfgnrtd_1\" FROM \"fin\".\"dbo\".\"invoice\" WHERE (\"invoice_date\" >= @P0 AND \"invoice_date\" <= @P1)) o",
+                    "calls": 1,
+                    "rows_sent": 1,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232405_00163_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "fin": 1
+              },
+              "rows_from_source_total": 1,
+              "elapsed_ms": [
+                92.8,
+                70.8,
+                108.1
+              ],
+              "median_ms": 92.8,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "(@1 varchar(8000),@2 varchar(8000))SELECT COUNT_BIG(*) [n],SUM([amount_net]) [v] FROM [dbo].[invoice] WHERE [invoice_date]>=@1 AND [invoice_date]<=@2",
+                    "calls": 1,
+                    "rows_sent": 0,
+                    "rows_examined": null
+                  },
+                  {
+                    "text": "SELECT \"n\", \"v\" FROM (SELECT COUNT_BIG(*) AS n, SUM(amount_net) AS v FROM dbo.invoice WHERE invoice_date BETWEEN '2026-11-01' AND '2026-11-25') o",
+                    "calls": 1,
+                    "rows_sent": 1,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 1,
+              "elapsed_ms": [
+                25.0,
+                28.1,
+                26.8
+              ],
+              "median_ms": 26.8,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 1,
+          "result_hash": {
+            "trino": "b6eabd2588d04840",
+            "pass_through": "b6eabd2588d04840",
+            "direct": "b6eabd2588d04840"
+          },
+          "equal": true
+        },
+        {
+          "case": "fin-top-n",
+          "variant": null,
+          "operation": "top-n",
+          "catalogs": [
+            "fin"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT invoice_id, amount_net FROM fin.dbo.invoice WHERE cost_centre_id = 100 ORDER BY amount_net DESC, invoice_id LIMIT 10",
+          "native": "SELECT TOP 10 invoice_id, amount_net FROM dbo.invoice WHERE cost_centre_id = 100 ORDER BY amount_net DESC, invoice_id",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "fin",
+                "pushed": "fin:dbo.invoice fin.dbo.invoice constraint on [cost_centre_id] sortOrder=[amount_net:decimal(14,2):numeric DESC NULLS LAST, invoice_id:integer:int ASC NULLS LAST] limit=10 columns=[invoice_id:integer:int, amount_net:decimal(14,2):numeric]",
+                "estimated_rows": 10.0,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232406_00168_gmhq6",
+              "error": null,
+              "rows_out": 10,
+              "rows_from_source": {
+                "fin": 10
+              },
+              "rows_from_source_total": 10,
+              "elapsed_ms": [
+                214.0,
+                284.2,
+                367.2
+              ],
+              "median_ms": 284.2,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "(@P0 int)SELECT \"invoice_id\", \"amount_net\" FROM \"fin\".\"dbo\".\"invoice\" WHERE \"cost_centre_id\" = @P0 ORDER BY \"amount_net\" DESC, (CASE WHEN \"invoice_id\" IS NULL THEN 1 ELSE 0 END) ASC, \"invoice_id\" ASC OFFSET 0 ROWS FETCH NEXT 10 ROWS ONLY",
+                    "calls": 1,
+                    "rows_sent": 10,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232407_00171_gmhq6",
+              "error": null,
+              "rows_out": 10,
+              "rows_from_source": {
+                "fin": 10
+              },
+              "rows_from_source_total": 10,
+              "elapsed_ms": [
+                284.1,
+                132.8,
+                137.4
+              ],
+              "median_ms": 137.4,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "SELECT \"invoice_id\", \"amount_net\" FROM (SELECT TOP 10 invoice_id, amount_net FROM dbo.invoice WHERE cost_centre_id = 100 ORDER BY amount_net DESC, invoice_id) o",
+                    "calls": 1,
+                    "rows_sent": 10,
+                    "rows_examined": null
+                  },
+                  {
+                    "text": "set fmtonly on SELECT TOP 10 invoice_id, amount_net FROM dbo.invoice WHERE cost_centre_id = 100 ORDER BY amount_net DESC, invoice_id\nset fmtonly off",
+                    "calls": 1,
+                    "rows_sent": 0,
+                    "rows_examined": null
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 10,
+              "elapsed_ms": [
+                35.2,
+                48.3,
+                52.4
+              ],
+              "median_ms": 48.3,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 10,
+          "result_hash": {
+            "trino": "9d38daeed45a6589",
+            "pass_through": "9d38daeed45a6589",
+            "direct": "9d38daeed45a6589"
+          },
+          "equal": true
+        },
+        {
+          "case": "wms-filter",
+          "variant": null,
+          "operation": "filter",
+          "catalogs": [
+            "wms"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT we_id, bestellnummer FROM wms.wms.wareneingang WHERE werk = 'P100' AND lieferschein_nr IS NULL",
+          "native": "SELECT we_id, bestellnummer FROM wms.wareneingang WHERE werk = 'P100' AND lieferschein_nr IS NULL",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "wms",
+                "pushed": "wms:wms.wareneingang wms.wareneingang constraint on [werk, lieferschein_nr] columns=[we_id:integer:INT, bestellnummer:varchar(10):VARCHAR, werk:varchar(4):VARCHAR]",
+                "estimated_rows": null,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": true,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232410_00177_gmhq6",
+              "error": null,
+              "rows_out": 141,
+              "rows_from_source": {
+                "wms": 141
+              },
+              "rows_from_source_total": 141,
+              "elapsed_ms": [
+                656.3,
+                512.2,
+                341.8
+              ],
+              "median_ms": 512.2,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT `we_id`, `bestellnummer`, `werk` FROM `wms`.`wareneingang` WHERE `werk` = 'P100' AND `lieferschein_nr` IS NULL",
+                    "calls": 1,
+                    "rows_sent": 141,
+                    "rows_examined": 60480
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232412_00180_gmhq6",
+              "error": null,
+              "rows_out": 141,
+              "rows_from_source": {
+                "wms": 141
+              },
+              "rows_from_source_total": 141,
+              "elapsed_ms": [
+                162.9,
+                211.0,
+                188.8
+              ],
+              "median_ms": 188.8,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT we_id, bestellnummer FROM wms.wareneingang WHERE werk = 'P100' AND lieferschein_nr IS NULL",
+                    "calls": 1,
+                    "rows_sent": 1,
+                    "rows_examined": 432
+                  },
+                  {
+                    "text": "SELECT `we_id`, `bestellnummer` FROM (SELECT we_id, bestellnummer FROM wms.wareneingang WHERE werk = 'P100' AND lieferschein_nr IS NULL) o",
+                    "calls": 1,
+                    "rows_sent": 141,
+                    "rows_examined": 60480
+                  }
+                ]
+              }
+            },
+            "pass_through_server_prepare": {
+              "query_id": "20261217_232413_00183_gmhq6",
+              "error": null,
+              "rows_out": 141,
+              "rows_from_source": {
+                "wms_server_prepare": 141
+              },
+              "rows_from_source_total": 141,
+              "elapsed_ms": [
+                241.3,
+                170.2,
+                109.5
+              ],
+              "median_ms": 170.2,
+              "at_source": {
+                "wms_server_prepare": []
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 141,
+              "elapsed_ms": [
+                74.4,
+                60.4,
+                63.7
+              ],
+              "median_ms": 63.7,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 141,
+          "result_hash": {
+            "trino": "a65ac487046c89d6",
+            "pass_through": "a65ac487046c89d6",
+            "pass_through_server_prepare": "a65ac487046c89d6",
+            "direct": "a65ac487046c89d6"
+          },
+          "equal": true
+        },
+        {
+          "case": "wms-filter-number",
+          "variant": null,
+          "operation": "filter",
+          "catalogs": [
+            "wms"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT we_id, bestellnummer FROM wms.wms.wareneingang WHERE lager_id = 3",
+          "native": "SELECT we_id, bestellnummer FROM wms.wareneingang WHERE lager_id = 3",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "wms",
+                "pushed": "wms:wms.wareneingang wms.wareneingang constraint on [lager_id] columns=[we_id:integer:INT, bestellnummer:varchar(10):VARCHAR]",
+                "estimated_rows": null,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232414_00188_gmhq6",
+              "error": null,
+              "rows_out": 4190,
+              "rows_from_source": {
+                "wms": 4190
+              },
+              "rows_from_source_total": 4190,
+              "elapsed_ms": [
+                198.0,
+                209.6,
+                172.3
+              ],
+              "median_ms": 198.0,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT `we_id`, `bestellnummer` FROM `wms`.`wareneingang` WHERE `lager_id` = 3",
+                    "calls": 1,
+                    "rows_sent": 4190,
+                    "rows_examined": 60480
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232415_00191_gmhq6",
+              "error": null,
+              "rows_out": 4190,
+              "rows_from_source": {
+                "wms": 4190
+              },
+              "rows_from_source_total": 4190,
+              "elapsed_ms": [
+                127.2,
+                146.9,
+                122.1
+              ],
+              "median_ms": 127.2,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT `we_id`, `bestellnummer` FROM `wms`.`wareneingang` WHERE `lager_id` = 3",
+                    "calls": 1,
+                    "rows_sent": 1,
+                    "rows_examined": 54
+                  },
+                  {
+                    "text": "SELECT `we_id`, `bestellnummer` FROM (SELECT we_id, bestellnummer FROM wms.wareneingang WHERE lager_id = 3) o",
+                    "calls": 1,
+                    "rows_sent": 4190,
+                    "rows_examined": 60480
+                  }
+                ]
+              }
+            },
+            "pass_through_server_prepare": {
+              "query_id": "20261217_232415_00194_gmhq6",
+              "error": null,
+              "rows_out": 4190,
+              "rows_from_source": {
+                "wms_server_prepare": 4190
+              },
+              "rows_from_source_total": 4190,
+              "elapsed_ms": [
+                139.1,
+                119.8,
+                136.1
+              ],
+              "median_ms": 136.1,
+              "at_source": {
+                "wms_server_prepare": []
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 4190,
+              "elapsed_ms": [
+                94.1,
+                90.5,
+                110.1
+              ],
+              "median_ms": 94.1,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 4190,
+          "result_hash": {
+            "trino": "0bfa409d38b5906b",
+            "pass_through": "0bfa409d38b5906b",
+            "pass_through_server_prepare": "0bfa409d38b5906b",
+            "direct": "0bfa409d38b5906b"
+          },
+          "equal": true
+        },
+        {
+          "case": "wms-agg-text-key",
+          "variant": null,
+          "operation": "aggregation",
+          "catalogs": [
+            "wms"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT werk, count(*) AS n FROM wms.wms.wareneingang GROUP BY werk",
+          "native": "SELECT werk, COUNT(*) AS n FROM wms.wareneingang GROUP BY werk",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "wms",
+                "pushed": "wms:wms.wareneingang wms.wareneingang columns=[werk:varchar(4):VARCHAR]",
+                "estimated_rows": 60414.0,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232417_00199_gmhq6",
+              "error": null,
+              "rows_out": 6,
+              "rows_from_source": {
+                "wms": 60480
+              },
+              "rows_from_source_total": 60480,
+              "elapsed_ms": [
+                233.9,
+                341.2,
+                270.1
+              ],
+              "median_ms": 270.1,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT `werk` FROM `wms`.`wareneingang`",
+                    "calls": 1,
+                    "rows_sent": 60480,
+                    "rows_examined": 60480
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232418_00202_gmhq6",
+              "error": null,
+              "rows_out": 6,
+              "rows_from_source": {
+                "wms": 6
+              },
+              "rows_from_source_total": 6,
+              "elapsed_ms": [
+                312.0,
+                328.8,
+                321.1
+              ],
+              "median_ms": 321.1,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT werk, COUNT(*) AS n FROM wms.wareneingang GROUP BY werk",
+                    "calls": 1,
+                    "rows_sent": 1,
+                    "rows_examined": 60480
+                  },
+                  {
+                    "text": "SELECT `werk`, `n` FROM (SELECT werk, COUNT(*) AS n FROM wms.wareneingang GROUP BY werk) o",
+                    "calls": 1,
+                    "rows_sent": 6,
+                    "rows_examined": 6
+                  }
+                ]
+              }
+            },
+            "pass_through_server_prepare": {
+              "query_id": "20261217_232419_00205_gmhq6",
+              "error": null,
+              "rows_out": 6,
+              "rows_from_source": {
+                "wms_server_prepare": 6
+              },
+              "rows_from_source_total": 6,
+              "elapsed_ms": [
+                169.9,
+                150.2,
+                132.9
+              ],
+              "median_ms": 150.2,
+              "at_source": {
+                "wms_server_prepare": []
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 6,
+              "elapsed_ms": [
+                106.6,
+                122.2,
+                80.0
+              ],
+              "median_ms": 106.6,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 6,
+          "result_hash": {
+            "trino": "14bcef73ca03b941",
+            "pass_through": "14bcef73ca03b941",
+            "pass_through_server_prepare": "14bcef73ca03b941",
+            "direct": "14bcef73ca03b941"
+          },
+          "equal": true
+        },
+        {
+          "case": "wms-agg-number-key",
+          "variant": null,
+          "operation": "aggregation",
+          "catalogs": [
+            "wms"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT lager_id, count(*) AS n FROM wms.wms.wareneingang GROUP BY lager_id",
+          "native": "SELECT lager_id, COUNT(*) AS n FROM wms.wareneingang GROUP BY lager_id",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "wms",
+                "pushed": "wms:Query[SELECT `lager_id`, count(*) AS `_pfgnrtd_0` FROM `wms`.`wareneingang` GROUP BY `lager_id`] columns=[lager_id:smallint:SMALLINT, _pfgnrtd_0:bigint:bigint]",
+                "estimated_rows": null,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232420_00210_gmhq6",
+              "error": null,
+              "rows_out": 12,
+              "rows_from_source": {
+                "wms": 12
+              },
+              "rows_from_source_total": 12,
+              "elapsed_ms": [
+                208.8,
+                215.8,
+                231.4
+              ],
+              "median_ms": 215.8,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT `lager_id`, `_pfgnrtd_0` FROM (SELECT `lager_id`, count(*) AS `_pfgnrtd_0` FROM `wms`.`wareneingang` GROUP BY `lager_id`) o",
+                    "calls": 1,
+                    "rows_sent": 12,
+                    "rows_examined": 12
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232421_00213_gmhq6",
+              "error": null,
+              "rows_out": 12,
+              "rows_from_source": {
+                "wms": 12
+              },
+              "rows_from_source_total": 12,
+              "elapsed_ms": [
+                243.6,
+                259.7,
+                281.3
+              ],
+              "median_ms": 259.7,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT lager_id, COUNT(*) AS n FROM wms.wareneingang GROUP BY lager_id",
+                    "calls": 1,
+                    "rows_sent": 1,
+                    "rows_examined": 60480
+                  },
+                  {
+                    "text": "SELECT `lager_id`, `n` FROM (SELECT lager_id, COUNT(*) AS n FROM wms.wareneingang GROUP BY lager_id) o",
+                    "calls": 1,
+                    "rows_sent": 12,
+                    "rows_examined": 12
+                  }
+                ]
+              }
+            },
+            "pass_through_server_prepare": {
+              "query_id": "20261217_232422_00216_gmhq6",
+              "error": null,
+              "rows_out": 12,
+              "rows_from_source": {
+                "wms_server_prepare": 12
+              },
+              "rows_from_source_total": 12,
+              "elapsed_ms": [
+                253.9,
+                154.8,
+                183.0
+              ],
+              "median_ms": 183.0,
+              "at_source": {
+                "wms_server_prepare": []
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 12,
+              "elapsed_ms": [
+                86.8,
+                180.5,
+                88.0
+              ],
+              "median_ms": 88.0,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 12,
+          "result_hash": {
+            "trino": "60571f0b0ca059d0",
+            "pass_through": "60571f0b0ca059d0",
+            "pass_through_server_prepare": "60571f0b0ca059d0",
+            "direct": "60571f0b0ca059d0"
+          },
+          "equal": true
+        },
+        {
+          "case": "wms-agg-calculation",
+          "variant": null,
+          "operation": "calculation in aggregate",
+          "catalogs": [
+            "wms"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT sum(menge_geliefert - menge_abgelehnt) AS v FROM wms.wms.wareneingang_position",
+          "native": "SELECT SUM(menge_geliefert - menge_abgelehnt) AS v FROM wms.wareneingang_position",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "wms",
+                "pushed": "wms:wms.wareneingang_position wms.wareneingang_position columns=[menge_geliefert:decimal(13,3):DECIMAL, menge_abgelehnt:decimal(13,3):DECIMAL]",
+                "estimated_rows": 159026.0,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232424_00221_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "wms": 159351
+              },
+              "rows_from_source_total": 159351,
+              "elapsed_ms": [
+                1320.0,
+                569.9,
+                568.5
+              ],
+              "median_ms": 569.9,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT `menge_geliefert`, `menge_abgelehnt` FROM `wms`.`wareneingang_position`",
+                    "calls": 1,
+                    "rows_sent": 159351,
+                    "rows_examined": 159351
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232427_00225_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "wms": 1
+              },
+              "rows_from_source_total": 1,
+              "elapsed_ms": [
+                332.3,
+                480.4,
+                425.1
+              ],
+              "median_ms": 425.1,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT SUM(menge_geliefert - menge_abgelehnt) AS v FROM wms.wareneingang_position",
+                    "calls": 1,
+                    "rows_sent": 1,
+                    "rows_examined": 159351
+                  },
+                  {
+                    "text": "SELECT `v` FROM (SELECT SUM(menge_geliefert - menge_abgelehnt) AS v FROM wms.wareneingang_position) o",
+                    "calls": 1,
+                    "rows_sent": 1,
+                    "rows_examined": 159352
+                  }
+                ]
+              }
+            },
+            "pass_through_server_prepare": {
+              "query_id": "20261217_232428_00228_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "wms_server_prepare": 1
+              },
+              "rows_from_source_total": 1,
+              "elapsed_ms": [
+                232.2,
+                196.2,
+                170.9
+              ],
+              "median_ms": 196.2,
+              "at_source": {
+                "wms_server_prepare": []
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 1,
+              "elapsed_ms": [
+                98.0,
+                120.4,
+                150.2
+              ],
+              "median_ms": 120.4,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 1,
+          "result_hash": {
+            "trino": "c1985e22879f8d37",
+            "pass_through": "c1985e22879f8d37",
+            "pass_through_server_prepare": "c1985e22879f8d37",
+            "direct": "c1985e22879f8d37"
+          },
+          "equal": true
+        },
+        {
+          "case": "wms-join",
+          "variant": null,
+          "operation": "join",
+          "catalogs": [
+            "wms"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT w.werk, count(*) AS n, sum(p.menge_geliefert) AS v FROM wms.wms.wareneingang_position p JOIN wms.wms.wareneingang w ON w.we_id = p.we_id GROUP BY w.werk",
+          "native": "SELECT w.werk, COUNT(*) AS n, SUM(p.menge_geliefert) AS v FROM wms.wareneingang_position p JOIN wms.wareneingang w ON w.we_id = p.we_id GROUP BY w.werk",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "wms",
+                "pushed": "wms:wms.wareneingang wms.wareneingang columns=[we_id:integer:INT, werk:varchar(4):VARCHAR]",
+                "estimated_rows": 60414.0,
+                "filter_at_source": false
+              },
+              {
+                "catalog": "wms",
+                "pushed": "wms:wms.wareneingang_position wms.wareneingang_position columns=[we_id:integer:INT, menge_geliefert:decimal(13,3):DECIMAL]",
+                "estimated_rows": 159026.0,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": true,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232430_00233_gmhq6",
+              "error": null,
+              "rows_out": 6,
+              "rows_from_source": {
+                "wms": 219831
+              },
+              "rows_from_source_total": 219831,
+              "elapsed_ms": [
+                2690.0,
+                2340.0,
+                2440.0
+              ],
+              "median_ms": 2440.0,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT `we_id`, `menge_geliefert` FROM `wms`.`wareneingang_position`",
+                    "calls": 1,
+                    "rows_sent": 159351,
+                    "rows_examined": 159351
+                  },
+                  {
+                    "text": "SELECT `we_id`, `werk` FROM `wms`.`wareneingang` WHERE (`we_id` >= 1 AND `we_id` <= 60480)",
+                    "calls": 1,
+                    "rows_sent": 60480,
+                    "rows_examined": 60480
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232438_00236_gmhq6",
+              "error": null,
+              "rows_out": 6,
+              "rows_from_source": {
+                "wms": 6
+              },
+              "rows_from_source_total": 6,
+              "elapsed_ms": [
+                1820.0,
+                2720.0,
+                1790.0
+              ],
+              "median_ms": 1820.0,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT w.werk, COUNT(*) AS n, SUM(p.menge_geliefert) AS v FROM wms.wareneingang_position p JOIN wms.wareneingang w ON w.we_id = p.we_id GROUP BY w.werk",
+                    "calls": 1,
+                    "rows_sent": 1,
+                    "rows_examined": 318702
+                  },
+                  {
+                    "text": "SELECT `werk`, `n`, `v` FROM (SELECT w.werk, COUNT(*) AS n, SUM(p.menge_geliefert) AS v FROM wms.wareneingang_position p JOIN wms.wareneingang w ON w.we_id = p.we_id GROUP BY w.werk) o",
+                    "calls": 1,
+                    "rows_sent": 6,
+                    "rows_examined": 6
+                  }
+                ]
+              }
+            },
+            "pass_through_server_prepare": {
+              "query_id": "20261217_232445_00240_gmhq6",
+              "error": null,
+              "rows_out": 6,
+              "rows_from_source": {
+                "wms_server_prepare": 6
+              },
+              "rows_from_source_total": 6,
+              "elapsed_ms": [
+                1060.0,
+                1050.0,
+                956.5
+              ],
+              "median_ms": 1050.0,
+              "at_source": {
+                "wms_server_prepare": []
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 6,
+              "elapsed_ms": [
+                3500.4,
+                811.6,
+                857.5
+              ],
+              "median_ms": 857.5,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 6,
+          "result_hash": {
+            "trino": "5790404175924e01",
+            "pass_through": "5790404175924e01",
+            "pass_through_server_prepare": "5790404175924e01",
+            "direct": "5790404175924e01"
+          },
+          "equal": true
+        },
+        {
+          "case": "wms-window",
+          "variant": null,
+          "operation": "time window",
+          "catalogs": [
+            "wms"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT count(*) AS n FROM wms.wms.wareneingang WHERE eingangsdatum >= TIMESTAMP '2026-11-01 00:00:00' AND eingangsdatum < TIMESTAMP '2026-11-26 00:00:00'",
+          "native": "SELECT COUNT(*) AS n FROM wms.wareneingang WHERE eingangsdatum >= '2026-11-01 00:00:00' AND eingangsdatum < '2026-11-26 00:00:00'",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "wms",
+                "pushed": "wms:Query[SELECT count(*) AS `_pfgnrtd_0` FROM `wms`.`wareneingang` WHERE (`eingangsdatum` >= ? AND `eingangsdatum` < ?)] columns=[_pfgnrtd_0:bigint:bigint]",
+                "estimated_rows": 1.0,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232454_00245_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "wms": 1
+              },
+              "rows_from_source_total": 1,
+              "elapsed_ms": [
+                302.1,
+                243.3,
+                204.7
+              ],
+              "median_ms": 243.3,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT `_pfgnrtd_0` FROM (SELECT count(*) AS `_pfgnrtd_0` FROM `wms`.`wareneingang` WHERE (`eingangsdatum` >= '2026-11-01 00:00:00' AND `eingangsdatum` < '2026-11-26 00:00:00')) o",
+                    "calls": 1,
+                    "rows_sent": 1,
+                    "rows_examined": 60481
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232455_00248_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "wms": 1
+              },
+              "rows_from_source_total": 1,
+              "elapsed_ms": [
+                253.4,
+                293.2,
+                242.5
+              ],
+              "median_ms": 253.4,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT COUNT(*) AS n FROM wms.wareneingang WHERE eingangsdatum >= '2026-11-01 00:00:00' AND eingangsdatum < '2026-11-26 00:00:00'",
+                    "calls": 1,
+                    "rows_sent": 1,
+                    "rows_examined": 60480
+                  },
+                  {
+                    "text": "SELECT `n` FROM (SELECT COUNT(*) AS n FROM wms.wareneingang WHERE eingangsdatum >= '2026-11-01 00:00:00' AND eingangsdatum < '2026-11-26 00:00:00') o",
+                    "calls": 1,
+                    "rows_sent": 1,
+                    "rows_examined": 60481
+                  }
+                ]
+              }
+            },
+            "pass_through_server_prepare": {
+              "query_id": "20261217_232456_00252_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "wms_server_prepare": 1
+              },
+              "rows_from_source_total": 1,
+              "elapsed_ms": [
+                154.5,
+                196.9,
+                195.5
+              ],
+              "median_ms": 195.5,
+              "at_source": {
+                "wms_server_prepare": []
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 1,
+              "elapsed_ms": [
+                121.2,
+                127.2,
+                63.7
+              ],
+              "median_ms": 121.2,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 1,
+          "result_hash": {
+            "trino": "f311798d4941130f",
+            "pass_through": "f311798d4941130f",
+            "pass_through_server_prepare": "f311798d4941130f",
+            "direct": "f311798d4941130f"
+          },
+          "equal": true
+        },
+        {
+          "case": "wms-top-n",
+          "variant": null,
+          "operation": "top-n",
+          "catalogs": [
+            "wms"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT we_id, eingangsdatum FROM wms.wms.wareneingang WHERE lager_id = 3 ORDER BY eingangsdatum DESC, we_id LIMIT 10",
+          "native": "SELECT we_id, eingangsdatum FROM wms.wareneingang WHERE lager_id = 3 ORDER BY eingangsdatum DESC, we_id LIMIT 10",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "wms",
+                "pushed": "wms:wms.wareneingang wms.wareneingang constraint on [lager_id] sortOrder=[eingangsdatum:timestamp(0):DATETIME DESC NULLS LAST, we_id:integer:INT ASC NULLS LAST] limit=10 columns=[we_id:integer:INT, eingangsdatum:timestamp(0):DATETIME]",
+                "estimated_rows": 10.0,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232458_00257_gmhq6",
+              "error": null,
+              "rows_out": 10,
+              "rows_from_source": {
+                "wms": 10
+              },
+              "rows_from_source_total": 10,
+              "elapsed_ms": [
+                217.3,
+                256.8,
+                299.7
+              ],
+              "median_ms": 256.8,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT `we_id`, `eingangsdatum` FROM `wms`.`wareneingang` WHERE `lager_id` = 3 ORDER BY `eingangsdatum` DESC, ISNULL(`we_id`) ASC, `we_id` ASC LIMIT 10",
+                    "calls": 1,
+                    "rows_sent": 10,
+                    "rows_examined": 60490
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232459_00260_gmhq6",
+              "error": null,
+              "rows_out": 10,
+              "rows_from_source": {
+                "wms": 10
+              },
+              "rows_from_source_total": 10,
+              "elapsed_ms": [
+                231.8,
+                231.3,
+                269.7
+              ],
+              "median_ms": 231.8,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT we_id, eingangsdatum FROM wms.wareneingang WHERE lager_id = 3 ORDER BY eingangsdatum DESC, we_id LIMIT 10",
+                    "calls": 1,
+                    "rows_sent": 10,
+                    "rows_examined": 60490
+                  },
+                  {
+                    "text": "SELECT `we_id`, `eingangsdatum` FROM (SELECT we_id, eingangsdatum FROM wms.wareneingang WHERE lager_id = 3 ORDER BY eingangsdatum DESC, we_id LIMIT 10) o",
+                    "calls": 1,
+                    "rows_sent": 10,
+                    "rows_examined": 10
+                  }
+                ]
+              }
+            },
+            "pass_through_server_prepare": {
+              "query_id": "20261217_232500_00263_gmhq6",
+              "error": null,
+              "rows_out": 10,
+              "rows_from_source": {
+                "wms_server_prepare": 10
+              },
+              "rows_from_source_total": 10,
+              "elapsed_ms": [
+                219.3,
+                140.3,
+                152.5
+              ],
+              "median_ms": 152.5,
+              "at_source": {
+                "wms_server_prepare": []
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 10,
+              "elapsed_ms": [
+                88.8,
+                67.4,
+                125.2
+              ],
+              "median_ms": 88.8,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 10,
+          "result_hash": {
+            "trino": "963ef80d14ddfa63",
+            "pass_through": "963ef80d14ddfa63",
+            "pass_through_server_prepare": "963ef80d14ddfa63",
+            "direct": "963ef80d14ddfa63"
+          },
+          "equal": true
+        },
+        {
+          "case": "contracts-filter",
+          "variant": null,
+          "operation": "filter",
+          "catalogs": [
+            "contracts"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT contract_id, valid_from FROM contracts.files.supplier_contracts WHERE vendor_id < 100100",
+          "native": null,
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "contracts",
+                "pushed": "contracts:files:supplier_contracts",
+                "estimated_rows": null,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": true,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232501_00268_gmhq6",
+              "error": null,
+              "rows_out": 102,
+              "rows_from_source": {
+                "contracts": 1182
+              },
+              "rows_from_source_total": 1182,
+              "elapsed_ms": [
+                1440.0,
+                176.7,
+                207.9
+              ],
+              "median_ms": 207.9,
+              "at_source": {}
+            }
+          },
+          "result_rows": 102,
+          "result_hash": {
+            "trino": "f79d9b6a3cb7933f"
+          },
+          "equal": true
+        },
+        {
+          "case": "contracts-agg",
+          "variant": null,
+          "operation": "aggregation",
+          "catalogs": [
+            "contracts"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT valid_month, count(*) AS n, sum(unit_price_eur) AS v FROM contracts.files.price_lists GROUP BY valid_month",
+          "native": null,
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "contracts",
+                "pushed": "contracts:files:price_lists_raw",
+                "estimated_rows": null,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232504_00273_gmhq6",
+              "error": null,
+              "rows_out": 23,
+              "rows_from_source": {
+                "contracts": 47651
+              },
+              "rows_from_source_total": 47651,
+              "elapsed_ms": [
+                760.5,
+                379.3,
+                613.0
+              ],
+              "median_ms": 613.0,
+              "at_source": {}
+            }
+          },
+          "result_rows": 23,
+          "result_hash": {
+            "trino": "2975460c5cad4358"
+          },
+          "equal": true
+        },
+        {
+          "case": "contracts-window",
+          "variant": null,
+          "operation": "time window",
+          "catalogs": [
+            "contracts"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT count(*) AS n FROM contracts.files.price_lists WHERE valid_month = DATE '2026-11-01'",
+          "native": null,
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "contracts",
+                "pushed": "contracts:files:price_lists_raw constraint on [valid_month]",
+                "estimated_rows": null,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": false,
+              "filter": true,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232507_00278_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "contracts": 47651
+              },
+              "rows_from_source_total": 47651,
+              "elapsed_ms": [
+                562.9,
+                700.0,
+                447.2
+              ],
+              "median_ms": 562.9,
+              "at_source": {}
+            }
+          },
+          "result_rows": 1,
+          "result_hash": {
+            "trino": "e2b3aa4998997509"
+          },
+          "equal": true
+        },
+        {
+          "case": "tpch-large-scan",
+          "variant": null,
+          "operation": "large scan",
+          "catalogs": [
+            "tpch"
+          ],
+          "tpch": true,
+          "note": "",
+          "statement": "SELECT l_returnflag, l_linestatus, sum(l_quantity) AS qty, sum(l_extendedprice * (1 - l_discount)) AS revenue, count(*) AS n FROM tpch.public.lineitem WHERE l_shipdate <= DATE '1998-09-02' GROUP BY l_returnflag, l_linestatus",
+          "native": "SELECT l_returnflag, l_linestatus, CAST(sum(l_quantity) AS numeric(38,2)) AS qty, CAST(sum(l_extendedprice * (1 - l_discount)) AS numeric(38,4)) AS revenue, count(*) AS n FROM public.lineitem WHERE l_shipdate <= DATE '1998-09-02' GROUP BY l_returnflag, l_linestatus",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "tpch",
+                "pushed": "tpch:public.lineitem tpch.public.lineitem constraint on [l_shipdate] columns=[l_quantity:decimal(15,2):numeric, l_extendedprice:decimal(15,2):numeric, l_discount:decimal(15,2):numeric, l_returnflag:char(1):bpchar, l_linestatus:char(1):bpchar]",
+                "estimated_rows": 3000607.5,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232510_00283_gmhq6",
+              "error": null,
+              "rows_out": 4,
+              "rows_from_source": {
+                "tpch": 5916591
+              },
+              "rows_from_source_total": 5916591,
+              "elapsed_ms": [
+                40390.0,
+                36040.0,
+                27020.0
+              ],
+              "median_ms": 36040.0,
+              "at_source": {
+                "tpch": [
+                  {
+                    "text": "read public.lineitem",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 6001215
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232655_00293_gmhq6",
+              "error": null,
+              "rows_out": 4,
+              "rows_from_source": {
+                "tpch": 4
+              },
+              "rows_from_source_total": 4,
+              "elapsed_ms": [
+                13820.0,
+                20450.0,
+                22540.0
+              ],
+              "median_ms": 20450.0,
+              "at_source": {
+                "tpch": [
+                  {
+                    "text": "read public.lineitem",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 6001215
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 4,
+              "elapsed_ms": [
+                7175.6,
+                5664.2,
+                5830.8
+              ],
+              "median_ms": 5830.8,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 4,
+          "result_hash": {
+            "trino": "7b0900587db022d3",
+            "pass_through": "7b0900587db022d3",
+            "direct": "7b0900587db022d3"
+          },
+          "equal": true
+        },
+        {
+          "case": "tpch-agg-number-key",
+          "variant": null,
+          "operation": "large scan",
+          "catalogs": [
+            "tpch"
+          ],
+          "tpch": true,
+          "note": "",
+          "statement": "SELECT l_suppkey, count(*) AS n, sum(l_quantity) AS qty FROM tpch.public.lineitem GROUP BY l_suppkey",
+          "native": "SELECT l_suppkey, count(*) AS n, CAST(sum(l_quantity) AS numeric(38,2)) AS qty FROM public.lineitem GROUP BY l_suppkey",
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "tpch",
+                "pushed": "tpch:Query[SELECT \"l_suppkey\", count(*) AS \"_pfgnrtd_0\", sum(\"l_quantity\") AS \"_pfgnrtd_1\" FROM \"tpch\".\"public\".\"lineitem\" GROUP BY \"l_suppkey\"] columns=[l_suppkey:integer:int4, _pfgnrtd_0:bigint:bigint, _pfgnrtd_1:decimal(38,2):decimal]",
+                "estimated_rows": 9991.0,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": false,
+              "join": false,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232814_00303_gmhq6",
+              "error": null,
+              "rows_out": 10000,
+              "rows_from_source": {
+                "tpch": 10000
+              },
+              "rows_from_source_total": 10000,
+              "elapsed_ms": [
+                13060.0,
+                10030.0,
+                9960.0
+              ],
+              "median_ms": 10030.0,
+              "at_source": {
+                "tpch": [
+                  {
+                    "text": "read public.lineitem",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 6001215
+                  }
+                ]
+              }
+            },
+            "pass_through": {
+              "query_id": "20261217_232849_00308_gmhq6",
+              "error": null,
+              "rows_out": 10000,
+              "rows_from_source": {
+                "tpch": 10000
+              },
+              "rows_from_source_total": 10000,
+              "elapsed_ms": [
+                12210.0,
+                11530.0,
+                10910.0
+              ],
+              "median_ms": 11530.0,
+              "at_source": {
+                "tpch": [
+                  {
+                    "text": "read public.lineitem",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 6001215
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 10000,
+              "elapsed_ms": [
+                4401.6,
+                4998.6,
+                3431.1
+              ],
+              "median_ms": 4401.6,
+              "how": "native statement as ontaix_reader"
+            }
+          },
+          "result_rows": 10000,
+          "result_hash": {
+            "trino": "2203129062604541",
+            "pass_through": "2203129062604541",
+            "direct": "2203129062604541"
+          },
+          "equal": true
+        },
+        {
+          "case": "x-fin-erp-cast-on-erp",
+          "variant": null,
+          "operation": "cross-source",
+          "catalogs": [
+            "fin",
+            "erp"
+          ],
+          "tpch": false,
+          "note": "the join key is cast on the erp side: no dynamic filter can reach erp",
+          "statement": "SELECT count(*) AS matched, count_if(i.amount_net * 100 > o.net_val * 102) AS above FROM fin.dbo.invoice i JOIN erp.purchasing.po_header o ON CAST(o.po_id AS varchar) = i.purchase_order_number WHERE i.invoice_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-25'",
+          "native": null,
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "erp",
+                "pushed": "erp:purchasing.po_header erp.purchasing.po_header columns=[po_id:bigint:int8, net_val:decimal(14,2):numeric]",
+                "estimated_rows": 48210.0,
+                "filter_at_source": false
+              },
+              {
+                "catalog": "fin",
+                "pushed": "fin:dbo.invoice fin.dbo.invoice constraint on [invoice_date] columns=[purchase_order_number:varchar(10):nvarchar, amount_net:decimal(14,2):numeric]",
+                "estimated_rows": 5784.75,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": true,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_232946_00316_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "erp": 48210,
+                "fin": 1581
+              },
+              "rows_from_source_total": 49791,
+              "elapsed_ms": [
+                6520.0,
+                744.6,
+                517.7
+              ],
+              "median_ms": 744.6,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "(@P0 nvarchar(4000),@P1 nvarchar(4000))SELECT \"purchase_order_number\", \"amount_net\" FROM \"fin\".\"dbo\".\"invoice\" WHERE (\"invoice_date\" >= @P0 AND \"invoice_date\" <= @P1)",
+                    "calls": 1,
+                    "rows_sent": 1581,
+                    "rows_examined": null
+                  }
+                ],
+                "erp": [
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 1,
+              "elapsed_ms": [
+                740.7,
+                818.3,
+                675.3
+              ],
+              "median_ms": 740.7,
+              "how": "reads of each source joined in Python"
+            }
+          },
+          "result_rows": 1,
+          "result_hash": {
+            "trino": "59070d0d89bb5c58",
+            "direct": "59070d0d89bb5c58"
+          },
+          "equal": true
+        },
+        {
+          "case": "x-fin-erp-cast-on-fin",
+          "variant": null,
+          "operation": "cross-source",
+          "catalogs": [
+            "fin",
+            "erp"
+          ],
+          "tpch": false,
+          "note": "the join key is cast on the fin side: Trino can send the keys it found to erp (dynamic filter)",
+          "statement": "SELECT count(*) AS matched, count_if(i.amount_net * 100 > o.net_val * 102) AS above FROM fin.dbo.invoice i JOIN erp.purchasing.po_header o ON o.po_id = try_cast(i.purchase_order_number AS bigint) WHERE i.invoice_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-25'",
+          "native": null,
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "erp",
+                "pushed": "erp:purchasing.po_header erp.purchasing.po_header columns=[po_id:bigint:int8, net_val:decimal(14,2):numeric]",
+                "estimated_rows": 48210.0,
+                "filter_at_source": false
+              },
+              {
+                "catalog": "fin",
+                "pushed": "fin:dbo.invoice fin.dbo.invoice constraint on [invoice_date] columns=[purchase_order_number:varchar(10):nvarchar, amount_net:decimal(14,2):numeric]",
+                "estimated_rows": 5784.75,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": true,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_233000_00322_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "erp": 4701,
+                "fin": 1581
+              },
+              "rows_from_source_total": 6282,
+              "elapsed_ms": [
+                311.6,
+                222.8,
+                436.4
+              ],
+              "median_ms": 311.6,
+              "at_source": {
+                "fin": [
+                  {
+                    "text": "(@P0 nvarchar(4000),@P1 nvarchar(4000))SELECT \"purchase_order_number\", \"amount_net\" FROM \"fin\".\"dbo\".\"invoice\" WHERE (\"invoice_date\" >= @P0 AND \"invoice_date\" <= @P1)",
+                    "calls": 1,
+                    "rows_sent": 1581,
+                    "rows_examined": null
+                  }
+                ],
+                "erp": [
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 4701
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 1,
+              "elapsed_ms": [
+                723.0,
+                599.7,
+                753.3
+              ],
+              "median_ms": 723.0,
+              "how": "reads of each source joined in Python"
+            }
+          },
+          "result_rows": 1,
+          "result_hash": {
+            "trino": "59070d0d89bb5c58",
+            "direct": "59070d0d89bb5c58"
+          },
+          "equal": true
+        },
+        {
+          "case": "x-wms-erp",
+          "variant": null,
+          "operation": "cross-source",
+          "catalogs": [
+            "wms",
+            "erp"
+          ],
+          "tpch": false,
+          "note": "",
+          "statement": "SELECT w.werk, count(*) AS n FROM wms.wms.wareneingang w JOIN erp.purchasing.po_header o ON o.po_id = CAST(w.bestellnummer AS bigint) WHERE w.eingangsdatum >= TIMESTAMP '2026-11-01 00:00:00' AND w.eingangsdatum < TIMESTAMP '2026-11-26 00:00:00' GROUP BY w.werk",
+          "native": null,
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "wms",
+                "pushed": "wms:wms.wareneingang wms.wareneingang constraint on [eingangsdatum] columns=[bestellnummer:varchar(10):VARCHAR, werk:varchar(4):VARCHAR]",
+                "estimated_rows": null,
+                "filter_at_source": true
+              },
+              {
+                "catalog": "erp",
+                "pushed": "erp:purchasing.po_header erp.purchasing.po_header columns=[po_id:bigint:int8]",
+                "estimated_rows": 48210.0,
+                "filter_at_source": false
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": true,
+              "filter": false,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_233005_00327_gmhq6",
+              "error": null,
+              "rows_out": 6,
+              "rows_from_source": {
+                "wms": 2232,
+                "erp": 48210
+              },
+              "rows_from_source_total": 50442,
+              "elapsed_ms": [
+                386.1,
+                370.6,
+                612.7
+              ],
+              "median_ms": 386.1,
+              "at_source": {
+                "wms": [
+                  {
+                    "text": "SELECT `bestellnummer`, `werk` FROM `wms`.`wareneingang` WHERE (`eingangsdatum` >= '2026-11-01 00:00:00' AND `eingangsdatum` < '2026-11-26 00:00:00')",
+                    "calls": 1,
+                    "rows_sent": 2232,
+                    "rows_examined": 60480
+                  }
+                ],
+                "erp": [
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 1,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            },
+            "direct": {
+              "error": null,
+              "rows_out": 6,
+              "elapsed_ms": [
+                599.8,
+                499.4,
+                466.4
+              ],
+              "median_ms": 499.4,
+              "how": "reads of each source joined in Python"
+            }
+          },
+          "result_rows": 6,
+          "result_hash": {
+            "trino": "e86e772ca4189b51",
+            "direct": "e86e772ca4189b51"
+          },
+          "equal": true
+        },
+        {
+          "case": "x-contracts-erp",
+          "variant": null,
+          "operation": "cross-source",
+          "catalogs": [
+            "contracts",
+            "erp"
+          ],
+          "tpch": false,
+          "note": "no independent reference: the files are read by Trino only in this trial",
+          "statement": "SELECT count(*) AS lines, count_if(i.net_price * 100 > p.unit_price_eur * 102) AS above_contract FROM erp.purchasing.po_item i JOIN erp.purchasing.po_header o ON o.po_id = i.po_id JOIN erp.masterdata.material m ON m.mat_id = i.mat_id JOIN contracts.files.price_lists p ON p.vendor_id = o.vendor_id AND p.mat_no = m.mat_no AND p.valid_month = DATE '2026-11-01' WHERE o.crt_ts >= TIMESTAMP '2026-11-01 00:00:00' AND o.crt_ts < TIMESTAMP '2026-12-01 00:00:00'",
+          "native": null,
+          "plan": {
+            "remote_scans": [
+              {
+                "catalog": "erp",
+                "pushed": "erp:Query[SELECT \"net_price_2_5\", \"mat_id_1_6\", \"vendor_id_4_7\", \"mat_id_8\", \"mat_no_9\" FROM (SELECT \"net_price_2\" AS \"net_price_2_5\", \"mat_id_1\" AS \"mat_id_1_6\", \"vendor_id_4\" AS \"vendor_id_4_7\" FROM (SELECT \"net_price_2\", \"mat_id_1\", \"vendor_id_4\" FROM (SELECT \"po_id_0\", \"mat_id_1\", \"net_price_2\", \"po_id_3\", \"vendor_id_4\" FROM (SELECT \"po_id\" AS \"po_id_0\", \"mat_id\" AS \"mat_id_1\", \"net_price\" AS \"net_price_2\" FROM (SELECT \"po_id\", \"mat_id\", \"net_price\" FROM \"erp\".\"purchasing\".\"po_item\") l) l INNER JOIN (SELECT \"po_id\" AS \"po_id_3\", \"vendor_id\" AS \"vendor_id_4\" FROM (SELECT \"po_id\", \"vendor_id\" FROM \"erp\".\"purchasing\".\"po_header\" WHERE (\"crt_ts\" >= ? AND \"crt_ts\" < ?)) r) r ON ((\"po_id_0\") = (\"po_id_3\"))) o) l) l INNER JOIN (SELECT \"mat_id\" AS \"mat_id_8\", \"mat_no\" AS \"mat_no_9\" FROM (SELECT \"mat_id\", \"mat_no\" FROM \"erp\".\"masterdata\".\"material\") r) r ON ((\"mat_id_1_6\") = (\"mat_id_8\"))] columns=[net_price_2_5:decimal(11,2):numeric, vendor_id_4_7:bigint:int8, mat_no_9:varchar(18):varchar]",
+                "estimated_rows": 19514.82713002773,
+                "filter_at_source": true
+              },
+              {
+                "catalog": "contracts",
+                "pushed": "contracts:files:price_lists_raw constraint on [valid_month]",
+                "estimated_rows": null,
+                "filter_at_source": true
+              }
+            ],
+            "left_in_trino": {
+              "aggregation": true,
+              "join": true,
+              "filter": true,
+              "top_n_or_limit": false
+            }
+          },
+          "routes": {
+            "trino": {
+              "query_id": "20261217_233011_00333_gmhq6",
+              "error": null,
+              "rows_out": 1,
+              "rows_from_source": {
+                "erp": 5834,
+                "contracts": 47651
+              },
+              "rows_from_source_total": 53485,
+              "elapsed_ms": [
+                855.0,
+                431.9,
+                429.1
+              ],
+              "median_ms": 431.9,
+              "at_source": {
+                "erp": [
+                  {
+                    "text": "read purchasing.po_item",
+                    "calls": 3,
+                    "rows_sent": null,
+                    "rows_examined": 127288
+                  },
+                  {
+                    "text": "read masterdata.material",
+                    "calls": 3,
+                    "rows_sent": null,
+                    "rows_examined": 8940
+                  },
+                  {
+                    "text": "read purchasing.po_header",
+                    "calls": 3,
+                    "rows_sent": null,
+                    "rows_examined": 48210
+                  }
+                ]
+              }
+            }
+          },
+          "result_rows": 1,
+          "result_hash": {
+            "trino": "ed3deebf9f128ad9"
+          },
+          "equal": true
+        }
+      ]
+    },
+    "source_timeout": {
+      "run": {
+        "started": "2026-12-17T23:22:08+00:00",
+        "finished": "2026-12-17T23:33:06+00:00",
+        "commit": "ad28e429233733d0412bdc9d76b5127536d76db7",
+        "working_tree_changed": true,
+        "trino_version": "484",
+        "images": {
+          "trinodb/trino:484": "trinodb/trino@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1",
+          "postgres:16.10-bookworm": "postgres@sha256:38471f330eb885e04de130b768d6db4e10469e2311879c7e5c699f6d2d8a1c74",
+          "mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04": "mcr.microsoft.com/mssql/server@sha256:7c29dfbac885ad7519e219c7fe4aee0e67283e21a10e9c252d13b0fbde1866f8",
+          "mysql:8.4.6": "mysql@sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9"
+        },
+        "reference_data_at_start": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        },
+        "reference_data_at_end": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        }
+      },
+      "entries": [
+        {
+          "catalog": "erp",
+          "configured_s": 20,
+          "elapsed_s": 20.06,
+          "error": "ERROR: canceling statement due to statement timeout",
+          "still_running_at_source_after_s": 0.05060089996550232
+        },
+        {
+          "catalog": "fin",
+          "configured_s": 20,
+          "elapsed_s": 20.18,
+          "error": "The query has timed out.",
+          "still_running_at_source_after_s": 0.023176299990154803
+        },
+        {
+          "catalog": "wms",
+          "configured_s": 20,
+          "elapsed_s": 20.03,
+          "error": "Failed to get table handle for prepared query. Query execution was interrupted, maximum statement execution time exceeded",
+          "still_running_at_source_after_s": 0.008215099980589002
+        },
+        {
+          "catalog": "wms_server_prepare",
+          "configured_s": 20,
+          "elapsed_s": 20.04,
+          "error": "Query execution was interrupted, maximum statement execution time exceeded",
+          "still_running_at_source_after_s": 0.017963299993425608
+        }
+      ]
+    },
+    "trino_time_limit": {
+      "run": {
+        "started": "2026-12-17T23:22:08+00:00",
+        "finished": "2026-12-17T23:33:06+00:00",
+        "commit": "ad28e429233733d0412bdc9d76b5127536d76db7",
+        "working_tree_changed": true,
+        "trino_version": "484",
+        "images": {
+          "trinodb/trino:484": "trinodb/trino@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1",
+          "postgres:16.10-bookworm": "postgres@sha256:38471f330eb885e04de130b768d6db4e10469e2311879c7e5c699f6d2d8a1c74",
+          "mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04": "mcr.microsoft.com/mssql/server@sha256:7c29dfbac885ad7519e219c7fe4aee0e67283e21a10e9c252d13b0fbde1866f8",
+          "mysql:8.4.6": "mysql@sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9"
+        },
+        "reference_data_at_start": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        },
+        "reference_data_at_end": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        }
+      },
+      "entries": [
+        {
+          "catalog": "erp",
+          "limit_s": 5,
+          "seen_at_source_after_s": 0.3145306000369601,
+          "trino_elapsed_s": 5.23,
+          "error_name": "EXCEEDED_TIME_LIMIT",
+          "source_stopped_after_failure_s": 0.06
+        },
+        {
+          "catalog": "fin",
+          "limit_s": 5,
+          "seen_at_source_after_s": 0.673878200002946,
+          "trino_elapsed_s": 5.29,
+          "error_name": "EXCEEDED_TIME_LIMIT",
+          "source_stopped_after_failure_s": 0.04
+        },
+        {
+          "catalog": "wms_server_prepare",
+          "limit_s": 5,
+          "seen_at_source_after_s": 0.4007544999476522,
+          "trino_elapsed_s": 5.47,
+          "error_name": "EXCEEDED_TIME_LIMIT",
+          "source_stopped_after_failure_s": 0.06
+        }
+      ]
+    },
+    "row_limit": {
+      "run": {
+        "started": "2026-12-17T23:22:08+00:00",
+        "finished": "2026-12-17T23:33:06+00:00",
+        "commit": "ad28e429233733d0412bdc9d76b5127536d76db7",
+        "working_tree_changed": true,
+        "trino_version": "484",
+        "images": {
+          "trinodb/trino:484": "trinodb/trino@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1",
+          "postgres:16.10-bookworm": "postgres@sha256:38471f330eb885e04de130b768d6db4e10469e2311879c7e5c699f6d2d8a1c74",
+          "mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04": "mcr.microsoft.com/mssql/server@sha256:7c29dfbac885ad7519e219c7fe4aee0e67283e21a10e9c252d13b0fbde1866f8",
+          "mysql:8.4.6": "mysql@sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9"
+        },
+        "reference_data_at_start": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        },
+        "reference_data_at_end": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        }
+      },
+      "entries": [
+        {
+          "catalog": "erp",
+          "limit": 1001,
+          "trino": {
+            "rows_out": 1001,
+            "rows_from_source": {
+              "erp": 1001
+            }
+          },
+          "pass_through": {
+            "rows_out": 1001,
+            "rows_from_source": {
+              "erp": 1001
+            }
+          },
+          "pushed": [
+            "erp:purchasing.po_item erp.purchasing.po_item limit=1001"
+          ]
+        },
+        {
+          "catalog": "fin",
+          "limit": 1001,
+          "trino": {
+            "rows_out": 1001,
+            "rows_from_source": {
+              "fin": 1001
+            }
+          },
+          "pass_through": {
+            "rows_out": 1001,
+            "rows_from_source": {
+              "fin": 1001
+            }
+          },
+          "pushed": [
+            "fin:dbo.invoice_line fin.dbo.invoice_line limit=1001"
+          ]
+        },
+        {
+          "catalog": "wms",
+          "limit": 1001,
+          "trino": {
+            "rows_out": 1001,
+            "rows_from_source": {
+              "wms": 1001
+            }
+          },
+          "pass_through": {
+            "rows_out": 1001,
+            "rows_from_source": {
+              "wms": 1001
+            }
+          },
+          "pushed": [
+            "wms:wms.wareneingang_position wms.wareneingang_position limit=1001"
+          ]
+        },
+        {
+          "catalog": "wms_server_prepare",
+          "limit": 1001,
+          "trino": {
+            "rows_out": 1001,
+            "rows_from_source": {
+              "wms_server_prepare": 1001
+            }
+          },
+          "pass_through": {
+            "rows_out": 1001,
+            "rows_from_source": {
+              "wms_server_prepare": 1001
+            }
+          },
+          "pushed": [
+            "wms_server_prepare:wms.wareneingang_position wms.wareneingang_position limit=1001"
+          ]
+        }
+      ]
+    },
+    "concurrency": {
+      "run": {
+        "started": "2026-12-17T23:22:08+00:00",
+        "finished": "2026-12-17T23:33:06+00:00",
+        "commit": "ad28e429233733d0412bdc9d76b5127536d76db7",
+        "working_tree_changed": true,
+        "trino_version": "484",
+        "images": {
+          "trinodb/trino:484": "trinodb/trino@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1",
+          "postgres:16.10-bookworm": "postgres@sha256:38471f330eb885e04de130b768d6db4e10469e2311879c7e5c699f6d2d8a1c74",
+          "mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04": "mcr.microsoft.com/mssql/server@sha256:7c29dfbac885ad7519e219c7fe4aee0e67283e21a10e9c252d13b0fbde1866f8",
+          "mysql:8.4.6": "mysql@sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9"
+        },
+        "reference_data_at_start": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        },
+        "reference_data_at_end": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        }
+      },
+      "entries": [
+        {
+          "client_source": "ds-erp",
+          "queries": 6,
+          "each_s": 3,
+          "peak_running_at_source": 2,
+          "wall_s": 9.58,
+          "errors": []
+        },
+        {
+          "client_source": "t002",
+          "queries": 6,
+          "each_s": 3,
+          "peak_running_at_source": 6,
+          "wall_s": 3.46,
+          "errors": []
+        }
+      ]
+    },
+    "plan_check": {
+      "run": {
+        "started": "2026-12-17T23:22:08+00:00",
+        "finished": "2026-12-17T23:33:06+00:00",
+        "commit": "ad28e429233733d0412bdc9d76b5127536d76db7",
+        "working_tree_changed": true,
+        "trino_version": "484",
+        "images": {
+          "trinodb/trino:484": "trinodb/trino@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1",
+          "postgres:16.10-bookworm": "postgres@sha256:38471f330eb885e04de130b768d6db4e10469e2311879c7e5c699f6d2d8a1c74",
+          "mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04": "mcr.microsoft.com/mssql/server@sha256:7c29dfbac885ad7519e219c7fe4aee0e67283e21a10e9c252d13b0fbde1866f8",
+          "mysql:8.4.6": "mysql@sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9"
+        },
+        "reference_data_at_start": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        },
+        "reference_data_at_end": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        }
+      },
+      "entries": [
+        {
+          "case": "x-fin-erp-cast-on-erp",
+          "limit": 50000,
+          "allowed": false,
+          "estimated_rows": 53994.75,
+          "reasons": [
+            "erp:purchasing.po_header: no filter is applied at the data source",
+            "the rows to move are estimated at 53,995, above the limit of 50,000"
+          ],
+          "rows_read_at_erp_during_explain": 0,
+          "data_statements_at_fin_during_explain": 0
+        },
+        {
+          "case": "filtered-both-sides",
+          "statement": "SELECT count(*) AS matched FROM fin.dbo.invoice i JOIN erp.purchasing.po_header o ON o.po_id = try_cast(i.purchase_order_number AS bigint) WHERE i.invoice_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-25' AND o.crt_ts >= TIMESTAMP '2026-10-01 00:00:00'",
+          "limit": 50000,
+          "allowed": true,
+          "estimated_rows": 29889.75,
+          "estimated_per_scan": {
+            "erp": 24105.0,
+            "fin": 5784.75
+          },
+          "reasons": [],
+          "moved_per_source": {
+            "erp": 3562,
+            "fin": 1581
+          }
+        }
+      ]
+    },
+    "estimates": {
+      "run": {
+        "started": "2026-12-17T23:22:08+00:00",
+        "finished": "2026-12-17T23:33:06+00:00",
+        "commit": "ad28e429233733d0412bdc9d76b5127536d76db7",
+        "working_tree_changed": true,
+        "trino_version": "484",
+        "images": {
+          "trinodb/trino:484": "trinodb/trino@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1",
+          "postgres:16.10-bookworm": "postgres@sha256:38471f330eb885e04de130b768d6db4e10469e2311879c7e5c699f6d2d8a1c74",
+          "mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04": "mcr.microsoft.com/mssql/server@sha256:7c29dfbac885ad7519e219c7fe4aee0e67283e21a10e9c252d13b0fbde1866f8",
+          "mysql:8.4.6": "mysql@sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9"
+        },
+        "reference_data_at_start": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        },
+        "reference_data_at_end": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        }
+      },
+      "entries": [
+        {
+          "case": "x-fin-erp-cast-on-erp",
+          "estimated_per_source": {
+            "erp": 48210.0,
+            "fin": 5784.75
+          },
+          "moved_per_source": {
+            "erp": 48210,
+            "fin": 1581
+          },
+          "filters_at_source": {
+            "erp:erp:purchasing.po_header": false,
+            "fin:fin:dbo.invoice": true
+          },
+          "decision_at_limit": {
+            "limit": 50000,
+            "allowed": false,
+            "reasons": [
+              "erp:purchasing.po_header: no filter is applied at the data source",
+              "the rows to move are estimated at 53,995, above the limit of 50,000"
+            ]
+          }
+        },
+        {
+          "case": "x-fin-erp-cast-on-fin",
+          "estimated_per_source": {
+            "erp": 48210.0,
+            "fin": 5784.75
+          },
+          "moved_per_source": {
+            "erp": 4701,
+            "fin": 1581
+          },
+          "filters_at_source": {
+            "erp:erp:purchasing.po_header": false,
+            "fin:fin:dbo.invoice": true
+          },
+          "decision_at_limit": {
+            "limit": 50000,
+            "allowed": false,
+            "reasons": [
+              "erp:purchasing.po_header: no filter is applied at the data source",
+              "the rows to move are estimated at 53,995, above the limit of 50,000"
+            ]
+          }
+        },
+        {
+          "case": "x-wms-erp",
+          "estimated_per_source": {
+            "wms": null,
+            "erp": 48210.0
+          },
+          "moved_per_source": {
+            "wms": 2232,
+            "erp": 48210
+          },
+          "filters_at_source": {
+            "wms:wms:wms.wareneingang": true,
+            "erp:erp:purchasing.po_header": false
+          },
+          "decision_at_limit": {
+            "limit": 50000,
+            "allowed": false,
+            "reasons": [
+              "wms:wms.wareneingang: the plan gives no estimate of the rows to move",
+              "erp:purchasing.po_header: no filter is applied at the data source"
+            ]
+          }
+        },
+        {
+          "case": "x-contracts-erp",
+          "estimated_per_source": {
+            "erp": 19514.82713002773,
+            "contracts": null
+          },
+          "moved_per_source": {
+            "erp": 5834,
+            "contracts": 47651
+          },
+          "filters_at_source": {
+            "erp:erp:Query[SELECT": true,
+            "contracts:contracts:files:price_lists_raw": true
+          },
+          "decision_at_limit": {
+            "limit": 50000,
+            "allowed": false,
+            "reasons": [
+              "contracts:files:price_lists_raw: the plan gives no estimate of the rows to move"
+            ]
+          }
+        }
+      ]
+    },
+    "one_statement": {
+      "run": {
+        "started": "2026-12-17T23:22:08+00:00",
+        "finished": "2026-12-17T23:33:06+00:00",
+        "commit": "ad28e429233733d0412bdc9d76b5127536d76db7",
+        "working_tree_changed": true,
+        "trino_version": "484",
+        "images": {
+          "trinodb/trino:484": "trinodb/trino@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1",
+          "postgres:16.10-bookworm": "postgres@sha256:38471f330eb885e04de130b768d6db4e10469e2311879c7e5c699f6d2d8a1c74",
+          "mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04": "mcr.microsoft.com/mssql/server@sha256:7c29dfbac885ad7519e219c7fe4aee0e67283e21a10e9c252d13b0fbde1866f8",
+          "mysql:8.4.6": "mysql@sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9"
+        },
+        "reference_data_at_start": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        },
+        "reference_data_at_end": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        }
+      },
+      "entries": [
+        {
+          "catalog": "erp",
+          "native": "SELECT plant_id, count(*) AS n FROM purchasing.po_header GROUP BY plant_id",
+          "executions_at_source": 1,
+          "rows_moved": {
+            "erp": 6
+          },
+          "result_rows": 6,
+          "seen_at_source": [
+            {
+              "text": "read purchasing.po_header",
+              "calls": 1,
+              "rows_sent": null,
+              "rows_examined": 48210
+            }
+          ]
+        },
+        {
+          "catalog": "fin",
+          "native": "SELECT invoice_status, COUNT_BIG(*) AS n_one_statement FROM dbo.invoice GROUP BY invoice_status",
+          "executions_at_source": 1,
+          "rows_moved": {
+            "fin": 2
+          },
+          "result_rows": 2,
+          "seen_at_source": [
+            {
+              "text": "SELECT \"invoice_status\", \"n_one_statement\" FROM (SELECT invoice_status, COUNT_BIG(*) AS n_one_statement FROM dbo.invoice GROUP BY invoice_status) o",
+              "calls": 1,
+              "rows_sent": 2,
+              "rows_examined": null
+            }
+          ]
+        },
+        {
+          "catalog": "wms_server_prepare",
+          "native": "SELECT werk, COUNT(*) AS n FROM wms.wareneingang GROUP BY werk",
+          "executions_at_source": 1,
+          "rows_moved": {
+            "wms_server_prepare": 6
+          },
+          "result_rows": 6,
+          "seen_at_source": {
+            "statement/sql/select": [
+              1,
+              1,
+              1
+            ],
+            "statement/sql/set_option": [
+              7,
+              0,
+              0
+            ],
+            "statement/com/Quit": [
+              1,
+              0,
+              0
+            ],
+            "statement/com/Ping": [
+              1,
+              0,
+              0
+            ],
+            "statement/com/Prepare": [
+              2,
+              0,
+              0
+            ],
+            "statement/com/Execute": [
+              1,
+              6,
+              6
+            ],
+            "statement/com/Close stmt": [
+              2,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "catalog": "wms",
+          "native": "SELECT werk, COUNT(*) AS n_driver_default FROM wms.wareneingang GROUP BY werk",
+          "executions_at_source": 2,
+          "rows_moved": {
+            "wms": 6
+          },
+          "result_rows": 6,
+          "seen_at_source": [
+            {
+              "text": "SELECT werk, COUNT(*) AS n_driver_default FROM wms.wareneingang GROUP BY werk",
+              "calls": 1,
+              "rows_sent": 1,
+              "rows_examined": 60480
+            },
+            {
+              "text": "SELECT `werk`, `n_driver_default` FROM (SELECT werk, COUNT(*) AS n_driver_default FROM wms.wareneingang GROUP BY werk) o",
+              "calls": 1,
+              "rows_sent": 6,
+              "rows_examined": 6
+            }
+          ],
+          "counters": {
+            "statement/sql/select": [
+              3,
+              60487,
+              8
+            ],
+            "statement/sql/set_option": [
+              9,
+              0,
+              0
+            ],
+            "statement/com/Quit": [
+              1,
+              0,
+              0
+            ],
+            "statement/com/Ping": [
+              1,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "postgresql_parallel": {
+      "run": {
+        "started": "2026-12-17T23:22:08+00:00",
+        "finished": "2026-12-17T23:33:06+00:00",
+        "commit": "ad28e429233733d0412bdc9d76b5127536d76db7",
+        "working_tree_changed": true,
+        "trino_version": "484",
+        "images": {
+          "trinodb/trino:484": "trinodb/trino@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1",
+          "postgres:16.10-bookworm": "postgres@sha256:38471f330eb885e04de130b768d6db4e10469e2311879c7e5c699f6d2d8a1c74",
+          "mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04": "mcr.microsoft.com/mssql/server@sha256:7c29dfbac885ad7519e219c7fe4aee0e67283e21a10e9c252d13b0fbde1866f8",
+          "mysql:8.4.6": "mysql@sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9"
+        },
+        "reference_data_at_start": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        },
+        "reference_data_at_end": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        }
+      },
+      "entries": [
+        {
+          "case": "tpch-large-scan",
+          "label": "not comparable to TPC results, internal use only",
+          "direct": {
+            "peak_parallel_workers": 2,
+            "elapsed_ms": 9213.6
+          },
+          "pass_through": {
+            "peak_parallel_workers": 0,
+            "elapsed_ms": 19674.5
+          }
+        }
+      ]
+    },
+    "read_only": {
+      "run": {
+        "started": "2026-12-17T23:35:32+00:00",
+        "finished": "2026-12-17T23:35:35+00:00",
+        "commit": "ad28e429233733d0412bdc9d76b5127536d76db7",
+        "working_tree_changed": true,
+        "trino_version": "484",
+        "images": {
+          "trinodb/trino:484": "trinodb/trino@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1",
+          "postgres:16.10-bookworm": "postgres@sha256:38471f330eb885e04de130b768d6db4e10469e2311879c7e5c699f6d2d8a1c74",
+          "mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04": "mcr.microsoft.com/mssql/server@sha256:7c29dfbac885ad7519e219c7fe4aee0e67283e21a10e9c252d13b0fbde1866f8",
+          "mysql:8.4.6": "mysql@sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9"
+        },
+        "reference_data_at_start": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        },
+        "reference_data_at_end": {
+          "erp": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:34+00:00",
+          "fin": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:38+00:00",
+          "wms": "seed 20261125, data 28ed66a7b75e, loaded 2026-12-17T23:16:50+00:00",
+          "tpch": "seed 0, data tpch-sf1, loaded 2026-12-17T23:19:31+00:00"
+        }
+      },
+      "entries": [
+        {
+          "catalog": "erp",
+          "statement": "INSERT INTO erp.purchasing.po_header (po_id) VALUES (-1)",
+          "error": "ERROR: cannot execute CREATE TABLE AS in a read-only transaction"
+        },
+        {
+          "catalog": "erp",
+          "statement": "DELETE FROM erp.purchasing.po_header WHERE po_id = -1",
+          "error": "ERROR: cannot execute DELETE in a read-only transaction"
+        },
+        {
+          "catalog": "erp",
+          "statement": "CREATE TABLE erp.purchasing.t002_probe (x integer)",
+          "error": "ERROR: cannot execute CREATE TABLE in a read-only transaction"
+        },
+        {
+          "catalog": "fin",
+          "statement": "DELETE FROM fin.dbo.invoice WHERE invoice_id = -1",
+          "error": "The DELETE permission was denied on the object 'invoice', database 'fin', schema 'dbo'."
+        },
+        {
+          "catalog": "fin",
+          "statement": "CREATE TABLE fin.dbo.t002_probe (x integer)",
+          "error": "CREATE TABLE permission denied in database 'fin'."
+        },
+        {
+          "catalog": "wms",
+          "statement": "DELETE FROM wms.wms.wareneingang WHERE we_id = -1",
+          "error": "DELETE command denied to user 'ontaix_reader'@'172.21.0.5' for table 'wareneingang'"
+        },
+        {
+          "catalog": "wms",
+          "statement": "CREATE TABLE wms.wms.t002_probe (x integer)",
+          "error": "CREATE command denied to user 'ontaix_reader'@'172.21.0.5' for table 't002_probe'"
+        },
+        {
+          "catalog": "contracts",
+          "statement": "INSERT INTO contracts.files.supplier_contracts (contract_id) VALUES ('T002')",
+          "error": "Cannot write to non-managed Hive table"
+        },
+        {
+          "catalog": "erp",
+          "statement": "SELECT * FROM TABLE(erp.system.query(query => 'DELETE FROM purchasing.po_header WHERE po_id = -1 RETURNING po_id'))",
+          "error": "ERROR: syntax error at or near \"FROM\"\n  Position: 29"
+        },
+        {
+          "catalog": "fin",
+          "statement": "SELECT * FROM TABLE(fin.system.query(query => 'DELETE FROM dbo.invoice OUTPUT deleted.invoice_id WHERE invoice_id = -1'))",
+          "error": "Failed to get table handle for prepared query. The DELETE permission was denied on the object 'invoice', database 'fin', schema 'dbo'."
+        },
+        {
+          "catalog": "wms",
+          "statement": "SELECT * FROM TABLE(wms.system.query(query => 'DELETE FROM wms.wareneingang WHERE we_id = -1'))",
+          "error": "Query not supported: ResultSetMetaData not available for query: DELETE FROM wms.wareneingang WHERE we_id = -1"
+        },
+        {
+          "catalog": "wms",
+          "statement": "SELECT * FROM TABLE(wms_server_prepare.system.query(query => 'DELETE FROM wms.wareneingang WHERE we_id = -1'))",
+          "error": "Query not supported: ResultSetMetaData not available for query: DELETE FROM wms.wareneingang WHERE we_id = -1"
+        }
+      ]
+    }
+  }
+}
