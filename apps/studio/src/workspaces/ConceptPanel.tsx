@@ -4,8 +4,8 @@
  * the status and, in the inspector, the ⋯ menu with every action on the concept. Then its definition,
  * or No definition, with Add or Edit definition; the domain product and its version; and its sections,
  * each from the wave its server side exists in: Properties and Relationships, each with its `+`, and
- * Evidence. A click on the heading of a section folds it, and the panel remembers it. A click on a
- * relationship row opens the relationship form on it, in place. Delete shows its impact in place,
+ * Evidence. A click on the heading of a section folds it, and the panel remembers it. A click on an
+ * approved property row or a relationship row opens its form on it, in place. Delete shows its impact in place,
  * then confirms.
  */
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
@@ -14,9 +14,9 @@ import { confirmDialog } from '../admin/actions';
 import { failed } from '../admin/adminData';
 import { canDeleteFromDrawer, conceptDeletion } from '../admin/conceptDeletion';
 import { api } from '../api/client';
-import { ApiError, type AttributeType, type ConceptEvidence, type DeletionImpact, type Proposal } from '../api/types';
+import { ApiError, type AttributeType, type ChangeDraft, type ConceptEvidence, type DeletionImpact, type Proposal } from '../api/types';
 import { ancestorsOf, descendantsOf } from '../canvas/lineage';
-import type { Link, Node } from '../canvas/types';
+import type { Attr, Link, Node } from '../canvas/types';
 import { formatDate, formatNumber, t } from '../i18n/i18n';
 import { BusyButton, useDelayed } from '../shell/busy';
 import { useStore } from '../shell/dom';
@@ -25,7 +25,7 @@ import { store } from '../store/store';
 import { PropertyList } from '../ui/PropertyList';
 import { StatusBadge } from '../ui/StatusBadge';
 import { conceptMenuItems } from './conceptMenu';
-import { toggleSection, useModelUi, type ConceptSection } from './modelUi';
+import { openTab, toggleSection, useModelUi, type ConceptSection } from './modelUi';
 import { EvidenceLine, OriginLine, originText } from './provenance';
 
 export function ConceptPanel({ n, readOnly = false }: { n: Node; readOnly?: boolean }) {
@@ -78,7 +78,7 @@ export function ConceptPanel({ n, readOnly = false }: { n: Node; readOnly?: bool
           add={!readOnly && canDeleteFromDrawer(n) ? { label: t('model.concept.addProperty'), form: (close) => <PropertyForm n={n} onClose={close} /> } : undefined}
         >
           {n.attrs.map((a) => (
-            <li key={a.sid || a.name}>{a.name}</li>
+            <PropertyRow key={a.sid || a.name} n={n} a={a} editable={!readOnly && canDeleteFromDrawer(n) && canEditProperty(a)} />
           ))}
         </Section>
       ) : null}
@@ -200,6 +200,147 @@ function PropertyForm({ n, onClose }: { n: Node; onClose: () => void }) {
       </div>
     </form>
   );
+}
+
+/** Only an approved property changes: one still proposed is decided as its own proposal. */
+const canEditProperty = (a: Attr): boolean => a.state === 'approved' && !!a.sid;
+
+/** A property of the concept: its name, and in the inspector a click that opens its form in place. */
+function PropertyRow({ n, a, editable }: { n: Node; a: Attr; editable: boolean }) {
+  const [open, setOpen] = useState(false);
+  if (!editable) return <li>{a.name}</li>;
+  return (
+    <li>
+      <button type="button" className="cp-row-open" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {a.name}
+      </button>
+      {open ? <PropertyEditForm n={n} a={a} onClose={() => setOpen(false)} /> : null}
+    </li>
+  );
+}
+
+/**
+ * The property form on an existing property: its name, and its type, which only a declared
+ * property changes; a property read from a source or taught shows its type as text. Propose sends
+ * what changed as an `edit_property`, Remove property sends a `remove_property`; nothing changes
+ * before an Owner approves. A name the concept holds is said beside Name; a property in use stays
+ * in the form with its uses and Open to Changes.
+ */
+function PropertyEditForm({ n, a, onClose }: { n: Node; a: Attr; onClose: () => void }) {
+  const [name, setName] = useState(a.name);
+  const [type, setType] = useState(a.type);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [uses, setUses] = useState<string[] | null>(null);
+  const attributeId = a.sid as string;
+  const nextName = name.trim();
+  const nameChanged = !!nextName && nextName.toLowerCase() !== a.name.toLowerCase();
+  const typeChanged = !!a.declared && type !== a.type;
+  const changed = !!nextName && (nameChanged || typeChanged);
+  const send = async (draft: ChangeDraft) => {
+    try {
+      await api.createProposal(draft);
+      onClose();
+    } catch (err) {
+      if (!(err instanceof ApiError)) throw err;
+      if (err.status === 409 && err.problem.code === 'property_in_use') setUses((err.problem.errors ?? []).map((e) => e.message));
+      else if (err.status === 409 && err.problem.code === 'duplicate_label') {
+        setNameError(t('model.property.nameTaken', { name: nextName.toLowerCase(), concept: n.label }));
+        document.getElementById(nameId)?.focus();
+      } else store.refused(err);
+    }
+  };
+  const propose = (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!changed) return Promise.resolve();
+    return send({
+      type: 'change',
+      changeKind: 'edit_property',
+      payload: { attributeId, ...(nameChanged ? { propertyName: nextName } : {}), ...(typeChanged ? { attributeType: declaredType(type) } : {}) },
+    });
+  };
+  const nameId = `cpPropertyName-${n.id}-${attributeId}`;
+  const typeId = `cpPropertyType-${n.id}-${attributeId}`;
+  const errorId = `${nameId}-error`;
+  return (
+    <form className="in-place cp-form" data-testid="property-edit-form" onSubmit={(e) => void propose(e)}>
+      <div className="field">
+        <label htmlFor={nameId}>{t('common.field.name')}</label>
+        <input
+          id={nameId}
+          value={name}
+          maxLength={80}
+          autoFocus
+          aria-invalid={nameError ? 'true' : undefined}
+          aria-describedby={nameError ? errorId : undefined}
+          onChange={(e) => {
+            setName(e.target.value);
+            setNameError(null);
+          }}
+        />
+        {nameError ? (
+          <span className="field-error" id={errorId}>
+            {nameError}
+          </span>
+        ) : null}
+      </div>
+      {a.declared ? (
+        <div className="field">
+          <label htmlFor={typeId}>{t('common.column.type')}</label>
+          <select id={typeId} value={type} onChange={(e) => setType(e.target.value)}>
+            {PROPERTY_TYPES.map((x) => (
+              <option key={x} value={x}>
+                {t(`model.form.type.${x}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : (
+        <div className="field" role="group" aria-labelledby={typeId}>
+          <span className="cp-label" id={typeId}>
+            {t('common.column.type')}
+          </span>
+          <span className="cp-value" data-testid="property-type">
+            {typeName(a.type)}
+          </span>
+        </div>
+      )}
+      {uses ? (
+        <div className="mc-stale cp-in-use" data-testid="property-in-use">
+          <p>{t('model.property.inUse', { property: a.name })}</p>
+          <ul>
+            {uses.map((u, i) => (
+              <li key={i}>{u}</li>
+            ))}
+          </ul>
+          <button type="button" className="cp-link" onClick={() => openTab('changes')}>
+            {t('common.open')}
+          </button>
+        </div>
+      ) : null}
+      <div className="in-place-actions">
+        <BusyButton type="button" className="btn danger cp-delete" onClick={() => send({ type: 'change', changeKind: 'remove_property', payload: { attributeId } })}>
+          {t('model.property.remove')}
+        </BusyButton>
+        <BusyButton type="button" className="btn primary" disabled={!changed} onClick={() => propose()}>
+          {t('common.propose')}
+        </BusyButton>
+        <button type="button" className="btn" onClick={onClose}>
+          {t('common.cancel')}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** The type the select of a declared property holds, one of PROPERTY_TYPES. */
+const declaredType = (type: string): Exclude<AttributeType, 'ref'> => PROPERTY_TYPES.find((x) => x === type) ?? 'text';
+
+const TYPE_NAMES: readonly AttributeType[] = ['id', 'text', 'number', 'date', 'ref'];
+
+/** The catalogue's name of a type of property; a type the catalogue does not name reads `—`. */
+function typeName(type: string): string {
+  const known = TYPE_NAMES.find((x) => x === type);
+  return known ? t(`model.form.type.${known}`) : '—';
 }
 
 /**

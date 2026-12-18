@@ -73,7 +73,8 @@ function earlyKey(companyId: string, label: string): string {
 
 /** An attribute as the canvas holds it: a taught one keeps its value and has no column or fill. */
 function toAttr(a: Attribute, state: Attr['state'] = a.state): Attr {
-  return { sid: a.id, name: a.name, type: a.type, col: a.col ?? '', fill: a.fill ?? 0, value: a.value ?? undefined, state };
+  const declared = !a.sourceId && a.col == null && a.fill == null && a.value == null;
+  return { sid: a.id, name: a.name, type: a.type, col: a.col ?? '', fill: a.fill ?? 0, value: a.value ?? undefined, state, declared };
 }
 
 /** Distance from its domain's centre at which a concept with no parent appears; the domain's pull then settles it. */
@@ -166,6 +167,8 @@ export interface UiState {
   languageModelDown: boolean;
   /** Definition changes whose approval was refused because the definition moved on, until the list is read again. */
   definitionChanged: ReadonlySet<string>;
+  /** Property changes whose approval was refused because the property moved on, until the list is read again. */
+  propertyChanged: ReadonlySet<string>;
   /** The cell whose Expand suggestions are loading. */
   expanding: Node | null;
   listening: boolean;
@@ -237,6 +240,7 @@ class StudioStore {
       processing: 0,
       languageModelDown: false,
       definitionChanged: new Set(),
+      propertyChanged: new Set(),
       expanding: null,
       listening: false,
       skipAnimation: readSkipAnimation(),
@@ -532,6 +536,7 @@ class StudioStore {
       const page = await api.listProposals();
       this.ui.proposals = page.items;
       this.ui.definitionChanged = new Set();
+      this.ui.propertyChanged = new Set();
     } catch (err) {
       console.error('proposal refresh failed', err);
     }
@@ -1041,9 +1046,14 @@ class StudioStore {
     try {
       await api.approve(p.id, p.revision ?? 0);
     } catch (err) {
-      // The definition moved on under the proposal: its card says so in place, never a toast.
+      // The definition or the property moved on under the proposal: its card says so in place, never a toast.
       if (err instanceof ApiError && err.status === 409 && err.problem.code === 'definition_changed') {
         this.ui.definitionChanged = new Set([...this.ui.definitionChanged, p.id]);
+        this.bump();
+        return;
+      }
+      if (err instanceof ApiError && err.status === 409 && err.problem.code === 'property_changed') {
+        this.ui.propertyChanged = new Set([...this.ui.propertyChanged, p.id]);
         this.bump();
         return;
       }

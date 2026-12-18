@@ -131,14 +131,51 @@ async function closeInspectorSheet(page: Page) {
   if (await close.count()) await close.click();
 }
 
-/** The Changes tab, from the inspector the selection left open or folded. */
-async function showChanges(page: Page) {
+/** The Changes tab, from the inspector the selection left open or folded, once a card shows `what`. */
+async function showChanges(page: Page, what = '.mc-definition') {
   const tab = page.locator('[data-testid="inspector-tab-changes"]:visible');
   if (await tab.count()) await tab.click();
   else await openChanges(page);
-  await page.waitForSelector('[data-testid="proposal-card"] .mc-definition');
+  await page.waitForSelector(`[data-testid="proposal-card"] ${what}`);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await advance(page, 1500);
+}
+
+const PROPERTY = 'Unit price';
+
+/** A first model approved, then a property of Product declared from the + of Properties and approved. */
+async function declaredProperty(page: Page) {
+  await seeded(page);
+  await clickCell(page, 'Product');
+  await page.click('button[aria-label="Add property"]');
+  await page.fill('#cpPropertyName', PROPERTY);
+  await page.selectOption('#cpPropertyType', 'number');
+  await page.click('[data-testid="property-form"] button.primary');
+  await page.waitForSelector('[data-testid="property-form"]', { state: 'detached' });
+  await closeInspectorSheet(page);
+  await approveAll(page);
+  await advance(page, 1500);
+}
+
+/** The form of the declared property of Product, opened from its row. */
+async function propertyRowForm(page: Page) {
+  await clickCell(page, 'Product');
+  await page.locator('[data-testid="concept-section-properties"] button.cp-row-open', { hasText: PROPERTY }).click();
+  await page.waitForSelector('[data-testid="property-edit-form"]');
+}
+
+/** Proposes from the property form: a new name and type, or the removal of the property. */
+async function proposeProperty(page: Page, change: { name: string; type: string } | 'remove') {
+  await propertyRowForm(page);
+  const form = page.locator('[data-testid="property-edit-form"]');
+  if (change === 'remove') await form.locator('button.cp-delete').click();
+  else {
+    await form.locator('input').fill(change.name);
+    await form.locator('select').selectOption(change.type);
+    await form.locator('button.primary').click();
+  }
+  await page.waitForSelector('[data-testid="property-edit-form"]', { state: 'detached' });
+  await advance(page, 400);
 }
 
 const scenes: SceneScript[] = [
@@ -359,6 +396,69 @@ const modelScenes: SceneScript[] = [
       await page.locator('[data-testid="concept-section-relationships"] button.cp-row-open').first().click();
       await page.waitForSelector('[data-testid="relationship-form"]');
       await advance(page, 300);
+    },
+  },
+  {
+    // A click on a declared property's row opens its form: Name, Type, Remove property (decision 103).
+    name: 'B-10-property-row-form',
+    play: async (page) => {
+      await declaredProperty(page);
+      await propertyRowForm(page);
+      await advance(page, 300);
+    },
+  },
+  {
+    // A second change of a property that an open proposal changes stays in the form (`409 property_in_use`).
+    name: 'B-10-property-in-use',
+    play: async (page) => {
+      await declaredProperty(page);
+      await proposeProperty(page, 'remove');
+      await propertyRowForm(page);
+      const form = page.locator('[data-testid="property-edit-form"]');
+      await form.locator('input').fill('Price');
+      await form.locator('button.primary').click();
+      await page.waitForSelector('[data-testid="property-in-use"]');
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await advance(page, 300);
+    },
+  },
+  {
+    name: 'B-10-changes-property',
+    play: async (page) => {
+      await declaredProperty(page);
+      await proposeProperty(page, { name: 'List price', type: 'text' });
+      await showChanges(page, '.mc-property');
+    },
+  },
+  {
+    name: 'B-10-changes-property-removed',
+    play: async (page) => {
+      await declaredProperty(page);
+      await proposeProperty(page, 'remove');
+      await showChanges(page, '.mc-property');
+    },
+  },
+  {
+    // The property is gone under its proposal: Product is deleted first, so the removal is refused `409 property_changed`.
+    name: 'B-10-changes-property-changed',
+    play: async (page) => {
+      await declaredProperty(page);
+      await proposeProperty(page, 'remove');
+      await clickCell(page, 'Product');
+      await page.click('#drMore');
+      await page.click('#drMoreMenu #drDelete');
+      await page.waitForSelector('[data-testid="concept-delete-impact"] .props');
+      await page.click('[data-testid="concept-delete-impact"] button.danger');
+      await page.click('.dlg .df .btn.danger');
+      await page.waitForSelector('.dlg-back .dlg', { state: 'detached' });
+      await advance(page, 400);
+      await showChanges(page, '.mc-property');
+      await page.locator('[data-testid="proposal-card"]:has-text("Delete Product") button.ok').click();
+      await page.waitForSelector('[data-testid="proposal-card"]:has-text("Delete Product")', { state: 'detached' });
+      await showChanges(page, '.mc-property');
+      await page.locator('[data-testid="proposal-card"]:has(.mc-property) button.ok').click();
+      await page.waitForSelector('[data-testid="proposal-card"] .mc-property .mc-stale');
+      await advance(page, 1500);
     },
   },
   {

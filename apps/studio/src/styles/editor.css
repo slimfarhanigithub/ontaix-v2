@@ -205,13 +205,20 @@ span.cp-head{ cursor:default; }
 /* The origin line of a proposal in Evidence, then what became of it. */
 .cp-origin{ display:flex; align-items:center; flex-wrap:wrap; font-size:12.5px; color:var(--text-2); }
 .cp-origin .mc-outcome{ white-space:pre; }
-/* A relationship row opens its form under it, in place. */
+/* A property row or a relationship row opens its form under it, in place. */
 .cp-rows li:has(> .cp-row-open){ flex-direction:column; align-items:stretch; }
 .cp-row-open{ all:unset; cursor:pointer; min-height:36px; display:flex; align-items:center; font-size:13px; color:var(--text); }
 .cp-row-open:hover{ color:var(--link); }
 .cp-row-open + .cp-form{ padding-bottom:10px; }
-/* Delete relationship: secondary, in the danger colour, at the left of the foot, apart from Propose and Cancel. */
+/* Delete relationship and Remove property: secondary, in the danger colour, at the left of the foot, apart from Propose and Cancel. */
 .in-place-actions .cp-delete{ color:var(--danger); margin-right:auto; }
+/* The type of a property read from a source or taught, which does not change: its label, then its name as text. */
+.field .cp-label{ font-size:13px; font-weight:500; color:var(--text); }
+.field .cp-value{ font-size:13px; color:var(--text-2); }
+/* A property in use, in its form: the line, its uses, then Open to Changes. */
+.mc-stale.cp-in-use{ margin:0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+.cp-in-use p, .cp-in-use ul{ margin:0; }
+.cp-in-use ul{ padding-left:16px; }
 
 /* The line of a Changes card on four-eyes or on who approves, and the place of a sentence. */
 .mc-why{ margin-top:8px; font-size:12px; color:var(--text-2); }
@@ -223,11 +230,11 @@ span.cp-head{ cursor:default; }
 /* On a narrow screen the toolbar's controls take a second row rather than leave the screen. */
 @media (max-width:899px){ .editor-toolbar{ height:auto; min-height:44px; flex-wrap:wrap; padding:6px 12px; } .tb-group{ flex-wrap:wrap; } }
 
-/* A change of definition on its card: the concept, then Before and After, each in full under its label. */
-.mc-definition{ margin-top:6px; font-size:13px; color:var(--text); }
-.mc-definition .props{ margin-top:4px; }
-.mc-definition .props > div{ flex-direction:column; align-items:flex-start; gap:2px; padding:6px 0; }
-.mc-definition .props dd{ line-height:1.45; }
+/* A change of definition or of property on its card: the concept, then Before and After, each in full under its label. */
+.mc-definition, .mc-property{ margin-top:6px; font-size:13px; color:var(--text); }
+.mc-definition .props, .mc-property .props{ margin-top:4px; }
+.mc-definition .props > div, .mc-property .props > div{ flex-direction:column; align-items:flex-start; gap:2px; padding:6px 0; }
+.mc-definition .props dd, .mc-property .props dd{ line-height:1.45; }
 .mc-evidence.mc-erased{ color:var(--text-3); }
 
 /* Open, beside a line of the bar on a draft already proposed. */
@@ -237,5 +244,5 @@ form.bar .bar-open:focus-visible{ outline:2.5px solid var(--link); outline-offse
 /* The field of the bar draws no ring of its own: while it holds the focus, the whole pill shows the global ring, round. */
 form.bar:has(#say:focus){ outline:2.5px solid var(--link); outline-offset:2px; }
 
-/* A definition change whose definition moved on: the line under Before and After that says what to do. */
+/* A definition or property change whose subject moved on: the line under Before and After that says what to do. */
 .mc-stale{ margin:6px 0 0; padding:8px 10px; border-radius:var(--radius-md); background:var(--danger-soft); color:var(--text); font-size:12.5px; line-height:1.45; }

@@ -124,6 +124,8 @@ export const model = {
   'model.proposal.definitionAfter': 'After',
   'model.proposal.definitionCleared': 'Definition removed',
   'model.proposal.definitionChanged': 'The definition changed after this proposal. Reject it, then propose again from the current definition.',
+  'model.proposal.propertyRemoved': 'Property removed',
+  'model.proposal.propertyChanged': 'The property changed after this proposal. Reject it, then propose again from the current property.',
   'model.proposal.evidenceErased': 'Erased with the personal data of its author',
   'model.proposal.fourEyes': 'Another person approves your own proposal.',
   'model.proposal.fourEyesGiven': 'You gave the first approval. Another person gives the second.',
@@ -147,5 +149,9 @@ export const model = {
   'model.form.type.number': 'Number',
   'model.form.type.date': 'Date',
   'model.form.type.id': 'Identifier',
+  'model.form.type.ref': 'Reference',
+  'model.property.remove': 'Remove property',
+  'model.property.inUse': '{property} is in use and cannot change yet.',
+  'model.property.nameTaken': 'A property named {name} exists on {concept}.',
   'model.concept.evidence': 'Evidence',
 };
