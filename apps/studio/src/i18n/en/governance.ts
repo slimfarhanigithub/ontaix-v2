@@ -17,6 +17,7 @@ export const governance = {
   'governance.audit.category.settings': 'Settings',
   'governance.audit.category.other': 'Other',
   'governance.audit.event.settingChanged': 'Setting changed',
+  'governance.audit.event.proposal': 'Proposal',
   'governance.audit.object.setting': '{setting}: {value}',
   'governance.audit.setting.everyoneTeaches': 'Members propose changes',
   'governance.audit.setting.autoAttrs': 'Approve discovered properties',
