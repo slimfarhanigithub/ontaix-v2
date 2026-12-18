@@ -1,0 +1,69 @@
+# What Ontaix stores outside PostgreSQL: the hand-kept part of the data map (NFR-PRV-03, L-075).
+# Kept by the security reviewer. `python tools/data_map.py` reads this file and renders it as the
+# section "Data Outside the Database" of docs/security/data-map.md; every entry has the six
+# fields below, each a non-empty string. Every fact names the file that sets it; what no file of
+# the repository sets reads TBD.
+
+[[store]]
+store = "Object store"
+what = "Nothing at head: infra/terraform/azure declares no storage account for the product. Planned (docs/04-architecture.md): knowledge material (transcripts, recordings, documents), evidence packs, and from version 1.1 the output of dataflows."
+category = "none yet; planned: text a person typed or said, recordings, client documents"
+kept = "nothing kept; TBD when it is built"
+reason = "planned: the material of knowledge items and evidence packs"
+erasure = "TBD when it is built: a person's material and recordings must be deletable"
+
+[[store]]
+store = "Secret store (Azure Key Vault)"
+what = "The secrets postgres-admin-password, database-url, database-url-api and draft-hmac-key (infra/terraform/azure/keyvault.tf)."
+category = "credentials"
+kept = "until replaced; a deleted secret stays soft-deleted 7 days, purge protection off (infra/terraform/azure/keyvault.tf)"
+reason = "the database logins of the API, of its migration step and of the admin terminal; the key that ties a teach draft to its sentence"
+erasure = "no personal data"
+
+[[store]]
+store = "Terraform state (storage account of rg-ontaix-v2-tfstate-frc, container tfstate)"
+what = "Every attribute of the managed resources, the generated database passwords and draft-hmac-key among them, and the owner's email of the budget alerts (infra/terraform/azure/budget.tf)."
+category = "credentials; contact of the owner"
+kept = "the current state; every earlier version until 30 days after it was written, by a lifecycle rule, then 30 more days soft-deleted, so at most 60 days (L-091); a deleted blob 30 days (infra/scripts/bootstrap-azure.sh)"
+reason = "Terraform's record of the infrastructure"
+erasure = "the owner's email and a replaced secret stay in the earlier versions until those are deleted, at most 60 days after they were written (L-091)"
+
+[[store]]
+store = "Logs (Log Analytics workspace, container logs of the cluster)"
+what = "Standard output of the pods. Application logs of the API and the gateway: events, identifiers, counts, error types, the message of an unexpected exception, SQL statements without their bound values. Access logs of uvicorn (API, gateway), of ingress-nginx and of the Studio's nginx: client address, method, path without its query string, status, sizes and times; ingress-nginx and the Studio's nginx also the user agent (apps/api/app/utilities/access_log.py, apps/gateway/app/utilities/access_log.py, infra/helm/platform/ingress-nginx.values.yaml, infra/helm/ontaix/files/nginx.conf)."
+category = "network address; user agent; person reference (identifiers in paths)"
+kept = "30 days (retention_in_days, infra/terraform/azure/monitoring.tf)"
+reason = "operation of the service and investigation of incidents"
+erasure = "not erasable per person; the 30 days bound it"
+
+[[store]]
+store = "PostgreSQL server logs (Azure Database for PostgreSQL)"
+what = "Errors of the server, whose detail can quote a value: a unique violation names its key, for example an email."
+category = "person data; text a person typed"
+kept = "TBD: not set in infra/terraform/azure; the provider's default, to be sourced with its date"
+reason = "operation of the database"
+erasure = "not erasable per person; TBD"
+
+[[store]]
+store = "Backups (Azure Database for PostgreSQL)"
+what = "The whole database: every column of this map."
+category = "every category of the database"
+kept = "7 days of point-in-time restore (backup_retention_days, infra/terraform/azure/postgres.tf)"
+reason = "recovery after a failure or an error"
+erasure = "an erased person stays in the backups until they age out, at most 7 days; a restore must apply again the erasures made after its point in time, TBD (issue #237)"
+
+[[store]]
+store = "CI artifacts and run logs (GitHub Actions)"
+what = "JUnit results, screenshot diffs, end-to-end output and traces, trace reports, Linux baselines, and the logs of the runs with their secrets masked: data made by the runs and the generated reference data, no client data and no real person."
+category = "test data"
+kept = "7, 30 or 90 days by workflow (retention-days in .github/workflows); run logs by the repository's setting, TBD"
+reason = "evidence of the checks and of the gates"
+erasure = "no personal data"
+
+[[store]]
+store = "Language model and speech providers (Azure AI Foundry, Azure AI Speech)"
+what = "Prompts that carry client content, and the audio of the microphone, sent for processing; Ontaix keeps none of them (docs/adr/0016-client-data-policy.md)."
+category = "client content; voice"
+kept = "by Ontaix: nothing; by the provider: TBD, to be sourced with its date"
+reason = "drafting proposals and recognising speech (NFR-PRV-02)"
+erasure = "nothing kept by Ontaix; the provider's TBD"

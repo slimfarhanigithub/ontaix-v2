@@ -128,6 +128,16 @@ else
     --enable-versioning true --enable-delete-retention true --delete-retention-days 30 --output none
   echo "  created $STATE_ACCOUNT"
 fi
+# Previous versions of the state hold replaced secrets and personal values (the owner's email):
+# they are deleted once 30 days have passed since they were written (L-091). Azure measures a
+# previous version from the time it was written, not from the time it was replaced, and a deleted
+# version stays soft-deleted for the 30 days of delete retention above. The account is ours (its
+# tag was checked), this is its only policy, and Azure writes a policy whole, so it is set on
+# every run; a change takes effect within 24 hours.
+STATE_POLICY='{"rules":[{"name":"delete-previous-state-versions","enabled":true,"type":"Lifecycle","definition":{"filters":{"blobTypes":["blockBlob"],"prefixMatch":["tfstate/"]},"actions":{"version":{"delete":{"daysAfterCreationGreaterThan":30}}}}}]}'
+az storage account management-policy create --account-name "$STATE_ACCOUNT" --resource-group "$STATE_RG" \
+  --policy "$STATE_POLICY" --output none
+echo "  lifecycle: previous versions of the state deleted 30 days after they were written"
 STATE_ACCOUNT_ID="$(az storage account show --name "$STATE_ACCOUNT" --resource-group "$STATE_RG" --query id -o tsv)"
 # The owner needs data-plane access to create the container and to run Terraform locally.
 NOT_GRANTED=()

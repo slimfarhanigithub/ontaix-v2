@@ -22,6 +22,7 @@ from app.services.a2a_door import A2A_BASE_PATH, build_a2a_app
 from app.services.bearer_guard import guard
 from app.services.gateway_components import build_components
 from app.services.mcp_door import build_mcp_session_manager
+from app.utilities.access_log import install_access_log_filter
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +47,7 @@ def create_app(
     """
     settings = settings or get_settings()
     logging.basicConfig(level=settings.log_level)
+    install_access_log_filter()
     components = build_components(
         settings,
         clients=clients,
