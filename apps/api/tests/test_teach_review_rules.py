@@ -4,10 +4,12 @@ rules. Scripted fake client; no network."""
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 
 import pytest
 
 from app.clients.llm_client import LlmAnswer, LlmRequest, estimate_tokens, set_llm_client
+from app.utilities.clock import get_clock
 from tests.conftest import TenantFixture
 from tests.test_teach_extraction import add_company, configure
 from tests.test_teach_speech import submit
@@ -127,12 +129,26 @@ async def test_reuse_only_for_sent_candidates(client, tenant: TenantFixture):
         }
         for i in range(200)
     ]
-    await submit(client, tenant, drafts)
+    # Issue #203: the 200 concepts are born in one instant, as a coarse wall clock or a fast batch
+    # makes them. The product ranks the newest first and promises no order among equal birth
+    # times, so the test asks which widget was left out instead of assuming the first one was.
+    clock = get_clock()
+    clock.freeze(datetime.now(UTC))
+    try:
+        await submit(client, tenant, drafts)
+    finally:
+        clock.freeze(None)
+    labels = {d["label"] for d in drafts}
+    left_out: list[str] = []
+
+    def reuse_a_label_not_sent(ctx):
+        left_out.extend(sorted(labels - {c["label"] for c in ctx["candidates"]}))
+        return answer(intent(C0, new(left_out[0]), 0, len(s), "sells"))
+
     s = "these services sell stuff"
-    fake = install(lambda ctx: answer(intent(C0, new("Widget000"), 0, len(s), "sells")))
+    install(reuse_a_label_not_sent)
     r = await post(client, tenant, company_id, s)
-    sent = [c["label"] for c in json.loads(fake.requests[-1].user)["candidates"]]
-    assert "Widget000" not in sent
+    assert len(left_out) == 1, "200 widgets and the root fill 200 candidates with one left out"
     assert r["drafts"] == []
     assert r["unresolved"][0]["reason"] == "ungrounded_label"
 

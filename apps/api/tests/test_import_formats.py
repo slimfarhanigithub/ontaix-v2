@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import uuid
 import zipfile
+from datetime import datetime, timedelta
 
 import httpx
 import pytest
@@ -24,7 +25,7 @@ from app.models.storage.document_import import DocumentImport
 from app.utilities import document_text
 from app.utilities.document_errors import DocumentTooLargeError
 from app.utilities.ooxml_archive import MAX_COMPRESSION_RATIO
-from tests.conftest import TenantFixture
+from tests.conftest import TenantFixture, WallClock
 from tests.office_files import (
     DOCX_MAIN,
     PPTM_MAIN,
@@ -361,12 +362,19 @@ async def test_the_monthly_page_cap_and_the_page_limit_bound_ocr(
 
 
 async def test_the_hourly_ocr_budget_is_charged_per_page(
-    client: httpx.AsyncClient, tenant: TenantFixture, monkeypatch: pytest.MonkeyPatch
+    client: httpx.AsyncClient,
+    tenant: TenantFixture,
+    monkeypatch: pytest.MonkeyPatch,
+    wall_clock: WallClock,
+    budget_hour: datetime,
 ) -> None:
+    # Issue #202: both uploads fall in one budget hour even when the wall clock crosses the
+    # hour between them.
     set_ocr_client(FakeOcr({1: "A scanned page lists every machine.", 2: "Another scanned page."}))
     monkeypatch.setattr(get_settings(), "ocr_pages_per_hour", 3)
 
     first = await upload(client, tenant.builder, "scan.pdf", pdf(["", ""]))
+    wall_clock.at += timedelta(seconds=2)
     second = await upload(client, tenant.builder, "scan.pdf", pdf(["", ""]))
 
     assert first.status_code == 200, first.text
