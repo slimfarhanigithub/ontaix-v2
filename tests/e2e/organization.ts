@@ -104,12 +104,17 @@ export async function closeContexts(browser: Browser): Promise<void> {
   await Promise.all(browser.contexts().map((c) => c.close()));
 }
 
-/** The super admin, signed in on the platform portal. */
+/**
+ * The super admin, signed in on the operator's portal: the shell's header names the place, and
+ * the portal opens on its Organizations page at its own address.
+ */
 export async function superAdminPage(browser: Browser): Promise<Page> {
   expect(SUPER_ADMIN.email, 'the global setup creates the super admin').not.toBe('');
   const page = await (await browser.newContext()).newPage();
   await signIn(page, SUPER_ADMIN);
-  await expect(page.getByText('Ontaix platform')).toBeVisible();
+  await expect(page.getByTestId('shell-header').getByText("Operator's portal", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/operator\/organizations$/);
+  await expect(page.locator('section[data-page="O-01"]')).not.toHaveAttribute('data-state', 'loading');
   return page;
 }
 

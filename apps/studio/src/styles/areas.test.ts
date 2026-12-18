@@ -19,4 +19,10 @@ describe('the stylesheet of the area pages', () => {
     const leaking = selectors(css).filter((s) => /\.sw(?![\w-])/.test(s) && !s.startsWith('.switch-row'));
     expect(leaking).toEqual([]);
   });
+
+  // A helper under a field of a dialog form sits in the field's column, not in the column of the labels.
+  it('puts a field helper of a dialog form in the last column of the form grid', () => {
+    const css = readFileSync(join(__dirname, 'areas.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).toMatch(/\.form \.field-help\{[^}]*grid-column:-2 \/ -1;/);
+  });
 });

@@ -77,6 +77,20 @@ const scenes: SceneScript[] = [
     },
   },
   {
+    // The Settings chip on: only setting changes, each `{setting}: {value}` from its detail (decision 88).
+    name: 'G-17-settings',
+    play: async (page) => {
+      await seeded(page);
+      await areaPage(page, '/admin/policies');
+      await page.getByRole('switch').first().click();
+      await page.click('[data-act="saveChanges"]');
+      await advance(page, 600);
+      await areaPage(page, '/governance/audit-log');
+      await page.click('.filters button[data-f="settings"]');
+      await advance(page, 300);
+    },
+  },
+  {
     name: 'G-08-empty-model',
     play: async (page) => {
       await seeded(page);

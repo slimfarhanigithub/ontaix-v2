@@ -1,8 +1,8 @@
 /**
  * Studio-only baselines of the screens the reference does not have (ADR 0017 section 9):
  * the sign-in page, the "Choose a new password" page, the "Choose an organization" page,
- * the platform portal's Organizations and Audit log pages, and its Add an existing
- * account and Remove from organization dialogs. Each is captured at 1440x900 and 1920x1080 and
+ * the operator's portal's Organizations, Users, Add user and Audit log pages, and its Add an existing
+ * account, Remove from organization and Open support session dialogs. Each is captured at 1440x900 and 1920x1080 and
  * compared with a stored baseline under tests/screenshots/baselines at 0.1 percent tolerance.
  *
  * The Studio is opened with `?api=real`, so its calls reach the network, where this spec answers
@@ -104,8 +104,15 @@ const USERS = [
 /** The operator as the API names an actor: identifiers, and the name it resolves when the log is read. */
 const OPERATOR = { accountId: 'acc-sa', email: 'admin@platform.example', name: 'Platform admin' };
 
+/** An operator account whose name the API could not resolve (erased): Person reads `Account {id}`. */
+const ERASED_OPERATOR = { accountId: '5e0c41d2-7a3b-4c19-9d2e-1f6a8b3c4d50', email: 'former-operator@platform.example', name: null };
+
 const AUDIT = [
-  { id: 5, at: '2026-09-28T08:55:00Z', actor: OPERATOR, action: 'support_session_started', ok: true, organization: FIRST_ORG, targetAccountId: null, targetAccountName: null, what: 'Opened a read-only support session: bindings check', detail: { kind: 'support_session_started', reason: 'bindings check', minutes: 60 }, clientIp: '10.0.0.4' },
+  // The reason of an operator who was erased reads as erased, with its minutes (decision 93).
+  { id: 8, at: '2026-09-28T09:50:00Z', actor: ERASED_OPERATOR, action: 'support_session_started', ok: true, organization: SECOND_ORG, targetAccountId: null, targetAccountName: null, what: 'Opened a read-only support session for 60 minutes', detail: { kind: 'support_session_started', reason: null, minutes: 60 }, clientIp: '10.0.0.4' },
+  { id: 7, at: '2026-09-28T09:40:00Z', actor: ERASED_OPERATOR, action: 'account_updated', ok: true, organization: FIRST_ORG, targetAccountId: '8b7a6c5d-4e3f-4a21-b0c9-d8e7f6a5b4c3', targetAccountName: null, what: 'Updated the account', detail: { kind: 'account_updated', fields: ['name', 'groups'] }, clientIp: '10.0.0.4' },
+  { id: 6, at: '2026-09-28T09:30:00Z', actor: null, action: 'session_expired', ok: false, organization: null, targetAccountId: null, targetAccountName: null, what: 'The session expired', detail: null, clientIp: null },
+  { id: 5, at: '2026-09-28T08:55:00Z', actor: OPERATOR, action: 'support_session_started', ok: true, organization: FIRST_ORG, targetAccountId: null, targetAccountName: null, what: 'Opened a read-only support session for 60 minutes', detail: { kind: 'support_session_started', reason: 'bindings check', minutes: 60 }, clientIp: '10.0.0.4' },
   { id: 4, at: '2026-09-28T08:40:00Z', actor: OPERATOR, action: 'account_created', ok: true, organization: SECOND_ORG, targetAccountId: 'acc-3', targetAccountName: 'Mia Chen', what: 'Created the account of Mia Chen', detail: null, clientIp: '10.0.0.4' },
   { id: 3, at: '2026-09-28T08:12:00Z', actor: null, action: 'sign_in_failed', ok: false, organization: null, targetAccountId: null, targetAccountName: null, what: 'A sign-in with an unknown email failed', detail: { kind: 'sign_in_failed', reason: 'invalid_credentials' }, clientIp: '10.0.0.9' },
   { id: 2, at: '2026-09-28T07:58:00Z', actor: OPERATOR, action: 'organization_disabled', ok: true, organization: THIRD_ORG, targetAccountId: null, targetAccountName: null, what: 'Disabled the organization Third organization', detail: null, clientIp: '10.0.0.4' },
@@ -138,15 +145,16 @@ interface Screen {
 const USERS_ROUTES: Record<string, Answer> = {
   'GET /auth/session': json(platform),
   'GET /admin/organizations': paged(ORGANIZATIONS),
+  'GET /admin/organizations/org-1': json(ORGANIZATIONS[0]),
   'GET /admin/organizations/org-1/users': paged(USERS),
   'GET /admin/organizations/org-1/groups': json(GROUPS),
 };
 
-/** Opens the users dialog of the first organization listed through its row's More actions menu. */
+/** Opens the users page of the first organization listed through its row's More actions menu. */
 async function openUsers(page: Page): Promise<void> {
   await page.click('#lstOrganizations .tbl tbody tr:first-child button.more');
   await page.click('.dr-menu [role="menuitem"][data-fn="users"]');
-  await page.waitForSelector('.dlg.lg .tbl tbody tr');
+  await page.waitForSelector('#lstOrganizationUsers .tbl tbody tr');
 }
 
 const SCREENS: Screen[] = [
@@ -172,7 +180,7 @@ const SCREENS: Screen[] = [
     mounted: '#lstOrganizations .tbl tbody tr',
     drive: async (page) => {
       await openUsers(page);
-      await page.click('.dlg.lg .df button[data-act="addExisting"]');
+      await page.click('[data-testid="page-header"] button[data-act="addExisting"]');
       await page.waitForSelector('.dlg .chk input[type="checkbox"]');
     },
   },
@@ -183,8 +191,39 @@ const SCREENS: Screen[] = [
     mounted: '#lstOrganizations .tbl tbody tr',
     drive: async (page) => {
       await openUsers(page);
-      await page.click('.dlg.lg .tbl tbody tr:first-child button.more');
+      await page.click('#lstOrganizationUsers .tbl tbody tr:first-child button.more');
       await page.click('.dr-menu [role="menuitem"][data-fn="remove"]');
+    },
+  },
+  {
+    // The users of an organization, a page of the portal with its way back (decision 95).
+    name: 'platform-users',
+    routes: USERS_ROUTES,
+    ready: '#lstOrganizationUsers .tbl tbody tr',
+    mounted: '#lstOrganizations .tbl tbody tr',
+    drive: openUsers,
+  },
+  {
+    // Add user, a page of five fields with the way back to the users (decision 96).
+    name: 'platform-add-user',
+    routes: USERS_ROUTES,
+    ready: '.create-form .chk input[type="checkbox"]',
+    mounted: '#lstOrganizations .tbl tbody tr',
+    drive: async (page) => {
+      await openUsers(page);
+      await page.click('[data-testid="page-header"] button[data-act="addUser"]');
+    },
+  },
+  {
+    // Edit of a user: three fields (Name, Department, Groups), so a dialog (decision 96).
+    name: 'platform-edit-user',
+    routes: USERS_ROUTES,
+    ready: '.dlg #euName',
+    mounted: '#lstOrganizations .tbl tbody tr',
+    drive: async (page) => {
+      await openUsers(page);
+      await page.click('#lstOrganizationUsers .tbl tbody tr:first-child button[data-fn="edit"]');
+      await page.waitForSelector('.dlg .chk input[type="checkbox"]');
     },
   },
   {
@@ -196,9 +235,20 @@ const SCREENS: Screen[] = [
     name: 'platform-audit',
     routes: { 'GET /auth/session': json(platform), 'GET /admin/organizations': paged(ORGANIZATIONS), 'GET /admin/audit': paged(AUDIT) },
     ready: '#lstPlatformAudit .tbl tbody tr',
-    mounted: '#platformNav button[data-page="audit"]',
+    mounted: '[data-testid="operator-rail"] a[href="/operator/audit-log"]',
     drive: async (page) => {
-      await page.click('#platformNav button[data-page="audit"]');
+      await page.click('[data-testid="operator-rail"] a[href="/operator/audit-log"]');
+    },
+  },
+  {
+    // Open support session, with the Reason field and the helper that names who reads it (decision 90).
+    name: 'O-01-support',
+    routes: { 'GET /auth/session': json(platform), 'GET /admin/organizations': paged(ORGANIZATIONS) },
+    ready: '.dlg #supportReasonHelp',
+    mounted: '#lstOrganizations .tbl tbody tr',
+    drive: async (page) => {
+      await page.click('#lstOrganizations .tbl tbody tr:first-child button.more');
+      await page.click('.dr-menu [role="menuitem"][data-fn="open"]');
     },
   },
 ];

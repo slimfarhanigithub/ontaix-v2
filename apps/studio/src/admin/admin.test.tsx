@@ -199,7 +199,7 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     const { container } = render(<AuditLog />);
     expect([...container.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Date', 'Actor', 'Subject', 'Event', 'Object']);
     const first = [...container.querySelectorAll('tbody tr')][0];
-    expect([...first.querySelectorAll('td')].map((td) => td.textContent)).toEqual([expect.stringMatching(/^25 Nov 2026, \d{2}:\d{2}$/), 'Ana Ruiz', '—', 'concept Approved', 'Approved Customer']);
+    expect([...first.querySelectorAll('td')].map((td) => td.textContent)).toEqual([expect.stringMatching(/^25 Nov 2026, \d{2}:\d{2}$/), 'Ana Ruiz', '—', 'Concept Approved', 'Approved Customer']);
     expect(first.querySelector('[role="status"]')?.textContent).toBe('Approved');
     // A person with no name reads as Account and their identifier, never as a role (decision 87).
     expect([...container.querySelectorAll('tbody tr')][2].querySelectorAll('td')[1].textContent).toBe('Account u-77');
@@ -207,8 +207,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect([...container.querySelectorAll('.filters button')].map((b) => b.textContent)).toEqual(['All', 'Approvals', 'Access', 'Settings']);
     fireEvent.click(container.querySelector('.filters button[data-f="settings"]') as HTMLButtonElement);
     expect(container.querySelectorAll('tbody tr')).toHaveLength(1);
-    const rows = [{ id: 1, e: directory.audit[1], at: '', date: '24 Nov 2026, 10:05', actor: 'Ben Ode', subject: '—', event: 'setting', category: 'settings' as const, object: 'Voice input, "off"' }];
-    expect(auditCsv(rows)).toBe('Date,Actor,Subject,Event,Object\r\n"24 Nov 2026, 10:05",Ben Ode,—,setting,"Voice input, ""off"""\r\n');
+    const rows = [{ id: 1, e: directory.audit[1], at: '', date: '24 Nov 2026, 10:05', actor: 'Ben Ode', subject: '—', event: 'Setting changed', category: 'settings' as const, object: 'Voice input, "off"' }];
+    expect(auditCsv(rows)).toBe('Date,Actor,Subject,Event,Object\r\n"24 Nov 2026, 10:05",Ben Ode,—,Setting changed,"Voice input, ""off"""\r\n');
   });
 
   // proves: decision 88
@@ -295,11 +295,23 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
         detail: { kind: 'support_session_started', reason: PAYLOAD, minutes: 60 },
       },
       { id: 1, at: '2026-11-25T15:20:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'auth', what: 'Sign-in failed', ok: false, origin: null, companyIds: [], detail: { kind: 'sign_in_failed', reason: 'no_organization' } },
+      // proves: decision 93 (an erased operator's reason)
+      {
+        id: 0,
+        at: '2026-11-25T15:10:00Z',
+        actor: { kind: 'user', id: '5e0c41d2-7a3b-4c19-9d2e-1f6a8b3c4d50', name: null },
+        kind: 'platform',
+        what: 'Opened a read-only support session for 60 minutes',
+        ok: true,
+        origin: null,
+        companyIds: [],
+        detail: { kind: 'support_session_started', reason: null, minutes: 60 },
+      },
     ];
-    directory.auditTotal = 2;
+    directory.auditTotal = 3;
     const { container } = render(<AuditLog />);
     const objects = [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelectorAll('td')[4].textContent);
-    expect(objects).toEqual([`Reason: ${PAYLOAD} · 60 min`, 'No active organization']);
+    expect(objects).toEqual([`Reason: ${PAYLOAD} · 60 min`, 'No active organization', 'Reason erased · 60 min']);
     expect(container.querySelector('tbody img')).toBeNull();
   });
 
@@ -315,6 +327,55 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     const { container } = render(<AuditLog />);
     const actors = [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelectorAll('td')[1]?.textContent);
     expect(actors).toEqual(['System', 'Account 9f3c2a71', 'Ana Ruiz']);
+  });
+
+  // proves: decision 98 (an event is named from the catalogue, never by its stored kind)
+  it('Audit log names every event from the catalogue and never shows a stored kind', () => {
+    hostileModel();
+    const entry = (id: number, kind: string, over: Partial<AuditEntry> = {}): AuditEntry => ({
+      id,
+      at: '2026-11-25T15:24:00Z',
+      actor: { kind: 'user', name: 'Ana Ruiz' },
+      kind,
+      what: 'text the Studio does not show in Event',
+      ok: true,
+      origin: null,
+      companyIds: [],
+      ...over,
+    });
+    // Every kind `AuditEntryV1.kind` names, the proposal types of a decision, and kinds the API writes that the contract does not list.
+    const kinds = ['concept', 'spec', 'relation', 'attr', 'bind', 'source', 'change', 'setting', 'groups', 'roles', 'company', 'agents', 'list', 'appearance', 'speech', 'learning', 'auth', 'platform', 'edit', 'export', 'ontology', 'governors'];
+    directory.audit = [
+      entry(30, 'concept', { proposalId: 'p-1' }),
+      entry(29, 'relation', { proposalId: 'p-2', ok: false }),
+      entry(28, 'attr', { proposalId: 'p-3' }),
+      entry(27, 'bind', { proposalId: 'p-4' }),
+      entry(26, 'change', { proposalId: 'p-5' }),
+      entry(25, 'setting', { detail: { kind: 'setting_changed', key: 'voice', value: true } }),
+      entry(24, 'platform', { detail: { kind: 'support_session_started', reason: 'Ticket 12', minutes: 60 } }),
+      entry(23, 'auth', { detail: { kind: 'sign_in_failed', reason: 'invalid_credentials' } }),
+      // A mirrored entry without a detail: the API says no action, so the Studio names none.
+      entry(22, 'auth', { detail: null }),
+      ...kinds.map((k, i) => entry(i + 1, k)),
+    ];
+    directory.auditTotal = directory.audit.length;
+    const { container } = render(<AuditLog />);
+    const events = [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelectorAll('td')[3].textContent ?? '');
+    expect(events.slice(0, 9)).toEqual([
+      'Concept Approved',
+      'Relationship Rejected',
+      'Property Approved',
+      'Binding Approved',
+      'Proposal Approved',
+      'Setting changed',
+      'Support session started',
+      'Sign-in failed',
+      '—',
+    ]);
+    for (const [i, text] of events.entries()) {
+      for (const k of kinds) expect(text.split(/\s+/), `row ${i}`).not.toContain(k);
+      expect(text, `row ${i}`).not.toMatch(/_/);
+    }
   });
 
   // proves: US-001/C9

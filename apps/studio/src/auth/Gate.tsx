@@ -6,6 +6,7 @@
 import { useEffect, type ReactNode } from 'react';
 
 import { App } from '../App';
+import { leaveOperatorAddress } from '../platform/operatorPaths';
 import { PlatformPortal } from '../platform/PlatformPortal';
 import { auth, useAuth } from './authStore';
 import { ChooseOrganization } from './ChooseOrganization';
@@ -29,6 +30,8 @@ export function Gate({ studio = <App /> }: { studio?: ReactNode }) {
     case 'platform':
       return <PlatformPortal />;
     case 'studio':
+      // Entering an organization from the operator's portal leaves the portal's address first.
+      leaveOperatorAddress();
       return studio;
   }
 }

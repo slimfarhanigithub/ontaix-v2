@@ -103,6 +103,8 @@ export function platformDetailText(detail: PlatformAuditDetail | null | undefine
     case 'organization_company_mode':
       return named(COMPANY_MODE, detail.companyMode);
     case 'support_session_started':
+      // The reason is null once the operator who typed it was erased; the minutes stay.
+      if (detail.reason === null) return t('operator.audit.detail.supportErased', { minutes: detail.minutes });
       return t('operator.audit.detail.support', { reason: detail.reason, minutes: detail.minutes });
     case 'support_session_ended':
       return named(SUPPORT_ENDED, detail.cause);

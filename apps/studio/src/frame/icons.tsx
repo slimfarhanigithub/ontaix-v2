@@ -1,7 +1,10 @@
 /** The line icons of the rail (20 px) and the panel (16 px), drawn in `currentColor`. */
 import type { AreaId } from '../areas/routes';
 
-const PATHS: Record<AreaId | 'page' | 'settings' | 'chevron', string> = {
+const PATHS: Record<AreaId | 'page' | 'settings' | 'chevron' | 'organizations' | 'auditLog', string> = {
+  // The two items of the operator's rail: a building, and a list.
+  organizations: 'M4 17V4.5h8V17M12 8.5h4V17M2.5 17h15M6.5 7.5h3M6.5 10.5h3M6.5 13.5h3',
+  auditLog: 'M7.5 5.5h9M7.5 10h9M7.5 14.5h9M4 5.5h.5M4 10h.5M4 14.5h.5',
   home: 'M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-5V17H4a1 1 0 0 1-1-1z',
   inbox: 'M3 11.5 5.5 4h9l2.5 7.5V16H3zM3 11.5h4l1 2h4l1-2h4',
   workspaces: 'M3.5 3.5h5v5h-5zM11.5 3.5h5v5h-5zM3.5 11.5h5v5h-5zM11.5 11.5h5v5h-5z',
