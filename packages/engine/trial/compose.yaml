@@ -1,0 +1,158 @@
+# Trial T-001: the NVIDIA Auto Ontology engine on the local stack, reading the reference data through
+# its own Trino. Test environments only. Needs the reference data loaded and running
+# (deploy/compose/reference-data.yaml, project "ontaix") and the engine source at the pinned commit in
+# .engine/src (see docs/trials/T-001-engine.md, Setup).
+#
+#   docker compose -f packages/engine/trial/compose.yaml --env-file deploy/compose/.env --env-file .engine/engine.env up -d --wait
+#   docker compose -f packages/engine/trial/compose.yaml --env-file deploy/compose/.env --env-file .engine/engine.env down -v
+#
+# Nothing is published beyond 127.0.0.1. The engine's backend and ingestion service have no
+# authentication of their own and stay on this machine.
+
+name: ontaix-t001
+
+x-engine: &engine
+  image: ontaix-t001-auto-ontology:a8bc7cc
+  env_file:
+    - ../../../.engine/engine.env
+  environment:
+    POSTGRES_HOST: t001-engine-pg
+    POSTGRES_PORT: "5432"
+    INGESTION_SERVICE_URL: http://t001-ingestion:3002
+  networks: [t001, refdata]
+
+services:
+  t001-engine-pg:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${T001_ENGINE_PG_PASSWORD:?run packages/engine/trial/make_env.sh}
+      POSTGRES_DB: auto_ontology
+    mem_limit: 1g
+    volumes:
+      - t001-engine-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d auto_ontology"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [t001]
+
+  t001-migrate:
+    <<: *engine
+    command: ["migrate"]
+    restart: "no"
+    depends_on:
+      t001-engine-pg:
+        condition: service_healthy
+
+  t001-ingestion:
+    <<: *engine
+    command: ["ingestion_service"]
+    mem_limit: 3g
+    ports:
+      - "127.0.0.1:13002:3002"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:3002/health/live', timeout=3).status == 200 else 1)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      t001-migrate:
+        condition: service_completed_successfully
+      t001-model-proxy:
+        condition: service_started
+      t001-trino:
+        condition: service_healthy
+
+  t001-backend:
+    <<: *engine
+    mem_limit: 2g
+    ports:
+      - "127.0.0.1:13001:3001"
+    depends_on:
+      t001-migrate:
+        condition: service_completed_successfully
+      t001-ingestion:
+        condition: service_started
+
+  # Entra ID token for the Azure OpenAI deployment, usage and cost of every call, and the Trino
+  # query log. The token file is written by packages/engine/trial/refresh_token.sh and never printed.
+  t001-model-proxy:
+    image: python:3.12.12-slim-bookworm
+    command: ["python", "-u", "/app/model_proxy.py"]
+    environment:
+      T001_AZURE_OPENAI_BASE: https://ais-ontaix-dev-frc-02a13.openai.azure.com/openai/v1
+      T001_AZURE_DEPLOYMENT: gpt-6-sol
+      T001_EMBED_BASE: http://t001-embed:80
+      T001_RERANK_BASE: http://t001-rerank:80
+      T001_BUDGET_EUR: "55"
+    mem_limit: 256m
+    ports:
+      - "127.0.0.1:18000:8000"
+    volumes:
+      - ./model_proxy.py:/app/model_proxy.py:ro
+      - ../../../.engine/secrets:/run/secrets:ro
+      - ../../../.engine/logs:/logs
+    networks: [t001]
+
+  t001-embed:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1
+    command: ["--model-id", "BAAI/bge-base-en-v1.5", "--revision", "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a", "--max-client-batch-size", "256", "--max-concurrent-requests", "4096"]
+    mem_limit: 2g
+    cpus: 3
+    volumes:
+      - t001-models:/data
+    networks: [t001]
+
+  t001-rerank:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1
+    command: ["--model-id", "BAAI/bge-reranker-base", "--revision", "2cfc18c9415c912f9d8155881c133215df768a70"]
+    mem_limit: 2g
+    cpus: 2
+    volumes:
+      - t001-models:/data
+    networks: [t001]
+
+  # A Trino of the trial's own, with the catalogs of trial T-002 (each source read as ontaix_reader,
+  # 20 s statement timeout at the source, at most two queries of one source at once) and an event
+  # listener that posts every completed query to the proxy.
+  t001-trino:
+    image: trinodb/trino:484
+    environment:
+      CATALOG_MANAGEMENT: static
+      REFDATA_READER_PASSWORD: ${REFDATA_READER_PASSWORD:?set in deploy/compose/.env}
+    mem_limit: 2500m
+    cpus: 3
+    ports:
+      - "127.0.0.1:18081:8080"
+    volumes:
+      - ./trino/catalog:/etc/trino/catalog:ro
+      - ./trino/resource-groups.properties:/etc/trino/resource-groups.properties:ro
+      - ./trino/resource-groups.json:/etc/trino/resource-groups.json:ro
+      - ./trino/event-listener.properties:/etc/trino/event-listener.properties:ro
+      - refdata-files:/refdata:ro
+    healthcheck:
+      test: ["CMD-SHELL", "trino --execute 'SELECT 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+    depends_on:
+      t001-model-proxy:
+        condition: service_started
+    networks: [t001, refdata]
+
+volumes:
+  t001-engine-pg:
+  t001-models:
+  refdata-files:
+    external: true
+    name: ontaix_refdata-files
+
+networks:
+  t001:
+  refdata:
+    external: true
+    name: ontaix_default

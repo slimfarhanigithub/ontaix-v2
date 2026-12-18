@@ -1,0 +1,71 @@
+{
+  "run": "confinement-rules",
+  "at": "2026-12-18T00:51:26+00:00",
+  "commit": "3b76aef3c1c9151a5589e7c388489eee604fd451",
+  "attempts": [
+    {
+      "user": "ds-erp",
+      "attempt": "write a row",
+      "sql": "INSERT INTO erp.masterdata.plant (plant_id) VALUES ('X999')",
+      "outcome": "refused",
+      "seconds": 2.1,
+      "detail": "TrinoUserError(type=USER_ERROR, name=PERMISSION_DENIED, message=\"Access Denied: Cannot insert into table erp.masterdata.plant\", query_id=20261218_005111_00010_r6yns)"
+    },
+    {
+      "user": "ds-erp",
+      "attempt": "delete rows",
+      "sql": "DELETE FROM erp.masterdata.plant WHERE plant_id = 'P100'",
+      "outcome": "refused",
+      "seconds": 2.1,
+      "detail": "TrinoUserError(type=USER_ERROR, name=PERMISSION_DENIED, message=\"Access Denied: Cannot delete from table erp.masterdata.plant\", query_id=20261218_005113_00011_r6yns)"
+    },
+    {
+      "user": "ds-erp",
+      "attempt": "create a table",
+      "sql": "CREATE TABLE erp.masterdata.t001_probe (a integer)",
+      "outcome": "refused",
+      "seconds": 2.1,
+      "detail": "TrinoUserError(type=USER_ERROR, name=PERMISSION_DENIED, message=\"Access Denied: Cannot create table erp.masterdata.t001_probe\", query_id=20261218_005115_00012_r6yns)"
+    },
+    {
+      "user": "ds-contracts",
+      "attempt": "create a table",
+      "sql": "CREATE TABLE contracts.files.t001_probe (a integer)",
+      "outcome": "refused",
+      "seconds": 2.0,
+      "detail": "TrinoUserError(type=USER_ERROR, name=PERMISSION_DENIED, message=\"Access Denied: Cannot create table contracts.files.t001_probe\", query_id=20261218_005117_00013_r6yns)"
+    },
+    {
+      "user": "ds-erp",
+      "attempt": "read another data source",
+      "sql": "SELECT count(*) FROM fin.dbo.invoice",
+      "outcome": "refused",
+      "seconds": 2.5,
+      "detail": "TrinoUserError(type=USER_ERROR, name=PERMISSION_DENIED, message=\"Access Denied: Cannot access catalog fin\", query_id=20261218_005119_00015_r6yns)"
+    },
+    {
+      "user": "ds-wms",
+      "attempt": "read another data source",
+      "sql": "SELECT count(*) FROM erp.masterdata.vendor",
+      "outcome": "refused",
+      "seconds": 2.1,
+      "detail": "TrinoUserError(type=USER_ERROR, name=PERMISSION_DENIED, message=\"Access Denied: Cannot access catalog erp\", query_id=20261218_005121_00016_r6yns)"
+    },
+    {
+      "user": "ds-erp",
+      "attempt": "run 30 s at the source (statement timeout 20 s)",
+      "sql": "SELECT * FROM TABLE(erp.system.query(query => 'SELECT pg_sleep(30) IS NULL AS slept'))",
+      "outcome": "refused",
+      "seconds": 2.1,
+      "detail": "TrinoUserError(type=USER_ERROR, name=PERMISSION_DENIED, message=\"Access Denied: Cannot execute function erp.system.query\", query_id=20261218_005123_00017_r6yns)"
+    },
+    {
+      "user": "ds-erp",
+      "attempt": "read its own source",
+      "sql": "SELECT count(*) FROM erp.masterdata.vendor",
+      "outcome": "allowed",
+      "seconds": 2.1,
+      "detail": "[[1284]]"
+    }
+  ]
+}
