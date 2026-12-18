@@ -38,6 +38,7 @@ from app.repositories import (
 from app.services import audit_service, outbox_service
 from app.services.ontology_view_service import OntologyView, load_view
 from app.utilities.company_creation import COMPANY_LIMIT_DETAIL, company_creation_allowed
+from app.utilities.item_family import family_of
 from app.utilities.language import Language
 from app.utilities.listing import ListQuery, matches_search, paginate
 from app.utilities.permissions import can_manage, can_read
@@ -103,6 +104,10 @@ async def get_ontology(
 async def create_ontology(
     session: AsyncSession, caller: Caller, workspace_id: uuid.UUID, body: OntologyCreate
 ) -> OntologyCreated:
+    """The right comes first: a caller without it learns nothing of the workspace or of the
+    organization's settings."""
+    if not can_manage(caller.grants):
+        raise forbidden("Adding an ontology requires Administrator")
     workspace = await workspace_repository.get(session, caller.tenant_id, workspace_id)
     if workspace is None:
         raise not_found("workspace")
@@ -125,9 +130,10 @@ async def create(
     language: Language,
 ) -> Company:
     """Immediate and audited: the ontology and its domain products, after the organization's
-    rules for adding one. Refused while the organization's `companyCreation` setting is off,
-    to anyone but an Administrator, past the organization's limit, and for a name whose key
-    another ontology of the organization holds."""
+    rules for adding one. Refused while the organization's `companyCreation` setting is off
+    (to every caller, as `POST /v1/companies` promises), to anyone but an Administrator, past
+    the organization's limit, and for a name whose key another ontology of the organization
+    holds."""
     settings = await tenant_settings_repository.get(session, caller.tenant_id)
     if settings is not None and not settings.company_creation:
         raise conflict("company_creation_disabled", "adding companies is off in the settings")
@@ -228,9 +234,11 @@ def ontology_dto(
         item=ItemDto(
             id=item.id,
             type=item.type,
+            family=family_of(ItemType(item.type)),
             workspace_id=workspace.id,
             workspace_name=workspace.name,
             folder_id=None,
+            folder_path=[],
             name=item.name,
             description=item.description,
             status=item.status,

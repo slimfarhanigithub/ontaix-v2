@@ -23,6 +23,7 @@ import pytest
 import pytest_asyncio
 
 from app.clients import db_client
+from tests.contract_answers import assert_answer
 from tests.test_migrations import OLD_SCHEMA, _upgrade, _url_for
 
 V1_DATA = Path(__file__).parent / "fixtures" / "v1_database" / "v1_data.sql"
@@ -303,14 +304,15 @@ async def test_the_api_serves_the_upgraded_workspace_and_its_ontologies(
 
     workspaces = await client.get(f"{V2}/workspaces", headers=admin)
     assert workspaces.status_code == 200, workspaces.text
-    assert [w["name"] for w in workspaces.json()["items"]] == [upgraded.tenants[0][1]]
+    listed_workspaces = assert_answer("get", "/v2/workspaces", workspaces)["items"]
+    assert [w["name"] for w in listed_workspaces] == [upgraded.tenants[0][1]]
     workspace_id = workspaces.json()["items"][0]["id"]
 
     ontologies = await client.get(
         f"{V2}/ontologies", params={"filter[workspaceId]": workspace_id}, headers=admin
     )
     assert ontologies.status_code == 200, ontologies.text
-    listed = ontologies.json()["items"]
+    listed = assert_answer("get", "/v2/ontologies", ontologies)["items"]
     expected = [
         (str(c[0]), c[3], c[4])
         for c in sorted(upgraded.companies, key=lambda c: c[9])
@@ -328,11 +330,46 @@ async def test_the_api_serves_the_upgraded_workspace_and_its_ontologies(
 
     report = await client.get(f"{V2}/upgrade-report", headers=admin)
     assert report.status_code == 200, report.text
-    assert sorted((e["role"], e["scopeKind"]) for e in report.json()) == [
-        ("auditor", "domain"),
-        ("governor", "company"),
-    ]
-    assert (await client.get(f"{V2}/upgrade-report", headers=builder)).status_code == 403
+    page = assert_answer("get", "/v2/upgrade-report", report)
+    assert (page["page"], page["pageSize"], page["total"]) == (1, 40, 2)
+    groups = dict(
+        _rows(upgraded.url, "SELECT id, name FROM user_group WHERE tenant_id = %s", tenant_id)
+    )
+    names = {c[0]: c[3] for c in upgraded.companies}
+    narrow = sorted(
+        (str(r[2]), groups[r[2]], r[3], str(r[5]) if r[5] else None, r[6])
+        for r in upgraded.roles_before
+        if r[1] == tenant_id and r[3] in ("governor", "auditor") and r[4] != "tenant"
+    )
+    assert (
+        sorted(
+            (
+                e["group"]["id"],
+                e["group"]["name"],
+                e["role"],
+                e["scopeOntologyId"],
+                e["scopeDomainKey"],
+            )
+            for e in page["items"]
+        )
+        == narrow
+    )
+    assert sorted(
+        (e["role"], e["scopeKind"], e["scopeOntologyName"]) for e in page["items"]
+    ) == sorted(
+        (role, "ontology" if company else "domain", names[uuid.UUID(company)] if company else None)
+        for _, _, role, company, _ in narrow
+    )
+    first = await client.get(f"{V2}/upgrade-report", params={"pageSize": 1}, headers=admin)
+    second = await client.get(
+        f"{V2}/upgrade-report", params={"page": 2, "pageSize": 1}, headers=admin
+    )
+    one, two = (assert_answer("get", "/v2/upgrade-report", r) for r in (first, second))
+    assert (one["total"], two["total"], len(one["items"]), len(two["items"])) == (2, 2, 1, 1)
+    assert [one["items"][0], two["items"][0]] == page["items"]
+    refused = await client.get(f"{V2}/upgrade-report", headers=builder)
+    assert refused.status_code == 403
+    assert_answer("get", "/v2/upgrade-report", refused)
 
     taught = await client.post(
         "/concepts",

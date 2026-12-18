@@ -17,6 +17,7 @@ from collections import defaultdict
 from rdflib import BNode, Literal, URIRef
 
 from app.models.export.export_snapshot import ExportConcept, ExportSnapshot
+from app.product import PRODUCT_NAME
 from app.utilities import ontaix_vocabulary as ox
 from app.utilities import rdf_terms as T
 from app.utilities.export_iris import company_iri, concept_iri, domain_iri, ontology_iri
@@ -41,7 +42,7 @@ def skos_triples(snapshot: ExportSnapshot) -> list[Triple]:
         (
             ontology,
             T.SKOS_PREF_LABEL,
-            Literal(f"Ontology Builder export · {s.scope_name}", lang=lang),
+            Literal(f"{PRODUCT_NAME} export · {s.scope_name}", lang=lang),
         )
     )
     g.add((ox.ACTION, T.RDF_TYPE, T.OWL_ANNOTATION_PROPERTY))
