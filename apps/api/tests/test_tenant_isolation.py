@@ -22,10 +22,16 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, ProgrammingError
 
 from app.clients import db_client
+from app.clients.llm_client import set_llm_client
 from app.main import API_PREFIX, API_V2_PREFIX, app
 from tests.auth_helpers import create_member, group_ids, ready_member, signed_in
 from tests.conftest import TEST_ORIGIN, AccountFixture, Browser, TenantFixture, make_tenant
+from tests.llm_fakes import FakeLlmClient
+from tests.test_concept_expansion import SALES_ANSWER as EXPANSION_ANSWER
 from tests.test_domains import created_domain
+from tests.test_imports import upload as upload_document
+from tests.test_ontology_import import upload as upload_ontology
+from tests.test_proposals import approved
 from tests.test_usage_learning import batch, decide, parse
 
 EXCLUDED_PREFIXES = (f"{API_PREFIX}/auth", f"{API_PREFIX}/admin", f"{API_PREFIX}/healthz")
@@ -490,3 +496,244 @@ async def _tenant_tables() -> list[str]:
             )
         )
         return [name for name in rows.scalars() if name not in SIGN_IN_TABLES]
+
+
+# proves: US-007/C2 NFR-SEC-01 [part]
+async def test_every_table_carries_its_organization_under_row_level_security_or_is_closed(
+    migrated_database: str,
+) -> None:
+    """Every table of the schema, read from the catalog, is one of three kinds: it carries its
+    organization in a non-null `tenant_id` under row-level security that confines the
+    application role to the organization of the transaction; it is the organization itself,
+    confined the same way by its `id`; or the application role cannot change it and reads
+    nothing in it that names an organization (reference tables), or holds no privilege on it at
+    all (sign-in and platform tables). The application role owns no table
+    and cannot bypass row-level security."""
+    async with db_client.platform_session() as s:
+        bypass = (
+            await s.execute(text("SELECT rolbypassrls FROM pg_roles WHERE rolname = 'ontaix_app'"))
+        ).scalar_one()
+        tables = (
+            await s.execute(
+                text(
+                    "SELECT c.relname, c.relrowsecurity, pg_get_userbyid(c.relowner),"
+                    " has_table_privilege('ontaix_app', c.oid, 'SELECT'),"
+                    " has_table_privilege('ontaix_app', c.oid, 'INSERT')"
+                    " OR has_table_privilege('ontaix_app', c.oid, 'UPDATE')"
+                    " OR has_table_privilege('ontaix_app', c.oid, 'DELETE'),"
+                    " (SELECT NOT a.attnotnull FROM pg_attribute a WHERE a.attrelid = c.oid"
+                    "   AND a.attname = 'tenant_id' AND NOT a.attisdropped),"
+                    " EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conrelid = c.oid"
+                    "   AND k.contype = 'f' AND k.confrelid = 'ontaix.tenant'::regclass)"
+                    " FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace"
+                    " WHERE n.nspname = 'ontaix' AND c.relkind IN ('r', 'p') ORDER BY 1"
+                )
+            )
+        ).all()
+        policies = {
+            (r.tablename, r.policyname): r
+            for r in (
+                await s.execute(
+                    text(
+                        "SELECT tablename, policyname, roles::text AS roles, cmd, qual,"
+                        " with_check FROM pg_policies WHERE schemaname = 'ontaix'"
+                    )
+                )
+            ).all()
+        }
+    assert bypass is False
+    assert len(tables) >= 40, "the catalog query found too few tables"
+    problems = []
+    for name, rls, owner, readable, writable, tenant_nullable, names_tenant in tables:
+        if owner == "ontaix_app":
+            problems.append(f"{name}: owned by the application role")
+        if not readable and not writable:
+            continue
+        if tenant_nullable is not None or name == "tenant":
+            column = "id" if name == "tenant" else "tenant_id"
+            policy = policies.get((name, "tenant_isolation"))
+            if tenant_nullable:
+                problems.append(f"{name}: tenant_id may be null")
+            if not rls:
+                problems.append(f"{name}: no row-level security")
+            if policy is None or policy.roles != "{ontaix_app}" or policy.cmd != "ALL":
+                problems.append(f"{name}: no tenant_isolation policy for every command")
+                continue
+            confined = f"({column} = current_tenant_id())"
+            if _unqualified(policy.qual) != confined:
+                problems.append(f"{name}: reads not confined ({policy.qual})")
+            if name != "tenant" and _unqualified(policy.with_check) != confined:
+                problems.append(f"{name}: writes not confined ({policy.with_check})")
+            others = [p for (t, _), p in policies.items() if t == name and "ontaix_app" in p.roles]
+            if len(others) != 1:
+                problems.append(f"{name}: another policy opens it to the application role")
+        else:
+            if writable:
+                problems.append(f"{name}: no organization, yet the application role writes it")
+            if readable and names_tenant:
+                problems.append(f"{name}: names an organization, yet the application reads it")
+    assert problems == []
+
+
+@dataclass(frozen=True)
+class ObjectsOfB:
+    organization: OrganizationB
+    ids: dict[str, str]
+
+
+@pytest_asyncio.fixture(loop_scope="session")
+async def objects_of_b(client: httpx.AsyncClient) -> ObjectsOfB:
+    """Organization C, a third one, holding a real object for every kind an endpoint names by
+    its identifier: a concept, a relation, a pending proposal, a domain product, a custom domain,
+    a lesson, an expansion, an ontology import, a document import and its extraction."""
+    c = await make_tenant()
+    concept = await approved(client, c, "Hidden Valve")
+    neighbour = await approved(client, c, "Hidden Pump")
+    related = await client.post(
+        "/relations",
+        json={"type": "relation", "aId": neighbour["id"], "bId": concept["id"], "action": "hides"},
+        headers=c.builder.headers,
+    )
+    assert related.status_code == 202, related.text
+    await decide(client, c.governor, related.json()["id"])
+    pending = await client.post(
+        "/concepts",
+        json={
+            "type": "concept",
+            "companyId": str(c.company_id),
+            "parentId": concept["id"],
+            "label": "Hidden Seal",
+            "domainKey": "production",
+            "action": "seals",
+        },
+        headers=c.builder.headers,
+    )
+    assert pending.status_code == 202, pending.text
+    domain = await created_domain(client, c, "Hidden Ops")
+    taught = await parse(client, c, c.owner, "A plant has customers")
+    for proposal in await batch(client, c.owner, taught):
+        await decide(client, c.owner, proposal["id"])
+    model = FakeLlmClient()
+    model.answer(EXPANSION_ANSWER)
+    set_llm_client(model)
+    try:
+        expanded = await client.post(
+            f"/concepts/{concept['id']}/expand", json={}, headers=c.builder.headers
+        )
+    finally:
+        set_llm_client(None)
+    assert expanded.status_code == 200, expanded.text
+    ontology_import = await upload_ontology(client, c, "plant.ttl")
+    assert ontology_import.status_code == 200, ontology_import.text
+    document = await upload_document(
+        client, c.builder, "hidden.txt", b"The paint shop has a spray booth.\n", "text/plain"
+    )
+    assert document.status_code == 200, document.text
+    import_id = document.json()["importId"]
+    extraction = await client.post(
+        f"/import/{import_id}/extraction",
+        json={"companyId": str(c.company_id)},
+        headers=c.builder.headers,
+    )
+    assert extraction.status_code == 202, extraction.text
+    extraction_id = extraction.json()["id"]
+    cancelled = await client.delete(f"/extractions/{extraction_id}", headers=c.builder.headers)
+    assert cancelled.status_code < 300, cancelled.text
+    async with db_client.platform_session() as s:
+        relation_id = (
+            await s.execute(
+                text(
+                    "SELECT id FROM ontaix.relation"
+                    " WHERE tenant_id = :t AND a_id = :a AND b_id = :b"
+                ),
+                {"t": c.tenant_id, "a": neighbour["id"], "b": concept["id"]},
+            )
+        ).scalar_one()
+        lesson_id = (
+            await s.execute(
+                text("SELECT id FROM ontaix.learning_example WHERE tenant_id = :t LIMIT 1"),
+                {"t": c.tenant_id},
+            )
+        ).scalar_one()
+    products = await client.get("/domain-products", headers=c.governor.headers)
+    ids = {
+        "company_id": str(c.company_id),
+        "ontology_id": str(c.company_id),
+        "workspace_id": str(c.workspace_id),
+        "concept_id": concept["id"],
+        "relation_id": str(relation_id),
+        "proposal_id": pending.json()["id"],
+        "domain_product_id": products.json()[0]["id"],
+        "domain_key": domain["key"],
+        "lesson_id": str(lesson_id),
+        "expansion_id": expanded.json()["expansionId"],
+        "ontology_import_id": ontology_import.json()["ontologyImportId"],
+        "import_id": import_id,
+        "extraction_id": extraction_id,
+    }
+    organization = OrganizationB(
+        tenant=c,
+        proposal_id=ids["proposal_id"],
+        concept_id=ids["concept_id"],
+        domain_product_id=ids["domain_product_id"],
+        markers=(
+            c.company_name,
+            "Hidden Valve",
+            "Hidden Pump",
+            "Hidden Seal",
+            "Hidden Ops",
+            c.slug,
+            neighbour["id"],
+        ),
+    )
+    return ObjectsOfB(organization=organization, ids=ids)
+
+
+# proves: US-007/C2 NFR-SEC-01 [part]
+async def test_every_route_that_names_a_real_object_of_another_organization_refuses_it(
+    client: httpx.AsyncClient, member_a: tuple[Browser, TenantFixture], objects_of_b: ObjectsOfB
+) -> None:
+    """Every organization route with a path parameter is called by a member of A with the
+    identifier of a real object of the other organization, never a made-up one: a read answers
+    not found or forbidden and shows nothing of it, a write changes nothing. The same read by
+    the other organization's own Administrator or Builder finds the object (a result not ready yet
+    answers 409), so each identifier is real. A route whose
+    parameter names a kind of object this test does not create fails it, so a new endpoint is
+    covered as it arrives."""
+    browser, _ = member_a
+    b, ids = objects_of_b.organization, objects_of_b.ids
+    routes = [r for r in organization_routes() if "{" in r.path]
+    named = {name for r in routes for name in re.findall(r"\{(\w+)\}", r.path)}
+    assert named - ids.keys() == set(), "create an object of B for these parameters"
+    before = await b_snapshot(b)
+    calls = 0
+    for route in routes:
+        path = re.sub(r"\{(\w+)\}", lambda m: ids[m.group(1)], request_path(route.path))
+        if "GET" in route.methods:
+            own = [
+                (await client.get(path, headers=persona.headers)).status_code
+                for persona in (b.tenant.admin, b.tenant.builder)
+            ]
+            assert any(code < 300 or code == 409 for code in own), (route.path, own)
+        for method in sorted(route.methods - {"HEAD"}):
+            for body in [{}] if method == "GET" else b_bodies(b):
+                response = await browser.call(method, path, json=body)
+                calls += 1
+                refusals = (403, 404, 410) if method == "GET" else (400, 403, 404, 409, 410, 422)
+                assert response.status_code in refusals, (
+                    method,
+                    route.path,
+                    response.status_code,
+                    response.text,
+                )
+                for marker in (*b.markers, *ids.values()):
+                    if marker in path:
+                        continue
+                    assert marker not in response.text, (method, route.path, marker)
+    assert calls >= 100
+    assert await b_snapshot(b) == before
+
+
+def _unqualified(expression: str | None) -> str | None:
+    """A policy expression as PostgreSQL prints it, without the schema of its function."""
+    return expression.replace("ontaix.", "") if expression else expression

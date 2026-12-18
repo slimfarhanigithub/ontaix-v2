@@ -31,7 +31,7 @@ function* walk(dir: string): Generator<string> {
 
 const files = [...walk(SRC), ...walk(SHOWCASE)].map((f) => relative(SRC, f).split(sep).join('/')).filter((rel) => !skip(rel));
 
-// proves: US-001/C10 [part]
+// proves: US-001/C10
 describe('raw colours live in src/design only', () => {
   it.each(files.filter((rel) => !(rel in RESTYLE_PENDING)))('%s', (rel) => {
     const hits = [...readFileSync(join(SRC, rel), 'utf8').matchAll(RAW_COLOUR)].map((m) => m[0]);

@@ -41,6 +41,7 @@ def _round(value: Decimal, places: int) -> str:
     return str(value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP))
 
 
+# proves: US-140/C1
 def test_us140_row_counts_of_every_table_equal_the_manifest(manifest, erp, fin, wms):
     for e in manifest["tables"]:
         if e["source"] == "erp":
@@ -194,6 +195,7 @@ def test_us140_reference_metric_values_equal_the_truth_file(metric_id, truth, er
         assert set(totals.values()) == {0} and without_plant == {}
 
 
+# proves: US-140/C1
 def test_us140_defects_equal_the_truth_file(truth, erp, fin, wms):
     d = truth["defects"]
     missing, total = pg_rows(

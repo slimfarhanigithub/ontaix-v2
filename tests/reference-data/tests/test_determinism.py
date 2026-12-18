@@ -17,6 +17,7 @@ def _hashes(root: Path) -> dict[str, str]:
     return {p.relative_to(root).as_posix(): sha256(p) for p in sorted(root.rglob("*")) if p.is_file()}
 
 
+# proves: US-140/C1
 def test_us140_same_seed_gives_byte_identical_files_and_truth(generated, tmp_path):
     second = tmp_path / "again"
     cli.generate(config.DEFAULT_SEED, second)
@@ -27,6 +28,7 @@ def test_us140_same_seed_gives_byte_identical_files_and_truth(generated, tmp_pat
     assert "truth.json" in first_hashes
 
 
+# proves: US-140/C1
 def test_us140_another_seed_gives_other_data(generated, tmp_path):
     other = tmp_path / "other"
     cli.generate(config.DEFAULT_SEED + 1, other)
@@ -37,6 +39,7 @@ def test_us140_another_seed_gives_other_data(generated, tmp_path):
     assert "erp/purchasing.po_header.csv" in changed
 
 
+# proves: US-140/C1 US-140/C2
 def test_us140_truth_file_validates_against_its_published_schema(truth):
     schema = json.loads(SCHEMA.read_text("utf-8"))
     jsonschema.validate(truth, schema)

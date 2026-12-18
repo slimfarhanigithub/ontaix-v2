@@ -61,6 +61,7 @@ describe('lock text', () => {
 });
 
 describe('the sign-in page', () => {
+  // proves: US-001/C4 [part]
   it('shows after a 401 session read, with the exact texts and no sign-up, recovery or remember me', async () => {
     await open(stubFetch({ 'GET /auth/session': problem(401, 'unauthorized', 'no session') }));
     expect(document.querySelector('.signin .wordmark')?.textContent).toBe('Ontaix business as a product');

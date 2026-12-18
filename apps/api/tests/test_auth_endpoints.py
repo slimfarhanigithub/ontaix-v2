@@ -306,6 +306,7 @@ async def test_a_forced_change_allows_only_the_session_the_change_and_sign_out(
         assert response.json()["code"] == "password_change_required"
 
 
+# proves: US-007/C3
 async def test_password_change_rotates_the_token_and_ends_other_sessions(
     browsers: Callable[[], Browser], super_admin: AccountFixture
 ) -> None:
