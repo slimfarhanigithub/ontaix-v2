@@ -266,7 +266,6 @@ describe('canvas selection', () => {
     store.toggleSelected(plant);
     store.toggleSelected(line);
     store.toggleSelected(draft);
-    if (c.root) store.toggleSelected(c.root);
     expect([...store.s.selected].map((n) => n.label)).toEqual(['Plant', 'Line']);
     expect(store.s.stickyFocus).toEqual(new Set([plant, line]));
     expect(store.s.focusSet).toBe(store.s.stickyFocus);

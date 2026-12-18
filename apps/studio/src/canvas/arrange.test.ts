@@ -44,8 +44,7 @@ describe('arrange', () => {
     const s = createScene();
     const c = firstLineModel(s);
     arrangeAll(s);
-    expect(c.root!.tween).toBeNull();
-    expect([c.root!.x, c.root!.y]).toEqual([c.x, c.y]);
+    expect(s.nodes.filter((n) => n.company === c && n.kind !== 'concept')).toEqual([]);
     settleTweens(s);
     const m = sceneMetrics(s);
     expect(m).toMatchObject({

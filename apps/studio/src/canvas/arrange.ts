@@ -211,8 +211,7 @@ const READABLE = 0.55;
  */
 export function arrangeAll(s: SceneState, measure: Measure = estimateWidth, v?: View): void {
   const t = now();
-  for (const c of s.companies) if (c.root) c.root.tween = null;
-  const companies = s.companies.filter((c) => c.root).sort((a, b) => a.x - b.x);
+  const companies = [...s.companies].sort((a, b) => a.x - b.x);
   if (!companies.length) return;
   const pos = layoutByDomain(s, companies, measure);
   for (const [n, [x, y]] of pos) {
@@ -239,7 +238,7 @@ export function arrangeAll(s: SceneState, measure: Measure = estimateWidth, v?: 
   // The same fit the physics step makes while the user has not zoomed.
   const fit = Math.min((v.W - panelW(v) - 60) / (x1 - x0 + 2 * (175 + 80)), (v.H - 250) / (y1 - y0 + 2 * (175 + 70)));
   if (fit >= READABLE) return;
-  const home = s.activeCompany && s.activeCompany.root ? s.activeCompany : companies[0];
+  const home = s.activeCompany ?? companies[0];
   let hx0 = 1e9,
     hx1 = -1e9,
     hy0 = 1e9,

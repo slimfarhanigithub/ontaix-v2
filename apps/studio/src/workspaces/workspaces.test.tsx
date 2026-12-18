@@ -285,7 +285,7 @@ describe('the Model (B-10)', () => {
     const s = store.s;
     const company = s.companies[0];
     const { addNode, domainOf } = await import('../canvas/state');
-    const make = (label: string, sid: string) => addNode(s, { label, kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined, sid });
+    const make = (label: string, sid: string) => addNode(s, { label, kind: 'concept', company, domain: domainOf(s, 'production', company), sid });
     const pump = make('Pump', 'c-pump');
     const valve = make('Valve', 'c-valve');
     act(() => {
@@ -309,7 +309,7 @@ describe('the Model (B-10)', () => {
 
     // The Changes panel: the Changes tab of the inspector, with Approve all and Reject all.
     await act(async () => {
-      await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.root?.sid as string, label: 'Impeller', domainKey: 'sales', action: 'has' });
+      await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label: 'Impeller', domainKey: 'sales', action: 'has' });
       await store.refreshProposals();
     });
     await flush();
@@ -347,10 +347,12 @@ describe('the Model (B-10)', () => {
     fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
 
     fireEvent.click(screen.getByTestId('inspector-tab-changes'));
-    const root = store.s.companies[0].root;
-    act(() => store.openDrawer(root as NonNullable<typeof root>));
+    const { addNode } = await import('../canvas/state');
+    const company = store.s.companies[0];
+    const concept = addNode(store.s, { label: 'Gearbox', kind: 'concept', company, sid: 'c-gearbox' });
+    act(() => store.openDrawer(concept));
     expect(screen.getByTestId('inspector-tab-details').getAttribute('aria-selected')).toBe('true');
-    expect(inspector.querySelector('[data-testid="concept-panel"] h2')?.textContent).toContain(HOME);
+    expect(inspector.querySelector('[data-testid="concept-panel"] h2')?.textContent).toBe('Gearbox');
     expect(inspector.querySelector('#drMore')).not.toBeNull();
     expect(screen.getByTestId('editor-picture').querySelector('.drawer')).toBeNull();
   });
@@ -361,7 +363,7 @@ describe('the Model (B-10)', () => {
     const s = store.s;
     const company = s.companies[0];
     const { addNode, domainOf } = await import('../canvas/state');
-    const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined });
+    const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain: domainOf(s, 'production', company) });
     act(() => store.openDrawer(pump));
     const inspector = screen.getByRole('complementary', { name: 'Inspector' });
     expect(inspector.querySelector('[data-testid="concept-panel"] h2')?.textContent).toBe('Pump');
@@ -378,7 +380,7 @@ describe('the Model (B-10)', () => {
     const s = store.s;
     const company = s.companies[0];
     const { addNode, domainOf } = await import('../canvas/state');
-    const pump = addNode(s, { label: 'Valve', kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined, sid: 'c-valve' });
+    const pump = addNode(s, { label: 'Valve', kind: 'concept', company, domain: domainOf(s, 'production', company), sid: 'c-valve' });
     act(() => store.openDrawer(pump));
     const inspector = screen.getByRole('complementary', { name: 'Inspector' });
     const panel = inspector.querySelector('[data-testid="concept-panel"]') as HTMLElement;
@@ -400,7 +402,7 @@ describe('the Model (B-10)', () => {
   it('lists the proposals in Changes, with their count on the tab, and approves them there', async () => {
     await model();
     await act(async () => {
-      await store.propose({ type: 'concept', companyId: store.s.companies[0].sid as string, label: 'Pump', parentId: store.s.companies[0].root?.sid as string, domainKey: 'production', predicate: 'makes' } as never);
+      await store.propose({ type: 'concept', companyId: store.s.companies[0].sid as string, label: 'Pump', parentId: store.s.companies[0].sid as string, domainKey: 'production', predicate: 'makes' } as never);
     });
     await flush();
     const tab = screen.getByTestId('inspector-tab-changes');
@@ -476,7 +478,7 @@ describe('the card of a concept', () => {
     const s = store.s;
     const company = s.companies[0];
     const { addNode, domainOf } = await import('../canvas/state');
-    const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined });
+    const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain: domainOf(s, 'production', company) });
     vi.useFakeTimers();
     act(() => pointAt(pump, 100, 120));
     act(() => vi.advanceTimersByTime(CARD_DELAY_MS - 1));

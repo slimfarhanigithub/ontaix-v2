@@ -59,7 +59,7 @@ function model(): void {
   const a = addCompany(s, 'First line', '');
   const sales = domainOf(s, 'sales', a);
   if (sales) sales.sid = 'dp-sales';
-  addNode(s, { label: 'Customer', kind: 'concept', company: a, domain: sales, parent: a.root ?? undefined });
+  addNode(s, { label: 'Customer', kind: 'concept', company: a, domain: sales });
   store.ui.settings = settings;
   store.ui.status = 'ready';
 }

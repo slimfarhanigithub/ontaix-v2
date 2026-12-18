@@ -37,7 +37,7 @@ export function drawCellLabels(s: SceneState, v: View, n: Node, al: number, col:
   const k = labelScale(s.cam.s);
   ctx.textAlign = 'center';
   ctx.fillStyle = `rgba(${TH.INK},${0.95 * la})`;
-  ctx.font = `${hot ? '600' : '500'} ${Math.round((n.kind === 'root' ? 15 : 13) * k)}px ${FONT_SANS}`;
+  ctx.font = `${hot ? '600' : '500'} ${Math.round(13 * k)}px ${FONT_SANS}`;
   ctx.shadowColor = TH.shadow;
   ctx.shadowBlur = 4;
   ctx.fillText(n.label, n.x, n.y + r + 24 * k);

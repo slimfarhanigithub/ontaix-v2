@@ -4,7 +4,7 @@
  * Each domain product's cells form one block: the cells whose birth parent lies in another
  * domain product (its tops) all hang from one cell, the parent of the largest of them, so a
  * domain product never splits across the model. The tree is laid out by `layered.ts`, read away
- * from each company root on both sides, with room between groups for their tinted regions and
+ * from each company's centre on both sides, with room between groups for their tinted regions and
  * headers. When a block still comes too close to another one's region (it hangs from a cell in
  * the middle of that region), it moves to start one empty column after that region's last
  * column, its link passing under the cells it skips, and the tree is laid out again.
@@ -30,10 +30,16 @@ const REGION_CLEAR = 24;
 /** Most times the tree is laid out again to move blocks out of another block's region; once above 150 cells. */
 const ROUNDS = 3;
 
-/** Positions of every living, non-root cell of `companies`; the roots stay where they are. */
+/**
+ * The tree of a company starts at its centre, an anchor with no size that no cell stands on: the
+ * cells with no parent hang from it. Anchors take negative ids, which no cell has.
+ */
+const anchorId = (ci: number): number => -1 - ci;
+
+/** Positions of every living cell of `companies`. */
 export function layoutByDomain(s: SceneState, companies: Company[], measure: Measure): Map<Node, [number, number]> {
-  const roots = new Map(companies.map((c) => [c, c.root as Node]));
-  const cells = s.nodes.filter((n) => !n.dying && !n.fixed && n.company && roots.has(n.company));
+  const anchors = new Map(companies.map((c, ci) => [c, anchorId(ci)]));
+  const cells = s.nodes.filter((n) => !n.dying && !n.fixed && n.company && anchors.has(n.company));
   const cellSet = new Set(cells);
   const boundTo = new Map<Node, Node>();
   for (const n of cells)
@@ -43,7 +49,7 @@ export function layoutByDomain(s: SceneState, companies: Company[], measure: Mea
       );
       if (l) boundTo.set(n, l.b);
     }
-  /** Birth parent (a source: its first bound concept) inside the same company, or null for the root. */
+  /** Birth parent (a source: its first bound concept) inside the same company, or null for the company's centre. */
   const birth = (n: Node): Node | null => {
     const b = boundTo.get(n);
     if (b) return b;
@@ -73,7 +79,7 @@ export function layoutByDomain(s: SceneState, companies: Company[], measure: Mea
   const size = (n: Node, guard = 0): number =>
     guard > 200 ? 1 : 1 + (kids.get(n) ?? []).reduce((a, k) => a + size(k, guard + 1), 0);
 
-  // Every block hangs from one cell (or its company root): the parent of its largest top.
+  // Every block hangs from one cell (or its company's centre): the parent of its largest top.
   const parent = new Map<number, number>();
   const tops = new Map<string, Node[]>();
   for (const [k, ns] of members) {
@@ -81,10 +87,10 @@ export function layoutByDomain(s: SceneState, companies: Company[], measure: Mea
     ts.sort((p, q) => size(q) - size(p) || p.id - q.id);
     tops.set(k, ts);
     const from = ts.length ? birth(ts[0]) : null;
-    const root = roots.get(ns[0].company as Company) as Node;
+    const anchor = anchors.get(ns[0].company as Company) as number;
     for (const n of ns) {
       const p = inner(n);
-      parent.set(n.id, p ? p.id : from ? from.id : root.id);
+      parent.set(n.id, p ? p.id : from ? from.id : anchor);
     }
   }
   const byId = new Map(cells.map((n) => [n.id, n]));
@@ -96,14 +102,20 @@ export function layoutByDomain(s: SceneState, companies: Company[], measure: Mea
   const depthOfBlock = (k: string): number => Math.min(...(members.get(k) as Node[]).map((n) => depth(n)));
 
   const items: LayoutItem[] = [];
-  for (const c of companies) items.push(itemOf(roots.get(c) as Node, measure, null));
+  for (const c of companies) items.push({ id: anchors.get(c) as number, r: 0, halfW: 0, up: 0, down: 0, group: null });
   for (const n of cells) items.push(itemOf(n, measure, blockOf.get(n) as string));
-  const blocks: LayoutBlock[] = companies.map((c) => ({ root: (roots.get(c) as Node).id, at: [c.x, c.y], sides: 'both' }));
-  const all = new Set<Node>([...cells, ...roots.values()]);
+  const blocks: LayoutBlock[] = companies.map((c) => ({ root: anchors.get(c) as number, at: [c.x, c.y], sides: 'both' }));
+  const all = new Set<Node>(cells);
   const links: LayoutLink[] = [];
   for (const l of s.links)
     if (!l.dying && l.a !== l.b && all.has(l.a) && all.has(l.b))
       links.push({ a: l.a.id, b: l.b.id, chipW: chipWidth(l, measure), seed: l.seed });
+  // The tops that hang from a company's centre are held to it as by a tree link, which is not drawn.
+  const anchorIds = new Set(anchors.values());
+  for (const n of cells) {
+    const p = parent.get(n.id) as number;
+    if (anchorIds.has(p)) links.push({ a: p, b: n.id, chipW: 0, seed: 0.5 });
+  }
   const rank = new Map<string, number>();
   s.companies.forEach((c, ci) => c.domains.forEach((d) => rank.set(`${c.key}/${d.key}`, ci * 1000 + d.position)));
 

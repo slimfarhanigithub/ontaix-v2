@@ -5,6 +5,7 @@
  * size. Cells are placed where they were born, as division leaves them before physics settles.
  */
 import { mulberry32 } from '../runtime/mulberry32';
+import { NEUTRAL } from './constants';
 import { addCompany, addLink, addNode, domainCentre, domainOf, find, type SceneState } from './state';
 import type { Company, Node } from './types';
 
@@ -95,9 +96,13 @@ const EQUIVALENCES: [string, string][] = [
   ['Non-conformity', 'Defect'],
 ];
 
+/**
+ * Grows a company's concepts from rows. A row whose parent is the company itself makes a concept
+ * with no parent, which no line joins; its draws are still taken, so the stream stays the same.
+ */
 function grow(s: SceneState, company: Company, rows: Row[], rnd: () => number): void {
   const get = (label: string): Node => {
-    const n = label === company.name ? company.root : find(s, label, company);
+    const n = find(s, label, company);
     if (!n) throw new Error(`unknown concept ${label}`);
     return n;
   };
@@ -106,26 +111,24 @@ function grow(s: SceneState, company: Company, rows: Row[], rnd: () => number): 
       addLink(s, get(row.subject), get(row.object), row.action === 'is a' ? 'isa' : 'rel', 230, row.action, rnd());
       continue;
     }
-    const parent = get(row.parent);
+    const parent = row.parent === company.name ? null : get(row.parent);
     const d = domainOf(s, row.domain, company);
     const [gx, gy] = d ? domainCentre(d) : [company.x, company.y];
     const n = addNode(s, {
       label: row.label,
       domain: d,
       company,
-      color: d ? d.color : parent.color,
+      color: d ? d.color : (parent?.color ?? NEUTRAL),
       x: gx + (rnd() - 0.5) * 160,
       y: gy + (rnd() - 0.5) * 160,
       alpha: 1,
       seed: rnd() * 100,
     });
+    if (row.k === 'spec') n.sub = row.rule;
+    const linkSeed = rnd();
+    if (!parent) continue;
     n.parent = parent;
-    if (row.k === 'spec') {
-      n.sub = row.rule;
-      n.birthLink = addLink(s, n, parent, 'isa', 170, 'is a', rnd());
-    } else {
-      n.birthLink = addLink(s, parent, n, 'rel', 220, row.action, rnd());
-    }
+    n.birthLink = row.k === 'spec' ? addLink(s, n, parent, 'isa', 170, 'is a', linkSeed) : addLink(s, parent, n, 'rel', 220, row.action, linkSeed);
   }
 }
 
@@ -146,11 +149,6 @@ export function fixtureModel(s: SceneState, seed = 7): { firstLine: Company; sec
   grow(s, secondLine, SECOND, rnd);
   for (const [a, b] of EQUIVALENCES)
     addLink(s, find(s, a, secondLine) as Node, find(s, b, firstLine) as Node, 'same', 230, 'equivalent to', rnd());
-  // A company root sits on its company, as the physics step keeps it once companies are laid out.
-  for (const c of [firstLine, secondLine]) {
-    (c.root as Node).x = c.x;
-    (c.root as Node).y = c.y;
-  }
   return { firstLine, secondLine };
 }
 
@@ -173,12 +171,12 @@ export function syntheticModel(s: SceneState, size: number, seed = 11, per = 8, 
   const keys = company.domains.map((d) => d.key);
   const made: Node[] = [];
   for (let i = 0; i < size; i++) {
-    const parent = made.length && rnd() > 0.06 ? made[Math.floor(Math.pow(rnd(), 0.7) * made.length)] : (company.root as Node);
-    let key = parent.domain && rnd() < 0.75 ? parent.domain.key : keys[Math.floor(rnd() * keys.length)];
-    if (whole && key !== parent.domain?.key) {
+    const parent = made.length && rnd() > 0.06 ? made[Math.floor(Math.pow(rnd(), 0.7) * made.length)] : null;
+    let key = parent?.domain && rnd() < 0.75 ? parent.domain.key : keys[Math.floor(rnd() * keys.length)];
+    if (whole && key !== parent?.domain?.key) {
       const free = keys.filter((k) => !made.some((n) => n.domain?.key === k));
-      const firstTop = made.find((n) => n.parent === company.root);
-      key = free.length ? free[0] : (parent.domain?.key ?? firstTop?.domain?.key ?? keys[0]);
+      const firstTop = made.find((n) => !n.parent);
+      key = free.length ? free[0] : (parent?.domain?.key ?? firstTop?.domain?.key ?? keys[0]);
     }
     const d = domainOf(s, key, company);
     const [gx, gy] = domainCentre(d!);
@@ -192,8 +190,12 @@ export function syntheticModel(s: SceneState, size: number, seed = 11, per = 8, 
       alpha: 1,
       seed: rnd() * 100,
     });
-    n.parent = parent;
-    n.birthLink = addLink(s, parent, n, 'rel', 220, ACTIONS[Math.floor(rnd() * ACTIONS.length)], rnd());
+    const action = ACTIONS[Math.floor(rnd() * ACTIONS.length)],
+      linkSeed = rnd();
+    if (parent) {
+      n.parent = parent;
+      n.birthLink = addLink(s, parent, n, 'rel', 220, action, linkSeed);
+    }
     made.push(n);
   }
   for (let i = 0; i < (per ? Math.floor(size / per) : 0); i++) {

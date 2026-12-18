@@ -368,6 +368,8 @@ export function TeachBar() {
     placeholder,
     'aria-label': t('model.bar.hint'),
     'data-testid': 'proposal-bar-input',
+    // The pill shows the focus ring while the field holds the focus.
+    'data-focus-ring': 'none',
     value: say,
     disabled: !liveTeaching,
     onChange: (e: { target: { value: string } }) => st.setSay(e.target.value),

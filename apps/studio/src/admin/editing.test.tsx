@@ -53,13 +53,13 @@ function model(): { a: Company; b: Company; plant: Node; line: Node; valve: Node
   a.sid = 'co-1';
   const production = domainOf(s, 'production', a);
   if (production) production.sid = 'dp-1';
-  const plant = addNode(s, { label: 'Plant', kind: 'concept', company: a, domain: production, parent: a.root ?? undefined, sid: 'c-plant' });
+  const plant = addNode(s, { label: 'Plant', kind: 'concept', company: a, domain: production, sid: 'c-plant' });
   const line = addNode(s, { label: 'Line', kind: 'concept', company: a, domain: production, parent: plant, sid: 'c-line' });
   const b = addCompany(s, 'Second line', 'valves');
   b.sid = 'co-2';
   const bProduction = domainOf(s, 'production', b);
   if (bProduction) bProduction.sid = 'dp-2';
-  const valve = addNode(s, { label: 'Valve', kind: 'concept', company: b, domain: bProduction, parent: b.root ?? undefined, sid: 'c-valve' });
+  const valve = addNode(s, { label: 'Valve', kind: 'concept', company: b, domain: bProduction, sid: 'c-valve' });
   return { a, b, plant, line, valve };
 }
 
@@ -142,6 +142,19 @@ describe('domains', () => {
     await flush();
     expect(edit).toHaveBeenCalledWith('production', { name: 'Manufacturing', color: '#abcdef' });
     expect(store.ui.dialogs).toHaveLength(0);
+  });
+
+  it('Edit speaks neither of every company nor of the canvas', async () => {
+    model();
+    vi.spyOn(api, 'proposeEditDomain').mockResolvedValue(change('edit_domain'));
+    const dialog = render(<Dialog />);
+    act(() => editDomainDialog(store.ui.domains[0]));
+    const dlg = dialog.container.querySelector('.dlg') as HTMLElement;
+    expect(dlg.textContent).not.toMatch(/company|companies|canvas/i);
+    fireEvent.change(dlg.querySelector('#dmName') as HTMLInputElement, { target: { value: 'Manufacturing' } });
+    act(() => (dlg.querySelectorAll('.df .btn')[1] as HTMLButtonElement).click());
+    await flush();
+    expect(store.ui.toasts.map((t) => [t.strong, t.text])).toEqual([['Proposed', 'Change of Production']]);
   });
 
   it('Delete confirms with the impact of one domain product and proposes its deletion', async () => {

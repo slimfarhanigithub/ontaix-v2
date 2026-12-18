@@ -36,8 +36,7 @@ function model(): { c: Company; sales: Node } {
   s.DOMAINS = [];
   const c = addCompany(s, 'First line', '');
   c.sid = 'co-1';
-  if (c.root) c.root.sid = 'root-1';
-  const sales = addNode(s, { label: 'Sales', kind: 'concept', company: c, domain: domainOf(s, 'sales', c), parent: c.root ?? undefined, sid: 'c-sales' });
+  const sales = addNode(s, { label: 'Sales', kind: 'concept', company: c, domain: domainOf(s, 'sales', c), sid: 'c-sales' });
   return { c, sales };
 }
 
@@ -207,7 +206,7 @@ describe('drawer', () => {
     expect(dialogs.container.querySelector('.dlg')).toBeNull();
   });
 
-  it('Expand: the drawer button, the waiting line and Suggest spin while the model answers, then Propose spins', async () => {
+  it('Expand: the drawer button, the waiting line and Suggest spin while the model answers and its suggestions are proposed', async () => {
     const { sales } = model();
     const answer = deferred<unknown>();
     vi.spyOn(api, 'expandConcept').mockReturnValue(answer.promise as never);
@@ -249,20 +248,15 @@ describe('drawer', () => {
       skipped: [],
     });
     await settle();
-    expect(spinOf(drawer.container.querySelector('#drMore'))).toBeNull();
-    expect(spinOf(document.getElementById('drExpand'))).toBeNull();
-    expect((document.getElementById('drExpand') as HTMLButtonElement).disabled).toBe(false);
-
-    const propose = dialogs.container.querySelector('.dlg .df .btn.primary') as HTMLButtonElement;
-    expect(propose.textContent).toBe('Propose 1');
-    fireEvent.click(propose);
-    await advance(BUSY_DELAY_MS);
-    expect(propose.firstElementChild?.className).toBe('spin');
-    expect(propose.textContent).toBe('Propose 1');
-    expect(propose.disabled).toBe(true);
+    // Every suggestion is proposed before the dialog closes: Suggest keeps spinning meanwhile.
+    expect(suggest.firstElementChild?.className).toBe('spin');
+    expect(dialogs.container.querySelector('#exWait')).not.toBeNull();
     proposed.resolve([]);
     await settle();
     expect(dialogs.container.querySelector('.dlg')).toBeNull();
+    expect(spinOf(drawer.container.querySelector('#drMore'))).toBeNull();
+    expect(spinOf(document.getElementById('drExpand'))).toBeNull();
+    expect((document.getElementById('drExpand') as HTMLButtonElement).disabled).toBe(false);
   });
 });
 

@@ -48,7 +48,7 @@ function model(): { c: Company; plant: Node; line: Node } {
   store.ui.settings = { ...settings };
   const c = addCompany(s, 'First line', '');
   c.sid = 'co-1';
-  const plant = addNode(s, { label: 'Plant', kind: 'concept', company: c, domain: domainOf(s, 'production', c), parent: c.root ?? undefined, sid: 'c-plant' });
+  const plant = addNode(s, { label: 'Plant', kind: 'concept', company: c, domain: domainOf(s, 'production', c), sid: 'c-plant' });
   const line = addNode(s, { label: 'Line', kind: 'concept', company: c, domain: domainOf(s, 'production', c), parent: plant, sid: 'c-line' });
   return { c, plant, line };
 }
@@ -153,7 +153,7 @@ describe('drawer rename and move', () => {
   });
 
   it('offers Rename and Move to domain in the More actions menu for approved concepts only', () => {
-    const { c, plant } = model();
+    const { plant } = model();
     store.ui.drawerNode = plant;
     const shown = render(<Drawer />);
     const ids = Array.from(shown.container.querySelectorAll('.drawer .actions button')).map((b) => b.id);
@@ -163,12 +163,6 @@ describe('drawer rename and move', () => {
     expect(document.getElementById('drRename')?.getAttribute('role')).toBe('menuitem');
     expect(document.getElementById('drMove')?.textContent).toBe('Move to domain product…');
     shown.unmount();
-    store.ui.drawerNode = c.root;
-    const root = render(<Drawer />);
-    act(() => root.container.querySelector<HTMLButtonElement>('#drMore')?.click());
-    expect(document.getElementById('drRename')).toBeNull();
-    expect(document.getElementById('drMove')).toBeNull();
-    root.unmount();
   });
 
   it('Rename opens the rename proposal dialog; Move offers the other domains and proposes the move', async () => {

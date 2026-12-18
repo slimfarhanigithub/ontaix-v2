@@ -11,6 +11,7 @@ import { installMockFetch } from '../api/mock/install';
 import { createMockServer } from '../api/mock/server';
 import { ApiError, type Proposal } from '../api/types';
 import type { Node as Cell } from '../canvas/types';
+import { formatDate } from '../i18n/i18n';
 import { store } from '../store/store';
 import { CARD_DELAY_MS, placeCard, pointAt, resetCard } from './ConceptCard';
 import { closePopover, FOLDED_KEY, openTab } from './modelUi';
@@ -64,8 +65,8 @@ async function twoConcepts(): Promise<{ pump: Cell; valve: Cell }> {
   const s = store.s;
   const company = s.companies[0];
   const domain = domainOf(s, 'production', company);
-  const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain, parent: company.root ?? undefined, sid: 'c-pump' });
-  const valve = addNode(s, { label: 'Valve', kind: 'concept', company, domain, parent: company.root ?? undefined, sid: 'c-valve' });
+  const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain, sid: 'c-pump' });
+  const valve = addNode(s, { label: 'Valve', kind: 'concept', company, domain, sid: 'c-valve' });
   addLink(s, pump, valve, 'rel', 230, 'feeds');
   return { pump, valve };
 }
@@ -575,7 +576,7 @@ describe('the definition, the properties and the evidence of a concept', () => {
   async function approvedConcept(label: string, definition?: string): Promise<Cell> {
     const company = store.s.companies[0];
     await act(async () => {
-      await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.root?.sid as string, label, domainKey: 'sales', action: 'makes', ...(definition ? { definition } : {}) });
+      await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label, domainKey: 'sales', action: 'makes', ...(definition ? { definition } : {}) });
       await store.approveAll();
     });
     await flush();
@@ -622,7 +623,7 @@ describe('the definition, the properties and the evidence of a concept', () => {
     await api.approve(cleared.id, cleared.revision ?? 0);
     await expect(api.approve(first.id, first.revision ?? 0)).rejects.toMatchObject({ status: 409, problem: { code: 'definition_changed' } });
     // Approve all leaves that one open and approves the rest.
-    const other = await api.createProposal({ type: 'concept', companyId: store.s.companies[0].sid as string, parentId: store.s.companies[0].root?.sid as string, label: 'Chain', domainKey: 'sales', action: 'has' });
+    const other = await api.createProposal({ type: 'concept', companyId: store.s.companies[0].sid as string, parentId: store.s.companies[0].sid as string, label: 'Chain', domainKey: 'sales', action: 'has' });
     await api.approveAll();
     const open = (await api.listProposals()).items.map((p) => p.id);
     expect(open).toContain(first.id);
@@ -659,7 +660,7 @@ describe('the definition, the properties and the evidence of a concept', () => {
     expect(expansion.drafts.length).toBeGreaterThan(0);
     const [suggested] = await api.proposeExpansion(expansion.expansionId as string, [0]);
     expect(suggested.draftedBy).toBe('model');
-    const typed = await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.root?.sid as string, label: 'Crank', domainKey: 'sales', action: 'has' });
+    const typed = await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label: 'Crank', domainKey: 'sales', action: 'has' });
     await act(async () => {
       await store.refreshProposals();
     });
@@ -694,6 +695,156 @@ describe('the definition, the properties and the evidence of a concept', () => {
     const row = section.querySelector('li') as HTMLElement;
     expect(row.querySelector('.mc-origin')?.textContent).toBe('Proposed by Elena Varga');
     expect(row.querySelector('.mc-evidence')?.textContent).toBe('“Northwind Industries employs welders.”');
+  });
+});
+
+describe('the focus in the proposal bar', () => {
+  // proves: US-001/C8
+  it('leaves the ring of the field to the pill', async () => {
+    await model();
+    expect(screen.getByTestId('proposal-bar-input').getAttribute('data-focus-ring')).toBe('none');
+  });
+});
+
+describe('the canvas of the Model without a cell for the ontology', () => {
+  // proves: US-025/C3
+  it('draws the concepts of the ontology and no cell that stands for the ontology', async () => {
+    await model();
+    expect(store.s.companies[0].name).toBe(HOME);
+    expect(store.s.nodes.filter((n) => !n.dying && n.kind !== 'concept').map((n) => `${n.kind} ${n.label}`)).toEqual([]);
+    expect(store.s.nodes.some((n) => n.label === HOME)).toBe(false);
+  });
+
+  // proves: US-025/C6
+  it('draws a proposed concept with no parent at once, lighter, in its domain product and from no cell', async () => {
+    await model();
+    const company = store.s.companies[0];
+    await act(async () => {
+      await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label: 'Gasket', domainKey: 'sales', action: 'has' });
+    });
+    await flush();
+    const gasket = store.s.nodes.find((n) => n.label === 'Gasket' && !n.dying);
+    expect(gasket).toBeDefined();
+    expect(gasket?.kind).toBe('concept');
+    expect(gasket?.pending).toBe(true);
+    expect(gasket?.parent ?? null).toBeNull();
+    expect(gasket?.split ?? null).toBeNull();
+    expect(gasket?.domain?.key).toBe('sales');
+    expect(gasket?.company).toBe(company);
+    expect(store.s.links.filter((l) => l.a === gasket || l.b === gasket)).toEqual([]);
+  });
+});
+
+describe('Expand from the ⋯ of a concept', () => {
+  // proves: US-025/C1
+  it('puts every suggestion in Changes as a proposal Drafted by AI and opens Changes', async () => {
+    await model();
+    const company = store.s.companies[0];
+    await act(async () => {
+      await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label: 'Turbine', domainKey: 'sales', action: 'has' });
+      await store.approveAll();
+    });
+    await flush();
+    const turbine = store.s.nodes.find((n) => n.label === 'Turbine' && !n.dying) as Cell;
+    const propose = vi.spyOn(api, 'proposeExpansion');
+    act(() => store.openDrawer(turbine));
+    fireEvent.click(within(inspector()).getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Expand…' }));
+    const dialog = await screen.findByRole('dialog');
+    await act(async () => {
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Suggest' }));
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(propose).toHaveBeenCalledTimes(1);
+    const [, indexes] = propose.mock.calls[0];
+    expect(indexes.length).toBeGreaterThan(0);
+    expect(indexes).toEqual(indexes.map((_, i) => i));
+    await waitFor(() => expect(screen.getByTestId('inspector-tab-changes').getAttribute('aria-selected')).toBe('true'));
+    const cards = within(inspector()).getAllByTestId('proposal-card');
+    expect(cards.filter((c) => c.querySelector('.mc-origin')?.textContent === 'Drafted by AI')).toHaveLength(indexes.length);
+  });
+});
+
+describe('a relationship row of the panel of a concept', () => {
+  // proves: US-020/C7 [part]
+  it('opens the relationship form on the row, and proposes its new action or its removal through the API of the relationship', async () => {
+    await model();
+    const { pump } = await twoConcepts();
+    const link = store.s.links.find((l) => l.a === pump && l.label === 'feeds');
+    if (!link) throw new Error('no link');
+    link.sid = 'r-feeds';
+    const edit = vi.spyOn(api, 'proposeEditRelation').mockResolvedValue({ id: 'p-edit' } as Proposal);
+    const remove = vi.spyOn(api, 'proposeRemoveRelation').mockResolvedValue({ id: 'p-remove' } as Proposal);
+    act(() => store.openDrawer(pump));
+    const section = within(inspector()).getByTestId('concept-section-relationships');
+    fireEvent.click(within(section).getByRole('button', { name: 'Pump feeds Valve' }));
+    const form = within(section).getByTestId('relationship-form');
+    const action = within(form).getByLabelText('Action') as HTMLInputElement;
+    const to = within(form).getByLabelText('To') as HTMLSelectElement;
+    expect(action.value).toBe('feeds');
+    expect([...to.options].map((o) => o.textContent)).toEqual(['Valve']);
+    expect(to.disabled).toBe(true);
+    expect(within(form).getByRole('button', { name: 'Propose' })).toBeDisabled();
+
+    fireEvent.change(action, { target: { value: 'supplies' } });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    expect(edit).toHaveBeenCalledWith('r-feeds', { action: 'supplies' });
+    await waitFor(() => expect(within(section).queryByTestId('relationship-form')).toBeNull());
+
+    fireEvent.click(within(section).getByRole('button', { name: 'Pump feeds Valve' }));
+    await act(async () => {
+      fireEvent.click(within(within(section).getByTestId('relationship-form')).getByRole('button', { name: 'Delete relationship' }));
+    });
+    expect(remove).toHaveBeenCalledWith('r-feeds');
+    await waitFor(() => expect(within(section).queryByTestId('relationship-form')).toBeNull());
+  });
+
+  it('keeps the rows of the card read only', async () => {
+    await model();
+    const { pump } = await twoConcepts();
+    vi.useFakeTimers();
+    act(() => pointAt(pump, 100, 120));
+    act(() => vi.advanceTimersByTime(CARD_DELAY_MS));
+    const card = screen.getByTestId('concept-card');
+    expect(within(card).getByTestId('concept-section-relationships').querySelector('button')).toBeNull();
+  });
+});
+
+describe('the outcome of a proposal in Evidence', () => {
+  // proves: US-022/C6
+  it('adds Approved and its date after the origin line once a person approved, and Rejected and its date once rejected', async () => {
+    await model();
+    const company = store.s.companies[0];
+    const made = await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label: 'Bearing', domainKey: 'sales', action: 'has' });
+    await act(async () => {
+      await store.approveAll();
+    });
+    await flush();
+    const bearing = store.s.nodes.find((n) => n.label === 'Bearing' && !n.dying) as Cell;
+    const change = await api.createProposal({ type: 'change', changeKind: 'edit_definition', payload: { conceptId: bearing.sid as string, definition: 'A part that carries a shaft.' } });
+    await api.reject(change.id);
+    const evidence = (await api.listConceptEvidence(bearing.sid as string)).items;
+    const decided = (id: string) => formatDate(evidence.find((e) => e.proposalId === id)?.decidedAt as string);
+    act(() => store.openDrawer(bearing));
+    const section = within(inspector()).getByTestId('concept-section-evidence');
+    await waitFor(() => expect(section.querySelectorAll('li').length).toBe(2));
+    const lines = [...section.querySelectorAll('li .cp-origin')].map((l) => l.textContent);
+    expect(lines).toEqual([`Proposed by Elena Varga · Rejected ${decided(change.id)}`, `Proposed by Elena Varga · Approved ${decided(made.id)}`]);
+  });
+
+  it('says nothing of the outcome while the proposal is open', async () => {
+    await model();
+    const company = store.s.companies[0];
+    await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label: 'Shaft', domainKey: 'sales', action: 'has' });
+    await flush();
+    const shaft = store.s.nodes.find((n) => n.label === 'Shaft' && !n.dying) as Cell;
+    act(() => store.openDrawer(shaft));
+    const section = within(inspector()).getByTestId('concept-section-evidence');
+    await waitFor(() => expect(section.querySelectorAll('li').length).toBe(1));
+    expect(section.querySelector('li .cp-origin')?.textContent).toBe('Proposed by Elena Varga');
   });
 });
 
