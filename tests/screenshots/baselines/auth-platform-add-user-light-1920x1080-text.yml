@@ -1,0 +1,40 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /operator/organizations
+  - text: Operator's portal
+  - button "Account menu": PA
+- navigation "Operator's portal":
+  - link "Organizations":
+    - /url: /operator/organizations
+  - link "Audit log":
+    - /url: /operator/audit-log
+- main:
+  - navigation "Breadcrumb":
+    - link "Organizations":
+      - /url: /operator/organizations
+    - link "Users of First organization":
+      - /url: /operator/organizations/org-1/users
+  - heading "Add user" [level=1]
+  - text: Name Required
+  - textbox "Name Required"
+  - text: Email Required
+  - textbox "Email Required"
+  - text: Department
+  - textbox "Department"
+  - text: Initial password Required
+  - textbox "Initial password Required"
+  - text: They must choose a new password at first sign-in. Give them this password yourself; Ontaix never shows it again.
+  - group "Groups":
+    - text: Groups
+    - checkbox "Administrators"
+    - text: Administrators
+    - checkbox "Builders"
+    - text: Builders
+    - checkbox "Governors"
+    - text: Governors
+  - button "Cancel"
+  - button "Add user"
+  - status

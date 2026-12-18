@@ -1,0 +1,78 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- navigation "Workspaces":
+  - link "Back to Main organization":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+    - text: Main organization
+  - text: First line Ontology
+  - link "Model":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - button "Fold panel": ‹
+- main:
+  - navigation "Breadcrumb":
+    - link "Main organization":
+      - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+    - text: First line
+  - heading "Model" [level=1]
+  - status: Draft
+  - button "Import"
+  - button "Export"
+  - toolbar "Picture tools":
+    - button "Ontologies 1 shown"
+    - button "Domains All"
+    - button "Arrange"
+    - button "Zoom 41%": 41%
+    - button "Legend"
+  - button "Approved Product has a new definition."
+  - textbox "Describe a change to this model"
+  - button "Speak"
+  - button "Propose"
+  - status
+- complementary "Inspector":
+  - separator "Resize inspector"
+  - button "Fold inspector": ›
+  - tablist "Inspector tabs":
+    - tab "Details"
+    - tab "Changes 1" [selected]
+  - tabpanel "Changes 1":
+    - button "Approve all"
+    - button "Reject all"
+    - list "Proposals":
+      - listitem:
+        - text: Definition Proposed by Elena Varga Change · Sales Product
+        - term: Before
+        - definition: An item the company sells.
+        - term: After
+        - definition: A good or a service the company sells to its customers.
+        - paragraph: The definition changed after this proposal. Reject it, then propose again from the current definition.
+        - button "Approve" [disabled]
+        - button "Reject"
+# The texts each canvas drew in one frame after the picture, in view, in the order drawn.
+- canvas "Living ontology visualisation":
+  - text: "FIRST LINE"
+  - text: "1 domain product · 4 concepts"
+  - text: "SALES"
+  - text: " · version 1.6 · 4 concepts"
+  - text: "contains"
+  - text: "First line"
+  - text: "Customer"
+  - text: "Sales order"
+  - text: "Product"
+  - text: "Delivery"

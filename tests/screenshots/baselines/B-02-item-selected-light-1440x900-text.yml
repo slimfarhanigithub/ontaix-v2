@@ -1,0 +1,66 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- navigation "Workspaces":
+  - text: Workspaces
+  - link "Main organization 1":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+  - button "Fold panel": ‹
+- main:
+  - navigation "Breadcrumb": Workspaces
+  - heading "Main organization" [level=1]
+  - button "New"
+  - table:
+    - rowgroup:
+      - row "Name Type Status Modified More actions":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Status"
+        - columnheader "Modified"
+        - columnheader "More actions"
+    - rowgroup:
+      - row "First line Ontology 28 Sept 2026, 09:00 More actions" [selected]:
+        - cell "First line":
+          - link "First line":
+            - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+        - cell "Ontology"
+        - cell:
+          - status: Draft
+        - cell "28 Sept 2026, 09:00"
+        - cell "More actions":
+          - button "More actions"
+  - status
+- complementary "Inspector":
+  - separator "Resize inspector"
+  - button "Fold inspector": ›
+  - text: Ontology
+  - heading "First line" [level=2]
+  - status: Draft
+  - term: Type
+  - definition: Ontology
+  - term: Status
+  - definition:
+    - status: Draft
+  - term: Domain products
+  - definition: "1"
+  - term: Concepts
+  - definition: "0"
+  - term: Modified
+  - definition: 28 Sept 2026, 09:00
+  - button "Open"

@@ -1,0 +1,68 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search"
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- main:
+  - navigation "Breadcrumb":
+    - link "Main organization":
+      - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+    - text: First line
+  - heading "Model" [level=1]:
+    - button "Model"
+  - status: Draft
+  - button "Import"
+  - button "Export"
+  - toolbar "Picture tools":
+    - button "Ontologies 1 shown"
+    - button "Domains All"
+    - button "Arrange"
+    - button "Zoom 29%": 29%
+    - button "Legend"
+  - button "Understood one statement Sales order is fulfilled by Delivery (new). Waiting for your approval on the right."
+  - textbox "Describe a change to this model"
+  - button "Speak"
+  - button "Propose"
+  - status
+- complementary "Inspector":
+  - separator "Resize inspector"
+  - button "Close inspector": ×
+  - tablist "Inspector tabs":
+    - tab "Details"
+    - tab "Changes 4" [selected]
+  - tabpanel "Changes 4":
+    - list "Proposals":
+      - listitem:
+        - text: Concept Proposed by Elena Varga New concept · Sales Customer
+        - emphasis: · First line serves Customer
+        - text: “In sales, First line serves customers.” Owners of Sales approve this.
+      - listitem:
+        - text: Concept Proposed by Elena Varga New concept · Sales Sales order
+        - emphasis: · Customer places Sales order
+        - text: “In sales, a customer places sales orders.” Owners of Sales approve this.
+      - listitem:
+        - text: Concept Proposed by Elena Varga New concept · Sales Product
+        - emphasis: · Sales order contains Product
+        - text: “In sales, a sales order contains products.” Owners of Sales approve this.
+      - listitem:
+        - text: Concept Proposed by Elena Varga New concept · Sales Delivery
+        - emphasis: · Sales order is fulfilled by Delivery
+        - text: “In sales, a sales order is fulfilled by deliveries.” Owners of Sales approve this.
+# The texts each canvas drew in one frame after the picture, in view, in the order drawn.
+- canvas "Living ontology visualisation":
+  - text: "FIRST LINE"
+  - text: "1 domain product · 4 concepts"

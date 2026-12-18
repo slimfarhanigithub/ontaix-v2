@@ -1,0 +1,86 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - link "Catalog":
+    - /url: /catalog/relationships
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- navigation "Catalog":
+  - text: Catalog
+  - link "Domain products":
+    - /url: /catalog/domain-products
+  - link "Concepts":
+    - /url: /catalog/concepts
+  - link "Relationships":
+    - /url: /catalog/relationships
+  - button "Fold panel": ‹
+- main:
+  - navigation "Breadcrumb": Catalog
+  - heading "Relationships" [level=1]
+  - textbox "Find a relationship"
+  - button "All" [pressed]
+  - button "Sales"
+  - button "No domain product"
+  - table:
+    - rowgroup:
+      - row "From Relationship To Domain product Status":
+        - columnheader "From"
+        - columnheader "Relationship"
+        - columnheader "To"
+        - columnheader "Domain product"
+        - columnheader "Status"
+        - columnheader
+    - rowgroup:
+      - row "First line serves Customer — More actions":
+        - cell "First line"
+        - cell "serves"
+        - cell "Customer"
+        - cell "—"
+        - cell:
+          - status: Approved
+        - cell "More actions":
+          - button "More actions"
+      - row "Customer places Sales order Sales More actions":
+        - cell "Customer"
+        - cell "places"
+        - cell "Sales order"
+        - cell "Sales"
+        - cell:
+          - status: Approved
+        - cell "More actions":
+          - button "More actions"
+      - row "Sales order contains Product Sales More actions":
+        - cell "Sales order"
+        - cell "contains"
+        - cell "Product"
+        - cell "Sales"
+        - cell:
+          - status: Approved
+        - cell "More actions":
+          - button "More actions"
+      - row "Sales order is fulfilled by Delivery Sales More actions":
+        - cell "Sales order"
+        - cell "is fulfilled by"
+        - cell "Delivery"
+        - cell "Sales"
+        - cell:
+          - status: Approved
+        - cell "More actions":
+          - button "More actions"
+  - text: 4 of 4
+  - button "Previous" [disabled]: ‹
+  - text: 1 / 1
+  - button "Next" [disabled]: ›
+  - status

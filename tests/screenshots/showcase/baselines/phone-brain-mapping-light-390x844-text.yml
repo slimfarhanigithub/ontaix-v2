@@ -1,0 +1,35 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- banner:
+  - text: Ontaix Listening
+  - button "Show changes"
+- button "Import":
+  - img
+  - text: Import
+- button "Arrange":
+  - img
+  - text: Arrange
+- button "Grow a demo brain" [pressed]
+- button "Approved All pending proposals are now part of the model."
+- textbox "Describe a change to this model"
+- button "Speak"
+- button "Propose"
+# The texts each canvas drew in one frame after the picture, in view, in the order drawn.
+- canvas "Living ontology visualisation":
+  - text: "Quote"
+  - text: "Opportunity"
+  - text: "Price list"
+  - text: "Discount"
+  - text: "Key account"
+  - text: "Distributor"
+  - text: "ERP"
+  - text: "CRM"
+  - text: "Data warehouse"
+  - text: "serves"
+  - text: "places"
+  - text: "contains"
+  - text: "is fulfilled by"
+  - text: "First line"
+  - text: "Customer"
+  - text: "Sales order"
+  - text: "Product"
+  - text: "Delivery"

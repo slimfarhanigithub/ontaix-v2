@@ -1,0 +1,31 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- banner: Ontaix business as a product Listening
+- button "Import":
+  - img
+  - text: Import
+- button "Arrange":
+  - img
+  - text: Arrange
+- button "Grow a demo brain" [pressed]
+- button "Approved All pending proposals are now part of the model."
+- textbox "Describe a change to this model"
+- button "Speak"
+- button "Propose"
+- complementary "Proposed changes":
+  - heading "Proposed changes 0 Hide changes" [level=2]:
+    - text: Proposed changes 0
+    - button "Hide changes": ×
+  - button "Approve all" [disabled]
+  - button "Reject all" [disabled]
+  - text: Nothing waiting. New cells divide off the model as soon as they are proposed, then stay only if you approve them here.
+# The texts each canvas drew in one frame after the picture, in view, in the order drawn.
+- canvas "Living ontology visualisation":
+  - text: "ERP"
+  - text: "CRM"
+  - text: "Data warehouse"
+  - text: "HR system"
+  - text: "Manufacturing"
+  - text: "execution"
+  - text: "Data lake"
+  - text: "E-commerce"
+  - text: "IoT platform"

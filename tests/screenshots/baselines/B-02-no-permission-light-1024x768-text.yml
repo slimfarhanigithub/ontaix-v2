@@ -1,0 +1,28 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- button "Unfold panel": ›
+- main:
+  - navigation "Breadcrumb": Workspaces
+  - heading "Main organization" [level=1]
+  - heading "No access" [level=2]
+  - paragraph: "Workspace: Main organization"
+  - paragraph: Administrators of Main organization can give you access.
+  - button "Back"
+  - status

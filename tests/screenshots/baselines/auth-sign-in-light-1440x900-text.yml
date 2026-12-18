@@ -1,0 +1,9 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- text: Ontaix business as a product
+- form "Sign in":
+  - text: Sign in Use the account your administrator gave you Email
+  - textbox "Email"
+  - text: Password
+  - textbox "Password"
+  - text: No account? Ask your administrator. Forgot your password? Ask your administrator to reset it.
+  - button "Sign in"

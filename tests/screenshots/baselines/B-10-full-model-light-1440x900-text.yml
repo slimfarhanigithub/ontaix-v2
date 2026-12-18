@@ -1,0 +1,75 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000042/model
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- button "Unfold panel": ›
+- main:
+  - navigation "Breadcrumb":
+    - link "Main organization":
+      - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+    - text: Second line
+  - heading "Model" [level=1]
+  - status: Draft
+  - button "Import"
+  - button "Export"
+  - toolbar "Picture tools":
+    - button "Ontologies 2 shown"
+    - button "Domains All"
+    - button "Arrange"
+    - button "Zoom 43%": 43%
+    - button "Legend"
+  - button "Approved All pending proposals are now part of the model."
+  - textbox "Describe a change to this model"
+  - button "Speak"
+  - button "Propose"
+  - status
+- button "Unfold inspector": ‹
+# The texts each canvas drew in one frame after the picture, in view, in the order drawn.
+- canvas "Living ontology visualisation":
+  - text: "FIRST LINE"
+  - text: "1 domain product · 6 concepts"
+  - text: "SECOND LINE"
+  - text: "1 domain product · 3 concepts"
+  - text: "First line · SALES"
+  - text: " · version 1.6 · 6 concepts"
+  - text: "Second line · SALES"
+  - text: " · version 1.6 · 3 concepts"
+  - text: "serves"
+  - text: "places"
+  - text: "contains"
+  - text: "is fulfilled by"
+  - text: "is billed by"
+  - text: "holds"
+  - text: "serves"
+  - text: "places"
+  - text: "contains"
+  - text: "equivalent to"
+  - text: "equivalent to"
+  - text: "equivalent to"
+  - text: "First line"
+  - text: "Second line"
+  - text: "the second line of business · two plants"
+  - text: "Customer"
+  - text: "Sales order"
+  - text: "Product"
+  - text: "Delivery"
+  - text: "Invoice"
+  - text: "Contract"
+  - text: "Client"
+  - text: "Client order"
+  - text: "Article"

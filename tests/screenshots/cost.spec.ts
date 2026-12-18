@@ -8,7 +8,7 @@
  * `--update-snapshots` writes the baselines of the running platform.
  */
 import { expect, test, type Route } from '../../apps/studio/test-support/playwright';
-import { animationsSettled, fontsReady, TOLERANCE, VIEWPORTS } from './harness';
+import { animationsSettled, expectSceneText, fontsReady, TOLERANCE, VIEWPORTS } from './harness';
 
 const CSRF = 'screenshot-csrf-'.padEnd(43, 'x');
 /** The wall clock of the scene: the 17th of the month whose use is shown. */
@@ -144,7 +144,9 @@ for (const vp of VIEWPORTS) {
       await fontsReady(page);
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await animationsSettled(page);
-      await expect(page).toHaveScreenshot(`G-15-ready-light-${vp.width}x${vp.height}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: TOLERANCE });
+      const picture = `G-15-ready-light-${vp.width}x${vp.height}.png`;
+      await expect.soft(page).toHaveScreenshot(picture, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: TOLERANCE });
+      await expectSceneText(page, picture);
     } finally {
       await ctx.close();
     }

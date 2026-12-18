@@ -1,0 +1,57 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- navigation "Workspaces":
+  - link "Back to Main organization":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+    - text: Main organization
+  - text: First line Ontology
+  - link "Model":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - button "Fold panel": ‹
+- main:
+  - navigation "Breadcrumb":
+    - link "Main organization":
+      - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+    - link "First line":
+      - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - heading "Import" [level=1]
+  - list "Steps":
+    - listitem: 1 File
+  - text: Drop a file here
+  - button "Choose file"
+  - text: "Documents: text, Markdown, CSV, JSON, Word, PDF, PowerPoint, Excel, HTML. Ontologies: OWL, RDF/XML, Turtle, N-Triples, JSON-LD, OBO."
+  - term: sales-notes.txt
+  - definition: 1 KB
+  - paragraph: Detected as Document (whole)
+  - text: Read as
+  - combobox "Read as":
+    - option "Document (whole)"
+    - option "Document (sentences)" [selected]
+    - option "Ontology (Turtle)"
+    - option "Ontology (RDF/XML)"
+    - option "Ontology (JSON-LD)"
+    - option "Ontology (OWL/XML)"
+    - option "Ontology (N-Triples)"
+    - option "Ontology (OBO)"
+    - option "Ontology (CSV)"
+    - option "Ontology (XLSX)"
+  - button "Cancel"
+  - button "Import"
+  - status

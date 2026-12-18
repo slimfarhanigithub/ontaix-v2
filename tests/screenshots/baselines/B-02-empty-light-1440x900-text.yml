@@ -1,0 +1,31 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- navigation "Workspaces":
+  - text: Workspaces
+  - link "Main organization 1":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+  - button "Fold panel": ‹
+- main:
+  - navigation "Breadcrumb": Workspaces
+  - heading "Main organization" [level=1]
+  - heading "No items" [level=2]
+  - paragraph: A workspace holds the items a team builds and owns.
+  - button "Ontology"
+  - status

@@ -3,7 +3,8 @@
  * states (the canvas scenes capture it at rest). Each state is captured at the three widths of the
  * UI contract and compared with a stored baseline under
  * tests/screenshots/baselines at 0.1 percent tolerance. Only the bottom of the page, where the
- * bar, the tools row and the open history sit, is captured.
+ * bar, the tools row and the open history sit, is captured; the text of the whole page is compared
+ * exactly with its text baseline.
  *
  * States: collapsed and idle; collapsed with a long caption; listening; processing with a queued
  * sentence; not understood with the sentence put back; open with the history and a long sentence;
@@ -13,7 +14,7 @@
  * `--update-snapshots` writes the baselines of the running platform.
  */
 import { test, expect, type Page } from '../../apps/studio/test-support/playwright';
-import { advance, CONTRACT_VIEWPORTS, fontsReady, openStudio, TOLERANCE } from './harness';
+import { advance, CONTRACT_VIEWPORTS, expectSceneText, fontsReady, openStudio, TOLERANCE } from './harness';
 
 /** Height of the captured strip at the bottom of the page. */
 const STRIP = 440;
@@ -171,12 +172,13 @@ for (const vp of CONTRACT_VIEWPORTS) {
         await state.drive(page);
         // The caption typer, the status delay and the log's entrance finish before the capture.
         await advance(page, 5000);
-        await expect(page).toHaveScreenshot(`${name}.png`, {
+        await expect.soft(page).toHaveScreenshot(`${name}.png`, {
           clip: { x: 0, y: vp.height - STRIP, width: vp.width, height: STRIP },
           animations: 'disabled',
           caret: 'hide',
           maxDiffPixelRatio: TOLERANCE,
         });
+        await expectSceneText(page, `${name}.png`);
       } finally {
         await ctx.close();
       }

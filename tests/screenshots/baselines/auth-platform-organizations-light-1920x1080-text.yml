@@ -1,0 +1,58 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /operator/organizations
+  - text: Operator's portal
+  - button "Account menu": PA
+- navigation "Operator's portal":
+  - link "Organizations":
+    - /url: /operator/organizations
+  - link "Audit log":
+    - /url: /operator/audit-log
+- main:
+  - heading "Organizations" [level=1]
+  - button "New organization"
+  - textbox "Search…"
+  - button "All" [pressed]
+  - button "Enabled"
+  - button "Disabled"
+  - table:
+    - rowgroup:
+      - row "Organization Access Users Created":
+        - columnheader "Organization"
+        - columnheader "Access"
+        - columnheader "Users"
+        - columnheader "Created"
+        - columnheader
+    - rowgroup:
+      - row "First organization Enabled 9 01 Sept 2026 Enter More actions":
+        - cell "First organization"
+        - cell "Enabled"
+        - cell "9"
+        - cell "01 Sept 2026"
+        - cell "Enter More actions":
+          - button "Enter"
+          - button "More actions"
+      - row "Second organization Enabled 4 12 Sept 2026 Enter More actions":
+        - cell "Second organization"
+        - cell "Enabled"
+        - cell "4"
+        - cell "12 Sept 2026"
+        - cell "Enter More actions":
+          - button "Enter"
+          - button "More actions"
+      - row "Third organization Disabled 12 19 Aug 2026 Enter More actions":
+        - cell "Third organization"
+        - cell "Disabled"
+        - cell "12"
+        - cell "19 Aug 2026"
+        - cell "Enter More actions":
+          - button "Enter"
+          - button "More actions"
+  - text: 3 of 3 · 25 users
+  - button "Previous" [disabled]: ‹
+  - text: 1 / 1
+  - button "Next" [disabled]: ›
+  - status

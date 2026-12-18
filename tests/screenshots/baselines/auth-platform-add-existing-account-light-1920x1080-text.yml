@@ -1,0 +1,76 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /operator/organizations
+  - text: Operator's portal
+  - button "Account menu": PA
+- navigation "Operator's portal":
+  - link "Organizations":
+    - /url: /operator/organizations
+  - link "Audit log":
+    - /url: /operator/audit-log
+- main:
+  - navigation "Breadcrumb":
+    - link "Organizations":
+      - /url: /operator/organizations
+  - heading "Users of First organization" [level=1]
+  - button "Add user"
+  - button "Add existing account"
+  - textbox "Search…"
+  - button "All" [pressed]
+  - button "Active"
+  - button "Disabled"
+  - table:
+    - rowgroup:
+      - row "Name Email Groups Status":
+        - columnheader "Name"
+        - columnheader "Email"
+        - columnheader "Groups"
+        - columnheader "Status"
+        - columnheader
+    - rowgroup:
+      - row "Ana Ruiz ana@first-organization.example Administrators Active Edit More actions":
+        - cell "Ana Ruiz"
+        - cell "ana@first-organization.example"
+        - cell "Administrators"
+        - cell "Active"
+        - cell "Edit More actions":
+          - button "Edit"
+          - button "More actions"
+      - row "Ben Okafor ben@first-organization.example Builders Active Edit More actions":
+        - cell "Ben Okafor"
+        - cell "ben@first-organization.example"
+        - cell "Builders"
+        - cell "Active"
+        - cell "Edit More actions":
+          - button "Edit"
+          - button "More actions"
+      - row "Mia Chen mia@first-organization.example Builders, Governors Disabled Edit More actions":
+        - cell "Mia Chen"
+        - cell "mia@first-organization.example"
+        - cell "Builders, Governors"
+        - cell "Disabled"
+        - cell "Edit More actions":
+          - button "Edit"
+          - button "More actions"
+  - text: 3 of 3 · 2 active
+  - button "Previous" [disabled]: ‹
+  - text: 1 / 1
+  - button "Next" [disabled]: ›
+  - status
+- dialog "Add an existing account":
+  - text: Add an existing account to First organization
+  - button "Close": ×
+  - text: Email
+  - textbox "Email"
+  - text: Groups
+  - checkbox "Administrators"
+  - text: Administrators
+  - checkbox "Builders"
+  - text: Builders
+  - checkbox "Governors"
+  - text: Governors The account keeps its email and password. Choose the groups it joins here.
+  - button "Cancel"
+  - button "Add account"

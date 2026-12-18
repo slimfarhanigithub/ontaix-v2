@@ -3,7 +3,8 @@
  * the sign-in page, the "Choose a new password" page, the "Choose an organization" page,
  * the operator's portal's Organizations, Users, Add user and Audit log pages, and its Add an existing
  * account, Remove from organization and Open support session dialogs. Each is captured at 1440x900 and 1920x1080 and
- * compared with a stored baseline under tests/screenshots/baselines at 0.1 percent tolerance.
+ * compared with a stored baseline under tests/screenshots/baselines at 0.1 percent tolerance, and
+ * its text with its text baseline exactly.
  *
  * The Studio is opened with `?api=real`, so its calls reach the network, where this spec answers
  * the session and platform routes with fixtures. No fixture holds a credential.
@@ -11,7 +12,7 @@
  * `--update-snapshots` writes the baselines of the running platform.
  */
 import { test, expect, type Page, type Route } from '../../apps/studio/test-support/playwright';
-import { animationsSettled, fontsReady, TOLERANCE, VIEWPORTS } from './harness';
+import { animationsSettled, expectSceneText, fontsReady, TOLERANCE, VIEWPORTS } from './harness';
 
 const CSRF = 'screenshot-csrf-'.padEnd(43, 'x');
 
@@ -275,7 +276,8 @@ for (const vp of VIEWPORTS) {
         await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
         // The window's or dialog's entrance animation runs in real time; it ends before the capture.
         await animationsSettled(page);
-        await expect(page).toHaveScreenshot(`${name}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: TOLERANCE });
+        await expect.soft(page).toHaveScreenshot(`${name}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: TOLERANCE });
+        await expectSceneText(page, `${name}.png`);
       } finally {
         await ctx.close();
       }

@@ -1,0 +1,66 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- navigation "Monitor":
+  - text: Monitor
+  - link "Cost":
+    - /url: /monitor/cost
+  - button "Fold panel": ‹
+- main:
+  - navigation "Breadcrumb": Monitor
+  - heading "Cost" [level=1]
+  - text: 1–17 Dec 2026
+  - term: Language model calls
+  - definition: "9"
+  - term: Tokens
+  - definition: 42,390 of 2,000,000
+  - term: Pages read by text recognition
+  - definition: 12 of 1,000
+  - term: Estimated cost
+  - definition: €0.10
+  - heading "By purpose" [level=2]
+  - table:
+    - rowgroup:
+      - row "Purpose Calls Pages Cost":
+        - columnheader "Purpose"
+        - columnheader "Calls"
+        - columnheader "Pages"
+        - columnheader "Cost"
+    - rowgroup:
+      - row "Concept expansion 2 — €0.02":
+        - cell "Concept expansion"
+        - cell "2"
+        - cell "—"
+        - cell "€0.02"
+      - row "Document reading 1 — €0.04":
+        - cell "Document reading"
+        - cell "1"
+        - cell "—"
+        - cell "€0.04"
+      - row "Text recognition 1 12 €0.02":
+        - cell "Text recognition"
+        - cell "1"
+        - cell "12"
+        - cell "€0.02"
+      - row "Proposal bar 5 — €0.02":
+        - cell "Proposal bar"
+        - cell "5"
+        - cell "—"
+        - cell "€0.02"
+  - status
