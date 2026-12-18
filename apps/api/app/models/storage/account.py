@@ -20,8 +20,8 @@ class Account(Base):
     email: Mapped[str]
     name: Mapped[str]
     is_platform: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
-    # The portal language the person chose (`en`, `fr`, `de`); None follows the browser.
-    language: Mapped[str | None]
+    # `account.language` stays in the frozen schema and is neither read nor written: the product
+    # is in English only.
     disabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")

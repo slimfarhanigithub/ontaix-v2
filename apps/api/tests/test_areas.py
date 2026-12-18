@@ -14,7 +14,7 @@ from app.utilities.areas import RAIL_ORDER, areas_of, contract_role
     [
         (RoleName.BUILDER, ["workspaces", "catalog", "monitor"]),
         (RoleName.OWNER, ["workspaces", "catalog", "monitor", "governance"]),
-        (RoleName.GOVERNOR, ["catalog", "monitor", "governance"]),
+        (RoleName.GOVERNOR, ["workspaces", "catalog", "monitor", "governance"]),
         (RoleName.AUDITOR, ["governance"]),
         (RoleName.ADMINISTRATOR, ["workspaces", "catalog", "monitor", "admin_portal"]),
     ],

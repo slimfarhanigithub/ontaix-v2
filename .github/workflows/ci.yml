@@ -177,7 +177,9 @@ jobs:
           git show "$BASE:.gitleaksignore" > "$RUNNER_TEMP/gitleaksignore" 2>/dev/null \
             || : > "$RUNNER_TEMP/gitleaksignore"
           # Each commit of the pull request: a secret added then removed is still found.
-          "$RUNNER_TEMP/gitleaks" git --redact --no-banner \
+          # --verbose with --redact: each finding names its rule, file, line, commit and fingerprint,
+          # never the secret.
+          "$RUNNER_TEMP/gitleaks" git --redact --verbose --no-banner \
             --config "$RUNNER_TEMP/gitleaks.toml" --gitleaks-ignore-path "$RUNNER_TEMP/gitleaksignore" \
             --log-opts="$BASE..HEAD" .
       - name: known vulnerabilities added by the change (osv-scanner)

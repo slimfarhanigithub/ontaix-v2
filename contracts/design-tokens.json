@@ -157,6 +157,21 @@
       },
       "source": {
         "$value": "#d6bd8a"
+      },
+      "shadow-float": {
+        "$type": "string",
+        "$value": "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
+        "$description": "Elevation of the drawer, dialogs and the admin window, over --scrim for a dialog."
+      },
+      "shadow-pop": {
+        "$type": "string",
+        "$value": "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
+        "$description": "Elevation of popovers, menus, toasts and the other layers allowed over the work area."
+      },
+      "ease-expressive": {
+        "$type": "string",
+        "$value": "cubic-bezier(0.2, 0.8, 0.3, 1)",
+        "$description": "The expressive out-curve of entrances; every other CSS transition uses plain ease. The canvas keeps its own easing (motion.easing)."
       }
     },
     "font": {

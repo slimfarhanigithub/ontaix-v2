@@ -6,11 +6,19 @@ name: gate
 # (tools/trace.py --gate), or when a suite the wave needs failed or does not exist yet; the summary
 # lists every suite with its result, so the gate report quotes this run line by line.
 #
-# The trace runs on the JUnit results of this run's nightly set. Every other suite is a folder
-# tests/<suite>/ with an entry script run.sh. The suites each wave needs:
-#   W0      upgrade, reference-data (delivery plan, gate W0)
-#   W1-W8   restore, upgrade, usability; and proofs, evals, authorization and resilience, which the
-#           nightly set runs and must find
+# The trace runs on the JUnit results of this run's nightly set and of the jobs below. Three suites
+# have jobs of their own, because they already exist where their owners keep them:
+#   upgrade               every wave: apps/api/tests/test_upgrade_from_v1.py, a v1 database upgraded
+#                         on a real PostgreSQL
+#   reference data        W0: tests/reference-data without the engines (generation from the seed,
+#                         determinism, the truth file), on a hosted runner
+#   reference data stack  W0: tests/reference-data against erp, fin and wms loaded in Docker on a
+#                         hosted runner (marker `stack`, without the tests marked `tpch`). TPC-H is
+#                         never generated here (L-012: only on machines the team controls).
+# Every other suite is a folder tests/<suite>/ with an entry script run.sh. The suites each wave
+# needs:
+#   W1-W8   restore, usability; and proofs, evals, authorization and resilience, which the nightly
+#           set runs and must find
 #   W3-W7   and performance
 #   W4-W8   and agentic-threats
 # The open defects are reviewed by people for the gate report; no job stands in for that review.
@@ -58,9 +66,9 @@ jobs:
           set -uo pipefail
           n="${WAVE#W}"
           if [ "$n" = "0" ]; then
-            required="upgrade reference-data"
+            required=""
           else
-            required="restore upgrade usability"
+            required="restore usability"
             [ "$n" -ge 3 ] && [ "$n" -le 7 ] && required="$required performance"
             [ "$n" -ge 4 ] && required="$required agentic-threats"
           fi
@@ -89,11 +97,132 @@ jobs:
             echo "failed=${failed# }"
           } >> "$GITHUB_OUTPUT"
 
+  upgrade:
+    name: upgrade from v1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ontaix
+          POSTGRES_PASSWORD: ontaix
+          POSTGRES_DB: ontaix_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ontaix -d ontaix_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ONTAIX_TEST_DATABASE_URL: postgresql://ontaix:ontaix@localhost:5432/ontaix_test
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+      - name: uv sync
+        run: uv sync --frozen
+      - name: pytest tests/test_upgrade_from_v1.py
+        run: uv run pytest tests/test_upgrade_from_v1.py --junitxml="$GITHUB_WORKSPACE/junit/upgrade.xml" -o junit_suite_name=apps/api
+      - name: upload junit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: junit-gate-upgrade
+          path: junit/
+          retention-days: 90
+          if-no-files-found: ignore
+
+  reference-data:
+    name: reference data, without the engines
+    if: inputs.wave == 'W0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tests/reference-data
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: tests/reference-data/uv.lock
+      - name: pytest -m "not stack"
+        run: uv run --frozen pytest -m "not stack" --junitxml="$GITHUB_WORKSPACE/junit/reference-data.xml" -o junit_suite_name=tests/reference-data
+      - name: upload junit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: junit-gate-reference-data
+          path: junit/
+          retention-days: 90
+          if-no-files-found: ignore
+
+  reference-data-stack:
+    # erp (PostgreSQL), fin (SQL Server) and wms (MySQL) of deploy/compose/reference-data.yaml,
+    # loaded one source at a time with the load mode that builds no TPC-H, then the engine tests
+    # that do not need TPC-H. A Compose project of its own, passwords made for the run.
+    name: reference data, against erp, fin and wms
+    if: inputs.wave == 'W0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      COMPOSE: docker compose -p ontaix-gate-${{ github.run_id }} -f deploy/compose/reference-data.yaml
+      ONTAIX_COMPOSE_PROJECT: ontaix-gate-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - name: the load mode without TPC-H is there
+        # Without it, a load would generate TPC-H on this hosted runner, which L-012 forbids: the job
+        # stops before any load.
+        run: |
+          grep -qE '^ *"tpch:' tests/reference-data/pyproject.toml \
+            || { echo "::error::tests/reference-data declares no tpch marker: the load mode without TPC-H is not on this commit"; exit 1; }
+      - name: passwords for this run
+        run: |
+          set -euo pipefail
+          for name in REFDATA_ADMIN_PASSWORD REFDATA_MSSQL_SA_PASSWORD REFDATA_READER_PASSWORD; do
+            value="Gate-$(openssl rand -hex 16)-1"
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+      - name: start the engines; load erp, fin and wms
+        run: |
+          set -euo pipefail
+          for source in erp fin wms; do
+            $COMPOSE run --rm --build refdata-load load --out /refdata --seed 20261125 --source "$source"
+          done
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: tests/reference-data/uv.lock
+      - name: pytest -m "stack and not tpch"
+        working-directory: tests/reference-data
+        run: uv run --frozen pytest -m "stack and not tpch" --junitxml="$GITHUB_WORKSPACE/junit/reference-data-stack.xml" -o junit_suite_name=tests/reference-data
+      - name: upload junit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: junit-gate-reference-data-stack
+          path: junit/
+          retention-days: 90
+          if-no-files-found: ignore
+      - name: remove the engines and their volumes
+        if: always()
+        run: $COMPOSE down -v --remove-orphans
+
   trace:
     # The gate form of the trace: it fails when an acceptance criterion or a requirement of W0 to
     # the wave has no passing test in the JUnit results of this run.
     name: trace (${{ inputs.wave }})
-    needs: nightly
+    needs: [nightly, upgrade, reference-data, reference-data-stack]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -124,7 +253,7 @@ jobs:
           retention-days: 90
 
   verdict:
-    needs: [nightly, suites, trace]
+    needs: [nightly, suites, upgrade, reference-data, reference-data-stack, trace]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -136,6 +265,9 @@ jobs:
           NIGHTLY: ${{ needs.nightly.result }}
           SUITES: ${{ needs.suites.result }}
           TRACE: ${{ needs.trace.result }}
+          UPGRADE: ${{ needs.upgrade.result }}
+          REFDATA: ${{ needs.reference-data.result }}
+          REFDATA_STACK: ${{ needs.reference-data-stack.result }}
           MISSING: ${{ needs.suites.outputs.missing }}
           FAILED: ${{ needs.suites.outputs.failed }}
         run: |
@@ -147,6 +279,14 @@ jobs:
             *) on_main="no"; problems="$problems; $GITHUB_SHA is not on main ($status)" ;;
           esac
           [ "$TRACE" = "success" ] || problems="$problems; trace: $TRACE"
+          [ "$UPGRADE" = "success" ] || problems="$problems; upgrade from v1: $UPGRADE"
+          if [ "$WAVE" = "W0" ]; then
+            [ "$REFDATA" = "success" ] || problems="$problems; reference data without the engines: $REFDATA"
+            case "$REFDATA_STACK" in
+              success) ;;
+              *) problems="$problems; reference data against erp, fin and wms: $REFDATA_STACK" ;;
+            esac
+          fi
           [ "$NIGHTLY" = "success" ] || problems="$problems; nightly set: $NIGHTLY"
           [ "$SUITES" = "success" ] || problems="$problems; gate suites job: $SUITES"
           [ -z "$MISSING" ] || problems="$problems; missing suites: $MISSING"

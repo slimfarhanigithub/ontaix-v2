@@ -111,12 +111,28 @@ def loaded(truth):
     expected = (truth["generator"]["seed"], truth["generator"]["data_sha256"])
     for source in ("erp", "fin", "wms"):
         assert markers.get(source) == expected, f"{source} holds other data than the truth file"
-    assert "tpch" in markers
     # The command line and refdata.stack reach the engines from the host with these settings.
     os.environ["REFDATA_ADMIN_PASSWORD"] = setting("REFDATA_ADMIN_PASSWORD")
     os.environ["REFDATA_PG_HOST"] = "localhost"
     os.environ["REFDATA_PG_PORT"] = setting("REFDATA_PG_HOST_PORT", "15432")
+    return markers
+
+
+@pytest.fixture(scope="session")
+def tpch_loaded(loaded):
+    """TPC-H is loaded only on request (REFDATA_WITH_TPCH=1, machines the team controls): without its
+    load marker the tests marked `tpch` are skipped, and a marker other than scale factor 1 fails them."""
+    if "tpch" not in loaded:
+        pytest.skip("TPC-H is not loaded in this stack: load with REFDATA_WITH_TPCH=1 on a machine the team controls")
+    assert loaded["tpch"] == (0, "tpch-sf1"), "tpch holds other data than TPC-H at scale factor 1"
     return True
+
+
+def pytest_collection_modifyitems(items):
+    """A test marked `tpch` always goes through `tpch_loaded`, so it never runs against a stack without TPC-H."""
+    for item in items:
+        if item.get_closest_marker("tpch") and "tpch_loaded" not in item.fixturenames:
+            item.fixturenames.insert(0, "tpch_loaded")
 
 
 @pytest.fixture()

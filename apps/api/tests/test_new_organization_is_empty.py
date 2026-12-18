@@ -1,6 +1,6 @@
 """A new organization is empty: the migrated product holds no organization and no content, and an
-organization the operator creates holds its first workspace and nothing else - no ontology, no
-concept, no proposal, no figure - through every endpoint it can read."""
+organization the operator creates holds its first workspace and nothing else - no domain, no
+ontology, no concept, no proposal, no figure - through every endpoint it can read."""
 
 from __future__ import annotations
 
@@ -19,19 +19,20 @@ from tests.auth_helpers import (
     create_member,
     create_organization,
     group_ids,
+    platform_rows,
     ready_member,
     signed_in,
 )
 from tests.conftest import AccountFixture, Browser
 from tests.test_tenant_isolation import organization_routes, request_path
 
-# The contract's constants: the nine domain templates and the catalogue of connector types.
+# The contract's constants: the frozen domain templates and the catalogue of connector types.
 OX = Namespace("https://ontaix.dev/ns#")
 REFERENCE_TABLES = {"domain_template", "connector_type"}
 # What creating an organization and signing its first person in writes: the organization, its
 # settings and view state, its groups and their roles, its first workspace, the person and their
-# session and membership, the copies of the nine domain templates, the audit of these acts, and
-# the rate budget that the export read of the test counts against.
+# session and membership, the audit of these acts, and the rate budget that the export read of
+# the test counts against. No domain: a new organization holds none.
 CREATION_TABLES = {
     "tenant",
     "tenant_settings",
@@ -44,12 +45,14 @@ CREATION_TABLES = {
     "account_membership",
     "auth_session",
     "workspace",
-    "tenant_domain",
-    "tenant_domain_revision",
     "audit_entry",
     "outbox",
     "rate_budget_window",
 }
+# The tables of the domains of an organization, which
+# `test_a_new_organization_holds_no_domain` asserts empty.
+DOMAIN_TABLES = {"tenant_domain", "tenant_domain_revision"}
+NO_DOMAIN_YET = "an ontology needs one domain product until its creation names the first one"
 
 
 @pytest.fixture
@@ -97,7 +100,8 @@ async def test_an_organization_the_operator_creates_holds_no_sample_and_no_figur
     """Every read an organization offers, taken from the application's own routes, answers
     empty to the organization's Administrator, and the database holds no row of the
     organization outside what its creation writes. A new read endpoint fails this test until
-    its empty answer is stated here."""
+    its empty answer is stated here. The domains are asserted by
+    `test_a_new_organization_holds_no_domain`."""
     operator = await signed_in(browsers(), super_admin)
     name = f"Org {uuid.uuid4().hex[:8]}"
     organization = await create_organization(operator, name)
@@ -138,7 +142,33 @@ async def test_an_organization_the_operator_creates_holds_no_sample_and_no_figur
             ).scalar_one()
             if rows:
                 filled.add(table)
-    assert filled <= CREATION_TABLES, filled - CREATION_TABLES
+    outside = filled - CREATION_TABLES - DOMAIN_TABLES
+    assert outside == set(), outside
+
+
+# proves: US-001/C7
+@pytest.mark.xfail(strict=True, reason=NO_DOMAIN_YET)
+@pytest.mark.asyncio(loop_scope="session")
+async def test_a_new_organization_holds_no_domain(
+    browsers: Callable[[], Browser], super_admin: AccountFixture
+) -> None:
+    admin = await signed_in(browsers(), super_admin)
+    organization = await create_organization(admin)
+    member = await create_member(
+        admin, organization["id"], await group_ids(admin, organization["id"], "Members")
+    )
+    browser, _ = await ready_member(browsers(), member)
+
+    domains = await browser.call("GET", "/domains")
+
+    assert domains.status_code == 200, domains.text
+    assert domains.json() == []
+    for table in sorted(DOMAIN_TABLES):
+        stored = await platform_rows(
+            f"SELECT count(*) AS n FROM ontaix.{table} WHERE tenant_id = :tenant_id",  # noqa: S608
+            tenant_id=organization["id"],
+        )
+        assert stored[0].n == 0, table
 
 
 def _scene(body: dict[str, Any]) -> None:
@@ -153,9 +183,9 @@ def _none(body: list[Any]) -> None:
     assert body == []
 
 
-def _template_domains(body: list[dict[str, Any]]) -> None:
-    assert len(body) == 9
-    assert all(d["template"] and d["revision"] == 0 for d in body)
+def _domains(body: list[dict[str, Any]]) -> None:
+    """A list; that it is empty is asserted by `test_a_new_organization_holds_no_domain`."""
+    assert isinstance(body, list)
 
 
 def _export(body: str) -> None:
@@ -220,7 +250,7 @@ EMPTY_ANSWERS: dict[str, Callable[[Any], None]] = {
     "/api/v1/audit": _audit,
     "/api/v1/scene": _scene,
     "/api/v1/companies": _none,
-    "/api/v1/domains": _template_domains,
+    "/api/v1/domains": _domains,
     "/api/v1/domain-products": _none,
     "/api/v1/concepts": _page,
     "/api/v1/relations": _page,
