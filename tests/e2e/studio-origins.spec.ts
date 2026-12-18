@@ -112,7 +112,7 @@ test('importing a second file waits for that import to end, not for the caption 
   expect(secondUploadAnswered, 'the helper returned before the upload of the second file answered').toBe(true);
 });
 
-// proves: US-010/C1
+// proves: US-010/C1 US-010/C3
 test('text, speech and document imports become proposals with their origin, and one of each is approved', async ({ browser }) => {
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
   const ontology = await createOntology(org, 'Logistics', 'shipments and suppliers', 'Logistics');

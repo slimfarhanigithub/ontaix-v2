@@ -237,6 +237,29 @@ describe('the panel of a concept (D-188)', () => {
     expect(propose).not.toHaveBeenCalled();
   });
 
+  // proves: US-020/C3
+  it('holds only the sections whose server side wave 0 delivers, in the inspector and on the card: no empty section of a later wave', async () => {
+    await model();
+    const { pump } = await twoConcepts();
+    const later = /^(Data|Rules?|Metrics?|Process(es)?|Agents?|History|States?)\b/;
+    const sections = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('.cp-section')].map((s) => s.dataset.testid);
+    const headings = (root: HTMLElement) => [...root.querySelectorAll('h2, h3, .section-title, .cp-head')].map((h) => (h.textContent ?? '').trim());
+
+    act(() => store.openDrawer(pump));
+    const panel = within(inspector()).getByTestId('concept-panel');
+    expect(sections(panel)).toEqual(['concept-section-properties', 'concept-section-relationships', 'concept-section-evidence']);
+    expect(headings(panel).filter((h) => later.test(h))).toEqual([]);
+    expect(panel.textContent).not.toMatch(/No data|not available|coming soon/i);
+
+    act(() => store.closeDrawer());
+    vi.useFakeTimers();
+    act(() => pointAt(pump, 100, 120));
+    act(() => vi.advanceTimersByTime(CARD_DELAY_MS));
+    const card = screen.getByTestId('concept-card');
+    expect(sections(card)).toEqual(['concept-section-properties', 'concept-section-relationships', 'concept-section-evidence']);
+    expect(headings(card).filter((h) => later.test(h))).toEqual([]);
+  });
+
   it('reads 1 relationship on the card of a concept, the same panel without ⋯ or +', async () => {
     await model();
     const { pump } = await twoConcepts();
@@ -625,6 +648,33 @@ describe('the definition, the properties and the evidence of a concept', () => {
     await waitFor(() => expect(within(inspector()).queryByTestId('property-form')).toBeNull());
     const made = (await api.listProposals()).items.find((p) => p.title === 'Gate valve.Diameter');
     expect(made?.draftedBy).toBe('person');
+  });
+
+  // proves: US-022/C6
+  it('labels the proposal a model drafted Drafted by AI in Changes until a person approves it, and a proposal a person typed never', async () => {
+    await model();
+    const flywheel = await approvedConcept('Flywheel');
+    const company = store.s.companies[0];
+    const expansion = await api.expandConcept(flywheel.sid as string, { depth: 1, maxChildren: 1 });
+    expect(expansion.drafts.length).toBeGreaterThan(0);
+    const [suggested] = await api.proposeExpansion(expansion.expansionId as string, [0]);
+    expect(suggested.draftedBy).toBe('model');
+    const typed = await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.root?.sid as string, label: 'Crank', domainKey: 'sales', action: 'has' });
+    await act(async () => {
+      await store.refreshProposals();
+    });
+    fireEvent.click(screen.getByTestId('inspector-tab-changes'));
+    const card = (id: string) => within(inspector()).queryAllByTestId('proposal-card').find((c) => c.getAttribute('data-proposal-id') === id);
+    expect(card(suggested.id)?.querySelector('.mc-origin')?.textContent).toBe('Drafted by AI');
+    expect(card(typed.id)?.querySelector('.mc-origin')?.textContent).toBe('Proposed by Elena Varga');
+
+    await act(async () => {
+      fireEvent.click(within(card(suggested.id) as HTMLElement).getByRole('button', { name: 'Approve' }));
+    });
+    await waitFor(() => expect(card(suggested.id)).toBeUndefined());
+    expect((await api.listProposals()).items.map((p) => p.id)).not.toContain(suggested.id);
+    expect(within(inspector()).queryAllByText('Drafted by AI')).toHaveLength(0);
+    expect(card(typed.id)?.querySelector('.mc-origin')?.textContent).toBe('Proposed by Elena Varga');
   });
 
   // proves: L-053, FR-MOD-06

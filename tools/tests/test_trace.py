@@ -340,6 +340,83 @@ def test_vitest_and_playwright_results_are_matched_by_file_and_title(tmp_path: P
     ]
 
 
+def test_a_title_that_holds_the_separator_of_playwright_is_matched() -> None:
+    # A title may hold "›" as text (a menu path). The reader turns "›" into " > " in the JUnit
+    # name, so the title is read the same way, in vitest and in Playwright results.
+    vitest = trace.TestCase(
+        "src/workspaces/workspaces.test.tsx",
+        "Workspaces (B-02) > offers New with Meaning › Ontology, which opens New ontology",
+        "passed",
+        None,
+    )
+    playwright = trace.TestCase("menus.spec.ts", "menus › opens Meaning › Ontology from New", "passed", None)
+    tests = [
+        trace.TaggedTest(
+            "vitest",
+            "apps/studio/src/workspaces/workspaces.test.tsx",
+            1,
+            "test",
+            "offers New with Meaning › Ontology, which opens New ontology",
+            None,
+            ["US-025/C4"],
+            False,
+        ),
+        trace.TaggedTest(
+            "playwright",
+            "tests/e2e/menus.spec.ts",
+            1,
+            "test",
+            "opens Meaning › Ontology from New",
+            None,
+            ["US-025/C4"],
+            False,
+        ),
+        trace.TaggedTest(
+            "vitest",
+            "apps/studio/src/workspaces/workspaces.test.tsx",
+            1,
+            "test",
+            "offers New with Meaning › Report",
+            None,
+            ["US-025/C4"],
+            False,
+        ),
+    ]
+    trace.apply_results(tests, [vitest, playwright])
+    assert [(t.status, t.matched) for t in tests] == [("passed", 1), ("passed", 1), ("not run", 0)]
+
+
+# proves: US-147/C2
+def test_the_pipeline_runs_every_suite_that_holds_a_tagged_test_and_the_gate_traces_its_results() -> None:
+    """The trace shows a criterion with its test only when the pipeline runs that test and keeps
+    its JUnit result. Every folder that holds a tagged test is a suite a job of ci.yml or gate.yml
+    runs with a JUnit report named after that folder, and the gate traces the downloaded results
+    with `--gate`, after the jobs that write them."""
+    tests, _ = trace.scan_sources(ROOT, trace._source_files(ROOT))
+
+    def suite(file: str) -> str:
+        parts = file.split("/")
+        return parts[0] if parts[0] == "tools" else "/".join(parts[:2])
+
+    tagged = {suite(t.file) for t in tests}
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    gate = (ROOT / ".github" / "workflows" / "gate.yml").read_text(encoding="utf-8")
+
+    # The Python packages of the test matrix, each reported as junit_suite_name=<package>.
+    matrix = set(re.findall(r'packages="\$packages\\"([\w./-]+)\\",', ci))
+    assert "junit_suite_name=${{ matrix.package }}" in ci
+    named = set(re.findall(r"junit_suite_name=([\w./-]+)", ci + gate))
+    studio = {"apps/studio"} if re.search(r"vitest run .*--reporter=junit", ci) else set()
+    e2e = set(re.findall(r"PLAYWRIGHT_JUNIT_SUITE_NAME: ([\w./-]+)", ci))
+    run = matrix | named | studio | e2e
+    assert sorted(tagged - run) == [], "folders whose tagged tests no job of the pipeline runs"
+
+    trace_job = gate[gate.index("\n  trace:") : gate.index("\n  verdict:")]
+    assert re.search(r"needs: \[nightly, upgrade, reference-data, reference-data-stack\]", trace_job)
+    assert "pattern: junit-*" in trace_job
+    assert 'tools/trace.py --gate "$WAVE" --results junit' in trace_job
+
+
 # proves: US-147/C2 NFR-PRT-04 [part]
 def test_the_gate_fails_on_an_item_of_a_finished_wave_without_a_passing_test() -> None:
     def story(sid, wave, n, refs):

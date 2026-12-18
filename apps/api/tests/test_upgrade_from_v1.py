@@ -26,6 +26,11 @@ from app.clients import db_client
 from tests.contract_answers import assert_answer
 from tests.test_migrations import OLD_SCHEMA, _upgrade, _url_for
 
+# The tests of this file together prove the upgrade of a v1 database: one workspace per
+# organization, each company an ontology with its name, description and concepts in their domain
+# products, no company cell, and a concept born from it at the top.
+# proves: US-025/C3 [file]
+
 V1_DATA = Path(__file__).parent / "fixtures" / "v1_database" / "v1_data.sql"
 V1_HEAD = "0015"
 NEW_TABLES = {"workspace", "item", "upgrade_report_entry", "idempotency_key", "parse_draft"}

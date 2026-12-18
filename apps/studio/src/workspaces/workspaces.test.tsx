@@ -266,6 +266,74 @@ describe('the Model (B-10)', () => {
     expect(document.querySelector('aside.panel')).toBeNull();
   });
 
+  // proves: US-025/C2
+  it('puts each function of the v1 Studio where section 13.1 of the UX specification places it, never in a floating card', async () => {
+    await model();
+    const b10 = page('B-10');
+    const picture = screen.getByTestId('editor-picture');
+    const toolbar = screen.getByRole('toolbar', { name: /./ });
+    const inspector = screen.getByTestId('shell-inspector');
+    // Proposal bar: on the canvas of the Model. Import and Export: the page header.
+    expect(picture.querySelector('form.bar #say')).not.toBeNull();
+    expect(within(b10.querySelector('.ph-actions') as HTMLElement).getAllByRole('button').map((b) => b.textContent)).toEqual(['Import', 'Export']);
+    // The canvas actions, the Domains filter and the Legend: the canvas toolbar.
+    for (const id of ['toolbar-ontologies', 'toolbar-domains', 'toolbar-arrange', 'toolbar-zoom', 'toolbar-legend']) expect(toolbar.contains(screen.getByTestId(id)), id).toBe(true);
+    // The drawer, the Changes panel, the domains card, the legend card and the tools row of v1 do not float over the canvas.
+    expect(picture.querySelector('.drawer, aside, .panel, .dock-l, .dock-r, .legend, .domains, #tools')).toBeNull();
+
+    // The selection bar: in the toolbar while several concepts are selected.
+    const s = store.s;
+    const company = s.companies[0];
+    const { addNode, domainOf } = await import('../canvas/state');
+    const make = (label: string, sid: string) => addNode(s, { label, kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined, sid });
+    const pump = make('Pump', 'c-pump');
+    const valve = make('Valve', 'c-valve');
+    act(() => {
+      store.toggleSelected(pump);
+      store.toggleSelected(valve);
+    });
+    const selection = screen.getByTestId('toolbar-selection');
+    expect(toolbar.contains(selection)).toBe(true);
+    expect(within(selection).getAllByRole('button').map((b) => b.textContent)).toEqual(['Delete selected', 'Clear selection']);
+    act(() => store.clearSelection());
+
+    // The drawer of a cell: Details of the inspector, its actions in the ⋯ of its header.
+    act(() => store.openDrawer(pump));
+    expect(inspector.querySelector('[data-testid="concept-panel"] h2')?.textContent).toBe('Pump');
+    fireEvent.click(within(inspector).getByRole('button', { name: 'More actions' }));
+    // Grow concept: the new-concept box of v1, a small box on the canvas, not a dialog.
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Grow concept' }));
+    expect(picture.querySelector('#newbox')).not.toBeNull();
+    expect(store.ui.dialogs).toHaveLength(0);
+    act(() => store.closeNewBox());
+
+    // The Changes panel: the Changes tab of the inspector, with Approve all and Reject all.
+    await act(async () => {
+      await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.root?.sid as string, label: 'Impeller', domainKey: 'sales', action: 'has' });
+      await store.refreshProposals();
+    });
+    await flush();
+    fireEvent.click(screen.getByTestId('inspector-tab-changes'));
+    const card = within(inspector).getAllByTestId('proposal-card')[0];
+    expect(within(card).getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: 'Reject' })).toBeInTheDocument();
+    expect(inspector.querySelector('#approveAll')).not.toBeNull();
+    expect(inspector.querySelector('#rejectAll')).not.toBeNull();
+
+    // The keys keep their letters: P folds the inspector, G opens Governance.
+    fireEvent.keyDown(window, { key: 'p' });
+    expect(screen.queryByTestId('shell-inspector')).toBeNull();
+    fireEvent.keyDown(window, { key: 'p' });
+    expect(screen.getByTestId('shell-inspector')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'g' });
+    await waitFor(() => expect(location.pathname).toMatch(/^\/governance\//));
+
+    // Empty the model: Catalog › Concepts until item Settings exist; Admin of v1: the areas.
+    await go('/catalog/concepts');
+    expect(await screen.findByRole('button', { name: 'Empty model…' })).toBeInTheDocument();
+    for (const area of ['Catalog', 'Monitor', 'Governance', 'Admin portal']) expect(within(screen.getByTestId('shell-rail')).getByRole('link', { name: area })).toBeInTheDocument();
+  });
+
   // proves: US-020/C6 [part]
   it('shows the ontology and its domain products with nothing selected, and a selected concept in Details with its ⋯ menu', async () => {
     await model();
