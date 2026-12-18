@@ -160,25 +160,42 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(button('saveChanges').disabled).toBe(true);
   });
 
+  it('Relationships reads one plain domain product per row, the one of its From concept, never a pair with an arrow', () => {
+    const { n, m } = hostileModel();
+    n.label = 'Order';
+    m.label = 'Customer';
+    const { container } = render(<Relationships />);
+    const cells = [...container.querySelectorAll('tbody tr td')].map((td) => td.textContent);
+    expect(cells.slice(0, 4)).toEqual(['Order', PAYLOAD, 'Customer', n.domain?.name]);
+    expect(container.querySelector('tbody')?.textContent).not.toContain('→');
+  });
+
   // proves: US-001/C9
   it('Audit log lists Date, Actor, Subject, Event and Object, with full dates, chips by category, a search and a CSV export of what they keep', () => {
     hostileModel();
     directory.audit = [
       { id: 2, at: '2026-11-25T15:24:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'concept', what: 'Approved Customer', ok: true, origin: null, companyIds: [] },
-      { id: 1, at: '2026-11-24T09:05:00Z', actor: { kind: 'user', name: 'Ben Ode' }, kind: 'settings', what: 'Voice input, "off"', ok: false, origin: null, companyIds: [] },
+      { id: 1, at: '2026-11-24T09:05:00Z', actor: { kind: 'user', name: 'Ben Ode' }, kind: 'setting', what: 'Voice input, "off"', ok: false, origin: null, companyIds: [] },
     ];
     directory.auditTotal = 2;
+    directory.audit[0].proposalId = 'p-1';
+    directory.audit.push(
+      { id: 0, at: '2026-11-23T08:00:00Z', actor: { kind: 'user', id: 'u-77' }, kind: 'membership_added', what: 'Added to Builders', ok: true, origin: null, companyIds: [] },
+    );
+    directory.auditTotal = 3;
     const { container } = render(<AuditLog />);
     expect([...container.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Date', 'Actor', 'Subject', 'Event', 'Object']);
     const first = [...container.querySelectorAll('tbody tr')][0];
     expect([...first.querySelectorAll('td')].map((td) => td.textContent)).toEqual([expect.stringMatching(/^25 Nov 2026, \d{2}:\d{2}$/), 'Ana Ruiz', '—', 'concept Approved', 'Approved Customer']);
     expect(first.querySelector('[role="status"]')?.textContent).toBe('Approved');
+    // A person with no name reads as their identifier, never as a role.
+    expect([...container.querySelectorAll('tbody tr')][2].querySelectorAll('td')[1].textContent).toBe('u-77');
     expect((container.querySelector('input.search') as HTMLInputElement).placeholder).toBe('Find an entry');
-    expect([...container.querySelectorAll('.filters button')].map((b) => b.textContent)).toEqual(['All', 'concept', 'settings']);
+    expect([...container.querySelectorAll('.filters button')].map((b) => b.textContent)).toEqual(['All', 'Approvals', 'Access', 'Settings']);
     fireEvent.click(container.querySelector('.filters button[data-f="settings"]') as HTMLButtonElement);
     expect(container.querySelectorAll('tbody tr')).toHaveLength(1);
-    const rows = [{ id: 1, e: directory.audit[1], at: '', date: '24 Nov 2026, 10:05', actor: 'Ben Ode', subject: '—', event: 'settings', object: 'Voice input, "off"' }];
-    expect(auditCsv(rows)).toBe('Date,Actor,Subject,Event,Object\r\n"24 Nov 2026, 10:05",Ben Ode,—,settings,"Voice input, ""off"""\r\n');
+    const rows = [{ id: 1, e: directory.audit[1], at: '', date: '24 Nov 2026, 10:05', actor: 'Ben Ode', subject: '—', event: 'setting', category: 'settings' as const, object: 'Voice input, "off"' }];
+    expect(auditCsv(rows)).toBe('Date,Actor,Subject,Event,Object\r\n"24 Nov 2026, 10:05",Ben Ode,—,setting,"Voice input, ""off"""\r\n');
   });
 
   // proves: US-001/C9

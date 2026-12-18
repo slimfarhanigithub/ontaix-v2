@@ -56,7 +56,6 @@ const PAGES: [string, string][] = [
   ['G-05-ready', '/catalog/domain-products'],
   ['G-15-no-call', '/monitor/cost'],
   ['G-01-ready', '/governance/overview'],
-  ['G-17-ready', '/governance/audit-log'],
   ['G-19-organization', '/admin/organization'],
   ['G-19-policies', '/admin/policies'],
 ];
@@ -71,6 +70,18 @@ const scenes: SceneScript[] = [
       },
     }),
   ),
+  {
+    // The approvals of the first model, then one policy saved, so the log holds two categories.
+    name: 'G-17-ready',
+    play: async (page) => {
+      await seeded(page);
+      await areaPage(page, '/admin/policies');
+      await page.getByRole('switch').first().click();
+      await page.click('[data-act="saveChanges"]');
+      await advance(page, 600);
+      await areaPage(page, '/governance/audit-log');
+    },
+  },
   {
     name: 'G-08-empty-model',
     play: async (page) => {

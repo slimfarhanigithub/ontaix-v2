@@ -33,7 +33,31 @@ interface AuditRow extends Record<string, unknown> {
   actor: string;
   subject: string;
   event: string;
+  category: AuditCategory;
   object: string;
+}
+
+/** The categories of the chips, in their order. */
+const AUDIT_CATEGORIES = ['approvals', 'access', 'settings', 'other'] as const;
+export type AuditCategory = (typeof AUDIT_CATEGORIES)[number];
+
+const CATEGORY_LABEL: Record<AuditCategory, MessageKey> = {
+  approvals: 'governance.audit.category.approvals',
+  access: 'governance.audit.category.access',
+  settings: 'governance.audit.category.settings',
+  other: 'governance.audit.category.other',
+};
+
+const ACCESS_KINDS = new Set(['auth', 'platform', 'groups', 'password_reset']);
+const ACCESS_PREFIXES = ['account_', 'membership_', 'super_admin_', 'support_session_', 'organization_'];
+const SETTINGS_KINDS = new Set(['setting', 'appearance', 'organization_renamed', 'organization_company_mode']);
+
+/** The category of an entry: a decision on a proposal is an approval; sign-in, accounts and memberships are access; a setting change is a setting. */
+export function auditCategory(e: AuditEntry): AuditCategory {
+  if (e.proposalId) return 'approvals';
+  if (SETTINGS_KINDS.has(e.kind)) return 'settings';
+  if (ACCESS_KINDS.has(e.kind) || ACCESS_PREFIXES.some((p) => e.kind.startsWith(p))) return 'access';
+  return 'other';
 }
 
 const AUDIT_COLUMNS: [MessageKey, 'date' | 'actor' | 'subject' | 'event' | 'object'][] = [
@@ -67,7 +91,8 @@ export function AuditLog() {
   useStore();
   const none = t('common.none');
   const rows: AuditRow[] = directory.audit.map((e) => {
-    const name = e.actor.name || none;
+    // A person by name; with no name, by identifier, never by a role.
+    const name = e.actor.name || e.actor.id || none;
     return {
       id: e.id,
       e,
@@ -77,6 +102,7 @@ export function AuditLog() {
       // The person whose rights applied, when they are not the actor's: none in this version.
       subject: none,
       event: e.kind,
+      category: auditCategory(e),
       object: e.what,
     };
   });
@@ -89,7 +115,9 @@ export function AuditLog() {
         rows={rows}
         rowKey={(r) => r.id}
         searchKeys={['actor', 'event', 'object']}
-        filterKey="event"
+        filterKey="category"
+        filterOrder={AUDIT_CATEGORIES}
+        filterLabel={(c) => t(CATEGORY_LABEL[c as AuditCategory])}
         pageSize={50}
         placeholder={t('governance.audit.search')}
         toolbar={(matching) => (

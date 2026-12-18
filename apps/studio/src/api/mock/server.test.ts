@@ -1,5 +1,5 @@
 import { createEventBus, type Envelope } from '../events';
-import type { AuditEntry, DecisionResult, ImportResult, Page, Proposal, Scene, TeachResult } from '../types';
+import type { AuditEntry, DecisionResult, ImportResult, Me, Page, Proposal, Scene, TeachResult } from '../types';
 import { createMockServer } from './server';
 
 const body = <T>(res: { status: number; body: unknown }, status = 200): T => {
@@ -250,5 +250,19 @@ describe('mock API: import refusals mirror the API', () => {
       ['report.docx', enc('Every plant runs production lines.')],
     ] as const)
       expect((await server.importDocument(upload(name, bytes))).status).toBe(415);
+  });
+});
+
+describe('mock API: the person signed in', () => {
+  it('GET /me names a person with an email and a neutral organization, and the audit log names that person, never a role', () => {
+    const server = createMockServer(createEventBus());
+    const me = body<Me>(server.handle('GET', '/me'));
+    expect(me.user.name).toMatch(/^\p{Lu}\p{L}+ \p{Lu}\p{L}+$/u);
+    expect(me.user.email).toMatch(/^[a-z.]+@[a-z.-]+\.example$/);
+    expect(me.organization.name).not.toBe('Organization');
+    expect(me.organization.name).not.toMatch(/Northwind|Contoso|Aurora|Acme/);
+    server.handle('PATCH', '/settings', { voice: false });
+    const audit = body<Page & { items: AuditEntry[] }>(server.handle('GET', '/audit'));
+    expect(audit.items[0].actor).toMatchObject({ kind: 'user', id: me.user.id, name: me.user.name });
   });
 });

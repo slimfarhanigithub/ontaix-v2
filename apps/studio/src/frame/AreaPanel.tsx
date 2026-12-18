@@ -1,9 +1,9 @@
 /**
  * The panel: the pages of the area, each a link, grouped under a heading where the area groups
  * them. It is folded and unfolded with its button, and the choice is kept for the person in this
- * browser. Below 900 px it is a menu opened from the page header instead (`SectionsMenu`).
+ * browser. Below 900 px it is a menu opened by the title of the page instead (`PageTitle`).
  */
-import { useState } from 'react';
+import { createContext, useContext, useEffect, useId, useState } from 'react';
 import { Link } from 'react-router';
 
 import { AREA_ROUTES, RAIL, type AreaId, type AreaRoute } from '../areas/routes';
@@ -84,17 +84,51 @@ export function AreaPanel({ area, path, folded, onFold }: { area: AreaId; path: 
   );
 }
 
-/** Below 900 px: the panel as a menu, opened by a button in the page header. */
-export function SectionsMenu({ area, path }: { area: AreaId; path: string }) {
+/** The area whose pages the title of the page opens below 900 px, and the page shown; null outside an area. */
+export const SectionsContext = createContext<{ area: AreaId; path: string } | null>(null);
+
+const NARROW = '(max-width: 899px)';
+
+/** True below 900 px, kept current as the window is resized. */
+function useNarrow(): boolean {
+  const query = () => (typeof matchMedia === 'function' ? matchMedia(NARROW) : null);
+  const [narrow, setNarrow] = useState(() => !!query()?.matches);
+  useEffect(() => {
+    const q = query();
+    if (!q) return;
+    const on = () => setNarrow(q.matches);
+    q.addEventListener('change', on);
+    return () => q.removeEventListener('change', on);
+  }, []);
+  return narrow;
+}
+
+/**
+ * The title of the page. Below 900 px, inside an area, the title is the button that opens the
+ * panel as a menu (`Sections`); elsewhere it is the plain title.
+ */
+export function PageTitle({ title }: { title: string }) {
+  const sections = useContext(SectionsContext);
+  const narrow = useNarrow();
   const [open, setOpen] = useState(false);
+  const hint = useId();
+  if (!sections || !narrow) return <h1>{title}</h1>;
   return (
     <div className="sections-menu">
-      <button className="btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <h1>
+        <button className="ph-title-menu" aria-haspopup="menu" aria-expanded={open} aria-describedby={hint} onClick={() => setOpen(!open)}>
+          <span>{title}</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <path d="m3 4.5 3 3 3-3" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </h1>
+      <span id={hint} hidden>
         {t('shell.panel.open')}
-      </button>
+      </span>
       {open ? (
         <div className="sections-list" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
-          <Entries area={area} path={path} onPick={() => setOpen(false)} />
+          <Entries area={sections.area} path={sections.path} onPick={() => setOpen(false)} />
         </div>
       ) : null}
     </div>

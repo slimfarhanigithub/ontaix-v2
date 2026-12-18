@@ -372,6 +372,10 @@ describe('Empty model', () => {
     const relations = store.s.links.filter((l) => l.kind !== 'bind' && !l.dying).length;
     act(() => button.click());
     const block = page.container.querySelector('[data-testid="empty-model"]') as HTMLElement;
+    // The field Ontology comes first; the reset empties every ontology, so it names them all.
+    const field = block.firstElementChild as HTMLElement;
+    expect(field.querySelector('dt')?.textContent).toBe('Ontology');
+    expect(field.querySelector('dd')?.textContent).toBe(store.s.companies.map((c) => c.name).join(', '));
     expect(block.textContent).toContain(`3 concepts and ${relations} relationship${relations === 1 ? '' : 's'} leave the model, and 1 open proposal is rejected.`);
     expect(dialog.container.querySelector('.dlg')).toBeNull();
     act(() => (block.querySelector('[data-act="proposeEmptyModel"]') as HTMLButtonElement).click());

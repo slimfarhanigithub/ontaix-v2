@@ -134,7 +134,7 @@ function CommandDialog({ close }: { close: () => void }) {
             aria-activedescendant={flat.length ? optionId(current) : undefined}
             aria-autocomplete="list"
             data-testid="command-input"
-            placeholder={t('command.placeholder')}
+            placeholder={t('command.placeholderPages')}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);

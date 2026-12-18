@@ -17,7 +17,8 @@ header.frame-header{ position:static; pointer-events:auto; flex:none; height:48p
 .rail-item{ position:relative; width:64px; height:52px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:var(--radius-lg); color:var(--text-2); text-decoration:none; font-size:11px; line-height:13px; text-align:center; }
 .rail-item:hover{ background:var(--hover); color:var(--text); }
 .rail-item[aria-current='page']{ background:var(--chip); color:var(--text); }
-.rail-item[aria-current='page']::before{ content:''; position:absolute; left:0; top:10px; bottom:10px; width:3px; border-radius:2px; background:var(--accent); }
+/* The bar sits on the rail's own left edge, outside the tile, so a label as wide as the tile stays clear. */
+.rail-item[aria-current='page']::before{ content:''; position:absolute; left:-6px; top:10px; bottom:10px; width:3px; border-radius:2px; background:var(--accent); }
 
 .area-panel{ flex:none; width:216px; box-sizing:border-box; display:flex; flex-direction:column; background:var(--surface-2); border-right:1px solid var(--border); padding:12px 8px 8px; }
 .panel-title{ font-size:11px; color:var(--text-3); padding:0 8px 8px; }
@@ -31,7 +32,6 @@ header.frame-header{ position:static; pointer-events:auto; flex:none; height:48p
 .fold-btn:hover{ background:var(--hover); color:var(--text); }
 .area-panel > .fold-btn{ align-self:flex-end; }
 .panel-folded{ flex:none; width:24px; display:flex; align-items:flex-end; padding-bottom:8px; border-right:1px solid var(--border); background:var(--surface-2); }
-.sections-bar{ display:none; }
 
 .inspector{ flex:none; position:relative; box-sizing:border-box; background:var(--surface); border-left:1px solid var(--border); display:flex; flex-direction:column; }
 .inspector > .fold-btn{ position:absolute; top:8px; left:8px; }
@@ -53,8 +53,11 @@ header.frame-header{ position:static; pointer-events:auto; flex:none; height:48p
   .rail-item{ height:52px; }
   .rail-item[aria-current='page']::before{ left:10px; right:10px; top:auto; bottom:0; width:auto; height:3px; }
   .area-panel, .panel-folded{ display:none; }
-  .sections-bar{ display:block; position:relative; padding:8px 16px 0; }
-  .sections-list{ position:absolute; z-index:4; top:44px; left:16px; min-width:216px; padding:4px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-pop); }
+  .sections-menu{ position:relative; min-width:0; }
+  .ph-title-menu{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; max-width:100%; }
+  .ph-title-menu span{ overflow:hidden; text-overflow:ellipsis; }
+  .ph-title-menu:focus-visible{ outline:2.5px solid var(--link); outline-offset:2px; border-radius:var(--radius-md); }
+  .sections-list{ position:absolute; z-index:4; top:32px; left:0; min-width:216px; padding:4px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-pop); }
   .inspector{ position:fixed; inset:0; width:auto !important; min-width:0; z-index:6; }
 }
 
@@ -156,6 +159,9 @@ kbd, .search-key{ font-family:var(--font-mono); font-size:11px; color:var(--text
 .lst-tools .btn:disabled, .in-place .btn:disabled{ opacity:.5; cursor:default; }
 .in-place{ display:flex; flex-direction:column; gap:10px; padding:12px 14px; margin-bottom:12px; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); font-size:13px; color:var(--text); }
 .in-place p{ margin:0; }
+.in-place-field{ display:flex; flex-direction:column; gap:2px; margin:0; }
+.in-place-field dt{ font-size:12px; color:var(--text-3); }
+.in-place-field dd{ margin:0; font-size:14px; color:var(--text); }
 .in-place-actions{ display:flex; gap:8px; }
 .ph-value{ font-size:13px; color:var(--text-2); font-variant-numeric:tabular-nums; }
 .figures{ margin:0 0 20px; max-width:720px; }

@@ -104,6 +104,11 @@ export function Entities() {
     <>
       {emptying ? (
         <div className="in-place" data-testid="empty-model">
+          {/* The reset empties every ontology of the organization, so the field names them all. */}
+          <dl className="in-place-field">
+            <dt>{t('catalog.property.ontology')}</dt>
+            <dd>{st.s.companies.map((c) => c.name).join(', ')}</dd>
+          </dl>
           <p>
             {t('catalog.concepts.emptyModelCounts', {
               concepts: rows.length,
@@ -206,21 +211,17 @@ export function Relationships() {
   const st = useStore();
   const rows: RelationRow[] = st.s.links
     .filter((l) => l.kind !== 'bind' && !l.dying)
-    .map((l, i) => {
-      const ad = l.a.domain,
-        bd = l.b.domain;
-      const none = t('common.none');
-      return {
-        id: i,
-        l,
-        name: `${l.a.label} ${l.label} ${l.b.label}`,
-        from: l.a.label,
-        relationship: l.label,
-        to: l.b.label,
-        domain: ad === bd ? (ad ? ad.name : none) : `${ad ? ad.name : none} → ${bd ? bd.name : none}`,
-        status: statusOf(l.pending),
-      };
-    });
+    .map((l, i) => ({
+      id: i,
+      l,
+      name: `${l.a.label} ${l.label} ${l.b.label}`,
+      from: l.a.label,
+      relationship: l.label,
+      to: l.b.label,
+      // A relationship is proposed in the domain product of its From concept.
+      domain: l.a.domain ? l.a.domain.name : t('common.none'),
+      status: statusOf(l.pending),
+    }));
   const columns: Column[] = [
     { label: t('catalog.column.from'), key: 'from' },
     { label: t('catalog.column.relationship'), key: 'relationship' },

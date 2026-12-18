@@ -20,7 +20,7 @@ import { Toasts } from '../shell/Toasts';
 import { store } from '../store/store';
 import { FrameError, NoAccess, NoArea, NotFound } from './AccessPages';
 import { AccountMenu } from './AccountMenu';
-import { AreaPanel, initiallyFolded, keepFolded, SectionsMenu } from './AreaPanel';
+import { AreaPanel, initiallyFolded, keepFolded, SectionsContext } from './AreaPanel';
 import { CommandMenu, commandMenu } from './CommandMenu';
 import { InspectorHost } from './Inspector';
 import { rememberPage } from './lastPage';
@@ -105,12 +105,7 @@ export function Frame() {
         ) : null}
         <InspectorHost>
           <main className="work" data-testid="shell-main" id="main" tabIndex={-1}>
-            {panelArea ? (
-              <div className="sections-bar">
-                <SectionsMenu area={panelArea} path={pathname} />
-              </div>
-            ) : null}
-            {content}
+            <SectionsContext.Provider value={panelArea ? { area: panelArea, path: pathname } : null}>{content}</SectionsContext.Provider>
           </main>
         </InspectorHost>
       </div>
