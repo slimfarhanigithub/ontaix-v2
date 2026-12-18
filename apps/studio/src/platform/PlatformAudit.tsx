@@ -1,8 +1,9 @@
 /**
- * The platform audit log of the operator's portal, newest first: Date, Person, Event and
- * Organization, with Export CSV of the rows the list holds. An event shows the name of its action
- * code from the message catalogue, never the code the API stores. The page shows the newest
- * entries the API hands back in one page.
+ * The platform audit log of the operator's portal, newest first: Date, Person, Event,
+ * Organization, Account and Detail, with Export CSV of the rows the list holds. An event shows the
+ * name of its action code from the message catalogue, never the code the API stores; Person and
+ * Account read the names the API resolves, never an email; Detail reads the entry's structured
+ * detail as text. The page shows the newest entries the API hands back in one page.
  */
 import { useEffect, useState } from 'react';
 
@@ -12,6 +13,7 @@ import { List, type Column } from '../admin/List';
 import { api } from '../api/client';
 import type { PlatformAuditAction, PlatformAuditEntry } from '../api/types';
 import { formatDateTime, t, useT, type MessageKey } from '../i18n/i18n';
+import { accountText, personText, platformDetailText } from './platformAuditText';
 
 interface AuditRow extends Record<string, unknown> {
   id: number;
@@ -20,14 +22,18 @@ interface AuditRow extends Record<string, unknown> {
   person: string;
   event: string;
   organization: string;
+  account: string;
+  detail: string;
 }
 
 /** The columns in their order: header key and row field. */
-const COLUMNS: [MessageKey, 'date' | 'person' | 'event' | 'organization'][] = [
+const COLUMNS: [MessageKey, 'date' | 'person' | 'event' | 'organization' | 'account' | 'detail'][] = [
   ['governance.audit.date', 'date'],
   ['operator.audit.person', 'person'],
   ['governance.audit.event', 'event'],
   ['operator.column.organization', 'organization'],
+  ['operator.audit.account', 'account'],
+  ['operator.audit.detail', 'detail'],
 ];
 
 /** The catalogue key of each action code the contract allows; the compiler fails on a missing one. */
@@ -71,9 +77,11 @@ export function auditRow(e: PlatformAuditEntry): AuditRow {
     id: e.id,
     at: e.at,
     date: formatDateTime(e.at),
-    person: e.actor?.email || '—',
+    person: personText(e),
     event: eventText(e.action),
     organization: e.organization?.name || '—',
+    account: accountText(e),
+    detail: platformDetailText(e.detail),
   };
 }
 
@@ -114,7 +122,7 @@ export function PlatformAudit() {
             columns={columns}
             rows={rows}
             rowKey={(r) => r.id}
-            searchKeys={['person', 'event', 'organization']}
+            searchKeys={['person', 'event', 'organization', 'account', 'detail']}
             pageSize={40}
             toolbar={(matching) => (
               <button className="btn" data-act="exportCsv" onClick={() => downloadCsv('platform-audit-log.csv', platformAuditCsv(matching))}>
@@ -127,6 +135,9 @@ export function PlatformAudit() {
                 <td>{r.person}</td>
                 <td>{r.event}</td>
                 <td>{r.organization}</td>
+                <td>{r.account}</td>
+                {/* The detail, a support session's reason included, is a text node: never HTML or Markdown. */}
+                <td className="wrap">{r.detail}</td>
               </>
             )}
           />

@@ -8,8 +8,9 @@
 import { useEffect, useState } from 'react';
 
 import { api } from '../../api/client';
-import type { Actor, AuditEntry, CostSummary, LlmPurpose } from '../../api/types';
+import type { Actor, AuditEntry, CostSummary, LlmPurpose, SettingChangedDetail } from '../../api/types';
 import { formatAmount, formatDateTime, formatNumber, formatPeriod, t, type MessageKey } from '../../i18n/i18n';
+import { platformDetailText } from '../../platform/platformAuditText';
 import { useStore } from '../../shell/dom';
 import { Page } from '../../ui/Page';
 import type { PageState } from '../../ui/PageState';
@@ -54,15 +55,66 @@ const ACCESS_KINDS = new Set(['auth', 'platform', 'groups', 'password_reset']);
 const ACCESS_PREFIXES = ['account_', 'membership_', 'super_admin_', 'support_session_', 'organization_'];
 const SETTINGS_KINDS = new Set(['setting', 'appearance', 'organization_renamed', 'organization_company_mode']);
 
-/** The text the API writes for a switch that changed: `<settingKey> enabled` or `<settingKey> disabled`. */
-const SWITCH_CHANGE = /^([a-z][A-Za-z]*) (enabled|disabled)$/;
+/**
+ * The name of every setting an Administrator can change, by its key in `Settings`: those the
+ * settings pages show, and those that no page shows any more, so that their entries stay readable.
+ */
+const SETTING_LABEL: Record<string, MessageKey> = {
+  ...SETTING_NAME,
+  everyoneTeaches: 'governance.audit.setting.everyoneTeaches',
+  autoAttrs: 'governance.audit.setting.autoAttrs',
+  multiCompany: 'governance.audit.setting.multiCompany',
+  crossCompany: 'governance.audit.setting.crossCompany',
+  companyCreation: 'governance.audit.setting.companyCreation',
+  coverageDefault: 'governance.audit.setting.coverageDefault',
+  legend: 'governance.audit.setting.legend',
+  refresh: 'governance.audit.setting.refresh',
+  agentAccess: 'governance.audit.setting.agentAccess',
+  costCap: 'governance.audit.setting.costCap',
+  llmMonthlyTokenCap: 'governance.audit.setting.llmMonthlyTokenCap',
+  ocrMonthlyPageCap: 'governance.audit.setting.ocrMonthlyPageCap',
+  egressAllowlist: 'governance.audit.setting.egressAllowlist',
+};
 
-/** The Object of a setting change: the setting's name and its new value in words; the API's text when it names a setting no page shows. */
-function settingObject(what: string): string {
-  const m = SWITCH_CHANGE.exec(what);
-  const name = m ? SETTING_NAME[m[1]] : undefined;
-  if (!m || !name) return what;
-  return t('governance.audit.object.setting', { setting: t(name), value: t(m[2] === 'enabled' ? 'common.enabled' : 'common.disabled') });
+/** Each refresh interval of `RefreshInterval` in words. */
+const REFRESH_TEXT: Record<string, () => string> = {
+  '5 min': () => t('governance.audit.value.minutes', { n: 5 }),
+  '15 min': () => t('governance.audit.value.minutes', { n: 15 }),
+  '1 h': () => t('governance.audit.value.hours', { n: 1 }),
+  daily: () => t('governance.audit.value.daily'),
+};
+
+/**
+ * The Object of a setting change, `{setting}: {value}`, read from the entry's detail: a switch
+ * Enabled or Disabled, a refresh interval in words, a cap as a number (Disabled at 0), a list as
+ * the count of its hosts. A dash for a setting or a value the catalogue does not name.
+ */
+export function settingChangeText(detail: SettingChangedDetail): string {
+  const name = Object.hasOwn(SETTING_LABEL, detail.key) ? SETTING_LABEL[detail.key] : undefined;
+  const value = settingValueText(detail.value);
+  if (!name || value === null) return t('common.none');
+  return t('governance.audit.object.setting', { setting: t(name), value });
+}
+
+function settingValueText(value: SettingChangedDetail['value']): string | null {
+  if (typeof value === 'boolean') return t(value ? 'common.enabled' : 'common.disabled');
+  if (typeof value === 'number') return value === 0 ? t('common.disabled') : formatNumber(value);
+  if (typeof value === 'string') return Object.hasOwn(REFRESH_TEXT, value) ? REFRESH_TEXT[value]() : null;
+  if (value && typeof value.entries === 'number') return t('governance.audit.value.hosts', { count: value.entries });
+  return null;
+}
+
+/**
+ * The Object of an entry: a setting change from its detail, an entry mirrored from the platform
+ * log with the Detail text of the platform audit log, any other entry with the API's text. A
+ * setting entry without a detail reads a dash, never its text.
+ */
+function objectText(e: AuditEntry): string {
+  const detail = e.detail;
+  if (detail?.kind === 'setting_changed') return settingChangeText(detail);
+  if (e.kind === 'setting') return t('common.none');
+  if (detail) return platformDetailText(detail);
+  return e.what;
 }
 
 /** The category of an entry: a decision on a proposal is an approval; sign-in, accounts and memberships are access; a setting change is a setting. */
@@ -117,7 +169,7 @@ export function AuditLog() {
       subject: none,
       event: setting ? t('governance.audit.event.settingChanged') : e.kind,
       category: auditCategory(e),
-      object: setting ? settingObject(e.what) : e.what,
+      object: objectText(e),
     };
   });
   const columns: Column[] = AUDIT_COLUMNS.map(([label, key]) => ({ label: t(label), key: key === 'date' ? 'at' : key }));
