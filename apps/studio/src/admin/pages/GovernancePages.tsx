@@ -15,6 +15,7 @@ import { Page } from '../../ui/Page';
 import type { PageState } from '../../ui/PageState';
 import { StatusBadge } from '../../ui/StatusBadge';
 import { directory, failed } from '../adminData';
+import { csvText, downloadCsv } from '../csv';
 import { List, type Column } from '../List';
 import { SETTING_NAME } from './PortalPages';
 
@@ -80,23 +81,12 @@ const AUDIT_COLUMNS: [MessageKey, 'date' | 'actor' | 'subject' | 'event' | 'obje
   ['governance.audit.object', 'object'],
 ];
 
-/** One CSV field: quoted when it holds a comma, a quote or a line break. */
-const csvField = (v: string): string => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-
 /** The rows as CSV, with the headers of the columns. */
 export function auditCsv(rows: AuditRow[]): string {
-  const lines = [AUDIT_COLUMNS.map(([k]) => csvField(t(k))).join(',')];
-  for (const r of rows) lines.push(AUDIT_COLUMNS.map(([, key]) => csvField(String(r[key]))).join(','));
-  return lines.join('\r\n') + '\r\n';
-}
-
-function download(name: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
+  return csvText(
+    AUDIT_COLUMNS.map(([k]) => t(k)),
+    rows.map((r) => AUDIT_COLUMNS.map(([, key]) => String(r[key]))),
+  );
 }
 
 export function AuditLog() {
@@ -134,7 +124,7 @@ export function AuditLog() {
         pageSize={50}
         placeholder={t('governance.audit.search')}
         toolbar={(matching) => (
-          <button className="btn" data-act="exportCsv" onClick={() => download('audit-log.csv', auditCsv(matching))}>
+          <button className="btn" data-act="exportCsv" onClick={() => downloadCsv('audit-log.csv', auditCsv(matching))}>
             {t('common.table.export')}
           </button>
         )}
