@@ -109,6 +109,9 @@ def run(out: Path, source: str, force: bool, seed: int) -> None:
     _ensure_meta()
     reader_password = env("REFDATA_READER_PASSWORD")
     digest = manifest["data_sha256"]
+    # The truth file is kept before any source carries the marker of its data, so a marker always
+    # has its truth file.
+    _store_truth(digest, (out / "truth.json").read_text("utf-8"))
     loaders = {"erp": _load_erp, "fin": _load_fin, "wms": _load_wms, "tpch": _load_tpch}
     for name, loader in loaders.items():
         if source not in ("all", name):
@@ -141,6 +144,17 @@ def _set_reader_password(source: str, password: str) -> None:
         con.close()
 
 
+def _store_truth(digest: str, truth: str) -> None:
+    meta = pg("refdata_meta")
+    meta.run(
+        """INSERT INTO truth_file (data_sha256, truth) VALUES (:d, :t)
+                ON CONFLICT (data_sha256) DO UPDATE SET truth = EXCLUDED.truth, stored_at = now()""",
+        d=digest,
+        t=truth,
+    )
+    meta.close()
+
+
 def _ensure_meta() -> None:
     con = pg()
     if not con.run("SELECT 1 FROM pg_database WHERE datname = 'refdata_meta'"):
@@ -149,6 +163,8 @@ def _ensure_meta() -> None:
     meta = pg("refdata_meta")
     meta.run("""CREATE TABLE IF NOT EXISTS load_info (source TEXT PRIMARY KEY, seed BIGINT NOT NULL,
                 data_sha256 TEXT NOT NULL, loaded_at TIMESTAMPTZ NOT NULL DEFAULT now())""")
+    meta.run("""CREATE TABLE IF NOT EXISTS truth_file (data_sha256 TEXT PRIMARY KEY, truth TEXT NOT NULL,
+                stored_at TIMESTAMPTZ NOT NULL DEFAULT now())""")
     meta.run("REVOKE ALL ON DATABASE refdata_meta FROM PUBLIC")
     meta.close()
 
