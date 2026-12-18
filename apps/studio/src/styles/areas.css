@@ -169,5 +169,6 @@ kbd, .search-key{ font-family:var(--font-mono); font-size:11px; color:var(--text
 .figures dt{ color:var(--text-2); } .figures dd{ margin:0; color:var(--text); font-variant-numeric:tabular-nums; }
 .section-title{ margin:0 0 8px; font-size:14px; font-weight:600; color:var(--text); }
 .tbl td.mono{ font-family:var(--font-mono); font-size:12px; white-space:nowrap; }
+.tbl th.num{ text-align:right; }
 .event{ display:inline-flex; align-items:center; gap:8px; }
 .lst-wrap .tbl td.act-free{ width:32px; }

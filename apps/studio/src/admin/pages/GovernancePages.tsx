@@ -16,6 +16,7 @@ import type { PageState } from '../../ui/PageState';
 import { StatusBadge } from '../../ui/StatusBadge';
 import { directory, failed } from '../adminData';
 import { List, type Column } from '../List';
+import { SETTING_NAME } from './PortalPages';
 
 /** The name of each purpose. */
 export const PURPOSE_LABEL: Record<LlmPurpose, MessageKey> = {
@@ -51,6 +52,17 @@ const CATEGORY_LABEL: Record<AuditCategory, MessageKey> = {
 const ACCESS_KINDS = new Set(['auth', 'platform', 'groups', 'password_reset']);
 const ACCESS_PREFIXES = ['account_', 'membership_', 'super_admin_', 'support_session_', 'organization_'];
 const SETTINGS_KINDS = new Set(['setting', 'appearance', 'organization_renamed', 'organization_company_mode']);
+
+/** The text the API writes for a switch that changed: `<settingKey> enabled` or `<settingKey> disabled`. */
+const SWITCH_CHANGE = /^([a-z][A-Za-z]*) (enabled|disabled)$/;
+
+/** The Object of a setting change: the setting's name and its new value in words; the API's text when it names a setting no page shows. */
+function settingObject(what: string): string {
+  const m = SWITCH_CHANGE.exec(what);
+  const name = m ? SETTING_NAME[m[1]] : undefined;
+  if (!m || !name) return what;
+  return t('governance.audit.object.setting', { setting: t(name), value: t(m[2] === 'enabled' ? 'common.enabled' : 'common.disabled') });
+}
 
 /** The category of an entry: a decision on a proposal is an approval; sign-in, accounts and memberships are access; a setting change is a setting. */
 export function auditCategory(e: AuditEntry): AuditCategory {
@@ -93,17 +105,18 @@ export function AuditLog() {
   const rows: AuditRow[] = directory.audit.map((e) => {
     // A person by name; with no name, by identifier, never by a role.
     const name = e.actor.name || e.actor.id || none;
+    const setting = e.kind === 'setting';
     return {
       id: e.id,
       e,
       at: e.at,
       date: formatDateTime(e.at),
-      actor: e.actor.platformAccountId ? t('governance.audit.superAdmin', { actor: name }) : name,
+      actor: e.actor.platformAccountId ? t('governance.audit.actorSupport', { actor: name }) : name,
       // The person whose rights applied, when they are not the actor's: none in this version.
       subject: none,
-      event: e.kind,
+      event: setting ? t('governance.audit.event.settingChanged') : e.kind,
       category: auditCategory(e),
-      object: e.what,
+      object: setting ? settingObject(e.what) : e.what,
     };
   });
   const columns: Column[] = AUDIT_COLUMNS.map(([label, key]) => ({ label: t(label), key: key === 'date' ? 'at' : key }));
@@ -131,9 +144,14 @@ export function AuditLog() {
             <td>{r.actor}</td>
             <td>{r.subject}</td>
             <td>
-              <span className="event">
-                {r.event} <StatusBadge status={r.e.ok ? 'approved' : 'rejected'} />
-              </span>
+              {/* Only a decision on a proposal was approved or rejected; other entries state what happened. */}
+              {r.e.proposalId ? (
+                <span className="event">
+                  {r.event} <StatusBadge status={r.e.ok ? 'approved' : 'rejected'} />
+                </span>
+              ) : (
+                r.event
+              )}
             </td>
             <td className="wrap">{r.object}</td>
           </>

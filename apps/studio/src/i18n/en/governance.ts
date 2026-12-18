@@ -16,7 +16,9 @@ export const governance = {
   'governance.audit.category.access': 'Access',
   'governance.audit.category.settings': 'Settings',
   'governance.audit.category.other': 'Other',
-  'governance.audit.superAdmin': '{actor} · platform super admin',
+  'governance.audit.event.settingChanged': 'Setting changed',
+  'governance.audit.object.setting': '{setting}: {value}',
+  'governance.audit.actorSupport': '{actor} · support session',
   'governance.audit.empty.title': 'No entries',
-  'governance.audit.empty.sentence': 'Every approval, rejection and setting change is written here.',
+  'governance.audit.empty.sentence': 'Every proposal, approval, sign-in and setting change is written here.',
 };

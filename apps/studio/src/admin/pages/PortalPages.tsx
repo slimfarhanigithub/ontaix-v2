@@ -57,6 +57,9 @@ const FEATURES: SwitchSpec[] = [
 
 const APPROVALS: SwitchSpec[] = [['twoApprovers', 'admin.policy.fourEyes', 'admin.policy.fourEyesHelp']];
 
+/** The name of each setting these forms change, by its API key. */
+export const SETTING_NAME: Record<string, MessageKey> = Object.fromEntries([...FEATURES, ...APPROVALS].map(([key, label]) => [key, label]));
+
 export function OrganizationSettings() {
   const me = useMe();
   const { session } = useAuth();

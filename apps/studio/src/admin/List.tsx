@@ -92,7 +92,7 @@ export function List<R extends Row>({ columns, rows, rowKey, searchKeys, filterK
           <thead>
             <tr>
               {columns.map((c, i) => (
-                <th key={i} data-i={i} data-ox-new={c.ox ? '' : undefined} style={thStyle(c)} onClick={() => setQuery(toggleSort(query, c.key))}>
+                <th key={i} data-i={i} className={c.num ? 'num' : undefined} data-ox-new={c.ox ? '' : undefined} style={thStyle(c)} onClick={() => setQuery(toggleSort(query, c.key))}>
                   {c.label}
                 </th>
               ))}

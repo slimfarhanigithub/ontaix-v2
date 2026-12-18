@@ -4,9 +4,10 @@ import { MemoryRouter } from 'react-router';
 import { api } from '../api/client';
 import { ApiError, type CostSummary } from '../api/types';
 import { addCompany, addLink, addNode, domainOf } from '../canvas/state';
+import { t } from '../i18n/i18n';
 import { store } from '../store/store';
 import { directory } from './adminData';
-import { AuditLog, auditCsv, CostPage } from './pages/GovernancePages';
+import { AuditLog, auditCsv, auditState, CostPage } from './pages/GovernancePages';
 import { Companies, DomainProducts, Entities, Relationships } from './pages/ModelPages';
 import { OrganizationSettings, Overview, PolicySettings } from './pages/PortalPages';
 
@@ -170,6 +171,19 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(container.querySelector('tbody')?.textContent).not.toContain('→');
   });
 
+  it('Relationships name the chip of a relationship without a domain product, while its cell reads a dash', () => {
+    const { n, m, a } = hostileModel();
+    const o = addNode(store.s, { label: 'Note', sub: '', kind: 'concept', company: a, domain: null });
+    addLink(store.s, o, m, 'rel', 560, 'mentions');
+    const { container } = render(<Relationships />);
+    const chips = [...container.querySelectorAll('.filters button')].map((b) => b.textContent);
+    expect(chips).toContain('No domain product');
+    expect(chips).not.toContain('—');
+    expect(chips).toContain(n.domain?.name);
+    const row = [...container.querySelectorAll('tbody tr')].find((tr) => tr.textContent?.includes('mentions')) as HTMLElement;
+    expect(row.querySelectorAll('td')[3].textContent).toBe('—');
+  });
+
   // proves: US-001/C9
   it('Audit log lists Date, Actor, Subject, Event and Object, with full dates, chips by category, a search and a CSV export of what they keep', () => {
     hostileModel();
@@ -198,6 +212,23 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(auditCsv(rows)).toBe('Date,Actor,Subject,Event,Object\r\n"24 Nov 2026, 10:05",Ben Ode,—,setting,"Voice input, ""off"""\r\n');
   });
 
+  it('Audit log names a changed setting and its new value in words, and states the change with no approval badge', () => {
+    hostileModel();
+    directory.audit = [
+      { id: 3, at: '2026-11-25T15:24:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'setting', what: 'twoApprovers enabled', ok: true, origin: null, companyIds: [] },
+      { id: 2, at: '2026-11-25T15:20:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'setting', what: 'voice disabled', ok: true, origin: null, companyIds: [] },
+    ];
+    directory.auditTotal = 2;
+    const { container } = render(<AuditLog />);
+    const cells = [...container.querySelectorAll('tbody tr')].map((tr) => [...tr.querySelectorAll('td')].slice(3).map((td) => td.textContent));
+    expect(cells).toEqual([
+      ['Setting changed', 'Four-eyes approval: Enabled'],
+      ['Setting changed', 'Voice input: Disabled'],
+    ]);
+    expect(container.querySelector('tbody [role="status"]')).toBeNull();
+    expect(container.querySelector('tbody')?.textContent).not.toMatch(/twoApprovers|voice /);
+  });
+
   // proves: US-001/C9
   it('Cost shows the month\'s calls, tokens and text recognition pages against their caps, the estimate, the period and the purposes', async () => {
     hostileModel();
@@ -213,6 +244,8 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
       ['Estimated cost', '€1.87'],
     ]);
     expect([...container.querySelectorAll('.tbl thead th')].map((th) => th.textContent)).toEqual(['Purpose', 'Calls', 'Pages', 'Cost']);
+    // A header of numbers aligns right with them.
+    expect([...container.querySelectorAll('.tbl thead th')].map((th) => th.classList.contains('num'))).toEqual([false, true, true, true]);
     const rows = [...container.querySelectorAll('.tbl tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent));
     expect(rows).toEqual([
       ['Proposal bar', '121', '—', '€0.62'],
@@ -249,3 +282,16 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
 
 });
 
+
+describe('the audit log with no entry', () => {
+  it('reads No entries and what is written there, with no action', () => {
+    directory.audit = [];
+    directory.loaded = true;
+    const state = auditState();
+    expect(state.kind).toBe('empty');
+    if (state.kind !== 'empty') return;
+    expect(t(state.title.key)).toBe('No entries');
+    expect(state.sentence && t(state.sentence.key)).toBe('Every proposal, approval, sign-in and setting change is written here.');
+    expect(state.action).toBeUndefined();
+  });
+});

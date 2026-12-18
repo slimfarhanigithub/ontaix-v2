@@ -533,7 +533,7 @@ describe('entering an organization', () => {
     // The Actor column marks an entry written by a super admin acting inside the organization.
     const rows = Array.from(document.querySelectorAll('tbody tr')).map((row) => [row.children[1].textContent, row.children[4].textContent]);
     expect(rows).toEqual([
-      ['Admin · platform super admin', 'Approved Boiler'],
+      ['Admin · support session', 'Approved Boiler'],
       ['Ana', 'Approved Pump'],
     ]);
     directory.audit = [];

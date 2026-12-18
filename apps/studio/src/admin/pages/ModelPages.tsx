@@ -106,7 +106,7 @@ export function Entities() {
         <div className="in-place" data-testid="empty-model">
           {/* The reset empties every ontology of the organization, so the field names them all. */}
           <dl className="in-place-field">
-            <dt>{t('catalog.property.ontology')}</dt>
+            <dt>{t(st.s.companies.length === 1 ? 'catalog.concepts.emptyModelOntology' : 'catalog.concepts.emptyModelOntologies')}</dt>
             <dd>{st.s.companies.map((c) => c.name).join(', ')}</dd>
           </dl>
           <p>
@@ -240,6 +240,7 @@ export function Relationships() {
         rowKey={(r) => r.id}
         searchKeys={['from', 'relationship', 'to', 'domain']}
         filterKey="domain"
+        filterLabel={(v) => (v === t('common.none') ? t('catalog.domain.none') : v)}
         pageSize={50}
         placeholder={t('catalog.relationships.search')}
         renderRow={(r) => {

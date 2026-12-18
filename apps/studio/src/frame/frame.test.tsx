@@ -174,6 +174,8 @@ describe('the pages of the frame', () => {
   it('shows the error page when the person could not be read, and Try again reads it again', async () => {
     await openAt('/catalog/concepts', new Error('down'));
     expect(page().getAttribute('data-state')).toBe('error');
+    expect(screen.getByTestId('shell-header')).toBeInTheDocument();
+    expect(screen.queryAllByTestId(/^rail-item-/)).toHaveLength(0);
     vi.mocked(api.getMe).mockResolvedValue(person(ALL));
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await flush();
