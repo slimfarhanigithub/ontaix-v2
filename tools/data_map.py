@@ -2,7 +2,7 @@
 
 Run from anywhere: `python tools/data_map.py` writes `docs/security/data-map.md`;
 `python tools/data_map.py --check` writes nothing and fails (exit 1) when the committed map differs
-from what the schema gives.
+from what the schema and the hand-kept file give.
 
 The generator reads the baseline `contracts/schema.sql`, renames the tables the target renames,
 then applies `contracts/schema-target.sql` on top of it, so that the map describes the tables the
@@ -15,6 +15,11 @@ identifier of a person. Its classification is read from a schema comment that en
 on the column, or else on its table. A listed column without such a comment is "not classified",
 and an annotation that does not follow the form is shown as written: nothing is guessed.
 
+What is stored outside PostgreSQL (object store, secret store, logs, backups) is kept by hand in
+`docs/security/data-outside-the-database.toml`, one `[[store]]` table per store with the fields
+store, what, category, kept, reason and erasure, each a non-empty string; the generator renders it
+as the section Data Outside the Database and refuses an entry that misses a field or adds one.
+
 Standard library only; Python 3.12; Windows and Linux.
 """
 
@@ -23,6 +28,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import tomllib
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -30,7 +36,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = Path("contracts") / "schema.sql"
 TARGET = Path("contracts") / "schema-target.sql"
+OUTSIDE = Path("docs") / "security" / "data-outside-the-database.toml"
 OUTPUT = Path("docs") / "security" / "data-map.md"
+
+OUTSIDE_FIELDS = ("store", "what", "category", "kept", "reason", "erasure")
 
 # The target is written on top of the baseline with these tables renamed (its header says so).
 BASELINE_RENAMES = {"company": "ontology"}
@@ -104,6 +113,10 @@ class SchemaError(Exception):
     """The schema names a table or a column that does not exist where it is changed."""
 
 
+class OutsideError(Exception):
+    """An entry of the hand-kept file of data outside the database is not in its form."""
+
+
 @dataclass
 class Column:
     name: str
@@ -159,11 +172,60 @@ class Entry:
     annotation: str | None = None
 
 
+@dataclass(frozen=True)
+class OutsideStore:
+    """One store outside the database, as the hand-kept file describes it."""
+
+    store: str
+    what: str
+    category: str
+    kept: str
+    reason: str
+    erasure: str
+
+
 def read_contracts(root: Path = ROOT) -> Schema:
     """The schema the target reaches: the baseline, its renames, then the target on top."""
     baseline = (root / BASELINE).read_text(encoding="utf-8")
     target = (root / TARGET).read_text(encoding="utf-8")
     return parse_schema([baseline, target], renames=BASELINE_RENAMES)
+
+
+def read_outside(root: Path = ROOT) -> list[OutsideStore]:
+    """The stores of the hand-kept file, in the order it lists them."""
+    return parse_outside((root / OUTSIDE).read_text(encoding="utf-8"))
+
+
+def parse_outside(text: str) -> list[OutsideStore]:
+    """Every `[[store]]` table of the text; refuses an entry with a missing, extra or empty field."""
+    try:
+        document = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as error:
+        raise OutsideError(f"{OUTSIDE.as_posix()}: {error}") from None
+    extra_keys = set(document) - {"store"}
+    if extra_keys:
+        raise OutsideError(f"{OUTSIDE.as_posix()}: unknown keys {sorted(extra_keys)}")
+    raw = document.get("store")
+    if not isinstance(raw, list) or not raw:
+        raise OutsideError(f"{OUTSIDE.as_posix()}: no [[store]] entry")
+    stores: list[OutsideStore] = []
+    for number, entry in enumerate(raw, start=1):
+        where = f"{OUTSIDE.as_posix()}: store {number}"
+        if not isinstance(entry, dict):
+            raise OutsideError(f"{where}: not a [[store]] table")
+        missing = [name for name in OUTSIDE_FIELDS if name not in entry]
+        extra = sorted(set(entry) - set(OUTSIDE_FIELDS))
+        if missing or extra:
+            raise OutsideError(f"{where}: missing {missing}, unknown {extra}")
+        empty = [
+            name
+            for name in OUTSIDE_FIELDS
+            if not isinstance(entry[name], str) or not entry[name].strip()
+        ]
+        if empty:
+            raise OutsideError(f"{where}: empty or not text {empty}")
+        stores.append(OutsideStore(**{name: entry[name].strip() for name in OUTSIDE_FIELDS}))
+    return stores
 
 
 def parse_schema(texts: list[str], renames: dict[str, str]) -> Schema:
@@ -230,10 +292,10 @@ def parse_annotation(comment: str | None) -> Annotation | None:
 def generate(root: Path = ROOT) -> str:
     """The text of `docs/security/data-map.md`."""
     schema = read_contracts(root)
-    return render(schema, map_entries(schema))
+    return render(schema, map_entries(schema), read_outside(root))
 
 
-def render(schema: Schema, entries: list[Entry]) -> str:
+def render(schema: Schema, entries: list[Entry], outside: list[OutsideStore]) -> str:
     classified = [e for e in entries if e.status == STATUS_CLASSIFIED]
     unstructured = [e for e in entries if e.status == STATUS_UNSTRUCTURED]
     not_classified = [e for e in entries if e.status == STATUS_NOT_CLASSIFIED]
@@ -251,9 +313,10 @@ def render(schema: Schema, entries: list[Entry]) -> str:
         "What the control plane stores that is personal data or client content, where, for how "
         "long and why (NFR-PRV-03, ADR 0016, ADR 0028). This file is generated by "
         "`python tools/data_map.py` from `contracts/schema.sql` with "
-        "`contracts/schema-target.sql` applied on top of it, and `tools/tests/test_data_map.py` "
-        "fails when it differs from what the schema gives. Do not edit it: change the comments of "
-        "the schema and run the generator."
+        "`contracts/schema-target.sql` applied on top of it and from "
+        f"`{OUTSIDE.as_posix()}`, and `tools/tests/test_data_map.py` fails when it differs from "
+        "what they give. Do not edit it: change the comments of the schema or the hand-kept file "
+        "and run the generator."
     )
     add("")
     add("## Where the Data Lives")
@@ -262,9 +325,30 @@ def render(schema: Schema, entries: list[Entry]) -> str:
     add(
         "PostgreSQL, schema `ontaix`: the tables of the baseline and of the wave 1 target, with "
         f"the renames of the target applied ({renames}). Data kept outside this schema, in the "
-        "object store, the secret store, logs and backups, is not read by the generator and is "
-        "not in this map."
+        "object store, the secret store, logs, backups and the services Ontaix sends data to, is "
+        "listed under Data Outside the Database."
     )
+    add("")
+    add("## Data Outside the Database")
+    add("")
+    add(
+        f"Kept by hand by the security reviewer in `{OUTSIDE.as_posix()}`: one entry per store, "
+        "each fact with the file that sets it, TBD where no file of the repository sets it."
+    )
+    add("")
+    add("| Store | What | Category | Kept | Reason | Erasure |")
+    add("|---|---|---|---|---|---|")
+    for s in outside:
+        add(
+            _row(
+                _cell(s.store),
+                _cell(s.what),
+                _cell(s.category),
+                _cell(s.kept),
+                _cell(s.reason),
+                _cell(s.erasure),
+            )
+        )
     add("")
     add("## How a Column Is Classified")
     add("")
@@ -312,6 +396,7 @@ def render(schema: Schema, entries: list[Entry]) -> str:
     add(f"| Classified | {len(classified)} |")
     add(f"| Annotation not in the structured form | {len(unstructured)} |")
     add(f"| Not classified | {len(not_classified)} |")
+    add(f"| Stores outside the database | {len(outside)} |")
     add("")
     add("```mermaid")
     add("pie showData title Listed columns")
