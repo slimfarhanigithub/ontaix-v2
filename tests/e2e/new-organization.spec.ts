@@ -52,3 +52,20 @@ test('a new organization holds no ontology, no concept and no figure, and no dem
   expect(figures).toEqual(['0', '0', '0', '0']);
   expect(await showcaseModules(governor)).toEqual([]);
 });
+
+// proves: US-007, decision 95 (the operator's portal keeps its addresses; the Studio opens on its own)
+test('the operator enters an organization from the portal and reaches its Studio, never Not found', async ({ browser }) => {
+  const operator = await superAdminPage(browser);
+  const org = await createOrganization(browser, operator, ['administrator']);
+  await operator.reload();
+  const row = operator.locator('#lstOrganizations tbody tr', { hasText: org.name });
+  await row.getByRole('button', { name: 'Enter', exact: true }).click();
+  await operator.locator('.dlg .df').getByRole('button', { name: 'Enter', exact: true }).click();
+  await operator.waitForFunction(() => document.documentElement.dataset.ontaixReady === 'ready');
+  await expect(operator.locator('#platformAccess')).toContainText(`Acting in ${org.name} as platform operator`);
+  await expect(operator.getByTestId('shell-rail')).toBeVisible();
+  await expect(operator).not.toHaveURL(/\/operator\//);
+  const section = operator.locator('section[data-page]');
+  await expect(section).toBeVisible();
+  await expect(section).not.toHaveAttribute('data-page', 'C-04');
+});

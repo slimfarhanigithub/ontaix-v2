@@ -8,8 +8,9 @@
 import { useEffect, useState } from 'react';
 
 import { api } from '../../api/client';
-import type { Actor, AuditEntry, CostSummary, LlmPurpose, SettingChangedDetail } from '../../api/types';
+import type { Actor, AuditEntry, CostSummary, LlmPurpose, PlatformAuditAction, SettingChangedDetail } from '../../api/types';
 import { formatAmount, formatDateTime, formatNumber, formatPeriod, t, type MessageKey } from '../../i18n/i18n';
+import { eventText as platformEventText } from '../../platform/PlatformAudit';
 import { platformDetailText } from '../../platform/platformAuditText';
 import { useStore } from '../../shell/dom';
 import { Page } from '../../ui/Page';
@@ -104,6 +105,29 @@ function settingValueText(value: SettingChangedDetail['value']): string | null {
   return null;
 }
 
+/** The name of a decision's kind, which is the type of its proposal, in the words of the Changes card. */
+const DECISION_KIND: Record<string, MessageKey> = {
+  concept: 'model.proposal.type.concept',
+  spec: 'model.proposal.type.concept',
+  relation: 'model.proposal.type.relationship',
+  attr: 'model.proposal.type.property',
+  bind: 'model.proposal.type.binding',
+  source: 'model.proposal.type.binding',
+};
+
+/**
+ * The Event of an entry other than a setting change, always from the catalogue, never its stored
+ * kind: a decision by the type of its proposal (`Proposal` for a type the catalogue does not
+ * name), its approval or rejection shown by its badge; an entry mirrored from the platform log by
+ * the platform event its detail names. Any other entry reads a dash, as the entry names no event
+ * the catalogue knows.
+ */
+function eventText(e: AuditEntry): string {
+  if (e.proposalId) return Object.hasOwn(DECISION_KIND, e.kind) ? t(DECISION_KIND[e.kind]) : t('governance.audit.event.proposal');
+  if (e.detail && e.detail.kind !== 'setting_changed') return platformEventText(e.detail.kind as PlatformAuditAction);
+  return t('common.none');
+}
+
 /**
  * The Object of an entry: a setting change from its detail, an entry mirrored from the platform
  * log with the Detail text of the platform audit log, any other entry with the API's text. A
@@ -184,7 +208,7 @@ export function AuditLog() {
       actor: e.actor.platformAccountId ? t('governance.audit.actorSupport', { actor: name }) : name,
       // The person whose rights applied, when they are not the actor's: none in this version.
       subject: none,
-      event: setting ? t('governance.audit.event.settingChanged') : e.kind,
+      event: setting ? t('governance.audit.event.settingChanged') : eventText(e),
       category: auditCategory(e),
       object: objectText(e),
     };

@@ -5,7 +5,7 @@
  * Changes (the proposals waiting for a decision). Import in the header, the key I and a file
  * dropped on the canvas open the Import page. The bar proposes changes to the open ontology.
  */
-import { useEffect, type DragEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, type DragEvent } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { openExport } from '../admin/ExportDialog';
@@ -107,7 +107,9 @@ export function ModelPage() {
         ) : null}
         <div className="editor-picture" data-testid="editor-picture" onDragOver={(e) => e.preventDefault()} onDrop={drop}>
           <CanvasView />
-          {company && !hasConcepts(st.s.nodes, company) ? <EmptyModel onImport={() => void navigate(importPage)} /> : null}
+          {company && !hasConcepts(st.s.nodes, company) ? (
+            <EmptyModel docked={st.s.companies.filter((c) => c.root && !c.hidden).length > 1} onImport={() => void navigate(importPage)} />
+          ) : null}
           <TeachBar />
           <NewBox />
           <LinkBox />
@@ -166,10 +168,34 @@ function InspectorSkeleton() {
   );
 }
 
-/** No concepts yet: what to do, 96 px from the top of the canvas; the bar stays. */
-function EmptyModel({ onImport }: { onImport: () => void }) {
+/**
+ * No concepts yet: what to do, 96 px from the top of the canvas; the bar stays. With several
+ * ontologies shown it docks at the bottom centre of the canvas instead, 16 px above the proposal
+ * bar and as wide as it, so it covers none of the names over the ontologies.
+ */
+function EmptyModel({ docked, onImport }: { docked: boolean; onImport: () => void }) {
+  const own = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = own.current;
+    const picture = el?.parentElement;
+    const bar = picture?.querySelector<HTMLElement>('[data-testid="proposal-bar"]');
+    if (!el || !picture || !bar || !docked) {
+      el?.style.removeProperty('bottom');
+      return;
+    }
+    // The bar grows when its history opens: the block follows its top edge.
+    const place = () => {
+      el.style.bottom = `${picture.getBoundingClientRect().bottom - bar.getBoundingClientRect().top + DOCK_GAP}px`;
+    };
+    place();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(place);
+    watch.observe(bar);
+    watch.observe(picture);
+    return () => watch.disconnect();
+  }, [docked]);
   return (
-    <div className="ps-centre model-empty" data-testid="model-empty">
+    <div ref={own} className={docked ? 'ps-centre model-empty docked' : 'ps-centre model-empty'} data-testid="model-empty">
       <h2 className="ps-title">{t('model.empty.title')}</h2>
       <p className="ps-sentence">{t('model.empty.sentence')}</p>
       <button className="btn primary" onClick={onImport}>
@@ -178,6 +204,9 @@ function EmptyModel({ onImport }: { onImport: () => void }) {
     </div>
   );
 }
+
+/** The room between the docked No concepts and the proposal bar, in pixels. */
+const DOCK_GAP = 16;
 
 /**
  * The keys of the Model: A arranges, I opens Import, D the Domains menu, L the Legend, F the full

@@ -19,6 +19,7 @@ import { addExistingNote, addUserNote, emailTaken, removeText, resetNote, userSt
 import { formatDateTime } from '../i18n/i18n';
 import { auditRow, platformAuditCsv } from './PlatformAudit';
 import { platformDetailText } from './platformAuditText';
+import { Gate } from '../auth/Gate';
 import { PlatformPortal } from './PlatformPortal';
 
 // The portal renders lists and dialogs, which jsdom lays out slowly under a full run.
@@ -152,11 +153,26 @@ function routes(): FetchStub {
   return stubFetch({
     'GET /auth/session': json(200, platformSession()),
     'GET /admin/organizations': paged(ORGS),
+    'GET /admin/organizations/org-1': json(200, ORGS[0]),
     'GET /admin/organizations/org-1/users': paged(USERS),
     'GET /admin/organizations/org-1/groups': json(200, GROUPS),
     'GET /admin/audit': paged(AUDIT),
   });
 }
+
+/** The Add user button of the Add user page. */
+const addUserButton = () => within(document.querySelector('.form-actions') as HTMLElement).getByRole('button', { name: 'Add user' });
+/** The error shown beside a field of a form page. */
+const fieldError = (id: string) => document.getElementById(`${id}Error`)?.textContent;
+/** Fills the required fields of the Add user page. */
+const fill = (name: string, email: string, password: string) => {
+  fireEvent.change(input('auName'), { target: { value: name } });
+  fireEvent.change(input('auEmail'), { target: { value: email } });
+  fireEvent.change(input('auPassword'), { target: { value: password } });
+};
+
+/** A button of the page header. */
+const pageButton = (label: string) => within(screen.getByTestId('page-header')).getByRole('button', { name: label });
 
 async function openPortal(): Promise<FetchStub> {
   const stub = routes();
@@ -170,34 +186,104 @@ async function openUsers(): Promise<FetchStub> {
   const stub = await openPortal();
   fireEvent.click(rowAction('Acme', 'Users'));
   await flush();
-  expect(dialogTitle()).toBe('Users of Acme');
+  // The users of an organization are a page of the portal, never a dialog holding a table.
+  expect(location.pathname).toBe('/operator/organizations/org-1/users');
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Users of Acme');
+  expect(document.querySelector('.dlg')).toBeNull();
   return stub;
 }
 
 afterEach(() => {
   cleanup();
+  // The portal keeps its page in the address; each test opens it from the start.
+  history.replaceState(null, '', '/');
   vi.unstubAllGlobals();
   store.ui.dialogs = [];
   store.ui.toasts = [];
 });
 
 describe('the platform portal', () => {
-  it('is the reference admin window with the Platform nav, the account controls and no ×', async () => {
+  // proves: issue 244, ui-contract section 12.5
+  it('sits in the shell: the header with Operator\'s portal beside the product name, a rail of its own and the page header, no v1 window', async () => {
     await openPortal();
-    const win = document.querySelector('#platform.admin.on .win') as HTMLElement;
-    expect(win.querySelector('.head #platformTitle')?.textContent).toBe('Ontaix platform');
-    expect(win.querySelector('.head .x')).toBeNull();
-    expect(win.querySelector('nav .grp')?.textContent).toBe('Platform');
-    expect([...win.querySelectorAll('nav button')].map((b) => b.textContent)).toEqual(['Organizations', 'Audit log']);
-    const account = win.querySelector('.head #adminAccount') as HTMLElement;
-    expect(account.querySelector('span')?.textContent).toBe('admin@platform.example');
-    expect([...account.querySelectorAll('.btn')].map((b) => b.textContent)).toEqual(['Change password', 'Sign out']);
+    expect(document.querySelector('#platform, .admin, .win, nav .grp')).toBeNull();
+    const header = screen.getByTestId('shell-header');
+    expect(header.querySelector('.wordmark')?.textContent).toBe('Ontaix');
+    expect(header.querySelector('.frame-place')?.textContent).toBe('Operator\'s portal');
+    // The organization's areas and its command menu are not part of the operator's portal.
+    expect(header.querySelector('.search')).toBeNull();
+    const rail = screen.getByTestId('operator-rail');
+    expect(rail.classList.contains('rail')).toBe(true);
+    expect([...rail.querySelectorAll('a.rail-item')].map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')])).toEqual([
+      ['Organizations', '/operator/organizations', 'page'],
+      ['Audit log', '/operator/audit-log', null],
+    ]);
+    expect(location.pathname).toBe('/operator/organizations');
+    const page = document.querySelector('[data-page="O-01"]') as HTMLElement;
+    expect(page.getAttribute('data-state')).toBe('ready');
+    expect(within(page.querySelector('.page-header') as HTMLElement).getByRole('heading', { level: 1 }).textContent).toBe('Organizations');
+    const primary = page.querySelector('.ph-actions .btn.primary') as HTMLElement;
+    expect(primary.textContent).toBe('New organization');
+  });
+
+  it('opens the audit log from its rail item at its own address', async () => {
+    await openPortal();
+    fireEvent.click(screen.getByRole('link', { name: 'Audit log' }));
+    await flush();
+    expect(location.pathname).toBe('/operator/audit-log');
+    expect(screen.getByRole('link', { name: 'Audit log' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Platform audit log');
+  });
+
+  it('offers the operator Change password and Sign out from the person menu, with the operator\'s name', async () => {
+    await openPortal();
+    const person = screen.getByTestId('shell-person');
+    expect(person.textContent).toBe('A');
+    fireEvent.click(person);
+    expect(document.querySelector('.account-name')?.textContent).toBe('Admin');
+    expect([...document.querySelectorAll('.account-menu [role="menuitem"]')].map((b) => b.textContent)).toEqual(['Change password', 'Sign out']);
+  });
+
+  it('reads No organizations on a new deployment, with New organization', async () => {
+    const stub = routes();
+    stub.on('GET /admin/organizations', paged([]));
+    await auth.boot();
+    render(<PlatformPortal />);
+    await flush();
+    const page = document.querySelector('[data-page="O-01"]') as HTMLElement;
+    expect(page.getAttribute('data-state')).toBe('empty');
+    expect(page.querySelector('.ps-title')?.textContent).toBe('No organizations');
+    expect(page.querySelector('.ps-sentence')?.textContent).toBe('Create the first organization.');
+    // The v1 label is gone from the page header and the empty state alike (US-001/C12).
+    expect([...page.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['New organization']);
+    expect(document.body.textContent).not.toMatch(/Create an organization|\+ /);
+    fireEvent.click(within(page.querySelector('.ps-centre') as HTMLElement).getByRole('button', { name: 'New organization' }));
+    expect(dialogTitle()).toBe('New organization');
+  });
+
+  it('shows the error state when the organizations do not load, and reads them again on Try again', async () => {
+    const stub = routes();
+    stub.on('GET /admin/organizations', problem(503, 'unavailable', 'Unavailable'));
+    await auth.boot();
+    render(<PlatformPortal />);
+    await flush();
+    expect(document.querySelector('[data-page="O-01"]')?.getAttribute('data-state')).toBe('error');
+    stub.on('GET /admin/organizations', paged(ORGS));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await flush();
+    expect(document.querySelector('[data-page="O-01"]')?.getAttribute('data-state')).toBe('ready');
+  });
+
+  // proves: issue 244 (Enabled before Disabled)
+  it('orders the Access chips Enabled before Disabled', async () => {
+    await openPortal();
+    expect([...document.querySelectorAll('#lstOrganizations .filters button')].map((b) => b.textContent)).toEqual(['All', 'Enabled', 'Disabled']);
   });
 
   // proves: issue 231, ui-contract section 12.5
   it('lists the organizations with Organization, Access, Users and Created, with no lead sentence', async () => {
     await openPortal();
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Organizations');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Organizations');
     expect(document.querySelector('.lead')).toBeNull();
     // Workspaces is absent: `Organization` of the API names no workspace of the organization.
     expect([...document.querySelectorAll('.tbl th')].map((th) => th.textContent)).toEqual(['Organization', 'Access', 'Users', 'Created', '']);
@@ -274,9 +360,9 @@ describe('the platform portal', () => {
   // proves: decision 87
   it('shows the platform audit log with Date, Person, Event, Organization, Account and Detail, each person by name, never an email', async () => {
     await openPortal();
-    fireEvent.click(screen.getByRole('button', { name: 'Audit log' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Audit log' }));
     await flush();
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Platform audit log');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Platform audit log');
     expect(document.querySelector('.lead')).toBeNull();
     expect([...document.querySelectorAll('.tbl th')].map((th) => th.textContent)).toEqual(['Date', 'Person', 'Event', 'Organization', 'Account', 'Detail']);
     const created = [...rowOf('Organization created').querySelectorAll('td')].map((td) => td.textContent);
@@ -319,6 +405,8 @@ describe('the platform portal', () => {
     expect(detail({ kind: 'organization_renamed', before: 'Acme', after: 'Acme Group' })).toBe('Acme → Acme Group');
     expect(detail({ kind: 'organization_company_mode', companyMode: 'single' })).toBe('One ontology');
     expect(detail({ kind: 'support_session_started', reason: 'Ticket 12', minutes: 60 })).toBe('Reason: Ticket 12 · 60 min');
+    // proves: decision 93 (the reason is null once the operator who typed it was erased)
+    expect(detail({ kind: 'support_session_started', reason: null, minutes: 60 })).toBe('Reason erased · 60 min');
     expect(detail({ kind: 'support_session_ended', cause: 'entered_organization' })).toBe('Ended to enter the organization');
     expect(detail({ kind: 'organization_exited', cause: 'access_expired' })).toBe('Access time ended');
     expect(platformDetailText(null)).toBe('—');
@@ -354,7 +442,7 @@ describe('the platform portal', () => {
     const reason = '<img src=x onerror=alert(1)> **bold** [link](http://x.example)';
     const stub = await openPortal();
     stub.on('GET /admin/audit', paged([{ ...AUDIT[0], action: 'support_session_started', detail: { kind: 'support_session_started', reason, minutes: 60 } }]));
-    fireEvent.click(screen.getByRole('button', { name: 'Audit log' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Audit log' }));
     await flush();
     const cell = rowOf('Support session started').querySelectorAll('td')[5];
     expect(cell.textContent).toBe(`Reason: ${reason} · 60 min`);
@@ -398,40 +486,182 @@ describe('the users of an organization', () => {
     expect(userStatusText(userStatus(user({ mustChangePassword: true })))).toBe('Must change password');
   });
 
-  it('lists them with groups and status and the row actions', async () => {
+  // proves: decision 95 (a dialog never holds a table)
+  it('lists them on a page with groups and status and the row actions, Add user and Add existing account in its header', async () => {
     await openUsers();
-    const dlg = topDialog();
-    expect(dlg.classList.contains('lg')).toBe(true);
-    expect([...dlg.querySelectorAll('.tbl th')].map((th) => th.textContent)).toEqual(['Name', 'Email', 'Groups', 'Status', '']);
+    const page = document.querySelector('[data-page="O-01"]') as HTMLElement;
+    expect(page.getAttribute('data-state')).toBe('ready');
+    expect([...page.querySelectorAll('.tbl th')].map((th) => th.textContent)).toEqual(['Name', 'Email', 'Groups', 'Status', '']);
     expect([...rowOf('Ana').querySelectorAll('td')].slice(0, 4).map((td) => td.textContent)).toEqual(['Ana', 'ana@acme.example', 'Administrators', 'Active']);
     expect([...rowOf('Bo').querySelectorAll('td')].slice(2, 4).map((td) => td.textContent)).toEqual(['—', 'Disabled']);
     expect([...rowOf('Cy').querySelectorAll('td')][3].textContent).toBe('Must change password');
     expect(rowActionLabels('Ana')).toEqual(['Edit', 'Reset password', 'Disable', 'Remove from organization']);
     expect(rowActionLabels('Bo')).toEqual(['Edit', 'Reset password', 'Enable', 'Remove from organization']);
-    expect([...(topDialog().querySelector('.df') as HTMLElement).querySelectorAll('.btn')].map((b) => b.textContent)).toEqual(['+ Add a user', 'Add existing account']);
-    expect(footerButton('+ Add a user').className).toContain('primary');
-    expect(footerButton('Add existing account').className).not.toContain('primary');
+    expect([...(page.querySelector('.ph-actions') as HTMLElement).querySelectorAll('.btn')].map((b) => b.textContent)).toEqual(['Add user', 'Add existing account']);
+    expect(pageButton('Add user').className).toContain('primary');
+    expect(pageButton('Add existing account').className).not.toContain('primary');
+    // No action of the portal carries a sign (decision 94).
+    expect(document.body.textContent).not.toMatch(/\+ /);
+    // While its users show, Organizations stays the current item of the rail.
+    expect(within(screen.getByTestId('operator-rail')).getByRole('link', { name: 'Organizations' }).getAttribute('aria-current')).toBe('page');
   });
 
-  it('points an email that already has an account to Add existing account', async () => {
+  // proves: decision 95
+  it('goes back to the organizations from the breadcrumb', async () => {
+    await openUsers();
+    const back = within(screen.getByTestId('page-header')).getByRole('link', { name: 'Organizations' });
+    expect(back.getAttribute('href')).toBe('/operator/organizations');
+    fireEvent.click(back);
+    await flush();
+    expect(location.pathname).toBe('/operator/organizations');
+    expect(rowOf('Acme')).not.toBeNull();
+  });
+
+  it('opens at its own address, naming the organization it reads', async () => {
+    history.replaceState(null, '', '/operator/organizations/org-1/users');
+    const stub = await openPortal();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Users of Acme');
+    expect(stub.to('GET /admin/organizations/org-1')).toHaveLength(1);
+    expect(rowOf('Ana')).not.toBeNull();
+  });
+
+  // proves: decision 95
+  it('reads No users for an organization without members, with Add user', async () => {
+    history.replaceState(null, '', '/operator/organizations/org-1/users');
+    const stub = routes();
+    stub.on('GET /admin/organizations/org-1/users', paged([]));
+    await auth.boot();
+    render(<PlatformPortal />);
+    await flush();
+    const page = document.querySelector('[data-page="O-01"]') as HTMLElement;
+    expect(page.getAttribute('data-state')).toBe('empty');
+    expect(page.querySelector('.ps-title')?.textContent).toBe('No users');
+    expect([...page.querySelectorAll('.ps-centre button')].map((b) => b.textContent)).toEqual(['Add user']);
+  });
+
+  it('shows Not found for an organization that does not exist, and the error state when the users do not load', async () => {
+    history.replaceState(null, '', '/operator/organizations/org-9/users');
+    const stub = routes();
+    stub.on('GET /admin/organizations/org-9', problem(404, 'not_found', 'No organization has this id'));
+    stub.on('GET /admin/organizations/org-9/users', problem(404, 'not_found', 'No organization has this id'));
+    await auth.boot();
+    render(<PlatformPortal />);
+    await flush();
+    expect(document.querySelector('[data-page="O-01"]')?.getAttribute('data-state')).toBe('not-found');
+    cleanup();
+
+    history.replaceState(null, '', '/operator/organizations/org-1/users');
+    stub.on('GET /admin/organizations/org-1/users', problem(503, 'unavailable', 'Unavailable'));
+    render(<PlatformPortal />);
+    await flush();
+    expect(document.querySelector('[data-page="O-01"]')?.getAttribute('data-state')).toBe('error');
+    stub.on('GET /admin/organizations/org-1/users', paged(USERS));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await flush();
+    expect(document.querySelector('[data-page="O-01"]')?.getAttribute('data-state')).toBe('ready');
+  });
+
+  // proves: decision 96 (a form of more than three fields is a page, never a dialog)
+  it('opens Add user as a page with the way back, its five fields, Cancel and Add user', async () => {
+    await openUsers();
+    fireEvent.click(pageButton('Add user'));
+    await flush();
+    expect(location.pathname).toBe('/operator/organizations/org-1/users/new');
+    expect(document.querySelector('.dlg')).toBeNull();
+    const page = document.querySelector('[data-page="O-01"]') as HTMLElement;
+    expect(page.querySelector('h1')?.textContent).toBe('Add user');
+    const crumbs = [...page.querySelectorAll('.ph-crumbs a')].map((a) => [a.textContent, a.getAttribute('href')]);
+    expect(crumbs).toEqual([
+      ['Organizations', '/operator/organizations'],
+      ['Users of Acme', '/operator/organizations/org-1/users'],
+    ]);
+    const labels = [...page.querySelectorAll('.field > label, .field > legend')].map((l) => l.textContent);
+    expect(labels).toEqual(['Name Required', 'Email Required', 'Department', 'Initial password Required', 'Groups']);
+    expect(input('auPassword').type).toBe('password');
+    expect(input('auPassword').autocomplete).toBe('new-password');
+    expect(document.getElementById('auPasswordHelp')?.textContent).toBe(addUserNote());
+    expect([...page.querySelectorAll('.chk b')].map((b) => b.textContent)).toEqual(['Administrators', 'Builders']);
+    // A group reads by its name only; its stored description carries v1's words (R4).
+    expect(page.querySelector('.chk small')).toBeNull();
+    expect(page.textContent).not.toMatch(/tenant/i);
+    expect([...page.querySelectorAll('.form-actions button')].map((b) => b.textContent)).toEqual(['Cancel', 'Add user']);
+    expect(document.body.textContent).not.toMatch(/\+ |Add a user/);
+    // Organizations stays the current item of the rail.
+    expect(within(screen.getByTestId('operator-rail')).getByRole('link', { name: 'Organizations' }).getAttribute('aria-current')).toBe('page');
+    fireEvent.click(within(page.querySelector('.form-actions') as HTMLElement).getByRole('button', { name: 'Cancel' }));
+    await flush();
+    expect(location.pathname).toBe('/operator/organizations/org-1/users');
+  });
+
+  // proves: decision 96
+  it('says beside each field what is missing, and sends nothing', async () => {
     const stub = await openUsers();
-    fireEvent.click(footerButton('+ Add a user'));
+    fireEvent.click(pageButton('Add user'));
     await flush();
-    fireEvent.change(input('auName'), { target: { value: 'Ana' } });
-    fireEvent.change(input('auEmail'), { target: { value: 'ana@beta.example' } });
-    fireEvent.change(input('auPassword'), { target: { value: fresh(7) } });
+    fireEvent.click(addUserButton());
+    await flush();
+    expect(fieldError('auName')).toBe('Enter a name.');
+    expect(fieldError('auEmail')).toBe('Enter an email.');
+    expect(fieldError('auPassword')).toBe('Enter an initial password.');
+    expect(input('auName').getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(input('auName'));
+    expect(stub.to('POST /admin/organizations/org-1/users')).toHaveLength(0);
+  });
+
+  // proves: decision 96
+  it('points an email that already has an account to Add existing account, beside the Email field', async () => {
+    const stub = await openUsers();
+    fireEvent.click(pageButton('Add user'));
+    await flush();
+    fill('Ana', 'ana@beta.example', fresh(7));
     stub.on('POST /admin/organizations/org-1/users', problem(409, 'email_taken', 'An account with this email exists'));
-    fireEvent.click(footerButton('Add user'));
+    fireEvent.click(addUserButton());
     await flush();
-    expect(dialogTitle()).toBe('Add a user');
-    expect(dialogMsg()?.textContent).toBe(emailTaken());
-    expect(dialogMsg()?.style.color).toBe('var(--conflict)');
+    expect(fieldError('auEmail')).toBe(emailTaken());
+    expect(document.activeElement).toBe(input('auEmail'));
     expect(input('auPassword').value).toBe('');
+    expect(location.pathname).toBe('/operator/organizations/org-1/users/new');
+  });
+
+  // proves: decision 96
+  it('adds a user with an initial password and the groups ticked; a refused password reads beside its field, another refusal at the top', async () => {
+    const stub = await openUsers();
+    fireEvent.click(pageButton('Add user'));
+    await flush();
+    fireEvent.click(document.querySelectorAll<HTMLInputElement>('.chk input[type=checkbox]')[1]);
+    fill('Dee', 'dee@acme.example', fresh(4));
+
+    stub.on('POST /admin/organizations/org-1/users', problem(422, 'password_rejected', 'This password is too common. Choose another.'));
+    fireEvent.click(addUserButton());
+    await flush();
+    expect(fieldError('auPassword')).toBe('This password is too common. Choose another.');
+    expect(input('auPassword').value).toBe('');
+    expect(input('auName').value).toBe('Dee');
+
+    fireEvent.change(input('auPassword'), { target: { value: fresh(8) } });
+    stub.on('POST /admin/organizations/org-1/users', problem(503, 'unavailable', 'The directory is unavailable'));
+    fireEvent.click(addUserButton());
+    await flush();
+    expect(document.querySelector('[data-page="O-01"] [role="alert"]')?.textContent).toBe('Refused The directory is unavailable');
+    expect(input('auPassword').value).toBe('');
+
+    fireEvent.change(input('auPassword'), { target: { value: fresh(5) } });
+    const dee = user({ id: 'u-4', name: 'Dee', email: 'dee@acme.example', groups: [{ id: 'g-2', name: 'Builders' }] });
+    stub.on('POST /admin/organizations/org-1/users', json(201, dee));
+    stub.on('GET /admin/organizations/org-1/users', paged([...USERS, dee]));
+    fireEvent.click(addUserButton());
+    await flush();
+    const calls = stub.to('POST /admin/organizations/org-1/users');
+    expect(calls[2].body).toEqual({ name: 'Dee', email: 'dee@acme.example', department: null, password: fresh(5), groupIds: ['g-2'] });
+    expect(calls[2].headers['x-csrf-token']).toBe(CSRF);
+    expect(location.pathname).toBe('/operator/organizations/org-1/users');
+    expect(rowOf('Dee')).not.toBeNull();
+    expect(store.ui.toasts.map((t) => t.text)).toContain('Dee');
   });
 
   it('adds an existing account by email with the groups ticked, showing a refusal in .msg', async () => {
     const stub = await openUsers();
-    fireEvent.click(footerButton('Add existing account'));
+    fireEvent.click(pageButton('Add existing account'));
     await flush();
     expect(dialogTitle()).toBe('Add an existing account');
     expect(topDialog().querySelector('.dh span')?.textContent).toBe('to Acme');
@@ -442,6 +672,10 @@ describe('the users of an organization', () => {
     expect(dlg.querySelector('input[type=password]')).toBeNull();
     expect(dialogMsg()?.textContent).toBe(addExistingNote());
     expect([...dlg.querySelectorAll('.chk b')].map((b) => b.textContent)).toEqual(['Administrators', 'Builders']);
+    expect(dlg.querySelector('.chk small')).toBeNull();
+    expect(dlg.textContent).not.toMatch(/tenant/i);
+    // A dialog closes by ×, Escape or Cancel (ui-contract section 2.7).
+    expect([...(dlg.querySelector('.df') as HTMLElement).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Cancel', 'Add account']);
     fireEvent.click(dlg.querySelectorAll<HTMLInputElement>('.chk input[type=checkbox]')[1]);
     fireEvent.change(input('aeEmail'), { target: { value: ' dee@beta.example ' } });
 
@@ -464,7 +698,7 @@ describe('the users of an organization', () => {
     expect(calls).toHaveLength(3);
     expect(calls[2].body).toEqual({ email: 'dee@beta.example', groupIds: ['g-2'] });
     expect(calls[2].headers['x-csrf-token']).toBe(CSRF);
-    expect(dialogTitle()).toBe('Users of Acme');
+    expect(document.querySelector('.dlg')).toBeNull();
     expect(rowOf('Dee')).not.toBeNull();
     expect(store.ui.toasts.map((t) => t.text)).toContain('Dee');
   });
@@ -487,7 +721,7 @@ describe('the users of an organization', () => {
     await flush();
     const [call] = stub.to('DELETE /admin/organizations/org-1/users/u-1');
     expect(call.headers['x-csrf-token']).toBe(CSRF);
-    expect(dialogTitle()).toBe('Users of Acme');
+    expect(document.querySelector('.dlg')).toBeNull();
     expect(screen.queryByText('ana@acme.example')).toBeNull();
     expect(store.ui.toasts.map((t) => t.text)).toContain('Ana');
   });
@@ -500,41 +734,6 @@ describe('the users of an organization', () => {
     await flush();
     expect(store.ui.toasts.map((t) => t.text)).toContain('Not allowed');
     expect(rowOf('Ana')).not.toBeNull();
-  });
-
-  it('adds a user with an initial password and the groups ticked, then clears the password', async () => {
-    const stub = await openUsers();
-    fireEvent.click(footerButton('+ Add a user'));
-    await flush();
-    expect(dialogTitle()).toBe('Add a user');
-    const dlg = topDialog();
-    expect([...dlg.querySelectorAll('.form > label')].map((l) => l.textContent)).toEqual(['Name', 'Email', 'Department (optional)', 'Initial password', 'Groups']);
-    expect(input('auPassword').type).toBe('password');
-    expect(input('auPassword').autocomplete).toBe('new-password');
-    expect(dialogMsg()?.textContent).toBe(addUserNote());
-    const checks = dlg.querySelectorAll<HTMLInputElement>('.chk input[type=checkbox]');
-    expect([...dlg.querySelectorAll('.chk b')].map((b) => b.textContent)).toEqual(['Administrators', 'Builders']);
-    fireEvent.click(checks[1]);
-    fireEvent.change(input('auName'), { target: { value: 'Dee' } });
-    fireEvent.change(input('auEmail'), { target: { value: 'dee@acme.example' } });
-    fireEvent.change(input('auPassword'), { target: { value: fresh(4) } });
-
-    stub.on('POST /admin/organizations/org-1/users', problem(422, 'password_rejected', 'This password is too common. Choose another.'));
-    fireEvent.click(footerButton('Add user'));
-    await flush();
-    expect(dialogMsg()?.textContent).toBe('This password is too common. Choose another.');
-    expect(input('auPassword').value).toBe('');
-    expect(input('auName').value).toBe('Dee');
-
-    fireEvent.change(input('auPassword'), { target: { value: fresh(5) } });
-    stub.on('POST /admin/organizations/org-1/users', json(201, user({ id: 'u-4', name: 'Dee', email: 'dee@acme.example', groups: [{ id: 'g-2', name: 'Builders' }] })));
-    stub.on('GET /admin/organizations/org-1/users', paged([...USERS, user({ id: 'u-4', name: 'Dee', email: 'dee@acme.example', groups: [{ id: 'g-2', name: 'Builders' }] })]));
-    fireEvent.click(footerButton('Add user'));
-    await flush();
-    const calls = stub.to('POST /admin/organizations/org-1/users');
-    expect(calls[1].body).toEqual({ name: 'Dee', email: 'dee@acme.example', department: null, password: fresh(5), groupIds: ['g-2'] });
-    expect(dialogTitle()).toBe('Users of Acme');
-    expect(rowOf('Dee')).not.toBeNull();
   });
 
   it('resets a password from its dialog with the note', async () => {
@@ -552,7 +751,28 @@ describe('the users of an organization', () => {
     const [call] = stub.to('PUT /admin/organizations/org-1/users/u-1/password');
     expect(call.body).toEqual({ newPassword: fresh(6) });
     expect(call.headers['x-csrf-token']).toBe(CSRF);
-    expect(dialogTitle()).toBe('Users of Acme');
+    expect(document.querySelector('.dlg')).toBeNull();
+  });
+
+  // proves: ui-contract section 2.7 (a dialog closes by ×, Escape or Cancel)
+  it('closes a dialog of the portal with Cancel, sending nothing', async () => {
+    const stub = await openPortal();
+    fireEvent.click(rowAction('Acme', 'Open'));
+    fireEvent.change(input('supportReason'), { target: { value: 'Ticket 12' } });
+    fireEvent.click(footerButton('Cancel'));
+    await flush();
+    expect(document.querySelector('.dlg')).toBeNull();
+    expect(stub.to('POST /admin/organizations/org-1/support-session')).toHaveLength(0);
+  });
+
+  // proves: decision 96 (Edit holds three fields, so it stays a dialog)
+  it('edits a user in a dialog of three fields: Name, Department and Groups', async () => {
+    await openUsers();
+    fireEvent.click(rowAction('Ana', 'Edit'));
+    await flush();
+    const dlg = topDialog();
+    expect([...dlg.querySelectorAll('.form > label')].map((l) => l.textContent)).toEqual(['Name', 'Department', 'Groups']);
+    expect([...(dlg.querySelector('.df') as HTMLElement).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Cancel', 'Save']);
   });
 
   it('edits the name, department and groups', async () => {
@@ -585,6 +805,20 @@ describe('the users of an organization', () => {
 });
 
 describe('entering an organization', () => {
+  it('leaves the address of the operator\'s portal, so the Studio opens on its first page and not on Not found', async () => {
+    const stub = routes();
+    await auth.boot();
+    render(<Gate studio={<div data-testid="studio" />} />);
+    await flush();
+    expect(location.pathname).toBe('/operator/organizations');
+    stub.on('POST /admin/organizations/org-1/enter', json(200, actingSession('org-1', 'Acme')));
+    fireEvent.click(rowAction('Acme', 'Enter'));
+    fireEvent.click(footerButton('Enter'));
+    await flush();
+    expect(screen.getByTestId('studio')).toBeInTheDocument();
+    expect(location.pathname).toBe('/');
+  });
+
   it('asks first, then opens the Studio with the banner and Exit, which returns to the portal', async () => {
     const stub = await openPortal();
     const acting = actingSession('org-1', 'Acme');
@@ -704,6 +938,7 @@ describe('a support session', () => {
     expect(help.textContent).toBe('The Administrators of Acme read this reason in their audit log.');
     expect(input('supportReason').getAttribute('aria-describedby')).toBe('supportReasonHelp');
     fireEvent.change(input('supportReason'), { target: { value: 'Ticket 12' } });
+    expect([...(topDialog().querySelector('.df') as HTMLElement).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Cancel', 'Open']);
     fireEvent.click(footerButton('Open'));
     await flush();
     expect(stub.to('POST /admin/organizations/org-1/support-session')[0].body).toEqual({ reason: 'Ticket 12' });

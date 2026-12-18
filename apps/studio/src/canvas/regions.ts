@@ -88,25 +88,53 @@ export function drawCompanies(s: SceneState, v: View, _t: number): void {
     any = true;
     const pts = hull(members.map((n) => [n.x, n.y] as Pt));
     fillHull(octx, pts, pad, TH.hull);
-    if (s.cam.s > 0.28)
-      heads.push([c, members, Math.min(...members.map((n) => n.y)), members.reduce((a, n) => a + n.x, 0) / members.length]);
+    heads.push([c, members, Math.min(...members.map((n) => n.y)), members.reduce((a, n) => a + n.x, 0) / members.length]);
   }
   if (any) compositeLayer(v, TH.hullA, false);
+  const k = companyHeadScale(s.cam.s);
   for (const [c, members, minY, cx] of heads) {
-    // The title and its subtitle grow together when the camera zooms out, and the gap between them with them.
-    const k = 1 / Math.max(s.cam.s, 0.5);
+    const title = c.name.toUpperCase();
+    const subtitle = companySubtitle(s, c, members);
     ctx.textAlign = 'center';
     ctx.fillStyle = `rgba(${TH.INK},0.95)`;
     ctx.font = `600 ${Math.round(15 * k)}px ${FONT_SANS}`;
-    ctx.fillText(c.name.toUpperCase(), cx, minY - pad - 8 - Math.round(18 * k));
+    ctx.fillText(title, insideCanvas(ctx, v, s.cam.s, title, cx), minY - pad - 8 - Math.round(18 * k));
     ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
     ctx.font = `300 ${Math.round(11 * k)}px ${FONT_SANS}`;
-    ctx.fillText(
-      companySubtitle(s, c, members),
-      cx,
-      minY - pad - 8,
-    );
+    ctx.fillText(subtitle, insideCanvas(ctx, v, s.cam.s, subtitle, cx), minY - pad - 8);
   }
+}
+
+/** Room kept between a name over an ontology and the edge of the canvas, in pixels on screen. */
+const HEAD_EDGE = 8;
+
+/**
+ * The centre at which a line of the name over an ontology, in the context's font, lies wholly
+ * inside the canvas: its own centre `x` when it fits there, else moved in from the edge it
+ * crosses, or the middle of the canvas when it is wider than the canvas. At low zoom, on a narrow
+ * canvas, Fit can place an ontology close to an edge while its name keeps a readable size.
+ */
+function insideCanvas(ctx: CanvasRenderingContext2D, v: View, zoom: number, text: string, x: number): number {
+  const [left, , right] = v.world;
+  if (right <= left) return x;
+  const half = ctx.measureText(text).width / 2 + HEAD_EDGE / zoom;
+  if (right - left <= 2 * half) return (left + right) / 2;
+  return Math.min(Math.max(x, left + half), right - half);
+}
+
+/** The zoom under which the name over an ontology stops shrinking with the camera. */
+export const COMPANY_HEAD_FLOOR_ZOOM = 0.28;
+/** The scale on screen of the name over an ontology below that zoom: 13.5 px for its 15 px title, 9.9 px for its subtitle. */
+export const COMPANY_HEAD_FLOOR = 0.9;
+
+/**
+ * The world scale of the name and the subtitle over an ontology at the zoom `s`: the same size on
+ * screen from 50% up, smaller with the camera down to `COMPANY_HEAD_FLOOR_ZOOM`, and below it a
+ * fixed readable size on screen, so the name of every ontology Fit frames, down to its smallest
+ * zoom, can be read.
+ */
+export function companyHeadScale(s: number): number {
+  return s > COMPANY_HEAD_FLOOR_ZOOM ? 1 / Math.max(s, 0.5) : COMPANY_HEAD_FLOOR / s;
 }
 
 export function drawDomains(s: SceneState, v: View, _t: number): void {

@@ -1,11 +1,12 @@
 /**
  * A platform dialog in the reference's `dialog()` frame: a form of fields, a note under them,
- * and one action button. Enter submits. A refusal keeps the dialog open and puts the Problem's
+ * Cancel and one action button. Enter submits. A refusal keeps the dialog open and puts the Problem's
  * `detail` in the `.msg` in place of the note; success closes it.
  */
 import { useState, type ReactNode } from 'react';
 
 import { ApiError } from '../api/types';
+import { t } from '../i18n/i18n';
 import { FormMessage } from '../auth/AuthPage';
 import { useBusyAction } from '../shell/busy';
 import { DialogFrame } from '../shell/Dialog';
@@ -47,10 +48,16 @@ export function PlatformDialog({ title, sub, small, close, label, note, onSave, 
       small={small}
       onClose={close}
       footer={
-        <button className="btn primary" data-i="0" disabled={shown} aria-busy={shown ? 'true' : undefined} onClick={save}>
-          {shown ? <span className="spin"></span> : null}
-          {label}
-        </button>
+        <>
+          {/* A dialog closes by ×, Escape or Cancel. */}
+          <button className="btn" data-act="cancel" onClick={close}>
+            {t('common.cancel')}
+          </button>
+          <button className="btn primary" data-i="0" disabled={shown} aria-busy={shown ? 'true' : undefined} onClick={save}>
+            {shown ? <span className="spin"></span> : null}
+            {label}
+          </button>
+        </>
       }
     >
       <form

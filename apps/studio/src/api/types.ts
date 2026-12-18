@@ -1227,7 +1227,7 @@ export type PlatformAuditDetail =
   | { kind: 'organization_renamed'; before: string; after: string }
   | { kind: 'organization_company_mode'; companyMode: DetailCompanyMode }
   /** `reason` is what the operator typed; it is shown as text only. */
-  | { kind: 'support_session_started'; reason: string; minutes: number }
+  | { kind: 'support_session_started'; reason: string | null; minutes: number }
   | { kind: 'support_session_ended'; cause: 'ended_by_operator' | 'expired' | 'entered_organization' }
   | {
       kind: 'organization_exited';
