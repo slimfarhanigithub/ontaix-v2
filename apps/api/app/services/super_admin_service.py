@@ -77,7 +77,7 @@ async def create_super_admin(session: AsyncSession, email: str, password: str) -
         session,
         "super_admin_created",
         True,
-        f"Super admin {normalized} created from the admin command line",
+        f"Super admin {account.id} created from the admin command line",
         actor_account_id=account.id,
         target_account_id=account.id,
     )
@@ -113,7 +113,7 @@ async def set_password(session: AsyncSession, email: str, password: str) -> None
         session, ended, organization_access_audit_service.PASSWORD_RESET_WHAT, SYSTEM
     )
     await sign_in_throttle_repository.clear(session, ThrottleKeyKind.EMAIL, key_digest(normalized))
-    what = f"Password of {normalized} set from the admin command line"
+    what = f"Password of {account.id} set from the admin command line"
     await platform_audit_service.record(
         session, "super_admin_password_set", True, what, target_account_id=account.id
     )

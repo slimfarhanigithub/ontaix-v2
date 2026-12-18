@@ -16720,9 +16720,12 @@ components:
         kind:
           $ref: '#/components/schemas/ActorKind'
         id:
-          $ref: '#/components/schemas/Id'
+          type: [string, 'null']
+          format: uuid
+          description: The user, agent or platform account that acted; null exactly when `kind` is `system`.
         name:
-          type: string
+          type: [string, 'null']
+          description: The display name of the actor, resolved when it is read and never stored with the entry; null when `kind` is `system`, or when the user or platform account that acted was erased.
         platformAccountId:
           type: [string, 'null']
           format: uuid

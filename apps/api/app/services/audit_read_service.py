@@ -8,14 +8,18 @@ that contains every company the entry names, or on the domain scope named by the
 from __future__ import annotations
 
 import logging
+import uuid
 from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import Caller
+from app.clients import db_client
 from app.models.api.audit import AuditEntry as AuditEntryDto
 from app.models.api.page import PageOf
-from app.repositories import app_user_repository, audit_repository
+from app.models.storage.audit_entry import AuditEntry
+from app.models.storage.base import ActorKind
+from app.repositories import account_repository, app_user_repository, audit_repository
 from app.services import audit_service
 from app.utilities.listing import ListQuery, matches_search, paginate
 from app.utilities.permissions import can_read_audit, can_read_audit_entry
@@ -70,12 +74,29 @@ async def list_audit(
         order="desc" if query.sort is None else query.order,
     )
     page, total = paginate(rows, ordered, {"at": lambda e: e.id}, "at")
+    names = names | await _operator_names(page)
     return PageOf[AuditEntryDto](
         items=[audit_service.to_dto(e, names) for e in page],
         page=query.page,
         page_size=query.page_size,
         total=total,
     )
+
+
+async def _operator_names(page: list[AuditEntry]) -> dict[uuid.UUID | None, str | None]:
+    """The names of the platform accounts that acted in the page's entries. Accounts are not
+    readable on the application role, so the lookup runs on the platform role and reads only
+    the platform accounts these entries name; an erased account is absent and names nobody."""
+    ids = {
+        e.actor_account_id
+        for e in page
+        if e.actor_kind is ActorKind.PLATFORM and e.actor_account_id is not None
+    }
+    if not ids:
+        return {}
+    async with db_client.platform_session() as lookup:
+        accounts = await account_repository.list_by_ids(lookup, ids)
+    return audit_service.account_names([a for a in accounts if a.is_platform])
 
 
 def _time_bound(values: list[str] | None) -> datetime | None:

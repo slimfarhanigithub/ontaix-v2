@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.api.actor import Actor
 from app.models.api.audit import AuditEntry as AuditEntryDto
+from app.models.storage.account import Account
 from app.models.storage.app_user import AppUser
 from app.models.storage.audit_entry import AuditEntry
 from app.models.storage.base import ActorKind, ProposalOrigin
@@ -98,3 +99,7 @@ def to_dto(entry: AuditEntry, names: Mapping[uuid.UUID | None, str | None]) -> A
 
 def user_names(users: list[AppUser]) -> dict[uuid.UUID | None, str | None]:
     return {u.id: u.name for u in users}
+
+
+def account_names(accounts: list[Account]) -> dict[uuid.UUID | None, str | None]:
+    return {a.id: a.name for a in accounts}
