@@ -1031,11 +1031,6 @@ export interface OrganizationChoice {
   organizationId: string;
 }
 
-/** `PUT /auth/session/language`: the account's portal language; null returns it to the browser's. */
-export interface LanguageChoice {
-  language: PortalLanguage | null;
-}
-
 export interface PasswordChange {
   currentPassword: string;
   newPassword: string;
@@ -1147,4 +1142,29 @@ export interface PlatformAuditEntry {
   targetAccountId?: string | null;
   what: string;
   clientIp?: string | null;
+}
+
+// ------------------------------------------------------------ the signed-in person (API v2)
+
+/** An area of the rail (FR-WSP-25). */
+export type Area = 'home' | 'inbox' | 'workspaces' | 'catalog' | 'apps' | 'monitor' | 'governance' | 'admin_portal';
+
+/** A role of the contract; a Member holds none. */
+export type ContractRole = 'administrator' | 'builder' | 'owner' | 'governor' | 'auditor';
+
+export interface MeRoleAssignment {
+  id: string;
+  group: { id: string; name: string };
+  role: ContractRole;
+  scope: { kind: 'organization' | 'workspace' | 'ontology' | 'domain_product'; id: string | null; name: string };
+  grantedBy: { id: string; name: string | null } | null;
+  grantedAt: string;
+}
+
+/** `GET /v2/me`: the signed-in person, their roles with their scopes, and the areas they open. */
+export interface Me {
+  user: { id: string; name: string | null; email: string | null; groups: { id: string; name: string }[] };
+  organization: { id: string; name: string };
+  roles: MeRoleAssignment[];
+  areas: Area[];
 }

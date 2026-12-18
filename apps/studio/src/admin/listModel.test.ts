@@ -1,4 +1,3 @@
-import { isDisableConfirmed } from './confirmText';
 import { countText, EMPTY_QUERY, filterValues, toggleSort, viewList, type ListQuery } from './listModel';
 
 interface R extends Record<string, unknown> {
@@ -70,14 +69,3 @@ describe('admin list model', () => {
   });
 });
 
-describe('typed disable confirmation', () => {
-  it('accepts disable in any case with surrounding spaces', () => {
-    expect(isDisableConfirmed('disable')).toBe(true);
-    expect(isDisableConfirmed('  DISABLE ')).toBe(true);
-    expect(isDisableConfirmed('Disable')).toBe(true);
-  });
-
-  it('refuses anything else', () => {
-    for (const typed of ['', 'disabl', 'disabled', 'dis able', 'yes', 'disable!', 'enable']) expect(isDisableConfirmed(typed)).toBe(false);
-  });
-});

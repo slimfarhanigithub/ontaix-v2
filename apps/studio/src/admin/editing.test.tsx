@@ -9,8 +9,8 @@ import { Dialog } from '../shell/Dialog';
 import { store } from '../store/store';
 import { bulkWhat, deleteDomainDialog, editDomainDialog, newDomainDialog, removeCompanyDialog } from './actions';
 import { impactText } from './conceptDeletion';
-import { Companies, DomainProducts, Entities } from './pages/ModelPages';
-import { Appearance, TenantSettings } from './pages/PortalPages';
+import { openAddCompany } from '../shell/AddCompany';
+import { Companies, DomainProducts, Entities, NewDomainProduct } from './pages/ModelPages';
 
 const flush = () => act(() => new Promise((r) => setTimeout(r, 0)));
 
@@ -154,10 +154,11 @@ describe('domains', () => {
     model();
     const create = vi.spyOn(api, 'proposeCreateDomain').mockResolvedValue(change('create_domain'));
     const dialog = render(<Dialog />);
-    const page = render(<DomainProducts />);
+    const page = render(<NewDomainProduct />);
+    expect(page.container.textContent).toBe('New domain product');
     act(() => page.container.querySelector<HTMLButtonElement>('[data-act="newDomain"]')?.click());
     const dlg = dialog.container.querySelector('.dlg');
-    expect(dlg?.querySelector('.dh b')?.textContent).toBe('New domain');
+    expect(dlg?.querySelector('.dh b')?.textContent).toBe('New domain product');
     expect(dlg?.querySelector('.col input[type="color"]')).not.toBeNull();
     fireEvent.change(dlg?.querySelector('#dmName') as HTMLInputElement, { target: { value: 'Sustainability' } });
     fireEvent.change(dlg?.querySelector('#dmOwner') as HTMLInputElement, { target: { value: 'Facilities' } });
@@ -205,25 +206,23 @@ describe('domains', () => {
     expect(del).toHaveBeenCalledWith('dp-1');
   });
 
-  it('the Domain products page marks its additions, lists idle tenant domains, and bulk-deletes picked products', async () => {
+  // proves: US-001/C9
+  it('the Domain products page lists the domain products of the ontologies, each selectable, and bulk-deletes the picked ones', async () => {
     model();
-    store.ui.domains = [...templates(), { key: 'sustainability', name: 'Sustainability', owner: 'Facilities', color: '#112233', defaultColor: '#112233', template: false, position: 9, revision: 0 }];
     const read = vi.spyOn(api, 'deletionImpact').mockResolvedValue(impact({ cascadedProposals: 0 }));
     const bulk = vi.spyOn(api, 'proposeBulkDelete').mockResolvedValue(change('delete_bulk'));
     const dialog = render(<Dialog />);
     const page = render(<DomainProducts />);
-    const heads = Array.from(page.container.querySelectorAll('thead th'));
-    expect(heads.map((h) => h.textContent)).toEqual(['Select', 'Company', 'Domain product', 'Owner', 'Version', 'Concepts', 'Visible', '']);
-    expect(heads[0].getAttribute('data-ox-new')).toBe('');
-    expect(heads[7].getAttribute('data-ox-new')).toBe('');
+    expect(Array.from(page.container.querySelectorAll('thead th')).map((h) => h.textContent)).toEqual(['Select', 'Domain product', 'Ontology', 'Owner', 'Version', 'Concepts', '']);
+    expect(Array.from(page.container.querySelectorAll('thead th')).map((h) => h.classList.contains('num'))).toEqual([false, false, false, false, false, true, false]);
+    expect((page.container.querySelector('input.search') as HTMLInputElement).placeholder).toBe('Find a domain product');
+    expect(page.container.querySelector('.lst-foot .pg')).not.toBeNull();
     const rows = Array.from(page.container.querySelectorAll('tbody tr'));
-    // Two products with cells, then every tenant domain without cells (eight templates and the custom one).
-    expect(rows).toHaveLength(2 + 9);
-    expect(rows[0].querySelector('td[data-ox-new] input[type="checkbox"]')).not.toBeNull();
-    expect(rows[0].querySelector('td.act[data-ox-new]')?.textContent).toBe('Edit⋯');
-    const idle = rows.find((r) => r.textContent?.includes('Sustainability'));
-    expect(idle?.getAttribute('data-ox-new')).toBe('');
-    expect(idle?.querySelector('.act')?.textContent).toBe('Edit');
+    expect(rows.map((r) => r.querySelectorAll('td')[2].textContent)).toEqual(['Northwind Industries', 'Aurora Valves']);
+    for (const r of rows) expect((r.querySelector('input[type="checkbox"]') as HTMLInputElement).disabled).toBe(false);
+    fireEvent.click(rows[0].querySelector('td.act button.more') as HTMLButtonElement);
+    expect(Array.from(document.querySelectorAll('.dr-menu [role^="menuitem"]')).map((b) => b.textContent)).toEqual(['Rename…', 'Change colour…', 'Delete…']);
+    fireEvent.keyDown(document.querySelector('.dr-menu') as HTMLElement, { key: 'Escape' });
     const deleteSelected = page.container.querySelector<HTMLButtonElement>('#domDeleteSelected') as HTMLButtonElement;
     expect(deleteSelected.textContent).toBe('Delete selected (0)');
     expect(deleteSelected.disabled).toBe(true);
@@ -237,51 +236,36 @@ describe('domains', () => {
     await flush();
     expect(bulk).toHaveBeenCalledWith({ companyId: 'co-1', conceptIds: [], domainProductIds: ['dp-1'] });
   });
-
-  it('Appearance shows a colour input per custom domain, marked as an addition', () => {
-    model();
-    store.ui.domains = [...templates(), { key: 'sustainability', name: 'Sustainability', owner: 'Facilities', color: '#112233', defaultColor: '#112233', template: false, position: 9, revision: 0 }];
-    const { container } = render(<Appearance />);
-    const cols = Array.from(container.querySelectorAll('.colors .col'));
-    // The nine templates, the custom domain and the accent; no data-source colour.
-    expect(cols).toHaveLength(9 + 1 + 1);
-    const custom = cols[9];
-    expect(custom.getAttribute('data-ox-new')).toBe('');
-    expect(custom.querySelector('b')?.textContent).toBe('Sustainability');
-    expect((custom.querySelector('input') as HTMLInputElement).value).toBe('#112233');
-    expect(cols[0].getAttribute('data-ox-new')).toBeNull();
-  });
 });
 
-describe('Entities additions', () => {
+describe('Concepts additions', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     store.ui.dialogs = [];
     store.ui.toasts = [];
   });
 
-  it('has a checkbox column, Move per row and Delete selected, each marked as an addition; a pick across companies is explained', async () => {
+  // proves: US-001/C9
+  it('lists Concept, Domain product, Home and Status as a badge, every action in the row menu, and deletes picked concepts of one ontology', async () => {
     model();
     const read = vi.spyOn(api, 'deletionImpact').mockResolvedValue(impact({ cascadedProposals: 0 }));
     const bulk = vi.spyOn(api, 'proposeBulkDelete').mockResolvedValue(change('delete_bulk'));
     const dialog = render(<Dialog />);
     const page = render(<Entities />);
-    const heads = Array.from(page.container.querySelectorAll('thead th'));
-    expect(heads[0].textContent).toBe('Select');
-    expect(heads[0].getAttribute('data-ox-new')).toBe('');
+    expect(Array.from(page.container.querySelectorAll('thead th')).map((h) => h.textContent)).toEqual(['Select', 'Concept', 'Domain product', 'Home', 'Status', '']);
+    expect(page.container.textContent).not.toMatch(/Kind|Relations|State/);
+    expect((page.container.querySelector('input.search') as HTMLInputElement).placeholder).toBe('Find a concept');
     const rows = Array.from(page.container.querySelectorAll('tbody tr'));
     expect(rows).toHaveLength(3);
-    expect(rows[0].querySelector('td[data-ox-new] input[type="checkbox"]')?.getAttribute('aria-label')).toBe('Select Plant');
-    // The primary action stays visible; the others sit in the row's More actions menu.
-    expect(Array.from(rows[0].querySelectorAll('td.act button')).map((b) => b.textContent)).toEqual(['Open', '⋯']);
+    expect(rows[0].querySelector('input[type="checkbox"]')?.getAttribute('aria-label')).toBe('Select Plant');
+    expect(rows[0].querySelector('[role="status"]')?.textContent).toBe('Approved');
+    expect(Array.from(rows[0].querySelectorAll('td.act button')).map((b) => b.textContent)).toEqual(['⋯']);
     fireEvent.click(rows[0].querySelector('td.act button.more') as HTMLButtonElement);
     const menu = document.querySelector('.dr-menu') as HTMLElement;
-    expect(Array.from(menu.querySelectorAll('[role^="menuitem"]')).map((b) => b.textContent)).toEqual(['Lineage', 'Rename', 'Move', 'Delete']);
-    expect(menu.querySelector('button[data-fn="move"]')?.getAttribute('data-ox-new')).toBe('');
+    expect(Array.from(menu.querySelectorAll('[role^="menuitem"]')).map((b) => b.textContent)).toEqual(['Open', 'Lineage', 'Rename…', 'Move to domain product…', 'Delete…']);
     expect(menu.querySelector('button[data-fn="del"]')?.className).toBe('danger');
     fireEvent.keyDown(menu, { key: 'Escape' });
     const button = () => page.container.querySelector<HTMLButtonElement>('#entDeleteSelected') as HTMLButtonElement;
-    expect(button().closest('[data-ox-new]')).not.toBeNull();
     expect(button().disabled).toBe(true);
     fireEvent.click(rows[0].querySelector('input[type="checkbox"]') as HTMLInputElement);
     fireEvent.click(rows[2].querySelector('input[type="checkbox"]') as HTMLInputElement);
@@ -306,24 +290,54 @@ describe('Entities additions', () => {
   });
 });
 
-describe('company creation setting row', () => {
+describe('Concepts on the canvas', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    history.pushState(null, '', '/');
+  });
+
+  it('Open shows the concept on the canvas: its drawer opens and the address goes back to the canvas', () => {
+    const { plant } = model();
+    history.pushState(null, '', '/catalog/concepts');
+    const goTo = vi.spyOn(store, 'goTo').mockImplementation(() => undefined);
+    const page = render(<Entities />);
+    const row = Array.from(page.container.querySelectorAll('tbody tr')).find((r) => r.textContent?.includes('Plant')) as HTMLElement;
+    fireEvent.click(row.querySelector('td.act button.more') as HTMLButtonElement);
+    act(() => (document.querySelector('.dr-menu button[data-fn="open"]') as HTMLButtonElement).click());
+    expect(goTo).toHaveBeenCalledWith(plant);
+    expect(location.pathname).toBe('/');
+  });
+});
+
+describe('company creation', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('is a setRow marked as an addition, and Add company leaves the Companies page while off', () => {
+  // The setting row of company creation is not carried (D-105); the organization's setting still hides Add a company.
+  it('Add a company leaves the Companies page while the organization turns company creation off', () => {
     model();
-    const page = render(<TenantSettings />);
-    const row = page.container.querySelector('.set[data-ox-new]');
-    expect(row?.querySelector('b')?.textContent).toBe('Company creation');
-    expect(row?.querySelector('p')?.textContent).toBe('Allow adding companies.');
-    expect(row?.querySelector('.tg[data-set="companyCreation"]')?.textContent).toBe('Disable');
     const on = render(<Companies />);
     expect((on.container.querySelector('[data-act="addCompany"]')?.parentElement as HTMLElement).style.display).toBe('');
     on.unmount();
     store.ui.settings = { ...settings, companyCreation: false };
     const off = render(<Companies />);
     expect((off.container.querySelector('[data-act="addCompany"]')?.parentElement as HTMLElement).style.display).toBe('none');
+  });
+
+  it('Add a company offers no starter vocabulary: the company starts from one cell', async () => {
+    model();
+    const create = vi.spyOn(api, 'createCompany').mockResolvedValue({ company: { id: 'co-3' } } as Awaited<ReturnType<typeof api.createCompany>>);
+    const dialog = render(<Dialog />);
+    act(() => openAddCompany());
+    const dlg = dialog.container.querySelector('.dlg') as HTMLElement;
+    expect(dlg.querySelector('input[type="radio"]')).toBeNull();
+    expect(dlg.textContent).not.toMatch(/starter/i);
+    fireEvent.change(dlg.querySelector('#acName') as HTMLInputElement, { target: { value: 'Contoso' } });
+    act(() => (dlg.querySelector('.df .btn.primary') as HTMLButtonElement).click());
+    await flush();
+    expect(create).toHaveBeenCalledWith({ name: 'Contoso', sub: '', start: 'one_cell' });
+    store.ui.dialogs = [];
   });
 
   it('newDomainDialog focuses the name when it is empty and sends nothing', async () => {
@@ -339,7 +353,7 @@ describe('company creation setting row', () => {
   });
 });
 
-describe('Reset model', () => {
+describe('Empty model', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     store.ui.dialogs = [];
@@ -347,25 +361,38 @@ describe('Reset model', () => {
     store.ui.proposals = [];
   });
 
-  it('sits on Entities as an addition and proposes one reset_model change after naming what goes and what stays', async () => {
+  it('labels the field Ontologies when the reset empties several', () => {
+    model();
+    addCompany(store.s, 'Second ontology', '');
+    const page = render(<Entities />);
+    act(() => (page.container.querySelector('#entResetModel') as HTMLButtonElement).click());
+    const field = page.container.querySelector('[data-testid="empty-model"] dl') as HTMLElement;
+    expect(field.querySelector('dt')?.textContent).toBe('Ontologies');
+    expect(field.querySelector('dd')?.textContent).toBe(store.s.companies.map((c) => c.name).join(', '));
+  });
+
+  it('shows in place what leaves the model, then proposes one reset_model change', async () => {
     model();
     store.ui.proposals = [change('rename')];
     const created = vi.spyOn(api, 'createProposal').mockResolvedValue(change('reset_model'));
     const dialog = render(<Dialog />);
     const page = render(<Entities />);
     const button = page.container.querySelector<HTMLButtonElement>('#entResetModel') as HTMLButtonElement;
-    expect(button.textContent).toBe('Reset model…');
-    expect(button.className).toBe('btn danger');
-    expect(button.closest('[data-ox-new]')).not.toBeNull();
+    expect(button.textContent).toBe('Empty model…');
+    expect(page.container.querySelector('[data-testid="empty-model"]')).toBeNull();
     const relations = store.s.links.filter((l) => l.kind !== 'bind' && !l.dying).length;
     act(() => button.click());
-    expect(dialog.container.querySelector('.dlg .dh b')?.textContent).toBe('Reset the model?');
-    const text = dialog.container.querySelector('.dlg')?.textContent || '';
-    expect(text).toContain(`3 concepts and ${relations} relation${relations === 1 ? '' : 's'} leave every company, and 1 open proposal is rejected.`);
-    expect(text).toContain('The companies, their domain products and sources');
-    act(() => (dialog.container.querySelector('.dlg .df .btn.danger') as HTMLButtonElement).click());
+    const block = page.container.querySelector('[data-testid="empty-model"]') as HTMLElement;
+    // The field Ontology comes first; the reset empties every ontology, so it names them all.
+    const field = block.firstElementChild as HTMLElement;
+    expect(field.querySelector('dt')?.textContent).toBe(store.s.companies.length === 1 ? 'Ontology' : 'Ontologies');
+    expect(field.querySelector('dd')?.textContent).toBe(store.s.companies.map((c) => c.name).join(', '));
+    expect(block.textContent).toContain(`3 concepts and ${relations} relationship${relations === 1 ? '' : 's'} leave the model, and 1 open proposal is rejected.`);
+    expect(dialog.container.querySelector('.dlg')).toBeNull();
+    act(() => (block.querySelector('[data-act="proposeEmptyModel"]') as HTMLButtonElement).click());
     await flush();
     expect(created).toHaveBeenCalledWith({ type: 'change', changeKind: 'reset_model', payload: {} });
     expect(store.ui.toasts.map((t) => t.text)).toEqual(['model reset · approve it on the canvas']);
+    expect(page.container.querySelector('[data-testid="empty-model"]')).toBeNull();
   });
 });

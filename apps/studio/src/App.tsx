@@ -1,56 +1,44 @@
 /**
- * The Studio: the canvas and the shell around it, in the element order of
- * reference/ontaix-studio-reference.html lines 185-233.
+ * The Studio and its addresses: the v1 Studio with its canvas at `/`, outside the frame and kept mounted, and the
+ * pages of the areas at theirs (`areas/routes`), inside it. Any other address shows Not found in
+ * the frame.
  */
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router';
 
-import { PlatformAccessBanner } from './auth/PlatformAccessBanner';
-import { AdminOverlay } from './shell/AdminOverlay';
-import { NewBox, LinkBox } from './shell/Boxes';
-import { CanvasView } from './shell/CanvasView';
-import { Dialog } from './shell/Dialog';
-import { DockRight } from './shell/DockRight';
-import { DomainsCard } from './shell/DomainsCard';
-import { Drawer } from './shell/Drawer';
-import { Header } from './shell/Header';
-import { Hint } from './shell/Hint';
-import { Legend } from './shell/Legend';
-import { Panel } from './shell/Panel';
-import { SelectionBar } from './shell/SelectionBar';
-import { TeachBar } from './shell/TeachBar';
-import { Tools } from './shell/Tools';
-import { Toasts } from './shell/Toasts';
-import { useTableCellLabels } from './shell/tableCellLabels';
-import { useKeyboard } from './shell/useKeyboard';
-import { store } from './store/store';
+import { CANVAS_PATH } from './areas/navigation';
+import { NavigationBridge } from './areas/NavigationBridge';
+import { AREA_ROUTES } from './areas/routes';
+import { Frame } from './frame/Frame';
+import { ProfilePage } from './frame/ProfilePage';
+import { Studio } from './shell/Studio';
 
-/** `tool` is placed at the end of the tool row. */
+/** `tool` is placed at the end of the v1 Studio's tool row. */
 export function App({ tool }: { tool?: ReactNode }) {
-  useKeyboard();
-  useTableCellLabels();
-  useEffect(() => {
-    void store.load();
-  }, []);
+  return (
+    <BrowserRouter>
+      <NavigationBridge />
+      <Pages tool={tool} />
+    </BrowserRouter>
+  );
+}
+
+/** The v1 Studio, always mounted and shown at `/`, and the frame with the page at any other address. */
+function Pages({ tool }: { tool?: ReactNode }) {
+  const { pathname } = useLocation();
   return (
     <>
-      <CanvasView />
-      <Header />
-      <PlatformAccessBanner />
-      <Toasts />
-      <AdminOverlay />
-      <Tools extra={tool} />
-      <SelectionBar />
-      <TeachBar />
-      <Panel />
-      <Drawer />
-      <NewBox />
-      <LinkBox />
-      <DomainsCard />
-      <DockRight>
-        <Legend />
-        <Hint />
-      </DockRight>
-      <Dialog />
+      <Studio tool={tool} active={pathname === CANVAS_PATH} />
+      <Routes>
+        <Route path={CANVAS_PATH} element={null} />
+        <Route element={<Frame />}>
+          {AREA_ROUTES.map((r) => (
+            <Route key={r.path} path={r.path} element={r.element} />
+          ))}
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="*" element={null} />
+        </Route>
+      </Routes>
     </>
   );
 }

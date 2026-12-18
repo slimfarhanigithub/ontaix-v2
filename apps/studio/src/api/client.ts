@@ -22,7 +22,6 @@ import {
   type CostSummary,
   type CrossCompanyDisabled,
   type Organization,
-  type LanguageChoice,
   type OrganizationChoice,
   type OrganizationCreate,
   type OrganizationUpdate,
@@ -58,6 +57,7 @@ import {
   type Page,
   type Problem,
   type Proposal,
+  type Me,
   type ProposalDraft,
   type ProposalEdit,
   type Scene,
@@ -72,6 +72,14 @@ import {
 } from './types';
 
 export const API_BASE: string = (import.meta.env.VITE_ONTAIX_API_URL as string | undefined) || '/api/v1';
+
+/** The root every version of the API sits under, `/api`; version 2 answers at `<root>/v2`. */
+const API_ROOT = API_BASE.replace(/\/v1\/?$/, '');
+
+export const API_V2_BASE = `${API_ROOT}/v2`;
+
+/** A path of version 2 starts with `/v2/`; any other path is one of version 1. */
+const urlOf = (path: string): string => (path.startsWith('/v2/') ? API_ROOT + path : API_BASE + path);
 
 /**
  * Dev builds only: the user the API's dev environment resolves from `X-Ontaix-User`, sent only
@@ -182,9 +190,9 @@ function send(method: string, path: string, body: unknown): Promise<Response> {
   const headers: Record<string, string> = { ...IDENTITY };
   const csrf = currentCsrfToken();
   if (csrf && UNSAFE_METHODS.has(method)) headers['X-CSRF-Token'] = csrf;
-  if (body instanceof FormData) return fetch(API_BASE + path, { method, headers, body, credentials: 'same-origin' });
+  if (body instanceof FormData) return fetch(urlOf(path), { method, headers, body, credentials: 'same-origin' });
   if (body !== undefined) headers['content-type'] = 'application/json';
-  return fetch(API_BASE + path, {
+  return fetch(urlOf(path), {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -263,6 +271,8 @@ const revisionQuery = (revision: number | undefined): string =>
 
 export const api = {
   getScene: () => call<Scene>('GET', '/scene'),
+  /** `GET /v2/me`: the signed-in person, their roles and the areas of the rail they open. */
+  getMe: () => call<Me>('GET', '/v2/me'),
   listProposals: () => call<Page & { items: Proposal[] }>('GET', '/proposals'),
   createProposal: (draft: ProposalDraft) => call<Proposal>('POST', '/proposals', contractDraft(draft)),
   createProposalBatch: (drafts: ProposalDraft[], parseId?: string | null) =>
@@ -344,8 +354,6 @@ export const api = {
   changePassword: (body: PasswordChange) => call<Session>('PUT', '/auth/password', body).then(rememberSession),
   /** Binds a member session of several organizations to one; the token rotates with the session returned. */
   chooseOrganization: (body: OrganizationChoice) => call<Session>('PUT', '/auth/session/organization', body).then(rememberSession),
-  /** Saves the account's portal language; the session answered carries it. */
-  chooseLanguage: (body: LanguageChoice) => call<Session>('PUT', '/auth/session/language', body).then(rememberSession),
 
   listOrganizations: (p?: ListParams) => call<Paged<Organization>>('GET', `/admin/organizations${listQuery(p)}`),
   createOrganization: (body: OrganizationCreate) => call<Organization>('POST', '/admin/organizations', body),

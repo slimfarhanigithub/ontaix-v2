@@ -1,15 +1,15 @@
 import { act, fireEvent, render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 
 import { api } from '../api/client';
 import { ApiError, type CostSummary } from '../api/types';
 import { addCompany, addLink, addNode, domainOf } from '../canvas/state';
-import { Dialog } from '../shell/Dialog';
+import { t } from '../i18n/i18n';
 import { store } from '../store/store';
 import { directory } from './adminData';
-import { changeSetting } from './actions';
-import { AuditLog, CostManagement } from './pages/GovernancePages';
+import { AuditLog, auditCsv, auditState, CostPage } from './pages/GovernancePages';
 import { Companies, DomainProducts, Entities, Relationships } from './pages/ModelPages';
-import { Overview, TenantSettings } from './pages/PortalPages';
+import { OrganizationSettings, Overview, PolicySettings } from './pages/PortalPages';
 
 const PAYLOAD = '<img src=x onerror=alert(1)>';
 
@@ -47,6 +47,7 @@ function hostileModel() {
   const n = addNode(s, { label: PAYLOAD, sub: '', kind: 'concept', company: a, domain: domainOf(s, 'production', a) });
   const m = addNode(s, { label: `${PAYLOAD} b`, sub: '', kind: 'concept', company: b, domain: domainOf(s, 'sales', b) });
   addLink(s, n, m, 'rel', 560, PAYLOAD);
+  s.DOMAINS.forEach((d, i) => (d.sid = `dp-${i}`));
   store.ui.settings = { ...settings };
   directory.audit = [{ id: 1, at: '2026-09-28T09:00:00Z', actor: { kind: 'user' }, kind: PAYLOAD, what: PAYLOAD, ok: true, origin: null, companyIds: [] }];
   directory.auditTotal = 1;
@@ -105,102 +106,192 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     store.ui.toasts = [];
   });
 
-  it('Overview counts companies, concepts, relations and proposals, nothing bound and no source', () => {
+  it('Overview counts ontologies, concepts, relationships and proposals, each a link to its list, nothing bound and no source', () => {
     hostileModel();
     store.ui.proposals = [];
-    const { container } = render(<Overview />);
-    const kpis = [...container.querySelectorAll('.kpis div')].map((d) => `${d.querySelector('b')?.textContent} ${d.querySelector('span')?.textContent}`);
-    expect(kpis).toEqual(['2 companies', '2 concepts · 0 pending', '1 relations', '0 proposals awaiting approval']);
+    const { container } = render(<Overview />, { wrapper: MemoryRouter });
+    const kpis = [...container.querySelectorAll('.kpis a')].map((d) => [`${d.querySelector('b')?.textContent} ${d.querySelector('span')?.textContent}`, d.getAttribute('href')]);
+    expect(kpis).toEqual([
+      ['2 Ontologies', '/'],
+      ['2 Concepts', '/catalog/concepts'],
+      ['1 Relationships', '/catalog/relationships'],
+      ['0 Proposals waiting', '/'],
+    ]);
     expect(container.textContent).not.toMatch(/bound|data source|agent/i);
   });
 
-  it('Tenant settings has no row for connectors, refresh, coverage or discovered attributes', () => {
+  it('Organization and Policies have no row for connectors, refresh, coverage or discovered attributes', () => {
     hostileModel();
-    const { container } = render(<TenantSettings />);
-    const keys = [...container.querySelectorAll('.set [data-set]')].map((t) => t.getAttribute('data-set'));
-    expect(keys).toEqual([
-      'liveTeaching',
-      'voice',
-      'importDocs',
-      'everyoneTeaches',
-      'approvalRequired',
-      'twoApprovers',
-      'notifyOwners',
-      'multiCompany',
-      'companyCreation',
-      'crossCompany',
-      'animations',
-      'legend',
-    ]);
-    expect(container.querySelector('#refreshSel')).toBeNull();
+    const keys = (Page: () => React.ReactNode) => {
+      const { container, unmount } = render(<Page />);
+      const found = [...container.querySelectorAll('[role="switch"][data-set]')].map((t) => t.getAttribute('data-set'));
+      expect(container.querySelector('#refreshSel')).toBeNull();
+      unmount();
+      return found;
+    };
+    expect(keys(OrganizationSettings)).toEqual(['liveTeaching', 'voice', 'importDocs', 'notifyOwners', 'animations']);
+    expect(keys(PolicySettings)).toEqual(['twoApprovers']);
+    // The settings of companies are not carried (D-105): the Companies page holds none.
+    const companies = render(<Companies />);
+    expect(companies.container.querySelector('[data-set]')).toBeNull();
   });
 
-  it('Cost management shows the month’s model calls, tokens and OCR pages against their caps, the estimate and the purposes', async () => {
+  it('a settings form changes nothing until Save changes, which sends what changed in one call; Discard puts the saved values back', async () => {
+    hostileModel();
+    const patch = vi.spyOn(api, 'patchSettings').mockImplementation((p) => Promise.resolve({ ...settings, ...p }));
+    const { container } = render(<OrganizationSettings />);
+    const sw = (k: string) => container.querySelector(`[role="switch"][data-set="${k}"]`) as HTMLButtonElement;
+    const button = (act: string) => container.querySelector(`[data-act="${act}"]`) as HTMLButtonElement;
+    expect(button('saveChanges').disabled).toBe(true);
+    fireEvent.click(sw('voice'));
+    fireEvent.click(sw('animations'));
+    expect(sw('voice').getAttribute('aria-checked')).toBe('false');
+    expect(patch).not.toHaveBeenCalled();
+    fireEvent.click(button('discard'));
+    expect(sw('voice').getAttribute('aria-checked')).toBe('true');
+    expect(button('saveChanges').disabled).toBe(true);
+    fireEvent.click(sw('voice'));
+    fireEvent.click(sw('animations'));
+    await act(async () => button('saveChanges').click());
+    await act(() => new Promise((r) => setTimeout(r, 1)));
+    expect(patch).toHaveBeenCalledTimes(1);
+    expect(patch).toHaveBeenCalledWith({ voice: false, animations: false });
+    expect(store.ui.settings?.voice).toBe(false);
+    expect(sw('voice').getAttribute('aria-checked')).toBe('false');
+    expect(button('saveChanges').disabled).toBe(true);
+  });
+
+  it('Relationships reads one plain domain product per row, the one of its From concept, never a pair with an arrow', () => {
+    const { n, m } = hostileModel();
+    n.label = 'Order';
+    m.label = 'Customer';
+    const { container } = render(<Relationships />);
+    const cells = [...container.querySelectorAll('tbody tr td')].map((td) => td.textContent);
+    expect(cells.slice(0, 4)).toEqual(['Order', PAYLOAD, 'Customer', n.domain?.name]);
+    expect(container.querySelector('tbody')?.textContent).not.toContain('→');
+  });
+
+  it('Relationships name the chip of a relationship without a domain product, while its cell reads a dash', () => {
+    const { n, m, a } = hostileModel();
+    const o = addNode(store.s, { label: 'Note', sub: '', kind: 'concept', company: a, domain: null });
+    addLink(store.s, o, m, 'rel', 560, 'mentions');
+    const { container } = render(<Relationships />);
+    const chips = [...container.querySelectorAll('.filters button')].map((b) => b.textContent);
+    expect(chips).toContain('No domain product');
+    expect(chips).not.toContain('—');
+    expect(chips).toContain(n.domain?.name);
+    const row = [...container.querySelectorAll('tbody tr')].find((tr) => tr.textContent?.includes('mentions')) as HTMLElement;
+    expect(row.querySelectorAll('td')[3].textContent).toBe('—');
+  });
+
+  // proves: US-001/C9
+  it('Audit log lists Date, Actor, Subject, Event and Object, with full dates, chips by category, a search and a CSV export of what they keep', () => {
+    hostileModel();
+    directory.audit = [
+      { id: 2, at: '2026-11-25T15:24:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'concept', what: 'Approved Customer', ok: true, origin: null, companyIds: [] },
+      { id: 1, at: '2026-11-24T09:05:00Z', actor: { kind: 'user', name: 'Ben Ode' }, kind: 'setting', what: 'Voice input, "off"', ok: false, origin: null, companyIds: [] },
+    ];
+    directory.auditTotal = 2;
+    directory.audit[0].proposalId = 'p-1';
+    directory.audit.push(
+      { id: 0, at: '2026-11-23T08:00:00Z', actor: { kind: 'user', id: 'u-77' }, kind: 'membership_added', what: 'Added to Builders', ok: true, origin: null, companyIds: [] },
+    );
+    directory.auditTotal = 3;
+    const { container } = render(<AuditLog />);
+    expect([...container.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Date', 'Actor', 'Subject', 'Event', 'Object']);
+    const first = [...container.querySelectorAll('tbody tr')][0];
+    expect([...first.querySelectorAll('td')].map((td) => td.textContent)).toEqual([expect.stringMatching(/^25 Nov 2026, \d{2}:\d{2}$/), 'Ana Ruiz', '—', 'concept Approved', 'Approved Customer']);
+    expect(first.querySelector('[role="status"]')?.textContent).toBe('Approved');
+    // A person with no name reads as their identifier, never as a role.
+    expect([...container.querySelectorAll('tbody tr')][2].querySelectorAll('td')[1].textContent).toBe('u-77');
+    expect((container.querySelector('input.search') as HTMLInputElement).placeholder).toBe('Find an entry');
+    expect([...container.querySelectorAll('.filters button')].map((b) => b.textContent)).toEqual(['All', 'Approvals', 'Access', 'Settings']);
+    fireEvent.click(container.querySelector('.filters button[data-f="settings"]') as HTMLButtonElement);
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(1);
+    const rows = [{ id: 1, e: directory.audit[1], at: '', date: '24 Nov 2026, 10:05', actor: 'Ben Ode', subject: '—', event: 'setting', category: 'settings' as const, object: 'Voice input, "off"' }];
+    expect(auditCsv(rows)).toBe('Date,Actor,Subject,Event,Object\r\n"24 Nov 2026, 10:05",Ben Ode,—,setting,"Voice input, ""off"""\r\n');
+  });
+
+  it('Audit log names a changed setting and its new value in words, and states the change with no approval badge', () => {
+    hostileModel();
+    directory.audit = [
+      { id: 3, at: '2026-11-25T15:24:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'setting', what: 'twoApprovers enabled', ok: true, origin: null, companyIds: [] },
+      { id: 2, at: '2026-11-25T15:20:00Z', actor: { kind: 'user', name: 'Ana Ruiz' }, kind: 'setting', what: 'voice disabled', ok: true, origin: null, companyIds: [] },
+    ];
+    directory.auditTotal = 2;
+    const { container } = render(<AuditLog />);
+    const cells = [...container.querySelectorAll('tbody tr')].map((tr) => [...tr.querySelectorAll('td')].slice(3).map((td) => td.textContent));
+    expect(cells).toEqual([
+      ['Setting changed', 'Four-eyes approval: Enabled'],
+      ['Setting changed', 'Voice input: Disabled'],
+    ]);
+    expect(container.querySelector('tbody [role="status"]')).toBeNull();
+    expect(container.querySelector('tbody')?.textContent).not.toMatch(/twoApprovers|voice /);
+  });
+
+  // proves: US-001/C9
+  it('Cost shows the month\'s calls, tokens and text recognition pages against their caps, the estimate, the period and the purposes', async () => {
     hostileModel();
     vi.spyOn(api, 'getCost').mockResolvedValue(cost);
-    const { container } = render(<CostManagement />);
+    const { container } = render(<CostPage />);
     await act(() => new Promise((r) => setTimeout(r, 1)));
-    const kpis = [...container.querySelectorAll('.kpis div')].map((d) => `${d.querySelector('b')?.textContent} ${d.querySelector('span')?.textContent}`);
-    expect(kpis).toEqual([
-      '148 model calls this month',
-      '474,050 tokens of 2,000,000 this month',
-      '36 OCR pages of 1,000 this month',
-      '€ 1.87 estimated · 412,300 in · 61,750 out',
+    expect(container.querySelector('[data-page="G-15"]')?.getAttribute('data-state')).toBe('ready');
+    const figures = [...container.querySelectorAll('.figures > div')].map((d) => [d.querySelector('dt')?.textContent, d.querySelector('dd')?.textContent]);
+    expect(figures).toEqual([
+      ['Language model calls', '148'],
+      ['Tokens', '474,050 of 2,000,000'],
+      ['Pages read by text recognition', '36 of 1,000'],
+      ['Estimated cost', '€1.87'],
     ]);
+    expect([...container.querySelectorAll('.tbl thead th')].map((th) => th.textContent)).toEqual(['Purpose', 'Calls', 'Pages', 'Cost']);
+    // A header of numbers aligns right with them.
+    expect([...container.querySelectorAll('.tbl thead th')].map((th) => th.classList.contains('num'))).toEqual([false, true, true, true]);
     const rows = [...container.querySelectorAll('.tbl tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent));
     expect(rows).toEqual([
-      ['Teach extraction', '121', '—', '€ 0.62'],
-      ['Document OCR', '4', '36', '€ 0.26'],
+      ['Proposal bar', '121', '—', '€0.62'],
+      ['Text recognition', '4', '36', '€0.26'],
     ]);
+    expect(container.querySelector('.page-header')?.textContent).toBe('MonitorCost1–31 Oct 2026');
     expect(container.textContent).not.toMatch(/agent|registry|platform|allocated/i);
-    expect(container.querySelector('.set')).toBeNull();
   });
 
-  it('Cost management reads a cap of 0 as the step being off, and an empty month as no call', async () => {
+  it('Cost reads a cap of 0 as Disabled, and a month with no call as its empty state, never as zeros', async () => {
     hostileModel();
-    vi.spyOn(api, 'getCost').mockResolvedValue({ ...cost, llm: { ...cost.llm, calls: 0, tokensUsed: 0, tokenCap: 0, ocrPagesUsed: 0, ocrPageCap: 0, costEur: 0, byPurpose: [] } });
-    const { container } = render(<CostManagement />);
+    vi.spyOn(api, 'getCost').mockResolvedValue({ ...cost, llm: { ...cost.llm, tokenCap: 0, ocrPageCap: 0 } });
+    const off = render(<CostPage />);
     await act(() => new Promise((r) => setTimeout(r, 1)));
-    const spans = [...container.querySelectorAll('.kpis span')].map((d) => d.textContent);
-    expect(spans[1]).toBe('tokens · the model step is off');
-    expect(spans[2]).toBe('OCR pages · OCR is off');
-    expect(container.querySelector('.tbl tbody')?.textContent).toBe('No model call this month.');
+    expect([...off.container.querySelectorAll('.figures dd')].map((d) => d.textContent).slice(1, 3)).toEqual(['Disabled', 'Disabled']);
+    off.unmount();
+    vi.spyOn(api, 'getCost').mockResolvedValue({ ...cost, llm: { ...cost.llm, calls: 0, tokensUsed: 0, ocrPagesUsed: 0, costEur: 0, byPurpose: [] } });
+    const { container } = render(<CostPage />);
+    await act(() => new Promise((r) => setTimeout(r, 1)));
+    expect(container.querySelector('[data-page="G-15"]')?.getAttribute('data-state')).toBe('empty');
+    expect(container.querySelector('.page-content')?.textContent).toBe('No language model call this month.');
+    expect(container.querySelector('.figures')).toBeNull();
   });
 
-  it('an unavailable cost endpoint leaves the page at zero and shows the toast', async () => {
+  it('an unavailable cost endpoint shows the error state and the toast, and no figure', async () => {
     hostileModel();
     vi.spyOn(api, 'getCost').mockRejectedValue(new ApiError(404, { title: 'Not Found', status: 404, code: 'not_found' }));
-    const { container } = render(<CostManagement />);
+    const { container } = render(<CostPage />);
     await act(() => new Promise((r) => setTimeout(r, 1)));
-    expect(container.querySelector('.kpis b')?.textContent).toBe('0');
+    expect(container.querySelector('[data-page="G-15"]')?.getAttribute('data-state')).toBe('error');
+    expect(container.querySelector('.figures')).toBeNull();
     expect(store.ui.toasts.map((t) => [t.strong, t.text])).toEqual([['Unavailable', 'Not Found']]);
   });
+
 });
 
-describe('Companies may interact', () => {
-  afterEach(() => {
-    store.ui.dialogs = [];
-  });
 
-  it('asks for the typed word before removing cross-company relationships', () => {
-    hostileModel();
-    const { container } = render(<Dialog />);
-    act(() => {
-      void changeSetting('crossCompany');
-    });
-    const dlg = container.querySelector('.dlg');
-    expect(dlg?.querySelector('.dh b')?.textContent).toBe('Disable interaction between companies?');
-    expect(dlg?.querySelector('img')).toBeNull();
-    expect(dlg?.querySelector('.discover')?.textContent).toBe(`${PAYLOAD} ${PAYLOAD} ${PAYLOAD} b`);
-    const button = dlg?.querySelectorAll<HTMLButtonElement>('.df .btn')[1];
-    const input = container.querySelector<HTMLInputElement>('#ccConfirm') as HTMLInputElement;
-    expect(button?.textContent).toBe('Disable and remove relationships');
-    expect(button?.disabled).toBe(true);
-    expect(button?.style.opacity).toBe('0.5');
-    fireEvent.change(input, { target: { value: 'disabl' } });
-    expect(button?.disabled).toBe(true);
-    fireEvent.change(input, { target: { value: ' Disable ' } });
-    expect(button?.disabled).toBe(false);
-    expect(button?.style.opacity).toBe('1');
+describe('the audit log with no entry', () => {
+  it('reads No entries and what is written there, with no action', () => {
+    directory.audit = [];
+    directory.loaded = true;
+    const state = auditState();
+    expect(state.kind).toBe('empty');
+    if (state.kind !== 'empty') return;
+    expect(t(state.title.key)).toBe('No entries');
+    expect(state.sentence && t(state.sentence.key)).toBe('Every proposal, approval, sign-in and setting change is written here.');
+    expect(state.action).toBeUndefined();
   });
 });

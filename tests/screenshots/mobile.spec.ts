@@ -6,13 +6,13 @@
  * least 40 px.
  *
  * Scenes: empty canvas; pending proposals; the changes sheet open; the first model approved
- * through the sheet; the domains card open; the drawer of a cell; the admin portal's Overview; its
- * Entities list, one card per row.
+ * through the sheet; the domains card open; the drawer of a cell; Governance Overview; the Catalog's
+ * Concepts list, one card per row.
  *
  * `--update-snapshots` writes the baselines of the running platform.
  */
 import { test, type Page } from '../../apps/studio/test-support/playwright';
-import { advance, approveAll, expectScene, fontsReady, openStudio, teachFirstModel, type Viewport } from './harness';
+import { advance, approveAll, expectScene, fontsReady, openAddress, openStudio, teachFirstModel, type Viewport } from './harness';
 
 /** The phone of the UI contract's teach bar baselines. */
 const PHONE: Viewport = { width: 390, height: 844 };
@@ -83,27 +83,31 @@ const scenes: PhoneScene[] = [
     },
   },
   {
-    name: 'admin-overview',
+    name: 'G-01-ready',
     play: async (page) => {
       await fontsReady(page);
       await advance(page, 500);
-      await page.tap('#adminOpen');
+      await openAddress(page, '/governance/overview');
       await advance(page, 1500);
     },
-  },  {
-    name: 'admin-entities',
+  },
+  {
+    name: 'G-08-concepts',
     play: async (page) => {
       await approvedModel(page);
-      await page.tap('#adminOpen');
-      await advance(page, 500);
-      await page.tap('button[data-page="entities"]');
-      // The tap scrolls the tab strip by however much it takes; the scene always scrolls it from
-      // its start by the least amount that shows the whole Entities tab.
-      await page.locator('button[data-page="entities"]').evaluate((tab) => {
-        (tab.closest('nav') as HTMLElement).scrollLeft = 0;
-        tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      });
+      await openAddress(page, '/catalog/concepts');
       await advance(page, 1500);
+    },
+  },
+  {
+    // The panel is a menu opened by the title of the page.
+    name: 'G-08-sections',
+    play: async (page) => {
+      await approvedModel(page);
+      await openAddress(page, '/catalog/concepts');
+      await advance(page, 1500);
+      await page.getByRole('heading', { level: 1, name: 'Concepts' }).getByRole('button').click();
+      await advance(page, 300);
     },
   },
 ];

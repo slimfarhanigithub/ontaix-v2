@@ -176,8 +176,8 @@ export async function importText(page: Page, name: string, text: string, ms = 20
   if (spent < ms) await advance(page, ms - spent);
 }
 
-/** Adds a company through the add-company dialog, starting with its starter vocabulary. */
-export async function addCompanyWithStarter(page: Page, name: string, sub: string): Promise<void> {
+/** Adds a company through the add-company dialog; it starts from one cell and becomes the company being taught. */
+export async function addCompany(page: Page, name: string, sub: string): Promise<void> {
   await page.click('#addCo');
   await advance(page, 300);
   await page.fill('#acName', name);
@@ -233,6 +233,21 @@ export const FIRST_MODEL = [
   'In logistics, a sales order is fulfilled by deliveries.',
 ];
 
+/** Sentences that grow a second company, Aurora Valves, after it was added; each from a concept already there. */
+export const SECOND_MODEL = [
+  'In sales, Aurora Valves serves clients.',
+  'In sales, a client places client orders.',
+  'In sales, a client order contains articles.',
+];
+
+/** Teaches the second model to the company being taught, sentence by sentence. */
+export async function teachSecondModel(page: Page): Promise<void> {
+  for (const sentence of SECOND_MODEL) {
+    await teachText(page, sentence);
+    await advance(page, 400);
+  }
+}
+
 /** Fonts, animations off, then the first model taught sentence by sentence. */
 export async function teachFirstModel(page: Page): Promise<void> {
   await fontsReady(page);
@@ -242,6 +257,18 @@ export async function teachFirstModel(page: Page): Promise<void> {
     await teachText(page, sentence);
     await advance(page, 400);
   }
+}
+
+/**
+ * Opens an address of the Studio inside the running page, as a link does: the router moves and
+ * the in-browser API keeps what the scene made. A reload would start the API empty.
+ */
+export async function openAddress(page: Page, path: string): Promise<void> {
+  await page.evaluate((to) => {
+    history.pushState(null, '', to);
+    dispatchEvent(new PopStateEvent('popstate'));
+  }, path);
+  await page.waitForSelector('[data-page][data-state]:not([data-state="loading"])');
 }
 
 /** Approves every ready proposal from the changes panel. */

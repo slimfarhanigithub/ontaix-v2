@@ -36,7 +36,6 @@ import { divide, type BirthDraws } from '../canvas/division';
 import { focusOnCell, focusOnDomain } from '../canvas/focus';
 import { DEFAULT_ACCENT } from '../design/tokens';
 import { formatDate, formatTime, t } from '../i18n/i18n';
-import { languageStore } from '../i18n/language';
 import { hideLineageState, showLineageState } from '../canvas/lineage';
 import type { LastImport } from '../teach/importReading';
 import type { Renderer } from '../canvas/renderer';
@@ -199,8 +198,6 @@ class StudioStore {
       domainsChanged: () => this.bump(),
       companiesChanged: () => this.renderCompanies(),
     });
-    // The teach placeholder is kept as text, so it is written again in the new language.
-    languageStore.subscribe(() => this.renderCompanies());
     this.ui = {
       status: 'loading',
       proposals: [],
@@ -1389,7 +1386,7 @@ class StudioStore {
     this.clearSelection();
   }
 
-  /** Label of a lineage stamp, `dd MMM HH:mm` in the portal language. */
+  /** Label of a lineage stamp, `dd MMM HH:mm`. */
   when(x: Node): string {
     return x.bornAt ? formatDate(x.bornAt, { day: '2-digit', month: 'short' }) + ' ' + formatTime(x.bornAt, { hour: '2-digit', minute: '2-digit' }) : '';
   }

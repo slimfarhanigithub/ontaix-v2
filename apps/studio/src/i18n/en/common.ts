@@ -20,6 +20,12 @@ export const common = {
   'common.lead.rejected': 'Rejected',
   'common.lead.proposed': 'Proposed',
   'common.lead.notAllowed': 'Not allowed',
+  'common.enabled': 'Enabled',
+  'common.disabled': 'Disabled',
+  'common.locked': 'Always on',
+  'common.saveChanges': 'Save changes',
+  'common.table.export': 'Export CSV',
+  'common.discard': 'Discard',
+  'common.signOut': 'Sign out',
   'common.pageTitle': `${PRODUCT_NAME} — the living ontology`,
-  'common.language': 'Language',
 };

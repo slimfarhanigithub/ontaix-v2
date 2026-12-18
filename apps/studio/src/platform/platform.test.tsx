@@ -12,7 +12,6 @@ import type { Scene } from '../api/types';
 import { actingText, minutesLeft, PlatformAccessBanner } from '../auth/PlatformAccessBanner';
 import { AuditLog } from '../admin/pages/GovernancePages';
 import { directory } from '../admin/adminData';
-import { applyLanguage } from '../i18n/language';
 import { addExistingNote, addUserNote, emailTaken, removeText, resetNote, userStatus, userStatusText } from './OrganizationUsers';
 import { PlatformPortal } from './PlatformPortal';
 
@@ -137,7 +136,6 @@ async function openUsers(): Promise<FetchStub> {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  act(() => applyLanguage('en'));
   store.ui.dialogs = [];
   store.ui.toasts = [];
 });
@@ -152,19 +150,7 @@ describe('the platform portal', () => {
     expect([...win.querySelectorAll('nav button')].map((b) => b.textContent)).toEqual(['Organizations', 'Platform audit log']);
     const account = win.querySelector('.head #adminAccount') as HTMLElement;
     expect(account.querySelector('span')?.textContent).toBe('admin@platform.example');
-    expect([...account.querySelectorAll('.btn')].map((b) => b.textContent)).toEqual(['Language', 'Change password', 'Sign out']);
-  });
-
-  it('reads in French once the portal language is French', async () => {
-    await openPortal();
-    act(() => applyLanguage('fr'));
-    const win = document.querySelector('#platform.admin.on .win') as HTMLElement;
-    expect(win.querySelector('.head #platformTitle')?.textContent).toBe('Plateforme Ontaix');
-    expect([...win.querySelectorAll('nav button')].map((b) => b.textContent)).toEqual(['Organisations', 'Journal d’audit de la plateforme']);
-    expect(screen.getByRole('button', { name: '+ Créer une organisation' })).toBeInTheDocument();
-    expect([...document.querySelectorAll('.tbl th')].map((th) => th.textContent)).toEqual(['Nom', 'Entreprises', 'Utilisateurs', 'Statut', 'Créée le', '']);
-    expect([...rowOf('Acme').querySelectorAll('td')].slice(1, 5).map((td) => td.textContent)).toEqual(['Plusieurs entreprises', '3', 'Active', '01 sept. 2026']);
-    expect(rowActionLabels('Acme')).toEqual(['Entrer', 'Utilisateurs', 'Ouvrir', 'Renommer', 'Désactiver']);
+    expect([...account.querySelectorAll('.btn')].map((b) => b.textContent)).toEqual(['Change password', 'Sign out']);
   });
 
   it('lists the organizations with their companies, users, status and created date', async () => {
@@ -544,8 +530,12 @@ describe('entering an organization', () => {
       { id: 1, at: '2026-09-30T09:00:00Z', actor: { kind: 'user', id: 'u-1', name: 'Ana' }, kind: 'concept', what: 'Approved Pump', ok: true, origin: null, companyIds: [] },
     ];
     render(<AuditLog />);
-    const rows = Array.from(document.querySelectorAll('.log > div')).map((row) => row.children[2].textContent);
-    expect(rows).toEqual(['Approved Boiler · platform super admin', 'Approved Pump']);
+    // The Actor column marks an entry written by a super admin acting inside the organization.
+    const rows = Array.from(document.querySelectorAll('tbody tr')).map((row) => [row.children[1].textContent, row.children[4].textContent]);
+    expect(rows).toEqual([
+      ['Admin · support session', 'Approved Boiler'],
+      ['Ana', 'Approved Pump'],
+    ]);
     directory.audit = [];
   });
 });

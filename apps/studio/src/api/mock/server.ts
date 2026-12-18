@@ -218,6 +218,23 @@ export interface MockHooks {
   rememberBirth?(companyId: string, label: string, draws: MockBirth): void;
 }
 
+/** The person `GET /v2/me` answers in the mock. */
+const MOCK_ME: T.Me = {
+  user: { id: '00000000-0000-4000-8000-0000000000a1', name: 'Elena Varga', email: 'elena.varga@org.example', groups: [{ id: 'g-admins', name: 'Administrators' }] },
+  organization: { id: 'o-mock', name: 'Main organization' },
+  roles: [
+    {
+      id: 'r-admin',
+      group: { id: 'g-admins', name: 'Administrators' },
+      role: 'administrator',
+      scope: { kind: 'organization', id: null, name: 'Main organization' },
+      grantedBy: null,
+      grantedAt: '2026-09-01T09:00:00Z',
+    },
+  ],
+  areas: ['workspaces', 'catalog', 'monitor', 'governance', 'admin_portal'],
+};
+
 class Refusal extends Error {
   constructor(
     public status: number,
@@ -247,7 +264,8 @@ const ONTOLOGY_IMPORT_LIFETIME_MS = 24 * 60 * 60 * 1000;
 const ONTOLOGY_FORMATS: T.OntologyFormat[] = ['rdf_xml', 'turtle', 'owl_xml', 'json_ld', 'n_triples', 'obo', 'csv', 'xlsx'];
 /** A cited sentence may be parsed this many times. */
 const IMPORT_PARSES_PER_SENTENCE = 3;
-const ACTOR: T.Actor = { kind: 'user', id: '00000000-0000-4000-8000-0000000000a1', name: 'Owner' };
+/** Every act of the mock is the act of the person signed in. */
+const ACTOR: T.Actor = { kind: 'user', id: MOCK_ME.user.id, name: MOCK_ME.user.name ?? undefined };
 const KIND_HEADING: Record<T.ProposalType, string> = {
   concept: 'New concept',
   spec: 'Specialisation',
@@ -2908,9 +2926,9 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
   }
 
   /**
-   * `GET /cost` for the month: no agent reads this model through the gateway, so the agent
-   * figures are zero; the `llm` block holds a month of the tenant's own model and OCR usage,
-   * fixed figures against the caps the settings hold.
+   * `GET /cost` for the month: no agent reads this model through the gateway, and the mock calls no
+   * language model and reads no page by text recognition, so every figure is zero, against the
+   * caps the settings hold.
    */
   function costSummary(): T.CostSummary {
     return {
@@ -2922,20 +2940,15 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       reads: 0,
       byPlatform: [],
       llm: {
-        calls: 148,
-        inputTokens: 412_300,
-        outputTokens: 61_750,
-        tokensUsed: 474_050,
+        calls: 0,
+        inputTokens: 0,
+        outputTokens: 0,
+        tokensUsed: 0,
         tokenCap: settings.llmMonthlyTokenCap,
-        ocrPagesUsed: 36,
+        ocrPagesUsed: 0,
         ocrPageCap: settings.ocrMonthlyPageCap,
-        costEur: 1.87,
-        byPurpose: [
-          { purpose: 'teach_extraction', calls: 121, costEur: 0.62 },
-          { purpose: 'concept_expansion', calls: 14, costEur: 0.41 },
-          { purpose: 'document_extraction', calls: 9, costEur: 0.58 },
-          { purpose: 'document_ocr', calls: 4, pages: 36, costEur: 0.26 },
-        ],
+        costEur: 0,
+        byPurpose: [],
       },
     };
   }
@@ -2950,6 +2963,10 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     const admin = adminRoute(method, seg, search, body);
     if (admin) return admin;
     if (is('GET', 'scene')) return json(200, toScene());
+    // `GET /v2/me`, when the mock is also installed under the version 2 base: the mock has no
+    // sessions, so its person acts as a super admin who entered the organization does, with every
+    // area that has a page and no role of their own.
+    if (is('GET', 'me')) return json(200, MOCK_ME);
     if (is('GET', 'proposals')) {
       const items = open().map(toProposal);
       return json(200, { items, page: 1, pageSize: items.length || 1, total: items.length });

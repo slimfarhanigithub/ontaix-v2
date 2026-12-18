@@ -58,7 +58,7 @@ describe('Export in the admin portal', () => {
       fireEvent.click(page.container.querySelector('[data-act="export"]') as HTMLElement);
     });
     const dlg = dialogs.container.querySelector('.dlg') as HTMLElement;
-    expect(dlg.querySelector('.dh b')?.textContent).toBe('Export the ontology');
+    expect(dlg.querySelector('.dh b')?.textContent).toBe('Export ontology');
     expect(dlg.querySelector('.dh span')?.textContent).toBe('the approved model as OWL, SKOS or a Word document');
     const format = dlg.querySelector<HTMLSelectElement>('#exFormat') as HTMLSelectElement;
     expect(Array.from(format.options).map((o) => o.textContent)).toEqual(EXPORT_FORMATS.map(([, label]) => t(label)));

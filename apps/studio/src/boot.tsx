@@ -1,9 +1,8 @@
 import { StrictMode, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { API_BASE } from './api/client';
+import { API_BASE, API_V2_BASE } from './api/client';
 import { t } from './i18n/i18n';
-import { languageStore, startLanguage } from './i18n/language';
 import '@fontsource-variable/hanken-grotesk';
 import '@fontsource-variable/source-serif-4';
 import '@fontsource/ibm-plex-mono/400.css';
@@ -13,6 +12,7 @@ import './design/base.css';
 import './styles/reference.css';
 import './styles/studio.css';
 import './styles/admin-rows.css';
+import './styles/areas.css';
 
 /**
  * Test hooks (seeded random source, in-browser mock API, `window.__ontaix`) exist only in dev
@@ -26,16 +26,10 @@ import './styles/admin-rows.css';
  */
 const TEST_HOOKS = import.meta.env.DEV || import.meta.env.VITE_ONTAIX_TEST_HOOKS === 'true';
 
-/** The tab title follows the portal language; `index.html` holds its English. */
-function followTitle(): void {
-  document.title = t('common.pageTitle');
-}
-
 /** Starts the page and mounts `studio` (the Studio element) under `#root`. */
 export async function boot(studio: ReactElement): Promise<void> {
-  startLanguage();
-  languageStore.subscribe(followTitle);
-  followTitle();
+  document.documentElement.lang = 'en';
+  document.title = t('common.pageTitle');
   let mock = false;
   if (TEST_HOOKS) {
     const params = new URLSearchParams(location.search);
@@ -59,7 +53,9 @@ export async function boot(studio: ReactElement): Promise<void> {
         import('./store/store'),
       ]);
       // Concepts the mock proposes by itself divide with the draws it made, in the reference's order.
-      installMockFetch(API_BASE, createMockServer(liveEvents, { rememberBirth: (c, l, d) => store.rememberBirth(c, l, d) }));
+      const server = createMockServer(liveEvents, { rememberBirth: (c, l, d) => store.rememberBirth(c, l, d) });
+      installMockFetch(API_BASE, server);
+      installMockFetch(API_V2_BASE, server);
     }
   }
   let root = studio;

@@ -7,15 +7,15 @@
  * relationship box, decisions through Approve all.
  *
  * Scenes: empty canvas (the home company's root only), a first model taught through text and
- * approved, pending proposals, a company added with its starter vocabulary pending, legend
+ * approved, pending proposals, a company added from one cell, legend
  * hidden, each at 1440x900 and 1920x1080; the full fixture model (text, document import, a
- * second company, equivalences, everything approved) at 1440x900.
+ * second company taught through text, equivalences, everything approved) at 1440x900.
  *
  * `--update-snapshots` writes the baselines of the running platform.
  */
 import { test, type Page } from '../../apps/studio/test-support/playwright';
 import {
-  addCompanyWithStarter,
+  addCompany,
   advance,
   approveAll,
   expectScene,
@@ -24,6 +24,7 @@ import {
   openStudio,
   relate,
   teachFirstModel,
+  teachSecondModel,
   VIEWPORTS,
   type Viewport,
 } from './harness';
@@ -75,7 +76,7 @@ const scenes: SceneScript[] = [
     play: async (page) => {
       await settle(page, 500);
       await page.keyboard.press('s');
-      await addCompanyWithStarter(page, AURORA, AURORA_SUB);
+      await addCompany(page, AURORA, AURORA_SUB);
       await advance(page, 5000);
     },
   },
@@ -88,8 +89,10 @@ const scenes: SceneScript[] = [
       await advance(page, 1000);
       await approveAll(page);
       await advance(page, 2000);
-      await addCompanyWithStarter(page, AURORA, AURORA_SUB);
+      await addCompany(page, AURORA, AURORA_SUB);
       await advance(page, 1500);
+      await teachSecondModel(page);
+      await advance(page, 1000);
       await approveAll(page);
       await advance(page, 3000);
       for (const [a, b] of [

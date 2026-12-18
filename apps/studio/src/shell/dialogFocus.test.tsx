@@ -8,6 +8,8 @@ import { BUSY_DELAY_MS } from './busy';
 import { Dialog } from './Dialog';
 import { Panel } from './Panel';
 import { useKeyboard } from './useKeyboard';
+import type { Area } from '../api/types';
+import { meStore, type MeState } from '../frame/meStore';
 
 // The portal's pages load the audit log; one button each stands in for them here.
 vi.mock('../admin/AdminPortal', () => ({
@@ -252,16 +254,12 @@ describe('single-letter shortcuts', () => {
 
   it('with the admin portal open, only G closes it; Escape is left to an open dialog', () => {
     const legend = vi.spyOn(store, 'toggleLegend').mockImplementation(() => undefined);
-    const open = vi.spyOn(store, 'openAdmin').mockImplementation(() => {
-      store.ui.adminOpen = true;
-    });
     const close = vi.spyOn(store, 'closeAdmin').mockImplementation(() => {
       store.ui.adminOpen = false;
     });
     const escape = vi.spyOn(store, 'escape').mockImplementation(() => undefined);
     render(<Keys />);
-    press('g');
-    expect(open).toHaveBeenCalledTimes(1);
+    store.ui.adminOpen = true;
     press('l');
     expect(legend).not.toHaveBeenCalled();
 
@@ -273,5 +271,21 @@ describe('single-letter shortcuts', () => {
 
     press('g');
     expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  // proves: US-001/C8 [part]
+  it('G opens Governance for a person who may open it, and does nothing for anyone else', () => {
+    const me = (areas: Area[]): MeState => ({ status: 'ready', me: { user: { id: 'u-g', name: 'Ana', email: null, groups: [] }, organization: { id: 'o', name: 'Acme' }, roles: [], areas } });
+    history.pushState(null, '', '/');
+    render(<Keys />);
+    meStore.state = me(['catalog', 'monitor']);
+    press('g');
+    expect(location.pathname).toBe('/');
+    expect(store.ui.adminOpen).toBe(false);
+    meStore.state = me(['governance']);
+    press('g');
+    expect(location.pathname).toBe('/governance/overview');
+    meStore.state = { status: 'idle' };
+    history.pushState(null, '', '/');
   });
 });

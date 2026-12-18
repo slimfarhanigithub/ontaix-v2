@@ -6,15 +6,14 @@
  * company removal named from the deletion impact, domain creation, edit and deletion, bulk
  * deletion, model reset) are owner additions in the same markup.
  */
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { api } from '../api/client';
-import { ApiError, type DeletionImpact, type DomainInput, type DomainPatch, type ProposalDraft, type TenantDomain } from '../api/types';
+import { type DeletionImpact, type DomainInput, type DomainPatch, type ProposalDraft, type TenantDomain } from '../api/types';
 import { NEUTRAL, PALETTE } from '../canvas/constants';
 import type { Company, Domain, Link, Node } from '../canvas/types';
+import { t } from '../i18n/i18n';
 import { title } from '../nl/parser';
-import { useBusyAction } from '../shell/busy';
-import { DialogFrame } from '../shell/Dialog';
 import { store } from '../store/store';
 import { attempt, failed, invalidateDirectory } from './adminData';
 import { conceptDeletion, deletionText, impactText } from './conceptDeletion';
@@ -22,8 +21,6 @@ import { conceptDeletion, deletionText, impactText } from './conceptDeletion';
 /** Most concepts and domain products one bulk deletion may name. */
 export const BULK_CONCEPTS = 200;
 export const BULK_PRODUCTS = 20;
-import { isDisableConfirmed } from './confirmText';
-import type { SettingKey } from './Toggle';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -67,184 +64,6 @@ function proposeThen(draft: ProposalDraft, accepted: () => void): Promise<void> 
 function attemptThen<T>(call: () => Promise<T>, accepted: () => void): Promise<void> {
   return attempt(call).then((r) => {
     if (r !== null) accepted();
-  });
-}
-
-// ------------------------------------------------------------ settings
-
-/** Flips a tenant setting; turning off "Companies may interact" goes through the typed confirmation. */
-export function changeSetting(k: SettingKey): Promise<void> {
-  const st = store.ui.settings;
-  if (!st) return Promise.resolve();
-  if (k === 'crossCompany' && st.crossCompany) return disableCrossCompany();
-  return attempt(() => api.patchSettings({ [k]: !st[k] })).then((next) => {
-    if (!next) return;
-    store.ui.settings = next;
-    store.applySettings();
-    renderAdmin();
-  });
-}
-
-const crossLinks = (): Link[] => store.s.links.filter((l) => l.a.company !== l.b.company && !l.dying);
-
-/** With no cross-company relationship the switch turns off at once; otherwise the typed
- * confirmation opens, as it does when the server still holds one the canvas does not show. */
-async function disableCrossCompany(): Promise<void> {
-  const xl = crossLinks();
-  if (xl.length) return confirmCrossCompany(xl);
-  try {
-    store.ui.settings = await api.patchSettings({ crossCompany: false });
-    crossCompanyDisabled(0);
-  } catch (err) {
-    if (err instanceof ApiError && err.problem.code === 'confirmation_required') return confirmCrossCompany(xl);
-    failed(err);
-  }
-}
-
-function crossCompanyDisabled(removed: number): void {
-  store.toast2('Disabled', `${plural(removed, 'cross-company relationship')} removed`);
-  store.applySettings();
-  renderAdmin();
-}
-
-function confirmCrossCompany(xl: Link[]): Promise<void> {
-  store.openDialog({
-    render: (close) => (
-      <CrossCompanyDialog
-        links={xl}
-        close={close}
-        onConfirm={(typed) =>
-          attempt(() => api.disableCrossCompany(typed)).then((res) => {
-            if (!res) return;
-            store.ui.settings = res.settings;
-            crossCompanyDisabled(res.removedRelations);
-          })
-        }
-      />
-    ),
-  });
-  return Promise.resolve();
-}
-
-function CrossCompanyDialog({ links, close, onConfirm }: { links: Link[]; close: () => void; onConfirm: (typed: string) => Promise<void> }) {
-  const [typed, setTyped] = useState('');
-  const [bad, setBad] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  const ok = isDisableConfirmed(typed);
-  const { shown, run } = useBusyAction();
-  useEffect(() => {
-    const t = setTimeout(() => input.current?.focus(), 40);
-    return () => clearTimeout(t);
-  }, []);
-  const pairs = [...new Set(links.map((l) => `${l.a.company?.name} ↔ ${l.b.company?.name}`))];
-  const submit = () => {
-    if (!isDisableConfirmed(typed)) {
-      setBad(true);
-      input.current?.focus();
-      return;
-    }
-    return onConfirm(typed.trim().toLowerCase()).then(close);
-  };
-  return (
-    <DialogFrame
-      title="Disable interaction between companies?"
-      sub="this cannot be undone by re-enabling"
-      onClose={close}
-      footer={
-        <>
-          <button className="btn " data-i={0} onClick={close}>
-            Cancel
-          </button>
-          <button
-            className="btn danger"
-            data-i={1}
-            disabled={!ok || shown}
-            aria-busy={shown ? 'true' : undefined}
-            style={{ opacity: ok ? 1 : 0.5 }}
-            onClick={() => run(submit)}
-          >
-            {shown ? <span className="spin"></span> : null}
-            Disable and remove relationships
-          </button>
-        </>
-      }
-    >
-      <p style={{ margin: '0 0 10px' }}>
-        The companies below are already interacting. Disabling removes <b>{plural(links.length, 'relationship')}</b> between them, immediately and
-        without a proposal. Each company keeps its own concepts and relations.
-      </p>
-      <p style={{ margin: '0 0 6px' }}>
-        <b>{pairs.join(' · ')}</b>
-      </p>
-      <div className="discover" style={{ fontFamily: 'inherit', fontSize: '12.5px' }}>
-        {links.slice(0, 6).map((l, i) => (
-          <Fragment key={i}>
-            {i ? <br /> : null}
-            {`${l.a.label} `}
-            <em style={{ color: 'var(--ink-3)', fontStyle: 'normal' }}>{l.label}</em>
-            {` ${l.b.label}`}
-          </Fragment>
-        ))}
-        {links.length > 6 ? (
-          <div>
-            <span>{`and ${links.length - 6} more`}</span>
-          </div>
-        ) : null}
-      </div>
-      <div className="form" style={{ marginTop: '14px', gridTemplateColumns: '1fr' }}>
-        <label>
-          Type <b style={{ color: 'var(--conflict)' }}>disable</b> to confirm
-        </label>
-        <input
-          id="ccConfirm"
-          ref={input}
-          placeholder="disable"
-          autoComplete="off"
-          value={typed}
-          style={bad ? { borderColor: 'var(--conflict)' } : undefined}
-          onChange={(e) => {
-            setTyped(e.target.value);
-            setBad(false);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && isDisableConfirmed(typed)) run(submit);
-          }}
-        />
-      </div>
-    </DialogFrame>
-  );
-}
-
-// ------------------------------------------------------------ appearance
-
-let colourTimer: ReturnType<typeof setTimeout> | null = null;
-
-/** Applies a colour at once and saves it after the picker settles; the API takes lower-case hex only. */
-export function changeColour(key: string, picked: string): void {
-  const ap = store.ui.appearance;
-  if (!ap) return;
-  const value = picked.toLowerCase();
-  const patch = key === '__accent' ? { accent: value } : { colors: { [key]: value } };
-  store.ui.appearance = {
-    ...ap,
-    accent: key === '__accent' ? value : ap.accent,
-    colors: key === '__accent' ? ap.colors : { ...ap.colors, [key]: value },
-  };
-  store.applyColors();
-  if (colourTimer) clearTimeout(colourTimer);
-  colourTimer = setTimeout(() => {
-    colourTimer = null;
-    void attempt(() => api.patchAppearance(patch));
-  }, 300);
-}
-
-export function resetColours(): Promise<void> {
-  return attempt(() => api.resetAppearance()).then((ap) => {
-    if (!ap) return;
-    store.ui.appearance = ap;
-    store.applyColors();
-    store.toast2('Reset', 'default colours');
-    renderAdmin();
   });
 }
 
@@ -429,7 +248,7 @@ function readDomainForm(bk: HTMLDivElement): DomainInput {
 /** Proposes a new tenant domain: name, owner and colour, available to every company once approved. */
 export function newDomainDialog(): void {
   store.openDialog({
-    title: 'New domain',
+    title: t('catalog.domain.new'),
     sub: 'a domain product for every company, once approved',
     small: true,
     body: domainForm(null),
@@ -568,28 +387,14 @@ export function bulkDeleteSelection(): Promise<void> {
 }
 
 /**
- * Confirms resetting the whole model in one proposal: every concept except the company roots
- * and every relation leave, every other open proposal is rejected, and the companies stay. Only
- * a tenant administrator or a super admin may propose it; the server refuses anyone else.
+ * Proposes emptying the whole model in one proposal: every concept except the company roots and
+ * every relation leave, every other open proposal is rejected, and the companies stay. The page
+ * shows the counts in place before the person proposes. Only a tenant administrator or a super
+ * admin may propose it; the server refuses anyone else.
  */
-export function resetModelDialog(): void {
-  const concepts = store.s.nodes.filter((n) => n.kind === 'concept' && !n.dying).length;
-  const relations = store.s.links.filter((l) => l.kind !== 'bind' && !l.dying).length;
-  const open = store.ui.proposals.length;
-  confirmDialog(
-    'Reset the model?',
-    <>
-      <p>
-        {`${plural(concepts, 'concept')} and ${plural(relations, 'relation')} leave every company, and ${plural(open, 'open proposal')} ${open === 1 ? 'is' : 'are'} rejected.`}
-      </p>
-      <p>The companies, their domain products and sources, the domains, users, groups, settings and the audit log stay. The reset is a proposal: it changes nothing until a tenant-wide Owner or Governor approves it on its own.</p>
-    </>,
-    'Propose reset',
-    () =>
-      proposeThen({ type: 'change', changeKind: 'reset_model', payload: {} }, () => {
-        store.toast2('Proposed', 'model reset · approve it on the canvas');
-        renderAdmin();
-      }),
-    true,
-  );
+export function proposeEmptyModel(): Promise<void> {
+  return proposeThen({ type: 'change', changeKind: 'reset_model', payload: {} }, () => {
+    store.toast2('Proposed', 'model reset · approve it on the canvas');
+    renderAdmin();
+  });
 }
