@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 
-import type { Organization, OrganizationUser, PlatformAuditEntry, Session } from '../api/types';
+import type { Organization, OrganizationUser, PlatformAuditAction, PlatformAuditEntry, Session } from '../api/types';
 import { AccountControls } from '../auth/AccountControls';
 import { auth } from '../auth/authStore';
 import { CSRF, json, noContent, platformSession, problem, stubFetch, type FetchStub } from '../auth/fetchStub';
@@ -13,6 +16,8 @@ import { actingText, minutesLeft, PlatformAccessBanner } from '../auth/PlatformA
 import { AuditLog } from '../admin/pages/GovernancePages';
 import { directory } from '../admin/adminData';
 import { addExistingNote, addUserNote, emailTaken, removeText, resetNote, userStatus, userStatusText } from './OrganizationUsers';
+import { formatDateTime } from '../i18n/i18n';
+import { auditRow, platformAuditCsv } from './PlatformAudit';
 import { PlatformPortal } from './PlatformPortal';
 
 // The portal renders lists and dialogs, which jsdom lays out slowly under a full run.
@@ -157,7 +162,7 @@ describe('the platform portal', () => {
     await openPortal();
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Organizations');
     expect(document.querySelector('.lead')?.textContent).toBe(
-      'Each organization is its own instance: its users see only its data. Only a super admin creates organizations and their accounts.',
+      'Each organization is its own instance: its users see only its data. Only the platform operator creates organizations and their accounts.',
     );
     expect([...document.querySelectorAll('.tbl th')].map((th) => th.textContent)).toEqual(['Name', 'Companies', 'Users', 'Status', 'Created', '']);
     const acme = [...rowOf('Acme').querySelectorAll('td')].map((td) => td.textContent);
@@ -229,16 +234,55 @@ describe('the platform portal', () => {
     expect(stub.to('POST /admin/organizations/org-1/disable')).toHaveLength(1);
   });
 
-  it('shows the platform audit log with its six columns and ok or refused', async () => {
+  it('shows the platform audit log with Date, Person, Event and Organization, each event by name', async () => {
     await openPortal();
     fireEvent.click(screen.getByRole('button', { name: 'Platform audit log' }));
     await flush();
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Platform audit log');
-    expect([...document.querySelectorAll('.tbl th')].map((th) => th.textContent)).toEqual(['When', 'Who', 'Action', 'Organization', 'What', 'Result']);
-    const created = [...rowOf('Created the organization Acme').querySelectorAll('td')].map((td) => td.textContent);
-    expect(created.slice(1)).toEqual(['admin@platform.example', 'organization_created', 'Acme', 'Created the organization Acme', 'ok']);
-    const failed = [...rowOf('A sign-in with an unknown email failed').querySelectorAll('td')].map((td) => td.textContent);
-    expect(failed.slice(1)).toEqual(['—', 'sign_in_failed', '—', 'A sign-in with an unknown email failed', 'refused']);
+    expect(document.querySelector('.lead')).toBeNull();
+    expect([...document.querySelectorAll('.tbl th')].map((th) => th.textContent)).toEqual(['Date', 'Person', 'Event', 'Organization']);
+    const created = [...rowOf('Organization created').querySelectorAll('td')].map((td) => td.textContent);
+    expect(created).toEqual([formatDateTime(AUDIT[0].at), 'admin@platform.example', 'Organization created', 'Acme']);
+    const failed = [...rowOf('Sign-in failed').querySelectorAll('td')].map((td) => td.textContent);
+    expect(failed).toEqual([formatDateTime(AUDIT[1].at), '—', 'Sign-in failed', '—']);
+    expect(document.body.textContent).not.toMatch(/organization_created|sign_in_failed/);
+    expect(screen.getByRole('button', { name: 'Export CSV' }).getAttribute('data-act')).toBe('exportCsv');
+  });
+
+  it('exports the rows it shows as CSV with the headers of its columns', () => {
+    const rows = [auditRow(AUDIT[0]), auditRow({ ...AUDIT[1], organization: { id: 'org-2', name: 'Beta, "Ltd"', slug: 'beta' } })];
+    expect(platformAuditCsv(rows)).toBe(
+      'Date,Person,Event,Organization\r\n' +
+        `"${formatDateTime(AUDIT[0].at)}",admin@platform.example,Organization created,Acme\r\n` +
+        `"${formatDateTime(AUDIT[1].at)}",—,Sign-in failed,"Beta, ""Ltd"""\r\n`,
+    );
+  });
+
+  /** Every action code the API may write to the platform audit log: the enum of
+   *  `PlatformAuditEntry.action` in the published contract. */
+  const API_ACTIONS = ((): PlatformAuditAction[] => {
+    const yaml = readFileSync(resolve(__dirname, '../../../../contracts/openapi.yaml'), 'utf8');
+    const schema = yaml.slice(yaml.indexOf('\n    PlatformAuditEntry:\n'));
+    const line = /\n {8}action:\n {10}type: string\n {10}enum: \[([^\]]+)\]/.exec(schema);
+    if (!line) throw new Error('PlatformAuditEntry.action has no enum in contracts/openapi.yaml');
+    return line[1].split(',').map((s) => s.trim() as PlatformAuditAction);
+  })();
+
+  it('names every action the API writes, and never shows a raw code', () => {
+    expect(API_ACTIONS.length).toBeGreaterThan(20);
+    const rows = API_ACTIONS.map((action, i) => auditRow({ ...AUDIT[0], id: i, action }));
+    const texts = rows.map((r) => r.event);
+    for (const [i, text] of texts.entries()) {
+      expect(text, API_ACTIONS[i]).not.toMatch(/_/);
+      expect(text, API_ACTIONS[i]).not.toBe(API_ACTIONS[i]);
+      expect(text, API_ACTIONS[i]).not.toBe('—');
+    }
+    expect(new Set(texts).size).toBe(API_ACTIONS.length);
+    expect(texts.join(' ')).not.toMatch(/super admin/i);
+  });
+
+  it('shows a dash, not the code, for an action it has no name for', () => {
+    expect(auditRow({ ...AUDIT[0], action: 'some_new_event' as PlatformAuditAction }).event).toBe('—');
   });
 });
 
@@ -443,7 +487,7 @@ describe('entering an organization', () => {
     stub.on('POST /admin/organizations/org-1/enter', json(200, acting));
     fireEvent.click(rowAction('Acme', 'Enter'));
     expect(dialogTitle()).toBe('Enter Acme?');
-    expect(topDialog().textContent).toContain('You act inside Acme with every role, as platform super admin. Everything you do there is recorded in its audit log.');
+    expect(topDialog().textContent).toContain('You act inside Acme with every role, as platform operator. Everything you do there is recorded in its audit log.');
     fireEvent.click(footerButton('Enter'));
     await flush();
     expect(stub.to('POST /admin/organizations/org-1/enter')[0].headers['x-csrf-token']).toBe(CSRF);
@@ -459,7 +503,7 @@ describe('entering an organization', () => {
     );
     const banner = document.getElementById('platformAccess') as HTMLElement;
     expect(banner.querySelector('span')?.textContent).toBe(actingText('Acme', 60));
-    expect(banner.textContent).toBe('Acting in Acme as platform super admin · 60 min leftExit');
+    expect(banner.textContent).toBe('Acting in Acme as platform operator · 60 min leftExit');
     expect((document.getElementById('status') as HTMLElement).classList.contains('on')).toBe(false);
     stub.on('POST /admin/exit', json(200, platformSession()));
     fireEvent.click(screen.getByRole('button', { name: 'Exit' }));
