@@ -69,11 +69,11 @@ export function List<R extends Row>({ columns, rows, rowKey, searchKeys, filterK
         <div className="filters">
           {filters.length > 1
             ? [
-                <button key="" data-f="" className={query.filter === null ? 'on' : undefined} onClick={() => setQuery({ ...query, filter: null, page: 0 })}>
+                <button key="" data-f="" className={query.filter === null ? 'on' : undefined} aria-pressed={query.filter === null} onClick={() => setQuery({ ...query, filter: null, page: 0 })}>
                   {t('admin.list.all')}
                 </button>,
                 ...filters.map((f) => (
-                  <button key={f} data-f={f} className={query.filter === f ? 'on' : undefined} onClick={() => setQuery({ ...query, filter: f, page: 0 })}>
+                  <button key={f} data-f={f} className={query.filter === f ? 'on' : undefined} aria-pressed={query.filter === f} onClick={() => setQuery({ ...query, filter: f, page: 0 })}>
                     {filterLabel ? filterLabel(f) : f}
                   </button>
                 )),
@@ -122,11 +122,11 @@ export function List<R extends Row>({ columns, rows, rowKey, searchKeys, filterK
       <div className="lst-foot">
         <span className="count">{countText(view.matching.length, rows.length, footer ? footer(view.matching) : null)}</span>
         <div className="pg">
-          <button data-pg="-1" disabled={view.page === 0} onClick={() => setQuery({ ...query, page: view.page - 1 })}>
+          <button data-pg="-1" aria-label={t('common.table.previous')} disabled={view.page === 0} onClick={() => setQuery({ ...query, page: view.page - 1 })}>
             ‹
           </button>
           <span className="pgl">{`${view.page + 1} / ${view.pages}`}</span>
-          <button data-pg="1" disabled={view.page >= view.pages - 1} onClick={() => setQuery({ ...query, page: view.page + 1 })}>
+          <button data-pg="1" aria-label={t('common.table.next')} disabled={view.page >= view.pages - 1} onClick={() => setQuery({ ...query, page: view.page + 1 })}>
             ›
           </button>
         </div>

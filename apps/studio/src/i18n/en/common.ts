@@ -25,6 +25,8 @@ export const common = {
   'common.locked': 'Always on',
   'common.saveChanges': 'Save changes',
   'common.table.export': 'Export CSV',
+  'common.table.previous': 'Previous',
+  'common.table.next': 'Next',
   'common.discard': 'Discard',
   'common.signOut': 'Sign out',
   'common.pageTitle': `${PRODUCT_NAME} — the living ontology`,
