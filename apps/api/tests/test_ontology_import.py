@@ -213,6 +213,9 @@ async def test_submission_creates_ontology_import_proposals_once(
     proposals = created.json()
     assert [p["origin"] for p in proposals] == ["ontology_import"] * 3
     assert all(p["originDetail"] is None for p in proposals)
+    assert {p["draftedBy"] for p in proposals} == {"file"}
+    assert {p["evidence"]["fileName"] for p in proposals} == {"plant.rdf"}
+    assert {p["evidence"]["kind"] for p in proposals} == {"file"}
     assert [p["type"] for p in proposals] == ["concept", "spec", "relation"]
     assert proposals[0]["why"] == f"Imported from plant.rdf · {PLANT}Equipment"
     again = await client.post(

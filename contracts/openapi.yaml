@@ -1617,7 +1617,7 @@ paths:
     post:
       tags: [Proposals]
       summary: Approve every ready proposal, repeatedly
-      description: Acts only on proposals the caller may approve under ADR 0003 check points 2 to 4; proposals outside the caller's scope are skipped and counted in `remaining`. Loops while any proposal in scope is ready, at most 200 rounds. Events emitted carry `bulk` set to true.
+      description: Acts only on proposals the caller may approve under ADR 0003 check points 2 to 4, the proposals whose `decision.canDecide` is true for the caller; proposals outside the caller's scope are skipped and counted in `remaining`. Loops while any proposal in scope is ready, at most 200 rounds. Events emitted carry `bulk` set to true.
       operationId: approveAllProposals
       x-ontaix-permission: proposal.approve
       responses:
@@ -1731,7 +1731,7 @@ paths:
     post:
       tags: [Proposals]
       summary: Approve a proposal
-      description: Requires Owner in scope or Governor in an enclosing scope. Refused when not ready (`409 proposal_not_ready`). When `twoApprovers` is on and the type is `change`, the proposal moves to `half_approved` and needs `second-approve` by a different user; calling this endpoint on a `half_approved` proposal behaves as `second-approve`. Otherwise it is applied - pending cleared, domain revision incremented, audit entry written, events emitted. A `rename` or `rename_source` re-checks label uniqueness at approval and is refused with `409 duplicate_label` when the label was taken meanwhile.
+      description: Requires Owner in scope or Governor in an enclosing scope. Refused when not ready (`409 proposal_not_ready`). Four-eyes and one's own proposal - when four-eyes applies to the proposal, its proposer gives none of the approvals it needs (`409 own_proposal`); when it does not apply, the proposer approves their own proposal like any approver, in Changes (a model, engine or file draft always waits for this explicit approval, D-111). In wave 0 four-eyes is the setting `twoApprovers` - on, it applies to every proposal; off, to none. From wave 1 it is the organization policy `fourEyes` (FR-MOD-04) - `off` applies to none; `sensitive` (the default) applies to the Governor's approval of a sensitive change (FR-MOD-03 - a conflict, the rename or deletion of an approved element, a relationship across domain products, a permission increase of an agent, a change to a Live rule or metric), so the proposer, even an Owner who approved it first, never gives that one; `all` applies to every approval of every proposal. When `twoApprovers` is on and the type is `change`, the proposal moves to `half_approved` and needs `second-approve` by a different user; calling this endpoint on a `half_approved` proposal behaves as `second-approve`. Otherwise it is applied - pending cleared, domain revision incremented, audit entry written, events emitted. A `rename` or `rename_source` re-checks label uniqueness at approval and is refused with `409 duplicate_label` when the label was taken meanwhile.
       operationId: approveProposal
       x-ontaix-permission: proposal.approve
       parameters:
@@ -1765,7 +1765,7 @@ paths:
     post:
       tags: [Proposals]
       summary: Give the second approval on a half-approved change
-      description: Requires Governor or Owner in scope and a different user from the first approver (`409 same_approver`). Refused unless the state is `half_approved` (`409 proposal_not_half_approved`).
+      description: Requires Governor or Owner in scope and a different user from the first approver (`409 same_approver`) and, when four-eyes applies (see approve), from the proposer (`409 own_proposal`). Refused unless the state is `half_approved` (`409 proposal_not_half_approved`).
       operationId: secondApproveProposal
       x-ontaix-permission: proposal.second_approve
       responses:
@@ -11037,6 +11037,41 @@ paths:
           $ref: '#/components/responses/Busy'
       x-ontaix-read-scope: caller
       x-idempotency: replay
+  /v2/concepts/{conceptId}/evidence:
+    get:
+      tags: [Ontologies]
+      summary: List the evidence of a concept
+      description: Every proposal that created or changed the concept, newest first, with who drafted it and what it was drafted from - the Evidence section of the inspector and of the card of a concept. Only proposals the caller may read; the evidence of a rejected proposal is kept and listed with its state. `evidence` is null for a caller outside the groups named on a restricted property the proposal touches (FR-DAT-21), and erased with its proposer (`erased`).
+      operationId: listConceptEvidence
+      x-ontaix-permission: model.read
+      x-wave: W0
+      x-requirements: [FR-MOD-06, FR-MOD-02]
+      parameters:
+        - $ref: '#/components/parameters/ConceptId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ConceptEvidence'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-ontaix-read-scope: caller
   /v2/concepts/{conceptId}/state-list:
     get:
       tags: [States and transitions]
@@ -16525,9 +16560,14 @@ components:
             - proposal_not_half_approved
             - proposal_decided
             - same_approver
+            - own_proposal
             - locked_setting
             - confirmation_required
             - confirmation_mismatch
+            - draft_ref_expired
+            - draft_ref_invalid
+            - draft_sentence_mismatch
+            - draft_ref_used
             - duplicate_role
             - payload_too_large
             - channel_disabled
@@ -16880,6 +16920,20 @@ components:
           enum: [awaiting approval, approved, certified]
         isSpecialisation:
           type: boolean
+        definition:
+          x-wave: W0
+          type: [string, 'null']
+          maxLength: 2000
+          description: What the concept means, in the words of its owners, plain text rendered as text; null until a proposal gives it one. Set by a `concept` or `spec` proposal that carries it, and changed or cleared by an approved `change` proposal `edit_definition`. Distinct from `rule`, the distinguishing rule of a specialisation.
+        otherNames:
+          x-wave: W1
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+          description: Other names of the concept (aliases, synonyms), each unique in the ontology against labels and other names, case-insensitive. Changed by a proposal; found by search (FR-MOD-09), matched for one home (FR-MOD-18) and exported (FR-WSP-24). Absent before wave 1.
 
     ConceptDraft:
       type: object
@@ -16896,6 +16950,14 @@ components:
           $ref: '#/components/schemas/InputOrigin'
         importRef:
           $ref: '#/components/schemas/ImportRef'
+        draftSource:
+          $ref: '#/components/schemas/DraftSource'
+        definition:
+          x-wave: W0
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: The definition of the new concept, stored with it on approval.
         companyId:
           $ref: '#/components/schemas/Id'
         parentId:
@@ -16941,6 +17003,14 @@ components:
           $ref: '#/components/schemas/InputOrigin'
         importRef:
           $ref: '#/components/schemas/ImportRef'
+        draftSource:
+          $ref: '#/components/schemas/DraftSource'
+        definition:
+          x-wave: W0
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: The definition of the new concept, stored with it on approval.
         companyId:
           $ref: '#/components/schemas/Id'
         parentId:
@@ -16982,6 +17052,8 @@ components:
           $ref: '#/components/schemas/InputOrigin'
         importRef:
           $ref: '#/components/schemas/ImportRef'
+        draftSource:
+          $ref: '#/components/schemas/DraftSource'
         companyId:
           $ref: '#/components/schemas/Id'
         aId:
@@ -17255,12 +17327,12 @@ components:
           enum: [id, text, number, ref, date]
         col:
           type: [string, 'null']
-          description: Source column path, for example `sap.mara.matnr`; null for a taught attribute.
+          description: Source column path, for example `sap.mara.matnr`; null for a taught or a declared attribute.
         fill:
           type: [integer, 'null']
           minimum: 0
           maximum: 100
-          description: Null for a taught attribute.
+          description: Null for a taught or a declared attribute.
         value:
           type: [string, 'null']
           maxLength: 200
@@ -17271,7 +17343,7 @@ components:
 
     AttributeDraft:
       type: object
-      description: An attribute on a concept, of one of two kinds. Read from a bound source - `sourceId`, `col` and `fill`, as the reference proposes discovered attributes. Taught - a `value` stated by a person (teach extraction's `attr` intent, decision row 130), with no `col` or `fill`. The concept is given by id, or by `conceptLabel` and `companyId` when it is introduced by an earlier draft of the same batch.
+      description: An attribute (a property in version 2) on a concept, of one of three kinds. Read from a bound source - `sourceId`, `col` and `fill`, as the reference proposes discovered attributes. Taught - a `value` stated by a person (teach extraction's `attr` intent, decision row 130), with no `col` or `fill`. Declared (wave 0, the property form of the inspector) - a `name` and an `attributeType` only, with no `sourceId`, `col`, `fill` or `value`, and any type but `ref` (a reference to another concept is a relationship); it reads `No data behind it` until a binding fills it (wave 1). The concept is given by id, or by `conceptLabel` and `companyId` when it is introduced by an earlier draft of the same batch.
       required: [type, name, attributeType]
       allOf:
         - oneOf:
@@ -17287,6 +17359,13 @@ components:
                   - required: [col]
                   - required: [fill]
                   - required: [sourceId]
+            - x-wave: W0
+              not:
+                anyOf:
+                  - required: [col]
+                  - required: [fill]
+                  - required: [value]
+                  - required: [sourceId]
       properties:
         type:
           type: string
@@ -17295,6 +17374,8 @@ components:
           $ref: '#/components/schemas/InputOrigin'
         importRef:
           $ref: '#/components/schemas/ImportRef'
+        draftSource:
+          $ref: '#/components/schemas/DraftSource'
         conceptId:
           $ref: '#/components/schemas/Id'
         conceptLabel:
@@ -17313,7 +17394,7 @@ components:
         attributeType:
           type: string
           enum: [id, text, number, ref, date]
-          description: A taught attribute is `text`, `number` or `date`.
+          description: A taught attribute is `text`, `number` or `date`; a declared attribute is any type but `ref`.
         col:
           type: string
           maxLength: 200
@@ -17339,9 +17420,11 @@ components:
           $ref: '#/components/schemas/InputOrigin'
         importRef:
           $ref: '#/components/schemas/ImportRef'
+        draftSource:
+          $ref: '#/components/schemas/DraftSource'
         changeKind:
           type: string
-          enum: [rename, delete_concept, edit_relation, remove_relation, unbind, rename_source, remove_source, remove_company, resolve_conflict, create_domain, edit_domain, delete_domain, move_concept_domain, delete_bulk, reset_model]
+          enum: [rename, delete_concept, edit_relation, remove_relation, unbind, rename_source, remove_source, remove_company, resolve_conflict, create_domain, edit_domain, delete_domain, move_concept_domain, delete_bulk, reset_model, edit_definition]
         payload:
           type: object
           properties:
@@ -17351,6 +17434,11 @@ components:
               type: string
               minLength: 1
               maxLength: 120
+            definition:
+              x-wave: W0
+              type: [string, 'null']
+              maxLength: 2000
+              description: For `edit_definition`, with `conceptId` - the new definition of the concept, or null to clear it. Proposed by an Owner or a Builder of its domain product and approved by its Owners, like a rename; the definition changes on approval only.
             relationId:
               $ref: '#/components/schemas/Id'
             action:
@@ -17488,7 +17576,7 @@ components:
 
     Proposal:
       type: object
-      required: [id, type, state, title, color, html, ready, deps, proposer, origin, originDetail, createdAt, relationIds, bindingIds, approvals]
+      required: [id, type, state, title, color, html, ready, deps, proposer, origin, originDetail, draftedBy, evidence, decision, createdAt, relationIds, bindingIds, approvals]
       properties:
         id:
           $ref: '#/components/schemas/Id'
@@ -17497,7 +17585,7 @@ components:
           enum: [concept, spec, relation, source, bind, attr, change, reference]
         changeKind:
           type: [string, 'null']
-          enum: [rename, delete_concept, edit_relation, remove_relation, unbind, rename_source, remove_source, remove_company, resolve_conflict, remove_cross_company_links, create_domain, edit_domain, delete_domain, move_concept_domain, delete_bulk, reset_model, remove_reference, null]
+          enum: [rename, delete_concept, edit_relation, remove_relation, unbind, rename_source, remove_source, remove_company, resolve_conflict, remove_cross_company_links, create_domain, edit_domain, delete_domain, move_concept_domain, delete_bulk, reset_model, remove_reference, edit_definition, null]
         state:
           type: string
           enum: [pending, half_approved, approved, rejected]
@@ -17571,6 +17659,21 @@ components:
             - $ref: '#/components/schemas/OriginDetail'
             - type: 'null'
           description: Set exactly when `origin` is `document`, copied from the stored import; null otherwise.
+        draftedBy:
+          x-wave: W0
+          oneOf:
+            - $ref: '#/components/schemas/DraftedBy'
+            - type: 'null'
+          description: Who drafted the content of the proposal, set by the server when the proposal is created and never changed. Null for a proposal created before the server recorded it; the product then shows no drafter, never a guess.
+        evidence:
+          x-wave: W0
+          oneOf:
+            - $ref: '#/components/schemas/ProposalEvidence'
+            - type: 'null'
+          description: What the proposal was drafted from, copied when it is created so that it outlives the parse, the import or the recording. Null when a person composed it in a form, with no sentence or file behind it, and null for a caller outside the groups named on a restricted property the proposal touches - creates, changes, binds or removes (FR-DAT-21, from the wave restricted properties exist).
+        decision:
+          x-wave: W0
+          $ref: '#/components/schemas/ProposalDecision'
         approvals:
           type: array
           maxItems: 2
@@ -17606,6 +17709,144 @@ components:
           format: date-time
         artefacts:
           $ref: '#/components/schemas/Artefacts'
+
+    DraftedBy:
+      type: string
+      enum: [person, model, file, engine, agent]
+      description: |
+        Who drafted a proposal, decided by the server from what it stored, never declared by a client.
+        - `model` - a language model: a draft of `POST /teach/parse` whose `draftSource` resolves to a model draft (`DraftNote.extractor` `llm`), a suggestion of concept expansion (`origin` `suggestion`), a draft of whole-document extraction. The Studio shows `Drafted by AI` until a person approves it (D-111, NFR-PRV-05).
+        - `person` - the proposer wrote it: a form of the inspector, a draft of the grammar (`extractor` `rules`, the person's own sentence turned into a draft deterministically), or a draft sent without a `draftSource`.
+        - `file` - mapped deterministically from an uploaded ontology or hierarchy file (`origin` `ontology_import`).
+        - `engine` - the discovery engine (bindings, from wave 1).
+        - `agent` - an agent through the gateway; `proposer` names it.
+
+    DraftRef:
+      type: string
+      format: uuid
+      description: The identifier of the server's record of one draft returned by `POST /teach/parse` (see `DraftSource`).
+
+    DraftSource:
+      type: object
+      additionalProperties: false
+      required: [ref, sentence]
+      description: |
+        Where a draft of `POST /teach/parse` came from, returned with each draft and sent back unchanged with it in `POST /proposals/batch`.
+        The server keeps a record of each draft for seven days, for the caller who parsed and the ontology parsed only: who drafted it (the grammar or the model), the import detail of a document sentence, and an HMAC-SHA-256 of `sentence`, never the sentence itself. The key is the deployment secret `ONTAIX_DRAFT_HMAC_KEY`, held in the secret store only; rotating it makes the records of the last seven days unusable (`422 draft_sentence_mismatch`), and the person parses again.
+        In `POST /proposals/batch` the server sets the proposal's `draftedBy` and `evidence` from the record and from `sentence`, never from what the client declares:
+        - a draft without `draftSource` is the caller's own (`draftedBy` `person`, no evidence);
+        - `422 draft_ref_expired` - the record is past its seven days or purged;
+        - `422 draft_ref_invalid` - no such record, or a record of another caller or another ontology;
+        - `422 draft_sentence_mismatch` - `sentence` does not match the record's HMAC;
+        - `409 draft_ref_used` - the record already made a proposal: a record makes one proposal only, claimed in the transaction that creates it.
+        Any refusal fails the whole batch. A draft edited before it is sent (its label or its action) keeps its `draftSource` and stays a model draft.
+      properties:
+        ref:
+          $ref: '#/components/schemas/DraftRef'
+        sentence:
+          type: string
+          minLength: 1
+          maxLength: 4000
+          description: The sentence the draft came from - the typed sentence, the segment of a spoken transcript, or the cited document sentence - as the parse returned it.
+
+    ProposalEvidence:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      description: What a proposal was drafted from. One `kind`, and the fields of that kind. Served only to callers who may see every property the proposal touches (FR-DAT-21); built for the caller (D-113).
+      properties:
+        erased:
+          type: boolean
+          description: True when the proposer was erased (FR-ACC-10); the sentence, the speaker and the file name are then deleted and absent, and the Studio says so.
+        kind:
+          type: string
+          enum: [sentence, file, data]
+          description: '`sentence` - a typed sentence, a sentence of a recording or a sentence of a document (`sentence`, with `fileName` for a document, with `speaker` and `offsetSeconds` for a recording); `file` - an ontology or hierarchy file (`fileName`); `data` - the counts and checks of a binding (wave 1, outline).'
+        sentence:
+          type: string
+          minLength: 1
+          maxLength: 4000
+          description: The sentence as it was said, typed or read, rendered as text. For a spoken transcript, the segment the draft came from.
+        fileName:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: The basename of the file, as `OriginDetail.fileName`.
+        position:
+          $ref: '#/components/schemas/DocumentPosition'
+        speaker:
+          x-wave: W2
+          type: string
+          maxLength: 120
+          description: The person or the role the speaker of a recording was mapped to (US-011); absent while the speaker is not mapped.
+        offsetSeconds:
+          x-wave: W2
+          type: integer
+          minimum: 0
+          description: Where the sentence starts in the recording, in seconds; the Studio shows the minute.
+
+    ProposalDecision:
+      type: object
+      additionalProperties: false
+      required: [canDecide, reason, approvers]
+      description: Whether the caller may approve or reject this proposal now, and who may, computed for the caller when the answer is built (D-113) under the same checks as `POST /proposals/{proposalId}/approve`. Never stored.
+      properties:
+        canDecide:
+          type: boolean
+          description: True when the caller's approve or reject would be accepted now. Approve all and Reject all act only on proposals with `canDecide` true.
+        reason:
+          type: [string, 'null']
+          enum: [four_eyes, not_approver, governor_needed, decided, null]
+          description: 'Null when `canDecide` is true. `four_eyes` - four-eyes applies to the approval the proposal waits for and the caller is its proposer (`409 own_proposal` on approve) or gave its first approval (`409 same_approver`), under the rules of approve; `not_approver` - the caller holds no approving role on what the proposal touches (a Builder who is not an Owner of it); `governor_needed` - only a Governor decides it (a conflict, a sensitive change); `decided` - approved or rejected already.'
+        approvers:
+          type: array
+          description: Who may give the approval the proposal waits for, as the Studio names them (`Owners of {domainProduct}`, `Governors`). Empty when the proposal is decided.
+          items:
+            type: object
+            additionalProperties: false
+            required: [kind]
+            properties:
+              kind:
+                type: string
+                enum: [domain_product_owners, governors]
+              domainProductId:
+                $ref: '#/components/schemas/Id'
+              domainProductName:
+                type: string
+                description: Set with `domainProductId` for `domain_product_owners`.
+
+    ConceptEvidence:
+      type: object
+      additionalProperties: false
+      required: [proposalId, type, changeKind, state, draftedBy, proposer, createdAt, decidedAt, evidence]
+      description: One proposal that created or changed a concept, with what it was drafted from.
+      properties:
+        proposalId:
+          $ref: '#/components/schemas/Id'
+        type:
+          type: string
+          enum: [concept, spec, relation, attr, change]
+        changeKind:
+          type: [string, 'null']
+        state:
+          type: string
+          enum: [pending, half_approved, approved, rejected]
+        draftedBy:
+          oneOf:
+            - $ref: '#/components/schemas/DraftedBy'
+            - type: 'null'
+        proposer:
+          $ref: '#/components/schemas/Actor'
+        createdAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type: [string, 'null']
+          format: date-time
+        evidence:
+          oneOf:
+            - $ref: '#/components/schemas/ProposalEvidence'
+            - type: 'null'
 
     Artefacts:
       type: object
@@ -17967,7 +18208,7 @@ components:
         drafts:
           type: array
           maxItems: 150
-          description: Proposal drafts in submission order, ready for `POST /proposals/batch`; each carries the request's `origin` and `importRef`. At most 60 for `text` and `document`, and 150 for a `speech` transcript (up to 60 model intents, most of which draft one concept, plus room for two-draft intents), counting grammar and model drafts together; 150 stays under the 200-draft limit of `POST /proposals/batch`. When the result would hold more, the server keeps intents in transcript order (grammar intents first for `rules+llm`) while their drafts fit and fewer intents than the cap are kept, counting intents that produce no draft, drops the rest with their drafts, and lists their text as one `unresolved` entry with reason `too_many_drafts`.
+          description: Proposal drafts in submission order, ready for `POST /proposals/batch`; each carries the request's `origin` and `importRef`, and its `draftSource` (the server's record of who drafted it, and the sentence it came from). At most 60 for `text` and `document`, and 150 for a `speech` transcript (up to 60 model intents, most of which draft one concept, plus room for two-draft intents), counting grammar and model drafts together; 150 stays under the 200-draft limit of `POST /proposals/batch`. When the result would hold more, the server keeps intents in transcript order (grammar intents first for `rules+llm`) while their drafts fit and fewer intents than the cap are kept, counting intents that produce no draft, drops the rest with their drafts, and lists their text as one `unresolved` entry with reason `too_many_drafts`.
           items:
             $ref: '#/components/schemas/ProposalDraft'
         segments:
@@ -20627,6 +20868,9 @@ components:
           $ref: '#/components/schemas/Id'
         label:
           type: string
+        definition:
+          type: [string, 'null']
+          description: As `Concept.definition`.
         ontology:
           $ref: '#/components/schemas/ItemRef'
         domainProductId:

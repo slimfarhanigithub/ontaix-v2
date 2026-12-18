@@ -57,6 +57,7 @@ async def test_a_parse_publishes_the_stages_of_the_request_and_of_the_model_step
         "model",
         "drafts",
         "turns",
+        "draft_sources",
         "learning",
         "total",
     ]

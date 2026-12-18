@@ -123,6 +123,7 @@ async def test_the_first_domain_product_is_required_named_once_and_has_no_owners
     assert unnamed.status_code == 422, unnamed.text
     assert owners.status_code == 422, owners.text
     assert taken.status_code == 409 and taken.json()["code"] == "duplicate_label", taken.text
+    assert [e["field"] for e in taken.json()["errors"]] == ["firstDomainProduct.name"]
     listed = await client.get("http://test/api/v2/ontologies", headers=tenant.admin.headers)
     names = {o["item"]["name"] for o in listed.json()["items"]}
     assert names.isdisjoint({"No domain", "Owned", "Taken"})

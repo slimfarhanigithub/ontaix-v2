@@ -44,6 +44,7 @@ from app.models.api.teach import (
 from app.models.storage.company import Company
 from app.repositories.teach_session_turn_repository import SessionKey
 from app.services import (
+    draft_source_service,
     import_service,
     learning_capture_service,
     teach_extraction_service,
@@ -175,6 +176,15 @@ class PreparedParse:
         await teach_session_service.store_turns(self.key, result.extractor, turns)
         self.clock.mark("turns")
         assert self.company is not None
+        await draft_source_service.record(
+            self.caller,
+            self.company.id,
+            self.source.origin,
+            self.source.origin_detail,
+            self.source.text,
+            result,
+        )
+        self.clock.mark("draft_sources")
         result.parse_id = await learning_capture_service.record_parse(
             self.caller, self.company, self.session_id, self.source.origin, self.sentence, result
         )

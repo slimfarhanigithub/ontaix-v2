@@ -141,6 +141,10 @@ class Settings(BaseSettings):
     llm_calls_per_hour: int = Field(default=200, ge=0)
     # Read from ONTAIX_ANTHROPIC_API_KEY; never logged, never returned, never stored.
     anthropic_api_key: SecretStr | None = Field(default=None, repr=False)
+    # Read from ONTAIX_DRAFT_HMAC_KEY: the key of the HMAC-SHA-256 that ties each draft of a teach
+    # parse to its sentence, at least 32 characters. Never logged, never returned, never stored.
+    # Unset, a parse refuses with 503 rather than return drafts nobody could prove the drafter of.
+    draft_hmac_key: SecretStr | None = Field(default=None, repr=False, min_length=32)
     # The Azure AI Foundry resource endpoint, for example https://<resource>.cognitiveservices.azure.com,
     # for `azure_foundry` and `anthropic_foundry` (Claude, whose deployment name is sent as the
     # model). Authentication is Entra ID only (workload identity in the cluster, `az login`
@@ -278,6 +282,7 @@ class Settings(BaseSettings):
         "api_database_url",
         "app_database_login",
         "platform_database_login",
+        "draft_hmac_key",
         mode="before",
     )
     @classmethod

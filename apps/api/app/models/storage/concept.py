@@ -39,6 +39,7 @@ class Concept(Base):
     sub: Mapped[str] = mapped_column(server_default=text("''"))
     domain_product_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     rule: Mapped[str | None]
+    definition: Mapped[str | None]
     pending: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
     conflict: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     parent_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)

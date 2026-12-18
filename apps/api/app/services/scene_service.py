@@ -27,7 +27,6 @@ from app.services.appearance_service import appearance_dto
 from app.services.company_service import readable_companies
 from app.services.ontology_view_service import load_view
 from app.services.proposal_branch_service import BranchIndex, annotate
-from app.utilities.artefact_visibility import readable_proposal
 from app.utilities.clock import get_clock
 from app.utilities.permissions import can_read_proposal, can_read_tenant
 from app.utilities.problems import forbidden
@@ -62,7 +61,7 @@ async def get_scene(session: AsyncSession, caller: Caller) -> Scene:
         links=[view.relation_dto(r) for r in relations],
         proposals=[
             annotate(
-                readable_proposal(caller.grants, view.proposal_dto(p, view.proposal_artefacts(p))),
+                view.proposal_answer(caller, p),
                 p,
                 branches,
             )

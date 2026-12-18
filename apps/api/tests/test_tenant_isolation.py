@@ -45,6 +45,7 @@ PLATFORM_ROLE_MODULES = {
     "app/services/concept_expansion_service.py",
     "app/services/document_extraction_runner_service.py",
     "app/services/document_extraction_service.py",
+    "app/services/draft_source_service.py",
     "app/services/import_purge_service.py",
     "app/services/learning_service.py",
     "app/services/llm_usage_service.py",

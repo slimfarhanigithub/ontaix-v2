@@ -23,6 +23,7 @@ class Concept(ApiModel):
     domain_key: str | None = None
     color: str
     rule: str | None = None
+    definition: str | None = None
     pending: bool
     conflict: bool
     parent_id: uuid.UUID | None = None

@@ -19,6 +19,9 @@
  *   ONTAIX_PGDATA          folder of the embedded database (default: %LOCALAPPDATA%\Ontaix\pgdata on
  *                          Windows, ~/.local/share/ontaix/pgdata elsewhere); `ephemeral` uses a
  *                          temporary folder deleted on exit, as the end-to-end tests do
+ *   ONTAIX_DRAFT_HMAC_KEY  key that signs the drafts of /teach/parse. When neither the environment
+ *                          nor apps/api/.env sets it, the stack makes a random one for the run
+ *                          (never printed); drafts of an earlier run then no longer verify
  *
  *   pnpm dev:stack -- --reset        # delete the embedded database first, then migrate afresh
  *
@@ -37,7 +40,8 @@
  * process with an IPC channel, on the message `stop` or when that parent goes away.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, rmSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { createConnection } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
@@ -140,6 +144,17 @@ async function startPostgres(py) {
   return uri;
 }
 
+/** Whether a .env file gives `name` a non-empty value (the API reads apps/api/.env itself). */
+function envFileSets(file, name) {
+  if (!existsSync(file)) return false;
+  return readFileSync(file, 'utf8')
+    .split(/\r?\n/)
+    .some((line) => {
+      const match = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+      return match !== null && match[1] === name && match[2].replace(/^['"]|['"]$/g, '').trim() !== '';
+    });
+}
+
 function migrate(py, env) {
   log('migrating the database');
   const run = spawnSync(py, ['-m', 'alembic', 'upgrade', 'head'], { cwd: apiDir, env, stdio: 'inherit' });
@@ -219,6 +234,11 @@ async function main() {
     ONTAIX_ALLOWED_ORIGINS: process.env.ONTAIX_ALLOWED_ORIGINS || JSON.stringify(studioOrigins),
     ONTAIX_DATABASE_URL: databaseUrl,
   };
+  if (!process.env.ONTAIX_DRAFT_HMAC_KEY && !envFileSets(join(apiDir, '.env'), 'ONTAIX_DRAFT_HMAC_KEY')) {
+    // 48 random bytes, 64 characters of base64url: above the API's minimum of 32 characters.
+    apiEnv.ONTAIX_DRAFT_HMAC_KEY = randomBytes(48).toString('base64url');
+    log('ONTAIX_DRAFT_HMAC_KEY is not set: using a random key for this run');
+  }
   migrate(py, apiEnv);
   process.send?.({ type: 'database', url: databaseUrl });
 

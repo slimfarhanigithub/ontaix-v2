@@ -2533,9 +2533,17 @@ components:
 
     Proposal:
       type: object
-      description: Same shape as `Proposal` in contracts/openapi.yaml.
+      description: Same shape as `Proposal` in contracts/openapi.yaml, without `decision` and `evidence`. Both are built for one reader - whether that person may decide, and evidence withheld from a caller outside the groups of a restricted property (FR-DAT-21) - so an event, which many readers receive, never carries them; a client reads them with `GET /v1/proposals`.
       required: [id, type, state, title, color, html, ready, origin, originDetail]
+      not:
+        anyOf:
+          - required: [decision]
+          - required: [evidence]
       properties:
+        draftedBy:
+          type: [string, 'null']
+          enum: [person, model, file, engine, agent, null]
+          description: Same meaning as `Proposal.draftedBy` in contracts/openapi.yaml.
         origin:
           type: string
           enum: [text, speech, document, suggestion, ontology_import]

@@ -189,6 +189,7 @@ async def test_expansion_suggests_a_branch_of_any_depth_and_proposes_a_selection
     ]
     assert {p["origin"] for p in proposals} == {"suggestion"}
     assert all(p["originDetail"] is None for p in proposals)
+    assert {(p["draftedBy"], p["evidence"]) for p in proposals} == {("model", None)}
     assert proposals[0]["heading"] == "New concept · Sales · suggested"
     assert proposals[2]["heading"] == "Relation · suggested"
     assert proposals[0]["why"] == "Suggested by the model · 90% · Orders belongs here."

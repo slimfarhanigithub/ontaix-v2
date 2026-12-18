@@ -25,7 +25,8 @@ workloadIdentity:
 
 secrets:
   # Plain Kubernetes: a Secret in the release namespace whose keys are environment variables
-  # (ONTAIX_DATABASE_URL at least). Loaded into the API and its migration step with envFrom.
+  # (ONTAIX_DATABASE_URL at least, and ONTAIX_DRAFT_HMAC_KEY for /teach/parse). Loaded into the API
+  # and its migration step with envFrom.
   existingSecret: ""
   # Azure: an init container reads the listed secrets from Key Vault with the pod's workload
   # identity and writes them as .env files (never a Kubernetes Secret, never an argument).
@@ -37,6 +38,8 @@ secrets:
     # login, which holds the two NOLOGIN roles and nothing else.
     secrets:
       ONTAIX_DATABASE_URL: database-url-api
+      # The key that signs the drafts of /teach/parse; without it the API answers 503 there.
+      ONTAIX_DRAFT_HMAC_KEY: draft-hmac-key
     # The .env of the migration step, the login step and the admin terminal, never mounted in
     # the API container: the schema owner's URL (ONTAIX_DATABASE_URL) and the API login's URL
     # (ONTAIX_API_DATABASE_URL), from which the login step creates the API's login.

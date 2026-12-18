@@ -1,13 +1,16 @@
 """The provenance each new proposal records, and the channel gates on the way in.
 
 `text` and `speech` are what the client declares; `document` is recorded only for a draft that
-cites a stored import sentence, with the detail read from the stored import. The generic
-proposal endpoints claim each cited sentence once per call: several drafts of one call may cite
-the same sentence, a later call may not.
+cites a stored import sentence, with the detail and the evidence read from the stored import.
+Who drafted a proposal and its sentence evidence come from the draft's checked `draftSource`
+record when it has one (`draft_source_service`); a draft without one is the proposer's own.
+The generic proposal endpoints claim each cited sentence once per call: several drafts of one
+call may cite the same sentence, a later call may not.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 import uuid
 
@@ -18,9 +21,11 @@ from app.models.api.drafts import ProposalBatch
 from app.models.proposals.provenance import Provenance
 from app.models.storage.base import ProposalOrigin
 from app.services import import_service
+from app.services.draft_source_service import ResolvedSource
 from app.services.ontology_view_service import OntologyView
 from app.utilities.channels import ensure_import_allowed, ensure_speech_allowed
 from app.utilities.problems import validation_failed
+from app.utilities.proposal_evidence import sentence_evidence
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +35,10 @@ def declared(view: OntologyView, draft) -> Provenance:
     if draft.import_ref is not None:
         raise validation_failed(
             "importRef", "an import reference is accepted by the generic proposal endpoints only"
+        )
+    if getattr(draft, "draft_source", None) is not None:
+        raise validation_failed(
+            "draftSource", "a draft source is accepted by the generic proposal endpoints only"
         )
     return _declared_origin(view, draft.origin)
 
@@ -64,15 +73,25 @@ async def resolve(
             continue
         row = await import_service.owned_import(session, caller, ref.import_id)
         sentence = await import_service.claim_draft(session, caller, row, ref.sentence_index)
+        detail = import_service.origin_detail(row, ref.sentence_index, sentence)
         claimed[(ref.import_id, ref.sentence_index)] = Provenance(
-            ProposalOrigin.DOCUMENT,
-            import_service.origin_detail(row, ref.sentence_index, sentence),
+            ProposalOrigin.DOCUMENT, detail, evidence=sentence_evidence(sentence.text, detail)
         )
     return [
         claimed[(d.import_ref.import_id, d.import_ref.sentence_index)]
         if d.import_ref is not None
         else _declared_origin(view, d.origin)
         for d in drafts
+    ]
+
+
+def with_sources(
+    provenances: list[Provenance], sources: list[ResolvedSource | None]
+) -> list[Provenance]:
+    """Each provenance with the drafter and the evidence of its draft's checked record."""
+    return [
+        dataclasses.replace(p, drafted_by=s.drafted_by, evidence=s.evidence) if s else p
+        for p, s in zip(provenances, sources, strict=True)
     ]
 
 

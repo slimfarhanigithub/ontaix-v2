@@ -17,6 +17,8 @@ from app.models.api.concept import Concept
 from app.models.api.deletion_impact import ensure_unique_ids
 from app.models.api.domain_product import DomainProduct
 from app.models.api.origin import Origin, OriginDetail
+from app.models.api.proposal_decision import ProposalDecision
+from app.models.api.proposal_evidence import DraftedBy, ProposalEvidence
 from app.models.api.relation import Relation
 
 
@@ -63,6 +65,10 @@ class Proposal(ApiModel):
     proposer: Actor
     origin: Origin
     origin_detail: OriginDetail | None
+    drafted_by: DraftedBy | None
+    evidence: ProposalEvidence | None
+    # Built for the one who reads the answer; absent from events, which every reader receives.
+    decision: ProposalDecision | None = Field(default=None, exclude_if=lambda v: v is None)
     approvals: list[Approval] = Field(default_factory=list)
     bulk: bool = False
     revision: int = Field(default=0, ge=0)
@@ -72,6 +78,11 @@ class Proposal(ApiModel):
     created_at: datetime
     decided_at: datetime | None = None
     artefacts: Artefacts | None = None
+
+
+# Left out of a proposal carried by an event, which every reader receives: the artefacts travel
+# beside it, and the evidence and the decision are built for one reader.
+EVENT_EXCLUDED_FIELDS = frozenset({"artefacts", "evidence", "decision"})
 
 
 class DecisionResult(ApiModel):

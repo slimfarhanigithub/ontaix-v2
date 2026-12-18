@@ -42,6 +42,8 @@ services:
       ONTAIX_ALLOWED_ORIGINS: '${ONTAIX_ALLOWED_ORIGINS:-["http://localhost:5173"]}'
       ONTAIX_LOG_LEVEL: ${ONTAIX_LOG_LEVEL:-INFO}
       ONTAIX_DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      # The key that signs the drafts of /teach/parse (at least 32 characters).
+      ONTAIX_DRAFT_HMAC_KEY: ${ONTAIX_DRAFT_HMAC_KEY:?set ONTAIX_DRAFT_HMAC_KEY in deploy/compose/.env - at least 32 characters, e.g. openssl rand -base64 48}
     ports:
       - "8000:8000"
     depends_on:

@@ -113,6 +113,11 @@ async def rename(session: AsyncSession, concept: Concept, label: str) -> None:
     await session.flush()
 
 
+async def set_definition(session: AsyncSession, concept: Concept, definition: str | None) -> None:
+    concept.definition = definition
+    await session.flush()
+
+
 async def move_to_domain(
     session: AsyncSession, concept: Concept, domain_product_id: uuid.UUID, x: float, y: float
 ) -> None:

@@ -138,6 +138,9 @@ async def test_text_import_is_stored_and_its_sentences_become_document_proposals
     )
     assert created.status_code == 202, created.text
     assert [(p["origin"], p["originDetail"]) for p in created.json()] == [("document", detail)] * 2
+    evidence = {"kind": "sentence", "sentence": "A plant has machines."}
+    evidence["fileName"] = "plant notes.txt"
+    assert [(p["draftedBy"], p["evidence"]) for p in created.json()] == [("person", evidence)] * 2
 
     approved = await client.post(
         f"/proposals/{created.json()[0]['id']}/approve", headers=tenant.governor.headers
