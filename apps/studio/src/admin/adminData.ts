@@ -1,6 +1,5 @@
 /**
- * Data the admin portal reads through the API and several pages share: the audit log, which the
- * navigation counts. Loaded when the portal renders from scratch. A refused or unavailable call
+ * Data the admin portal reads through the API: the audit log, loaded by the page that shows it. A refused or unavailable call
  * leaves the list empty and shows a toast; nothing throws.
  */
 import { api, type ListParams } from '../api/client';
@@ -51,8 +50,7 @@ export async function attempt<T>(call: () => Promise<T>): Promise<T | null> {
 }
 
 /**
- * Loads the audit log when it is stale: when the portal opens and after an action changed it.
- * Moving between pages reuses what is loaded. Only the latest load lands, so an older answer
+ * Loads the audit log when it is stale: when its page opens and after an action changed it. Only the latest load lands, so an older answer
  * never overwrites a newer one.
  */
 export async function loadDirectory(): Promise<void> {
@@ -82,7 +80,7 @@ export function resetDirectory(): void {
   directory.loaded = false;
 }
 
-/** Marks the audit log stale; the next portal render reloads it. */
+/** Marks the audit log stale; the next load reads it again. */
 export function invalidateDirectory(): void {
   stale = true;
 }

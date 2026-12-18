@@ -9,7 +9,7 @@ import type {
   TeachRetractEvent,
   TeachStreamListener,
 } from '../api/types';
-import { addCompany } from '../canvas/state';
+import { addCompany, addNode } from '../canvas/state';
 import type { Company, Node } from '../canvas/types';
 import { store } from '../store/store';
 import { speechStream, teach } from './teach';
@@ -32,7 +32,7 @@ const base: TeachResult = {
 };
 
 const note = { extractor: 'llm' as const, confidence: 0.9 };
-const born = (label: string, parent = 'root'): ProposalDraft =>
+const born = (label: string, parent = 'business'): ProposalDraft =>
   ({ type: 'concept', companyId: 'insight', parentId: parent, label, domainKey: 'sales', action: 'sells', origin: 'text' }) as ProposalDraft;
 const draftLine = (index: number, draft: ProposalDraft): TeachDraftEvent => ({ type: 'draft', index, draft, note });
 const retractLine = (...indexes: number[]): TeachRetractEvent => ({ type: 'retract', indexes });
@@ -62,7 +62,8 @@ describe('cells of streamed drafts', () => {
     counts = [s.companies.length, s.nodes.length, s.links.length];
     insight = addCompany(s, 'Insight', '');
     insight.sid = 'insight';
-    insight.root!.sid = 'root';
+    // The concept the streamed drafts grow from.
+    addNode(s, { sid: 'business', label: 'Business', kind: 'concept', company: insight, alpha: 1 });
     s.activeCompany = insight;
   });
   afterEach(() => {
@@ -108,6 +109,44 @@ describe('cells of streamed drafts', () => {
     // The batch carries the link bend drawn when the draft arrived.
     const seed = (sent[0][0] as ProposalDraft & { seed: number }).seed;
     expect(services.birthLink?.seed).toBe(seed);
+  });
+
+  // proves: US-025/C6
+  it('draws a streamed concept with no parent at once in its domain product, and its proposal takes the cell over', async () => {
+    const sent: ProposalDraft[][] = [];
+    vi.spyOn(api, 'createProposalBatch').mockImplementation(async (drafts) => {
+      sent.push(drafts);
+      // A concept with no parent: the API makes no birth relation for it.
+      const made = drafts.map(
+        (d, i) =>
+          ({
+            type: 'concept',
+            artefacts: { concepts: [{ id: `top-${i}`, companyId: 'insight', label: (d as ProposalDraft & { label: string }).label, parentId: null, domainKey: 'sales' }], relations: [] },
+          }) as unknown as Proposal,
+      );
+      for (const p of made) store.applyCreated(p);
+      return made;
+    });
+    let seenWhileParsing: Node[] = [];
+    vi.spyOn(api, 'teachParse').mockImplementation(async (_body, listen) => {
+      listen?.(draftLine(0, born('Customers', 'insight')));
+      seenWhileParsing = cells('Customers');
+      return { ...base, drafts: [born('Customers', 'insight')] };
+    });
+
+    expect(await teach('Insight has customers')).toBe(true);
+
+    expect(seenWhileParsing).toHaveLength(1);
+    const [customers] = cells('Customers');
+    expect(cells('Customers')).toHaveLength(1);
+    expect(customers).toBe(seenWhileParsing[0]);
+    expect(customers.sid).toBe('top-0');
+    expect(customers.pending).toBe(true);
+    expect(customers.parent ?? null).toBeNull();
+    expect(customers.split ?? null).toBeNull();
+    expect(customers.birthLink ?? null).toBeNull();
+    expect(customers.domain?.key).toBe('sales');
+    expect(sent).toHaveLength(1);
   });
 
   it('keeps the early cell when the result refines the same concept, and relabels it', async () => {
@@ -179,6 +218,7 @@ describe('cells of streamed drafts', () => {
     expect(cells('Services')[0].dying).toBeTruthy();
   });
 
+  // proves: FR-CAP-02
   it('keeps spoken sentences in order: the next is sent, and its cells drawn, once the previous is proposed', async () => {
     const order: string[] = [];
     let batch = 0;

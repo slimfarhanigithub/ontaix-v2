@@ -85,6 +85,7 @@ def births(result: dict) -> list[tuple]:
     ]
 
 
+# proves: FR-CAP-02
 async def test_a_spoken_transcript_goes_to_the_model_first_and_gives_four_concepts(
     client: httpx.AsyncClient, tenant: TenantFixture, fake_llm: FakeLlmClient
 ) -> None:

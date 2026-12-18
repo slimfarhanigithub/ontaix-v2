@@ -137,7 +137,7 @@ export function cellInView(s: SceneState, v: View, n: Node): boolean {
     bottom = body;
   if (s.cam.s > 0.3) {
     const k = labelScale(s.cam.s);
-    let widest = n.label.length * (n.kind === 'root' ? 15 : 13) * k;
+    let widest = n.label.length * 13 * k;
     widest = Math.max(widest, (n.sub || t('canvas.cell.awaitingApproval')).length * 11 * k);
     if (n.bound)
       widest = Math.max(

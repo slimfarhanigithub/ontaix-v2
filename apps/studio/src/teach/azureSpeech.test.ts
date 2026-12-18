@@ -141,7 +141,6 @@ describe('the phrase list', () => {
   it('lists the company name, then focused labels, then the most recently born, once each', async () => {
     const { speechPhrases } = await load();
     const { s, other, sales, node } = scene();
-    node('Insight', { kind: 'root' });
     node('Customer');
     node('Order', { domain: sales });
     node('Invoice');

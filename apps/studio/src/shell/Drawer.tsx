@@ -9,7 +9,7 @@
  */
 import { useEffect } from 'react';
 
-import { C, NEUTRAL } from '../canvas/constants';
+import { NEUTRAL } from '../canvas/constants';
 import { ancestorsOf, childrenOf, descendantsOf } from '../canvas/lineage';
 import type { Node } from '../canvas/types';
 import { useDelayed } from './busy';
@@ -96,29 +96,17 @@ function Summary({ n, ids }: { n: Node; ids: boolean }) {
   const s = st.s;
   const id = (name: string) => (ids ? name : undefined);
   const d = n.domain;
-  const meta =
-    n.kind === 'root' ? (
-      <>
-        <b>{n.company?.name}</b>
-        <br />
-        {n.sub || ''}
-        <br />
-        {t('shell.drawer.rootMeta', {
-          domains: n.company?.domains.filter((x) => s.nodes.some((m) => m.domain === x && !m.dying)).length ?? 0,
-          concepts: s.nodes.filter((m) => m.company === n.company && m.kind === 'concept').length,
-        })}
-      </>
-    ) : (
-      <>
-        <b>{d ? d.name : '—'}</b>
-        {t('shell.drawer.ownedBy', { owner: d ? d.owner : '—', version: d ? d.version.toFixed(1) : '—' })}
-        <br />
-        {t('shell.drawer.stateRelations', {
-          state: n.pending ? t('shell.drawer.awaitingApproval') : t('shell.drawer.approved'),
-          n: s.links.filter((l) => (l.a === n || l.b === n) && l.kind !== 'bind').length,
-        })}
-      </>
-    );
+  const meta = (
+    <>
+      <b>{d ? d.name : '—'}</b>
+      {t('shell.drawer.ownedBy', { owner: d ? d.owner : '—', version: d ? d.version.toFixed(1) : '—' })}
+      <br />
+      {t('shell.drawer.stateRelations', {
+        state: n.pending ? t('shell.drawer.awaitingApproval') : t('shell.drawer.approved'),
+        n: s.links.filter((l) => (l.a === n || l.b === n) && l.kind !== 'bind').length,
+      })}
+    </>
+  );
 
   return (
     <>
@@ -175,17 +163,13 @@ function Lineage({ n }: { n: Node }) {
     <div className="lin">
       <h3>{t('shell.drawer.ancestry', { n: anc.length, label: anc[0] ? anc[0].label : n.label })}</h3>
       {[...anc, n].map((x) => (
-        <div key={x.id} className={`step${x === n ? ' me' : ''}`} style={{ color: themedColour(safeColour(x.kind === 'root' ? C.root : x.color, NEUTRAL)) }}>
+        <div key={x.id} className={`step${x === n ? ' me' : ''}`} style={{ color: themedColour(safeColour(x.color, NEUTRAL)) }}>
           <i></i>
           <div>
             <b onClick={() => st.goTo(x)}>{x.label}</b>
-            {x.kind === 'root' ? (
-              <small>{t('shell.drawer.theCompany')}</small>
-            ) : (
-              <small>
-                {`${how(x)}${x.domain ? t('shell.drawer.inDomain', { name: x.domain.name }) : ''}${x.bornAt ? t('shell.drawer.born', { when: st.when(x) }) : ''}${x.pending ? t('shell.drawer.pendingSuffix') : ''}`}
-              </small>
-            )}
+            <small>
+              {`${how(x)}${x.domain ? t('shell.drawer.inDomain', { name: x.domain.name }) : ''}${x.bornAt ? t('shell.drawer.born', { when: st.when(x) }) : ''}${x.pending ? t('shell.drawer.pendingSuffix') : ''}`}
+            </small>
           </div>
         </div>
       ))}

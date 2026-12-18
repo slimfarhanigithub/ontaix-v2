@@ -22,8 +22,7 @@ function model(): { c: Company; plant: Node; line: Node } {
   store.ui.domains = DOMAIN_TEMPLATES.map((t, position) => ({ key: t.key, name: t.name, owner: t.owner, color: t.color, defaultColor: t.color, template: true, position, revision: 0 }));
   const c = addCompany(s, 'First line', '');
   c.sid = 'co-1';
-  if (c.root) c.root.sid = 'root-1';
-  const plant = addNode(s, { label: 'Plant', kind: 'concept', company: c, domain: domainOf(s, 'production', c), parent: c.root ?? undefined, sid: 'c-plant' });
+  const plant = addNode(s, { label: 'Plant', kind: 'concept', company: c, domain: domainOf(s, 'production', c), sid: 'c-plant' });
   const line = addNode(s, { label: 'Line', kind: 'concept', company: c, domain: domainOf(s, 'production', c), parent: plant, sid: 'c-line' });
   return { c, plant, line };
 }
@@ -226,15 +225,10 @@ describe('drawer More actions menu', () => {
     expect(dialog.container.querySelector('.dlg .df .btn.danger')?.textContent).toBe('Propose deletion');
   });
 
-  it('offers Grow and Expand for the company root, Grow and Lineage for a pending cell, and no button for a source', () => {
+  it('offers Grow and Lineage for a pending cell, and no button for a source', () => {
     const { c, plant } = model();
     const pending = addNode(store.s, { label: 'Maybe', kind: 'concept', company: c, parent: plant, pending: true, sid: 'c-maybe' });
     const source = addNode(store.s, { label: 'SAP', kind: 'source', company: c, sub: 'ERP' });
-    store.ui.drawerNode = c.root;
-    const root = render(<Drawer />);
-    openMenu();
-    expect(layout()).toEqual(['drGrow', 'drExpand']);
-    root.unmount();
     store.ui.drawerNode = pending;
     const waiting = render(<Drawer />);
     openMenu();

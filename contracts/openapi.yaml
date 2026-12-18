@@ -444,7 +444,7 @@ paths:
     post:
       tags: [Companies]
       summary: Propose a new domain
-      description: Creates a `change` proposal (`create_domain`). On approval the domain joins the tenant with its name, owner and colour, available to every company; a company's domain product for it is created when its first concept joins it. The key is derived from the name (lower case, ASCII letters, digits and `_`, made unique). At most 64 domains per tenant (`409 domain_limit`); a name equal to an existing domain's, case-insensitive, is `409 duplicate_label`. Tenant scope - proposed with `proposal.create` at tenant scope (Builder or Agent at tenant scope), approved by a Governor at tenant scope.
+      description: Creates a `change` proposal (`create_domain`). On approval the domain joins the tenant with its name, owner and colour, one of the nine categorical colours (`DomainColour`; any other is `422`), available to every company; a company's domain product for it is created when its first concept joins it. The key is derived from the name (lower case, ASCII letters, digits and `_`, made unique). At most 64 domains per tenant (`409 domain_limit`); a name equal to an existing domain's, case-insensitive, is `409 duplicate_label`. Tenant scope - proposed with `proposal.create` at tenant scope (Builder or Agent at tenant scope), approved by a Governor at tenant scope.
       operationId: proposeCreateDomain
       x-ontaix-permission: proposal.create
       requestBody:
@@ -477,7 +477,7 @@ paths:
     patch:
       tags: [Companies]
       summary: Propose renaming or recolouring a domain
-      description: Creates a `change` proposal (`edit_domain`) with a new `name`, `color` and/or `owner`. A domain is tenant-wide, so on approval it changes in every company - every concept of the domain takes the new colour, as the UI contract requires a domain's colour to be the same everywhere. Approval writes the colour into the tenant's appearance colours (the value Appearance edits immediately), increments the domain's revision, records `tenant_domain_revision`, and emits `domain.changed` and `appearance.changed`. Scope - the domain scope for that key, proposed by an Owner or Builder with a domain or tenant scope covering it, approved by an Owner of that domain or a Governor. `409 duplicate_label` for a taken name.
+      description: Creates a `change` proposal (`edit_domain`) with a new `name`, `color` and/or `owner`; `color` is one of the nine categorical colours (`DomainColour`), any other is `422`. A domain is tenant-wide, so on approval it changes in every company - every concept of the domain takes the new colour, as the UI contract requires a domain's colour to be the same everywhere. Approval writes the colour into the tenant's appearance colours (the value Appearance edits immediately), increments the domain's revision, records `tenant_domain_revision`, and emits `domain.changed` and `appearance.changed`. Scope - the domain scope for that key, proposed by an Owner or Builder with a domain or tenant scope covering it, approved by an Owner of that domain or a Governor. `409 duplicate_label` for a taken name.
       operationId: proposeEditDomain
       x-ontaix-permission: proposal.create
       requestBody:
@@ -494,7 +494,7 @@ paths:
                   minLength: 1
                   maxLength: 60
                 color:
-                  $ref: '#/components/schemas/Hex'
+                  $ref: '#/components/schemas/DomainColour'
                 owner:
                   type: string
                   maxLength: 60
@@ -17472,7 +17472,7 @@ components:
               minLength: 1
               maxLength: 60
             color:
-              $ref: '#/components/schemas/Hex'
+              $ref: '#/components/schemas/DomainColour'
             owner:
               type: string
               maxLength: 60
@@ -18819,7 +18819,7 @@ components:
           maxLength: 60
           description: No markup, control or format characters and no surrounding space (`422`).
         color:
-          $ref: '#/components/schemas/Hex'
+          $ref: '#/components/schemas/DomainColour'
         owner:
           type: string
           maxLength: 60
@@ -19931,6 +19931,11 @@ components:
             source:
               $ref: '#/components/schemas/Hex'
 
+    DomainColour:
+      type: string
+      enum: ['#d30c55', '#2563eb', '#0e8a6a', '#a07621', '#6f6a64', '#7c3aed', '#0e7490', '#c2410c', '#4d7c0f']
+      description: One of the nine categorical colours of the design system, in lower case, the values of `css.light` accent, link, good, human, text-3, violet, teal, orange and olive in `contracts/design-tokens.json` (FR-MOD-12). Any other colour is `422 validation_failed`.
+
     AppearancePatch:
       type: object
       minProperties: 1
@@ -19938,7 +19943,7 @@ components:
         colors:
           type: object
           additionalProperties:
-            $ref: '#/components/schemas/Hex'
+            $ref: '#/components/schemas/DomainColour'
         accent:
           $ref: '#/components/schemas/Hex'
         source:

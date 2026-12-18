@@ -169,6 +169,8 @@ def main(argv: list[str] | None = None) -> int:
     (out / "trace.json").write_text(json.dumps(trace, indent=2) + "\n", encoding="utf-8")
     (out / "trace.md").write_text(render_markdown(trace, full=True), encoding="utf-8")
     (out / "summary.md").write_text(render_markdown(trace, full=False), encoding="utf-8")
+    # The summary quotes test titles ("⋯", "›"), which a Windows console code page cannot encode.
+    sys.stdout.reconfigure(encoding="utf-8")
     print(render_markdown(trace, full=False))
     if mode == "gate" and trace["gate"]["blocking"]:
         return 1
@@ -329,8 +331,10 @@ def matches(t: TaggedTest, case: TestCase) -> bool:
         return False
     if t.kind == "file":
         return True
+    # Playwright joins titles with "›" and vitest with ">"; a "›" written in a title is read the
+    # same way on both sides.
     name = re.sub(r"\s*›\s*", " > ", case.name)
-    title = _title_pattern(t.title)
+    title = _title_pattern(re.sub(r"\s*›\s*", " > ", t.title))
     if t.kind == "group":
         return re.search(rf"(?:^| > ){title} > ", name) is not None
     return re.search(rf"(?:^| > ){title}(?: @\S+)*$", name) is not None

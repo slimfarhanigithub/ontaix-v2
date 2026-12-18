@@ -45,21 +45,21 @@ async def test_administrator_changes_colours_accent_and_source_with_audit(
 
     response = await client.patch(
         "/appearance",
-        json={"colors": {"sales": "#123456"}, "accent": "#abcdef", "source": "#fedcba"},
+        json={"colors": {"sales": "#7c3aed"}, "accent": "#abcdef", "source": "#fedcba"},
         headers=tenant.admin.headers,
     )
 
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["colors"]["sales"] == "#123456"
+    assert body["colors"]["sales"] == "#7c3aed"
     assert body["accent"] == "#abcdef"
     assert body["source"] == "#fedcba"
-    assert body["defaults"]["colors"]["sales"] != "#123456"
+    assert body["defaults"]["colors"]["sales"] != "#7c3aed"
     assert (await client.get("/appearance", headers=tenant.admin.headers)).json() == body
     domains = (await client.get("/domains", headers=tenant.admin.headers)).json()
-    assert next(d for d in domains if d["key"] == "sales")["color"] == "#123456"
+    assert next(d for d in domains if d["key"] == "sales")["color"] == "#7c3aed"
     texts = await audit_texts(client, tenant)
-    assert "Sales colour set to #123456" in texts
+    assert "Sales colour set to #7c3aed" in texts
     assert "accent set to #abcdef" in texts
     assert "source colour set to #fedcba" in texts
 
@@ -89,7 +89,9 @@ async def test_other_roles_cannot_change_or_reset_appearance(
         {"accent": "red"},
         {"source": "#12345"},
         {"colors": {"sales": "#12345g"}},
-        {"colors": {"no_such_domain": "#123456"}},
+        {"colors": {"no_such_domain": "#7c3aed"}},
+        # A domain takes only one of the nine categorical colours of the design system.
+        {"colors": {"sales": "#123456"}},
         {"theme": "dark"},
     ],
 )
@@ -109,7 +111,7 @@ async def test_a_change_in_one_tenant_leaves_the_other_untouched(
 
     response = await client.patch(
         "/appearance",
-        json={"colors": {"finance": "#111111"}, "accent": "#222222"},
+        json={"colors": {"finance": "#d30c55"}, "accent": "#222222"},
         headers=a.admin.headers,
     )
 
@@ -129,7 +131,7 @@ async def test_reset_returns_to_the_design_system_defaults(
     tenant = await make_tenant()
     changed = await client.patch(
         "/appearance",
-        json={"colors": {"sales": "#123456", "people": "#654321"}, "accent": "#abcdef"},
+        json={"colors": {"sales": "#7c3aed", "people": "#2563eb"}, "accent": "#abcdef"},
         headers=tenant.admin.headers,
     )
     assert changed.status_code == 200, changed.text

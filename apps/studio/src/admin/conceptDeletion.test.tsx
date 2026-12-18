@@ -19,11 +19,6 @@ function reset(): Company {
   return addCompany(s, 'First line', '');
 }
 
-const rootOf = (c: Company): Node => {
-  if (!c.root) throw new Error('company without a root');
-  return c.root;
-};
-
 function cell(c: Company, label: string, parent: Node | null, extra: Partial<Node> = {}): Node {
   return addNode(store.s, { label, kind: 'concept', company: c, domain: domainOf(store.s, 'production', c), parent: parent ?? undefined, sid: `sid-${label}`, ...extra });
 }
@@ -32,18 +27,18 @@ function cell(c: Company, label: string, parent: Node | null, extra: Partial<Nod
 function servicesModel() {
   const s = store.s;
   const c = reset();
-  const services = cell(c, 'Services', c.root);
+  const services = cell(c, 'Services', null);
   const offerings = cell(c, 'Offerings', services);
   const apps = cell(c, 'Apps', services);
   const data = cell(c, 'Data', apps);
   const ai = cell(c, 'AI', services);
-  const other = cell(c, 'Plant', c.root);
+  const other = cell(c, 'Plant', null);
   addLink(s, services, offerings, 'isa');
   addLink(s, services, apps, 'rel', 230, 'runs');
   addLink(s, apps, data, 'rel', 230, 'uses');
   addLink(s, ai, other, 'rel', 230, 'serves');
   addLink(s, other, services, 'rel', 230, 'buys');
-  addLink(s, other, rootOf(c), 'rel', 230, 'belongs to');
+  addLink(s, other, cell(c, 'Site', null), 'rel', 230, 'belongs to');
   addLink(s, services, other, 'rel', 230, 'gone').dying = { start: 0 };
   addLink(s, other, data, 'bind');
   return { c, services, offerings, apps, data, ai, other };
@@ -95,7 +90,7 @@ describe('concept deletion', () => {
     act(() => {
       store.ui.dialogs = [];
       const c = reset();
-      made.push(cell(c, 'Root child', c.root));
+      made.push(cell(c, 'Top concept', null));
       cell(c, PAYLOAD, made[0]);
       store.bump();
     });
@@ -104,11 +99,10 @@ describe('concept deletion', () => {
     expect(container.querySelector('.dlg .db')?.textContent).toContain(`(${PAYLOAD})`);
   });
 
-  it('offers Delete in the drawer only for approved concepts, never for the root, sources or pending cells', () => {
+  it('offers Delete in the drawer only for approved concepts, never for sources or pending cells', () => {
     const { c, services } = servicesModel();
     const pending = cell(c, 'Maybe', services, { pending: true });
     expect(canDeleteFromDrawer(services)).toBe(true);
-    expect(canDeleteFromDrawer(rootOf(c))).toBe(false);
     expect(canDeleteFromDrawer(pending)).toBe(false);
 
     const openMore = (container: HTMLElement) => act(() => container.querySelector<HTMLButtonElement>('#drMore')?.click());
@@ -117,12 +111,6 @@ describe('concept deletion', () => {
     openMore(shown.container);
     expect(document.getElementById('drDelete')?.textContent).toBe('Delete');
     shown.unmount();
-
-    store.ui.drawerNode = c.root;
-    const root = render(<Drawer />);
-    openMore(root.container);
-    expect(document.getElementById('drDelete')).toBeNull();
-    root.unmount();
 
     store.ui.drawerNode = pending;
     const wait = render(<Drawer />);

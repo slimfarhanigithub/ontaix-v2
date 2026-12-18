@@ -73,9 +73,5 @@ describe('user text never becomes markup', () => {
     const { container } = render(<Drawer />);
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('#drName')?.textContent).toBe(`${PAYLOAD} · ${PAYLOAD}`);
-    store.ui.drawerNode = c.root;
-    const root = render(<Drawer />);
-    expect(root.container.querySelector('img')).toBeNull();
-    expect(root.container.querySelector('#drMeta')?.textContent).toContain(PAYLOAD);
   });
 });

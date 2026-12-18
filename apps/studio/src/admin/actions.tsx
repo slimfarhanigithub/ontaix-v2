@@ -200,8 +200,7 @@ function domainForm(d: { name: string; owner: string; color: string } | null) {
       <label className="col">
         <input type="color" id="dmColor" defaultValue={d ? d.color : freshColour()} data-col="__domain" />
         <span>
-          <b>Domain colour</b>
-          <small>the same in every company</small>
+          <b>{t('admin.domain.colourTitle')}</b>
         </span>
       </label>
     </div>
@@ -237,7 +236,7 @@ export function newDomainDialog(): void {
           return attemptThen(
             () => api.proposeCreateDomain(input),
             () => {
-              store.toast2('Proposed', `new domain ${input.name} · approve it on the canvas`);
+              store.toast2(t('common.lead.proposed'), t('admin.newDomain.toast', { name: input.name }));
               renderAdmin();
             },
           );
@@ -250,14 +249,13 @@ export function newDomainDialog(): void {
 /** Proposes renaming, recolouring or re-owning a tenant domain; only what changed is sent. */
 export function editDomainDialog(d: TenantDomain): void {
   store.openDialog({
-    title: `Edit ${d.name}`,
-    sub: 'the change applies in every company once approved',
+    title: t('admin.editDomain.title', { name: d.name }),
     small: true,
     body: domainForm(d),
     buttons: [
-      { label: 'Cancel' },
+      { label: t('common.cancel') },
       {
-        label: 'Propose change',
+        label: t('admin.editDomain.propose'),
         cls: 'primary',
         onClick: (bk) => {
           const input = readDomainForm(bk);
@@ -272,7 +270,7 @@ export function editDomainDialog(d: TenantDomain): void {
           return attemptThen(
             () => api.proposeEditDomain(d.key, patch),
             () => {
-              store.toast2('Proposed', `change of ${d.name} · approve it on the canvas`);
+              store.toast2(t('common.lead.proposed'), t('admin.editDomain.toast', { name: d.name }));
               renderAdmin();
             },
           );
@@ -297,7 +295,7 @@ export function deleteDomainDialog(d: Domain): Promise<void> {
         attemptThen(
           () => api.proposeDeleteDomain(sid),
           () => {
-            store.toast2('Proposed', `deletion of ${d.name} · approve it on the canvas`);
+            store.toast2(t('common.lead.proposed'), t('admin.deletion.toast', { name: d.name }));
             renderAdmin();
           },
         ),
@@ -335,7 +333,7 @@ export function bulkDeleteDialog(company: Company, concepts: Node[], products: D
         attemptThen(
           () => api.proposeBulkDelete({ companyId, conceptIds, domainProductIds: productIds }),
           () => {
-            store.toast2('Proposed', `deletion of ${what} · approve it on the canvas`);
+            store.toast2(t('common.lead.proposed'), t('admin.deletion.toast', { name: what }));
             store.clearSelection();
             renderAdmin();
           },
@@ -365,7 +363,7 @@ export function bulkDeleteSelection(): Promise<void> {
  */
 export function proposeEmptyModel(): Promise<void> {
   return proposeThen({ type: 'change', changeKind: 'reset_model', payload: {} }, () => {
-    store.toast2('Proposed', 'model reset · approve it on the canvas');
+    store.toast2(t('common.lead.proposed'), t('admin.reset.toast'));
     renderAdmin();
   });
 }

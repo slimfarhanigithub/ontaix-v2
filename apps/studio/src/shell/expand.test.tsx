@@ -1,13 +1,13 @@
 import { act, fireEvent, render } from '@testing-library/react';
 
 import { api } from '../api/client';
-import type { ExpansionResult, Proposal } from '../api/types';
+import { ApiError, type ExpansionResult, type Proposal } from '../api/types';
 import { addCompany, addNode, domainOf } from '../canvas/state';
 import type { Company, Node } from '../canvas/types';
 import { store } from '../store/store';
 import { Dialog } from './Dialog';
 import { Drawer } from './Drawer';
-import { canExpandFromDrawer, noSuggestionsText, openExpandDialog, toggleSelection } from './ExpandDialog';
+import { canExpandFromDrawer, noSuggestionsText, openExpandDialog } from './ExpandDialog';
 import { Panel, branchSize } from './Panel';
 
 const flush = () => act(() => new Promise((r) => setTimeout(r, 0)));
@@ -21,8 +21,7 @@ function model(): { c: Company; sales: Node } {
   s.DOMAINS = [];
   const c = addCompany(s, 'First line', '');
   c.sid = 'co-1';
-  if (c.root) c.root.sid = 'root-1';
-  const sales = addNode(s, { label: 'Sales', kind: 'concept', company: c, domain: domainOf(s, 'sales', c), parent: c.root ?? undefined, sid: 'c-sales' });
+  const sales = addNode(s, { label: 'Sales', kind: 'concept', company: c, domain: domainOf(s, 'sales', c), sid: 'c-sales' });
   return { c, sales };
 }
 
@@ -55,11 +54,10 @@ describe('Expand', () => {
     vi.restoreAllMocks();
   });
 
-  it('is offered for approved concepts and the root, never for pending cells', () => {
+  it('is offered for approved concepts, never for pending cells', () => {
     const { c, sales } = model();
     const pending = addNode(store.s, { label: 'Maybe', kind: 'concept', company: c, parent: sales, pending: true, sid: 'c-maybe' });
     expect(canExpandFromDrawer(sales)).toBe(true);
-    expect(canExpandFromDrawer(c.root as Node)).toBe(true);
     expect(canExpandFromDrawer(pending)).toBe(false);
 
     store.ui.drawerNode = sales;
@@ -75,69 +73,37 @@ describe('Expand', () => {
     waiting.unmount();
   });
 
-  it('asks, lists the suggestions as text, cascades the selection and proposes the checked ones', async () => {
+  // proves: US-025/C1
+  it('asks Depth and Focus, then proposes every suggestion, with no list in the dialog', async () => {
     const { sales } = model();
     const expand = vi.spyOn(api, 'expandConcept').mockResolvedValue(result);
     const propose = vi.spyOn(api, 'proposeExpansion').mockResolvedValue([]);
     const { container } = render(<Dialog />);
     act(() => openExpandDialog(sales));
     expect(container.querySelector('.dlg .dh b')?.textContent).toBe('Expand Sales');
-    expect(container.querySelector('.dlg .dh span')?.textContent).toBe('The model suggests concepts to grow from it; each one is a proposal');
     expect([...container.querySelectorAll('#exDepth option')].map((o) => o.textContent)).toEqual(['Any depth', '1', '2', '3', '4', '5']);
     expect(container.querySelector<HTMLInputElement>('#exFocus')?.maxLength).toBe(200);
-    expect(container.querySelector<HTMLInputElement>('#exFocus')?.placeholder).toBe('e.g. after-sales services');
 
     fireEvent.change(container.querySelector('#exDepth') as HTMLSelectElement, { target: { value: '2' } });
     fireEvent.change(container.querySelector('#exFocus') as HTMLInputElement, { target: { value: 'after-sales services' } });
     fireEvent.click(container.querySelector('.dlg .df .btn.primary') as HTMLButtonElement);
     await flush();
     expect(expand).toHaveBeenCalledWith('c-sales', expect.objectContaining({ depth: 2, focus: 'after-sales services' }));
-
-    expect(container.querySelector('.dlg .dh span')?.textContent).toBe('4 suggestions · 1 skipped');
-    const rows = [...container.querySelectorAll('.dlg .chk')];
-    expect(rows.map((r) => r.querySelector('b')?.textContent)).toEqual(['After-sales', 'Warranty', PAYLOAD, 'Warranty supports Sales']);
-    expect(rows[1].querySelector('.ex-verb')?.textContent).toBe('covers After-sales');
-    expect(rows[1].querySelector('.ex-conf')?.textContent).toBe('80%');
-    expect(rows[1].querySelector('small')?.textContent).toBe('level 2 · Repairs under warranty');
-    expect(rows[3].querySelector('.ex-verb')?.textContent).toBe('relation');
-    expect(container.querySelector('.dlg img')).toBeNull();
-    const boxes = () => [...container.querySelectorAll<HTMLInputElement>('.dlg .chk input')].map((b) => b.checked);
-    const primary = () => container.querySelector('.dlg .df .btn.primary') as HTMLButtonElement;
-    expect(boxes()).toEqual([true, true, true, true]);
-    expect(primary().textContent).toBe('Propose 4');
-
-    fireEvent.click(rows[0].querySelector('input') as HTMLInputElement);
-    expect(boxes()).toEqual([false, false, true, false]);
-    expect(primary().textContent).toBe('Propose 1');
-    fireEvent.click(rows[3].querySelector('input') as HTMLInputElement);
-    expect(boxes()).toEqual([true, true, true, true]);
-    fireEvent.click(rows[2].querySelector('input') as HTMLInputElement);
-    fireEvent.click(primary());
-    await flush();
-    expect(propose).toHaveBeenCalledWith('x-1', [0, 1, 3]);
+    expect(propose).toHaveBeenCalledWith('x-1', [0, 1, 2, 3]);
     expect(container.querySelector('.dlg')).toBeNull();
+    expect(container.querySelector('.ex-list, .chk')).toBeNull();
   });
 
-  it('lays the suggestions out as a full-width list with aligned label, link and confidence columns', async () => {
+  it('says why when the suggestions cannot be proposed', async () => {
     const { sales } = model();
     vi.spyOn(api, 'expandConcept').mockResolvedValue(result);
+    vi.spyOn(api, 'proposeExpansion').mockRejectedValue(new ApiError(410, { title: 'Gone', status: 410, code: 'expansion_expired', detail: 'the suggestions expired' }));
     const { container } = render(<Dialog />);
     act(() => openExpandDialog(sales));
     fireEvent.click(container.querySelector('.dlg .df .btn.primary') as HTMLButtonElement);
     await flush();
-
-    const list = container.querySelector('.dlg .db > .ex-list') as HTMLElement;
-    expect(list).not.toBeNull();
-    expect(list.closest('.form')).toBeNull();
-    expect(list.getAttribute('role')).toBe('group');
-    expect([...list.querySelectorAll('.ex-head span')].map((s) => s.textContent)).toEqual(['', 'Suggestion', 'Link', 'Confidence']);
-    const rows = [...list.querySelectorAll('label.chk.ex-row')];
-    expect(rows).toHaveLength(4);
-    for (const row of rows)
-      expect([...row.children].map((c) => c.className || c.tagName.toLowerCase())).toEqual(['input', 'ex-label', 'ex-verb', 'ex-conf', 'ex-note']);
-    expect(rows.map((r) => r.querySelector('.ex-conf')?.textContent)).toEqual(['91%', '80%', '50%', '70%']);
-    expect(rows[0].querySelector('.ex-note')?.textContent).toBe('level 1 · Service after the sale');
-    expect(rows[3].querySelector('.ex-note')?.textContent).toBe('Warranty supports sales');
+    expect(container.querySelector('.dlg')).toBeNull();
+    expect(store.ui.toasts.map((t) => [t.strong, t.text])).toEqual([['Refused', 'the suggestions expired']]);
   });
 
   it('closes with a toast when nothing is suggested', async () => {
@@ -154,12 +120,6 @@ describe('Expand', () => {
     expect(noSuggestionsText('budget_exhausted')).toBe('The model budget is spent');
     expect(noSuggestionsText('rate_limited')).toBe('The model budget is spent');
     expect(noSuggestionsText('used')).toBe('Everything suggested is already in the model');
-  });
-
-  it('keeps a selection closed under what each draft requires', () => {
-    const requires = [[], [0], [1], [0, 2]];
-    expect([...toggleSelection(new Set([0, 1, 2, 3]), requires, 1)].sort()).toEqual([0]);
-    expect([...toggleSelection(new Set([0]), requires, 3)].sort()).toEqual([0, 1, 2, 3]);
   });
 });
 

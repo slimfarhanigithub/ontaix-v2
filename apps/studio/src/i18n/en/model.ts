@@ -135,6 +135,8 @@ export const model = {
   'model.evidence.place.paragraph': 'paragraph {index}',
   'model.evidence.place.slide': 'slide {index}',
   'model.evidence.place.sheet': 'sheet {index}, row {row}',
+  'model.evidence.approvedOn': 'Approved {date}',
+  'model.evidence.rejectedOn': 'Rejected {date}',
 
   'model.concept.noDefinition': 'No definition',
   'model.concept.addDefinition': 'Add definition',

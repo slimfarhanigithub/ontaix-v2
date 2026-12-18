@@ -290,11 +290,12 @@ export function planBrain(s: SceneState, domains: BrainDomain[], t: number, o: B
   const real = s.nodes.filter((n) => !n.dying);
   // The brain builds on the company being taught when it holds concepts, else on the first one
   // that does; on a canvas with no concept it starts from the company being taught, or the first.
-  const live = s.companies.filter((c) => c.root && !c.root.dying);
+  const live = s.companies;
   const holds = (c: Company) => real.some((n) => n.kind === 'concept' && n.company === c);
   const active = live.find((c) => c === s.activeCompany) ?? null;
   const company = (active && holds(active) ? active : live.find(holds)) ?? active ?? live[0] ?? null;
-  const root = company?.root ?? null;
+  // The canvas draws no cell for a company: the brain grows from no root.
+  const root: Node | null = null;
   const aside = new Set<Node>();
   const own: Node[] = [];
   for (const n of real) {

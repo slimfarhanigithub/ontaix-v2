@@ -39,6 +39,7 @@ describe('a sentence the model did not answer', () => {
     unresolved: [{ text: 'Insight sells services', reason: 'model_unavailable' }],
   });
 
+  // proves: FR-CAP-13 [part]
   it('says why for each outcome of a model step that is on', () => {
     expect(notUnderstoodText(unanswered('budget_exhausted'))).toBe(
       'The monthly model allowance is used up. Ask an administrator to raise it.',
@@ -330,11 +331,11 @@ describe('submitting a parse', () => {
     const counts = [s.companies.length, s.nodes.length, s.links.length];
     const insight = addCompany(s, 'Insight', '');
     insight.sid = 'insight';
-    insight.root!.sid = 'root';
+    const business = addNode(s, { sid: 'business', label: 'Insight', company: insight });
     const services = addNode(s, { sid: 'services', label: 'Services', company: insight });
-    addLink(s, insight.root!, services, 'rel', 230, 'has');
+    addLink(s, business, services, 'rel', 230, 'has');
     store.s.activeCompany = insight;
-    const known = { type: 'relation', aId: 'root', bId: 'services', action: 'Has' } as ProposalDraft;
+    const known = { type: 'relation', aId: 'business', bId: 'services', action: 'Has' } as ProposalDraft;
     const born = ['AI', 'Data', 'Apps'].map(
       (label) =>
         ({ type: 'concept', companyId: 'insight', parentId: 'services', label, domainKey: 'sales', action: 'is split into' }) as ProposalDraft,
@@ -377,15 +378,14 @@ describe('leaving out what the canvas already holds', () => {
   const concept = (label: string, parent: { parentId?: string; parentLabel?: string }) =>
     ({ type: 'concept', companyId: 'insight', label, domainKey: 'sales', action: 'has', ...parent }) as ProposalDraft;
 
-  /** Insight with Services under its root and Sales under Services. */
+  /** Insight with Services, a concept with no parent, and Sales under Services. */
   function scene() {
     const s = store.s;
     counts = [s.companies.length, s.nodes.length, s.links.length];
     before = s.activeCompany;
     const insight = addCompany(s, 'Insight', '');
     insight.sid = 'insight';
-    insight.root!.sid = 'root';
-    const services = addNode(s, { sid: 'services', label: 'Services', company: insight, parent: insight.root! });
+    const services = addNode(s, { sid: 'services', label: 'Services', company: insight });
     const sales = addNode(s, { sid: 'sales', label: 'Sales', company: insight, parent: services });
     return { insight, services, sales };
   }
@@ -399,13 +399,13 @@ describe('leaving out what the canvas already holds', () => {
   });
 
   it('ignores cells and relations being deleted, as the API does', () => {
-    const { insight, services } = scene();
+    const { services, sales } = scene();
     services.dying = { start: 0 };
-    const link = addLink(store.s, insight.root!, services, 'rel', 230, 'has');
+    const link = addLink(store.s, services, sales, 'rel', 230, 'has');
     link.dying = { start: 0 };
     const plan = withoutKnown([
-      concept('Services', { parentId: 'root' }),
-      { type: 'relation', aId: 'root', bId: 'services', action: 'has' } as ProposalDraft,
+      concept('Services', { parentId: 'insight' }),
+      { type: 'relation', aId: 'services', bId: 'sales', action: 'has' } as ProposalDraft,
     ]);
     expect(plan.known).toEqual([]);
     expect(plan.fresh).toHaveLength(2);
@@ -413,7 +413,7 @@ describe('leaving out what the canvas already holds', () => {
 
   it('re-points a child to the existing concept when it stands under the same parent', () => {
     scene();
-    const plan = withoutKnown([concept('Services', { parentId: 'root' }), concept('AI', { parentLabel: 'Services' })]);
+    const plan = withoutKnown([concept('Services', { parentId: 'insight' }), concept('AI', { parentLabel: 'Services' })]);
     expect(plan.known).toEqual(['Services']);
     expect(plan.orphaned).toEqual([]);
     expect(plan.fresh).toEqual([concept('AI', { parentId: 'services' })]);
@@ -422,7 +422,7 @@ describe('leaving out what the canvas already holds', () => {
   it('leaves out and names the children of a concept that stands under another parent', () => {
     scene();
     const plan = withoutKnown([
-      concept('Sales', { parentId: 'root' }),
+      concept('Sales', { parentId: 'insight' }),
       concept('Leads', { parentLabel: 'Sales' }),
       concept('Hot leads', { parentLabel: 'Leads' }),
       concept('AI', { parentId: 'services' }),
@@ -434,7 +434,7 @@ describe('leaving out what the canvas already holds', () => {
 
   it('names the left-out drafts in the toast after the resubmission', async () => {
     scene();
-    const drafts = [concept('Sales', { parentId: 'root' }), concept('Leads', { parentLabel: 'Sales' }), concept('AI', { parentId: 'services' })];
+    const drafts = [concept('Sales', { parentId: 'insight' }), concept('Leads', { parentLabel: 'Sales' }), concept('AI', { parentId: 'services' })];
     vi.spyOn(api, 'teachParse').mockResolvedValue({ ...result, outcome: 'understood', drafts });
     const duplicate = new ApiError(409, { title: 'Duplicate label', status: 409, code: 'duplicate_label' });
     const batch = vi.spyOn(api, 'createProposalBatch').mockRejectedValueOnce(duplicate).mockResolvedValue([]);

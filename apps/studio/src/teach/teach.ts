@@ -545,7 +545,10 @@ export function withoutKnown(drafts: ProposalDraft[]): DuplicatePlan {
     if (draft.type === 'concept' || draft.type === 'spec') {
       const existing = liveConcept(draft.companyId, draft.label);
       const taught = draft.parentLabel ? liveConcept(draft.companyId, draft.parentLabel) : bySid(store.s, draft.parentId);
-      replaced.set(draft.label.toLowerCase(), existing && taught && existing.parent === taught ? existing : null);
+      // A parent named by an id that no cell holds is the ontology itself: the draft teaches a concept with no parent.
+      const topLevel = !draft.parentLabel && !taught;
+      const same = !!existing && (taught ? existing.parent === taught : topLevel && !existing.parent);
+      replaced.set(draft.label.toLowerCase(), same ? existing : null);
     }
   }
   return plan;

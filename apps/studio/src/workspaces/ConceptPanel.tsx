@@ -4,8 +4,9 @@
  * the status and, in the inspector, the ⋯ menu with every action on the concept. Then its definition,
  * or No definition, with Add or Edit definition; the domain product and its version; and its sections,
  * each from the wave its server side exists in: Properties and Relationships, each with its `+`, and
- * Evidence. A click on the heading of a section folds it, and the panel remembers it. Delete shows its
- * impact in place, then confirms.
+ * Evidence. A click on the heading of a section folds it, and the panel remembers it. A click on a
+ * relationship row opens the relationship form on it, in place. Delete shows its impact in place,
+ * then confirms.
  */
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
@@ -13,10 +14,10 @@ import { confirmDialog } from '../admin/actions';
 import { failed } from '../admin/adminData';
 import { canDeleteFromDrawer, conceptDeletion } from '../admin/conceptDeletion';
 import { api } from '../api/client';
-import type { AttributeType, ConceptEvidence, DeletionImpact } from '../api/types';
+import { ApiError, type AttributeType, type ConceptEvidence, type DeletionImpact, type Proposal } from '../api/types';
 import { ancestorsOf, descendantsOf } from '../canvas/lineage';
-import type { Node } from '../canvas/types';
-import { formatNumber, t } from '../i18n/i18n';
+import type { Link, Node } from '../canvas/types';
+import { formatDate, formatNumber, t } from '../i18n/i18n';
 import { BusyButton, useDelayed } from '../shell/busy';
 import { useStore } from '../shell/dom';
 import { MoreMenu } from '../shell/MoreMenu';
@@ -25,7 +26,7 @@ import { PropertyList } from '../ui/PropertyList';
 import { StatusBadge } from '../ui/StatusBadge';
 import { conceptMenuItems } from './conceptMenu';
 import { toggleSection, useModelUi, type ConceptSection } from './modelUi';
-import { EvidenceLine, OriginLine } from './provenance';
+import { EvidenceLine, OriginLine, originText } from './provenance';
 
 export function ConceptPanel({ n, readOnly = false }: { n: Node; readOnly?: boolean }) {
   const st = useStore();
@@ -40,7 +41,7 @@ export function ConceptPanel({ n, readOnly = false }: { n: Node; readOnly?: bool
   return (
     <div className="concept-panel" data-testid="concept-panel">
       <div className="insp-title cp-title">
-        <span>{t(n.kind === 'root' ? 'model.details.ontology' : 'model.details.concept')}</span>
+        <span>{t('model.details.concept')}</span>
         <div className="cp-name">
           <h2>{n.label}</h2>
           {n.kind === 'concept' ? <StatusBadge status={n.pending ? 'proposed' : 'approved'} /> : null}
@@ -90,7 +91,7 @@ export function ConceptPanel({ n, readOnly = false }: { n: Node; readOnly?: bool
         add={!readOnly && canDeleteFromDrawer(n) ? { label: t('model.concept.addRelationship'), form: (close) => <RelationshipForm n={n} onClose={close} /> } : undefined}
       >
         {relationships.map((l) => (
-          <li key={`${l.a.id}-${l.label}-${l.b.id}`}>{`${l.a.label} ${l.label} ${l.b.label}`}</li>
+          <RelationshipRow key={`${l.a.id}-${l.label}-${l.b.id}`} n={n} l={l} editable={!readOnly && canDeleteFromDrawer(n) && canEditRelationship(l)} />
         ))}
       </Section>
       {n.kind === 'concept' && n.sid ? (
@@ -202,8 +203,9 @@ function PropertyForm({ n, onClose }: { n: Node; onClose: () => void }) {
 }
 
 /**
- * The proposals that created or changed the concept, newest first, each with its origin line and
- * its evidence, read again when the proposals change. A list the API refuses shows no rows.
+ * The proposals that created or changed the concept, newest first, each with its origin line, what
+ * became of it once decided, and its evidence, read again when the proposals change. A list the API
+ * refuses shows no rows.
  */
 function EvidenceRows({ conceptId }: { conceptId: string }) {
   const st = useStore();
@@ -227,12 +229,35 @@ function EvidenceRows({ conceptId }: { conceptId: string }) {
     <>
       {rows.map((r) => (
         <li key={r.proposalId} className="cp-evidence">
-          <OriginLine draftedBy={r.draftedBy} proposer={r.proposer} evidence={r.evidence} />
+          <EvidenceOrigin row={r} />
           <EvidenceLine evidence={r.evidence} />
         </li>
       ))}
     </>
   );
+}
+
+/**
+ * The origin line of a proposal, then what became of it: `Approved {date}` or `Rejected {date}`
+ * once decided, nothing while it is open. A model's draft reads `Drafted by AI · Approved {date}`.
+ */
+function EvidenceOrigin({ row }: { row: ConceptEvidence }) {
+  const origin = originText(row.draftedBy, row.proposer, row.evidence);
+  const outcome = outcomeText(row);
+  if (!origin && !outcome) return null;
+  return (
+    <div className="cp-origin">
+      <OriginLine draftedBy={row.draftedBy} proposer={row.proposer} evidence={row.evidence} />
+      {outcome ? <span className="mc-outcome">{origin ? ` · ${outcome}` : outcome}</span> : null}
+    </div>
+  );
+}
+
+function outcomeText(row: ConceptEvidence): string | null {
+  if (!row.decidedAt) return null;
+  if (row.state === 'approved') return t('model.evidence.approvedOn', { date: formatDate(row.decidedAt) });
+  if (row.state === 'rejected') return t('model.evidence.rejectedOn', { date: formatDate(row.decidedAt) });
+  return null;
 }
 
 interface SectionProps {
@@ -280,6 +305,77 @@ function Section({ id, title, count, folded, readOnly, add, children }: SectionP
       {adding && add ? add.form(() => setAdding(false)) : null}
       {folded ? null : <ul className="cp-rows">{children}</ul>}
     </section>
+  );
+}
+
+/** A clash leaves through the resolution of its conflict, and a line the server does not know yet cannot be changed. */
+const canEditRelationship = (l: Link): boolean => l.kind !== 'clash' && !!l.sid && !l.pending;
+
+/** A relationship of the concept: its words, and in the inspector a click that opens its form in place. */
+function RelationshipRow({ n, l, editable }: { n: Node; l: Link; editable: boolean }) {
+  const [open, setOpen] = useState(false);
+  const words = `${l.a.label} ${l.label} ${l.b.label}`;
+  if (!editable) return <li>{words}</li>;
+  return (
+    <li>
+      <button type="button" className="cp-row-open" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {words}
+      </button>
+      {open ? <RelationshipEditForm n={n} l={l} onClose={() => setOpen(false)} /> : null}
+    </li>
+  );
+}
+
+/**
+ * The relationship form on an existing relationship: its action changes, the concept it goes to is
+ * shown and stays. Propose sends the new action, and Delete relationship its removal, each as a
+ * proposal through the relationship's own API.
+ */
+function RelationshipEditForm({ n, l, onClose }: { n: Node; l: Link; onClose: () => void }) {
+  const [action, setAction] = useState(l.label);
+  const next = action.trim();
+  const changed = !!next && next !== l.label;
+  const send = async (call: () => Promise<Proposal>) => {
+    try {
+      await call();
+      onClose();
+    } catch (err) {
+      if (err instanceof ApiError) store.refused(err);
+      else throw err;
+    }
+  };
+  const sid = l.sid as string;
+  const propose = (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!changed) return Promise.resolve();
+    return send(() => api.proposeEditRelation(sid, { action: next }));
+  };
+  const fieldId = `cpAction-${n.id}-${l.sid}`;
+  const toId = `cpTo-${n.id}-${l.sid}`;
+  return (
+    <form className="in-place cp-form" data-testid="relationship-form" onSubmit={(e) => void propose(e)}>
+      <div className="field">
+        <label htmlFor={fieldId}>{t('model.form.action')}</label>
+        <input id={fieldId} value={action} maxLength={60} autoFocus onChange={(e) => setAction(e.target.value)} />
+      </div>
+      <div className="field">
+        <label htmlFor={toId}>{t('model.form.to')}</label>
+        <select id={toId} value={l.b.sid ?? ''} disabled>
+          <option value={l.b.sid ?? ''}>{l.b.label}</option>
+        </select>
+      </div>
+      <div className="in-place-actions">
+        <BusyButton type="button" className="btn danger cp-delete" onClick={() => send(() => api.proposeRemoveRelation(sid))}>
+          {t('shell.link.deleteRelation')}
+        </BusyButton>
+        <BusyButton type="button" className="btn primary" disabled={!changed} onClick={() => propose()}>
+          {t('common.propose')}
+        </BusyButton>
+        <button type="button" className="btn" onClick={onClose}>
+          {t('common.cancel')}
+        </button>
+      </div>
+    </form>
   );
 }
 

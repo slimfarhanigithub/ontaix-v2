@@ -438,6 +438,12 @@ export type ChangeKind =
   | 'reset_model'
   | 'edit_definition';
 
+/** `PATCH /relations/{id}`: a new action, a reversed direction, or both. */
+export interface RelationEdit {
+  action?: string;
+  reverse?: boolean;
+}
+
 export interface ChangeDraft extends DraftOrigin {
   type: 'change';
   changeKind: ChangeKind;

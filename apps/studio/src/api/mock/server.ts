@@ -385,6 +385,11 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
   const ownerOf = (d: MDomain) => tenantDomain(d.key)?.owner ?? '';
   const companyOf = (id: string) => companies.find((c) => c.id === id) || null;
   const conceptById = (id: string | null | undefined) => concepts.find((c) => c.id === id) || null;
+  /** The parent a draft names: a concept, or the ontology itself for a concept with no parent, as the API reads it. */
+  const hostById = (id: string | null | undefined) => {
+    const co = id ? companyOf(id) : null;
+    return co ? conceptById(co.rootId) : conceptById(id);
+  };
   const sourceById = (id: string | null | undefined) => sources.find((c) => c.id === id) || null;
   const relationById = (id: string | null | undefined) => relations.find((c) => c.id === id) || null;
   const domainById = (id: string | null) => companies.flatMap((c) => c.domains).find((d) => d.id === id) || null;
@@ -2043,14 +2048,14 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
   function createFromDraft(draft: T.ProposalDraft, cascade: MProposal[]): MProposal {
     switch (draft.type) {
       case 'concept': {
-        const host = conceptById(draft.parentId) || (draft.parentLabel ? findConcept(draft.parentLabel, draft.companyId) : null);
+        const host = hostById(draft.parentId) || (draft.parentLabel ? findConcept(draft.parentLabel, draft.companyId) : null);
         if (!host) throw new Refusal(404, 'parent_not_found', 'the parent concept does not exist');
         if (findConcept(draft.label, host.companyId))
           throw new Refusal(409, 'duplicate_label', `${draft.label} is already in the model.`);
         return withDefinition(pConcept(host, draft.label, draft.domainKey, draft.action || 'relates to', draft.caption, !!draft.reverse, draft.seed), draft.definition);
       }
       case 'spec': {
-        const host = conceptById(draft.parentId) || (draft.parentLabel ? findConcept(draft.parentLabel, draft.companyId) : null);
+        const host = hostById(draft.parentId) || (draft.parentLabel ? findConcept(draft.parentLabel, draft.companyId) : null);
         if (!host) throw new Refusal(404, 'parent_not_found', 'the parent concept does not exist');
         return withDefinition(pSpec(host, draft.label, draft.rule || '', draft.caption, draft.domainKey, draft.seed), draft.definition);
       }
@@ -3172,6 +3177,11 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       return proposeChange({ type: 'change', changeKind: 'edit_domain', payload: { domainKey: key, name: patch.name, color: patch.color, owner: patch.owner } });
     }
     if (is('DELETE', 'domain-products', null)) return proposeChange({ type: 'change', changeKind: 'delete_domain', payload: { domainProductId: seg[1] } });
+    if (is('PATCH', 'relations', null)) {
+      const edit = (body || {}) as T.RelationEdit;
+      return proposeChange({ type: 'change', changeKind: 'edit_relation', payload: { relationId: seg[1], action: edit.action, reverse: edit.reverse } });
+    }
+    if (is('DELETE', 'relations', null)) return proposeChange({ type: 'change', changeKind: 'remove_relation', payload: { relationId: seg[1] } });
     if (is('POST', 'concepts', null, 'move')) {
       const key = (body as { domainKey?: unknown } | undefined)?.domainKey;
       if (typeof key !== 'string' || !DOMAIN_KEY.test(key)) throw new Refusal(422, 'validation_failed', 'domainKey is required');

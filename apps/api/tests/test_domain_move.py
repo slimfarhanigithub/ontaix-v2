@@ -41,6 +41,7 @@ async def products_of(client: httpx.AsyncClient, tenant: TenantFixture) -> dict[
     return {p["key"]: p for p in company.json()["domainProducts"]}
 
 
+# proves: FR-MOD-12
 async def test_move_proposal_and_approval(
     client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession
 ) -> None:
@@ -186,7 +187,7 @@ async def test_move_into_a_custom_domain_creates_the_product_and_stays_in_the_co
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
     other = (await add_company(client, tenant, "Second"))["company"]
-    domain = await created_domain(client, tenant, "Customer care", "#445566")
+    domain = await created_domain(client, tenant, "Customer care", "#0e7490")
     plant = await approved(client, tenant, "Plant", domain_key="production")
     assert "customer_care" not in await products_of(client, tenant)
 
@@ -196,7 +197,7 @@ async def test_move_into_a_custom_domain_creates_the_product_and_stays_in_the_co
 
     assert decided.status_code == 200, decided.text
     moved = decided.json()["artefacts"]["concepts"][0]
-    assert moved["domainKey"] == "customer_care" and moved["color"] == "#445566"
+    assert moved["domainKey"] == "customer_care" and moved["color"] == "#0e7490"
     assert moved["companyId"] == str(tenant.company_id)
     products = await products_of(client, tenant)
     assert products["customer_care"]["revision"] == 1
@@ -213,7 +214,7 @@ async def test_an_approved_move_stores_the_row_and_emits_the_moved_concept(
     client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession, target: str
 ) -> None:
     if target == "customer_care":
-        await created_domain(client, tenant, "Customer care", "#445566")
+        await created_domain(client, tenant, "Customer care", "#0e7490")
         assert target not in await products_of(client, tenant)
     color = next(
         d["color"]

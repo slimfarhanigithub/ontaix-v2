@@ -32,7 +32,7 @@ function relate(): void {
   const s = store.s;
   const company = s.companies[0];
   const sales = domainOf(s, 'sales', company);
-  const customer = addNode(s, { label: 'Customer', kind: 'concept', company, domain: sales, parent: company.root ?? undefined });
+  const customer = addNode(s, { label: 'Customer', kind: 'concept', company, domain: sales });
   const order = addNode(s, { label: 'Sales order', kind: 'concept', company, domain: sales, parent: customer });
   addLink(s, customer, order, 'rel', 120, 'places');
   store.bump();

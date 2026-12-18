@@ -35,7 +35,6 @@ export const admin = {
 
 
   'admin.proposesChange': 'This proposes a change for approval.',
-  'admin.onCanvas': '{what} · approve it on the canvas',
   'admin.propose.deletion': 'Propose deletion',
 
   'admin.rename.title': 'Rename {name}',
@@ -63,17 +62,15 @@ export const admin = {
   'admin.domain.ownerPlaceholder': 'e.g. Facilities',
   'admin.domain.colour': 'Colour',
   'admin.domain.colourTitle': 'Domain colour',
-  'admin.domain.colourNote': 'the same in every company',
   'admin.newDomain.title': 'New domain',
   'admin.newDomain.sub': 'a domain product for every company, once approved',
   'admin.newDomain.propose': 'Propose domain',
-  'admin.newDomain.toast': 'new domain {name}',
+  'admin.newDomain.toast': 'New domain product {name}',
   'admin.editDomain.title': 'Edit {name}',
-  'admin.editDomain.sub': 'the change applies in every company once approved',
   'admin.editDomain.propose': 'Propose change',
-  'admin.editDomain.toast': 'change of {name}',
+  'admin.editDomain.toast': 'Change of {name}',
   'admin.deleteDomain.title': 'Delete {name} of {company}?',
-  'admin.deletion.toast': 'deletion of {name}',
+  'admin.deletion.toast': 'Deletion of {name}',
 
   'admin.bulk.tooManyLead': 'Too many',
   'admin.bulk.tooManyText': 'at most {concepts} concepts and {products} domain products at once',
@@ -90,7 +87,7 @@ export const admin = {
   'admin.reset.note':
     'The companies, their domain products and sources, the domains, users, groups, settings and the audit log stay. The reset is a proposal: it changes nothing until a tenant-wide Owner or Governor approves it on its own.',
   'admin.reset.propose': 'Propose reset',
-  'admin.reset.toast': 'model reset',
+  'admin.reset.toast': 'Model reset',
 
   'admin.impact.body': 'Its {list} go with it.{cascade} This proposes a change for approval.',
   'admin.impact.listSeparator': ', ',

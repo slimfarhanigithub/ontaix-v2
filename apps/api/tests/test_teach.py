@@ -32,6 +32,7 @@ async def parse(
     return await client.post("/teach/parse", json=body, headers=tenant.builder.headers)
 
 
+# proves: FR-CAP-01
 async def test_typed_text_is_understood_and_its_drafts_become_text_proposals(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -73,6 +74,7 @@ async def test_typed_text_is_understood_and_its_drafts_become_text_proposals(
     assert approved.json()["audit"]["origin"] == "text"
 
 
+# proves: FR-CAP-01
 async def test_a_sentence_naming_known_concepts_links_them(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:

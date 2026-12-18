@@ -47,7 +47,7 @@ export function cellFootprint(n: Node, measure: Measure): Footprint {
     ];
     return { halfW: Math.max(r + 4, (Math.max(...widths) * SLACK) / 2 + 4), up: r + 4, down: r + 37 + 5 };
   }
-  const widths = [measure(n.label, `600 ${n.kind === 'root' ? 15 : 13}px Sora, sans-serif`)];
+  const widths = [measure(n.label, '600 13px Sora, sans-serif')];
   let lines = 1;
   if (n.sub) {
     widths.push(measure(n.sub, '300 11px Sora, sans-serif'));

@@ -345,6 +345,7 @@ async def test_ocr_not_configured_or_turned_off_refuses_a_scanned_pdf_only(
     assert fake.requests == []
 
 
+# proves: FR-CAP-13 [part]
 async def test_the_monthly_page_cap_and_the_page_limit_bound_ocr(
     client: httpx.AsyncClient, tenant: TenantFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:

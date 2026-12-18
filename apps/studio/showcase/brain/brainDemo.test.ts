@@ -35,10 +35,10 @@ const DOMAINS = DOMAIN_TEMPLATES.map((d) => ({ key: d.key, name: d.name, color: 
 
 const view = (W: number, H: number): View => ({ W, H, panelOff: () => false }) as unknown as View;
 
-/** First line with its root only: a company with no concept yet. */
+/** First line with no concept yet. */
 function companyAlone(s: ReturnType<typeof createScene>): Company {
   const company = firstLineModel(s);
-  s.nodes = s.nodes.filter((n) => n === company.root);
+  s.nodes = [];
   s.links = [];
   return company;
 }
@@ -122,24 +122,19 @@ describe('the brain vocabulary', () => {
 });
 
 describe('the demo brain', () => {
-  it('starts from the company alone: the root moves to the stem at once, and comes back on stop', () => {
+  it('starts from the company alone, with no cell for the company, and puts it back on stop', () => {
     const s = createScene();
     const company = companyAlone(s);
     settleTweens(s);
-    const root = company.root as Node;
-    const before = [root.x, root.y];
     const home = [company.x, company.y];
     const d = startBrain(s, DOMAINS, 100, { spacing: SPACING_SMALL });
     expect(brainOf(s)).toBe(d);
-    expect(d.root).toBe(root);
+    expect(d.root).toBeNull();
     expect(d.company).toBe(company.name);
     expect(d.lobes).toBe(9);
     expect(d.joined.size).toBe(0);
-    expect(root.tween?.start).toBe(100);
-    expect([root.tween?.tx, root.tween?.ty]).toEqual([company.x, company.y]);
     stopBrain(s, 110);
     expect([company.x, company.y]).toEqual(home);
-    expect([root.tween?.tx, root.tween?.ty]).toEqual(before);
   });
 
   it('builds on the model already there: every concept joins the lobe of its domain, other companies are set aside', () => {
@@ -170,9 +165,8 @@ describe('the demo brain', () => {
       if (best.domain === n.domain?.key) home++;
     }
     expect(home).toBeGreaterThan(d.joined.size * 0.8);
-    // The model stands where it was through the first act, then the root and its concepts leave together.
-    const root = firstLine.root as Node;
-    for (const n of [...d.joined.keys(), root]) {
+    // The model stands where it was through the first act, then its concepts leave together.
+    for (const n of d.joined.keys()) {
       expect([n.x, n.y]).toEqual(before.get(n));
       expect(n.tween?.start).toBe(100 + d.act3);
     }
@@ -180,7 +174,6 @@ describe('the demo brain', () => {
     expect(hitAt(s, concepts[0].x, concepts[0].y, null)).toBe(concepts[0]);
     tweenTo(s.nodes, 100 + d.act3 + 1.3);
     for (const [n, p] of d.joined) expect(Math.hypot(n.x - p.x, n.y - p.y)).toBeLessThan(1e-6);
-    expect(Math.hypot(root.x - (d.rootAt?.x ?? 0), root.y - (d.rootAt?.y ?? 0))).toBeLessThan(1e-6);
     // Stop puts every real cell back.
     stopBrain(s, 130);
     for (const n of s.nodes) expect([n.tween?.tx, n.tween?.ty]).toEqual(before.get(n));
@@ -198,13 +191,12 @@ describe('the demo brain', () => {
     // A company added after a reset is taught while the home company is empty: the brain builds on the one with concepts.
     const t = createScene();
     const { firstLine: home, secondLine: added } = fixtureModel(t);
-    t.nodes = t.nodes.filter((n) => n.company !== home || n === home.root);
+    t.nodes = t.nodes.filter((n) => n.company !== home);
     t.links = t.links.filter((l) => l.a.company !== home && l.b.company !== home);
     t.activeCompany = home;
     const e = startBrain(t, DOMAINS, 0, { spacing: SPACING_SMALL });
     expect(e.company).toBe(added.name);
     expect(e.joined.size).toBe(t.nodes.filter((n) => n.company === added && n.kind === 'concept').length);
-    expect(e.aside.has(home.root as Node)).toBe(true);
   });
 
   it('grows the brain on from the concepts already there, once they have reached their places', () => {
@@ -220,7 +212,6 @@ describe('the demo brain', () => {
     expect(d.cells.length).toBeGreaterThan(1000);
     // The first brain cells bud from the joined concepts and the root.
     const starts = new Set([...d.joined.values()].map((p) => `${p.x},${p.y}`));
-    starts.add(`${d.rootAt?.x},${d.rootAt?.y}`);
     const first = d.cells.slice(d.stories, d.stories + 40).filter((c) => starts.has(`${c.px},${c.py}`));
     expect(first.length).toBeGreaterThan(0);
   });
@@ -265,7 +256,7 @@ describe('the demo brain', () => {
     }
     for (const b of d.binds) expect(b.at).toBeLessThan(d.act3);
     // Sources have no place in the brain: its bounds hold the brain only.
-    const inBrain = [...d.cells.filter((c) => !c.story?.source), ...d.joined.values(), d.rootAt as { x: number; y: number }];
+    const inBrain = [...d.cells.filter((c) => !c.story?.source), ...d.joined.values(), ...(d.rootAt ? [d.rootAt] : [])];
     expect(d.box).toEqual([
       Math.min(...inBrain.map((c) => c.x)),
       Math.min(...inBrain.map((c) => c.y)),

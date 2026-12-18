@@ -169,6 +169,7 @@ describe('pointing at a concept', () => {
   });
 
   // proves: US-021/C3
+  // proves: FR-MOD-08 [part]
   it('lights its neighbourhood while the pointer rests on it, and a click keeps it lit and fills the inspector', () => {
     const { s, hooks, canvas, cell, at, r } = setup();
     const [x, y] = at(cell);
