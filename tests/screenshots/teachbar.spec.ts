@@ -55,13 +55,22 @@ async function refusedDraft(page: Page, problem: { status: number; code: string 
   }, problem);
   await page.fill('#say', 'In sales, a customer places sales orders.');
   await page.press('#say', 'Enter');
-  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   // The parse and the batch answer on timers of the page's clock, which runs until the bar says so.
   const kicker = page.locator('#captionKicker');
   for (let spent = 0; (await kicker.textContent()) !== 'Refused'; spent += 100) {
     if (spent >= 10_000) throw new Error('the bar did not show the refusal within 10 s of page time');
     await advance(page, 100);
   }
+  // A sentence put back is focused and selected for the person to fix, a frame after the refusal
+  // shows, or before it: the field is left at rest once the bar has answered, its selection
+  // collapsed and its text scrolled to the start, so every run draws it the same way.
+  await advance(page, 100);
+  await page.evaluate(() => {
+    const field = document.getElementById('say') as HTMLInputElement | HTMLTextAreaElement | null;
+    field?.setSelectionRange(0, 0);
+    if (field) field.scrollLeft = 0;
+    (document.activeElement as HTMLElement | null)?.blur();
+  });
 }
 
 interface State {
