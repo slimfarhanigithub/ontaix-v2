@@ -1,44 +1,88 @@
 /**
- * The platform audit log, newest first, in the reference's list pattern: When, Who, Action,
- * Organization, What and Result (`ok` or `refused`). The page shows the newest entries the API
- * hands back in one page.
+ * The platform audit log of the operator's portal, newest first: Date, Person, Event and
+ * Organization, with Export CSV of the rows the list holds. An event shows the name of its action
+ * code from the message catalogue, never the code the API stores. The page shows the newest
+ * entries the API hands back in one page.
  */
 import { useEffect, useState } from 'react';
 
 import { AUDIT_SHOWN, failed } from '../admin/adminData';
+import { csvText, downloadCsv } from '../admin/csv';
 import { List, type Column } from '../admin/List';
 import { api } from '../api/client';
-import type { PlatformAuditEntry } from '../api/types';
-import { formatDate, formatTime, t, useT } from '../i18n/i18n';
+import type { PlatformAuditAction, PlatformAuditEntry } from '../api/types';
+import { formatDateTime, t, useT, type MessageKey } from '../i18n/i18n';
 
 interface AuditRow extends Record<string, unknown> {
   id: number;
   at: string;
-  when: string;
-  who: string;
-  action: string;
+  date: string;
+  person: string;
+  event: string;
   organization: string;
-  what: string;
-  ok: boolean;
-  /** `ok` or `refused` in the portal language; the filter pills and the search read it. */
-  result: string;
 }
 
-/** `dd Mon yyyy, hh:mm:ss` in the portal language. */
-export const whenText = (iso: string): string => `${formatDate(iso)}, ${formatTime(iso)}`;
+/** The columns in their order: header key and row field. */
+const COLUMNS: [MessageKey, 'date' | 'person' | 'event' | 'organization'][] = [
+  ['governance.audit.date', 'date'],
+  ['operator.audit.person', 'person'],
+  ['governance.audit.event', 'event'],
+  ['operator.column.organization', 'organization'],
+];
+
+/** The catalogue key of each action code the contract allows; the compiler fails on a missing one. */
+const EVENT_KEY: { [A in PlatformAuditAction]: MessageKey & `operator.audit.event.${A}` } = {
+  sign_in: 'operator.audit.event.sign_in',
+  sign_in_failed: 'operator.audit.event.sign_in_failed',
+  sign_in_locked: 'operator.audit.event.sign_in_locked',
+  sign_out: 'operator.audit.event.sign_out',
+  session_expired: 'operator.audit.event.session_expired',
+  organization_chosen: 'operator.audit.event.organization_chosen',
+  organization_entered: 'operator.audit.event.organization_entered',
+  organization_exited: 'operator.audit.event.organization_exited',
+  password_changed: 'operator.audit.event.password_changed',
+  password_change_failed: 'operator.audit.event.password_change_failed',
+  password_reset: 'operator.audit.event.password_reset',
+  support_session_started: 'operator.audit.event.support_session_started',
+  support_session_ended: 'operator.audit.event.support_session_ended',
+  organization_created: 'operator.audit.event.organization_created',
+  organization_renamed: 'operator.audit.event.organization_renamed',
+  organization_disabled: 'operator.audit.event.organization_disabled',
+  organization_enabled: 'operator.audit.event.organization_enabled',
+  organization_company_mode: 'operator.audit.event.organization_company_mode',
+  account_created: 'operator.audit.event.account_created',
+  account_updated: 'operator.audit.event.account_updated',
+  account_disabled: 'operator.audit.event.account_disabled',
+  account_enabled: 'operator.audit.event.account_enabled',
+  membership_added: 'operator.audit.event.membership_added',
+  membership_removed: 'operator.audit.event.membership_removed',
+  super_admin_created: 'operator.audit.event.super_admin_created',
+  super_admin_password_set: 'operator.audit.event.super_admin_password_set',
+};
+
+/** The catalogue name of an action code; a dash for a code the catalogue does not name. */
+export function eventText(action: PlatformAuditAction): string {
+  const key = Object.hasOwn(EVENT_KEY, action) ? EVENT_KEY[action] : undefined;
+  return key ? t(key) : '—';
+}
 
 export function auditRow(e: PlatformAuditEntry): AuditRow {
   return {
     id: e.id,
     at: e.at,
-    when: whenText(e.at),
-    who: e.actor?.email || '—',
-    action: e.action,
+    date: formatDateTime(e.at),
+    person: e.actor?.email || '—',
+    event: eventText(e.action),
     organization: e.organization?.name || '—',
-    what: e.what,
-    ok: e.ok,
-    result: e.ok ? t('platform.audit.ok') : t('platform.audit.refused'),
   };
+}
+
+/** The rows as CSV, with the headers of the columns. */
+export function platformAuditCsv(rows: AuditRow[]): string {
+  return csvText(
+    COLUMNS.map(([k]) => t(k)),
+    rows.map((r) => COLUMNS.map(([, key]) => r[key])),
+  );
 }
 
 export function PlatformAudit() {
@@ -60,38 +104,31 @@ export function PlatformAudit() {
     };
   }, []);
   const rows = (entries || []).map(auditRow);
-  const columns: Column[] = [
-    { label: t('platform.audit.column.when'), key: 'at' },
-    { label: t('platform.audit.column.who'), key: 'who' },
-    { label: t('platform.audit.column.action'), key: 'action' },
-    { label: t('platform.audit.column.organization'), key: 'organization' },
-    { label: t('platform.audit.column.what'), key: 'what' },
-    { label: t('platform.audit.column.result'), key: 'result' },
-  ];
+  const columns: Column[] = COLUMNS.map(([label, key]) => ({ label: t(label), key: key === 'date' ? 'at' : key }));
   return (
     <>
-      <h2>{t('platform.audit.heading')}</h2>
-      <p className="lead">{t('platform.audit.lead')}</p>
-      <div className="lst-host" id="lstPlatformAudit" style={{ height: 'calc(100% - 80px)' }}>
+      <h2>{t('operator.audit.title')}</h2>
+      <div className="lst-host" id="lstPlatformAudit" style={{ height: 'calc(100% - 48px)' }}>
         {entries ? (
           <List
             columns={columns}
             rows={rows}
             rowKey={(r) => r.id}
-            searchKeys={['who', 'action', 'organization', 'what']}
-            filterKey="result"
+            searchKeys={['person', 'event', 'organization']}
             pageSize={40}
+            toolbar={(matching) => (
+              <button className="btn" data-act="exportCsv" onClick={() => downloadCsv('platform-audit-log.csv', platformAuditCsv(matching))}>
+                {t('common.table.export')}
+              </button>
+            )}
             renderRow={(r) => (
               <>
-                <td style={{ color: 'var(--ink-3)', fontVariantNumeric: 'tabular-nums' }}>{r.when}</td>
-                <td>{r.who}</td>
-                <td>{r.action}</td>
+                <td className="mono">{r.date}</td>
+                <td>{r.person}</td>
+                <td>{r.event}</td>
                 <td>{r.organization}</td>
-                <td style={{ whiteSpace: 'normal' }}>{r.what}</td>
-                <td style={{ color: r.ok ? 'var(--good)' : 'var(--conflict)' }}>{r.result}</td>
               </>
             )}
-            footer={(l) => t('platform.audit.footer', { n: l.filter((r) => !r.ok).length })}
           />
         ) : null}
       </div>

@@ -1080,7 +1080,33 @@ Panel headings: `admin.panel.access` = `Access` — Users, Groups, Roles and sco
 
 - **Organizations**: primary `operator.new` = `New organization` (a dialog: `Name`; from W1 also `operator.firstAdmin` = `First administrator's email`; action `operator.create` = `Create organization`). Table `operator.column.organization` = `Organization`, `operator.column.access` = `Access` (`Enabled`, `Disabled`), `operator.column.users` = `Users`, `operator.column.workspaces` = `Workspaces` (their names), `operator.column.created` = `Created`. Row ⋯: `operator.users` = `Users`, `operator.support` = `Open support session…`, `operator.rename` = `Rename…`, a divider, `operator.disable` = `Disable…` / `operator.enable` = `Enable`. The support session, its banner and its audit suffix keep the behaviour of v1, with "Ontology Builder" read as "Ontaix".
 - Empty, the first screen of a new deployment (UX specification section 8.26): `operator.empty.title` = `No organizations`; `operator.empty.sentence` = `Create the first organization.` in wave 0, and from wave 1, with invitations, `operator.empty.sentenceInvite` = `Create the first organization, then invite its first administrator.`; action `New organization`.
-- **Audit log**: title `operator.audit.title` = `Platform audit log`; table Date, `operator.audit.person` = `Person`, Event, Organization; Export CSV.
+- **Audit log**: title `operator.audit.title` = `Platform audit log`; table `governance.audit.date` = `Date`, `operator.audit.person` = `Person`, `governance.audit.event` = `Event`, `operator.column.organization` = `Organization`, in this order; `common.table.export` = `Export CSV` of the rows the list holds, as the audit log of G-17. The event shows the name of its action code from the catalogue, never the code (decision 86), and a code the catalogue does not name shows `—`. One key per action code of `PlatformAuditEntry.action`:
+  - `operator.audit.event.sign_in` = `Signed in`
+  - `operator.audit.event.sign_in_failed` = `Sign-in failed`
+  - `operator.audit.event.sign_in_locked` = `Sign-in locked`
+  - `operator.audit.event.sign_out` = `Signed out`
+  - `operator.audit.event.session_expired` = `Session expired`
+  - `operator.audit.event.organization_chosen` = `Organization chosen`
+  - `operator.audit.event.organization_entered` = `Organization entered`
+  - `operator.audit.event.organization_exited` = `Organization exited`
+  - `operator.audit.event.password_changed` = `Password changed`
+  - `operator.audit.event.password_change_failed` = `Password change failed`
+  - `operator.audit.event.password_reset` = `Password reset`
+  - `operator.audit.event.support_session_started` = `Support session started`
+  - `operator.audit.event.support_session_ended` = `Support session ended`
+  - `operator.audit.event.organization_created` = `Organization created`
+  - `operator.audit.event.organization_renamed` = `Organization renamed`
+  - `operator.audit.event.organization_disabled` = `Organization disabled`
+  - `operator.audit.event.organization_enabled` = `Organization enabled`
+  - `operator.audit.event.organization_company_mode` = `Companies changed`
+  - `operator.audit.event.account_created` = `Account created`
+  - `operator.audit.event.account_updated` = `Account updated`
+  - `operator.audit.event.account_disabled` = `Account disabled`
+  - `operator.audit.event.account_enabled` = `Account enabled`
+  - `operator.audit.event.membership_added` = `Member added`
+  - `operator.audit.event.membership_removed` = `Member removed`
+  - `operator.audit.event.super_admin_created` = `Platform operator created`
+  - `operator.audit.event.super_admin_password_set` = `Platform operator password set`
 
 ## 13. What The Pictures Add, And Where They Disagree
 
@@ -1174,6 +1200,7 @@ A picture adds no feature (`AGENTS.md` section 3). Below is what the pictures of
 | 82 | Definition of a concept in wave 0 | Decision 68 kept the definition out for want of data; L-057 serves `Concept.definition` from wave 0, null until a proposal gives it, changed by an `edit_definition` proposal; concepts of v1 have none; `ConceptRow.definition` is W1 | The inspector head shows the definition, or `No definition` when it is null, with `Add definition` or `Edit definition` proposing `edit_definition` in place; the Changes card of `edit_definition` reads type `Definition`, the concept, Before and After in full, and `Definition removed` for a clearing; G-08 shows Definition from wave 0, read from `Concept` (W0) then `ConceptRow` (W1), a null definition as `—` (sections 10.1, 12.1) |
 | 83 | Approval in a wave 0 impact, and a taken first domain product | The Studio showed `Owner` = `Owners of {ontology}` in the impact of deleting an ontology, a group that does not exist before wave 1 (FR-WSP-15); `OntologyCreate` refuses a first domain product name held by another domain of the organization, case ignored (`409 duplicate_label`), and a shorter text would let the person look for it in the workspace only | In wave 0 the impact block has no Approval part; the Changes card names who approves from `decision.approvers`. The refusal reads `A domain product named {name} exists in the organization.` beside the field (sections 9.9, 9.10) |
 | 84 | Refused drafts and erased evidence | `POST /proposals/batch` refuses a draft whose record expired after seven days, does not exist or belongs to another caller, does not match its sentence, or already made a proposal (L-052); the erasure of a proposer deletes the sentence, the speaker and the file name of its evidence and marks it `erased` (L-053, D-127) | Each refusal is a line in the bar's caption that says what to do, the sentence kept in the field: `This draft has expired. Send the sentence again.`, `This draft cannot be proposed. Send the sentence again.`, `This draft no longer matches its sentence. Send the sentence again.`, and `This draft is already proposed.` with Open to Changes. Erased evidence keeps its row and reads `Erased with the personal data of its author`, on the card and in the Evidence section (sections 5.4, 10.1) |
+| 86 | Events of the platform audit log | The platform audit log of wave 0 kept the shape of v1: columns When, Who, Action, Organization, What and Result, the stored action code (`support_session_started`, `sign_in_failed`), the result in lower case (`ok`, `refused`), a lead sentence and no export; section 12.5 names Date, Person, Event, Organization and Export CSV, and section 10 of the UX specification gives one name per thing from the catalogue | The page follows section 12.5: Date, Person, Event, Organization, in this order, and Export CSV of the rows the list holds, as the audit log of G-17; no lead, no What and no Result column. Each action code of `PlatformAuditEntry.action` has one catalogue key `operator.audit.event.{code}`, worded as an event in the past (`Sign-in failed`), with "super admin" read as "platform operator" (decision 74); a code without a key shows `—`, never the code. A refused entry reads as such from its event: the codes written with `ok` false are `sign_in_failed`, `sign_in_locked`, `password_change_failed` and `session_expired`, and each is written only that way. No text of the catalogue says "super admin" (section 12.5) |
 
 ### 13.2 Questions For The Product Owner
 

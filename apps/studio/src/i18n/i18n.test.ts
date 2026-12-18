@@ -56,3 +56,10 @@ describe('t', () => {
     expect(formatDate('2026-10-29T10:00:00Z')).toBe('29 Oct 2026');
   });
 });
+
+describe('the words of the catalogue', () => {
+  it('never says super admin: the person is the platform operator', () => {
+    const offending = Object.entries(dictionary).filter(([, text]) => /super[\s_-]*admin/i.test(text));
+    expect(offending).toEqual([]);
+  });
+});
