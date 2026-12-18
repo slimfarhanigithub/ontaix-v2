@@ -451,12 +451,12 @@ describe('the platform portal', () => {
   });
 
   /** Every action code the API may write to the platform audit log: the enum of
-   *  `PlatformAuditEntry.action` in the published contract. */
+   *  `PlatformAction` in the published contract. */
   const API_ACTIONS = ((): PlatformAuditAction[] => {
     const yaml = readFileSync(resolve(__dirname, '../../../../contracts/openapi.yaml'), 'utf8');
-    const schema = yaml.slice(yaml.indexOf('\n    PlatformAuditEntry:\n'));
-    const line = /\n {8}action:\n {10}type: string\n {10}enum: \[([^\]]+)\]/.exec(schema);
-    if (!line) throw new Error('PlatformAuditEntry.action has no enum in contracts/openapi.yaml');
+    const schema = yaml.slice(yaml.indexOf('\n    PlatformAction:\n'));
+    const line = /\n {6}type: string\n {6}enum: \[([^\]]+)\]/.exec(schema);
+    if (!line) throw new Error('PlatformAction has no enum in contracts/openapi.yaml');
     return line[1].split(',').map((s) => s.trim() as PlatformAuditAction);
   })();
 

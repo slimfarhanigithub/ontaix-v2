@@ -3,10 +3,11 @@
 Every sign-in event and every super admin action goes to `platform_audit_entry`. An event about
 a member of an organization, or done inside one, is also written to that organization's
 `audit_entry` in the same transaction: kind `auth` for a member's own sign-in, sign-out and
-password events, kind `platform` for a super admin's actions (actor kind `platform`).
-An entry carries its action's structured detail, when the action has one, and the copy carries
-the same. No entry ever holds a password, a token, a hash, an email that matches no account, or
-text a person typed: the reason of a support session is named by the identifier of its own row.
+password events, kind `platform` for a super admin's actions (actor kind `platform`). The copy
+names the action of the platform entry. An entry carries its action's structured detail, when
+the action has one, and the copy carries the same. No entry ever holds a password, a token, a
+hash, an email that matches no account, or text a person typed: the reason of a support session
+is named by the identifier of its own row.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from typing import Any, Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.api.actor import Actor
+from app.models.api.platform_action import PlatformAction
 from app.models.audit_details.audit_detail import PlatformAuditDetail
 from app.models.audit_details.support_session_started_record import (
     SupportSessionStartedRecord,
@@ -43,7 +45,7 @@ class OrganizationCopy:
 
 async def record(
     session: AsyncSession,
-    action: str,
+    action: PlatformAction,
     ok: bool,
     what: str,
     *,
@@ -70,18 +72,19 @@ async def record(
         detail=_stored(detail),
     )
     if organization is not None:
-        await mirror(session, organization, what, ok, detail)
+        await mirror(session, organization, action, what, ok, detail)
 
 
 async def mirror(
     session: AsyncSession,
     organization: OrganizationCopy,
+    action: PlatformAction,
     what: str,
     ok: bool,
     detail: StoredPlatformDetail | None = None,
 ) -> None:
-    """The organization's own entry for a platform event already recorded; used for an event
-    about a member of several organizations, which is mirrored into each."""
+    """The organization's own entry for a platform event already recorded, naming its `action`;
+    used for an event about a member of several organizations, which is mirrored into each."""
     await audit_service.record(
         session,
         organization.tenant_id,
@@ -91,6 +94,7 @@ async def mirror(
         ok,
         company_ids=[],
         detail=detail,
+        action=action,
     )
 
 
