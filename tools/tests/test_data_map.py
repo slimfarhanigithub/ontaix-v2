@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import importlib.util
+import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -224,3 +226,78 @@ def test_the_real_schema_reaches_the_target_tables_and_keeps_the_person_table() 
     assert entries["app_user.email"].listed_because == "free text"
     assert entries["parse_draft.sentence_hmac"].source == "table"
     assert entries["proposal.evidence"].status in {"classified", "unstructured"}
+
+
+STORE = """
+[[store]]
+store = "Logs"
+what = "Access logs | without query strings"
+category = "network address"
+kept = "30 days"
+reason = "operation"
+erasure = "not erasable per person"
+"""
+
+
+def test_a_store_outside_the_database_is_read_with_its_six_fields() -> None:
+    [store] = data_map.parse_outside(STORE)
+    assert store == data_map.OutsideStore(
+        store="Logs",
+        what="Access logs | without query strings",
+        category="network address",
+        kept="30 days",
+        reason="operation",
+        erasure="not erasable per person",
+    )
+
+
+def test_the_section_renders_every_store_as_one_row_with_its_pipes_escaped() -> None:
+    schema = data_map.parse_schema([BASE], renames={})
+    text = data_map.render(schema, data_map.map_entries(schema), data_map.parse_outside(STORE))
+    section = text.split("## Data Outside the Database", 1)[1].split("\n## ", 1)[0]
+    assert "| Store | What | Category | Kept | Reason | Erasure |" in section
+    assert (
+        "| Logs | Access logs \\| without query strings | network address | 30 days | operation "
+        "| not erasable per person |"
+    ) in section
+    assert "| Stores outside the database | 1 |" in text
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        (STORE.replace('erasure = "not erasable per person"\n', ""), "missing ['erasure']"),
+        (STORE + 'owner = "security"\n', "unknown ['owner']"),
+        (STORE.replace('kept = "30 days"', 'kept = "  "'), "empty or not text ['kept']"),
+        (STORE.replace('kept = "30 days"', "kept = 30"), "empty or not text ['kept']"),
+        ('title = "x"\n' + STORE, "unknown keys ['title']"),
+        ("", "no [[store]] entry"),
+        ("[[store]\n", "data-outside-the-database.toml"),
+    ],
+)
+def test_an_entry_outside_its_form_is_refused(text: str, message: str) -> None:
+    with pytest.raises(data_map.OutsideError, match=re.escape(message)):
+        data_map.parse_outside(text)
+
+
+def test_the_hand_kept_file_names_the_four_stores_of_the_decision() -> None:
+    stores = [s.store for s in data_map.read_outside(ROOT)]
+    for wanted in ("Object store", "Secret store", "Logs", "Backups"):
+        assert any(s.startswith(wanted) for s in stores), (wanted, stores)
+
+
+def test_a_change_to_the_hand_kept_file_changes_the_map(tmp_path: Path) -> None:
+    for relative in (data_map.BASELINE, data_map.TARGET, data_map.OUTSIDE):
+        (tmp_path / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, tmp_path / relative)
+    assert data_map.generate(tmp_path) == data_map.generate(ROOT)
+
+    outside = tmp_path / data_map.OUTSIDE
+    outside.write_text(
+        outside.read_text(encoding="utf-8").replace("30 days (retention_in_days", "31 days ("),
+        encoding="utf-8",
+    )
+
+    changed = data_map.generate(tmp_path)
+    assert changed != data_map.generate(ROOT)
+    assert "31 days (" in changed
