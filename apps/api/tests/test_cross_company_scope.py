@@ -88,6 +88,23 @@ async def test_company_owner_bulk_skips_a_cross_company_proposal(
     assert state == "pending"
 
 
+async def test_bulk_approval_omits_the_hidden_equivalence_rejected_by_a_deletion(
+    client: httpx.AsyncClient, tenant: TenantFixture
+) -> None:
+    pair = await _equivalence(client, tenant)
+    deletion = await client.delete(f"/concepts/{pair['home']['id']}", headers=tenant.owner.headers)
+    assert deletion.status_code == 202, deletion.text
+
+    response = await client.post("/proposals/approve-all", headers=tenant.owner.headers)
+
+    assert response.status_code == 200, response.text
+    link = await client.get(f"/proposals/{pair['proposal']['id']}", headers=tenant.governor.headers)
+    assert link.json()["state"] == "rejected"
+    result = response.json()
+    assert (result["approved"], result["rejected"], result["remaining"]) == (1, 0, 0)
+    assert result["caption"] == "All pending proposals are now part of the model."
+
+
 async def test_company_owner_cannot_propose_into_another_company(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:

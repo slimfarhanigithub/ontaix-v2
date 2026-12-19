@@ -397,6 +397,9 @@ async def test_approval_is_refused_when_the_property_changed_since_the_proposal(
 
     assert refused.status_code == 409 and refused.json()["code"] == "property_changed"
     assert bulk.status_code == 200, bulk.text
+    assert bulk.json()["approved"] == 0
+    assert bulk.json()["remaining"] == 1
+    assert bulk.json()["caption"] == "Approved: 0"
     assert still["state"] == "pending"
     assert still["change"]["before"] == {"name": "length", "type": "number"}
     assert await read_property(attribute_id) == {"name": "span", "type": "number"}
@@ -546,6 +549,32 @@ async def test_deleting_the_concept_rejects_an_open_property_change(
 
     assert decided.status_code == 200, decided.text
     assert renamed.json()["id"] in [c["id"] for c in decided.json()["cascaded"]]
+
+
+async def test_bulk_approval_counts_the_property_change_rejected_by_a_deletion(
+    client: httpx.AsyncClient, tenant: TenantFixture
+) -> None:
+    concept_id = await approved_concept(client, tenant, "Pallet")
+    attribute_id = await approved_property(client, tenant, concept_id, "height", "number")
+    renamed = await propose(client, tenant.builder, edit(attribute_id, propertyName="tall"))
+    assert renamed.status_code == 202, renamed.text
+    # The stale edit stays pending until the deletion rejects it.
+    await execute("UPDATE ontaix.attribute SET name = 'span' WHERE id = :id", id=attribute_id)
+    deletion = await propose(
+        client,
+        tenant.builder,
+        {"type": "change", "changeKind": "delete_concept", "payload": {"conceptId": concept_id}},
+    )
+    assert deletion.status_code == 202, deletion.text
+
+    response = await client.post("/proposals/approve-all", headers=tenant.governor.headers)
+
+    assert response.status_code == 200, response.text
+    assert (await read_proposal(client, tenant, deletion.json()["id"]))["state"] == "approved"
+    assert (await read_proposal(client, tenant, renamed.json()["id"]))["state"] == "rejected"
+    result = response.json()
+    assert (result["approved"], result["rejected"], result["remaining"]) == (1, 1, 0)
+    assert result["caption"] == "Approved: 1 · Rejected: 1"
 
 
 # proves: US-020/C4 [part]
