@@ -18,6 +18,7 @@ from ontaix_engine.models.draft import DraftedQuery, DraftRefused
 from ontaix_engine.models.profile import TableProfile
 from ontaix_engine.models.scope import ConceptSpec
 from ontaix_engine.native import defects, inventory, references
+from ontaix_engine.native.discovery_parents import DiscoveryParents
 from ontaix_engine.native.metadata_source import JoinProfiler
 from ontaix_engine.validation import validate_drafted_sql
 from trial.draft_evidence import confirmed_refusal, recorded_attempts, usable_sql
@@ -212,29 +213,42 @@ def verify(
         if ref not in profiles or any(not profiles[ref].column(name) for name in columns):
             raise ValueError("recorded binding outside the current inventory")
 
+    labels: dict[str, str] = {}
     for concept in result.concepts:
+        label = concept.concept.strip().casefold()
+        if (
+            not label
+            or labels.setdefault(label, concept.concept) != concept.concept
+            or len(set(concept.key)) != len(concept.key)
+        ):
+            raise ValueError("ambiguous concept or key in the recorded inventory")
         require(concept.table, concept.key)
     for prop in result.properties:
         require(prop.table, (prop.column,))
     for join in result.joins:
+        if join.relationship is not None and not join.relationship.strip():
+            raise ValueError("blank relationship in the recorded inventory")
         require(join.from_table, (join.from_column,))
         require(join.to_table, (join.to_column,))
 
+    parents = DiscoveryParents(result.concepts, tables)
     findings = []
     joins = []
     for join in result.joins:
+        # A saved named relationship lacks the concept IDs needed to resolve
+        # a disputed endpoint. Independent physical links remain checkable.
+        if join.relationship is not None and (
+            join.from_table in parents.disputed or join.to_table in parents.disputed
+        ):
+            continue
         check = source.join_profile(join.from_table, join.from_column, join.to_table, join.to_column)
         findings.extend(
             defects.join_defects(join.from_table, join.from_column, join.to_table, join.to_column, check)
         )
         if check.rows > check.unmatched:
             joins.append(join.model_copy(update={"confirmed_by_data": True}))
-    findings.extend(references.mismatched_references(source, tables, profiles, list(result.concepts), joins))
-    for concept in result.concepts:
-        profile = profiles[concept.table]
-        columns = {p.column for p in result.properties if p.table == concept.table}
-        findings.extend(defects.missing_values(profile, columns | set(concept.key)))
-        findings.extend(defects.repeated_identifiers(profile, concept.key))
+    findings.extend(references.mismatched_references(source, profiles, parents.keys, joins))
+    findings.extend(parents.findings(profiles, result.properties))
     findings.extend(defects.stale_tables(list(profiles.values()), now))
     return result.model_copy(update={"joins": tuple(joins), "defects": tuple(findings)})
 

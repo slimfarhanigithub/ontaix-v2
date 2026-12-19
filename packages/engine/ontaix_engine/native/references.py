@@ -7,8 +7,8 @@ import re
 from collections import defaultdict
 
 from ontaix_engine.key_types import text_to_integer
-from ontaix_engine.models.candidates import ConceptCandidate, DefectFinding, JoinCandidate, JoinTarget
-from ontaix_engine.models.catalog import CatalogTable, TableRef
+from ontaix_engine.models.candidates import DefectFinding, JoinCandidate, JoinTarget
+from ontaix_engine.models.catalog import TableRef
 from ontaix_engine.models.profile import ColumnProfile, TableProfile
 from ontaix_engine.native.metadata_source import JoinProfiler
 
@@ -24,33 +24,17 @@ def _simple_names(ref: TableRef, column: str) -> bool:
     return all(_IDENTIFIER.fullmatch(n) for n in (ref.source, ref.schema_name, ref.table, column))
 
 
-def _keys(
-    tables: dict[TableRef, CatalogTable], concepts: list[ConceptCandidate]
-) -> dict[tuple[str, str], list[tuple[TableRef, str]]]:
-    """Index single-column keys by source and name. A declared key takes precedence."""
-    proposed: dict[TableRef, set[tuple[str, ...]]] = defaultdict(set)
-    for candidate in concepts:
-        if candidate.key:
-            proposed[candidate.table].add(candidate.key)
-    keys: dict[tuple[str, str], list[tuple[TableRef, str]]] = defaultdict(list)
-    for ref, table in tables.items():
-        key = table.key
-        if not key and len(proposed[ref]) == 1:
-            (key,) = proposed[ref]
-        if len(key) == 1:
-            keys[ref.source, key[0].lower()].append((ref, key[0]))
-    return keys
-
-
 def mismatched_references(
     source: JoinProfiler,
-    tables: dict[TableRef, CatalogTable],
     profiles: dict[TableRef, TableProfile],
-    concepts: list[ConceptCandidate],
+    identifiers: dict[TableRef, tuple[str, ...]],
     joins: list[JoinCandidate],
 ) -> list[DefectFinding]:
     """Report a type mismatch only when every filled reference matches a unique key."""
-    keys = _keys(tables, concepts)
+    keys: dict[tuple[str, str], list[tuple[TableRef, str]]] = defaultdict(list)
+    for ref, key in identifiers.items():
+        if len(key) == 1:
+            keys[ref.source, key[0].lower()].append((ref, key[0]))
     checked = {(j.from_table, j.from_column) for j in joins} | {(j.to_table, j.to_column) for j in joins}
     candidates: list[tuple[TableRef, ColumnProfile, TableRef, str]] = []
     for ref, profile in profiles.items():

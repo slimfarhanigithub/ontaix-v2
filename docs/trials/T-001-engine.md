@@ -1398,6 +1398,57 @@ The defect counts include the local checks on fixed proposals. The original
 native and NVIDIA runs remain at 5/6 and 0/6 respectively. No live model or
 external service produced new proposals in this comparison.
 
+### Competing discovery proposals
+
+A repeated concept could select a different table for properties and
+relationships when the model returned the same proposals in the opposite
+order. A second issue affected keys. Repeating the same observation could
+multiply a defect, while contradictory keys could still cause reference
+checks.
+
+Native discovery now retains distinct proposals, including separate reasons
+for the same choice. It asks for properties and a named join only when
+the relevant concepts each identify one table. It checks each bound
+table's fields once. A declared key takes precedence. Without one, the
+undisputed parents must agree on the key, including every component. A
+missing key and a supplied key do not count as agreement. Other concepts
+and references supported by the metadata remain usable.
+
+An explicitly failed proposal cannot supply a binding. A failed model call
+stops discovery. The direct verifier checks saved names and keys before
+submitting a probe. It skips a named link on a disputed table because the
+recorded link has no concept identifiers to resolve the conflict. It can
+still check independent physical links. The full hybrid selector continues
+to require unique input labels before verification.
+
+On 128 generated cases we reversed each set of proposals and compared the
+resulting bindings, probes and findings against independent expectations.
+
+| Measure | Previous | Revised |
+|---|---:|---:|
+| Pairs with order-dependent decisions | 16/64 | 0/64 |
+| Model requests in the test harness | 768 | 704 |
+| Join probes | 312 | 240 |
+| Findings | 1,344 | 752 |
+| Duplicate findings | 280 | 0 |
+
+All 128 revised cases matched the reference. The 72 omitted probes consisted
+of 32 named checks on disputed parents and 40 inferred checks without key
+agreement. In 32 more cases all 32 independently declared probes remained
+and 24 other unsupported probes disappeared. Another 192 permutations
+covered independent aliases sharing a table with a disputed choice.
+No external provider was called.
+
+The same Trino 484 comparison on all 147 tables retained the previous
+39 native prompts, bindings, 300 reads and exact defect scores. The
+native and hybrid results were unchanged. In the direct check of
+[NVIDIA proposals](T-001/discovery-nvidia.json), two concepts shared one
+table. Reconstructing the previous calculation reproduced its result
+digest. The new calculation reported 113 findings instead of 116. The
+set of 113 distinct findings was identical. Two repeated findings on
+nearly unique columns and one repeated missing-value finding disappeared.
+The original evidence remains unchanged.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

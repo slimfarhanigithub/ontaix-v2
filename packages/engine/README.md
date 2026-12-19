@@ -57,6 +57,21 @@ or submitting a join check.
 Run `uv run pytest -q tests/test_discovery_inventory.py tests/test_profile_scope.py`
 for request validation, profile consistency and connector regressions.
 
+### Competing concept proposals
+
+Native discovery keeps distinct proposals for review. A concept pointing
+to multiple tables cannot supply a parent for a property or a named
+relationship. If only the proposed key differs, table-level work can
+continue. A declared key takes priority. Otherwise discovery uses an
+inferred key only when all proposals from unambiguous parents on that
+table agree. A missing key counts as disagreement with a supplied key.
+
+Field checks run once per physical table, even when several concepts
+refer to it. Direct verification uses the same rules. The full hybrid
+selector still requires unambiguous input labels. Run
+`uv run pytest -q tests/test_discovery_parents.py` for conflicting,
+reordered, repeated and failed proposals.
+
 ### Current examples for draft questions
 
 A data plane may implement `DraftProfiler` to return only fields that supply
