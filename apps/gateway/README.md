@@ -55,6 +55,21 @@ the identifier and secret separately before joining them with a colon. A space b
 and a literal plus becomes `%2B` ([RFC 6749, section 2.3.1](https://www.rfc-editor.org/rfc/rfc6749.html#section-2.3.1)).
 The gateway decodes each component once.
 
+## Resource and PKCE checks
+
+Both endpoints accept a single gateway resource. An omitted or empty `resource` defaults to
+the gateway. A malformed address, a fragment, credentials in the address, another audience
+or repeated resource parameters produce `invalid_target`. A valid authorization request
+with a bad target gets an error at the registered callback. The token endpoint returns HTTP
+400 for an authenticated client. The gateway normalizes the scheme, host, default port and
+trailing slash. The path and query remain case-sensitive.
+
+The Part A client sends an unpadded base64url S256 challenge of 43 characters. At exchange,
+the verifier must contain 43 to 128 ASCII letters, digits or characters from `-._~`, and its
+digest must match the challenge. See [resource indicators](https://www.rfc-editor.org/rfc/rfc8707.html#section-2),
+[request parameters](https://www.rfc-editor.org/rfc/rfc6749.html#section-3.1)
+and [PKCE](https://www.rfc-editor.org/rfc/rfc7636.html#section-4.1), checked 19 December 2026.
+
 ## Client scopes in the local trial
 
 Register each scope name in `RegisteredClient.allowed_scopes`. The default set is empty. A client
@@ -68,8 +83,8 @@ refresh leaves the rotated refresh token's grant unchanged, so a later refresh w
 uses the original grant ([RFC 6749, section 6](https://www.rfc-editor.org/rfc/rfc6749.html#section-6)).
 The gateway checks the current registration again when it reads an access token.
 If exchange or refresh returns `invalid_scope` or `invalid_target`, restart authorization.
-That attempt has already consumed the one-use code or refresh token. Retrying a spent refresh
-token can revoke the grant.
+That attempt has already consumed the one-use code or refresh token, including when a
+request repeats the target. Retrying a spent refresh token can revoke the grant.
 
 ## Refresh token reuse in the local trial
 

@@ -6,6 +6,7 @@ import base64
 import hashlib
 import hmac
 import logging
+import re
 import secrets
 import time
 from collections.abc import Callable
@@ -29,8 +30,10 @@ from app.utilities.resource_url import canonical_resource
 
 logger = logging.getLogger(__name__)
 
-_PKCE_VERIFIER_MIN = 43
-_PKCE_VERIFIER_MAX = 128
+# RFC 7636 sections 4.1 and 4.2. S256 encodes a 32-byte digest without padding.
+_PKCE_VERIFIER = re.compile(r"[A-Za-z0-9._~-]{43,128}")
+# Only four data bits remain in the final base64url character. Its two low bits are zero.
+_S256_CHALLENGE = re.compile(r"[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]")
 
 
 class OAuthError(Exception):
@@ -106,6 +109,7 @@ class AuthorizationService:
         *,
         peer_host: str | None = None,
         listener_host: str | None = None,
+        multiple_resources: bool = False,
     ) -> str:
         """Return the registered redirect address with an error or an approved code.
 
@@ -135,10 +139,11 @@ class AuthorizationService:
         if params.get("response_type") != "code":
             return refuse("unsupported_response_type")
         challenge = params.get("code_challenge", "")
-        if params.get("code_challenge_method") != "S256" or not challenge:
+        if params.get("code_challenge_method") != "S256" or not _S256_CHALLENGE.fullmatch(
+            challenge
+        ):
             return refuse("invalid_request", "PKCE with S256 is required.")
-        resource = params.get("resource") or self._tokens.gateway_resource
-        if canonical_resource(resource) != self._tokens.gateway_resource:
+        if multiple_resources or not self._allows_resource(params.get("resource")):
             return refuse("invalid_target")
         scopes = client.requested_scopes(params.get("scope"))
         if scopes is None:
@@ -176,7 +181,13 @@ class AuthorizationService:
         )
         return _with_query(redirect_uri, code=code, state=state, iss=self._tokens.issuer)
 
-    def token(self, form: dict[str, str], credentials: ClientCredentials | None) -> dict[str, Any]:
+    def token(
+        self,
+        form: dict[str, str],
+        credentials: ClientCredentials | None,
+        *,
+        multiple_resources: bool = False,
+    ) -> dict[str, Any]:
         """Answer a token request with an access token, or raise `OAuthError`."""
         if credentials is None:
             raise OAuthError(
@@ -185,24 +196,38 @@ class AuthorizationService:
         client = self._registered(credentials.client_id, "token")
         grant_type = form.get("grant_type")
         if grant_type == "client_credentials":
-            return self._client_credentials(client, credentials, form)
+            return self._client_credentials(
+                client, credentials, form, multiple_resources=multiple_resources
+            )
         if grant_type == "authorization_code" and self.supports_authorization_code:
-            return self._authorization_code(client, credentials, form)
+            return self._authorization_code(
+                client, credentials, form, multiple_resources=multiple_resources
+            )
         if grant_type == "refresh_token" and self.supports_authorization_code:
-            return self._refresh(client, credentials, form)
+            return self._refresh(client, credentials, form, multiple_resources=multiple_resources)
         raise OAuthError("unsupported_grant_type", "The grant type is not supported.")
 
     def _client_credentials(
-        self, client: RegisteredClient, credentials: ClientCredentials, form: dict[str, str]
+        self,
+        client: RegisteredClient,
+        credentials: ClientCredentials,
+        form: dict[str, str],
+        *,
+        multiple_resources: bool,
     ) -> dict[str, Any]:
         if client.grant != "client_credentials":
             raise OAuthError("unauthorized_client", "The client is not registered for this grant.")
         self._authenticate(client, credentials)
-        self._check_resource(form.get("resource"))
+        self._check_resource(form.get("resource"), multiple_resources=multiple_resources)
         return self._token_response(client, form.get("scope"))
 
     def _authorization_code(
-        self, client: RegisteredClient, credentials: ClientCredentials, form: dict[str, str]
+        self,
+        client: RegisteredClient,
+        credentials: ClientCredentials,
+        form: dict[str, str],
+        *,
+        multiple_resources: bool,
     ) -> dict[str, Any]:
         if client.grant != "authorization_code":
             raise OAuthError("unauthorized_client", "The client is not registered for this grant.")
@@ -214,13 +239,19 @@ class AuthorizationService:
             raise OAuthError("invalid_grant", "The redirect address does not match.")
         if not _pkce_matches(form.get("code_verifier", ""), pending.code_challenge):
             raise OAuthError("invalid_grant", "The code verifier does not match.")
-        self._check_resource(form.get("resource"))
+        self._check_resource(form.get("resource"), multiple_resources=multiple_resources)
         return self._token_response(client, form.get("scope"), granted=pending.scopes)
 
     def _refresh(
-        self, client: RegisteredClient, credentials: ClientCredentials, form: dict[str, str]
+        self,
+        client: RegisteredClient,
+        credentials: ClientCredentials,
+        form: dict[str, str],
+        *,
+        multiple_resources: bool,
     ) -> dict[str, Any]:
         self._authenticate(client, credentials)
+        # Check reuse before the target, even on requests with repeated resource fields.
         stored = self._refresh_tokens.take(
             form.get("refresh_token", ""), client_id=client.client_id
         )
@@ -228,7 +259,7 @@ class AuthorizationService:
             raise OAuthError(
                 "invalid_grant", "The refresh token is no longer valid. Restart authorization."
             )
-        self._check_resource(form.get("resource"))
+        self._check_resource(form.get("resource"), multiple_resources=multiple_resources)
         return self._token_response(client, form.get("scope"), rotating=stored)
 
     def _registered(self, client_id: str, endpoint: str) -> RegisteredClient:
@@ -243,8 +274,17 @@ class AuthorizationService:
         if secret is None or not self._clients.secret_matches(client, secret):
             raise OAuthError("invalid_client", "Client authentication failed.", status_code=401)
 
-    def _check_resource(self, resource: str | None) -> None:
-        if resource and canonical_resource(resource) != self._tokens.gateway_resource:
+    def _allows_resource(self, resource: str | None) -> bool:
+        # A missing or empty parameter defaults to this gateway (RFC 6749, RFC 8707).
+        if not resource:
+            return True
+        try:
+            return canonical_resource(resource) == self._tokens.gateway_resource
+        except ValueError:
+            return False
+
+    def _check_resource(self, resource: str | None, *, multiple_resources: bool) -> None:
+        if multiple_resources or not self._allows_resource(resource):
             raise OAuthError("invalid_target", "Tokens are issued for the gateway only.")
 
     def _token_response(
@@ -291,9 +331,9 @@ class AuthorizationService:
 
 
 def _pkce_matches(verifier: str, challenge: str) -> bool:
-    if not _PKCE_VERIFIER_MIN <= len(verifier) <= _PKCE_VERIFIER_MAX:
+    if not _PKCE_VERIFIER.fullmatch(verifier):
         return False
-    digest = hashlib.sha256(verifier.encode("ascii", errors="replace")).digest()
+    digest = hashlib.sha256(verifier.encode("ascii")).digest()
     computed = base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
     return hmac.compare_digest(computed, challenge)
 

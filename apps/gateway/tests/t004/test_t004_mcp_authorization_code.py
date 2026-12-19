@@ -298,8 +298,9 @@ async def _usable(gateway: TrialGateway, token: str) -> bool:
 
 
 @pytest.mark.parametrize("generation", [0, 1])
+@pytest.mark.parametrize("repeated_targets", [False, True])
 async def test_t004_reuse_revokes_only_the_entire_affected_family(
-    trial_gateway: TrialGateway, generation: int
+    trial_gateway: TrialGateway, generation: int, repeated_targets: bool
 ) -> None:
     other = await _new_grant(trial_gateway)
     framework = trial_gateway.framework_client
@@ -317,7 +318,21 @@ async def test_t004_reuse_revokes_only_the_entire_affected_family(
     for issued in family:
         assert await _usable(trial_gateway, issued["access_token"])
 
-    replay = await _refresh(trial_gateway, family[generation]["refresh_token"])
+    spent = family[generation]["refresh_token"]
+    if repeated_targets:
+        client = trial_gateway.platform_client
+        async with httpx2.AsyncClient() as http:
+            replay = await http.post(
+                f"{trial_gateway.url}/oauth/token",
+                data={
+                    "grant_type": "refresh_token",
+                    "refresh_token": spent,
+                    "resource": [trial_gateway.url] * 2,
+                },
+                auth=(client.client_id, client.client_secret),
+            )
+    else:
+        replay = await _refresh(trial_gateway, spent)
     assert replay.status_code == 400
     assert replay.json()["error"] == "invalid_grant"
     for issued in family:
@@ -361,8 +376,9 @@ async def test_t004_family_deadline_does_not_slide_and_reuse_survives_it(
         assert not await _usable(trial_gateway, access)
 
 
+@pytest.mark.parametrize("repeated_targets", [False, True])
 async def test_t004_wrong_client_cannot_consume_or_revoke_the_grant(
-    trial_gateway: TrialGateway, monkeypatch: pytest.MonkeyPatch
+    trial_gateway: TrialGateway, monkeypatch: pytest.MonkeyPatch, repeated_targets: bool
 ) -> None:
     original = await _new_grant(trial_gateway)
     clients = trial_gateway.components.clients
@@ -375,7 +391,11 @@ async def test_t004_wrong_client_cannot_consume_or_revoke_the_grant(
     )
     monkeypatch.setattr(clients, "get", ClientRepository([client, other]).get)
     async with httpx2.AsyncClient() as http:
-        form = {"grant_type": "refresh_token", "refresh_token": original["refresh_token"]}
+        form = {
+            "grant_type": "refresh_token",
+            "refresh_token": original["refresh_token"],
+            **({"resource": [trial_gateway.url] * 2} if repeated_targets else {}),
+        }
         url = f"{trial_gateway.url}/oauth/token"
         refused = await http.post(url, data=form, auth=(other_id, secret))
         assert refused.status_code == 400
@@ -456,8 +476,179 @@ async def test_t004_each_client_uses_only_its_grant(trial_gateway: TrialGateway)
     assert response.json()["error"] == "unauthorized_client"
 
 
-async def _authorize(trial_gateway: TrialGateway, *, scope: str | None = None) -> tuple[str, str]:
-    verifier = secrets.token_urlsafe(48)
+@pytest.mark.parametrize(
+    "target",
+    [
+        "http://127.0.0.1:invalid",
+        "http://[",
+        "http://127.0.0.1:65536",
+        "{gateway}#",
+        "{gateway}#section",
+        " {gateway}",
+        "http://user@{authority}",
+        "http://{authority}\r\n",
+    ],
+)
+async def test_t004_invalid_resource_is_rejected_at_both_endpoints(
+    trial_gateway: TrialGateway, target: str
+) -> None:
+    resource = target.format(
+        gateway=trial_gateway.url, authority=urlsplit(trial_gateway.url).netloc
+    )
+    await _assert_resource_refused(trial_gateway, [resource])
+
+
+@pytest.mark.parametrize(
+    "targets", [("other", "gateway"), ("gateway", "other"), ("gateway", "gateway")]
+)
+async def test_t004_single_audience_does_not_discard_extra_resources(
+    trial_gateway: TrialGateway, targets: tuple[str, str]
+) -> None:
+    resources = [
+        trial_gateway.url if value == "gateway" else "https://other.invalid" for value in targets
+    ]
+    await _assert_resource_refused(trial_gateway, resources)
+
+
+@pytest.mark.parametrize("registered", [False, True])
+async def test_t004_repeated_resources_still_require_a_registered_authenticated_client(
+    trial_gateway: TrialGateway, registered: bool
+) -> None:
+    client_id = (
+        trial_gateway.framework_client.client_id if registered else secrets.token_urlsafe(16)
+    )
+    async with httpx2.AsyncClient() as http:
+        result = await http.post(
+            f"{trial_gateway.url}/oauth/token",
+            data={"grant_type": "client_credentials", "resource": [trial_gateway.url] * 2},
+            auth=(client_id, secrets.token_urlsafe(32)),
+        )
+    assert result.status_code == 401
+    assert result.json()["error"] == "invalid_client"
+    if not registered:
+        listed = trial_gateway.components.unregistered_callers.list()
+        assert any(entry.presented_client_id == client_id for entry in listed)
+
+
+@pytest.mark.parametrize("target", [None, "", "{gateway}/"])
+async def test_t004_omitted_and_equivalent_resources_keep_the_gateway_audience(
+    trial_gateway: TrialGateway, target: str | None
+) -> None:
+    client = trial_gateway.framework_client
+    data = {"grant_type": "client_credentials"}
+    if target is not None:
+        data["resource"] = target.format(gateway=trial_gateway.url)
+    async with httpx2.AsyncClient() as http:
+        result = await http.post(
+            f"{trial_gateway.url}/oauth/token",
+            data=data,
+            auth=(client.client_id, client.client_secret),
+        )
+    assert result.status_code == 200
+    token = await trial_gateway.components.tokens.verify_token(result.json()["access_token"])
+    assert token is not None and token.resource == trial_gateway.url
+
+
+async def _assert_resource_refused(trial_gateway: TrialGateway, resources: list[str]) -> None:
+    params = _authorization_params(trial_gateway, challenge=secrets.token_urlsafe(32))
+    del params["resource"]
+    query = [*params.items(), *(("resource", value) for value in resources)]
+    client = trial_gateway.framework_client
+    async with httpx2.AsyncClient(follow_redirects=False) as http:
+        redirect = await http.get(f"{trial_gateway.url}/oauth/authorize?{urlencode(query)}")
+        token = await http.post(
+            f"{trial_gateway.url}/oauth/token",
+            data={"grant_type": "client_credentials", "resource": resources},
+            auth=(client.client_id, client.client_secret),
+        )
+    assert redirect.status_code == 302
+    response = parse_qs(urlsplit(redirect.headers["location"]).query)
+    assert response.get("error") == ["invalid_target"]
+    assert response["state"] == [params["state"]]
+    issued = "code" in response
+    assert not issued
+    assert token.status_code == 400
+    assert token.json()["error"] == "invalid_target"
+    assert "access_token" not in token.json()
+
+
+@pytest.mark.parametrize("at_refresh", [False, True])
+@pytest.mark.parametrize("repeated", [False, True])
+async def test_t004_invalid_target_at_exchange_and_refresh(
+    trial_gateway: TrialGateway, at_refresh: bool, repeated: bool
+) -> None:
+    code, verifier = await _authorize(trial_gateway)
+    if at_refresh:
+        issued = await _exchange(trial_gateway, code, verifier=verifier)
+        form = {"grant_type": "refresh_token", "refresh_token": issued.json()["refresh_token"]}
+    else:
+        form = {
+            "grant_type": "authorization_code",
+            "code": code,
+            "code_verifier": verifier,
+            "redirect_uri": trial_gateway.platform_client.redirect_uri or "",
+        }
+
+    client = trial_gateway.platform_client
+    resource = [trial_gateway.url] * 2 if repeated else "http://example.invalid:bad"
+    async with httpx2.AsyncClient() as http:
+        result = await http.post(
+            f"{trial_gateway.url}/oauth/token",
+            data={**form, "resource": resource},
+            auth=(client.client_id, client.client_secret),
+        )
+    assert result.status_code == 400
+    assert result.json()["error"] == "invalid_target"
+    assert "access_token" not in result.json()
+    assert "refresh_token" not in result.json()
+
+    # Invalid targets still consume the one-use credential, including repeated targets.
+    retry = await _token(trial_gateway, form)
+    assert retry.status_code == 400
+    assert retry.json()["error"] == "invalid_grant"
+
+
+@pytest.mark.parametrize("challenge", ["x" * 42, "x" * 44, "x" * 42 + "=", "é" * 43, "x" * 43])
+async def test_t004_invalid_s256_challenge_gets_no_code(
+    trial_gateway: TrialGateway, challenge: str
+) -> None:
+    params = _authorization_params(trial_gateway, challenge=challenge)
+    async with httpx2.AsyncClient(follow_redirects=False) as http:
+        response = await http.get(f"{trial_gateway.url}/oauth/authorize?{urlencode(params)}")
+    assert response.status_code == 302
+    query = parse_qs(urlsplit(response.headers["location"]).query)
+    assert query.get("error") == ["invalid_request"]
+    assert query["state"] == [params["state"]]
+    issued = "code" in query
+    assert not issued
+
+
+@pytest.mark.parametrize("length", [43, 128])
+async def test_t004_unreserved_pkce_verifier_at_boundaries(
+    trial_gateway: TrialGateway, length: int
+) -> None:
+    verifier = secrets.token_urlsafe(100)[: length - 4] + "-._~"
+    code, _ = await _authorize(trial_gateway, verifier=verifier)
+    response = await _exchange(trial_gateway, code, verifier=verifier)
+    assert response.status_code == 200
+
+
+@pytest.mark.parametrize("suffix", [" ", "+", "?"])
+async def test_t004_rejects_an_invalid_verifier_even_when_the_digest_matches(
+    trial_gateway: TrialGateway, suffix: str
+) -> None:
+    verifier = secrets.token_urlsafe(48) + suffix
+    code, _ = await _authorize(trial_gateway, verifier=verifier)
+    response = await _exchange(trial_gateway, code, verifier=verifier)
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_grant"
+    assert "access_token" not in response.json()
+
+
+async def _authorize(
+    trial_gateway: TrialGateway, *, scope: str | None = None, verifier: str | None = None
+) -> tuple[str, str]:
+    verifier = verifier or secrets.token_urlsafe(48)
     challenge = (
         base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     )

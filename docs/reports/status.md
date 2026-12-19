@@ -59,7 +59,8 @@ W0, Foundations. Started 2026-12-17.
 | 7 | The loopback task trial checks one reply against the recorded chain, the authenticated sender and an acknowledged pending task. The local gateway passed 111 tests. The published A2A contract is unchanged. | #281, T-004, run 50437840279 |
 | 7 | Exact text and control comparisons for all 238 screenshot scenes. The first Linux run exposed 48 stale workspace links and two source names wrapping differently across five showcase scenes. The full suite passed 260/260 checks on Windows and Linux with the original image thresholds. | #254, #280, run 50438216619 |
 | 7 | The combined [W0 gate](gate-W0.md) on 9b18087 passed all 25 jobs, 53/53 acceptance criteria and 34/34 mandatory requirements. Of 2,944 cases, 2,943 passed. The live provider check skipped. | gate.yml run 50438891780 |
-| 7 | The default gateway refuses authorization codes, exchange and refresh. Only the loopback Part A test client gets automatic approval. Discovery follows the enabled grants. All 127 local gateway tests passed after the gate run above. | T-004, L-115 |
+| 7 | The default gateway refuses authorization codes, exchange and refresh. Only the loopback Part A test client gets automatic approval. Discovery follows the enabled grants. All 127 local gateway tests passed after the gate run above. | #283, T-004, L-115, run 50442211078 |
+| 7 | Both trial endpoints reject malformed and repeated resource addresses. Repeated targets still trigger refresh reuse detection for the authenticated client. Part A checks the S256 challenge and verifier formats. All 184 local gateway tests passed. | T-004, FR-GTW-02, [input checks](../../apps/gateway/README.md#resource-and-pkce-checks) |
 
 ## In Progress
 
