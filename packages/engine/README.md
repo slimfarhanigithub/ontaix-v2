@@ -64,6 +64,26 @@ question. Engine errors and exhausted retries count as failures. Fresh runs and
 `trial.rescore` share this rule. The offline tests score each recorded answer against its
 saved expectation without rerunning the engines or modifying the evidence.
 
+### Replaying stored results
+
+From `packages/engine`, put the matching reference truth file in
+`.engine/refdata-out/truth.json` at the repository root. Run the offline scorer with the
+base engine dependencies. It needs no Trino client, provider or running database.
+
+```text
+uv run python -m trial.rescore discovery-native discovery-nvidia drafting-native drafting-nvidia
+```
+
+This updates the selected JSON files in `docs/trials/T-001/`. The scorer prepares the entire
+selection before writing. Each file must match its recorded run, engine and reference data
+fingerprint. Drafting requires the complete question set, with the original text, kind and
+origin for each ID. A mismatch stops the replay. Restore the matching reference data before
+trying again. A correction that changes the fingerprint needs separate evidence and review.
+
+For live drafting, `--only Q08` writes to `.engine/partial/` and adds `-partial` to the run
+label for the load and spend reports. The partial run needs its own label, so it refuses
+`T001_KEEP_LABEL`. Run these checks separately from other trials that share the log directory.
+
 ```text
 cd packages/engine
 uv sync --extra trial

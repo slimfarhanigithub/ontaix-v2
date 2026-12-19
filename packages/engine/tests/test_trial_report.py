@@ -164,8 +164,13 @@ def test_the_native_implementation_ran_every_measured_criterion_as_the_baseline(
     (digest,) = digests
     assert f"`{digest}`" in _section(_report(), "Setup")
     assert f"`{digest[:8]}…`" in _section(_report(), "Runs")
-    native_questions = [r["id"] for r in _result("drafting-native.json")["rows"]]
-    assert native_questions == [r["id"] for r in _result("drafting-nvidia.json")["rows"]]
+    fields = ("id", "question", "kind", "origin", "expected")
+    native_rows = _result("drafting-native.json")["rows"]
+    nvidia_rows = _result("drafting-nvidia.json")["rows"]
+    assert len({row["id"] for row in native_rows}) == len(native_rows)
+    assert [tuple(row[k] for k in fields) for row in native_rows] == [
+        tuple(row[k] for k in fields) for row in nvidia_rows
+    ]
 
 
 # proves: US-141/C1 US-141/C3
