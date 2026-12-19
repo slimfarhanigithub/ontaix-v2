@@ -46,18 +46,23 @@ W0, Foundations. Started 2026-12-17.
 | 7 | Data map and retention decisions, including storage outside the database | #234, #235, #239, #242 |
 | 7 | Criteria split by wave and tests for the editor | #247, #249, #258, #263 |
 | 7 | Gate W0 on 205eb8d failed at the trace | gate.yml run 50373445448 |
+| 7 | Last Wave 0 criteria, domain products and OCR refusal. Protected import retries on session changes, retained allowance warnings and fixed the trace. All 15 PR checks passed. The local trace with reference data passed 53/53 criteria and 34/34 mandatory requirements. | #269, #270, run 50428318521 |
+| 7 | Automated W0 gate on 34d9eee. All 25 jobs succeeded. US-140/C1 and C2 passed with the reference data. The [report](gate-W0.md) keeps the wave open for the trials and defect review. | gate.yml run 50429391407 |
+| 7 | Faster showcase captures with the existing images on Windows and Linux. Verified the ontology title fix from #265 at 29% zoom and closed #259. | #267, #271, run 50429482849 |
+| 7 | The active rail link follows the current page immediately (L-112, US-001/C2). Studio passed 931 tests. All 15 end-to-end tests passed on Windows with Node 24.24.0 after the local server stopped on 24.15.0. The cause of the earlier exits is unconfirmed. | frontend/active-rail |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
-| Last Wave 0 criteria, OCR refusal and domain products. Merged main through #268 into the branch. Fixed the test tags and tools result upload. Import now rejects stale replies and retries, uses catalogue messages and retains the monthly allowance warning. On 19 December the local API suite passed 1,390 tests with 2 skipped. Studio passed 930, tools 41, engine 32, gateway 46, connectors 2 and reference data without the stack 52. All 15 end-to-end tests passed on the next run after the Studio server stopped twice. UX approved six B-08 Windows images and six Linux images from run 50427443885. The final PR checks are pending. | qa/w0-criteria-3 / #269, #270 |
-| Screenshot comparison of text and controls, phone domain titles and slow showcase scenes | #254, #266, #267 |
+| Screenshot comparison of text and controls. The harness detects a missing or hidden Cancel button and a changed switch label. Finish the text references after the rail fix. | qa/screenshot-tolerance / #254 |
+| Domain product titles at low zoom on phones | #266 |
 
 ## Next
 
-Review the fixes and run the suites. Run the Wave 0 gate on the reviewed main commit.
-Record the pipeline results and the engine decision in the gate report before starting Wave 1.
+Refresh the affected rail links and verify the shared text baselines on both platforms, then address phone titles.
+Finish the local safeguards for T-004 before part B. Rerun the gate and update the trial decisions
+and defect review in the report before starting Wave 1.
 
 ## Waits For The Owner
 

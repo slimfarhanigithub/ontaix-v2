@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 
 import { api } from '../api/client';
@@ -134,6 +134,20 @@ describe('the rail', () => {
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Areas' }).querySelectorAll('a')).toHaveLength(0);
     expect(screen.queryByTestId('shell-panel')).toBeNull();
+  });
+
+  // proves: US-001/C2
+  it('links the active area to the current page on the first render and after a page change', async () => {
+    await openAt('/catalog/concepts', ALL);
+    const catalog = screen.getByTestId('rail-item-catalog');
+    expect(catalog.getAttribute('href')).toBe('/catalog/concepts');
+    fireEvent.click(within(screen.getByTestId('shell-panel')).getByRole('link', { name: 'Relationships' }));
+    await flush();
+    expect(catalog.getAttribute('href')).toBe('/catalog/relationships');
+    fireEvent.click(catalog);
+    await flush();
+    expect(page().getAttribute('data-page')).toBe('G-08');
+    expect(screen.getByRole('heading', { name: 'Relationships' })).toBeInTheDocument();
   });
 
   // proves: US-001/C2
