@@ -482,6 +482,46 @@ def test_gate_requires_each_artifact_even_when_no_tag_names_its_tests(tmp_path: 
         assert "missing" in problem.message
 
 
+@pytest.mark.parametrize("suite", ["tests/screenshots", "tests/reference-data", "apps/api"])
+def test_gate_rejects_repeated_evidence_under_another_report_name(
+    tmp_path: Path, gate_reports, suite: str
+) -> None:
+    paths = [tmp_path / name for name, prefix in trace.GATE_ARTIFACTS.items() if prefix == suite]
+    assert len(paths) >= 2
+    for path in paths:
+        gate_reports[path].append(trace.TestCase("case", f"other {path.parent.name}", "passed", suite))
+    for target in paths:
+        for original in paths:
+            if target == original:
+                continue
+            reports = {**gate_reports, target: list(reversed(gate_reports[original]))}
+            (problem,) = trace.check_gate_artifacts(tmp_path, reports)
+            assert "identical test cases" in problem.message
+            pair = {target.as_posix(), original.as_posix()}
+            assert problem.file in pair
+            (other,) = pair - {problem.file}
+            assert other in problem.message
+
+
+@pytest.mark.parametrize("suite", ["tests/screenshots", "tests/reference-data"])
+def test_gate_requires_disjoint_partitions_even_when_each_has_unique_cases(
+    tmp_path: Path, gate_reports, suite: str
+) -> None:
+    first, second, *_ = [tmp_path / name for name, prefix in trace.GATE_ARTIFACTS.items() if prefix == suite]
+    gate_reports[first].append(trace.TestCase("file_a", "same title", "passed", suite))
+    gate_reports[second].append(trace.TestCase("file_b", "same title", "passed", suite))
+    assert trace.check_gate_artifacts(tmp_path, gate_reports) == []
+    gate_reports[second].append(trace.TestCase("file_a", "same title", "skipped", suite))
+    (problem,) = trace.check_gate_artifacts(tmp_path, gate_reports)
+    assert "overlap" in problem.message
+
+
+def test_gate_allows_the_upgrade_to_run_again_in_the_full_api_suite(tmp_path: Path, gate_reports) -> None:
+    upgrade = tmp_path / "junit-gate-upgrade/upgrade.xml"
+    gate_reports[tmp_path / "junit-python-0/pytest.xml"].extend(gate_reports[upgrade])
+    assert trace.check_gate_artifacts(tmp_path, gate_reports) == []
+
+
 def test_gate_requires_executed_cases_from_the_right_suite(tmp_path: Path, gate_reports) -> None:
     reports = gate_reports
     reports[tmp_path / "junit-e2e/junit.xml"].append(trace.TestCase("case", "untagged", "failed", "tests/e2e"))
