@@ -114,5 +114,11 @@ in its own artifact folder. The trace checks the Python packages, Studio, end-to
 each screenshot shard, tools, upgrade and both reference reports. Missing files, unreadable
 results, suites with no executed cases, unexpected suite prefixes and failed cases block the
 gate. A failed download also blocks the gate. The trace still reports the gaps it finds.
+
+Screenshot shards must have disjoint test cases. The same applies to the two reference
+selections, which run with opposite stack markers. The trace compares class or file and test
+name, including skipped cases. The upgrade tests also run in the full API job, so those two
+reports may overlap, but copying one in place of the other blocks the gate.
+
 When changing the matrix or the report names, update `GATE_ARTIFACTS` in `tools/trace.py`
 and check the inventory against the workflow with `pytest tools/tests`.

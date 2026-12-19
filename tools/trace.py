@@ -173,6 +173,7 @@ class TestCase:
 def check_gate_artifacts(directory: Path, reports: dict[Path, list[TestCase] | None]) -> list[Problem]:
     """The full gate must see a run of each suite, even when other suites prove every tag."""
     problems = []
+    prior: dict[str, dict[Path, set[tuple[str, str]]]] = {}
     for name, prefix in GATE_ARTIFACTS.items():
         path = directory / name
         cases = reports.get(path)
@@ -186,6 +187,17 @@ def check_gate_artifacts(directory: Path, reports: dict[Path, list[TestCase] | N
             problems.append(Problem(path.as_posix(), 0, "failed test in a required JUnit report"))
         elif any(case.prefix != prefix for case in cases):
             problems.append(Problem(path.as_posix(), 0, f"expected results for {prefix or 'Studio'}"))
+        elif prefix in {"tests/screenshots", "tests/reference-data", "apps/api"}:
+            # Shards and the two reference selections partition their suites. Upgrade tests
+            # also run in the full API job, but the two reports must never be identical.
+            identities = {(case.classname, case.name) for case in cases}
+            previous = prior.setdefault(prefix, {})
+            for other, seen in previous.items():
+                if identities == seen:
+                    problems.append(Problem(path.as_posix(), 0, f"identical test cases to {other.as_posix()}"))
+                elif prefix != "apps/api" and not identities.isdisjoint(seen):
+                    problems.append(Problem(path.as_posix(), 0, f"test cases overlap with {other.as_posix()}"))
+            previous[path] = identities
     return problems
 
 
