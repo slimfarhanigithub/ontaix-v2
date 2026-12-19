@@ -57,17 +57,19 @@ W0, Foundations. Started 2026-12-17.
 | 7 | The trial gateway refuses public clients until sign-in and consent are available. Basic authentication now decodes spaces and plus signs correctly. All 74 local gateway tests passed. | #277, T-004 |
 | 7 | Refresh-token reuse revokes all access and refresh tokens from that grant. Concurrent requests and other grants are covered by the 81 local gateway tests. The trial uses a single process. | #279, T-004 |
 | 7 | The loopback task trial checks one reply against the recorded chain, the authenticated sender and an acknowledged pending task. The local gateway passed 111 tests. The published A2A contract is unchanged. | #281, T-004, run 50437840279 |
+| 7 | Exact text and control comparisons for all 238 screenshot scenes. The first Linux run exposed 48 stale workspace links and two source names wrapping differently across five showcase scenes. The full suite passed 260/260 checks on Windows and Linux with the original image thresholds. | #254, #280, run 50438216619 |
+| 7 | The combined [W0 gate](gate-W0.md) on 9b18087 passed all 25 jobs, 53/53 acceptance criteria and 34/34 mandatory requirements. Of 2,944 cases, 2,943 passed. The live provider check skipped. | gate.yml run 50438891780 |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
-| Exact text and control comparisons alongside screenshot images. Verified 238 pairs of images and their shared text. Windows passed all 249 Studio checks and 10 showcase scenes. The Linux comparison caught stale routes in 48 scenes and different line breaks in five showcase labels. The focused Windows checks passed after the fixes. Recheck Linux in CI. | qa/screenshot-tolerance / #254 |
+| Wave 0 trial decisions and the external sign-in and consent step remain open. No public trial or cloud deployment has started. | D-186, T-001, T-004 |
 
 ## Next
 
-Rerun the automated gate on the new candidate after #254. Update the trial decisions and defect
-review in the gate report before starting Wave 1. T-004 still needs sign-in and consent.
+Keep Wave 0 open for D-186 and T-004. Sign-in and consent need an authenticated person,
+a decision on who may authorize the registered agent and an explicit approval for that request.
 The trial uses one process. Its recorded task chains work locally. The callback identity, parent
 identifier and one-return rule still need verification with the outside platform.
 
