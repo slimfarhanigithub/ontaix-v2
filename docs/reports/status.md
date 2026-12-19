@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-19, evening (Paris).
+Updated 2026-12-20, early morning (Paris).
 
 ## Wave
 
@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. A paired study of 624 responses on 96 synthetic questions found 32 of 36 exact scalars for the revised prompt on the first pass and its repeat. The original scored 28 then 29, LangChain 31 then 31 and LlamaIndex 29 then 32. Both frameworks had lower estimated token costs per pass. P1 and P2 remain open. | qa/paired-sql-comparison, US-141, [protocol and results](../trials/T-001/paired/README.md) |
 | T-001. The owner delegated D-186. ADR 0008 now selects native for discovery, drafting and answerability. The package factory uses the supplied model and data plane with no vendor fallback. The adapter remains for comparisons. P1 still needs fresh proof. No deployment. | backend-ask-apps/engine-decision, US-141, [decision](../adr/0008-engine-adapter-and-trial.md) |
 | T-001. A new trial filter held back 406 incorrect property choices across 2,696 independent synthetic decisions. It kept all 666 correct choices and still made 528 errors. Two more permissive rules reached 77 of 77 archived properties but introduced false matches on fresh cases. All 2,207 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/property-storage-evidence, local commit 93b1468, US-141, [measurements](../trials/T-001-engine.md#property-storage-evidence) |
 | T-001. A separate discovery score now requires the correct parent and an uncontested location. It found 37 supported NVIDIA properties among 42 correct locations and 6 supported physical joins among 12 matches. Replays reject inconsistent evidence. All 2,125 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/discovery-support, local commit a4325b5, US-141, [measurements](../trials/T-001-engine.md#supported-discovery-locations) |

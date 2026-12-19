@@ -1,0 +1,207 @@
+{
+  "concepts": [
+    {
+      "concept": "Booking",
+      "table": {
+        "source": "memory",
+        "schema_name": "ops",
+        "table": "bookings"
+      },
+      "key": [
+        "booking_id"
+      ],
+      "description": ""
+    },
+    {
+      "concept": "Scan",
+      "table": {
+        "source": "memory",
+        "schema_name": "ops",
+        "table": "scans"
+      },
+      "key": [
+        "scan_id"
+      ],
+      "description": ""
+    }
+  ],
+  "properties": [
+    {
+      "concept": "Booking",
+      "property": "Booking number",
+      "column": "booking_id",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Booking",
+      "property": "Booked on",
+      "column": "booked_on",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Booking",
+      "property": "Promised date",
+      "column": "promised_on",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Booking",
+      "property": "Region",
+      "column": "region",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Booking",
+      "property": "Fee in cents",
+      "column": "fee_cents",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Booking",
+      "property": "State",
+      "column": "state",
+      "description": "",
+      "states": [
+        [
+          "Open",
+          "O"
+        ],
+        [
+          "Closed",
+          "C"
+        ],
+        [
+          "Cancelled",
+          "X"
+        ]
+      ]
+    },
+    {
+      "concept": "Scan",
+      "property": "Scan number",
+      "column": "scan_id",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Scan",
+      "property": "Booking reference",
+      "column": "booking_ref",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Scan",
+      "property": "Scanned on",
+      "column": "scanned_on",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Scan",
+      "property": "Event",
+      "column": "event",
+      "description": "",
+      "states": [
+        [
+          "Delivered",
+          "D"
+        ],
+        [
+          "Pickup",
+          "P"
+        ],
+        [
+          "Returned",
+          "R"
+        ]
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "name": "Scan refers to booking",
+      "from_concept": "Scan",
+      "to_concept": "Booking",
+      "from_table": {
+        "source": "memory",
+        "schema_name": "ops",
+        "table": "scans"
+      },
+      "from_column": "booking_ref",
+      "to_table": {
+        "source": "memory",
+        "schema_name": "ops",
+        "table": "bookings"
+      },
+      "to_column": "booking_id"
+    }
+  ],
+  "tables": [
+    {
+      "ref": {
+        "source": "memory",
+        "schema_name": "ops",
+        "table": "bookings"
+      },
+      "columns": [
+        {
+          "name": "booking_id",
+          "type": "bigint"
+        },
+        {
+          "name": "booked_on",
+          "type": "date"
+        },
+        {
+          "name": "promised_on",
+          "type": "date"
+        },
+        {
+          "name": "region",
+          "type": "varchar(5)"
+        },
+        {
+          "name": "fee_cents",
+          "type": "bigint"
+        },
+        {
+          "name": "state",
+          "type": "varchar(1)"
+        }
+      ],
+      "key": []
+    },
+    {
+      "ref": {
+        "source": "memory",
+        "schema_name": "ops",
+        "table": "scans"
+      },
+      "columns": [
+        {
+          "name": "scan_id",
+          "type": "bigint"
+        },
+        {
+          "name": "booking_ref",
+          "type": "varchar(7)"
+        },
+        {
+          "name": "scanned_on",
+          "type": "date"
+        },
+        {
+          "name": "event",
+          "type": "varchar(1)"
+        }
+      ],
+      "key": []
+    }
+  ]
+}
