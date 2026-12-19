@@ -52,6 +52,73 @@ async def test_t004_sdk_client_signs_in_with_code_and_pkce_and_reads(
     }
 
 
+async def test_t004_metadata_lists_only_supported_token_auth_methods(
+    trial_gateway: TrialGateway,
+) -> None:
+    async with httpx2.AsyncClient() as http:
+        response = await http.get(
+            f"{trial_gateway.url}/.well-known/oauth-authorization-server/oauth"
+        )
+    assert response.status_code == 200
+    assert set(response.json()["token_endpoint_auth_methods_supported"]) == {
+        "client_secret_basic",
+        "client_secret_post",
+    }
+
+
+def _make_public(trial_gateway: TrialGateway, monkeypatch: pytest.MonkeyPatch) -> None:
+    clients = trial_gateway.components.clients
+    client = clients.get(trial_gateway.platform_client.client_id)
+    assert client is not None
+    public = ClientRepository([client.model_copy(update={"secret_sha256": None})])
+    monkeypatch.setattr(clients, "get", public.get)
+
+
+async def test_t004_public_client_receives_no_code_even_with_pkce(
+    trial_gateway: TrialGateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _make_public(trial_gateway, monkeypatch)
+    params = _authorization_params(trial_gateway, challenge="c" * 43)
+    async with httpx2.AsyncClient(follow_redirects=False) as http:
+        response = await http.get(f"{trial_gateway.url}/oauth/authorize?{urlencode(params)}")
+
+    assert response.status_code == 302
+    assert response.headers["location"].split("?")[0] == params["redirect_uri"]
+    query = parse_qs(urlsplit(response.headers["location"]).query)
+    assert query["error"] == ["unauthorized_client"]
+    assert query["state"] == [params["state"]]
+    assert "code" not in query
+
+
+@pytest.mark.parametrize("at_refresh", [False, True])
+async def test_t004_public_client_cannot_redeem_an_outstanding_grant(
+    trial_gateway: TrialGateway, monkeypatch: pytest.MonkeyPatch, at_refresh: bool
+) -> None:
+    client = trial_gateway.platform_client
+    code, verifier = await _authorize(trial_gateway)
+    if at_refresh:
+        issued = await _exchange(trial_gateway, code, verifier=verifier)
+        assert issued.status_code == 200
+        form = {"grant_type": "refresh_token", "refresh_token": issued.json()["refresh_token"]}
+    else:
+        form = {
+            "grant_type": "authorization_code",
+            "code": code,
+            "code_verifier": verifier,
+            "redirect_uri": client.redirect_uri or "",
+        }
+
+    _make_public(trial_gateway, monkeypatch)
+    async with httpx2.AsyncClient() as http:
+        response = await http.post(
+            f"{trial_gateway.url}/oauth/token", data={**form, "client_id": client.client_id}
+        )
+    assert response.status_code == 401
+    assert response.json()["error"] == "invalid_client"
+    assert "access_token" not in response.json()
+    assert "refresh_token" not in response.json()
+
+
 async def test_t004_authorize_returns_state_and_no_code_for_invalid_scope(
     trial_gateway: TrialGateway,
 ) -> None:

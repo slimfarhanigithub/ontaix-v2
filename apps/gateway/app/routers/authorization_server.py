@@ -6,7 +6,7 @@ import base64
 import binascii
 import logging
 from typing import Any
-from urllib.parse import unquote
+from urllib.parse import unquote_plus
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -37,7 +37,6 @@ def authorization_server_metadata(request: Request) -> dict[str, Any]:
         "token_endpoint_auth_methods_supported": [
             "client_secret_basic",
             "client_secret_post",
-            "none",
         ],
     }
 
@@ -85,7 +84,7 @@ def _client_credentials(header: str | None, form: dict[str, str]) -> ClientCrede
         client_id, separator, secret = decoded.partition(":")
         if not separator:
             raise OAuthError("invalid_client", "Malformed client authentication.", status_code=401)
-        return ClientCredentials(unquote(client_id), unquote(secret))
+        return ClientCredentials(unquote_plus(client_id), unquote_plus(secret))
     client_id = form.get("client_id")
     if not client_id:
         return None
