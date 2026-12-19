@@ -42,6 +42,7 @@ from starlette.types import ASGIApp
 from app.models.agents.ontaix_agent import OntaixAgent
 from app.models.auth.caller import Caller
 from app.repositories.client_repository import ClientRepository
+from app.repositories.task_chain_repository import ChainRefused, TaskChainRepository
 from app.services.bearer_guard import access_token_of, caller_of
 from app.services.run_queue import AgentRun, RunQueue
 
@@ -50,8 +51,6 @@ logger = logging.getLogger(__name__)
 A2A_BASE_PATH = "/a2a/v1/agents"
 CARD_PATH = "/.well-known/agent-card.json"
 EARLIER_CARD_PATH = "/.well-known/agent.json"
-CHAIN_METADATA_KEY = "ontaixChain"
-MAX_CHAIN_DEPTH = 3
 
 _SECURITY_SCHEME = "ontaixGateway"
 # The card format requires a scope map. One scope names the gateway; the contract of the
@@ -134,12 +133,13 @@ def build_a2a_app(
     *,
     clients: ClientRepository,
     runs: RunQueue,
+    chains: TaskChainRepository,
     public_url: str,
     issuer: str,
 ) -> ASGIApp:
     """The JSON-RPC endpoint of the agent, answering both wire formats on its address."""
     handler = DefaultRequestHandler(
-        agent_executor=OntaixAgentExecutor(agent, clients, runs),
+        agent_executor=OntaixAgentExecutor(agent, clients, runs, chains),
         task_store=InMemoryTaskStore(),
         agent_card=_card(agent, public_url, issuer, with_skills=True),
     )
@@ -155,7 +155,14 @@ def build_a2a_app(
 class OntaixAgentExecutor(AgentExecutor):
     """Turns one accepted task into one queued run, and the run's end into the task's end."""
 
-    def __init__(self, agent: OntaixAgent, clients: ClientRepository, runs: RunQueue) -> None:
+    def __init__(
+        self,
+        agent: OntaixAgent,
+        clients: ClientRepository,
+        runs: RunQueue,
+        chains: TaskChainRepository,
+    ) -> None:
+        self._chains = chains
         self._agent = agent
         self._clients = clients
         self._runs = runs
@@ -168,8 +175,15 @@ class OntaixAgentExecutor(AgentExecutor):
         if context.current_task is None:
             await event_queue.enqueue_event(task)
         updater = TaskUpdater(event_queue, task.id, task.context_id)
-        sender = caller_of(context.call_context.state.get("access_token"), self._clients)
-        refusal = self._refusal(sender, MessageToDict(message.metadata))
+        sender = caller_of(context.call_context.state.get("access_token"), self._clients, task=True)
+        refusal = self._refusal(sender)
+        if sender is not None and refusal is None:
+            try:
+                chain, sender = self._chains.accept(
+                    sender, self._agent.agent_id, MessageToDict(message.metadata)
+                )
+            except ChainRefused:
+                refusal = ("chain_refused", "The gateway could not verify the task chain.")
         if refusal is not None or sender is None:
             reason, sentence = refusal or ("not_registered", "The sender is not registered.")
             logger.info("task refused: %s agent=%s", reason, self._agent.agent_id)
@@ -183,6 +197,7 @@ class OntaixAgentExecutor(AgentExecutor):
             effective_caller=_effective_caller(sender, self._agent),
             text=context.get_user_input(),
             sender_agent_id=sender.agent_id,
+            chain=chain,
         )
         self._runs.submit(run)
         await updater.submit()
@@ -205,21 +220,13 @@ class OntaixAgentExecutor(AgentExecutor):
         updater = TaskUpdater(event_queue, task_id, context.context_id or "")
         await updater.cancel()
 
-    def _refusal(self, sender: Caller | None, metadata: dict[str, Any]) -> tuple[str, str] | None:
+    def _refusal(self, sender: Caller | None) -> tuple[str, str] | None:
         if sender is None:
             return None
         if sender.organization_id != self._agent.organization_id:
             return "not_allowed", "The sender belongs to another organization."
         if self._agent.agent_id not in sender.task_receivers:
             return "receiver_not_named", "The sender's contract does not name this agent."
-        chain = metadata.get(CHAIN_METADATA_KEY) or []
-        if not isinstance(chain, list):
-            return "chain_refused", "The chain of agents is malformed."
-        chain = [str(item) for item in chain] + [sender.agent_id]
-        if self._agent.agent_id in chain:
-            return "chain_refused", "This agent is already in the chain of the task."
-        if len(chain) >= MAX_CHAIN_DEPTH + 1:
-            return "chain_refused", "The chain of agents is deeper than three."
         return None
 
 

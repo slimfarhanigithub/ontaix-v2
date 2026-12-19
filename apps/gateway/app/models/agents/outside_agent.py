@@ -19,3 +19,4 @@ class OutsideAgent(BaseModel):
     card_url: str
     card_sha256: str
     secret_name: str | None = None
+    callback_client_id: str | None = None

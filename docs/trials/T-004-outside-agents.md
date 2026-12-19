@@ -110,7 +110,7 @@ The security review of the trial build (pull request 177) asks for these before 
 - A person's sign-in and consent at `/oauth/authorize` are still required before part B. As of 19 December 2026, the local trial [refuses public clients](../../apps/gateway/README.md#client-authentication-in-the-local-trial) at authorization, code exchange and refresh.
 - Implemented locally on 19 December 2026. [Refresh token reuse](../../apps/gateway/README.md#refresh-token-reuse-in-the-local-trial) revokes all access and refresh tokens from the affected grant in the trial process.
 - Implemented locally on 19 December 2026 after part A. Both grants, code exchange, refresh and access token verification check [registered scopes](../../apps/gateway/README.md#client-scopes-in-the-local-trial).
-- The gateway records the chain of each task it sends and checks a returning task against its own record, instead of trusting the `ontaixChain` metadata the sender supplies.
+- A [local return experiment](../../apps/gateway/README.md#returning-tasks-in-the-loopback-trial) binds one reply to its recorded chain and dedicated client. The callback identity, parent identifier and one-return rule are provisional. Part B must verify what the external platform preserves. The experiment is confined to loopback and one process.
 - Implemented locally on 19 December 2026. Basic client authentication decodes both form-encoded components with `unquote_plus` (RFC 6749 section 2.3.1).
 
 ## Part B: Microsoft Copilot Studio, Waiting for the Owner

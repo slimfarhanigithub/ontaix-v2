@@ -31,6 +31,7 @@ class AgentRun:
     effective_caller: Caller
     text: str
     sender_agent_id: str
+    chain: tuple[str, ...]
     status: RunStatus = "queued"
     output_text: str | None = None
     output_data: dict[str, Any] | None = None

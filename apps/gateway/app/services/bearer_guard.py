@@ -47,7 +47,9 @@ def access_token_of(connection: HTTPConnection | None) -> AccessToken | None:
     return user.access_token if isinstance(user, AuthenticatedUser) else None
 
 
-def caller_of(token: AccessToken | None, clients: ClientRepository) -> Caller | None:
+def caller_of(
+    token: AccessToken | None, clients: ClientRepository, *, task: bool = False
+) -> Caller | None:
     """The caller a verified token names, with the tools its contract allows."""
     if token is None or token.claims is None:
         return None
@@ -59,6 +61,6 @@ def caller_of(token: AccessToken | None, clients: ClientRepository) -> Caller | 
         organization_id=str(token.claims["org"]),
         agent_id=str(token.claims["agent"]),
         contract_version=str(token.claims["contract_version"]),
-        allowed_tools=client.allowed_tools,
+        allowed_tools=client.allowed_tools if task or not client.callback_only else (),
         task_receivers=client.task_receivers,
     )

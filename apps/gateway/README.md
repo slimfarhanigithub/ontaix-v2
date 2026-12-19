@@ -76,6 +76,26 @@ See [OAuth Security Best Current Practice, section 4.14.2](https://www.rfc-edito
 The other [trial safeguards](../../docs/trials/T-004-outside-agents.md#before-part-b-or-any-deployment-with-registered-clients)
 are still required before part B or deployment with registered clients.
 
+## Returning tasks in the loopback trial
+
+An independent client starts a task without a parent. For the local return experiment, link an
+approved outside agent to one dedicated `callback_only` registered client by setting the agent's
+`callback_client_id`. This client cannot start an independent task. The configured gateway URL, approved card
+and linked receiver all use numeric loopback addresses. Bind the trial listener to loopback too.
+
+Before sending a linked task, the gateway keeps the authenticated chain and tool permissions in
+memory and adds an opaque `ontaixParent` identifier to the outgoing metadata. The returning client
+must echo that identifier and the exact `ontaixChain`. The gateway checks both against its own
+record. A return cannot add permissions, revisit an agent, or exceed the trial's depth of three.
+The parent permits one return after the outside agent acknowledges a pending task. An earlier
+reply is refused without consuming the parent. A failed send, cancellation or observed terminal
+result closes it. A failed status read also closes the parent, even if the remote task remains pending.
+
+The local process allows 256 pending records and keeps each for up to 120 seconds. These are
+trial settings. A restart loses the records, so late replies are refused. This experiment does
+not establish which metadata Microsoft Copilot Studio will preserve. The shared A2A contract
+has not changed.
+
 ## Conventions
 
 Same as `apps/api`: absolute imports from `app.`, built-in generics, empty `__init__.py` files, module file order docstring, imports, logger, constants, public symbols, private helpers.
