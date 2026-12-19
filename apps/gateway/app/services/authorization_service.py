@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlencode
 
+from app.models.auth.authorization_request import AuthorizationRequest
 from app.models.auth.registered_client import RegisteredClient
 from app.repositories.authorization_code_repository import (
     AuthorizationCodeRepository,
@@ -25,6 +26,7 @@ from app.repositories.refresh_token_repository import (
     RefreshTokenRepository,
 )
 from app.repositories.unregistered_caller_repository import UnregisteredCallerRepository
+from app.services.consent_service import ConsentPolicy, ConsentPrompt, ConsentService
 from app.services.token_service import TokenService
 from app.utilities.resource_url import canonical_resource
 
@@ -54,23 +56,6 @@ class ClientCredentials:
     client_secret: str | None
 
 
-@dataclass(frozen=True)
-class AuthorizationRequest:
-    """Validated request and connection details for one approval decision."""
-
-    client_id: str
-    organization_id: str
-    agent_id: str
-    contract_version: str
-    redirect_uri: str
-    code_challenge: str
-    resource: str
-    scopes: tuple[str, ...]
-    state: str | None
-    peer_host: str
-    listener_host: str
-
-
 CodeApproval = Callable[[AuthorizationRequest], bool]
 
 
@@ -88,6 +73,7 @@ class AuthorizationService:
         code_ttl_seconds: int,
         refresh_ttl_seconds: int,
         approve_code: CodeApproval | None = None,
+        consent_policy: ConsentPolicy | None = None,
     ) -> None:
         self._clients = clients
         self._codes = codes
@@ -96,12 +82,17 @@ class AuthorizationService:
         self._tokens = tokens
         self._code_ttl_seconds = code_ttl_seconds
         self._refresh_ttl_seconds = refresh_ttl_seconds
+        if approve_code is not None and consent_policy is not None:
+            raise ValueError("Choose only one authorization policy.")
         self._approve_code = approve_code
+        self._consent = (
+            ConsentService(consent_policy, clients) if consent_policy is not None else None
+        )
 
     @property
     def supports_authorization_code(self) -> bool:
         """Expose the code and refresh grants only when the server can decide requests."""
-        return self._approve_code is not None
+        return self._approve_code is not None or self._consent is not None
 
     def authorize(
         self,
@@ -116,6 +107,67 @@ class AuthorizationService:
         An unknown client or a redirect address that is not registered raises `OAuthError`
         without a redirect, so a code never travels to an address nobody registered.
         """
+        validated = self._validate(
+            params,
+            peer_host=peer_host,
+            listener_host=listener_host,
+            multiple_resources=multiple_resources,
+        )
+        if isinstance(validated, str):
+            return validated
+        request, _ = validated
+        if self._approve_code is None or self._approve_code(request) is not True:
+            return self._denied(request)
+        return self._issue_code(request)
+
+    def begin_consent(
+        self,
+        params: dict[str, str],
+        *,
+        peer_host: str,
+        listener_host: str,
+        multiple_resources: bool = False,
+    ) -> ConsentPrompt:
+        """Start the internal loopback trial. No browser route accepts session or policy inputs."""
+        if self._consent is not None:
+            validated = self._validate(
+                params,
+                peer_host=peer_host,
+                listener_host=listener_host,
+                multiple_resources=multiple_resources,
+            )
+            if not isinstance(validated, str):
+                prompt = self._consent.begin(*validated)
+                if prompt is not None:
+                    return prompt
+        raise OAuthError("access_denied", "The request cannot be approved.")
+
+    def decide_consent(self, handle: str, *, approved: bool) -> str:
+        """The only decision inputs are the one-use handle and the explicit choice."""
+        request = self._consent.take(handle) if self._consent is not None else None
+        if request is None or request.resource != self._tokens.gateway_resource:
+            raise OAuthError("access_denied", "The request cannot be approved.")
+        if approved is not True:
+            return self._denied(request)
+        return self._issue_code(request)
+
+    def _denied(self, request: AuthorizationRequest) -> str:
+        return _with_query(
+            request.redirect_uri,
+            error="access_denied",
+            state=request.state,
+            iss=self._tokens.issuer if self.supports_authorization_code else None,
+        )
+
+    def _validate(
+        self,
+        params: dict[str, str],
+        *,
+        peer_host: str | None,
+        listener_host: str | None,
+        multiple_resources: bool,
+    ) -> tuple[AuthorizationRequest, RegisteredClient] | str:
+        """Validate once for either decision path. Only registered redirects receive errors."""
         client = self._registered(params.get("client_id", ""), "authorize")
         if client.grant != "authorization_code":
             raise OAuthError("unauthorized_client", "The client is not registered for this grant.")
@@ -149,7 +201,7 @@ class AuthorizationService:
         if scopes is None:
             return refuse("invalid_scope")
         # Registration and PKCE do not authorize a person to act for this agent.
-        if self._approve_code is None or not peer_host or not listener_host:
+        if not peer_host or not listener_host:
             return refuse("access_denied")
         request = AuthorizationRequest(
             client_id=client.client_id,
@@ -164,22 +216,24 @@ class AuthorizationService:
             peer_host=peer_host,
             listener_host=listener_host,
         )
-        if self._approve_code(request) is not True:
-            return refuse("access_denied")
+        return request, client
 
+    def _issue_code(self, request: AuthorizationRequest) -> str:
         code = secrets.token_urlsafe(32)
         self._codes.add(
             code,
             PendingCode(
-                client_id=client.client_id,
-                redirect_uri=redirect_uri,
-                code_challenge=challenge,
-                resource=self._tokens.gateway_resource,
-                scopes=scopes,
+                client_id=request.client_id,
+                redirect_uri=request.redirect_uri,
+                code_challenge=request.code_challenge,
+                resource=request.resource,
+                scopes=request.scopes,
                 expires_at=time.time() + self._code_ttl_seconds,
             ),
         )
-        return _with_query(redirect_uri, code=code, state=state, iss=self._tokens.issuer)
+        return _with_query(
+            request.redirect_uri, code=code, state=request.state, iss=self._tokens.issuer
+        )
 
     def token(
         self,

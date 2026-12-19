@@ -71,7 +71,8 @@ W0, Foundations. Started 2026-12-17.
 | 7 | Changes keeps the full visible queue after a decision. Bulk actions wait for a complete read. A failed refresh offers Retry and a changed list requires a fresh confirmation. Windows passed 970 Studio tests, 16 end-to-end flows, 35 proposal and scene API tests and 31 layout and screenshot checks. UX reviewed the dialog and Retry at all three widths. | #291, run 50460334278, US-022, L-116, UI decision 110 |
 | 7 | A Member can open Profile from the account menu or a direct link, change their password and sign in again. The rail stays empty and Catalog still shows No access. Windows passed 972 Studio tests, 17 end-to-end flows, 63 account and session API tests and 32 shell and authentication screenshot checks. | #292, run 50461160267, US-007, US-001, L-117, UI decision 111 |
 | 7 | The full-screen inspector takes keyboard focus, keeps Tab in the sheet and returns focus to the opener. Dialogs retain priority across a resize. The Model tabs respond to the arrow keys, Home and End. Windows passed 975 Studio tests, all 19 end-to-end flows and 19 mobile and shell screenshot checks. | #293, run 50462310743, US-001/C8, L-118, UI decision 112 |
-| 7 | Offline replay checks the engine, run, reference fingerprint and complete question identities before writing. Partial drafting uses a separate file and log label. All four replayed results matched the recorded evidence and all 139 engine tests passed locally. | US-141, [T-001](../trials/T-001-engine.md#offline-replay-checks), backend-ask-apps/trial-evidence |
+| 7 | Offline replay checks the engine, run, reference fingerprint and complete question identities before writing. Partial drafting uses a separate file and log label. All four replayed results matched the recorded evidence and all 139 engine tests passed locally. | #294, run 50463995324, US-141, [T-001](../trials/T-001-engine.md#offline-replay-checks) |
+| 7 | The local service trial binds one consent decision to the same session, authority and registered request. All 226 gateway tests passed, including code exchange after approval and refusal on replay or expiry. Browser sign-in and consent remain open. | [T-004](../trials/T-004-outside-agents.md#pending-consent-on-loopback), L-119, FR-GTW-02, backend-agents/pending-consent |
 
 ## In Progress
 
@@ -81,8 +82,9 @@ W0, Foundations. Started 2026-12-17.
 
 ## Next
 
-Keep Wave 0 open for D-186 and T-004. Sign-in and consent need an authenticated person,
-a decision on who may authorize the registered agent and an explicit approval for that request.
+Keep Wave 0 open for D-186 and T-004. Before enabling the consent step, define who may
+authorize the registered agent, bind the decision to a real signed-in browser session
+and record an explicit approval or refusal. The local service tests use controlled identities.
 The default gateway offers client credentials only. The trial uses one process. Its recorded
 task chains work locally. The callback identity, parent identifier and one-return rule still
 need verification with the outside platform.
