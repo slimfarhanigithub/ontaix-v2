@@ -74,13 +74,13 @@ W0, Foundations. Started 2026-12-17.
 | 7 | Offline replay checks the engine, run, reference fingerprint and complete question identities before writing. Partial drafting uses a separate file and log label. All four replayed results matched the recorded evidence and all 139 engine tests passed locally. | #294, run 50463995324, US-141, [T-001](../trials/T-001-engine.md#offline-replay-checks) |
 | 7 | The local service trial binds one consent decision to the same session, authority and registered request. All 226 gateway tests passed, including code exchange after approval and refusal on replay or expiry. Browser sign-in and consent remain open. | #295, run 50464856452, [T-004](../trials/T-004-outside-agents.md#pending-consent-on-loopback), L-119, FR-GTW-02 |
 | 7 | The v1 contract accepts an optional review of the caller's complete list for Approve all and Reject all. Existing callers can omit it. All 38 contract and served-operation tests passed locally, including two new schema checks. | #296, run 50466020023, US-022, FR-MOD-05, US-147, L-120 |
-| 7 | On PostgreSQL both bulk commands refused stale, partial and malformed reviews before writing. A change to four-eyes rules required another review. All 16 new API tests and 91 related cases passed locally. Studio still needs to send the review. | backend-structure/reviewed-bulk, US-022, FR-MOD-05, L-120 |
+| 7 | On PostgreSQL both bulk commands refused stale, partial and malformed reviews before writing. A change to four-eyes rules required another review. All 16 new API tests and 91 related cases passed locally. Studio still needs to send the review. | #297, run 50466895884, US-022, FR-MOD-05, L-120 |
+| 7 | The [W0 gate](gate-W0.md) on 06d2b86 passed all 25 jobs. All 53 acceptance criteria and 34 mandatory requirements passed. The 14 JUnit reports contained 3,204 cases, 3,203 passes and one skip for an unset live provider endpoint. Windows separately passed 263 screenshot checks on the same commit with no baseline changes. W0 remains open. | [gate.yml run 50465248711](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711), local Windows run on 06d2b86 |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
-| Recheck the W0 candidate 06d2b86 on Linux and Windows after #287 to #295. | qa/w0-trial-review, [run 50465248711](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711) |
 | Send the complete review from Studio on both bulk commands. On a conflict, refresh the list and require another click. | US-022, L-120 |
 | Wave 0 trial decisions and the external sign-in and consent step remain open. No public trial or cloud deployment has started. | D-186, T-001, T-004 |
 
