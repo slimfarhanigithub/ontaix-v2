@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from ontaix_engine.models.catalog import CatalogColumn, TableRef
 
@@ -13,8 +13,8 @@ class ColumnProfile(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     column: CatalogColumn
-    filled: int
-    distinct: int
+    filled: int = Field(strict=True)
+    distinct: int = Field(strict=True)
     values: tuple[str, ...] = ()
     latest: str | None = None
 
@@ -25,7 +25,7 @@ class TableProfile(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     table: TableRef
-    rows: int
+    rows: int = Field(strict=True)
     columns: tuple[ColumnProfile, ...]
 
     def column(self, name: str) -> ColumnProfile | None:

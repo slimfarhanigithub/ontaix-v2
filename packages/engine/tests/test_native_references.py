@@ -159,6 +159,15 @@ def test_unqualified_candidates_trigger_no_join_read(case: str) -> None:
         target = target.model_copy(update={"schema_name": "odd'name"})
     distinct = 1 if case == "repeated" else 2
     table = _entry(target, KEY, "bigint", 2, distinct, key=key)
+    if case == "composite":
+        # Even with a unique first component, discovery must not shorten a composite key.
+        catalog, profile = table
+        edition = CatalogColumn(name="edition", type="integer")
+        field = ColumnProfile(column=edition, filled=2, distinct=1)
+        table = (
+            catalog.model_copy(update={"columns": (*catalog.columns, edition)}),
+            profile.model_copy(update={"columns": (*profile.columns, field)}),
+        )
     activity = _entry(SOURCE, ref, "bigint" if case == "same_type" else "text", 3, 2)
     if case == "empty":
         activity = _entry(SOURCE, ref, "text", 0, 0)

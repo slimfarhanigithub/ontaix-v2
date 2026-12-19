@@ -22,6 +22,7 @@ from typing import Any
 import httpx
 import yaml
 
+from ontaix_engine.discovery_scope import require_scope
 from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.models.answerability import Answerability
 from ontaix_engine.models.candidates import (
@@ -74,6 +75,7 @@ class NvidiaEngine:
 
     def discover(self, scope: DiscoveryScope) -> DiscoveryResult:
         """Compile the engine's model, then read its candidates for the tables of the scope."""
+        require_scope(scope)
         self.compile_and_wait()
         return self.candidates(scope, self.export())
 
@@ -103,6 +105,7 @@ class NvidiaEngine:
 
     def candidates(self, scope: DiscoveryScope, model: ExportedModel) -> DiscoveryResult:
         """Our candidates from the engine's model, grounded by the engine's own retrieval."""
+        require_scope(scope)
         in_scope = set(scope.tables)
         # A single parent must support the concept, its attributes and the evidence we expose.
         terms = {t.id: t for t in model.terms if len(t.tables) == 1 and t.tables[0] in in_scope}

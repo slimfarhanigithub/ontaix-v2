@@ -33,6 +33,30 @@ The two statements do not share a snapshot. Hybrid replay keeps examples off.
 Run `uv run pytest -q tests/test_metadata_scope.py tests/test_profile_scope.py`
 for schema and table filtering, quoted names and count changes.
 
+### Discovery inventory
+
+Both adapters first check for ambiguous table names, repeated concept or
+relationship labels, and missing relationship endpoints. Property labels
+must be unique within a concept and can repeat across concepts.
+The trial checks the request before a separate NVIDIA compilation or
+export. NVIDIA still compiles its configured connections, so access rules
+at the sources remain necessary.
+
+Native discovery requires exactly one current metadata entry per requested
+table. It verifies column names, types and declared keys before profiling.
+Every profile must cover exactly those columns with matching types and
+plausible counts. The trial checks raw Trino counts before asking for
+examples. Labels are optional and can include empty strings. Date evidence
+must be a complete value on a populated date or timestamp field.
+
+An inconsistent inventory stops discovery before model prompts, join checks
+or findings. Drafting can proceed without optional examples. The local
+comparison checks all profiles, including unbound tables, before reusing
+or submitting a join check.
+
+Run `uv run pytest -q tests/test_discovery_inventory.py tests/test_profile_scope.py`
+for request validation, profile consistency and connector regressions.
+
 ### Current examples for draft questions
 
 A data plane may implement `DraftProfiler` to return only fields that supply

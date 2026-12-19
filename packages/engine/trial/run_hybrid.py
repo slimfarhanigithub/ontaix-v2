@@ -16,6 +16,7 @@ from typing import Any
 from ontaix_engine.models.candidates import DiscoveryResult
 from ontaix_engine.models.catalog import Catalog, TableRef
 from ontaix_engine.models.profile import JoinProfile
+from ontaix_engine.native.inventory import read_tables
 from ontaix_engine.native.metadata_source import JoinProfiler
 from trial import common, hybrid, questions, rescore, truth
 from trial.evidence_json import read_object
@@ -121,9 +122,7 @@ def run(
     reader, checker = Source(port, "native"), Source(port, "t001_check")
     refs = common.scope_tables(reader)
     hybrid.validate_inventory(vendor, refs, vendor_scope, native_scope)
-    tables = {t.ref: t for t in reader.tables(refs)}
-    if not tables or set(tables) != set(refs):
-        raise ValueError("incomplete Trino catalog")
+    tables = read_tables(reader, refs)
     print(f"Profiling {len(tables)} tables", flush=True)
     profiles = {ref: reader.profile(table) for ref, table in tables.items()}
     snapshot = datetime.fromisoformat(doc["generator"]["as_of"])

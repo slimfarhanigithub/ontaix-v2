@@ -2,6 +2,7 @@
 
 import pytest
 
+from ontaix_engine.discovery_scope import InventoryError
 from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.models.catalog import (
     Catalog,
@@ -64,6 +65,16 @@ def test_a_profile_never_follows_the_next_request_or_a_removed_column() -> None:
 
 def test_discovery_cannot_supply_a_later_draft_with_previous_values() -> None:
     source = Changing()
+    # Discovery requests every field. The next draft still asks only for status.
+    source.result = TableProfile(
+        table=TABLE,
+        rows=3,
+        columns=(
+            ColumnProfile(column=REF, filled=3, distinct=3),
+            _values("PRIOR"),
+            ColumnProfile(column=HIDDEN, filled=0, distinct=0),
+        ),
+    )
     model = FakeModel([{"bindings": []}, {"answerable": True, "sql": SQL}])
     engine = NativeEngine(model, source)
     engine.discover(DiscoveryScope(tables=(TABLE,)))
@@ -163,3 +174,20 @@ def test_a_narrower_release_does_not_read_examples_for_removed_properties() -> N
     assert "SENSITIVE" in model.prompts[0]
     assert "SENSITIVE" not in model.prompts[1] and "NEW" in model.prompts[1]
     assert [t.columns for t in source.requests] == [(FIELD, HIDDEN), (FIELD,)]
+
+
+@pytest.mark.parametrize("kind", ["invalid_count", "invalid_model"])
+def test_failed_optional_counts_supply_no_values_and_cannot_prevent_a_draft(kind: str) -> None:
+    class Incomplete(Changing):
+        def profile(self, table: CatalogTable) -> TableProfile:
+            self.requests.append(table)
+            if kind == "invalid_model":
+                return TableProfile.model_validate(dict(table=TABLE, rows="private_marker", columns=()))
+            raise InventoryError("Incomplete profile inventory.")
+
+    source = Incomplete()
+    model = FakeModel([{"answerable": True, "sql": SQL}])
+    reply = NativeEngine(model, source).draft_query("Count", CATALOG)
+    assert isinstance(reply, DraftedQuery) and source.planned == [SQL]
+    assert len(source.requests) == 1 and len(model.prompts) == 1
+    assert "private_marker" not in model.prompts[0] and "values" not in model.prompts[0]

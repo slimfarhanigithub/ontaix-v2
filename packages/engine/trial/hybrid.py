@@ -17,7 +17,7 @@ from ontaix_engine.models.catalog import Catalog, CatalogTable, TableRef
 from ontaix_engine.models.draft import DraftedQuery, DraftRefused
 from ontaix_engine.models.profile import TableProfile
 from ontaix_engine.models.scope import ConceptSpec
-from ontaix_engine.native import defects, references
+from ontaix_engine.native import defects, inventory, references
 from ontaix_engine.native.metadata_source import JoinProfiler
 from ontaix_engine.validation import validate_drafted_sql
 from trial.draft_evidence import confirmed_refusal, recorded_attempts, usable_sql
@@ -206,17 +206,7 @@ def verify(
 
     # Inferred references can use unbound columns on any profiled table.
     # Check the whole inventory before consulting even a previously measured pair.
-    if tables.keys() != profiles.keys():
-        raise ValueError("incomplete profile inventory")
-    for ref, table in tables.items():
-        profile = profiles[ref]
-        if (
-            table.ref != ref
-            or profile.table != ref
-            or Counter(table.columns) != Counter(c.column for c in profile.columns)
-            or len({c.name for c in table.columns}) != len(table.columns)
-        ):
-            raise ValueError("profile does not match the current inventory")
+    inventory.require_profiles(tables, profiles)
 
     def require(ref: TableRef, columns: tuple[str, ...]) -> None:
         if ref not in profiles or any(not profiles[ref].column(name) for name in columns):

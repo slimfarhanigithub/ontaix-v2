@@ -7,8 +7,10 @@ the Trino query log with that user.
 
 from __future__ import annotations
 
+from ontaix_engine.discovery_scope import InventoryError
 from ontaix_engine.models.catalog import CatalogColumn, CatalogTable, TableRef
 from ontaix_engine.models.profile import ColumnProfile, JoinProfile, TableProfile
+from ontaix_engine.native.inventory import valid_counts
 
 #: Columns with at most this many distinct values get their frequent values.
 MAX_VALUES = 12
@@ -78,10 +80,17 @@ class TrinoMetadataSource:
             parts += [f"count({quoted})", f"count(DISTINCT {quoted})"]
             if column.type.lower().startswith(_DATE_TYPES):
                 parts.append(f"CAST(max({quoted}) AS varchar)")
-        row = self.query(f"SELECT {', '.join(parts)} FROM {name}")[0]
-        rows, position, counts = int(row[0]), 1, []
+        aggregate = self.query(f"SELECT {', '.join(parts)} FROM {name}")
+        if len(aggregate) != 1 or len(aggregate[0]) != len(parts):
+            raise InventoryError("Incomplete profile inventory.")
+        row = aggregate[0]
+        rows, position, counts = row[0], 1, []
+        if type(rows) is not int or rows < 0:
+            raise InventoryError("Invalid counts in the profile inventory.")
         for column in table.columns:
-            filled, distinct = int(row[position]), int(row[position + 1])
+            filled, distinct = row[position], row[position + 1]
+            if not valid_counts(rows, filled, distinct):
+                raise InventoryError("Invalid counts in the profile inventory.")
             position += 2
             latest = None
             if column.type.lower().startswith(_DATE_TYPES):

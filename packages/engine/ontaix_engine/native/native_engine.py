@@ -18,6 +18,9 @@ from collections import Counter
 from datetime import datetime
 from typing import Any
 
+from pydantic import ValidationError
+
+from ontaix_engine.discovery_scope import InventoryError, require_scope
 from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.key_types import text_joins, with_current_types
 from ontaix_engine.models.answerability import Answerability
@@ -35,7 +38,7 @@ from ontaix_engine.models.health import EngineHealth
 from ontaix_engine.models.profile import TableProfile
 from ontaix_engine.models.scope import ConceptSpec, DiscoveryScope
 from ontaix_engine.models.snapshot import EngineSnapshot
-from ontaix_engine.native import defects, prompts, references
+from ontaix_engine.native import defects, inventory, prompts, references
 from ontaix_engine.native.chat_model import ChatModel, ChatModelError
 from ontaix_engine.native.metadata_source import DraftProfiler, MetadataSource
 from ontaix_engine.provider_json import failed_response, unit_score
@@ -63,9 +66,13 @@ class NativeEngine:
 
     def discover(self, scope: DiscoveryScope, now: datetime | None = None) -> DiscoveryResult:
         """Bind the concepts, properties and relationships of the scope, then check the data."""
-        allowed = set(scope.tables)
-        tables = {t.ref: t for t in self._source.tables(scope.tables) if t.ref in allowed}
-        profiles = {ref: self._source.profile(table) for ref, table in tables.items()}
+        require_scope(scope)
+        try:
+            tables = inventory.read_tables(self._source, scope.tables)
+            profiles = {ref: self._source.profile(table) for ref, table in tables.items()}
+            inventory.require_profiles(tables, profiles)
+        except (InventoryError, LookupError, ValidationError):
+            raise EngineUnavailableError("The discovery inventory is incomplete or inconsistent.") from None
 
         concepts = self._bind_concepts(scope, tables, profiles)
         bound = {c.concept: c for c in concepts}
@@ -211,7 +218,11 @@ class NativeEngine:
             selected = tuple(c for c in columns if c.name in wanted)
             if not selected:
                 continue
-            profile = read(CatalogTable(ref=ref, columns=selected))
+            try:
+                profile = read(CatalogTable(ref=ref, columns=selected))
+            except (InventoryError, ValidationError):
+                # Examples are optional. Never turn invalid counts into hints or a catalog gap.
+                continue
             if profile is None or profile.table != ref:
                 continue
             frequencies = Counter(c.column.name.casefold() for c in profile.columns)

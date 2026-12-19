@@ -8,6 +8,7 @@ from decimal import Decimal
 
 import pytest
 
+from ontaix_engine.discovery_scope import InventoryError
 from ontaix_engine.models.catalog import (
     Catalog,
     CatalogColumn,
@@ -186,8 +187,10 @@ def test_an_impossible_population_does_not_trigger_a_second_value_read() -> None
 
     reader = Inconsistent()
     table = CatalogTable(ref=REF, columns=(COLUMNS[-1],))
-    profile = reader.profile(table)
-    assert not profile.columns[0].values and reader.calls == 1
+    # The complete profile itself is impossible. Reject it before reading any examples.
+    with pytest.raises(InventoryError):
+        reader.profile(table)
+    assert reader.calls == 1
 
 
 def test_a_wide_selection_falls_back_to_the_regular_profile() -> None:

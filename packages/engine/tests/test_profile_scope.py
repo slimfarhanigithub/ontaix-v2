@@ -145,3 +145,42 @@ def test_casting_to_text_cannot_hide_a_distinct_value_change() -> None:
         reader = Changed(db, ref, ())
         profile = reader.profile(table)
         assert not reader.reads[1] and not profile.columns[0].values
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        [],
+        [(4, 4, 1), (4, 4, 1)],
+        [(4, 4)],
+        [(4, 4, 1, 1)],
+        [(True, 1, 1)],
+        [(4, 4.0, 1)],
+        [(4, 4, "1")],
+        [(4, 4, True)],
+        [(1.5, 1, 1)],
+        [(4, -1, 0)],
+        [(4, 5, 1)],
+        [(4, 1, 2)],
+        [(4, 2, 0)],
+        [(4, 0, 1)],
+        [(4, 4, None)],
+        [(4, 4, "private_marker")],
+    ],
+)
+def test_bad_count_evidence_stops_before_a_frequency_read(response: list[tuple]) -> None:
+    class Broken(TrinoMetadataSource):
+        calls = 0
+
+        def query(self, sql: str) -> list[tuple]:
+            self.calls += 1
+            if self.calls > 1:
+                pytest.fail("tried to read examples from invalid counts")
+            return response
+
+    reader = Broken()
+    ref = TableRef(source="erp", schema_name="daily", table="trips")
+    table = CatalogTable(ref=ref, columns=(CatalogColumn(name="state", type="varchar"),))
+    with pytest.raises(ValueError, match="inventory") as error:
+        reader.profile(table)
+    assert reader.calls == 1 and "private_marker" not in str(error.value)

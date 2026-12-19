@@ -13,6 +13,7 @@ import argparse
 import time
 from datetime import datetime
 
+from ontaix_engine.discovery_scope import require_scope
 from trial import common, truth
 from trial.score_discovery import score, score_defects
 from trial.trino_source import TrinoMetadataSource
@@ -29,6 +30,7 @@ def main() -> None:
     truth_doc = truth.load()
     source = TrinoMetadataSource()
     scope = common.scope(source, truth_doc)
+    require_scope(scope)
     started = time.monotonic()
     if args.engine == "native":
         as_of = datetime.fromisoformat(truth_doc["generator"]["as_of"])

@@ -1346,6 +1346,58 @@ invoices with no overlap with the 4,096 required. The text comparison matched
 the expected IDs on every variant. These checks use generated inputs and
 fixed SQL. No model was called and the original reports are unchanged.
 
+### Checking profiles before discovery
+
+Previously, a profile for a different table could contribute labels to a
+model prompt, a binding to the wrong parent and a defect on a table outside
+the request. A field present only in a profile could also trigger an inferred
+join check. We reproduced both cases with generated data.
+
+Both adapters now check the request before starting discovery. They reject
+ambiguous labels, unbound relationship endpoints and table names that
+collide when written as one dotted name. The NVIDIA trial also checks before
+explicit compilation or export. This does not change the vendor's connection
+permissions or limit its own compilation to the requested tables.
+
+Native discovery checks the complete table list before profiling. Each
+profile must belong to its table and contain exactly its columns with the
+same types. The adapter checks counts and labels before the first prompt,
+including on tables without named concepts. A malformed inventory stops
+the run without disclosing the offending value. A draft can proceed without
+optional examples. Local comparison checks the same inventory before any
+join probe, even on a frozen run.
+
+The Trino reader rejects inconsistent counts before a second read for
+examples. Four local casts on Trino 484 confirmed the text forms of UTC,
+Europe/Paris and fixed offsets of +02:00 and -04:30. The date check
+recognizes fractional seconds, validates the calendar and checks offset
+minutes. This change does not revise how the existing freshness rule
+compares local dates across time zones.
+
+An independent set of 218 generated cases kept 75 valid inventories and
+rejected all 143 invalid ones. Another set of 360 valid cases preserved
+the expected bindings and counts, including partial examples, empty strings,
+reordered columns and same-named tables from different sources.
+
+We also ran the same discovery comparison twice locally on Trino 484, before
+and after the checks. The native adapter received recorded choices from the
+[original proposals](T-001/discovery-native.json) and fresh aggregate
+profiles from all four synthetic catalogs. All 39 prompts had the same
+combined digest. The 147 tables covered 2,036 fields and 4,412 example
+labels. Each run submitted 236 reads through native discovery and another
+64 to recheck the three proposal sets. Each read had a separate validation
+plan. All three result digests matched their controls.
+
+| Rechecked proposals | Concepts | Properties | Relationships | Exact defects |
+|---|---:|---:|---:|---:|
+| Native | 21/21 | 77/77 | 17/17 | 6/6 |
+| NVIDIA | 15/21 | 42/77 | 12/17 | 4/6 |
+| Hybrid | 21/21 | 75/77 | 17/17 | 6/6 |
+
+The defect counts include the local checks on fixed proposals. The original
+native and NVIDIA runs remain at 5/6 and 0/6 respectively. No live model or
+external service produced new proposals in this comparison.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.
