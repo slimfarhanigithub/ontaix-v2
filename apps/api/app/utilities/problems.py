@@ -73,6 +73,7 @@ TITLES: dict[str, str] = {
     "organization_disabled": "Organization disabled",
     "company_limit": "Company limit",
     "proposal_changed": "Proposal changed",
+    "proposal_queue_changed": "Proposal list changed",
     "proposal_not_editable": "Proposal not editable",
     "company_creation_disabled": "Company creation disabled",
     "domain_limit": "Domain limit",

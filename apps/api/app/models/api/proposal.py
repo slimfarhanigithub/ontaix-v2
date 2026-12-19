@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import ConfigDict, Field, StrictBool, model_validator
 
 from app.models.api.actor import Actor
 from app.models.api.attribute import Attribute
@@ -138,6 +138,28 @@ class BranchResult(ApiModel):
     remaining: int = Field(ge=0)
     batches: int = Field(ge=0)
     complete: bool
+
+
+class ReviewedProposal(ApiModel):
+    """The fields of one open proposal the person saw in the list or scene."""
+
+    model_config = ConfigDict(validate_by_alias=True, validate_by_name=False)
+
+    id: uuid.UUID
+    revision: int = Field(strict=True, ge=0)
+    state: Literal["pending", "half_approved"]
+    can_decide: StrictBool
+    ready: StrictBool
+
+
+class BulkDecisionRequest(ApiModel):
+    reviewed: list[ReviewedProposal]
+
+    @model_validator(mode="after")
+    def _distinct_ids(self) -> BulkDecisionRequest:
+        if len({row.id for row in self.reviewed}) != len(self.reviewed):
+            raise ValueError("reviewed holds a proposal id twice")
+        return self
 
 
 class BulkResult(ApiModel):

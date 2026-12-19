@@ -18,7 +18,7 @@ import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import Caller
-from app.models.api.proposal import BulkResult, DecisionResult
+from app.models.api.proposal import BulkDecisionRequest, BulkResult, DecisionResult
 from app.models.decisions.decision_outcome import DecisionOutcome
 from app.models.storage.base import ChangeKind, ProposalState, ProposalType
 from app.models.storage.proposal import Proposal
@@ -123,27 +123,61 @@ async def reject(
     return _result(caller, view, proposal, outcome, proposals)
 
 
-async def approve_all(session: AsyncSession, caller: Caller) -> BulkResult:
+async def approve_all(
+    session: AsyncSession, caller: Caller, review: BulkDecisionRequest | None = None
+) -> BulkResult:
     """Approve every ready proposal the caller may approve, round after round, at most 200."""
     _ensure_holds_approving_role(caller)
     proposals = await _lock_open(session, caller)
     view = await load_view(session, caller.tenant_id, proposals)
-    rounds = await _approve_rounds(session, caller, view, proposals)
+    candidates = _reviewed_candidates(caller, view, proposals, review)
+    rounds = await _approve_rounds(session, caller, view, proposals, candidates)
     return _bulk_result(caller, proposals, rounds, approving=True)
 
 
-async def reject_all(session: AsyncSession, caller: Caller) -> BulkResult:
+async def reject_all(
+    session: AsyncSession, caller: Caller, review: BulkDecisionRequest | None = None
+) -> BulkResult:
     """Reject every open proposal the caller may reject; the others are counted in `remaining`."""
     _ensure_holds_approving_role(caller, "reject")
     proposals = await _lock_open(session, caller)
     view = await load_view(session, caller.tenant_id, proposals)
+    candidates = _reviewed_candidates(caller, view, proposals, review)
     for proposal in list(proposals):
+        if candidates is not None and proposal.id not in candidates:
+            continue
         if proposal.state not in OPEN_STATES:
             continue
         if not decision_check_service.check(caller, view, proposal).can_decide:
             continue
         await reject_one(session, caller, view, proposal, proposals, None, True)
     return _bulk_result(caller, proposals, rounds=1, approving=False)
+
+
+def _reviewed_candidates(
+    caller: Caller,
+    view: OntologyView,
+    proposals: list[Proposal],
+    review: BulkDecisionRequest | None,
+) -> set[uuid.UUID] | None:
+    """Check the visible queue under the lock before the first write.
+
+    A reviewed child may become ready as its parent is approved. A proposal outside the
+    original decision scope must never become a direct target in a later round.
+    """
+    if review is None:
+        return None
+    expected = {
+        row.id: (row.revision, row.state, row.can_decide, row.ready) for row in review.reviewed
+    }
+    current = {
+        p.id: (p.revision, p.state.value, can_decide(caller, view, p), view.readiness(p)[0])
+        for p in proposals
+        if can_read_proposal(caller.grants, proposal_company_ids(p))
+    }
+    if expected != current:
+        raise conflict("proposal_queue_changed", "The list has changed. Review the changes again.")
+    return {row.id for row in review.reviewed if row.can_decide}
 
 
 def _bulk_result(
@@ -408,12 +442,18 @@ async def _clear_pending(session: AsyncSession, view: OntologyView, proposal: Pr
 
 
 async def _approve_rounds(
-    session: AsyncSession, caller: Caller, view: OntologyView, proposals: list[Proposal]
+    session: AsyncSession,
+    caller: Caller,
+    view: OntologyView,
+    proposals: list[Proposal],
+    candidates: set[uuid.UUID] | None,
 ) -> int:
     rounds = 0
     while rounds < MAX_BULK_ROUNDS:
         progressed = False
         for proposal in list(proposals):
+            if candidates is not None and proposal.id not in candidates:
+                continue
             if not decision_check_service.check(caller, view, proposal).can_decide:
                 continue
             if _decided_alone(proposal):
