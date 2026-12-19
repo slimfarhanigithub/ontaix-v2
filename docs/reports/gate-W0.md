@@ -1,35 +1,79 @@
 # Wave 0 gate · Foundations · 19 December 2026
 
-**Automated checks passed. Wave 0 remains open.** [Run 50448420859](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859) on [2e34281](https://github.com/slimfarhanigithub/ontaix-v2/commit/2e3428184b63cd6f66382eb3270b3169243e1d75) finished in 7 min 26 s. All 25 jobs succeeded. The [verdict](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155662844714) covers the automated checks. The engine decision and external trial remain open.
+**Automated checks passed. Wave 0 remains open.** [Run 50465248711](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711) on [06d2b86](https://github.com/slimfarhanigithub/ontaix-v2/commit/06d2b8697a654743387ed3c915dd77696203331c) finished in 7 min 15 s. All 25 jobs succeeded. The [verdict](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155715890598) covers the automated checks. The engine decision and external trial remain open.
 
-The [previous gate on 9b18087](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50438891780) also passed. This run includes the gateway and engine checks added since then. The [updated gate](https://github.com/slimfarhanigithub/ontaix-v2/pull/285) requires both reference jobs and all 14 JUnit reports.
+The [previous gate on 2e34281](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859)
+also passed. This candidate includes #287 through #295. The trace now checks for copied
+reports as well as missing reports. All 263 screenshot cases were distinct across the four shards.
 
 ## Evidence from the run
 
 | Check | Result |
 |---|---|
-| [Gate trace](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155662756658) and [report](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/artifacts/17293942415) | 53/53 acceptance criteria and 34/34 mandatory requirements passed. The 14 JUnit files record 3,075 cases, 3,074 passes, one skip and no failures. Counts include repeat runs of tests such as the upgrade. |
-| [Upgrade](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660768249) and reference data [from the seed](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660768119) and [in databases](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660768297) | 10 upgrade tests, 52 generation and truth checks, 59 checks against ERP, finance and warehouse data. TPC-H stays local under L-012. |
-| [Studio](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660895693) and [end to end](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660895751) | 964 Studio tests and 15 flows against the API passed. All 260 tests in the screenshot suite passed across shards [1](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660895785), [2](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660895761), [3](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660895775), [4](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660895799). |
-| [API](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660895855), [gateway](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660895752), [connectors](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660895784), [engine](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660895726) and [tools](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660895689) | 1,397 API tests passed. The live provider check skipped because the endpoint was unset. Gateway 184, connectors 2, engine 76 and tools 55 passed. |
-| [Dependency scan](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660807280), [secrets](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660807267), [API image](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660895731) and [chart](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660895718) | Passed. The [nightly suite job](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859/job/155660807213) had no entry scripts for proofs, evaluations, authorization or resilience. The [W0 workflow](../../.github/workflows/gate.yml) does not require those suites. No dynamic scan result was recorded. |
+| [Gate trace](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155715820019) and [report](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/artifacts/17300567382) | 53/53 acceptance criteria and 34/34 mandatory requirements passed. The 14 JUnit files record 3,204 cases, 3,203 passes, one skip and no failures. Counts include repeat runs of tests such as the upgrade. |
+| [Upgrade](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713762315) and reference data [from the seed](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713762031) and [in databases](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713762356) | 10 upgrade tests, 52 generation and truth checks, 59 checks against ERP, finance and warehouse data. TPC-H stays local under L-012. |
+| [Studio](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713868382) and [end to end](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713868375) | 975 Studio tests and 19 flows against the API passed. All 263 tests in the screenshot suite passed across shards [1](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713868528), [2](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713868500), [3](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713868485), [4](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713868522). |
+| [API](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713868393), [gateway](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713868391), [connectors](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713868511), [engine](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713868458) and [tools](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713868396) | 1,397 API tests passed. The live provider check skipped because the endpoint was unset. Gateway 226, connectors 2, engine 139 and tools 61 passed. |
+| [Dependency scan](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713805174), [secrets](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713805114), [API image](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713868379) and [chart](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713868386) | Passed. The [nightly suite job](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155713805140) had no entry scripts for proofs, evaluations, authorization or resilience. The [W0 workflow](../../.github/workflows/gate.yml) does not require those suites. No dynamic scan result was recorded. |
 
 ## Windows verification
 
-The earlier candidate 9b18087 passed all 260 screenshot-suite checks locally on Windows with Node
-24.24.0 and Chromium. The run took 26 min 26 s with one worker and wrote no reference changes.
-The suite covers 250 Studio checks and ten showcase scenes. Each platform has 238 reference
-images. Studio and the screenshot suite are unchanged between the two candidates. This Windows
-run is separate from the hosted totals above.
+The Windows run on 06d2b86 finished at 09:54 Paris time on 19 December. All 263 checks
+passed in 27 min 55 s of test time with Node 24.24.0, Chromium and one worker. The 253 Studio
+checks and ten showcase scenes matched the hosted cases by file and test name. The suite
+added checks at three widths for mixed permissions and recovery from a failed refresh.
+It left the 238 images per platform and 238 shared text baselines unchanged.
+The Windows results are separate from the hosted totals.
 
-## Decisions and outstanding work
+## Trial decisions
 
-- [T-001](../trials/T-001-engine.md) failed discovery and drafting. Neither engine met P1. NVIDIA found 15 of 21 concept bindings and none of the six planted defects. Native found all 21 bindings and five defects. Native received a named discovery scope. Both answered 12 of 13 answerable questions correctly. Only the native implementation refused both unanswerable questions, scoring 14/15 overall against 12/15. The engines used different reasoning settings. The team proposes repeating the comparison on 60 questions in W3. [Offline scoring checks](https://github.com/slimfarhanigithub/ontaix-v2/pull/286) preserved the 30 recorded outcomes without rerunning the engines. The owner chooses whether to keep and fix NVIDIA, limit it to discovery or use the native implementation (D-186). The team recommends native with the adapter retained.
-- [T-004](../trials/T-004-outside-agents.md) passed part A. Follow-up work on the loopback gateway covered registered scopes (#276), confidential clients and Basic authentication (#277), refresh token reuse (#279), and a provisional single-use callback tied to an acknowledged task (#281). The default gateway now offers only client credentials. Only the local trial fixture grants codes automatically ([#283](https://github.com/slimfarhanigithub/ontaix-v2/pull/283)). The trial checks resource addresses and PKCE inputs ([#284](https://github.com/slimfarhanigithub/ontaix-v2/pull/284)). It runs in one process. The gateway still needs browser sign-in and consent. Copilot Studio interoperability remains unverified. Part B still needs the owner's Copilot Studio environment, his sign-in and approval for a temporary public address.
+### Engine choice remains with the owner
+
+[T-001](../trials/T-001-engine.md) failed discovery and drafting. Neither engine met P1.
+
+| Measure | NVIDIA | Native |
+|---|---|---|
+| Concept bindings | 15/21 | 21/21 |
+| Property bindings | 42/77 | 77/77 |
+| Correct binding proposals | 57/98 | 98/98 |
+| Joins | 12/17 | 17/17 |
+| Planted defects found | 0/6 | 5/6 |
+| Answerable questions correct | 12/13 | 12/13 |
+| Unanswerable questions refused | 0/2 | 2/2 |
+| Overall drafting score | 12/15 | 14/15 |
+
+Native received a named discovery scope and the engines used different reasoning settings.
+The [offline replay](../trials/T-001-engine.md#offline-replay-checks) reproduced all four corrected
+results and all 30 stored answers (#286, #289, #294). A [separate PostgreSQL check](../trials/T-001-engine.md#targeted-check-of-the-missed-join)
+found the missed type mismatch on 60,480 rows (#288). The full trial has not been rerun.
+The team recommends native with the adapter retained and a comparison on 60 questions in W3.
+Under D-186 the owner can keep and fix NVIDIA, limit it to discovery or choose native.
+
+### Outside agents still need a live trial
+
+[T-004](../trials/T-004-outside-agents.md) part A exercised MCP reads and A2A tasks on loopback.
+The default gateway offers client credentials only. The test fixture alone approves codes
+automatically (#283). The candidate checks scopes, client authentication, refresh token reuse,
+resources, PKCE and one-use codes (#276, #277, #279, #284, #290). The task callback still
+needs verification on the outside platform (#281).
+
+The [consent experiment](../trials/T-004-outside-agents.md#pending-consent-on-loopback) used
+controlled sessions and authority in one process (#295). Browser sign-in, a policy for who may
+authorize the agent, explicit consent and durable evidence remain open. Part B requires the
+owner's Copilot Studio environment, sign-in and approval for a temporary public address.
+The trial has yet to exercise `ask` or `request_action` under D-175.
+
+### Other trials and contracts
+
 - [T-002](../trials/T-002-trino.md) supports federation subject to the licensing decision. Fabric remains untested. [T-003](../trials/T-003-speakers.md) used synthetic voices. [T-006](../trials/T-006-eu-model.md) passed capture. Digest evaluation waits for W2.
 - The W1 contracts and their tests are recorded in [#164](https://github.com/slimfarhanigithub/ontaix-v2/pull/164), [#165](https://github.com/slimfarhanigithub/ontaix-v2/pull/165), [#173](https://github.com/slimfarhanigithub/ontaix-v2/pull/173), [#185](https://github.com/slimfarhanigithub/ontaix-v2/pull/185). See [#269](https://github.com/slimfarhanigithub/ontaix-v2/pull/269) for the B-08 image review. The UX reviewer approved six Windows and six Linux images for the new import states.
-- The active rail link (#273), low-zoom phone headings (#266, #274) and missed button changes (#254, #280) have passed review and regression tests. The screenshot suite includes checks for labels and controls alongside image comparisons. The tested candidate also includes the dialog focus (#275) and bulk-decision fixes (#278).
-- The WebSocket hub (#215) is scheduled for W1 under L-050. [#265](https://github.com/slimfarhanigithub/ontaix-v2/pull/265) addressed #259 and [#271](https://github.com/slimfarhanigithub/ontaix-v2/pull/271) addressed slow captures.
+
+## Studio and issue review
+
+- The active rail link (#273), low-zoom phone headings (#266, #274), button checks (#254, #280), dialog focus (#275) and bulk-decision results (#278) remain covered.
+- The [queue test](../../tests/e2e/proposal-queue.spec.ts) followed 42 proposals through a single rejection, a confirmation for the remaining 41 and an empty list (#291). End-to-end tests also covered Profile for a member with no area (#292) and keyboard focus in the full-screen inspector (#293).
+- On 19 December at 09:29 Paris time, the [W0 issue list](https://github.com/slimfarhanigithub/ontaix-v2/issues?q=is%3Aissue%20is%3Aopen%20label%3Awave%3AW0) contained ten stories. The six open issues outside the story list were assigned to W1 (#215, #225, #248, #250) and W7 (#226, #237). The WebSocket hub (#215) follows L-050. [#265](https://github.com/slimfarhanigithub/ontaix-v2/pull/265) addressed #259 and [#271](https://github.com/slimfarhanigithub/ontaix-v2/pull/271) addressed slow captures.
+- **Open on this candidate.** Another session could add, replace or edit a proposal after the list was reviewed and before a bulk decision. The [contract](https://github.com/slimfarhanigithub/ontaix-v2/pull/296) and [API check](https://github.com/slimfarhanigithub/ontaix-v2/pull/297) landed after the hosted gate. The API still accepts v1 commands without a body. Studio must send the review to use the new check. See [current status](status.md) for the follow-up.
 
 ## Cost, pace and next steps
 
