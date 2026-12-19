@@ -147,3 +147,35 @@ calendar month on its third attempt. Confirmation A12 and library A12 and A17
 remained unavailable after three attempts. Median summed HTTP time was 1,063 ms.
 All 207 scalar observations in this run were correct. These measurements do not
 establish the full application latency or the cause of each rejected native draft.
+
+## Blind manufacturing comparison
+
+On 20 December the selected draft instructions stayed fixed while an independent
+generator produced 24 new questions, 784 machines and 3,045 inspections over three
+populations. The [archive](manufacturing.json) stores the catalog, seeds and all 96
+observations. The prompt fingerprint is df7d096ab26b536e and the synthetic release
+fingerprint is d8ee64e6716d3bcf. The original prompt is the control. Each path
+made one request per question with the same deployment, templates and budgets as
+the first study. The reader used the stronger distributed plan check for all four
+paths. Compare within this set. These are different questions from the prior study.
+
+| Path | Exact /18 | Without A18 /17 | Required declines /6 | Median HTTP | Estimated EUR /24 |
+|---|---:|---:|---:|---:|---:|
+| Selected native | 16 | 15 | 6 | 1,140.5 ms | 0.05166 |
+| LlamaIndex | 16 | 15 | 6 | 977.0 ms | 0.04177 |
+| Original native | 15 | 15 | 6 | 1,094.5 ms | 0.05373 |
+| LangChain | 14 | 14 | 6 | 953.0 ms | 0.04161 |
+
+The reference for A18 excludes machines with a deferred inspection in 2025.
+The words “but none in 2025” can also mean no inspections at all that year,
+the interpretation chosen by original native and LangChain. The official result
+retains the original key. The sensitivity column removes the question for every
+arm. Fewer than twenty answerable questions cannot establish market leadership.
+
+Selected native A10 and LangChain A09 grouped without an outer scalar. In the
+record the null markers denote a result that failed the single-integer requirement.
+LlamaIndex A16 counted machine-date pairs and overcounted distinct machines. Selected
+native A11 had no usable draft for failures on the latest inspection date.
+No path solved A11. These failures remain open. No tuning used the manufacturing results.
+Run `python -m pytest tests/test_manufacturing.py` from packages/engine
+to verify the archive against the independent counting functions.
