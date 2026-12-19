@@ -406,6 +406,43 @@ references, 4,000 unmatched rows and 2,002 distinct missing keys. This checks
 validation and execution on a new domain. It does not measure how often a live
 model proposes the correction.
 
+## Reference checks across query blocks
+
+On 2026-12-19, base `c52bf56` with the changes on
+`backend-ask-apps/scoped-reference-joins`, all 12 recorded native SQL drafts and
+15 NVIDIA drafts retained their original catalog verdicts against the archived
+release. This check validated the catalog without running the saved SQL.
+
+A separate local Trino 484 memory catalog held 30,000 shipments and 7,447 batches.
+The batch numbers were 1 through 8,191, excluding multiples of 11. For shipment
+number `n` from 1 to 30,000, the original reference was the decimal text of
+`1 + (n * 48271) % 8191`. For remainders 0 through 6 of `n % 13`, respectively,
+the fixture added a leading zero, added surrounding spaces, used null, used
+`pending`, used `8192`, prefixed a plus, or appended `.0`. Other rows kept the
+original text. A separate set comparison produced the expected IDs before each read.
+
+| Query form | Expected and observed records |
+|---|---|
+| Common table expression with a renamed field | 12,581 |
+| Nested derived tables | 12,581 |
+| IN | 12,581 |
+| NOT IN | 15,111 |
+| Correlated EXISTS | 12,581 |
+| IN with UNION ALL | 12,581 |
+
+Each result matched the complete set of expected IDs without duplicates. The
+2,308 null references belong to neither membership result. Each case used three
+controlled proposals. The numeric conversion and trim stopped before planning.
+Only the exact text comparison reached the native planner. Each case required
+one metadata lookup, two profiles and one plan check. The independent checker
+validated the six plans and read their results under `t001_check`.
+
+The [database regressions](../../packages/engine/tests/test_scoped_key_results.py)
+check the count changes on smaller inputs. The [scope tests](../../packages/engine/tests/test_scoped_joins.py)
+also cover mixed-case aliases, independent aggregates and unapproved relationships.
+These tests measure validation and retry behavior. No live model ran or received
+the expected answers. The original scores are unchanged. D-186 remains open.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

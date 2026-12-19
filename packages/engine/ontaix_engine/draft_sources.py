@@ -1,0 +1,180 @@
+"""Identify physical fields in a qualified draft without sharing aliases across query blocks."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from dataclasses import dataclass, replace
+from typing import Literal
+
+from sqlglot import exp
+from sqlglot.errors import OptimizeError
+from sqlglot.optimizer.scope import Scope, traverse_scope
+
+from ontaix_engine.key_types import ColumnKey, text_joins
+from ontaix_engine.models.catalog import Catalog, TableRef
+
+type TableIndex = dict[tuple[str, str, str], TableRef]
+
+
+def logical_tables(tree: exp.Expr) -> set[int]:
+    """Only references resolved to a local CTE are exempt from physical table lookup."""
+    if not tree.find(exp.CTE):
+        return set()
+    return {
+        id(node)
+        for scope in traverse_scope(tree)
+        for node, source in scope.selected_sources.values()
+        if isinstance(node, exp.Table) and isinstance(source, Scope)
+    }
+
+
+def _projections(scope: Scope) -> list[exp.Expr]:
+    if not isinstance(scope.expression, exp.Selectable):
+        raise OptimizeError("expected a selectable source")
+    return scope.expression.selects
+
+
+@dataclass(frozen=True)
+class _Field:
+    key: ColumnKey
+    relation: int
+    form: Literal["raw", "text", "changed"] = "raw"
+
+
+type Fields = frozenset[_Field]
+
+
+class DraftSources:
+    """Trace projected fields once per query. Scope and expression identities are local to the tree."""
+
+    def __init__(self, tree: exp.Expr, allowed: TableIndex) -> None:
+        self.scopes = list(traverse_scope(tree))
+        self.queries = {id(s.expression): s for s in self.scopes}
+        self.tables: dict[int, TableRef] = {}
+        self.columns: set[str] = set()
+        self.outputs: dict[tuple[Scope, int], Fields] = {}
+        self.active: set[tuple[Scope, int]] = set()
+        for table in tree.find_all(exp.Table):
+            key = (table.catalog.lower(), table.db.lower(), table.name.lower())
+            if key in allowed:
+                self.tables[id(table)] = allowed[key]
+
+    def _output(self, scope: Scope, position: int) -> Fields:
+        index = (scope, position)
+        if index in self.outputs:
+            return self.outputs[index]
+        if index in self.active:
+            raise OptimizeError("recursive projection cannot be resolved")
+        self.active.add(index)
+        projections = _projections(scope)
+        if position >= len(projections):
+            raise OptimizeError("missing projected column")
+        if scope.set_operation_scopes:
+            # UNION names come from the first SELECT. Values come from every branch by position.
+            result = frozenset(
+                field for child in scope.set_operation_scopes for field in self._output(child, position)
+            )
+        else:
+            result = self._fields(scope, projections[position].unalias())
+        self.active.remove(index)
+        self.outputs[index] = result
+        return result
+
+    def _column(self, scope: Scope, col: exp.Column) -> Fields:
+        current: Scope | None = scope
+        while current is not None:
+            match = current.selected_sources.get(col.table)
+            if match:
+                node, source = match
+                if isinstance(source, exp.Table):
+                    ref = self.tables.get(id(source))
+                    if ref is None:
+                        raise OptimizeError("unresolved physical source")
+                    self.columns.add(f"{ref.qualified}.{col.name}")
+                    return frozenset({_Field((ref, col.name.lower()), id(node))})
+                matches = [
+                    i
+                    for i, item in enumerate(_projections(source))
+                    if item.alias_or_name.lower() == col.name.lower()
+                ]
+                if len(matches) != 1:
+                    raise OptimizeError("unresolved or ambiguous projected column")
+                return frozenset(
+                    replace(field, relation=id(node)) for field in self._output(source, matches[0])
+                )
+            if not current.can_be_correlated:
+                break
+            current = current.parent
+        return frozenset()
+
+    def _fields(self, scope: Scope, expr: exp.Expr) -> Fields:
+        operand = expr.unnest()
+        if isinstance(operand, exp.Column):
+            return self._column(scope, operand)
+        if isinstance(operand, exp.Query):
+            nested = self.queries.get(id(operand))
+            if not nested or len(_projections(nested)) != 1:
+                raise OptimizeError("expected one projected column for a key comparison")
+            return self._output(nested, 0)
+        if isinstance(operand, exp.Cast):
+            target = operand.args.get("to")
+            if (
+                isinstance(target, exp.DataType)
+                and target.this == exp.DataType.Type.VARCHAR
+                and not target.expressions
+            ):
+                return frozenset(
+                    replace(field, form="text" if field.form == "raw" else "changed")
+                    for field in self._fields(scope, operand.this)
+                )
+        # Aggregate and window outputs have their own semantics. Do not mix in their inputs
+        # or references that appear only inside the predicates of an independent subquery.
+        return frozenset(
+            replace(field, form="changed")
+            for c in operand.walk(prune=lambda n: isinstance(n, (exp.AggFunc, exp.Query, exp.Window)))
+            if isinstance(c, (exp.Column, exp.Subquery))
+            for field in self._fields(scope, c)
+        )
+
+    def _comparisons(self, scope: Scope) -> Iterator[tuple[_Field, _Field]]:
+        for comparison in scope.find_all(exp.EQ, exp.NullSafeEQ, exp.In):
+            if isinstance(comparison, exp.In):
+                query = comparison.args.get("query")
+                left = comparison.this
+                operands = [query] if query is not None else comparison.expressions
+            else:
+                left, operands = comparison.left, [comparison.right]
+            first = self._fields(scope, left)
+            for right in operands:
+                second = self._fields(scope, right)
+                for a in first:
+                    for b in second:
+                        if a.relation != b.relation or a.key[0] != b.key[0]:
+                            yield a, b
+
+    def check(self, catalog: Catalog) -> list[str]:
+        approved = {
+            frozenset({(r.from_table, r.from_column.lower()), (r.to_table, r.to_column.lower())})
+            for r in catalog.relationships
+        }
+        mixed = text_joins(catalog)
+        errors: list[str] = []
+        for scope in self.scopes:
+            for column in scope.find_all(exp.Column):
+                self._column(scope, column)
+            for join in scope.find_all(exp.Join):
+                if join.args.get("on") is None and join.args.get("using") is None:
+                    if isinstance(join.this, (exp.Table, exp.Subquery)):
+                        errors.append("join has no condition")
+            for a, b in self._comparisons(scope):
+                if frozenset((a.key, b.key)) not in approved:
+                    errors.append(
+                        f"join {a.key[0].qualified}.{a.key[1]} = {b.key[0].qualified}.{b.key[1]} "
+                        "is not an approved relationship"
+                    )
+                    continue
+                if (b.key, a.key) in mixed:
+                    a, b = b, a
+                if (a.key, b.key) in mixed and (a.form == "changed" or b.form != "text"):
+                    errors.append("preserve the text reference and CAST the integer key AS VARCHAR")
+        return list(dict.fromkeys(errors))

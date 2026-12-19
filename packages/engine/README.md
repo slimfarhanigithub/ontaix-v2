@@ -66,17 +66,22 @@ For a known mixed pair, the native prompt shows the approved relationship as
 an integer can collapse a padded identifier and an unpadded identifier into
 the same key. Both the join profile and the draft should compare their text.
 
-The validator checks direct equality and null-safe equality between the two
-physical columns in either order. The integer side needs an unbounded text cast.
-The text side may use the same cast. A numeric conversion, length limit, nested
-cast or trimming operation sends the draft back for correction before planning.
-The normal attempt limit still applies. Current column metadata from the existing
-lookup takes precedence, with known release types retained for missing fields.
-Only the release supplies permitted columns and joins.
+The validator checks equality, null-safe equality and membership in either order.
+It resolves a column against its own query block, following projected names through
+common table expressions, derived tables and single-column subqueries. A set operation
+contributes the selected position from every branch. An inner alias can reuse an outer
+name without changing the table used by the outer query. Only the release supplies
+permitted columns and relationships.
 
-This check needs both types and directly resolved columns. It does not track
-derived aliases through common table expressions, membership tests or other
-expressions with their own query scopes. Aggregate results have their own types.
+The integer side needs an unbounded text cast. The text side may use the same cast.
+A numeric conversion, length limit, nested cast or trimming operation sends the draft
+back for correction before planning. The normal attempt limit still applies. Current
+column metadata from the existing lookup takes precedence, with known release types
+retained for missing fields.
+
+The mixed-key rule needs both types. It follows scalar projections but stops at
+aggregate and window outputs. A tuple of several columns in a membership subquery
+is unsupported. The check cannot establish general equivalence of SQL expressions.
 The recorded T-001 release lacks column types and its historical scores stand.
 
 ## Scoring T-001

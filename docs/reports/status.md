@@ -89,19 +89,21 @@ W0, Foundations. Started 2026-12-17.
 | 7 | The API contract defines how to refuse repeated session cookies and required Origin or CSRF headers. The six description changes preserve the published request and response shapes. All 38 contract tests passed locally. API implementation remains open. | #309, run 50492102322, L-123, US-007, US-147 |
 | 7 | T-001. Join verification fell from 192 to 64 submitted statements across three sets of proposals on the same 147 tables. All discovery summaries and 15 answers matched the earlier replay. Eight further Trino inputs included a million references. Four own-catalog reads succeeded and 12 others were denied. Native prompts now receive permitted definitions. Discovery filters malformed suggestions and drafting stops on inconsistent verdicts. All 270 engine tests passed locally. | #310, run 50494454251, US-141, NFR-PRT-02, [measurements](../trials/T-001/hybrid/join-checks.json) |
 | 7 | T-001. A fresh answer needs one finite numeric cell. A refusal needs evidence of no execution and must name the expected concept. All 304 local engine tests passed. On 10,000 synthetic invoices the archived native draft counted 2,000 extra records, while the NVIDIA draft could match the total with no correct records. The separate text comparison matched all 3,000 expected IDs in all three variants. | #311, run 50495122499, US-141, [measurements](../trials/T-001/hybrid/invoice-checks.json) |
-| 7 | On typed mixed-key joins, native drafting now shows the exact comparison and rejects lossy equality before planning. A Trino 484 check on 10,000 parcels produced the 5,000 expected matches. All 329 local engine tests passed. | backend-ask-apps/text-reference-joins, US-141, [verification](../trials/T-001-engine.md#checking-typed-reference-keys) |
+| 7 | On typed mixed-key joins, native drafting now shows the exact comparison and rejects lossy equality before planning. A Trino 484 check on 10,000 parcels produced the 5,000 expected matches. All 329 local engine tests passed. | #312, run 50495750786, US-141, [verification](../trials/T-001-engine.md#checking-typed-reference-keys) |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
+| T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Retain new work locally while that discrepancy is open. | A-001, L-005 |
 | Wave 0 trial decisions and the external sign-in and consent step remain open. No public trial or cloud deployment has started. | D-186, T-001, T-004 |
 
 ## Next
 
-Extend the mixed-key checks to derived columns and membership tests with scoped
-column resolution. Compare fresh drafts on equal, reviewed definitions and unseen
-questions. Preserve the original evidence and the open D-186 choice.
+Check rates against independent data that include missing dates and empty denominators.
+Compare fresh drafts on equal, reviewed definitions and unseen questions. Preserve the
+original evidence and the open D-186 choice.
 
 Apply L-123 to the API's sign-in, sign-out, session, member and admin paths. Verify
 repeated values, split cookie fields, normal session rotation and sign-out.
