@@ -88,7 +88,12 @@ interface FrameProps {
   backRef?: RefObject<HTMLDivElement | null>;
 }
 
-/** The `.dlg-back > .dlg` frame; focuses the first input, select or button 30 ms after opening. */
+function isTopDialog(el: HTMLElement): boolean {
+  const all = document.querySelectorAll('.dlg-back');
+  return all[all.length - 1] === el;
+}
+
+/** The `.dlg-back > .dlg` frame; focuses the first field after opening unless the person already chose a control. */
 export function DialogFrame({ title, sub, small, large, onClose, children, footer, backRef }: FrameProps) {
   const t = useT();
   const own = useRef<HTMLDivElement>(null);
@@ -99,8 +104,9 @@ export function DialogFrame({ title, sub, small, large, onClose, children, foote
   useFocusReturn(true, back);
   useEffect(() => {
     const t = setTimeout(() => {
-      const f = back.current?.querySelector<HTMLElement>('input,select,button.btn');
-      f?.focus();
+      const el = back.current;
+      if (!el || !isTopDialog(el) || el.contains(document.activeElement)) return;
+      el.querySelector<HTMLElement>('input,select,button.btn')?.focus();
     }, 30);
     return () => clearTimeout(t);
   }, [back]);
@@ -109,9 +115,8 @@ export function DialogFrame({ title, sub, small, large, onClose, children, foote
     const onKey = (e: globalThis.KeyboardEvent) => {
       const el = back.current;
       if (e.key !== 'Escape' || !el) return;
-      const all = document.querySelectorAll('.dlg-back');
       const active = document.activeElement;
-      if (all[all.length - 1] !== el || (active && active.closest('.dlg-back'))) return;
+      if (!isTopDialog(el) || (active && active.closest('.dlg-back'))) return;
       close.current();
     };
     addEventListener('keydown', onKey);
