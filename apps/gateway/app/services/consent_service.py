@@ -4,21 +4,24 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
 from app.models.auth.authorization_request import AuthorizationRequest, ConsentSession
+from app.models.auth.consent_decision import ConsentDecision
 from app.models.auth.registered_client import RegisteredClient
 from app.repositories.client_repository import ClientRepository
-from app.repositories.pending_consent_repository import PendingConsentRepository
+from app.repositories.pending_consent_repository import PendingConsent, PendingConsentRepository
 from app.utilities.resource_url import canonical_resource
 
 
 @dataclass(frozen=True)
 class ConsentPolicy:
-    """Both lookups belong to the server and must run for each request and decision."""
+    """Server-side lookups and a writer returning True only after a new durable commit."""
 
     current_session: Callable[[], ConsentSession | None]
     may_authorize: Callable[[ConsentSession, AuthorizationRequest], bool]
+    record_decision: Callable[[ConsentDecision], bool]
 
 
 @dataclass(frozen=True)
@@ -93,16 +96,41 @@ class ConsentService:
             scopes=request.scopes,
         )
 
-    def take(self, handle: str) -> AuthorizationRequest | None:
-        """Recheck the live session and exact registration before a redirect or code."""
-        pending = self._pending.take(handle)
-        if pending is None:
-            return None
+    def _still_valid(self, pending: PendingConsent) -> bool:
         request = pending.request
+        return (
+            self._authorized_session(request) == pending.session
+            and self._clients.get(request.client_id) == pending.registration
+            and not pending.expired()
+        )
+
+    def decide(self, handle: str, *, approved: bool, resource: str) -> AuthorizationRequest | None:
+        """Consume once. Only a confirmed commit permits a response to the client."""
+        pending = self._pending.take(handle)
         if (
-            self._authorized_session(request) != pending.session
-            or self._clients.get(request.client_id) != pending.registration
-            or pending.expired()
+            pending is None
+            or (approved is not True and approved is not False)
+            or pending.request.resource != resource
+            or not self._still_valid(pending)
         ):
             return None
-        return request
+        request = pending.request
+        decision = ConsentDecision(
+            request_id=pending.request_id,
+            decided_at=datetime.now(UTC),
+            person_id=pending.session.person_id,
+            organization_id=request.organization_id,
+            client_id=request.client_id,
+            agent_id=request.agent_id,
+            contract_version=request.contract_version,
+            scopes=request.scopes,
+            approved=approved,
+        )
+        try:
+            if self._policy.record_decision(decision) is not True:
+                return None
+        except Exception:
+            # A lost acknowledgement can follow a successful write. Never retry this handle.
+            return None
+        # The write may have outlasted the session, permission, registration or request.
+        return request if self._still_valid(pending) else None

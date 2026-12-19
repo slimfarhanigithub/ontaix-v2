@@ -78,7 +78,8 @@ W0, Foundations. Started 2026-12-17.
 | 7 | The [W0 gate](gate-W0.md) on 06d2b86 passed all 25 jobs. All 53 acceptance criteria and 34 mandatory requirements passed. The 14 JUnit reports contained 3,204 cases, 3,203 passes and one skip for an unset live provider endpoint. Windows separately passed 263 screenshot checks on the same commit with no baseline changes. W0 remains open. | [gate.yml run 50465248711](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711), local Windows run on 06d2b86, #298 |
 | 7 | Both Studio bulk commands send the complete visible review. If another person changes the queue, the API refuses the whole request and Studio asks for a fresh review. The live region includes the refusal with history closed. Windows passed all 978 Studio tests and 21 end-to-end flows. All 30 proposal and layout checks passed before the announcement change, then all three mixed-permission widths passed again. | #299, run 50469763683, US-022, FR-MOD-05, L-121, UI decision 113 |
 | 7 | The trial refuses ambiguous authorization inputs before a redirect, code exchange or refresh. Registered callback queries cannot supply the response fields. All 270 gateway tests passed locally, including the SDK and one-use grant checks. | #300, run 50471079233, [T-004](../../apps/gateway/README.md#authorization-inputs-in-the-local-trial), FR-GTW-02 |
-| 7 | A separate hybrid replay verified all six planted defect counts on 147 tables. Hybrid found 75 of 77 properties and native found 77. Drafting tied native at 14 of 15. A separate workshop check resolved the missed question without changing the score. Original evidence and D-186 remain open for review. | backend-ask-apps/hybrid-trial, US-141, [T-001 hybrid replay](../trials/T-001-engine.md#hybrid-replay) |
+| 7 | A separate hybrid replay verified all six planted defect counts on 147 tables. Hybrid found 75 of 77 properties and native found 77. Drafting tied native at 14 of 15. A separate workshop check resolved the missed question without changing the score. Original evidence and D-186 remain open for review. | #301, run 50473095037, US-141, [T-001 hybrid replay](../trials/T-001-engine.md#hybrid-replay) |
+| 7 | The loopback consent experiment records approvals and refusals before responding. An isolated file kept the decision after a service restart. A failed or uncertain write produced no redirect. All 294 gateway tests passed locally. | backend-agents/consent-record, [T-004](../trials/T-004-outside-agents.md#recording-the-local-decision), L-122, FR-GTW-02, FR-AUD-01 |
 
 ## In Progress
 
@@ -90,7 +91,8 @@ W0, Foundations. Started 2026-12-17.
 
 Keep Wave 0 open for D-186 and T-004. Before enabling the consent step, define who may
 authorize the registered agent, bind the decision to a real signed-in browser session
-and record an explicit approval or refusal. The local service tests use controlled identities.
+and connect the recorder to the shared audit log. The local service tests use controlled
+identities and an isolated decision file.
 The default gateway offers client credentials only. The trial uses one process. Its recorded
 task chains work locally. The callback identity, parent identifier and one-return rule still
 need verification with the outside platform.

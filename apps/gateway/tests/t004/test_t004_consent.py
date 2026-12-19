@@ -5,15 +5,21 @@ from __future__ import annotations
 import base64
 import hashlib
 import secrets
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from dataclasses import replace
+from datetime import UTC, datetime
+from pathlib import Path
+from threading import Barrier
 from urllib.parse import parse_qs, urlsplit
+from uuid import UUID, uuid4
 
 import pytest
 
 from app.models.auth.registered_client import RegisteredClient
 from app.repositories import pending_consent_repository
-from app.repositories.authorization_code_repository import AuthorizationCodeRepository
+from app.repositories.authorization_code_repository import AuthorizationCodeRepository, PendingCode
 from app.repositories.client_repository import ClientRepository
 from app.repositories.refresh_token_repository import RefreshTokenRepository
 from app.repositories.unregistered_caller_repository import UnregisteredCallerRepository
@@ -26,6 +32,7 @@ from app.services.authorization_service import (
 from app.services.consent_service import ConsentPolicy, ConsentSession
 from app.services.signing_key import SigningKey
 from app.services.token_service import TokenService
+from tests.t004.consent_journal import ConsentJournal
 
 LOCAL = "127.0.0.1"
 RESOURCE = f"http://{LOCAL}:8100"
@@ -33,7 +40,8 @@ HOSTS = {"peer_host": LOCAL, "listener_host": LOCAL}
 
 
 class Trial:
-    def __init__(self) -> None:
+    def __init__(self, path: Path) -> None:
+        self.journal = ConsentJournal(path)
         secret = secrets.token_urlsafe(32)
         self.client = RegisteredClient(
             client_id="local-consent",
@@ -62,7 +70,7 @@ class Trial:
         self.person = ConsentSession("person-a", "org-a", secrets.token_urlsafe(24))
         self.current: ConsentSession | None = self.person
         self.authorized = True
-        self.policy = ConsentPolicy(lambda: self.current, self.can_decide)
+        self.policy = ConsentPolicy(lambda: self.current, self.can_decide, self.journal.append)
         self.service = self.build(self.policy)
 
     def can_decide(self, actor: ConsentSession, request: AuthorizationRequest) -> bool:
@@ -83,9 +91,10 @@ class Trial:
             gateway_resource=RESOURCE,
             ttl_seconds=900,
         )
+        self.codes = AuthorizationCodeRepository()
         return AuthorizationService(
             clients=self.clients,
-            codes=AuthorizationCodeRepository(),
+            codes=self.codes,
             refresh_tokens=refresh,
             unregistered_callers=UnregisteredCallerRepository(),
             tokens=self.tokens,
@@ -108,8 +117,8 @@ class Trial:
 
 
 @pytest.fixture
-def trial() -> Trial:
-    return Trial()
+def trial(tmp_path: Path) -> Trial:
+    return Trial(tmp_path / "decisions.sqlite3")
 
 
 @pytest.mark.anyio
@@ -189,6 +198,7 @@ def test_a_decision_needs_the_same_live_session_and_current_authority(
             trial.service.begin_consent(trial.params, **HOSTS)
     with pytest.raises(OAuthError):
         trial.service.decide_consent(prompt.handle, approved=True)
+    assert not trial.journal.records()
     trial.current = trial.person
     trial.authorized = True
     with pytest.raises(OAuthError):
@@ -231,6 +241,9 @@ def test_two_requests_and_their_decisions_are_independent(trial: Trial) -> None:
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         assert sum(pool.map(decide, range(16))) == 1
+    denied, allowed = trial.journal.records()
+    assert denied["approved"] is False and allowed["approved"] is True
+    assert denied["request_id"] != allowed["request_id"]
 
 
 @pytest.mark.parametrize(
@@ -286,7 +299,7 @@ def test_a_request_that_expires_during_the_policy_lookup_cannot_issue(
         now += 60
         return trial.person
 
-    service = trial.build(ConsentPolicy(verify, trial.can_decide))
+    service = trial.build(replace(trial.policy, current_session=verify))
     prompt = service.begin_consent(trial.params, **HOSTS)
     with pytest.raises(OAuthError):
         service.decide_consent(prompt.handle, approved=True)
@@ -309,7 +322,7 @@ def test_failed_lookup_consumes_the_decision_and_keeps_details_private(
             raise RuntimeError(detail)
         return trial.can_decide(actor, request)
 
-    service = trial.build(ConsentPolicy(session, authority))
+    service = trial.build(replace(trial.policy, current_session=session, may_authorize=authority))
     prompt = service.begin_consent(trial.params, **HOSTS)
     fail = True
     with pytest.raises(OAuthError) as error:
@@ -373,3 +386,186 @@ def test_the_callback_keeps_unrelated_registered_parameters(trial: Trial, approv
     assert query["state"] == [params["state"]]
     assert ("code" in query) is approved
     assert ("error" in query) is not approved
+
+
+@pytest.mark.parametrize("choice", [None, 0, 1, "true", "false", ""])
+def test_only_an_explicit_boolean_is_a_decision(trial: Trial, choice: object) -> None:
+    prompt = trial.service.begin_consent(trial.params, **HOSTS)
+    with pytest.raises(OAuthError, match="cannot be approved"):
+        trial.service.decide_consent(prompt.handle, approved=choice)
+    assert not trial.journal.records()
+    with pytest.raises(OAuthError):
+        trial.service.decide_consent(prompt.handle, approved=True)
+
+
+@pytest.mark.parametrize("approved", [True, False])
+def test_the_decision_commits_before_the_response_and_survives_restart(
+    trial: Trial, approved: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service = trial.service
+    prompt = service.begin_consent(trial.params, **HOSTS)
+    trial.params["scope"] = "list"
+    assert not trial.journal.records()
+    before = datetime.now(UTC)
+    codes = trial.codes
+    original = codes.add
+    at_issue = []
+
+    def observe(code: str, pending: PendingCode) -> None:
+        at_issue.extend(trial.journal.records())
+        original(code, pending)
+
+    monkeypatch.setattr(codes, "add", observe)
+    location = service.decide_consent(prompt.handle, approved=approved)
+    after = datetime.now(UTC)
+    query = parse_qs(urlsplit(location).query)
+    assert ("code" in query) is approved
+    assert ("error" in query) is not approved
+    restarted = Trial(trial.journal.path)
+    with pytest.raises(OAuthError):
+        restarted.service.decide_consent(prompt.handle, approved=not approved)
+    (entry,) = restarted.journal.records()
+    assert at_issue == ([entry] if approved else [])
+    assert before <= datetime.fromisoformat(entry["decided_at"]) <= after
+    assert UUID(entry["request_id"]).version == 4
+    assert entry == {
+        "request_id": entry["request_id"],
+        "decided_at": entry["decided_at"],
+        "person_id": trial.person.person_id,
+        "organization_id": trial.person.organization_id,
+        "agent_id": trial.client.agent_id,
+        "client_id": trial.client.client_id,
+        "contract_version": trial.client.contract_version,
+        "scopes": ["read"],
+        "approved": approved,
+    }
+    data = trial.journal.path.read_bytes()
+    for value in (
+        trial.params["state"],
+        prompt.handle,
+        trial.person.session_id,
+        trial.verifier,
+        trial.params["code_challenge"],
+        trial.params["redirect_uri"],
+        trial.credentials.client_secret,
+        *query.get("code", ()),
+    ):
+        assert value and value.encode() not in data
+
+
+@pytest.mark.parametrize("approved", [True, False])
+@pytest.mark.parametrize("fault", ["write", "lost_ack", "false", "truthy"])
+def test_failed_or_uncertain_commit_returns_no_code_or_redirect(
+    trial: Trial,
+    approved: bool,
+    fault: str,
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    detail = secrets.token_urlsafe(24)
+
+    def record(decision):
+        if fault == "write":
+            return trial.journal.append(decision)
+        if fault == "lost_ack":
+            trial.journal.append(decision)
+            raise RuntimeError(detail)
+        return False if fault == "false" else 1
+
+    service = trial.build(replace(trial.policy, record_decision=record))
+    prompt = service.begin_consent(trial.params, **HOSTS)
+    if fault == "write":
+        with closing(sqlite3.connect(trial.journal.path)) as db, db:
+            db.execute(
+                "CREATE TRIGGER block_write BEFORE INSERT ON decisions "
+                "BEGIN SELECT RAISE(ABORT, 'private storage detail'); END"
+            )
+    issued = []
+    monkeypatch.setattr(trial.codes, "add", lambda *_: issued.append(True))
+    for choice in (approved, not approved):
+        with pytest.raises(OAuthError, match="cannot be approved") as failure:
+            service.decide_consent(prompt.handle, approved=choice)
+        assert failure.value.error == "access_denied"
+        assert failure.value.__context__ is None
+        for private in (detail, "private storage detail", prompt.handle, trial.params["state"]):
+            assert private not in str(failure.value) and private not in caplog.text
+    assert not issued
+    assert len(trial.journal.records()) == int(fault == "lost_ack")
+
+
+@pytest.mark.parametrize("change", ["expired", "revoked", "session", "resource", "registration"])
+def test_a_committed_choice_is_not_a_grant_if_eligibility_changes_during_the_write(
+    trial: Trial, monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    now = 100.0
+    monkeypatch.setattr(pending_consent_repository, "monotonic", lambda: now)
+
+    def record(decision):
+        nonlocal now
+        trial.journal.append(decision)
+        if change == "expired":
+            now += 60
+        elif change == "revoked":
+            trial.authorized = False
+        elif change == "session":
+            trial.current = None
+        elif change == "resource":
+            trial.tokens.gateway_resource = "http://127.0.0.1:8101"
+        else:
+            monkeypatch.setattr(trial.clients, "get", lambda _: None)
+        return True
+
+    service = trial.build(replace(trial.policy, record_decision=record))
+    prompt = service.begin_consent(trial.params, **HOSTS)
+    with pytest.raises(OAuthError):
+        service.decide_consent(prompt.handle, approved=True)
+    with pytest.raises(OAuthError):
+        service.decide_consent(prompt.handle, approved=True)
+    assert len(trial.journal.records()) == 1
+
+
+def test_a_different_resource_at_the_decision_cannot_leave_an_approval(trial: Trial) -> None:
+    prompt = trial.service.begin_consent(trial.params, **HOSTS)
+    trial.tokens.gateway_resource = "http://127.0.0.1:8101"
+    with pytest.raises(OAuthError):
+        trial.service.decide_consent(prompt.handle, approved=True)
+    assert not trial.journal.records()
+
+
+def test_a_duplicate_request_id_cannot_replace_the_first_decision(
+    trial: Trial, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    same_id = uuid4()
+    monkeypatch.setattr(pending_consent_repository, "uuid4", lambda: same_id)
+    first, second = (trial.service.begin_consent(trial.params, **HOSTS) for _ in range(2))
+    trial.service.decide_consent(first.handle, approved=False)
+    previous = trial.journal.records()
+    assert len(previous) == 1 and previous[0]["approved"] is False
+    assert previous[0]["request_id"] == same_id.hex
+    with pytest.raises(OAuthError, match="cannot be approved"):
+        trial.service.decide_consent(second.handle, approved=True)
+    assert trial.journal.records() == previous
+
+
+def test_opposing_decisions_racing_for_one_handle_have_one_committed_outcome(
+    trial: Trial,
+) -> None:
+    prompt = trial.service.begin_consent(trial.params, **HOSTS)
+    start = Barrier(2)
+
+    def decide(choice: bool) -> bool | None:
+        start.wait(timeout=10)
+        try:
+            location = trial.service.decide_consent(prompt.handle, approved=choice)
+        except OAuthError:
+            return None
+        query = parse_qs(urlsplit(location).query)
+        assert ("code" in query) is choice
+        assert ("error" in query) is not choice
+        return choice
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(decide, (True, False)))
+    (record,) = trial.journal.records()
+    assert outcomes.count(None) == 1
+    assert record["approved"] is next(result for result in outcomes if result is not None)

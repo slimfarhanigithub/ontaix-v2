@@ -146,7 +146,11 @@ class AuthorizationService:
 
     def decide_consent(self, handle: str, *, approved: bool) -> str:
         """The only decision inputs are the one-use handle and the explicit choice."""
-        request = self._consent.take(handle) if self._consent is not None else None
+        request = (
+            self._consent.decide(handle, approved=approved, resource=self._tokens.gateway_resource)
+            if self._consent is not None
+            else None
+        )
         if request is None or request.resource != self._tokens.gateway_resource:
             raise OAuthError("access_denied", "The request cannot be approved.")
         if approved is not True:
