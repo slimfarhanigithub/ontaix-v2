@@ -38,10 +38,10 @@ async function ready(page: Page): Promise<void> {
   await page.waitForFunction(() => document.documentElement.dataset.ontaixReady === 'ready');
 }
 
-/** A Builder created by the operator, signed in with the password they chose. */
-async function builder(browser: Browser, operator: Page, orgId: string): Promise<{ page: Page; email: string; password: string }> {
+/** An account created by the operator, signed in with the password they chose. */
+async function newPerson(browser: Browser, operator: Page, orgId: string, role: 'member' | 'builder'): Promise<{ page: Page; email: string; password: string }> {
   const groups = await call<{ id: string; name: string }[]>(operator, 'GET', `/admin/organizations/${orgId}/groups`);
-  const group = groups.find((g) => g.name === GROUPS.builder)!;
+  const group = groups.find((g) => g.name === GROUPS[role])!;
   const email = `e2e-profile-${randomBytes(4).toString('hex')}@org.test`;
   const first = generated();
   await call(operator, 'POST', `/admin/organizations/${orgId}/users`, { email, name: 'E2E profile', password: first, groupIds: [group.id] });
@@ -56,11 +56,38 @@ async function builder(browser: Browser, operator: Page, orgId: string): Promise
   return { page, email, password };
 }
 
+// proves: US-007/C1, US-007/C3, US-001/C11
+test('a Member can change their password without gaining an area', async ({ browser }) => {
+  const operator = await superAdminPage(browser);
+  const org = await createOrganization(browser, operator, ['administrator']);
+  const { page, email, password } = await newPerson(browser, operator, org.id, 'member');
+  const noArea = page.locator('section[data-page="C-04"]');
+  await expect(noArea).toHaveAttribute('data-state', 'no-permission');
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Profile' }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page.locator('section[data-page="C-05"]')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Areas' }).getByRole('link')).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'Change password' }).click();
+  const next = generated();
+  await page.getByLabel('Current password').fill(password);
+  await page.getByLabel('New password', { exact: true }).fill(next);
+  await page.getByLabel('Confirm new password').fill(next);
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByText('Password changed')).toBeVisible();
+  await page.goto('/catalog/concepts');
+  await expect(noArea).toHaveAttribute('data-state', 'no-permission');
+  const again = await (await browser.newContext()).newPage();
+  await signIn(again, { email, password: next });
+  await expect(again.locator('section[data-page="C-04"]')).toHaveAttribute('data-state', 'no-permission');
+});
+
 // proves: US-007/C3
 test('the profile keeps the password and has no motion or language setting; Animations is a switch of the organization', async ({ browser }) => {
   const operator = await superAdminPage(browser);
   const org = await createOrganization(browser, operator, ['administrator']);
-  const person = await builder(browser, operator, org.id);
+  const person = await newPerson(browser, operator, org.id, 'builder');
   const page = person.page;
 
   const me = await call<unknown>(page, 'GET', '/v2/me');

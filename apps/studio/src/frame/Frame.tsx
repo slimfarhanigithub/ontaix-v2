@@ -75,9 +75,9 @@ export function Frame() {
   let content;
   if (me.status === 'error') content = <FrameError />;
   else if (me.status !== 'ready') content = null;
+  else if (OUTSIDE_AREAS.has(pathname)) content = <Outlet />;
   else if (!first) content = <NoArea organization={me.me.organization.name} />;
   else if (pathname === '/') content = <Navigate replace to={home} />;
-  else if (OUTSIDE_AREAS.has(pathname)) content = <Outlet />;
   else if (!route) content = <NotFound firstArea={{ name: t(first.name), path: home }} />;
   else if (!allowed) content = <NoAccess title={t(route.title)} />;
   else content = <Outlet />;
