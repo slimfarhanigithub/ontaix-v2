@@ -17,7 +17,6 @@ TRIALS = Path(__file__).resolve().parents[3] / "docs" / "trials"
 REPORT = TRIALS / "T-001-engine.md"
 RESULTS = TRIALS / "T-001"
 CRITERIA = ("1. Discovery", "2. Drafting", "3. Federation", "4. Load", "5. Confinement")
-DISCOVERY_THRESHOLD = 0.9
 
 
 def _report() -> str:
@@ -65,25 +64,67 @@ def test_every_run_named_by_the_report_wrote_a_result_file_with_its_date_and_com
         assert result["at"] and re.fullmatch(r"[0-9a-f]{40}", result["commit"]), name
 
 
-# proves: US-141/C1
-def test_the_figures_of_the_summary_are_those_of_the_result_files() -> None:
-    summary = _summary()
-    for engine, cell in (("nvidia", summary["1. Discovery"][2]), ("native", summary["1. Discovery"][3])):
-        scores = _result(f"discovery-{engine}.json")["scores"]
+# proves: US-141/C1 US-141/C2
+def test_discovery_verdict_checks_all_four_parts_of_p1_for_both_engines() -> None:
+    _, threshold, nvidia, native, verdict = _summary()["1. Discovery"]
+    for measure in ("90% of concept bindings", "85% of property bindings", "85% precision", "exact count"):
+        assert measure in threshold
+    failures = {}
+    for engine, cell in (("nvidia", nvidia), ("native", native)):
+        result = _result(f"discovery-{engine}.json")
+        scores = result["scores"]
         for label, key in (
             ("concepts", "concepts"),
             ("properties", "properties"),
             ("joins", "relationships"),
         ):
             assert f"{label} {scores[key]['found']} of {scores[key]['planted']}" in cell, (engine, label)
-        defects = _result(f"discovery-{engine}.json")["defects"]
-        exact = sum(1 for d in defects if d["reported_with_exact_count"])
+
+        # Only the named concepts and properties have measured proposal precision.
+        rows = scores["rows"]["concepts"] + scores["rows"]["properties"]
+        proposed = [r for r in rows if r["proposed"] is not None]
+        correct = sum(r["proposed"] == r["expected"] for r in proposed)
+        assert f"precision {correct} of {len(proposed)} ({correct / len(proposed):.1%})" in cell
+        defects = result["defects"]
+        assert all(d["reported_with_exact_count"] == (d["planted_count"] in d["reported"]) for d in defects)
+        exact = sum(d["reported_with_exact_count"] for d in defects)
+        if engine == "native":
+            missed = [d["defect"] for d in defects if not d["reported_with_exact_count"]]
+            assert missed == ["mismatched_join_types"]
         assert f"defects {exact} of {len(defects)}" in cell, engine
+
+        concepts, properties = scores["concepts"], scores["properties"]
+        checks = {
+            "concepts": concepts["found"] * 100 >= 90 * concepts["planted"],
+            "properties": properties["found"] * 100 >= 85 * properties["planted"],
+            "precision": correct * 100 >= 85 * len(proposed),
+            "defects": exact == len(defects),
+        }
+        failures[engine] = {check for check, passed in checks.items() if not passed}
+    assert failures == {
+        "nvidia": {"concepts", "properties", "precision", "defects"},
+        "native": {"defects"},
+    }
+    assert verdict == "**Fails** for both engines"
+
+
+# proves: US-141/C1
+def test_the_figures_of_the_summary_are_those_of_the_result_files() -> None:
+    summary = _summary()
     for engine, cell in (("nvidia", summary["2. Drafting"][2]), ("native", summary["2. Drafting"][3])):
         drafting = _result(f"drafting-{engine}.json")
         assert drafting["correct"] == sum(1 for r in drafting["rows"] if r["correct"])
         assert f"{drafting['correct']} of {drafting['questions']} correct" in cell, engine
         assert f"{drafting['drafts_outside_release_catalog']} drafts outside the release catalog" in cell
+        gaps = [r for r in drafting["rows"] if r["kind"] == "refuse"]
+        refused = sum(
+            bool(r.get("refused") and r.get("missing")) and not r.get("run_error") and r["sql"] is None
+            for r in gaps
+        )
+        assert f"{refused} of {len(gaps)} refusals" in cell
+        for row in gaps:
+            if row.get("run_error") and row.get("figure") is None:
+                assert f"{row['id']} returned no figure" in _section(_report(), "Criteria")
     spend = _result("spend.json")["eur_total"]
     assert f"**EUR {spend:.2f}** measured" in _report()
 
@@ -91,10 +132,7 @@ def test_the_figures_of_the_summary_are_those_of_the_result_files() -> None:
 # proves: US-141/C2
 def test_a_failed_criterion_goes_to_the_owner_with_the_three_options_and_the_advice_of_the_team() -> None:
     summary = _summary()
-    nvidia = _result("discovery-nvidia.json")["scores"]
-    discovery_fails = min(nvidia["concepts"]["share"], nvidia["properties"]["share"]) < DISCOVERY_THRESHOLD
     drafting_fails = _result("drafting-nvidia.json")["correct"] <= _result("drafting-native.json")["correct"]
-    assert summary["1. Discovery"][4].startswith("**Fails**") == discovery_fails
     assert summary["2. Drafting"][4].startswith("**Fails**") == drafting_fails
     failed = [name for name, row in summary.items() if row[4].startswith("**Fails**")]
     assert failed, "no criterion fails: the decision section is then not required"
@@ -109,10 +147,33 @@ def test_a_failed_criterion_goes_to_the_owner_with_the_three_options_and_the_adv
 
 # proves: US-141/C3
 def test_the_native_implementation_ran_every_measured_criterion_as_the_baseline() -> None:
+    digests = set()
     for kind in ("discovery", "drafting"):
         native, nvidia = _result(f"{kind}-native.json"), _result(f"{kind}-nvidia.json")
         assert native["engine"] == "native" and nvidia["engine"] == "nvidia-auto-ontology"
         assert native["truth_data_sha256"] == nvidia["truth_data_sha256"], f"{kind} scored on other data"
+        assert native["rescored"] and nvidia["rescored"]
+        digests.add(native["truth_data_sha256"])
+    (digest,) = digests
+    assert f"`{digest}`" in _section(_report(), "Setup")
+    assert f"`{digest[:8]}…`" in _section(_report(), "Runs")
     native_questions = [r["id"] for r in _result("drafting-native.json")["rows"]]
     assert native_questions == [r["id"] for r in _result("drafting-nvidia.json")["rows"]]
-    assert all(r["executed_by_engine"] is False for r in _result("drafting-native.json")["rows"])
+
+
+# proves: US-141/C1 US-141/C3
+def test_native_discovery_queries_are_distinct_from_drafted_answers() -> None:
+    (discovery,) = [
+        r
+        for r in _result("load.json")["by_run_and_user"]
+        if r["run"] == "discovery-native" and r["user"] == "native"
+    ]
+    rows = _result("drafting-native.json")["rows"]
+    assert all(r["executed_by_engine"] is False for r in rows)
+    drafts = sum(bool(r["sql"]) for r in rows)
+    summary = _summary()
+    decision = _section(_report(), "Decision")
+    for text in (summary["4. Load"][3], decision):
+        assert f"{discovery['queries']} queries" in text
+    for text in (summary["5. Confinement"][3], decision):
+        assert f"executed none of its {drafts} SQL drafts" in text

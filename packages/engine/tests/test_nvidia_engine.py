@@ -148,6 +148,18 @@ def test_an_answer_without_sql_is_a_refusal() -> None:
     draft = _engine().draft_query("How many invoices were paid late?", CATALOG)
     assert isinstance(draft, DraftRefused)
     assert draft.reason == "I cannot answer this."
+    assert draft.failed is False
+
+
+@pytest.mark.parametrize("event", [{"type": "error", "message": "Service unavailable"}, {"type": "result"}])
+def test_an_engine_error_or_empty_result_is_not_a_business_refusal(event: dict) -> None:
+    def respond(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=f"data: {json.dumps(event)}\n\ndata: [DONE]\n\n")
+
+    engine = NvidiaEngine("http://engine", "http://ingestion", transport=httpx.MockTransport(respond))
+    draft = engine.draft_query("How many invoices were paid late?", CATALOG)
+    assert isinstance(draft, DraftRefused)
+    assert draft.failed is True
 
 
 def test_answerability_follows_the_engines_coverage() -> None:

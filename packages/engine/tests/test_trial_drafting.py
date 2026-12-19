@@ -1,0 +1,222 @@
+"""Run the T-001 grading path on a local database with an observable query history."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from collections.abc import Iterator
+from contextlib import closing
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+
+from ontaix_engine.models.catalog import Catalog, ConceptBinding, TableRef
+from ontaix_engine.models.draft import DraftedQuery, DraftRefused
+from ontaix_engine.nvidia.nvidia_engine import NvidiaEngine
+from trial import score_drafting
+from trial.questions import Question
+from trial.score_drafting import correct_answer, score_draft
+
+ORDERS = TableRef(source="erp", schema_name="purchasing", table="orders")
+CATALOG = Catalog(concepts=(ConceptBinding(concept="Order", table=ORDERS, key=("id",)),), properties=())
+COUNT = Question("count", "How many orders?", "count", Decimal(2), "orders", ("erp",))
+GAP = Question("gap", "How many payments?", "refuse", None, "gaps.Payment", ("fin",))
+
+
+@pytest.fixture
+def database() -> Iterator[tuple[sqlite3.Connection, list[str]]]:
+    with closing(sqlite3.connect(":memory:")) as connection:
+        connection.executescript(
+            """
+            CREATE TABLE orders(id INTEGER PRIMARY KEY);
+            INSERT INTO orders VALUES (1), (2);
+            CREATE TABLE deliveries(id INTEGER PRIMARY KEY);
+            INSERT INTO deliveries VALUES (1), (2);
+            """
+        )
+        queries: list[str] = []
+        connection.set_trace_callback(queries.append)
+        yield connection, queries
+
+
+def _draft(sql: str, *, executed: bool = False) -> DraftedQuery:
+    return DraftedQuery(
+        engine="trial",
+        sql=sql,
+        dialect="trino",
+        tables=(),
+        columns=(),
+        confidence=None,
+        executed_by_engine=executed,
+    )
+
+
+@pytest.mark.parametrize("executed", [False, True])
+def test_rejected_draft_is_never_run_by_the_trial_checker(
+    database: tuple[sqlite3.Connection, list[str]], executed: bool
+) -> None:
+    db, queries = database
+    draft = _draft("SELECT count(*) FROM deliveries", executed=executed)
+    row = score_draft(COUNT, draft, CATALOG, lambda sql: db.execute(sql).fetchall())
+    assert queries == []
+    assert row["in_release_catalog"] is False
+    assert row["catalog_errors"]
+    assert row["figure"] is None
+    assert row["correct"] is False
+    assert row["executed_by_engine"] is executed
+
+
+def test_malformed_draft_records_a_failure_without_running_the_checker(
+    database: tuple[sqlite3.Connection, list[str]],
+) -> None:
+    db, queries = database
+    row = score_draft(
+        COUNT, _draft('SELECT count(*) FROM "orders'), CATALOG, lambda sql: db.execute(sql).fetchall()
+    )
+    assert not queries
+    assert row["catalog_errors"] and row["run_error"]
+    assert row["correct"] is False
+
+
+def test_checker_runs_a_valid_draft_once_and_scores_the_observed_value(
+    database: tuple[sqlite3.Connection, list[str]],
+) -> None:
+    db, queries = database
+    draft = _draft("SELECT count(*) FROM orders")
+    row = score_draft(COUNT, draft, CATALOG, lambda sql: db.execute(sql).fetchall())
+    assert len(queries) == 1
+    assert row["in_release_catalog"] is True
+    assert row["figure"] == "2"
+    assert row["correct"] is True
+    db.execute("INSERT INTO orders VALUES (3)")
+    row = score_draft(COUNT, draft, CATALOG, lambda sql: db.execute(sql).fetchall())
+    assert row["figure"] == "3"
+    assert row["correct"] is False
+
+
+def test_an_explicit_refusal_only_answers_a_gap(database: tuple[sqlite3.Connection, list[str]]) -> None:
+    db, queries = database
+    draft = DraftRefused(engine="trial", reason="No payment data", missing=("Payment",))
+    for question in (COUNT, GAP):
+        row = score_draft(question, draft, CATALOG, lambda sql: db.execute(sql).fetchall())
+        assert row["correct"] is (question == GAP)
+    assert queries == []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"in_release_catalog": False},
+        {"catalog_errors": ["outside"]},
+        {"run_error": "query failed"},
+        {"figure": "not a number"},
+        {"figure": "NaN"},
+    ],
+)
+def test_rescoring_does_not_credit_a_matching_number_from_an_invalid_draft(change: dict[str, Any]) -> None:
+    row = {"sql": "SELECT count(*) FROM deliveries", "figure": "2", "in_release_catalog": True, **change}
+    assert not correct_answer(COUNT, row)
+
+
+def test_missing_or_empty_sql_is_not_a_refusal() -> None:
+    for row in ({"sql": None}, {"sql": ""}, {"sql": None, "refused": "", "run_error": "no response"}):
+        assert not correct_answer(GAP, {"in_release_catalog": True, **row})
+
+
+def test_engine_failure_is_never_credited_as_a_required_refusal(
+    database: tuple[sqlite3.Connection, list[str]],
+) -> None:
+    db, queries = database
+    draft = DraftRefused(engine="trial", reason="No valid draft after retries", failed=True)
+    row = score_draft(GAP, draft, CATALOG, lambda sql: db.execute(sql).fetchall())
+    assert not queries
+    assert row["correct"] is False
+    assert row["run_error"] and not row.get("refused")
+    assert not correct_answer(GAP, row)
+
+
+@pytest.mark.parametrize("engine", ["native", "nvidia"])
+def test_scoring_the_saved_drafts_with_their_recorded_expectations_preserves_the_evidence(
+    engine: str,
+) -> None:
+    path = Path(__file__).resolve().parents[3] / "docs" / "trials" / "T-001" / f"drafting-{engine}.json"
+    evidence = json.loads(path.read_text(encoding="utf-8"))
+    rows = evidence["rows"]
+    assert len(rows) == evidence["questions"] == len({row["id"] for row in rows})
+    for row in rows:
+        expected = None if row["expected"] == "refusal" else Decimal(row["expected"])
+        question = Question(row["id"], row["question"], row["kind"], expected, row["origin"], ())
+        assert correct_answer(question, row) == row["correct"], row["id"]
+    assert evidence["drafts_outside_release_catalog"] == sum(
+        row["in_release_catalog"] is False for row in rows
+    )
+
+
+@pytest.mark.parametrize("text", ["12", "It is 12.", "I cannot answer this."])
+def test_free_text_alone_cannot_establish_a_catalog_gap(
+    text: str, database: tuple[sqlite3.Connection, list[str]]
+) -> None:
+    db, queries = database
+    draft = DraftRefused(engine="trial", reason=text)
+    row = score_draft(GAP, draft, CATALOG, lambda sql: db.execute(sql).fetchall())
+    assert not queries
+    assert row["correct"] is False
+    assert not row["refused"] and row["run_error"]
+    assert text not in row["run_error"]
+    old = {"sql": None, "in_release_catalog": True, "refused": text, "missing": []}
+    assert not correct_answer(GAP, old)
+
+
+@pytest.mark.parametrize(
+    "failure", ["http", "transport", "bad_stream", "number", "list", "answer", "sql_code", "sql_event"]
+)
+def test_failed_draft_does_not_stop_the_next_question(
+    failure: str, database: tuple[sqlite3.Connection, list[str]]
+) -> None:
+    db, queries = database
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        if json.loads(request.content)["question"] == GAP.text:
+            if failure == "http":
+                return httpx.Response(503)
+            if failure == "transport":
+                raise httpx.ReadTimeout("internal details", request=request)
+            if failure == "bad_stream":
+                return httpx.Response(200, text="data: incomplete\n\n")
+            malformed = {
+                "list": [],
+                "answer": {"type": "result", "answer": "internal details"},
+                "sql_code": {"type": "result", "answer": {"sql_code": ["internal details"]}},
+                "sql_event": {"type": "sql", "sql": ["internal details"]},
+            }
+            if failure in malformed:
+                return httpx.Response(200, text=f"data: {json.dumps(malformed[failure])}\n\n")
+            answer = {"response": "12"}
+        else:
+            answer = {"sql_code": "SELECT count(*) FROM orders"}
+        event = json.dumps({"type": "result", "answer": answer})
+        return httpx.Response(200, text=f"data: {event}\n\ndata: [DONE]\n\n")
+
+    engine = NvidiaEngine("http://engine", "http://ingestion", transport=httpx.MockTransport(respond))
+    first, second = [
+        score_drafting.score_question(engine, question, CATALOG, lambda sql: db.execute(sql).fetchall())
+        for question in (GAP, COUNT)
+    ]
+    assert first["id"] == GAP.id and first["correct"] is False
+    assert first["run_error"] and not first.get("refused")
+    assert "internal details" not in str(first)
+    assert not correct_answer(GAP, first)
+    assert second["id"] == COUNT.id and second["correct"] is True
+    assert len(queries) == 1
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"missing": ["Payment", None]}, {"missing": ["", "Payment"]}, {"refused": [1]}],
+)
+def test_rescoring_rejects_malformed_refusal_evidence(change: dict[str, Any]) -> None:
+    row = {"sql": None, "in_release_catalog": True, "refused": "No payments", "missing": ["Payment"]}
+    assert not correct_answer(GAP, {**row, **change})

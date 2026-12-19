@@ -1,0 +1,151 @@
+"""Score a T-001 draft against its question and release catalog."""
+
+from __future__ import annotations
+
+import json
+import time
+from collections.abc import Callable
+from decimal import Decimal, InvalidOperation
+from typing import Any
+
+import httpx
+import sqlglot
+from sqlglot import exp
+
+from ontaix_engine.engine import Engine, EngineUnavailableError
+from ontaix_engine.models.catalog import Catalog
+from ontaix_engine.models.draft import DraftedQuery, DraftRefused
+from ontaix_engine.validation import validate_drafted_sql
+from trial import questions, truth
+
+_CATALOG_OF_SCHEMA = {schema: catalog for catalog, schemas in truth.SCHEMAS.items() for schema in schemas}
+Query = Callable[[str], list[tuple]]
+
+
+def score_question(
+    engine: Engine, question: questions.Question, catalog: Catalog, query: Query
+) -> dict[str, Any]:
+    """Record each attempt independently, even when the engine cannot serve the request."""
+    row: dict[str, Any] = {
+        "id": question.id,
+        "question": question.text,
+        "kind": question.kind,
+        "origin": question.origin,
+        "expected": str(question.expected) if question.expected is not None else "refusal",
+    }
+    started = time.monotonic()
+    try:
+        draft = engine.draft_query(question.text, catalog)
+    except (EngineUnavailableError, httpx.HTTPError, json.JSONDecodeError):
+        # The response may contain provider data. Execution status is unknown after a lost reply.
+        return {
+            **row,
+            "seconds": round(time.monotonic() - started, 1),
+            "attempts": None,
+            "executed_by_engine": None,
+            "in_release_catalog": None,
+            "sql": None,
+            "run_error": "The engine did not return a usable response.",
+            "correct": False,
+        }
+    row["seconds"] = round(time.monotonic() - started, 1)
+    return {**row, **score_draft(question, draft, catalog, query)}
+
+
+def _has_gap(missing: object) -> bool:
+    return (
+        isinstance(missing, (list, tuple))
+        and bool(missing)
+        and all(isinstance(item, str) and item.strip() for item in missing)
+    )
+
+
+def correct_answer(question: questions.Question, row: dict[str, Any]) -> bool:
+    """Compare a stored answer or a fresh result with the expected figure or refusal."""
+    if row.get("in_release_catalog") is not True or row.get("catalog_errors") or row.get("run_error"):
+        return False
+    if question.kind == "refuse":
+        reason = row.get("refused")
+        return (
+            row.get("sql") is None
+            and isinstance(reason, str)
+            and bool(reason.strip())
+            and _has_gap(row.get("missing"))
+        )
+    sql = row.get("sql")
+    if not isinstance(sql, str) or not sql.strip() or row.get("figure") is None:
+        return False
+    try:
+        figure = Decimal(str(row["figure"]))
+        return figure.is_finite() and questions.is_correct(question, figure)
+    except InvalidOperation:
+        return False
+
+
+def score_draft(
+    question: questions.Question, draft: DraftedQuery | DraftRefused, catalog: Catalog, query: Query
+) -> dict[str, Any]:
+    """Collect the catalog check, observed value or refusal and score for one draft."""
+    row: dict[str, Any] = {"attempts": draft.attempts, "executed_by_engine": draft.executed_by_engine}
+    if isinstance(draft, DraftedQuery):
+        check = validate_drafted_sql(draft.sql, catalog)
+        # The vendor may already have executed its draft. The trial controls its own read.
+        sql = _qualified(draft.sql) if check.ok else draft.sql
+        if sql != draft.sql:
+            check = validate_drafted_sql(sql, catalog)
+        if check.ok:
+            value, error = _figure(query, sql)
+        else:
+            value, error = None, "The release catalog check failed. The trial did not run the draft."
+        row |= {
+            "sql": draft.sql,
+            "in_release_catalog": check.ok,
+            "catalog_errors": list(check.errors),
+            "figure": str(value) if value is not None else None,
+            "run_error": error,
+        }
+    else:
+        # Without a named gap, free text is not enough to distinguish a refusal from an answer.
+        error = None
+        if draft.failed:
+            error = "The engine failed to draft a query."
+        elif not draft.reason.strip() or not _has_gap(draft.missing):
+            error = "No SQL or confirmed catalog gap was returned."
+        row |= {
+            "sql": None,
+            "refused": None if error else draft.reason,
+            "run_error": error,
+            "missing": list(draft.missing),
+            "in_release_catalog": None if error else True,
+        }
+    row["correct"] = correct_answer(question, row)
+    return row
+
+
+def _figure(query: Query, sql: str) -> tuple[Decimal | None, str | None]:
+    """The first number of the first row the query returns, run by the trial (not by an engine)."""
+    try:
+        rows = query(sql)
+    except Exception as error:  # noqa: BLE001 - every failure of the run is reported as its text
+        return None, str(error)[:300]
+    if not rows:
+        return None, "no row"
+    if len(rows) > 1:
+        return None, f"{len(rows)} rows for a question that asks one figure"
+    for cell in rows[0]:
+        if isinstance(cell, bool) or cell is None:
+            continue
+        try:
+            return Decimal(str(cell)), None
+        except InvalidOperation:
+            continue
+    return None, "no number in the first row"
+
+
+def _qualified(sql: str) -> str:
+    """Give each table its Trino catalog when the draft names only schema and table."""
+    tree = sqlglot.parse_one(sql, read="trino")
+    for table in tree.find_all(exp.Table):
+        if table.db and not table.catalog and table.db.lower() in _CATALOG_OF_SCHEMA:
+            table.set("catalog", exp.to_identifier(_CATALOG_OF_SCHEMA[table.db.lower()]))
+    return tree.sql(dialect="trino")

@@ -30,3 +30,5 @@ class DraftRefused(BaseModel):
     missing: tuple[str, ...] = ()
     executed_by_engine: bool = False
     attempts: int = 1
+    # Failed calls and exhausted retries cannot establish that the catalog lacks an answer.
+    failed: bool = False

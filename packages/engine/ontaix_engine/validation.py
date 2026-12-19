@@ -12,7 +12,7 @@ from typing import Any
 import sqlglot
 from pydantic import BaseModel, ConfigDict
 from sqlglot import exp
-from sqlglot.errors import OptimizeError, ParseError
+from sqlglot.errors import OptimizeError, ParseError, TokenError
 from sqlglot.optimizer.qualify import qualify
 
 from ontaix_engine.models.catalog import Catalog, TableRef
@@ -33,7 +33,7 @@ def validate_drafted_sql(sql: str, catalog: Catalog, dialect: str = "trino") -> 
     """Check that ``sql`` is one SELECT that reads only the tables, columns and joins of ``catalog``."""
     try:
         statements = [s for s in sqlglot.parse(sql, read=dialect) if s is not None]
-    except ParseError as error:
+    except (ParseError, TokenError) as error:
         return ValidationResult(ok=False, errors=(f"cannot parse: {error}",))
     if len(statements) != 1:
         return ValidationResult(ok=False, errors=(f"expected one statement, found {len(statements)}",))

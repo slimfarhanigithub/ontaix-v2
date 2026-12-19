@@ -48,12 +48,22 @@ class OpenAICompatibleChatModel:
             },
         )
         if response.status_code != 200:
-            raise ChatModelError(f"model answered {response.status_code}: {response.text[:300]}")
-        content = response.json()["choices"][0]["message"].get("content") or ""
+            raise ChatModelError(f"model answered {response.status_code}")
+        try:
+            payload = response.json()
+        except (json.JSONDecodeError, UnicodeDecodeError) as error:
+            raise ChatModelError("invalid completion envelope") from error
+        choices = payload.get("choices") if isinstance(payload, dict) else None
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+            raise ChatModelError("no usable completion choice")
+        message = choices[0].get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str):
+            raise ChatModelError("no text in the completion")
         try:
             parsed = json.loads(content)
         except json.JSONDecodeError as error:
-            raise ChatModelError(f"answer is not JSON: {content[:200]}") from error
+            raise ChatModelError("answer is not JSON") from error
         if not isinstance(parsed, dict):
             raise ChatModelError("answer is not a JSON object")
         return parsed

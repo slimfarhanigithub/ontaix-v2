@@ -46,6 +46,7 @@ def main() -> None:
         f"discovery-{args.engine}",
         {
             **common.run_info(label),
+            "truth_data_sha256": truth_doc["generator"]["data_sha256"],
             "engine": result.engine,
             "seconds": seconds,
             "scope_tables": len(scope.tables),

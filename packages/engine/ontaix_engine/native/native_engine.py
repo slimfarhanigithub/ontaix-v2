@@ -125,14 +125,26 @@ class NativeEngine:
             except ChatModelError as error:
                 feedback = f"\n\nYour previous answer was not usable: {error}"
                 continue
-            if not answer.get("answerable") or not answer.get("sql"):
+            sql = answer.get("sql")
+            missing = answer.get("missing")
+            if (
+                answer.get("answerable") is False
+                and sql in (None, "")
+                and isinstance(missing, list)
+                and missing
+                and all(isinstance(item, str) and item.strip() for item in missing)
+            ):
                 return DraftRefused(
                     engine=ENGINE_NAME,
                     reason="the catalog cannot answer the question",
-                    missing=tuple(str(m) for m in answer.get("missing") or ()),
+                    missing=tuple(item.strip() for item in missing),
                     attempts=attempt,
                 )
-            sql = str(answer["sql"]).strip().rstrip(";")
+            if answer.get("answerable") is not True or not isinstance(sql, str) or not sql.strip():
+                return DraftRefused(
+                    engine=ENGINE_NAME, reason="incomplete drafting response", attempts=attempt, failed=True
+                )
+            sql = sql.strip().rstrip(";")
             check = validate_drafted_sql(sql, catalog)
             errors = list(check.errors)
             if check.ok:
@@ -154,6 +166,7 @@ class NativeEngine:
             engine=ENGINE_NAME,
             reason=f"no valid query after {self._max_attempts} attempts",
             attempts=self._max_attempts,
+            failed=True,
         )
 
     def check_answerable(self, question: str, catalog: Catalog) -> Answerability:
