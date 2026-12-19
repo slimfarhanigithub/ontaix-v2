@@ -125,6 +125,14 @@ Native drafting can retry a rejected projection. The trial checker applies the
 same validation to provider SQL before its own plan and read. That check cannot
 undo execution already performed by a provider.
 
+### Stored state values
+
+The native prompt uses Trino string literals for simple state mappings.
+A stored apostrophe becomes two apostrophes inside the literal. Labels
+with separators or surrounding whitespace, and values with nonprinting
+characters, use a single JSON list of `label` and `value` pairs. Both native
+question paths preserve the order of the supplied mappings.
+
 ### When a provider cannot give a verdict
 
 The native adapter accepts a single final assistant message. A provider may

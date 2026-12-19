@@ -1005,6 +1005,29 @@ codes after a run of 4,096 identical codes. The reader returned no examples
 for that field. The independent SQLite freight test also matched all 344
 expected examples with rows in both orders.
 
+### State values in native prompts
+
+A stored code with an apostrophe could appear as an invalid Trino literal.
+A line break in a label or code put part of a mapping on another prompt
+line. The [regression cases](../../packages/engine/tests/test_state_values.py)
+exercise the shared catalog text for answerability and SQL drafting.
+Before the fix, 36 cases failed.
+
+Simple labels retain the existing notation. The native engine doubles
+apostrophes in stored SQL strings. If a label needs delimiters or a stored
+value contains a control character, the entire set of ordered label and
+value pairs goes on one line as JSON. These mappings come from the supplied
+release. Reading them requires no example query.
+
+In 36 separately validated local Trino 484 queries, all 1,728 combinations
+of three characters from a 12-character alphabet returned the original
+strings. The alphabet included apostrophes, spaces, combining marks, a
+backslash and non-Latin characters. An independent offline set recovered all
+1,917 pairs across 838 cases. The original synthetic release has nine mappings
+on two state properties. Its complete catalog text and types were identical
+to those before this fix. The original scores are unchanged. This check
+measures representation, with no new evidence about a model's choice of state.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

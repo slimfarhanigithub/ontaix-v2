@@ -95,7 +95,8 @@ W0, Foundations. Started 2026-12-17.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. On 15 paired requests the selected reader reduced statements from 555 to 480 and Trino CPU by 43%. All prompt pairs agreed. Peak statement memory rose. Kept ERP and files on the ordinary reader after broader tests. All 983 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/bounded-draft-profiles, US-141, [measurements](../trials/T-001-engine.md#bounded-value-groups-for-drafting) |
+| T-001. Trino returned 1,728 of 1,728 generated state strings exactly. An independent set recovered 1,917 state pairs. The reference catalog text and types stayed identical. All 1,028 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/state-values, US-141, [measurements](../trials/T-001-engine.md#state-values-in-native-prompts) |
+| T-001. On 15 paired requests the selected reader reduced statements from 555 to 480 and Trino CPU by 43%. All prompt pairs agreed. Peak statement memory rose. Kept ERP and files on the ordinary reader after broader tests. All 983 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/bounded-draft-profiles, local commit 942a4e3, US-141, [measurements](../trials/T-001-engine.md#bounded-value-groups-for-drafting) |
 | T-001. A count-only release now works even with no visible fields. Trino validated 21 row counts. The checker withheld 42 physical wildcards before planning. All 27 original SQL results and all 30 judgments agreed. All 936 local engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/release-projections, local commit 52302e9, US-141, [measurements](../trials/T-001-engine.md#drafts-on-filtered-releases) |
 | T-001. Fresh profiles fixed stale examples on changing releases. On two unchanged requests in Trino 484, each prompt matched its earlier version. The first request read 75 columns instead of 137. Total statements rose from 48 to 74. Ambiguous join types stop before planning in 16 regression cases. All 858 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/current-draft-hints, local commit a6b4c2f, US-141, [measurements](../trials/T-001-engine.md#value-hints-for-each-question) |
 | T-001. On Trino 484, four requested tables returned 27 metadata rows instead of 692. Thirty tables returned 428 instead of 2,036. Profiles on all 147 tables retained counts, dates and value sets. All 829 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/scoped-metadata, local commit b88e19c, US-141, [measurements](../trials/T-001-engine.md#metadata-read-by-the-trial-adapter) |
@@ -115,9 +116,10 @@ W0, Foundations. Started 2026-12-17.
 
 ## Next
 
-Verify explicit state labels and stored strings with apostrophes, multi-line
-text and separators. Keep the two question paths consistent. Measure connector
-work directly before widening the use of bounded profiles.
+Measure connector work directly before widening the use of bounded profiles.
+Check that a new primary trial cannot overwrite either original provider report.
+Verify that joins in candidate SQL actually use an approved relationship, including
+conditions that do not compare a key.
 
 Compare fresh drafts with the same reviewed glossary and verify each on unseen
 inputs. Evaluate independent evidence for one-sided or disputed properties. Avoid

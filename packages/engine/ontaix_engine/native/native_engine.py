@@ -337,7 +337,7 @@ class NativeEngine:
                 field = binding.table, prop.column
                 detail = f" {types[field]}" if field in types else ""
                 if prop.states:
-                    detail += "; states " + ", ".join(f"{n} = '{v}'" for n, v in prop.states)
+                    detail += "; states " + _state_text(prop.states)
                 elif field in hints:
                     detail += "; values " + ", ".join(json.dumps(v) for v in hints[field])
                 lines.append(f"  - {prop.property}: {prop.column}{detail}{_definition(prop.description)}")
@@ -388,6 +388,16 @@ def _answerability(answer: dict[str, Any]) -> Answerability | None:
     if not all(isinstance(item, str) and item.strip() for item in missing):
         return None
     return Answerability(engine=ENGINE_NAME, answerable=flag, missing=tuple(item.strip() for item in missing))
+
+
+def _state_text(states: tuple[tuple[str, str], ...]) -> str:
+    """Show plain state names with Trino literals, or keep complex pairs together as JSON."""
+    if all(
+        name.strip() == name and name and all(c.isalnum() or c in " _-" for c in name) and value.isprintable()
+        for name, value in states
+    ):
+        return ", ".join(name + " = '" + value.replace("'", "''") + "'" for name, value in states)
+    return "JSON " + json.dumps([{"label": name, "value": value} for name, value in states])
 
 
 def _definition(text: str) -> str:
