@@ -10,11 +10,11 @@ name: gate
 # have jobs of their own, because they already exist where their owners keep them:
 #   upgrade               every wave: apps/api/tests/test_upgrade_from_v1.py, a v1 database upgraded
 #                         on a real PostgreSQL
-#   reference data        W0: tests/reference-data without the engines (generation from the seed,
-#                         determinism, the truth file), on a hosted runner
-#   reference data stack  W0: tests/reference-data against erp, fin and wms loaded in Docker on a
-#                         hosted runner (marker `stack`, without the tests marked `tpch`). TPC-H is
-#                         never generated here (L-012: only on machines the team controls).
+#   reference data        every wave: tests/reference-data without the engines (generation from
+#                         the seed, determinism, the truth file), on a hosted runner
+#   reference data stack  every wave: tests/reference-data against erp, fin and wms loaded in
+#                         Docker on a hosted runner. Both jobs exclude tests marked `tpch`.
+#                         TPC-H runs only on machines the team controls (L-012).
 # Every other suite is a folder tests/<suite>/ with an entry script run.sh. The suites each wave
 # needs:
 #   W1-W8   restore, usability; and proofs, evals, authorization and resilience, which the nightly
@@ -141,7 +141,6 @@ jobs:
 
   reference-data:
     name: reference data, without the engines
-    if: inputs.wave == 'W0'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -154,8 +153,8 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: tests/reference-data/uv.lock
-      - name: pytest -m "not stack"
-        run: uv run --frozen pytest -m "not stack" --junitxml="$GITHUB_WORKSPACE/junit/reference-data.xml" -o junit_suite_name=tests/reference-data
+      - name: pytest -m "not stack and not tpch"
+        run: uv run --frozen pytest -m "not stack and not tpch" --junitxml="$GITHUB_WORKSPACE/junit/reference-data.xml" -o junit_suite_name=tests/reference-data
       - name: upload junit
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -170,7 +169,6 @@ jobs:
     # loaded one source at a time with the load mode that builds no TPC-H, then the engine tests
     # that do not need TPC-H. A Compose project of its own, passwords made for the run.
     name: reference data, against erp, fin and wms
-    if: inputs.wave == 'W0'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
@@ -230,18 +228,18 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
       - name: download junit
-        continue-on-error: true
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: junit-*
           path: junit
       - name: trace --gate
+        if: ${{ !cancelled() }}
         env:
           WAVE: ${{ inputs.wave }}
         run: |
           set -o pipefail
           code=0
-          python3 tools/trace.py --gate "$WAVE" --results junit --out trace || code=$?
+          python3 tools/trace.py --gate "$WAVE" --results junit --require-gate-artifacts --out trace || code=$?
           [ -f trace/summary.md ] && cat trace/summary.md >> "$GITHUB_STEP_SUMMARY"
           exit "$code"
       - name: upload trace
@@ -280,13 +278,8 @@ jobs:
           esac
           [ "$TRACE" = "success" ] || problems="$problems; trace: $TRACE"
           [ "$UPGRADE" = "success" ] || problems="$problems; upgrade from v1: $UPGRADE"
-          if [ "$WAVE" = "W0" ]; then
-            [ "$REFDATA" = "success" ] || problems="$problems; reference data without the engines: $REFDATA"
-            case "$REFDATA_STACK" in
-              success) ;;
-              *) problems="$problems; reference data against erp, fin and wms: $REFDATA_STACK" ;;
-            esac
-          fi
+          [ "$REFDATA" = "success" ] || problems="$problems; reference data without the engines: $REFDATA"
+          [ "$REFDATA_STACK" = "success" ] || problems="$problems; reference data against erp, fin and wms: $REFDATA_STACK"
           [ "$NIGHTLY" = "success" ] || problems="$problems; nightly set: $NIGHTLY"
           [ "$SUITES" = "success" ] || problems="$problems; gate suites job: $SUITES"
           [ -z "$MISSING" ] || problems="$problems; missing suites: $MISSING"
