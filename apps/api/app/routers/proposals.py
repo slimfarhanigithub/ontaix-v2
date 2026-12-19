@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import logging
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter, Query, Request, status
+from fastapi import APIRouter, Depends, Query, Request, status
 
 from app.auth import CallerDependency, SessionDependency
 from app.models.api.deletion_impact import DeletionImpact, DeletionTarget
@@ -13,6 +14,7 @@ from app.models.api.drafts import ProposalBatch, ProposalDraft
 from app.models.api.page import PageOf
 from app.models.api.proposal import (
     BranchResult,
+    BulkDecisionRequest,
     BulkDeleteRequest,
     BulkResult,
     DecisionResult,
@@ -28,6 +30,7 @@ from app.services import (
     proposal_read_service,
 )
 from app.utilities.listing import parse_list_query
+from app.utilities.problems import validation_failed
 
 logger = logging.getLogger(__name__)
 
@@ -60,14 +63,30 @@ async def create_proposal_batch(
     return await proposal_read_service.create_batch(session, caller, body)
 
 
+async def _bulk_review(
+    request: Request, body: BulkDecisionRequest | None = None
+) -> BulkDecisionRequest | None:
+    # FastAPI treats a JSON null as an omitted optional body. Only an empty request is legacy.
+    if body is None and await request.body():
+        raise validation_failed("body", "A supplied review must contain the reviewed list")
+    return body
+
+
+BulkReview = Annotated[BulkDecisionRequest | None, Depends(_bulk_review)]
+
+
 @router.post("/proposals/approve-all", response_model=BulkResult)
-async def approve_all(session: SessionDependency, caller: CallerDependency) -> BulkResult:
-    return await decision_service.approve_all(session, caller)
+async def approve_all(
+    session: SessionDependency, caller: CallerDependency, review: BulkReview
+) -> BulkResult:
+    return await decision_service.approve_all(session, caller, review)
 
 
 @router.post("/proposals/reject-all", response_model=BulkResult)
-async def reject_all(session: SessionDependency, caller: CallerDependency) -> BulkResult:
-    return await decision_service.reject_all(session, caller)
+async def reject_all(
+    session: SessionDependency, caller: CallerDependency, review: BulkReview
+) -> BulkResult:
+    return await decision_service.reject_all(session, caller, review)
 
 
 @router.post(
