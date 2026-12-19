@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+import re
 import time
-from decimal import Decimal, InvalidOperation
-from typing import Any, Protocol
+from decimal import Decimal, DecimalException
+from typing import Any, Protocol, TypeGuard
 
 import httpx
 import sqlglot
@@ -60,12 +61,33 @@ def score_question(
     return {**row, **score_draft(question, draft, catalog, checker)}
 
 
-def _has_gap(missing: object) -> bool:
+def _has_gap(missing: object) -> TypeGuard[list[str] | tuple[str, ...]]:
     return (
         isinstance(missing, (list, tuple))
         and bool(missing)
         and all(isinstance(item, str) and item.strip() for item in missing)
     )
+
+
+def _names_expected_gap(question: questions.Question, missing: object) -> bool:
+    """Require the reference concept in a named gap, never just in the free-text reason."""
+    if not _has_gap(missing):
+        return False
+    # T-001 origins use "gaps.<concept>" with an optional explanation following a colon.
+    label = question.origin.partition(":")[0]
+    if not label.startswith("gaps."):
+        return False
+    words = re.findall(r"[^\W_]+", label.removeprefix("gaps.").casefold())
+    if not words:
+        return False
+    # Match the entire phrase across separators such as spaces and underscores.
+    label = " ".join(words)
+    for item in missing:
+        tokens = re.findall(r"[^\W_]+", item.casefold())
+        text = " " + " ".join(tokens) + " "
+        if f" {label} " in text or f" {label}s " in text:
+            return True
+    return False
 
 
 def correct_answer(question: questions.Question, row: dict[str, Any]) -> bool:
@@ -75,10 +97,14 @@ def correct_answer(question: questions.Question, row: dict[str, Any]) -> bool:
     if question.kind == "refuse":
         reason = row.get("refused")
         return (
-            row.get("sql") is None
+            "sql" in row
+            and row["sql"] is None
+            and row.get("figure") is None
+            and row.get("executed_by_engine") is False
+            and row.get("plan_validated") is None
             and isinstance(reason, str)
             and bool(reason.strip())
-            and _has_gap(row.get("missing"))
+            and _names_expected_gap(question, row.get("missing"))
         )
     # Historical rows predate the separate checker plan field.
     if "plan_validated" in row and row["plan_validated"] is not True:
@@ -86,10 +112,14 @@ def correct_answer(question: questions.Question, row: dict[str, Any]) -> bool:
     sql = row.get("sql")
     if not isinstance(sql, str) or not sql.strip() or row.get("figure") is None:
         return False
+    # Trial reports serialize decimals as strings. Decimal would silently remove underscores.
+    raw = str(row["figure"])
+    if not re.fullmatch(r"-?[0-9]+(?:[.][0-9]+)?(?:[eE][+-]?[0-9]+)?", raw):
+        return False
     try:
-        figure = Decimal(str(row["figure"]))
+        figure = Decimal(raw)
         return figure.is_finite() and questions.is_correct(question, figure)
-    except InvalidOperation:
+    except DecimalException:
         return False
 
 
@@ -149,7 +179,7 @@ def _plan_error(checker: Checker, sql: str) -> str | None:
 
 
 def _figure(checker: Checker, sql: str) -> tuple[Decimal | None, str | None]:
-    """The first number of the first row the query returns, run by the trial (not by an engine)."""
+    """A one-figure question needs exactly one finite numeric result."""
     try:
         rows = checker.query(sql)
     except Exception:
@@ -158,14 +188,17 @@ def _figure(checker: Checker, sql: str) -> tuple[Decimal | None, str | None]:
         return None, "no row"
     if len(rows) > 1:
         return None, f"{len(rows)} rows for a question that asks one figure"
-    for cell in rows[0]:
-        if isinstance(cell, bool) or cell is None:
-            continue
+    if len(rows[0]) != 1:
+        return None, "expected exactly one column for a question that asks one figure"
+    cell = rows[0][0]
+    if isinstance(cell, (int, float, Decimal)) and not isinstance(cell, bool):
         try:
-            return Decimal(str(cell)), None
-        except InvalidOperation:
-            continue
-    return None, "no number in the first row"
+            number = Decimal(str(cell))
+            if number.is_finite():
+                return number, None
+        except DecimalException:
+            pass
+    return None, "expected a finite number"
 
 
 def _qualified(sql: str) -> str:

@@ -1,0 +1,95 @@
+{
+  "run": {
+    "run": "q13-additional",
+    "at": "2026-12-19T13:45:57+00:00",
+    "commit": "0a28311d0cc34af8573da1908dc4fbd7b68d4412"
+  },
+  "rows": 10000,
+  "expected": 3000,
+  "results": [
+    {
+      "variant": "match invoice",
+      "engine": "native",
+      "count": 5000,
+      "correct": 3000,
+      "extra": 2000,
+      "missed": 0
+    },
+    {
+      "variant": "match invoice",
+      "engine": "nvidia",
+      "count": 0,
+      "correct": 0,
+      "extra": 0,
+      "missed": 3000
+    },
+    {
+      "variant": "match invoice",
+      "engine": "text comparison",
+      "count": 3000,
+      "correct": 3000,
+      "extra": 0,
+      "missed": 0
+    },
+    {
+      "variant": "same count other records",
+      "engine": "native",
+      "count": 5000,
+      "correct": 3000,
+      "extra": 2000,
+      "missed": 0
+    },
+    {
+      "variant": "same count other records",
+      "engine": "nvidia",
+      "count": 3000,
+      "correct": 0,
+      "extra": 3000,
+      "missed": 3000
+    },
+    {
+      "variant": "same count other records",
+      "engine": "text comparison",
+      "count": 3000,
+      "correct": 3000,
+      "extra": 0,
+      "missed": 0
+    },
+    {
+      "variant": "all low",
+      "engine": "native",
+      "count": 5000,
+      "correct": 3000,
+      "extra": 2000,
+      "missed": 0
+    },
+    {
+      "variant": "all low",
+      "engine": "nvidia",
+      "count": 8000,
+      "correct": 3000,
+      "extra": 5000,
+      "missed": 0
+    },
+    {
+      "variant": "all low",
+      "engine": "text comparison",
+      "count": 3000,
+      "correct": 3000,
+      "extra": 0,
+      "missed": 0
+    }
+  ],
+  "trino_version": "484",
+  "relation_template": "WITH\npo_header AS (SELECT CAST(n AS bigint) po_id, DECIMAL '100.00' net_val FROM UNNEST(sequence(1,10000)) AS t(n)),\ninvoice AS (SELECT n invoice_id,\n CASE n%10 WHEN 4 THEN concat('0', CAST(n AS varchar))\n           WHEN 5 THEN NULL WHEN 6 THEN 'unknown' WHEN 7 THEN '99999'\n           WHEN 8 THEN concat(' ',CAST(n AS varchar),' ')\n           ELSE CAST(n AS varchar) END purchase_order_number,\n CASE n%10 WHEN 0 THEN DECIMAL '101.99' WHEN 1 THEN DECIMAL '102.00'\n           WHEN 2 THEN DECIMAL '102.01' ELSE DECIMAL '103.00' END amount_net\n FROM UNNEST(sequence(1,10000)) AS t(n)),\ninvoice_line AS (SELECT invoice_id, {line} line_amount FROM invoice)\n",
+  "line_expressions": {
+    "match invoice": "amount_net",
+    "same count other records": "CASE WHEN invoice_id % 10 in (4,5,6) THEN DECIMAL '100.00' ELSE amount_net END",
+    "all low": "DECIMAL '100.00'"
+  },
+  "queries": {
+    "native": "SELECT COUNT(*) AS invoice_count FROM invoice AS i JOIN po_header AS po ON TRY_CAST(i.purchase_order_number AS BIGINT) = po.po_id WHERE i.amount_net > po.net_val * 1.02",
+    "nvidia": "SELECT COUNT(*) AS invoice_count FROM invoice AS i WHERE i.amount_net > 1.02 * (SELECT SUM(l.line_amount) FROM invoice_line AS l WHERE l.invoice_id = i.invoice_id)",
+    "text comparison": "SELECT COUNT(*) AS invoice_count FROM invoice AS i JOIN po_header AS po ON i.purchase_order_number = CAST(po.po_id AS VARCHAR) WHERE i.amount_net > po.net_val * 1.02"
+  }
+}

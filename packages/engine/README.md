@@ -107,8 +107,13 @@ The checker records a failed read separately even after a successful plan. Histo
 rows without the field still use their original evidence. The `executed_by_engine`
 field describes earlier work by the adapter's engine, which this check cannot undo.
 
-A matching number earns no credit if the catalog check or query failed. A required refusal
-needs a reason and a named gap. The NVIDIA adapter currently returns only text when it has
+A fresh figure must be one finite numeric cell. A matching number earns no credit if
+the catalog check or query failed. Stored decimal strings keep their original format.
+A required refusal needs a reason, explicit evidence that the engine did not execute,
+and a named gap matching the question's reference concept. The check uses whole words,
+ignoring case and separators and allowing a final plural s. It can miss synonyms or
+accept a misleading label containing the right words. The reference label is used for
+scoring only. The NVIDIA adapter currently returns only text when it has
 no SQL. Such a response stays unconfirmed and earns no refusal credit. Transport errors and
 unreadable responses leave execution status unknown and the trial continues with the next
 question. Engine errors and exhausted retries count as failures. Fresh runs and
