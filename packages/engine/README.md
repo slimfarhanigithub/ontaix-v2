@@ -17,6 +17,22 @@ Two implementations:
 
 `trial/` holds the setup and the measurement scripts of trial T-001; the report is `docs/trials/T-001-engine.md`.
 
+### Reading scoped metadata
+
+The Trino trial adapter requests the exact schema and table pairs selected
+for each source. It checks returned names again before building the catalog.
+SQL identifiers and text literals have separate quoting rules.
+
+The optional value query groups on the original typed column. A column with
+one to twelve distinct values may supply examples. A change to the filled or
+distinct count withholds its group. The adapter checks the group size, unique
+labels and frequencies before using it. Ties use ascending text order.
+Replacing values while preserving both counts can still change the examples.
+The two statements do not share a snapshot. Hybrid replay keeps examples off.
+
+Run `uv run pytest -q tests/test_metadata_scope.py tests/test_profile_scope.py`
+for schema and table filtering, quoted names and count changes.
+
 ## Checking references outside named relationships
 
 Native discovery refreshes the profiles for the selected tables on every run. After

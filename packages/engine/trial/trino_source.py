@@ -47,10 +47,18 @@ class TrinoMetadataSource:
         result: list[CatalogTable] = []
         for source, source_refs in by_source.items():
             wanted = {(r.schema_name, r.table) for r in source_refs}
-            schemas = ", ".join(sorted({f"'{r.schema_name}'" for r in source_refs}))
+            per_schema: dict[str, set[str]] = {}
+            for schema, table in wanted:
+                per_schema.setdefault(schema, set()).add(table)
+            # Pair schemas with their own table names. Separate IN lists would include
+            # unintended combinations when two schemas have similarly named tables.
+            conditions = []
+            for schema, names in sorted(per_schema.items()):
+                selected = ", ".join(quote_literal(t) for t in sorted(names))
+                conditions.append(f"(table_schema = {quote_literal(schema)} AND table_name IN ({selected}))")
             rows = self.query(
                 f"SELECT table_schema, table_name, column_name, data_type "
-                f"FROM {source}.information_schema.columns WHERE table_schema IN ({schemas}) "
+                f"FROM {quote_identifier(source)}.information_schema.columns WHERE {' OR '.join(conditions)} "
                 f"ORDER BY table_schema, table_name, ordinal_position"
             )
             columns: dict[tuple[str, str], list[CatalogColumn]] = {}
@@ -66,7 +74,7 @@ class TrinoMetadataSource:
         name = _qualified(table.ref)
         parts = ["count(*)"]
         for column in table.columns:
-            quoted = _quote(column.name)
+            quoted = quote_identifier(column.name)
             parts += [f"count({quoted})", f"count(DISTINCT {quoted})"]
             if column.type.lower().startswith(_DATE_TYPES):
                 parts.append(f"CAST(max({quoted}) AS varchar)")
@@ -81,16 +89,25 @@ class TrinoMetadataSource:
                 position += 1
             counts.append((column, filled, distinct, latest))
 
-        few = [c for c, _, distinct, _ in counts if 0 < distinct <= MAX_VALUES]
         values: dict[str, list[str]] = {}
-        if self._frequent_values and few:
-            union = " UNION ALL ".join(
-                f"SELECT '{c.name}' AS col, CAST({_quote(c.name)} AS varchar) AS val, count(*) AS n "
-                f"FROM {name} WHERE {_quote(c.name)} IS NOT NULL GROUP BY 2"
-                for c in few
-            )
-            for col, val, _ in sorted(self.query(union), key=lambda r: (r[0], -r[2])):
-                values.setdefault(col, []).append(str(val))
+        if self._frequent_values:
+            # Counts can change between the profile and this second statement.
+            # Withhold the complete group if either observed count no longer matches.
+            probes = []
+            eligible = {}
+            for c, filled, distinct, _ in counts:
+                if 0 < distinct <= MAX_VALUES:
+                    eligible[c.name] = (filled, distinct)
+                    identifier = quote_identifier(c.name)
+                    probes.append(
+                        f"SELECT {quote_literal(c.name)} AS col, val, n FROM ("
+                        f"SELECT CAST({identifier} AS varchar) AS val, count(*) AS n, "
+                        f"count(*) OVER () AS cardinality_seen, sum(count(*)) OVER () AS filled_seen "
+                        f"FROM {name} WHERE {identifier} IS NOT NULL GROUP BY {identifier}"
+                        f") v WHERE cardinality_seen = {distinct} AND filled_seen = {filled}"
+                    )
+            if probes:
+                values = _frequencies(self.query(" UNION ALL ".join(probes)), eligible)
         return TableProfile(
             table=table.ref,
             rows=rows,
@@ -111,7 +128,7 @@ class TrinoMetadataSource:
     ) -> JoinProfile:
         # Trino resolves typeof from the plan even for empty inputs. Group on the converted
         # key so duplicate targets cannot multiply the counts. No key value leaves Trino.
-        f, t = _quote(from_column), _quote(to_column)
+        f, t = quote_identifier(from_column), quote_identifier(to_column)
         row = self.query(
             f"SELECT count(*), coalesce(count_if(r.k IS NULL), 0), "
             f"count(DISTINCT CASE WHEN r.k IS NULL THEN CAST(s.{f} AS varchar) END), "
@@ -139,9 +156,35 @@ class TrinoMetadataSource:
         return None
 
 
-def _quote(identifier: str) -> str:
+def _frequencies(rows: list[tuple], eligible: dict[str, tuple[int, int]]) -> dict[str, list[str]]:
+    """Withhold incomplete, changed or malformed groups even if a source returned them."""
+    groups: dict[str, list[tuple[str, int]]] = {}
+    for row in rows:
+        if len(row) != 3 or not isinstance(row[0], str):
+            return {}
+        name, value, count = row
+        if name in eligible:
+            groups.setdefault(name, []).append((value, count))
+    values = {}
+    for name, entries in groups.items():
+        filled, distinct = eligible[name]
+        if (
+            len(entries) == distinct
+            and all(isinstance(v, str) and type(n) is int and n > 0 for v, n in entries)
+            and len({v for v, _ in entries}) == distinct
+            and sum(n for _, n in entries) == filled
+        ):
+            values[name] = [v for v, _ in sorted(entries, key=lambda pair: (-pair[1], pair[0]))]
+    return values
+
+
+def quote_identifier(identifier: str) -> str:
     return '"' + identifier.replace('"', '""') + '"'
 
 
+def quote_literal(value: str) -> str:
+    return "'" + value.replace("'", "''") + "'"
+
+
 def _qualified(ref: TableRef) -> str:
-    return ".".join(_quote(p) for p in (ref.source, ref.schema_name, ref.table))
+    return ".".join(quote_identifier(p) for p in (ref.source, ref.schema_name, ref.table))

@@ -765,6 +765,39 @@ exact defects and NVIDIA retained four. The hybrid still answered 14 of 15
 correctly. In a separate SQLite check, 140 requests across 56 directed pairs
 matched independent Python counts. A new run picked up a repaired target.
 
+## Metadata read by the trial adapter
+
+We compared the earlier adapter at `57ec785` with the revision on the same
+four Trino 484 catalogs. For each catalog the adapter sent one column lookup.
+The earlier query returned every column in the requested schemas and discarded
+unrequested tables in Python. The revised predicate pairs each schema with
+its requested tables. The adapter still checks the returned rows.
+
+| Selection in trial inventory order | Requested tables | Earlier column rows | Revised column rows |
+|---|---:|---:|---:|
+| First table of each source | 4 | 692 | 27 |
+| Every fifth table starting with the first | 30 | 2,036 | 428 |
+| All tables | 147 | 2,036 | 2,036 |
+
+The resulting table and column lists, order and types agreed for every selection.
+The figures measure metadata returned to the adapter. They do not measure
+the connector's internal scans. An [independent SQLite set](../../packages/engine/tests/test_metadata_scope.py)
+covered 130 selections across 27 synthetic tables with colliding names,
+apostrophes, spaces and quoted catalogs. The revised queries returned the
+requested 1,350 column rows without omissions or extras.
+
+We also compared profiles of all 2,036 columns. The two versions each
+submitted 210 profile statements, excluding the independent plan checks.
+Filled counts, distinct counts, latest dates and the sets of 4,412 value
+labels across 649 columns agreed. The order of equally frequent values
+can change because the revision sorts ties by text.
+
+In a separate Trino check, one column grew from two distinct values to
+500. No values were returned for that group. The adapter also checks the
+returned group before passing any examples to the model. The two counts
+cannot detect substitutions that preserve both counts. This experiment
+made no provider calls and did not measure new discovery accuracy.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

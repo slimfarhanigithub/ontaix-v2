@@ -7,7 +7,7 @@ import os
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from ontaix_engine.models.catalog import TableRef
 from ontaix_engine.models.scope import DiscoveryScope
@@ -15,9 +15,7 @@ from ontaix_engine.native.chat_model import OpenAICompatibleChatModel
 from ontaix_engine.native.native_engine import NativeEngine
 from ontaix_engine.nvidia.nvidia_engine import NvidiaEngine
 from trial import truth
-
-if TYPE_CHECKING:
-    from trial.trino_source import TrinoMetadataSource
+from trial.trino_source import TrinoMetadataSource, quote_identifier, quote_literal
 
 REPO = Path(__file__).resolve().parents[3]
 RESULTS = REPO / "docs" / "trials" / "T-001"
@@ -31,12 +29,12 @@ def scope_tables(source: TrinoMetadataSource) -> tuple[TableRef, ...]:
     """Every table of the four sources in the schemas of the reference data."""
     refs: list[TableRef] = []
     for catalog, schemas in truth.SCHEMAS.items():
-        listed = ", ".join(f"'{s}'" for s in schemas)
+        listed = ", ".join(quote_literal(s) for s in schemas)
         rows = source.query(
-            f"SELECT table_schema, table_name FROM {catalog}.information_schema.tables "
+            f"SELECT table_schema, table_name FROM {quote_identifier(catalog)}.information_schema.tables "
             f"WHERE table_schema IN ({listed}) ORDER BY 1, 2"
         )
-        refs += [TableRef(source=catalog, schema_name=s, table=t) for s, t in rows]
+        refs += [TableRef(source=catalog, schema_name=s, table=t) for s, t in rows if s in schemas]
     return tuple(refs)
 
 
