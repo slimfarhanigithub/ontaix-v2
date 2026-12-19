@@ -311,6 +311,44 @@ and [Trino's plan validation](https://trino.io/docs/current/sql/explain.html#exp
 The former informs the review step. The latter checks SQL syntax and semantics. Only the
 measured results above describe this pinned trial.
 
+### Join verification on 19 December 2026
+
+The [new run](T-001/hybrid/join-checks.json) repeated the [original replay](T-001/hybrid/replay.json)
+with the changes on `backend-ask-apps/engine-verification`, base `97a4bca`. The current
+generator produced a different fingerprint. We stopped that attempt and restored only
+the four synthetic sources from the original archive into a disposable local stack.
+All 168 table files (1,226,842 rows) and the schema digest matched the manifest.
+The live trial scope covered the same 147 tables on Trino 484.
+
+| Join verification | Original client statements | New client statements | Exact defects in both runs |
+|---|---|---|---|
+| Hybrid | 54 | 18 | 6/6 |
+| Native proposals | 54 | 18 | 6/6 |
+| NVIDIA proposals | 84 | 28 | 4/6 |
+
+For these 64 probes, one aggregate returned both key types and three counts. Removing
+128 metadata requests reduced client statements in this step by two thirds. This
+does not measure latency, work inside the databases or model spend. The 155 metadata
+and profile statements outside this step stayed the same. Both runs also used 24
+statements to validate and read the selected SQL, plus two for the workshop check.
+
+All three discovery summaries, all 15 individual outcomes and the separate event
+check matched. Drafting stayed at 14/15. A fresh model comparison is still needed
+to measure the effect of supplying permitted definitions and enforcing consistent
+model verdicts. The archived release has no added definitions. No provider ran.
+
+The [generated joins](../../packages/engine/trial/check_join_profiles.py) checked
+eight further inputs in local Trino. Empty inputs preserved their declared types
+through a schema change. One million references included 100,000 unmatched rows
+covering 1,000 distinct missing keys. Duplicate target keys did not inflate counts.
+These generated rows were separate from the archived sources.
+
+For each of the four `ds-<catalog>` identities we sent `SELECT count(*)` to each
+of the four tables listed under `additional_checks.catalog_access.tables` with the
+trial rules enabled. All four own-catalog reads returned a positive count. The other
+12 returned `PERMISSION_DENIED`. This checks read isolation only. The original
+write and pass-through checks and the D-186 decision are unchanged.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

@@ -7,9 +7,6 @@ the Trino query log with that user.
 
 from __future__ import annotations
 
-import trino.dbapi
-from trino.exceptions import TrinoQueryError
-
 from ontaix_engine.models.catalog import CatalogColumn, CatalogTable, TableRef
 from ontaix_engine.models.profile import ColumnProfile, JoinProfile, TableProfile
 
@@ -31,6 +28,8 @@ class TrinoMetadataSource:
         self._frequent_values = frequent_values
 
     def query(self, sql: str) -> list[tuple]:
+        import trino.dbapi
+
         connection = trino.dbapi.connect(
             host=self._host, port=self._port, user=self._user, source="t001-native"
         )
@@ -110,30 +109,29 @@ class TrinoMetadataSource:
     def join_profile(
         self, from_table: TableRef, from_column: str, to_table: TableRef, to_column: str
     ) -> JoinProfile:
-        types = {}
-        for ref, column in ((from_table, from_column), (to_table, to_column)):
-            found = self.query(
-                f"SELECT data_type FROM {ref.source}.information_schema.columns "
-                f"WHERE table_schema = '{ref.schema_name}' AND table_name = '{ref.table}' "
-                f"AND column_name = '{column}'"
-            )
-            types[(ref, column)] = found[0][0] if found else ""
+        # Trino resolves typeof from the plan even for empty inputs. Group on the converted
+        # key so duplicate targets cannot multiply the counts. No key value leaves Trino.
         f, t = _quote(from_column), _quote(to_column)
         row = self.query(
-            f"SELECT count(*), count_if(r.k IS NULL), count(DISTINCT CASE WHEN r.k IS NULL THEN "
-            f"CAST(s.{f} AS varchar) END) FROM {_qualified(from_table)} s LEFT JOIN "
-            f"(SELECT DISTINCT CAST({t} AS varchar) AS k FROM {_qualified(to_table)}) r "
+            f"SELECT count(*), coalesce(count_if(r.k IS NULL), 0), "
+            f"count(DISTINCT CASE WHEN r.k IS NULL THEN CAST(s.{f} AS varchar) END), "
+            f"typeof(arbitrary(s.{f})), typeof(arbitrary(r.typed_key)) "
+            f"FROM {_qualified(from_table)} s LEFT JOIN "
+            f"(SELECT CAST({t} AS varchar) AS k, arbitrary({t}) AS typed_key "
+            f"FROM {_qualified(to_table)} GROUP BY 1) r "
             f"ON CAST(s.{f} AS varchar) = r.k WHERE s.{f} IS NOT NULL"
         )[0]
         return JoinProfile(
             rows=int(row[0]),
             unmatched=int(row[1]),
             missing_targets=int(row[2]),
-            from_type=types[(from_table, from_column)],
-            to_type=types[(to_table, to_column)],
+            from_type=row[3],
+            to_type=row[4],
         )
 
     def plan(self, sql: str) -> str | None:
+        from trino.exceptions import TrinoQueryError
+
         try:
             self.query(f"EXPLAIN (TYPE VALIDATE) {sql}")
         except TrinoQueryError as error:

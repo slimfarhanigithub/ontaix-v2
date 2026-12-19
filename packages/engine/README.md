@@ -27,12 +27,37 @@ valid key. The target must have one filled, distinct key per row. The additional
 uses simple identifiers only and skips references already used in a named join.
 
 In table and column order, the engine asks the data plane for up to eight extra join
-profiles. The trial's Trino adapter uses two metadata reads and one aggregate per profile,
-so the limit is 24 additional statements. The log gives the number of eligible checks
-omitted if the limit is reached. The engine reports a type mismatch only if every
+profiles. The trial's Trino adapter asks for both key types and the three counts in
+one aggregate per profile, so the limit is eight additional statements. It groups by the
+converted target key to avoid counting the same match twice. The join aggregate returns
+only counts and key types. The log gives the number of eligible checks omitted if the
+limit is reached. The engine reports a type mismatch only if every
 non-null value matches after conversion to text and the aggregate agrees with the
 reference count. The finding adds no relationship. The check cannot rule out other
 naming conventions, ambiguous keys, partial matches or defects beyond the limit.
+
+From `packages/engine`, run
+`uv run --extra trial python -m trial.check_join_profiles --port 18081` against
+a local test instance of Trino. It generates both relations in the query and checks
+empty inputs, changes of type, nulls, duplicates, partial matches and one million
+references. It creates no tables. The ordinary engine suite also checks the aggregate
+against direct counts over 54 datasets, using SQLGlot and SQLite without a Trino client.
+
+## Native proposals and drafting
+
+Discovery keeps each distinct, in-scope property and column pair. An unrequested
+property or a malformed column cannot add a binding or cause a relationship probe.
+Two competing columns remain separate proposals for review.
+
+Both the draft and answerability checks receive the caller's permitted catalog.
+A nonblank concept or property definition appears as a JSON string on its own binding.
+The model is told to use it only as data and to preserve every separate condition.
+The release still controls which columns and joins the validator accepts.
+Supply a catalog filtered for the caller, including the text of its definitions.
+
+A yes needs a JSON boolean and no missing elements. A no needs a nonempty list of
+named gaps. An incoherent verdict fails drafting before planning. The standalone
+answerability check raises `EngineUnavailableError` for such a verdict.
 
 ## Scoring T-001
 

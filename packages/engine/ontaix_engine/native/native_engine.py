@@ -17,6 +17,7 @@ import logging
 from datetime import datetime
 from typing import Any
 
+from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.models.answerability import Answerability
 from ontaix_engine.models.candidates import (
     ConceptCandidate,
@@ -130,21 +131,15 @@ class NativeEngine:
                 feedback = f"\n\nYour previous answer was not usable: {error}"
                 continue
             sql = answer.get("sql")
-            missing = answer.get("missing")
-            if (
-                answer.get("answerable") is False
-                and sql in (None, "")
-                and isinstance(missing, list)
-                and missing
-                and all(isinstance(item, str) and item.strip() for item in missing)
-            ):
+            verdict = _answerability(answer)
+            if verdict is not None and not verdict.answerable and sql in (None, ""):
                 return DraftRefused(
                     engine=ENGINE_NAME,
                     reason="the catalog cannot answer the question",
-                    missing=tuple(item.strip() for item in missing),
+                    missing=verdict.missing,
                     attempts=attempt,
                 )
-            if answer.get("answerable") is not True or not isinstance(sql, str) or not sql.strip():
+            if verdict is None or not verdict.answerable or not isinstance(sql, str) or not sql.strip():
                 return DraftRefused(
                     engine=ENGINE_NAME, reason="incomplete drafting response", attempts=attempt, failed=True
                 )
@@ -176,11 +171,10 @@ class NativeEngine:
     def check_answerable(self, question: str, catalog: Catalog) -> Answerability:
         user = f"Catalog:\n{self._catalog_text(catalog)}\n\nQuestion: {question}"
         answer = self._model.complete_json(prompts.CHECK_ANSWERABLE, user)
-        return Answerability(
-            engine=ENGINE_NAME,
-            answerable=bool(answer.get("answerable")),
-            missing=tuple(str(m) for m in answer.get("missing") or ()),
-        )
+        verdict = _answerability(answer)
+        if verdict is None:
+            raise EngineUnavailableError("The model returned an invalid answerability verdict.")
+        return verdict
 
     def snapshot(self) -> EngineSnapshot:
         return EngineSnapshot.of(ENGINE_NAME, SNAPSHOT_FORMAT, "")
@@ -251,17 +245,24 @@ class NativeEngine:
             f"Table {profile.table.qualified} ({profile.rows} rows):\n{_columns_text(profile)}"
         )
         answer = self._model.complete_json(prompts.BIND_PROPERTIES, user)
+        bindings = answer.get("bindings")
+        if not isinstance(bindings, list):
+            return []
         names = {c.column.name for c in profile.columns}
-        return [
-            PropertyCandidate(
-                concept=spec.name,
-                property=str(item.get("property")),
-                table=profile.table,
-                column=str(item["column"]),
+        requested = set(spec.properties)
+        candidates: dict[tuple[str, str], PropertyCandidate] = {}
+        for item in bindings:
+            if not isinstance(item, dict):
+                continue
+            prop, column = item.get("property"), item.get("column")
+            if not isinstance(prop, str) or prop not in requested:
+                continue
+            if not isinstance(column, str) or column not in names:
+                continue
+            candidates[prop, column] = PropertyCandidate(
+                concept=spec.name, property=prop, table=profile.table, column=column
             )
-            for item in answer.get("bindings") or []
-            if item.get("column") in names
-        ]
+        return list(candidates.values())
 
     def _bind_join(
         self, relationship: str, left: TableProfile, right: TableProfile
@@ -272,9 +273,11 @@ class NativeEngine:
         )
         answer = self._model.complete_json(prompts.BIND_RELATIONSHIP, user)
         from_column, to_column = answer.get("from_column"), answer.get("to_column")
-        if left.column(str(from_column)) is None or right.column(str(to_column)) is None:
+        if not isinstance(from_column, str) or not isinstance(to_column, str):
             return None
-        return str(from_column), str(to_column)
+        if left.column(from_column) is None or right.column(to_column) is None:
+            return None
+        return from_column, to_column
 
     def _catalog_text(self, catalog: Catalog) -> str:
         tables = {t.ref: t for t in self._source.tables(tuple({b.table for b in catalog.concepts}))}
@@ -282,7 +285,8 @@ class NativeEngine:
         for binding in catalog.concepts:
             profile = self._profile(tables[binding.table]) if binding.table in tables else None
             key = f" key ({', '.join(binding.key)})" if binding.key else ""
-            lines.append(f"Concept {binding.concept}: table {binding.table.qualified}{key}")
+            concept = f"Concept {binding.concept}: table {binding.table.qualified}{key}"
+            lines.append(concept + _definition(binding.description))
             for prop in catalog.properties:
                 if prop.concept != binding.concept:
                     continue
@@ -292,7 +296,7 @@ class NativeEngine:
                     detail += "; states " + ", ".join(f"{n} = '{v}'" for n, v in prop.states)
                 elif column and column.values and column.distinct <= MAX_VALUES_SHOWN:
                     detail += "; values " + ", ".join(json.dumps(v) for v in column.values)
-                lines.append(f"  - {prop.property}: {prop.column}{detail}")
+                lines.append(f"  - {prop.property}: {prop.column}{detail}{_definition(prop.description)}")
         if catalog.relationships:
             lines.append("Joins:")
             for rel in catalog.relationships:
@@ -301,6 +305,23 @@ class NativeEngine:
                     f"{rel.to_table.qualified}.{rel.to_column}"
                 )
         return "\n".join(lines)
+
+
+def _answerability(answer: dict[str, Any]) -> Answerability | None:
+    """An incomplete model response cannot establish a catalog gap or authorize a plan."""
+    flag, missing = answer.get("answerable"), answer.get("missing", [])
+    if not isinstance(flag, bool) or not isinstance(missing, list):
+        return None
+    if (flag and missing) or (not flag and not missing):
+        return None
+    if not all(isinstance(item, str) and item.strip() for item in missing):
+        return None
+    return Answerability(engine=ENGINE_NAME, answerable=flag, missing=tuple(item.strip() for item in missing))
+
+
+def _definition(text: str) -> str:
+    """Keep each untrusted definition on its binding's line, including Unicode line breaks."""
+    return f" | definition={json.dumps(text)}" if text.strip() else ""
 
 
 def _columns_text(profile: TableProfile) -> str:

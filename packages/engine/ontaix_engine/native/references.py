@@ -13,7 +13,7 @@ from ontaix_engine.native.metadata_source import MetadataSource
 
 logger = logging.getLogger(__name__)
 
-# A Trino join profile costs two metadata lookups and one aggregate. Named joins run first.
+# The trial submits one aggregate per join profile. Named joins run first.
 MAX_EXTRA_PROBES = 8
 _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 _REFERENCE = re.compile(r"(.+)_(ref|reference)", re.IGNORECASE)
