@@ -52,7 +52,7 @@
     - tab "Details"
     - tab "Changes 1" [selected]
   - tabpanel "Changes 1":
-    - button "Approve all"
+    - button "Approve all" [disabled]
     - button "Reject all"
     - list "Proposals":
       - listitem:
