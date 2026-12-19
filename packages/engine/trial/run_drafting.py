@@ -78,7 +78,11 @@ def main() -> None:
     catalog = truth.release_catalog(truth_doc)
     source = TrinoDraftSource()
     checker = TrinoMetadataSource(user="t001_check")
-    engine = common.native_engine(source) if args.engine == "native" else common.nvidia_engine()
+    engine = (
+        common.native_engine(source, single_aggregate=True)
+        if args.engine == "native"
+        else common.nvidia_engine()
+    )
 
     rows: list[dict[str, Any]] = []
     for question in planned:

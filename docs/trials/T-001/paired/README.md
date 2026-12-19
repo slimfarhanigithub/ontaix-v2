@@ -179,3 +179,60 @@ native A11 had no usable draft for failures on the latest inspection date.
 No path solved A11. These failures remain open. No tuning used the manufacturing results.
 Run `python -m pytest tests/test_manufacturing.py` from packages/engine
 to verify the archive against the independent counting functions.
+
+## One aggregate per question
+
+On 20 December 2026 the native T-001 runner began asking for a single aggregate
+explicitly. Normal Ask retains its tabular contract. Each attempt goes through the
+release validator. The trial then inspects the resolved outer query before planning.
+A grouped outer result, extra output columns, or an unsupported formula triggers
+fixed feedback within the existing attempt cap. It never grants access or establishes
+a missing business fact. Per-entity groups and event comparisons remain available
+inside subqueries. Trino documents the difference between
+[aggregation](https://trino.io/docs/current/functions/aggregate.html)
+and [window results](https://trino.io/docs/current/functions/window.html)
+(accessed 20 December 2026). Only execution can verify a finite numeric cell.
+A single cell can still count the wrong thing.
+
+The offline check replayed 710 SQL proposals from the main comparison, the native
+follow-ups and manufacturing. Release checks blocked 24. The new check retained
+all 675 previously correct statements and caught three of eight wrong-value
+statements. One earlier rejected plan and both execution failures also passed the
+shape check. The new check makes no claim about those other stages.
+There were no observed false rejections among these 675 correct statements.
+Queries outside the supported aggregate grammar can still be valid SQL.
+
+For the known manufacturing A10 failure, we replayed the exact original SQL and
+requested one live correction. It took 1,266 ms of additional model time. The
+correction summed once per machine and matched each expected value on the three
+original populations and three new ones. The old failure remains in its archive.
+This targeted repair is separate from the fresh comparison.
+
+### Unseen aggregate questions
+
+An independent set added 16 one-number questions and four missing-data requests.
+The three populations contained 739 machines and 2,878 inspections. The model
+and catalog fingerprints, single-attempt limit, release checks, planning and
+timing conventions match the manufacturing comparison. The first-pass experiment
+reused the selected native prompt without adding hints from the answer key.
+The trial screened the resulting drafts separately. No eligible draft in the new
+set triggered a shape correction. No fresh improvement can be inferred.
+
+| Path | Exact /16 | Required declines /4 | Median model time | Estimated token cost for 20 requests |
+|---|---:|---:|---:|---:|
+| LangChain | 14 | 4 | 984.5 ms | EUR 0.03654 |
+| LlamaIndex | 13 | 4 | 1,000 ms | EUR 0.03536 |
+| Selected native | 12 | 4 | 1,133 ms | EUR 0.04312 |
+
+Native returned no usable draft for A03, A04 or A09. These require explicit ordering
+or tied latest dates. LangChain and LlamaIndex failed release checks on A02 and
+planning on A09. Native and LlamaIndex counted qualifying machine-date pairs on
+A10 (28, 44, 40), where the requested distinct-machine counts were 27, 42, 36.
+LangChain answered that question correctly. This small, targeted experiment favors
+LangChain. It does not measure discovery, user permissions or end-to-end app speed.
+
+The [separate observations](aggregates.json) include 60 proposals and the earlier
+A10 repair. From packages/engine, run
+`python -m pytest tests/test_single_aggregate.py tests/test_aggregate_replay.py`.
+The tests regenerate reference numbers, replay the release and shape decisions,
+and verify the recorded outcomes without making new service calls.

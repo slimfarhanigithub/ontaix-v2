@@ -39,13 +39,13 @@ from ontaix_engine.models.health import EngineHealth
 from ontaix_engine.models.profile import TableProfile
 from ontaix_engine.models.scope import ConceptSpec, DiscoveryScope, RelationshipSpec
 from ontaix_engine.models.snapshot import EngineSnapshot
-from ontaix_engine.native import defects, inventory, prompts, references
+from ontaix_engine.native import aggregate, defects, inventory, prompts, references
 from ontaix_engine.native.chat_model import ChatModel, ChatModelError
 from ontaix_engine.native.discovery_parents import DiscoveryParents
 from ontaix_engine.native.metadata_source import DraftProfiler, MetadataSource
 from ontaix_engine.provider_json import complete_proposal, unit_score, without_draft
 from ontaix_engine.release import names_visible_binding, require_bindings, table_identity
-from ontaix_engine.validation import validate_drafted_sql
+from ontaix_engine.validation import resolve_drafted_sql
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +61,17 @@ class NativeEngine:
 
     name = ENGINE_NAME
 
-    def __init__(self, model: ChatModel, source: MetadataSource, *, max_attempts: int = 3) -> None:
+    def __init__(
+        self,
+        model: ChatModel,
+        source: MetadataSource,
+        *,
+        max_attempts: int = 3,
+        single_aggregate: bool = False,
+    ) -> None:
+        if type(single_aggregate) is not bool:
+            raise ValueError("The single aggregate option must be a boolean.")
+        self._single_aggregate = single_aggregate
         self._model = model
         self._source = source
         self._max_attempts = max_attempts
@@ -155,9 +165,11 @@ class NativeEngine:
                     engine=ENGINE_NAME, reason="incomplete drafting response", attempts=attempt, failed=True
                 )
             sql = sql.strip().rstrip(";")
-            check = validate_drafted_sql(sql, typed_catalog)
+            check, query = resolve_drafted_sql(sql, typed_catalog)
             errors = list(check.errors)
-            if check.ok:
+            if check.ok and self._single_aggregate and not aggregate.single_aggregate(query):
+                errors.append(aggregate.FEEDBACK)
+            elif check.ok:
                 try:
                     plan_error = self._source.plan(sql)
                     if plan_error is not None and (not isinstance(plan_error, str) or not plan_error.strip()):

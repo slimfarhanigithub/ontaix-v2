@@ -49,9 +49,9 @@ def scope(source: TrinoMetadataSource, truth_doc: dict[str, Any]) -> DiscoverySc
     )
 
 
-def native_engine(source: TrinoMetadataSource) -> NativeEngine:
+def native_engine(source: TrinoMetadataSource, *, single_aggregate: bool = False) -> NativeEngine:
     model = OpenAICompatibleChatModel(f"{PROXY}/native/v1", "gpt-6-sol")
-    return create_engine(model, source)
+    return create_engine(model, source, single_aggregate=single_aggregate)
 
 
 def nvidia_engine() -> NvidiaEngine:

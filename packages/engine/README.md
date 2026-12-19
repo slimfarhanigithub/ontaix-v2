@@ -20,6 +20,12 @@ The attempt limit defaults to three and allows one to four total calls,
 including the first draft (FR-ASK-02). A model failure remains a
 failure and cannot trigger an automatic switch to a different engine.
 
+The T-001 runner uses `single_aggregate=True` for questions that request one
+count, amount or rate. This checks the outer expression before planning. It does
+not infer the expected shape from question text. Leave it off for ordinary
+tabular requests. The caller must still check the number and type of returned cells.
+See the [comparison and limits](../../docs/trials/T-001/paired/README.md#one-aggregate-per-question).
+
 The NVIDIA adapter is available for explicit trials. API integration and
 tenant isolation remain separate delivery work. The original measurements
 and limits of the choice are in [T-001](../../docs/trials/T-001-engine.md).
@@ -27,7 +33,7 @@ and limits of the choice are in [T-001](../../docs/trials/T-001-engine.md).
 ### Implementations
 
 - `ontaix_engine.nvidia.nvidia_engine.NvidiaEngine`: NVIDIA Auto Ontology (Apache-2.0) through its REST API, one instance per organization on the private network of the data plane.
-- `ontaix_engine.native.native_engine.NativeEngine`: metadata and profiles from a `MetadataSource`, mapping and drafting by a language model given the catalog, every draft checked by `ontaix_engine.validation.validate_drafted_sql` (sqlglot).
+- `ontaix_engine.native.native_engine.NativeEngine`: metadata and profiles from a `MetadataSource`, mapping and drafting by a language model given the catalog, every draft checked by `ontaix_engine.validation.resolve_drafted_sql` (sqlglot).
 
 `trial/` holds the setup and the measurement scripts of trial T-001; the report is `docs/trials/T-001-engine.md`.
 

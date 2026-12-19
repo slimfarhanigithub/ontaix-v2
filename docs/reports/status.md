@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. Single-aggregate trial checks retained all 675 correct archived drafts and caught three wrong outputs. One correction fixed the earlier manufacturing A10 on six populations. On 16 new aggregate questions native scored 12, LangChain 14 and LlamaIndex 13. All declined four missing facts. No new shape error triggered the correction. All 2,327 engine tests, lint, formatting, type checks and three reviews passed locally. Hosted checks remain pending. | backend-ask-apps/single-aggregate, US-141, [aggregate evidence](../trials/T-001/paired/README.md#one-aggregate-per-question) |
 | T-001. On 24 unseen manufacturing questions, selected native and LlamaIndex answered 16 of 18, original native 15 and LangChain 14. All four declined six appropriate requests. Excluding one ambiguous question, three paths tied at 15 of 17. Check scalar output shape and latest-event ties next. | qa/independent-manufacturing, US-141, [blind study](../trials/T-001/paired/README.md#blind-manufacturing-comparison) |
 | T-001. Native drafting now distinguishes literal text from state codes and counts entities at the requested level. The Trino trial checks distributed plans for nested selects. With factory defaults the follow-up returned 69 of 72 exact answers and declined all 24 missing-data requests. Three calendar comparisons remained unavailable. No deployment. | backend-ask-apps/verified-drafting, US-141, [follow-up](../trials/T-001/paired/README.md#follow-up-native-checks) |
 | T-001. A paired study of 624 responses on 96 synthetic questions found 32 of 36 exact scalars for the revised prompt on the first pass and its repeat. The original scored 28 then 29, LangChain 31 then 31 and LlamaIndex 29 then 32. Both frameworks had lower estimated token costs per pass. P1 and P2 remain open. | qa/paired-sql-comparison, US-141, [protocol and results](../trials/T-001/paired/README.md) |
@@ -138,7 +139,11 @@ the selected engine. Future changes require owner approval.
 
 ## Next
 
-Compare native with other SQL drafting engines on the same hidden questions, model, release and data. Record errors, refusals, latency and query checks independently of vendor claims.
+Investigate how to count distinct entities after grouping events by date. Compare
+deterministic tie rules for the first or latest event with “any on the latest date”
+and “all on the latest date”. Recheck new unseen questions against the same
+competing engines and retain the original one-attempt comparisons. Keep the
+aggregate preflight opt-in and separate from application authorization.
 
 Test one-sided agreements and plausible same-type alternatives on new schemas.
 Compare a separate source of business evidence with the conservative veto.
