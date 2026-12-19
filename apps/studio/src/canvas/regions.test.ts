@@ -1,6 +1,6 @@
 import { mulberry32 } from '../runtime/mulberry32';
 import { setSource } from '../runtime/rng';
-import { companyHeadPx, companyHeadScale, companySubtitle, domainSubtitle, drawCompanies } from './regions';
+import { companyHeadPx, companyHeadScale, companySubtitle, domainSubtitle, drawCompanies, drawDomains } from './regions';
 import type { View } from './view';
 import { addCompany, addNode, createScene, domainOf } from './state';
 
@@ -60,7 +60,7 @@ interface Drawn {
 }
 
 /** The width `measureText` gives in the recording context: 0.6 of the font size per character. */
-const widthOf = (text: string, font: string): number => text.length * Number(/(\d+)px/.exec(font)?.[1] ?? 0) * 0.6;
+const widthOf = (text: string, font: string): number => text.length * Number(/([\d.]+)px/.exec(font)?.[1] ?? 0) * 0.6;
 
 /** A 2D context that records every text it is asked to draw, with the font it was drawn in. */
 function recordingContext(texts: Drawn[]): CanvasRenderingContext2D {
@@ -80,6 +80,17 @@ function recordingContext(texts: Drawn[]): CanvasRenderingContext2D {
   }) as unknown as CanvasRenderingContext2D;
 }
 
+/** A view of the world box `[left, top, right, bottom]` at the zoom of the scene, drawing into `texts`. */
+const viewOf = (texts: Drawn[], world: [number, number, number, number], zoom: number): View =>
+  ({
+    canvas: { width: (world[2] - world[0]) * zoom, height: 600 },
+    off: { width: 0, height: 0 },
+    ctx: recordingContext(texts),
+    octx: recordingContext([]),
+    TH: { bg: '#ffffff', hull: '#ccc', hullA: 0.05, domA: 0.1, domFocusA: 0.2, INK: '0,0,0', INK2: '0,0,0' },
+    world,
+  }) as unknown as View;
+
 describe('the name over an ontology at low zoom', () => {
   beforeEach(() => setSource(mulberry32(1)));
   afterEach(() => setSource(null));
@@ -92,17 +103,6 @@ describe('the name over an ontology at low zoom', () => {
   };
   /** An ontology with no concept: no region, its name at its centre. */
   const empty = (s: ReturnType<typeof createScene>, name: string) => addCompany(s, name, '');
-
-  /** A view of the world box `[left, top, right, bottom]` at the zoom of the scene, drawing into `texts`. */
-  const viewOf = (texts: Drawn[], world: [number, number, number, number], zoom: number): View =>
-    ({
-      canvas: { width: (world[2] - world[0]) * zoom, height: 600 },
-      off: { width: 0, height: 0 },
-      ctx: recordingContext(texts),
-      octx: recordingContext([]),
-      TH: { hull: '#ccc', hullA: 0.05, INK: '0,0,0', INK2: '0,0,0' },
-      world,
-    }) as unknown as View;
 
   for (const [kind, make] of [
     ['with concepts', withOneConcept],
@@ -190,5 +190,116 @@ describe('the name over an ontology at low zoom', () => {
     expect(companyHeadPx(15, 1)).toBe(15);
     expect(companyHeadPx(15, 0.46)).toBe(30);
     expect(companyHeadPx(11, 0.46)).toBe(22);
+  });
+});
+
+describe('domain product headings at phone zoom', () => {
+  beforeEach(() => setSource(mulberry32(1)));
+  afterEach(() => setSource(null));
+
+  function fixture(zoom: number, x = 0) {
+    const s = createScene();
+    const c = addCompany(s, 'First line', '');
+    const sales = domainOf(s, 'sales', c)!;
+    sales.sid = 'dp-sales';
+    addNode(s, { label: 'Customer', kind: 'concept', company: c, domain: sales, x, y: 0 });
+    s.cam.s = zoom;
+    const texts: Drawn[] = [];
+    const v = viewOf(texts, [-180 / zoom, -300 / zoom, 180 / zoom, 300 / zoom], zoom);
+    return { s, c, sales, v, texts };
+  }
+
+  for (const zoom of [0.1, 0.29, 0.39, 0.4, 0.43, 0.72, 1, 1.5]) {
+    it(`keeps both lines readable at ${Math.round(zoom * 100)}% without covering the ontology`, () => {
+      const { s, v, texts } = fixture(zoom);
+      const headings = drawCompanies(s, v, 0);
+      drawDomains(s, v, 0, headings);
+      expect(texts.map((d) => d.text)).toEqual([
+        'FIRST LINE', '1 domain product · 1 concept', 'SALES', 'version 1.0 · 1 concept',
+      ]);
+      const [, ontology, title, version] = texts;
+      const pixels = (d: Drawn) => Number(/([\d.]+)px/.exec(d.font)?.[1]) * zoom;
+      expect(pixels(title)).toBeCloseTo(12.5 * Math.max(1, zoom));
+      expect(pixels(version)).toBeCloseTo(10.5 * Math.max(1, zoom));
+      expect((version.y - title.y) * zoom).toBeCloseTo(15 * Math.max(1, zoom));
+      expect((version.y - ontology.y) * zoom).toBeGreaterThanOrEqual(32 - 1e-6);
+      if (zoom >= 1) expect([title.x, title.y, version.x, version.y]).toEqual([0, -104, 0, -89]);
+    });
+  }
+
+  it('keeps both lines inside either edge and leaves the concept in place', () => {
+    for (const x of [-440, 440]) {
+      const { s, v, texts } = fixture(0.39, x);
+      drawDomains(s, v, 0);
+      expect(texts).toHaveLength(2);
+      for (const text of texts) expect((Math.abs(text.x) + text.width / 2) * s.cam.s).toBeLessThanOrEqual(172.001);
+      expect(s.nodes[0].x).toBe(x);
+    }
+  });
+
+  it('draws no heading for a hidden domain, hidden ontology or empty region', () => {
+    const { s, c, sales, v, texts } = fixture(0.43);
+    sales.hidden = true;
+    drawDomains(s, v, 0);
+    sales.hidden = false;
+    c.hidden = true;
+    drawDomains(s, v, 0);
+    c.hidden = false;
+    s.nodes.length = 0;
+    drawDomains(s, v, 0);
+    expect(texts).toEqual([]);
+  });
+
+  it('gives the focused domain first choice when two headings compete for the same space', () => {
+    const { s, c, sales, v, texts } = fixture(0.39);
+    const production = domainOf(s, 'production', c)!;
+    addNode(s, { label: 'Plant', kind: 'concept', company: c, domain: production, x: 15, y: 0 });
+    for (const focused of [sales, production]) {
+      s.domainFocus = focused;
+      texts.length = 0;
+      drawDomains(s, v, 0);
+      expect(texts.map((d) => d.text)).toEqual([focused.name.toUpperCase(), 'version 1.0 · 1 concept']);
+    }
+  });
+
+  it('keeps both titles when only their longer subtitles would collide', () => {
+    const { s, c, sales, v, texts } = fixture(0.39, -100);
+    const production = domainOf(s, 'production', c)!;
+    addNode(s, { label: 'Plant', kind: 'concept', company: c, domain: production, x: 100, y: 0 });
+    s.domainFocus = sales;
+    drawDomains(s, v, 0);
+    expect(texts.map((d) => d.text)).toEqual(['SALES', 'version 1.0 · 1 concept', production.name.toUpperCase()]);
+  });
+
+  it('does not pull an offscreen domain heading onto the edge', () => {
+    const { s, v, texts } = fixture(0.43, -1200);
+    drawDomains(s, v, 0);
+    expect(texts).toEqual([]);
+  });
+
+  it('omits the heading when its entire region lies below the canvas', () => {
+    const { s, v, texts } = fixture(0.39);
+    s.nodes[0].y = v.world[3] + 100;
+    drawDomains(s, v, 0);
+    expect(texts).toEqual([]);
+  });
+
+  it('keeps the title over its region when the subtitle cannot fit the viewport', () => {
+    const { s, v, texts } = fixture(0.39, 50);
+    v.world = [-50 / s.cam.s, -300, 50 / s.cam.s, 300];
+    drawDomains(s, v, 0);
+    expect(texts.map((d) => d.text)).toEqual(['SALES']);
+    expect(texts[0].x).toBe(50);
+  });
+
+  it('tries the title on its own when a wide subtitle would push it over the focused heading', () => {
+    const { s, c, sales, v, texts } = fixture(0.39, -90 / 0.39);
+    const production = domainOf(s, 'production', c)!;
+    production.name = 'Parts';
+    addNode(s, { label: 'Plant', kind: 'concept', company: c, domain: production, x: -150 / 0.39, y: 0 });
+    s.domainFocus = sales;
+    drawDomains(s, v, 0);
+    expect(texts.map((d) => d.text)).toEqual(['SALES', 'version 1.0 · 1 concept', 'PARTS']);
+    expect(texts[2].x * s.cam.s).toBeCloseTo(-150);
   });
 });

@@ -10,7 +10,7 @@ import { OFFS } from './constants';
 import { hull, type Pt } from './hulls';
 import { shown, type SceneState } from './state';
 import type { Company, Domain, Node } from './types';
-import { CX, type View } from './view';
+import { CX, type View, type WorldRect } from './view';
 
 export function background(v: View): void {
   const { ctx, TH, W, H } = v;
@@ -76,8 +76,18 @@ export function compositeLayer(v: View, alpha: number, smooth: boolean): void {
   ctx.restore();
 }
 
-export function drawCompanies(s: SceneState, v: View, _t: number): void {
-  if (!beginLayer(v)) return;
+const DOMAIN_PAD = 86;
+const DOMAIN_SUBTITLE_OFFSET = DOMAIN_PAD + 3;
+
+/** Bounds in world units, with space for ascenders and descenders. */
+function labelBounds(x: number, y: number, width: number, size: number): WorldRect {
+  return [x - width / 2, y - size * 0.85, x + width / 2, y + size * 0.25];
+}
+
+/** Reserve ontology headings before fitting the domain labels into the remaining space. */
+export function drawCompanies(s: SceneState, v: View, _t: number): WorldRect[] {
+  const occupied: WorldRect[] = [];
+  if (!beginLayer(v)) return occupied;
   const { ctx, octx, TH } = v;
   const pad = 175;
   const heads: [Company, Node[], number, number][] = [];
@@ -95,30 +105,28 @@ export function drawCompanies(s: SceneState, v: View, _t: number): void {
     heads.push([c, members, Math.min(...members.map((n) => n.y)), members.reduce((a, n) => a + n.x, 0) / members.length]);
   }
   if (any) compositeLayer(v, TH.hullA, false);
-  const k = companyHeadScale(s.cam.s);
+  const zoom = s.cam.s;
+  const k = companyHeadScale(zoom);
+  const label = (text: string, cx: number, y: number, size: number, weight: number, colour: string) => {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = colour;
+    ctx.font = `${weight} ${size}px ${FONT_SANS}`;
+    const width = ctx.measureText(text).width;
+    const x = insideCanvas(v, zoom, width, cx);
+    if (zoom < 1) occupied.push(labelBounds(x, y, width, size));
+    ctx.fillText(text, x, y);
+  };
+  const heading = (c: Company, members: Node[], cx: number, titleY: number, subtitleY: number) => {
+    label(c.name.toUpperCase(), cx, titleY, companyHeadPx(15, zoom), 600, `rgba(${TH.INK},0.95)`);
+    label(companySubtitle(s, c, members), cx, subtitleY, companyHeadPx(11, zoom), 300, `rgba(${TH.INK2},0.85)`);
+  };
   for (const [c, members, minY, cx] of heads) {
-    const title = c.name.toUpperCase();
-    const subtitle = companySubtitle(s, c, members);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = `rgba(${TH.INK},0.95)`;
-    ctx.font = `600 ${companyHeadPx(15, s.cam.s)}px ${FONT_SANS}`;
-    ctx.fillText(title, insideCanvas(ctx, v, s.cam.s, title, cx), minY - pad - 8 - Math.round(18 * k));
-    ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
-    ctx.font = `300 ${companyHeadPx(11, s.cam.s)}px ${FONT_SANS}`;
-    ctx.fillText(subtitle, insideCanvas(ctx, v, s.cam.s, subtitle, cx), minY - pad - 8);
+    // At very low zoom the two hulls get closer than the height of the domain heading.
+    const subtitleY = minY - Math.max(pad + 8, DOMAIN_SUBTITLE_OFFSET + 32 / zoom);
+    heading(c, members, cx, subtitleY - Math.round(18 * k), subtitleY);
   }
-  // An ontology with no concept has no region: its name and subtitle stand at its centre, by the same rules.
-  for (const c of bare) {
-    const title = c.name.toUpperCase();
-    const subtitle = companySubtitle(s, c, []);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = `rgba(${TH.INK},0.95)`;
-    ctx.font = `600 ${companyHeadPx(15, s.cam.s)}px ${FONT_SANS}`;
-    ctx.fillText(title, insideCanvas(ctx, v, s.cam.s, title, c.x), c.y - Math.round(2 * k));
-    ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
-    ctx.font = `300 ${companyHeadPx(11, s.cam.s)}px ${FONT_SANS}`;
-    ctx.fillText(subtitle, insideCanvas(ctx, v, s.cam.s, subtitle, c.x), c.y + Math.round(16 * k));
-  }
+  for (const c of bare) heading(c, [], c.x, c.y - Math.round(2 * k), c.y + Math.round(16 * k));
+  return occupied;
 }
 
 /** Room kept between a name over an ontology and the edge of the canvas, in pixels on screen. */
@@ -130,10 +138,10 @@ const HEAD_EDGE = 8;
  * crosses, or the middle of the canvas when it is wider than the canvas. At low zoom, on a narrow
  * canvas, Fit can place an ontology close to an edge while its name keeps a readable size.
  */
-function insideCanvas(ctx: CanvasRenderingContext2D, v: View, zoom: number, text: string, x: number): number {
+function insideCanvas(v: View, zoom: number, width: number, x: number): number {
   const [left, , right] = v.world;
   if (right <= left) return x;
-  const half = ctx.measureText(text).width / 2 + HEAD_EDGE / zoom;
+  const half = width / 2 + HEAD_EDGE / zoom;
   if (right - left <= 2 * half) return (left + right) / 2;
   return Math.min(Math.max(x, left + half), right - half);
 }
@@ -159,10 +167,10 @@ export function companyHeadPx(base: number, s: number): number {
   return Math.max(Math.round(base * companyHeadScale(s)), Math.ceil(base * COMPANY_HEAD_FLOOR / s));
 }
 
-export function drawDomains(s: SceneState, v: View, _t: number): void {
+export function drawDomains(s: SceneState, v: View, _t: number, occupied: WorldRect[] = []): void {
   if (!beginLayer(v)) return;
   const { ctx, octx, TH } = v;
-  const pad = 86;
+  const zoom = s.cam.s;
   const headers: [Domain, Node[], number, number][] = [];
   let any = false;
   for (const d of s.DOMAINS) {
@@ -173,19 +181,56 @@ export function drawDomains(s: SceneState, v: View, _t: number): void {
     const pts = hull(members.map((n) => [n.x, n.y] as Pt));
     const dc = themedColour(d.color);
     const col = s.domainFocus === d ? dc : s.domainFocus ? mix(dc, TH.bg, 0.55) : dc;
-    fillHull(octx, pts, pad, col);
-    if (s.cam.s > 0.4)
-      headers.push([d, members, Math.min(...members.map((n) => n.y)), members.reduce((a, n) => a + n.x, 0) / members.length]);
+    fillHull(octx, pts, DOMAIN_PAD, col);
+    headers.push([d, members, Math.min(...members.map((n) => n.y)), members.reduce((a, n) => a + n.x, 0) / members.length]);
   }
   if (any) compositeLayer(v, s.domainFocus ? TH.domFocusA : TH.domA, true);
+  // At full size retain the original layout. At smaller scales reserve the focused pair first.
+  if (zoom < 1 && s.domainFocus) headers.sort(([a], [b]) => Number(b === s.domainFocus) - Number(a === s.domainFocus));
+  const scale = Math.max(1, 1 / zoom);
+  const titleFont = `500 ${12.5 * scale}px ${FONT_SANS}`;
+  const subtitleFont = `300 ${10.5 * scale}px ${FONT_SANS}`;
+  const clear = ([left, top, right, bottom]: WorldRect) =>
+    !occupied.some(([x0, y0, x1, y1]) => x1 > left && x0 < right && y1 > top && y0 < bottom);
+  const [left, top, right, bottom] = v.world;
   for (const [d, members, minY, cx] of headers) {
+    if (zoom < 1 && right > left && (cx < left || cx > right)) continue;
+    if (zoom < 1 && bottom > top && (minY - DOMAIN_PAD > bottom || members.every((n) => n.y + DOMAIN_PAD < top))) continue;
+    const title = (s.companies.length > 1 ? d.company.name + ' · ' : '') + d.name.toUpperCase();
+    const subtitle = domainSubtitle(s, d, members);
+    const subtitleY = minY - DOMAIN_SUBTITLE_OFFSET;
+    const titleY = subtitleY - 15 * scale;
+    let x = cx;
+    let showSubtitle = true;
+    if (zoom < 1) {
+      ctx.font = titleFont;
+      const titleWidth = ctx.measureText(title).width;
+      ctx.font = subtitleFont;
+      const subtitleWidth = ctx.measureText(subtitle).width;
+      x = insideCanvas(v, zoom, Math.max(titleWidth, subtitleWidth), cx);
+      const nameBox = labelBounds(x, titleY, titleWidth, 12.5 * scale);
+      const subtitleBox = labelBounds(x, subtitleY, subtitleWidth, 10.5 * scale);
+      const fits = right <= left || subtitleWidth + 2 * HEAD_EDGE * scale <= right - left;
+      if (fits && clear(nameBox) && clear(subtitleBox)) {
+        occupied.push(nameBox, subtitleBox);
+      } else {
+        // The narrower title may still fit at its own centre without the subtitle.
+        showSubtitle = false;
+        x = insideCanvas(v, zoom, titleWidth, cx);
+        const titleOnly = labelBounds(x, titleY, titleWidth, 12.5 * scale);
+        if (!clear(titleOnly)) continue;
+        occupied.push(titleOnly);
+      }
+    }
     ctx.textAlign = 'center';
     ctx.fillStyle = hex(themedColour(d.color), 0.95);
-    ctx.font = `500 12.5px ${FONT_SANS}`;
-    ctx.fillText((s.companies.length > 1 ? d.company.name + ' · ' : '') + d.name.toUpperCase(), cx, minY - pad - 18);
-    ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
-    ctx.font = `300 10.5px ${FONT_SANS}`;
-    ctx.fillText(domainSubtitle(s, d, members), cx, minY - pad - 3);
+    ctx.font = titleFont;
+    ctx.fillText(title, x, titleY);
+    if (showSubtitle) {
+      ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
+      ctx.font = subtitleFont;
+      ctx.fillText(subtitle, x, subtitleY);
+    }
   }
 }
 
