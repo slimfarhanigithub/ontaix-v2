@@ -1,0 +1,90 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - link "Catalog":
+    - /url: /catalog/concepts
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- navigation "Catalog":
+  - text: Catalog
+  - link "Domain products":
+    - /url: /catalog/domain-products
+  - link "Concepts":
+    - /url: /catalog/concepts
+  - link "Relationships":
+    - /url: /catalog/relationships
+  - button "Fold panel": ‹
+- main:
+  - navigation "Breadcrumb": Catalog
+  - heading "Concepts" [level=1]
+  - textbox "Find a concept"
+  - button "Delete selected (0)" [disabled]
+  - button "Empty model…"
+  - table:
+    - rowgroup:
+      - row "Select Concept Domain product Home Status":
+        - columnheader "Select"
+        - columnheader "Concept"
+        - columnheader "Domain product"
+        - columnheader "Home"
+        - columnheader "Status"
+        - columnheader
+    - rowgroup:
+      - row "Select Customer Customer Sales First line More actions":
+        - cell "Select Customer":
+          - checkbox "Select Customer"
+        - cell "Customer"
+        - cell "Sales"
+        - cell "First line"
+        - cell:
+          - status: Approved
+        - cell "More actions":
+          - button "More actions"
+      - row "Select Sales order Sales order Sales First line More actions":
+        - cell "Select Sales order":
+          - checkbox "Select Sales order"
+        - cell "Sales order"
+        - cell "Sales"
+        - cell "First line"
+        - cell:
+          - status: Approved
+        - cell "More actions":
+          - button "More actions"
+      - row "Select Product Product Sales First line More actions":
+        - cell "Select Product":
+          - checkbox "Select Product"
+        - cell "Product"
+        - cell "Sales"
+        - cell "First line"
+        - cell:
+          - status: Approved
+        - cell "More actions":
+          - button "More actions"
+      - row "Select Delivery Delivery Sales First line More actions":
+        - cell "Select Delivery":
+          - checkbox "Select Delivery"
+        - cell "Delivery"
+        - cell "Sales"
+        - cell "First line"
+        - cell:
+          - status: Approved
+        - cell "More actions":
+          - button "More actions"
+  - text: 4 of 4
+  - button "Previous" [disabled]: ‹
+  - text: 1 / 1
+  - button "Next" [disabled]: ›
+  - status
+- visible aria-hidden text: ["⋯","⋯","⋯","⋯"]

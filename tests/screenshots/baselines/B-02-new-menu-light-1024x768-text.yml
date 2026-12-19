@@ -1,0 +1,49 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- button "Unfold panel": ›
+- main:
+  - navigation "Breadcrumb": Workspaces
+  - heading "Main organization" [level=1]
+  - button "New" [expanded]
+  - menu "New":
+    - text: Meaning
+    - menuitem "Ontology"
+  - table:
+    - rowgroup:
+      - row "Name Type Status Modified More actions":
+        - columnheader "Name"
+        - columnheader "Type"
+        - columnheader "Status"
+        - columnheader "Modified"
+        - columnheader "More actions"
+    - rowgroup:
+      - row "First line Ontology 28 Sept 2026, 09:00 More actions":
+        - cell "First line":
+          - link "First line":
+            - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+        - cell "Ontology"
+        - cell:
+          - status: Draft
+        - cell "28 Sept 2026, 09:00"
+        - cell "More actions":
+          - button "More actions"
+  - status
+- button "Unfold inspector": ‹
+- visible aria-hidden text: ["⋯"]

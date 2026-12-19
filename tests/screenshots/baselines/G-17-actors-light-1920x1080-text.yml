@@ -1,0 +1,93 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/audit-log
+  - link "Admin portal":
+    - /url: /admin/organization
+- navigation "Governance":
+  - text: Governance
+  - link "Overview":
+    - /url: /governance/overview
+  - link "Audit log":
+    - /url: /governance/audit-log
+  - button "Fold panel": ‹
+- main:
+  - navigation "Breadcrumb": Governance
+  - heading "Audit log" [level=1]
+  - textbox "Find an entry"
+  - button "All" [pressed]
+  - button "Approvals"
+  - button "Access"
+  - button "Settings"
+  - button "Export CSV"
+  - table:
+    - rowgroup:
+      - row "Date Actor Subject Event Object":
+        - columnheader "Date"
+        - columnheader "Actor"
+        - columnheader "Subject"
+        - columnheader "Event"
+        - columnheader "Object"
+    - rowgroup:
+      - row "28 Sept 2026, 09:00 System — Support session ended Expired":
+        - cell "28 Sept 2026, 09:00"
+        - cell "System"
+        - cell "—"
+        - cell "Support session ended"
+        - cell "Expired"
+      - row "28 Sept 2026, 09:00 Account 3f9c2a7e — Concept proposal Delivery":
+        - cell "28 Sept 2026, 09:00"
+        - cell "Account 3f9c2a7e"
+        - cell "—"
+        - cell "Concept proposal":
+          - text: Concept proposal
+          - status: Approved
+        - cell "Delivery"
+      - row "28 Sept 2026, 09:00 Elena Varga — Concept proposal Product":
+        - cell "28 Sept 2026, 09:00"
+        - cell "Elena Varga"
+        - cell "—"
+        - cell "Concept proposal":
+          - text: Concept proposal
+          - status: Approved
+        - cell "Product"
+      - row "28 Sept 2026, 09:00 Elena Varga — Concept proposal Sales order":
+        - cell "28 Sept 2026, 09:00"
+        - cell "Elena Varga"
+        - cell "—"
+        - cell "Concept proposal":
+          - text: Concept proposal
+          - status: Approved
+        - cell "Sales order"
+      - row "28 Sept 2026, 09:00 Elena Varga — Concept proposal Customer":
+        - cell "28 Sept 2026, 09:00"
+        - cell "Elena Varga"
+        - cell "—"
+        - cell "Concept proposal":
+          - text: Concept proposal
+          - status: Approved
+        - cell "Customer"
+      - 'row "28 Sept 2026, 09:00 Elena Varga — Setting changed Animations: Disabled"':
+        - cell "28 Sept 2026, 09:00"
+        - cell "Elena Varga"
+        - cell "—"
+        - cell "Setting changed"
+        - 'cell "Animations: Disabled"'
+  - text: 6 of 6
+  - button "Previous" [disabled]: ‹
+  - text: 1 / 1
+  - button "Next" [disabled]: ›
+  - status

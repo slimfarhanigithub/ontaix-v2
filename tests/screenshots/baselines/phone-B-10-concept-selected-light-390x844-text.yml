@@ -1,0 +1,89 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search"
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- main:
+  - navigation "Breadcrumb":
+    - link "Main organization":
+      - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+    - text: First line
+  - heading "Model" [level=1]:
+    - button "Model"
+  - status: Draft
+  - button "Import"
+  - button "Export"
+  - toolbar "Picture tools":
+    - button "Ontologies 1 shown"
+    - button "Domains All"
+    - button "Arrange"
+    - button "Zoom 46%": 46%
+    - button "Legend"
+  - button "Approved All pending proposals are now part of the model."
+  - textbox "Describe a change to this model"
+  - button "Speak"
+  - button "Propose"
+  - status
+- complementary "Inspector":
+  - separator "Resize inspector"
+  - button "Close inspector": ×
+  - tablist "Inspector tabs":
+    - tab "Details" [selected]
+    - tab "Changes 0"
+  - tabpanel "Details":
+    - text: Concept
+    - heading "Sales order" [level=2]
+    - status: Approved
+    - button "More actions"
+    - paragraph: No definition
+    - button "Add definition"
+    - term: Domain product
+    - definition: Sales
+    - term: Version
+    - definition: "1.4"
+    - heading "Properties 0 Add property" [level=3]:
+      - button "Properties 0" [expanded]
+      - button "Add property": +
+    - list
+    - heading "Relationships 3 Add relationship" [level=3]:
+      - button "Relationships 3" [expanded]
+      - button "Add relationship": +
+    - list:
+      - listitem:
+        - button "Customer places Sales order"
+      - listitem:
+        - button "Sales order contains Product"
+      - listitem:
+        - button "Sales order is fulfilled by Delivery"
+    - heading "Evidence" [level=3]:
+      - button "Evidence" [expanded]
+    - list:
+      - listitem: Proposed by Elena Varga · Approved 28 Sept 2026 “In sales, a customer places sales orders.”
+- visible aria-hidden text: ["›","⋯"]
+# The texts each canvas drew in one frame after the picture, in view, in the order drawn.
+- canvas "Living ontology visualisation":
+  - text: "FIRST LINE"
+  - text: "1 domain product · 4 concepts"
+  - text: "SALES"
+  - text: "version 1.4 · 4 concepts"
+  - text: "places"
+  - text: "contains"
+  - text: "is fulfilled by"
+  - text: "Customer"
+  - text: "Sales order"
+  - text: "Product"
+  - text: "Delivery"

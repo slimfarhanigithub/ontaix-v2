@@ -1,0 +1,38 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- navigation "Governance":
+  - text: Governance
+  - link "Overview":
+    - /url: /governance/overview
+  - link "Audit log":
+    - /url: /governance/audit-log
+  - button "Fold panel": ‹
+- main:
+  - navigation "Breadcrumb": Governance
+  - heading "Overview" [level=1]
+  - link "1 Ontologies":
+    - /url: /workspaces
+  - link "4 Concepts":
+    - /url: /catalog/concepts
+  - link "3 Relationships":
+    - /url: /catalog/relationships
+  - link "0 Proposals waiting":
+    - /url: /workspaces
+  - status

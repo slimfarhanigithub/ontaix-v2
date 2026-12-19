@@ -2,6 +2,19 @@
 
 This folder holds the suites that run on the whole product: `e2e/` (the Studio against the real API) and `screenshots/` (every scene against its baseline). Unit and integration tests live beside their code: `apps/*/tests/` (pytest) and `apps/studio/src/**/*.test.ts(x)` (vitest). The tests of the tools of the repository live in `tools/tests/`.
 
+## Screenshot Baselines
+
+Every scene of `screenshots/` is compared with two baselines, kept side by side in `baselines/` (and `showcase/baselines/`):
+
+| Baseline | File | Compared | Catches |
+|---|---|---|---|
+| Image | `{scene}-light-{width}x{height}-{platform}.png`, one per platform (`win32`, `linux`) | At 0.1 percent of pixels (`TOLERANCE` in `harness.ts`), for the anti-aliasing that changes from run to run | Layout, colour, spacing, drawing on the canvas |
+| Text | `{scene}-light-{width}x{height}-text.yml`, one for every platform | Exactly | A changed label, value or count, an added or removed control, a changed state (`[disabled]`, `[selected]`, `[expanded]`), and every text the canvas draws in view, however thin and small |
+
+The text baseline includes the accessibility tree of the page (Playwright `ariaSnapshot`), the dialog buttons and `aria-hidden` labels that intersect the viewport and pass the browser’s visibility check, and the texts each canvas draws in view, at an opacity of at least 5 percent, in the order drawn, in the frame that follows the picture (one tick of the fake clock; recording every frame would slow the long scenes). It holds no position, size or colour, and every scene runs in UTC, so it is the same on Windows and Linux. A source name measured as one label and then drawn as two consecutive visible lines in the same column is recorded as one label. Platform images still check the line breaks. A scene whose picture is a clip (the proposal bar) compares the text of its whole page.
+
+`--update-snapshots` writes both. A text baseline that changes is reviewed as a diff in the pull request: every changed line is a change of what the screen says, and needs its reason.
+
 ## What a Test Proves
 
 Every acceptance criterion and every requirement of version 1 is proven by tests that name it (US-147, NFR-PRT-04). A test names what it proves with a `proves:` tag: one line comment directly above the test, in every language and every framework.

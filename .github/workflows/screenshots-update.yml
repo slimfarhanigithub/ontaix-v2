@@ -2,8 +2,10 @@ name: screenshots-update
 
 # Regenerates the Linux baselines of the screenshot suite for one branch, on demand. It runs both
 # projects of tests/screenshots/playwright.config.ts (studio and showcase) in the same four shards
-# as the suite, with --update-snapshots=changed, and uploads only the *-linux.png files that the
-# run created or changed, at their repository paths, as the artifact baselines-linux-<shard>.
+# as the suite, with --update-snapshots=changed, and uploads only the files the run created or
+# changed, at their repository paths, as the artifact baselines-linux-<shard>: the *-linux.png
+# images and the *-text.yml text baselines. The text baselines are shared by every platform, so the
+# summary lists apart a committed one that Linux rewrote: that is a defect of the harness.
 # It never commits and cannot: its token can only read. A person reviews the images; the
 # orchestrator commits them to the branch.
 # Every action is pinned to a commit; the comment names the release it is.
@@ -75,22 +77,52 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/baselines"
-          count=0
+          # Copies one file to the artifact at its repository path and adds it to a list.
+          collect() {
+            mkdir -p "$RUNNER_TEMP/baselines/$(dirname "$1")"
+            cp "$1" "$RUNNER_TEMP/baselines/$1"
+            echo "- \`$1\`" >> "$2"
+          }
+          images=0; new_texts=0; changed_texts=0
+          # The Linux images, created or changed.
           while IFS= read -r -d '' f; do
             [ -f "$f" ] || continue
-            mkdir -p "$RUNNER_TEMP/baselines/$(dirname "$f")"
-            cp "$f" "$RUNNER_TEMP/baselines/$f"
-            echo "- \`$f\`" >> "$RUNNER_TEMP/list.md"
-            count=$((count + 1))
+            collect "$f" "$RUNNER_TEMP/images.md"; images=$((images + 1))
           done < <(git ls-files -z --modified --others --exclude-standard -- 'tests/screenshots/*-linux.png')
+          # The text baselines ({scene}-light-{w}x{h}-text.yml) are shared by every platform: a new
+          # one belongs to a new scene, but a committed one that Linux rewrites differs from what
+          # the other platforms wrote, which is a defect of the harness, not a new baseline.
+          while IFS= read -r -d '' f; do
+            [ -f "$f" ] || continue
+            collect "$f" "$RUNNER_TEMP/new-texts.md"; new_texts=$((new_texts + 1))
+          done < <(git ls-files -z --others --exclude-standard -- 'tests/screenshots/*-text.yml')
+          while IFS= read -r -d '' f; do
+            [ -f "$f" ] || continue
+            collect "$f" "$RUNNER_TEMP/changed-texts.md"; changed_texts=$((changed_texts + 1))
+            echo "::warning file=$f::the shared text baseline $f was rewritten on Linux: a harness defect unless the scene itself changed on this branch"
+          done < <(git ls-files -z --modified -- 'tests/screenshots/*-text.yml')
+          count=$((images + new_texts + changed_texts))
           echo "count=$count" >> "$GITHUB_OUTPUT"
           {
-            echo "## Linux baselines of $BRANCH, shard $SHARD/4"
+            echo "## Baselines of $BRANCH, shard $SHARD/4"
             echo
-            echo "$count created or changed; the suite ended with code ${CODE:-unknown}."
-            # An if, not `[ -f ] && ...`: with no changed image the test is false, and as the last
-            # command of the group it would fail the step under bash -e.
-            if [ -f "$RUNNER_TEMP/list.md" ]; then echo; cat "$RUNNER_TEMP/list.md"; fi
+            echo "The suite ended with code ${CODE:-unknown}."
+            # Each list under an if, not `[ -f ] && ...`: with no file the test is false, and as the
+            # last command of the group it would fail the step under bash -e.
+            echo
+            echo "### Linux images: $images created or changed"
+            if [ -f "$RUNNER_TEMP/images.md" ]; then echo; cat "$RUNNER_TEMP/images.md"; fi
+            echo
+            echo "### Text baselines of new scenes: $new_texts"
+            if [ -f "$RUNNER_TEMP/new-texts.md" ]; then echo; cat "$RUNNER_TEMP/new-texts.md"; fi
+            echo
+            echo "### Text baselines rewritten on Linux: $changed_texts"
+            if [ -f "$RUNNER_TEMP/changed-texts.md" ]; then
+              echo
+              echo "A text baseline is shared by every platform. Linux writing a committed one differently is a defect of the screenshot harness, not a new baseline, unless the scene itself changed on this branch: compare with the platform that wrote it before committing."
+              echo
+              cat "$RUNNER_TEMP/changed-texts.md"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
       - name: upload
         if: ${{ !cancelled() && steps.collect.outputs.count != '0' }}

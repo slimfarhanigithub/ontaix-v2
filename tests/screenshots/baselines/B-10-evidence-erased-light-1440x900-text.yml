@@ -1,0 +1,106 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- navigation "Workspaces":
+  - link "Back to Main organization":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+    - text: Main organization
+  - text: First line Ontology
+  - link "Model":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - button "Fold panel": ‹
+- main:
+  - navigation "Breadcrumb":
+    - link "Main organization":
+      - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+    - text: First line
+  - heading "Model" [level=1]
+  - status: Draft
+  - button "Import"
+  - button "Export"
+  - toolbar "Picture tools":
+    - button "Ontologies 1 shown"
+    - button "Domains All"
+    - button "Arrange"
+    - button "Zoom 69%": 69%
+    - button "Legend"
+  - button "Understood one statement Sales order is fulfilled by Delivery (new). Waiting for your approval on the right."
+  - textbox "Describe a change to this model"
+  - button "Speak"
+  - button "Propose"
+  - status
+- complementary "Inspector":
+  - separator "Resize inspector"
+  - button "Fold inspector": ›
+  - tablist "Inspector tabs":
+    - tab "Details"
+    - tab "Changes 4" [selected]
+  - tabpanel "Changes 4":
+    - button "Approve all"
+    - button "Reject all"
+    - list "Proposals":
+      - listitem:
+        - text: Concept New concept · Sales Customer
+        - emphasis: · First line serves Customer
+        - text: Erased with the personal data of its author
+        - button "Approve"
+        - button "Reject"
+        - button "More actions"
+      - listitem:
+        - text: Concept New concept · Sales Sales order
+        - emphasis: · Customer places Sales order
+        - text: Erased with the personal data of its author
+        - button "Approve" [disabled]
+        - button "Reject"
+        - button "More actions"
+        - text: After Customer
+      - listitem:
+        - text: Concept New concept · Sales Product
+        - emphasis: · Sales order contains Product
+        - text: Erased with the personal data of its author
+        - button "Approve" [disabled]
+        - button "Reject"
+        - button "More actions"
+        - text: After Sales order
+      - listitem:
+        - text: Concept New concept · Sales Delivery
+        - emphasis: · Sales order is fulfilled by Delivery
+        - text: Erased with the personal data of its author
+        - button "Approve" [disabled]
+        - button "Reject"
+        - button "More actions"
+        - text: After Sales order
+- visible aria-hidden text: ["›","⋯","⋯","⋯","⋯"]
+# The texts each canvas drew in one frame after the picture, in view, in the order drawn.
+- canvas "Living ontology visualisation":
+  - text: "FIRST LINE"
+  - text: "1 domain product · 4 concepts"
+  - text: "SALES"
+  - text: "version 1.0 · 0 concepts · 4 awaiting approval"
+  - text: "places"
+  - text: "contains"
+  - text: "is fulfilled by"
+  - text: "Customer"
+  - text: "awaiting approval"
+  - text: "Sales order"
+  - text: "awaiting approval"
+  - text: "Product"
+  - text: "awaiting approval"
+  - text: "Delivery"
+  - text: "awaiting approval"

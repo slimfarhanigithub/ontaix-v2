@@ -17,9 +17,10 @@ const TEST_HOOKS = { VITE_ONTAIX_TEST_HOOKS: 'true' };
 export default defineConfig({
   testDir: here,
   outputDir: resolve(here, 'output/test-results'),
-  // Studio-only baselines (teachbar.spec.ts), one set per platform, since fonts rasterise differently.
-  // Each project keeps its baselines beside its specs: baselines/ and showcase/baselines/.
-  snapshotPathTemplate: '{testDir}/baselines/{arg}-{platform}{ext}',
+  // Each project keeps its baselines beside its specs: baselines/ and showcase/baselines/. A text
+  // baseline (`-text.yml`) is one file for every platform; an image is one per platform, since
+  // fonts rasterise differently (the pathTemplate of toHaveScreenshot below).
+  snapshotPathTemplate: '{testDir}/baselines/{arg}{ext}',
   // Each test opens its own pages, so CI shards the suite test by test (`--shard`); one worker per machine.
   fullyParallel: true,
   workers: 1,
@@ -34,12 +35,16 @@ export default defineConfig({
   ],
   // A pixel counts as different at a small colour distance (pixelmatch threshold 0.05 of the YIQ
   // range), so a surface or text colour that shifts a few levels is a difference; the default 0.2
-  // lets a dark surface change colour unnoticed. Each scene allows 0.1 percent of such pixels.
-  expect: { toHaveScreenshot: { threshold: 0.05 } },
+  // lets a dark surface change colour unnoticed. Each scene allows 0.1 percent of such pixels; its
+  // text baseline catches the changed word or control that fits inside them.
+  expect: { toHaveScreenshot: { threshold: 0.05, pathTemplate: '{testDir}/baselines/{arg}-{platform}{ext}' } },
   use: {
     browserName: 'chromium',
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 1,
+    // Every platform shows times in one zone, so a scene says the same on every machine and its
+    // one text baseline holds for all of them; CI runs in UTC.
+    timezoneId: 'UTC',
   },
   projects: [
     // The product build: every scene of the Studio.

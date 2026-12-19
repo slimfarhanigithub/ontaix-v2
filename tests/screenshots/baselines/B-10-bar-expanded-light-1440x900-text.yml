@@ -1,0 +1,90 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- navigation "Workspaces":
+  - link "Back to Main organization":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+    - text: Main organization
+  - text: First line Ontology
+  - link "Model":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - button "Fold panel": ‹
+- main:
+  - navigation "Breadcrumb":
+    - link "Main organization":
+      - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+    - text: First line
+  - heading "Model" [level=1]
+  - status: Draft
+  - button "Import"
+  - button "Export"
+  - toolbar "Picture tools":
+    - button "Ontologies 1 shown"
+    - button "Domains All"
+    - button "Arrange"
+    - button "Zoom 100%": 100%
+    - button "Legend"
+  - heading "No concepts" [level=2]
+  - paragraph: Describe your business in the bar, or import an ontology file.
+  - button "Import"
+  - button "Hide" [expanded]
+  - textbox "Describe a change to this model": In quality, an inspection checks every batch of pumps before it leaves the plant, and each failed inspection opens a non-conformity that the quality engineer owns until it is closed.
+  - button "Speak"
+  - button "Propose"
+  - log "Recent captions":
+    - heading "Recent" [level=3]
+    - text: Approved
+    - paragraph: Pump is now part of Production, version 3.
+    - text: Not understood
+    - paragraph: Try "<subject> <action> <object>", "A is a B", or "A that … is a B". Start with "In quality, …" to choose the domain product.
+    - text: Understood 2 statements
+    - paragraph: Pump is a product · Plant produces Pump. Waiting for your approval on the right.
+  - status
+- complementary "Inspector":
+  - separator "Resize inspector"
+  - button "Fold inspector": ›
+  - tablist "Inspector tabs":
+    - tab "Details" [selected]
+    - tab "Changes 0"
+  - tabpanel "Details":
+    - text: Ontology
+    - heading "First line" [level=2]
+    - term: Type
+    - definition: Ontology
+    - term: Status
+    - definition:
+      - status: Draft
+    - term: Concepts
+    - definition: "0"
+    - term: Relationships
+    - definition: "0"
+    - term: Modified
+    - definition: 28 Sept 2026, 09:00
+    - heading "Domain products 1" [level=3]
+    - list:
+      - listitem:
+        - text: Sales version 1.0
+        - status: Draft
+        - button "More actions"
+    - button "Add domain product"
+- visible aria-hidden text: ["›","⋯"]
+# The texts each canvas drew in one frame after the picture, in view, in the order drawn.
+- canvas "Living ontology visualisation":
+  - text: "FIRST LINE"
+  - text: "1 domain product · 0 concepts"

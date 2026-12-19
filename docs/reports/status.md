@@ -53,19 +53,23 @@ W0, Foundations. Started 2026-12-17.
 | 7 | Domain product headings stay readable at low zoom (L-113, UX decision 108). All 34 region tests and 947 Studio tests passed. Reviewed 90 captures on each platform. Exceptionally long names can still exceed the available width. | #266, #274, Linux run 50432117231 |
 | 7 | Opening a dialog preserves a field or button already chosen by the user. An earlier dialog cannot take focus behind a new one. Both timing regressions passed, as did 933 Studio tests and three runs of the profile flow. | #275, run 50434721063 |
 | 7 | The trial gateway checks registered scopes on both grants, exchange, refresh and access token verification. All 68 local gateway tests passed. The trial remains on loopback. | #276, T-004, run 50435226063 |
-| 7 | Bulk decisions report visible outcomes, keep stale cards out of approval and discard late responses after session changes. Windows passed 964 Studio tests, all 15 end-to-end flows and 1,396 public API tests. UX reviewed the stale controls in six captures per platform. One Linux-only case skipped and the live provider was excluded. | L-114, US-022, UX decision 109 |
+| 7 | Bulk decisions report visible outcomes, keep stale cards out of approval and discard late responses after session changes. Windows passed 964 Studio tests, all 15 end-to-end flows and 1,396 public API tests. UX reviewed the stale controls in six captures per platform. One Linux-only case skipped and the live provider was excluded. | #278, L-114, US-022, UX decision 109 |
+| 7 | The trial gateway refuses public clients until sign-in and consent are available. Basic authentication now decodes spaces and plus signs correctly. All 74 local gateway tests passed. | #277, T-004 |
+| 7 | Refresh-token reuse revokes all access and refresh tokens from that grant. Concurrent requests and other grants are covered by the 81 local gateway tests. The trial uses a single process. | #279, T-004 |
+| 7 | The loopback task trial checks one reply against the recorded chain, the authenticated sender and an acknowledged pending task. The local gateway passed 111 tests. The published A2A contract is unchanged. | #281, T-004, run 50437840279 |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
-| Screenshot comparison of text and controls. The harness detects a missing or hidden Cancel button and a changed switch label. Windows passed all 249 Studio checks and 10 showcase scenes. Recheck the text after the title and proposal changes. | qa/screenshot-tolerance / #254 |
+| Exact text and control comparisons alongside screenshot images. Verified 238 pairs of images and their shared text. Windows passed all 249 Studio checks and 10 showcase scenes. The Linux comparison caught stale routes in 48 scenes and different line breaks in five showcase labels. The focused Windows checks passed after the fixes. Recheck Linux in CI. | qa/screenshot-tolerance / #254 |
 
 ## Next
 
-Verify shared text baselines for the new headings and proposal controls on both platforms.
-Finish the local safeguards for T-004 before part B. Rerun the gate and update the trial decisions
-and defect review in the report before starting Wave 1.
+Rerun the automated gate on the new candidate after #254. Update the trial decisions and defect
+review in the gate report before starting Wave 1. T-004 still needs sign-in and consent.
+The trial uses one process. Its recorded task chains work locally. The callback identity, parent
+identifier and one-return rule still need verification with the outside platform.
 
 ## Waits For The Owner
 

@@ -1,7 +1,14 @@
 /**
  * Drives the Studio under one seeded random source and one fake clock, so every run draws the
- * same numbers in the same frames, and compares each scene with its stored baseline under
- * tests/screenshots/baselines (one image per scene, viewport and platform).
+ * same numbers in the same frames, and compares each scene with its stored baselines under
+ * tests/screenshots/baselines: one image per scene, viewport and platform, and one text per scene
+ * and viewport for every platform.
+ *
+ * The image allows a small fraction of pixels to differ, for the anti-aliasing that changes from
+ * run to run; a label, a count in thin grey or a button can fit inside that fraction. The text
+ * baseline holds what the scene says: the accessibility tree of the page (every label, value,
+ * control and its state) and every text its canvases draw in view in one frame. It must
+ * match exactly, even when the image difference falls within the tolerance.
  */
 import { expect, type Page } from '../../apps/studio/test-support/playwright';
 
@@ -9,8 +16,10 @@ import { expect, type Page } from '../../apps/studio/test-support/playwright';
 export const SEED = 42;
 /** Fake wall clock at page load. */
 export const START_TIME = new Date('2026-09-28T09:00:00Z');
-/** Fraction of pixels allowed to differ from the baseline. */
+/** Fraction of pixels allowed to differ from the baseline image. The text baseline allows no difference. */
 export const TOLERANCE = 0.001;
+/** Lowest opacity at which a text drawn on a canvas counts as shown: below it the text cannot be seen. */
+export const CANVAS_TEXT_MIN_ALPHA = 0.05;
 
 export interface Viewport {
   width: number;
@@ -39,11 +48,15 @@ export const TEACH_BAR_EXPANDED_KEY = 'ontaix.teachBar.expanded';
  */
 export const snapshotName = (scene: string, vp: Viewport): string => `${scene}-light-${vp.width}x${vp.height}.png`;
 
+/** The text baseline of a picture: `{name}-text.yml` beside `{name}-{platform}.png`, one for every platform. */
+export const textSnapshotName = (picture: string): string => `${picture.replace(/\.png$/, '')}-text.yml`;
+
 /**
  * Installs the fake clock and pauses it before navigation, so no frame runs until the test
- * advances time, and clears the remembered teach bar state.
+ * advances time, clears the remembered teach bar state and records the texts of the canvases.
  */
 export async function prepare(page: Page): Promise<void> {
+  await recordCanvasTexts(page);
   await page.clock.install({ time: START_TIME });
   await page.clock.pauseAt(START_TIME);
   await page.addInitScript((key) => {
@@ -453,7 +466,220 @@ export interface ShotOptions {
   clip?: { x: number; y: number; width: number; height: number };
 }
 
-/** Compares the page with the scene's baseline at the tolerance; `--update-snapshots` writes the baseline. */
+/**
+ * Compares the page with the scene's image baseline at the tolerance, then with its text baseline
+ * exactly; `--update-snapshots` writes both. The image is a soft check, so a scene whose picture
+ * differs still reports what its text says. The text covers the whole page, also when the picture
+ * is a clip.
+ */
 export async function expectScene(page: Page, scene: string, vp: Viewport, options: ShotOptions = {}): Promise<void> {
-  await expect(page).toHaveScreenshot(snapshotName(scene, vp), { maxDiffPixelRatio: TOLERANCE, ...options });
+  const picture = snapshotName(scene, vp);
+  await expect.soft(page).toHaveScreenshot(picture, { maxDiffPixelRatio: TOLERANCE, ...options });
+  await expectSceneText(page, picture);
+}
+
+/** Compares what the page says with the text baseline of the picture `picture` (`{name}.png`), exactly. */
+export async function expectSceneText(page: Page, picture: string): Promise<void> {
+  expect(await sceneText(page)).toMatchSnapshot(textSnapshotName(picture));
+}
+
+/** One frame of the fake clock: what a canvas draws in it is the text of the canvas. */
+const FRAME_MS = 16;
+
+/**
+ * What the page says, as YAML: the accessibility tree of its body, then, for each canvas on the
+ * page, the texts it drew in view in one frame, in the order drawn. The same on every platform:
+ * no position, size or colour is in it.
+ *
+ * The canvas is read in the frame that follows the picture, one tick of the fake clock later:
+ * recording every frame of a scene would slow the longest scenes by more than a third. A scene captured at
+ * rest draws the same texts in that frame; a scene captured during a motion draws the texts of
+ * the next frame, the same on every run.
+ */
+export async function sceneText(page: Page): Promise<string> {
+  const tree = (await page.locator('body').ariaSnapshot()).trimEnd();
+  // A button can still be accessible with zero opacity or outside the viewport. Conversely
+  // switch labels are visible even when hidden from the accessibility tree.
+  const { buttons, labels } = await page.evaluate(() => {
+    const inView = (element: Element) => {
+      if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+      const box = element.getBoundingClientRect();
+      return box.width > 0 && box.height > 0 && box.right > 0 && box.bottom > 0 &&
+        box.left < innerWidth && box.top < innerHeight;
+    };
+    const buttons = Array.from(document.querySelectorAll(
+      ':is(dialog, [role="dialog"], [role="alertdialog"]) :is(button, [role="button"])',
+    )).filter(inView).map((button) => button.getAttribute('aria-label') || button.textContent?.trim() || '');
+    const labels = Array.from(document.querySelectorAll('[aria-hidden="true"]'))
+      .filter((el): el is HTMLElement => el instanceof HTMLElement && inView(el))
+      .map((el) => el.innerText.trim())
+      .filter(Boolean);
+    return { buttons, labels };
+  });
+  const canvases = await canvasTexts(page);
+  const lines = ['# The accessibility tree of the page: every label, value and control, with its state.', tree];
+  if (buttons.length) lines.push('- visible dialog buttons: ' + JSON.stringify(buttons));
+  if (labels.length) lines.push('- visible aria-hidden text: ' + JSON.stringify(labels));
+  if (canvases.length) lines.push('# The texts each canvas drew in one frame after the picture, in view, in the order drawn.');
+  for (const { canvas, texts } of canvases) {
+    lines.push(`- canvas ${JSON.stringify(canvas)}${texts.length ? ':' : ''}`);
+    for (const text of texts) lines.push(`  - text: ${JSON.stringify(text)}`);
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+type Drawn = { text: string; x: number; y: number; m: DOMMatrix; font: string; align: CanvasTextAlign; alpha: number; measured?: string };
+
+type CanvasWindow = Window & {
+  /** True once the recorder is installed. */
+  __ontaixCanvasTexts?: boolean;
+  /** True while a frame is recorded. */
+  __ontaixCanvasRecording?: boolean;
+  /** The texts each canvas drew in the recorded frame, with what tells whether they were shown. */
+  __ontaixCanvasFrames?: Map<HTMLCanvasElement, Drawn[]>;
+};
+
+/**
+ * Installs, before any script of the page runs, a recorder of the texts drawn on 2D canvases. It
+ * records only while `__ontaixCanvasRecording` is set: each text with its transform, font,
+ * alignment and opacity. A rectangle filled or cleared over the whole canvas starts a new frame
+ * and drops what the canvas drew before it: the Studio's renderer paints its background first in
+ * every frame. The drawing calls are unchanged.
+ */
+export async function recordCanvasTexts(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as Window & {
+      __ontaixCanvasTexts?: boolean;
+      __ontaixCanvasRecording?: boolean;
+      __ontaixCanvasFrames?: Map<HTMLCanvasElement, Drawn[]>;
+    };
+    if (w.__ontaixCanvasTexts) return;
+    w.__ontaixCanvasTexts = true;
+    w.__ontaixCanvasRecording = false;
+    const frames = new Map<HTMLCanvasElement, Drawn[]>();
+    w.__ontaixCanvasFrames = frames;
+    const proto = CanvasRenderingContext2D.prototype;
+    const { fillRect, clearRect, fillText, strokeText, measureText } = proto;
+    // The showcase measures a source name just before drawing it on one or two lines.
+    const measured = new WeakMap<CanvasRenderingContext2D, string>();
+    proto.measureText = function (this: CanvasRenderingContext2D, text: string) {
+      if (w.__ontaixCanvasRecording) measured.set(this, text);
+      return measureText.call(this, text);
+    };
+    const alphaOf = (style: unknown): number => {
+      if (typeof style !== 'string') return 1;
+      const m = /^rgba\(.*,\s*([0-9.e+-]+)\)$/.exec(style);
+      return m ? Number(m[1]) : 1;
+    };
+    const wipe = (ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number): void => {
+      if (!w.__ontaixCanvasRecording) return;
+      measured.delete(ctx);
+      const m = ctx.getTransform();
+      if (m.b !== 0 || m.c !== 0) return;
+      const xs = [m.a * x + m.e, m.a * (x + width) + m.e];
+      const ys = [m.d * y + m.f, m.d * (y + height) + m.f];
+      if (Math.min(...xs) <= 0 && Math.min(...ys) <= 0 && Math.max(...xs) >= ctx.canvas.width && Math.max(...ys) >= ctx.canvas.height) frames.set(ctx.canvas, []);
+    };
+    const record = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number, style: unknown): void => {
+      if (!w.__ontaixCanvasRecording) return;
+      let list = frames.get(ctx.canvas);
+      if (!list) frames.set(ctx.canvas, (list = []));
+      list.push({ text: String(text), x, y, m: ctx.getTransform(), font: ctx.font, align: ctx.textAlign, alpha: ctx.globalAlpha * alphaOf(style), measured: measured.get(ctx) });
+      measured.delete(ctx);
+    };
+    proto.fillRect = function (this: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
+      // A translucent overlay leaves the text underneath visible.
+      if (w.__ontaixCanvasRecording && this.globalCompositeOperation === 'source-over' &&
+          this.globalAlpha === 1 && typeof this.fillStyle === 'string' && alphaOf(this.fillStyle) === 1) {
+        wipe(this, x, y, width, height);
+      }
+      return fillRect.call(this, x, y, width, height);
+    };
+    proto.clearRect = function (this: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
+      wipe(this, x, y, width, height);
+      return clearRect.call(this, x, y, width, height);
+    };
+    proto.fillText = function (this: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth?: number) {
+      record(this, text, x, y, this.fillStyle);
+      return maxWidth === undefined ? fillText.call(this, text, x, y) : fillText.call(this, text, x, y, maxWidth);
+    };
+    proto.strokeText = function (this: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth?: number) {
+      record(this, text, x, y, this.strokeStyle);
+      return maxWidth === undefined ? strokeText.call(this, text, x, y) : strokeText.call(this, text, x, y, maxWidth);
+    };
+  });
+}
+
+/**
+ * The texts each canvas shown on the page draws in one frame, by its accessible name: the frame
+ * is recorded while the fake clock runs one tick, and a text counts when it was drawn at an
+ * opacity of at least `CANVAS_TEXT_MIN_ALPHA` and its box crosses the canvas. Fails when a canvas
+ * is shown and its texts cannot be recorded, so a scene never passes on an empty list.
+ */
+async function canvasTexts(page: Page): Promise<{ canvas: string; texts: string[] }[]> {
+  const shown = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('canvas')).some((c) => {
+      const box = c.getBoundingClientRect();
+      return box.width > 0 && box.height > 0 && getComputedStyle(c).visibility !== 'hidden';
+    }),
+  );
+  if (!shown) return [];
+  const installed = await page.evaluate(() => {
+    const w = window as CanvasWindow;
+    if (!w.__ontaixCanvasTexts || !w.__ontaixCanvasFrames) return false;
+    w.__ontaixCanvasFrames.clear();
+    w.__ontaixCanvasRecording = true;
+    return true;
+  });
+  if (!installed) throw new Error('canvas texts are not recorded: call recordCanvasTexts before the page loads');
+  await page.clock.runFor(FRAME_MS);
+  return page.evaluate(([minAlpha, frameMs]) => {
+    const w = window as CanvasWindow;
+    w.__ontaixCanvasRecording = false;
+    const frames = w.__ontaixCanvasFrames as NonNullable<CanvasWindow['__ontaixCanvasFrames']>;
+    const out: { canvas: string; texts: string[] }[] = [];
+    for (const canvas of Array.from(document.querySelectorAll('canvas'))) {
+      const box = canvas.getBoundingClientRect();
+      if (!box.width || !box.height || getComputedStyle(canvas).visibility === 'hidden') continue;
+      const name = canvas.getAttribute('aria-label') || canvas.id || 'canvas';
+      const drawn = frames.get(canvas);
+      if (!drawn) throw new Error(`the canvas "${name}" drew no frame in ${frameMs} ms of the fake clock`);
+      const ctx = canvas.getContext('2d');
+      const texts: string[] = [];
+      let previous: Drawn | undefined;
+      for (const d of drawn) {
+        const above = previous;
+        previous = undefined;
+        if (d.alpha < minAlpha || !d.text.trim()) continue;
+        let width = 0;
+        if (ctx) {
+          ctx.save();
+          ctx.font = d.font;
+          width = ctx.measureText(d.text).width;
+          ctx.restore();
+        }
+        const scale = Math.hypot(d.m.a, d.m.b);
+        const px = d.m.a * d.x + d.m.c * d.y + d.m.e;
+        const py = d.m.b * d.x + d.m.d * d.y + d.m.f;
+        const wide = width * scale;
+        const size = Number(/([\d.]+)px/.exec(d.font)?.[1] ?? 0) * scale;
+        const left = d.align === 'center' ? px - wide / 2 : d.align === 'right' || d.align === 'end' ? px - wide : px;
+        if (left + wide <= 0 || left >= canvas.width || py + size <= 0 || py - size >= canvas.height) continue;
+        // Font metrics can wrap a measured label differently across operating systems.
+        // Join only its two visible lines, never independent labels or a clipped word.
+        const step = above ? (d.y - above.y) * scale : 0;
+        if (above && above.measured === above.text + ' ' + d.text &&
+            above.font === d.font && above.align === d.align && above.alpha === d.alpha &&
+            above.x === d.x && above.m.toString() === d.m.toString() &&
+            size > 0 && step >= size && step <= size * 1.3) {
+          texts[texts.length - 1] = above.measured;
+        } else {
+          texts.push(d.text);
+          previous = d;
+        }
+      }
+      out.push({ canvas: name, texts });
+    }
+    return out;
+  }, [CANVAS_TEXT_MIN_ALPHA, FRAME_MS] as const);
 }

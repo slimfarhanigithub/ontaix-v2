@@ -1,0 +1,10 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- text: Ontaix business as a product
+- form "Choose an organization":
+  - text: Choose an organization Your account belongs to more than one
+  - group "Organizations":
+    - button "First organization"
+    - button "Second organization"
+    - button "Third organization"
+  - text: You can switch to another organization later from the admin portal.
+  - button "Sign out"

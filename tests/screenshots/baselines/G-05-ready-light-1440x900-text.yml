@@ -1,0 +1,60 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/items/00000000-0000-4000-8000-000000000001/model
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- navigation "Catalog":
+  - text: Catalog
+  - link "Domain products":
+    - /url: /catalog/domain-products
+  - link "Concepts":
+    - /url: /catalog/concepts
+  - link "Relationships":
+    - /url: /catalog/relationships
+  - button "Fold panel": ‹
+- main:
+  - navigation "Breadcrumb": Catalog
+  - heading "Domain products" [level=1]
+  - button "New domain product"
+  - textbox "Find a domain product"
+  - button "Delete selected (0)" [disabled]
+  - table:
+    - rowgroup:
+      - row "Select Domain product Ontology Version Concepts":
+        - columnheader "Select"
+        - columnheader "Domain product"
+        - columnheader "Ontology"
+        - columnheader "Version"
+        - columnheader "Concepts"
+        - columnheader
+    - rowgroup:
+      - row "Select Sales of First line Sales First line v1.4 4 More actions":
+        - cell "Select Sales of First line":
+          - checkbox "Select Sales of First line"
+        - cell "Sales":
+          - button "Sales"
+        - cell "First line"
+        - cell "v1.4"
+        - cell "4"
+        - cell "More actions":
+          - button "More actions"
+  - text: 1 of 1
+  - button "Previous" [disabled]: ‹
+  - text: 1 / 1
+  - button "Next" [disabled]: ›
+  - status
+- visible aria-hidden text: ["⋯"]

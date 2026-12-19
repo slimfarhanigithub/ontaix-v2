@@ -1,0 +1,88 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /operator/organizations
+  - text: Operator's portal
+  - button "Account menu": PA
+- navigation "Operator's portal":
+  - link "Organizations":
+    - /url: /operator/organizations
+  - link "Audit log":
+    - /url: /operator/audit-log
+- main:
+  - heading "Platform audit log" [level=1]
+  - textbox "Search…"
+  - button "Export CSV"
+  - table:
+    - rowgroup:
+      - row "Date Person Event Organization Account Detail":
+        - columnheader "Date"
+        - columnheader "Person"
+        - columnheader "Event"
+        - columnheader "Organization"
+        - columnheader "Account"
+        - columnheader "Detail"
+    - rowgroup:
+      - row "28 Sept 2026, 09:50 Account 5e0c41d2 Support session started Second organization — Reason erased · 60 min":
+        - cell "28 Sept 2026, 09:50"
+        - cell "Account 5e0c41d2"
+        - cell "Support session started"
+        - cell "Second organization"
+        - cell "—"
+        - cell "Reason erased · 60 min"
+      - 'row "28 Sept 2026, 09:40 Account 5e0c41d2 Account updated First organization Account 8b7a6c5d Changed: Name, Groups"':
+        - cell "28 Sept 2026, 09:40"
+        - cell "Account 5e0c41d2"
+        - cell "Account updated"
+        - cell "First organization"
+        - cell "Account 8b7a6c5d"
+        - 'cell "Changed: Name, Groups"'
+      - row "28 Sept 2026, 09:30 System Session expired — — —":
+        - cell "28 Sept 2026, 09:30"
+        - cell "System"
+        - cell "Session expired"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+      - 'row "28 Sept 2026, 08:55 Platform admin Support session started First organization — Reason: bindings check · 60 min"':
+        - cell "28 Sept 2026, 08:55"
+        - cell "Platform admin"
+        - cell "Support session started"
+        - cell "First organization"
+        - cell "—"
+        - 'cell "Reason: bindings check · 60 min"'
+      - row "28 Sept 2026, 08:40 Platform admin Account created Second organization Mia Chen —":
+        - cell "28 Sept 2026, 08:40"
+        - cell "Platform admin"
+        - cell "Account created"
+        - cell "Second organization"
+        - cell "Mia Chen"
+        - cell "—"
+      - row "28 Sept 2026, 08:12 — Sign-in failed — — Wrong email or password":
+        - cell "28 Sept 2026, 08:12"
+        - cell "—"
+        - cell "Sign-in failed"
+        - cell "—"
+        - cell "—"
+        - cell "Wrong email or password"
+      - row "28 Sept 2026, 07:58 Platform admin Organization disabled Third organization — —":
+        - cell "28 Sept 2026, 07:58"
+        - cell "Platform admin"
+        - cell "Organization disabled"
+        - cell "Third organization"
+        - cell "—"
+        - cell "—"
+      - row "28 Sept 2026, 07:30 Platform admin Signed in — — —":
+        - cell "28 Sept 2026, 07:30"
+        - cell "Platform admin"
+        - cell "Signed in"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+  - text: 8 of 8
+  - button "Previous" [disabled]: ‹
+  - text: 1 / 1
+  - button "Next" [disabled]: ›
+  - status

@@ -1,0 +1,53 @@
+# The accessibility tree of the page: every label, value and control, with its state.
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Ontaix":
+    - /url: /workspaces
+  - button "Search": Search Ctrl K
+  - button "Account menu": EV
+- navigation "Areas":
+  - link "Workspaces":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1/new/ontology
+  - link "Catalog":
+    - /url: /catalog/domain-products
+  - link "Monitor":
+    - /url: /monitor/cost
+  - link "Governance":
+    - /url: /governance/overview
+  - link "Admin portal":
+    - /url: /admin/organization
+- navigation "Workspaces":
+  - text: Workspaces
+  - link "Main organization 1":
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+  - button "Fold panel": ‹
+- main:
+  - navigation "Breadcrumb":
+    - link "Main organization":
+      - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
+    - text: New
+  - heading "New ontology" [level=1]
+  - term: Location
+  - definition: Main organization
+  - text: Name Required
+  - textbox "Name Required": Second line
+  - text: Description
+  - textbox "Description"
+  - text: First domain product Required
+  - textbox "First domain product Required": Valves
+  - text: Every concept belongs to a domain product. More can be added in the Model.
+  - group "Start from":
+    - text: Start from
+    - radiogroup "Start from":
+      - radio "Empty"
+      - text: Empty
+      - radio "Ontology file" [checked]
+      - text: Ontology file
+  - text: File
+  - button "File"
+  - text: Turtle, RDF/XML, JSON-LD, OWL/XML, N-Triples, OBO, CSV, XLSX
+  - button "Cancel"
+  - button "Create ontology"
+  - status
+- visible aria-hidden text: ["›"]
