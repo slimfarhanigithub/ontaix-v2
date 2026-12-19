@@ -31,7 +31,7 @@
   - heading "Concepts" [level=1]
   - term: Ontology
   - definition: First line
-  - paragraph: 4 concepts and 4 relationships leave the model, and 0 open proposals are rejected.
+  - paragraph: 4 concepts and 3 relationships leave the model, and 0 open proposals are rejected.
   - button "Propose"
   - button "Cancel"
   - textbox "Find a concept"
@@ -92,3 +92,4 @@
   - text: 1 / 1
   - button "Next" [disabled]: ›
   - status
+- visible aria-hidden text: ["⋯","⋯","⋯","⋯"]

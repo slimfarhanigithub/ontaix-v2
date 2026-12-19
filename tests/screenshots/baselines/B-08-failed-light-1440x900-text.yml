@@ -39,7 +39,8 @@
   - text: "Documents: text, Markdown, CSV, JSON, Word, PDF, PowerPoint, Excel, HTML. Ontologies: OWL, RDF/XML, Turtle, N-Triples, JSON-LD, OBO."
   - term: diagram.png
   - definition: 1 KB
-  - alert: "diagram.png could not be read: the file is neither a document nor an ontology the import reads"
+  - alert: "diagram.png could not be read: this file format is not supported"
   - button "Cancel"
   - button "Import" [disabled]
   - status
+- visible aria-hidden text: ["›"]

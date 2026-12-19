@@ -74,3 +74,5 @@
   - text: Governors The account keeps its email and password. Choose the groups it joins here.
   - button "Cancel"
   - button "Add account"
+- visible dialog buttons: ["Close","Cancel","Add account"]
+- visible aria-hidden text: ["⋯","⋯","⋯"]

@@ -82,3 +82,4 @@
     - definition: "0"
     - button "Propose"
     - button "Cancel"
+- visible aria-hidden text: ["⋯","⋯"]

@@ -64,3 +64,5 @@
   - text: The Administrators of First organization read this reason in their audit log.
   - button "Cancel"
   - button "Open"
+- visible dialog buttons: ["Close","Cancel","Open"]
+- visible aria-hidden text: ["⋯","⋯","⋯"]

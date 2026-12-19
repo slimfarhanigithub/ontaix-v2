@@ -34,11 +34,10 @@
   - button "Delete selected (0)" [disabled]
   - table:
     - rowgroup:
-      - row "Select Domain product Ontology Owner Version Concepts":
+      - row "Select Domain product Ontology Version Concepts":
         - columnheader "Select"
         - columnheader "Domain product"
         - columnheader "Ontology"
-        - columnheader "Owner"
         - columnheader "Version"
         - columnheader "Concepts"
         - columnheader
@@ -49,7 +48,6 @@
         - cell "Sales":
           - button "Sales" [pressed]
         - cell "First line"
-        - cell
         - cell "v1.4"
         - cell "4"
         - cell "More actions":
@@ -60,3 +58,4 @@
   - button "Next" [disabled]: ›
   - status
 - button "Unfold inspector": ‹
+- visible aria-hidden text: ["⋯"]

@@ -38,3 +38,4 @@
   - button "Cancel"
   - button "Add user"
   - status
+- visible aria-hidden text: ["›"]

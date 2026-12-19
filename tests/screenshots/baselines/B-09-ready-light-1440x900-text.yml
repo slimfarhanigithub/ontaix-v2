@@ -47,3 +47,4 @@
   - button "Cancel"
   - button "Create ontology"
   - status
+- visible aria-hidden text: ["›"]

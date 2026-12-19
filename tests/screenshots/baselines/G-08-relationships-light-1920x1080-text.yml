@@ -30,9 +30,6 @@
   - navigation "Breadcrumb": Catalog
   - heading "Relationships" [level=1]
   - textbox "Find a relationship"
-  - button "All" [pressed]
-  - button "Sales"
-  - button "No domain product"
   - table:
     - rowgroup:
       - row "From Relationship To Domain product Status":
@@ -43,15 +40,6 @@
         - columnheader "Status"
         - columnheader
     - rowgroup:
-      - row "First line serves Customer — More actions":
-        - cell "First line"
-        - cell "serves"
-        - cell "Customer"
-        - cell "—"
-        - cell:
-          - status: Approved
-        - cell "More actions":
-          - button "More actions"
       - row "Customer places Sales order Sales More actions":
         - cell "Customer"
         - cell "places"
@@ -79,8 +67,9 @@
           - status: Approved
         - cell "More actions":
           - button "More actions"
-  - text: 4 of 4
+  - text: 3 of 3
   - button "Previous" [disabled]: ‹
   - text: 1 / 1
   - button "Next" [disabled]: ›
   - status
+- visible aria-hidden text: ["⋯","⋯","⋯"]

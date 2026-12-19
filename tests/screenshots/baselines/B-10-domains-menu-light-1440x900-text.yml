@@ -44,7 +44,7 @@
       - separator
       - menuitem "Show all"
     - button "Arrange"
-    - button "Zoom 45%": 45%
+    - button "Zoom 72%": 72%
     - button "Legend"
   - button "Approved All pending proposals are now part of the model."
   - textbox "Describe a change to this model"
@@ -62,17 +62,16 @@
     - button "Reject all" [disabled]
     - heading "No changes waiting" [level=3]
     - paragraph: What the bar, an import or a person proposes waits here for approval.
+- visible aria-hidden text: ["›"]
 # The texts each canvas drew in one frame after the picture, in view, in the order drawn.
 - canvas "Living ontology visualisation":
   - text: "FIRST LINE"
   - text: "1 domain product · 4 concepts"
   - text: "SALES"
-  - text: " · version 1.4 · 4 concepts"
-  - text: "serves"
+  - text: "version 1.4 · 4 concepts"
   - text: "places"
   - text: "contains"
   - text: "is fulfilled by"
-  - text: "First line"
   - text: "Customer"
   - text: "Sales order"
   - text: "Product"

@@ -8,7 +8,7 @@
  * run to run; a label, a count in thin grey or a button can fit inside that fraction. The text
  * baseline holds what the scene says: the accessibility tree of the page (every label, value,
  * control and its state) and every text its canvases draw in view in one frame. It must
- * match exactly, so any changed word and any added or removed control fails the scene.
+ * match exactly, even when the image difference falls within the tolerance.
  */
 import { expect, type Page } from '../../apps/studio/test-support/playwright';
 
@@ -498,8 +498,28 @@ const FRAME_MS = 16;
  */
 export async function sceneText(page: Page): Promise<string> {
   const tree = (await page.locator('body').ariaSnapshot()).trimEnd();
+  // A button can still be accessible with zero opacity or outside the viewport. Conversely
+  // switch labels are visible even when hidden from the accessibility tree.
+  const { buttons, labels } = await page.evaluate(() => {
+    const inView = (element: Element) => {
+      if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+      const box = element.getBoundingClientRect();
+      return box.width > 0 && box.height > 0 && box.right > 0 && box.bottom > 0 &&
+        box.left < innerWidth && box.top < innerHeight;
+    };
+    const buttons = Array.from(document.querySelectorAll(
+      ':is(dialog, [role="dialog"], [role="alertdialog"]) :is(button, [role="button"])',
+    )).filter(inView).map((button) => button.getAttribute('aria-label') || button.textContent?.trim() || '');
+    const labels = Array.from(document.querySelectorAll('[aria-hidden="true"]'))
+      .filter((el): el is HTMLElement => el instanceof HTMLElement && inView(el))
+      .map((el) => el.innerText.trim())
+      .filter(Boolean);
+    return { buttons, labels };
+  });
   const canvases = await canvasTexts(page);
   const lines = ['# The accessibility tree of the page: every label, value and control, with its state.', tree];
+  if (buttons.length) lines.push('- visible dialog buttons: ' + JSON.stringify(buttons));
+  if (labels.length) lines.push('- visible aria-hidden text: ' + JSON.stringify(labels));
   if (canvases.length) lines.push('# The texts each canvas drew in one frame after the picture, in view, in the order drawn.');
   for (const { canvas, texts } of canvases) {
     lines.push(`- canvas ${JSON.stringify(canvas)}${texts.length ? ':' : ''}`);
@@ -559,7 +579,11 @@ export async function recordCanvasTexts(page: Page): Promise<void> {
       list.push({ text: String(text), x, y, m: ctx.getTransform(), font: ctx.font, align: ctx.textAlign, alpha: ctx.globalAlpha * alphaOf(style) });
     };
     proto.fillRect = function (this: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
-      wipe(this, x, y, width, height);
+      // A translucent overlay leaves the text underneath visible.
+      if (w.__ontaixCanvasRecording && this.globalCompositeOperation === 'source-over' &&
+          this.globalAlpha === 1 && typeof this.fillStyle === 'string' && alphaOf(this.fillStyle) === 1) {
+        wipe(this, x, y, width, height);
+      }
       return fillRect.call(this, x, y, width, height);
     };
     proto.clearRect = function (this: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {

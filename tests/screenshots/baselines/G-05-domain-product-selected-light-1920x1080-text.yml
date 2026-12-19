@@ -34,11 +34,10 @@
   - button "Delete selected (0)" [disabled]
   - table:
     - rowgroup:
-      - row "Select Domain product Ontology Owner Version Concepts":
+      - row "Select Domain product Ontology Version Concepts":
         - columnheader "Select"
         - columnheader "Domain product"
         - columnheader "Ontology"
-        - columnheader "Owner"
         - columnheader "Version"
         - columnheader "Concepts"
         - columnheader
@@ -49,7 +48,6 @@
         - cell "Sales":
           - button "Sales" [pressed]
         - cell "First line"
-        - cell
         - cell "v1.4"
         - cell "4"
         - cell "More actions":
@@ -66,11 +64,10 @@
   - heading "Sales" [level=2]
   - term: Type
   - definition: Domain product
-  - term: Owner
-  - definition: —
   - term: Ontology
   - definition: First line
   - term: Version
   - definition: v1.4
   - term: Concepts
   - definition: "4"
+- visible aria-hidden text: ["⋯"]

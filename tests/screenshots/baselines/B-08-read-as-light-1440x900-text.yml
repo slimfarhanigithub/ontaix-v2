@@ -55,3 +55,4 @@
   - button "Cancel"
   - button "Import"
   - status
+- visible aria-hidden text: ["›"]

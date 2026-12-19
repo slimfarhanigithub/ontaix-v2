@@ -85,3 +85,4 @@
   - text: 1 / 1
   - button "Next" [disabled]: ›
   - status
+- visible aria-hidden text: ["⋯","⋯"]

@@ -43,3 +43,4 @@
           - button "More actions"
   - status
 - button "Unfold inspector": ‹
+- visible aria-hidden text: ["⋯"]

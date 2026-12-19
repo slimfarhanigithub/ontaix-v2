@@ -38,7 +38,7 @@
     - button "Ontologies 1 shown"
     - button "Domains All"
     - button "Arrange"
-    - button "Zoom 51%": 51%
+    - button "Zoom 69%": 69%
     - button "Legend"
   - button "Understood one statement Sales order is fulfilled by Delivery (new). Waiting for your approval on the right."
   - textbox "Describe a change to this model"
@@ -69,17 +69,16 @@
         - text: Concept Proposed by Elena Varga New concept · Sales Delivery
         - emphasis: · Sales order is fulfilled by Delivery
         - text: “In sales, a sales order is fulfilled by deliveries.” Owners of Sales approve this.
+- visible aria-hidden text: ["›"]
 # The texts each canvas drew in one frame after the picture, in view, in the order drawn.
 - canvas "Living ontology visualisation":
   - text: "FIRST LINE"
   - text: "1 domain product · 4 concepts"
   - text: "SALES"
-  - text: " · version 1.0 · 0 concepts · 4 awaiting approval"
-  - text: "serves"
+  - text: "version 1.0 · 0 concepts · 4 awaiting approval"
   - text: "places"
   - text: "contains"
   - text: "is fulfilled by"
-  - text: "First line"
   - text: "Customer"
   - text: "awaiting approval"
   - text: "Sales order"

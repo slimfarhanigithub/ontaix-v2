@@ -33,3 +33,4 @@
   - button "Save changes" [disabled]
   - button "Discard" [disabled]
   - status
+- visible aria-hidden text: ["Disabled"]

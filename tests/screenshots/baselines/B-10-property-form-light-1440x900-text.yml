@@ -38,7 +38,7 @@
     - button "Ontologies 1 shown"
     - button "Domains All"
     - button "Arrange"
-    - button "Zoom 45%": 45%
+    - button "Zoom 72%": 72%
     - button "Legend"
   - button "Approved All pending proposals are now part of the model."
   - textbox "Describe a change to this model"
@@ -80,19 +80,20 @@
       - button "Relationships 1" [expanded]
       - button "Add relationship": +
     - list:
-      - listitem: Sales order contains Product
+      - listitem:
+        - button "Sales order contains Product"
     - heading "Evidence" [level=3]:
       - button "Evidence" [expanded]
     - list:
-      - listitem: Proposed by Elena Varga “In sales, a sales order contains products.”
+      - listitem: Proposed by Elena Varga · Approved 28 Sept 2026 “In sales, a sales order contains products.”
+- visible aria-hidden text: ["›","⋯"]
 # The texts each canvas drew in one frame after the picture, in view, in the order drawn.
 - canvas "Living ontology visualisation":
   - text: "FIRST LINE"
   - text: "1 domain product · 4 concepts"
   - text: "SALES"
-  - text: " · version 1.4 · 4 concepts"
+  - text: "version 1.4 · 4 concepts"
   - text: "contains"
-  - text: "First line"
   - text: "Customer"
   - text: "Sales order"
   - text: "Product"

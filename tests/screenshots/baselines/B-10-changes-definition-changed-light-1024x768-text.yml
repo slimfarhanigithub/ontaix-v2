@@ -31,7 +31,7 @@
     - button "Ontologies 1 shown"
     - button "Domains All"
     - button "Arrange"
-    - button "Zoom 30%": 30%
+    - button "Zoom 53%": 53%
     - button "Legend"
   - button "Approved Product has a new definition."
   - textbox "Describe a change to this model"
@@ -57,12 +57,14 @@
         - paragraph: The definition changed after this proposal. Reject it, then propose again from the current definition.
         - button "Approve" [disabled]
         - button "Reject"
+- visible aria-hidden text: ["›"]
 # The texts each canvas drew in one frame after the picture, in view, in the order drawn.
 - canvas "Living ontology visualisation":
   - text: "FIRST LINE"
   - text: "1 domain product · 4 concepts"
+  - text: "SALES"
+  - text: "version 1.6 · 4 concepts"
   - text: "contains"
-  - text: "First line"
   - text: "Customer"
   - text: "Sales order"
   - text: "Product"

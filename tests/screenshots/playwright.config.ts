@@ -18,7 +18,7 @@ export default defineConfig({
   testDir: here,
   outputDir: resolve(here, 'output/test-results'),
   // Each project keeps its baselines beside its specs: baselines/ and showcase/baselines/. A text
-  // baseline (`.text.yml`) is one file for every platform; an image is one per platform, since
+  // baseline (`-text.yml`) is one file for every platform; an image is one per platform, since
   // fonts rasterise differently (the pathTemplate of toHaveScreenshot below).
   snapshotPathTemplate: '{testDir}/baselines/{arg}{ext}',
   // Each test opens its own pages, so CI shards the suite test by test (`--shard`); one worker per machine.

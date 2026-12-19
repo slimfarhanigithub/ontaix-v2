@@ -31,7 +31,7 @@
     - button "Ontologies 2 shown"
     - button "Domains All"
     - button "Arrange"
-    - button "Zoom 43%": 43%
+    - button "Zoom 69%": 69%
     - button "Legend"
   - button "Approved All pending proposals are now part of the model."
   - textbox "Describe a change to this model"
@@ -39,31 +39,27 @@
   - button "Propose"
   - status
 - button "Unfold inspector": ‹
+- visible aria-hidden text: ["›"]
 # The texts each canvas drew in one frame after the picture, in view, in the order drawn.
 - canvas "Living ontology visualisation":
   - text: "FIRST LINE"
   - text: "1 domain product · 6 concepts"
   - text: "SECOND LINE"
-  - text: "1 domain product · 3 concepts"
+  - text: "2 domain products · 3 concepts"
   - text: "First line · SALES"
-  - text: " · version 1.6 · 6 concepts"
+  - text: "version 1.6 · 6 concepts"
   - text: "Second line · SALES"
-  - text: " · version 1.6 · 3 concepts"
-  - text: "serves"
+  - text: "version 1.6 · 3 concepts"
   - text: "places"
   - text: "contains"
   - text: "is fulfilled by"
   - text: "is billed by"
   - text: "holds"
-  - text: "serves"
   - text: "places"
   - text: "contains"
   - text: "equivalent to"
   - text: "equivalent to"
   - text: "equivalent to"
-  - text: "First line"
-  - text: "Second line"
-  - text: "the second line of business · two plants"
   - text: "Customer"
   - text: "Sales order"
   - text: "Product"

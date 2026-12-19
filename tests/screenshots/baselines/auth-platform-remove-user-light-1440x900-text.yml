@@ -66,3 +66,5 @@
   - text: "They lose access to First organization at once: their groups here are dropped and their sessions in it end. Their account and their other organizations stay, and their history here is kept."
   - button "Cancel"
   - button "Remove"
+- visible dialog buttons: ["Close","Cancel","Remove"]
+- visible aria-hidden text: ["⋯","⋯","⋯"]

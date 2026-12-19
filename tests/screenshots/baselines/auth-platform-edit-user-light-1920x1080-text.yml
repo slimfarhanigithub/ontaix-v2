@@ -76,3 +76,5 @@
   - text: Governors
   - button "Cancel"
   - button "Save"
+- visible dialog buttons: ["Close","Cancel","Save"]
+- visible aria-hidden text: ["⋯","⋯","⋯"]
