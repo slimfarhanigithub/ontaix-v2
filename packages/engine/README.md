@@ -102,10 +102,23 @@ number of matching rows and number of distinct missing keys. Both endpoints must
 match. The type mismatch also needs the expected overlap. The orphan count must
 reconcile with the invoice line population and the number of missing invoices.
 
+### Ranked NVIDIA suggestions
+
+The adapter considers only terms with one fully resolved table in scope. Each
+attribute must belong to that term and map to a column on that table. The first
+eligible suggestion wins. An empty list supplies no binding. An unusable response
+stops retrieval. A composite key needs distinct columns on its own table.
+
+Run `uv run pytest -q tests/test_nvidia_grounding.py tests/test_nvidia_ranked_properties.py tests/test_nvidia_coverage.py`
+for isolated adapter and export checks. See the [fixed-response comparison](../../docs/trials/T-001-engine.md#ranked-discovery-on-the-selected-parent)
+for the scope of the measurements.
+
 ### NVIDIA export coverage
 
 `uv run python -m trial.nvidia_coverage` reads one export from the local trial backend.
-It measures the model before retrieval. The report carries the reference data fingerprint
+It measures the model before retrieval. When several terms describe a table,
+coverage considers all their valid attributes. A relationship must reference an
+attribute on its own parent. The report carries the reference data fingerprint
 and the SHA-256 of the UTF-8 snapshot. The ignored `.engine/logs/nvidia-export.yaml` file
 preserves those bytes, including line endings. Compare its digest with `export_sha256` in
 `docs/trials/T-001/discovery-nvidia-coverage.json` before using it as evidence. Run one

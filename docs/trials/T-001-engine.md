@@ -613,6 +613,37 @@ succeeded. Trino denied the other twelve. This checks the local rules and the
 replay's statement counts. Live provider workload and cost remain unmeasured
 for these changes.
 
+## Ranked discovery on the selected parent
+
+On 19 December 2026 we checked all 77 archived NVIDIA property suggestions
+against the original release. Ten named a table different from their own concept's
+table. Five of those ten named the right physical column, but the parent binding
+was wrong. The archive contains the selected suggestions. It cannot tell us which
+lower-ranked alternatives were available.
+
+We tested the adapter from `36ee761` and the revision on the
+[same synthetic responses](../../packages/engine/tests/test_nvidia_ranked_properties.py).
+Sales, laboratory and repair orders use tables with the same name in different
+schemas. Suggestions include another term on the same table, a column on a
+different parent, stale references and a table outside the requested scope.
+
+| Adapter observation | Earlier | Revised |
+|---|---:|---:|
+| Correct physical mappings among 21 supported requests | 3 | 21 |
+| Unsupported requests left without a mapping, out of 12 | 6 | 12 |
+| Properties assigned to another parent table | 12 | 0 |
+| HTTP requests intercepted locally, including one export | 37 | 37 |
+
+The revised adapter follows the supplied rank order within one scoped parent.
+It skips an inconsistent suggestion and checks the next one in the same response.
+A name shared by two eligible terms needs a matching identifier. A partial table
+reference cannot establish a parent. A join requires a target attribute on
+its own table. Only explicit boolean confirmation marks the join verified.
+
+This tests selection given fixed rankings. It does not show how a live provider
+would rank these fields. Compatibility with a new full export and the effect on
+live discovery remain unmeasured. The original scores and D-186 are unchanged.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.
