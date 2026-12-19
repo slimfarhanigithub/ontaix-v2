@@ -337,3 +337,39 @@ def test_oauth_state_cannot_stand_in_for_the_server_handle(trial: Trial) -> None
         trial.service.decide_consent(trial.params["state"], approved=True)
     result = trial.service.decide_consent(prompt.handle, approved=False)
     assert "code" not in parse_qs(urlsplit(result).query)
+
+
+@pytest.mark.parametrize(
+    "param",
+    ["code=x", "state=", "iss", "error=x", "error_uri=x", "error_description=x", "%63ode=x"],
+)
+def test_a_registered_callback_cannot_supply_an_authorization_response(
+    trial: Trial, param: str
+) -> None:
+    uri = f"{trial.client.redirect_uris[0]}?platform=local&{param}"
+    registered = trial.client.model_copy(
+        update={"client_id": "response-collision", "redirect_uris": (uri,)}
+    )
+    trial.clients.add(registered)
+    params = {**trial.params, "client_id": registered.client_id, "redirect_uri": uri}
+    with pytest.raises(OAuthError, match="redirect"):
+        trial.service.begin_consent(params, **HOSTS)
+    with pytest.raises(OAuthError, match="redirect"):
+        trial.service.authorize(params, **HOSTS)
+
+
+@pytest.mark.parametrize("approved", [True, False])
+def test_the_callback_keeps_unrelated_registered_parameters(trial: Trial, approved: bool) -> None:
+    uri = trial.client.redirect_uris[0] + "?platform=one%20two&path=a%26b"
+    registered = trial.client.model_copy(
+        update={"client_id": "platform-with-query", "redirect_uris": (uri,)}
+    )
+    trial.clients.add(registered)
+    params = {**trial.params, "client_id": registered.client_id, "redirect_uri": uri}
+    prompt = trial.service.begin_consent(params, **HOSTS)
+    location = trial.service.decide_consent(prompt.handle, approved=approved)
+    assert location.startswith(uri + "&")
+    query = parse_qs(urlsplit(location).query)
+    assert query["state"] == [params["state"]]
+    assert ("code" in query) is approved
+    assert ("error" in query) is not approved
