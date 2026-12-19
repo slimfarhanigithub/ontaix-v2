@@ -34,7 +34,9 @@ info:
 
     Language model: Ontaix calls a language model in three places only, the extraction step of `POST /teach/parse` (ADR 0008), concept expansion, `POST /concepts/{conceptId}/expand` (ADR 0009), and whole-document extraction jobs, `POST /import/{importId}/extraction` (ADR 0010). OCR of scanned PDF pages during `POST /import/sentences` calls a document model through the same provider (ADR 0011). Ontology import (`POST /ontology-imports`, ADR 0012) calls no model. The model produces drafts, never writes, and its absence, failure or budget exhaustion never turns a request into an error. Teach extraction is grounded in the caller's own words; concept expansion is deliberately creative and ungrounded, so its suggestions are bounded by their own caps and carry the server-set origin `suggestion`.
 
-    CORS and CSRF: the Studio and the API are served from one origin (the ingress routes `/api` to the API), so the session cookie is first-party and host-only; the API answers an explicit origin allow-list from configuration, never a wildcard. Every POST, PUT, PATCH and DELETE authenticated by the cookie must carry `X-CSRF-Token` equal to the session's `csrfToken` (compared in constant time) and an `Origin` header in the allow-list; otherwise `403 csrf_failed`. `POST /auth/sign-in` checks `Origin` only. Bearer-token calls carry no cookie and need neither.
+    The Studio and API share one origin. The ingress routes `/api` to the API, so the session cookie is first-party and host-only. The API permits only origins on its configured list. Every cookie-authenticated POST, PUT, PATCH and DELETE requires exactly one allowed `Origin` header and exactly one `X-CSRF-Token` header matching the session's `csrfToken` in constant time. Missing, invalid or repeated headers give `403 csrf_failed`, even when the repeated values agree. Sign-in requires exactly one allowed `Origin`. It does not require a CSRF token. Bearer-token calls carry no cookie and need neither header.
+
+    The API accepts at most one `__Host-ontaix_session` cookie across all `Cookie` headers. Other cookie names do not count. A repeated session cookie is ambiguous even if both values are identical. Sign-in and sign-out refuse it with `403 csrf_failed` before changing any session. Protected member and admin requests, including reading the session, choosing an organization and changing a password, return `401 unauthorized` before looking up a session or trying a development identity.
 
     Development identity: only when `ONTAIX_ENVIRONMENT` is `dev` or `test` and `ONTAIX_DEV_IDENTITY_HEADER` is true does the header `X-Ontaix-User: <email>` name a seeded directory user of issuer `dev`, without a session and without CSRF checks; a live session cookie takes precedence. Outside those environments the process refuses to start with the flag on.
   license:
@@ -2952,7 +2954,7 @@ paths:
       description: |-
         The only way to start a session; there is no sign-up and no self-service password recovery (ADR 0017). Checks run in this order: the client IP's and the email's throttle (`429`), then the argon2id verification. An unknown email is verified against a fixed dummy hash, so every refusal takes the same time. A wrong password, an unknown email, a disabled account and a disabled organization all answer the same `401 invalid_credentials`; five failures within 15 minutes lock that email, and that IP, for 15 minutes (`429 sign_in_locked`), whether or not an account has the email.
 
-        On success the response sets the session cookie `__Host-ontaix_session` (`Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`, no `Max-Age`) holding a new 256-bit token, ends any session the request presented, and returns the session with its CSRF token. When `mustChangePassword` is true the session may only call `GET /auth/session`, `PUT /auth/password`, `PUT /auth/session/organization` and `POST /auth/sign-out` until the password is changed; every other call answers `403 password_change_required`. The request must carry an `Origin` header naming an allowed origin (login CSRF). Every attempt is audited.
+        On success the response sets the session cookie `__Host-ontaix_session` (`Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`, no `Max-Age`) holding a new 256-bit token, ends any session the request presented, and returns the session with its CSRF token. When `mustChangePassword` is true the session may only call `GET /auth/session`, `PUT /auth/password`, `PUT /auth/session/organization` and `POST /auth/sign-out` until the password is changed; every other call answers `403 password_change_required`. Sign-in requires exactly one allowed `Origin` header. It does not require `X-CSRF-Token`. Every attempt is audited.
 
         A member account belongs to organizations through memberships (ADR 0020). After the password check, an account with exactly one active membership in an enabled organization enters it: `organization` and `userId` are set. An account with several gets a session inside none: `organization` is null, `organizations` lists them, every organization endpoint answers `403 organization_not_chosen`, and the Studio shows Choose an organization, which calls `PUT /auth/session/organization`. An account with no membership at all is refused with `403 no_organization` (`detail` `Your account belongs to no organization. Ask your administrator.`), audited as a failed sign-in without counting toward the lock; an account whose memberships are all disabled, or all in disabled organizations, is refused with `401 invalid_credentials` like a disabled account. A platform account's session is inside no organization and lists none. From wave 1, a password sign-in into an organization whose policy forbids local accounts is refused with `403 local_accounts_disabled`.
       operationId: signIn
@@ -2979,7 +2981,7 @@ paths:
         '401':
           $ref: '#/components/responses/InvalidCredentials'
         '403':
-          description: '`csrf_failed` when the `Origin` header is missing or not allowed; `no_organization` when the password is right but the account belongs to no organization (no cookie is set).'
+          description: '`csrf_failed` when the `Origin` header is missing, repeated or not allowed, or the session cookie is repeated. A correct password for an account with no organization gives `no_organization`. Neither refusal sets a cookie.'
           content:
             application/problem+json:
               schema:
@@ -2993,7 +2995,7 @@ paths:
     post:
       tags: [Authentication]
       summary: Sign out
-      description: Ends the presented session, clears the cookie (`Max-Age=0`) and audits `sign_out`. Answers `204` even when the session had already ended, so the Studio can always return to the sign-in page. Needs `X-CSRF-Token` when the session is live.
+      description: A repeated session cookie gives `403 csrf_failed` before any session changes. A live session requires exactly one allowed `Origin` header and exactly one matching `X-CSRF-Token` header. Sign-out ends that session and audits `sign_out`. It clears the cookie (`Max-Age=0`) and returns `204` even when the session is absent or has already ended.
       operationId: signOut
       x-ontaix-permission: authenticated
       security:
@@ -3008,7 +3010,7 @@ paths:
     get:
       tags: [Authentication]
       summary: The current session
-      description: The Studio's first call. `401` means no live session, and the Studio shows the sign-in page. Reading the session slides its 30-minute idle expiry like any other authenticated call.
+      description: The Studio's first call. The Studio shows the sign-in page on `401` when the request has no live session or repeats the session cookie. Reading the session slides its 30-minute idle expiry like any other authenticated call.
       operationId: getSession
       x-ontaix-permission: authenticated
       security:
@@ -16515,7 +16517,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     CsrfFailed:
-      description: The `Origin` header is missing or not allowed, or `X-CSRF-Token` does not match the session (code `csrf_failed`).
+      description: A required `Origin` or `X-CSRF-Token` header is missing, repeated or invalid. Sign-out also returns `csrf_failed` for a repeated session cookie.
       content:
         application/problem+json:
           schema:

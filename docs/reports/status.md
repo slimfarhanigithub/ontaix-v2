@@ -85,7 +85,8 @@ W0, Foundations. Started 2026-12-17.
 | 7 | The separate Linux job initially ran 12 session cases on selected API, gateway and trial changes or on demand. The job uses PostgreSQL 16 and contributes no gate evidence. All 12 passed on Linux and Windows. | #305, runs 50480921979 and 50480921950, [T-004 workflow](../../.github/workflows/t004.yml), US-007, FR-GTW-02 |
 | 7 | The trial no longer runs a preliminary NVIDIA query when the stream ends before the answer. The offline check reproduced the unwanted read on SQLite. All 176 engine tests passed, including the 30 stored grades. | #306, run 50485275023, US-141, [T-001](../trials/T-001-engine.md#interrupted-drafting-responses) |
 | 7 | Both T-001 runners validate the final plan under the checker identity. On local Trino 484 a count matched the control, a type mismatch stopped after planning and an unknown column sent no statement. All 185 engine cases passed locally. | #307, run 50485881930, US-141, [T-001](../trials/T-001-engine.md#planning-under-the-checker-identity) |
-| 7 | All 18 local session cases passed on Windows. The six HTTP cases used the API's Origin and CSRF checks in a test application. Invalid requests left the decision available and opposing choices produced one matching record. | qa/t004-decision-post, US-007, FR-GTW-02, [T-004](../trials/T-004-outside-agents.md#decision-requests-in-the-local-trial) |
+| 7 | All 18 session cases passed on Windows and Linux. The six HTTP cases used the API's Origin and CSRF checks in a test application. Invalid requests left the decision available and opposing choices produced one matching record. | #308, runs 50491578025 and 50491578005, US-007, FR-GTW-02, [T-004](../trials/T-004-outside-agents.md#decision-requests-in-the-local-trial) |
+| 7 | The API contract defines how to refuse repeated session cookies and required Origin or CSRF headers. The six description changes preserve the published request and response shapes. All 38 contract tests passed locally. API implementation remains open. | architect/session-inputs, L-123, US-007, US-147 |
 
 ## In Progress
 
@@ -94,6 +95,9 @@ W0, Foundations. Started 2026-12-17.
 | Wave 0 trial decisions and the external sign-in and consent step remain open. No public trial or cloud deployment has started. | D-186, T-001, T-004 |
 
 ## Next
+
+Apply L-123 to the API's sign-in, sign-out, session, member and admin paths. Verify
+repeated values, split cookie fields, normal session rotation and sign-out.
 
 Keep Wave 0 open for D-186 and T-004. Before enabling the consent step, define who may
 authorize the registered agent, bind the decision to a real signed-in browser session
