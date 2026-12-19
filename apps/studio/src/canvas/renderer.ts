@@ -126,8 +126,8 @@ export function createRenderer(canvas: HTMLCanvasElement, s: SceneState, hooks: 
       // An overlay draws in place of the company and domain regions.
       s.overlay.draw(s, v, t);
     } else {
-      drawCompanies(s, v, t);
-      drawDomains(s, v, t);
+      const headings = drawCompanies(s, v, t);
+      drawDomains(s, v, t, headings);
     }
     drawLinks(s, v, t);
     for (const n of s.nodes) if (n.split && shown(n)) drawNeck(s, v, n, t);
