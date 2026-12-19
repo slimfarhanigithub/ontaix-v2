@@ -148,6 +148,7 @@ def test_an_answer_without_sql_is_a_refusal() -> None:
     draft = _engine().draft_query("How many invoices were paid late?", CATALOG)
     assert isinstance(draft, DraftRefused)
     assert draft.reason == "I cannot answer this."
+    assert draft.executed_by_engine is None
     assert draft.failed is False
 
 
@@ -160,6 +161,8 @@ def test_an_engine_error_or_empty_result_is_not_a_business_refusal(event: dict) 
     draft = engine.draft_query("How many invoices were paid late?", CATALOG)
     assert isinstance(draft, DraftRefused)
     assert draft.failed is True
+    assert draft.executed_by_engine is None
+    assert "Service unavailable" not in draft.reason
 
 
 def test_answerability_follows_the_engines_coverage() -> None:
@@ -189,3 +192,31 @@ def test_a_coverage_call_the_engine_cannot_grade_stops_discovery_instead_of_read
     scope = DiscoveryScope(tables=(VENDOR, ORDER), concepts=(ConceptSpec(name="Supplier"),))
     with pytest.raises(EngineUnavailableError):
         engine.candidates(scope, engine.export())
+
+
+@pytest.mark.parametrize("with_preview", [True, False])
+def test_only_final_answer_sql_is_returned_even_when_the_stream_ends_after_result(
+    with_preview: bool,
+) -> None:
+    final = "SELECT count(*) FROM masterdata.vendor"
+    events = []
+    if with_preview:
+        events.append({"type": "sql", "sql": "SELECT count(*) FROM purchasing.po_header"})
+    events.append({"type": "result", "answer": {"sql_code": final}})
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="".join(f"data: {json.dumps(event)}\n\n" for event in events))
+
+    engine = NvidiaEngine("http://engine", "http://ingestion", transport=httpx.MockTransport(respond))
+    draft = engine.draft_query("How many suppliers?", CATALOG)
+    assert isinstance(draft, DraftedQuery) and draft.sql == final
+    assert draft.tables == ("erp.masterdata.vendor",) and draft.executed_by_engine
+
+
+def test_an_empty_stream_leaves_execution_unknown() -> None:
+    def respond(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=": ping\n\ndata: [DONE]\n\n")
+
+    engine = NvidiaEngine("http://engine", "http://ingestion", transport=httpx.MockTransport(respond))
+    with pytest.raises(EngineUnavailableError):
+        engine.draft_query("How many suppliers?", CATALOG)

@@ -166,32 +166,39 @@ class NvidiaEngine:
 
     def draft_query(self, question: str, catalog: Catalog) -> DraftedQuery | DraftRefused:
         """Ask the engine's agent. It drafts from its own model and runs its query before it answers."""
-        sql, response = None, ""
+        preview_seen = False
         for event in self._stream("/api/chat/completions", {"question": question}):
             kind = event.get("type")
             if kind == "sql":
-                sql = _text_field(event, "sql") or sql
+                # This event precedes execution. A later result can abandon or replace it.
+                preview_seen |= bool(_text_field(event, "sql").strip())
             elif kind == "result":
                 answer = event.get("answer")
                 if answer is None:
                     answer = {}
                 if not isinstance(answer, dict):
                     raise EngineUnavailableError("invalid drafting result")
-                sql = _text_field(answer, "sql_code") or sql
-                response = _text_field(answer, "response")
+                sql = _text_field(answer, "sql_code").strip()
+                response = _text_field(answer, "response").strip()
+                if preview_seen and not sql and not response:
+                    raise EngineUnavailableError("missing final drafting answer")
+                # The answer is complete here. Optional chart events carry no further SQL.
+                break
             elif kind == "error":
                 return DraftRefused(
                     engine=ENGINE_NAME,
-                    reason=str(event.get("message") or "engine error"),
-                    executed_by_engine=True,
+                    reason="The engine failed to draft a query.",
+                    executed_by_engine=None,
                     failed=True,
                 )
+        else:
+            raise EngineUnavailableError("drafting stream ended without a result")
         if not sql:
             return DraftRefused(
                 engine=ENGINE_NAME,
-                reason=response.strip() or "empty drafting response",
-                executed_by_engine=True,
-                failed=not response.strip(),
+                reason=response or "empty drafting response",
+                executed_by_engine=None,
+                failed=not response,
             )
         check = validate_drafted_sql(sql, catalog)
         return DraftedQuery(

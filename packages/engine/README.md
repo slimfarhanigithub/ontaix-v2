@@ -61,6 +61,13 @@ stops the run before either write.
 
 ### Drafting
 
+The NVIDIA adapter takes SQL only from the final `result.answer.sql_code`. Earlier
+`sql` events announce attempts. A later answer may change the statement or give up
+on it. An interrupted stream without a result, or an empty result following a SQL
+preview, leaves execution unknown. The adapter also reports unknown execution
+(`executed_by_engine: null`) for an explicit failure or an answer without final SQL.
+The checker reads nothing and the question stays in the denominator. A complete answer needs no chart event or closing marker.
+
 The checker validates the draft
 against the release catalog and checks the final text again if it adds a Trino catalog or
 reformats the query. A failed check prevents the trial from running the draft. This guard
