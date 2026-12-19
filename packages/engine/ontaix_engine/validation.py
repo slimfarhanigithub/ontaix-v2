@@ -15,6 +15,7 @@ from sqlglot import exp
 from sqlglot.errors import OptimizeError, ParseError, TokenError
 from sqlglot.optimizer.qualify import qualify
 
+from ontaix_engine.key_types import ColumnKey, text_joins
 from ontaix_engine.models.catalog import Catalog, TableRef
 
 
@@ -134,6 +135,29 @@ def _physical_aliases(tree: exp.Expr, allowed: dict[tuple[str, str, str], TableR
     return aliases
 
 
+def _exact_text_operand(operand: exp.Expr, *, integer: bool) -> bool:
+    operand = operand.unnest()
+    if isinstance(operand, exp.Column):
+        return not integer
+    if not isinstance(operand, exp.Cast):
+        return False
+    target = operand.args.get("to")
+    return (
+        isinstance(target, exp.DataType)
+        and target.this == exp.DataType.Type.VARCHAR
+        and not target.expressions
+        and isinstance(operand.this.unnest(), exp.Column)
+    )
+
+
+def _comparison_keys(operand: exp.Expr, aliases: dict[str, TableRef]) -> set[ColumnKey]:
+    return {
+        (aliases[c.table.lower()], c.name.lower())
+        for c in operand.walk(prune=lambda node: isinstance(node, (exp.AggFunc, exp.Query, exp.Window)))
+        if isinstance(c, exp.Column) and c.table.lower() in aliases
+    }
+
+
 def _unapproved_joins(tree: exp.Expr, aliases: dict[str, TableRef], catalog: Catalog) -> list[str]:
     approved: set[frozenset[tuple[TableRef, str]]] = {
         frozenset({(r.from_table, r.from_column.lower()), (r.to_table, r.to_column.lower())})
@@ -144,7 +168,24 @@ def _unapproved_joins(tree: exp.Expr, aliases: dict[str, TableRef], catalog: Cat
         if join.args.get("on") is None and join.args.get("using") is None:
             if isinstance(join.this, exp.Table):
                 errors.append(f"join of {join.this.sql()} has no condition")
-    for eq in tree.find_all(exp.EQ):
+    mixed = text_joins(catalog)
+    for eq in tree.find_all(exp.EQ, exp.NullSafeEQ):
+        # Inspect the original operands before unwrapping casts for the location check.
+        if mixed:
+            a = _comparison_keys(eq.left, aliases)
+            b = _comparison_keys(eq.right, aliases)
+            for text, number in mixed:
+                if text in a and number in b:
+                    reference, key = eq.left, eq.right
+                elif number in a and text in b:
+                    reference, key = eq.right, eq.left
+                else:
+                    continue
+                if not _exact_text_operand(reference, integer=False) or not _exact_text_operand(
+                    key, integer=True
+                ):
+                    errors.append("preserve the text reference and CAST the integer key AS VARCHAR")
+                    break
         left, right = eq.left, eq.right
         while isinstance(left, exp.Cast):
             left = left.this

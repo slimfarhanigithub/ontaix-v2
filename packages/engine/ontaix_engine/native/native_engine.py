@@ -18,6 +18,7 @@ from datetime import datetime
 from typing import Any
 
 from ontaix_engine.engine import EngineUnavailableError
+from ontaix_engine.key_types import text_joins, with_current_types
 from ontaix_engine.models.answerability import Answerability
 from ontaix_engine.models.candidates import (
     ConceptCandidate,
@@ -121,7 +122,7 @@ class NativeEngine:
 
     def draft_query(self, question: str, catalog: Catalog) -> DraftedQuery | DraftRefused:
         """Draft SQL from the catalog; check it and plan it; send the errors back to the model."""
-        catalog_text = self._catalog_text(catalog)
+        catalog_text, typed_catalog = self._catalog_context(catalog)
         feedback = ""
         for attempt in range(1, self._max_attempts + 1):
             user = f"Catalog:\n{catalog_text}\n\nQuestion: {question}{feedback}"
@@ -144,7 +145,7 @@ class NativeEngine:
                     engine=ENGINE_NAME, reason="incomplete drafting response", attempts=attempt, failed=True
                 )
             sql = sql.strip().rstrip(";")
-            check = validate_drafted_sql(sql, catalog)
+            check = validate_drafted_sql(sql, typed_catalog)
             errors = list(check.errors)
             if check.ok:
                 plan_error = self._source.plan(sql)
@@ -169,7 +170,8 @@ class NativeEngine:
         )
 
     def check_answerable(self, question: str, catalog: Catalog) -> Answerability:
-        user = f"Catalog:\n{self._catalog_text(catalog)}\n\nQuestion: {question}"
+        catalog_text, _ = self._catalog_context(catalog)
+        user = f"Catalog:\n{catalog_text}\n\nQuestion: {question}"
         answer = self._model.complete_json(prompts.CHECK_ANSWERABLE, user)
         verdict = _answerability(answer)
         if verdict is None:
@@ -279,8 +281,11 @@ class NativeEngine:
             return None
         return from_column, to_column
 
-    def _catalog_text(self, catalog: Catalog) -> str:
-        tables = {t.ref: t for t in self._source.tables(tuple({b.table for b in catalog.concepts}))}
+    def _catalog_context(self, catalog: Catalog) -> tuple[str, Catalog]:
+        refs = dict.fromkeys(b.table for b in catalog.concepts)
+        tables = {t.ref: t for t in self._source.tables(tuple(refs)) if t.ref in refs}
+        # Types guide comparison, never permission. Only the release supplies allowed bindings.
+        typed_catalog = with_current_types(catalog, tables)
         lines: list[str] = []
         for binding in catalog.concepts:
             profile = self._profile(tables[binding.table]) if binding.table in tables else None
@@ -299,12 +304,18 @@ class NativeEngine:
                 lines.append(f"  - {prop.property}: {prop.column}{detail}{_definition(prop.description)}")
         if catalog.relationships:
             lines.append("Joins:")
+            pairs = text_joins(typed_catalog)
             for rel in catalog.relationships:
-                lines.append(
-                    f"  - {rel.name}: {rel.from_table.qualified}.{rel.from_column} = "
-                    f"{rel.to_table.qualified}.{rel.to_column}"
-                )
-        return "\n".join(lines)
+                left = f"{rel.from_table.qualified}.{rel.from_column}"
+                right = f"{rel.to_table.qualified}.{rel.to_column}"
+                a = (rel.from_table, rel.from_column.lower())
+                b = (rel.to_table, rel.to_column.lower())
+                if (a, b) in pairs:
+                    right = f"CAST({right} AS VARCHAR)"
+                elif (b, a) in pairs:
+                    left = f"CAST({left} AS VARCHAR)"
+                lines.append(f"  - {rel.name}: {left} = {right}")
+        return "\n".join(lines), typed_catalog
 
 
 def _answerability(answer: dict[str, Any]) -> Answerability | None:

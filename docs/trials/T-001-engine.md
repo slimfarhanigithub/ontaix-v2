@@ -384,6 +384,28 @@ Swapping the two recorded refusals earns neither point. The [original scores](#s
 are unchanged. This check compares words and cannot establish the meaning of arbitrary
 paraphrases. Single numbers alone still cannot establish record membership.
 
+## Checking typed reference keys
+
+On 2026-12-19, base `49b05a6` with the changes on
+`backend-ask-apps/text-reference-joins`, a [regression test](../../packages/engine/tests/test_text_keys.py)
+submitted the recorded native Q13 comparison and the diagnostic comparison to
+the validator with column types. The numeric conversion failed. The exact text
+comparison passed. The archived replay still uses its original release.
+
+A separate local Trino 484 memory catalog held 10,000 bookings with integer keys
+1 to 10,000 and one parcel for each number. For numbers ending in 4 the reference
+had a leading zero, 5 a null, 6 the word `unknown`, 7 the absent key `99999` and
+8 surrounding spaces. The other five endings used the exact text of the key.
+
+Two controlled proposals exercised the native retry loop. The engine made one
+metadata request, two table profiles and one plan check. The first proposal
+converted the text to an integer and never reached Trino. The second compared
+against the integer cast to text. The independent `t001_check` plan and read
+returned exactly 5,000 matches. A separate join profile measured 9,000 non-null
+references, 4,000 unmatched rows and 2,002 distinct missing keys. This checks
+validation and execution on a new domain. It does not measure how often a live
+model proposes the correction.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.
