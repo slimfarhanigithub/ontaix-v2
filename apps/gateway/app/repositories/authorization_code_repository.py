@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-import logging
+import hashlib
+import heapq
 import time
 from dataclasses import dataclass
-
-logger = logging.getLogger(__name__)
+from threading import Lock
 
 
 @dataclass(frozen=True)
 class PendingCode:
-    """What an authorization code was issued for. The code itself is the key."""
+    """The approval bound to a single registered client and redirect address."""
 
     client_id: str
     redirect_uri: str
@@ -22,18 +22,38 @@ class PendingCode:
 
 
 class AuthorizationCodeRepository:
-    """One-time authorization codes. A code is removed the moment it is read."""
+    """One-use approvals indexed by digest for a single gateway process."""
 
     def __init__(self) -> None:
-        self._codes: dict[str, PendingCode] = {}
+        self._codes: dict[bytes, PendingCode] = {}
+        self._expiry: list[tuple[float, bytes]] = []
+        self._lock = Lock()
 
     def add(self, code: str, pending: PendingCode) -> None:
-        """Store a newly issued code."""
-        self._codes[code] = pending
+        """Keep the approval until exchange or expiry, whichever comes first."""
+        digest = hashlib.sha256(code.encode()).digest()
+        with self._lock:
+            now = self._prune()
+            if pending.expires_at > now:
+                self._codes[digest] = pending
+                heapq.heappush(self._expiry, (pending.expires_at, digest))
 
-    def take(self, code: str) -> PendingCode | None:
-        """Remove and return the code, or None when it is unknown or has expired."""
-        pending = self._codes.pop(code, None)
-        if pending is None or pending.expires_at < time.time():
-            return None
-        return pending
+    def take(self, code: str, *, client_id: str) -> PendingCode | None:
+        """Only the authenticated owner can consume the approval, even under concurrency."""
+        digest = hashlib.sha256(code.encode()).digest()
+        with self._lock:
+            self._prune()
+            pending = self._codes.get(digest)
+            if pending is None or pending.client_id != client_id:
+                return None
+            return self._codes.pop(digest)
+
+    def _prune(self) -> float:
+        """Drop expired approvals under the lock, including codes never presented."""
+        now = time.time()
+        while self._expiry and self._expiry[0][0] <= now:
+            deadline, digest = heapq.heappop(self._expiry)
+            pending = self._codes.get(digest)
+            if pending is not None and pending.expires_at == deadline:
+                del self._codes[digest]
+        return now

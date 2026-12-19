@@ -16,7 +16,7 @@ import pytest
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
-from app.repositories import refresh_token_repository
+from app.repositories import authorization_code_repository, refresh_token_repository
 from app.repositories.client_repository import ClientRepository
 from app.services import authorization_service
 from app.services.authorization_service import ClientCredentials, OAuthError
@@ -222,6 +222,7 @@ async def test_t004_removed_scope_invalidates_outstanding_grants(
     client = components.clients.get(trial_gateway.platform_client.client_id)
     assert client is not None
     code, verifier = await _authorize(trial_gateway, scope="gateway")
+    issued = None
     if stage != "exchange":
         issued = await _exchange(trial_gateway, code, verifier=verifier)
         assert issued.status_code == 200
@@ -230,13 +231,15 @@ async def test_t004_removed_scope_invalidates_outstanding_grants(
     # The trial registry has no update endpoint. Keep the same keys and outstanding grants.
     narrowed = ClientRepository([client.model_copy(update={"allowed_scopes": frozenset()})])
     monkeypatch.setattr(components.clients, "get", narrowed.get)
-    if stage == "access":
+    if issued is None:
+        assert stage == "exchange"
+        response = await _exchange(trial_gateway, code, verifier=verifier)
+    elif stage == "access":
         accepted = await components.tokens.verify_token(issued.json()["access_token"]) is not None
         assert not accepted
         return
-    if stage == "exchange":
-        response = await _exchange(trial_gateway, code, verifier=verifier)
     else:
+        assert stage == "refresh"
         response = await _token(
             trial_gateway,
             {"grant_type": "refresh_token", "refresh_token": issued.json()["refresh_token"]},
@@ -253,6 +256,73 @@ async def test_t004_code_with_a_wrong_verifier_is_refused(trial_gateway: TrialGa
 
     assert response.status_code == 400
     assert response.json()["error"] == "invalid_grant"
+
+
+async def test_t004_code_expires_at_its_deadline(
+    trial_gateway: TrialGateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = time.time()
+    clock = SimpleNamespace(time=lambda: now)
+    monkeypatch.setattr(authorization_service, "time", clock)
+    monkeypatch.setattr(authorization_code_repository, "time", clock)
+    code, verifier = await _authorize(trial_gateway)
+    now += trial_gateway.components.settings.authorization_code_ttl_seconds
+    response = await _exchange(trial_gateway, code, verifier=verifier)
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_grant"
+
+
+@pytest.mark.parametrize(
+    ("other_grant", "expected_error"),
+    [("authorization_code", "invalid_grant"), ("client_credentials", "unauthorized_client")],
+)
+async def test_t004_a_different_client_cannot_consume_the_approved_code(
+    trial_gateway: TrialGateway,
+    monkeypatch: pytest.MonkeyPatch,
+    other_grant: str,
+    expected_error: str,
+) -> None:
+    client = trial_gateway.components.clients.get(trial_gateway.platform_client.client_id)
+    assert client is not None
+    other_id = secrets.token_urlsafe(16)
+    secret = secrets.token_urlsafe(32)
+    other = client.model_copy(
+        update={
+            "client_id": other_id,
+            "secret_sha256": hashlib.sha256(secret.encode()).hexdigest(),
+            "grant": other_grant,
+        }
+    )
+    monkeypatch.setattr(
+        trial_gateway.components.clients, "get", ClientRepository([client, other]).get
+    )
+    code, verifier = await _authorize(trial_gateway)
+    async with httpx2.AsyncClient() as http:
+        refused = await http.post(
+            f"{trial_gateway.url}/oauth/token",
+            data={
+                "grant_type": "authorization_code",
+                "code": code,
+                "code_verifier": verifier,
+                "redirect_uri": trial_gateway.platform_client.redirect_uri,
+            },
+            auth=(other_id, secret),
+        )
+    assert refused.status_code == 400
+    assert refused.json()["error"] == expected_error
+    allowed = await _exchange(trial_gateway, code, verifier=verifier)
+    assert allowed.status_code == 200
+    assert await _usable(trial_gateway, allowed.json()["access_token"])
+
+
+async def test_t004_a_failed_verifier_consumes_the_owning_clients_code(
+    trial_gateway: TrialGateway,
+) -> None:
+    code, verifier = await _authorize(trial_gateway)
+    first = await _exchange(trial_gateway, code, verifier=secrets.token_urlsafe(48))
+    second = await _exchange(trial_gateway, code, verifier=verifier)
+    assert first.status_code == second.status_code == 400
+    assert first.json()["error"] == second.json()["error"] == "invalid_grant"
 
 
 async def test_t004_code_is_used_once(trial_gateway: TrialGateway) -> None:

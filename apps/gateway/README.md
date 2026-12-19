@@ -86,6 +86,19 @@ If exchange or refresh returns `invalid_scope` or `invalid_target`, restart auth
 That attempt has already consumed the one-use code or refresh token, including when a
 request repeats the target. Retrying a spent refresh token can revoke the grant.
 
+## One-use authorization codes
+
+The Part A gateway keeps the pending approval in process memory, indexed by a digest of
+the code. The authenticated client named in that approval can consume it once. Another
+authenticated code client receives `invalid_grant`. A client registered for client credentials
+receives `unauthorized_client`. Both leave the approval available to its owner. An attempt by
+the owner consumes the code even if the verifier or redirect address is wrong.
+
+At the deadline the code is invalid. The next issue or exchange removes expired approvals,
+including unused ones. A consumed code leaves only its digest and deadline in the expiry
+queue until cleanup. Restarting the process discards all pending approvals. The default
+gateway still denies code issuance.
+
 ## Refresh token reuse in the local trial
 
 Each authorization code exchange starts a separate grant. A refresh token works once. If the
