@@ -67,8 +67,9 @@ W0, Foundations. Started 2026-12-17.
 | 7 | A local replay accepted the original 14 reports and all 260 distinct screenshot cases. The trace blocked all 16 attempts to reuse a report in place of another across the screenshot, reference data and API jobs. All 61 tools tests passed locally after the hosted run. | #287, run 50449257283, US-140, US-147, local replay of run 50448420859 |
 | 7 | Native discovery checks for type mismatches outside named relationships. A local two-table check on PostgreSQL detected the missed reference on 60,480 rows without proposing a join. All 102 engine tests passed. The full trial has not been rerun. D-186 remains open. | #288, run 50452528080, [T-001 follow-up](../trials/T-001-engine.md#targeted-check-of-the-missed-join), US-141, NFR-PRT-02 |
 | 7 | Discovery scoring counts distinct proposals and checks the full location of each defect. Offline replay with the truth file used for the corrected scores reproduced both engines' results. All 113 engine tests passed. | #289, run 50452993646, [T-001 scoring](../trials/T-001-engine.md#discovery-scoring), US-141 |
-| 7 | Only the registered client can consume its one-use authorization code. The loopback trial indexes approvals by digest and clears expired entries on the next code operation. All 192 gateway tests passed locally. Sign-in and consent remain open. | #290, run 50453628915, [T-004](../../apps/gateway/README.md#one-use-authorization-codes), FR-GTW-02, L-115 |
-| 7 | Changes keeps the full visible queue after a decision. Bulk actions wait for a complete read. A failed refresh offers Retry and a changed list requires a fresh confirmation. Windows passed 970 Studio tests, 16 end-to-end flows, 35 proposal and scene API tests and 31 layout and screenshot checks. UX reviewed the dialog and Retry at all three widths. | US-022, L-116, UI decision 110, frontend/complete-proposal-queue |
+| 7 | Only the registered client can consume its one-use authorization code. The loopback trial indexes approvals by digest and clears expired entries on the next code operation. All 192 gateway tests passed locally. Sign-in and consent remain open. | #290, run 50453628915, nightly 50460218528, [T-004](../../apps/gateway/README.md#one-use-authorization-codes), FR-GTW-02, L-115 |
+| 7 | Changes keeps the full visible queue after a decision. Bulk actions wait for a complete read. A failed refresh offers Retry and a changed list requires a fresh confirmation. Windows passed 970 Studio tests, 16 end-to-end flows, 35 proposal and scene API tests and 31 layout and screenshot checks. UX reviewed the dialog and Retry at all three widths. | #291, run 50460334278, US-022, L-116, UI decision 110 |
+| 7 | A Member can open Profile from the account menu or a direct link, change their password and sign in again. The rail stays empty and Catalog still shows No access. Windows passed 972 Studio tests, 17 end-to-end flows, 63 account and session API tests and 32 shell and authentication screenshot checks. | US-007, US-001, L-117, UI decision 111, frontend/no-area-profile |
 
 ## In Progress
 
@@ -77,6 +78,10 @@ W0, Foundations. Started 2026-12-17.
 | Wave 0 trial decisions and the external sign-in and consent step remain open. No public trial or cloud deployment has started. | D-186, T-001, T-004 |
 
 ## Next
+
+Check US-001/C8 at 360 px. Opening a domain product can leave keyboard focus behind the
+full-screen inspector. Verify Tab in both directions, closing with Escape and focus return
+to the selection. Keep the docked inspector in the normal desktop tab order.
 
 Keep Wave 0 open for D-186 and T-004. Sign-in and consent need an authenticated person,
 a decision on who may authorize the registered agent and an explicit approval for that request.

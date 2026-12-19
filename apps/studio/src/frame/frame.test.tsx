@@ -302,6 +302,25 @@ describe('a deep link', () => {
 });
 
 describe('the account menu', () => {
+  for (const path of ['/', '/profile']) {
+    // proves: US-007/C3, US-001/C11
+    it(`keeps Profile available to a member with no area starting at ${path}`, async () => {
+      vi.spyOn(store, 'reloadScene').mockResolvedValue(undefined);
+      auth.replaceSession(session());
+      await openAt(path, []);
+      if (path === '/') {
+        expect(page()).toHaveAttribute('data-page', 'C-04');
+        fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Profile' }));
+        await flush();
+      }
+      expect(page()).toHaveAttribute('data-page', 'C-05');
+      expect(screen.getByRole('button', { name: 'Change password' })).toBeEnabled();
+      expect(screen.queryByTestId('shell-panel')).toBeNull();
+      expect(screen.getByRole('navigation', { name: 'Areas' }).querySelectorAll('a')).toHaveLength(0);
+    });
+  }
+
   // proves: US-001/C11
   it('shows the name and the roles in their order, Profile and Sign out, moves with the keys and closes back to the button', async () => {
     auth.replaceSession(session());
