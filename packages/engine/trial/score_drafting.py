@@ -114,14 +114,9 @@ def correct_answer(question: questions.Question, row: dict[str, Any]) -> bool:
         return confirmed_refusal(row) and _names_expected_gap(question, row.get("missing"))
     if not usable_sql(row) or row.get("figure") is None:
         return False
-    # Trial reports serialize decimals as strings. Decimal would silently remove underscores.
-    raw = str(row["figure"])
-    if not re.fullmatch(r"-?[0-9]+(?:[.][0-9]+)?(?:[eE][+-]?[0-9]+)?", raw):
-        return False
     try:
-        figure = Decimal(raw)
-        return figure.is_finite() and questions.is_correct(question, figure)
-    except DecimalException:
+        return questions.is_correct(question, questions.number(row["figure"]))
+    except (ValueError, DecimalException):
         return False
 
 

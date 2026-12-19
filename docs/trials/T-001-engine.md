@@ -705,6 +705,36 @@ now retains its earlier execution and failed read during replay. Ambiguous
 JSON fields or numbers that would change on a round trip stop the batch
 before any report is written.
 
+## Numeric scoring and report verification
+
+We compared the scorer at `20fd118` with the revision on the same numeric
+inputs. An [integer-based reference](../../packages/engine/tests/test_numeric_replication.py)
+covered 318 counts, 452 amounts and 883 rates. Both versions agreed with
+all 1,653 expectations. That set did not expose errors in longer decimals.
+
+A [separate comparison](../../packages/engine/tests/test_numeric_boundaries.py)
+used exact fractions at 12, 24, 30 and 36 decimal places, on each boundary
+and one unit of the last place either side. The amount reference uses
+an inclusive one-cent interval. The rate reference includes the lower
+half step and excludes the upper half step.
+
+| Scoring errors across 7,008 comparisons | Earlier | Revised |
+|---|---:|---:|
+| Amounts accepted outside tolerance | 32 | 0 |
+| Rates accepted outside tolerance | 283 | 0 |
+| Rates rejected inside tolerance | 284 | 0 |
+
+Decimal arithmetic could lose the digit that distinguished an overage
+from exactly one cent. Rounding the difference away from zero keeps an
+overage outside the interval. A share is rounded to a thousandth before
+conversion to a percentage, preventing a second rounding at the boundary.
+
+We used the [read-only check](../../packages/engine/README.md#verifying-both-original-reports-without-writing)
+with the original synthetic reference volume. Every stored judgment matched.
+Native retained 14 of 15 and NVIDIA 12 of 15. Both report checksums stayed
+unchanged. This checks scoring of stored answers. It does not measure new
+provider responses, execute SQL or change the engine decision.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

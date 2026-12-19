@@ -8,7 +8,6 @@ of the trial: ``erp`` (schemas masterdata, purchasing, logistics), ``fin`` (sche
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +19,7 @@ from ontaix_engine.models.catalog import (
     TableRef,
 )
 from ontaix_engine.models.scope import ConceptSpec, RelationshipSpec
+from trial.evidence_json import read_object
 
 TRUTH_PATH = Path(__file__).resolve().parents[3] / ".engine" / "refdata-out" / "truth.json"
 
@@ -34,7 +34,7 @@ _ERP_SCHEMAS = {"masterdata", "purchasing", "logistics"}
 
 
 def load(path: Path = TRUTH_PATH) -> dict[str, Any]:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return read_object("reference", path.read_text(encoding="utf-8"))
 
 
 def table_ref(source: str, table: str) -> TableRef:

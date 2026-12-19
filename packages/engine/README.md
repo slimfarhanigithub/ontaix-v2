@@ -196,6 +196,26 @@ question. Engine errors and exhausted retries count as failures. Fresh runs and
 `trial.rescore` share this rule. The offline tests score each recorded answer against its
 saved expectation without rerunning the engines or modifying the evidence.
 
+### Verifying both original reports without writing
+
+From `packages/engine`, run `uv run python -m trial.check_drafting` with
+the matching reference at `.engine/refdata-out/truth.json` in the repository
+root. Alternatively pass `--stdin` and supply the same JSON on standard input.
+No provider, Trino connection or report writer is involved.
+
+The command checks each question against the reference, including its text,
+origin, expected value and recorded judgment. It compares the totals only
+after checking the rows. It prints results only when both reports agree with
+the reference and their own totals. A changed answer that still deserves
+the same score may pass. This does not run the SQL or prove a report's origin.
+
+A count must match exactly. Amounts allow one cent in either direction.
+Rates accept percentages from zero to 100 and shares from zero to one,
+rounded half up to a tenth of a percentage point. A small value can have
+both interpretations. The reference supplies percentages in tenths.
+Duplicate reference entries for a requested measure stop verification.
+Run the offline comparisons with `uv run pytest -q tests/test_check_drafting.py tests/test_numeric_boundaries.py tests/test_numeric_replication.py`.
+
 ### Replaying stored results
 
 From `packages/engine`, put the matching reference truth file in

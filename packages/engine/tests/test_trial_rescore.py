@@ -12,31 +12,14 @@ from typing import Any
 import httpx
 import pytest
 
+from tests.drafting_reference import reference_data
 from trial import common, metric_context, questions, rescore, run_drafting, trino_source, truth
 
 
 @pytest.fixture
 def reference(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     """Exercise the question builder with small counts, plant totals and two missing concepts."""
-    doc = {
-        "generator": {"data_sha256": "a" * 64},
-        "states": {
-            "purchase_order": {"states": [{"state": "Confirmed", "records": 7}]},
-            "inbound_delivery": {"states": [{"state": "Arrived", "records": 3}]},
-        },
-        "rules": [
-            {"id": key, "as_of": {"matches": count}}
-            for count, key in enumerate(("R01", "R07", "R08", "R09", "R11", "R12"))
-        ],
-        "metrics": [
-            {
-                "id": key,
-                "values": [{"month": "2026-10", "plant": plant, "value": "3"} for plant in (None, "P300")],
-            }
-            for key in ("M01", "M03", "M04", "M08")
-        ],
-        "gaps": [{"concept": name, "why": "absent"} for name in ("Payment", "Penalty claim")],
-    }
+    doc = reference_data()
     monkeypatch.setattr(common, "RESULTS", tmp_path)
     monkeypatch.setattr(truth, "load", lambda: doc)
     return doc
@@ -476,3 +459,45 @@ def test_ambiguous_stored_evidence_stops_the_entire_batch_before_writing(
     with pytest.raises(ValueError, match="drafting-nvidia"):
         _replay(monkeypatch, "drafting-native", "drafting-nvidia")
     assert [first.read_bytes(), other.read_bytes()] == before
+
+
+@pytest.mark.parametrize("section", ["states", "rules", "metrics", "slices", "gaps"])
+def test_ambiguous_reference_cannot_silently_change_the_scoring_key(
+    reference: dict[str, Any], section: str
+) -> None:
+    if section == "states":
+        rows = reference["states"]["purchase_order"]["states"]
+    elif section == "slices":
+        rows = reference["metrics"][0]["values"]
+    else:
+        rows = reference[section]
+    rows.append(dict(rows[0]))
+    with pytest.raises(ValueError):
+        questions.build(reference)
+
+
+@pytest.mark.parametrize(
+    ("section", "invalid"),
+    [
+        ("states", True),
+        ("rules", -2),
+        ("rates", "NaN"),
+        ("rates", "1_2.5"),
+        ("rates", "100.01"),
+        ("rates", "95.45"),
+        ("counts", "3.5"),
+        ("amounts", "Infinity"),
+    ],
+)
+def test_malformed_reference_does_not_authorize_an_answer(
+    reference: dict[str, Any], section: str, invalid: object
+) -> None:
+    if section == "states":
+        reference["states"]["purchase_order"]["states"][0]["records"] = invalid
+    elif section == "rules":
+        reference["rules"][0]["as_of"]["matches"] = invalid
+    else:
+        index = {"rates": 0, "amounts": 1, "counts": 2}[section]
+        reference["metrics"][index]["values"][0]["value"] = invalid
+    with pytest.raises(ValueError):
+        questions.build(reference)

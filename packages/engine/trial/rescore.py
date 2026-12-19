@@ -10,16 +10,14 @@ before writing so that an incompatible result leaves the entire selection untouc
 
 from __future__ import annotations
 
-import json
 import re
 import sys
 from datetime import UTC, datetime
-from decimal import Decimal, DecimalException
 from typing import Any
 
 from ontaix_engine.models.candidates import DiscoveryResult
-from ontaix_engine.provider_json import unique_fields
 from trial import common, questions, truth
+from trial.evidence_json import read_object
 from trial.score_discovery import score, score_defects
 from trial.score_drafting import correct_answer
 
@@ -32,16 +30,17 @@ def validate_questions(name: str, payload: dict[str, Any], truth_doc: dict[str, 
     rows = payload.get("rows")
     if (
         not isinstance(rows, list)
-        or payload.get("questions") != len(rows)
+        or type(payload.get("questions")) is not int
+        or payload["questions"] != len(rows)
         or len(rows) != len(planned)
         or len(remaining) != len(planned)
     ):
         raise ValueError(f"{name}: expected the complete set of distinct questions.")
     for row in rows:
-        key = row.get("id")
-        question = remaining.pop(key, None)
+        key = row.get("id") if isinstance(row, dict) else None
+        question = remaining.pop(key, None) if isinstance(key, str) else None
         if question is None:
-            raise ValueError(f"{name}: duplicate or unknown question {key}.")
+            raise ValueError(f"{name}: duplicate or unknown question.")
         if (row.get("question"), row.get("kind"), row.get("origin")) != (
             question.text,
             question.kind,
@@ -61,31 +60,12 @@ def _drafting(name: str, payload: dict[str, Any], truth_doc: dict[str, Any]) -> 
     payload["correct"] = sum(row["correct"] for row in rows)
 
 
-def _recorded_float(token: str) -> float:
-    """Reject a token if rewriting the run would change its numeric value."""
-    value = float(token)
-    original = Decimal(token)
-    if not original.is_finite() or Decimal(str(value)) != original:
-        raise ValueError("unrepresentable recorded number")
-    return value
-
-
 def read_run(name: str, truth_doc: dict[str, Any]) -> dict[str, Any]:
     kind, _, engine = name.partition("-")
     if kind not in {"discovery", "drafting"} or engine not in _ENGINES:
         raise ValueError(f"{name}: expected a discovery or drafting run for native or nvidia.")
     path = common.RESULTS / f"{name}.json"
-    try:
-        payload = json.loads(
-            path.read_text(encoding="utf-8"),
-            object_pairs_hook=unique_fields,
-            parse_float=_recorded_float,
-            parse_constant=_recorded_float,
-        )
-    except (ValueError, RecursionError, DecimalException):
-        raise ValueError(f"{name}: unreadable or ambiguous result file.") from None
-    if not isinstance(payload, dict):
-        raise ValueError(f"{name}: expected a result object.")
+    payload = read_object(name, path.read_text(encoding="utf-8"))
     if payload.get("run") != name or payload.get("engine") != _ENGINES[engine]:
         raise ValueError(f"{name}: recorded run or engine does not match the file.")
     digest = payload.get("truth_data_sha256")
