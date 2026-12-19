@@ -68,7 +68,7 @@ export function connectRealApi(): void {
     emit('proposal.rejected', res.proposal.proposer, { ...res, audit: undefined });
     return res;
   };
-  api.approveAll = async () => resync(await raw.approveAll());
+  api.approveAll = async (body) => resync(await raw.approveAll(body));
   api.approveBranch = async (id) => resync(await raw.approveBranch(id));
   api.proposeExpansion = async (id, indexes) => {
     const ps = await raw.proposeExpansion(id, indexes);
@@ -80,7 +80,7 @@ export function connectRealApi(): void {
     for (const p of ps) created(p);
     return ps;
   };
-  api.rejectAll = async () => resync(await raw.rejectAll());
+  api.rejectAll = async (body) => resync(await raw.rejectAll(body));
   api.createCompany = async (body) => {
     const res = await raw.createCompany(body);
     emit('company.created', SYSTEM, { company: res.company, root: res.root });

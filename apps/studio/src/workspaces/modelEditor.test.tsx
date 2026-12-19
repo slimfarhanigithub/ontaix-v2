@@ -481,6 +481,47 @@ describe('the Changes tab', () => {
     expect(store.ui.toasts.at(-1)?.text).toContain('Review the changes again');
   });
 
+  for (const action of ['approveAll', 'rejectAll'] as const) {
+    it(`${action} sends open rows including blocked ones, then refreshes on conflict without resubmitting`, async () => {
+      const current = [
+        proposal({ id: 'one', revision: 3 }),
+        proposal({ id: 'two', state: 'half_approved', ready: false, decision: { canDecide: false, reason: 'not_approver', approvers: [] } }),
+        proposal({ id: 'closed', state: 'rejected' }),
+      ];
+      await changesOf(current);
+      const refreshed = [proposal({ id: 'one', revision: 4 })];
+      vi.mocked(api.listProposals).mockResolvedValueOnce({ items: refreshed, page: 1, pageSize: 40, total: refreshed.length });
+      const submit = vi.spyOn(api, action).mockRejectedValueOnce(
+        new ApiError(409, { status: 409, code: 'proposal_queue_changed', title: 'Conflict', detail: 'internal detail' }),
+      );
+      const announcer = document.getElementById('toasts2')!;
+      expect(screen.getByTestId('proposal-bar-history')).not.toBeVisible();
+      expect(announcer).toHaveAttribute('aria-live', 'polite');
+      expect(announcer).toHaveAttribute('aria-relevant', 'additions');
+      await act(() => store[action](current));
+      expect(announcer).toHaveTextContent('The list has changed. Review the changes again.');
+      expect(submit).toHaveBeenCalledTimes(1);
+      expect(submit).toHaveBeenCalledWith({ reviewed: [
+        { id: 'one', revision: 3, state: 'pending', canDecide: true, ready: true },
+        { id: 'two', revision: 0, state: 'half_approved', canDecide: false, ready: false },
+      ] });
+      expect(store.ui.toasts.at(-1)?.text).toBe('The list has changed. Review the changes again.');
+      expect(store.ui.proposals).toEqual(refreshed);
+      expect(store.ui.proposalStatus).toBe('ready');
+    });
+  }
+
+  it('refuses Approve all when a different list replaced the rendered cards before the click', async () => {
+    const rendered = [proposal({})];
+    await changesOf(rendered);
+    const submit = vi.spyOn(api, 'approveAll').mockResolvedValue({ approved: 0, rejected: 0, remaining: 0, rounds: 0 });
+    vi.mocked(api.listProposals).mockResolvedValueOnce({ items: [proposal({})], page: 1, pageSize: 40, total: 1 });
+    await act(() => store.refreshProposals());
+    await act(() => store.approveAll(rendered));
+    expect(submit).not.toHaveBeenCalled();
+    expect(store.ui.toasts.at(-1)?.text).toContain('Review the changes again');
+  });
+
   it('says No changes waiting with nothing to decide, and Approve all stays disabled', async () => {
     const cards = await changesOf([]);
     expect(cards).toHaveLength(0);

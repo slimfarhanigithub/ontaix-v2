@@ -8,7 +8,7 @@ import { useStore } from './dom';
 export function Toasts() {
   const st = useStore();
   return (
-    <div className="toasts2" id="toasts2">
+    <div className="toasts2" id="toasts2" aria-live="polite" aria-relevant="additions">
       {st.ui.toasts.map((t) => (
         <div key={t.id} className="toast2">
           <b>{t.strong}</b>
