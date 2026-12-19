@@ -177,6 +177,17 @@ cover conflicting proposals and defects at similar locations. Each distinct prop
 for a named binding counts once. Coverage credits a binding if its correct location was
 proposed. A count from another source, schema, table or column earns no defect credit.
 
+### Single export for the coverage report
+
+The original coverage script archived one export and requested another for its counts.
+If the model changed between requests, the archived digest could describe a different
+model. The [adapter regression](../../packages/engine/tests/test_nvidia_coverage.py) reproduced
+the mismatch with changing test responses. The [revised script](../../packages/engine/README.md#nvidia-export-coverage)
+uses one snapshot for both operations and preserves its line endings. New reports also
+record the reference data fingerprint. The historical coverage report has only the export
+digest. No live export was retrieved in this check. There is no evidence that the two
+historical responses differed. The original measurements and verdicts are unchanged.
+
 ### Targeted check of the missed join
 
 A separate local PostgreSQL check used the recorded Purchase order binding and two
