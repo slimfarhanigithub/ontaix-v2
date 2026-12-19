@@ -4,7 +4,7 @@
  * a live event (proposal created, approved, rejected, conflict noticed), never from the HTTP
  * response, so the same path serves the in-browser mock and a WebSocket-fed API.
  */
-import { api } from '../api/client';
+import { api, invalidateRetries } from '../api/client';
 import {
   liveEvents,
   type ConceptConflictPayload,
@@ -508,9 +508,20 @@ class StudioStore {
     }
   }
 
+  /** Imports use this version to discard work still in flight when the person or organization changes. */
+  get sessionVersion(): number {
+    return this.sessionGeneration;
+  }
+
   /** A new session or organization: the previous one's scene goes, and so does every answer still in flight for it. */
   nextSession(): void {
     this.sessionGeneration++;
+    invalidateRetries();
+    this.ui.lastImport = null;
+    this.ui.importing = false;
+    this.ui.caption = { kicker: '', text: '', seq: this.ui.caption.seq + 1 };
+    this.ui.history = [];
+    this.ui.toasts = [];
     this.loading = null;
     const s = this.s;
     s.nodes.length = 0;
@@ -532,8 +543,10 @@ class StudioStore {
   }
 
   async refreshProposals(): Promise<void> {
+    const generation = this.sessionGeneration;
     try {
       const page = await api.listProposals();
+      if (generation !== this.sessionGeneration) return;
       this.ui.proposals = page.items;
       this.ui.definitionChanged = new Set();
       this.ui.propertyChanged = new Set();
@@ -1137,7 +1150,11 @@ class StudioStore {
    * retry, …) as the reference's toast; anything else is rethrown. */
   refused(err: unknown): void {
     if (!(err instanceof ApiError)) throw err;
-    const text = err.problem.detail || err.problem.title;
+    this.showRefusal(err.problem.detail || err.problem.title);
+  }
+
+  /** Keep the visible refusal and the history entry identical. */
+  showRefusal(text: string): void {
     const lead = t('common.lead.refused');
     this.remember(lead, text, true);
     this.toast2(lead, text);

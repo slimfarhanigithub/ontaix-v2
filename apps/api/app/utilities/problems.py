@@ -51,6 +51,7 @@ TITLES: dict[str, str] = {
     "branch_root_invalid": "Branch root invalid",
     "unsupported_media_type": "Unsupported media type",
     "unavailable": "Unavailable",
+    "ocr_monthly_cap_reached": "OCR monthly cap reached",
     "busy": "Busy",
     "rate_limited": "Rate limited",
     "duplicate_attribute": "Duplicate attribute",

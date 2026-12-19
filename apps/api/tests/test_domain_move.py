@@ -1,7 +1,7 @@
 """Moving a concept to another domain: the proposal, its refusals, the rights it needs and what
 its approval changes."""
 
-# proves: US-025/C1 [part, file]
+# proves: US-025/C1 [file]
 
 from __future__ import annotations
 
@@ -42,6 +42,7 @@ async def products_of(client: httpx.AsyncClient, tenant: TenantFixture) -> dict[
 
 
 # proves: FR-MOD-12
+# proves: FR-MOD-08
 async def test_move_proposal_and_approval(
     client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession
 ) -> None:

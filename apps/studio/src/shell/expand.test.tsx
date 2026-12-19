@@ -74,6 +74,7 @@ describe('Expand', () => {
   });
 
   // proves: US-025/C1
+  // proves: FR-MOD-08
   it('asks Depth and Focus, then proposes every suggestion, with no list in the dialog', async () => {
     const { sales } = model();
     const expand = vi.spyOn(api, 'expandConcept').mockResolvedValue(result);
@@ -120,6 +121,20 @@ describe('Expand', () => {
     expect(noSuggestionsText('budget_exhausted')).toBe('The model budget is spent');
     expect(noSuggestionsText('rate_limited')).toBe('The model budget is spent');
     expect(noSuggestionsText('used')).toBe('Everything suggested is already in the model');
+  });
+
+  // proves: FR-CAP-13
+  it('says the model budget is spent when the monthly cap stopped Expand, and proposes nothing', async () => {
+    const { sales } = model();
+    vi.spyOn(api, 'expandConcept').mockResolvedValue({ ...result, expansionId: null, expiresAt: null, llmOutcome: 'budget_exhausted', degraded: true, drafts: [], notes: [], skipped: [] });
+    const propose = vi.spyOn(api, 'proposeExpansion');
+    const { container } = render(<Dialog />);
+    act(() => openExpandDialog(sales));
+    fireEvent.click(container.querySelector('.dlg .df .btn.primary') as HTMLButtonElement);
+    await flush();
+    expect(container.querySelector('.dlg')).toBeNull();
+    expect(store.ui.toasts.map((t) => [t.strong, t.text])).toEqual([['No suggestions', 'The model budget is spent']]);
+    expect(propose).not.toHaveBeenCalled();
   });
 });
 

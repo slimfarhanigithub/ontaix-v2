@@ -2011,7 +2011,7 @@ paths:
 
         Per type - every XML part is read with no DTD and no entity expansion; OOXML archives hold at most 1,000 members; decompression is bounded in bytes - each member at most 50 MiB and the archive at most 200 MiB uncompressed, counted while streaming whatever the declared sizes say, and a compression ratio above 100 for any member is refused - and also stops at the extracted-text limit. PDF at most 2,000 pages. PPTX at most 500 slides; slide text and speaker notes, in slide order; images are not read. XLSX at most 50 sheets and 200,000 non-empty cells; each non-empty row becomes one sentence of its cell values joined by `, `, in sheet and row order; formulas are never evaluated (cached values only) and external links never followed. HTML at most 5 MiB and nesting depth 512; parsed without running anything; `script`, `style`, `template`, `noscript`, `iframe`, `object`, `embed`, `svg` and `math` contents are dropped; no external resource is ever fetched (no image, stylesheet, frame, font, base URL or link); block elements end sentences.
 
-        Scanned PDF - a page whose text layer holds fewer than 20 non-space characters is image-only. When a PDF has image-only pages, those pages are sent to the OCR provider behind the API's OCR client (a Mistral document model on an EU DataZone deployment of Azure AI Foundry by default, `ONTAIX_OCR_*` configuration), at most `ONTAIX_OCR_MAX_PAGES` pages per import (default 100) and within `ONTAIX_OCR_TIMEOUT_SECONDS` (default 120) wall clock; the recognised text joins the text-layer pages in page order and is treated exactly like extracted text. Each image-only page spends one unit of the caller's hourly `ocr` page budget, charged before the call (`429 rate_limited`), and the pages are reserved against the tenant's `ocrMonthlyPageCap` (users and agents together; `503 unavailable` when it would be passed); each OCR call writes one `llm_call` row with purpose `document_ocr` and its page count. When OCR is needed and not configured, turned off by `llmMonthlyTokenCap` 0, timed out or failing, the import is refused as a whole with `503 unavailable` and nothing is stored; more image-only pages than the cap is `413`.
+        Scanned PDF - a page whose text layer holds fewer than 20 non-space characters is image-only. When a PDF has image-only pages, those pages are sent to the OCR provider behind the API's OCR client (a Mistral document model on an EU DataZone deployment of Azure AI Foundry by default, `ONTAIX_OCR_*` configuration), at most `ONTAIX_OCR_MAX_PAGES` pages per import (default 100) and within `ONTAIX_OCR_TIMEOUT_SECONDS` (default 120) wall clock; the recognised text joins the text-layer pages in page order and is treated exactly like extracted text. Each image-only page spends one unit of the caller's hourly `ocr` page budget, charged before the call (`429 rate_limited`), and the pages are reserved against the tenant's `ocrMonthlyPageCap` (users and agents together; `429 ocr_monthly_cap_reached` when it would be passed); each OCR call writes one `llm_call` row with purpose `document_ocr` and its page count. When OCR is needed and not configured, turned off by `llmMonthlyTokenCap` 0, timed out or failing, the import is refused as a whole with `503 unavailable` and nothing is stored; more image-only pages than the cap is `413`.
 
         Common limits - Cuts the text into blocks at blank lines, headings, list items and table rows (a line break that only wraps a paragraph is a space), splits each block on sentence punctuation, and cuts a sentence longer than 399 characters after a clause boundary (`;`, `:`, a comma before a conjunction), else at its last space, else at 399 characters, so no text is lost to the length limit. Pieces shorter than 13 characters are left out and counted in `skipped`; nothing is dropped silently. At most 2,000,000 characters of extracted text and at most 2,000 sentences. Extraction runs in a child process with a wall-clock limit and a memory cap. Past any limit the import is refused as a whole with `413 payload_too_large` and nothing is stored. Rate limit - one import unit is charged from the per-user or per-agent import budget before the upload is read, and the call is refused with `429 rate_limited` when that budget is empty; the unit is spent even when extraction finds no sentence. After extraction one parse unit per sentence is charged, taken before anything is stored; when the parse budget cannot cover every sentence the import is refused as a whole with `429 rate_limited` and nothing is stored. The parse budget allows at least 2,000 units per hour, so the largest document fits. Proposals created from the sentences are charged per draft when they are created. Refused with `409 channel_disabled` when the `importDocs` setting is off, and with `422 validation_failed` when the file name, after its directory part is stripped, is empty, longer than 255 characters or 1020 bytes, or holds a refused character; a file name is refused, never rewritten. Stores one `document_import` row (tenant, actor, file name, media type, SHA-256 of the file, extracted sentences with their positions) that expires one hour after creation, and returns its `importId` and the sentences. The client teaches sentence by sentence, citing each as `importRef` (`importId`, `sentenceIndex`); the import is usable only by the actor that created it, in its tenant. Expired imports answer `410 import_expired` until the purge deletes them 24 hours after expiry, then `404`. Deprecated: replaced by `POST /v2/knowledge/{id}/files`. Served until 2027-09-30, at least six months after its replacement (NFR-PRT-03); every answer carries `Deprecation` and `Sunset`.
       operationId: importSentences
@@ -2039,7 +2039,16 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
         '429':
-          $ref: '#/components/responses/RateLimited'
+          description: '`rate_limited` - the caller''s hourly `import` or `ocr` budget is empty; `ocr_monthly_cap_reached` - the image-only pages would pass the organization''s `ocrMonthlyPageCap` this month. `Retry-After` gives the seconds until the budget refills, or until the next calendar month (UTC) for the monthly cap, which an Administrator may also raise.'
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '200':
           description: The sentences in document order.
           content:
@@ -16592,6 +16601,7 @@ components:
             - duplicate_attribute
             - duplicate_agent
             - unavailable
+            - ocr_monthly_cap_reached
             - busy
             - proposal_changed
             - proposal_not_editable
@@ -19961,7 +19971,7 @@ components:
       minimum: 0
       maximum: 1000000
       default: 1000
-      description: Pages of scanned PDFs Ontaix may send to OCR for the tenant per calendar month (UTC), for users and agents together. Each import reserves its image-only page count in `llm_month_usage.ocr_pages` before the OCR call and settles it after; when the reservation would pass the cap, the import is refused with `503 unavailable` and nothing is stored. `0` turns OCR off (text PDFs and every other type still import). OCR is also off whenever `llmMonthlyTokenCap` is 0. A change writes the audit entry `ocrMonthlyPageCap set to <n>`.
+      description: Pages of scanned PDFs Ontaix may send to OCR for the tenant per calendar month (UTC), for users and agents together. Each import reserves its image-only page count in `llm_month_usage.ocr_pages` before the OCR call and settles it after; when the reservation would pass the cap, the import is refused with `429 ocr_monthly_cap_reached` and nothing is stored. `0` turns OCR off (text PDFs and every other type still import), and an import that needs OCR is then `503 unavailable`, as when OCR is not configured. OCR is also off whenever `llmMonthlyTokenCap` is 0. A change writes the audit entry `ocrMonthlyPageCap set to <n>`.
 
     Appearance:
       type: object

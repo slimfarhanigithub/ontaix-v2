@@ -104,6 +104,7 @@ describe('drawer More actions menu', () => {
     expect(escape).not.toHaveBeenCalled();
   });
 
+  // proves: FR-MOD-08
   it('Grow concept opens the new-concept box on the cell and closes the menu', () => {
     const { plant } = model();
     store.ui.drawerNode = plant;
@@ -117,6 +118,7 @@ describe('drawer More actions menu', () => {
     expect(document.activeElement?.id).toBe('drMore');
   });
 
+  // proves: FR-MOD-08
   it('Lineage is a check item that follows the lineage focus and toggles it', () => {
     const { plant } = model();
     store.ui.drawerNode = plant;

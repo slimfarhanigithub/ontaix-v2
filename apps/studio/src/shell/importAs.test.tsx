@@ -149,7 +149,7 @@ describe('import routing and #imAs', () => {
 
     await importFile(new File(['x'], 'run.exe'));
 
-    expect(caption).toHaveBeenLastCalledWith('Import failed', 'run.exe could not be read (the file is not UTF-8 text).');
+    expect(caption).toHaveBeenLastCalledWith('Import failed', 'run.exe could not be read (this file format is not supported).');
     expect(store.ui.lastImport).toBeNull();
     expect(store.ui.importing).toBe(false);
   });

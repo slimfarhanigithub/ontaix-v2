@@ -17,7 +17,7 @@ function* walk(dir: string): Generator<string> {
 }
 
 describe('the product name', () => {
-  // proves: US-001/C4 [part]
+  // proves: US-001/C4
   it('is Ontaix, and no file of the Studio or its showcase writes another', () => {
     expect(PRODUCT_NAME).toBe('Ontaix');
     const files = [...walk(join(STUDIO, 'src')), ...walk(join(STUDIO, 'showcase')), join(STUDIO, 'index.html')];

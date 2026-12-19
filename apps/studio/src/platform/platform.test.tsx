@@ -203,7 +203,8 @@ afterEach(() => {
 });
 
 describe('the platform portal', () => {
-  // proves: issue 244, ui-contract section 12.5
+  // proves: FR-ACC-07 [part]
+  // see issue 244, ui-contract section 12.5
   it('sits in the shell: the header with Operator\'s portal beside the product name, a rail of its own and the page header, no v1 window', async () => {
     await openPortal();
     expect(document.querySelector('#platform, .admin, .win, nav .grp')).toBeNull();
@@ -274,13 +275,15 @@ describe('the platform portal', () => {
     expect(document.querySelector('[data-page="O-01"]')?.getAttribute('data-state')).toBe('ready');
   });
 
-  // proves: issue 244 (Enabled before Disabled)
+  // proves: FR-ACC-07 [part]
+  // see issue 244 (Enabled before Disabled)
   it('orders the Access chips Enabled before Disabled', async () => {
     await openPortal();
     expect([...document.querySelectorAll('#lstOrganizations .filters button')].map((b) => b.textContent)).toEqual(['All', 'Enabled', 'Disabled']);
   });
 
-  // proves: issue 231, ui-contract section 12.5
+  // proves: FR-ACC-07 [part]
+  // see issue 231, ui-contract section 12.5
   it('lists the organizations with Organization, Access, Users and Created, with no lead sentence', async () => {
     await openPortal();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Organizations');
@@ -357,7 +360,8 @@ describe('the platform portal', () => {
     expect(stub.to('POST /admin/organizations/org-1/disable')).toHaveLength(1);
   });
 
-  // proves: decision 87
+  // proves: FR-AUD-04 [part]
+  // see decision 87
   it('shows the platform audit log with Date, Person, Event, Organization, Account and Detail, each person by name, never an email', async () => {
     await openPortal();
     fireEvent.click(screen.getByRole('link', { name: 'Audit log' }));
@@ -374,7 +378,8 @@ describe('the platform portal', () => {
     expect(screen.getByRole('button', { name: 'Export CSV' }).getAttribute('data-act')).toBe('exportCsv');
   });
 
-  // proves: decision 87
+  // proves: FR-AUD-04 [part]
+  // see decision 87
   it('names a person and an account the API could not resolve by the first eight characters of their identifier, and the platform itself System', () => {
     const erased = '9f3c2a71-5d1e-4b8a-9c0f-2e6d7a1b3c4d';
     const target = '1b2c3d4e-0000-4000-8000-000000000001';
@@ -396,7 +401,8 @@ describe('the platform portal', () => {
     );
   });
 
-  // proves: decision 87
+  // proves: FR-AUD-04 [part]
+  // see decision 87
   it('reads each kind of detail in words', () => {
     const detail = (d: PlatformAuditDetail) => platformDetailText(d);
     expect(detail({ kind: 'sign_in_locked', state: 'locked', minutes: 15 })).toBe('Locked for 15 min');
@@ -405,14 +411,15 @@ describe('the platform portal', () => {
     expect(detail({ kind: 'organization_renamed', before: 'Acme', after: 'Acme Group' })).toBe('Acme → Acme Group');
     expect(detail({ kind: 'organization_company_mode', companyMode: 'single' })).toBe('One ontology');
     expect(detail({ kind: 'support_session_started', reason: 'Ticket 12', minutes: 60 })).toBe('Reason: Ticket 12 · 60 min');
-    // proves: decision 93 (the reason is null once the operator who typed it was erased)
+    // see decision 93 (the reason is null once the operator who typed it was erased)
     expect(detail({ kind: 'support_session_started', reason: null, minutes: 60 })).toBe('Reason erased · 60 min');
     expect(detail({ kind: 'support_session_ended', cause: 'entered_organization' })).toBe('Ended to enter the organization');
     expect(detail({ kind: 'organization_exited', cause: 'access_expired' })).toBe('Access time ended');
     expect(platformDetailText(null)).toBe('—');
   });
 
-  // proves: decision 87 (a value the catalogue does not name fails the wording test)
+  // proves: FR-AUD-04 [part]
+  // see decision 87 (a value the catalogue does not name fails the wording test)
   it('names every reason, state, cause, field and mode the contract allows, and never shows a raw value', () => {
     const values: [string, string, (v: string) => PlatformAuditDetail][] = [
       ['SignInFailedDetail', 'reason', (v) => ({ kind: 'sign_in_failed', reason: v }) as PlatformAuditDetail],
@@ -437,7 +444,8 @@ describe('the platform portal', () => {
     expect(platformDetailText({ kind: 'some_new_kind' } as unknown as PlatformAuditDetail)).toBe('—');
   });
 
-  // proves: decision 87 (every value is rendered as text)
+  // proves: FR-AUD-04 [part]
+  // see decision 87 (every value is rendered as text)
   it('renders the reason of a support session as plain text, never as HTML or Markdown', async () => {
     const reason = '<img src=x onerror=alert(1)> **bold** [link](http://x.example)';
     const stub = await openPortal();
@@ -486,7 +494,8 @@ describe('the users of an organization', () => {
     expect(userStatusText(userStatus(user({ mustChangePassword: true })))).toBe('Must change password');
   });
 
-  // proves: decision 95 (a dialog never holds a table)
+  // proves: FR-ACC-07 [part]
+  // see decision 95 (a dialog never holds a table)
   it('lists them on a page with groups and status and the row actions, Add user and Add existing account in its header', async () => {
     await openUsers();
     const page = document.querySelector('[data-page="O-01"]') as HTMLElement;
@@ -506,7 +515,8 @@ describe('the users of an organization', () => {
     expect(within(screen.getByTestId('operator-rail')).getByRole('link', { name: 'Organizations' }).getAttribute('aria-current')).toBe('page');
   });
 
-  // proves: decision 95
+  // proves: FR-ACC-07 [part]
+  // see decision 95
   it('goes back to the organizations from the breadcrumb', async () => {
     await openUsers();
     const back = within(screen.getByTestId('page-header')).getByRole('link', { name: 'Organizations' });
@@ -525,7 +535,8 @@ describe('the users of an organization', () => {
     expect(rowOf('Ana')).not.toBeNull();
   });
 
-  // proves: decision 95
+  // proves: FR-ACC-07 [part]
+  // see decision 95
   it('reads No users for an organization without members, with Add user', async () => {
     history.replaceState(null, '', '/operator/organizations/org-1/users');
     const stub = routes();
@@ -561,7 +572,8 @@ describe('the users of an organization', () => {
     expect(document.querySelector('[data-page="O-01"]')?.getAttribute('data-state')).toBe('ready');
   });
 
-  // proves: decision 96 (a form of more than three fields is a page, never a dialog)
+  // proves: FR-ACC-07 [part]
+  // see decision 96 (a form of more than three fields is a page, never a dialog)
   it('opens Add user as a page with the way back, its five fields, Cancel and Add user', async () => {
     await openUsers();
     fireEvent.click(pageButton('Add user'));
@@ -593,7 +605,8 @@ describe('the users of an organization', () => {
     expect(location.pathname).toBe('/operator/organizations/org-1/users');
   });
 
-  // proves: decision 96
+  // proves: FR-ACC-07 [part]
+  // see decision 96
   it('says beside each field what is missing, and sends nothing', async () => {
     const stub = await openUsers();
     fireEvent.click(pageButton('Add user'));
@@ -608,7 +621,8 @@ describe('the users of an organization', () => {
     expect(stub.to('POST /admin/organizations/org-1/users')).toHaveLength(0);
   });
 
-  // proves: decision 96
+  // proves: FR-ACC-07 [part]
+  // see decision 96
   it('points an email that already has an account to Add existing account, beside the Email field', async () => {
     const stub = await openUsers();
     fireEvent.click(pageButton('Add user'));
@@ -623,7 +637,8 @@ describe('the users of an organization', () => {
     expect(location.pathname).toBe('/operator/organizations/org-1/users/new');
   });
 
-  // proves: decision 96
+  // proves: FR-ACC-07 [part]
+  // see decision 96
   it('adds a user with an initial password and the groups ticked; a refused password reads beside its field, another refusal at the top', async () => {
     const stub = await openUsers();
     fireEvent.click(pageButton('Add user'));
@@ -754,7 +769,7 @@ describe('the users of an organization', () => {
     expect(document.querySelector('.dlg')).toBeNull();
   });
 
-  // proves: ui-contract section 2.7 (a dialog closes by ×, Escape or Cancel)
+  // see ui-contract section 2.7 (a dialog closes by ×, Escape or Cancel)
   it('closes a dialog of the portal with Cancel, sending nothing', async () => {
     const stub = await openPortal();
     fireEvent.click(rowAction('Acme', 'Open'));
@@ -765,7 +780,8 @@ describe('the users of an organization', () => {
     expect(stub.to('POST /admin/organizations/org-1/support-session')).toHaveLength(0);
   });
 
-  // proves: decision 96 (Edit holds three fields, so it stays a dialog)
+  // proves: FR-ACC-07 [part]
+  // see decision 96 (Edit holds three fields, so it stays a dialog)
   it('edits a user in a dialog of three fields: Name, Department and Groups', async () => {
     await openUsers();
     fireEvent.click(rowAction('Ana', 'Edit'));

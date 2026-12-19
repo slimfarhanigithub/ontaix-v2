@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import fnmatch
 import importlib.util
 import json
 import re
@@ -187,6 +188,16 @@ def test_a_tag_naming_something_that_does_not_exist_is_a_problem(kit) -> None:
         "unknown story in US-999/C1",
         "unknown requirement FR-ZZZ-01",
     ]
+
+
+def test_every_tag_of_the_repository_is_well_formed_and_names_what_exists(kit) -> None:
+    """A `proves:` line names criteria and requirements only, and stands above a test; a pointer
+    to a decision, an issue or a section of a document is a plain comment (`// see decision 88`)."""
+    tests, problems = trace.scan_sources(ROOT, trace._source_files(ROOT))
+    problems += trace.check_names(kit, tests)
+
+    assert tests, "the scan found no tag"
+    assert [f"{p.file}:{p.line}: {p.message}" for p in problems] == []
 
 
 def test_results_of_a_real_pytest_run_are_matched_to_the_tagged_tests(tmp_path: Path) -> None:
@@ -413,7 +424,21 @@ def test_the_pipeline_runs_every_suite_that_holds_a_tagged_test_and_the_gate_tra
 
     trace_job = gate[gate.index("\n  trace:") : gate.index("\n  verdict:")]
     assert re.search(r"needs: \[nightly, upgrade, reference-data, reference-data-stack\]", trace_job)
-    assert "pattern: junit-*" in trace_job
+    # The tools tests run inside the CI trace job itself. Their report must cross the
+    # job boundary too, or the gate can never see the results for US-147.
+    pattern = re.search(r"pattern: (\S+)", trace_job).group(1)
+    tools_job = ci[ci.index("\n  trace:") :]
+    output = re.search(r"pytest tools/tests .*?--junitxml=(\S+)", tools_job).group(1)
+    uploads = [
+        step for step in re.split(r"^      - ", tools_job, flags=re.M)
+        if "uses: actions/upload-artifact@" in step and "!cancelled()" in step
+    ]
+    assert any(
+        fnmatch.fnmatchcase(name, pattern) and (output == path or output.startswith(path.rstrip("/") + "/"))
+        for step in uploads
+        for name in re.findall(r"^          name: (\S+)", step, flags=re.M)
+        for path in re.findall(r"^          path: (\S+)", step, flags=re.M)
+    ), f"no artifact matching {pattern} carries {output} to the gate"
     assert 'tools/trace.py --gate "$WAVE" --results junit' in trace_job
 
 
@@ -477,6 +502,90 @@ def test_the_gate_fails_on_an_item_of_a_finished_wave_without_a_passing_test() -
         "partial_only": 0,
         "no_test": 2,
     }
+
+
+# proves: US-147/C3 NFR-PRT-04
+def test_a_requirement_that_continues_in_a_later_wave_passes_a_gate_on_its_criteria_of_the_gated_waves() -> None:
+    def story(sid, wave, n, refs):
+        return trace.Story(
+            sid, sid, wave, [trace.Criterion(f"{sid}/C{i}", sid, wave, "") for i in range(1, n + 1)], refs
+        )
+
+    reqs = {
+        # Cited in W0 and in W2: its W2 part is gated at W2.
+        "FR-SPN-01": trace.Requirement("FR-SPN-01", "Must", "", ["US-001", "US-003"], "W0"),
+        # Cited in W0 only: it must pass whole at W0.
+        "FR-ONE-01": trace.Requirement("FR-ONE-01", "Must", "", ["US-002"], "W0"),
+    }
+    kit = trace.Kit(
+        reqs,
+        {
+            "US-001": story("US-001", "W0", 2, ["FR-SPN-01"]),
+            "US-002": story("US-002", "W0", 1, ["FR-ONE-01"]),
+            "US-003": story("US-003", "W2", 1, ["FR-SPN-01"]),
+        },
+    )
+
+    def test(names, status, part=False):
+        t = trace.TaggedTest("pytest", "t/test_z.py", 1, "test", f"test_{len(names)}", None, names, part)
+        t.status = status
+        return t
+
+    def gate(wave, tests):
+        built = trace.build_trace(kit, tests, [], mode="gate", wave=wave, result_files=[], testcases=0)
+        return built, {b["id"]: b["status"] for b in built["gate"]["blocking"]}
+
+    criteria_w0 = test(["US-001/C1", "US-001/C2", "US-002/C1"], "passed")
+    one_whole = test(["FR-ONE-01"], "passed")
+
+    # Its W0 criteria pass and a [part] test passed: it passes W0 and says where it continues.
+    built, blocking = gate("W0", [criteria_w0, one_whole, test(["FR-SPN-01"], "passed", part=True)])
+    assert blocking == {}
+    listed = {r["id"]: r for r in built["requirements"]}
+    assert listed["FR-SPN-01"]["status"] == "partial only"
+    assert listed["FR-SPN-01"]["gate_status"] == "passing"
+    assert listed["FR-SPN-01"]["continues_in"] == ["W2"]
+    assert listed["FR-ONE-01"]["continues_in"] == []
+    # "With a test" counts the evidence eligible at this gate, just as "Passing" does.
+    assert built["summary"]["W0"]["requirements_must"] == {"total": 2, "with_test": 2, "passing": 2}
+    summary = trace.render_markdown(built, full=False)
+    assert "| FR-SPN-01 | Must | W0 | passing for W0, continues in W2 |" in summary
+    assert "| FR-ONE-01 | Must | W0 | passing |" in summary
+
+    # A criterion of the gated waves that cites it and does not pass keeps it open.
+    _, blocking = gate(
+        "W0", [test(["US-001/C1", "US-002/C1"], "passed"), one_whole, test(["FR-SPN-01"], "passed")]
+    )
+    assert blocking["FR-SPN-01"] == "criteria open (US-001/C2) for W0, continues in W2"
+    assert blocking["US-001/C2"] == "no test"
+
+    # No passing test, or a failing one, full or [part], blocks it.
+    _, blocking = gate("W0", [criteria_w0, one_whole])
+    assert blocking == {"FR-SPN-01": "no test for W0, continues in W2"}
+    _, blocking = gate(
+        "W0",
+        [
+            criteria_w0,
+            one_whole,
+            test(["FR-SPN-01"], "passed", part=True),
+            test(["FR-SPN-01", "US-003/C1"], "failed", part=True),
+        ],
+    )
+    assert blocking == {"FR-SPN-01": "failing for W0, continues in W2"}
+
+    # A requirement cited by no later story still needs a test that proves it whole.
+    _, blocking = gate(
+        "W0", [criteria_w0, test(["FR-SPN-01"], "passed", part=True), test(["FR-ONE-01"], "passed", part=True)]
+    )
+    assert blocking == {"FR-ONE-01": "partial only"}
+
+    # Once its last story is in the gate, it must pass whole again.
+    criteria_w2 = test(["US-001/C1", "US-001/C2", "US-002/C1", "US-003/C1"], "passed")
+    built, blocking = gate("W2", [criteria_w2, one_whole, test(["FR-SPN-01"], "passed", part=True)])
+    assert blocking == {"FR-SPN-01": "partial only"}
+    assert built["summary"]["W0"]["requirements_must"] == {"total": 2, "with_test": 1, "passing": 1}
+    _, blocking = gate("W2", [criteria_w2, one_whole, test(["FR-SPN-01"], "passed")])
+    assert blocking == {}
 
 
 def test_the_command_writes_the_trace_and_fails_only_as_a_gate(tmp_path: Path) -> None:

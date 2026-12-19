@@ -165,6 +165,7 @@ describe('drawer rename and move', () => {
     shown.unmount();
   });
 
+  // proves: FR-MOD-08
   it('Rename opens the rename proposal dialog; Move offers the other domains and proposes the move', async () => {
     const { plant } = model();
     store.ui.drawerNode = plant;

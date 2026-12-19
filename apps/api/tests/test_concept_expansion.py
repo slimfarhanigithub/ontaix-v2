@@ -1,7 +1,7 @@
 """POST /concepts/{conceptId}/expand and POST /expansions/{expansionId}/proposals, against
 recorded model answers."""
 
-# proves: US-025/C1 [part, file]
+# proves: US-025/C1 [file]
 
 from __future__ import annotations
 
@@ -73,6 +73,7 @@ async def expand(
     )
 
 
+# proves: FR-MOD-08
 async def test_expansion_suggests_a_branch_of_any_depth_and_proposes_a_selection(
     client: httpx.AsyncClient, tenant: TenantFixture, fake_llm: FakeLlmClient
 ) -> None:

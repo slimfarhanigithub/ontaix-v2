@@ -140,15 +140,9 @@ export function drawLinks(s: SceneState, v: View, t: number): void {
         ctx.fill();
         ctx.restore();
       }
-    } else {
-      const tg = ctx.createRadialGradient(bx, by, 0, bx, by, 8);
-      tg.addColorStop(0, hex(col, 0.8 * al));
-      tg.addColorStop(1, hex(col, 0));
-      ctx.fillStyle = tg;
-      ctx.beginPath();
-      ctx.arc(bx, by, 8, 0, 6.283);
-      ctx.fill();
     }
+    // While it grows, or when the concepts are too close for an arrow head, the tip has no end
+    // mark: the stroke, brighter toward the target, shows the direction.
 
     const gap = Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y) - l.a.r - l.b.r;
     if (gap < 26) continue;

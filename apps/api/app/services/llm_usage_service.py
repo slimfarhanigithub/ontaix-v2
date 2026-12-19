@@ -11,9 +11,10 @@ never the sentence, the prompt, the answer or a credential.
 from __future__ import annotations
 
 import logging
+import math
 import uuid
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from app.clients.db_client import platform_session, tenant_session
 from app.models.api.cost import LlmPurposeUsage, LlmUsage
@@ -114,6 +115,14 @@ async def purge_old_calls() -> int:
         )
         await session.commit()
     return deleted
+
+
+def seconds_to_next_month() -> int:
+    """Whole seconds, at least 1, from now to the first instant of the next calendar month (UTC),
+    when every monthly cap starts again."""
+    now = get_clock().now().astimezone(UTC)
+    start = datetime(now.year, now.month, 1, tzinfo=UTC)
+    return max(1, math.ceil((_next_month(start) - now).total_seconds()))
 
 
 def month_of(at: datetime) -> date:

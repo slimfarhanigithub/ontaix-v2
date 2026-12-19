@@ -39,7 +39,7 @@ describe('a sentence the model did not answer', () => {
     unresolved: [{ text: 'Insight sells services', reason: 'model_unavailable' }],
   });
 
-  // proves: FR-CAP-13 [part]
+  // proves: FR-CAP-13
   it('says why for each outcome of a model step that is on', () => {
     expect(notUnderstoodText(unanswered('budget_exhausted'))).toBe(
       'The monthly model allowance is used up. Ask an administrator to raise it.',
@@ -458,6 +458,46 @@ describe('importing a document', () => {
     expect(skippedText(0)).toBe('');
     expect(skippedText(1)).toBe(' 1 short fragment skipped.');
     expect(skippedText(3)).toBe(' 3 short fragments skipped.');
+  });
+
+  it('keeps every sentence of the fallback in the original ontology when the active Model changes', async () => {
+    const before = store.s.activeCompany;
+    const skip = store.s.SKIP;
+    store.s.activeCompany = { sid: 'company-a' } as typeof before;
+    store.s.SKIP = true;
+    vi.spyOn(api, 'importSentences').mockResolvedValue({
+      importId: 'i',
+      expiresAt: '2026-09-29T00:00:00Z',
+      fileName: 'brief.md',
+      origin: 'document',
+      originDetail: { fileName: 'brief.md', mediaType: 'text/markdown' },
+      sentences: ['Insight sells services.', 'Services include support.'],
+      skipped: 0,
+    });
+    vi.spyOn(api, 'startDocumentExtraction').mockImplementation(async () => {
+      store.s.activeCompany = { sid: 'company-b' } as typeof before;
+      throw new ApiError(503, { title: 'Unavailable', status: 503, code: 'unavailable' });
+    });
+    const parse = vi.spyOn(api, 'teachParse').mockImplementation(async () => {
+      store.s.activeCompany = { sid: 'company-c' } as typeof before;
+      return result;
+    });
+    vi.spyOn(store, 'refreshProposals').mockResolvedValue();
+    try {
+      await importDocument(new File(['x'], 'brief.md'), 'document');
+      expect(parse.mock.calls.map(([r]) => [r.companyId, r.importRef?.sentenceIndex])).toEqual([['company-a', 0], ['company-a', 1]]);
+    } finally {
+      store.s.activeCompany = before;
+      store.s.SKIP = skip;
+    }
+  });
+
+  it('uses the size limit message, never a document parser diagnostic, in the caption', async () => {
+    vi.spyOn(api, 'importSentences').mockRejectedValue(
+      new ApiError(413, { title: 'Internal title', status: 413, code: 'payload_too_large', detail: 'Internal diagnostic' }),
+    );
+    await importDocument(new File(['x'], 'brief.md'), 'sentences', undefined, 'company-a');
+    expect(store.ui.caption.text).toBe('brief.md could not be read (the file exceeds the import limit).');
   });
 
   it('shows the skipped fragments in the import caption', async () => {

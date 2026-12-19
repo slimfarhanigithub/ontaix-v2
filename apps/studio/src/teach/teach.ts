@@ -11,6 +11,7 @@ import { api } from '../api/client';
 import {
   ApiError,
   type ImportMediaType,
+  type ImportResult,
   type ImportRef,
   type InputOrigin,
   type ProposalDraft,
@@ -26,6 +27,7 @@ import { singular } from '../nl/parser';
 import { random } from '../runtime/rng';
 import { t, type MessageKey } from '../i18n/i18n';
 import { store } from '../store/store';
+import { importFailureReason } from './importFailure';
 import { beginProcessing } from './processing';
 import { readWholeDocument } from './wholeDocument';
 
@@ -194,11 +196,13 @@ export async function teach(text: string, origin: InputOrigin = 'text'): Promise
   }
 }
 
-/** Teaches the active company one stored sentence of a document import. */
-async function teachSentence(importRef: ImportRef): Promise<void> {
-  const co = store.s.activeCompany;
-  if (!co || !co.sid) return;
-  await parseAndPropose({ companyId: co.sid, importRef, sessionId: teachSessionId(co.sid) });
+/** Every sentence of an import belongs to its original ontology, even after the person opens another. */
+async function teachSentence(companyId: string, importRef: ImportRef): Promise<TeachResult['llmOutcome'] | undefined> {
+  const session = store.sessionVersion;
+  const result = await parse({ companyId, importRef, sessionId: teachSessionId(companyId) });
+  if (!result || session !== store.sessionVersion) return;
+  await propose(result);
+  return result.llmOutcome;
 }
 
 /** The longest spoken sentence one request carries, in characters, as the API allows for `speech`. */
@@ -311,13 +315,7 @@ function speechPieces(text: string): string[] {
   return pieces;
 }
 
-/** Parses and proposes one sentence; true when it is understood and its proposals are accepted. */
-async function parseAndPropose(request: TeachRequest): Promise<boolean> {
-  const result = await parse(request);
-  return result ? propose(result) : false;
-}
-
-/** Parses one sentence with its drafts streamed, and proposes them; true as for `parseAndPropose`. */
+/** Parses a streamed sentence and returns whether its proposals were accepted. */
 async function streamAndPropose(request: TeachRequest): Promise<boolean> {
   const early = new EarlyDrafts();
   let result: TeachResult;
@@ -333,10 +331,11 @@ async function streamAndPropose(request: TeachRequest): Promise<boolean> {
 
 /** Parses one sentence; a refusal is shown and yields null. */
 async function parse(request: TeachRequest): Promise<TeachResult | null> {
+  const session = store.sessionVersion;
   try {
     return await api.teachParse(request);
   } catch (err) {
-    store.refused(err);
+    if (session === store.sessionVersion) store.showRefusal(importFailureReason(err, 'reading'));
     return null;
   }
 }
@@ -346,15 +345,17 @@ async function parse(request: TeachRequest): Promise<TeachResult | null> {
  * its batch, if any, is accepted. `early` holds the drafts the parse streamed before its result.
  */
 async function propose(result: TeachResult, early: EarlyDrafts = new EarlyDrafts()): Promise<boolean> {
+  const session = store.sessionVersion;
   noteLanguageModel(result.llmOutcome);
   // All drafts of one parse leave as one all-or-nothing batch.
   let accepted: boolean;
   const before = store.ui.caption.seq;
   try {
-    accepted = result.drafts.length ? await submitBatch(early.seeded(result.drafts), result.parseId ?? null) : true;
+    accepted = result.drafts.length ? await submitBatch(early.seeded(result.drafts), result.parseId ?? null, result.origin === 'document') : true;
   } finally {
     early.settle();
   }
+  if (session !== store.sessionVersion) return false;
   // A refused draft was answered in the bar's caption while the batch was sent: that line stays.
   if (store.ui.history.at(-1)?.refused && store.ui.caption.seq !== before) return accepted;
   if (result.outcome === 'understood') {
@@ -396,34 +397,42 @@ const DUPLICATE_CODES = new Set(['duplicate_label', 'duplicate_relation']);
  * as already there, so the new facts of the parse are still proposed; a toast names what was
  * left out. Resolves false when the batch ends refused. `parseId` names the parse the drafts
  * came from, so the API can link the proposals to it for usage learning. */
-async function submitBatch(drafts: ProposalDraft[], parseId: string | null): Promise<boolean> {
+async function submitBatch(drafts: ProposalDraft[], parseId: string | null, document: boolean): Promise<boolean> {
+  const session = store.sessionVersion;
+  const refuse = (err: unknown): boolean => {
+    if (session !== store.sessionVersion) return false;
+    if (document) store.showRefusal(importFailureReason(err, 'reading'));
+    else store.refused(err);
+    return false;
+  };
+  const retry = async (batch: ProposalDraft[]): Promise<boolean> => {
+    if (session !== store.sessionVersion) return false;
+    try {
+      await api.createProposalBatch(batch, parseId);
+      return session === store.sessionVersion;
+    } catch (err) {
+      if (session !== store.sessionVersion) return false;
+      return draftRefusal(err) ?? refuse(err);
+    }
+  };
   try {
     await api.createProposalBatch(drafts, parseId);
     return true;
   } catch (err) {
+    if (session !== store.sessionVersion) return false;
     const drafted = draftRefusal(err);
     if (drafted !== null) return drafted;
     if (err instanceof ApiError && err.status === 409 && DUPLICATE_CODES.has(err.problem.code)) {
       const plan = withoutKnown(drafts);
-      if (!plan.fresh.length || !plan.known.length) {
-        store.refused(err);
-        return false;
-      }
-      try {
-        await api.createProposalBatch(plan.fresh, parseId);
-      } catch (e) {
-        return refusedAgain(e);
-      }
-      store.toast2(t('teach.caption.alreadyThere'), leftOutText(plan));
+      if (!plan.fresh.length || !plan.known.length) return refuse(err);
+      if (!(await retry(plan.fresh))) return false;
+      if (session === store.sessionVersion) store.toast2(t('teach.caption.alreadyThere'), leftOutText(plan));
       return true;
     }
     const wait = err instanceof ApiError && err.status === 429 ? err.retryAfter : null;
-    if (wait === null || wait > BATCH_RETRY_MAX_S) {
-      store.refused(err);
-      return false;
-    }
+    if (wait === null || wait > BATCH_RETRY_MAX_S) return refuse(err);
     await new Promise((r) => setTimeout(r, wait * 1000));
-    return api.createProposalBatch(drafts).then(() => true, refusedAgain);
+    return retry(drafts);
   }
 }
 
@@ -448,14 +457,6 @@ function draftRefusal(err: unknown): boolean | null {
   const line = err.status === 422 ? DRAFT_REFUSALS[err.problem.code] : undefined;
   if (!line) return null;
   store.captionRefused(t(line));
-  return false;
-}
-
-/** A batch sent again and refused: a refused draft record is answered in the bar, anything else as a refusal. */
-function refusedAgain(err: unknown): boolean {
-  const drafted = draftRefusal(err);
-  if (drafted !== null) return drafted;
-  store.refused(err);
   return false;
 }
 
@@ -594,37 +595,68 @@ export async function importDocument(
   file: File | null | undefined,
   mode: ImportMode = 'sentences',
   mediaType?: ImportMediaType,
+  companyId = store.s.activeCompany?.sid,
 ): Promise<void> {
-  if (!file || store.ui.importing) return;
+  if (!file || !companyId || store.ui.importing) return;
+  const session = store.sessionVersion;
+  store.ui.importing = true;
+  const end = beginProcessing();
+  let imported: ImportResult;
+  try {
+    imported = await api.importSentences(file, mediaType);
+  } catch (err) {
+    if (session === store.sessionVersion) showUnreadable(file, err);
+    return;
+  } finally {
+    if (session === store.sessionVersion) store.ui.importing = false;
+    end();
+  }
+  if (session === store.sessionVersion) await readImportedDocument(file, imported, mode, companyId);
+}
+
+/**
+ * Reads a document the API has already extracted and stored: sentence by sentence, or as a whole
+ * with the sentences taught one by one when that reading is not available.
+ */
+export async function readImportedDocument(file: File, imported: ImportResult, mode: ImportMode, companyId: string): Promise<void> {
+  if (store.ui.importing) return;
+  const session = store.sessionVersion;
   store.ui.importing = true;
   const end = beginProcessing();
   try {
-    const imported = await api.importSentences(file, mediaType);
-    const co = store.s.activeCompany;
-    if (mode === 'document' && co?.sid) {
-      if ((await readWholeDocument(imported, co.sid)) !== 'unavailable') return;
+    let budgetExhausted = false;
+    if (mode === 'document') {
+      const reading = await readWholeDocument(imported, companyId);
+      if (reading !== 'unavailable' && reading !== 'budget_exhausted') return;
+      budgetExhausted = reading === 'budget_exhausted';
       // The failure caption stays readable before the sentence-by-sentence captions replace it;
       // with animations off the sentences follow at once, as they do without the whole read.
       if (!store.s.SKIP) await wait(FALLBACK_PAUSE_MS);
     }
+    if (session !== store.sessionVersion) return;
     const sents = imported.sentences;
     const before = store.ui.proposals.length;
     store.caption(t('teach.import.importing', { file: imported.fileName }), t('teach.import.sentencesFound', { n: sents.length }));
     for (let i = 0; i < sents.length; i++) {
-      await teachSentence({ importId: imported.importId, sentenceIndex: i });
+      const outcome = await teachSentence(companyId, { importId: imported.importId, sentenceIndex: i });
+      if (outcome === 'budget_exhausted') budgetExhausted = true;
       await wait(IMPORT_PACE_MS);
+      if (session !== store.sessionVersion) return;
     }
     await store.refreshProposals();
+    if (session !== store.sessionVersion) return;
     const added = store.ui.proposals.length - before;
-    store.caption(
-      t('teach.import.finished'),
-      t('teach.import.finishedText', { file: imported.fileName, n: sents.length, added, skipped: skippedText(imported.skipped) }),
-    );
+    const summary = t('teach.import.finishedText', { file: imported.fileName, n: sents.length, added, skipped: skippedText(imported.skipped) });
+    store.caption(t('teach.import.finished'), budgetExhausted ? `${summary} ${t('teach.model.budgetExhausted')}` : summary);
   } catch (err) {
-    const reason = err instanceof ApiError ? err.problem.detail || err.problem.title : (err as Error).message;
-    store.caption(t('teach.import.failed'), t('teach.import.unreadableTypes', { file: file.name, reason }));
+    if (session === store.sessionVersion) showUnreadable(file, err);
   } finally {
-    store.ui.importing = false;
+    if (session === store.sessionVersion) store.ui.importing = false;
     end();
   }
+}
+
+function showUnreadable(file: File, err: unknown): void {
+  const reason = importFailureReason(err);
+  store.caption(t('teach.import.failed'), t('teach.import.unreadable', { file: file.name, reason }));
 }

@@ -1,7 +1,7 @@
 """Tenant domains: the list, creating and editing a domain through proposals, and the custom
 domain keys the model answers may carry."""
 
-# proves: US-025/C1 [part, file]
+# proves: US-025/C1 [file]
 
 from __future__ import annotations
 

@@ -274,7 +274,8 @@ def test_nothing_is_lost(upgraded: Upgraded) -> None:
     assert after["item"] == upgraded.counts_before["company"]
 
 
-# proves: US-007/C2 NFR-SEC-01 [part]
+# proves: US-007/C2
+# proves: NFR-SEC-01 [part]
 def test_tenant_isolation_holds_on_the_new_tables(upgraded: Upgraded) -> None:
     """US-007: the application role sees the workspaces, items, ontologies and report entries
     of its own organization only, and none without one."""

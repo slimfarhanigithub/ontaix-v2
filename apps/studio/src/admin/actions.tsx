@@ -188,34 +188,42 @@ function freshColour(): string {
   return PALETTE.find((c) => !used.has(c.toLowerCase())) || NEUTRAL;
 }
 
-/** The name, owner and colour fields shared by the new-domain and edit-domain dialogs, with the Appearance colour input. */
-function domainForm(d: { name: string; owner: string; color: string } | null) {
+/**
+ * The name and colour fields of the new-domain and edit-domain dialogs, with the Appearance colour
+ * input. A domain product has no owner in wave 0: owner groups arrive in wave 1.
+ */
+function domainForm(d: { name: string; color: string } | null) {
   return (
     <div className="form" style={{ gridTemplateColumns: '90px 1fr' }}>
       <label>Name</label>
       <input id="dmName" defaultValue={d ? d.name : ''} maxLength={60} placeholder="e.g. Sustainability" />
-      <label>Owner</label>
-      <input id="dmOwner" defaultValue={d ? d.owner : ''} maxLength={60} placeholder="e.g. Facilities" />
+      {colourField(d ? d.color : freshColour())}
+    </div>
+  );
+}
+
+function colourField(colour: string) {
+  return (
+    <>
       <label>Colour</label>
       <label className="col">
-        <input type="color" id="dmColor" defaultValue={d ? d.color : freshColour()} data-col="__domain" />
+        <input type="color" id="dmColor" defaultValue={colour} data-col="__domain" />
         <span>
           <b>{t('admin.domain.colourTitle')}</b>
         </span>
       </label>
-    </div>
+    </>
   );
 }
 
 function readDomainForm(bk: HTMLDivElement): DomainInput {
   return {
     name: (bk.querySelector<HTMLInputElement>('#dmName')?.value || '').trim(),
-    owner: (bk.querySelector<HTMLInputElement>('#dmOwner')?.value || '').trim(),
     color: (bk.querySelector<HTMLInputElement>('#dmColor')?.value || '').toLowerCase(),
   };
 }
 
-/** Proposes a new tenant domain: name, owner and colour, available to every company once approved. */
+/** Proposes a new tenant domain: its name and colour, available to every company once approved. */
 export function newDomainDialog(): void {
   store.openDialog({
     title: t('catalog.domain.new'),
@@ -246,7 +254,7 @@ export function newDomainDialog(): void {
   });
 }
 
-/** Proposes renaming, recolouring or re-owning a tenant domain; only what changed is sent. */
+/** Proposes renaming or recolouring a tenant domain; only what changed is sent. */
 export function editDomainDialog(d: TenantDomain): void {
   store.openDialog({
     title: t('admin.editDomain.title', { name: d.name }),
@@ -261,7 +269,6 @@ export function editDomainDialog(d: TenantDomain): void {
           const input = readDomainForm(bk);
           const patch: DomainPatch = {};
           if (input.name && input.name !== d.name) patch.name = input.name;
-          if ((input.owner ?? '') !== d.owner) patch.owner = input.owner;
           if (input.color && input.color !== d.color.toLowerCase()) patch.color = input.color;
           if (!Object.keys(patch).length) {
             bk.querySelector<HTMLInputElement>('#dmName')?.focus();

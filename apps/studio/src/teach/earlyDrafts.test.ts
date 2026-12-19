@@ -87,6 +87,7 @@ describe('cells of streamed drafts', () => {
     return sent;
   }
 
+  // proves: FR-MOD-08
   it('divides a streamed concept off its parent at once, and its proposal takes the cell over', async () => {
     const sent = batches();
     let seenWhileParsing: Node[] = [];

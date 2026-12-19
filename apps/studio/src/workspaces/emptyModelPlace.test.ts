@@ -5,7 +5,7 @@ const nameBox = (h: number): [number, number] => [h / 2 - NAME_HALF, h / 2 + NAM
 const clear = (top: number, b: number, [n0, n1]: [number, number]) => top + b <= n0 || top >= n1;
 
 describe('the No concepts block of one empty ontology', () => {
-  // proves: decision 102
+  // see decision 102
   it('keeps its place 96 px from the top when the name at the centre stays clear', () => {
     expect(emptyBlockTop(745, 150, 650)).toBe(EMPTY_TOP);
     expect(clear(EMPTY_TOP, 150, nameBox(745))).toBe(true);

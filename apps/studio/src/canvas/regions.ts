@@ -179,20 +179,28 @@ export function drawDomains(s: SceneState, v: View, _t: number): void {
   }
   if (any) compositeLayer(v, s.domainFocus ? TH.domFocusA : TH.domA, true);
   for (const [d, members, minY, cx] of headers) {
-    const pending = members.filter((n) => n.pending).length;
-    const bnd = members.filter((n) => n.bound).length;
     ctx.textAlign = 'center';
     ctx.fillStyle = hex(themedColour(d.color), 0.95);
     ctx.font = `500 12.5px ${FONT_SANS}`;
     ctx.fillText((s.companies.length > 1 ? d.company.name + ' · ' : '') + d.name.toUpperCase(), cx, minY - pad - 18);
     ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
     ctx.font = `300 10.5px ${FONT_SANS}`;
-    ctx.fillText(
-      `${t('canvas.domain.sub', { owner: d.owner, version: d.version.toFixed(1), n: members.length - pending })}${pending ? t('canvas.domain.pending', { n: pending }) : ''}${s.COVERAGE ? t('canvas.domain.bound', { bound: bnd, total: members.length }) : ''}`,
-      cx,
-      minY - pad - 3,
-    );
+    ctx.fillText(domainSubtitle(s, d, members), cx, minY - pad - 3);
   }
+}
+
+/**
+ * The line under the name of a domain product: its version and its concepts, what awaits approval,
+ * and with Data coverage how many have data. A domain product has no owner in wave 0, so none is named.
+ */
+export function domainSubtitle(s: SceneState, d: Domain, members: Node[]): string {
+  const pending = members.filter((n) => n.pending).length;
+  const bound = members.filter((n) => n.bound).length;
+  return (
+    t('canvas.domain.subVersion', { version: d.version.toFixed(1), n: members.length - pending }) +
+    (pending ? t('canvas.domain.pending', { n: pending }) : '') +
+    (s.COVERAGE ? t('canvas.domain.bound', { bound, total: members.length }) : '')
+  );
 }
 
 /**

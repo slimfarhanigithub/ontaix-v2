@@ -185,7 +185,7 @@ describe('the pages of the frame', () => {
   });
 
   // proves: US-001/C11
-  // proves: US-001/C4 [part]
+  // proves: US-001/C4
   // proves: FR-WSP-25 [part]
   it('has the header with the product name linking to the first page, the search, the person and nothing else, and a skip link', async () => {
     await openAt('/governance/overview', ['governance']);
@@ -201,7 +201,7 @@ describe('the pages of the frame', () => {
 });
 
 describe('the panel', () => {
-  // proves: US-001/C2
+  // proves: US-001/C2 US-001/C9
   it('lists the pages of the area, the active one current, and keeps its folded state in the browser', async () => {
     await openAt('/admin/policies', ALL);
     const panel = screen.getByTestId('shell-panel');
@@ -217,6 +217,7 @@ describe('the panel', () => {
     expect(localStorage.getItem(PANEL_FOLDED_KEY)).toBe('0');
   });
 
+  // proves: US-001/C9
   it('moves between the pages of the area', async () => {
     await openAt('/catalog/domain-products', ALL);
     fireEvent.click(screen.getByTestId('panel-item-concepts'));
