@@ -49,6 +49,17 @@ export function ModelInspector({ ontology, company }: { ontology: Ontology; comp
             aria-controls={`inspector-panel-${id}`}
             tabIndex={tab === id ? 0 : -1}
             onClick={() => openTab(id)}
+            onKeyDown={(e) => {
+              if (e.altKey || e.ctrlKey || e.metaKey) return;
+              let next: ModelTab;
+              if (e.key === 'Home') next = 'details';
+              else if (e.key === 'End') next = 'changes';
+              else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') next = id === 'details' ? 'changes' : 'details';
+              else return;
+              e.preventDefault();
+              openTab(next);
+              document.getElementById(`inspector-tab-${next}`)?.focus();
+            }}
           >
             {label}
             {count !== null ? <span className="insp-count">{formatNumber(count)}</span> : null}

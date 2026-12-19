@@ -38,9 +38,10 @@ export function trapTab(e: { key: string; shiftKey: boolean; preventDefault(): v
 
 /**
  * Remembers the focused element while `open` turns true and gives focus back to it when `open`
- * turns false or the caller unmounts, if the focus is then nowhere or inside `root`.
+ * turns false or the caller unmounts, if the focus is then nowhere or inside `root`. A trigger
+ * that unmounts while open can supply its replacement as a fallback.
  */
-export function useFocusReturn(open: boolean, root: RefObject<HTMLElement | null>): void {
+export function useFocusReturn(open: boolean, root: RefObject<HTMLElement | null>, fallback?: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     if (!open) return;
     const from = document.activeElement as HTMLElement | null;
@@ -48,9 +49,11 @@ export function useFocusReturn(open: boolean, root: RefObject<HTMLElement | null
     return () => {
       const active = document.activeElement;
       const lost = !active || active === document.body || !active.isConnected || (!!el && el.contains(active));
-      if (from && from !== document.body && from.isConnected && lost) from.focus();
+      if (!lost) return;
+      if (from && from !== document.body && from.isConnected) from.focus();
+      else fallback?.current?.focus();
     };
-  }, [open, root]);
+  }, [open, root, fallback]);
 }
 
 export interface DialogButton {

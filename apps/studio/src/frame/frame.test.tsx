@@ -242,6 +242,35 @@ describe('the panel', () => {
 });
 
 describe('the inspector', () => {
+  // proves: US-001/C8 [part]
+  it('keeps focus in the full-screen inspector and returns it to the selected product or unfold button', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('max-width: 899px') || q.includes('max-width: 1279px'),
+      media: q, addEventListener() {}, removeEventListener() {},
+    }));
+    await openAt('/catalog/domain-products', ALL);
+    const product = screen.getByRole('button', { name: 'Sales' });
+    product.focus();
+    fireEvent.click(product);
+    await flush();
+    const close = screen.getByRole('button', { name: 'Close inspector' });
+    expect(close).toHaveFocus();
+    expect(fireEvent.keyDown(close, { key: 'Tab' })).toBe(false);
+    expect(fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })).toBe(false);
+    expect(close).toHaveFocus();
+    fireEvent.keyDown(close, { key: 'Escape' });
+    await flush();
+    expect(product).toHaveFocus();
+    expect(product).toHaveAttribute('aria-pressed', 'true');
+    const unfold = screen.getByRole('button', { name: 'Unfold inspector' });
+    unfold.focus();
+    fireEvent.click(unfold);
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Close inspector' }));
+    await flush();
+    expect(screen.getByRole('button', { name: 'Unfold inspector' })).toHaveFocus();
+  });
+
   it('is absent with nothing selected, opens with a domain product, folds with P and resizes from 320 to 520 px', async () => {
     await openAt('/catalog/domain-products', ALL);
     expect(screen.queryByTestId('shell-inspector')).toBeNull();

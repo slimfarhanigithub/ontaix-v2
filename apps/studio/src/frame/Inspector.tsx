@@ -6,12 +6,15 @@
  * over the work area, closed by its × or Escape: there it starts closed, and a page opens it with
  * what the person selects (`useOpenInspector`).
  */
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { t } from '../i18n/i18n';
+import { trapTab, useFocusReturn } from '../shell/Dialog';
 import { isEditable } from '../shell/useKeyboard';
 import { store } from '../store/store';
+import { commandMenu } from './CommandMenu';
+import { usePhoneLayout } from './usePhoneLayout';
 
 export const INSPECTOR_WIDTH_KEY = 'ontaix.inspector.width';
 export const INSPECTOR_FOLDED_KEY = 'ontaix.inspector.folded';
@@ -84,10 +87,37 @@ export function InspectorHost({ children }: { children: ReactNode }) {
     store_(INSPECTOR_WIDTH_KEY, String(w));
   };
   const present = claims > 0;
+  const phone = usePhoneLayout();
+  const fullScreen = present && !folded && phone;
+  const inspector = useRef<HTMLElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const unfold = useRef<HTMLButtonElement>(null);
+  const commandOpen = useSyncExternalStore(commandMenu.subscribe, commandMenu.get, commandMenu.get);
+  const covered = commandOpen || store.ui.dialogs.length > 0;
+  useFocusReturn(fullScreen, inspector, unfold);
+  useEffect(() => {
+    if (!fullScreen || covered) return;
+    if (!inspector.current?.contains(document.activeElement)) close.current?.focus({ preventScroll: true });
+    // The inspector body is a portal. Handle its keys after nested controls and before the
+    // window shortcuts, so Escape closes just the sheet and keeps the model selection.
+    const onSheetKey = (e: KeyboardEvent) => {
+      const root = inspector.current;
+      if (!root || e.defaultPrevented || store.ui.dialogs.length || commandMenu.get()) return;
+      // Removing an in-place form can leave focus on the document until the next keystroke.
+      if (e.target !== document.body && !root.contains(e.target as Node)) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setFolded(true);
+      } else if (trapTab(e, root)) e.stopPropagation();
+    };
+    document.addEventListener('keydown', onSheetKey);
+    return () => document.removeEventListener('keydown', onSheetKey);
+  }, [fullScreen, covered]);
   useEffect(() => {
     if (!present) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.altKey || e.metaKey || isEditable(e.target) || store.ui.dialogs.length) return;
+      if (e.ctrlKey || e.altKey || e.metaKey || isEditable(e.target) || store.ui.dialogs.length || commandMenu.get()) return;
       if (e.key === 'p' || e.key === 'P') fold(!folded);
       else if (e.key === 'Escape' && !folded && narrow()) fold(true);
     };
@@ -100,16 +130,16 @@ export function InspectorHost({ children }: { children: ReactNode }) {
       {present ? (
         folded ? (
           <div className="inspector-folded">
-            <button className="fold-btn" aria-label={t('shell.inspector.unfold')} title={t('shell.inspector.unfold')} onClick={() => fold(false)}>
+            <button ref={unfold} className="fold-btn" aria-label={t('shell.inspector.unfold')} title={t('shell.inspector.unfold')} onClick={() => fold(false)}>
               ‹
             </button>
           </div>
         ) : (
-          <aside className="inspector" aria-label={t('shell.inspector.label')} data-testid="shell-inspector" style={{ width: `${width}px` }}>
+          <aside ref={inspector} className="inspector" aria-label={t('shell.inspector.label')} data-testid="shell-inspector" style={{ width: `${width}px` }}>
             <div
               className="inspector-resize"
               role="separator"
-              tabIndex={0}
+              tabIndex={phone ? -1 : 0}
               aria-orientation="vertical"
               aria-label={t('shell.inspector.resize')}
               aria-valuemin={INSPECTOR_MIN}
@@ -132,10 +162,10 @@ export function InspectorHost({ children }: { children: ReactNode }) {
                 drag.current = null;
               }}
             ></div>
-            <button className="fold-btn" aria-label={t('shell.inspector.fold')} title={t('shell.inspector.fold')} onClick={() => fold(true)}>
+            <button hidden={phone} className="fold-btn" aria-label={t('shell.inspector.fold')} title={t('shell.inspector.fold')} onClick={() => fold(true)}>
               ›
             </button>
-            <button className="inspector-close" aria-label={t('shell.inspector.close')} onClick={() => fold(true)}>
+            <button ref={close} className="inspector-close" aria-label={t('shell.inspector.close')} onClick={() => fold(true)}>
               ×
             </button>
             <div className="inspector-body" ref={setTarget}></div>

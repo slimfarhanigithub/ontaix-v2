@@ -4,7 +4,7 @@
  * with its button, and the choice is kept for the person in this browser. Below 900 px it is a menu
  * opened by the title of the page instead (`PageTitle`).
  */
-import { createContext, useContext, useEffect, useId, useState } from 'react';
+import { createContext, useContext, useId, useState } from 'react';
 import { Link } from 'react-router';
 
 import { AREA_ROUTES, RAIL, type AreaId, type AreaRoute } from '../areas/routes';
@@ -12,6 +12,7 @@ import { t } from '../i18n/i18n';
 import { WorkspacesPanel } from '../workspaces/WorkspacesPanel';
 import { placeOf } from '../workspaces/paths';
 import { Icon } from './icons';
+import { usePhoneLayout } from './usePhoneLayout';
 
 export const PANEL_FOLDED_KEY = 'ontaix.panel.folded';
 
@@ -91,29 +92,13 @@ export function AreaPanel({ area, path, folded, onFold }: { area: AreaId; path: 
 /** The area whose pages the title of the page opens below 900 px, and the page shown; null outside an area. */
 export const SectionsContext = createContext<{ area: AreaId; path: string } | null>(null);
 
-const NARROW = '(max-width: 899px)';
-
-/** True below 900 px, kept current as the window is resized. */
-function useNarrow(): boolean {
-  const query = () => (typeof matchMedia === 'function' ? matchMedia(NARROW) : null);
-  const [narrow, setNarrow] = useState(() => !!query()?.matches);
-  useEffect(() => {
-    const q = query();
-    if (!q) return;
-    const on = () => setNarrow(q.matches);
-    q.addEventListener('change', on);
-    return () => q.removeEventListener('change', on);
-  }, []);
-  return narrow;
-}
-
 /**
  * The title of the page. Below 900 px, inside an area, the title is the button that opens the
  * panel as a menu (`Sections`); elsewhere it is the plain title.
  */
 export function PageTitle({ title }: { title: string }) {
   const sections = useContext(SectionsContext);
-  const narrow = useNarrow();
+  const narrow = usePhoneLayout();
   const [open, setOpen] = useState(false);
   const hint = useId();
   if (!sections || !narrow) return <h1>{title}</h1>;
