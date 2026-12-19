@@ -59,6 +59,26 @@ A yes needs a JSON boolean and no missing elements. A no needs a nonempty list o
 named gaps. An incoherent verdict fails drafting before planning. The standalone
 answerability check raises `EngineUnavailableError` for such a verdict.
 
+### Mixed text and integer joins
+
+For a known mixed pair, the native prompt shows the approved relationship as
+`text_reference = CAST(integer_key AS VARCHAR)`. Converting the reference to
+an integer can collapse a padded identifier and an unpadded identifier into
+the same key. Both the join profile and the draft should compare their text.
+
+The validator checks direct equality and null-safe equality between the two
+physical columns in either order. The integer side needs an unbounded text cast.
+The text side may use the same cast. A numeric conversion, length limit, nested
+cast or trimming operation sends the draft back for correction before planning.
+The normal attempt limit still applies. Current column metadata from the existing
+lookup takes precedence, with known release types retained for missing fields.
+Only the release supplies permitted columns and joins.
+
+This check needs both types and directly resolved columns. It does not track
+derived aliases through common table expressions, membership tests or other
+expressions with their own query scopes. Aggregate results have their own types.
+The recorded T-001 release lacks column types and its historical scores stand.
+
 ## Scoring T-001
 
 For each new run the trial records the truth file fingerprint.

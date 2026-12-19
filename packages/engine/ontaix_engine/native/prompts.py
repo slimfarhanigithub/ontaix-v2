@@ -35,6 +35,8 @@ DRAFT_QUERY = (
 Rules:
 - Use only the tables, columns and joins of the catalog. Write tables with their three-part names
   (source.schema.table) and give each an alias. Join only on the joins listed, exactly as listed.
+  When a join converts an integer key to VARCHAR, preserve the text reference exactly, including
+  spaces and leading zeros. Never trim it or turn it into a number.
 - One SELECT statement, no semicolon. Values of state properties are the stored values listed.
 - A question about a period uses the date property of the concept the question counts.
 - When the catalog cannot answer the question (a concept, property or join is missing), do not write

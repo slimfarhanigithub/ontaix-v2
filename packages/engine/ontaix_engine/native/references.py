@@ -6,6 +6,7 @@ import logging
 import re
 from collections import defaultdict
 
+from ontaix_engine.key_types import text_to_integer
 from ontaix_engine.models.candidates import ConceptCandidate, DefectFinding, JoinCandidate
 from ontaix_engine.models.catalog import CatalogTable, TableRef
 from ontaix_engine.models.profile import ColumnProfile, TableProfile
@@ -17,12 +18,6 @@ logger = logging.getLogger(__name__)
 MAX_EXTRA_PROBES = 8
 _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 _REFERENCE = re.compile(r"(.+)_(ref|reference)", re.IGNORECASE)
-_TEXT = {"char", "character", "character varying", "varchar", "nvarchar", "text", "string"}
-_INTEGERS = {"tinyint", "smallint", "integer", "int", "bigint"}
-
-
-def _type_pair(left: str, right: str) -> bool:
-    return left.partition("(")[0].strip().lower() in _TEXT and right.strip().lower() in _INTEGERS
 
 
 def _simple_names(ref: TableRef, column: str) -> bool:
@@ -76,7 +71,7 @@ def mismatched_references(
                 identifier
                 and 0 < column.distinct <= column.filled <= profile.rows
                 and column.distinct <= other.rows == identifier.filled == identifier.distinct
-                and _type_pair(column.column.type, identifier.column.type)
+                and text_to_integer(column.column.type, identifier.column.type)
             ):
                 candidates.append((ref, column, target, key))
 
@@ -92,7 +87,7 @@ def mismatched_references(
         if (
             probe.rows == column.filled
             and probe.unmatched == probe.missing_targets == 0
-            and _type_pair(probe.from_type, probe.to_type)
+            and text_to_integer(probe.from_type, probe.to_type)
         ):
             findings.append(
                 DefectFinding(
