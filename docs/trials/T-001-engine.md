@@ -159,6 +159,15 @@ With the rules on, the engine still answered a question end to end. Confinement 
 
 The [trial scoring tests](../../packages/engine/tests/test_trial_drafting.py) checked all 30 stored responses against their recorded expectations. The scores remained 12/15 and 14/15. The scoring checks used no live engine calls. Future trials skip the checker read when the catalog rejects a draft, and a failed call cannot count as a successful refusal. Free text without SQL or a named gap earns no refusal credit. The current NVIDIA adapter does not supply structured gaps in its drafting response. This limits automatic grading of future refusals. All 15 recorded NVIDIA responses included SQL. The guard covers the trial's own reads. The NVIDIA adapter still reports the engine's execution separately.
 
+### Discovery scoring
+
+An offline replay used the truth file that matched the corrected scores' fingerprint. For each
+engine, the 98 named bindings, 17 joins, precision and six defect comparisons matched the
+recorded scores. The [discovery checks](../../packages/engine/tests/test_trial_discovery.py)
+cover conflicting proposals and defects at similar locations. Each distinct proposed location
+for a named binding counts once. Coverage credits a binding if its correct location was
+proposed. A count from another source, schema, table or column earns no defect credit.
+
 ### Targeted check of the missed join
 
 A separate local PostgreSQL check used the recorded Purchase order binding and two

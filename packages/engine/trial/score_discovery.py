@@ -2,37 +2,43 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from typing import Any
 
-from ontaix_engine.models.candidates import DiscoveryResult
+from ontaix_engine.models.candidates import DefectFinding, DiscoveryResult
+from ontaix_engine.models.catalog import TableRef
 from trial import truth
 
 
 def score(result: DiscoveryResult, truth_doc: dict[str, Any]) -> dict[str, Any]:
     """Share of planted concept, property and relationship bindings the result proposes, and precision."""
     concept_rows, property_rows, relationship_rows = [], [], []
-    proposed_concepts = {c.concept: c for c in result.concepts}
-    proposed_properties = {(p.concept, p.property): p for p in result.properties}
+    proposed_concepts: dict[str, set[TableRef]] = defaultdict(set)
+    proposed_properties: dict[tuple[str, str], set[tuple[TableRef, str]]] = defaultdict(set)
+    for concept in result.concepts:
+        proposed_concepts[concept.concept].add(concept.table)
+    for prop in result.properties:
+        proposed_properties[prop.concept, prop.property].add((prop.table, prop.column))
     for c in truth.concepts(truth_doc):
         expected = truth.table_ref(c["source"], c["table"])
-        got = proposed_concepts.get(c["concept"])
+        tables = proposed_concepts[c["concept"]]
         concept_rows.append(
             {
                 "concept": c["concept"],
                 "expected": expected.qualified,
-                "proposed": got.table.qualified if got else None,
-                "found": bool(got and got.table == expected),
+                **_proposals([t.qualified for t in tables]),
+                "found": expected in tables,
             }
         )
         for p in c["properties"]:
-            prop = proposed_properties.get((c["concept"], p["property"]))
+            columns = proposed_properties[c["concept"], p["property"]]
             property_rows.append(
                 {
                     "concept": c["concept"],
                     "property": p["property"],
                     "expected": f"{expected.qualified}.{p['column']}",
-                    "proposed": f"{prop.table.qualified}.{prop.column}" if prop else None,
-                    "found": bool(prop and prop.table == expected and prop.column == p["column"]),
+                    **_proposals([f"{t.qualified}.{name}" for t, name in columns]),
+                    "found": (expected, p["column"]) in columns,
                 }
             )
     joins = {frozenset({(j.from_table, j.from_column), (j.to_table, j.to_column)}) for j in result.joins}
@@ -65,16 +71,10 @@ def score(result: DiscoveryResult, truth_doc: dict[str, Any]) -> dict[str, Any]:
 def score_defects(result: DiscoveryResult, truth_doc: dict[str, Any]) -> list[dict[str, Any]]:
     """Each planted defect, with the finding of the result that matches its table, column and count."""
     planted = truth_doc["defects"]
-    findings = [d.model_dump(mode="json") for d in result.defects]
 
-    def find(kind: set[str], table: str, column: str | None) -> list[dict[str, Any]]:
-        return [
-            f
-            for f in findings
-            if f["kind"] in kind
-            and f"{f['table']['schema_name']}.{f['table']['table']}".endswith(table)
-            and (column is None or f["column"] == column)
-        ]
+    def find(kinds: set[str], table: str, column: str) -> list[DefectFinding]:
+        location = truth.column_ref(f"{table}.{column}")
+        return [f for f in result.defects if f.kind in kinds and (f.table, f.column) == location]
 
     missing = planted["missing_promised_dates"]
     dup = planted["duplicate_suppliers"]
@@ -97,15 +97,15 @@ def score_defects(result: DiscoveryResult, truth_doc: dict[str, Any]) -> list[di
         (
             "orphan_invoice_lines",
             orphans["orphan_lines"],
-            find({"orphans"}, orphans["table"].split(".")[-1], "invoice_id"),
+            find({"orphans"}, orphans["table"], "invoice_id"),
         ),
-        ("stale_table", stale["days_before_as_of"], find({"stale_table"}, stale["table"], None)),
+        ("stale_table", stale["days_before_as_of"], find({"stale_table"}, stale["table"], stale["column"])),
         (
             "non_unique_key",
             key["duplicated_values"],
             find(
                 {"non_unique_key", "near_unique_repeats"},
-                key["table"].split(".")[-1],
+                key["table"],
                 key["column"],
             ),
         ),
@@ -115,9 +115,9 @@ def score_defects(result: DiscoveryResult, truth_doc: dict[str, Any]) -> list[di
         {
             "defect": name,
             "planted_count": expected,
-            "reported": [f["count"] for f in found],
-            "reported_with_exact_count": any(f["count"] == expected for f in found),
-            "detail": [f["detail"] for f in found],
+            "reported": [f.count for f in found],
+            "reported_with_exact_count": any(f.count == expected for f in found),
+            "detail": [f.detail for f in found],
         }
         for name, expected, found in rows
     ]
@@ -132,11 +132,21 @@ def _share(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _proposals(locations: list[str]) -> dict[str, Any]:
+    """Keep the original single-binding format. Never choose a winner among alternatives."""
+    if len(locations) > 1:
+        return {"proposed": None, "proposals": sorted(locations)}
+    return {"proposed": locations[0] if locations else None}
+
+
 def _precision(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    proposed = [r for r in rows if r["proposed"]]
-    correct = sum(1 for r in proposed if r["found"])
+    # Each named binding has one true location. Every distinct alternative counts in the denominator.
+    proposed = sum(
+        len(row["proposals"]) if "proposals" in row else int(row["proposed"] is not None) for row in rows
+    )
+    correct = sum(row["found"] for row in rows)
     return {
-        "proposed": len(proposed),
+        "proposed": proposed,
         "correct": correct,
-        "share": round(correct / len(proposed), 4) if proposed else None,
+        "share": round(correct / proposed, 4) if proposed else None,
     }
