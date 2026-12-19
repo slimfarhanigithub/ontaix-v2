@@ -94,7 +94,8 @@ def test_a_named_gap_stops_drafting_even_when_a_candidate_returns_sql() -> None:
 
 
 def test_replay_does_not_consult_correctness_expected_figures_or_origin_to_choose() -> None:
-    row = {"sql": COUNT, "executed_by_engine": False}
+    row = {"sql": COUNT, "executed_by_engine": False, "in_release_catalog": True}
+    assert isinstance(hybrid.read_draft(row, "native"), DraftedQuery)
     poisoned = dict(row, expected="wrong", figure="1", kind="refuse", id="wrong", origin="gap", correct=True)
     assert hybrid.read_draft(row, "native") == hybrid.read_draft(poisoned, "native")
 

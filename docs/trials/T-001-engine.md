@@ -669,6 +669,42 @@ score to full coverage, the adapter returns the gap without a score.
 The tests cover the handling of evidence at the adapter.
 They do not measure live model accuracy or alter the original trial scores.
 
+## Scoring a named refusal
+
+The earlier scorer accepted a reference name anywhere in the list of missing
+elements. The same list could earn credit for both refusal questions. Scoring
+now checks one full label for the one gap in each question. Four reviewed
+descriptions include both long answers from the original native run. These
+are retrospective scoring aliases, separate from the engines and selector.
+
+The [independent check](../../packages/engine/tests/test_refusal_holdout.py)
+covers 192 synthetic examples from eight other domains. All versions received
+the same successful catalog check. Each case had an expected outcome set
+before comparison. The first revision missed all eight labels ending in
+"key". We added that form alongside "ID" and reran the same cases.
+
+| Scorer | Valid labels accepted out of 56 | Unsupported cases accepted out of 136 |
+|---|---:|---:|
+| Earlier, `c073219` | 52 | 48 |
+| First revision | 48 | 0 |
+| After adding the key suffix | 56 | 0 |
+
+The final row is a retest after seeing the examples. We then held the scorer
+fixed for a [second comparison](../../packages/engine/tests/test_refusal_replication.py)
+on 16 new concepts. The earlier scorer accepted 221 of 224 valid labels and
+128 of 304 unsupported cases. The revised scorer accepted all 224 valid labels
+and rejected all 304 unsupported cases. These examples test the scoring rules.
+They do not measure how often a provider refuses correctly. A qualifying
+reason must be present. The scorer does not interpret its prose.
+
+We checked all 30 archived judgments against the original reference volume
+without writing the reports. Native retained 14 of 15, NVIDIA 12 of 15.
+All 15 hybrid selections stayed the same. Replay preserves the original
+attempt counts, including the two attempts on native Q13. The unused NVIDIA Q15 proposal
+now retains its earlier execution and failed read during replay. Ambiguous
+JSON fields or numbers that would change on a round trip stop the batch
+before any report is written.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

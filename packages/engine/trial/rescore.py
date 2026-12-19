@@ -14,9 +14,11 @@ import json
 import re
 import sys
 from datetime import UTC, datetime
+from decimal import Decimal, DecimalException
 from typing import Any
 
 from ontaix_engine.models.candidates import DiscoveryResult
+from ontaix_engine.provider_json import unique_fields
 from trial import common, questions, truth
 from trial.score_discovery import score, score_defects
 from trial.score_drafting import correct_answer
@@ -59,12 +61,31 @@ def _drafting(name: str, payload: dict[str, Any], truth_doc: dict[str, Any]) -> 
     payload["correct"] = sum(row["correct"] for row in rows)
 
 
+def _recorded_float(token: str) -> float:
+    """Reject a token if rewriting the run would change its numeric value."""
+    value = float(token)
+    original = Decimal(token)
+    if not original.is_finite() or Decimal(str(value)) != original:
+        raise ValueError("unrepresentable recorded number")
+    return value
+
+
 def read_run(name: str, truth_doc: dict[str, Any]) -> dict[str, Any]:
     kind, _, engine = name.partition("-")
     if kind not in {"discovery", "drafting"} or engine not in _ENGINES:
         raise ValueError(f"{name}: expected a discovery or drafting run for native or nvidia.")
     path = common.RESULTS / f"{name}.json"
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        payload = json.loads(
+            path.read_text(encoding="utf-8"),
+            object_pairs_hook=unique_fields,
+            parse_float=_recorded_float,
+            parse_constant=_recorded_float,
+        )
+    except (ValueError, RecursionError, DecimalException):
+        raise ValueError(f"{name}: unreadable or ambiguous result file.") from None
+    if not isinstance(payload, dict):
+        raise ValueError(f"{name}: expected a result object.")
     if payload.get("run") != name or payload.get("engine") != _ENGINES[engine]:
         raise ValueError(f"{name}: recorded run or engine does not match the file.")
     digest = payload.get("truth_data_sha256")

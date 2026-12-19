@@ -7,7 +7,7 @@ from decimal import Decimal, DecimalException
 from typing import Any
 
 
-def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+def unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result = dict(pairs)
     if len(result) != len(pairs):
         raise ValueError("duplicate response field")
@@ -21,7 +21,7 @@ def _invalid_constant(value: str) -> None:
 def decode_response(body: str | bytes) -> Any:
     try:
         return json.loads(
-            body, object_pairs_hook=_unique_fields, parse_constant=_invalid_constant, parse_float=Decimal
+            body, object_pairs_hook=unique_fields, parse_constant=_invalid_constant, parse_float=Decimal
         )
     except (ValueError, RecursionError, DecimalException):
         raise ValueError("invalid provider response") from None

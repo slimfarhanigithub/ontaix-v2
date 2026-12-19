@@ -20,6 +20,7 @@ from ontaix_engine.models.scope import ConceptSpec
 from ontaix_engine.native import defects, references
 from ontaix_engine.native.metadata_source import MetadataSource
 from ontaix_engine.validation import validate_drafted_sql
+from trial.draft_evidence import confirmed_refusal, recorded_attempts, usable_sql
 
 type Draft = DraftedQuery | DraftRefused
 
@@ -240,35 +241,30 @@ def verify(
 
 def read_draft(row: dict[str, Any], engine: str) -> Draft:
     """Discard the original score and figure. A failed call cannot turn into a refusal."""
-    sql = row.get("sql")
-    executed = row.get("executed_by_engine") is True
-    if isinstance(sql, str) and sql.strip():
+    executed = row.get("executed_by_engine")
+    attempts = recorded_attempts(row)
+    if usable_sql(row):
         return DraftedQuery(
             engine=engine,
-            sql=sql,
+            sql=row["sql"],
             dialect="trino",
             tables=(),
             columns=(),
             confidence=None,
-            executed_by_engine=executed,
+            executed_by_engine=row["executed_by_engine"],
+            attempts=attempts,
         )
-    reason, missing = row.get("refused"), row.get("missing")
-    if (
-        "sql" in row
-        and sql is None
-        and row.get("executed_by_engine") is False
-        and row.get("in_release_catalog") is True
-        and row.get("figure") is None
-        and not row.get("catalog_errors")
-        and not row.get("run_error")
-        and isinstance(reason, str)
-        and reason.strip()
-        and isinstance(missing, list)
-        and missing
-        and all(isinstance(item, str) and item.strip() for item in missing)
-    ):
-        return DraftRefused(engine=engine, reason=reason, missing=tuple(missing))
-    return DraftRefused(engine=engine, reason="unusable recorded draft", failed=True)
+    if confirmed_refusal(row):
+        return DraftRefused(
+            engine=engine, reason=row["refused"], missing=tuple(row["missing"]), attempts=attempts
+        )
+    return DraftRefused(
+        engine=engine,
+        reason="unusable recorded draft",
+        attempts=attempts,
+        executed_by_engine=executed if isinstance(executed, bool) else None,
+        failed=True,
+    )
 
 
 def _single_select(sql: str) -> exp.Expr | None:

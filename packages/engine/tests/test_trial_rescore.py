@@ -55,7 +55,13 @@ def _drafting(reference: dict[str, Any], name: str = "drafting-native") -> dict[
         }
         for q in questions.build(reference)
     ]
-    rows[0].update(run_error=None, sql="SELECT COUNT(*) FROM orders", in_release_catalog=True, figure="7")
+    rows[0].update(
+        run_error=None,
+        sql="SELECT COUNT(*) FROM orders",
+        in_release_catalog=True,
+        executed_by_engine=False,
+        figure="7",
+    )
     return {
         "run": name,
         "engine": "native" if name.endswith("-native") else "nvidia-auto-ontology",
@@ -446,3 +452,27 @@ def test_a_historical_join_without_a_target_cannot_be_rescored_in_place(
     with pytest.raises(ValueError, match="join target"):
         _replay(monkeypatch, name)
     assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        '"executed_by_engine": true, "figure": "7"',
+        '"figure": "17", "figure": "7"',
+        '"figure": 6.99999999999999999',
+        '"figure": 1e500',
+        '"figure": NaN',
+    ],
+)
+def test_ambiguous_stored_evidence_stops_the_entire_batch_before_writing(
+    reference: dict[str, Any], monkeypatch: pytest.MonkeyPatch, extra: str
+) -> None:
+    first = common.write_result("drafting-native", _drafting(reference))
+    other = common.write_result("drafting-nvidia", _drafting(reference, "drafting-nvidia"))
+    text = other.read_text(encoding="utf-8")
+    assert text.count('"figure": "7"') == 1
+    other.write_text(text.replace('"figure": "7"', extra), encoding="utf-8")
+    before = [first.read_bytes(), other.read_bytes()]
+    with pytest.raises(ValueError, match="drafting-nvidia"):
+        _replay(monkeypatch, "drafting-native", "drafting-nvidia")
+    assert [first.read_bytes(), other.read_bytes()] == before

@@ -172,11 +172,24 @@ field describes earlier work by the adapter's engine, which this check cannot un
 
 A fresh figure must be one finite numeric cell. A matching number earns no credit if
 the catalog check or query failed. Stored decimal strings keep their original format.
-A required refusal needs a reason, explicit evidence that the engine did not execute,
-and a named gap matching the question's reference concept. The check uses whole words,
-ignoring case and separators and allowing a final plural s. It can miss synonyms or
-accept a misleading label containing the right words. The reference label is used for
-scoring only. The NVIDIA adapter currently returns only text when it has
+Scoring and replay require explicit catalog and execution evidence. A failed
+request, an invalid attempt count or conflicting answer and refusal fields
+disqualify the result. A failed replay preserves known prior execution.
+
+Each T-001 refusal question has one reference gap. Credit requires a reason,
+confirmed non-execution and one complete matching label. The scorer allows
+case changes, spaces, underscores, hyphens, common English plurals and an
+ID or key suffix. Four reviewed descriptions cover two reference concepts,
+including the two longer archived replies. The scorer can miss synonyms.
+It checks the structured gap and the presence of a reason. It cannot verify
+the meaning of arbitrary prose. The engines and the hybrid selector never
+receive these scoring aliases.
+
+Run the evidence checks and both independent sets of refusal examples with
+`uv run pytest -q tests/test_draft_evidence.py tests/test_refusal_holdout.py tests/test_refusal_replication.py`.
+The first set has 192 cases and the second has 528.
+
+The NVIDIA adapter currently returns only text when it has
 no SQL. Such a response stays unconfirmed and earns no refusal credit. Transport errors and
 unreadable responses leave execution status unknown and the trial continues with the next
 question. Engine errors and exhausted retries count as failures. Fresh runs and
@@ -199,8 +212,9 @@ file lacks join targets and cannot be rescored in place. Use the hybrid replay t
 remeasure joins for both controls on the same reference sources. Running
 `trial.run_discovery` directly replaces its corresponding discovery report.
 
-The scorer prepares the entire
-selection before writing. Each file must match its recorded run, engine and reference data
+The scorer prepares the entire selection before writing. It rejects duplicate
+JSON fields, nonfinite numbers and numeric literals that would lose precision
+when saved. Each file must match its recorded run, engine and reference data
 fingerprint. Drafting requires the complete question set, with the original text, kind and
 origin for each ID. A mismatch stops the replay. Restore the matching reference data before
 trying again. A correction that changes the fingerprint needs separate evidence and review.

@@ -54,7 +54,9 @@ def test_the_event_definition_does_not_make_blank_notes_equivalent_to_missing_no
     proposal = hybrid.read_draft(vendor, "nvidia-auto-ontology")
     assert hybrid.choose(gap, proposal, CATALOG) is gap
     assert not hybrid.event_review(native["question"], gap, proposal, CATALOG, event)
-    narrow = hybrid.read_draft({"sql": DIAGNOSTIC, "executed_by_engine": False}, "diagnostic")
+    narrow = hybrid.read_draft(
+        {"sql": DIAGNOSTIC, "executed_by_engine": False, "in_release_catalog": True}, "diagnostic"
+    )
     assert hybrid.event_review(native["question"], gap, narrow, CATALOG, event)
 
 

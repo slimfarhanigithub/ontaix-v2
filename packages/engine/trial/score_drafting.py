@@ -6,7 +6,7 @@ import json
 import re
 import time
 from decimal import Decimal, DecimalException
-from typing import Any, Protocol, TypeGuard
+from typing import Any, Protocol
 
 import httpx
 import sqlglot
@@ -17,6 +17,7 @@ from ontaix_engine.models.catalog import Catalog
 from ontaix_engine.models.draft import DraftedQuery, DraftRefused
 from ontaix_engine.validation import validate_drafted_sql
 from trial import questions, truth
+from trial.draft_evidence import confirmed_refusal, has_gap, usable_sql
 
 _CATALOG_OF_SCHEMA = {schema: catalog for catalog, schemas in truth.SCHEMAS.items() for schema in schemas}
 
@@ -61,56 +62,57 @@ def score_question(
     return {**row, **score_draft(question, draft, catalog, checker)}
 
 
-def _has_gap(missing: object) -> TypeGuard[list[str] | tuple[str, ...]]:
-    return (
-        isinstance(missing, (list, tuple))
-        and bool(missing)
-        and all(isinstance(item, str) and item.strip() for item in missing)
-    )
+# Trial-only descriptions reviewed for the two reference gaps. Do not send these
+# to a provider, use them to select a draft, or search for substrings in free text.
+_GAP_DESCRIPTIONS = {
+    "payment": {
+        "invoice payment date",
+        "invoice payment date or payment record indicating when an invoice was paid",
+    },
+    "penalty claim": {
+        "penalty claims by supplier",
+        "penalty claim concept with a claim amount and claim date",
+    },
+}
+
+
+def _label(text: str) -> str:
+    """Keep the complete label. Reject punctuation that could alter its meaning."""
+    text = text.strip().casefold()
+    if not re.fullmatch(r"[^\W_]+(?:[ _-]+[^\W_]+)*", text):
+        return ""
+    return re.sub(r"[ _-]+", " ", text)
+
+
+def _plural(label: str) -> str:
+    if re.search(r"[^aeiou]y$", label):
+        return label[:-1] + "ies"
+    if label.endswith(("s", "x", "z", "ch", "sh")):
+        return label + "es"
+    return label + "s"
 
 
 def _names_expected_gap(question: questions.Question, missing: object) -> bool:
-    """Require the reference concept in a named gap, never just in the free-text reason."""
-    if not _has_gap(missing):
+    """Each T-001 refusal question refers to exactly one absent concept."""
+    if not has_gap(missing) or len(missing) != 1:
         return False
-    # T-001 origins use "gaps.<concept>" with an optional explanation following a colon.
-    label = question.origin.partition(":")[0]
-    if not label.startswith("gaps."):
+    origin = question.origin.partition(":")[0]
+    if not origin.startswith("gaps."):
         return False
-    words = re.findall(r"[^\W_]+", label.removeprefix("gaps.").casefold())
-    if not words:
+    label = _label(origin.removeprefix("gaps."))
+    if not label:
         return False
-    # Match the entire phrase across separators such as spaces and underscores.
-    label = " ".join(words)
-    for item in missing:
-        tokens = re.findall(r"[^\W_]+", item.casefold())
-        text = " " + " ".join(tokens) + " "
-        if f" {label} " in text or f" {label}s " in text:
-            return True
-    return False
+    value = _label(missing[0])
+    return value in {label, _plural(label), f"{label} id", f"{label} key"} or value in _GAP_DESCRIPTIONS.get(
+        label, set()
+    )
 
 
 def correct_answer(question: questions.Question, row: dict[str, Any]) -> bool:
     """Compare a stored answer or a fresh result with the expected figure or refusal."""
-    if row.get("in_release_catalog") is not True or row.get("catalog_errors") or row.get("run_error"):
-        return False
     if question.kind == "refuse":
-        reason = row.get("refused")
-        return (
-            "sql" in row
-            and row["sql"] is None
-            and row.get("figure") is None
-            and row.get("executed_by_engine") is False
-            and row.get("plan_validated") is None
-            and isinstance(reason, str)
-            and bool(reason.strip())
-            and _names_expected_gap(question, row.get("missing"))
-        )
-    # Historical rows predate the separate checker plan field.
-    if "plan_validated" in row and row["plan_validated"] is not True:
-        return False
-    sql = row.get("sql")
-    if not isinstance(sql, str) or not sql.strip() or row.get("figure") is None:
+        return confirmed_refusal(row) and _names_expected_gap(question, row.get("missing"))
+    if not usable_sql(row) or row.get("figure") is None:
         return False
     # Trial reports serialize decimals as strings. Decimal would silently remove underscores.
     raw = str(row["figure"])
@@ -156,7 +158,7 @@ def score_draft(
         error = None
         if draft.failed:
             error = "The engine failed to draft a query."
-        elif not draft.reason.strip() or not _has_gap(draft.missing):
+        elif not draft.reason.strip() or not has_gap(draft.missing):
             error = "No SQL or confirmed catalog gap was returned."
         row |= {
             "sql": None,
