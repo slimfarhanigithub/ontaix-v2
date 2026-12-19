@@ -128,15 +128,8 @@ async def approve_all(session: AsyncSession, caller: Caller) -> BulkResult:
     _ensure_holds_approving_role(caller)
     proposals = await _lock_open(session, caller)
     view = await load_view(session, caller.tenant_id, proposals)
-    approved, rounds = await _approve_rounds(session, caller, view, proposals)
-    remaining = sum(1 for p in proposals if p.state in OPEN_STATES)
-    return BulkResult(
-        approved=approved,
-        rejected=0,
-        rounds=rounds,
-        remaining=remaining,
-        caption=APPROVE_ALL_CAPTION,
-    )
+    rounds = await _approve_rounds(session, caller, view, proposals)
+    return _bulk_result(caller, proposals, rounds, approving=True)
 
 
 async def reject_all(session: AsyncSession, caller: Caller) -> BulkResult:
@@ -144,17 +137,41 @@ async def reject_all(session: AsyncSession, caller: Caller) -> BulkResult:
     _ensure_holds_approving_role(caller, "reject")
     proposals = await _lock_open(session, caller)
     view = await load_view(session, caller.tenant_id, proposals)
-    rejected = 0
     for proposal in list(proposals):
         if proposal.state not in OPEN_STATES:
             continue
         if not decision_check_service.check(caller, view, proposal).can_decide:
             continue
         await reject_one(session, caller, view, proposal, proposals, None, True)
-        rejected += 1
-    remaining = sum(1 for p in proposals if p.state in OPEN_STATES)
+    return _bulk_result(caller, proposals, rounds=1, approving=False)
+
+
+def _bulk_result(
+    caller: Caller, proposals: list[Proposal], rounds: int, *, approving: bool
+) -> BulkResult:
+    """Count final states of the locked proposals, including readable cascading rejections.
+
+    As for a single decision, hidden dependants stay out of the result. The existing
+    remaining count covers all open proposals, including those outside the caller's scope.
+    """
+    approved = rejected = remaining = 0
+    for proposal in proposals:
+        if proposal.state in OPEN_STATES:
+            remaining += 1
+        elif can_read_proposal(caller.grants, proposal_company_ids(proposal)):
+            if proposal.state is ProposalState.APPROVED:
+                approved += 1
+            elif proposal.state is ProposalState.REJECTED:
+                rejected += 1
+
+    if approving and rejected:
+        caption = f"Approved: {approved} · Rejected: {rejected}"
+    elif approving:
+        caption = APPROVE_ALL_CAPTION if approved and not remaining else f"Approved: {approved}"
+    else:
+        caption = REJECT_ALL_CAPTION if rejected and not remaining else f"Rejected: {rejected}"
     return BulkResult(
-        approved=0, rejected=rejected, rounds=1, remaining=remaining, caption=REJECT_ALL_CAPTION
+        approved=approved, rejected=rejected, rounds=rounds, remaining=remaining, caption=caption
     )
 
 
@@ -392,8 +409,8 @@ async def _clear_pending(session: AsyncSession, view: OntologyView, proposal: Pr
 
 async def _approve_rounds(
     session: AsyncSession, caller: Caller, view: OntologyView, proposals: list[Proposal]
-) -> tuple[int, int]:
-    approved = rounds = 0
+) -> int:
+    rounds = 0
     while rounds < MAX_BULK_ROUNDS:
         progressed = False
         for proposal in list(proposals):
@@ -410,12 +427,11 @@ async def _approve_rounds(
                 continue
             else:
                 await _complete_approval(session, caller, view, proposal, proposals, 1, True)
-            approved += 1
             progressed = True
         rounds += 1
         if not progressed:
             break
-    return approved, rounds
+    return rounds
 
 
 def _result(
