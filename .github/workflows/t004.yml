@@ -1,0 +1,82 @@
+name: T-004 member consent
+
+# One local integration trial across two Python environments. Keep it independent
+# of the gate and its JUnit evidence. Limit extra runs to the relevant PRs.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/t004.yml"
+      - "tests/trials/t004/**"
+      - "apps/api/app/auth.py"
+      - "apps/api/app/migrations/versions/**"
+      - "apps/api/app/models/api/session.py"
+      - "apps/api/app/routers/auth.py"
+      - "apps/api/app/services/auth_service.py"
+      - "apps/api/app/**/auth_session*.py"
+      - "apps/api/app/services/session_service.py"
+      - "apps/api/app/utilities/session_tokens.py"
+      - "apps/api/tests/auth_helpers.py"
+      - "apps/api/tests/conftest.py"
+      - "apps/api/tests/test_auth_endpoints.py"
+      - "apps/api/tests/test_memberships.py"
+      - "apps/api/pyproject.toml"
+      - "apps/api/uv.lock"
+      - "apps/gateway/app/models/auth/**"
+      - "apps/gateway/app/repositories/**"
+      - "apps/gateway/app/services/**"
+      - "apps/gateway/app/utilities/resource_url.py"
+      - "apps/gateway/tests/t004/consent_journal.py"
+      - "apps/gateway/pyproject.toml"
+      - "apps/gateway/uv.lock"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: t004-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  consent:
+    name: T-004 session and grant
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ontaix
+          POSTGRES_PASSWORD: ontaix
+          POSTGRES_DB: ontaix_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ontaix -d ontaix_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            apps/api/uv.lock
+            apps/gateway/uv.lock
+      - name: Install gateway
+        working-directory: apps/gateway
+        run: uv sync --frozen
+      - name: Install API
+        working-directory: apps/api
+        run: uv sync --frozen
+      - name: Check trial code
+        working-directory: apps/api
+        run: |
+          uv run --frozen ruff check --config pyproject.toml ../../tests/trials/t004
+          uv run --frozen ruff format --check --config pyproject.toml ../../tests/trials/t004
+      - name: Exercise member sessions and decisions
+        working-directory: apps/api
+        env:
+          ONTAIX_TEST_DATABASE_URL: postgresql://ontaix:ontaix@localhost:5432/ontaix_test
+        run: uv run --frozen python -m pytest -q -p tests.conftest -c pyproject.toml ../../tests/trials/t004
