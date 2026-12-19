@@ -499,6 +499,58 @@ describe('the Changes tab', () => {
     expect(within(read).getByRole('button', { name: 'Approve' })).not.toBeDisabled();
   });
 
+  // proves: US-020/C7 [part]
+  it('shows a change of property as Property, the concept, Before and After with name and type in full, and Property removed', async () => {
+    const change = (kind: 'edit_property' | 'remove_property', after: { name: string; type: 'text' | 'number' | 'date' | 'id' } | null) => ({
+      kind,
+      conceptId: 'c-pump',
+      conceptLabel: 'Pump',
+      attributeId: 'a-diameter',
+      before: { name: 'diameter', type: 'number' as const },
+      after,
+    });
+    const cards = await changesOf([
+      proposal({ title: 'A', type: 'change', changeKind: 'edit_property', html: 'Change', change: change('edit_property', { name: 'bore', type: 'text' }) }),
+      proposal({ title: 'B', type: 'change', changeKind: 'remove_property', html: 'Remove', change: change('remove_property', null) }),
+    ]);
+    const read = (c: HTMLElement) => ({
+      type: c.querySelector('.mc-type')?.textContent,
+      concept: c.querySelector('.mc-property b')?.textContent,
+      rows: [...c.querySelectorAll('.mc-property .props > div')].map((r) => [r.querySelector('dt')?.textContent, r.querySelector('dd')?.textContent]),
+    });
+    expect(cards.map(read)).toEqual([
+      { type: 'Property', concept: 'Pump', rows: [['Before', 'diameter · Number'], ['After', 'bore · Text']] },
+      { type: 'Property', concept: 'Pump', rows: [['Before', 'diameter · Number'], ['After', 'Property removed']] },
+    ]);
+    expect(cards.every((c) => !c.querySelector('.what'))).toBe(true);
+  });
+
+  // proves: US-020/C7 [part]
+  it('keeps a property change whose property moved on open, says so under Before and After, and disables its Approve until the list is read again', async () => {
+    const change = { kind: 'edit_property' as const, conceptId: 'c-pump', conceptLabel: 'Pump', attributeId: 'a-diameter', before: { name: 'diameter', type: 'number' as const }, after: { name: 'bore', type: 'number' as const } };
+    const p = proposal({ type: 'change', changeKind: 'edit_property', html: 'Change', change });
+    const [card] = await changesOf([p]);
+    vi.spyOn(api, 'approve').mockRejectedValue(new ApiError(409, { title: 'Conflict', status: 409, code: 'property_changed', detail: 'the property changed' }));
+    await act(async () => {
+      fireEvent.click(within(card).getByRole('button', { name: 'Approve' }));
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    const now = within(inspector()).getByTestId('proposal-card');
+    const line = now.querySelector('.mc-property .mc-stale') as HTMLElement;
+    expect(line.textContent).toBe('The property changed after this proposal. Reject it, then propose again from the current property.');
+    const rows = now.querySelector('.mc-property .props') as HTMLElement;
+    expect(rows.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(now).getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(within(now).getByRole('button', { name: 'Reject' })).not.toBeDisabled();
+    expect(store.ui.toasts).toEqual([]);
+    await act(async () => {
+      await store.refreshProposals();
+    });
+    const read = within(inspector()).getByTestId('proposal-card');
+    expect(read.querySelector('.mc-stale')).toBeNull();
+    expect(within(read).getByRole('button', { name: 'Approve' })).not.toBeDisabled();
+  });
+
   // proves: US-022/C1
   it('keeps the row of erased evidence and says so, never an empty quotation', async () => {
     const cards = await changesOf([proposal({ evidence: { kind: 'sentence', erased: true } })]);
@@ -657,7 +709,7 @@ describe('the definition, the properties and the evidence of a concept', () => {
     });
     expect(propose).toHaveBeenCalledWith({ type: 'attr', conceptId: valve.sid, name: 'Diameter', attributeType: 'number' });
     await waitFor(() => expect(within(inspector()).queryByTestId('property-form')).toBeNull());
-    const made = (await api.listProposals()).items.find((p) => p.title === 'Gate valve.Diameter');
+    const made = (await api.listProposals()).items.find((p) => p.title === 'Gate valve.diameter');
     expect(made?.draftedBy).toBe('person');
   });
 
@@ -826,6 +878,310 @@ describe('a relationship row of the panel of a concept', () => {
     act(() => vi.advanceTimersByTime(CARD_DELAY_MS));
     const card = screen.getByTestId('concept-card');
     expect(within(card).getByTestId('concept-section-relationships').querySelector('button')).toBeNull();
+  });
+});
+
+describe('a property row of the panel of a concept (decision 103)', () => {
+  type Kind = 'declared' | 'read' | 'taught';
+  /** An approved concept with one approved property of each kind asked for, made through the API. */
+  async function withProperties(label: string, kinds: Kind[]): Promise<Cell> {
+    const company = store.s.companies[0];
+    await act(async () => {
+      await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label, domainKey: 'sales', action: 'makes' });
+      await store.approveAll();
+    });
+    await flush();
+    const n = store.s.nodes.find((x) => x.label === label && !x.dying);
+    if (!n?.sid) throw new Error(`no cell ${label}`);
+    await act(async () => {
+      for (const kind of kinds) {
+        if (kind === 'declared') await api.createProposal({ type: 'attr', conceptId: n.sid as string, name: 'diameter', attributeType: 'number' });
+        if (kind === 'read') await api.createProposal({ type: 'attr', conceptId: n.sid as string, name: 'weight', attributeType: 'number', col: 'items.weight', fill: 90 });
+        if (kind === 'taught') await api.createProposal({ type: 'attr', conceptId: n.sid as string, name: 'colour', attributeType: 'text', value: 'grey' });
+      }
+      await store.approveAll();
+    });
+    await flush();
+    return n;
+  }
+
+  const section = () => within(inspector()).getByTestId('concept-section-properties');
+  const openRow = (name: string) => {
+    fireEvent.click(within(section()).getByRole('button', { name }));
+    return within(section()).getByTestId('property-edit-form');
+  };
+
+  // proves: US-020/C7 [part]
+  it('opens the form of a declared property on its row, with Name, Type editable, and Remove property first in the foot', async () => {
+    await model();
+    const n = await withProperties('Impeller', ['declared']);
+    act(() => store.openDrawer(n));
+    const form = openRow('diameter');
+    expect((within(form).getByLabelText('Name') as HTMLInputElement).value).toBe('diameter');
+    const type = within(form).getByLabelText('Type') as HTMLSelectElement;
+    expect(type.value).toBe('number');
+    expect([...type.options].map((o) => o.value)).toEqual(['text', 'number', 'date', 'id']);
+    const foot = [...(form.querySelector('.in-place-actions') as HTMLElement).querySelectorAll('button')];
+    expect(foot.map((b) => b.textContent)).toEqual(['Remove property', 'Propose', 'Cancel']);
+    expect(foot[0].classList.contains('cp-delete')).toBe(true);
+    expect(foot[0].classList.contains('primary')).toBe(false);
+    expect(within(form).getByRole('button', { name: 'Propose' })).toBeDisabled();
+    fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
+    expect(within(section()).queryByTestId('property-edit-form')).toBeNull();
+  });
+
+  // proves: US-020/C7 [part]
+  it('proposes a new name and type as edit_property, and the property stays as it is until approval', async () => {
+    await model();
+    const n = await withProperties('Rotor', ['declared']);
+    const attributeId = n.attrs[0].sid;
+    act(() => store.openDrawer(n));
+    const create = vi.spyOn(api, 'createProposal');
+    const form = openRow('diameter');
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Bore' } });
+    fireEvent.change(within(form).getByLabelText('Type'), { target: { value: 'text' } });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    expect(create).toHaveBeenCalledWith({ type: 'change', changeKind: 'edit_property', payload: { attributeId, propertyName: 'Bore', attributeType: 'text' } });
+    await waitFor(() => expect(within(section()).queryByTestId('property-edit-form')).toBeNull());
+    expect(n.attrs.map((a) => [a.name, a.type])).toEqual([['diameter', 'number']]);
+    const made = (await api.listProposals()).items.find((p) => p.changeKind === 'edit_property');
+    expect(made?.change).toEqual({ kind: 'edit_property', conceptId: n.sid, conceptLabel: 'Rotor', attributeId, before: { name: 'diameter', type: 'number' }, after: { name: 'bore', type: 'text' } });
+    await act(async () => {
+      await store.approveAll();
+    });
+    await flush();
+    expect(n.attrs.map((a) => [a.name, a.type])).toEqual([['bore', 'text']]);
+  });
+
+  // proves: US-020/C7 [part]
+  it('sends only what changed: a new type alone, or a new name alone', async () => {
+    await model();
+    const n = await withProperties('Stator', ['declared']);
+    const attributeId = n.attrs[0].sid;
+    act(() => store.openDrawer(n));
+    const create = vi.spyOn(api, 'createProposal').mockResolvedValue({ id: 'p-x' } as Proposal);
+    let form = openRow('diameter');
+    fireEvent.change(within(form).getByLabelText('Type'), { target: { value: 'id' } });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    expect(create).toHaveBeenLastCalledWith({ type: 'change', changeKind: 'edit_property', payload: { attributeId, attributeType: 'id' } });
+    form = openRow('diameter');
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Bore' } });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    expect(create).toHaveBeenLastCalledWith({ type: 'change', changeKind: 'edit_property', payload: { attributeId, propertyName: 'Bore' } });
+  });
+
+  // proves: US-020/C7 [part]
+  it('shows the type of a property read from a source or taught as text, and proposes its name only', async () => {
+    await model();
+    const n = await withProperties('Casing', ['read', 'taught']);
+    act(() => store.openDrawer(n));
+    for (const [name, type] of [
+      ['weight', 'Number'],
+      ['colour', 'Text'],
+    ]) {
+      const form = openRow(name);
+      expect(within(form).queryByRole('combobox')).toBeNull();
+      expect(within(form).getByTestId('property-type').textContent).toBe(type);
+      fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
+    }
+    const create = vi.spyOn(api, 'createProposal');
+    const form = openRow('weight');
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'mass' } });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    expect(create).toHaveBeenCalledWith({ type: 'change', changeKind: 'edit_property', payload: { attributeId: n.attrs[0].sid, propertyName: 'mass' } });
+  });
+
+  // proves: US-020/C7 [part]
+  it('proposes the removal as remove_property, and the property stays until approval', async () => {
+    await model();
+    const n = await withProperties('Spindle', ['declared']);
+    const attributeId = n.attrs[0].sid;
+    act(() => store.openDrawer(n));
+    const create = vi.spyOn(api, 'createProposal');
+    const removeForm = openRow('diameter');
+    await act(async () => {
+      fireEvent.click(within(removeForm).getByRole('button', { name: 'Remove property' }));
+    });
+    expect(create).toHaveBeenCalledWith({ type: 'change', changeKind: 'remove_property', payload: { attributeId } });
+    await waitFor(() => expect(within(section()).queryByTestId('property-edit-form')).toBeNull());
+    expect(n.attrs.map((a) => a.name)).toEqual(['diameter']);
+    const made = (await api.listProposals()).items.find((p) => p.changeKind === 'remove_property');
+    expect(made?.change).toEqual({ kind: 'remove_property', conceptId: n.sid, conceptLabel: 'Spindle', attributeId, before: { name: 'diameter', type: 'number' }, after: null });
+    await act(async () => {
+      await store.approveAll();
+    });
+    await flush();
+    expect(n.attrs).toEqual([]);
+  });
+
+  // proves: US-020/C7 [part]
+  it('keeps a property in use in the form, on --danger-soft, with its uses as text and Open to Changes', async () => {
+    await model();
+    const n = await withProperties('Nozzle', ['declared']);
+    act(() => store.openDrawer(n));
+    const removeForm = openRow('diameter');
+    await act(async () => {
+      fireEvent.click(within(removeForm).getByRole('button', { name: 'Remove property' }));
+    });
+    await waitFor(() => expect(within(section()).queryByTestId('property-edit-form')).toBeNull());
+    const form = openRow('diameter');
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'bore' } });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    const refusal = within(section()).getByTestId('property-in-use');
+    expect(refusal.classList.contains('mc-stale')).toBe(true);
+    expect(refusal.querySelector('p')?.textContent).toBe('diameter is in use and cannot change yet.');
+    // Each use is named from its proposal and the catalogue, never from the problem's message.
+    await waitFor(() => expect([...refusal.querySelectorAll('li .cp-use')].map((x) => x.textContent)).toEqual(['Property removal · diameter']));
+    expect(refusal.textContent).not.toContain('Nozzle.diameter');
+    expect(within(section()).getByTestId('property-edit-form')).toBeInTheDocument();
+    expect(store.ui.toasts).toEqual([]);
+    const removal = (await api.listProposals()).items.find((p) => p.changeKind === 'remove_property') as Proposal;
+    fireEvent.click(within(refusal.querySelector('li') as HTMLElement).getByRole('button', { name: 'Open' }));
+    expect(screen.getByTestId('inspector-tab-changes').getAttribute('aria-selected')).toBe('true');
+    await waitFor(() => expect(document.querySelector(`[data-testid="proposal-card"][data-proposal-id="${removal.id}"]`)).not.toBeNull());
+  });
+
+  // proves: US-020/C7 [part]
+  it('reads a use that is not among the proposals it holds, and never shows the message of the refusal', async () => {
+    await model();
+    const n = await withProperties('Flange', ['declared']);
+    act(() => store.openDrawer(n));
+    const attributeId = n.attrs[0].sid as string;
+    const open = await api.createProposal({ type: 'change', changeKind: 'edit_property', payload: { attributeId, propertyName: 'bore' } });
+    await flush();
+    // The Studio has not read the list since: the use is read by its id.
+    store.ui.proposals = store.ui.proposals.filter((p) => p.id !== open.id);
+    const read = vi.spyOn(api, 'getProposal');
+    const canary = 'SERVER SENTENCE Flange.diameter';
+    vi.spyOn(api, 'createProposal').mockRejectedValue(
+      new ApiError(409, { title: 'Conflict', status: 409, code: 'property_in_use', detail: canary, errors: [{ field: `proposal:${open.id}`, message: canary }] }),
+    );
+    const removeForm = openRow('diameter');
+    await act(async () => {
+      fireEvent.click(within(removeForm).getByRole('button', { name: 'Remove property' }));
+    });
+    const refusal = within(section()).getByTestId('property-in-use');
+    await waitFor(() => expect([...refusal.querySelectorAll('li .cp-use')].map((x) => x.textContent)).toEqual(['Property change · diameter']));
+    expect(read).toHaveBeenCalledWith(open.id);
+    expect(section().textContent).not.toContain(canary);
+  });
+
+  // proves: US-020/C7 [part]
+  it('says beside Name that the concept has a property of that name', async () => {
+    await model();
+    const n = await withProperties('Valve body', ['declared', 'taught']);
+    act(() => store.openDrawer(n));
+    const form = openRow('diameter');
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Colour' } });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    const name = within(form).getByLabelText('Name');
+    expect(name.getAttribute('aria-invalid')).toBe('true');
+    const error = form.querySelector('.field-error') as HTMLElement;
+    expect(error.textContent).toBe('A property named colour exists on Valve body.');
+    expect(name.getAttribute('aria-describedby')).toBe(error.id);
+    expect(store.ui.toasts).toEqual([]);
+  });
+
+  it('keeps a proposed property and the rows of the card read only', async () => {
+    await model();
+    const n = await withProperties('Seal', []);
+    await act(async () => {
+      await api.createProposal({ type: 'attr', conceptId: n.sid as string, name: 'width', attributeType: 'number' });
+    });
+    await flush();
+    act(() => store.openDrawer(n));
+    expect(within(section()).queryByRole('button', { name: 'width' })).toBeNull();
+    const { pump } = await twoConcepts();
+    pump.attrs = [{ sid: 'a-1', name: 'flow', type: 'number', col: '', fill: 0, state: 'approved', declared: true }];
+    vi.useFakeTimers();
+    act(() => pointAt(pump, 100, 120));
+    act(() => vi.advanceTimersByTime(CARD_DELAY_MS));
+    const card = screen.getByTestId('concept-card');
+    expect(within(card).getByTestId('concept-section-properties').querySelector('button')).toBeNull();
+  });
+});
+
+describe('the in-browser API on property changes (decision 103)', () => {
+  async function conceptWith(label: string, attr: { name: string; attributeType: 'number' | 'text'; col?: string; fill?: number }): Promise<{ conceptId: string; attributeId: string }> {
+    const company = store.s.companies[0];
+    const c = await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label, domainKey: 'sales', action: 'makes' });
+    await api.approveAll();
+    const conceptId = c.conceptId as string;
+    const a = await api.createProposal({ type: 'attr', conceptId, ...attr });
+    await api.approveAll();
+    return { conceptId, attributeId: a.attributeId as string };
+  }
+
+  // proves: US-020/C7 [part]
+  it('refuses a second change of one property with its use, a change to the same values, a type for a read property and a taken name', async () => {
+    await model();
+    const { attributeId } = await conceptWith('Hopper', { name: 'volume', attributeType: 'number' });
+    const edit = (payload: Record<string, unknown>) => api.createProposal({ type: 'change', changeKind: 'edit_property', payload: { attributeId, ...payload } });
+    const first = await edit({ propertyName: 'capacity' });
+    expect(first.attributeId).toBe(attributeId);
+    await expect(api.createProposal({ type: 'change', changeKind: 'remove_property', payload: { attributeId } })).rejects.toMatchObject({
+      status: 409,
+      problem: { code: 'property_in_use', errors: [{ field: `proposal:${first.id}`, message: first.title }] },
+    });
+    await api.reject(first.id);
+    await expect(edit({ propertyName: 'Volume', attributeType: 'number' })).rejects.toMatchObject({ status: 422, problem: { code: 'validation_failed' } });
+
+    const read = await conceptWith('Silo', { name: 'level', attributeType: 'number', col: 'silo.level', fill: 80 });
+    await expect(api.createProposal({ type: 'change', changeKind: 'edit_property', payload: { attributeId: read.attributeId, attributeType: 'text' } })).rejects.toMatchObject({
+      status: 422,
+      problem: { code: 'validation_failed' },
+    });
+    const other = await api.createProposal({ type: 'attr', conceptId: read.conceptId, name: 'height', attributeType: 'number' });
+    await api.approve(other.id, 0);
+    await expect(api.createProposal({ type: 'change', changeKind: 'edit_property', payload: { attributeId: read.attributeId, propertyName: 'Height' } })).rejects.toMatchObject({
+      status: 409,
+      problem: { code: 'duplicate_label' },
+    });
+  });
+
+  // proves: US-020/C4 [part]
+  it('stores the name of a declared property in lower case, as the API does', async () => {
+    await model();
+    const { conceptId, attributeId } = await conceptWith('Pallet', { name: 'Unit Price', attributeType: 'number' });
+    const scene = await api.getScene();
+    const node = scene.nodes.find((x) => x.id === conceptId);
+    expect(node && 'attributes' in node ? node.attributes.map((a) => [a.id, a.name]) : null).toEqual([[attributeId, 'unit price']]);
+  });
+
+  // proves: US-020/C7 [part]
+  it('applies a rename and a removal on approval, and refuses at approval a change whose property is gone', async () => {
+    await model();
+    const { conceptId, attributeId } = await conceptWith('Tank', { name: 'depth', attributeType: 'number' });
+    const rename = await api.createProposal({ type: 'change', changeKind: 'edit_property', payload: { attributeId, propertyName: 'Height', attributeType: 'text' } });
+    expect(rename.change).toMatchObject({ before: { name: 'depth', type: 'number' }, after: { name: 'height', type: 'text' } });
+    await api.approve(rename.id, 0);
+    const scene = async () => {
+      const node = (await api.getScene()).nodes.find((x) => x.id === conceptId);
+      return node && 'attributes' in node ? node.attributes.map((a) => [a.name, a.type]) : null;
+    };
+    expect(await scene()).toEqual([['height', 'text']]);
+    const removal = await api.createProposal({ type: 'change', changeKind: 'remove_property', payload: { attributeId } });
+    await api.approve(removal.id, 0);
+    expect(await scene()).toEqual([]);
+
+    const sump = await conceptWith('Sump', { name: 'depth', attributeType: 'number' });
+    const late = await api.createProposal({ type: 'change', changeKind: 'remove_property', payload: { attributeId: sump.attributeId } });
+    const gone = await api.createProposal({ type: 'change', changeKind: 'delete_concept', payload: { conceptId: sump.conceptId } });
+    await api.approve(gone.id, 0);
+    await expect(api.approve(late.id, 0)).rejects.toMatchObject({ status: 409, problem: { code: 'property_changed' } });
+    expect((await api.listProposals()).items.map((p) => p.id)).toContain(late.id);
   });
 });
 

@@ -168,6 +168,8 @@ interface MProposal {
   evidence: T.ProposalEvidence | null;
   /** For `edit_definition`: the concept, its definition when proposed, and the proposed one (null clears it). */
   definitionOf?: { conceptId: string; before: string | null; definition: string | null };
+  /** For `edit_property` and `remove_property`: the property, as its proposer saw it and as it leaves it (null removes it). */
+  propertyOf?: { conceptId: string; attributeId: string; before: T.PropertyState; after: T.PropertyState | null };
   apply?: () => void;
   onReject?: () => void;
 }
@@ -292,6 +294,8 @@ class Refusal extends Error {
     public detail: string,
     /** The field of the request the refusal is about, when there is one. */
     public field: string | null = null,
+    /** What the refusal names, when it names several things: the uses of a property in use. */
+    public errors: { field: string; message: string }[] | null = null,
   ) {
     super(detail);
   }
@@ -459,6 +463,11 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
 
   /** What a change proposal changes, typed by its kind; null for other proposals. */
   function changeOf(p: MProposal): T.ProposalChange | null {
+    const q = p.propertyOf;
+    if (q) {
+      const kind = q.after ? 'edit_property' : 'remove_property';
+      return { kind, conceptId: q.conceptId, conceptLabel: conceptById(q.conceptId)?.label ?? '', attributeId: q.attributeId, before: q.before, after: q.after };
+    }
     const d = p.definitionOf;
     if (!d) return null;
     const c = conceptById(d.conceptId);
@@ -1112,9 +1121,10 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
   /** A declared property: a name and a type only, no data behind it until a binding fills it. */
   function pDeclared(n: MConcept, name: string, type: T.AttributeType): MProposal {
     if (type === 'ref') throw new Refusal(422, 'validation_failed', 'a declared attribute is not a ref: that is a relationship');
-    const key = name.trim();
+    // The name is stored in lower case, as the API stores it.
+    const key = name.trim().toLowerCase();
     if (!key) throw new Refusal(422, 'validation_failed', 'a property needs a name');
-    if (n.attributes.some((x) => x.name.toLowerCase() === key.toLowerCase())) throw new Refusal(409, 'duplicate_attribute', `${n.label} already has ${key}`);
+    if (n.attributes.some((x) => x.name.toLowerCase() === key)) throw new Refusal(409, 'duplicate_attribute', `${n.label} already has ${key}`);
     const attr: MAttr = { id: uuid(), conceptId: n.id, sourceId: null, name: key, type, col: null, fill: null, value: null, state: 'proposed' };
     n.attributes.push(attr);
     const d = domainOfConcept(n);
@@ -1187,9 +1197,112 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     });
   }
 
+  /** The concept and the approved property an attribute id names, as a property change finds them. */
+  function propertyById(attributeId: string | undefined): { n: MConcept; attr: MAttr } {
+    if (!attributeId) throw new Refusal(422, 'validation_failed', 'attributeId is required', 'payload.attributeId');
+    for (const n of concepts) {
+      const attr = n.attributes.find((a) => a.id === attributeId);
+      if (!attr) continue;
+      if (n.dyingAt) break;
+      if (attr.state !== 'approved') throw new Refusal(422, 'validation_failed', 'the property is still proposed: decide its own proposal', 'payload.attributeId');
+      return { n, attr };
+    }
+    throw new Refusal(404, 'not_found', 'property does not exist');
+  }
+
+  /** The open proposals that change this property. */
+  const propertyUses = (attributeId: string, but?: MProposal): MProposal[] => proposals.filter((q) => q !== but && isOpen(q) && q.propertyOf?.attributeId === attributeId);
+
+  /** `409 property_in_use`, each open proposal that changes the property named in `errors`. */
+  const inUse = (uses: MProposal[]): Refusal =>
+    new Refusal(409, 'property_in_use', 'another open proposal changes this property', null, uses.map((u) => ({ field: `proposal:${u.id}`, message: u.title })));
+
+  /**
+   * A new name or type of a property, or its removal; nothing changes before approval. Any property
+   * is renamed, only a declared one (no source, column or value) changes type, never to a reference.
+   */
+  function pPropertyChange(draft: T.ChangeDraft): MProposal {
+    const { n, attr } = propertyById(draft.payload.attributeId);
+    const uses = propertyUses(attr.id);
+    if (uses.length) throw inUse(uses);
+    const before: T.PropertyState = { name: attr.name, type: attr.type };
+    let after: T.PropertyState | null = null;
+    if (draft.changeKind === 'edit_property') {
+      const { propertyName, attributeType } = draft.payload;
+      if (propertyName === undefined && attributeType === undefined) throw new Refusal(422, 'validation_failed', 'propertyName or attributeType is required', 'payload');
+      const declared = !attr.sourceId && attr.col === null && attr.fill === null && attr.value === null;
+      if (attributeType !== undefined && !declared)
+        throw new Refusal(422, 'validation_failed', 'a property read from a source or taught keeps its type', 'payload.attributeType');
+      if ((attributeType as string | undefined) === 'ref') throw new Refusal(422, 'validation_failed', 'a property is never a ref: that is a relationship', 'payload.attributeType');
+      const name = propertyName !== undefined ? propertyName.trim().toLowerCase() : attr.name;
+      if (!name || name.length > 80) throw new Refusal(422, 'validation_failed', 'a property name has 1 to 80 characters', 'payload.propertyName');
+      after = { name, type: attributeType ?? attr.type };
+      if (after.name === attr.name && after.type === attr.type) throw new Refusal(422, 'validation_failed', 'nothing changes: same name and same type', 'payload');
+      if (n.attributes.some((x) => x !== attr && x.name.toLowerCase() === name))
+        throw new Refusal(409, 'duplicate_label', `the concept already has a property named ${name}`, 'payload.propertyName');
+    }
+    const d = domainOfConcept(n);
+    const label = `${n.label}.${attr.name}`;
+    const next = after;
+    return newProposal({
+      type: 'change',
+      changeKind: draft.changeKind,
+      title: next ? `Change ${label}` : `Remove ${label}`,
+      heading: KIND_HEADING.change + (d ? ` · ${nameOf(d)}` : ''),
+      color: next ? (d ? colourOf(d) : C.root) : C.conflict,
+      companyId: n.companyId,
+      domainId: d ? d.id : null,
+      parentLabel: null,
+      deps: [],
+      ready: () => true,
+      waitFor: null,
+      html: next
+        ? `<b>${e(n.label)}</b>.<b>${e(attr.name)}</b> <i>· ${e(attr.type)}</i> becomes <b>${e(next.name)}</b> <i>· ${e(next.type)}</i>`
+        : `Remove the property <b>${e(n.label)}</b>.<b>${e(attr.name)}</b>`,
+      why: next ? '' : "removed from the model only · the client's data is not touched",
+      caption: draft.caption ?? (next ? `${label} is now ${n.label}.${next.name} · ${next.type}.` : `${label} was removed from the model.`),
+      conceptId: n.id,
+      relationId: null,
+      relationIds: [],
+      sourceId: null,
+      bindingIds: [],
+      attributeId: attr.id,
+      propertyOf: { conceptId: n.id, attributeId: attr.id, before, after: next },
+      apply() {
+        if (next) {
+          attr.name = next.name;
+          attr.type = next.type;
+        } else {
+          const i = n.attributes.indexOf(attr);
+          if (i >= 0) n.attributes.splice(i, 1);
+        }
+        this.conceptIds = [n.id];
+      },
+    });
+  }
+
+  /**
+   * Why a property change cannot be applied now: its property moved since it was proposed or is
+   * gone, another open proposal changes it too, or another property of the concept took the new name.
+   */
+  function ensurePropertyApplies(p: MProposal): void {
+    const q = p.propertyOf;
+    if (!q) return;
+    const n = conceptById(q.conceptId);
+    const attr = n && !n.dyingAt ? n.attributes.find((a) => a.id === q.attributeId) : undefined;
+    if (!n || !attr || attr.name !== q.before.name || attr.type !== q.before.type)
+      throw new Refusal(409, 'property_changed', 'the property changed since this proposal was made');
+    const uses = propertyUses(q.attributeId, p);
+    if (uses.length) throw inUse(uses);
+    const name = q.after?.name;
+    if (name && n.attributes.some((x) => x !== attr && x.name.toLowerCase() === name))
+      throw new Refusal(409, 'duplicate_label', `the concept already has a property named ${name}`);
+  }
+
   function pChange(draft: T.ChangeDraft): MProposal {
     const pl = draft.payload;
     if (draft.changeKind === 'edit_definition') return pEditDefinition(draft);
+    if (draft.changeKind === 'edit_property' || draft.changeKind === 'remove_property') return pPropertyChange(draft);
     if (draft.changeKind === 'resolve_conflict') {
       const ids = pl.conflictConceptIds;
       if (!ids) throw new Refusal(422, 'missing_conflict_ids', 'conflictConceptIds is required');
@@ -2132,6 +2245,8 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     // Nobody overwrites a definition they did not see: the concept's must still be the one proposed over.
     if (p.definitionOf && (conceptById(p.definitionOf.conceptId)?.definition ?? null) !== p.definitionOf.before)
       throw new Refusal(409, 'definition_changed', 'the definition changed since this proposal was made');
+    // Nobody changes a property they did not see, nor one another open proposal changes.
+    ensurePropertyApplies(p);
     if (settings.twoApprovers && p.type === 'change' && !p.second) {
       p.second = true;
       p.state = 'half_approved';
@@ -3074,7 +3189,7 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
       status: r.status,
       detail: r.detail,
       code: r.code,
-      ...(r.field ? { errors: [{ field: r.field, message: r.detail }] } : {}),
+      ...(r.errors ? { errors: r.errors } : r.field ? { errors: [{ field: r.field, message: r.detail }] } : {}),
     } satisfies T.Problem);
 
   function proposeChange(draft: T.ChangeDraft): MockResponse {

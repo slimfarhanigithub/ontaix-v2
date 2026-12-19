@@ -289,6 +289,7 @@ export const api = {
   createOntology: (workspaceId: string, body: OntologyCreate, idempotencyKey: string) =>
     call<OntologyCreated>('POST', `/v2/workspaces/${workspaceId}/ontologies`, body, { 'Idempotency-Key': idempotencyKey }),
   listProposals: () => call<Page & { items: Proposal[] }>('GET', '/proposals'),
+  getProposal: (id: string) => call<Proposal>('GET', `/proposals/${id}`),
   createProposal: (draft: ProposalDraft) => call<Proposal>('POST', '/proposals', contractDraft(draft)),
   createProposalBatch: (drafts: ProposalDraft[], parseId?: string | null) =>
     call<Proposal[]>('POST', '/proposals/batch', {
