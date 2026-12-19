@@ -16,6 +16,8 @@ test without counting it as proof.
 - `--gate Wn` fails (exit 1) when an acceptance criterion of a story of W0 to Wn, or a requirement
   marked Must or Version 1.1 whose first story is in W0 to Wn, does not pass, or when a tag is
   malformed or names something that does not exist.
+- `--require-gate-artifacts` additionally checks the full set of uploaded suites in the gate's
+  download directory, including shards with no tagged tests.
 
 A requirement whose stories all belong to W0 to Wn passes a gate Wn on a passing test that proves
 it whole. A requirement that a story of a later wave also cites passes a gate Wn when every
@@ -73,6 +75,22 @@ SKIPPED_PREFIXES = ("reference/", "docs/", "node_modules/")
 SKIPPED_PARTS = ("/node_modules/",)
 
 GATED_PRIORITIES = ("Must", "Version 1.1")
+
+# Paths under the gate's JUnit download directory. A full run includes the entire Python
+# matrix in declaration order. Vitest identifies tests by file without a directory prefix.
+GATE_ARTIFACTS: dict[str, str | None] = {
+    "junit-python-0/pytest.xml": "apps/api",
+    "junit-python-1/pytest.xml": "apps/gateway",
+    "junit-python-2/pytest.xml": "packages/connectors",
+    "junit-python-3/pytest.xml": "packages/engine",
+    "junit-studio/vitest.xml": None,
+    "junit-e2e/junit.xml": "tests/e2e",
+    **{f"junit-screens-{shard}/junit.xml": "tests/screenshots" for shard in range(1, 5)},
+    "junit-tools/pytest.xml": "tools",
+    "junit-gate-upgrade/upgrade.xml": "apps/api",
+    "junit-gate-reference-data/reference-data.xml": "tests/reference-data",
+    "junit-gate-reference-data-stack/reference-data-stack.xml": "tests/reference-data",
+}
 
 
 @dataclass
@@ -152,24 +170,52 @@ class TestCase:
     prefix: str | None
 
 
+def check_gate_artifacts(directory: Path, reports: dict[Path, list[TestCase] | None]) -> list[Problem]:
+    """The full gate must see a run of each suite, even when other suites prove every tag."""
+    problems = []
+    for name, prefix in GATE_ARTIFACTS.items():
+        path = directory / name
+        cases = reports.get(path)
+        if path not in reports:
+            problems.append(Problem(path.as_posix(), 0, "missing required JUnit report"))
+        elif cases is None:
+            continue  # The reader has already recorded the specific XML error.
+        elif not any(case.status != "skipped" for case in cases):
+            problems.append(Problem(path.as_posix(), 0, "no test ran in this required JUnit report"))
+        elif any(case.status == "failed" for case in cases):
+            problems.append(Problem(path.as_posix(), 0, "failed test in a required JUnit report"))
+        elif any(case.prefix != prefix for case in cases):
+            problems.append(Problem(path.as_posix(), 0, f"expected results for {prefix or 'Studio'}"))
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
     kit = read_kit(ROOT)
     tests, problems = scan_sources(ROOT, _source_files(ROOT))
     problems += check_names(kit, tests)
     cases: list[TestCase] = []
-    result_files = []
+    reports: dict[Path, list[TestCase] | None] = {}
+    seen: set[Path] = set()
     for given in args.results:
         for path in _xml_files(Path(given)):
-            result_files.append(path)
+            resolved = path.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
             try:
-                cases += read_junit(path)
+                rows = read_junit(path)
+                reports[path] = rows
+                cases.extend(rows)
             except ET.ParseError as error:
+                reports[path] = None
                 problems.append(Problem(path.as_posix(), 0, f"not a readable JUnit XML file: {error}"))
+    if args.require_gate_artifacts:
+        problems += check_gate_artifacts(Path(args.results[0]), reports)
     apply_results(tests, cases)
     mode, wave = ("gate", args.gate) if args.gate else ("report", args.report)
     trace = build_trace(
-        kit, tests, problems, mode=mode, wave=wave, result_files=result_files, testcases=len(cases)
+        kit, tests, problems, mode=mode, wave=wave, result_files=list(reports), testcases=len(cases)
     )
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -196,7 +242,7 @@ def read_kit(root: Path) -> Kit:
     """
     req = (root / "docs/01-product-requirements.md").read_text(encoding="utf-8")
     requirements: dict[str, Requirement] = {}
-    for rid, text in re.findall(rf"^\| ({RID}) \| (.*) \|$", req, flags=re.M):
+    for rid, text in re.findall(rf"^\| ({RID}) \| (.*) \|$", req, flags=re.MULTILINE):
         priority = "Must"
         for word in ("Later", "Version 1.1", "Should"):
             if text.startswith(f"**{word}**"):
@@ -205,7 +251,7 @@ def read_kit(root: Path) -> Kit:
     known = set(requirements)
     st = (root / "docs/02-user-stories.md").read_text(encoding="utf-8")
     stories: dict[str, Story] = {}
-    for block in re.split(r"^### ", st, flags=re.M)[1:]:
+    for block in re.split(r"^### ", st, flags=re.MULTILINE)[1:]:
         head = re.match(rf"({STORY_ID}) (.*?) — (W\d)", block)
         if not head:
             continue
@@ -214,7 +260,7 @@ def read_kit(root: Path) -> Kit:
         body = body.split("\n---\n")[0].split("\n## ")[0]
         bullets = re.findall(r"(?m)^- (.*)$", body)
         criteria = [Criterion(f"{sid}/C{n}", sid, wave, _short(t)) for n, t in enumerate(bullets, 1)]
-        rm = re.search(r"^Refs: (.*)$", body, flags=re.M)
+        rm = re.search(r"^Refs: (.*)$", body, flags=re.MULTILINE)
         refs = sorted(expand_requirements(rm.group(1), known)) if rm else []
         stories[sid] = Story(sid, title, wave, criteria, refs)
     for story in stories.values():
@@ -441,7 +487,7 @@ def render_markdown(trace: dict, *, full: bool) -> str:
     scope = f" for {trace['gate']['waves']}" if wave else ""
     out.append(
         f"Mode: {mode}{scope}. Results read: {len(trace['results'])} JUnit file(s), "
-        f"{trace['testcases_read']} test case(s). Tagged tests: {len(trace['tests'])}."
+        f"{trace['testcases_read']} test case(s). Proof tags: {len(trace['tests'])}."
     )
     out.append("")
     out += [
@@ -458,7 +504,7 @@ def render_markdown(trace: dict, *, full: bool) -> str:
         )
     out.append("")
     if trace["problems"]:
-        out += ["## Problems in Tags", ""]
+        out += ["## Problems in Tags and Results", ""]
         out += [f"- `{p['file']}:{p['line']}`: {p['message']}" for p in trace["problems"]]
         out.append("")
     if wave:
@@ -547,8 +593,15 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         metavar="PATH",
         help="a JUnit XML file or a folder searched for *.xml; repeatable",
     )
+    parser.add_argument(
+        "--require-gate-artifacts",
+        action="store_true",
+        help="require the gate workflow's complete JUnit directory, including every screenshot shard",
+    )
     parser.add_argument("--out", default=str(ROOT / "tests/trace/output"), help="folder for the reports")
     args = parser.parse_args(argv)
+    if args.require_gate_artifacts and (not args.gate or len(args.results) != 1):
+        parser.error("--require-gate-artifacts needs --gate and one --results directory")
     for value in (args.gate, args.report):
         if isinstance(value, str) and not re.fullmatch(r"W\d", value):
             parser.error(f"a wave is W0 to W9, not {value!r}")

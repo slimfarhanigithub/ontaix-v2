@@ -65,6 +65,7 @@ A tag never says more than the test asserts: read the test before you tag it, an
 python tools/trace.py --report W0                    # never fails; lists the gaps of W0
 python tools/trace.py --report W0 --results junit/   # with the results of a run
 python tools/trace.py --gate W3 --results junit/     # fails when W0 to W3 has a gap
+python tools/trace.py --gate W0 --results junit/ --require-gate-artifacts  # full gate download
 ```
 
 | Status | Means |
@@ -100,4 +101,18 @@ The trace matches a JUnit test case to a tag by its file and its name, as each r
 
 ### In the Pipeline
 
-The `trace` job of `.github/workflows/ci.yml` runs on every pull request and every push to `main`, after the other jobs. It downloads the JUnit results of the jobs that ran (artifacts `junit-*`), runs `pytest tools/tests`, runs `tools/trace.py --report`, uploads the report as the artifact `trace` and writes its summary to the job summary. On a pull request only the jobs of the areas it touches run, so the tests of the other areas are "not run" there. A gate runs `tools/trace.py --gate Wn` on the results of a full run.
+The `trace` job of `.github/workflows/ci.yml` runs on pull requests, manual runs and calls
+from the nightly workflow. It downloads the available `junit-*` artifacts, runs the tools
+tests and publishes the trace report. A pull request checks the areas it touches. Other
+suites appear as "not run". The nightly workflow covers `main`.
+
+Each manual gate includes the nightly set, the upgrade from v1 and both reference data jobs.
+This keeps the evidence for US-140 in every cumulative gate. Hosted jobs exclude TPC-H (L-012).
+Local reports count each file once even if `--results` paths overlap.
+The gate passes `--require-gate-artifacts` with a single results directory. Keep each download
+in its own artifact folder. The trace checks the Python packages, Studio, end-to-end tests,
+each screenshot shard, tools, upgrade and both reference reports. Missing files, unreadable
+results, suites with no executed cases, unexpected suite prefixes and failed cases block the
+gate. A failed download also blocks the gate. The trace still reports the gaps it finds.
+When changing the matrix or the report names, update `GATE_ARTIFACTS` in `tools/trace.py`
+and check the inventory against the workflow with `pytest tools/tests`.

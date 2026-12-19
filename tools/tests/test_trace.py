@@ -29,18 +29,19 @@ def kit():
 def test_the_kit_is_read_as_check_kit_reads_it(kit) -> None:
     run = subprocess.run(
         [sys.executable, str(ROOT / "tools" / "check-kit.py")],
+        check=False,
         capture_output=True,
         text=True,
         encoding="utf-8",
     )
     printed = run.stdout
-    stories = re.search(r"^stories (\d+) (\{.*\})$", printed, flags=re.M)
+    stories = re.search(r"^stories (\d+) (\{.*\})$", printed, flags=re.MULTILINE)
     criteria = re.search(
         r"^acceptance criteria (\d+) version 1 (\d+) should (\d+) version 1\.1 (\d+) later (\d+)$",
         printed,
-        flags=re.M,
+        flags=re.MULTILINE,
     )
-    requirements = re.search(r"^requirements (\d+) ", printed, flags=re.M)
+    requirements = re.search(r"^requirements (\d+) ", printed, flags=re.MULTILINE)
     assert stories and criteria and requirements, printed
 
     assert len(kit.stories) == int(stories.group(1))
@@ -251,6 +252,7 @@ def test_results_of_a_real_pytest_run_are_matched_to_the_tagged_tests(tmp_path: 
             "tests",
         ],
         cwd=project,
+        check=False,
         capture_output=True,
     )
     cases = trace.read_junit(report, repository=tmp_path)
@@ -430,16 +432,108 @@ def test_the_pipeline_runs_every_suite_that_holds_a_tagged_test_and_the_gate_tra
     tools_job = ci[ci.index("\n  trace:") :]
     output = re.search(r"pytest tools/tests .*?--junitxml=(\S+)", tools_job).group(1)
     uploads = [
-        step for step in re.split(r"^      - ", tools_job, flags=re.M)
+        step for step in re.split(r"^      - ", tools_job, flags=re.MULTILINE)
         if "uses: actions/upload-artifact@" in step and "!cancelled()" in step
     ]
     assert any(
         fnmatch.fnmatchcase(name, pattern) and (output == path or output.startswith(path.rstrip("/") + "/"))
         for step in uploads
-        for name in re.findall(r"^          name: (\S+)", step, flags=re.M)
-        for path in re.findall(r"^          path: (\S+)", step, flags=re.M)
+        for name in re.findall(r"^          name: (\S+)", step, flags=re.MULTILINE)
+        for path in re.findall(r"^          path: (\S+)", step, flags=re.MULTILINE)
     ), f"no artifact matching {pattern} carries {output} to the gate"
     assert 'tools/trace.py --gate "$WAVE" --results junit' in trace_job
+
+
+def test_the_gate_inventory_tracks_every_python_package_and_screenshot_shard() -> None:
+    ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    packages = re.findall(r'packages="\$packages\\"([\w./-]+)\\",', ci)
+    shards = ast.literal_eval(re.search(r"^ +shard: (\[.+\])$", ci, re.MULTILINE).group(1))
+    gate = (ROOT / ".github/workflows/gate.yml").read_text(encoding="utf-8")
+    uploads = set(re.findall(r"^ +name: (junit-[\w-]+)$", ci + gate, re.MULTILINE))
+    assert {name.split("/")[0] for name in trace.GATE_ARTIFACTS} == uploads | {
+        *(f"junit-python-{i}" for i in range(len(packages))),
+        *(f"junit-screens-{shard}" for shard in shards),
+    }
+    assert packages and shards
+    assert {name: suite for name, suite in trace.GATE_ARTIFACTS.items() if name.startswith("junit-python-")} == {
+        f"junit-python-{index}/pytest.xml": package for index, package in enumerate(packages)
+    }
+    assert {name for name in trace.GATE_ARTIFACTS if name.startswith("junit-screens-")} == {
+        f"junit-screens-{shard}/junit.xml" for shard in shards
+    }
+
+
+@pytest.fixture
+def gate_reports(tmp_path: Path):
+    return {
+        tmp_path / name: [trace.TestCase("case", name, "passed", suite)]
+        for name, suite in trace.GATE_ARTIFACTS.items()
+    }
+
+
+def test_gate_requires_each_artifact_even_when_no_tag_names_its_tests(tmp_path: Path, gate_reports) -> None:
+    # Each runner writes a separate file. A passing test in another shard cannot replace it.
+    reports = gate_reports
+    assert trace.check_gate_artifacts(tmp_path, reports) == []
+    for missing in reports:
+        partial = {path: rows for path, rows in reports.items() if path != missing}
+        (problem,) = trace.check_gate_artifacts(tmp_path, partial)
+        assert problem.file == missing.as_posix()
+        assert "missing" in problem.message
+
+
+def test_gate_requires_executed_cases_from_the_right_suite(tmp_path: Path, gate_reports) -> None:
+    reports = gate_reports
+    reports[tmp_path / "junit-e2e/junit.xml"].append(trace.TestCase("case", "untagged", "failed", "tests/e2e"))
+    reports[tmp_path / "junit-screens-2/junit.xml"] = []
+    reports[tmp_path / "junit-gate-reference-data/reference-data.xml"] = [
+        trace.TestCase("case", "generation", "skipped", "tests/reference-data")
+    ]
+    reports[tmp_path / "junit-python-1/pytest.xml"] = reports[tmp_path / "junit-python-0/pytest.xml"]
+    errors = trace.check_gate_artifacts(tmp_path, reports)
+    assert {Path(p.file).parent.name for p in errors} == {
+        "junit-screens-2", "junit-gate-reference-data", "junit-python-1", "junit-e2e"
+    }
+
+
+def test_overlapping_results_count_the_same_file_and_its_cases_once(tmp_path: Path) -> None:
+    report = tmp_path / "suite.xml"
+    report.write_text('<testsuite name="tools"><testcase name="one"/></testsuite>', encoding="utf-8")
+    out = tmp_path / "trace"
+    subprocess.run(
+        [
+            sys.executable, str(ROOT / "tools/trace.py"), "--report", "W0",
+            "--results", ".", "--results", str(report), "--out", str(out),
+        ],
+        cwd=tmp_path, check=True, capture_output=True,
+    )
+    data = json.loads((out / "trace.json").read_text(encoding="utf-8"))
+    assert len(data["results"]) == data["testcases_read"] == 1
+    assert not data["problems"]
+
+
+def test_gate_artifact_problems_block_the_gate_and_appear_in_its_report(tmp_path: Path) -> None:
+    folder = tmp_path / "junit"
+    folder.mkdir()
+    malformed = folder / "junit-screens-1/junit.xml"
+    malformed.parent.mkdir()
+    malformed.write_text("<testsuite>", encoding="utf-8")
+    out = tmp_path / "trace"
+    result = subprocess.run(
+        [
+            sys.executable, str(ROOT / "tools/trace.py"), "--gate", "W0", "--results", str(folder),
+            "--require-gate-artifacts", "--out", str(out),
+        ],
+        check=False, capture_output=True, text=True, encoding="utf-8",
+    )
+    assert result.returncode == 1, result.stderr
+    report = json.loads((out / "trace.json").read_text(encoding="utf-8"))
+    blocked = {item["id"] for item in report["gate"]["blocking"]}
+    for name in trace.GATE_ARTIFACTS:
+        assert f"{(folder / name).as_posix()}:0" in blocked
+    messages = [p["message"] for p in report["problems"] if p["file"] == malformed.as_posix()]
+    assert len(messages) == 1 and "not a readable JUnit XML file" in messages[0]
+    assert "junit-screens-1/junit.xml" in (out / "summary.md").read_text(encoding="utf-8")
 
 
 # proves: US-147/C2 NFR-PRT-04 [part]
@@ -592,6 +686,7 @@ def test_the_command_writes_the_trace_and_fails_only_as_a_gate(tmp_path: Path) -
     script = str(ROOT / "tools" / "trace.py")
     report = subprocess.run(
         [sys.executable, script, "--report", "W0", "--out", str(tmp_path / "r")],
+        check=False,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -608,6 +703,7 @@ def test_the_command_writes_the_trace_and_fails_only_as_a_gate(tmp_path: Path) -
     # Without results no test has passed, so every gate is blocked.
     gate = subprocess.run(
         [sys.executable, script, "--gate", "W0", "--out", str(tmp_path / "g")],
+        check=False,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -616,7 +712,9 @@ def test_the_command_writes_the_trace_and_fails_only_as_a_gate(tmp_path: Path) -
     blocked = json.loads((tmp_path / "g" / "trace.json").read_text(encoding="utf-8"))["gate"]["blocking"]
     assert any(b["id"] == "US-147/C1" for b in blocked)
 
-    wrong = subprocess.run([sys.executable, script, "--gate", "wave0"], capture_output=True, text=True)
+    wrong = subprocess.run(
+        [sys.executable, script, "--gate", "wave0"], check=False, capture_output=True, text=True
+    )
     assert wrong.returncode == 2
 
     broken = tmp_path / "junit" / "broken.xml"
@@ -624,6 +722,7 @@ def test_the_command_writes_the_trace_and_fails_only_as_a_gate(tmp_path: Path) -
     broken.write_text("<testsuites><testsuite>", encoding="utf-8")
     read = subprocess.run(
         [sys.executable, script, "--report", "--results", str(broken.parent), "--out", str(tmp_path / "b")],
+        check=False,
         capture_output=True,
         text=True,
         encoding="utf-8",
