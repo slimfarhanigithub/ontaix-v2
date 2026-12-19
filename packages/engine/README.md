@@ -233,23 +233,25 @@ For a known mixed pair, the native prompt shows the approved relationship as
 an integer can collapse a padded identifier and an unpadded identifier into
 the same key. Both the join profile and the draft should compare their text.
 
-The validator checks equality, null-safe equality and membership in either order.
-It resolves a column against its own query block, following projected names through
-common table expressions, derived tables and single-column subqueries. A set operation
-contributes the selected position from every branch. An inner alias can reuse an outer
-name without changing the table used by the outer query. Only the release supplies
-permitted columns and relationships.
+The validator follows column names through common table expressions, derived
+tables and single-column subqueries. It checks equality, membership, simple
+CASE, NULLIF and corresponding positions in INTERSECT and EXCEPT. A UNION
+contributes values from both branches without requiring a match. Paired bounds
+and negated comparisons on mixed keys also need the exact representation.
 
-The integer side needs an unbounded text cast. The text side may use the same cast.
-A numeric conversion, length limit, nested cast or trimming operation sends the draft
-back for correction before planning. The normal attempt limit still applies. Current
-column metadata from the existing lookup takes precedence, with known release types
-retained for missing fields.
+The integer side needs an unbounded text cast. Repeating this cast or widening
+a known integer to BIGINT first preserves its spelling. Turning a reference into
+a number, limiting its length or trimming it sends the draft back for correction
+before planning. The normal attempt limit still applies. Current column metadata
+takes precedence, with known release types retained for missing fields.
 
-The mixed-key rule needs both types. It follows scalar projections but stops at
-aggregate and window outputs. A tuple of several columns in a membership subquery
-is unsupported. The check cannot establish general equivalence of SQL expressions.
-The recorded T-001 release lacks column types and its historical scores stand.
+The mixed-key rule needs both types. It follows selected keys through MIN, MAX,
+MIN_BY, MAX_BY, arbitrary values, first, last, nth and neighboring values, and
+indexed array aggregates. These results cannot supply a direct link between rows.
+Counts, ranks and independent date aggregates retain their own meanings.
+Multi-column membership subqueries remain unsupported. The check cannot establish
+general equivalence of SQL expressions. The recorded T-001 release lacks column
+types and its historical scores stand.
 
 ### Required links in drafted joins
 

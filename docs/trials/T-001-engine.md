@@ -1449,6 +1449,75 @@ set of 113 distinct findings was identical. Two repeated findings on
 nearly unique columns and one repeated missing-value finding disappeared.
 The original evidence remains unchanged.
 
+### Invoice reference retries
+
+Local, 19 December 2026. A second proposal could still join different invoice
+numbers after a direct numeric conversion had been rejected. An equality inside
+a set operation, a grouped key or an indirect comparison could lose the type
+check. Repeated unbounded casts of an exact text key could also be refused.
+
+The native validator now follows corresponding positions in INTERSECT and EXCEPT,
+including their ALL forms. It checks returned keys in selected aggregate, array
+and window expressions. It still requires a direct relationship for a join.
+COUNT, rank, independent date measures and a plain UNION remain separate controls.
+
+Independent review retained 130 cases against `d36ee0c`. All 54 valid forms
+passed there, but 48 of 76 lossy forms reached planning. Review of the first
+revision added 18 cases for CASE, NULLIF and array extraction. The final run
+kept all 60 valid forms and stopped all 88 lossy proposals before planning.
+A separate 96-case repair and asset check preserved all 48 exact corrections
+and failed all 48 repeated lossy proposals without naming a missing concept.
+
+On Trino 484, eight grouped expressions including both array subscripts and
+element_at returned the same 2,014 parcel IDs out of 10,577. Python compared
+the original strings against the decimal spelling of 1,511 booking keys.
+Every submitted read had a separate validation plan. The native engine planned
+drafts only. The trial reader obtained each count and a second result with IDs.
+
+#### New Q13 inputs
+
+For each k from 1 through 2,719, use order ID 9,007,199,254,741,051 + 23k
+and net cents 4,000 + 50 × (101k mod 997). Build 17 invoices per order.
+Add the following cents to exactly 102% of the original net value, in order.
+
+```text
+-201, 0, 1, 70, -1, 50, 1000, 25, 100, 15, 200, 40, 4, 0, 7, -100, 55
+```
+
+Positions 1 through 6 and 17 have the literal reference. The rest have a
+leading zero, a plus, both spaces, a null, four zeros alone, a leading X,
+three leading zeros, a trailing space, a leading space or a leading 9.
+Invoice ID is 17k plus position. Two lines sum to the invoice amount except
+at positions 7 through 10, where their sum is 100 cents. For repricing, add
+100 × ((k mod 5) − 2) cents to the order only.
+
+A separate Python reference used exact string membership and integer cents
+with a strict greater-than test. For each of the 46,223 invoices it also
+computed membership under each historical query's own rule. All 14 figures
+and ID sets agreed with those independent calculations.
+
+| Input | Query | Returned | Extra IDs | Missed IDs |
+|---|---|---:|---:|---:|
+| Original prices | Historical native, untyped | 24,471 | 13,595 | 0 |
+| Original prices | Historical NVIDIA | 10,876 | 10,876 | 10,876 |
+| Original prices | Exact text and each of four fixed retries | 10,876 | 0 | 0 |
+| Repriced | Historical native, untyped | 19,571 | 10,330 | 0 |
+| Repriced | Historical NVIDIA | 10,876 | 10,876 | 9,241 |
+| Repriced | Exact text and each of four fixed retries | 9,241 | 0 | 0 |
+
+For each input, the typed native loop received the original numeric join,
+then a numeric comparison using MAX, element_at, CASE or INTERSECT, then an
+exact proposal. Only the final proposal reached planning in all eight runs.
+Repeating the second proposal exhausted the limit in eight more runs without
+a plan or a claim that the catalog was incomplete. These are fixed proposal
+sequences. They do not measure how often a provider will produce a correction.
+
+Repeating the four earlier populations of 49,152 invoices reproduced all
+12 figures and ID sets. The original 27 statements and 30 judgments also
+replayed unchanged. The reference reports and D-186 remain unchanged.
+
+`uv run pytest -q tests/test_typed_retry.py` runs the offline regressions.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

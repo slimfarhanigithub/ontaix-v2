@@ -38,6 +38,11 @@ def _endpoints(catalog: Catalog) -> Iterator[tuple[ColumnKey, ColumnKey, str, st
             yield left, right, types.get(left, ""), types.get(right, "")
 
 
+def integer_keys(catalog: Catalog) -> set[ColumnKey]:
+    """Only these keys may be widened before converting them to text."""
+    return {a for a, _, kind, _ in _endpoints(catalog) if kind in _INTEGERS}
+
+
 def text_joins(catalog: Catalog) -> set[tuple[ColumnKey, ColumnKey]]:
     """Return pairs in text, integer order regardless of relationship direction."""
     return {(a, b) for a, b, x, y in _endpoints(catalog) if text_to_integer(x, y)}

@@ -12,7 +12,7 @@ from sqlglot.optimizer.resolver import Resolver
 from sqlglot.optimizer.scope import Scope, traverse_scope
 from sqlglot.schema import Schema
 
-from ontaix_engine.key_types import ColumnKey, bigint_casts, text_joins
+from ontaix_engine.key_types import ColumnKey, bigint_casts, integer_keys, text_joins
 from ontaix_engine.models.catalog import Catalog, TableRef
 
 type TableIndex = dict[tuple[str, str, str], TableRef]
@@ -67,12 +67,48 @@ class _Field:
 type Fields = frozenset[_Field]
 
 
+# These expressions can return a value of their input, unlike a count or a rank.
+_KEY_VALUES = (
+    exp.Min,
+    exp.Max,
+    exp.ArrayAgg,
+    exp.ArgMin,
+    exp.ArgMax,
+    exp.AnyValue,
+    exp.FirstValue,
+    exp.LastValue,
+    exp.NthValue,
+    exp.Lead,
+    exp.Lag,
+)
+_WRAPPERS = (
+    exp.Window,
+    exp.Filter,
+    exp.IgnoreNulls,
+    exp.RespectNulls,
+    exp.Any,
+    exp.All,
+    exp.Bracket,
+    exp.ArrayMin,
+    exp.ArrayMax,
+)
+
+
+def _pairs(first: Fields, second: Fields) -> Iterator[tuple[_Field, _Field]]:
+    for a in first:
+        for b in second:
+            if a.relation != b.relation or a.key[0] != b.key[0]:
+                yield a, b
+
+
 class DraftSources:
     """Trace projected fields once per query. Scope and expression identities are local to the tree."""
 
     def __init__(
         self, tree: exp.Expr, allowed: TableIndex, visible: dict[TableRef, set[str]], schema: Schema
     ) -> None:
+        self.integers: set[ColumnKey] = set()
+        self.keys: set[ColumnKey] = set()
         self.visible = visible
         self.schema = schema
         self.scopes = list(traverse_scope(tree))
@@ -159,6 +195,32 @@ class DraftSources:
                 raise OptimizeError("expected one projected column for a key comparison")
             # A scalar lookup can be checked for type compatibility but cannot link two rows.
             return frozenset(replace(field, direct=False) for field in self._output(nested, 0))
+        if isinstance(operand, _WRAPPERS):
+            # A partition, ordering or filter affects which key is returned, not its spelling.
+            return frozenset(replace(f, direct=False) for f in self._fields(scope, operand.this))
+        if isinstance(operand, exp.Array):
+            return frozenset(
+                replace(f, direct=False)
+                for element in operand.expressions
+                for f in self._fields(scope, element)
+            )
+        if isinstance(operand, _KEY_VALUES):
+            value = operand.this
+            if isinstance(value, exp.Order):
+                value = value.this
+            inputs = value.expressions if isinstance(value, exp.Distinct) else [value]
+            if (default := operand.args.get("default")) is not None:
+                inputs = [*inputs, default]
+            # Keep key lineage, while comparisons of independent date or amount
+            # aggregates still operate on measures rather than row identifiers.
+            return frozenset(
+                replace(f, direct=False)
+                for item in inputs
+                for f in self._fields(scope, item)
+                if f.key in self.keys
+            )
+        if isinstance(operand, exp.AggFunc):
+            return frozenset()
         if isinstance(operand, exp.Cast):
             target = operand.args.get("to")
             if (
@@ -170,34 +232,70 @@ class DraftSources:
                 form: Literal["text", "bigint"] = (
                     "text" if target.this == exp.DataType.Type.VARCHAR else "bigint"
                 )
-                return frozenset(
-                    replace(field, form=form if field.form == "raw" else "changed")
-                    for field in self._fields(scope, operand.this)
-                )
-        # Aggregate and window outputs have their own semantics. Do not mix in their inputs
-        # or references that appear only inside the predicates of an independent subquery.
+                result: set[_Field] = set()
+                for field in self._fields(scope, operand.this):
+                    unchanged = (
+                        field.form == "raw"
+                        or field.form == form == "text"
+                        or (field.form == "bigint" and field.key in self.integers)
+                    )
+                    result.add(replace(field, form=form if unchanged else "changed"))
+                return frozenset(result)
+
+        # A surrounding transformation loses the guarantee even on a grouped key.
+        # Avoid pulling in columns used only to order, partition or filter a value.
+        boundaries = (exp.Column, exp.Query, exp.AggFunc, *_WRAPPERS)
         return frozenset(
             replace(field, form="changed")
-            for c in operand.walk(prune=lambda n: isinstance(n, (exp.AggFunc, exp.Query, exp.Window)))
-            if isinstance(c, (exp.Column, exp.Subquery))
+            for c in operand.walk(prune=lambda n: isinstance(n, boundaries))
+            if isinstance(c, boundaries) and (not isinstance(c, exp.Query) or isinstance(c, exp.Subquery))
             for field in self._fields(scope, c)
         )
 
-    def _comparisons(self, scope: Scope) -> Iterator[tuple[_Field, _Field]]:
-        for comparison in scope.find_all(exp.EQ, exp.NullSafeEQ, exp.In):
+    def _comparisons(
+        self, scope: Scope, mixed: set[tuple[ColumnKey, ColumnKey]]
+    ) -> Iterator[tuple[_Field, _Field]]:
+        if isinstance(scope.expression, (exp.Intersect, exp.Except)):
+            # Set membership compares corresponding positions, regardless of their aliases.
+            # UNION combines rows without requiring a match in the other input.
+            left_branch, right_branch = scope.set_operation_scopes
+            if len(_projections(left_branch)) != len(_projections(right_branch)):
+                raise OptimizeError("set inputs need matching column counts")
+            for i in range(len(_projections(left_branch))):
+                for a, b in _pairs(self._output(left_branch, i), self._output(right_branch, i)):
+                    if a.key != b.key:
+                        yield a, b
+
+        equality = (
+            exp.EQ,
+            exp.NullSafeEQ,
+            exp.In,
+            exp.Case,
+            exp.Nullif,
+            exp.ArrayContains,
+            exp.ArrayPosition,
+        )
+        filters = (exp.NEQ, exp.NullSafeNEQ, exp.LT, exp.LTE, exp.GT, exp.GTE, exp.Between)
+        for comparison in scope.find_all(*equality, *filters):
             if isinstance(comparison, exp.In):
                 query = comparison.args.get("query")
-                left = comparison.this
                 operands = [query] if query is not None else comparison.expressions
+            elif isinstance(comparison, exp.Case):
+                if comparison.this is None:
+                    # Searched CASE has explicit predicates, handled individually.
+                    continue
+                operands = [branch.this for branch in comparison.args["ifs"]]
+            elif isinstance(comparison, exp.Between):
+                operands = [comparison.args["low"], comparison.args["high"]]
             else:
-                left, operands = comparison.left, [comparison.right]
-            first = self._fields(scope, left)
+                operands = [comparison.expression]
+            first = self._fields(scope, comparison.this)
             for right in operands:
-                second = self._fields(scope, right)
-                for a in first:
-                    for b in second:
-                        if a.relation != b.relation or a.key[0] != b.key[0]:
-                            yield a, b
+                for a, b in _pairs(first, self._fields(scope, right)):
+                    # Negation and paired bounds can also test membership. Independent
+                    # filters (e.g. delivery date > promised date) need no relationship.
+                    if isinstance(comparison, equality) or (a.key, b.key) in mixed or (b.key, a.key) in mixed:
+                        yield a, b
 
     def _requires_link(self, scope: Scope, predicate: exp.Expr, left: set[int], right: set[int]) -> bool:
         """A key comparison must hold for every match. Check its release binding in _comparisons."""
@@ -270,6 +368,9 @@ class DraftSources:
             frozenset({(r.from_table, r.from_column.lower()), (r.to_table, r.to_column.lower())})
             for r in catalog.relationships
         }
+        self.keys = {key for pair in approved for key in pair}
+        self.keys.update((c.table, name.lower()) for c in catalog.concepts for name in c.key)
+        self.integers = integer_keys(catalog)
         mixed = text_joins(catalog)
         widening = bigint_casts(catalog)
         errors: list[str] = []
@@ -284,7 +385,7 @@ class DraftSources:
                     column.set("table", resolver.get_table(column))
                 self._column(scope, column)
             errors.extend(self._join_errors(scope))
-            for a, b in self._comparisons(scope):
+            for a, b in self._comparisons(scope, mixed):
                 if frozenset((a.key, b.key)) not in approved:
                     errors.append(
                         f"join {a.key[0].qualified}.{a.key[1]} = {b.key[0].qualified}.{b.key[1]} "
