@@ -15,6 +15,8 @@ from sqlglot.schema import Schema
 from ontaix_engine.key_types import ColumnKey, bigint_casts, integer_keys, text_joins
 from ontaix_engine.models.catalog import Catalog, TableRef
 
+PRESERVE_REFERENCE = "preserve the text reference and CAST the integer key AS VARCHAR"
+
 type TableIndex = dict[tuple[str, str, str], TableRef]
 
 
@@ -395,7 +397,7 @@ class DraftSources:
                 if (b.key, a.key) in mixed:
                     a, b = b, a
                 if (a.key, b.key) in mixed and (a.form not in ("raw", "text") or b.form != "text"):
-                    errors.append("preserve the text reference and CAST the integer key AS VARCHAR")
+                    errors.append(PRESERVE_REFERENCE)
                 elif (a.form == "bigint" and (a.key, b.key) not in widening) or (
                     b.form == "bigint" and (b.key, a.key) not in widening
                 ):

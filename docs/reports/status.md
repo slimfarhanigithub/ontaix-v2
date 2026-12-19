@@ -95,7 +95,8 @@ W0, Foundations. Started 2026-12-17.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. A retry now checks exact references through set comparisons, grouped keys, arrays and indirect equality. All 88 lossy proposals stopped before planning and all 60 valid controls passed. On 46,223 new invoices, eight fixed corrections matched every expected ID and eight exhausted retries produced no gap. All 1,701 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/typed-retry, US-141, [measurements](../trials/T-001-engine.md#invoice-reference-retries) |
+| T-001. Discarded contradictory provider replies and stale claims that a visible field was missing. Independent checks removed 21 false refusal credits and retained all 72 legitimate refusals. Replay rejected 312 conflicting variants and retained 78 consistent controls. All 1,908 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/refusal-consistency, US-141, [measurements](../trials/T-001-engine.md#conflicting-answers-and-visible-fields) |
+| T-001. A retry now checks exact references through set comparisons, grouped keys, arrays and indirect equality. All 88 lossy proposals stopped before planning and all 60 valid controls passed. On 46,223 new invoices, eight fixed corrections matched every expected ID and eight exhausted retries produced no gap. All 1,701 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/typed-retry, local commit 041faaa, US-141, [measurements](../trials/T-001-engine.md#invoice-reference-retries) |
 | T-001. Reversing competing table proposals changed 16 of 64 decisions before the fix and none after. Independent cases kept all 32 probes backed by declared keys. The 147-table replay removed three repeated NVIDIA findings and kept all 113 distinct ones. All 1,651 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/discovery-parent-choice, local commit d36ee0c, US-141, [measurements](../trials/T-001-engine.md#competing-discovery-proposals) |
 | T-001. Both adapters check discovery names before provider calls. In 218 independent cases all 143 invalid inventories stopped and 75 valid ones passed. The 147-table replay kept the same prompts, bindings, findings and read counts. All 1,603 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/discovery-profile-scope, local commit 885f855, US-141, [measurements](../trials/T-001-engine.md#checking-profiles-before-discovery) |
 | T-001. Numeric scores now require evidence from each required catalog. All 364 independent grading checks passed. On 49,152 synthetic invoices, the line comparison tied the correct count three times and earned no credit. The separate text comparison matched every required ID. Original judgments are unchanged. All 1,460 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/required-draft-sources, local commit 638f99b, US-141, [measurements](../trials/T-001-engine.md#source-evidence-for-a-matching-figure) |
@@ -125,9 +126,9 @@ W0, Foundations. Started 2026-12-17.
 
 ## Next
 
-Check named gaps after a rejected draft. A failed, incomplete or contradictory
-answer must never earn refusal credit. Retain the reason to preserve the exact
-reference if a later plan also fails.
+Verify that the trial requires explicit plan approval before a read. Distinguish
+correctable SQL mistakes from permission, transport and connector failures. No
+operational incident may become a credited business gap.
 
 Compare fresh drafts with the same reviewed glossary and verify each on unseen
 inputs. Evaluate independent evidence for one-sided or disputed properties. Avoid

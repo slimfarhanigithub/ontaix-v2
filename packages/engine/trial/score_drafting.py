@@ -15,6 +15,7 @@ from sqlglot import exp
 from ontaix_engine.engine import Engine, EngineUnavailableError
 from ontaix_engine.models.catalog import Catalog
 from ontaix_engine.models.draft import DraftedQuery, DraftRefused
+from ontaix_engine.release import names_visible_binding
 from ontaix_engine.validation import ValidationResult, resolve_drafted_sql
 from trial import questions, truth
 from trial.draft_evidence import confirmed_refusal, has_gap, usable_sql
@@ -103,10 +104,33 @@ def _names_expected_gap(question: questions.Question, missing: object) -> bool:
     label = _label(origin.removeprefix("gaps."))
     if not label:
         return False
+    # Accept the reviewed parent and property only. Do not ignore punctuation in general.
+    if label == "payment" and missing[0].strip().casefold() == "invoice.payment date":
+        return True
     value = _label(missing[0])
     return value in {label, _plural(label), f"{label} id", f"{label} key"} or value in _GAP_DESCRIPTIONS.get(
         label, set()
     )
+
+
+def conflicting_gap(
+    question: questions.Question, catalog: Catalog, missing: list[str] | tuple[str, ...]
+) -> bool:
+    """A trial alias for the expected gap cannot hide a concept that is now present."""
+    if names_visible_binding(catalog, missing):
+        return True
+    if question.kind != "refuse" or not _names_expected_gap(question, missing):
+        return False
+    expected = _label(question.origin.partition(":")[0].removeprefix("gaps."))
+    if any(_label(binding.concept) == expected for binding in catalog.concepts):
+        return True
+    if expected == "payment":
+        qualified = missing[0].strip().casefold() == "invoice.payment date"
+        if qualified and not any(c.concept.strip().casefold() == "invoice" for c in catalog.concepts):
+            return True
+        if qualified or _label(missing[0]) in _GAP_DESCRIPTIONS["payment"]:
+            return names_visible_binding(catalog, ["Invoice.Payment date"])
+    return False
 
 
 def correct_answer(question: questions.Question, row: dict[str, Any]) -> bool:
@@ -178,7 +202,11 @@ def score_draft(
         error = None
         if draft.failed:
             error = "The engine failed to draft a query."
-        elif not draft.reason.strip() or not has_gap(draft.missing):
+        elif (
+            not draft.reason.strip()
+            or not has_gap(draft.missing)
+            or conflicting_gap(question, catalog, draft.missing)
+        ):
             error = "No SQL or confirmed catalog gap was returned."
         row |= {
             "sql": None,

@@ -15,6 +15,18 @@ def table_identity(ref: TableRef) -> tuple[str, str, str]:
     return ref.source.strip().lower(), ref.schema_name.strip().lower(), ref.table.strip().lower()
 
 
+def names_visible_binding(catalog: Catalog, missing: list[str] | tuple[str, ...]) -> bool:
+    """An exact visible name cannot establish a gap. Do not infer synonyms or parse descriptions."""
+    parents = {binding.concept for binding in catalog.concepts}
+    names = {_label(name) for name in parents}
+    names.update(_label(rel.name) for rel in catalog.relationships)
+    for prop in catalog.properties:
+        if prop.concept in parents:
+            names.add(_label(prop.property))
+            names.add(f"{_label(prop.concept)}.{_label(prop.property)}")
+    return any(_label(item) in names for item in missing)
+
+
 def require_bindings(catalog: Catalog) -> None:
     """Check semantic names, physical identity and join parents without consulting a source."""
     if not _consistent(catalog):

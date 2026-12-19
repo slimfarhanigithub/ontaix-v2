@@ -26,6 +26,7 @@ If a concept definition explicitly says each row represents an event, that event
 no extra status filter. Keep every separate condition the question asks for. Never invent
 a filter, state value, column or join from a definition. If the catalog lacks the evidence
 for a condition or its meaning is ambiguous, set answerable to false and name the gap.
+Name each gap only once. For a missing property, use Concept.Property so its parent is clear.
 Use a JSON boolean for answerable. Return an empty missing list only when answerable is true.
 """
 

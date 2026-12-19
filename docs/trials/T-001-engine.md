@@ -1518,6 +1518,45 @@ replayed unchanged. The reference reports and D-186 remain unchanged.
 
 `uv run pytest -q tests/test_typed_retry.py` runs the offline regressions.
 
+### Conflicting answers and visible fields
+
+Local, 19 December 2026. A valid-looking gap could be accepted alongside a
+failure, an answer or SQL in a different field. The model could also report
+a name it had just seen in the release as missing. Both errors were possible
+on the first reply and after a rejected draft.
+
+The native adapter now checks the completion envelope, choice, assistant
+message and decoded answer. Only the content can carry a verdict. A malformed
+response stops the draft before another prompt or plan. A real missing
+concept may still be identified on retry. Only the fixed reminder to preserve
+the text reference carries forward when a subsequent attempt fails for a
+different reason.
+
+The trial also checks the current release. For Q14 the reviewed wording
+`Invoice.Payment date` requires the Invoice parent and an absent Payment date
+property. Earlier invoice payment date descriptions also lose credit when
+that property is bound. Neither a plural nor a previously accepted description
+can conceal that Payment or Penalty claim now exists. These are checks on
+the trial reference. Its answers do not enter the provider prompts.
+
+| Independent control | Observed |
+|---|---|
+| Offline native completions at `041faaa` | 115 conflicting replies accepted out of 546, all 115 valid replies accepted |
+| Same inputs after the fix | 546 conflicting replies rejected, all 115 valid replies accepted |
+| Conflicting fields outside the decoded answer | All 96 rejected, including 84 previously accepted |
+| Separate refusal sequences | False credits fell from 21 to zero, all 72 valid refusals kept credit |
+| Three attempts with an intervening rejection | All 36 retained the key rule exactly once without disclosing planner details |
+| Independent Q14 property checks on each of the fresh and supplied draft paths | 18 legitimate credits and 66 negatives per path |
+
+For every previously correct row from both archived runs, the checker compared
+12 conflicting response variants and three consistent variants. The full
+report check and proposal replay agreed on all 390 cases. All 312 conflicting
+variants were rejected. The 78 consistent controls retained credit. The
+original reports remained byte-identical. No model was called for these checks.
+
+`uv run pytest -q tests/test_refusal_consistency.py tests/test_check_drafting.py`
+runs the offline regression tests.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

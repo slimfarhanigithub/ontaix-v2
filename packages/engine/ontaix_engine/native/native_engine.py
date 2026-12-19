@@ -21,6 +21,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from ontaix_engine.discovery_scope import InventoryError, require_scope
+from ontaix_engine.draft_sources import PRESERVE_REFERENCE
 from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.key_types import text_joins, with_current_types
 from ontaix_engine.models.answerability import Answerability
@@ -42,8 +43,8 @@ from ontaix_engine.native import defects, inventory, prompts, references
 from ontaix_engine.native.chat_model import ChatModel, ChatModelError
 from ontaix_engine.native.discovery_parents import DiscoveryParents
 from ontaix_engine.native.metadata_source import DraftProfiler, MetadataSource
-from ontaix_engine.provider_json import failed_response, unit_score
-from ontaix_engine.release import require_bindings, table_identity
+from ontaix_engine.provider_json import complete_proposal, failed_response, unit_score
+from ontaix_engine.release import names_visible_binding, require_bindings, table_identity
 from ontaix_engine.validation import validate_drafted_sql
 
 logger = logging.getLogger(__name__)
@@ -129,6 +130,7 @@ class NativeEngine:
         """Draft SQL from the catalog; check it and plan it; send the errors back to the model."""
         catalog_text, typed_catalog = self._catalog_context(catalog)
         feedback = ""
+        preserve_reference = False
         for attempt in range(1, self._max_attempts + 1):
             user = f"Catalog:\n{catalog_text}\n\nQuestion: {question}{feedback}"
             try:
@@ -138,7 +140,7 @@ class NativeEngine:
                     engine=ENGINE_NAME, reason="unusable drafting response", attempts=attempt, failed=True
                 )
             sql = answer.get("sql")
-            verdict = _answerability(answer)
+            verdict = _answerability(answer, catalog)
             if verdict is not None and not verdict.answerable and sql in (None, ""):
                 return DraftRefused(
                     engine=ENGINE_NAME,
@@ -168,7 +170,13 @@ class NativeEngine:
                         attempts=attempt,
                     )
                 errors.append("the planner refused it. Check Trino syntax, argument types and grouping.")
+            # Keep the fixed key rule through a second rejection. Never retain old
+            # SQL, provider text or raw planner diagnostics in the prompt history.
             feedback = f"\n\nYour previous SQL was:\n{sql}\nIt was refused:\n- " + "\n- ".join(errors)
+            if PRESERVE_REFERENCE in errors:
+                preserve_reference = True
+            elif preserve_reference:
+                feedback += f"\n\nKeep this rule from the earlier attempt: {PRESERVE_REFERENCE}."
         return DraftRefused(
             engine=ENGINE_NAME,
             reason=f"no valid query after {self._max_attempts} attempts",
@@ -183,7 +191,7 @@ class NativeEngine:
             answer = self._model.complete_json(prompts.CHECK_ANSWERABLE, user)
         except ChatModelError:
             raise EngineUnavailableError("The answerability check failed.") from None
-        verdict = _answerability(answer)
+        verdict = _answerability(answer, catalog)
         if verdict is None or answer.get("sql") not in (None, ""):
             raise EngineUnavailableError("The model returned an invalid answerability verdict.")
         return verdict
@@ -404,14 +412,28 @@ def _unambiguous_tables(catalog: Catalog, metadata: tuple[CatalogTable, ...]) ->
     return tables
 
 
-def _answerability(answer: dict[str, Any]) -> Answerability | None:
+def _answerability(answer: dict[str, Any], catalog: Catalog) -> Answerability | None:
     """An incomplete model response cannot establish a catalog gap or authorize a plan."""
     flag, missing = answer.get("answerable"), answer.get("missing", [])
-    if failed_response(answer) or not isinstance(flag, bool) or not isinstance(missing, list):
+    if (
+        not complete_proposal(answer)
+        or not isinstance(flag, bool)
+        or not isinstance(missing, list)
+        or answer.get("executed_by_engine", False) is not False
+        or answer.get("plan_validated") is not None
+        or answer.get("in_release_catalog", True) is not True
+        or answer.get("catalog_errors", []) != []
+        or answer.get("figure") is not None
+        or answer.get("refused") is not None
+    ):
         return None
     if (flag and missing) or (not flag and not missing):
         return None
     if not all(isinstance(item, str) and item.strip() for item in missing):
+        return None
+    if len({item.strip().casefold() for item in missing}) != len(missing):
+        return None
+    if missing and names_visible_binding(catalog, missing):
         return None
     return Answerability(engine=ENGINE_NAME, answerable=flag, missing=tuple(item.strip() for item in missing))
 

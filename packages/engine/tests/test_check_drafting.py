@@ -464,3 +464,38 @@ def test_a_trial_property_cannot_conflict_with_the_spelling_of_a_physical_field(
     with pytest.raises(SystemExit):
         check_drafting.main()
     assert not capsys.readouterr().out and _contents() == before
+
+
+@pytest.mark.parametrize(
+    ("concept", "label"),
+    [
+        ("Payment", "Payments"),
+        ("Payment", "Invoice payment date"),
+        ("Penalty claim", "Penalty claim key"),
+        ("Penalty claim", "Penalty claims by supplier"),
+    ],
+)
+def test_a_stale_gap_cannot_be_confirmed_via_an_alternate_label(
+    saved: dict[str, Any], concept: str, label: str
+) -> None:
+    name = "drafting-native"
+    path = common.RESULTS / f"{name}.json"
+    report = json.loads(path.read_bytes())
+    row = next(r for r in report["rows"] if r["origin"].startswith(f"gaps.{concept}:"))
+    row.update(
+        sql=None,
+        in_release_catalog=True,
+        executed_by_engine=False,
+        refused="No binding",
+        missing=[label],
+        correct=True,
+        run_error=None,
+    )
+    report["correct"] += 1
+    path.write_text(json.dumps(report), encoding="utf-8")
+    assert "2/15" in check_drafting.check(name, saved)
+    saved["reference_model"]["concepts"].append(
+        {"concept": concept, "source": "erp", "table": "purchasing.new_item", "key": ["id"], "properties": []}
+    )
+    with pytest.raises(ValueError, match=row["id"]):
+        check_drafting.check(name, saved)

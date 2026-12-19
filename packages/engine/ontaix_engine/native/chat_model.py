@@ -6,7 +6,7 @@ from typing import Any, Protocol
 
 import httpx
 
-from ontaix_engine.provider_json import decode_response, failed_response
+from ontaix_engine.provider_json import complete_proposal, decode_response
 
 
 class ChatModel(Protocol):
@@ -17,6 +17,24 @@ class ChatModel(Protocol):
 
 class ChatModelError(RuntimeError):
     """The model did not answer with a JSON object."""
+
+
+def _wrapper(data: dict[str, Any]) -> bool:
+    """Only decoded content can carry a verdict or a draft."""
+    return complete_proposal(data) and all(
+        data.get(field) is None
+        for field in (
+            "answerable",
+            "missing",
+            "sql",
+            "figure",
+            "refused",
+            "executed_by_engine",
+            "plan_validated",
+            "catalog_errors",
+            "in_release_catalog",
+        )
+    )
 
 
 class OpenAICompatibleChatModel:
@@ -54,23 +72,14 @@ class OpenAICompatibleChatModel:
             payload = decode_response(response.content)
         except (httpx.HTTPError, ValueError):
             raise ChatModelError("completion unavailable") from None
-        if not isinstance(payload, dict) or failed_response(payload):
+        if not isinstance(payload, dict) or not _wrapper(payload):
             raise ChatModelError("invalid completion envelope")
         choices = payload.get("choices")
         if not isinstance(choices, list) or len(choices) != 1 or not isinstance(choices[0], dict):
             raise ChatModelError("expected one completion choice")
         choice = choices[0]
         message = choice.get("message")
-        if (
-            failed_response(choice)
-            or choice.get("finish_reason", "stop") != "stop"
-            or not isinstance(message, dict)
-            or failed_response(message)
-            or message.get("role", "assistant") != "assistant"
-            or message.get("refusal") not in (None, "")
-            or message.get("tool_calls") not in (None, [])
-            or message.get("function_call") is not None
-        ):
+        if not _wrapper(choice) or not isinstance(message, dict) or not _wrapper(message):
             raise ChatModelError("completion did not supply a final answer")
         content = message.get("content")
         if not isinstance(content, str):
@@ -79,6 +88,6 @@ class OpenAICompatibleChatModel:
             parsed = decode_response(content)
         except ValueError:
             raise ChatModelError("invalid JSON answer") from None
-        if not isinstance(parsed, dict) or failed_response(parsed):
+        if not isinstance(parsed, dict) or not complete_proposal(parsed):
             raise ChatModelError("unusable answer object")
         return parsed

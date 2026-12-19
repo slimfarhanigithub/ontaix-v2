@@ -32,6 +32,36 @@ def failed_response(data: dict[str, Any]) -> bool:
     return data.get("error") is not None or data.get("failed", False) is not False
 
 
+def complete_proposal(data: dict[str, Any]) -> bool:
+    """Check a native completion layer or recorded proposal before interpreting its fields."""
+    return (
+        not failed_response(data)
+        and data.get("errors") in (None, [])
+        and data.get("run_error") is None
+        and data.get("success", True) is True
+        and data.get("status", "completed") in ("completed", "success", "succeeded", "ok")
+        and data.get("incomplete_details") is None
+        and data.get("finish_reason", "stop") == "stop"
+        and data.get("role", "assistant") == "assistant"
+        and data.get("refusal") in (None, "")
+        and data.get("tool_calls") in (None, [])
+        and data.get("function_call") is None
+        # No second dialect of the proposal alongside the selected schema.
+        and all(
+            data.get(field) is None
+            for field in (
+                "answer",
+                "result",
+                "sql_code",
+                "query",
+                "executed",
+                "is_answerable",
+                "missing_concepts",
+            )
+        )
+    )
+
+
 def unit_score(value: object) -> Decimal | None:
     """Compare JSON literals before rounding to the public floating point representation."""
     if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):

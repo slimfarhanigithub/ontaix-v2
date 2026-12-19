@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, TypeGuard
 
-from ontaix_engine.provider_json import failed_response
+from ontaix_engine.provider_json import complete_proposal
 
 
 def has_gap(missing: object) -> TypeGuard[list[str] | tuple[str, ...]]:
@@ -23,9 +23,8 @@ def recorded_attempts(row: dict[str, Any]) -> int:
 
 def _usable(row: dict[str, Any]) -> bool:
     return (
-        not failed_response(row)
+        complete_proposal(row)
         and recorded_attempts(row) > 0
-        and row.get("run_error") is None
         and row.get("catalog_errors", []) == []
         and row.get("in_release_catalog") is True
     )

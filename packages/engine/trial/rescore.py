@@ -20,9 +20,10 @@ from sqlglot import exp
 
 from ontaix_engine.models.candidates import DiscoveryResult
 from trial import common, questions, truth
+from trial.draft_evidence import confirmed_refusal
 from trial.evidence_json import read_object
 from trial.score_discovery import score, score_defects
-from trial.score_drafting import checked_sql, verified_answer
+from trial.score_drafting import checked_sql, conflicting_gap, verified_answer
 
 _ENGINES = {"native": "native", "nvidia": "nvidia-auto-ontology"}
 
@@ -56,7 +57,8 @@ def validate_questions(
 ) -> dict[str, exp.Query | None]:
     """Rebuild the release and resolve each recorded statement once, keyed by question ID."""
     planned = questions.build(truth_doc)
-    remaining = {q.id: q for q in planned}
+    by_id = {q.id: q for q in planned}
+    remaining = by_id.copy()
     rows = payload.get("rows")
     if (
         not isinstance(rows, list)
@@ -85,7 +87,9 @@ def validate_questions(
     for row in rows:
         key = row["id"]
         invalid = f"{name}: inconsistent release or execution record on {key}."
-        if not _check_record(row):
+        if not _check_record(row) or (
+            confirmed_refusal(row) and conflicting_gap(by_id[key], release, row["missing"])
+        ):
             raise ValueError(invalid)
         query = None
         if row.get("sql") is not None:

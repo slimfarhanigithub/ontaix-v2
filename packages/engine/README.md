@@ -186,8 +186,17 @@ omit the finish reason. An explicit reason must be `stop`. A refusal, a tool cal
 a truncated message or duplicate JSON fields cannot establish a catalog gap
 or supply SQL. An unusable response stops that draft. The engine can still
 ask for a correction after a catalog or planner rejection of complete SQL.
-It keeps the planner's error text out of the next prompt. Invalid optional
-confidence values are discarded.
+It keeps the planner's error text out of the next prompt. A reminder to preserve
+the exact spelling of a reference survives a later rejection without carrying
+forward older SQL. Invalid optional confidence values are discarded.
+
+Only decoded content can give the verdict. The wrapper, choice, message and
+content must agree that the response is complete. A second answer, execution
+claim or failure marker cannot authorize a plan or establish a catalog gap.
+Each missing name must be distinct and cannot be an exact visible concept,
+relationship or property label. Use `Concept.Property` when a property is
+missing on one concept and exists on another. Names outside the current
+projection have no effect. This check uses names and cannot infer synonyms.
 
 NVIDIA coverage describes the provider's own model. It grants no release access.
 A score and the configured threshold must be numbers from zero through one.
