@@ -72,12 +72,14 @@ W0, Foundations. Started 2026-12-17.
 | 7 | A Member can open Profile from the account menu or a direct link, change their password and sign in again. The rail stays empty and Catalog still shows No access. Windows passed 972 Studio tests, 17 end-to-end flows, 63 account and session API tests and 32 shell and authentication screenshot checks. | #292, run 50461160267, US-007, US-001, L-117, UI decision 111 |
 | 7 | The full-screen inspector takes keyboard focus, keeps Tab in the sheet and returns focus to the opener. Dialogs retain priority across a resize. The Model tabs respond to the arrow keys, Home and End. Windows passed 975 Studio tests, all 19 end-to-end flows and 19 mobile and shell screenshot checks. | #293, run 50462310743, US-001/C8, L-118, UI decision 112 |
 | 7 | Offline replay checks the engine, run, reference fingerprint and complete question identities before writing. Partial drafting uses a separate file and log label. All four replayed results matched the recorded evidence and all 139 engine tests passed locally. | #294, run 50463995324, US-141, [T-001](../trials/T-001-engine.md#offline-replay-checks) |
-| 7 | The local service trial binds one consent decision to the same session, authority and registered request. All 226 gateway tests passed, including code exchange after approval and refusal on replay or expiry. Browser sign-in and consent remain open. | [T-004](../trials/T-004-outside-agents.md#pending-consent-on-loopback), L-119, FR-GTW-02, backend-agents/pending-consent |
+| 7 | The local service trial binds one consent decision to the same session, authority and registered request. All 226 gateway tests passed, including code exchange after approval and refusal on replay or expiry. Browser sign-in and consent remain open. | #295, run 50464856452, [T-004](../trials/T-004-outside-agents.md#pending-consent-on-loopback), L-119, FR-GTW-02 |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
+| Recheck the W0 candidate 06d2b86 on Linux and Windows after #287 to #295. | qa/w0-trial-review, [run 50465248711](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711) |
+| Protect Approve all and Reject all when another session changes the list before a decision. The contract defines an optional review of the complete visible queue. The API and Studio still need to enforce it. | architect/reviewed-bulk, US-022, FR-MOD-05, US-147, L-120 |
 | Wave 0 trial decisions and the external sign-in and consent step remain open. No public trial or cloud deployment has started. | D-186, T-001, T-004 |
 
 ## Next

@@ -404,6 +404,43 @@ def test_every_answer_is_built_with_the_callers_rights() -> None:
     assert concept_changed.get("x-ontaix-read-scope") == "caller"
 
 
+@pytest.mark.parametrize("action", ["approve-all", "reject-all"])
+def test_bulk_decisions_accept_an_optional_reviewed_queue(action: str) -> None:
+    """US-022, US-147. Both v1 commands accept a complete review or the original empty body."""
+    document = _load_yaml("openapi.yaml")
+    operation = document["paths"][f"/v1/proposals/{action}"]["post"]
+    body = operation["requestBody"]
+    assert body.get("required", False) is False
+    schema = body["content"]["application/json"]["schema"]
+    validator = jsonschema.Draft202012Validator(
+        {**schema, "components": document["components"]},
+        format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER,
+    )
+    row = {
+        "id": str(uuid.uuid4()),
+        "revision": 0,
+        "state": "pending",
+        "canDecide": True,
+        "ready": False,
+    }
+    queue = [{**row, "id": str(uuid.uuid4())} for _ in range(40)]
+    queue.append({**row, "state": "half_approved", "revision": 1, "canDecide": False})
+    assert validator.is_valid({"reviewed": queue})
+    assert validator.is_valid({"reviewed": []})
+    assert not validator.is_valid({})
+    assert not validator.is_valid({"reviewed": [row, row]})
+    for key in row:
+        assert not validator.is_valid({"reviewed": [{k: v for k, v in row.items() if k != key}]})
+    for change in ({"state": "approved"}, {"revision": -1}, {"id": "invalid"}, {"title": "x"}):
+        assert not validator.is_valid({"reviewed": [{**row, **change}]})
+
+    responses = operation["responses"]
+    assert responses["409"] == {"$ref": "#/components/responses/Conflict"}
+    assert responses["422"] == {"$ref": "#/components/responses/UnprocessableEntity"}
+    codes = document["components"]["schemas"]["Problem"]["properties"]["code"]["enum"]
+    assert "proposal_queue_changed" in codes
+
+
 def test_candidate_evidence_holds_no_text_from_the_data() -> None:
     """US-147, FR-DAT-21, NFR-PRV-01: the evidence of a discovery candidate is structured, so no
     value of a client row can travel in it."""

@@ -1620,6 +1620,12 @@ paths:
       description: Acts only on proposals the caller may approve under ADR 0003 check points 2 to 4, the proposals whose `decision.canDecide` is true for the caller; proposals outside the caller's scope are skipped and counted in `remaining`. Loops while any proposal in scope is ready, at most 200 rounds. Events emitted carry `bulk` set to true.
       operationId: approveAllProposals
       x-ontaix-permission: proposal.approve
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkDecisionRequest'
       responses:
         '200':
           description: What was approved.
@@ -1631,6 +1637,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
 
@@ -1641,6 +1651,12 @@ paths:
       description: Acts only on proposals the caller may reject under ADR 0003 check points 2 to 4; proposals outside the caller's scope are skipped and counted in `remaining`.
       operationId: rejectAllProposals
       x-ontaix-permission: proposal.reject
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkDecisionRequest'
       responses:
         '200':
           description: What was rejected.
@@ -1652,6 +1668,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '503':
           $ref: '#/components/responses/Busy'
 
@@ -16604,6 +16624,7 @@ components:
             - ocr_monthly_cap_reached
             - busy
             - proposal_changed
+            - proposal_queue_changed
             - proposal_not_editable
             - company_creation_disabled
             - domain_limit
@@ -18034,6 +18055,39 @@ components:
         complete:
           type: boolean
           description: False when the round limit or a `busy` lock stopped the call with ready proposals left; call again on the same root.
+
+    BulkDecisionRequest:
+      type: object
+      additionalProperties: false
+      description: |
+        Studio sends the complete list of open proposals the caller reviewed, including rows they cannot decide and rows waiting for a dependency. A v1 client that omits the body keeps the original bulk behaviour.
+        Under the decision lock, before any change, the server compares the list with every open proposal the caller can read. Order does not matter. A missing, extra or changed row refuses the whole request with `409 proposal_queue_changed` without identifying any proposal. The caller must review the list again.
+        Only proposals the caller could decide at review are direct candidates. Each decision still checks the caller's rights and the current proposal. Dependencies may become ready during the run. The usual cascade rules apply.
+      required: [reviewed]
+      properties:
+        reviewed:
+          type: array
+          description: Each proposal id must occur once. A repeated id, even with different fields, or an invalid row gives `422 validation_failed`.
+          uniqueItems: true
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, revision, state, canDecide, ready]
+            properties:
+              id:
+                $ref: '#/components/schemas/Id'
+              revision:
+                type: integer
+                minimum: 0
+              state:
+                type: string
+                enum: [pending, half_approved]
+              canDecide:
+                type: boolean
+                description: The caller's `decision.canDecide` on this proposal.
+              ready:
+                type: boolean
+                description: Whether the proposal's dependencies were satisfied at review.
 
     BulkResult:
       type: object
