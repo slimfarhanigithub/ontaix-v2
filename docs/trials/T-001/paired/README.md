@@ -110,3 +110,40 @@ cached input and 10.938426 output. This excludes hosting, readiness and retries
 outside this study. Verify charges against the invoice. The local Trino reader
 was restarted after memory pressure. The unfinished repeat and stress executions
 were rerun in full from the frozen drafts without additional model calls.
+
+## Follow-up native checks
+
+The [separate follow-up](follow-up.json) keeps all three later runs on the same
+96 questions. Every accepted answer had to be exact on three populations. These
+are regression checks after the blind comparison. No framework results changed.
+
+| Prompt and limit | Exact answers /72 | Declined /24 | Case-corrected terms /24 | Calls | Estimated EUR |
+|---|---:|---:|---:|---:|---:|
+| Compact from the original study, one request | 68 | 24 | 19 | 96 | 0.1789 |
+| Safety clarification, one request | 66 | 24 | 19 | 96 | 0.1858 |
+| Selected wording, one request | 67 | 24 | 21 | 96 | 0.1860 |
+| Selected wording, factory default of up to three requests | 69 | 24 | 21 | 104 | 0.2051 |
+
+The first clarification lost validation A14 and confirmation A13. Their nested
+correlated subqueries passed TYPE VALIDATE and failed in Trino with NOT_SUPPORTED.
+An EXPLAIN with a distributed JSON plan caught both without running them.
+The trial adapter now requests that plan for statements with multiple SELECT
+tokens. A replay of 226 proposals with 119 distinct such statements rejected
+exactly those two. Only the known unsupported-correlation error can trigger
+a correction from this second check. An unavailable or malformed response
+stops the trial draft. This does not change the application's data plane.
+
+The selected prompt (SHA-256 prefix df7d096ab26b536e) limits casts to mixed
+integer and text joins, requires explicit event evidence and permits extrema
+only when they answer the question. It recovered both unsupported shapes with
+conditional aggregation. It lost validation A13 on the single pass. We chose the
+explicit ambiguity and key rules and the more accurate explanations despite one
+fewer exact answer than the compact version in the one-attempt regression.
+The answerability-only prompt, approved bindings and retry cap did not change.
+
+The default run used newly generated responses. Validation A13 passed on the first
+try. Only confirmation A16 recovered on a correction, grouping by reference and
+calendar month on its third attempt. Confirmation A12 and library A12 and A17
+remained unavailable after three attempts. Median summed HTTP time was 1,063 ms.
+All 207 scalar observations in this run were correct. These measurements do not
+establish the full application latency or the cause of each rejected native draft.

@@ -7,13 +7,18 @@ the Trino query log with that user.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
+
+import sqlglot
+from sqlglot.errors import SqlglotError
 
 from ontaix_engine.discovery_scope import InventoryError
 from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.models.catalog import CatalogColumn, CatalogTable, TableRef
 from ontaix_engine.models.profile import ColumnProfile, JoinProfile, TableProfile
 from ontaix_engine.native.inventory import valid_counts
+from ontaix_engine.provider_json import decode_response
 
 #: Columns with at most this many distinct values get their frequent values.
 MAX_VALUES = 12
@@ -159,7 +164,79 @@ class TrinoMetadataSource:
         )
 
     def plan(self, sql: str) -> str | None:
-        return validate_plan(self.query, sql)
+        error = validate_plan(self.query, sql)
+        if error is not None:
+            return error
+        # TYPE VALIDATE accepts some correlated subqueries the optimizer cannot plan.
+        # Inspect the actual plan for nested SELECTs without running the statement.
+        try:
+            nested = sum(t.token_type.name == "SELECT" for t in sqlglot.tokenize(sql, read="trino")) > 1
+        except SqlglotError:
+            raise EngineUnavailableError("The trial could not inspect the statement.") from None
+        return _distributed_plan(self.query, sql) if nested else None
+
+
+def _unsupported_correlation(error: Exception) -> bool:
+    try:
+        from trino.exceptions import TrinoUserError
+
+        return (
+            isinstance(error, TrinoUserError)
+            and error.error_type == "USER_ERROR"
+            and error.error_name == "NOT_SUPPORTED"
+            and isinstance(error.message, str)
+            and re.fullmatch(r"line [0-9]+:[0-9]+: Given correlated subquery is not supported", error.message)
+            is not None
+        )
+    except (ImportError, AttributeError, TypeError):
+        return False
+
+
+def _distributed_plan(query: Callable[[str], list[tuple]], sql: str) -> str | None:
+    """Require the Trino 484 output fragment. Keep diagnostics and the plan local."""
+    try:
+        rows = query(f"EXPLAIN (TYPE DISTRIBUTED, FORMAT JSON) {sql}")
+    except Exception as error:
+        if _unsupported_correlation(error):
+            return "The planner rejected the SQL statement."
+    else:
+        if (
+            isinstance(rows, list)
+            and len(rows) == 1
+            and isinstance(rows[0], tuple)
+            and len(rows[0]) == 1
+            and isinstance(rows[0][0], str)
+        ):
+            try:
+                payload = decode_response(rows[0][0])
+            except ValueError:
+                payload = None
+            root = payload.get("0") if isinstance(payload, dict) else None
+            if (
+                isinstance(payload, dict)
+                and all(
+                    k.isascii() and k.isdecimal() and isinstance(fragment, dict) and fragment
+                    for k, fragment in payload.items()
+                )
+                and isinstance(root, dict)
+                and root.get("name") == "Output"
+                and isinstance(root.get("id"), str)
+                and root["id"].isascii()
+                and root["id"].isdecimal()
+                and isinstance(root.get("outputs"), list)
+                and bool(root["outputs"])
+                and all(
+                    isinstance(field, dict)
+                    and all(
+                        isinstance(field.get(key), str) and field[key].strip() for key in ("name", "type")
+                    )
+                    for field in root["outputs"]
+                )
+                and isinstance(root.get("children"), list)
+                and all(isinstance(child, dict) and bool(child) for child in root["children"])
+            ):
+                return None
+    raise EngineUnavailableError("The trial could not validate the distributed plan.")
 
 
 # USER_ERROR also covers denied access, time limits and cancellations. Only these
