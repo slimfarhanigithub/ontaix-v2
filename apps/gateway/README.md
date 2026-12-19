@@ -109,6 +109,30 @@ on restart. These measurements cover the service lifecycle only. Browser sign-in
 the policy that grants a person authority over an agent, the browser decision and durable
 audit evidence remain open before use outside the trial.
 
+## Authorization inputs in the local trial
+
+The trial accepts a single value for each supported authorization and token field.
+Duplicate values, including identical repetitions, get `invalid_request` without a
+redirect. The same applies to a file in a supported text field. Unknown extensions
+are ignored. The separate check for multiple `resource` values returns `invalid_target`
+because the trial serves only one resource.
+
+Use one client authentication method. Basic may include the same client ID in the
+form. A different ID, a form secret alongside Basic or two authorization headers
+make the request ambiguous. An unsupported authorization header cannot fall back
+to form authentication. These checks precede any code exchange or refresh rotation.
+
+The registered callback may already have a query. Its query cannot supply `code`,
+`state`, `iss`, `error`, `error_uri` or `error_description`, even with an empty value
+or an encoded name. A callback with a fragment is also refused. Both consent and the
+Part A fixture apply this check before returning a code or an error to the callback.
+
+See [RFC 6749 on client authentication](https://www.rfc-editor.org/rfc/rfc6749.html#section-2.3),
+[authorization](https://www.rfc-editor.org/rfc/rfc6749.html#section-3.1)
+and [token requests](https://www.rfc-editor.org/rfc/rfc6749.html#section-3.2),
+and [RFC 8707 on resource indicators](https://www.rfc-editor.org/rfc/rfc8707.html#section-2),
+checked on 19 December 2026.
+
 ## One-use authorization codes
 
 The Part A gateway keeps the pending approval in process memory, indexed by a digest of

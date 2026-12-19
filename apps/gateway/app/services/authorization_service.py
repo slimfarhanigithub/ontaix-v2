@@ -12,7 +12,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from app.models.auth.authorization_request import AuthorizationRequest
 from app.models.auth.registered_client import RegisteredClient
@@ -31,6 +31,8 @@ from app.services.token_service import TokenService
 from app.utilities.resource_url import canonical_resource
 
 logger = logging.getLogger(__name__)
+
+_RESPONSE_FIELDS = {"code", "state", "iss", "error", "error_description", "error_uri"}
 
 # RFC 7636 sections 4.1 and 4.2. S256 encodes a 32-byte digest without padding.
 _PKCE_VERIFIER = re.compile(r"[A-Za-z0-9._~-]{43,128}")
@@ -174,6 +176,15 @@ class AuthorizationService:
         redirect_uri = params.get("redirect_uri", "")
         if redirect_uri not in client.redirect_uris:
             raise OAuthError("invalid_request", "The redirect address is not registered.")
+        # No redirect, even for an error, may add a second response to a registered URL.
+        try:
+            callback = urlsplit(redirect_uri)
+        except ValueError:
+            raise OAuthError("invalid_request", "Invalid redirect address.") from None
+        if "#" in redirect_uri or any(
+            key in _RESPONSE_FIELDS for key, _ in parse_qsl(callback.query, keep_blank_values=True)
+        ):
+            raise OAuthError("invalid_request", "Invalid redirect address.")
         state = params.get("state")
 
         def refuse(error: str, description: str | None = None) -> str:

@@ -10,6 +10,7 @@ from urllib.parse import unquote_plus
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, RedirectResponse
+from starlette.datastructures import FormData, QueryParams
 
 from app.services.authorization_service import ClientCredentials, OAuthError
 from app.services.gateway_components import AUTHORIZATION_SERVER_PATH, GatewayComponents
@@ -19,6 +20,26 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["authorization server"])
 
 _NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+
+_AUTHORIZATION_FIELDS = (
+    "response_type",
+    "client_id",
+    "redirect_uri",
+    "state",
+    "scope",
+    "code_challenge",
+    "code_challenge_method",
+)
+_TOKEN_FIELDS = (
+    "grant_type",
+    "client_id",
+    "client_secret",
+    "code",
+    "redirect_uri",
+    "scope",
+    "code_verifier",
+    "refresh_token",
+)
 
 
 @router.get(f"/.well-known/oauth-authorization-server{AUTHORIZATION_SERVER_PATH}")
@@ -60,7 +81,7 @@ def authorize(request: Request) -> RedirectResponse | JSONResponse:
     server = request.scope.get("server")
     try:
         location = _components(request).authorization.authorize(
-            dict(request.query_params),
+            _parameters(request.query_params, _AUTHORIZATION_FIELDS),
             peer_host=request.client.host if request.client else None,
             listener_host=server[0] if server else None,
             multiple_resources=len(request.query_params.getlist("resource")) > 1,
@@ -73,12 +94,15 @@ def authorize(request: Request) -> RedirectResponse | JSONResponse:
 @router.post(f"{AUTHORIZATION_SERVER_PATH}/token")
 async def token(request: Request) -> JSONResponse:
     """Exchange a grant for an access token."""
-    fields = await request.form()
-    form = {key: str(value) for key, value in fields.items()}
     try:
+        async with request.form() as fields:
+            form = _parameters(fields, _TOKEN_FIELDS)
+            multiple_resources = len(fields.getlist("resource")) > 1
+        if len(request.headers.getlist("authorization")) > 1:
+            raise OAuthError("invalid_request", "Use one client authentication method.")
         credentials = _client_credentials(request.headers.get("authorization"), form)
         body = _components(request).authorization.token(
-            form, credentials, multiple_resources=len(fields.getlist("resource")) > 1
+            form, credentials, multiple_resources=multiple_resources
         )
     except OAuthError as error:
         return _error(error)
@@ -89,8 +113,33 @@ def _components(request: Request) -> GatewayComponents:
     return request.app.state.components
 
 
+def _parameters(fields: QueryParams | FormData, names: tuple[str, ...]) -> dict[str, str]:
+    """Read each supported field once, before a mapping can hide duplicates.
+
+    Unknown extensions are ignored. Multiple resources have their own invalid_target
+    response in the authorization service.
+    """
+    result = {}
+    for key in (*names, "resource"):
+        values = fields.getlist(key)
+        if not values:
+            continue
+        if (key != "resource" and len(values) > 1) or any(
+            not isinstance(value, str) for value in values
+        ):
+            raise OAuthError("invalid_request", "Supply each parameter once as text.")
+        result[key] = values[0]
+    return result
+
+
 def _client_credentials(header: str | None, form: dict[str, str]) -> ClientCredentials | None:
-    if header and header.lower().startswith("basic "):
+    if header is not None:
+        if not header.lower().startswith("basic "):
+            raise OAuthError(
+                "invalid_client", "Unsupported client authentication.", status_code=401
+            )
+        if "client_secret" in form:
+            raise OAuthError("invalid_request", "Use one client authentication method.")
         try:
             decoded = base64.b64decode(header[6:], validate=True).decode()
         except (binascii.Error, UnicodeDecodeError) as error:
@@ -100,7 +149,10 @@ def _client_credentials(header: str | None, form: dict[str, str]) -> ClientCrede
         client_id, separator, secret = decoded.partition(":")
         if not separator:
             raise OAuthError("invalid_client", "Malformed client authentication.", status_code=401)
-        return ClientCredentials(unquote_plus(client_id), unquote_plus(secret))
+        client_id = unquote_plus(client_id)
+        if "client_id" in form and form["client_id"] != client_id:
+            raise OAuthError("invalid_request", "Use one client identifier.")
+        return ClientCredentials(client_id, unquote_plus(secret))
     client_id = form.get("client_id")
     if not client_id:
         return None

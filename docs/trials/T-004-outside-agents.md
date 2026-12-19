@@ -114,6 +114,14 @@ The security review of the trial build (pull request 177) asks for these before 
 - A [local return experiment](../../apps/gateway/README.md#returning-tasks-in-the-loopback-trial) binds one reply to its recorded chain and dedicated client. The callback identity, parent identifier and one-return rule are provisional. Part B must verify what the external platform preserves. The experiment is confined to loopback and one process.
 - Implemented locally on 19 December 2026. Basic client authentication decodes both form-encoded components with `unquote_plus` (RFC 6749 section 2.3.1).
 
+On 19 December 2026 the [input checks](../../apps/gateway/README.md#authorization-inputs-in-the-local-trial)
+refused repeated fields and competing client authentication on the local gateway.
+After a duplicate code field or a file in either position of a resource pair, a clean retry
+redeemed the code. A duplicate refresh token also permitted a clean retry. Repeated text
+resources follow the separate `invalid_target` rule and do not have this retry guarantee.
+The callback checks rejected prefilled response fields and retained unrelated query values.
+The tests in `test_t004_authorization_inputs.py` and `test_t004_consent.py` ran locally.
+
 ### Pending consent on loopback
 
 On 19 December 2026 a [local service experiment](../../apps/gateway/README.md#pending-consent-in-the-local-trial)
