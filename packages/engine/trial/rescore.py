@@ -22,7 +22,7 @@ from trial.score_drafting import correct_answer
 _ENGINES = {"native": "native", "nvidia": "nvidia-auto-ontology"}
 
 
-def _drafting(name: str, payload: dict[str, Any], truth_doc: dict[str, Any]) -> None:
+def validate_questions(name: str, payload: dict[str, Any], truth_doc: dict[str, Any]) -> None:
     planned = questions.build(truth_doc)
     remaining = {q.id: q for q in planned}
     rows = payload.get("rows")
@@ -44,12 +44,20 @@ def _drafting(name: str, payload: dict[str, Any], truth_doc: dict[str, Any]) -> 
             question.origin,
         ):
             raise ValueError(f"{name}: question {key} has changed.")
+
+
+def _drafting(name: str, payload: dict[str, Any], truth_doc: dict[str, Any]) -> None:
+    validate_questions(name, payload, truth_doc)
+    planned = {q.id: q for q in questions.build(truth_doc)}
+    rows = payload["rows"]
+    for row in rows:
+        question = planned[row["id"]]
         row["expected"] = str(question.expected) if question.expected is not None else "refusal"
         row["correct"] = correct_answer(question, row)
     payload["correct"] = sum(row["correct"] for row in rows)
 
 
-def _prepare(name: str, truth_doc: dict[str, Any]) -> dict[str, Any]:
+def read_run(name: str, truth_doc: dict[str, Any]) -> dict[str, Any]:
     kind, _, engine = name.partition("-")
     if kind not in {"discovery", "drafting"} or engine not in _ENGINES:
         raise ValueError(f"{name}: expected a discovery or drafting run for native or nvidia.")
@@ -68,6 +76,13 @@ def _prepare(name: str, truth_doc: dict[str, Any]) -> dict[str, Any]:
         result = DiscoveryResult.model_validate(payload["result"])
         if result.engine != payload["engine"]:
             raise ValueError(f"{name}: discovery result belongs to a different engine.")
+    return payload
+
+
+def _prepare(name: str, truth_doc: dict[str, Any]) -> dict[str, Any]:
+    payload = read_run(name, truth_doc)
+    if name.startswith("discovery-"):
+        result = DiscoveryResult.model_validate(payload["result"])
         payload["scores"] = score(result, truth_doc)
         payload["defects"] = score_defects(result, truth_doc)
     else:

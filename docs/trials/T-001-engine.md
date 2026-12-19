@@ -191,6 +191,77 @@ on other table names and changing data.
 This check did not run the full 147-table scope, Trino or either live model. The recorded
 native discovery score remains five of six defects. P1 and D-186 remain open.
 
+## Hybrid replay
+
+**Discovery cleared P1 in this replay. Drafting tied native at 14/15.** The extra service
+showed no accuracy advantage here. Keep the two original trial scores and D-186 open.
+The [recorded measurements](T-001/hybrid/replay.json) are a separate experiment on
+2026-12-19, on base `3a9cb4f` with the trial changes on `backend-ask-apps/hybrid-trial`.
+
+### What changed
+
+Both controls and the hybrid reused the original proposals. We rebuilt the four synthetic
+catalogs in an isolated local stack, checked the data fingerprint against all four files,
+matched the live inventory against all 147 NVIDIA tables and both scope sizes, and recomputed
+profiles and join counts through Trino 484. No model ran. No stored outcome selected a
+proposal. The questions, failures and mismatches were already known to the team.
+
+| Proposals with fresh verification | Concepts | Properties | Joins | Binding precision | Exact defects |
+|---|---|---|---|---|---|
+| NVIDIA proposals | 15/21 | 42/77 | 12/17 | 57/98 | 4/6 |
+| Hybrid | 21/21 | 75/77 | 17/17 | 96/98 | 6/6 |
+| Native proposals | 21/21 | 77/77 | 17/17 | 98/98 | 6/6 |
+
+The hybrid used the NVIDIA inventory and native scoped concepts, keys and named joins.
+Of the 35 property misses in the original NVIDIA run, 20 were on the wrong table and 15 on
+the correct table. The hybrid took 34 properties from NVIDIA where the column belonged to
+the selected table and no other property of that concept proposed it. Native supplied the
+other 43. The two disagreements both hurt accuracy. A weekly penalty rate pointed to a
+signing date and a credit note reason to its identifier. Both need review. The native
+control matched every binding without those substitutions.
+
+The current native checks measured all six planted defects on both the hybrid and native
+inputs, including the type mismatch across 60,480 filled references. Each produced 115
+findings. The remaining 109 have no planted verdict. The four exact counts in the first
+row come from adding those checks to NVIDIA proposals. Its original adapter reported none.
+
+### Which questions worked
+
+As in the original trial, drafting used the reference release independently of discovery.
+For a single table, the selector preferred NVIDIA only where the validated table, columns,
+aggregate and predicates agreed after alias normalization. It used native otherwise and
+preserved named refusals. Each selected SQL statement passed the release check and Trino
+plan validation before the trial read its figure. Eight NVIDIA and four native drafts
+answered 12 questions, including the cross-catalog Q13. Both necessary refusals were
+correct. The third refusal, Q10, cost one point. **14/15** ties the recorded native result.
+A tie fails the strict drafting comparison.
+
+In a **separate check after seeing the miss**, the [workshop transcript source](../../tests/reference-data/refdata/knowledge_material.py)
+defines a goods receipt as the posting itself (`gr_def`). Under that interpretation, the
+NVIDIA alternative counted 768 receipts without a delivery note, exactly the reference
+count. This used extra context and a narrow diagnostic for missing-property counts.
+It earns no point in the primary score. Never infer that a missing status is redundant
+without evidence about the business event.
+
+### Limits and next comparison
+
+The trial sent 155 serial metadata and profile statements, 54 hybrid join checks and
+24 statements for plans and reads. The controls and event probe are counted separately.
+These are client statements. The experiment did not remeasure vendor compilation, source
+concurrency, timeouts, spending or confinement. It cannot certify all five criteria.
+
+Before a fresh comparison, freeze the same reviewed definitions, release, resource limits
+and questions for each contender. Compare the native engine and the hybrid on unseen
+questions, including event wording, payments, claims and cross-catalog joins. Keep all
+refusals and errors in the denominator. The planned 60-question set is still in wave 3.
+
+The [replay command](../../packages/engine/README.md#hybrid-replay) includes the optional
+workshop check. Two design references, consulted 2026-12-19, are
+[NVIDIA's description of expert certification](https://github.com/NVIDIA/auto-ontology#how-it-works)
+and [Trino's plan validation](https://trino.io/docs/current/sql/explain.html#explain-type-validate).
+The former informs the review step. The latter checks SQL syntax and semantics. Only the
+measured results above describe this pinned trial.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

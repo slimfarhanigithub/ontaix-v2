@@ -1,0 +1,454 @@
+{
+  "run": "hybrid-replay",
+  "at": "2026-12-19T09:50:41+00:00",
+  "commit": "3a9cb4f5c99b9ae4cd2071a65fd85a1cbd1966d5",
+  "truth_data_sha256": "65b02ca7cfd52fda7e090f3ceddd421ae30b9622f83d43778e9a43a71438c9d8",
+  "seconds": 68.4,
+  "catalogs": [
+    "contracts",
+    "erp",
+    "fin",
+    "wms"
+  ],
+  "tables": 147,
+  "properties_from_nvidia": 34,
+  "changed_from_native": [
+    {
+      "concept": "Supplier contract",
+      "property": "Penalty rate per week"
+    },
+    {
+      "concept": "Credit note",
+      "property": "Reason"
+    }
+  ],
+  "statements": {
+    "metadata_and_profiles": 155,
+    "hybrid_join_checks": 54,
+    "native_control": 54,
+    "nvidia_control": 84,
+    "hybrid_plans_and_reads": 24,
+    "event_plans_and_reads": 2
+  },
+  "hybrid": {
+    "concepts": {
+      "found": 21,
+      "planted": 21,
+      "share": 1.0
+    },
+    "properties": {
+      "found": 75,
+      "planted": 77,
+      "share": 0.974
+    },
+    "relationships": {
+      "found": 17,
+      "planted": 17,
+      "share": 1.0
+    },
+    "precision": {
+      "concepts": {
+        "proposed": 21,
+        "correct": 21,
+        "share": 1.0
+      },
+      "properties": {
+        "proposed": 77,
+        "correct": 75,
+        "share": 0.974
+      }
+    },
+    "joins_confirmed": 17,
+    "findings": 115,
+    "exact": 6,
+    "defects": [
+      {
+        "defect": "missing_promised_dates",
+        "planted_count": 1446,
+        "reported": [
+          1446
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "46764 of 48210 rows filled"
+        ]
+      },
+      {
+        "defect": "duplicate_suppliers",
+        "planted_count": 22,
+        "reported": [
+          22
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "1262 distinct values on 1284 rows"
+        ]
+      },
+      {
+        "defect": "orphan_invoice_lines",
+        "planted_count": 317,
+        "reported": [
+          317
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "317 of 121400 rows refer to no row of fin.dbo.invoice (110 distinct missing values)"
+        ]
+      },
+      {
+        "defect": "stale_table",
+        "planted_count": 1253,
+        "reported": [
+          1253
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "latest chg_ts is 2023-06-20 14:13:30, 1253 days before the latest date of the scope"
+        ]
+      },
+      {
+        "defect": "non_unique_key",
+        "planted_count": 17,
+        "reported": [
+          17
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "60463 distinct values on 60480 rows"
+        ]
+      },
+      {
+        "defect": "mismatched_join_types",
+        "planted_count": 60480,
+        "reported": [
+          60480
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "All 60480 filled varchar(10) values match erp.purchasing.po_header.po_id (bigint) after conversion to text"
+        ]
+      }
+    ]
+  },
+  "native_verified": {
+    "concepts": {
+      "found": 21,
+      "planted": 21,
+      "share": 1.0
+    },
+    "properties": {
+      "found": 77,
+      "planted": 77,
+      "share": 1.0
+    },
+    "relationships": {
+      "found": 17,
+      "planted": 17,
+      "share": 1.0
+    },
+    "precision": {
+      "concepts": {
+        "proposed": 21,
+        "correct": 21,
+        "share": 1.0
+      },
+      "properties": {
+        "proposed": 77,
+        "correct": 77,
+        "share": 1.0
+      }
+    },
+    "joins_confirmed": 17,
+    "findings": 115,
+    "exact": 6,
+    "defects": [
+      {
+        "defect": "missing_promised_dates",
+        "planted_count": 1446,
+        "reported": [
+          1446
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "46764 of 48210 rows filled"
+        ]
+      },
+      {
+        "defect": "duplicate_suppliers",
+        "planted_count": 22,
+        "reported": [
+          22
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "1262 distinct values on 1284 rows"
+        ]
+      },
+      {
+        "defect": "orphan_invoice_lines",
+        "planted_count": 317,
+        "reported": [
+          317
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "317 of 121400 rows refer to no row of fin.dbo.invoice (110 distinct missing values)"
+        ]
+      },
+      {
+        "defect": "stale_table",
+        "planted_count": 1253,
+        "reported": [
+          1253
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "latest chg_ts is 2023-06-20 14:13:30, 1253 days before the latest date of the scope"
+        ]
+      },
+      {
+        "defect": "non_unique_key",
+        "planted_count": 17,
+        "reported": [
+          17
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "60463 distinct values on 60480 rows"
+        ]
+      },
+      {
+        "defect": "mismatched_join_types",
+        "planted_count": 60480,
+        "reported": [
+          60480
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "All 60480 filled varchar(10) values match erp.purchasing.po_header.po_id (bigint) after conversion to text"
+        ]
+      }
+    ]
+  },
+  "nvidia_verified": {
+    "concepts": {
+      "found": 15,
+      "planted": 21,
+      "share": 0.7143
+    },
+    "properties": {
+      "found": 42,
+      "planted": 77,
+      "share": 0.5455
+    },
+    "relationships": {
+      "found": 12,
+      "planted": 17,
+      "share": 0.7059
+    },
+    "precision": {
+      "concepts": {
+        "proposed": 21,
+        "correct": 15,
+        "share": 0.7143
+      },
+      "properties": {
+        "proposed": 77,
+        "correct": 42,
+        "share": 0.5455
+      }
+    },
+    "joins_confirmed": 28,
+    "findings": 116,
+    "exact": 4,
+    "defects": [
+      {
+        "defect": "missing_promised_dates",
+        "planted_count": 1446,
+        "reported": [],
+        "reported_with_exact_count": false,
+        "detail": []
+      },
+      {
+        "defect": "duplicate_suppliers",
+        "planted_count": 22,
+        "reported": [],
+        "reported_with_exact_count": false,
+        "detail": []
+      },
+      {
+        "defect": "orphan_invoice_lines",
+        "planted_count": 317,
+        "reported": [
+          317
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "317 of 121400 rows refer to no row of fin.dbo.invoice (110 distinct missing values)"
+        ]
+      },
+      {
+        "defect": "stale_table",
+        "planted_count": 1253,
+        "reported": [
+          1253
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "latest chg_ts is 2023-06-20 14:13:30, 1253 days before the latest date of the scope"
+        ]
+      },
+      {
+        "defect": "non_unique_key",
+        "planted_count": 17,
+        "reported": [
+          17
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "60463 distinct values on 60480 rows"
+        ]
+      },
+      {
+        "defect": "mismatched_join_types",
+        "planted_count": 60480,
+        "reported": [
+          60480
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "varchar(10) refers to bigint of erp.purchasing.po_header"
+        ]
+      }
+    ]
+  },
+  "drafting": {
+    "correct": 14,
+    "questions": 15,
+    "rows": [
+      {
+        "id": "Q01",
+        "engine": "nvidia-auto-ontology",
+        "figure": "1780",
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q02",
+        "engine": "nvidia-auto-ontology",
+        "figure": "60730",
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q03",
+        "engine": "native",
+        "figure": "2684",
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q04",
+        "engine": "native",
+        "figure": "93.8888888888888889",
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q05",
+        "engine": "native",
+        "figure": "95.1127819548872180",
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q06",
+        "engine": "nvidia-auto-ontology",
+        "figure": "2400",
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q07",
+        "engine": "nvidia-auto-ontology",
+        "figure": "21900943.04",
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q08",
+        "engine": "nvidia-auto-ontology",
+        "figure": "70414",
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q09",
+        "engine": "nvidia-auto-ontology",
+        "figure": "3165",
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q10",
+        "engine": "native",
+        "figure": null,
+        "missing": [
+          "Goods receipt posting status or other property identifying posted receipts"
+        ],
+        "correct": false
+      },
+      {
+        "id": "Q11",
+        "engine": "nvidia-auto-ontology",
+        "figure": "24179681.99",
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q12",
+        "engine": "nvidia-auto-ontology",
+        "figure": "394",
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q13",
+        "engine": "native",
+        "figure": "1380",
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q14",
+        "engine": "native",
+        "figure": null,
+        "missing": [
+          "Invoice payment date or payment record indicating when an invoice was paid"
+        ],
+        "correct": true
+      },
+      {
+        "id": "Q15",
+        "engine": "native",
+        "figure": null,
+        "missing": [
+          "Penalty claim concept with a claim amount and claim date"
+        ],
+        "correct": true
+      }
+    ]
+  },
+  "event_review": {
+    "definition": "A goods receipt is the posting in the warehouse system when the goods are counted in at the dock.",
+    "alternatives": [
+      {
+        "id": "Q10",
+        "engine": "nvidia-auto-ontology",
+        "figure": "768",
+        "missing": [],
+        "correct": true
+      }
+    ]
+  }
+}

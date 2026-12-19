@@ -19,8 +19,16 @@ _DATE_TYPES = ("date", "timestamp")
 
 
 class TrinoMetadataSource:
-    def __init__(self, host: str = "localhost", port: int = 18081, user: str = "native") -> None:
+    def __init__(
+        self,
+        host: str = "localhost",
+        port: int = 18081,
+        user: str = "native",
+        *,
+        frequent_values: bool = True,
+    ) -> None:
         self._host, self._port, self._user = host, port, user
+        self._frequent_values = frequent_values
 
     def query(self, sql: str) -> list[tuple]:
         connection = trino.dbapi.connect(
@@ -76,7 +84,7 @@ class TrinoMetadataSource:
 
         few = [c for c, _, distinct, _ in counts if 0 < distinct <= MAX_VALUES]
         values: dict[str, list[str]] = {}
-        if few:
+        if self._frequent_values and few:
             union = " UNION ALL ".join(
                 f"SELECT '{c.name}' AS col, CAST({_quote(c.name)} AS varchar) AS val, count(*) AS n "
                 f"FROM {name} WHERE {_quote(c.name)} IS NOT NULL GROUP BY 2"
