@@ -113,6 +113,16 @@ async function startDemo(page: Page, phone: boolean): Promise<Plan> {
   });
 }
 
+/** The showcase plan uses elapsed time. Keep the final 500 animation frames for the
+ * camera to settle, and jump whole 16 ms ticks so the capture stays on the same frame. */
+async function advanceToScene(page: Page, targetMs: number): Promise<void> {
+  const frameMs = 16;
+  const settleMs = 500 * frameMs;
+  const jumpMs = Math.max(0, Math.floor((targetMs - settleMs) / frameMs) * frameMs);
+  if (jumpMs) await page.clock.fastForward(jumpMs);
+  await advance(page, targetMs - jumpMs);
+}
+
 const only = process.env.ONTAIX_SCENE?.split(',');
 
 for (const scene of scenes) {
@@ -127,7 +137,7 @@ for (const scene of scenes) {
       try {
         await openShowcase(page);
         const plan = await startDemo(page, phone);
-        await advance(page, Math.round(scene.at(plan) * 1000));
+        await advanceToScene(page, Math.round(scene.at(plan) * 1000));
         await expectScene(page, name, vp, phone ? { animations: 'disabled', caret: 'hide' } : {});
       } finally {
         await ctx.close();

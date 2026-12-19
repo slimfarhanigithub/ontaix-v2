@@ -46,17 +46,19 @@ W0, Foundations. Started 2026-12-17.
 | 7 | Data map and retention decisions, including storage outside the database | #234, #235, #239, #242 |
 | 7 | Criteria split by wave and tests for the editor | #247, #249, #258, #263 |
 | 7 | Gate W0 on 205eb8d failed at the trace | gate.yml run 50373445448 |
+| 7 | Last Wave 0 criteria, domain products and OCR refusal. Protected import retries on session changes, retained allowance warnings and fixed the trace. All 15 PR checks passed. The local trace with reference data passed 53/53 criteria and 34/34 mandatory requirements. | #269, #270, run 50428318521 |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
-| Last Wave 0 criteria, OCR refusal and domain products. Merged main through #268 into the branch. Fixed the test tags and tools result upload. Import now rejects stale replies and retries, uses catalogue messages and retains the monthly allowance warning. On 19 December the local API suite passed 1,390 tests with 2 skipped. Studio passed 930, tools 41, engine 32, gateway 46, connectors 2 and reference data without the stack 52. All 15 end-to-end tests passed on the next run after the Studio server stopped twice. UX approved six B-08 Windows images and six Linux images from run 50427443885. The final PR checks are pending. | qa/w0-criteria-3 / #269, #270 |
-| Screenshot comparison of text and controls, phone domain titles and slow showcase scenes | #254, #266, #267 |
+| Wave 0 gate on 34d9eee. The PR trace left US-140/C1 and C2 for the reference data jobs. | gate.yml run 50429391407 |
+| Faster showcase captures. All 10 Windows scenes passed against the existing images. | frontend/showcase-clock / #267 |
+| Screenshot comparison of text and controls, phone domain titles | #254, #266 |
 
 ## Next
 
-Review the fixes and run the suites. Run the Wave 0 gate on the reviewed main commit.
+Check the gate run and compare all showcase scenes on Linux without changing baselines.
 Record the pipeline results and the engine decision in the gate report before starting Wave 1.
 
 ## Waits For The Owner
