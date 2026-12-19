@@ -23,7 +23,7 @@ Status on 2026-12-17: **part A measured** (an outside agent in an open-source fr
 | Input outside the tool's schema is refused | Measured: refusal `not_allowed` | `::test_t004_input_outside_the_schema_is_refused` |
 | Served tool definitions equal the contract | Measured: title, description, input schema equal for the 3 tools | `::test_t004_served_tool_definitions_match_the_contract` |
 | No secret or token reaches the log | Measured: yes, at DEBUG | `::test_t004_no_secret_or_token_reaches_the_log` |
-| Authorization code with PKCE, client registered by hand, through the SDK's OAuth client | Measured: sign-in, list, call | `test_t004_mcp_authorization_code.py::test_t004_sdk_client_signs_in_with_code_and_pkce_and_reads` |
+| Authorization code with PKCE, client registered by hand, through the SDK's OAuth client | Measured SDK code exchange, list and call with test approval on loopback | `test_t004_mcp_authorization_code.py::test_t004_sdk_client_signs_in_with_code_and_pkce_and_reads` |
 | A tool the contract does not allow is absent and refused | Measured: absent from the list; `not_in_contract` | same test |
 | PKCE: wrong verifier, missing challenge; code used once; refresh token rotates; unregistered redirect gets no redirect; each client uses only its grant | Measured: all refused as expected | `test_t004_mcp_authorization_code.py`, six tests |
 | Card without a token: name, purpose, version, address, authentication; no skills (A-053) | Measured; the SDK parses it | `test_t004_a2a_inbound.py::test_t004_card_without_a_token_has_no_skills` |
@@ -76,7 +76,7 @@ flowchart LR
 
 ## What the Early Gateway Holds
 
-- An authorization server of its own at `{gateway}/oauth`: metadata (RFC 8414) at `/.well-known/oauth-authorization-server/oauth`, `/oauth/authorize`, `/oauth/token`, `/oauth/jwks`. Grants: client credentials; authorization code with PKCE (S256 only) and refresh tokens that rotate on each use; no registration endpoint. Tokens are ES256 JWTs, 900 seconds, audience the gateway's canonical address. The authorization response carries the issuer (RFC 9207). The MCP SDK's own token handler does not implement the client credentials grant (`mcp/server/auth/handlers/token.py` in `mcp` 2.3.0, read 2026-12-17), so the endpoints are the gateway's own.
+- An authorization server of its own at `{gateway}/oauth`: metadata (RFC 8414) at `/.well-known/oauth-authorization-server/oauth`, `/oauth/authorize`, `/oauth/token`, `/oauth/jwks`. Client credentials work by default. Only the Part A test server also offers authorization code with PKCE (S256 only) and refresh tokens that rotate on each use. Neither server offers a registration endpoint. Tokens are ES256 JWTs, 900 seconds, audience the gateway's canonical address. The authorization response carries the issuer (RFC 9207). The MCP SDK's own token handler does not implement the client credentials grant (`mcp/server/auth/handlers/token.py` in `mcp` 2.3.0, read 2026-12-17), so the endpoints are the gateway's own.
 - A resource server check in front of both doors, built from the MCP SDK's bearer middleware with the gateway's own token check (signature, algorithm, issuer, audience, expiry, client still registered).
 - The MCP door: the SDK's stateless session manager answering JSON, three read tools of `contracts/mcp-tools.yaml` (`search_concepts`, `get_concept`, `list_metrics`) checked against the caller's contract and the input schema on every call.
 - The A2A door of one agent of Ontaix ("Concept finder"): the A2A SDK's JSON-RPC handler with its 0.3 compatibility on the same address, an executor that turns one task into one queued run, and the card at both well-known paths.
@@ -95,7 +95,7 @@ Each fact was observed on 2026-12-17 against the versions above, in the test nam
 
 ## Limits of Part A
 
-- The authorization endpoint of the trial asks no person to sign in: it issues a code to a registered client at its registered redirect address with PKCE. The real one signs the person in (OIDC) first; part B needs that.
+- The Part A server automatically approves only its own confidential platform client on loopback. The SDK exercises the protocol without a person signing in. The default gateway offers client credentials only, even when a client has a registered redirect and PKCE.
 - Both A2A sides use the same SDK (`a2a-sdk` 1.4.1); the two MCP clients are independent (the MCP SDK's and FastMCP's). Part B is the check against an implementation that is not ours.
 - Outbound sign-in is tested with an API key in a header only. OAuth 2.0 client credentials and authorization code with a stored refresh token (D-183) are not built.
 - Built: mode Automatic only. Not built: Requires approval for a task, tasks per day, rate, budget, metering, pause, audit, the `send_task` tool, the trace of a run, tools `ask` and `request_action` (D-175 asks for one call of each type; those tools are waves 4 and 5).
@@ -107,7 +107,7 @@ Each fact was observed on 2026-12-17 against the versions above, in the test nam
 
 The security review of the trial build (pull request 177) asks for these before part B runs, or before any deployment holds registered clients:
 
-- A person's sign-in and consent at `/oauth/authorize` are still required before part B. As of 19 December 2026, the local trial [refuses public clients](../../apps/gateway/README.md#client-authentication-in-the-local-trial) at authorization, code exchange and refresh.
+- A person's sign-in, authority to act for the agent and consent to the individual request at `/oauth/authorize` are still required before Part B. As of 19 December 2026, [the default gateway denies code issuance](../../apps/gateway/README.md#client-authentication-in-the-local-trial). The Part A fixture alone supplies automatic approval. The tests cover denial, request validation, discovery and both paths to the agent card in `test_t004_authorization_boundary.py` and `test_t004_card_grants.py`.
 - Implemented locally on 19 December 2026. [Refresh token reuse](../../apps/gateway/README.md#refresh-token-reuse-in-the-local-trial) revokes all access and refresh tokens from the affected grant in the trial process.
 - Implemented locally on 19 December 2026 after part A. Both grants, code exchange, refresh and access token verification check [registered scopes](../../apps/gateway/README.md#client-scopes-in-the-local-trial).
 - A [local return experiment](../../apps/gateway/README.md#returning-tasks-in-the-loopback-trial) binds one reply to its recorded chain and dedicated client. The callback identity, parent identifier and one-return rule are provisional. Part B must verify what the external platform preserves. The experiment is confined to loopback and one process.

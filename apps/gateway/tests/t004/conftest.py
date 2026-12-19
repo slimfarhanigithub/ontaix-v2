@@ -21,6 +21,7 @@ from app.main import create_app
 from app.models.agents.ontaix_agent import AgentSkill, OntaixAgent
 from app.models.agents.outside_agent import OutsideAgent
 from app.models.auth.registered_client import RegisteredClient
+from app.services.authorization_service import AuthorizationRequest
 from app.services.gateway_components import GatewayComponents
 from app.utilities.card_digest import card_digest
 from tests.t004.live_server import free_port, serve
@@ -180,10 +181,24 @@ def _gateway(
             task_receivers=(ONTAIX_AGENT_ID,),
         ),
     ]
+
+    def approve_part_a(request: AuthorizationRequest) -> bool:
+        """Only the SDK client on this local trial server can exercise the code flow."""
+        return (
+            request.peer_host == request.listener_host == "127.0.0.1"
+            and request.resource == f"http://127.0.0.1:{port}"
+            and request.client_id == platform.client_id
+            and request.redirect_uri == platform.redirect_uri
+            and request.organization_id == TRIAL_ORGANIZATION_ID
+            and request.agent_id == PLATFORM_AGENT_ID
+            and request.contract_version == "1"
+        )
+
     settings = Settings(public_url=url, log_level="WARNING")
     app = create_app(
         settings,
         clients=clients,
+        approve_code=approve_part_a,
         catalogue=TrialCatalogue(),
         agents=[ONTAIX_AGENT, RETURN_AGENT],
         outside_agents=[outside],

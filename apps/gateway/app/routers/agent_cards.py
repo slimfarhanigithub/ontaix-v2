@@ -32,6 +32,7 @@ async def agent_card(agent_id: str, request: Request) -> dict[str, Any]:
         public_url=components.settings.public_url,
         issuer=components.tokens.issuer,
         with_skills=with_skills,
+        supports_authorization_code=components.authorization.supports_authorization_code,
     )
 
 
