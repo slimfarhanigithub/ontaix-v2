@@ -3,19 +3,20 @@
 from __future__ import annotations
 
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 import sqlglot
 from sqlglot import exp
 
-from ontaix_engine.models.candidates import DiscoveryResult
+from ontaix_engine.models.candidates import ConceptCandidate, DiscoveryResult, PropertyCandidate
 from ontaix_engine.models.catalog import Catalog, CatalogTable, TableRef
 from ontaix_engine.models.draft import DraftedQuery, DraftRefused
 from ontaix_engine.models.profile import TableProfile
+from ontaix_engine.models.scope import ConceptSpec
 from ontaix_engine.native import defects, references
 from ontaix_engine.native.metadata_source import MetadataSource
 from ontaix_engine.validation import validate_drafted_sql
@@ -46,7 +47,7 @@ def validate_inventory(
 
 
 def reconcile(vendor: DiscoveryResult, native: DiscoveryResult) -> DiscoveryResult:
-    """Use scoped concepts on the NVIDIA inventory and prefer unambiguous NVIDIA properties.
+    """Replay the original selection, including its preference for unique NVIDIA properties.
 
     Keep the scoped key even on agreement. Never carry historical findings into a fresh count.
     A relationship needs named endpoints in the chosen set and still requires a data probe.
@@ -71,17 +72,126 @@ def reconcile(vendor: DiscoveryResult, native: DiscoveryResult) -> DiscoveryResu
             properties.append(suggestion)
         else:
             properties.append(prop)
+    return _structure(native, bound).model_copy(update={"properties": tuple(properties)})
+
+
+def _structure(native: DiscoveryResult, bound: dict[str, ConceptCandidate]) -> DiscoveryResult:
     tables = {c.table for c in bound.values()}
     return DiscoveryResult(
         engine="hybrid-replay",
         concepts=tuple(bound.values()),
-        properties=tuple(properties),
         joins=tuple(
             j.model_copy(update={"confirmed_by_data": False})
             for j in native.joins
             if j.relationship and j.from_table in tables and j.to_table in tables
         ),
     )
+
+
+type Label = tuple[str, str]
+type Origin = Literal["nvidia", "native", "agreement", "review"]
+
+
+@dataclass(frozen=True)
+class Selection:
+    result: DiscoveryResult
+    sources: dict[Label, Origin]
+
+
+def _words(name: str) -> Counter[str]:
+    # Preserve whole words and repeated tokens across snake_case, CamelCase and acronym boundaries.
+    split = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", name)
+    return Counter(re.findall(r"[^\W_]+", split.casefold()))
+
+
+def _support(prop: PropertyCandidate) -> int:
+    label, column = _words(prop.property), _words(prop.column)
+    if not label or not label <= column:
+        return 0
+    return 2 if label == column else 1
+
+
+def resolve(
+    vendor: DiscoveryResult,
+    native: DiscoveryResult,
+    scope: tuple[ConceptSpec, ...],
+    *,
+    names_trial: bool = False,
+) -> Selection:
+    """Compare only requested properties on a scoped parent in the vendor inventory.
+
+    The same two sets of proposals feed the historical and revised rules. Preserve
+    the parent's key and the provisional joins. A collision, a tie without evidence
+    or a missing candidate leaves a review item and earns no binding. The separate
+    names trial is retained to reproduce its failures on misleading field names.
+    """
+    specs = _index(scope, lambda s: s.name)
+    inventory = {c.table for c in (*vendor.concepts, *vendor.new_concepts)}
+    requested = (c for c in native.concepts if c.concept in specs and c.table in inventory)
+    bound = _index(requested, lambda c: c.concept)
+    base = _structure(native, bound)
+    labels = [(name, prop) for name, spec in specs.items() for prop in spec.properties]
+    if len(set(labels)) != len(labels):
+        raise ValueError("ambiguous property in the requested scope")
+    proposals: dict[Label, dict[Origin, PropertyCandidate]] = {label: {} for label in labels}
+    claims: dict[tuple[str, str], set[Label]] = defaultdict(set)
+    engines: dict[Origin, DiscoveryResult] = {"nvidia": vendor, "native": native}
+    uses_by_origin: Counter[tuple[Origin, str, str]] = Counter()
+    for origin, engine in engines.items():
+        for p in engine.properties:
+            key = p.concept, p.property
+            parent = bound.get(p.concept)
+            if key not in proposals or not parent or parent.table != p.table or not p.column.strip():
+                continue
+            if origin in proposals[key]:
+                raise ValueError("ambiguous candidate in the recorded scope")
+            proposals[key][origin] = p
+            claims[p.concept, p.column.casefold()].add(key)
+            uses_by_origin[origin, p.concept, p.column.casefold()] += 1
+
+    # Reserve columns that are the only proposed location of another scoped label.
+    # A disputed label with alternatives cannot reserve both of its candidates.
+    reserved = {
+        (key[0], next(iter(columns)))
+        for key, candidates in proposals.items()
+        if len(columns := {p.column.casefold() for p in candidates.values()}) == 1
+    }
+
+    def rank(origin: Origin, p: PropertyCandidate) -> tuple[bool, int]:
+        column = p.concept, p.column.casefold()
+        if names_trial:
+            return len(claims[column]) == 1, _support(p)
+        unique = uses_by_origin[origin, *column] == 1
+        return unique and column not in reserved, 0
+
+    selected: dict[Label, PropertyCandidate] = {}
+    sources: dict[Label, Origin] = dict.fromkeys(labels, "review")
+    for key, choices in proposals.items():
+        if not choices:
+            continue
+        if len(choices) == 1:
+            sources[key], selected[key] = next(iter(choices.items()))
+            continue
+        first, second = choices["nvidia"], choices["native"]
+        if first.column == second.column:
+            selected[key], sources[key] = second, "agreement"
+            continue
+
+        left, right = rank("nvidia", first), rank("native", second)
+        if left > right:
+            selected[key], sources[key] = first, "nvidia"
+        elif right > left:
+            selected[key], sources[key] = second, "native"
+
+    # Check the combined set, including agreements and one-sided fallbacks.
+    uses = Counter((p.concept, p.column.casefold()) for p in selected.values())
+    accepted = []
+    for key, prop in selected.items():
+        if uses[prop.concept, prop.column.casefold()] != 1:
+            sources[key] = "review"
+        else:
+            accepted.append(prop)
+    return Selection(base.model_copy(update={"properties": tuple(accepted)}), sources)
 
 
 def verify(

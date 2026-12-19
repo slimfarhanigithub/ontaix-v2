@@ -525,6 +525,52 @@ qualifies. We checked that all 15 primary choices on the original release stay
 the same. The historical 768 match, refusal and scores remain in the archive.
 No new model ran.
 
+## Conflicting property proposals
+
+On 19 December 2026 we [compared three approaches](T-001/hybrid/property-checks.json)
+to combining the same property suggestions. The two individual engines are controls.
+The original hybrid considered only labels proposed by native and preferred
+a unique NVIDIA suggestion on the scoped parent. A second experiment favoured
+a column claimed by one label, then a
+whole-word match on its name. It fixed both archived errors, but an obsolete
+column can have the perfect name. On the deliberately difficult set this rule
+made 64 mistakes, eight more than the original.
+
+The revised trial keeps the native parent and its key on the NVIDIA inventory.
+It accepts agreements and single suggestions within the requested scope. For
+competing columns it checks whether the same engine reused a column or another
+label has no alternative to it. If neither candidate wins, the property goes to
+review. The final pass also withholds duplicate assignments. The revised trial
+never uses the names experiment to break a tie.
+
+Each cell gives **correct / wrong / withheld**. A withheld property receives no credit.
+
+| Set | Labels evaluated | Native | NVIDIA | Original hybrid | Names experiment | Revised hybrid |
+|---|---:|---|---|---|---|---|
+| Archived proposals | 77 | 77 / 0 / 0 | 42 / 35 / 0 | 75 / 2 / 0 | 77 / 0 / 0 | 75 / 0 / 2 |
+| Mirrored proposals | 288 | 184 / 48 / 56 | 184 / 48 / 56 | 192 / 40 / 56 | 200 / 0 / 88 | 200 / 0 / 88 |
+| Misleading fields | 240 | 148 / 64 / 28 | 148 / 64 / 28 | 156 / 56 / 28 | 144 / 64 / 32 | 128 / 32 / 80 |
+| Independent repeat | 2,048 | 1,280 / 512 / 256 | 1,280 / 512 / 256 | 1,312 / 480 / 256 | 1,373 / 301 / 374 | 1,228 / 240 / 580 |
+
+On the archive, 42 pairs agreed and 33 native suggestions survived on their own
+or after resolving a conflict. The penalty rate and credit note reason need review.
+Only 37 of the 42 correct NVIDIA locations came with the correct parent from NVIDIA.
+The location metric in the original trial remains unchanged.
+
+The first two synthetic sets informed the revision. The independent repeat used a
+separate fixture prepared without the selector, with a fixed key and table supplied
+to both sides. It varied suggestions over 32 fields in rentals, energy, lending
+and printing. Every pair of eight weighted choices was tested per field. Compared
+with the original hybrid, 240 fewer choices were wrong, 84 fewer were correct and
+324 more went to review. Where both sources were wrong, agreement alone could
+still mislead. The sets measure how the selectors handle controlled errors.
+They cannot predict the frequency of those errors on live data.
+
+The [comparison](../../packages/engine/tests/test_property_comparison.py) uses the
+same requested labels for each method and scores each physical location afterwards.
+No live retrieval or model calls ran for this comparison. The production engine
+choice remains open under D-186.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

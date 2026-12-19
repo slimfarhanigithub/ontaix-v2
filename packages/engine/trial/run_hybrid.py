@@ -10,6 +10,7 @@ import argparse
 import json
 import sys
 import time
+from collections import Counter
 from datetime import datetime
 from typing import Any
 
@@ -79,7 +80,8 @@ def run(doc: dict[str, Any], port: int, event: hybrid.Event | None) -> dict[str,
     started = time.monotonic()
     native, native_scope = _discovery("native", doc)
     vendor, vendor_scope = _discovery("nvidia", doc)
-    chosen = hybrid.reconcile(vendor, native)
+    selection = hybrid.resolve(vendor, native, truth.concept_specs(doc))
+    chosen = selection.result
 
     # The release is only an input to drafting. Freeze all choices before asking for figures.
     catalog = truth.release_catalog(doc)
@@ -113,7 +115,12 @@ def run(doc: dict[str, Any], port: int, event: hybrid.Event | None) -> dict[str,
         "seconds": round(time.monotonic() - started, 1),
         "catalogs": sorted({r.source for r in refs}),
         "tables": len(tables),
-        "properties_from_nvidia": sum(p in vendor.properties for p in chosen.properties),
+        "property_sources": dict(Counter(selection.sources.values())),
+        "properties_for_review": [
+            {"concept": name, "property": prop}
+            for (name, prop), source in selection.sources.items()
+            if source == "review"
+        ],
         "changed_from_native": [
             {"concept": p.concept, "property": p.property}
             for p in chosen.properties

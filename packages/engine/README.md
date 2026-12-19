@@ -208,6 +208,16 @@ Even a full context run writes to
 Each file records the full fingerprint. Save it before repeating an identical run.
 Leave out both context flags to keep the original questions and run behavior.
 
+### Comparing property proposals
+
+From `packages/engine`, run `uv run python -m tests.test_property_comparison`
+to print the counts for the archived proposals and three synthetic sets.
+`uv run pytest -q tests/test_property_choices.py tests/test_property_comparison.py`
+checks scope, conflicts, attribution and the recorded measurements. The selectors
+receive the requested labels and suggestions. Only scoring sees expected columns.
+The names experiment reproduces a failed tie-break rule and stays separate from
+the revised trial. See the [tradeoffs](../../docs/trials/T-001-engine.md#conflicting-property-proposals).
+
 ### Hybrid replay
 
 Run only on the synthetic T-001 stack. Use a matching truth file, four populated
@@ -227,7 +237,9 @@ use the exact truth of the isolated stack, pipe that volume's `truth.json` to th
 command and add `--truth-stdin`. The loader's data fingerprint must match the one
 in [T-001](../../docs/trials/T-001-engine.md#hybrid-replay). The run writes
 `.engine/partial/hybrid-replay.json` only after all checks complete. Save that file
-before repeating if you need to keep an earlier experiment. The historical replay
+before repeating if you need to keep an earlier experiment. The trial reports
+agreements, choices from each source and properties awaiting review separately.
+The historical replay
 stays under `docs/trials/T-001/hybrid/`.
 
 Omitting `--event` skips the separate workshop interpretation. A match never
