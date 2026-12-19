@@ -28,7 +28,7 @@ TABLE = CatalogTable(
         )
     ),
 )
-SIZES = (0, 1, 12, 13, 14, 4096, 4107, 4108, 1_000_000)
+SIZES = (0, 1, 12, 13, 14, 63, 64, 65, 4096, 4107, 4108, 1_000_000)
 
 
 def _relation(size: int) -> str:
@@ -88,15 +88,26 @@ class Generated(TrinoDraftSource):
         super().__init__("127.0.0.1", port, "t001_check")
         self.size = size
         self.returned: int | None = None
+        self.sampled = False
 
     def query(self, sql: str) -> list[tuple]:
         table = _qualified(TABLE.ref)
-        if self.returned is not None or sql.count(table) != len(TABLE.columns):
-            raise ValueError("expected one branch per field in one aggregate")
+        sample = not self.sampled
+        if self.returned is not None or not 1 <= sql.count(table) <= len(TABLE.columns):
+            raise ValueError("unexpected group query")
+        if sample and (sql.count(table) != 1 or "LIMIT 64" not in sql):
+            raise ValueError("expected the bounded count first")
         statement = sql.replace(table, f"({_relation(self.size)})")
         super().query("EXPLAIN (TYPE VALIDATE) " + statement)
         rows = super().query(statement)
-        self.returned = len(rows)
+        if sample:
+            if len(rows) != 1 or rows[0][0] != min(64, self.size):
+                raise ValueError("unexpected sample size")
+            self.sampled = True
+            if not self.size:
+                self.returned = 0
+        else:
+            self.returned = len(rows)
         return rows
 
 

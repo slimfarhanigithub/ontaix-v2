@@ -103,8 +103,11 @@ def test_freight_examples_agree_with_native_python_values(size: int, reverse: bo
                     )
                 else:
                     assert field is None
-            assert len(reader.reads[-1]) == expected_labels
-        assert len(reader.reads) == 2
+            if size:
+                assert len(reader.reads[-1]) == expected_labels
+            else:
+                assert reader.reads[-1] == [(0,) * (1 + 2 * len(table.columns))]
+        assert len(reader.reads) == (4 if size else 2)
 
 
 @pytest.mark.parametrize("source", ["erp", "fin", "wms", "contracts", "another"])
@@ -202,6 +205,8 @@ def test_a_wide_selection_falls_back_to_the_regular_profile() -> None:
 def test_a_multi_field_population_must_agree() -> None:
     class Inconsistent(TrinoDraftSource):
         def query(self, sql: str) -> list[tuple]:
+            if "LIMIT 64" in sql:
+                return [(10, 1, 1, 1, 1)]
             return [(0, "inside", 1, 1, 1, 10), (1, "newer", 1, 1, 1, 11)]
 
     assert Inconsistent().draft_profile(CatalogTable(ref=REF, columns=COLUMNS[:2])) is None

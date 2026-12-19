@@ -962,7 +962,7 @@ evaluation of that choice.
 
 #### Selected configuration for two catalogs
 
-The T-001 native drafting run now uses bounded groups for `fin` and `wms`
+The first T-001 revision used bounded groups for `fin` and `wms`
 only, up to eight selected columns per table. ERP, files,
 other catalogs and wider selections use the ordinary profile. We repeated
 the [same paired comparison](T-001/profiling/selected.csv), with fresh
@@ -982,7 +982,7 @@ controls. All 15 pairs of prompts and field comparisons matched again.
 For this release, the selected reader used 43% less Trino CPU and took
 12% less median client time for profiles than its paired control. The highest
 individual memory peak and slowest statement both increased. No statements
-spilled. Two fresh requests now take 64 statements, down from 74. Reusing
+spilled. Two fresh requests took 64 statements, down from 74. Reusing
 potentially stale examples used to take 48.
 
 We then checked different column selections on all six tables in each of
@@ -1189,6 +1189,91 @@ The test supplied this diagnostic. It adds no credit to either score.
 The original reports remain unchanged. The typed replay measures what happens
 to fixed proposals. It cannot predict how a live model will revise a draft or
 show that the vendor's own execution is confined to the supplied release.
+
+### Database work for draft examples
+
+A lower Trino statement count hid extra CPU work on both database
+containers. We kept the same four synthetic sources and measured the
+two catalogs where [bounded grouping](#bounded-value-groups-for-drafting)
+was selected. A first [ordinary versus bounded comparison](T-001/profiling/connector-bounded.csv)
+showed how the work moved. For 16 passes on SQL Server, container CPU
+time increased from 7.59 to 14.28 seconds. On MySQL it increased from
+4.86 to 11.76 seconds. Both services sent fewer bytes.
+
+For two to eight fields we now count non-null and distinct values in
+up to 64 rows first. Thirteen different values already prove a column
+is ineligible. A smaller count proves nothing about eligibility. Even a
+field with only nulls in the subset must go through full grouping before
+the reader supplies a label. Single fields keep the previous query.
+The subset yields counts only. There is no sample of labels in the prompt.
+
+Each comparison used five tables per source. For each of eight pairs,
+the ordinary or previously selected reader and the candidate took turns
+going first. Each timed block covered two passes over the same five
+tables. Metadata, plan validation and warmup were separate. We used the
+local trial checker with no provider call and no change of run label.
+Independent full group counts and a separate sort checked the 17 fields
+and 12 labels in `fin` and 14 fields and 26 labels in `wms`. Every
+timed result agreed, including decisions to omit examples.
+
+The first candidate [comparison against ordinary profiles](T-001/profiling/connector-ordinary.csv)
+showed a 15% reduction in SQL Server container CPU and 25% on MySQL.
+We subsequently tightened the consistency check on group frequencies.
+The SQL stayed the same. The [comparison against the previous reader](T-001/profiling/connector-paired.csv)
+used that final check.
+
+| Container | Reader | Statements | CPU seconds | Sent bytes | Total seconds |
+|---|---|---:|---:|---:|---:|
+| SQL Server | Bounded groups | 80 | 12.59 | 38,920,200 | 16.78 |
+| SQL Server | Count first | 128 | 5.73 | 14,371,794 | 14.16 |
+| MySQL | Bounded groups | 80 | 12.26 | 31,266,430 | 15.00 |
+| MySQL | Count first | 128 | 3.64 | 1,627,796 | 12.80 |
+
+Across these two services the new reader used 62% less container CPU and
+sent 77% fewer bytes. Both measures improved in all 16 pairs. Elapsed
+time fell by 15% in total and improved in 14 of 16 pairs. The price was
+60% more profile statements for these ten tables. We kept the change
+because fewer submissions had more than doubled database CPU in the
+first comparison. Each arm ran its queries in sequence.
+
+A separate [comparison of all 15 questions](T-001/profiling/prefilter.csv)
+alternated which reader ran first after a warmup. Each pair produced
+the same prompt and the same profiles on 21 tables, 75 fields and 92
+labels. No model was called. Client time covers the profile reads only.
+The statement and Trino counters also include four metadata lookups
+per question. Validation plans are separate.
+
+| Measure | Bounded groups | Count first |
+|---|---:|---:|
+| Statements per question | 32 | 38 |
+| Statements for all 15 | 480 | 570 |
+| Total client time | 64.061 s | 58.908 s |
+| Median client time | 4.156 s | 3.891 s |
+| Trino CPU | 18,573 ms | 13,105 ms |
+| Rows processed | 7,089,270 | 4,711,650 |
+| Physical input | 24,311,025 bytes | 24,311,025 bytes |
+| Largest statement peak memory | 2,270,736 bytes | 2,374,136 bytes |
+
+Trino CPU fell by 29% and total client time by 8%. Q04 and Q07 took
+longer. The new count also exceeds the 37 statements from the earlier
+ordinary run by one. Neither arm spilled. Twelve separate generated
+relations from zero to one million rows matched direct Python counts
+in Trino 484, including the boundary at 64 rows and a thirteenth label
+first appearing after 4,107 rows. The trial scores are unchanged.
+
+The measurements use differences in cgroup `usage_usec` and `eth0`
+byte counters read at either end of each block. The collector checked
+the Compose project, service, instance, health, start time, restart count,
+interface and counter direction. Each service also had three five-second
+idle windows. The totals include background activity, health checks and
+the local counter reader. They are whole-container observations. They
+cannot establish per-query scans, database statements or performance on
+a client system. A SQL limit alone cannot bound work at the connector.
+
+Two reads need not share one snapshot. The consistency checks withhold
+impossible groups but cannot detect every change between reads. An update
+that preserves the observed counts can escape detection. Results from
+these fixtures do not justify enabling this on other connectors.
 
 ## The Package
 

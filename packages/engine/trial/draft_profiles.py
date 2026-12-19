@@ -10,6 +10,7 @@ from trial.trino_source import MAX_VALUES, TrinoMetadataSource, _frequencies, _q
 # Keep the measured strategy local to these two trial catalogs.
 _BOUNDED_CATALOGS = frozenset({"fin", "wms"})
 _MAX_FIELDS = 8
+_LIMIT = 64
 
 
 class TrinoDraftSource(TrinoMetadataSource):
@@ -21,6 +22,53 @@ class TrinoDraftSource(TrinoMetadataSource):
             return self.profile(table)
         if len({c.name.casefold() for c in table.columns}) != len(table.columns):
             return None
+        if len(table.columns) == 1:
+            return self._groups(table)
+
+        # A subset can prove that a field has too many values. Only a full
+        # grouping can supply a value, including when the subset was all NULL.
+        fields = [quote_identifier(c.name) for c in table.columns]
+        counts = ["count(*)"]
+        for field in fields:
+            counts.extend((f"count({field})", f"count(DISTINCT {field})"))
+        sample = self.query(
+            f"SELECT {', '.join(counts)} FROM (SELECT {', '.join(fields)} "
+            f"FROM {_qualified(table.ref)} LIMIT {_LIMIT}) sample_rows"
+        )
+        if len(sample) != 1 or len(sample[0]) != len(counts):
+            return None
+        row = sample[0]
+        if any(type(n) is not int for n in row) or not 0 < row[0] <= _LIMIT:
+            return None
+        keep = {}
+        for i, column in enumerate(table.columns):
+            filled, distinct = row[2 * i + 1 : 2 * i + 3]
+            if not 0 <= distinct <= filled <= row[0] or bool(distinct) != bool(filled):
+                return None
+            if distinct <= MAX_VALUES:
+                keep[column] = (filled, distinct)
+        if not keep:
+            return None
+        selected = CatalogTable(ref=table.ref, columns=tuple(keep))
+        profile = self._groups(selected, tuple(keep.values()))
+        if not profile or profile.rows < row[0]:
+            return None
+        # No previously counted row or value may disappear. A short sample
+        # covered the entire table, so its counts must agree exactly.
+        extra = profile.rows - row[0]
+        if row[0] < _LIMIT and extra:
+            return None
+        for column, (filled, distinct) in keep.items():
+            field = profile.column(column.name)
+            if field is None:
+                if filled and distinct + extra <= MAX_VALUES:
+                    return None
+                continue
+            if not 0 <= field.distinct - distinct <= field.filled - filled <= extra:
+                return None
+        return profile
+
+    def _groups(self, table: CatalogTable, sample: tuple[tuple[int, int], ...] = ()) -> TableProfile | None:
         name = _qualified(table.ref)
         branches = []
         for slot, column in enumerate(table.columns):
@@ -36,7 +84,17 @@ class TrinoDraftSource(TrinoMetadataSource):
                 f"GROUP BY {key} LIMIT {MAX_VALUES + 2}) x"
                 f") y WHERE d <= {MAX_VALUES} AND val IS NOT NULL"
             )
-        return _examples(table, self.query(" UNION ALL ".join(branches)))
+        rows = self.query(" UNION ALL ".join(branches))
+        result = _examples(table, rows)
+        if result is None:
+            return None
+        # The sample's distinct values must have enough occurrences in the
+        # complete groups. Even the most frequent alternatives may fall short.
+        for slot, (filled, distinct) in enumerate(sample):
+            frequencies = sorted((r[2] for r in rows if r[0] == slot), reverse=True)
+            if frequencies and sum(frequencies[:distinct]) < filled:
+                return None
+        return result
 
 
 def _examples(table: CatalogTable, rows: list[tuple]) -> TableProfile | None:
