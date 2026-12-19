@@ -475,6 +475,27 @@ null cases. Each Trino read followed a successful plan under `t001_check`. The i
 were generated relations. Original trial scores are unchanged. A future drafting
 comparison should give both engines the same definition and exclusion.
 
+## Comparing drafts with the same definitions
+
+On 19 December 2026 both [offline previews](../../packages/engine/README.md#shared-metric-definitions)
+matched on all 15 questions. A second comparison limited to Q04 and Q05 also
+matched. We verified each question against both archived runs on the original
+synthetic reference data. The full input fingerprint starts with `12422b5279d1`
+and the two-question fingerprint starts with `aa0ced0030e7`.
+
+Every question, including both requests that should be refused, now has an
+optional common glossary. It gives the name, definition, unit and exclusions for
+M01, M03, M04 and M08. The glossary supplies the missing promise rule without
+identifying the relevant measure for a question. It omits SQL, bindings, reference
+amounts, scores and refusal reasons. A separate [adapter test](../../packages/engine/tests/test_metric_context_adapters.py)
+captured outgoing requests in memory using a recording studio example.
+
+This verifies the shared wording. Each adapter retains its own catalog handling.
+The fingerprint includes the local scoring key so a changed target invalidates
+the comparison. Neither adapter sees that key. The check cannot verify a live
+server's contents. No provider ran and no score changed. Compare new drafts on the
+same verified data and check their results on unseen inputs before awarding credit.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

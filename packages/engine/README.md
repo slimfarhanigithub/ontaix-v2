@@ -184,6 +184,30 @@ how excluding orders with no promise affects the denominator. No model or source
 database is needed. The test suite checks the local results against the archived
 Trino run, including excluded counts and rates with no eligible records.
 
+### Shared metric definitions
+
+Preview the question text from `.engine/refdata-out/truth.json` offline. From
+`packages/engine`, run both commands and inspect the definitions and exclusions.
+Use the same selection for both engines. Omit `--only Q04 Q05` to preview all 15.
+
+```text
+uv run python -m trial.run_drafting native --preview-metric-context --only Q04 Q05
+uv run python -m trial.run_drafting nvidia --preview-metric-context --only Q04 Q05
+```
+
+Only on the authorized synthetic trial stack, replace `--preview-metric-context`
+with `--metric-context SHA256` using the full shared `input_sha256` from the previews.
+That starts real engine calls. Keep `T001_KEEP_LABEL` unset and run one engine at
+a time. The check covers the question IDs and wording with definitions, the release
+catalog, the local scoring key and the data fingerprint recorded in the reference
+file. Only the local check uses the scoring key. Verify the running data and each
+engine's configuration separately.
+
+Even a full context run writes to
+`.engine/partial/drafting-{engine}-metrics-{first 12 digest characters}.json`.
+Each file records the full fingerprint. Save it before repeating an identical run.
+Leave out both context flags to keep the original questions and run behavior.
+
 ### Hybrid replay
 
 Run only on the synthetic T-001 stack. Use a matching truth file, four populated

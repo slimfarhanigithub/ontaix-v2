@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 
-from trial import common, questions, rescore, run_drafting, truth
+from trial import common, metric_context, questions, rescore, run_drafting, trino_source, truth
 
 
 @pytest.fixture
@@ -218,3 +221,199 @@ def test_a_complete_run_keeps_the_trial_label_and_all_questions(
     assert planned == questions.build(reference)
     assert label == "drafting-native"
     assert (tmp_path / "run_label").read_text(encoding="utf-8").strip() == label
+
+
+def _add_context(doc: dict[str, Any]) -> None:
+    for m in doc["metrics"]:
+        m.update(
+            name=f"Business measure {m['id'][-1]}",
+            definition="Quantity on receipt.",
+            excludes="Rows with no target date.",
+            unit="percent",
+            query="SELECT hidden_field FROM withheld",
+            uses=["withheld.hidden_field"],
+        )
+    for state in doc["states"].values():
+        state.update(concept="Shipment", source_property="shipment.state")
+        for value in state["states"]:
+            value["value"] = "received"
+    doc["reference_model"] = {
+        "concepts": [
+            {
+                "concept": "Shipment",
+                "source": "erp",
+                "table": "logistics.shipment",
+                "key": ["tracking_id"],
+                "properties": [],
+            }
+        ],
+        "relationships": [],
+    }
+
+
+def _preview(
+    engine: str, selected: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> dict[str, Any]:
+    monkeypatch.setattr(sys, "argv", ["trial.run_drafting", engine, "--preview-metric-context", *selected])
+    with pytest.raises(SystemExit) as stopped:
+        run_drafting.prepare_run()
+    assert stopped.value.code == 0
+    return json.loads(capsys.readouterr().out)
+
+
+def test_preview_is_offline_and_both_engines_share_the_complete_input(
+    reference: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _add_context(reference)
+    monkeypatch.setattr(common, "LOGS", tmp_path)
+    monkeypatch.delenv("T001_KEEP_LABEL", raising=False)
+    marker = tmp_path / "run_label"
+    marker.write_text("before", encoding="utf-8")
+    outputs = [_preview(engine, [], monkeypatch, capsys) for engine in ("native", "nvidia")]
+    assert outputs[0] == outputs[1]
+    assert marker.read_text(encoding="utf-8") == "before"
+    preview = outputs[0]
+    assert set(preview) == {"input_sha256", "questions"}
+    assert len(preview["questions"]) == 15
+    assert all(set(row) == {"id", "text"} for row in preview["questions"])
+    digest = preview["input_sha256"]
+    assert len(digest) == 64
+    for engine in ("native", "nvidia"):
+        monkeypatch.setattr(sys, "argv", ["trial.run_drafting", engine, "--metric-context", digest])
+        args, label, _, planned = run_drafting.prepare_run()
+        assert label == f"drafting-{engine}-metrics-{digest[:12]}"
+        assert args.metric_context == digest
+        assert marker.read_text(encoding="utf-8").strip() == label
+        assert [{"id": q.id, "text": q.text} for q in planned] == preview["questions"]
+        for raw, q in zip(questions.build(reference), planned, strict=True):
+            assert q.id == raw.id and q.text.startswith(raw.text + "\n")
+            assert (q.expected, q.kind, q.origin) == (raw.expected, raw.kind, raw.origin)
+            assert "Rows with no target date." in q.text
+            assert "hidden_field" not in q.text
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["metric", "selection", "data", "release", "label", "blank", "duplicate", "absent", "invalid", "scoring"],
+)
+def test_changed_input_does_not_start_or_relabel_a_context_run(
+    reference: dict[str, Any],
+    change: str,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _add_context(reference)
+    monkeypatch.setattr(common, "LOGS", tmp_path)
+    monkeypatch.delenv("T001_KEEP_LABEL", raising=False)
+    selection = ["--only", "Q04", "Q05"]
+    preview = _preview("native", selection, monkeypatch, capsys)
+    assert [row["id"] for row in preview["questions"]] == ["Q04", "Q05"]
+    digest = preview["input_sha256"]
+    if change == "metric":
+        reference["metrics"][0]["excludes"] = "Another exclusion."
+    elif change == "selection":
+        selection.pop()
+    elif change == "data":
+        reference["generator"]["data_sha256"] = "b" * 64
+    elif change == "release":
+        reference["reference_model"]["concepts"][0]["key"] = ["another_key"]
+    elif change == "label":
+        monkeypatch.setenv("T001_KEEP_LABEL", "1")
+    elif change == "blank":
+        reference["metrics"][0]["definition"] = "  "
+    elif change == "absent":
+        reference["metrics"].pop()
+    elif change == "scoring":
+        reference["metrics"][0]["values"][0]["value"] = "34.5"
+    elif change == "invalid":
+        reference["metrics"][0]["definition"] = ["forbidden"]
+    elif change == "duplicate":
+        reference["metrics"].append(dict(reference["metrics"][0]))
+    marker = tmp_path / "run_label"
+    marker.write_text("another-run", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["trial.run_drafting", "nvidia", "--metric-context", digest, *selection])
+    with pytest.raises(SystemExit) as stopped:
+        run_drafting.prepare_run()
+    assert stopped.value.code == 2
+    assert marker.read_text(encoding="utf-8") == "another-run"
+
+
+@pytest.mark.parametrize("engine", ["native", "nvidia"])
+def test_full_context_run_preserves_the_original_report_even_when_the_provider_fails(
+    reference: dict[str, Any],
+    engine: str,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _add_context(reference)
+    monkeypatch.setattr(common, "LOGS", tmp_path)
+    monkeypatch.setattr(common, "REPO", tmp_path)
+    monkeypatch.delenv("T001_KEEP_LABEL", raising=False)
+    saved = common.write_result(f"drafting-{engine}", _drafting(reference, f"drafting-{engine}"))
+    original = saved.read_bytes()
+    digest = _preview(engine, [], monkeypatch, capsys)["input_sha256"]
+    label = f"drafting-{engine}-metrics-{digest[:12]}"
+    monkeypatch.setattr(sys, "argv", ["trial.run_drafting", engine, "--metric-context", digest])
+
+    def unavailable(client: httpx.Client, request: httpx.Request, **kwargs: Any) -> httpx.Response:
+        raise httpx.ConnectError("unavailable", request=request)
+
+    monkeypatch.setattr(trino_source.TrinoMetadataSource, "tables", lambda self, refs: [])
+    monkeypatch.setattr(httpx.Client, "send", unavailable)
+    run_drafting.main()
+    assert saved.read_bytes() == original
+    report = json.loads((tmp_path / ".engine" / "partial" / f"{label}.json").read_text(encoding="utf-8"))
+    assert report["run"] == label
+    assert report["input_sha256"] == digest
+    assert report["questions"] == len(report["rows"]) == 15
+    assert report["correct"] == 0
+    assert all(row["run_error"] and "Rows with no target date." in row["question"] for row in report["rows"])
+
+
+def test_preview_keeps_the_scoring_key_private_and_detects_changes(reference: dict[str, Any]) -> None:
+    _add_context(reference)
+    question = questions.build(reference)[3]
+    original, digest = metric_context.prepare(reference, [question])
+    for changed in (
+        replace(question, origin="not_for_the_engine"),
+        replace(question, kind="count"),
+        replace(question, expected=Decimal("93712.45")),
+    ):
+        planned, new_digest = metric_context.prepare(reference, [changed])
+        assert new_digest != digest
+        assert (
+            metric_context.preview(planned, new_digest)["questions"]
+            == metric_context.preview(original, digest)["questions"]
+        )
+
+
+@pytest.mark.parametrize("value", [None, Decimal("NaN"), Decimal("-Infinity"), Decimal("Infinity")])
+def test_bad_expected_numbers_do_not_produce_a_comparison_fingerprint(
+    reference: dict[str, Any], value: Decimal | None
+) -> None:
+    _add_context(reference)
+    question = questions.build(reference)[3]
+    with pytest.raises(ValueError):
+        metric_context.prepare(reference, [replace(question, expected=value)])
+    with pytest.raises(ValueError):
+        metric_context.prepare(reference, [replace(question, kind="refuse")])
+
+
+def test_missing_trial_file_stops_the_preview_with_setup_instructions(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def unavailable() -> dict[str, Any]:
+        raise FileNotFoundError("sensitive path")
+
+    monkeypatch.setattr(truth, "load", unavailable)
+    monkeypatch.setattr(sys, "argv", ["trial.run_drafting", "native", "--preview-metric-context"])
+    with pytest.raises(SystemExit) as stopped:
+        run_drafting.main()
+    assert stopped.value.code == 2
+    error = capsys.readouterr().err
+    assert ".engine/refdata-out/truth.json" in error and "sensitive path" not in error
