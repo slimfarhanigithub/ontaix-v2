@@ -131,7 +131,9 @@ def test_the_recorded_count_includes_present_but_blank_notes() -> None:
         assert results["diagnostic"][repr(note)] == (COPIES if note is None else 0)
 
 
+@pytest.mark.parametrize("frozen", [False, True])
 def test_new_replay_output_cannot_replace_the_archived_event_probe(
+    frozen: bool,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -140,12 +142,19 @@ def test_new_replay_output_cannot_replace_the_archived_event_probe(
     monkeypatch.setattr(common, "REPO", tmp_path)
     monkeypatch.setattr(common, "RESULTS", tmp_path / "archive")
     monkeypatch.setattr(run_hybrid.truth, "load", lambda: {})
-    monkeypatch.setattr(run_hybrid, "run", lambda doc, port, event: payload)
-    monkeypatch.setattr(sys, "argv", ["trial.run_hybrid"])
+    label = "hybrid-replay-frozen" if frozen else "hybrid-replay"
+    payload["run"] = label
+
+    def replay(doc: dict, port: int, event: object, *, frozen_joins: bool) -> dict[str, Any]:
+        assert frozen_joins is frozen
+        return payload
+
+    monkeypatch.setattr(run_hybrid, "run", replay)
+    monkeypatch.setattr(sys, "argv", ["trial.run_hybrid"] + (["--frozen-joins"] if frozen else []))
     archive = common.RESULTS / "hybrid" / "replay.json"
     archive.parent.mkdir(parents=True)
     archive.write_text("unchanged", encoding="utf-8")
     run_hybrid.main()
     assert archive.read_text(encoding="utf-8") == "unchanged"
-    repeat = tmp_path / ".engine" / "partial" / "hybrid-replay.json"
+    repeat = tmp_path / ".engine" / "partial" / f"{label}.json"
     assert json.loads(repeat.read_text(encoding="utf-8")) == payload

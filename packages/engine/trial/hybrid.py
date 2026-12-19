@@ -18,7 +18,7 @@ from ontaix_engine.models.draft import DraftedQuery, DraftRefused
 from ontaix_engine.models.profile import TableProfile
 from ontaix_engine.models.scope import ConceptSpec
 from ontaix_engine.native import defects, references
-from ontaix_engine.native.metadata_source import MetadataSource
+from ontaix_engine.native.metadata_source import JoinProfiler
 from ontaix_engine.validation import validate_drafted_sql
 from trial.draft_evidence import confirmed_refusal, recorded_attempts, usable_sql
 
@@ -197,19 +197,29 @@ def resolve(
 
 def verify(
     result: DiscoveryResult,
-    source: MetadataSource,
+    source: JoinProfiler,
     tables: dict[TableRef, CatalogTable],
     profiles: dict[TableRef, TableProfile],
     now: datetime,
 ) -> DiscoveryResult:
     """Check proposed identifiers against live metadata before any join query."""
 
-    def require(ref: TableRef, columns: tuple[str, ...]) -> None:
+    # Inferred references can use unbound columns on any profiled table.
+    # Check the whole inventory before consulting even a previously measured pair.
+    if tables.keys() != profiles.keys():
+        raise ValueError("incomplete profile inventory")
+    for ref, table in tables.items():
+        profile = profiles[ref]
         if (
-            ref not in tables
-            or ref not in profiles
-            or any(not profiles[ref].column(name) for name in columns)
+            table.ref != ref
+            or profile.table != ref
+            or Counter(table.columns) != Counter(c.column for c in profile.columns)
+            or len({c.name for c in table.columns}) != len(table.columns)
         ):
+            raise ValueError("profile does not match the current inventory")
+
+    def require(ref: TableRef, columns: tuple[str, ...]) -> None:
+        if ref not in profiles or any(not profiles[ref].column(name) for name in columns):
             raise ValueError("recorded binding outside the current inventory")
 
     for concept in result.concepts:

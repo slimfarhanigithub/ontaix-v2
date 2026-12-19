@@ -13,7 +13,17 @@ from ontaix_engine.models.catalog import CatalogTable, TableRef
 from ontaix_engine.models.profile import JoinProfile, TableProfile
 
 
-class MetadataSource(Protocol):
+class JoinProfiler(Protocol):
+    """The aggregate evidence needed for a directed relationship check."""
+
+    def join_profile(
+        self, from_table: TableRef, from_column: str, to_table: TableRef, to_column: str
+    ) -> JoinProfile:
+        """How many values of ``from_column`` find no match in ``to_column``, and both types."""
+        ...
+
+
+class MetadataSource(JoinProfiler, Protocol):
     """The data plane, as the native engine sees it."""
 
     def tables(self, refs: tuple[TableRef, ...]) -> list[CatalogTable]:
@@ -22,12 +32,6 @@ class MetadataSource(Protocol):
 
     def profile(self, table: CatalogTable) -> TableProfile:
         """Row count; filled, distinct and frequent values of each column; the latest date."""
-        ...
-
-    def join_profile(
-        self, from_table: TableRef, from_column: str, to_table: TableRef, to_column: str
-    ) -> JoinProfile:
-        """How many values of ``from_column`` find no match in ``to_column``, and both types."""
         ...
 
     def plan(self, sql: str) -> str | None:

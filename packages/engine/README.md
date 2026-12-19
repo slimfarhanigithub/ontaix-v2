@@ -296,6 +296,25 @@ receive the requested labels and suggestions. Only scoring sees expected columns
 The names experiment reproduces a failed tie-break rule and stays separate from
 the revised trial. See the [tradeoffs](../../docs/trials/T-001-engine.md#conflicting-property-proposals).
 
+### Sharing join counts on a frozen trial
+
+Only when all four synthetic sources stay fixed throughout the comparison,
+add `--frozen-joins` to `trial.run_hybrid`. This writes
+`.engine/partial/hybrid-replay-frozen.json`. Without the flag, each control
+submits all its own checks. The timestamp and reference fingerprint alone
+cannot guarantee that a running database stayed unchanged.
+
+Within that run the discovery reader can reuse an aggregate for the exact
+same pair of three-part tables and columns in the same direction. Each control
+still validates the inventory and has its own limit of eight additional
+reference checks. The report's `join_probes` gives requests, reused counts
+and submissions per control. The first requester pays for each read. Use the
+default mode to measure the cost of each control independently. Standalone
+discovery, draft plans and reads do not share these counts.
+
+Run `uv run pytest -q tests/test_frozen_probes.py tests/test_probe_replication.py`
+for scope, order, repeated queries, changed data and independent SQLite checks.
+
 ### Hybrid replay
 
 Run only on the synthetic T-001 stack. Use a matching truth file, four populated

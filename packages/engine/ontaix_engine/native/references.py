@@ -10,7 +10,7 @@ from ontaix_engine.key_types import text_to_integer
 from ontaix_engine.models.candidates import ConceptCandidate, DefectFinding, JoinCandidate, JoinTarget
 from ontaix_engine.models.catalog import CatalogTable, TableRef
 from ontaix_engine.models.profile import ColumnProfile, TableProfile
-from ontaix_engine.native.metadata_source import MetadataSource
+from ontaix_engine.native.metadata_source import JoinProfiler
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +43,7 @@ def _keys(
 
 
 def mismatched_references(
-    source: MetadataSource,
+    source: JoinProfiler,
     tables: dict[TableRef, CatalogTable],
     profiles: dict[TableRef, TableProfile],
     concepts: list[ConceptCandidate],

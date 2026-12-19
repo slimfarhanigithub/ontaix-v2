@@ -7,7 +7,6 @@ No model calls. The discovery and drafting experiments have separate inputs, as 
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 import time
 from collections import Counter
@@ -15,8 +14,11 @@ from datetime import datetime
 from typing import Any
 
 from ontaix_engine.models.candidates import DiscoveryResult
-from ontaix_engine.models.catalog import Catalog
+from ontaix_engine.models.catalog import Catalog, TableRef
+from ontaix_engine.models.profile import JoinProfile
+from ontaix_engine.native.metadata_source import JoinProfiler
 from trial import common, hybrid, questions, rescore, truth
+from trial.evidence_json import read_object
 from trial.score_discovery import score, score_defects
 from trial.score_drafting import score_draft
 from trial.trino_source import TrinoMetadataSource
@@ -32,6 +34,30 @@ class Source(TrinoMetadataSource):
     def query(self, sql: str) -> list[tuple]:
         self.calls += 1
         return super().query(sql)
+
+
+class FrozenProbes:
+    """Share exact directed counts only on one reader during a frozen trial."""
+
+    def __init__(self, source: JoinProfiler, *, enabled: bool = True) -> None:
+        self._source = source
+        self._enabled = enabled
+        self._counts: dict[tuple[TableRef, str, TableRef, str], JoinProfile] = {}
+        self.requests = 0
+        self.reused = 0
+
+    def join_profile(
+        self, from_table: TableRef, from_column: str, to_table: TableRef, to_column: str
+    ) -> JoinProfile:
+        key = from_table, from_column, to_table, to_column
+        self.requests += 1
+        if key in self._counts:
+            self.reused += 1
+            return self._counts[key]
+        counts = self._source.join_profile(*key)
+        if self._enabled:
+            self._counts[key] = counts
+        return counts
 
 
 def _drafts(engine: str, doc: dict[str, Any]) -> dict[str, hybrid.Draft]:
@@ -76,7 +102,9 @@ def _outcome(
     }
 
 
-def run(doc: dict[str, Any], port: int, event: hybrid.Event | None) -> dict[str, Any]:
+def run(
+    doc: dict[str, Any], port: int, event: hybrid.Event | None, *, frozen_joins: bool = False
+) -> dict[str, Any]:
     started = time.monotonic()
     native, native_scope = _discovery("native", doc)
     vendor, vendor_scope = _discovery("nvidia", doc)
@@ -100,17 +128,30 @@ def run(doc: dict[str, Any], port: int, event: hybrid.Event | None) -> dict[str,
     profiles = {ref: reader.profile(table) for ref, table in tables.items()}
     snapshot = datetime.fromisoformat(doc["generator"]["as_of"])
     profile_calls = reader.calls
-    verified = hybrid.verify(chosen, reader, tables, profiles, snapshot)
-    hybrid_calls = reader.calls
+    # Each control still verifies its own scope, requests and findings. Reuse only
+    # aggregate counts with the same reader and immutable source data.
+    probes = FrozenProbes(reader, enabled=frozen_joins)
+    usage: dict[str, dict[str, int]] = {}
+
+    def verify(name: str, proposal: DiscoveryResult) -> DiscoveryResult:
+        before, requests, reused = reader.calls, probes.requests, probes.reused
+        result = hybrid.verify(proposal, probes, tables, profiles, snapshot)
+        usage[name] = {
+            "requests": probes.requests - requests,
+            "reused": probes.reused - reused,
+            "submitted": reader.calls - before,
+        }
+        return result
+
+    verified = verify("hybrid", chosen)
     print(f"Rechecked {len(verified.joins)} hybrid joins", flush=True)
-    control = hybrid.verify(native, reader, tables, profiles, snapshot)
-    control_calls = reader.calls
-    vendor_only = hybrid.verify(vendor, reader, tables, profiles, snapshot)
+    control = verify("native", native)
+    vendor_only = verify("nvidia", vendor)
     rows = [_outcome(q, decisions[q.id], catalog, checker) for q in planned]
     draft_calls = checker.calls
     alternatives = [_outcome(q, b[q.id], catalog, checker) for q in review]
     return {
-        **common.run_info("hybrid-replay"),
+        **common.run_info("hybrid-replay-frozen" if frozen_joins else "hybrid-replay"),
         "truth_data_sha256": doc["generator"]["data_sha256"],
         "seconds": round(time.monotonic() - started, 1),
         "catalogs": sorted({r.source for r in refs}),
@@ -129,11 +170,12 @@ def run(doc: dict[str, Any], port: int, event: hybrid.Event | None) -> dict[str,
                 for n in native.properties
             )
         ],
+        "join_probes": {"frozen": frozen_joins, "controls": usage},
         "statements": {
             "metadata_and_profiles": profile_calls,
-            "hybrid_join_checks": hybrid_calls - profile_calls,
-            "native_control": control_calls - hybrid_calls,
-            "nvidia_control": reader.calls - control_calls,
+            "hybrid_join_checks": usage["hybrid"]["submitted"],
+            "native_control": usage["native"]["submitted"],
+            "nvidia_control": usage["nvidia"]["submitted"],
             "hybrid_plans_and_reads": draft_calls,
             "event_plans_and_reads": checker.calls - draft_calls,
         },
@@ -156,11 +198,18 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=18081)
     parser.add_argument("--truth-stdin", action="store_true")
+    parser.add_argument(
+        "--frozen-joins",
+        action="store_true",
+        help="reuse join counts across controls only when all synthetic sources stay fixed during this run",
+    )
     parser.add_argument("--event", nargs=4, metavar=("CONCEPT", "EVENT", "VERB", "DEFINITION"))
     args = parser.parse_args()
-    doc = json.load(sys.stdin) if args.truth_stdin else truth.load()
-    result = run(doc, args.port, hybrid.Event(*args.event) if args.event else None)
-    print(common.write_result("hybrid-replay", result, partial=True))
+    doc = read_object("reference", sys.stdin.read()) if args.truth_stdin else truth.load()
+    result = run(
+        doc, args.port, hybrid.Event(*args.event) if args.event else None, frozen_joins=args.frozen_joins
+    )
+    print(common.write_result(result["run"], result, partial=True))
 
 
 if __name__ == "__main__":

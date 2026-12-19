@@ -332,3 +332,35 @@ def test_join_evidence_matches_the_independent_counts_without_replacing_the_arch
         if key != "event_plans_and_reads":
             assert count == prior["statements"][key]
     assert report["statements"]["event_plans_and_reads"] == 0
+
+
+def test_frozen_join_comparison_preserves_each_control_and_draft() -> None:
+    report = _result("hybrid/shared-joins.json")
+    prior = _result("hybrid/target-checks.json")
+    for field in ("catalogs", "tables", "truth_data_sha256"):
+        assert report[field] == prior[field]
+    runs = report["runs"]
+    baseline, direct, frozen = runs["baseline"], runs["direct"], runs["frozen"]
+    assert baseline["statements"] == direct["statements"] == prior["statements"]
+    expected = [[r["id"], r["engine"], r["correct"], r["figure"]] for r in prior["drafting"]["rows"]]
+    assert len(expected) == 15
+    for run in (baseline, direct, frozen):
+        assert run["drafts"] == expected
+        assert run["join_count_sha256"] == baseline["join_count_sha256"]
+        assert run["verification_sha256"] == baseline["verification_sha256"]
+        assert len(run["verification_sha256"]) == 3
+        for key in ("metadata_and_profiles", "hybrid_plans_and_reads", "event_plans_and_reads"):
+            assert run["statements"][key] == prior["statements"][key]
+    for run, shared in ((direct, False), (frozen, True)):
+        assert run["join_probes"]["frozen"] is shared
+        for arm, field in (
+            ("hybrid", "hybrid_join_checks"),
+            ("native", "native_control"),
+            ("nvidia", "nvidia_control"),
+        ):
+            probe = run["join_probes"]["controls"][arm]
+            assert probe["requests"] == prior["statements"][field]
+            assert probe["submitted"] == run["statements"][field]
+            assert probe["reused"] + probe["submitted"] == probe["requests"]
+    assert sum(direct["statements"].values()) == 243
+    assert sum(frozen["statements"].values()) == 212

@@ -735,6 +735,36 @@ Native retained 14 of 15 and NVIDIA 12 of 15. Both report checksums stayed
 unchanged. This checks scoring of stored answers. It does not measure new
 provider responses, execute SQL or change the engine decision.
 
+## Sharing evidence on unchanged sources
+
+The [local Trino 484 comparison](T-001/hybrid/shared-joins.json) used the same
+147 synthetic tables and the same four archived proposals as the earlier
+join verification. We ran the original code at `fc0bfc5`, then the revision
+with and without [sharing](../../packages/engine/README.md#sharing-join-counts-on-a-frozen-trial).
+The original and the revised default submitted the same number of statements.
+
+| Checks on the four catalogs | Requested | Submitted separately | Submitted with sharing |
+|---|---:|---:|---:|
+| Hybrid joins | 18 | 18 | 18 |
+| Native joins | 18 | 18 | 0 |
+| NVIDIA joins | 28 | 28 | 15 |
+| Metadata and profiles | 155 | 155 | 155 |
+| Draft plans and reads | 24 | 24 | 24 |
+| Total | 243 | 243 | 212 |
+
+The three controls requested 64 counts on 33 distinct directed column pairs.
+Hybrid ran first, so all 18 native checks found their counts already available.
+Reversing the order changes which control submits a read. Sharing removed 31
+client submissions, 48.4% of join statements and 12.8% of the comparison total.
+This measures the comparison workload. It does not establish a speedup for
+standalone discovery or count the work inside a source database.
+
+The 33 sets of counts, the three verified discovery results and all 15
+selected answers matched across runs. Hybrid and native each retained six
+exact defects and NVIDIA retained four. The hybrid still answered 14 of 15
+correctly. In a separate SQLite check, 140 requests across 56 directed pairs
+matched independent Python counts. A new run picked up a repaired target.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.
