@@ -93,17 +93,24 @@ def _consistent(field: ColumnProfile, rows: int) -> bool:
     )
 
 
+def require_tables(tables: dict[TableRef, CatalogTable]) -> None:
+    """Validate an already collected inventory before applying trial or profile evidence."""
+    table_index(tuple(tables))
+    for ref, table in tables.items():
+        if table.ref != ref:
+            raise InventoryError("Inconsistent discovery inventory.")
+        _require_table(table)
+
+
 def require_profiles(tables: dict[TableRef, CatalogTable], profiles: dict[TableRef, TableProfile]) -> None:
     """Verify all fields, including those outside named relationships and unbound tables."""
-    table_index(tuple(tables))
+    require_tables(tables)
     if tables.keys() != profiles.keys():
         raise InventoryError("Incomplete discovery profile inventory.")
     for ref, table in tables.items():
-        _require_table(table)
         profile = profiles[ref]
         if (
-            table.ref != ref
-            or not isinstance(profile, TableProfile)
+            not isinstance(profile, TableProfile)
             or profile.table != ref
             or type(profile.rows) is not int
             or profile.rows < 0

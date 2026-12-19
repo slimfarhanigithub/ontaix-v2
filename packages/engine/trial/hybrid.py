@@ -106,8 +106,9 @@ def _words(name: str) -> Counter[str]:
     return Counter(re.findall(r"[^\W_]+", split.casefold()))
 
 
-def _support(prop: PropertyCandidate) -> int:
-    label, column = _words(prop.property), _words(prop.column)
+def name_support(property_name: str, column_name: str) -> int:
+    """Compare whole words in a requested label and a physical column name."""
+    label, column = _words(property_name), _words(column_name)
     if not label or not label <= column:
         return 0
     return 2 if label == column else 1
@@ -162,7 +163,7 @@ def resolve(
     def rank(origin: Origin, p: PropertyCandidate) -> tuple[bool, int]:
         column = p.concept, p.column.casefold()
         if names_trial:
-            return len(claims[column]) == 1, _support(p)
+            return len(claims[column]) == 1, name_support(p.property, p.column)
         unique = uses_by_origin[origin, *column] == 1
         return unique and column not in reserved, 0
 

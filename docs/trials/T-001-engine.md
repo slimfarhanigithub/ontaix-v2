@@ -1682,6 +1682,87 @@ contents in the error. Both original discovery reports still load unchanged.
 Run `uv run pytest -q tests/test_discovery_support.py` from the engine package
 to repeat the logistics, conflicting confirmation and archive regressions.
 
+### Property storage evidence
+
+Local, 19 December 2026. A proposed field with an incompatible storage
+type can be ruled out if a domain requirement specifies the family. That
+does not establish the other field as correct. Both engines can miss
+the intended field, which may be absent from the source.
+
+The new trial checks the complete scoped metadata and the parent proposed
+by each engine. A missing or ambiguous required label stops the comparison.
+An unknown type on a competing proposal leaves the typed field for review.
+The baseline is `hybrid.resolve` on the same pair of proposal sets.
+The default veto policy can withdraw a location only. The typed variant
+also allows new choices after eliminating known incompatible candidates.
+The corroborated variant requires an incompatible rival and a unique
+whole-word match anywhere in the table for a new choice.
+
+#### Independent checks
+
+Each cell gives correct, wrong and withheld decisions in that order.
+The test cases were fixed separately from the selectors. Each available
+location was judged against its expected parent and column. An accepted
+proposal for an absent field counts as wrong.
+
+| Synthetic decisions | Baseline | Typed | Corroborated | Veto |
+|---|---|---|---|---|
+| 2,112 single and paired choices in eight schemas | 576 / 720 / 816 | 840 / 448 / 824 | 580 / 410 / 1,122 | 576 / 398 / 1,138 |
+| 200 mirrored choices, including 32 absent fields | 36 / 52 / 112 | 68 / 40 / 92 | 36 / 40 / 124 | 36 / 40 / 124 |
+| 384 choices in cable pulls, kiln loads and crate hires | 54 / 162 / 168 | 90 / 150 / 144 | 60 / 122 / 202 | 54 / 90 / 240 |
+
+The 2,696 decisions included multiple alternatives for the same property.
+They measure specific failure modes. They do not estimate traffic frequencies.
+The veto sent 406 wrong choices to review, retained all 666 correct choices
+and still made 528 errors. Of 96 absent-field cases in the fresh replication,
+it accepted 36 wrong choices, down from 54. On the separate 32 absent-field
+cases it still accepted 20. Both promotion rules introduced new errors.
+On the eight schemas, the typed rule turned 48 reviews into wrong choices
+and the corroborated rule did so 12 times. A legacy column can be the
+only name match and still have the wrong business meaning.
+
+An additional 605 cold-chain decisions can be repeated offline with
+`uv run python -m tests.test_property_evidence`. Of the 121 decisions
+where the requested owner was absent, the typed variant increased false
+matches from 30 to 34. Corroboration and veto each left six false matches.
+For the 484 decisions with a planted field the baseline had 12 correct
+and 108 wrong. The veto kept all 12 and reduced wrong choices to 15.
+
+#### Frozen provider comparison
+
+The exploratory requirements in `trial/check_property_evidence.py` cover
+23 numeric, 13 text and 16 temporal fields. They were chosen from business
+labels before this metadata check, with the earlier disagreements known.
+They are hypotheses for a retrospective test. The other 25 fields have no
+declared family. No production requirement or engine selection was changed.
+
+All five comparisons shared the same 147 tables and 2,036 columns on four
+Trino 484 catalogs. Eight metadata reads each had a separate validation.
+Only the requested concept and property names entered the scope. Independent
+reference calculations verified every selected location. Changing all 77
+expected columns in a separate replay left every selection unchanged.
+
+| Method | Agreement | Native alone | Review | Correct out of 77 |
+|---|---|---|---|---|
+| Baseline | 42 | 33 | 2 | 75 |
+| Parent check only | 37 | 38 | 2 | 75 |
+| Typed | 37 | 40 | 0 | 77 |
+| Corroborated | 37 | 40 | 0 | 77 |
+| Veto | 37 | 38 | 2 | 75 |
+
+The two additional matches were the weekly contract penalty rate and
+the credit note reason. Their alternatives were a signing date and a
+numeric identifier. The results on fresh data argue against promoting
+either rule on the strength of the retrospective alone. The comparison
+runs with `uv run --extra trial python -m trial.check_property_evidence`
+on the isolated trial stack. No paid inference or archive changes.
+
+A separate drafting regression reproduced all 30 earlier judgments on the
+synthetic fixture. The checker validated and ran 27 recorded drafts, including
+the NVIDIA result with a single null. Native remained at 14 of 15 and
+NVIDIA at 12 of 15. All 21 count-only plans validated and 42 wildcard
+projections were withheld before submission.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

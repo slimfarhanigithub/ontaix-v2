@@ -95,7 +95,8 @@ W0, Foundations. Started 2026-12-17.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. A separate discovery score now requires the correct parent and an uncontested location. It found 37 supported NVIDIA properties among 42 correct locations and 6 supported physical joins among 12 matches. Replays reject inconsistent evidence. All 2,125 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/discovery-support, US-141, [measurements](../trials/T-001-engine.md#supported-discovery-locations) |
+| T-001. A new trial filter held back 406 incorrect property choices across 2,696 independent synthetic decisions. It kept all 666 correct choices and still made 528 errors. Two more permissive rules reached 77 of 77 archived properties but introduced false matches on fresh cases. All 2,207 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/property-storage-evidence, US-141, [measurements](../trials/T-001-engine.md#property-storage-evidence) |
+| T-001. A separate discovery score now requires the correct parent and an uncontested location. It found 37 supported NVIDIA properties among 42 correct locations and 6 supported physical joins among 12 matches. Replays reject inconsistent evidence. All 2,125 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/discovery-support, local commit a4325b5, US-141, [measurements](../trials/T-001-engine.md#supported-discovery-locations) |
 | T-001. Failed discovery replies can no longer choose a table, field or join. The two adapters passed 1,006 independent checks, up from 237. In the 147-table replay, inserting 98 failed alternatives changed no valid binding or prompt. All 2,095 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/discovery-response-checks, local commit 1de2b8c, US-141, [measurements](../trials/T-001-engine.md#failed-discovery-responses) |
 | T-001. Trino validation now requires a single true boolean. Across 425 independent planner checks, the 64 reads after invalid plans and 82 inappropriate retries fell to zero. Actual Trino replays preserved every original judgment and all 12 generated profiles. All 1,959 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/plan-validation, local commit 788df60, US-141, [measurements](../trials/T-001-engine.md#explicit-plan-approval) |
 | T-001. Discarded contradictory provider replies and stale claims that a visible field was missing. Independent checks removed 21 false refusal credits and retained all 72 legitimate refusals. Replay rejected 312 conflicting variants and retained 78 consistent controls. All 1,908 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/refusal-consistency, local commit 5fc854d, US-141, [measurements](../trials/T-001-engine.md#conflicting-answers-and-visible-fields) |
@@ -124,14 +125,15 @@ W0, Foundations. Started 2026-12-17.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public at 21:58 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public at 23:15 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Wave 0 trial decisions and the external sign-in and consent step remain open. No public trial or cloud deployment has started. | D-186, T-001, T-004 |
 
 ## Next
 
-Compare typed and untyped suggestions on fresh pairs of similarly named
-properties. Check the right column, the right parent and necessary abstentions.
-Keep assumed storage types separate from approved product requirements.
+Test one-sided agreements and plausible same-type alternatives on new schemas.
+Compare a separate source of business evidence with the conservative veto.
+Include missing fields and misleading names, and report new errors as well
+as recovered matches. Do not treat the trial storage assumptions as approved.
 
 Compare fresh drafts with the same reviewed glossary and verify each on unseen
 inputs. Evaluate independent evidence for one-sided or disputed properties. Avoid

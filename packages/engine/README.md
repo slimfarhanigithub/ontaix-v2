@@ -81,6 +81,29 @@ direction. A variant spelling can contest a match but cannot establish it.
 A provider's confirmation alone does not establish a business relationship.
 Run `uv run pytest -q tests/test_discovery_support.py` for the offline cases.
 
+### Storage requirements for disputed properties
+
+The optional T-001 selector `trial.property_evidence.resolve_with_evidence`
+accepts exact scoped metadata and a mapping from a concept and property pair
+to `numeric`, `temporal`, `text` or `boolean`. Provide requirements separately
+from the answer sheet. An unknown type on a competing field leaves the
+typed property for review. A matching type cannot prove business meaning.
+
+The default `veto` policy can only withhold a location from `hybrid.resolve`.
+The two experimental policies can also introduce a new choice. `typed`
+eliminates incompatible proposals before resolving competing claims.
+`corroborated` also requires a unique whole-word name match across the table
+for a newly selected field. Both introduced wrong choices on independent data.
+These experiments leave the original selector and engine decision unchanged.
+
+Run `uv run python -m tests.test_property_evidence` offline for all 605
+cold-chain pairs. For the frozen proposals, run
+`uv run --extra trial python -m trial.check_property_evidence --port 18081`
+on the local T-001 stack. Use `--truth-stdin` to supply the matching
+synthetic reference instead of the default file. The report lists metadata
+reads and validation statements separately. It prints results without
+writing a report or requesting a new provider answer.
+
 ### Competing concept proposals
 
 Native discovery keeps distinct proposals for review. A concept pointing
