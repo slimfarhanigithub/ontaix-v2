@@ -50,17 +50,18 @@ W0, Foundations. Started 2026-12-17.
 | 7 | Automated W0 gate on 34d9eee. All 25 jobs succeeded. US-140/C1 and C2 passed with the reference data. The [report](gate-W0.md) keeps the wave open for the trials and defect review. | gate.yml run 50429391407 |
 | 7 | Faster showcase captures with the existing images on Windows and Linux. Verified the ontology title fix from #265 at 29% zoom and closed #259. | #267, #271, run 50429482849 |
 | 7 | The active rail link follows the current page immediately (L-112, US-001/C2). Studio passed 931 tests. All 15 end-to-end tests passed on Windows with Node 24.24.0 after the local server stopped on 24.15.0. The cause of the earlier exits is unconfirmed. | #273, run 50431238536 |
+| 7 | Domain product headings stay readable at low zoom (L-113, UX decision 108). All 34 region tests and 947 Studio tests passed. Reviewed 90 captures on each platform. Exceptionally long names can still exceed the available width. | #266, Linux run 50432117231 |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
-| Screenshot comparison of text and controls. The harness detects a missing or hidden Cancel button and a changed switch label. Finish the text references after the rail fix. | qa/screenshot-tolerance / #254 |
-| Domain product headings on phones. Decision 108 and L-113. All 34 region tests pass. UX approved the two initial Windows ready views. Review the remaining Windows and Linux captures before opening the pull request. | frontend/domain-titles / #266 |
+| Screenshot comparison of text and controls. The harness detects a missing or hidden Cancel button and a changed switch label. Windows passed all 249 Studio checks and 10 showcase scenes. Recheck the text after the title and proposal changes. | qa/screenshot-tolerance / #254 |
+| Bulk decision counts, eligibility and protection against late results across organizations (US-022). | frontend/proposal-counts |
 
 ## Next
 
-Refresh the affected rail links and verify the shared text baselines on both platforms. Include the phone title changes once reviewed.
+Verify the shared text baselines on both platforms after the proposal controls change.
 Finish the local safeguards for T-004 before part B. Rerun the gate and update the trial decisions
 and defect review in the report before starting Wave 1.
 
