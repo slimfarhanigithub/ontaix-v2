@@ -1607,6 +1607,42 @@ Run `uv run --extra trial pytest -q tests/test_plan_validation.py` for the
 driver checks. Without the trial extra, 25 cases that construct driver errors
 are skipped. All driver cases ran locally.
 
+### Failed discovery responses
+
+Local, 19 December 2026. A failed first-ranked suggestion could trigger
+retrieval for the wrong parent. In a native reply a successful sibling
+could hide a missing table or column, and a table could then be reported
+as new. A nested explanation was converted to text in the evidence.
+
+Both adapters now check completion status before using discovery candidates.
+A retrieval failure leaves no usable result if every rank failed. A clean
+ranked alternative still works when an earlier failed item has no valid ID.
+Native discovery distinguishes an explicit empty list or null destination
+from a failed request. A named failed row needs a valid reply about that
+same name. A qualified table echo can differ in case. A different parent
+cannot claim the column or authorize a named join. Only text can supply
+a concept explanation. A scope without concepts or tables needs no native
+binding request. An empty table scope skips metadata and compilation.
+Without an eligible exported term, NVIDIA skips retrieval.
+
+Independent checks of the two adapters passed 237 of 1,006 cases on
+`788df60` and 1,006 on the revision under the same expectations. A separate
+360-case set included 24 malformed fields alongside a valid sibling, 24
+replacements and 24 explicit abstentions. All stopped or continued as expected.
+
+The Trino 484 comparison checked plans before reading 147 synthetic tables
+with 2,036 fields. The original 21 native concept and 77 property suggestions
+were replayed, then paired with 98 additional failed alternatives. Both
+passes produced identical native results and 39 identical prompts. Each
+direct pass submitted 236 metadata, profile and probe reads, plus one
+validation statement per read. Rechecking native, NVIDIA and hybrid proposals
+brought the total to 300 reads per pass. Physical property matches stayed
+at 77, 42 and 75 respectively out of 77. Verified exact defect counts were
+6, 4 and 6 out of 6. These are replay checks with frozen suggestions.
+The original results and the engine decision remain unchanged.
+
+`uv run pytest -q tests/test_discovery_responses.py` runs the response regressions.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

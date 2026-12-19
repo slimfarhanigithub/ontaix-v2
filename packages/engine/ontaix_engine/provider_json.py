@@ -32,8 +32,8 @@ def failed_response(data: dict[str, Any]) -> bool:
     return data.get("error") is not None or data.get("failed", False) is not False
 
 
-def complete_proposal(data: dict[str, Any]) -> bool:
-    """Check a native completion layer or recorded proposal before interpreting its fields."""
+def complete_response(data: dict[str, Any]) -> bool:
+    """Check a completed response or candidate before interpreting its own fields."""
     return (
         not failed_response(data)
         and data.get("errors") in (None, [])
@@ -46,18 +46,39 @@ def complete_proposal(data: dict[str, Any]) -> bool:
         and data.get("refusal") in (None, "")
         and data.get("tool_calls") in (None, [])
         and data.get("function_call") is None
-        # No second dialect of the proposal alongside the selected schema.
-        and all(
-            data.get(field) is None
-            for field in (
-                "answer",
-                "result",
-                "sql_code",
-                "query",
-                "executed",
-                "is_answerable",
-                "missing_concepts",
-            )
+    )
+
+
+def complete_proposal(data: dict[str, Any]) -> bool:
+    """Reject a second dialect alongside a native proposal or recorded trial row."""
+    return complete_response(data) and all(
+        data.get(field) is None
+        for field in (
+            "answer",
+            "result",
+            "sql_code",
+            "query",
+            "executed",
+            "is_answerable",
+            "missing_concepts",
+        )
+    )
+
+
+def without_draft(data: dict[str, Any]) -> bool:
+    """Discovery proposals and completion wrappers cannot carry a competing draft."""
+    return complete_proposal(data) and all(
+        data.get(field) is None
+        for field in (
+            "answerable",
+            "missing",
+            "sql",
+            "figure",
+            "refused",
+            "executed_by_engine",
+            "plan_validated",
+            "catalog_errors",
+            "in_release_catalog",
         )
     )
 

@@ -38,7 +38,7 @@ from ontaix_engine.models.health import EngineHealth
 from ontaix_engine.models.scope import DiscoveryScope
 from ontaix_engine.models.snapshot import EngineSnapshot
 from ontaix_engine.nvidia.export_model import ExportedAttribute, ExportedModel, ExportedTerm, parse_export
-from ontaix_engine.provider_json import decode_response, failed_response, unit_score
+from ontaix_engine.provider_json import complete_response, decode_response, failed_response, unit_score
 from ontaix_engine.release import require_bindings
 from ontaix_engine.validation import validate_drafted_sql
 
@@ -76,6 +76,8 @@ class NvidiaEngine:
     def discover(self, scope: DiscoveryScope) -> DiscoveryResult:
         """Compile the engine's model, then read its candidates for the tables of the scope."""
         require_scope(scope)
+        if not scope.tables:
+            return DiscoveryResult(engine=ENGINE_NAME)
         self.compile_and_wait()
         return self.candidates(scope, self.export())
 
@@ -109,6 +111,8 @@ class NvidiaEngine:
         in_scope = set(scope.tables)
         # A single parent must support the concept, its attributes and the evidence we expose.
         terms = {t.id: t for t in model.terms if len(t.tables) == 1 and t.tables[0] in in_scope}
+        if not terms:
+            return DiscoveryResult(engine=ENGINE_NAME)
         names: dict[str, list[ExportedTerm]] = defaultdict(list)
         for t in terms.values():
             names[t.name.casefold()].append(t)
@@ -278,16 +282,22 @@ class NvidiaEngine:
 
     def _ranked(self, phrase: str) -> list[dict[str, Any]]:
         rows = self._coverage(phrase).get("candidates")
-        if not isinstance(rows, list) or not all(
-            isinstance(row, dict)
-            and all(
-                row.get(field) is None or isinstance(row[field], str) for field in ("id", "term", "attribute")
-            )
-            and any((row.get(field) or "").strip() for field in ("id", "term"))
-            for row in rows
-        ):
+        if not isinstance(rows, list):
             raise EngineUnavailableError("invalid entity candidates")
-        return rows
+        candidates = []
+        for row in rows:
+            if not isinstance(row, dict):
+                raise EngineUnavailableError("invalid entity candidates")
+            if not complete_response(row):
+                continue
+            if any(
+                row.get(k) is not None and not isinstance(row[k], str) for k in ("id", "term", "attribute")
+            ) or not any((row.get(k) or "").strip() for k in ("id", "term")):
+                raise EngineUnavailableError("invalid entity candidates")
+            candidates.append(row)
+        if rows and not candidates:
+            raise EngineUnavailableError("entity retrieval returned only failed candidates")
+        return candidates
 
     def _ground_term(
         self,
@@ -340,9 +350,9 @@ class NvidiaEngine:
             raise EngineUnavailableError("entity coverage unavailable") from None
         if (
             not isinstance(payload, dict)
-            or failed_response(payload)
+            or not complete_response(payload)
             or not isinstance(payload.get("data"), dict)
-            or failed_response(payload["data"])
+            or not complete_response(payload["data"])
         ):
             raise EngineUnavailableError("invalid entity coverage response")
         return payload["data"]

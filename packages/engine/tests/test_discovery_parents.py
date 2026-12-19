@@ -244,17 +244,15 @@ def test_a_failed_reply_cannot_authorize_dependent_work_even_with_valid_fields(s
 
     reader = _reader(repeated=True)
     model = Failed((ACTIVE,))
-    if stage == "property":
-        result = NativeEngine(model, reader).discover(SCOPE)
-        assert not result.properties
-        assert "private_marker" not in result.model_dump_json()
-    else:
-        with pytest.raises(EngineUnavailableError) as error:
-            NativeEngine(model, reader).discover(SCOPE)
-        assert not reader.probes
-        assert "private_marker" not in str(error.value)
-        if stage == "concept":
-            assert len(model.prompts) == 1
+    # A batch whose only field failed now stops the whole call, just like a
+    # failed parent or link. It cannot produce any binding or authorize a probe.
+    with pytest.raises(EngineUnavailableError) as error:
+        NativeEngine(model, reader).discover(SCOPE)
+    assert not reader.probes and "private_marker" not in str(error.value)
+    if stage == "concept":
+        assert len(model.prompts) == 1
+    elif stage == "property":
+        assert model.systems == [prompts.BIND_CONCEPTS, prompts.BIND_PROPERTIES]
 
 
 def test_a_failed_model_call_cannot_label_an_entire_scope_as_new_concepts() -> None:
@@ -274,7 +272,10 @@ def test_a_non_text_table_cannot_choose_a_real_table_with_the_same_rendering() -
     assert str(table) == ref.qualified
     source = Source(_entry(ref, KEY, "bigint", 2, 2))
     choices = Suggestions(({**ACTIVE, "table": table},))
-    result = NativeEngine(choices, source).discover(
-        DiscoveryScope(tables=(ref,), concepts=(ConceptSpec(name="Account"),))
-    )
+    scope = DiscoveryScope(tables=(ref,), concepts=(ConceptSpec(name="Account"),))
+    with pytest.raises(EngineUnavailableError):
+        NativeEngine(choices, source).discover(scope)
+    # A complete abstention alongside the non-text table still produces no binding.
+    mixed = Suggestions(({**ACTIVE, "table": table}, {**ACTIVE, "table": None}))
+    result = NativeEngine(mixed, source).discover(scope)
     assert not result.concepts and len(result.new_concepts) == 1

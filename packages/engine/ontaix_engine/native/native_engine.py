@@ -37,13 +37,13 @@ from ontaix_engine.models.catalog import Catalog, CatalogTable, TableRef
 from ontaix_engine.models.draft import DraftedQuery, DraftRefused
 from ontaix_engine.models.health import EngineHealth
 from ontaix_engine.models.profile import TableProfile
-from ontaix_engine.models.scope import ConceptSpec, DiscoveryScope
+from ontaix_engine.models.scope import ConceptSpec, DiscoveryScope, RelationshipSpec
 from ontaix_engine.models.snapshot import EngineSnapshot
 from ontaix_engine.native import defects, inventory, prompts, references
 from ontaix_engine.native.chat_model import ChatModel, ChatModelError
 from ontaix_engine.native.discovery_parents import DiscoveryParents
 from ontaix_engine.native.metadata_source import DraftProfiler, MetadataSource
-from ontaix_engine.provider_json import complete_proposal, failed_response, unit_score
+from ontaix_engine.provider_json import complete_proposal, unit_score, without_draft
 from ontaix_engine.release import names_visible_binding, require_bindings, table_identity
 from ontaix_engine.validation import validate_drafted_sql
 
@@ -69,6 +69,8 @@ class NativeEngine:
     def discover(self, scope: DiscoveryScope, now: datetime | None = None) -> DiscoveryResult:
         """Bind the concepts, properties and relationships of the scope, then check the data."""
         require_scope(scope)
+        if not scope.tables:
+            return DiscoveryResult(engine=ENGINE_NAME)
         try:
             tables = inventory.read_tables(self._source, scope.tables)
             profiles = {ref: self._source.profile(table) for ref, table in tables.items()}
@@ -76,7 +78,7 @@ class NativeEngine:
         except (InventoryError, LookupError, ValidationError):
             raise EngineUnavailableError("The discovery inventory is incomplete or inconsistent.") from None
 
-        concepts = self._bind_concepts(scope, tables, profiles)
+        concepts = self._bind_concepts(scope, tables, profiles) if scope.concepts else []
         parents = DiscoveryParents(concepts, tables)
         bound = parents.bound
         properties: list[PropertyCandidate] = []
@@ -91,7 +93,7 @@ class NativeEngine:
             left, right = bound.get(rel.from_concept), bound.get(rel.to_concept)
             if left is None or right is None:
                 continue
-            join = self._bind_join(rel.name, profiles[left], profiles[right])
+            join = self._bind_join(rel, profiles[left], profiles[right])
             if join is None:
                 continue
             from_column, to_column = join
@@ -262,7 +264,7 @@ class NativeEngine:
             answer = self._model.complete_json(system, user)
         except ChatModelError:
             raise EngineUnavailableError("The discovery proposal failed.") from None
-        if failed_response(answer):
+        if not without_draft(answer):
             raise EngineUnavailableError("The discovery proposal failed.")
         return answer
 
@@ -282,18 +284,9 @@ class NativeEngine:
         answer = self._propose(prompts.BIND_CONCEPTS, f"Concepts:\n{concepts}\n\nTables:\n{listing}")
         by_name = {ref.qualified.lower(): ref for ref in tables}
         requested = {spec.name for spec in scope.concepts}
-        bindings = answer.get("bindings")
-        if not isinstance(bindings, list):
-            return []
         candidates = []
-        for item in bindings:
-            if not isinstance(item, dict) or failed_response(item):
-                continue
-            concept = item.get("concept")
-            name = item.get("table")
-            ref = by_name.get(name.lower()) if isinstance(name, str) else None
-            if ref is None or not isinstance(concept, str) or concept not in requested:
-                continue
+        for concept, name, item in _locations(answer, "concept", "table", requested, set(by_name)):
+            ref = by_name[name]
             # A partial composite key would identify different records.
             columns = {c.name for c in tables[ref].columns}
             key = item.get("key")
@@ -303,12 +296,13 @@ class NativeEngine:
                 or len(set(key)) != len(key)
             ):
                 key = []
+            reason = item.get("reason")
             candidates.append(
                 ConceptCandidate(
                     concept=concept,
                     table=ref,
                     key=tuple(key),
-                    evidence=str(item.get("reason") or ""),
+                    evidence=reason if isinstance(reason, str) else "",
                 )
             )
         return list(dict.fromkeys(candidates))
@@ -319,33 +313,34 @@ class NativeEngine:
             f"Table {profile.table.qualified} ({profile.rows} rows):\n{_columns_text(profile)}"
         )
         answer = self._propose(prompts.BIND_PROPERTIES, user)
-        bindings = answer.get("bindings")
-        if not isinstance(bindings, list):
-            return []
         names = {c.column.name for c in profile.columns}
-        requested = set(spec.properties)
+        parent = {"concept": spec.name, "table": profile.table.qualified}
         candidates: dict[tuple[str, str], PropertyCandidate] = {}
-        for item in bindings:
-            if not isinstance(item, dict) or failed_response(item):
-                continue
-            prop, column = item.get("property"), item.get("column")
-            if not isinstance(prop, str) or prop not in requested:
-                continue
-            if not isinstance(column, str) or column not in names:
-                continue
+        for prop, column, _ in _locations(answer, "property", "column", set(spec.properties), names, parent):
             candidates[prop, column] = PropertyCandidate(
                 concept=spec.name, property=prop, table=profile.table, column=column
             )
         return list(candidates.values())
 
     def _bind_join(
-        self, relationship: str, left: TableProfile, right: TableProfile
+        self, relationship: RelationshipSpec, left: TableProfile, right: TableProfile
     ) -> tuple[str, str] | None:
         user = (
-            f"Relationship: {relationship}\n\nFirst table {left.table.qualified}:\n"
+            f"Relationship: {relationship.name}\n\nFirst table {left.table.qualified}:\n"
             f"{_columns_text(left)}\n\nSecond table {right.table.qualified}:\n{_columns_text(right)}"
         )
         answer = self._propose(prompts.BIND_RELATIONSHIP, user)
+        parents = {
+            "relationship": relationship.name,
+            "from_concept": relationship.from_concept,
+            "to_concept": relationship.to_concept,
+            "from_table": left.table.qualified,
+            "to_table": right.table.qualified,
+        }
+        if not {"from_column", "to_column"} <= answer.keys():
+            raise EngineUnavailableError("The relationship proposal was incomplete.")
+        if not _matches_parent(answer, parents):
+            return None
         from_column, to_column = answer.get("from_column"), answer.get("to_column")
         if not isinstance(from_column, str) or not isinstance(to_column, str):
             return None
@@ -401,6 +396,70 @@ class NativeEngine:
                     left = f"CAST({left} AS VARCHAR)"
                 lines.append(f"  - {rel.name}: {left} = {right}")
         return "\n".join(lines), typed_catalog
+
+
+def _matches_parent(data: dict[str, Any], expected: dict[str, str]) -> bool:
+    for key, name in expected.items():
+        value = data.get(key, name)
+        if not isinstance(value, str):
+            return False
+        if key in {"table", "from_table", "to_table"}:
+            if value.lower() != name.lower():
+                return False
+        elif value != name:
+            return False
+    return True
+
+
+def _locations(
+    answer: dict[str, Any],
+    label: str,
+    location: str,
+    requested: set[str],
+    allowed: set[str],
+    parent: dict[str, str] | None = None,
+) -> list[tuple[str, str, dict[str, Any]]]:
+    """A failed row needs a usable alternative for that label or an explicit null."""
+    if "bindings" not in answer:
+        raise EngineUnavailableError("The discovery response was incomplete.")
+    bindings = answer["bindings"]
+    if not isinstance(bindings, list):
+        raise EngineUnavailableError("The discovery response was incomplete.")
+    matches = not parent or _matches_parent(answer, parent)
+    accepted = []
+    failed: set[str] = set()
+    resolved: set[str] = set()
+    any_failure = False
+    for item in bindings:
+        if not isinstance(item, dict):
+            any_failure = True
+            continue
+        name = item.get(label)
+        if not isinstance(name, str) or not name.strip():
+            any_failure = True
+            continue
+        value = item.get(location)
+        if (
+            not without_draft(item)
+            or location not in item
+            or (value is not None and (not isinstance(value, str) or not value.strip()))
+        ):
+            any_failure = True
+            if name in requested:
+                failed.add(name)
+            continue
+        if name not in requested or not matches or (parent and not _matches_parent(item, parent)):
+            continue
+        if value is None:
+            resolved.add(name)
+            continue
+        field = value.lower() if location == "table" else value
+        if field in allowed:
+            resolved.add(name)
+            accepted.append((name, field, item))
+    if failed - resolved or (any_failure and not resolved):
+        raise EngineUnavailableError("The discovery proposals failed.")
+    return accepted
 
 
 def _unambiguous_tables(catalog: Catalog, metadata: tuple[CatalogTable, ...]) -> dict[TableRef, CatalogTable]:

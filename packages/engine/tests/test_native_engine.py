@@ -286,8 +286,9 @@ def _discover_supplier(bindings: object) -> list[tuple[str, str]]:
 
 
 @pytest.mark.parametrize("bindings", [1, "Name", {"property": "Name"}, [None, [], 7, "name"]])
-def test_malformed_property_lists_offer_no_bindings(bindings: object) -> None:
-    assert _discover_supplier(bindings) == []
+def test_malformed_property_lists_stop_instead_of_reporting_no_bindings(bindings: object) -> None:
+    with pytest.raises(EngineUnavailableError):
+        _discover_supplier(bindings)
 
 
 def test_discovery_only_offers_requested_names_at_distinct_known_locations() -> None:

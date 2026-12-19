@@ -57,6 +57,20 @@ or submitting a join check.
 Run `uv run pytest -q tests/test_discovery_inventory.py tests/test_profile_scope.py`
 for request validation, profile consistency and connector regressions.
 
+### Discovery response checks
+
+A failed ranked hit cannot select a parent or hide a later clean hit.
+An entirely failed retrieval raises an availability error. Native discovery
+checks each requested label separately. A usable proposal or an explicit null
+can replace a failed row for the same label. An unrelated success cannot.
+An empty list is distinct from an absent or malformed list. Optional table
+echoes must name the same fully qualified table, ignoring case. Concept,
+property and column labels remain exact. Discovery keeps only text reasons.
+Both adapters skip work on a valid empty table scope. NVIDIA also avoids
+retrieval if no exported term qualifies for the selected tables.
+
+Run `uv run pytest -q tests/test_discovery_responses.py` to check both adapters.
+
 ### Competing concept proposals
 
 Native discovery keeps distinct proposals for review. A concept pointing
