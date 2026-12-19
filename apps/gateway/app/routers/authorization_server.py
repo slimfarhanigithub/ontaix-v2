@@ -63,6 +63,7 @@ def authorize(request: Request) -> RedirectResponse | JSONResponse:
             dict(request.query_params),
             peer_host=request.client.host if request.client else None,
             listener_host=server[0] if server else None,
+            multiple_resources=len(request.query_params.getlist("resource")) > 1,
         )
     except OAuthError as error:
         return _error(error)
@@ -72,10 +73,13 @@ def authorize(request: Request) -> RedirectResponse | JSONResponse:
 @router.post(f"{AUTHORIZATION_SERVER_PATH}/token")
 async def token(request: Request) -> JSONResponse:
     """Exchange a grant for an access token."""
-    form = {key: str(value) for key, value in (await request.form()).items()}
+    fields = await request.form()
+    form = {key: str(value) for key, value in fields.items()}
     try:
         credentials = _client_credentials(request.headers.get("authorization"), form)
-        body = _components(request).authorization.token(form, credentials)
+        body = _components(request).authorization.token(
+            form, credentials, multiple_resources=len(fields.getlist("resource")) > 1
+        )
     except OAuthError as error:
         return _error(error)
     return JSONResponse(body, headers=_NO_STORE)
