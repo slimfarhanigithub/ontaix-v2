@@ -392,6 +392,21 @@ async function changesOf(proposals: Proposal[]): Promise<HTMLElement[]> {
 const ME = '00000000-0000-4000-8000-0000000000a1';
 
 describe('the Changes tab', () => {
+  // proves: US-001/C8 [part]
+  it('moves focus and selection between inspector tabs with the keyboard', async () => {
+    await model();
+    const details = screen.getByTestId('inspector-tab-details');
+    const changes = screen.getByTestId('inspector-tab-changes');
+    details.focus();
+    for (const [key, next] of [['ArrowRight', changes], ['ArrowRight', details], ['ArrowLeft', changes], ['Home', details], ['End', changes]] as const) {
+      fireEvent.keyDown(document.activeElement!, { key });
+      expect(next).toHaveFocus();
+      expect(next).toHaveAttribute('aria-selected', 'true');
+      expect(next).toHaveAttribute('tabindex', '0');
+      expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', next.id);
+    }
+  });
+
   // proves: US-022/C1
   it('uses the entire visible queue on a partial page without rebuilding the canvas', async () => {
     const all = Array.from({ length: 205 }, (_, i) => proposal({ id: 'change-' + i }));

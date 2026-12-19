@@ -160,6 +160,86 @@ test('navigation is on the left, the work in the centre, one inspector on the ri
   await page.keyboard.press('Escape');
 });
 
+// proves: US-001/C8 [part]
+test('the full-screen inspector keeps keyboard focus and closes back to its opener', async () => {
+  const page = org.pages.administrator;
+  const desktop = page.viewportSize()!;
+  try {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await open('/catalog/domain-products', 'administrator');
+    const product = page.getByRole('button', { name: FIRST_DOMAIN, exact: true });
+    await product.focus();
+    await page.keyboard.press('Enter');
+    const close = page.getByRole('button', { name: 'Close inspector' });
+    await expect(close).toBeFocused();
+    for (const key of ['Tab', 'Shift+Tab']) {
+      await page.keyboard.press(key);
+      await expect(close).toBeFocused();
+    }
+    await page.keyboard.press('Control+k');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(product).toBeFocused();
+    await expect(product).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Enter');
+    await close.click();
+    await expect(product).toBeFocused();
+
+    await open(`/workspaces/${org.workspaceId}/items/${ontologyId}/model`, 'administrator');
+    const unfold = page.getByRole('button', { name: 'Unfold inspector' });
+    await unfold.focus();
+    await page.keyboard.press('Enter');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByTestId('inspector-tab-details')).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('inspector-tab-changes')).toBeFocused();
+    await expect(page.getByTestId('inspector-tab-changes')).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByTestId('inspector-tab-details')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByTestId('shell-inspector').locator(':focus')).toHaveCount(1);
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+    const sheet = page.getByTestId('shell-inspector');
+    await sheet.getByRole('button', { name: 'Add domain product' }).click();
+    await sheet.getByRole('button', { name: 'Cancel' }).press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(sheet.locator(':focus')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(unfold).toBeFocused();
+  } finally {
+    await page.setViewportSize(desktop);
+  }
+});
+
+// proves: US-001/C8 [part]
+test('a command dialog stays above the full-screen inspector after resizing', async () => {
+  const page = await open('/catalog/domain-products', 'administrator');
+  const desktop = page.viewportSize()!;
+  try {
+    await page.getByRole('button', { name: FIRST_DOMAIN, exact: true }).click();
+    await expect(page.getByTestId('shell-inspector')).toBeVisible();
+    await page.keyboard.press('Control+k');
+    const input = page.getByTestId('command-input');
+    await expect(input).toBeFocused();
+    await page.setViewportSize({ width: 360, height: 780 });
+    const close = page.getByRole('button', { name: 'Close inspector' });
+    await expect(close).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(input).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(input).toHaveCount(0);
+    await expect(close).toBeFocused();
+  } finally {
+    await page.setViewportSize(desktop);
+  }
+});
+
 /**
  * The elements on top of the work area at a grid of points over its visible part that are not
  * inside the work area, each described by its role or tag and its class.
