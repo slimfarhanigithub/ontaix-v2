@@ -1100,6 +1100,48 @@ the same, 14/15 native and 12/15 NVIDIA. The original release has no key
 types. Its Q13 numeric conversion still needs the separate typed check.
 No new model responses were collected.
 
+### Verifying saved SQL against the release
+
+A correct number could earn credit even if its saved query used a field
+outside the release. The offline programs checked the recorded catalog
+flag without establishing whether the query deserved it. A wrong answer
+could also distort the separate count of out-of-scope drafts.
+
+The [verification command](../../packages/engine/README.md#verifying-both-original-reports-without-writing),
+rescorer and hybrid replay now resolve the submitted SQL and check again
+when the trial adds catalog names. Each query must agree with its saved
+verdict. A rejected or absent statement cannot have a checker plan or
+figure. An explicit failed plan cannot yield a figure. Older reports
+lack the plan field. The recorded provider execution flag remains separate.
+
+| Check on local synthetic inputs | Outcome |
+|---|---|
+| 27 archived statements, each changed seven ways in separate copies | 54 consistent copies accepted and 135 conflicting copies rejected |
+| Independent releases, results and catalog changes, 180 cases | 78 accepted and 102 rejected in each of the three programs |
+| Duplicate table identities or conflicting relationship names, 30 cases | All rejected before rescoring could write |
+| Both providers, preview and ordinary start, three invalid source or schema combinations | All 12 stopped before changing the run label or contacting a provider |
+
+The 189 copies included an equivalent query and a correctly recorded
+rejection for every statement. The other five variants used a hidden
+column, wildcard, missing join key, unapproved relationship or false
+rejection. The original reports stayed byte-identical.
+
+The independent rows in the table use a corrected fixture. The first
+210-case set contained a table in `fin.purchasing` in 202 references.
+Only `fin.dbo` is configured on that source. All 202 invalid references
+were rejected, including when a query ignored that table. The other
+eight cases split evenly between accepted and rejected. The separate
+210-case set moved that table into `fin.dbo` and tested ambiguity using
+an unqualified table name in two configured schemas. All three programs
+accepted 78 and rejected 132 without writing on any rejection.
+
+The offline check cannot certify the origin of a report or recompute a
+number from a stored query. We separately validated all 27 plans and read
+the same synthetic data through Trino 484. All results and judgments matched,
+including the NULL with no credit. Native retained 14/15 and NVIDIA 12/15.
+The release used for both original reports has no key types. This comparison
+does not replace the typed checks or measure new provider responses.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

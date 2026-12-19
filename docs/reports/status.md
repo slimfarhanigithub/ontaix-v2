@@ -95,7 +95,8 @@ W0, Foundations. Started 2026-12-17.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. Mandatory join keys. Independent checks refused 324/324 invalid links (20 previously), kept 168/168 valid links and matched all 4,496 rows across 144 queries in both SQLite and Trino. All 1,133 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/approved-join-conditions, US-141, [measurements](../trials/T-001-engine.md#mandatory-links-in-drafted-joins) |
+| T-001. Original and qualified SQL must agree with the recorded release check. Verified 189 report variations and two independent sets of 210 cases. All 27 original SQL results and 30 judgments matched. All 1,229 local engine tests, lint and type checks passed. Hosted checks are pending. | qa/verify-draft-catalog, US-141, [measurements](../trials/T-001-engine.md#verifying-saved-sql-against-the-release) |
+| T-001. Mandatory join keys. Independent checks refused 324/324 invalid links (20 previously), kept 168/168 valid links and matched all 4,496 rows across 144 queries in both SQLite and Trino. All 1,133 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/approved-join-conditions, local commit 226cab5, US-141, [measurements](../trials/T-001-engine.md#mandatory-links-in-drafted-joins) |
 | T-001. Full discovery and drafting runs preserve the originals. Concurrent writers retained 128 of 128 Windows and 256 of 256 Linux test reports. The verifier checked all four pairings without writes. All 1,050 local engine tests, lint and type checks passed. Hosted checks are pending. | qa/preserve-primary-runs, local commit 6e0dea6, US-141, [measurements](../trials/T-001-engine.md#preserving-both-controls-on-a-repeat) |
 | T-001. Trino returned 1,728 of 1,728 generated state strings exactly. An independent set recovered 1,917 state pairs. The reference catalog text and types stayed identical. All 1,028 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/state-values, local commit 132f56b, US-141, [measurements](../trials/T-001-engine.md#state-values-in-native-prompts) |
 | T-001. On 15 paired requests the selected reader reduced statements from 555 to 480 and Trino CPU by 43%. All prompt pairs agreed. Peak statement memory rose. Kept ERP and files on the ordinary reader after broader tests. All 983 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/bounded-draft-profiles, local commit 942a4e3, US-141, [measurements](../trials/T-001-engine.md#bounded-value-groups-for-drafting) |
@@ -119,8 +120,8 @@ W0, Foundations. Started 2026-12-17.
 ## Next
 
 Measure connector work directly before widening the use of bounded profiles.
-Recheck each saved drafting report against the actual release catalog, including
-SQL recorded as incorrect. Compare both the original and the qualified query.
+Check ambiguous bindings in the engine adapters before any metadata reads or
+model prompts. The trial already rejects ambiguous reference bindings.
 
 Compare fresh drafts with the same reviewed glossary and verify each on unseen
 inputs. Evaluate independent evidence for one-sided or disputed properties. Avoid

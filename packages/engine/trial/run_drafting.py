@@ -37,6 +37,10 @@ def prepare_run() -> tuple[argparse.Namespace, str, dict[str, Any], list[questio
         parser.error("Provide the matching synthetic trial file at .engine/refdata-out/truth.json.")
     except (AttributeError, DecimalException, KeyError, TypeError, ValueError):
         parser.error("The trial requires a complete reference file with all measures and questions.")
+    try:
+        truth.release_catalog(truth_doc)
+    except ValueError:
+        parser.error("Provide an unambiguous release catalog within the trial schemas.")
     label = f"drafting-{args.engine}"
     if args.only:
         if set(args.only) - {q.id for q in planned}:

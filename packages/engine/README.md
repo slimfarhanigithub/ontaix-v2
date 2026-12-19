@@ -300,6 +300,21 @@ the matching reference at `.engine/refdata-out/truth.json` in the repository
 root. Alternatively pass `--stdin` and supply the same JSON on standard input.
 No provider, Trino connection or report writer is involved.
 
+The command rebuilds the reference release. It checks each submitted query,
+including incorrect answers, first as saved and again if the trial qualifies
+its table names. A saved rejection must also agree with the actual check.
+The rescorer and hybrid replay use the same checks before accepting a batch.
+A binding cannot extend the trial beyond its four configured catalogs and
+schemas. All commands check the full reference, including unused bindings,
+and match each state to the exact concept, table and column. Fresh drafting
+and glossary preview do this before setting the run label or contacting
+an adapter.
+
+No checker plan or figure is possible for absent or rejected SQL. A provider
+can have executed a statement even if the trial withheld it. Older reports
+without a separate plan marker remain readable. A recorded plan failure
+cannot support a figure.
+
 The command checks each question against the reference, including its text,
 origin, expected value and recorded judgment. It compares the totals only
 after checking the rows. It prints results only when both reports agree with

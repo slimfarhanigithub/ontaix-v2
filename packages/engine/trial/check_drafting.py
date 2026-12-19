@@ -13,24 +13,6 @@ from trial.evidence_json import read_object
 from trial.score_drafting import correct_answer
 
 
-def _check_record(row: dict[str, Any]) -> bool:
-    """A wrong answer still contributes to the catalog and execution evidence."""
-    sql = row.get("sql")
-    catalog = row.get("in_release_catalog")
-    executed = row.get("executed_by_engine")
-    errors = row.get("catalog_errors", [])
-    if not isinstance(errors, list) or (errors and catalog is not False):
-        return False
-    if sql is None:
-        return (catalog is None or catalog is True) and (executed is None or isinstance(executed, bool))
-    return (
-        isinstance(sql, str)
-        and bool(sql.strip())
-        and isinstance(catalog, bool)
-        and isinstance(executed, bool)
-    )
-
-
 def check(name: str, doc: dict[str, Any], *, path: Path | None = None) -> str:
     payload = rescore.read_run(name, doc, path=path)
     rescore.validate_questions(name, payload, doc)
@@ -41,7 +23,7 @@ def check(name: str, doc: dict[str, Any], *, path: Path | None = None) -> str:
         question = planned[row["id"]]
         expected = str(question.expected) if question.expected is not None else "refusal"
         verdict = correct_answer(question, row)
-        if not _check_record(row) or row.get("expected") != expected or row.get("correct") is not verdict:
+        if row.get("expected") != expected or row.get("correct") is not verdict:
             disagreements.append(question.id)
         correct += verdict
         outside += row.get("in_release_catalog") is False

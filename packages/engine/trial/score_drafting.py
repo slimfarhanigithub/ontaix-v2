@@ -15,7 +15,7 @@ from sqlglot import exp
 from ontaix_engine.engine import Engine, EngineUnavailableError
 from ontaix_engine.models.catalog import Catalog
 from ontaix_engine.models.draft import DraftedQuery, DraftRefused
-from ontaix_engine.validation import validate_drafted_sql
+from ontaix_engine.validation import ValidationResult, validate_drafted_sql
 from trial import questions, truth
 from trial.draft_evidence import confirmed_refusal, has_gap, usable_sql
 
@@ -120,17 +120,30 @@ def correct_answer(question: questions.Question, row: dict[str, Any]) -> bool:
         return False
 
 
+def checked_sql(sql: str, catalog: Catalog) -> tuple[str, ValidationResult]:
+    """Check the submitted text and the exact statement the trial would send to Trino."""
+    original = validate_drafted_sql(sql, catalog)
+    if not original.ok:
+        return sql, original
+    qualified = _qualified(sql)
+    result = original if qualified == sql else validate_drafted_sql(qualified, catalog)
+    # A supplied binding cannot add a source or schema to this four-catalog trial.
+    # Restrict resolved physical tables so an unqualified name gets the same check.
+    if result.ok and any(
+        b.table.qualified in result.tables and not truth.in_scope(b.table) for b in catalog.concepts
+    ):
+        result = ValidationResult(ok=False, errors=("table outside the trial schemas",))
+    return qualified, result
+
+
 def score_draft(
     question: questions.Question, draft: DraftedQuery | DraftRefused, catalog: Catalog, checker: Checker
 ) -> dict[str, Any]:
     """Collect the catalog check, observed value or refusal and score for one draft."""
     row: dict[str, Any] = {"attempts": draft.attempts, "executed_by_engine": draft.executed_by_engine}
     if isinstance(draft, DraftedQuery):
-        check = validate_drafted_sql(draft.sql, catalog)
         # The vendor may already have executed its draft. The trial controls its own read.
-        sql = _qualified(draft.sql) if check.ok else draft.sql
-        if sql != draft.sql:
-            check = validate_drafted_sql(sql, catalog)
+        sql, check = checked_sql(draft.sql, catalog)
         validated = None
         value = None
         if check.ok:

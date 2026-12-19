@@ -222,22 +222,6 @@ def _add_context(doc: dict[str, Any]) -> None:
             query="SELECT hidden_field FROM withheld",
             uses=["withheld.hidden_field"],
         )
-    for state in doc["states"].values():
-        state.update(concept="Shipment", source_property="shipment.state")
-        for value in state["states"]:
-            value["value"] = "received"
-    doc["reference_model"] = {
-        "concepts": [
-            {
-                "concept": "Shipment",
-                "source": "erp",
-                "table": "logistics.shipment",
-                "key": ["tracking_id"],
-                "properties": [],
-            }
-        ],
-        "relationships": [],
-    }
 
 
 def _preview(
@@ -501,3 +485,79 @@ def test_malformed_reference_does_not_authorize_an_answer(
         reference["metrics"][index]["values"][0]["value"] = invalid
     with pytest.raises(ValueError):
         questions.build(reference)
+
+
+@pytest.mark.parametrize(
+    "sql", ["SELECT count(*) FROM withheld", "SELECT count(*) FROM orders JOIN deliveries ON true"]
+)
+def test_rescore_checks_the_catalog_before_writing_either_report(
+    reference: dict[str, Any], monkeypatch: pytest.MonkeyPatch, sql: str
+) -> None:
+    first = common.write_result("drafting-native", _drafting(reference))
+    second = _drafting(reference, "drafting-nvidia")
+    second["rows"][0]["sql"] = sql
+    other = common.write_result("drafting-nvidia", second)
+    before = first.read_bytes(), other.read_bytes()
+    with pytest.raises(ValueError, match="Q01") as error:
+        _replay(monkeypatch, "drafting-native", "drafting-nvidia")
+    assert "SELECT" not in str(error.value) and "withheld" not in str(error.value)
+    assert (first.read_bytes(), other.read_bytes()) == before
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"in_release_catalog": 1},
+        {"catalog_errors": ["outside"]},
+        {"drafts_outside_release_catalog": 1},
+        {"drafts_outside_release_catalog": False},
+    ],
+)
+def test_rescore_does_not_transfer_conflicting_catalog_evidence(
+    reference: dict[str, Any], monkeypatch: pytest.MonkeyPatch, change: dict[str, Any]
+) -> None:
+    payload = _drafting(reference)
+    if "drafts_outside_release_catalog" in change:
+        payload.update(change)
+    else:
+        payload["rows"][0].update(change)
+    path = common.write_result("drafting-native", payload)
+    before = path.read_bytes()
+    with pytest.raises(ValueError):
+        _replay(monkeypatch, "drafting-native")
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("engine", ["native", "nvidia"])
+@pytest.mark.parametrize("preview", [False, True])
+@pytest.mark.parametrize(
+    ("source", "table"),
+    [("unlisted", "purchasing.private_marker"), ("erp", "unlisted.private_marker"), ("fin", "logistics.box")],
+)
+def test_a_fresh_run_checks_every_binding_before_changing_the_label_or_contacting_an_engine(
+    reference: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    engine: str,
+    preview: bool,
+    source: str,
+    table: str,
+) -> None:
+    _add_context(reference)
+    bindings = reference["reference_model"]["concepts"]
+    bindings.append(dict(bindings[0], concept="Other", source=source, table=table))
+    marker = tmp_path / "run_label"
+    marker.write_text("before", encoding="utf-8")
+    monkeypatch.setattr(common, "LOGS", tmp_path)
+    monkeypatch.delenv("T001_KEEP_LABEL", raising=False)
+    args = ["--preview-metric-context"] if preview else []
+    monkeypatch.setattr(sys, "argv", ["trial.run_drafting", engine, *args])
+    monkeypatch.setattr(common, "native_engine", lambda source: pytest.fail("contacted native"))
+    monkeypatch.setattr(common, "nvidia_engine", lambda: pytest.fail("contacted NVIDIA"))
+    with pytest.raises(SystemExit) as stopped:
+        run_drafting.main()
+    output = capsys.readouterr()
+    assert stopped.value.code == 2 and not output.out
+    assert "private_marker" not in output.err and "release" in output.err
+    assert marker.read_text(encoding="utf-8") == "before"

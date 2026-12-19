@@ -17,12 +17,42 @@ from pathlib import Path
 from typing import Any
 
 from ontaix_engine.models.candidates import DiscoveryResult
+from ontaix_engine.models.catalog import Catalog
 from trial import common, questions, truth
 from trial.evidence_json import read_object
 from trial.score_discovery import score, score_defects
-from trial.score_drafting import correct_answer
+from trial.score_drafting import checked_sql, correct_answer
 
 _ENGINES = {"native": "native", "nvidia": "nvidia-auto-ontology"}
+
+
+def _check_record(row: dict[str, Any], release: Catalog) -> bool:
+    """A wrong answer still contributes to the catalog and execution evidence."""
+    sql = row.get("sql")
+    catalog = row.get("in_release_catalog")
+    executed = row.get("executed_by_engine")
+    errors = row.get("catalog_errors", [])
+    if not isinstance(errors, list) or (errors and catalog is not False):
+        return False
+    if (sql is None or catalog is False) and (
+        row.get("plan_validated") is not None or row.get("figure") is not None
+    ):
+        return False
+    # Historical reports have no plan marker. An explicit failed or unknown plan
+    # cannot produce a checker figure, even when the answer earns no credit.
+    plan = row.get("plan_validated")
+    if plan is not None and not isinstance(plan, bool):
+        return False
+    if row.get("figure") is not None and row.get("plan_validated", True) is not True:
+        return False
+    if sql is None:
+        return (catalog is None or catalog is True) and (executed is None or isinstance(executed, bool))
+    return (
+        isinstance(sql, str)
+        and bool(sql.strip())
+        and isinstance(executed, bool)
+        and checked_sql(sql, release)[1].ok is catalog
+    )
 
 
 def validate_questions(name: str, payload: dict[str, Any], truth_doc: dict[str, Any]) -> None:
@@ -48,6 +78,18 @@ def validate_questions(name: str, payload: dict[str, Any], truth_doc: dict[str, 
             question.origin,
         ):
             raise ValueError(f"{name}: question {key} has changed.")
+
+    # Check every draft, even if it earned no credit or another proposal would win.
+    release = truth.release_catalog(truth_doc)
+    outside = 0
+    for row in rows:
+        if not _check_record(row, release):
+            raise ValueError(f"{name}: inconsistent release or execution record on {row['id']}.")
+        outside += row.get("in_release_catalog") is False
+    # Some earlier reports did not store this total.
+    recorded = payload.get("drafts_outside_release_catalog", outside)
+    if type(recorded) is not int or recorded != outside:
+        raise ValueError(f"{name}: inconsistent total for drafts_outside_release_catalog.")
 
 
 def _drafting(name: str, payload: dict[str, Any], truth_doc: dict[str, Any]) -> None:

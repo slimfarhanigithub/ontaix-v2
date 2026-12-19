@@ -481,3 +481,18 @@ def test_corrupt_numeric_evidence_does_not_score_or_stop_a_replay(figure: str, k
     }
     assert not correct_answer(target, row)
     assert correct_answer(target, {**row, "figure": "2.0"})
+
+
+@pytest.mark.parametrize(
+    ("source", "schema"), [("unlisted", "purchasing"), ("erp", "unlisted"), ("fin", "purchasing")]
+)
+def test_a_draft_outside_the_trial_schemas_is_never_planned(
+    database: tuple[sqlite3.Connection, list[str]], source: str, schema: str
+) -> None:
+    db, queries = database
+    ref = TableRef(source=source, schema_name=schema, table="orders")
+    supplied = Catalog(concepts=(ConceptBinding(concept="Order", table=ref),), properties=())
+    checker = LocalChecker(db)
+    row = score_draft(COUNT, _draft("SELECT count(*) FROM orders"), supplied, checker)
+    assert not checker.calls and queries == []
+    assert row["in_release_catalog"] is False and row["plan_validated"] is None and not row["correct"]
