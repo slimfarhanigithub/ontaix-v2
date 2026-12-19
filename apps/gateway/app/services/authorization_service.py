@@ -232,8 +232,8 @@ class AuthorizationService:
         if client.grant != "authorization_code":
             raise OAuthError("unauthorized_client", "The client is not registered for this grant.")
         self._authenticate(client, credentials)
-        pending = self._codes.take(form.get("code", ""))
-        if pending is None or pending.client_id != client.client_id:
+        pending = self._codes.take(form.get("code", ""), client_id=client.client_id)
+        if pending is None:
             raise OAuthError("invalid_grant", "The code is unknown, used or expired.")
         if form.get("redirect_uri") != pending.redirect_uri:
             raise OAuthError("invalid_grant", "The redirect address does not match.")
