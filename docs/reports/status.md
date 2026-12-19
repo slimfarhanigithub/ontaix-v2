@@ -95,16 +95,17 @@ W0, Foundations. Started 2026-12-17.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
+| T-001. On 12,000 synthetic receipts the archived NVIDIA Q10 SQL selected 7,000 in Trino against 1,000 R09 matches. The event diagnostic now excludes that alternative. All 15 primary choices are unchanged. All 410 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/event-missing-values, US-141, [measurements](../trials/T-001-engine.md#blank-and-absent-delivery-notes) |
+| T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Retain new work locally while that discrepancy is open. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public at 15:36 Paris. Retain new work locally while that discrepancy is open. The four local branches above build on one another in reverse date order, with the newest at the top. | A-001, L-005 |
 | Wave 0 trial decisions and the external sign-in and consent step remain open. No public trial or cloud deployment has started. | D-186, T-001, T-004 |
 
 ## Next
 
 Compare fresh drafts with the same reviewed glossary and verify each on unseen
-inputs. Check how blank and absent delivery notes affect Q10 against R09.
+inputs. Investigate the two hybrid discovery conflicts using independent data.
 Preserve the original evidence and leave D-186 open for the owner.
 
 Apply L-123 to the API's sign-in, sign-out, session, member and admin paths. Verify

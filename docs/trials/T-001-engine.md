@@ -496,6 +496,35 @@ the comparison. Neither adapter sees that key. The check cannot verify a live
 server's contents. No provider ran and no score changed. Compare new drafts on the
 same verified data and check their results on unseen inputs before awarding credit.
 
+## Blank and absent delivery notes
+
+On 19 December 2026 we checked the [Q10 alternative](#which-questions-worked)
+again on [12,000 synthetic receipts](../../packages/engine/tests/test_receipt_notes.py).
+The workshop definition establishes that the receipt represents a posting. It says
+nothing about treating whitespace as a missing number. The executable
+[R09 rule](../../tests/reference-data/refdata/reference_model.py) tests only for
+null. In DuckDB 1.4.5 its matches were exactly the 1,000 IDs identified separately
+in Python. The original native proposal was a refusal.
+
+| Database | Saved NVIDIA count | R09 matches included | Extra IDs | Misses |
+|---|---|---|---|---|
+| SQLite | 4,000 | 1,000 | 3,000 | 0 |
+| DuckDB 1.4.5 | 5,000 | 1,000 | 4,000 | 0 |
+| Trino 484 | 7,000 | 1,000 | 6,000 | 0 |
+
+Each value occurred 1,000 times. All three counted empty text, a single space
+and three spaces as missing. DuckDB and Trino also counted the em space. Trino
+counted tabs and line feeds too. All excluded the five nonblank text groups,
+including a zero and the word `NULL`. We compared every contributing ID as well
+as each count. Each Trino query passed plan validation under `t001_check`.
+
+The separate null-only diagnostic returned the exact 1,000 IDs. Future replays
+require one concept, a single status gap and one unambiguous property with an
+`IS NULL` predicate before testing an alternative. The archived Q10 SQL no longer
+qualifies. We checked that all 15 primary choices on the original release stay
+the same. The historical 768 match, refusal and scores remain in the archive.
+No new model ran.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

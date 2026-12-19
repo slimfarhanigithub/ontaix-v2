@@ -153,8 +153,7 @@ def main() -> None:
     args = parser.parse_args()
     doc = json.load(sys.stdin) if args.truth_stdin else truth.load()
     result = run(doc, args.port, hybrid.Event(*args.event) if args.event else None)
-    (common.RESULTS / "hybrid").mkdir(exist_ok=True)
-    print(common.write_result("hybrid/replay", result))
+    print(common.write_result("hybrid-replay", result, partial=True))
 
 
 if __name__ == "__main__":

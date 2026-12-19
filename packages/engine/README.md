@@ -226,6 +226,14 @@ The runner reads `.engine/refdata-out/truth.json` in the repository by default. 
 use the exact truth of the isolated stack, pipe that volume's `truth.json` to the
 command and add `--truth-stdin`. The loader's data fingerprint must match the one
 in [T-001](../../docs/trials/T-001-engine.md#hybrid-replay). The run writes
-`docs/trials/T-001/hybrid/replay.json` only after all checks complete. Save that file
-before repeating if you need to keep an earlier experiment. Omitting `--event` skips
-the separate workshop interpretation. A match never overrides the primary refusal.
+`.engine/partial/hybrid-replay.json` only after all checks complete. Save that file
+before repeating if you need to keep an earlier experiment. The historical replay
+stays under `docs/trials/T-001/hybrid/`.
+
+Omitting `--event` skips the separate workshop interpretation. A match never
+overrides the primary refusal. The event check now requires an unambiguous concept,
+a single status gap and one property checked with `IS NULL`. The archived Q10
+alternative also counts blanks and no longer qualifies. Run
+`uv run pytest -q tests/test_receipt_notes.py` for the offline receipt checks.
+For the Trino comparison, call `measure` from that module with a reader that runs
+`plan` before `query` under `t001_check` on an isolated local test instance.

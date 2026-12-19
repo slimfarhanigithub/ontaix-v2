@@ -37,9 +37,11 @@ class Source(FakeSource):
         super().__init__([t for t, _ in entries], {p.table: p for _, p in entries})
         self.probes: list[tuple[TableRef, str, TableRef, str]] = []
 
-    def join_profile(self, a: TableRef, ac: str, b: TableRef, bc: str) -> JoinProfile:
-        self.probes.append((a, ac, b, bc))
-        return super().join_profile(a, ac, b, bc)
+    def join_profile(
+        self, from_table: TableRef, from_column: str, to_table: TableRef, to_column: str
+    ) -> JoinProfile:
+        self.probes.append((from_table, from_column, to_table, to_column))
+        return super().join_profile(from_table, from_column, to_table, to_column)
 
 
 def _match(**changes: object) -> JoinProfile:
@@ -65,8 +67,10 @@ class LocalSource(Source):
             columns=(ColumnProfile(column=field, filled=filled, distinct=distinct),),
         )
 
-    def join_profile(self, a: TableRef, ac: str, b: TableRef, bc: str) -> JoinProfile:
-        assert (a, ac, b, bc) == PAIR
+    def join_profile(
+        self, from_table: TableRef, from_column: str, to_table: TableRef, to_column: str
+    ) -> JoinProfile:
+        assert (from_table, from_column, to_table, to_column) == PAIR
         self.probes.append(PAIR)
         rows, unmatched, missing = self.database.execute(
             """

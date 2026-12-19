@@ -212,19 +212,24 @@ def event_review(question: str, gap: Draft, other: Draft, catalog: Catalog, even
     """
     if not event or not isinstance(gap, DraftRefused) or gap.failed or len(gap.missing) != 1:
         return False
-    if not isinstance(other, DraftedQuery):
+    if gap.executed_by_engine is not False or not isinstance(other, DraftedQuery):
+        return False
+    if not all(value.strip() for value in (event.concept, event.event, event.verb)):
         return False
     concept = re.escape(event.concept)
-    if not re.match(rf"^{concept} {re.escape(event.event)} status\b", gap.missing[0], re.I):
+    noun = re.escape(event.concept.split()[-1])
+    verb = re.escape(event.verb)
+    status = rf"{concept} {re.escape(event.event)} status"
+    qualifier = rf" or other property identifying {verb} (?:{concept}|{noun})s?"
+    if not re.fullmatch(rf"{status}(?:{qualifier})?", gap.missing[0], re.I):
         return False
     if not re.match(rf"^An? {concept} is (?:a|an|the) {re.escape(event.event)}\b", event.definition, re.I):
         return False
-    match = re.fullmatch(
-        rf"How many {concept}s? (?:were )?{re.escape(event.verb)} without (?:an? )?(.+?)\?", question, re.I
-    )
-    table = catalog.table_of(event.concept)
-    if not match or not table:
+    match = re.fullmatch(rf"How many {concept}s? (?:were )?{verb} without (?:an? )?(.+?)\?", question, re.I)
+    names = [c for c in catalog.concepts if c.concept.casefold() == event.concept.casefold()]
+    if not match or len(names) != 1 or names[0].concept != event.concept:
         return False
+    table = names[0].table
     check = validate_drafted_sql(other.sql, catalog)
     if not check.ok or check.tables != (table.qualified,):
         return False
@@ -236,16 +241,14 @@ def event_review(question: str, gap: Draft, other: Draft, catalog: Catalog, even
     physical = next(query.find_all(exp.Table))
     physical.set("catalog", exp.to_identifier(table.source))
     physical.set("db", exp.to_identifier(table.schema_name))
-    for prop in catalog.properties:
-        if prop.concept != event.concept or match[1].casefold() not in {
-            prop.property.casefold(),
-            f"{prop.property} number".casefold(),
-        }:
-            continue
-        if not re.fullmatch(r"[a-zA-Z_]\w*", prop.column):
-            continue
-        base = f"SELECT COUNT(*) FROM {table.qualified} WHERE {prop.column} IS NULL"
-        for sql in (base, f"{base} OR TRIM({prop.column}) = ''"):
-            if query == sqlglot.parse_one(sql, read="trino"):
-                return True
-    return False
+    # The event describes the record. It does not declare how to treat blank strings.
+    matches = [
+        prop
+        for prop in catalog.properties
+        if prop.concept == event.concept
+        and match[1].casefold() in {prop.property.casefold(), f"{prop.property} number".casefold()}
+    ]
+    if len(matches) != 1 or not re.fullmatch(r"[a-zA-Z_]\w*", matches[0].column):
+        return False
+    expected = f"SELECT COUNT(*) FROM {table.qualified} WHERE {matches[0].column} IS NULL"
+    return query == sqlglot.parse_one(expected, read="trino")
