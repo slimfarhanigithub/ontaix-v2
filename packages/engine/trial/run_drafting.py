@@ -5,37 +5,50 @@
 
 The trial runs only drafts that pass the release catalog check. It reads each figure through
 Trino as ``t001_check`` and compares it with the truth file. The result is written to
-docs/trials/T-001/drafting-<engine>.json.
+docs/trials/T-001/drafting-<engine>.json. Runs with --only go to .engine/partial/.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 from typing import Any
 
 from trial import common, questions, truth
 from trial.score_drafting import score_question
-from trial.trino_source import TrinoMetadataSource
+
+
+def prepare_run() -> tuple[argparse.Namespace, str, dict[str, Any], list[questions.Question]]:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("engine", choices=["native", "nvidia"])
+    parser.add_argument("--only", nargs="+", default=None)
+    args = parser.parse_args()
+
+    truth_doc = truth.load()
+    planned = questions.build(truth_doc)
+    label = f"drafting-{args.engine}"
+    if args.only:
+        if set(args.only) - {q.id for q in planned}:
+            parser.error("--only must name questions in the trial")
+        if os.environ.get("T001_KEEP_LABEL"):
+            parser.error("--only requires a separate log label. Unset T001_KEEP_LABEL first.")
+        planned = [q for q in planned if q.id in args.only]
+        label += "-partial"
+    common.set_run_label(label)
+    return args, label, truth_doc, planned
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("engine", choices=["native", "nvidia"])
-    parser.add_argument("--only", nargs="*", default=None)
-    args = parser.parse_args()
+    from trial.trino_source import TrinoMetadataSource
 
-    label = f"drafting-{args.engine}"
-    common.set_run_label(label)
-    truth_doc = truth.load()
+    args, label, truth_doc, planned = prepare_run()
     catalog = truth.release_catalog(truth_doc)
     source = TrinoMetadataSource()
     checker = TrinoMetadataSource(user="t001_check")
     engine = common.native_engine(source) if args.engine == "native" else common.nvidia_engine()
 
     rows: list[dict[str, Any]] = []
-    for question in questions.build(truth_doc):
-        if args.only and question.id not in args.only:
-            continue
+    for question in planned:
         row = score_question(engine, question, catalog, checker.query)
         rows.append(row)
         print(
@@ -57,6 +70,7 @@ def main() -> None:
             "drafts_outside_release_catalog": outside,
             "rows": rows,
         },
+        partial=bool(args.only),
     )
     print(f"correct {correct} of {len(rows)}; outside the release catalog {outside}; {path}")
 

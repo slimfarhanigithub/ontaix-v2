@@ -1,46 +1,92 @@
-"""Score stored results again against the current truth file, without running an engine again.
+"""Score matching T-001 result files without running an engine.
 
     uv run python -m trial.rescore discovery-native drafting-native ...
 
-A discovery result is stored whole; a drafting result stores the figure the trial read from each
-draft. Only the expected side changes. The file keeps its run and gains ``rescored`` with the
-digest of the truth file used.
+The trial preserves the data fingerprint recorded with each run. Prepare every score
+before writing so that an incompatible result leaves the entire selection untouched.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import sys
 from datetime import UTC, datetime
+from typing import Any
 
 from ontaix_engine.models.candidates import DiscoveryResult
 from trial import common, questions, truth
 from trial.score_discovery import score, score_defects
 from trial.score_drafting import correct_answer
 
+_ENGINES = {"native": "native", "nvidia": "nvidia-auto-ontology"}
+
+
+def _drafting(name: str, payload: dict[str, Any], truth_doc: dict[str, Any]) -> None:
+    planned = questions.build(truth_doc)
+    remaining = {q.id: q for q in planned}
+    rows = payload.get("rows")
+    if (
+        not isinstance(rows, list)
+        or payload.get("questions") != len(rows)
+        or len(rows) != len(planned)
+        or len(remaining) != len(planned)
+    ):
+        raise ValueError(f"{name}: expected the complete set of distinct questions.")
+    for row in rows:
+        key = row.get("id")
+        question = remaining.pop(key, None)
+        if question is None:
+            raise ValueError(f"{name}: duplicate or unknown question {key}.")
+        if (row.get("question"), row.get("kind"), row.get("origin")) != (
+            question.text,
+            question.kind,
+            question.origin,
+        ):
+            raise ValueError(f"{name}: question {key} has changed.")
+        row["expected"] = str(question.expected) if question.expected is not None else "refusal"
+        row["correct"] = correct_answer(question, row)
+    payload["correct"] = sum(row["correct"] for row in rows)
+
+
+def _prepare(name: str, truth_doc: dict[str, Any]) -> dict[str, Any]:
+    kind, _, engine = name.partition("-")
+    if kind not in {"discovery", "drafting"} or engine not in _ENGINES:
+        raise ValueError(f"{name}: expected a discovery or drafting run for native or nvidia.")
+    path = common.RESULTS / f"{name}.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("run") != name or payload.get("engine") != _ENGINES[engine]:
+        raise ValueError(f"{name}: recorded run or engine does not match the file.")
+    digest = payload.get("truth_data_sha256")
+    if (
+        not isinstance(digest, str)
+        or not re.fullmatch(r"[a-f0-9]{64}", digest)
+        or digest != truth_doc.get("generator", {}).get("data_sha256")
+    ):
+        raise ValueError(f"{name}: reference data fingerprint is missing, invalid or different.")
+    if kind == "discovery":
+        result = DiscoveryResult.model_validate(payload["result"])
+        if result.engine != payload["engine"]:
+            raise ValueError(f"{name}: discovery result belongs to a different engine.")
+        payload["scores"] = score(result, truth_doc)
+        payload["defects"] = score_defects(result, truth_doc)
+    else:
+        _drafting(name, payload, truth_doc)
+    return payload
+
 
 def main() -> None:
     truth_doc = truth.load()
-    digest = truth_doc["generator"]["data_sha256"]
-    for name in sys.argv[1:]:
-        path = common.RESULTS / f"{name}.json"
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        if name.startswith("discovery-"):
-            result = DiscoveryResult.model_validate(payload["result"])
-            payload["scores"] = score(result, truth_doc)
-            payload["defects"] = score_defects(result, truth_doc)
-        else:
-            by_id = {q.id: q for q in questions.build(truth_doc)}
-            for row in payload["rows"]:
-                question = by_id[row["id"]]
-                row["expected"] = str(question.expected) if question.expected is not None else "refusal"
-                row["correct"] = correct_answer(question, row)
-            payload["correct"] = sum(r["correct"] for r in payload["rows"])
-        payload["truth_data_sha256"] = digest
-        payload["rescored"] = datetime.now(UTC).isoformat(timespec="seconds")
-        path.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
+    prepared = {name: _prepare(name, truth_doc) for name in sys.argv[1:]}
+    timestamp = datetime.now(UTC).isoformat(timespec="seconds")
+    for name, payload in prepared.items():
+        payload["rescored"] = timestamp
+        common.write_result(name, payload)
         print(name, payload.get("correct", payload.get("scores", {}).get("concepts")))
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc

@@ -7,7 +7,7 @@ import os
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ontaix_engine.models.catalog import TableRef
 from ontaix_engine.models.scope import DiscoveryScope
@@ -15,7 +15,9 @@ from ontaix_engine.native.chat_model import OpenAICompatibleChatModel
 from ontaix_engine.native.native_engine import NativeEngine
 from ontaix_engine.nvidia.nvidia_engine import NvidiaEngine
 from trial import truth
-from trial.trino_source import TrinoMetadataSource
+
+if TYPE_CHECKING:
+    from trial.trino_source import TrinoMetadataSource
 
 REPO = Path(__file__).resolve().parents[3]
 RESULTS = REPO / "docs" / "trials" / "T-001"
@@ -73,8 +75,9 @@ def run_info(label: str) -> dict[str, Any]:
     return {"run": label, "at": datetime.now(UTC).isoformat(timespec="seconds"), "commit": commit}
 
 
-def write_result(name: str, payload: dict[str, Any]) -> Path:
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    path = RESULTS / f"{name}.json"
+def write_result(name: str, payload: dict[str, Any], *, partial: bool = False) -> Path:
+    directory = REPO / ".engine" / "partial" if partial else RESULTS
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"{name}.json"
     path.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
     return path

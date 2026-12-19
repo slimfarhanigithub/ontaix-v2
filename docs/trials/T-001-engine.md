@@ -159,6 +159,15 @@ With the rules on, the engine still answered a question end to end. Confinement 
 
 The [trial scoring tests](../../packages/engine/tests/test_trial_drafting.py) checked all 30 stored responses against their recorded expectations. The scores remained 12/15 and 14/15. The scoring checks used no live engine calls. Future trials skip the checker read when the catalog rejects a draft, and a failed call cannot count as a successful refusal. Free text without SQL or a named gap earns no refusal credit. The current NVIDIA adapter does not supply structured gaps in its drafting response. This limits automatic grading of future refusals. All 15 recorded NVIDIA responses included SQL. The guard covers the trial's own reads. The NVIDIA adapter still reports the engine's execution separately.
 
+### Offline replay checks
+
+On 19 December 2026 the team replayed all four discovery and drafting results against the
+matching truth file from the read-only reference volume. Every score and all 30 stored
+answers matched the corrected files. The [offline scorer](../../packages/engine/README.md#replaying-stored-results)
+now preserves the recorded fingerprint and checks the run and full question identities before
+writing. Partial drafting runs use separate files and log labels. No engine was called during
+this replay. The measured verdicts and the choice under D-186 remain unchanged.
+
 ### Discovery scoring
 
 An offline replay used the truth file that matched the corrected scores' fingerprint. For each
