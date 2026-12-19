@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections import Counter
 from datetime import datetime
 from typing import Any
 
@@ -58,15 +59,12 @@ class NativeEngine:
         self._model = model
         self._source = source
         self._max_attempts = max_attempts
-        self._profiles: dict[TableRef, TableProfile] = {}
 
     def discover(self, scope: DiscoveryScope, now: datetime | None = None) -> DiscoveryResult:
         """Bind the concepts, properties and relationships of the scope, then check the data."""
         allowed = set(scope.tables)
         tables = {t.ref: t for t in self._source.tables(scope.tables) if t.ref in allowed}
-        # A previous discovery or draft may have observed different keys or row counts.
         profiles = {ref: self._source.profile(table) for ref, table in tables.items()}
-        self._profiles = profiles.copy()
 
         concepts = self._bind_concepts(scope, tables, profiles)
         bound = {c.concept: c for c in concepts}
@@ -194,10 +192,40 @@ class NativeEngine:
     def health(self) -> EngineHealth:
         return EngineHealth(engine=ENGINE_NAME, available=True, detail="no service of its own")
 
-    def _profile(self, table: CatalogTable) -> TableProfile:
-        if table.ref not in self._profiles:
-            self._profiles[table.ref] = self._source.profile(table)
-        return self._profiles[table.ref]
+    def _value_hints(
+        self, catalog: Catalog, tables: dict[TableRef, CatalogTable]
+    ) -> dict[tuple[TableRef, str], tuple[str, ...]]:
+        """Request only the properties that need hints, once for this question."""
+        parents = {binding.concept: binding.table for binding in catalog.concepts}
+        if len(parents) != len(catalog.concepts):
+            raise EngineUnavailableError("The catalog has ambiguous concept bindings.")
+        requested: dict[TableRef, set[str]] = {}
+        for prop in catalog.properties:
+            ref = parents.get(prop.concept)
+            if ref is not None and ref in tables and not prop.states:
+                requested.setdefault(ref, set()).add(prop.column)
+
+        hints: dict[tuple[TableRef, str], tuple[str, ...]] = {}
+        for ref, wanted in requested.items():
+            columns = tables[ref].columns
+            selected = tuple(c for c in columns if c.name in wanted)
+            if not selected:
+                continue
+            profile = self._source.profile(CatalogTable(ref=ref, columns=selected))
+            if profile.table != ref:
+                continue
+            frequencies = Counter(c.column.name.casefold() for c in profile.columns)
+            for column in selected:
+                field = profile.column(column.name)
+                if (
+                    field is not None
+                    and field.column == column
+                    and frequencies[column.name.casefold()] == 1
+                    and 0 < len(field.values) == len(set(field.values)) <= field.distinct <= MAX_VALUES_SHOWN
+                    and field.distinct <= field.filled <= profile.rows
+                ):
+                    hints[ref, column.name] = field.values
+        return hints
 
     def _bind_concepts(
         self,
@@ -289,24 +317,28 @@ class NativeEngine:
 
     def _catalog_context(self, catalog: Catalog) -> tuple[str, Catalog]:
         refs = dict.fromkeys(b.table for b in catalog.concepts)
-        tables = {t.ref: t for t in self._source.tables(tuple(refs)) if t.ref in refs}
+        fallback = _unambiguous_tables(catalog, catalog.tables)
+        current = tuple(t for t in self._source.tables(tuple(refs)) if t.ref in refs)
+        tables = _unambiguous_tables(catalog, current)
+        hints = self._value_hints(catalog, tables)
+        types = {(t.ref, c.name): c.type for t in tables.values() for c in t.columns}
         # Types guide comparison, never permission. Only the release supplies allowed bindings.
-        typed_catalog = with_current_types(catalog, tables)
+        release = catalog.model_copy(update={"tables": tuple(fallback.values())})
+        typed_catalog = with_current_types(release, tables)
         lines: list[str] = []
         for binding in catalog.concepts:
-            profile = self._profile(tables[binding.table]) if binding.table in tables else None
             key = f" key ({', '.join(binding.key)})" if binding.key else ""
             concept = f"Concept {binding.concept}: table {binding.table.qualified}{key}"
             lines.append(concept + _definition(binding.description))
             for prop in catalog.properties:
                 if prop.concept != binding.concept:
                     continue
-                column = profile.column(prop.column) if profile else None
-                detail = f" {column.column.type}" if column else ""
+                field = binding.table, prop.column
+                detail = f" {types[field]}" if field in types else ""
                 if prop.states:
                     detail += "; states " + ", ".join(f"{n} = '{v}'" for n, v in prop.states)
-                elif column and column.values and column.distinct <= MAX_VALUES_SHOWN:
-                    detail += "; values " + ", ".join(json.dumps(v) for v in column.values)
+                elif field in hints:
+                    detail += "; values " + ", ".join(json.dumps(v) for v in hints[field])
                 lines.append(f"  - {prop.property}: {prop.column}{detail}{_definition(prop.description)}")
         if catalog.relationships:
             lines.append("Joins:")
@@ -322,6 +354,27 @@ class NativeEngine:
                     left = f"CAST({left} AS VARCHAR)"
                 lines.append(f"  - {rel.name}: {left} = {right}")
         return "\n".join(lines), typed_catalog
+
+
+def _unambiguous_tables(catalog: Catalog, metadata: tuple[CatalogTable, ...]) -> dict[TableRef, CatalogTable]:
+    """Never let column order choose a join type or an example for the prompt."""
+    endpoints = {
+        (ref, name.casefold())
+        for rel in catalog.relationships
+        for ref, name in ((rel.from_table, rel.from_column), (rel.to_table, rel.to_column))
+    }
+    tables: dict[TableRef, CatalogTable] = {}
+    for table in metadata:
+        if table.ref in tables:
+            raise EngineUnavailableError("The catalog has ambiguous table metadata.")
+        counts = Counter(c.name.casefold() for c in table.columns)
+        if len(counts) != len(table.columns):
+            if any(count > 1 and (table.ref, name) in endpoints for name, count in counts.items()):
+                raise EngineUnavailableError("The catalog has ambiguous join metadata.")
+            unique = tuple(c for c in table.columns if counts[c.name.casefold()] == 1)
+            table = table.model_copy(update={"columns": unique})
+        tables[table.ref] = table
+    return tables
 
 
 def _answerability(answer: dict[str, Any]) -> Answerability | None:

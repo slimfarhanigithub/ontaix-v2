@@ -75,6 +75,20 @@ A yes needs a JSON boolean and no missing elements. A no needs a nonempty list o
 named gaps. An incoherent verdict fails drafting before planning. The standalone
 answerability check raises `EngineUnavailableError` for such a verdict.
 
+### Example values for a question
+
+Native drafting and answerability request examples only for current columns bound
+to properties without explicit states. The source receives the selected columns
+once per table in that call. A retry reuses this context. A new question reads
+fresh profiles, even after discovery or a question about the same table. The
+source supplies no revision or access token that would make reuse safe.
+
+The engine omits examples for ambiguous fields, mismatched profiles and
+inconsistent counts. Duplicate table or concept bindings that make the mapping
+ambiguous, or duplicate column names at either end of a join, raise
+`EngineUnavailableError` before a model call. Several concepts may still use the
+same table. The full set of unambiguous types remains available for checking joins.
+
 ### When a provider cannot give a verdict
 
 The native adapter accepts a single final assistant message. A provider may

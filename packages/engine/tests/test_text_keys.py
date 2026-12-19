@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.models.catalog import (
     Catalog,
     CatalogColumn,
@@ -230,3 +231,29 @@ def test_reversed_relationship_also_casts_the_integer_side() -> None:
         "CAST(sales.online.booking.booking_id AS VARCHAR) = warehouse.dispatch.parcel.booking_ref"
         in model.prompts[0]
     )
+
+
+@pytest.mark.parametrize("ref", [LINES, ORDERS])
+@pytest.mark.parametrize("upper", [False, True])
+@pytest.mark.parametrize("first", [False, True])
+@pytest.mark.parametrize("origin", ["current", "fallback"])
+def test_ambiguous_relationship_metadata_stops_before_drafting(
+    ref: TableRef, upper: bool, first: bool, origin: str
+) -> None:
+    source = Source()
+    table = source._tables[ref]
+    key = table.columns[0]
+    other = CatalogColumn(
+        name=key.name.upper() if upper else key.name, type="bigint" if ref == LINES else "varchar"
+    )
+    ambiguous = table.model_copy(update={"columns": (other, key) if first else (key, other)})
+    catalog = CATALOG
+    if origin == "current":
+        source._tables[ref] = ambiguous
+    else:
+        catalog = CATALOG.model_copy(update={"tables": (ambiguous,)})
+        source._tables[ref] = table.model_copy(update={"columns": ()})
+    model = FakeModel([{"answerable": True, "sql": START + LOSSY}])
+    with pytest.raises(EngineUnavailableError, match="ambiguous"):
+        NativeEngine(model, source, max_attempts=1).draft_query("How many parcels?", catalog)
+    assert not model.prompts and not source.planned

@@ -798,6 +798,72 @@ returned group before passing any examples to the model. The two counts
 cannot detect substitutions that preserve both counts. This experiment
 made no provider calls and did not measure new discovery accuracy.
 
+### Value hints for each question
+
+The native engine used to keep profiles by table name across questions and
+discovery. A [regression test](../../packages/engine/tests/test_draft_hints.py)
+reproduced an earlier value appearing in a later prompt after its column
+disappeared. The engine now requests a new profile for just the current
+properties without explicit state mappings. Attempts to correct the same
+draft share one context. No example survives to the next call.
+
+We compared two successive answerability requests on the same engine instance
+per version, using Q01 and Q02 of the unchanged synthetic release on Trino 484.
+Both versions used the adapter from b88e19c. A local recorder captured the
+prompts. The counts exclude separate validation plans.
+
+| Measurement | Previous | Revised |
+|---|---:|---:|
+| Tables profiled on the first request | 21 | 21 |
+| Columns profiled on the first request | 137 | 75 |
+| Example values returned on the first request | 215 | 92 |
+| Statements on the first request | 44 | 37 |
+| Statements on the second request | 4 | 37 |
+| Statements across both requests | 48 | 74 |
+
+Both prompts matched their earlier text exactly. The second request used to
+reuse old profiles. Fresh profiles cost more on repeated calls. These counts
+do not establish a latency improvement or a new answerability score.
+No external model was contacted.
+
+In a separate simulation with changing metadata, caller subsets and 32 retries,
+150 of 224 prompts previously disagreed with the expected examples across
+192 requests. All 224 matched after the change. Metadata and profile statements
+rose from 195 to 426 on those inputs.
+
+A separate [join test](../../packages/engine/tests/test_text_keys.py) reproduced
+a lossy comparison reaching the planner when two columns of the same name had
+conflicting types. Changing column order changed the outcome. Both current
+and fallback metadata now stop the request before the model or planner in
+all 16 cases covering either endpoint, spelling and order. The engine treats
+that ambiguity as a source error, never a missing business concept.
+
+#### Grouping the profile reads
+
+A local experiment replayed the 33 profile statements for Q01 on the same
+fixed data. It grouped count statements and value statements separately
+within each source using `UNION ALL` and a statement index. Count results
+were packed into arrays of strings. We compared each group's rows with the
+original as a multiset after converting non-null cells to text. All 33 results
+matched on every pass.
+
+After warmup, we ran each option three times in varying order. Times exclude
+the four metadata statements and separate validation plans. Client time covers
+serial submission and fetching all rows. CPU sums the Trino statement statistics
+for each pass. The table shows medians across the three passes.
+
+| Maximum statements per group | Submissions | Client seconds | CPU milliseconds |
+|---|---:|---:|---:|
+| Individual | 33 | 4.522 | 1,926 |
+| 2 | 19 | 4.173 | 2,460 |
+| 4 | 13 | 3.281 | 2,536 |
+| 8 | 9 | 3.724 | 3,082 |
+
+Each pass processed 771,234 rows with 1,611,836 physical input bytes and no
+spills. Groups of four gave the lowest median client time here, with 32% more
+CPU than individual submissions. Three passes on one local workload are too
+few to choose a default. The engine still submits profiles individually.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.
