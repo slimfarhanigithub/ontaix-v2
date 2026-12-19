@@ -8,7 +8,9 @@ from typing import Literal
 
 from sqlglot import exp
 from sqlglot.errors import OptimizeError
+from sqlglot.optimizer.resolver import Resolver
 from sqlglot.optimizer.scope import Scope, traverse_scope
+from sqlglot.schema import Schema
 
 from ontaix_engine.key_types import ColumnKey, text_joins
 from ontaix_engine.models.catalog import Catalog, TableRef
@@ -26,6 +28,26 @@ def logical_tables(tree: exp.Expr) -> set[int]:
         for node, source in scope.selected_sources.values()
         if isinstance(node, exp.Table) and isinstance(source, Scope)
     }
+
+
+def has_source_wildcard(tree: exp.Expr) -> bool:
+    """Check the submitted SQL before qualification expands stars using only the visible catalog."""
+    if all(isinstance(s.parent, exp.Count) and s.parent.this is s for s in tree.find_all(exp.Star)):
+        return False
+    for scope in traverse_scope(tree):
+        for star in scope.find_all(exp.Star):
+            parent = star.parent
+            if isinstance(parent, exp.Count) and parent.this is star:
+                continue
+            if isinstance(parent, exp.Column) and parent.table:
+                source = scope.selected_sources.get(parent.table)
+                if source and isinstance(source[1], Scope):
+                    continue
+            elif isinstance(parent, exp.Select) and scope.selected_sources:
+                if all(isinstance(s, Scope) for _, s in scope.selected_sources.values()):
+                    continue
+            return True
+    return False
 
 
 def _projections(scope: Scope) -> list[exp.Expr]:
@@ -47,7 +69,11 @@ type Fields = frozenset[_Field]
 class DraftSources:
     """Trace projected fields once per query. Scope and expression identities are local to the tree."""
 
-    def __init__(self, tree: exp.Expr, allowed: TableIndex) -> None:
+    def __init__(
+        self, tree: exp.Expr, allowed: TableIndex, visible: dict[TableRef, set[str]], schema: Schema
+    ) -> None:
+        self.visible = visible
+        self.schema = schema
         self.scopes = list(traverse_scope(tree))
         self.queries = {id(s.expression): s for s in self.scopes}
         self.tables: dict[int, TableRef] = {}
@@ -90,6 +116,8 @@ class DraftSources:
                     ref = self.tables.get(id(source))
                     if ref is None:
                         raise OptimizeError("unresolved physical source")
+                    if col.name.lower() not in self.visible[ref]:
+                        raise OptimizeError("column outside the catalog")
                     self.columns.add(f"{ref.qualified}.{col.name}")
                     return frozenset({_Field((ref, col.name.lower()), id(node))})
                 matches = [
@@ -105,7 +133,18 @@ class DraftSources:
             if not current.can_be_correlated:
                 break
             current = current.parent
-        return frozenset()
+        # ORDER BY can keep a bare output name after qualification. Do not treat
+        # an unresolved input to HAVING or a window as a reference to an output.
+        ordered = col.find_ancestor(exp.Ordered)
+        if (
+            not col.table
+            and isinstance(ordered, exp.Ordered)
+            and ordered.this.unnest() is col
+            and ordered.parent is scope.expression.args.get("order")
+            and sum(p.alias_or_name.lower() == col.name.lower() for p in _projections(scope)) == 1
+        ):
+            return frozenset()
+        raise OptimizeError("unresolved column outside the catalog")
 
     def _fields(self, scope: Scope, expr: exp.Expr) -> Fields:
         operand = expr.unnest()
@@ -160,7 +199,14 @@ class DraftSources:
         mixed = text_joins(catalog)
         errors: list[str] = []
         for scope in self.scopes:
+            # Trino resolves GROUP BY and HAVING against inputs, even when an
+            # output has the same name. With alias expansion disabled, SQLGlot
+            # can leave an unqualified HAVING input for us to resolve.
+            having = scope.expression.args.get("having")
+            resolver = Resolver(scope, self.schema) if having is not None else None
             for column in scope.find_all(exp.Column):
+                if resolver and not column.table and column.find_ancestor(exp.Having) is having:
+                    column.set("table", resolver.get_table(column))
                 self._column(scope, column)
             for join in scope.find_all(exp.Join):
                 if join.args.get("on") is None and join.args.get("using") is None:

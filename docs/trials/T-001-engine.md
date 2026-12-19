@@ -864,6 +864,41 @@ spills. Groups of four gave the lowest median client time here, with 32% more
 CPU than individual submissions. Three passes on one local workload are too
 few to choose a default. The engine still submits profiles individually.
 
+### Drafts on filtered releases
+
+A concept with no fields left after filtering used to interrupt qualification
+of the entire draft, even when the query used a different table. A second issue
+affected releases with visible fields. The validator expanded a physical
+`SELECT *` against those fields, but the original SQL would ask the database
+for every column. Native drafting and the trial checker now require explicit
+columns from physical tables. They allow `COUNT(*)` and wildcards over
+subqueries whose outputs have been checked. Positional renaming on a physical
+table is refused because the visible list does not establish physical order.
+
+The [regression cases](../../packages/engine/tests/test_release_projections.py)
+include all 32 subsets of five fields and 320 projection and filter checks.
+A separate 146-case review found 30 incorrect approvals involving unresolved
+inputs to `HAVING`. All 146 matched the expected decisions after the correction.
+A sort on an unambiguous output alias remains valid. Trino 484 accepted the
+bare alias and both tested levels of parentheses.
+
+Another review found that rewriting aliases could hide an input to a grouping
+or aggregate filter. In a three-row Trino experiment, the alias of one column
+was also the name of a second input. Grouping by both original inputs produced three groups despite
+the common projected value. Grouping and filtering now resolve input names
+before accepting a draft. An independent set of 495 checks covered name
+collisions and sorting. All decisions agreed with the expected scopes.
+
+On the synthetic release, we gave each of the 21 concepts its own catalog with
+no visible fields. All 21 counts passed the checker and Trino validation.
+The checker withheld all 42 physical wildcard drafts before planning. With
+the original release, we replanned and read the 12 native and 15 NVIDIA SQL
+statements under the trial checker identity. All 30 original judgments agreed,
+including the three entries without SQL. NVIDIA Q15 returned a single null
+aggregate again and received no credit. The original totals stayed at 14/15
+and 12/15. There were no model calls. This evidence covers our checker and
+does not prevent a provider from running SQL inside its own service.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

@@ -89,6 +89,20 @@ ambiguous, or duplicate column names at either end of a join, raise
 `EngineUnavailableError` before a model call. Several concepts may still use the
 same table. The full set of unambiguous types remains available for checking joins.
 
+### Which columns a draft can read
+
+A visible concept may have no visible fields. The validator allows `COUNT(*)`
+on it and checks every physical column reference against the caller's release.
+Name physical columns explicitly. A source wildcard or a positional list of
+column names can select fields absent from that release. A wildcard over an
+explicitly defined subquery is still available. A top-level sort may name a
+unique output, including a parenthesized name. Grouping and aggregate filters
+use input fields even when a result has the same name.
+
+Native drafting can retry a rejected projection. The trial checker applies the
+same validation to provider SQL before its own plan and read. That check cannot
+undo execution already performed by a provider.
+
 ### When a provider cannot give a verdict
 
 The native adapter accepts a single final assistant message. A provider may

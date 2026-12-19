@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-19, afternoon (Paris).
+Updated 2026-12-19, evening (Paris).
 
 ## Wave
 
@@ -95,7 +95,8 @@ W0, Foundations. Started 2026-12-17.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. Fresh profiles fixed stale examples on changing releases. On two unchanged requests in Trino 484, each prompt matched its earlier version. The first request read 75 columns instead of 137. Total statements rose from 48 to 74. Ambiguous join types stop before planning in 16 regression cases. All 858 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/current-draft-hints, US-141, [measurements](../trials/T-001-engine.md#value-hints-for-each-question) |
+| T-001. A count-only release now works even with no visible fields. Trino validated 21 row counts. The checker withheld 42 physical wildcards before planning. All 27 original SQL results and all 30 judgments agreed. All 936 local engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/release-projections, US-141, [measurements](../trials/T-001-engine.md#drafts-on-filtered-releases) |
+| T-001. Fresh profiles fixed stale examples on changing releases. On two unchanged requests in Trino 484, each prompt matched its earlier version. The first request read 75 columns instead of 137. Total statements rose from 48 to 74. Ambiguous join types stop before planning in 16 regression cases. All 858 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/current-draft-hints, local commit a6b4c2f, US-141, [measurements](../trials/T-001-engine.md#value-hints-for-each-question) |
 | T-001. On Trino 484, four requested tables returned 27 metadata rows instead of 692. Thirty tables returned 428 instead of 2,036. Profiles on all 147 tables retained counts, dates and value sets. All 829 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/scoped-metadata, local commit b88e19c, US-141, [measurements](../trials/T-001-engine.md#metadata-read-by-the-trial-adapter) |
 | T-001. On 147 fixed synthetic tables, sharing identical directed join counts reduced the three-control comparison from 243 to 212 submissions. All discovery results, counts and 15 selected draft outcomes matched. Standalone discovery is unchanged. All 801 local engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/frozen-join-probes, local commit 57ec785, US-141, [measurements](../trials/T-001-engine.md#sharing-evidence-on-unchanged-sources) |
 | T-001. Both scorer versions passed 1,653 ordinary numeric checks. On 7,008 long decimal cases the revised scorer fixed 315 false accepts and 284 false rejects. A read-only check verified all 30 original judgments against the reference volume. Both file checksums stayed unchanged. All 779 local engine tests, lint and type checks passed. Hosted checks are pending. | qa/verify-drafting-archives, local commit fc0bfc5, US-141, [measurements](../trials/T-001-engine.md#numeric-scoring-and-report-verification) |
@@ -108,7 +109,7 @@ W0, Foundations. Started 2026-12-17.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public at 17:52 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public at 18:01 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Wave 0 trial decisions and the external sign-in and consent step remain open. No public trial or cloud deployment has started. | D-186, T-001, T-004 |
 
 ## Next

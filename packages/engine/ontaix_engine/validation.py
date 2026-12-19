@@ -12,11 +12,12 @@ from typing import Any
 import sqlglot
 from pydantic import BaseModel, ConfigDict
 from sqlglot import exp
-from sqlglot.errors import OptimizeError, ParseError, TokenError
+from sqlglot.errors import OptimizeError, ParseError, SchemaError, TokenError
 from sqlglot.optimizer.normalize_identifiers import normalize_identifiers
 from sqlglot.optimizer.qualify import qualify
+from sqlglot.schema import MappingSchema
 
-from ontaix_engine.draft_sources import DraftSources, logical_tables
+from ontaix_engine.draft_sources import DraftSources, has_source_wildcard, logical_tables
 from ontaix_engine.models.catalog import Catalog, TableRef
 
 
@@ -59,29 +60,42 @@ def validate_drafted_sql(sql: str, catalog: Catalog, dialect: str = "trino") -> 
         if ref is None:
             errors.append(f"table {table.sql(dialect=dialect)} is not in the catalog")
             continue
+        if table.alias_column_names:
+            errors.append("use the catalog column names instead of positional names on a physical table")
+            continue
         _set_qualified(table, ref)
     if errors:
         return ValidationResult(ok=False, errors=tuple(errors))
 
+    # A caller may see a concept and count its rows without any visible fields.
+    # An empty SQLGlot table is invalid. Check actual resolved columns separately.
+    visible = {ref: {name.lower() for name in catalog.columns_of(ref)} for ref in allowed.values()}
     schema: dict[str, Any] = {}
-    for ref in allowed.values():
-        schema.setdefault(ref.source, {}).setdefault(ref.schema_name, {})[ref.table] = {
-            column: "unknown" for column in sorted(catalog.columns_of(ref))
-        }
+    for ref, columns in visible.items():
+        if columns:
+            schema.setdefault(ref.source, {}).setdefault(ref.schema_name, {})[ref.table] = {
+                column: "unknown" for column in sorted(columns)
+            }
     try:
+        if has_source_wildcard(tree):
+            return ValidationResult(
+                ok=False, errors=("list explicit catalog columns instead of a source wildcard",)
+            )
+        mapping = MappingSchema(schema, dialect=dialect)
         qualified = qualify(
             tree,
-            schema=schema,
+            schema=mapping,
+            expand_alias_refs=False,
             dialect=dialect,
             validate_qualify_columns=True,
             quote_identifiers=False,
             identify=False,
         )
-    except OptimizeError as error:
+    except (OptimizeError, SchemaError) as error:
         return ValidationResult(ok=False, errors=(f"column outside the catalog: {error}",))
 
     try:
-        sources = DraftSources(qualified, allowed)
+        sources = DraftSources(qualified, allowed, visible, mapping)
         errors.extend(sources.check(catalog))
     except OptimizeError as error:
         return ValidationResult(ok=False, errors=(f"cannot resolve query sources: {error}",))
