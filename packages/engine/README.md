@@ -59,6 +59,27 @@ A yes needs a JSON boolean and no missing elements. A no needs a nonempty list o
 named gaps. An incoherent verdict fails drafting before planning. The standalone
 answerability check raises `EngineUnavailableError` for such a verdict.
 
+### When a provider cannot give a verdict
+
+The native adapter accepts a single final assistant message. A provider may
+omit the finish reason. An explicit reason must be `stop`. A refusal, a tool call,
+a truncated message or duplicate JSON fields cannot establish a catalog gap
+or supply SQL. An unusable response stops that draft. The engine can still
+ask for a correction after a catalog or planner rejection of complete SQL.
+It keeps the planner's error text out of the next prompt. Invalid optional
+confidence values are discarded.
+
+NVIDIA coverage describes the provider's own model. It grants no release access.
+A score and the configured threshold must be numbers from zero through one.
+A score below the threshold needs at least one named gap. Named gaps always
+prevent a yes, even at a lower threshold. A full score with gaps is inconsistent.
+The optional coverage field is null when converting the
+score to a floating point number would change the decimal shown.
+Unavailable or contradictory evidence raises `EngineUnavailableError`.
+
+Run `uv run pytest -q tests/test_answerability_evidence.py tests/test_completion_boundaries.py`
+for both adapters with intercepted HTTP responses.
+
 ### Mixed text and integer joins
 
 For a known mixed pair, the native prompt shows the approved relationship as

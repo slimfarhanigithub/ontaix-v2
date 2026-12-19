@@ -13,7 +13,6 @@ timeout, a resource group per data source).
 
 from __future__ import annotations
 
-import json
 import logging
 import time
 from collections import defaultdict
@@ -38,6 +37,7 @@ from ontaix_engine.models.health import EngineHealth
 from ontaix_engine.models.scope import DiscoveryScope
 from ontaix_engine.models.snapshot import EngineSnapshot
 from ontaix_engine.nvidia.export_model import ExportedAttribute, ExportedModel, ExportedTerm, parse_export
+from ontaix_engine.provider_json import decode_response, failed_response, unit_score
 from ontaix_engine.validation import validate_drafted_sql
 
 logger = logging.getLogger(__name__)
@@ -61,11 +61,14 @@ class NvidiaEngine:
         request_timeout_s: float = 900.0,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
+        threshold = unit_score(answerable_coverage)
+        if threshold is None:
+            raise ValueError("answerable_coverage must be a number between zero and one")
         self._backend = httpx.Client(
             base_url=backend_url.rstrip("/"), timeout=request_timeout_s, transport=transport
         )
         self._ingestion = httpx.Client(base_url=ingestion_url.rstrip("/"), timeout=60.0, transport=transport)
-        self._answerable_coverage = answerable_coverage
+        self._answerable_coverage = threshold
         self._compile_timeout_s = compile_timeout_s
 
     def discover(self, scope: DiscoveryScope) -> DiscoveryResult:
@@ -185,7 +188,7 @@ class NvidiaEngine:
                 answer = event.get("answer")
                 if answer is None:
                     answer = {}
-                if not isinstance(answer, dict):
+                if not isinstance(answer, dict) or failed_response(answer):
                     raise EngineUnavailableError("invalid drafting result")
                 sql = _text_field(answer, "sql_code").strip()
                 response = _text_field(answer, "response").strip()
@@ -223,12 +226,22 @@ class NvidiaEngine:
     def check_answerable(self, question: str, catalog: Catalog) -> Answerability:
         """The engine's coverage grade of the question over its own model."""
         data = self._coverage(question)
-        coverage = float(data.get("coverage") or 0.0)
+        coverage = unit_score(data.get("coverage"))
+        gaps = data.get("uncovered_entities", [])
+        if (
+            coverage is None
+            or not isinstance(gaps, list)
+            or not all(isinstance(item, str) and item.strip() for item in gaps)
+            or (coverage == 1 and gaps)
+            or (coverage < self._answerable_coverage and not gaps)
+        ):
+            raise EngineUnavailableError("invalid answerability evidence")
         return Answerability(
             engine=ENGINE_NAME,
-            answerable=coverage >= self._answerable_coverage,
-            missing=tuple(data.get("uncovered_entities") or ()),
-            coverage=coverage,
+            answerable=not gaps,
+            missing=tuple(item.strip() for item in gaps),
+            # A rounded display must not claim full coverage alongside a gap.
+            coverage=float(coverage) if unit_score(float(coverage)) == coverage else None,
         )
 
     def snapshot(self) -> EngineSnapshot:
@@ -249,8 +262,8 @@ class NvidiaEngine:
     def health(self) -> EngineHealth:
         try:
             response = self._backend.get("/api/health")
-        except httpx.HTTPError as error:
-            return EngineHealth(engine=ENGINE_NAME, available=False, detail=str(error))
+        except httpx.HTTPError:
+            return EngineHealth(engine=ENGINE_NAME, available=False, detail="health check unavailable")
         return EngineHealth(
             engine=ENGINE_NAME,
             available=response.status_code == 200,
@@ -316,10 +329,15 @@ class NvidiaEngine:
             response = self._backend.post("/api/question-entity-coverage", json={"question": question})
             if response.status_code != 200:
                 raise EngineUnavailableError(f"entity coverage answered {response.status_code}")
-            payload = response.json()
+            payload = decode_response(response.content)
         except (httpx.HTTPError, ValueError):
             raise EngineUnavailableError("entity coverage unavailable") from None
-        if not isinstance(payload, dict) or not isinstance(payload.get("data"), dict):
+        if (
+            not isinstance(payload, dict)
+            or failed_response(payload)
+            or not isinstance(payload.get("data"), dict)
+            or failed_response(payload["data"])
+        ):
             raise EngineUnavailableError("invalid entity coverage response")
         return payload["data"]
 
@@ -337,12 +355,14 @@ class NvidiaEngine:
                     payload = line.removeprefix("data:").strip()
                     if payload == "[DONE]":
                         return
-                    event = json.loads(payload)
-                    if not isinstance(event, dict):
+                    event = decode_response(payload)
+                    if not isinstance(event, dict) or (
+                        event.get("type") != "error" and failed_response(event)
+                    ):
                         raise EngineUnavailableError("invalid drafting event")
                     yield event
-        except httpx.HTTPError as error:
-            raise EngineUnavailableError(str(error)) from error
+        except (httpx.HTTPError, ValueError):
+            raise EngineUnavailableError("drafting stream unavailable") from None
 
     @staticmethod
     def _call(method: Any, path: str, **kwargs: Any) -> httpx.Response:

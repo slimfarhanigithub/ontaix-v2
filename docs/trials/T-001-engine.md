@@ -644,6 +644,31 @@ This tests selection given fixed rankings. It does not show how a live provider
 would rank these fields. Compatibility with a new full export and the effect on
 live discovery remain unmeasured. The original scores and D-186 are unchanged.
 
+## Incomplete answers and missing evidence
+
+We replayed the same [native completions](../../packages/engine/tests/test_completion_boundaries.py)
+and [coverage and failure cases](../../packages/engine/tests/test_answerability_evidence.py)
+against the adapter at `249a6c5` and the revision. The tests use intercepted
+requests and synthetic catalog entries. In the first run 83 of 89 tests failed.
+All 89 passed on the revision.
+
+| Native behavior on the same inputs | Earlier | Revised |
+|---|---:|---:|
+| Unusable SQL replies sent to the planner, out of 8 | 8 | 0 |
+| Unusable replies accepted as named gaps, out of 8 | 8 | 0 |
+| Provider denials retried into a catalog refusal, out of 2 | 2 | 0 |
+| Complete response controls passing, out of 2 | 2 | 2 |
+
+The separate answerability check also rejected all 16 unusable replies.
+On NVIDIA, the check now rejects a full score paired with a missing entity,
+a numeric string and a malformed list. Each adapter rejects explicit errors
+paired with apparent success. Coverage uses the original decimal before rounding
+so a score just below the configured threshold cannot pass. A lower threshold
+cannot override a named gap. If the public number would round a fractional
+score to full coverage, the adapter returns the gap without a score.
+The tests cover the handling of evidence at the adapter.
+They do not measure live model accuracy or alter the original trial scores.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

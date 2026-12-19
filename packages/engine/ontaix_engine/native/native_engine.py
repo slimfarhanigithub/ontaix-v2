@@ -37,6 +37,7 @@ from ontaix_engine.models.snapshot import EngineSnapshot
 from ontaix_engine.native import defects, prompts, references
 from ontaix_engine.native.chat_model import ChatModel, ChatModelError
 from ontaix_engine.native.metadata_source import MetadataSource
+from ontaix_engine.provider_json import failed_response, unit_score
 from ontaix_engine.validation import validate_drafted_sql
 
 logger = logging.getLogger(__name__)
@@ -128,9 +129,10 @@ class NativeEngine:
             user = f"Catalog:\n{catalog_text}\n\nQuestion: {question}{feedback}"
             try:
                 answer = self._model.complete_json(prompts.DRAFT_QUERY, user)
-            except ChatModelError as error:
-                feedback = f"\n\nYour previous answer was not usable: {error}"
-                continue
+            except ChatModelError:
+                return DraftRefused(
+                    engine=ENGINE_NAME, reason="unusable drafting response", attempts=attempt, failed=True
+                )
             sql = answer.get("sql")
             verdict = _answerability(answer)
             if verdict is not None and not verdict.answerable and sql in (None, ""):
@@ -150,17 +152,18 @@ class NativeEngine:
             if check.ok:
                 plan_error = self._source.plan(sql)
                 if plan_error is None:
+                    confidence = unit_score(answer.get("confidence"))
                     return DraftedQuery(
                         engine=ENGINE_NAME,
                         sql=sql,
                         dialect="trino",
                         tables=check.tables,
                         columns=check.columns,
-                        confidence=_confidence(answer.get("confidence")),
+                        confidence=float(confidence) if confidence is not None else None,
                         executed_by_engine=False,
                         attempts=attempt,
                     )
-                errors.append(f"the planner refused it: {plan_error[:500]}")
+                errors.append("the planner refused it. Check Trino syntax, argument types and grouping.")
             feedback = f"\n\nYour previous SQL was:\n{sql}\nIt was refused:\n- " + "\n- ".join(errors)
         return DraftRefused(
             engine=ENGINE_NAME,
@@ -172,9 +175,12 @@ class NativeEngine:
     def check_answerable(self, question: str, catalog: Catalog) -> Answerability:
         catalog_text, _ = self._catalog_context(catalog)
         user = f"Catalog:\n{catalog_text}\n\nQuestion: {question}"
-        answer = self._model.complete_json(prompts.CHECK_ANSWERABLE, user)
+        try:
+            answer = self._model.complete_json(prompts.CHECK_ANSWERABLE, user)
+        except ChatModelError:
+            raise EngineUnavailableError("The answerability check failed.") from None
         verdict = _answerability(answer)
-        if verdict is None:
+        if verdict is None or answer.get("sql") not in (None, ""):
             raise EngineUnavailableError("The model returned an invalid answerability verdict.")
         return verdict
 
@@ -321,7 +327,7 @@ class NativeEngine:
 def _answerability(answer: dict[str, Any]) -> Answerability | None:
     """An incomplete model response cannot establish a catalog gap or authorize a plan."""
     flag, missing = answer.get("answerable"), answer.get("missing", [])
-    if not isinstance(flag, bool) or not isinstance(missing, list):
+    if failed_response(answer) or not isinstance(flag, bool) or not isinstance(missing, list):
         return None
     if (flag and missing) or (not flag and not missing):
         return None
@@ -349,11 +355,3 @@ def _columns_text(profile: TableProfile) -> str:
             f"distinct {column.distinct}{values}{latest}"
         )
     return "\n".join(lines)
-
-
-def _confidence(value: Any) -> float | None:
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    return min(1.0, max(0.0, number))
