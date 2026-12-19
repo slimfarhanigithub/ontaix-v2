@@ -38,6 +38,7 @@ from ontaix_engine.models.scope import DiscoveryScope
 from ontaix_engine.models.snapshot import EngineSnapshot
 from ontaix_engine.nvidia.export_model import ExportedAttribute, ExportedModel, ExportedTerm, parse_export
 from ontaix_engine.provider_json import decode_response, failed_response, unit_score
+from ontaix_engine.release import require_bindings
 from ontaix_engine.validation import validate_drafted_sql
 
 logger = logging.getLogger(__name__)
@@ -178,6 +179,7 @@ class NvidiaEngine:
 
     def draft_query(self, question: str, catalog: Catalog) -> DraftedQuery | DraftRefused:
         """Ask the engine's agent. It drafts from its own model and runs its query before it answers."""
+        require_bindings(catalog)
         preview_seen = False
         for event in self._stream("/api/chat/completions", {"question": question}):
             kind = event.get("type")
@@ -225,6 +227,7 @@ class NvidiaEngine:
 
     def check_answerable(self, question: str, catalog: Catalog) -> Answerability:
         """The engine's coverage grade of the question over its own model."""
+        require_bindings(catalog)
         data = self._coverage(question)
         coverage = unit_score(data.get("coverage"))
         gaps = data.get("uncovered_entities", [])

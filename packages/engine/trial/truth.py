@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.models.catalog import (
     Catalog,
     ConceptBinding,
@@ -19,6 +20,7 @@ from ontaix_engine.models.catalog import (
     TableRef,
 )
 from ontaix_engine.models.scope import ConceptSpec, RelationshipSpec
+from ontaix_engine.release import require_bindings
 from trial.evidence_json import read_object
 
 TRUTH_PATH = Path(__file__).resolve().parents[3] / ".engine" / "refdata-out" / "truth.json"
@@ -99,8 +101,10 @@ def relationship_specs(truth: dict[str, Any]) -> tuple[RelationshipSpec, ...]:
 def release_catalog(truth: dict[str, Any]) -> Catalog:
     """The release catalog of the trial: the true binding of every concept, property and join."""
     try:
-        return _release_catalog(truth)
-    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+        release = _release_catalog(truth)
+        require_bindings(release)
+        return release
+    except (AttributeError, EngineUnavailableError, IndexError, KeyError, TypeError, ValueError):
         # A binding error or model validation error can contain the supplied data.
         raise ValueError("Provide a complete, unambiguous reference release catalog.") from None
 
@@ -122,29 +126,17 @@ def _release_catalog(truth: dict[str, Any]) -> Catalog:
     links = truth["reference_model"]["relationships"]
     if not isinstance(bindings, list) or not bindings or not isinstance(links, list):
         raise ValueError("invalid reference bindings")
-    names: set[str] = set()
-    physical: set[tuple[str, str, str]] = set()
     for c in bindings:
         ref = table_ref(c["source"], c["table"])
-        name = c["concept"].strip().casefold()
-        identity = (ref.source.lower(), ref.schema_name.lower(), ref.table.lower())
-        if not name or name in names or identity in physical or not ref.table.strip() or not in_scope(ref):
-            raise ValueError("missing, ambiguous or out-of-scope reference concept")
-        names.add(name)
-        physical.add(identity)
+        # Trial links identify parents by table alone. The broader engine
+        # interface also permits named concept aliases on the same table.
+        if ref in tables or not in_scope(ref):
+            raise ValueError("ambiguous or out-of-scope reference table")
         if not isinstance(c["key"], list) or not isinstance(c["properties"], list):
             raise ValueError("invalid reference key or properties")
-        keys = {item.strip().lower() for item in c["key"]}
-        if "" in keys or len(keys) != len(c["key"]):
-            raise ValueError("missing or ambiguous reference key")
-        properties = [p["property"].strip().casefold() for p in c["properties"]]
-        if not all(properties) or len(set(properties)) != len(properties):
-            raise ValueError("missing or ambiguous reference property")
         tables[ref] = c["concept"]
         concept_bindings.append(ConceptBinding(concept=c["concept"], table=ref, key=tuple(c["key"])))
         for p in c["properties"]:
-            if not p["column"].strip():
-                raise ValueError("missing reference column")
             key = c["concept"], ref, p["column"]
             bound.add(key)
             property_bindings.append(
@@ -158,12 +150,7 @@ def _release_catalog(truth: dict[str, Any]) -> Catalog:
     if not states.keys() <= bound:
         raise ValueError("unbound reference state")
     relationships = []
-    relationship_names: set[str] = set()
     for rel in links:
-        name = rel["relationship"].strip().casefold()
-        if not name or name in relationship_names:
-            raise ValueError("missing or ambiguous reference relationship")
-        relationship_names.add(name)
         from_table, from_column = column_ref(rel["column"])
         to_table, to_column = column_ref(rel["refers_to"])
         relationships.append(

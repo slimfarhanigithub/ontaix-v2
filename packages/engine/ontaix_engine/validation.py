@@ -18,7 +18,9 @@ from sqlglot.optimizer.qualify import qualify
 from sqlglot.schema import MappingSchema
 
 from ontaix_engine.draft_sources import DraftSources, has_source_wildcard, logical_tables
+from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.models.catalog import Catalog, TableRef
+from ontaix_engine.release import require_bindings
 
 
 class ValidationResult(BaseModel):
@@ -34,6 +36,10 @@ class ValidationResult(BaseModel):
 
 def validate_drafted_sql(sql: str, catalog: Catalog, dialect: str = "trino") -> ValidationResult:
     """Check that ``sql`` is one SELECT that reads only the tables, columns and joins of ``catalog``."""
+    try:
+        require_bindings(catalog)
+    except EngineUnavailableError as error:
+        return ValidationResult(ok=False, errors=(str(error),))
     try:
         statements = [s for s in sqlglot.parse(sql, read=dialect) if s is not None]
     except (ParseError, TokenError) as error:

@@ -448,3 +448,19 @@ def test_the_complete_reference_must_be_usable_even_for_a_count(
     output = capsys.readouterr()
     assert stopped.value.code == 2 and not output.out
     assert "private_marker" not in output.err and _contents() == before
+
+
+@pytest.mark.parametrize(
+    ("target", "case"), [("order", "ORDER_ID"), ("delivery", "Order_ID"), ("delivery", "STATE")]
+)
+def test_a_trial_property_cannot_conflict_with_the_spelling_of_a_physical_field(
+    saved: dict[str, Any], target: str, case: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    binding = saved["reference_model"]["concepts"][0 if target == "order" else 1]
+    binding["properties"].append({"property": "Other", "column": case})
+    with pytest.raises(ValueError, match="release catalog"):
+        truth.release_catalog(saved)
+    before = _contents()
+    with pytest.raises(SystemExit):
+        check_drafting.main()
+    assert not capsys.readouterr().out and _contents() == before

@@ -1142,6 +1142,54 @@ including the NULL with no credit. Native retained 14/15 and NVIDIA 12/15.
 The release used for both original reports has no key types. This comparison
 does not replace the typed checks or measure new provider responses.
 
+### Checking release bindings before adapter calls
+
+A relationship could contribute columns even when a named endpoint
+belonged to a different table. Two spellings of the same table could
+also cause a text reference to lose its type. The [binding tests](../../packages/engine/tests/test_release_bindings.py)
+cover standalone SQL validation plus drafting and answerability through
+both adapters. They observe lookups, prompts, requests and plans.
+
+| Independent controls | Accepted | Stopped |
+|---|---:|---:|
+| Supplied catalogs, five validation and adapter paths | 480 | 1,380 |
+| Current metadata returned to the native adapter | 72 | 144 |
+
+All expected outcomes agreed. In the first 1,400 invocations before the
+fix, all 360 valid controls passed, while 1,040 ambiguous inputs either
+passed or reached metadata before rejection. The final set added 460
+checks, including 120 for conflicting metadata spellings found in review.
+Invalid supplied bindings now stop before any lookup or provider call.
+Conflicts on table identities or join keys first observed in current
+metadata stop after that lookup. Duplicate metadata on other fields
+suppresses the affected examples.
+
+We replayed both sets of 15 fixed responses using the same type information
+for all 21 release tables from local Trino 484. The native adapter received
+one recorded proposal per question, with fresh metadata and examples.
+The NVIDIA adapter received the archived SQL through a local test transport.
+The checker validated plans and read the synthetic reference for all 26
+admitted SQL drafts. The results agreed with the stored figures, including
+the one NULL. No live model or external provider was used.
+
+| Fixed inputs | Native | NVIDIA |
+|---|---:|---:|
+| Original release without key types | 14/15 | 12/15 |
+| Current types and one recorded response | 13/15 | 12/15 |
+
+The difference is Q13. The original numeric conversion happened to give the
+expected count but can conflate padded references. With current types the
+native adapter withheld it before planning. A separate controlled retry used
+the [text comparison template](T-001/hybrid/invoice-checks.json), originally
+tested on a separate fixture. We qualified its table names for the original
+reference data. Only the corrected proposal reached planning. It matched
+the [Q13 expectation of 1,380 invoices](T-001/drafting-native.json).
+The test supplied this diagnostic. It adds no credit to either score.
+
+The original reports remain unchanged. The typed replay measures what happens
+to fixed proposals. It cannot predict how a live model will revise a draft or
+show that the vendor's own execution is confined to the supplied release.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

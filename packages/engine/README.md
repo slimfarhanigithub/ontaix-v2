@@ -154,6 +154,32 @@ Unavailable or contradictory evidence raises `EngineUnavailableError`.
 Run `uv run pytest -q tests/test_answerability_evidence.py tests/test_completion_boundaries.py`
 for both adapters with intercepted HTTP responses.
 
+### Release bindings before drafting
+
+Both adapters check the supplied release before drafting or assessing
+coverage. A missing or ambiguous binding raises `EngineUnavailableError`
+before a provider request or metadata lookup. Standalone SQL validation
+returns a failed check. Neither outcome is evidence of a missing business
+concept. If current metadata conflicts on a table identity or join key,
+the native adapter stops after the lookup, before requesting examples,
+a model response or a plan. Duplicate metadata for a non-join column
+suppresses that field's examples instead.
+
+Concept and relationship labels are unique within the release. Property
+names are unique within a concept. These name checks ignore differences
+in case and surrounding whitespace. A relationship must name the exact
+concept and table of each endpoint. Distinct concepts may share the same
+table and differently named properties may use the same physical field.
+Conflicting spellings of a table or column cannot decide which fields or
+types apply. Unrelated properties whose parents are absent stay outside
+the prompt and grant no columns.
+
+The trial reference identifies a relationship's parents by table and so
+requires a single concept per table. This extra restriction belongs to
+the trial file. The NVIDIA adapter still drafts and runs against its own
+model. Checking the supplied release first cannot constrain that separate
+execution path.
+
 ### Mixed text and integer joins
 
 For a known mixed pair, the native prompt shows the approved relationship as

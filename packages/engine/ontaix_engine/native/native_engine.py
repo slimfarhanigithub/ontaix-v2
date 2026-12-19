@@ -39,6 +39,7 @@ from ontaix_engine.native import defects, prompts, references
 from ontaix_engine.native.chat_model import ChatModel, ChatModelError
 from ontaix_engine.native.metadata_source import DraftProfiler, MetadataSource
 from ontaix_engine.provider_json import failed_response, unit_score
+from ontaix_engine.release import require_bindings, table_identity
 from ontaix_engine.validation import validate_drafted_sql
 
 logger = logging.getLogger(__name__)
@@ -197,8 +198,6 @@ class NativeEngine:
     ) -> dict[tuple[TableRef, str], tuple[str, ...]]:
         """Request only the properties that need hints, once for this question."""
         parents = {binding.concept: binding.table for binding in catalog.concepts}
-        if len(parents) != len(catalog.concepts):
-            raise EngineUnavailableError("The catalog has ambiguous concept bindings.")
         requested: dict[TableRef, set[str]] = {}
         for prop in catalog.properties:
             ref = parents.get(prop.concept)
@@ -317,10 +316,19 @@ class NativeEngine:
         return from_column, to_column
 
     def _catalog_context(self, catalog: Catalog) -> tuple[str, Catalog]:
+        require_bindings(catalog)
         refs = dict.fromkeys(b.table for b in catalog.concepts)
         fallback = _unambiguous_tables(catalog, catalog.tables)
-        current = tuple(t for t in self._source.tables(tuple(refs)) if t.ref in refs)
-        tables = _unambiguous_tables(catalog, current)
+        expected = {table_identity(ref): ref for ref in refs}
+        current = []
+        for table in self._source.tables(tuple(refs)):
+            parent = expected.get(table_identity(table.ref))
+            if parent is None:
+                continue
+            if table.ref != parent:
+                raise EngineUnavailableError("The catalog has ambiguous table metadata.")
+            current.append(table)
+        tables = _unambiguous_tables(catalog, tuple(current))
         hints = self._value_hints(catalog, tables)
         types = {(t.ref, c.name): c.type for t in tables.values() for c in t.columns}
         # Types guide comparison, never permission. Only the release supplies allowed bindings.
