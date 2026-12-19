@@ -32,21 +32,33 @@ function canApprove(p: Proposal): boolean {
 
 export function ModelChanges() {
   const st = useStore();
-  const proposals = orderOf(st.ui.proposals.filter((p) => p.decision?.reason !== 'decided' && p.state !== 'approved' && p.state !== 'rejected'));
+  const reviewed = st.ui.proposals;
+  const ready = st.ui.proposalStatus === 'ready';
+  const proposals = orderOf(reviewed.filter((p) => p.decision?.reason !== 'decided' && p.state !== 'approved' && p.state !== 'rejected'));
   const decidable = proposals.filter((p) => p.decision?.canDecide);
   const [editing, setEditing] = useState<string | null>(null);
+  if (st.ui.proposalStatus === 'error') {
+    return (
+      <div className="model-changes">
+        <div className="mc-empty" role="alert">
+          <h3>{t('model.changes.loadFailed')}</h3>
+          <BusyButton className="btn" onClick={() => st.refreshProposals()}>{t('state.retry')}</BusyButton>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="model-changes">
       {decidable.length || !proposals.length ? (
         <div className="mc-bulk">
-          <BusyButton id="approveAll" className="btn gold" disabled={!decidable.some((p) => p.changeKind !== 'reset_model' && canApprove(p))} onClick={() => st.approveAll()}>
+          <BusyButton id="approveAll" className="btn gold" disabled={!ready || !decidable.some((p) => p.changeKind !== 'reset_model' && canApprove(p))} onClick={() => st.approveAll()}>
             {t('model.changes.approveAll')}
           </BusyButton>
           <BusyButton
             id="rejectAll"
             className="btn"
-            disabled={!decidable.length}
-            onClick={() => confirmDialog(t('model.changes.rejectAll.title', { count: decidable.length }), t('model.changes.rejectAll.body'), t('model.changes.rejectAll'), () => st.rejectAll(), true)}
+            disabled={!ready || !decidable.length}
+            onClick={() => confirmDialog(t('model.changes.rejectAll.title', { count: decidable.length }), t('model.changes.rejectAll.body'), t('model.changes.rejectAll'), () => st.rejectAll(reviewed), true)}
           >
             {t('model.changes.rejectAll')}
           </BusyButton>

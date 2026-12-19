@@ -3464,7 +3464,11 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     }
     if (is('GET', 'proposals')) {
       const items = open().map(toProposal);
-      return json(200, { items, page: 1, pageSize: items.length || 1, total: items.length });
+      const params = new URLSearchParams(search);
+      const page = Number(params.get('page') ?? 1);
+      const pageSize = Number(params.get('pageSize') ?? 40);
+      const start = (page - 1) * pageSize;
+      return json(200, { items: items.slice(start, start + pageSize), page, pageSize, total: items.length });
     }
     if (is('POST', 'proposals')) return json(202, createDrafts([body as T.ProposalDraft])[0]);
     if (is('POST', 'proposals', 'batch')) {

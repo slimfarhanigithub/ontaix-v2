@@ -96,15 +96,16 @@ export function Changes() {
   const st = useStore();
   const t = useT();
   const proposals = st.ui.proposals;
+  const ready = st.ui.proposalStatus === 'ready';
   /** The proposal whose draft is being edited in place. */
   const [editing, setEditing] = useState<string | null>(null);
   return (
     <>
       <div className="bulk">
-        <BusyButton id="approveAll" disabled={!proposals.some((p) => p.ready)} onClick={() => st.approveAll()}>
+        <BusyButton id="approveAll" disabled={!ready || !proposals.some((p) => p.ready)} onClick={() => st.approveAll()}>
           {t('shell.panel.approveAll')}
         </BusyButton>
-        <BusyButton id="rejectAll" disabled={!proposals.length} onClick={() => confirmRejectAll(proposals.length, () => st.rejectAll())}>
+        <BusyButton id="rejectAll" disabled={!ready || !proposals.length} onClick={() => confirmRejectAll(proposals.length, () => st.rejectAll(proposals))}>
           {t('shell.panel.rejectAll')}
         </BusyButton>
       </div>

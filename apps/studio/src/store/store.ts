@@ -139,6 +139,7 @@ export interface LinkBoxState {
 export interface UiState {
   status: 'loading' | 'ready' | 'error';
   proposals: Proposal[];
+  proposalStatus: 'loading' | 'ready' | 'error';
   caption: { kicker: string; text: string; seq: number };
   /** The last captions and refusals, oldest first, at most HISTORY_SIZE; identical neighbours merge. */
   history: CaptionEntry[];
@@ -199,6 +200,8 @@ class StudioStore {
   private dialogSeq = 0;
   private historySeq = 0;
   private refreshQueued = false;
+  /** Both scene reads and proposal reads can replace the same queue. Only the newest may do so. */
+  private proposalRequest = 0;
   private unsubscribeEvents: (() => void) | null = null;
   private loading: Promise<void> | null = null;
   /** Counts the sessions and organizations the Studio has shown; an answer from an earlier one is dropped. */
@@ -218,6 +221,7 @@ class StudioStore {
     this.ui = {
       status: 'loading',
       proposals: [],
+      proposalStatus: 'ready',
       caption: { kicker: '', text: '', seq: 0 },
       history: [],
       say: '',
@@ -284,14 +288,16 @@ class StudioStore {
   private async loadOnce(): Promise<void> {
     if (!this.unsubscribeEvents) this.unsubscribeEvents = liveEvents.subscribe((e) => this.handleEvent(e));
     const generation = this.sessionGeneration;
+    const request = this.beginProposalRead();
     try {
       const [scene, domains] = await Promise.all([api.getScene(), this.fetchDomains()]);
       if (generation !== this.sessionGeneration) return;
       this.ui.domains = domains;
-      this.applyScene(scene);
+      this.applyScene(scene, request);
       this.ui.status = 'ready';
     } catch (err) {
       if (generation !== this.sessionGeneration) return;
+      if (request === this.proposalRequest) this.ui.proposalStatus = 'error';
       console.error('scene load failed', err);
       this.ui.status = 'error';
     }
@@ -323,7 +329,7 @@ class StudioStore {
    * snapshot's data sources and bindings, if any, are not drawn: no cell has data behind it. No
    * cell stands for the ontology: a concept with no parent stands in its domain product, and a
    * line to the ontology is not drawn. */
-  applyScene(scene: Scene): void {
+  applyScene(scene: Scene, request = ++this.proposalRequest): void {
     const s = this.s;
     s.nodes.length = 0;
     s.links.length = 0;
@@ -388,7 +394,7 @@ class StudioStore {
     }
     layoutCompanies(s);
     s.activeCompany = s.companies[0] || null;
-    this.ui.proposals = scene.proposals;
+    if (request === this.proposalRequest) this.acceptProposals(scene.proposals);
     this.ui.settings = scene.settings;
     this.ui.appearance = scene.appearance;
     this.applyColors();
@@ -498,13 +504,18 @@ class StudioStore {
   /** Brings the whole canvas back to the server snapshot, keeping the camera. */
   async reloadScene(): Promise<void> {
     const generation = this.sessionGeneration;
+    const request = this.beginProposalRead();
     try {
       const [scene, domains] = await Promise.all([api.getScene(), this.fetchDomains()]);
       if (generation !== this.sessionGeneration) return;
       this.ui.domains = domains;
-      this.applyScene(scene);
+      this.applyScene(scene, request);
     } catch (err) {
       if (generation !== this.sessionGeneration) return;
+      if (request === this.proposalRequest) {
+        this.ui.proposalStatus = 'error';
+        this.bump();
+      }
       this.refused(err);
     }
   }
@@ -517,9 +528,12 @@ class StudioStore {
   /** A new session or organization: the previous one's scene goes, and so does every answer still in flight for it. */
   nextSession(): void {
     this.sessionGeneration++;
+    this.proposalRequest++;
+    this.refreshQueued = false;
     invalidateRetries();
     this.ui.lastImport = null;
     this.ui.proposals = [];
+    this.ui.proposalStatus = 'ready';
     this.ui.definitionChanged = new Set();
     this.ui.propertyChanged = new Set();
     this.ui.importing = false;
@@ -540,22 +554,44 @@ class StudioStore {
   private queueRefresh(): void {
     if (this.refreshQueued) return;
     this.refreshQueued = true;
+    const generation = this.sessionGeneration;
     queueMicrotask(() => {
+      if (generation !== this.sessionGeneration) return;
       this.refreshQueued = false;
       void this.refreshProposals();
     });
   }
 
+  private beginProposalRead(): number {
+    const request = ++this.proposalRequest;
+    // Leave Retry in place while it waits. Never re-enable a previous queue on failure.
+    if (this.ui.proposalStatus === 'ready') {
+      this.ui.proposalStatus = 'loading';
+      this.bump();
+    }
+    return request;
+  }
+
+  private acceptProposals(proposals: Proposal[]): void {
+    this.ui.proposals = proposals;
+    this.ui.proposalStatus = 'ready';
+    this.ui.definitionChanged = new Set();
+    this.ui.propertyChanged = new Set();
+  }
+
   async refreshProposals(): Promise<void> {
-    const generation = this.sessionGeneration;
+    const request = this.beginProposalRead();
     try {
       const page = await api.listProposals();
-      if (generation !== this.sessionGeneration) return;
-      this.ui.proposals = page.items;
-      this.ui.definitionChanged = new Set();
-      this.ui.propertyChanged = new Set();
-    } catch (err) {
-      console.error('proposal refresh failed', err);
+      if (request !== this.proposalRequest) return;
+      // The scene contains every visible open proposal in one snapshot. Taking only its queue
+      // avoids stitching together moving pages or resetting the canvas during an edit.
+      const items = page.items.length === page.total ? page.items : (await api.getScene()).proposals;
+      if (request !== this.proposalRequest) return;
+      this.acceptProposals(items);
+    } catch {
+      if (request !== this.proposalRequest) return;
+      this.ui.proposalStatus = 'error';
     }
     this.bump();
   }
@@ -1122,6 +1158,7 @@ class StudioStore {
   }
 
   private async bulkDecision(action: 'approved' | 'rejected'): Promise<void> {
+    if (this.ui.proposalStatus !== 'ready') return;
     const generation = this.sessionGeneration;
     try {
       const res = await (action === 'approved' ? api.approveAll() : api.rejectAll());
@@ -1149,7 +1186,11 @@ class StudioStore {
     await this.refreshProposals();
   }
 
-  rejectAll(): Promise<void> {
+  async rejectAll(reviewed = this.ui.proposals): Promise<void> {
+    if (reviewed !== this.ui.proposals || this.ui.proposalStatus !== 'ready') {
+      this.showRefusal(t('model.changes.reviewAgain'));
+      return;
+    }
     return this.bulkDecision('rejected');
   }
 
