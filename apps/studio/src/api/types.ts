@@ -595,6 +595,17 @@ export interface DecisionResult {
   caption?: string;
 }
 
+/** The visible open proposals as reviewed, including those waiting on a person or a parent. */
+export interface BulkDecisionRequest {
+  reviewed: {
+    id: string;
+    revision: number;
+    state: 'pending' | 'half_approved';
+    canDecide: boolean;
+    ready: boolean;
+  }[];
+}
+
 export interface BulkResult {
   approved: number;
   rejected: number;

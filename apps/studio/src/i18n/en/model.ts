@@ -114,7 +114,7 @@ export const model = {
   'model.changes.rejectAll.title': '{count, plural, one {Reject # proposal?} other {Reject # proposals?}}',
   'model.changes.rejectAll.body': 'This rejects the proposals you can decide. This cannot be undone.',
   'model.changes.loadFailed': 'Changes did not load',
-  'model.changes.reviewAgain': 'The list has changed. Review the changes again before rejecting them.',
+  'model.changes.reviewAgain': 'The list has changed. Review the changes again.',
   'model.changes.empty.title': 'No changes waiting',
   'model.changes.empty.sentence': 'What the bar, an import or a person proposes waits here for approval.',
   'model.changes.list': 'Proposals',

@@ -34,6 +34,7 @@ import {
   type Session,
   type SignInRequest,
   type BulkDeleteRequest,
+  type BulkDecisionRequest,
   type BulkResult,
   type BranchResult,
   type DeletionImpact,
@@ -317,8 +318,8 @@ export const api = {
   editProposal: (id: string, body: ProposalEdit) => call<Proposal>('PATCH', `/proposals/${id}`, body),
   reject: (id: string, reason?: string) =>
     call<DecisionResult>('POST', `/proposals/${id}/reject`, reason ? { reason } : undefined),
-  approveAll: () => call<BulkResult>('POST', '/proposals/approve-all'),
-  rejectAll: () => call<BulkResult>('POST', '/proposals/reject-all'),
+  approveAll: (body?: BulkDecisionRequest) => call<BulkResult>('POST', '/proposals/approve-all', body),
+  rejectAll: (body?: BulkDecisionRequest) => call<BulkResult>('POST', '/proposals/reject-all', body),
   approveBranch: (id: string) => call<BranchResult>('POST', `/proposals/${id}/approve-branch`),
   expandConcept: (conceptId: string, body: ExpansionRequest) =>
     call<ExpansionResult>('POST', `/concepts/${conceptId}/expand`, body),

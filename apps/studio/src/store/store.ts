@@ -20,6 +20,7 @@ import {
   type Appearance,
   type Artefacts,
   type Attribute,
+  type BulkDecisionRequest,
   type Company as ApiCompany,
   type DomainProduct,
   type Proposal,
@@ -1153,21 +1154,36 @@ class StudioStore {
     } else this.refused(err);
   }
 
-  approveAll(): Promise<void> {
-    return this.bulkDecision('approved');
+  approveAll(reviewed = this.ui.proposals): Promise<void> {
+    return this.bulkDecision('approved', reviewed);
   }
 
-  private async bulkDecision(action: 'approved' | 'rejected'): Promise<void> {
-    if (this.ui.proposalStatus !== 'ready') return;
+  rejectAll(reviewed = this.ui.proposals): Promise<void> {
+    return this.bulkDecision('rejected', reviewed);
+  }
+
+  private async bulkDecision(action: 'approved' | 'rejected', proposals: Proposal[]): Promise<void> {
+    if (proposals !== this.ui.proposals || this.ui.proposalStatus !== 'ready') {
+      this.showRefusal(t('model.changes.reviewAgain'));
+      return;
+    }
     const generation = this.sessionGeneration;
+    const reviewed: BulkDecisionRequest['reviewed'] = [];
+    for (const { id, revision, state, decision, ready } of proposals) {
+      if (state !== 'pending' && state !== 'half_approved') continue;
+      reviewed.push({ id, revision: revision ?? 0, state, canDecide: decision?.canDecide ?? false, ready });
+    }
     try {
-      const res = await (action === 'approved' ? api.approveAll() : api.rejectAll());
+      const res = await (action === 'approved' ? api.approveAll({ reviewed }) : api.rejectAll({ reviewed }));
       if (generation !== this.sessionGeneration) return;
       const { kicker, text } = bulkCaption(action, res);
       this.caption(kicker, text);
     } catch (err) {
       if (generation !== this.sessionGeneration) return;
-      this.refused(err);
+      if (err instanceof ApiError && err.status === 409 && err.problem.code === 'proposal_queue_changed') {
+        this.showRefusal(t('model.changes.reviewAgain'));
+        await this.refreshProposals();
+      } else this.refused(err);
     }
   }
 
@@ -1184,14 +1200,6 @@ class StudioStore {
       await this.decisionRefused(err);
     }
     await this.refreshProposals();
-  }
-
-  async rejectAll(reviewed = this.ui.proposals): Promise<void> {
-    if (reviewed !== this.ui.proposals || this.ui.proposalStatus !== 'ready') {
-      this.showRefusal(t('model.changes.reviewAgain'));
-      return;
-    }
-    return this.bulkDecision('rejected');
   }
 
   /** An API refusal (403, 503 for a change kind not served yet or still busy after the client's

@@ -51,7 +51,7 @@ export function ModelChanges() {
     <div className="model-changes">
       {decidable.length || !proposals.length ? (
         <div className="mc-bulk">
-          <BusyButton id="approveAll" className="btn gold" disabled={!ready || !decidable.some((p) => p.changeKind !== 'reset_model' && canApprove(p))} onClick={() => st.approveAll()}>
+          <BusyButton id="approveAll" className="btn gold" disabled={!ready || !decidable.some((p) => p.changeKind !== 'reset_model' && canApprove(p))} onClick={() => st.approveAll(reviewed)}>
             {t('model.changes.approveAll')}
           </BusyButton>
           <BusyButton

@@ -102,7 +102,7 @@ export function Changes() {
   return (
     <>
       <div className="bulk">
-        <BusyButton id="approveAll" disabled={!ready || !proposals.some((p) => p.ready)} onClick={() => st.approveAll()}>
+        <BusyButton id="approveAll" disabled={!ready || !proposals.some((p) => p.ready)} onClick={() => st.approveAll(proposals)}>
           {t('shell.panel.approveAll')}
         </BusyButton>
         <BusyButton id="rejectAll" disabled={!ready || !proposals.length} onClick={() => confirmRejectAll(proposals.length, () => st.rejectAll(proposals))}>
