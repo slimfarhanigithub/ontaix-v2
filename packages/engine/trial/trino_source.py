@@ -96,7 +96,7 @@ class TrinoMetadataSource:
             probes = []
             eligible = {}
             for c, filled, distinct, _ in counts:
-                if 0 < distinct <= MAX_VALUES:
+                if 0 < distinct <= MAX_VALUES and distinct <= filled <= rows:
                     eligible[c.name] = (filled, distinct)
                     identifier = quote_identifier(c.name)
                     probes.append(

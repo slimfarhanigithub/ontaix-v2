@@ -36,7 +36,7 @@ class Profiles(TrinoMetadataSource):
         self.db.execute("EXPLAIN QUERY PLAN " + cmd)
         rows = self.db.execute(cmd).fetchall()
         self.reads.append(rows)
-        if len(self.reads) == 1:
+        if len(self.reads) == 1 and self.extra:
             self.db.executemany("INSERT INTO records VALUES (?)", [(value,) for value in self.extra])
         return rows
 

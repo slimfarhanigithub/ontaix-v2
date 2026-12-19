@@ -7,7 +7,7 @@ with few values, and the latest value of a date.
 
 from __future__ import annotations
 
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from ontaix_engine.models.catalog import CatalogTable, TableRef
 from ontaix_engine.models.profile import JoinProfile, TableProfile
@@ -20,6 +20,15 @@ class JoinProfiler(Protocol):
         self, from_table: TableRef, from_column: str, to_table: TableRef, to_column: str
     ) -> JoinProfile:
         """How many values of ``from_column`` find no match in ``to_column``, and both types."""
+        ...
+
+
+@runtime_checkable
+class DraftProfiler(Protocol):
+    """Optional narrower read for one question. Discovery always uses the full profile."""
+
+    def draft_profile(self, table: CatalogTable) -> TableProfile | None:
+        """Return fields with examples, or None when no field has eligible values."""
         ...
 
 

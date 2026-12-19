@@ -37,7 +37,7 @@ from ontaix_engine.models.scope import ConceptSpec, DiscoveryScope
 from ontaix_engine.models.snapshot import EngineSnapshot
 from ontaix_engine.native import defects, prompts, references
 from ontaix_engine.native.chat_model import ChatModel, ChatModelError
-from ontaix_engine.native.metadata_source import MetadataSource
+from ontaix_engine.native.metadata_source import DraftProfiler, MetadataSource
 from ontaix_engine.provider_json import failed_response, unit_score
 from ontaix_engine.validation import validate_drafted_sql
 
@@ -205,14 +205,15 @@ class NativeEngine:
             if ref is not None and ref in tables and not prop.states:
                 requested.setdefault(ref, set()).add(prop.column)
 
+        read = self._source.draft_profile if isinstance(self._source, DraftProfiler) else self._source.profile
         hints: dict[tuple[TableRef, str], tuple[str, ...]] = {}
         for ref, wanted in requested.items():
             columns = tables[ref].columns
             selected = tuple(c for c in columns if c.name in wanted)
             if not selected:
                 continue
-            profile = self._source.profile(CatalogTable(ref=ref, columns=selected))
-            if profile.table != ref:
+            profile = read(CatalogTable(ref=ref, columns=selected))
+            if profile is None or profile.table != ref:
                 continue
             frequencies = Counter(c.column.name.casefold() for c in profile.columns)
             for column in selected:

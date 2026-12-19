@@ -33,6 +33,28 @@ The two statements do not share a snapshot. Hybrid replay keeps examples off.
 Run `uv run pytest -q tests/test_metadata_scope.py tests/test_profile_scope.py`
 for schema and table filtering, quoted names and count changes.
 
+### Fewer statements for current draft examples
+
+A data plane may implement `DraftProfiler` to return only fields that supply
+examples. Other readers still use `profile`. Discovery always uses complete
+profiles. Neither path reuses evidence across questions.
+
+In T-001, the native drafting reader groups each selected column by its typed
+value on the `fin` and `wms` trial catalogs. One statement covers up to eight
+columns of a table. Each branch keeps room for a null group and a thirteenth
+non-null group. This lets the database withhold every example from a column
+with more than twelve distinct values. The reader checks the population,
+frequency totals, distinct counts and labels before offering any examples.
+
+Other trial catalogs and wider selections keep the full profile query followed
+by a value query where needed. Fewer submissions can still mean more work
+at the source. Grouping by field increased physical input on the file catalog
+and slowed the separate ERP workload.
+
+Run `uv run --extra trial python -m trial.check_draft_profiles --port 18081`
+against a local trial Trino to compare nine generated relations with direct
+Python counts. The check creates no tables and contacts no model.
+
 ## Checking references outside named relationships
 
 Native discovery refreshes the profiles for the selected tables on every run. After

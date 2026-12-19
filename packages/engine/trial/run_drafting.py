@@ -67,10 +67,11 @@ def prepare_run() -> tuple[argparse.Namespace, str, dict[str, Any], list[questio
 def main() -> None:
     args, label, truth_doc, planned = prepare_run()
 
+    from trial.draft_profiles import TrinoDraftSource
     from trial.trino_source import TrinoMetadataSource
 
     catalog = truth.release_catalog(truth_doc)
-    source = TrinoMetadataSource()
+    source = TrinoDraftSource()
     checker = TrinoMetadataSource(user="t001_check")
     engine = common.native_engine(source) if args.engine == "native" else common.nvidia_engine()
 

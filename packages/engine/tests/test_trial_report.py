@@ -8,9 +8,11 @@ owner's choice between the three options with the advice of the team.
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 TRIALS = Path(__file__).resolve().parents[3] / "docs" / "trials"
@@ -364,3 +366,40 @@ def test_frozen_join_comparison_preserves_each_control_and_draft() -> None:
             assert probe["reused"] + probe["submitted"] == probe["requests"]
     assert sum(direct["statements"].values()) == 243
     assert sum(frozen["statements"].values()) == 212
+
+
+def test_bounded_profile_measurements_match_the_trial_table() -> None:
+    _check_measurements("requests.csv", "#### Three database catalogs, experimental")
+    _check_measurements("selected.csv", "#### Selected configuration for two catalogs")
+
+
+def _check_measurements(filename: str, heading: str) -> None:
+    with (RESULTS / "profiling" / filename).open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    questions = [row["id"] for row in _result("drafting-native.json")["rows"]]
+    assert len(rows) == len(questions) * 2
+    for i, question in enumerate(questions):
+        pair = rows[2 * i : 2 * i + 2]
+        assert [r["question"] for r in pair] == [question, question]
+        assert [r["reader"] for r in pair] == (
+            ["baseline", "bounded"] if i % 2 == 0 else ["bounded", "baseline"]
+        )
+    grouped = [[row for row in rows if row["reader"] == name] for name in ("baseline", "bounded")]
+    measured = []
+    for group in grouped:
+        counts = [int(row["statements"]) for row in group]
+        assert len(set(counts)) == 1
+        measured.append(
+            [
+                str(counts[0]),
+                str(sum(counts)),
+                f"{median(float(r['profile_client_ms']) for r in group) / 1000:.3f} s",
+                f"{sum(int(r['trino_cpu_ms']) for r in group):,} ms",
+                f"{median(int(r['processed_rows']) for r in group):,}",
+                f"{median(int(r['physical_input_bytes']) for r in group):,} bytes",
+                f"{max(int(r['max_statement_memory_bytes']) for r in group):,} bytes",
+                f"{max(float(r['max_profile_client_seconds']) for r in group):.3f} s",
+            ]
+        )
+    section = _report().split(heading + "\n", 1)[1].split("\n##", 1)[0]
+    assert [row[1:] for row in _table(section)] == [list(values) for values in zip(*measured, strict=True)]

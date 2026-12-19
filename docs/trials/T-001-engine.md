@@ -899,6 +899,112 @@ aggregate again and received no credit. The original totals stayed at 14/15
 and 12/15. There were no model calls. This evidence covers our checker and
 does not prevent a provider from running SQL inside its own service.
 
+### Bounded value groups for drafting
+
+The earlier batching experiment grouped several tables into one statement
+and increased CPU. Here we kept tables separate. For a database table with
+up to eight selected columns, each branch groups one typed field, including
+nulls, and retains at most 14 groups. If there are 13 distinct non-null
+values, the column contributes no examples. A null group cannot hide the
+thirteenth value. The adapter checks group counts and frequencies in Python.
+This is a limit on groups passed to the window calculation. The database may
+still read every row or scan a table several times.
+
+We tested a preliminary version across all four catalogs. Physical input
+rose from 1,611,836 to 3,204,837 bytes for the profile reads alone. All of
+the increase was on the file catalog. The next experiment kept the
+original file reader. Discovery still needs the full profiles.
+
+#### Three database catalogs, experimental
+
+On 19 December 2026 we used both readers for the same 15 reference questions,
+alternating which reader went first. Each request refreshed its own examples.
+A local recorder captured the answerability prompts. All 15 pairs of prompt
+texts matched. For each pair we compared the selected 75 fields across 21
+tables, including all 92 labels, their order, and the counts for fields
+with labels. No external model was contacted.
+
+The [30 measurements](T-001/profiling/requests.csv) include four metadata
+statements per request. The client timer covers only the sequential profile
+queries, including fetching the results. Trino counters include the metadata
+reads. Separate plan checks are excluded.
+
+| Measure | Fresh full profiles | Bounded groups |
+|---|---:|---:|
+| Statements per request | 37 | 26 |
+| Statements for all 15 | 555 | 390 |
+| Median client time per request, profiles only | 4.842 s | 4.076 s |
+| Total Trino CPU | 31,134 ms | 16,162 ms |
+| Median rows processed per request | 771,371 | 393,473 |
+| Physical input per request reported by Trino | 1,620,735 bytes | 1,620,735 bytes |
+| Highest single statement peak memory | 3,517,880 bytes | 10,492,816 bytes |
+| Slowest individual profile read | 0.748 s | 0.830 s |
+
+For the three-catalog experiment, total CPU fell by 48%. The largest individual
+memory peak grew on the first bounded request. Neither reader spilled to disk. The counters describe Trino.
+They do not measure each remote database's own work, model time or drafting
+accuracy. Q12 took longer with bounded groups.
+
+#### Checking the other tables
+
+The release contains 21 of the 147 tables. We took the first one to eight
+columns of each remaining table, cycling through those widths in inventory
+order and alternating the first reader. All 558 field decisions and 1,441
+labels across 203 populated groups agreed. The 126 tables included 123 from
+`erp` and one from each other catalog.
+
+For this single pass the number of submitted profile statements fell from
+168 to 126, but client time rose from 20.401 to 27.036 seconds. On the 123
+ERP tables alone, client time rose from 19.617 to 25.783 seconds and Trino
+CPU rose from 3,270 to 5,556 ms. We therefore kept the ordinary reader for
+ERP, too. The other tables informed the choice and cannot serve as a blind
+evaluation of that choice.
+
+#### Selected configuration for two catalogs
+
+The T-001 native drafting run now uses bounded groups for `fin` and `wms`
+only, up to eight selected columns per table. ERP, files,
+other catalogs and wider selections use the ordinary profile. We repeated
+the [same paired comparison](T-001/profiling/selected.csv), with fresh
+controls. All 15 pairs of prompts and field comparisons matched again.
+
+| Measure | Fresh full profiles | Selected reader |
+|---|---:|---:|
+| Statements per request | 37 | 32 |
+| Statements for all 15 | 555 | 480 |
+| Median client time per request, profiles only | 4.548 s | 4.019 s |
+| Total Trino CPU | 28,986 ms | 16,389 ms |
+| Median rows processed per request | 771,371 | 472,618 |
+| Physical input per request reported by Trino | 1,620,735 bytes | 1,620,735 bytes |
+| Highest single statement peak memory | 3,517,880 bytes | 4,265,680 bytes |
+| Slowest individual profile read | 0.423 s | 0.486 s |
+
+For this release, the selected reader used 43% less Trino CPU and took
+12% less median client time for profiles than its paired control. The highest
+individual memory peak and slowest statement both increased. No statements
+spilled. Two fresh requests now take 64 statements, down from 74. Reusing
+potentially stale examples used to take 48.
+
+We then checked different column selections on all six tables in each of
+`fin` and `wms`. For each table we took the last column, up to the last
+eight columns and, where available, up to eight columns outside the reference
+bindings. These were synthetic inputs with a separate selection for each
+test, independent of the model. All 32 pairs agreed on 104 field decisions
+and 239 example labels. Columns can appear in more than one selection.
+
+The single pass used 32 profile statements instead of 57. Total client time
+fell from 11.351 to 6.282 seconds and Trino CPU from 6,866 to 2,268 ms.
+For the wider selections, Trino processed 875,225 rows instead of 642,292.
+A lower statement count does not guarantee fewer rows processed.
+
+A [separate check](../../packages/engine/trial/check_draft_profiles.py)
+generated nine relations in Trino 484, with zero to one million rows. Direct
+Python counts agreed for every group and returned label count on eight typed
+columns. The last 12 input rows of the 4,108-row case introduce 12 rare
+codes after a run of 4,096 identical codes. The reader returned no examples
+for that field. The independent SQLite freight test also matched all 344
+expected examples with rows in both orders.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.
