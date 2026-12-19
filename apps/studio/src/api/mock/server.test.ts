@@ -269,3 +269,48 @@ describe('mock API: the person signed in', () => {
     expect(audit.items[0].actor).toMatchObject({ kind: 'user', id: me.user.id, name: me.user.name });
   });
 });
+
+describe('bulk decision captions', () => {
+  it('counts parent and child rejections once each', () => {
+    const server = withDomains(createMockServer());
+    const co = body<Scene>(server.handle('GET', '/scene')).companies[0];
+    const add = (label: string, parentId: string) => body<Proposal>(server.handle('POST', '/proposals', {
+      type: 'concept', companyId: co.id, parentId, label, domainKey: 'production', action: 'operates',
+    }), 202);
+    const plant = add('Plant', co.rootId);
+    add('Line', plant.conceptId!);
+    expect(body(server.handle('POST', '/proposals/reject-all'))).toMatchObject({ rejected: 2, remaining: 0 });
+  });
+
+  it('never approves an edit rejected earlier in the same round by a deletion', () => {
+    const server = withDomains(createMockServer());
+    const co = body<Scene>(server.handle('GET', '/scene')).companies[0];
+    const plant = body<Proposal>(server.handle('POST', '/proposals', {
+      type: 'concept', companyId: co.id, parentId: co.rootId, label: 'Plant', domainKey: 'production', action: 'operates',
+    }), 202);
+    body(server.handle('POST', '/proposals/approve-all'));
+    body(server.handle('POST', '/proposals', {
+      type: 'change', changeKind: 'delete_bulk', payload: { companyId: co.id, conceptIds: [plant.conceptId] },
+    }), 202);
+    body(server.handle('POST', '/proposals', {
+      type: 'change', changeKind: 'edit_definition', payload: { conceptId: plant.conceptId, definition: 'A factory.' },
+    }), 202);
+    expect(body(server.handle('POST', '/proposals/approve-all'))).toMatchObject({
+      approved: 1, rejected: 1, remaining: 0, caption: 'Approved: 1 · Rejected: 1',
+    });
+  });
+
+  it('keeps a reset pending in a mixed approval and counts no work without claiming success', () => {
+    const server = withDomains(createMockServer());
+    const co = body<Scene>(server.handle('GET', '/scene')).companies[0];
+    const decide = (action: string) => body(server.handle('POST', '/proposals/' + action));
+    expect(decide('reject-all')).toMatchObject({ rejected: 0, caption: 'Rejected: 0' });
+    body(server.handle('POST', '/proposals', {
+      type: 'concept', companyId: co.id, parentId: co.rootId, label: 'Plant', domainKey: 'production', action: 'operates',
+    }), 202);
+    body(server.handle('POST', '/proposals', { type: 'change', changeKind: 'reset_model', payload: {} }), 202);
+    expect(decide('approve-all')).toMatchObject({ approved: 1, remaining: 1, caption: 'Approved: 1' });
+    expect(decide('approve-all')).toMatchObject({ approved: 0, remaining: 1, caption: 'Approved: 0' });
+    expect(decide('reject-all')).toMatchObject({ rejected: 1, remaining: 0, caption: 'All pending proposals were discarded.' });
+  });
+});

@@ -4,6 +4,7 @@
  * a live event (proposal created, approved, rejected, conflict noticed), never from the HTTP
  * response, so the same path serves the in-browser mock and a WebSocket-fed API.
  */
+import { bulkCaption } from '../api/bulkCaption';
 import { api, invalidateRetries } from '../api/client';
 import {
   liveEvents,
@@ -518,6 +519,9 @@ class StudioStore {
     this.sessionGeneration++;
     invalidateRetries();
     this.ui.lastImport = null;
+    this.ui.proposals = [];
+    this.ui.definitionChanged = new Set();
+    this.ui.propertyChanged = new Set();
     this.ui.importing = false;
     this.ui.caption = { kicker: '', text: '', seq: this.ui.caption.seq + 1 };
     this.ui.history = [];
@@ -1113,11 +1117,19 @@ class StudioStore {
     } else this.refused(err);
   }
 
-  async approveAll(): Promise<void> {
+  approveAll(): Promise<void> {
+    return this.bulkDecision('approved');
+  }
+
+  private async bulkDecision(action: 'approved' | 'rejected'): Promise<void> {
+    const generation = this.sessionGeneration;
     try {
-      const res = await api.approveAll();
-      this.caption(t('common.lead.approved'), res.caption || t('teach.caption.approvedAll'));
+      const res = await (action === 'approved' ? api.approveAll() : api.rejectAll());
+      if (generation !== this.sessionGeneration) return;
+      const { kicker, text } = bulkCaption(action, res);
+      this.caption(kicker, text);
     } catch (err) {
+      if (generation !== this.sessionGeneration) return;
       this.refused(err);
     }
   }
@@ -1137,13 +1149,8 @@ class StudioStore {
     await this.refreshProposals();
   }
 
-  async rejectAll(): Promise<void> {
-    try {
-      const res = await api.rejectAll();
-      this.caption(t('common.lead.rejected'), res.caption || t('teach.caption.rejectedAll'));
-    } catch (err) {
-      this.refused(err);
-    }
+  rejectAll(): Promise<void> {
+    return this.bulkDecision('rejected');
   }
 
   /** An API refusal (403, 503 for a change kind not served yet or still busy after the client's

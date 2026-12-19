@@ -14,6 +14,7 @@ import { contentWords, domainPrefix, singular, title, understand } from '../../n
 import { nowDate } from '../../runtime/clock';
 import { random } from '../../runtime/rng';
 import { escapeHtml } from '../../shell/sanitize';
+import { bulkCaption } from '../bulkCaption';
 import { mixedRelationEnd } from '../drafts';
 import { liveEvents, type EventBus, type EventType } from '../events';
 import type * as T from '../types';
@@ -2339,25 +2340,37 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
   }
 
   function approveAll(): T.BulkResult {
-    let guard = 0,
-      approved = 0,
-      rounds = 0;
+    const pending = open();
+    let rounds = 0;
     // A proposal its approval refuses (a definition that moved on) is left open, and the rest go on.
     const refused = new Set<MProposal>();
-    const decidable = (p: MProposal) => p.ready() && decisionOf(p).canDecide && !refused.has(p);
-    while (open().some(decidable) && guard++ < 200) {
+    const decidable = (p: MProposal) => p.changeKind !== 'reset_model' && !refused.has(p) && decisionOf(p).canDecide && p.ready();
+    while (rounds < 200) {
+      const ready = pending.filter(decidable);
+      if (!ready.length) break;
       rounds++;
-      for (const p of open().filter(decidable)) {
+      for (const p of ready) {
+        // An earlier decision in this round may have rejected a dependent change.
+        if (!decidable(p)) continue;
         try {
           approve(p, true);
-          approved++;
         } catch (err) {
           if (!(err instanceof Refusal)) throw err;
           refused.add(p);
         }
       }
     }
-    return { approved, rejected: 0, rounds, remaining: open().length, caption: 'All pending proposals are now part of the model.' };
+    return bulkResult('approved', pending, rounds);
+  }
+
+  function bulkResult(action: 'approved' | 'rejected', pending: MProposal[], rounds: number): T.BulkResult {
+    const result = {
+      approved: pending.filter((p) => p.state === 'approved').length,
+      rejected: pending.filter((p) => p.state === 'rejected').length,
+      rounds,
+      remaining: open().length,
+    };
+    return { ...result, caption: bulkCaption(action, result).text };
   }
 
   // ------------------------------------------------------------ fixture
@@ -3472,13 +3485,12 @@ export function createMockServer(bus: EventBus = liveEvents, hooks: MockHooks = 
     if (is('GET', 'extractions', null, 'result')) return json(200, extractionResult(seg[1]));
     if (is('POST', 'extractions', null, 'proposals')) return json(202, proposeExtraction(seg[1], (body || {}) as { indexes?: unknown }));
     if (is('POST', 'proposals', 'reject-all')) {
-      let rejected = 0;
-      for (const p of open()) {
+      const pending = open();
+      for (const p of pending) {
         if ((p.state !== 'pending' && p.state !== 'half_approved') || !decisionOf(p).canDecide) continue;
         reject(p, []);
-        rejected++;
       }
-      return json(200, { approved: 0, rejected, rounds: 1, remaining: open().length, caption: 'All pending proposals were discarded.' } satisfies T.BulkResult);
+      return json(200, bulkResult('rejected', pending, 1));
     }
     if (is('GET', 'proposals', null)) {
       const p = proposals.find((x) => x.id === seg[1]);

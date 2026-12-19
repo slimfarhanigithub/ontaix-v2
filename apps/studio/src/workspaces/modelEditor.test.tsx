@@ -1241,3 +1241,82 @@ describe('the language model unavailable', () => {
     expect(screen.getByTestId('model-unavailable').compareDocumentPosition(picture) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
+
+describe('bulk decisions in Changes', () => {
+  it('clears proposals and decision flags when the organization changes', () => {
+    const stale = proposal({ type: 'change', changeKind: 'edit_definition' });
+    store.ui.proposals = [stale];
+    store.ui.definitionChanged = new Set([stale.id]);
+    store.ui.propertyChanged = new Set([stale.id]);
+    store.nextSession();
+    expect(store.ui.proposals).toEqual([]);
+    expect(store.ui.definitionChanged.size).toBe(0);
+    expect(store.ui.propertyChanged.size).toBe(0);
+  });
+
+  it('reports the rejection caused by an approval even when nothing remains open', async () => {
+    vi.spyOn(api, 'approveAll').mockResolvedValueOnce({ approved: 1, rejected: 1, remaining: 0, rounds: 1 });
+    await store.approveAll();
+    expect(store.ui.caption).toMatchObject({ kicker: 'Changes', text: 'Approved: 1 · Rejected: 1' });
+  });
+
+  for (const [kind, field] of [['edit_definition', 'definitionChanged'], ['edit_property', 'propertyChanged']] as const) {
+    it(`excludes a stale ${kind} from approval and still allows rejection or a different ready proposal`, async () => {
+      const stale = proposal({ type: 'change', changeKind: kind });
+      const cards = await changesOf([stale]);
+      const previous = store.ui[field];
+      try {
+        act(() => {
+          store.ui[field] = new Set([stale.id]);
+          store.bump();
+        });
+        expect(within(cards[0]).getByRole('button', { name: 'Approve' })).toBeDisabled();
+        expect(document.getElementById('rejectAll')).toBeEnabled();
+        expect(document.getElementById('approveAll')).toBeDisabled();
+        act(() => {
+          store.ui.proposals = [stale, proposal({ title: 'Valve' })];
+          store.bump();
+        });
+        expect(document.getElementById('approveAll')).toBeEnabled();
+      } finally {
+        store.ui[field] = previous;
+      }
+    });
+  }
+
+  it('keeps a reset available for an individual decision only', async () => {
+    const [reset] = await changesOf([proposal({ type: 'change', changeKind: 'reset_model' })]);
+    expect(within(reset).getByRole('button', { name: 'Approve' })).toBeEnabled();
+    expect(document.getElementById('approveAll')).toBeDisabled();
+    expect(document.getElementById('rejectAll')).toBeEnabled();
+  });
+
+  for (const [action, label] of [['approveAll', 'Approved'], ['rejectAll', 'Rejected']] as const) {
+    for (const outcome of ['success', 'refusal']) {
+      it(`discards a late ${action} ${outcome} after switching organizations`, async () => {
+        const call = vi.spyOn(api, action);
+        if (outcome === 'success') call.mockResolvedValueOnce({ approved: 1, rejected: 2, remaining: 0, rounds: 1 });
+        else call.mockRejectedValueOnce(new ApiError(403, { title: 'Denied', status: 403, code: 'forbidden', detail: 'previous organization' }));
+        const pending = store[action]();
+        store.nextSession();
+        await pending;
+        expect(store.ui.caption.text).toBe('');
+        expect(store.ui.history).toEqual([]);
+        expect(store.ui.toasts).toEqual([]);
+      });
+    }
+
+    it(`reports only the confirmed count for ${action}, even with an older server caption`, async () => {
+      const call = vi.spyOn(api, action);
+      for (const [count, remaining] of [[0, 0], [0, 1], [1, 2]]) {
+        call.mockResolvedValueOnce({
+          approved: action === 'approveAll' ? count : 0,
+          rejected: action === 'rejectAll' ? count : 0,
+          remaining, rounds: 1, caption: 'All done',
+        });
+        await store[action]();
+        expect(store.ui.caption).toMatchObject({ kicker: 'Changes', text: `${label}: ${count}` });
+      }
+    });
+  }
+});

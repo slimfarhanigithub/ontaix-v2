@@ -12,6 +12,7 @@ import pytest
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
+from app.repositories.client_repository import ClientRepository
 from tests.t004.conftest import TrialGateway
 from tests.t004.platform_client import platform_auth
 from tests.t004.trial_catalogue import INVOICE_ID
@@ -49,6 +50,193 @@ async def test_t004_sdk_client_signs_in_with_code_and_pkce_and_reads(
         "reason": "not_in_contract",
         "message": "The contract of this agent does not allow this tool.",
     }
+
+
+async def test_t004_metadata_lists_only_supported_token_auth_methods(
+    trial_gateway: TrialGateway,
+) -> None:
+    async with httpx2.AsyncClient() as http:
+        response = await http.get(
+            f"{trial_gateway.url}/.well-known/oauth-authorization-server/oauth"
+        )
+    assert response.status_code == 200
+    assert set(response.json()["token_endpoint_auth_methods_supported"]) == {
+        "client_secret_basic",
+        "client_secret_post",
+    }
+
+
+def _make_public(trial_gateway: TrialGateway, monkeypatch: pytest.MonkeyPatch) -> None:
+    clients = trial_gateway.components.clients
+    client = clients.get(trial_gateway.platform_client.client_id)
+    assert client is not None
+    public = ClientRepository([client.model_copy(update={"secret_sha256": None})])
+    monkeypatch.setattr(clients, "get", public.get)
+
+
+async def test_t004_public_client_receives_no_code_even_with_pkce(
+    trial_gateway: TrialGateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _make_public(trial_gateway, monkeypatch)
+    params = _authorization_params(trial_gateway, challenge="c" * 43)
+    async with httpx2.AsyncClient(follow_redirects=False) as http:
+        response = await http.get(f"{trial_gateway.url}/oauth/authorize?{urlencode(params)}")
+
+    assert response.status_code == 302
+    assert response.headers["location"].split("?")[0] == params["redirect_uri"]
+    query = parse_qs(urlsplit(response.headers["location"]).query)
+    assert query["error"] == ["unauthorized_client"]
+    assert query["state"] == [params["state"]]
+    assert "code" not in query
+
+
+@pytest.mark.parametrize("at_refresh", [False, True])
+async def test_t004_public_client_cannot_redeem_an_outstanding_grant(
+    trial_gateway: TrialGateway, monkeypatch: pytest.MonkeyPatch, at_refresh: bool
+) -> None:
+    client = trial_gateway.platform_client
+    code, verifier = await _authorize(trial_gateway)
+    if at_refresh:
+        issued = await _exchange(trial_gateway, code, verifier=verifier)
+        assert issued.status_code == 200
+        form = {"grant_type": "refresh_token", "refresh_token": issued.json()["refresh_token"]}
+    else:
+        form = {
+            "grant_type": "authorization_code",
+            "code": code,
+            "code_verifier": verifier,
+            "redirect_uri": client.redirect_uri or "",
+        }
+
+    _make_public(trial_gateway, monkeypatch)
+    async with httpx2.AsyncClient() as http:
+        response = await http.post(
+            f"{trial_gateway.url}/oauth/token", data={**form, "client_id": client.client_id}
+        )
+    assert response.status_code == 401
+    assert response.json()["error"] == "invalid_client"
+    assert "access_token" not in response.json()
+    assert "refresh_token" not in response.json()
+
+
+async def test_t004_authorize_returns_state_and_no_code_for_invalid_scope(
+    trial_gateway: TrialGateway,
+) -> None:
+    params = _authorization_params(trial_gateway, challenge="c" * 43)
+    params["scope"] = "gateway unknown"
+    async with httpx2.AsyncClient(follow_redirects=False) as http:
+        response = await http.get(f"{trial_gateway.url}/oauth/authorize?{urlencode(params)}")
+
+    assert response.status_code == 302
+    assert response.headers["location"].split("?")[0] == params["redirect_uri"]
+    query = parse_qs(urlsplit(response.headers["location"]).query)
+    assert query["error"] == ["invalid_scope"]
+    assert query["state"] == [params["state"]]
+    assert "code" not in query
+
+
+@pytest.mark.parametrize("initial", [None, "gateway"])
+@pytest.mark.parametrize("at_refresh", [False, True])
+async def test_t004_registered_scope_cannot_widen_a_grant(
+    trial_gateway: TrialGateway, initial: str | None, at_refresh: bool
+) -> None:
+    code, verifier = await _authorize(trial_gateway, scope=initial)
+    if at_refresh:
+        first = await _exchange(trial_gateway, code, verifier=verifier)
+        assert first.status_code == 200
+        assert first.json().get("scope") == initial
+        response = await _token(
+            trial_gateway,
+            {
+                "grant_type": "refresh_token",
+                "refresh_token": first.json()["refresh_token"],
+                "scope": "trial:read",
+            },
+        )
+    else:
+        response = await _exchange(trial_gateway, code, verifier=verifier, scope="trial:read")
+
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_scope"
+    assert "access_token" not in response.json()
+    assert "refresh_token" not in response.json()
+
+
+async def test_t004_exchange_can_request_a_subset_of_authorized_scopes(
+    trial_gateway: TrialGateway,
+) -> None:
+    code, verifier = await _authorize(trial_gateway, scope="gateway trial:read")
+    response = await _exchange(trial_gateway, code, verifier=verifier, scope="gateway")
+    assert response.status_code == 200
+    assert response.json()["scope"] == "gateway"
+    token = await trial_gateway.components.tokens.verify_token(response.json()["access_token"])
+    assert token is not None and token.scopes == ["gateway"]
+    refreshed = await _token(
+        trial_gateway,
+        {"grant_type": "refresh_token", "refresh_token": response.json()["refresh_token"]},
+    )
+    assert refreshed.status_code == 200
+    assert refreshed.json()["scope"] == "gateway"
+    token = await trial_gateway.components.tokens.verify_token(refreshed.json()["access_token"])
+    assert token is not None and token.scopes == ["gateway"]
+
+
+async def test_t004_narrow_refresh_preserves_the_original_refresh_scope(
+    trial_gateway: TrialGateway,
+) -> None:
+    code, verifier = await _authorize(trial_gateway, scope="gateway trial:read")
+    first = await _exchange(trial_gateway, code, verifier=verifier)
+    assert first.json()["scope"] == "gateway trial:read"
+    narrow = await _token(
+        trial_gateway,
+        {
+            "grant_type": "refresh_token",
+            "refresh_token": first.json()["refresh_token"],
+            "scope": "trial:read",
+        },
+    )
+    assert narrow.json()["scope"] == "trial:read"
+    token = await trial_gateway.components.tokens.verify_token(narrow.json()["access_token"])
+    assert token is not None and token.scopes == ["trial:read"]
+    rotated = await _token(
+        trial_gateway,
+        {"grant_type": "refresh_token", "refresh_token": narrow.json()["refresh_token"]},
+    )
+    assert rotated.json()["scope"] == "gateway trial:read"
+    token = await trial_gateway.components.tokens.verify_token(rotated.json()["access_token"])
+    assert token is not None and token.scopes == ["gateway", "trial:read"]
+
+
+@pytest.mark.parametrize("stage", ["exchange", "refresh", "access"])
+async def test_t004_removed_scope_invalidates_outstanding_grants(
+    trial_gateway: TrialGateway, monkeypatch: pytest.MonkeyPatch, stage: str
+) -> None:
+    components = trial_gateway.components
+    client = components.clients.get(trial_gateway.platform_client.client_id)
+    assert client is not None
+    code, verifier = await _authorize(trial_gateway, scope="gateway")
+    if stage != "exchange":
+        issued = await _exchange(trial_gateway, code, verifier=verifier)
+        assert issued.status_code == 200
+        assert await components.tokens.verify_token(issued.json()["access_token"]) is not None
+
+    # The trial registry has no update endpoint. Keep the same keys and outstanding grants.
+    narrowed = ClientRepository([client.model_copy(update={"allowed_scopes": frozenset()})])
+    monkeypatch.setattr(components.clients, "get", narrowed.get)
+    if stage == "access":
+        accepted = await components.tokens.verify_token(issued.json()["access_token"]) is not None
+        assert not accepted
+        return
+    if stage == "exchange":
+        response = await _exchange(trial_gateway, code, verifier=verifier)
+    else:
+        response = await _token(
+            trial_gateway,
+            {"grant_type": "refresh_token", "refresh_token": issued.json()["refresh_token"]},
+        )
+
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_scope"
 
 
 async def test_t004_code_with_a_wrong_verifier_is_refused(trial_gateway: TrialGateway) -> None:
@@ -119,12 +307,14 @@ async def test_t004_each_client_uses_only_its_grant(trial_gateway: TrialGateway)
     assert response.json()["error"] == "unauthorized_client"
 
 
-async def _authorize(trial_gateway: TrialGateway) -> tuple[str, str]:
+async def _authorize(trial_gateway: TrialGateway, *, scope: str | None = None) -> tuple[str, str]:
     verifier = secrets.token_urlsafe(48)
     challenge = (
         base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     )
     params = _authorization_params(trial_gateway, challenge=challenge)
+    if scope is not None:
+        params["scope"] = scope
     async with httpx2.AsyncClient(follow_redirects=False) as http:
         response = await http.get(f"{trial_gateway.url}/oauth/authorize?{urlencode(params)}")
     assert response.status_code == 302
@@ -147,13 +337,16 @@ def _authorization_params(trial_gateway: TrialGateway, *, challenge: str) -> dic
     }
 
 
-async def _exchange(trial_gateway: TrialGateway, code: str, *, verifier: str) -> httpx2.Response:
+async def _exchange(
+    trial_gateway: TrialGateway, code: str, *, verifier: str, scope: str | None = None
+) -> httpx2.Response:
     return await _token(
         trial_gateway,
         {
             "grant_type": "authorization_code",
             "code": code,
             "code_verifier": verifier,
+            **({"scope": scope} if scope is not None else {}),
             "redirect_uri": trial_gateway.platform_client.redirect_uri or "",
             "resource": trial_gateway.url,
         },

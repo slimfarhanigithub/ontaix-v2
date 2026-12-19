@@ -85,6 +85,9 @@ class AuthorizationService:
         if redirect_uri not in client.redirect_uris:
             raise OAuthError("invalid_request", "The redirect address is not registered.")
         state = params.get("state")
+        # Until the authorization step has sign-in and consent, require a confidential client.
+        if client.secret_sha256 is None:
+            return _with_query(redirect_uri, error="unauthorized_client", state=state)
         if params.get("response_type") != "code":
             return _with_query(redirect_uri, error="unsupported_response_type", state=state)
         challenge = params.get("code_challenge", "")
@@ -98,6 +101,9 @@ class AuthorizationService:
         resource = params.get("resource") or self._tokens.gateway_resource
         if canonical_resource(resource) != self._tokens.gateway_resource:
             return _with_query(redirect_uri, error="invalid_target", state=state)
+        scopes = client.requested_scopes(params.get("scope"))
+        if scopes is None:
+            return _with_query(redirect_uri, error="invalid_scope", state=state)
         code = secrets.token_urlsafe(32)
         self._codes.add(
             code,
@@ -106,7 +112,7 @@ class AuthorizationService:
                 redirect_uri=redirect_uri,
                 code_challenge=challenge,
                 resource=self._tokens.gateway_resource,
-                scopes=tuple(params.get("scope", "").split()),
+                scopes=scopes,
                 expires_at=time.time() + self._code_ttl_seconds,
             ),
         )
@@ -135,16 +141,14 @@ class AuthorizationService:
             raise OAuthError("unauthorized_client", "The client is not registered for this grant.")
         self._authenticate(client, credentials)
         self._check_resource(form.get("resource"))
-        scopes = tuple(form.get("scope", "").split())
-        return self._token_response(client, scopes, with_refresh=False)
+        return self._token_response(client, form.get("scope"))
 
     def _authorization_code(
         self, client: RegisteredClient, credentials: ClientCredentials, form: dict[str, str]
     ) -> dict[str, Any]:
         if client.grant != "authorization_code":
             raise OAuthError("unauthorized_client", "The client is not registered for this grant.")
-        if client.secret_sha256 is not None:
-            self._authenticate(client, credentials)
+        self._authenticate(client, credentials)
         pending = self._codes.take(form.get("code", ""))
         if pending is None or pending.client_id != client.client_id:
             raise OAuthError("invalid_grant", "The code is unknown, used or expired.")
@@ -153,18 +157,17 @@ class AuthorizationService:
         if not _pkce_matches(form.get("code_verifier", ""), pending.code_challenge):
             raise OAuthError("invalid_grant", "The code verifier does not match.")
         self._check_resource(form.get("resource"))
-        return self._token_response(client, pending.scopes, with_refresh=True)
+        return self._token_response(client, form.get("scope"), granted=pending.scopes)
 
     def _refresh(
         self, client: RegisteredClient, credentials: ClientCredentials, form: dict[str, str]
     ) -> dict[str, Any]:
-        if client.secret_sha256 is not None:
-            self._authenticate(client, credentials)
+        self._authenticate(client, credentials)
         stored = self._refresh_tokens.take(form.get("refresh_token", ""))
         if stored is None or stored.client_id != client.client_id:
             raise OAuthError("invalid_grant", "The refresh token is unknown, used or expired.")
         self._check_resource(form.get("resource"))
-        return self._token_response(client, stored.scopes, with_refresh=True)
+        return self._token_response(client, form.get("scope"), granted=stored.scopes, rotating=True)
 
     def _registered(self, client_id: str, endpoint: str) -> RegisteredClient:
         client = self._clients.get(client_id)
@@ -183,8 +186,16 @@ class AuthorizationService:
             raise OAuthError("invalid_target", "Tokens are issued for the gateway only.")
 
     def _token_response(
-        self, client: RegisteredClient, scopes: tuple[str, ...], *, with_refresh: bool
+        self,
+        client: RegisteredClient,
+        scope: str | None,
+        *,
+        granted: tuple[str, ...] | None = None,
+        rotating: bool = False,
     ) -> dict[str, Any]:
+        scopes = client.requested_scopes(scope, granted)
+        if scopes is None:
+            raise OAuthError("invalid_scope", "The requested scope is not allowed.")
         access_token, expires_in = self._tokens.issue_access_token(
             client, audience=self._tokens.gateway_resource, scopes=scopes
         )
@@ -195,14 +206,15 @@ class AuthorizationService:
         }
         if scopes:
             body["scope"] = " ".join(scopes)
-        if with_refresh:
+        if granted is not None:
             refresh_token = secrets.token_urlsafe(32)
             self._refresh_tokens.add(
                 refresh_token,
                 StoredRefreshToken(
                     client_id=client.client_id,
                     resource=self._tokens.gateway_resource,
-                    scopes=scopes,
+                    # Rotation preserves the refresh grant even for a narrower access token.
+                    scopes=granted if rotating else scopes,
                     expires_at=time.time() + self._refresh_ttl_seconds,
                 ),
             )

@@ -427,6 +427,8 @@ async def test_reject_all_rejects_every_open_proposal_and_its_dependants(
 
     assert response.status_code == 200, response.text
     assert response.json()["remaining"] == 0
+    assert response.json()["rejected"] == 2
+    assert response.json()["caption"] == "All pending proposals were discarded."
     for proposal in (parent, child):
         read = await client.get(f"/proposals/{proposal['id']}", headers=tenant.governor.headers)
         assert read.json()["state"] == "rejected"
@@ -434,8 +436,26 @@ async def test_reject_all_rejects_every_open_proposal_and_its_dependants(
     assert open_page["total"] == 0
 
 
-async def test_approve_all_skips_proposals_outside_the_callers_scope(
-    client: httpx.AsyncClient, tenant: TenantFixture
+@pytest.mark.parametrize(
+    ("bulk", "caption"), [("approve-all", "Approved: 0"), ("reject-all", "Rejected: 0")]
+)
+async def test_bulk_decisions_on_an_empty_list_report_zero(
+    client: httpx.AsyncClient, tenant: TenantFixture, bulk: str, caption: str
+) -> None:
+    response = await client.post(f"/proposals/{bulk}", headers=tenant.governor.headers)
+
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["approved"] == result["rejected"] == result["remaining"] == 0
+    assert result["caption"] == caption
+
+
+@pytest.mark.parametrize(
+    ("bulk", "state", "caption"),
+    [("approve-all", "approved", "Approved: 1"), ("reject-all", "rejected", "Rejected: 1")],
+)
+async def test_bulk_decisions_skip_proposals_outside_the_callers_scope(
+    client: httpx.AsyncClient, tenant: TenantFixture, bulk: str, state: str, caption: str
 ) -> None:
     other = await add_company(client, tenant, "Outside")
     home = (
@@ -457,18 +477,19 @@ async def test_approve_all_skips_proposals_outside_the_callers_scope(
     )
     assert foreign.status_code == 202, foreign.text
 
-    response = await client.post("/proposals/approve-all", headers=tenant.owner.headers)
+    response = await client.post(f"/proposals/{bulk}", headers=tenant.owner.headers)
 
     assert response.status_code == 200, response.text
-    assert response.json()["approved"] == 1
+    assert response.json()[state] == 1
     assert response.json()["remaining"] >= 1
+    assert response.json()["caption"] == caption
     states = {
         pid: (await client.get(f"/proposals/{pid}", headers=tenant.governor.headers)).json()[
             "state"
         ]
         for pid in (home["id"], foreign.json()["id"])
     }
-    assert states == {home["id"]: "approved", foreign.json()["id"]: "pending"}
+    assert states == {home["id"]: state, foreign.json()["id"]: "pending"}
 
 
 @pytest.mark.parametrize("bulk", ["approve-all", "reject-all"])

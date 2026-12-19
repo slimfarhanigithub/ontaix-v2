@@ -50,18 +50,20 @@ W0, Foundations. Started 2026-12-17.
 | 7 | Automated W0 gate on 34d9eee. All 25 jobs succeeded. US-140/C1 and C2 passed with the reference data. The [report](gate-W0.md) keeps the wave open for the trials and defect review. | gate.yml run 50429391407 |
 | 7 | Faster showcase captures with the existing images on Windows and Linux. Verified the ontology title fix from #265 at 29% zoom and closed #259. | #267, #271, run 50429482849 |
 | 7 | The active rail link follows the current page immediately (L-112, US-001/C2). Studio passed 931 tests. All 15 end-to-end tests passed on Windows with Node 24.24.0 after the local server stopped on 24.15.0. The cause of the earlier exits is unconfirmed. | #273, run 50431238536 |
-| 7 | Domain product headings stay readable at low zoom (L-113, UX decision 108). All 34 region tests and 947 Studio tests passed. Reviewed 90 captures on each platform. Exceptionally long names can still exceed the available width. | #266, Linux run 50432117231 |
+| 7 | Domain product headings stay readable at low zoom (L-113, UX decision 108). All 34 region tests and 947 Studio tests passed. Reviewed 90 captures on each platform. Exceptionally long names can still exceed the available width. | #266, #274, Linux run 50432117231 |
+| 7 | Opening a dialog preserves a field or button already chosen by the user. An earlier dialog cannot take focus behind a new one. Both timing regressions passed, as did 933 Studio tests and three runs of the profile flow. | #275, run 50434721063 |
+| 7 | The trial gateway checks registered scopes on both grants, exchange, refresh and access token verification. All 68 local gateway tests passed. The trial remains on loopback. | #276, T-004, run 50435226063 |
+| 7 | Bulk decisions report visible outcomes, keep stale cards out of approval and discard late responses after session changes. Windows passed 964 Studio tests, all 15 end-to-end flows and 1,396 public API tests. UX reviewed the stale controls in six captures per platform. One Linux-only case skipped and the live provider was excluded. | L-114, US-022, UX decision 109 |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
 | Screenshot comparison of text and controls. The harness detects a missing or hidden Cancel button and a changed switch label. Windows passed all 249 Studio checks and 10 showcase scenes. Recheck the text after the title and proposal changes. | qa/screenshot-tolerance / #254 |
-| Bulk decision counts, eligibility and protection against late results across organizations (US-022). | frontend/proposal-counts |
 
 ## Next
 
-Verify the shared text baselines on both platforms after the proposal controls change.
+Verify shared text baselines for the new headings and proposal controls on both platforms.
 Finish the local safeguards for T-004 before part B. Rerun the gate and update the trial decisions
 and defect review in the report before starting Wave 1.
 

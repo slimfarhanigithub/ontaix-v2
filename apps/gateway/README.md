@@ -31,6 +31,35 @@ tests/
 
 Without registered clients, a catalogue and agents, `create_app()` serves a gateway that refuses every caller, answers `unavailable` to every read tool and serves no A2A address.
 
+## Client authentication in the local trial
+
+Until the gateway can ask a person to sign in and consent, the authorization code flow is
+limited to confidential trial clients with a registered secret and PKCE. The gateway refuses
+public clients at authorization, code exchange and refresh. Keep this trial on loopback.
+
+Use `client_secret_basic` or `client_secret_post` at the token endpoint. For Basic, form-encode
+the identifier and secret separately before joining them with a colon. A space becomes `+`
+and a literal plus becomes `%2B` ([RFC 6749, section 2.3.1](https://www.rfc-editor.org/rfc/rfc6749.html#section-2.3.1)).
+The gateway decodes each component once.
+
+## Client scopes in the local trial
+
+Register each scope name in `RegisteredClient.allowed_scopes`. The default set is empty. A client
+that omits `scope` on its first request gets no scopes. Names are case-sensitive and use the
+[OAuth scope syntax](https://www.rfc-editor.org/rfc/rfc6749.html#section-3.3). The agent contract
+still controls which tools the client may use and which agents may receive a task.
+
+Both grants check the requested scopes against the registration. Code exchange and refresh also
+check the earlier grant. A client can request a subset of that grant. A narrower access token on
+refresh leaves the rotated refresh token's grant unchanged, so a later refresh without `scope`
+uses the original grant ([RFC 6749, section 6](https://www.rfc-editor.org/rfc/rfc6749.html#section-6)).
+The gateway checks the current registration again when it reads an access token.
+If exchange or refresh returns `invalid_scope`, restart authorization. That attempt has already
+consumed the one-use code or refresh token.
+
+The other [trial safeguards](../../docs/trials/T-004-outside-agents.md#before-part-b-or-any-deployment-with-registered-clients)
+are still required before part B or deployment with registered clients.
+
 ## Conventions
 
 Same as `apps/api`: absolute imports from `app.`, built-in generics, empty `__init__.py` files, module file order docstring, imports, logger, constants, public symbols, private helpers.

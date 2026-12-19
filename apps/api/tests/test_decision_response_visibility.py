@@ -116,8 +116,9 @@ async def test_second_approve_response_omits_other_company_rows(
     await _assert_events_not_scoped_to_home(session, tenant)
 
 
+@pytest.mark.parametrize("bulk", [False, True])
 async def test_reject_response_omits_other_company_rows(
-    client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession
+    client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession, bulk: bool
 ) -> None:
     other = await add_company(client, tenant, "Secret")
     foreign_created = await client.post(
@@ -158,13 +159,19 @@ async def test_reject_response_omits_other_company_rows(
     )
     assert link.status_code == 202, link.text
 
-    rejected = await client.post(
-        f"/proposals/{pending.json()['id']}/reject", headers=tenant.owner.headers
-    )
+    path = "/proposals/reject-all" if bulk else f"/proposals/{pending.json()['id']}/reject"
+    rejected = await client.post(path, headers=tenant.owner.headers)
 
     assert rejected.status_code == 200, rejected.text
     assert HIDDEN not in rejected.text
-    assert rejected.json()["cascaded"] == []
+    hidden = await client.get(f"/proposals/{link.json()['id']}", headers=tenant.governor.headers)
+    assert hidden.json()["state"] == "rejected"
+    if bulk:
+        result = rejected.json()
+        assert (result["approved"], result["rejected"], result["remaining"]) == (0, 1, 0)
+        assert result["caption"] == "All pending proposals were discarded."
+    else:
+        assert rejected.json()["cascaded"] == []
     await _assert_events_not_scoped_to_home(session, tenant)
 
 

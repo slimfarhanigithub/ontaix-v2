@@ -26,6 +26,10 @@ import { store } from '../store/store';
 import { PropertyList } from '../ui/PropertyList';
 import { EvidenceLine, OriginLine } from './provenance';
 
+function canApprove(p: Proposal): boolean {
+  return p.ready && !!p.decision?.canDecide && !store.ui.definitionChanged.has(p.id) && !store.ui.propertyChanged.has(p.id);
+}
+
 export function ModelChanges() {
   const st = useStore();
   const proposals = orderOf(st.ui.proposals.filter((p) => p.decision?.reason !== 'decided' && p.state !== 'approved' && p.state !== 'rejected'));
@@ -35,7 +39,7 @@ export function ModelChanges() {
     <div className="model-changes">
       {decidable.length || !proposals.length ? (
         <div className="mc-bulk">
-          <BusyButton id="approveAll" className="btn gold" disabled={!decidable.some((p) => p.ready)} onClick={() => st.approveAll()}>
+          <BusyButton id="approveAll" className="btn gold" disabled={!decidable.some((p) => p.changeKind !== 'reset_model' && canApprove(p))} onClick={() => st.approveAll()}>
             {t('model.changes.approveAll')}
           </BusyButton>
           <BusyButton
@@ -97,7 +101,7 @@ function ProposalCard({ p, editing, onEdit }: { p: Proposal; editing: boolean; o
       {governor ? <div className="mc-governor">{t('model.proposal.needsGovernor')}</div> : null}
       {acts ? (
         <div className="act">
-          <BusyButton className="ok btn gold" disabled={!p.ready || !decision?.canDecide || st.ui.definitionChanged.has(p.id) || st.ui.propertyChanged.has(p.id)} onClick={() => store.approve(p)}>
+          <BusyButton className="ok btn gold" disabled={!canApprove(p)} onClick={() => store.approve(p)}>
             {t('shell.panel.approve')}
           </BusyButton>
           <BusyButton className="no btn" onClick={() => rejectWithBranch(p, (q) => store.reject(q))}>

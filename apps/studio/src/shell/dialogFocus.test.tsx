@@ -58,6 +58,20 @@ function opener(): HTMLButtonElement {
 }
 
 describe('dialogs', () => {
+  it('respects a field already focused before the opening timer finishes', async () => {
+    render(<Dialog />);
+    act(() => {
+      store.openDialog({
+        title: 'Change password',
+        body: <><input type="password" /><input type="password" id="newPassword" /></>,
+      });
+    });
+    const field = document.getElementById('newPassword') as HTMLInputElement;
+    field.focus();
+    await act(() => vi.advanceTimersByTimeAsync(30));
+    expect(document.activeElement).toBe(field);
+  });
+
   it('are named by their title, keep Tab inside and give focus back to the opener on close', async () => {
     const from = opener();
     render(<Dialog />);
@@ -87,6 +101,23 @@ describe('dialogs', () => {
     expect(dlg()).toBeNull();
     expect(document.activeElement).toBe(from);
     from.remove();
+  });
+
+  it('never sends focus behind a second dialog during its opening delay', async () => {
+    render(<Dialog />);
+    act(() => {
+      store.openDialog({ title: 'Edit', body: <input /> });
+    });
+    await act(() => vi.advanceTimersByTimeAsync(20));
+    act(() => {
+      store.openDialog({ title: 'Confirm', body: 'Save?', buttons: [{ label: 'Save' }, { label: 'Cancel' }] });
+    });
+    const cancel = document.querySelectorAll<HTMLElement>('.dlg .df .btn')[1];
+    cancel.focus();
+    await act(() => vi.advanceTimersByTimeAsync(10));
+    expect(document.activeElement).toBe(cancel);
+    await act(() => vi.advanceTimersByTimeAsync(20));
+    expect(document.activeElement).toBe(cancel);
   });
 
   it('close on Escape when the focus has left them', () => {
