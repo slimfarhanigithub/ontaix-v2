@@ -11,14 +11,27 @@ from contextlib import contextmanager
 from pathlib import Path
 from uuid import UUID
 
+from starlette.requests import Request
 from tests.conftest import Browser
 
-from app.auth import _resolve
+from app.auth import CSRF_HEADER, SESSION_COOKIE, _resolve, require_csrf
+from app.utilities.problems import ProblemError
 from app.utilities.session_tokens import is_well_formed, tokens_equal
 
 
-async def identity(browser: Browser) -> tuple[str, str, str] | None:
-    token = browser.cookie()
+async def identity(source: Browser | Request) -> tuple[str, str, str] | None:
+    if isinstance(source, Request):
+        if any(
+            len(source.headers.getlist(name)) != 1 for name in ("origin", CSRF_HEADER, "cookie")
+        ):
+            return None
+        # A cookie map would silently keep just one value if the same name appeared twice.
+        names = [part.partition("=")[0].strip() for part in source.headers["cookie"].split(";")]
+        if names.count(SESSION_COOKIE) != 1:
+            return None
+        token = source.cookies.get(SESSION_COOKIE)
+    else:
+        token = source.cookie()
     if not token or not is_well_formed(token):
         return None
     live = await _resolve(token)
@@ -30,8 +43,16 @@ async def identity(browser: Browser) -> tuple[str, str, str] | None:
         or live.must_change_password
         or live.user_id is None
         or live.tenant_id is None
-        or not tokens_equal(browser.csrf, live.csrf_token)
     ):
+        return None
+    if isinstance(source, Request):
+        try:
+            require_csrf(source, live.csrf_token)
+        except ProblemError as exc:
+            if exc.code != "csrf_failed":
+                raise
+            return None
+    elif not tokens_equal(source.csrf, live.csrf_token):
         return None
     return str(live.user_id), str(live.tenant_id), str(live.session_id)
 
@@ -39,7 +60,7 @@ async def identity(browser: Browser) -> tuple[str, str, str] | None:
 @contextmanager
 def gateway(
     journal: Path, organization_id: str, person_id: UUID
-) -> Iterator[Callable[[str, Browser], Awaitable[str]]]:
+) -> Iterator[Callable[[str, Browser | Request], Awaitable[str]]]:
     """The API and gateway each install their own 'app' package. Keep them separate."""
     script = Path(__file__).with_name("gateway_trial.py").resolve()
     root = script.parents[3] / "apps/gateway"
@@ -67,7 +88,7 @@ def gateway(
         reader, writer = worker.stdout, worker.stdin
         assert reader and writer
 
-        async def send(command: str, browser: Browser) -> str:
+        async def send(command: str, source: Browser | Request) -> str:
             if command not in {
                 "begin",
                 "other_client",
@@ -82,7 +103,7 @@ def gateway(
             for checks in range(3):
                 answer = await asyncio.wait_for(asyncio.to_thread(reader.readline), timeout=30)
                 if answer == "session\n":
-                    print(json.dumps(await identity(browser)), file=writer, flush=True)
+                    print(json.dumps(await identity(source)), file=writer, flush=True)
                 elif answer.strip() in {"blocked", "prompt", "revoked", "verified", "refused"}:
                     if answer.strip() in {"verified", "refused"}:
                         assert checks == 2  # Before and after the write.

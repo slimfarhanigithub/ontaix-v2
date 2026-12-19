@@ -35,7 +35,23 @@ or the permission before the decision leaves the temporary decision file empty.
 An approval allows one code exchange with PKCE. The test verifies the resulting access
 token and tries the code again. A refusal returns no code. Neither decision can be replayed.
 
-No product role gains authority. The experiment has no consent page, HTTP consent
-endpoint, browser origin check, shared audit writer or Copilot Studio connection.
+## Decision requests
+
+Six additional cases send a POST through HTTPX to an in-process [ASGI test
+application](decision_post.py). Each application holds a single pending request in
+its own worker. The test client builds the request from its signed-in cookie jar.
+The application requires one session cookie, a matching prompt identifier and a JSON boolean. It calls
+the API's `require_csrf` with the request headers and the live session's token.
+A failed check leaves the choice available to the original session. The gateway
+checks that session again before and after the write.
+
+The ASGI application serializes messages on its single pipe. Opposing POSTs get
+one acknowledgment and one refusal to replay. The successful response has no
+body or redirect. The worker verifies the grant or refusal internally.
+
+This test application exists only inside the test process. No product route was
+added. The checks exercise HTTP request handling with supplied Origin headers.
+Browser behavior, the consent page, product authority, shared audit storage and
+the external platform still need verification. No product role gains authority.
 The [trial report](../../../docs/trials/T-004-outside-agents.md#consent-with-a-test-member)
 keeps the separate Part B requirements.

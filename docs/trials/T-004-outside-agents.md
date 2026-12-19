@@ -166,6 +166,21 @@ These are service checks with test identities. Browser consent, origin checks on
 consent route, the product authority rule and shared audit storage remain open. No
 external sign-in occurred. The default gateway still offers client credentials only.
 
+### Decision requests in the local trial
+
+On 19 December 2026 all 18 session cases passed on Windows. The six [additional
+cases](../../tests/trials/t004/README.md#decision-requests) used an in-process HTTP
+application with one pending choice. The application checked the signed-in member's
+cookie against PostgreSQL and used the API's Origin and CSRF checks. Invalid requests,
+a repeated session cookie and a second session could not consume the choice. The original session could still
+approve or refuse once. A request prepared before sign-out or membership disablement
+could no longer decide. Two opposing POSTs yielded one acknowledgment and one matching
+record in the temporary journal.
+
+The test client supplied the headers. The test application serialized access to a
+single gateway worker and opened no listening port. No browser, deployed consent route,
+shared audit log or outside platform took part. No role received consent authority.
+
 ## Part B: Microsoft Copilot Studio, Waiting for the Owner
 
 Part B settles what only the real platform can: whether Copilot Studio reads our public card without a token (A-053), which A2A wire format it sends, whether its preview accepts our sign-in, and whether its MCP wizard connects with a client registered by hand under the authorization code grant (D-174, D-185).
