@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from ontaix_engine.models.candidates import DefectFinding
+from ontaix_engine.models.candidates import DefectFinding, JoinTarget
 from ontaix_engine.models.catalog import TableRef
 from ontaix_engine.models.profile import JoinProfile, TableProfile
 
@@ -66,9 +66,15 @@ def repeated_identifiers(profile: TableProfile, key: tuple[str, ...]) -> list[De
 
 
 def join_defects(
-    from_table: TableRef, from_column: str, to_table: TableRef, join: JoinProfile
+    from_table: TableRef, from_column: str, to_table: TableRef, to_column: str, join: JoinProfile
 ) -> list[DefectFinding]:
     """Values that refer to nothing, and joins whose two sides have different types."""
+    target = JoinTarget(
+        table=to_table,
+        column=to_column,
+        matched=join.rows - join.unmatched,
+        missing_targets=join.missing_targets,
+    )
     findings = []
     if join.unmatched:
         findings.append(
@@ -77,17 +83,19 @@ def join_defects(
                 table=from_table,
                 column=from_column,
                 count=join.unmatched,
+                target=target,
                 detail=f"{join.unmatched} of {join.rows} rows refer to no row of {to_table.qualified}"
                 f" ({join.missing_targets} distinct missing values)",
             )
         )
-    if join.types_differ:
+    if join.types_differ and target.matched:
         findings.append(
             DefectFinding(
                 kind="mismatched_join_types",
                 table=from_table,
                 column=from_column,
                 count=join.rows,
+                target=target,
                 detail=f"{join.from_type} refers to {join.to_type} of {to_table.qualified}",
             )
         )

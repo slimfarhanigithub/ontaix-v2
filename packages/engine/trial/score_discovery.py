@@ -68,13 +68,29 @@ def score(result: DiscoveryResult, truth_doc: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _endpoint(value: object) -> tuple[TableRef, str]:
+    # The reference file uses exactly schema.table.column, including the contracts and wms sources.
+    if (
+        not isinstance(value, str)
+        or len(value.split(".")) != 3
+        or not all(part.isidentifier() for part in value.split("."))
+    ):
+        raise ValueError("invalid reference join target")
+    return truth.column_ref(value)
+
+
 def score_defects(result: DiscoveryResult, truth_doc: dict[str, Any]) -> list[dict[str, Any]]:
     """Each planted defect, with the finding of the result that matches its table, column and count."""
     planted = truth_doc["defects"]
 
-    def find(kinds: set[str], table: str, column: str) -> list[DefectFinding]:
+    def find(
+        kinds: set[str], table: str, column: str, *, target: tuple[TableRef, str] | None = None
+    ) -> list[DefectFinding]:
         location = truth.column_ref(f"{table}.{column}")
-        return [f for f in result.defects if f.kind in kinds and (f.table, f.column) == location]
+        found = [f for f in result.defects if f.kind in kinds and (f.table, f.column) == location]
+        if target is None:
+            return found
+        return [f for f in found if f.target and (f.target.table, f.target.column) == target]
 
     missing = planted["missing_promised_dates"]
     dup = planted["duplicate_suppliers"]
@@ -82,7 +98,39 @@ def score_defects(result: DiscoveryResult, truth_doc: dict[str, Any]) -> list[di
     stale = planted["stale_table"]
     key = planted["non_unique_key"]
     types = planted["mismatched_join_types"]
-    left = types["join"].split(" = ")[0].rsplit(".", 1)
+    left, right = types["join"].split(" = ")
+    _endpoint(left)
+    source, column = left.rsplit(".", 1)
+    # The trial's invoice line fixture requires a non-null invoice reference on every line.
+    line, _ = _endpoint(f"{orphans['table']}.invoice_id")
+    (population,) = [
+        item["by_table"][line.table] for item in truth_doc["data_sources"] if item["name"] == line.source
+    ]
+
+    def exact(name: str, expected: int, found: list[DefectFinding]) -> bool:
+        # Multiple observations must agree. A lone correct guess amid contradictory counts is insufficient.
+        if type(expected) is not int or not found or any(f.count != expected for f in found):
+            return False
+        if name not in {"orphan_invoice_lines", "mismatched_join_types"}:
+            return True
+        target = found[0].target
+        if target is None or any(f.target != target for f in found):
+            return False
+        if name == "orphan_invoice_lines":
+            missing_keys = orphans["missing_invoices"]
+            return (
+                type(population) is int
+                and type(missing_keys) is int
+                and 0 < missing_keys <= expected
+                and target.matched + expected == population
+                and target.missing_targets == missing_keys
+            )
+        overlap = types["matching_after_cast"]
+        if type(overlap) is not int or not 0 < overlap <= expected or target.matched != overlap:
+            return False
+        unmatched = expected - overlap
+        return 1 <= target.missing_targets <= unmatched if unmatched else target.missing_targets == 0
+
     rows = [
         (
             "missing_promised_dates",
@@ -97,7 +145,7 @@ def score_defects(result: DiscoveryResult, truth_doc: dict[str, Any]) -> list[di
         (
             "orphan_invoice_lines",
             orphans["orphan_lines"],
-            find({"orphans"}, orphans["table"], "invoice_id"),
+            find({"orphans"}, orphans["table"], "invoice_id", target=_endpoint(orphans["refers_to"])),
         ),
         ("stale_table", stale["days_before_as_of"], find({"stale_table"}, stale["table"], stale["column"])),
         (
@@ -109,15 +157,20 @@ def score_defects(result: DiscoveryResult, truth_doc: dict[str, Any]) -> list[di
                 key["column"],
             ),
         ),
-        ("mismatched_join_types", types["rows"], find({"mismatched_join_types"}, left[0], left[1])),
+        (
+            "mismatched_join_types",
+            types["rows"],
+            find({"mismatched_join_types"}, source, column, target=_endpoint(right)),
+        ),
     ]
     return [
         {
             "defect": name,
             "planted_count": expected,
             "reported": [f.count for f in found],
-            "reported_with_exact_count": any(f.count == expected for f in found),
+            "reported_with_exact_count": exact(name, expected, found),
             "detail": [f.detail for f in found],
+            "targets": [f.target.model_dump(mode="json") for f in found if f.target is not None],
         }
         for name, expected, found in rows
     ]

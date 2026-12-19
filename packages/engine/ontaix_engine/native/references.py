@@ -7,7 +7,7 @@ import re
 from collections import defaultdict
 
 from ontaix_engine.key_types import text_to_integer
-from ontaix_engine.models.candidates import ConceptCandidate, DefectFinding, JoinCandidate
+from ontaix_engine.models.candidates import ConceptCandidate, DefectFinding, JoinCandidate, JoinTarget
 from ontaix_engine.models.catalog import CatalogTable, TableRef
 from ontaix_engine.models.profile import ColumnProfile, TableProfile
 from ontaix_engine.native.metadata_source import MetadataSource
@@ -95,6 +95,9 @@ def mismatched_references(
                     table=ref,
                     column=name,
                     count=probe.rows,
+                    target=JoinTarget(
+                        table=target, column=key, matched=probe.rows, missing_targets=probe.missing_targets
+                    ),
                     detail=f"All {probe.rows} filled {probe.from_type} values match "
                     f"{target.qualified}.{key} ({probe.to_type}) after conversion to text",
                 )

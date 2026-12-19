@@ -1,6 +1,8 @@
 """Score matching T-001 result files without running an engine.
 
-    uv run python -m trial.rescore discovery-native drafting-native ...
+    uv run python -m trial.rescore drafting-native drafting-nvidia
+
+Use a disposable checkout. Legacy join findings need a fresh probe to identify their target.
 
 The trial preserves the data fingerprint recorded with each run. Prepare every score
 before writing so that an incompatible result leaves the entire selection untouched.
@@ -83,6 +85,8 @@ def _prepare(name: str, truth_doc: dict[str, Any]) -> dict[str, Any]:
     payload = read_run(name, truth_doc)
     if name.startswith("discovery-"):
         result = DiscoveryResult.model_validate(payload["result"])
+        if any(f.kind in {"orphans", "mismatched_join_types"} and f.target is None for f in result.defects):
+            raise ValueError(f"{name}: missing join target. Retain the archive and repeat verification.")
         payload["scores"] = score(result, truth_doc)
         payload["defects"] = score_defects(result, truth_doc)
     else:

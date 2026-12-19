@@ -96,7 +96,11 @@ location with different evidence changes neither measure. A row with several alt
 lists them in sorted order under `proposals` and leaves `proposed` null. A single binding
 keeps the original `proposed` field. Join coverage is separate. A defect needs the expected
 kind, source, schema, table, column and count. The trial accepts either a repeated key or
-a near-unique column for the two planted repetition checks.
+a near-unique column for the two planted repetition checks. Contradictory counts
+receive no credit. For join findings, the checked target includes the table, column,
+number of matching rows and number of distinct missing keys. Both endpoints must
+match. The type mismatch also needs the expected overlap. The orphan count must
+reconcile with the invoice line population and the number of missing invoices.
 
 ### NVIDIA export coverage
 
@@ -152,10 +156,16 @@ From `packages/engine`, put the matching reference truth file in
 base engine dependencies. It needs no Trino client, provider or running database.
 
 ```text
-uv run python -m trial.rescore discovery-native discovery-nvidia drafting-native drafting-nvidia
+uv run python -m trial.rescore drafting-native drafting-nvidia
 ```
 
-This updates the selected JSON files in `docs/trials/T-001/`. The scorer prepares the entire
+Use a disposable checkout for this command. It updates the selected JSON files in
+`docs/trials/T-001/`. Preserve the historical files. The original `discovery-native`
+file lacks join targets and cannot be rescored in place. Use the hybrid replay to
+remeasure joins for both controls on the same reference sources. Running
+`trial.run_discovery` directly replaces its corresponding discovery report.
+
+The scorer prepares the entire
 selection before writing. Each file must match its recorded run, engine and reference data
 fingerprint. Drafting requires the complete question set, with the original text, kind and
 origin for each ID. A mismatch stops the replay. Restore the matching reference data before

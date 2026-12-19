@@ -417,3 +417,32 @@ def test_missing_trial_file_stops_the_preview_with_setup_instructions(
     assert stopped.value.code == 2
     error = capsys.readouterr().err
     assert ".engine/refdata-out/truth.json" in error and "sensitive path" not in error
+
+
+def test_a_historical_join_without_a_target_cannot_be_rescored_in_place(
+    reference: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    name = "discovery-native"
+    payload = {
+        "run": name,
+        "engine": "native",
+        "truth_data_sha256": reference["generator"]["data_sha256"],
+        "result": {
+            "engine": "native",
+            "defects": [
+                {
+                    "kind": "orphans",
+                    "count": 7,
+                    "table": {"source": "fin", "schema_name": "dbo", "table": "invoice_line"},
+                    "column": "invoice_id",
+                    "detail": "some records refer to no invoice",
+                }
+            ],
+        },
+    }
+    path = common.write_result(name, payload)
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="join target"):
+        _replay(monkeypatch, name)
+    assert path.read_bytes() == before

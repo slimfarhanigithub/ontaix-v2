@@ -223,7 +223,9 @@ def verify(
     joins = []
     for join in result.joins:
         check = source.join_profile(join.from_table, join.from_column, join.to_table, join.to_column)
-        findings.extend(defects.join_defects(join.from_table, join.from_column, join.to_table, check))
+        findings.extend(
+            defects.join_defects(join.from_table, join.from_column, join.to_table, join.to_column, check)
+        )
         if check.rows > check.unmatched:
             joins.append(join.model_copy(update={"confirmed_by_data": True}))
     findings.extend(references.mismatched_references(source, tables, profiles, list(result.concepts), joins))

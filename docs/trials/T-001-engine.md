@@ -571,6 +571,48 @@ same requested labels for each method and scores each physical location afterwar
 No live retrieval or model calls ran for this comparison. The production engine
 choice remains open under D-186.
 
+## Checking both ends of a join
+
+The [19 December replay](T-001/hybrid/target-checks.json) used `b574527` with
+the changes on `backend-ask-apps/join-evidence`. We verified the same 1,226,842
+generated rows and the same reference fingerprint as the original trial. Trino
+484 exposed 147 tables across the four catalogs. The engines supplied their
+archived proposals. No provider ran again.
+
+The former scorer could credit a finding on an unrelated target when its source
+column and count matched. The [regression](../../packages/engine/tests/test_join_evidence.py)
+reproduced this with another table, another column and a partial match. A finding
+now records the target and overlap. Two independent membership queries, each
+validated first under `t001_check`, reproduced the same counts as the profiles.
+
+| Reference | Rows checked | Matched | Unmatched | Distinct missing keys |
+|---|---:|---:|---:|---:|
+| Invoice line to invoice | 121,400 | 121,083 | 317 | 110 |
+| Goods receipt to purchase order | 60,480 | 60,480 | 0 | 0 |
+
+For invoice lines the control tested whether the invoice ID existed in the invoice
+table. For receipts it tested each non-null text reference against the purchase
+order ID converted to text. The latter is a type mismatch even when all values
+match. Both controls counted missing rows and distinct missing keys separately.
+These four additional statements are outside the replay workload.
+
+The revised hybrid and native checks each recovered six exact planted defects.
+The same checks on the NVIDIA proposals recovered four. The revised hybrid
+kept all 17 reference joins and made 75 correct property proposals, with two
+sent to review. It submitted 18 join checks. The native and NVIDIA controls
+submitted another 18 and 28 respectively. The shared profiles used 155 statements.
+
+All 15 primary choices and scores matched the archive. Twelve plans and twelve
+reads returned the expected figures. Two refusals correctly identified gaps
+and Q10 remained an unnecessary refusal. The old Q10 alternative was excluded
+before planning. The replay still scored **14/15**.
+
+All eight additional join cases matched, including a million rows with 100,000
+unmatched references to 1,000 different keys. The four allowed catalog reads
+succeeded. Trino denied the other twelve. This checks the local rules and the
+replay's statement counts. Live provider workload and cost remain unmeasured
+for these changes.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

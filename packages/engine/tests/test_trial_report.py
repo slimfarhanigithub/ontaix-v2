@@ -284,3 +284,51 @@ def test_join_verification_reports_all_catalog_pairs_and_generated_relations() -
         (a, b): "allowed" if a == b else "denied" for a in catalogs for b in catalogs
     }
     assert extra["generated_join_profiles"] == {case.name: case.expected.model_dump() for case in cases()}
+
+
+def test_join_evidence_matches_the_independent_counts_without_replacing_the_archived_replay() -> None:
+    report = _result("hybrid/target-checks.json")
+    original = _result("hybrid/replay.json")
+    comparison = _result("hybrid/property-checks.json")["archive"]
+    assert report["truth_data_sha256"] == original["truth_data_sha256"]
+    assert report["tables"] == original["tables"] and report["catalogs"] == original["catalogs"]
+    assert report["property_sources"] == comparison["origins"]
+    assert len(report["properties_for_review"]) == report["property_sources"]["review"]
+    assert report["event_review"]["alternatives"] == [] and original["event_review"]["alternatives"]
+    assert report["drafting"]["correct"] == original["drafting"]["correct"]
+    for row, old in zip(report["drafting"]["rows"], original["drafting"]["rows"], strict=True):
+        assert all(row[k] == v for k, v in old.items())
+        if row["figure"] is not None:
+            assert row["plan_validated"] is True
+
+    controls = report["additional_checks"]["reference"]
+    assert controls["plans_and_reads"] == 4
+    endpoints = {
+        "orphan_invoice_lines": ("fin", "dbo", "invoice", "invoice_id"),
+        "mismatched_join_types": ("erp", "purchasing", "po_header", "po_id"),
+    }
+    assert set(controls["checks"]) == endpoints.keys()
+    for name in ("hybrid", "native_verified", "nvidia_verified"):
+        scored = report[name]
+        assert scored["exact"] == sum(d["reported_with_exact_count"] for d in scored["defects"])
+        measurements = {d["defect"]: d for d in scored["defects"]}
+        for kind, ref in controls["checks"].items():
+            defect = measurements[kind]
+            assert defect["reported_with_exact_count"]
+            assert ref["total"] == ref["matched"] + ref["missing"]
+            expected = ref["missing"] if kind == "orphan_invoice_lines" else ref["total"]
+            assert defect["reported"] == [defect["planted_count"]] == [expected]
+            (target,) = defect["targets"]
+            table = target["table"]
+            assert (table["source"], table["schema_name"], table["table"], target["column"]) == endpoints[
+                kind
+            ]
+            assert target["matched"] == ref["matched"]
+            assert target["missing_targets"] == ref["missing_targets"]
+    prior = _result("hybrid/join-checks.json")
+    for field in ("catalog_access", "generated_join_profiles"):
+        assert report["additional_checks"][field] == prior["additional_checks"][field]
+    for key, count in report["statements"].items():
+        if key != "event_plans_and_reads":
+            assert count == prior["statements"][key]
+    assert report["statements"]["event_plans_and_reads"] == 0

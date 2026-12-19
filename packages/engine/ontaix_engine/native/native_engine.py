@@ -96,7 +96,7 @@ class NativeEngine:
                     relationship=rel.name,
                 )
             )
-            findings.extend(defects.join_defects(left.table, from_column, right.table, check))
+            findings.extend(defects.join_defects(left.table, from_column, right.table, to_column, check))
 
         findings.extend(references.mismatched_references(self._source, tables, profiles, concepts, joins))
         for candidate in concepts:
