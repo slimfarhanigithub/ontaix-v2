@@ -76,10 +76,17 @@ class TokenService:
         if client is None:
             logger.info("token refused: client not registered")
             return None
+        scope = claims.get("scope", "")
+        if not isinstance(scope, str):
+            return None
+        scopes = client.requested_scopes(scope)
+        if scopes is None:
+            logger.info("token refused: scope not registered")
+            return None
         return AccessToken(
             token=token,
             client_id=client.client_id,
-            scopes=[scope for scope in str(claims.get("scope", "")).split(" ") if scope],
+            scopes=list(scopes),
             expires_at=int(claims["exp"]),
             resource=claims["aud"],
             subject=claims["sub"],
