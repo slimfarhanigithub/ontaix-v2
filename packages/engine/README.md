@@ -48,6 +48,17 @@ keeps the original `proposed` field. Join coverage is separate. A defect needs t
 kind, source, schema, table, column and count. The trial accepts either a repeated key or
 a near-unique column for the two planted repetition checks.
 
+### NVIDIA export coverage
+
+`uv run python -m trial.nvidia_coverage` reads one export from the local trial backend.
+It measures the model before retrieval. The report carries the reference data fingerprint
+and the SHA-256 of the UTF-8 snapshot. The ignored `.engine/logs/nvidia-export.yaml` file
+preserves those bytes, including line endings. Compare its digest with `export_sha256` in
+`docs/trials/T-001/discovery-nvidia-coverage.json` before using it as evidence. Run one
+writer at a time. A later successful run replaces the local archive and the report.
+A parse failure, a missing or invalid term name, or an export with no catalog tables
+stops the run before either write.
+
 ### Drafting
 
 The checker validates the draft

@@ -4,30 +4,46 @@
 
 For each planted binding of the truth file: does the engine's model hold a term over the true table,
 an attribute over the true column, and a semantic foreign key over the true join? This reads the
-export only and calls no model. It is the upper bound of what grounding by name can find. It also
-keeps the engine's term name for each planted concept, and the profile flags (``is_unique``) the
-engine stored for the columns of the planted defects. Writes docs/trials/T-001/discovery-nvidia-coverage.json.
+export only and calls no model. The same snapshot supplies the coverage measurements, the local
+archive and its fingerprint. Writes docs/trials/T-001/discovery-nvidia-coverage.json.
 """
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
-from ontaix_engine.nvidia.export_model import ExportedModel
+import yaml
+
+from ontaix_engine.nvidia.export_model import ExportedModel, parse_export
 from trial import common, truth
 
 
 def main() -> None:
     truth_doc = truth.load()
-    engine = common.nvidia_engine()
-    snapshot = engine.snapshot()
-    (common.REPO / ".engine" / "logs" / "nvidia-export.yaml").write_text(snapshot.content, encoding="utf-8")
-    model = engine.export()
+    fingerprint = truth_doc.get("generator", {}).get("data_sha256")
+    if not isinstance(fingerprint, str) or not re.fullmatch(r"[a-f0-9]{64}", fingerprint):
+        raise ValueError("Missing or invalid reference data fingerprint.")
+    snapshot = common.nvidia_engine().snapshot()
+    try:
+        model = parse_export(snapshot.content)
+        if any(not isinstance(term.name, str) or not term.name.strip() for term in model.terms):
+            raise ValueError("Invalid term name")
+    except (yaml.YAMLError, KeyError, TypeError, AttributeError, ValueError) as error:
+        # A parser error can quote model content. Keep it out of the command output.
+        raise ValueError(f"The NVIDIA export is unreadable ({type(error).__name__}).") from None
+    if not model.tables:
+        raise ValueError("The NVIDIA export contains no catalog tables.")
     report = coverage(model, truth_doc)
+    report["truth_data_sha256"] = fingerprint
     report["export_sha256"] = snapshot.sha256
     report["terms_total"] = len(model.terms)
     report["foreign_keys_total"] = len(model.foreign_keys)
-    path = common.write_result("discovery-nvidia-coverage", {**common.run_info("nvidia-coverage"), **report})
+    payload = {**common.run_info("nvidia-coverage"), **report}
+    # Preserve the snapshot's UTF-8 bytes even on hosts that translate newlines.
+    common.LOGS.mkdir(parents=True, exist_ok=True)
+    (common.LOGS / "nvidia-export.yaml").write_bytes(snapshot.content.encode("utf-8"))
+    path = common.write_result("discovery-nvidia-coverage", payload)
     for key in ("concepts", "properties", "relationships"):
         print(key, report[key])
     print(path)
