@@ -8,6 +8,7 @@ import hmac
 import logging
 import secrets
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlencode
@@ -50,6 +51,26 @@ class ClientCredentials:
     client_secret: str | None
 
 
+@dataclass(frozen=True)
+class AuthorizationRequest:
+    """Validated request and connection details for one approval decision."""
+
+    client_id: str
+    organization_id: str
+    agent_id: str
+    contract_version: str
+    redirect_uri: str
+    code_challenge: str
+    resource: str
+    scopes: tuple[str, ...]
+    state: str | None
+    peer_host: str
+    listener_host: str
+
+
+CodeApproval = Callable[[AuthorizationRequest], bool]
+
+
 class AuthorizationService:
     """Client credentials, and authorization code with PKCE and refresh tokens (D-174)."""
 
@@ -63,6 +84,7 @@ class AuthorizationService:
         tokens: TokenService,
         code_ttl_seconds: int,
         refresh_ttl_seconds: int,
+        approve_code: CodeApproval | None = None,
     ) -> None:
         self._clients = clients
         self._codes = codes
@@ -71,9 +93,21 @@ class AuthorizationService:
         self._tokens = tokens
         self._code_ttl_seconds = code_ttl_seconds
         self._refresh_ttl_seconds = refresh_ttl_seconds
+        self._approve_code = approve_code
 
-    def authorize(self, params: dict[str, str]) -> str:
-        """Check an authorization request and return the address to redirect to, with a code.
+    @property
+    def supports_authorization_code(self) -> bool:
+        """Expose the code and refresh grants only when the server can decide requests."""
+        return self._approve_code is not None
+
+    def authorize(
+        self,
+        params: dict[str, str],
+        *,
+        peer_host: str | None = None,
+        listener_host: str | None = None,
+    ) -> str:
+        """Return the registered redirect address with an error or an approved code.
 
         An unknown client or a redirect address that is not registered raises `OAuthError`
         without a redirect, so a code never travels to an address nobody registered.
@@ -85,25 +119,49 @@ class AuthorizationService:
         if redirect_uri not in client.redirect_uris:
             raise OAuthError("invalid_request", "The redirect address is not registered.")
         state = params.get("state")
-        # Until the authorization step has sign-in and consent, require a confidential client.
-        if client.secret_sha256 is None:
-            return _with_query(redirect_uri, error="unauthorized_client", state=state)
-        if params.get("response_type") != "code":
-            return _with_query(redirect_uri, error="unsupported_response_type", state=state)
-        challenge = params.get("code_challenge", "")
-        if params.get("code_challenge_method") != "S256" or not challenge:
+
+        def refuse(error: str, description: str | None = None) -> str:
             return _with_query(
                 redirect_uri,
-                error="invalid_request",
-                error_description="PKCE with S256 is required.",
+                error=error,
+                error_description=description,
                 state=state,
+                iss=self._tokens.issuer if self.supports_authorization_code else None,
             )
+
+        # Until the authorization step has sign-in and consent, require a confidential client.
+        if client.secret_sha256 is None:
+            return refuse("unauthorized_client")
+        if params.get("response_type") != "code":
+            return refuse("unsupported_response_type")
+        challenge = params.get("code_challenge", "")
+        if params.get("code_challenge_method") != "S256" or not challenge:
+            return refuse("invalid_request", "PKCE with S256 is required.")
         resource = params.get("resource") or self._tokens.gateway_resource
         if canonical_resource(resource) != self._tokens.gateway_resource:
-            return _with_query(redirect_uri, error="invalid_target", state=state)
+            return refuse("invalid_target")
         scopes = client.requested_scopes(params.get("scope"))
         if scopes is None:
-            return _with_query(redirect_uri, error="invalid_scope", state=state)
+            return refuse("invalid_scope")
+        # Registration and PKCE do not authorize a person to act for this agent.
+        if self._approve_code is None or not peer_host or not listener_host:
+            return refuse("access_denied")
+        request = AuthorizationRequest(
+            client_id=client.client_id,
+            organization_id=client.organization_id,
+            agent_id=client.agent_id,
+            contract_version=client.contract_version,
+            redirect_uri=redirect_uri,
+            code_challenge=challenge,
+            resource=self._tokens.gateway_resource,
+            scopes=scopes,
+            state=state,
+            peer_host=peer_host,
+            listener_host=listener_host,
+        )
+        if self._approve_code(request) is not True:
+            return refuse("access_denied")
+
         code = secrets.token_urlsafe(32)
         self._codes.add(
             code,
@@ -128,9 +186,9 @@ class AuthorizationService:
         grant_type = form.get("grant_type")
         if grant_type == "client_credentials":
             return self._client_credentials(client, credentials, form)
-        if grant_type == "authorization_code":
+        if grant_type == "authorization_code" and self.supports_authorization_code:
             return self._authorization_code(client, credentials, form)
-        if grant_type == "refresh_token":
+        if grant_type == "refresh_token" and self.supports_authorization_code:
             return self._refresh(client, credentials, form)
         raise OAuthError("unsupported_grant_type", "The grant type is not supported.")
 

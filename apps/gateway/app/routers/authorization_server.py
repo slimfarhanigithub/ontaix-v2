@@ -24,21 +24,28 @@ _NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
 @router.get(f"/.well-known/oauth-authorization-server{AUTHORIZATION_SERVER_PATH}")
 def authorization_server_metadata(request: Request) -> dict[str, Any]:
     """The authorization server metadata. It names no registration endpoint (D-174)."""
-    issuer = _components(request).tokens.issuer
-    return {
+    components = _components(request)
+    issuer = components.tokens.issuer
+    metadata: dict[str, Any] = {
         "issuer": issuer,
-        "authorization_endpoint": f"{issuer}/authorize",
         "token_endpoint": f"{issuer}/token",
         "jwks_uri": f"{issuer}/jwks",
-        "grant_types_supported": ["client_credentials", "authorization_code", "refresh_token"],
-        "response_types_supported": ["code"],
-        "code_challenge_methods_supported": ["S256"],
-        "authorization_response_iss_parameter_supported": True,
+        "grant_types_supported": ["client_credentials"],
+        "response_types_supported": [],
         "token_endpoint_auth_methods_supported": [
             "client_secret_basic",
             "client_secret_post",
         ],
     }
+    if components.authorization.supports_authorization_code:
+        metadata.update(
+            authorization_endpoint=f"{issuer}/authorize",
+            grant_types_supported=["client_credentials", "authorization_code", "refresh_token"],
+            response_types_supported=["code"],
+            code_challenge_methods_supported=["S256"],
+            authorization_response_iss_parameter_supported=True,
+        )
+    return metadata
 
 
 @router.get(f"{AUTHORIZATION_SERVER_PATH}/jwks")
@@ -49,9 +56,14 @@ def jwks(request: Request) -> dict[str, Any]:
 
 @router.get(f"{AUTHORIZATION_SERVER_PATH}/authorize", response_model=None)
 def authorize(request: Request) -> RedirectResponse | JSONResponse:
-    """Issue an authorization code to a registered client and its registered redirect address."""
+    """Redirect to the registered address with a decision on this request."""
+    server = request.scope.get("server")
     try:
-        location = _components(request).authorization.authorize(dict(request.query_params))
+        location = _components(request).authorization.authorize(
+            dict(request.query_params),
+            peer_host=request.client.host if request.client else None,
+            listener_host=server[0] if server else None,
+        )
     except OAuthError as error:
         return _error(error)
     return RedirectResponse(location, status_code=302, headers=_NO_STORE)

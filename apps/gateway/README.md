@@ -33,9 +33,22 @@ Without registered clients, a catalogue and agents, `create_app()` serves a gate
 
 ## Client authentication in the local trial
 
-Until the gateway can ask a person to sign in and consent, the authorization code flow is
-limited to confidential trial clients with a registered secret and PKCE. The gateway refuses
-public clients at authorization, code exchange and refresh. Keep this trial on loopback.
+By default the gateway advertises only client credentials in its OAuth metadata and A2A
+cards. Registering a confidential client does not enable authorization codes. A valid request
+to `/oauth/authorize` returns `access_denied` and the supplied state to the registered address.
+An unknown client or an unregistered address gets no redirect. The token endpoint refuses
+code exchange and refresh.
+
+Only the Part A test server supplies an approval policy. It accepts its own platform client
+on loopback after the gateway checks the registered redirect, PKCE, resource and scopes.
+Each request needs a new decision. The trial refuses public clients and includes the issuer
+in both success and error redirects. There is no environment or HTTP switch to enable this
+test policy. Keep the trial on loopback. Browser sign-in and consent remain open for Part B.
+
+See [server metadata](https://www.rfc-editor.org/rfc/rfc8414.html#section-2),
+[authorization errors](https://www.rfc-editor.org/rfc/rfc6749.html#section-4.1.2.1)
+and [issuer identification](https://www.rfc-editor.org/rfc/rfc9207.html#section-2),
+checked 19 December 2026.
 
 Use `client_secret_basic` or `client_secret_post` at the token endpoint. For Basic, form-encode
 the identifier and secret separately before joining them with a colon. A space becomes `+`

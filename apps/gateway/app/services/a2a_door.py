@@ -64,19 +64,69 @@ def agent_address(public_url: str, agent: OntaixAgent) -> str:
 
 
 def card_of(
-    agent: OntaixAgent, *, public_url: str, issuer: str, with_skills: bool
+    agent: OntaixAgent,
+    *,
+    public_url: str,
+    issuer: str,
+    with_skills: bool,
+    supports_authorization_code: bool = False,
 ) -> dict[str, Any]:
     """The agent's card, generated from its definition, as JSON for both wire formats.
 
     Without a token the card gives name, purpose, version, address and authentication, and an
     empty list of skills; the skills are given only to a caller with a gateway token.
     """
-    return agent_card_to_dict(_card(agent, public_url, issuer, with_skills=with_skills))
+    return agent_card_to_dict(
+        _card(
+            agent,
+            public_url,
+            issuer,
+            with_skills=with_skills,
+            supports_authorization_code=supports_authorization_code,
+        )
+    )
 
 
-def _card(agent: OntaixAgent, public_url: str, issuer: str, *, with_skills: bool) -> AgentCard:
+def _card(
+    agent: OntaixAgent,
+    public_url: str,
+    issuer: str,
+    *,
+    with_skills: bool,
+    supports_authorization_code: bool = False,
+) -> AgentCard:
     address = agent_address(public_url, agent)
     issuer_path = urlsplit(issuer).path
+    endpoint = f"{issuer}/token"
+    schemes = {
+        _SECURITY_SCHEME: SecurityScheme(
+            oauth2_security_scheme=OAuth2SecurityScheme(
+                description="A token of the Ontaix authorization server for the gateway.",
+                oauth2_metadata_url=f"{public_url.rstrip('/')}/.well-known/"
+                f"oauth-authorization-server{issuer_path}",
+                flows=OAuthFlows(
+                    client_credentials=ClientCredentialsOAuthFlow(
+                        token_url=endpoint,
+                        scopes=_SCOPES,
+                    ),
+                ),
+            )
+        ),
+    }
+    if supports_authorization_code:
+        schemes[f"{_SECURITY_SCHEME}Code"] = SecurityScheme(
+            oauth2_security_scheme=OAuth2SecurityScheme(
+                description="The same token, under the authorization code grant with PKCE.",
+                flows=OAuthFlows(
+                    authorization_code=AuthorizationCodeOAuthFlow(
+                        authorization_url=f"{issuer}/authorize",
+                        token_url=endpoint,
+                        scopes=_SCOPES,
+                        pkce_required=True,
+                    ),
+                ),
+            )
+        )
     return AgentCard(
         name=agent.name,
         description=agent.purpose,
@@ -86,36 +136,9 @@ def _card(agent: OntaixAgent, public_url: str, issuer: str, *, with_skills: bool
             AgentInterface(url=address, protocol_binding="JSONRPC", protocol_version="0.3"),
         ],
         capabilities=AgentCapabilities(streaming=False, push_notifications=False),
-        security_schemes={
-            _SECURITY_SCHEME: SecurityScheme(
-                oauth2_security_scheme=OAuth2SecurityScheme(
-                    description="A token of the Ontaix authorization server for the gateway.",
-                    oauth2_metadata_url=f"{public_url.rstrip('/')}/.well-known/"
-                    f"oauth-authorization-server{issuer_path}",
-                    flows=OAuthFlows(
-                        client_credentials=ClientCredentialsOAuthFlow(
-                            token_url=f"{issuer}/token", scopes=_SCOPES
-                        ),
-                    ),
-                )
-            ),
-            f"{_SECURITY_SCHEME}Code": SecurityScheme(
-                oauth2_security_scheme=OAuth2SecurityScheme(
-                    description="The same token, under the authorization code grant with PKCE.",
-                    flows=OAuthFlows(
-                        authorization_code=AuthorizationCodeOAuthFlow(
-                            authorization_url=f"{issuer}/authorize",
-                            token_url=f"{issuer}/token",
-                            scopes=_SCOPES,
-                            pkce_required=True,
-                        ),
-                    ),
-                )
-            ),
-        },
+        security_schemes=schemes,
         security_requirements=[
-            SecurityRequirement(schemes={_SECURITY_SCHEME: StringList(list=[])}),
-            SecurityRequirement(schemes={f"{_SECURITY_SCHEME}Code": StringList(list=[])}),
+            SecurityRequirement(schemes={name: StringList(list=[])}) for name in schemes
         ],
         default_input_modes=["text/plain"],
         default_output_modes=["text/plain", "application/json"],
@@ -136,12 +159,19 @@ def build_a2a_app(
     chains: TaskChainRepository,
     public_url: str,
     issuer: str,
+    supports_authorization_code: bool = False,
 ) -> ASGIApp:
     """The JSON-RPC endpoint of the agent, answering both wire formats on its address."""
     handler = DefaultRequestHandler(
         agent_executor=OntaixAgentExecutor(agent, clients, runs, chains),
         task_store=InMemoryTaskStore(),
-        agent_card=_card(agent, public_url, issuer, with_skills=True),
+        agent_card=_card(
+            agent,
+            public_url,
+            issuer,
+            with_skills=True,
+            supports_authorization_code=supports_authorization_code,
+        ),
     )
     routes = create_jsonrpc_routes(
         handler,

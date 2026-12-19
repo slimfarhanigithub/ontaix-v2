@@ -24,7 +24,10 @@ def free_port() -> int:
 @contextmanager
 def serve(app: ASGIApp, port: int) -> Iterator[str]:
     """Serve the app with uvicorn on 127.0.0.1:port in a thread; yield its base URL."""
-    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning", lifespan="on")
+    # The Part A approval decision needs the socket peer, regardless of forwarded headers.
+    config = uvicorn.Config(
+        app, host="127.0.0.1", port=port, log_level="warning", lifespan="on", proxy_headers=False
+    )
     server = uvicorn.Server(config)
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()

@@ -16,7 +16,7 @@ from app.repositories.client_repository import ClientRepository
 from app.repositories.refresh_token_repository import RefreshTokenRepository
 from app.repositories.task_chain_repository import TaskChainRepository
 from app.repositories.unregistered_caller_repository import UnregisteredCallerRepository
-from app.services.authorization_service import AuthorizationService
+from app.services.authorization_service import AuthorizationService, CodeApproval
 from app.services.ontaix_agent_runner import OntaixAgentRunner
 from app.services.outbound_task_service import OutboundTaskService
 from app.services.run_queue import RunQueue
@@ -54,6 +54,7 @@ def build_components(
     agents: list[OntaixAgent] | None = None,
     outside_agents: list[OutsideAgent] | None = None,
     secrets: SecretStore | None = None,
+    approve_code: CodeApproval | None = None,
 ) -> GatewayComponents:
     """Build the components.
 
@@ -81,6 +82,7 @@ def build_components(
         tokens=tokens,
         code_ttl_seconds=settings.authorization_code_ttl_seconds,
         refresh_ttl_seconds=settings.refresh_token_ttl_seconds,
+        approve_code=approve_code,
     )
     tools = ToolService(catalogue or NoModelCatalogue())
     runs = RunQueue(OntaixAgentRunner(tools))

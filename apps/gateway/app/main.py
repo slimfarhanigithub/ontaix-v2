@@ -19,6 +19,7 @@ from app.models.agents.outside_agent import OutsideAgent
 from app.models.auth.registered_client import RegisteredClient
 from app.routers import agent_cards, authorization_server, health, protected_resource
 from app.services.a2a_door import A2A_BASE_PATH, build_a2a_app
+from app.services.authorization_service import CodeApproval
 from app.services.bearer_guard import guard
 from app.services.gateway_components import build_components
 from app.services.mcp_door import build_mcp_session_manager
@@ -37,6 +38,7 @@ def create_app(
     agents: list[OntaixAgent] | None = None,
     outside_agents: list[OutsideAgent] | None = None,
     secrets: SecretStore | None = None,
+    approve_code: CodeApproval | None = None,
 ) -> FastAPI:
     """Build the FastAPI application and mount every door.
 
@@ -44,6 +46,7 @@ def create_app(
     port onto the Live releases, `agents` the agents of Ontaix that accept tasks, and
     `outside_agents` the approved cards of agents built elsewhere. Without them no caller is
     registered, every read tool answers `unavailable`, and no A2A address is served.
+    Without a server-side `approve_code` decision, only client credentials are available.
     """
     settings = settings or get_settings()
     logging.basicConfig(level=settings.log_level)
@@ -55,6 +58,7 @@ def create_app(
         agents=agents,
         outside_agents=outside_agents,
         secrets=secrets,
+        approve_code=approve_code,
     )
     mcp_sessions = build_mcp_session_manager(components.tools, components.clients)
 
@@ -87,6 +91,7 @@ def create_app(
             chains=components.chains,
             public_url=settings.public_url,
             issuer=components.tokens.issuer,
+            supports_authorization_code=components.authorization.supports_authorization_code,
         )
         application.router.routes.append(
             Route(
