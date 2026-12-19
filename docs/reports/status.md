@@ -95,7 +95,8 @@ W0, Foundations. Started 2026-12-17.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. Full discovery and drafting runs preserve the originals. Concurrent writers retained 128 of 128 Windows and 256 of 256 Linux test reports. The verifier checked all four pairings without writes. All 1,050 local engine tests, lint and type checks passed. Hosted checks are pending. | qa/preserve-primary-runs, US-141, [measurements](../trials/T-001-engine.md#preserving-both-controls-on-a-repeat) |
+| T-001. Mandatory join keys. Independent checks refused 324/324 invalid links (20 previously), kept 168/168 valid links and matched all 4,496 rows across 144 queries in both SQLite and Trino. All 1,133 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/approved-join-conditions, US-141, [measurements](../trials/T-001-engine.md#mandatory-links-in-drafted-joins) |
+| T-001. Full discovery and drafting runs preserve the originals. Concurrent writers retained 128 of 128 Windows and 256 of 256 Linux test reports. The verifier checked all four pairings without writes. All 1,050 local engine tests, lint and type checks passed. Hosted checks are pending. | qa/preserve-primary-runs, local commit 6e0dea6, US-141, [measurements](../trials/T-001-engine.md#preserving-both-controls-on-a-repeat) |
 | T-001. Trino returned 1,728 of 1,728 generated state strings exactly. An independent set recovered 1,917 state pairs. The reference catalog text and types stayed identical. All 1,028 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/state-values, local commit 132f56b, US-141, [measurements](../trials/T-001-engine.md#state-values-in-native-prompts) |
 | T-001. On 15 paired requests the selected reader reduced statements from 555 to 480 and Trino CPU by 43%. All prompt pairs agreed. Peak statement memory rose. Kept ERP and files on the ordinary reader after broader tests. All 983 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/bounded-draft-profiles, local commit 942a4e3, US-141, [measurements](../trials/T-001-engine.md#bounded-value-groups-for-drafting) |
 | T-001. A count-only release now works even with no visible fields. Trino validated 21 row counts. The checker withheld 42 physical wildcards before planning. All 27 original SQL results and all 30 judgments agreed. All 936 local engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/release-projections, local commit 52302e9, US-141, [measurements](../trials/T-001-engine.md#drafts-on-filtered-releases) |
@@ -112,14 +113,14 @@ W0, Foundations. Started 2026-12-17.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public at 18:42 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public at 19:00 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Wave 0 trial decisions and the external sign-in and consent step remain open. No public trial or cloud deployment has started. | D-186, T-001, T-004 |
 
 ## Next
 
 Measure connector work directly before widening the use of bounded profiles.
-Verify that joins in candidate SQL actually use an approved relationship, including
-conditions that do not compare a key.
+Recheck each saved drafting report against the actual release catalog, including
+SQL recorded as incorrect. Compare both the original and the qualified query.
 
 Compare fresh drafts with the same reviewed glossary and verify each on unseen
 inputs. Evaluate independent evidence for one-sided or disputed properties. Avoid

@@ -1059,6 +1059,47 @@ an unavailable archive, failed provider calls and incompatible inputs.
 The file checks do not isolate concurrent provider logs or protect reports
 from an explicit rescore.
 
+### Mandatory links in drafted joins
+
+The validator previously accepted `JOIN ... ON true` even on two concepts with
+no relationship. A less obvious error, `ON a.id = b.id OR a.id IS NULL`,
+associated each missing key with every row on the right. A third join could
+also reuse the equality of the first two tables. Merely checking a total can
+miss the error. In one regression two pairs passed with the approved key and
+two entirely different pairs passed with a shifted key.
+
+Each explicit join now has to require an approved key between its two inputs.
+The [conditions](../../packages/engine/tests/test_join_conditions.py) include
+grouped joins, nested queries, repeated aliases, numeric conversions, mixed
+expression lists and union branches. Only a corrected native draft reached
+the test planner. The checker withheld an unrelated vendor join and retained
+the vendor execution flag.
+
+| Independent SQLite check | Requests | Correct at 6e0dea6 | Correct now |
+|---|---:|---:|---:|
+| Valid links | 168 | 168 | 168 |
+| Missing or incorrect links | 324 | 20 | 324 |
+
+The reviewer compared row identities and multiplicities with a separate
+Python enumeration. The main set combined five source shapes, four join
+directions and 21 predicates, plus 12 `USING` and ten chain cases. A second
+set covered 40 projected keys and ten repeated table aliases. These are
+synthetic tests of the validation rule, separate from the provider scores.
+
+The [reproducible check](../../packages/engine/tests/test_join_pairs.py)
+uses nine other inputs, including empty relations, duplicate and missing
+keys, skew and integers beyond 32 bits. All 144 queries agreed on all
+4,496 output rows in both SQLite and Trino 484, including unmatched outer
+rows. Trino validated each plan before reading. In `packages/engine`, run
+`python -m tests.test_join_pairs --port 18087` with the port of the local
+trial instance. It uses generated values and the trial checker identity.
+
+The same reference data returned the recorded results for all 27 original
+queries, including the single NULL for NVIDIA Q15. All 30 judgments stayed
+the same, 14/15 native and 12/15 NVIDIA. The original release has no key
+types. Its Q13 numeric conversion still needs the separate typed check.
+No new model responses were collected.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

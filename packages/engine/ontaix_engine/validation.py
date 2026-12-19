@@ -46,6 +46,11 @@ def validate_drafted_sql(sql: str, catalog: Catalog, dialect: str = "trino") -> 
     if any(isinstance(node, _WRITES) for node in tree.walk()):
         return ValidationResult(ok=False, errors=("the statement writes or changes data",))
 
+    # A natural join can also read matching columns absent from the caller's release.
+    # Check before qualification infers a condition using only the visible subset.
+    if any(join.method == "NATURAL" for join in tree.find_all(exp.Join)):
+        return ValidationResult(ok=False, errors=("name the approved relationship with ON or USING",))
+
     allowed = _allowed_tables(catalog)
     errors: list[str] = []
     try:

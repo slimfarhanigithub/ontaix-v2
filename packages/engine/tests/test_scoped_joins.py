@@ -119,7 +119,9 @@ def test_transformed_scalar_projection_is_traced_separately_from_its_filters(con
 
 
 def test_key_in_an_expression_list_needs_the_same_check_as_a_subquery() -> None:
-    assert validate_drafted_sql(START + f"p.booking_ref IN ({TEXT}, '1')", CATALOG).ok
+    condition = f"p.booking_ref IN ({TEXT}, '1')"
+    assert not validate_drafted_sql(START + condition, CATALOG).ok
+    assert validate_drafted_sql(START + GOOD + " WHERE " + condition, CATALOG).ok
     result = validate_drafted_sql(START + "TRY_CAST(p.booking_ref AS BIGINT) IN (b.booking_id, 1)", CATALOG)
     assert not result.ok and "preserve the text reference" in str(result.errors)
 

@@ -12,7 +12,7 @@ from sqlglot.optimizer.resolver import Resolver
 from sqlglot.optimizer.scope import Scope, traverse_scope
 from sqlglot.schema import Schema
 
-from ontaix_engine.key_types import ColumnKey, text_joins
+from ontaix_engine.key_types import ColumnKey, bigint_casts, text_joins
 from ontaix_engine.models.catalog import Catalog, TableRef
 
 type TableIndex = dict[tuple[str, str, str], TableRef]
@@ -60,7 +60,8 @@ def _projections(scope: Scope) -> list[exp.Expr]:
 class _Field:
     key: ColumnKey
     relation: int
-    form: Literal["raw", "text", "changed"] = "raw"
+    form: Literal["raw", "text", "bigint", "changed"] = "raw"
+    direct: bool = True
 
 
 type Fields = frozenset[_Field]
@@ -97,9 +98,11 @@ class DraftSources:
             raise OptimizeError("missing projected column")
         if scope.set_operation_scopes:
             # UNION names come from the first SELECT. Values come from every branch by position.
-            result = frozenset(
-                field for child in scope.set_operation_scopes for field in self._output(child, position)
-            )
+            branches = [self._output(child, position) for child in scope.set_operation_scopes]
+            result = frozenset(field for branch in branches for field in branch)
+            if not all(branches):
+                # A literal or aggregate contributes no fields. Preserve that missing link.
+                result = frozenset(replace(field, direct=False) for field in result)
         else:
             result = self._fields(scope, projections[position].unalias())
         self.active.remove(index)
@@ -154,16 +157,21 @@ class DraftSources:
             nested = self.queries.get(id(operand))
             if not nested or len(_projections(nested)) != 1:
                 raise OptimizeError("expected one projected column for a key comparison")
-            return self._output(nested, 0)
+            # A scalar lookup can be checked for type compatibility but cannot link two rows.
+            return frozenset(replace(field, direct=False) for field in self._output(nested, 0))
         if isinstance(operand, exp.Cast):
             target = operand.args.get("to")
             if (
                 isinstance(target, exp.DataType)
-                and target.this == exp.DataType.Type.VARCHAR
+                and target.this in (exp.DataType.Type.VARCHAR, exp.DataType.Type.BIGINT)
                 and not target.expressions
             ):
+                # Untyped historical releases also contain direct conversions to BIGINT.
+                form: Literal["text", "bigint"] = (
+                    "text" if target.this == exp.DataType.Type.VARCHAR else "bigint"
+                )
                 return frozenset(
-                    replace(field, form="text" if field.form == "raw" else "changed")
+                    replace(field, form=form if field.form == "raw" else "changed")
                     for field in self._fields(scope, operand.this)
                 )
         # Aggregate and window outputs have their own semantics. Do not mix in their inputs
@@ -191,12 +199,79 @@ class DraftSources:
                         if a.relation != b.relation or a.key[0] != b.key[0]:
                             yield a, b
 
+    def _requires_link(self, scope: Scope, predicate: exp.Expr, left: set[int], right: set[int]) -> bool:
+        """A key comparison must hold for every match. Check its release binding in _comparisons."""
+        term = predicate.unnest()
+        if isinstance(term, (exp.And, exp.Or)):
+            # An AND needs one mandatory link. In an OR every alternative needs one.
+            combine = any if isinstance(term, exp.And) else all
+            return combine(self._requires_link(scope, p, left, right) for p in term.flatten())
+
+        if isinstance(term, exp.EQ):
+            other = [term.right]
+        elif isinstance(term, exp.In) and term.expressions and not term.args.get("query"):
+            other = term.expressions
+        else:
+            # IS NOT DISTINCT FROM can match two missing keys.
+            return False
+
+        def side(expr: exp.Expr) -> set[int] | None:
+            fields = self._fields(scope, expr)
+            if not fields or any(not f.direct or f.form == "changed" for f in fields):
+                return None
+            if all(f.relation in left for f in fields):
+                return left
+            if all(f.relation in right for f in fields):
+                return right
+            return None
+
+        first = side(term.this)
+        if first is None:
+            return False
+        opposite = right if first is left else left
+        return all(side(p) is opposite for p in other)
+
+    def _join_errors(self, scope: Scope) -> list[str]:
+        """Resolve the two inputs at each join, including parenthesized groups of joins."""
+        remaining = {id(j) for j in scope.find_all(exp.Join)}
+        if not remaining:
+            return []
+        errors: list[str] = []
+
+        def sources(node: exp.Expr) -> set[int]:
+            if isinstance(node, exp.Subquery) and not isinstance(node.this, exp.Query):
+                return connect(node, sources(node.this))
+            match = scope.selected_sources.get(node.alias_or_name)
+            if not match:
+                raise OptimizeError("unresolved join input")
+            return connect(node, {id(match[0])})
+
+        def connect(node: exp.Expr, left: set[int]) -> set[int]:
+            for join in node.args.get("joins") or ():
+                remaining.discard(id(join))
+                right = sources(join.this)
+                on = join.args.get("on")
+                if on is None:
+                    errors.append("join has no condition")
+                elif not self._requires_link(scope, on, left, right):
+                    errors.append("each join needs an approved relationship between its two sides")
+                left.update(right)
+            return left
+
+        start = scope.expression.args.get("from_")
+        if start is not None:
+            connect(scope.expression, sources(start.this))
+        if remaining:
+            errors.append("cannot establish the approved relationship for this join")
+        return errors
+
     def check(self, catalog: Catalog) -> list[str]:
         approved = {
             frozenset({(r.from_table, r.from_column.lower()), (r.to_table, r.to_column.lower())})
             for r in catalog.relationships
         }
         mixed = text_joins(catalog)
+        widening = bigint_casts(catalog)
         errors: list[str] = []
         for scope in self.scopes:
             # Trino resolves GROUP BY and HAVING against inputs, even when an
@@ -208,10 +283,7 @@ class DraftSources:
                 if resolver and not column.table and column.find_ancestor(exp.Having) is having:
                     column.set("table", resolver.get_table(column))
                 self._column(scope, column)
-            for join in scope.find_all(exp.Join):
-                if join.args.get("on") is None and join.args.get("using") is None:
-                    if isinstance(join.this, (exp.Table, exp.Subquery)):
-                        errors.append("join has no condition")
+            errors.extend(self._join_errors(scope))
             for a, b in self._comparisons(scope):
                 if frozenset((a.key, b.key)) not in approved:
                     errors.append(
@@ -221,6 +293,10 @@ class DraftSources:
                     continue
                 if (b.key, a.key) in mixed:
                     a, b = b, a
-                if (a.key, b.key) in mixed and (a.form == "changed" or b.form != "text"):
+                if (a.key, b.key) in mixed and (a.form not in ("raw", "text") or b.form != "text"):
                     errors.append("preserve the text reference and CAST the integer key AS VARCHAR")
+                elif (a.form == "bigint" and (a.key, b.key) not in widening) or (
+                    b.form == "bigint" and (b.key, a.key) not in widening
+                ):
+                    errors.append("use BIGINT only to widen an integer key")
         return list(dict.fromkeys(errors))

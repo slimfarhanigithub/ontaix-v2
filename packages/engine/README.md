@@ -179,6 +179,29 @@ aggregate and window outputs. A tuple of several columns in a membership subquer
 is unsupported. The check cannot establish general equivalence of SQL expressions.
 The recorded T-001 release lacks column types and its historical scores stand.
 
+### Required links in drafted joins
+
+Each explicit join must require a key comparison between its two inputs.
+Use `ON` with an approved equality or name the key in `USING`. Add filters
+with `AND`. Every alternative of an `OR` or key membership list must still
+require an approved link unless another conjunct already supplies it.
+A key equality in a different query, a previous join or a later `WHERE`
+cannot supply that link.
+
+The check follows each occurrence of a table, including repeated aliases.
+A literal, aggregate, scalar lookup or transformed key cannot establish a
+link through a projected name. All branches of a union must carry a key.
+A direct conversion to BIGINT may widen an integer. When both key types
+are unknown the historical conversion is still admitted, without a claim
+that it preserves spelling. The mixed-key rule above applies once the
+two types are known.
+
+A natural join depends on matching physical column names outside the
+visible release. A null-safe equality alone could join two missing keys.
+Both require an explicit ordinary key comparison instead. The check is
+conservative and does not prove equivalence of arbitrary SQL expressions
+or guarantee that the approved relationship is unique in the data.
+
 ## Scoring T-001
 
 For each new run the trial records the truth file fingerprint.
