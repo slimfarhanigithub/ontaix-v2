@@ -47,19 +47,22 @@ W0, Foundations. Started 2026-12-17.
 | 7 | Criteria split by wave and tests for the editor | #247, #249, #258, #263 |
 | 7 | Gate W0 on 205eb8d failed at the trace | gate.yml run 50373445448 |
 | 7 | Last Wave 0 criteria, domain products and OCR refusal. Protected import retries on session changes, retained allowance warnings and fixed the trace. All 15 PR checks passed. The local trace with reference data passed 53/53 criteria and 34/34 mandatory requirements. | #269, #270, run 50428318521 |
+| 7 | Automated W0 gate on 34d9eee. All 25 jobs succeeded. US-140/C1 and C2 passed with the reference data. The [report](gate-W0.md) keeps the wave open for the trials and defect review. | gate.yml run 50429391407 |
+| 7 | Faster showcase captures with the existing images on Windows and Linux. Verified the ontology title fix from #265 at 29% zoom and closed #259. | #267, #271, run 50429482849 |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
-| Wave 0 gate on 34d9eee. The PR trace left US-140/C1 and C2 for the reference data jobs. | gate.yml run 50429391407 |
-| Faster showcase captures. All 10 Windows scenes passed against the existing images. | frontend/showcase-clock / #267 |
-| Screenshot comparison of text and controls, phone domain titles | #254, #266 |
+| Active rail links can point to the wrong page on a direct visit or within an area. Reproduced in US-001/C2. | frontend/active-rail |
+| Screenshot comparison of text and controls. The harness detects a missing or hidden Cancel button and a changed switch label. Finish the text references after the rail fix. | qa/screenshot-tolerance / #254 |
+| Domain product titles at low zoom on phones | #266 |
 
 ## Next
 
-Check the gate run and compare all showcase scenes on Linux without changing baselines.
-Record the pipeline results and the engine decision in the gate report before starting Wave 1.
+Verify the active links and shared text baselines on both platforms, then address phone titles.
+Finish the local safeguards for T-004 before part B. Rerun the gate and update the trial decisions
+and defect review in the report before starting Wave 1.
 
 ## Waits For The Owner
 
