@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-19, morning (Paris).
+Updated 2026-12-19, midday (Paris).
 
 ## Wave
 
@@ -80,7 +80,8 @@ W0, Foundations. Started 2026-12-17.
 | 7 | The trial refuses ambiguous authorization inputs before a redirect, code exchange or refresh. Registered callback queries cannot supply the response fields. All 270 gateway tests passed locally, including the SDK and one-use grant checks. | #300, run 50471079233, [T-004](../../apps/gateway/README.md#authorization-inputs-in-the-local-trial), FR-GTW-02 |
 | 7 | A separate hybrid replay verified all six planted defect counts on 147 tables. Hybrid found 75 of 77 properties and native found 77. Drafting tied native at 14 of 15. A separate workshop check resolved the missed question without changing the score. Original evidence and D-186 remain open for review. | #301, run 50473095037, US-141, [T-001 hybrid replay](../trials/T-001-engine.md#hybrid-replay) |
 | 7 | The loopback consent experiment records approvals and refusals before responding. An isolated file kept the decision after a service restart. A failed or uncertain write produced no redirect. All 294 gateway tests passed locally. | #302, run 50474668018, [T-004](../trials/T-004-outside-agents.md#recording-the-local-decision), L-122, FR-GTW-02, FR-AUD-01 |
-| 7 | The T-001 coverage script now measures the same NVIDIA snapshot it archives. Changing test responses reproduced the earlier mismatch. All 166 engine tests passed locally. No live model ran or historical score changed. | backend-ask-apps/export-coverage, US-141, [T-001](../trials/T-001-engine.md#single-export-for-the-coverage-report) |
+| 7 | The T-001 coverage script now measures the same NVIDIA snapshot it archives. Changing test responses reproduced the earlier mismatch. All 166 engine tests passed locally. No live model ran or historical score changed. | #303, run 50475330099, US-141, [T-001](../trials/T-001-engine.md#single-export-for-the-coverage-report) |
+| 7 | All 12 local consent cases passed with API member cookies, PostgreSQL and a separate gateway process. Only the original session with explicit test permission could decide. All 33 sign-in and membership cases and 294 gateway checks passed locally. | qa/t004-member-session, US-007, FR-GTW-02, [T-004](../trials/T-004-outside-agents.md#consent-with-a-test-member) |
 
 ## In Progress
 
@@ -92,9 +93,9 @@ W0, Foundations. Started 2026-12-17.
 
 Keep Wave 0 open for D-186 and T-004. Before enabling the consent step, define who may
 authorize the registered agent, bind the decision to a real signed-in browser session
-and connect the recorder to the shared audit log. The local service tests use controlled
-identities and an isolated decision file.
-The default gateway offers client credentials only. The trial uses one process. Its recorded
+and connect the recorder to the shared audit log. The local test client signs in through
+the API. Its explicit test permission and isolated decision file apply only to the trial.
+The default gateway offers client credentials only. The Part A gateway uses one process. Its recorded
 task chains work locally. The callback identity, parent identifier and one-return rule still
 need verification with the outside platform.
 

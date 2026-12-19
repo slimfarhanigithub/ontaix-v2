@@ -146,6 +146,26 @@ This verifies the [local order of operations](../../apps/gateway/README.md#recor
 with controlled identities. A recorded decision alone cannot restore access. The
 production audit path, real sign-in, authorization policy and browser decision are open.
 
+### Consent with a test member
+
+On 19 December 2026 all 12 [local session cases](../../tests/trials/t004/README.md)
+passed on Windows. The API signed synthetic members in through its HTTPS test client
+and resolved their cookies against PostgreSQL. A separate local process ran the gateway
+with one explicit test permission. An approval yielded a code that worked once with
+PKCE. The access token matched the reviewed client, organization, agent, contract version,
+resource and read scope. A refusal returned no code. Each left one decision in the
+temporary file.
+
+The trial refused to transfer a pending decision to another session or organization.
+It also blocked a signed-out cookie, idle and absolute expiry, disabled membership,
+missing or incorrect CSRF values and revoked permission. Neither a different signed-in
+member nor a second registration for the same agent nor a broader registered scope
+satisfied the permission.
+
+These are service checks with test identities. Browser consent, origin checks on a real
+consent route, the product authority rule and shared audit storage remain open. No
+external sign-in occurred. The default gateway still offers client credentials only.
+
 ## Part B: Microsoft Copilot Studio, Waiting for the Owner
 
 Part B settles what only the real platform can: whether Copilot Studio reads our public card without a token (A-053), which A2A wire format it sends, whether its preview accepts our sign-in, and whether its MCP wizard connects with a client registered by hand under the authorization code grant (D-174, D-185).
