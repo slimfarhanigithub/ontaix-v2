@@ -95,13 +95,14 @@ W0, Foundations. Started 2026-12-17.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
+| T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
+| T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
 | On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Retain new work locally while that discrepancy is open. | A-001, L-005 |
 | Wave 0 trial decisions and the external sign-in and consent step remain open. No public trial or cloud deployment has started. | D-186, T-001, T-004 |
 
 ## Next
 
-Check rates against independent data that include missing dates and empty denominators.
+Prepare the same metric definition and exclusion for both engines without sending expected values.
 Compare fresh drafts on equal, reviewed definitions and unseen questions. Preserve the
 original evidence and the open D-186 choice.
 

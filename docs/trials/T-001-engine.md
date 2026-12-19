@@ -443,6 +443,38 @@ also cover mixed-case aliases, independent aggregates and unapproved relationshi
 These tests measure validation and retry behavior. No live model ran or received
 the expected answers. The original scores are unchanged. D-186 remains open.
 
+## Delivery rates with missing promises
+
+The [additional run](T-001/hybrid/delivery-rates.json) on 2026-12-19 used
+`e9af2e6` with the changes on `qa/delivery-rate-holdouts`. It repeated the
+two saved October delivery questions on seven new datasets. Q04 covers all plants
+and Q05 covers P300. The four archived queries passed on the original data.
+The questions did not state the exclusion in [metric M01](../../tests/reference-data/refdata/reference_model.py).
+No model ran again.
+
+Each engine's saved SQL agreed with M01 in **4 of 14 cases**. Both counted deliveries
+with no promised date in the denominator. The reference omits those deliveries.
+All three seeded datasets exposed the difference. Examples for Q04 follow.
+
+| Deliveries received in October | Eligible | Excluded | Both archived drafts | M01 |
+|---|---|---|---|---|
+| One on time, one late | 2 | 0 | 50.0% | 50.0% |
+| Same two plus one without a promise | 2 | 1 | 33.3% | 50.0% |
+| Three without promises | 0 | 3 | 0.0% | No figure |
+| Seed 89 | 226 | 419 | 19.5% | 55.8% |
+
+For the separate diagnostic we divided the on-time count by the count of eligible
+promises and returned null for a zero denominator. It agreed in **14 of 14 cases**.
+This query was written with the metric definition in hand and earns no drafting credit.
+
+The [fixture and independent calculation](../../packages/engine/trial/delivery_data.py)
+cover 1,635 deliveries, including repeated orders, missing receipts and month boundaries.
+The original reference SQL independently reproduced all 14 sets of counts in DuckDB.
+SQLite and Trino 484 returned the same 42 results to one decimal place, including the
+null cases. Each Trino read followed a successful plan under `t001_check`. The inputs
+were generated relations. Original trial scores are unchanged. A future drafting
+comparison should give both engines the same definition and exclusion.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

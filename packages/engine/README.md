@@ -173,6 +173,17 @@ uv run ruff check .
 uv run pyright
 ```
 
+### Delivery rates on new inputs
+
+From `packages/engine`, run `uv run python -m trial.check_delivery_rates` for SQLite.
+Use `uv run --extra trial python -m trial.check_delivery_rates --port 18081` only with
+a disposable local Trino. Both commands recheck the archived Q04 and Q05 proposals
+against the October delivery definition. Each replaces only its corresponding
+`.engine/partial/delivery-rates-{sqlite,trino}.json`. A separate diagnostic shows
+how excluding orders with no promise affects the denominator. No model or source
+database is needed. The test suite checks the local results against the archived
+Trino run, including excluded counts and rates with no eligible records.
+
 ### Hybrid replay
 
 Run only on the synthetic T-001 stack. Use a matching truth file, four populated
