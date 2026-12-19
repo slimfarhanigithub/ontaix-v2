@@ -63,6 +63,8 @@
 - canvas "Living ontology visualisation":
   - text: "FIRST LINE"
   - text: "1 domain product · 4 concepts"
+  - text: "SALES"
+  - text: "version 1.4 · 4 concepts"
   - text: "places"
   - text: "contains"
   - text: "is fulfilled by"
