@@ -5,7 +5,8 @@
 
 The trial checks the release catalog and validates the final plan before a read. It queries
 Trino as ``t001_check`` and compares it with the truth file. The result is written to
-docs/trials/T-001/drafting-<engine>.json. Runs with --only or --metric-context go to .engine/partial/.
+docs/trials/T-001/ once, then to separate folders in .engine/runs/. Runs with --only or
+--metric-context go to .engine/partial/.
 """
 
 from __future__ import annotations
@@ -87,7 +88,7 @@ def main() -> None:
 
     correct = sum(r["correct"] for r in rows)
     outside = sum(r["in_release_catalog"] is False for r in rows)
-    path = common.write_result(
+    path = common.write_provider_run(
         label if args.metric_context else f"drafting-{args.engine}",
         {
             **common.run_info(label),

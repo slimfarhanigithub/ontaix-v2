@@ -1,10 +1,11 @@
-"""Check both original T-001 drafting reports against one reference, without writing."""
+"""Check two full T-001 drafting reports against one reference without writing. Defaults to both archives."""
 
 from __future__ import annotations
 
 import argparse
 import sys
 from decimal import DecimalException
+from pathlib import Path
 from typing import Any
 
 from trial import questions, rescore, truth
@@ -30,8 +31,8 @@ def _check_record(row: dict[str, Any]) -> bool:
     )
 
 
-def check(name: str, doc: dict[str, Any]) -> str:
-    payload = rescore.read_run(name, doc)
+def check(name: str, doc: dict[str, Any], *, path: Path | None = None) -> str:
+    payload = rescore.read_run(name, doc, path=path)
     rescore.validate_questions(name, payload, doc)
     planned = {q.id: q for q in questions.build(doc)}
     correct = outside = 0
@@ -57,16 +58,35 @@ def main() -> None:
     parser.add_argument(
         "--stdin", action="store_true", help="read the matching truth JSON from standard input"
     )
+    parser.add_argument(
+        "--native-report",
+        action="append",
+        default=[],
+        type=Path,
+        help="read this full native report instead of the archive",
+    )
+    parser.add_argument(
+        "--nvidia-report",
+        action="append",
+        default=[],
+        type=Path,
+        help="read this full NVIDIA report instead of the archive",
+    )
     args = parser.parse_args()
+    if len(args.native_report) > 1 or len(args.nvidia_report) > 1:
+        parser.error("Select at most one complete report per engine.")
     try:
         doc = read_object("reference", sys.stdin.read()) if args.stdin else truth.load()
-        results = [check(f"drafting-{engine}", doc) for engine in ("native", "nvidia")]
+        results = [
+            check("drafting-native", doc, path=args.native_report[0] if args.native_report else None),
+            check("drafting-nvidia", doc, path=args.nvidia_report[0] if args.nvidia_report else None),
+        ]
     except ValueError as error:
         parser.error(str(error))
     except (AttributeError, DecimalException, KeyError, OSError, TypeError):
-        parser.error("Provide the complete reference and both original drafting reports.")
-    for line in results:
-        print(line)
+        parser.error("Provide a complete reference and a readable full report for each engine.")
+    for line, selection in zip(results, (args.native_report, args.nvidia_report), strict=True):
+        print(line + " (selected report)" if selection else line)
 
 
 if __name__ == "__main__":

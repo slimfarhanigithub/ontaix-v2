@@ -1028,6 +1028,37 @@ on two state properties. Its complete catalog text and types were identical
 to those before this fix. The original scores are unchanged. This check
 measures representation, with no new evidence about a model's choice of state.
 
+### Preserving both controls on a repeat
+
+A second run of either provider's full discovery or drafting command could
+replace the report used for the original comparison. This also happened
+when the new drafting run produced only unavailable answers. The runners
+now save a repeat in its own local directory and print the path. The
+[read-only comparison](../../packages/engine/README.md#keeping-the-original-controls)
+can use either or both selected drafting reports against the same reference.
+Explicit rescoring remains an in-place operation for a disposable checkout.
+
+In an isolated directory we used the four archived synthetic reports for
+96 writes with eight workers. All 96 complete repeats had different paths
+and matched the corresponding original payload. We verified all four pairs
+of original and selected drafting reports against the local reference.
+The unchanged results were 14/15 native and 12/15 NVIDIA. All four original
+files stayed byte-identical. These were storage checks using existing reports,
+with no provider calls.
+
+The writer closes the staged report before making it available. Windows
+uses a rename that refuses an existing destination. Other systems use a
+hard link. In a separate concurrency test with 128 synthetic writes on
+Windows, four originals and 124 repeats survived. The same writer functions
+in an isolated Linux Python 3.12.12 container preserved four originals and
+252 repeats in 256 writes. Both tests checked every saved payload.
+
+[Regression tests](../../packages/engine/tests/test_provider_runs.py) also
+cover simultaneous creation of a first report, interrupted writes,
+an unavailable archive, failed provider calls and incompatible inputs.
+The file checks do not isolate concurrent provider logs or protect reports
+from an explicit rescore.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

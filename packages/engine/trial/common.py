@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory, mkdtemp
 from typing import Any
 
 from ontaix_engine.models.catalog import TableRef
@@ -71,6 +73,46 @@ def run_info(label: str) -> dict[str, Any]:
         ["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=False
     ).stdout.strip()
     return {"run": label, "at": datetime.now(UTC).isoformat(timespec="seconds"), "commit": commit}
+
+
+def _publish_primary(pending: Path, original: Path) -> None:
+    """Publish a complete file only if no other run has already created it."""
+    if os.name == "nt":
+        pending.rename(original)
+    else:
+        # POSIX rename can replace a destination. A hard link cannot.
+        original.hardlink_to(pending)
+
+
+def write_provider_run(name: str, payload: dict[str, Any], *, partial: bool = False) -> Path:
+    """Create the original once. Each complete repeat gets a separate local directory."""
+    if partial:
+        return write_result(name, payload, partial=True)
+    if name not in {"discovery-native", "discovery-nvidia", "drafting-native", "drafting-nvidia"}:
+        raise ValueError("Expected a complete discovery or drafting run.")
+    text = json.dumps(payload, indent=2, default=str, allow_nan=False) + "\n"
+    repeats = REPO / ".engine" / "runs"
+    repeats.mkdir(parents=True, exist_ok=True)
+    original = RESULTS / f"{name}.json"
+    with TemporaryDirectory(dir=repeats) as staging:
+        pending = Path(staging) / "pending"
+        pending.write_text(text, encoding="utf-8")
+        unavailable = False
+        try:
+            if not original.exists():
+                RESULTS.mkdir(parents=True, exist_ok=True)
+                _publish_primary(pending, original)
+                return original
+        except FileExistsError:
+            pass
+        except OSError:
+            unavailable = True
+        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        directory = Path(mkdtemp(prefix=f"{stamp}-", dir=repeats))
+        saved = pending.rename(directory / original.name)
+        if unavailable:
+            print(f"Primary archive unavailable. Saved the run at {saved}", file=sys.stderr)
+        return saved
 
 
 def write_result(name: str, payload: dict[str, Any], *, partial: bool = False) -> Path:

@@ -290,6 +290,32 @@ both interpretations. The reference supplies percentages in tenths.
 Duplicate reference entries for a requested measure stop verification.
 Run the offline comparisons with `uv run pytest -q tests/test_check_drafting.py tests/test_numeric_boundaries.py tests/test_numeric_replication.py`.
 
+### Keeping the original controls
+
+`trial.run_discovery` and `trial.run_drafting` keep an existing full report.
+Each complete repeat, including a run with failed answers, prints its new path
+under `.engine/runs/` in a separate directory at the repository root.
+When there is no primary report, the writer publishes the complete file
+under `docs/trials/T-001/` without replacing an existing entry. If the archive is
+unavailable, the writer warns and keeps the run under `.engine/runs/`.
+
+From `packages/engine`, compare a complete repeat against the other archived
+control using the file printed by the runner.
+
+```text
+uv run python -m trial.check_drafting --native-report "path/to/drafting-native.json"
+```
+
+Use `--nvidia-report` for NVIDIA, or give both options once each. The same
+reference, engine and question checks apply to both reports. A selected
+report appears as such in the output. The verifier never promotes a repeat
+to a primary report. It also accepts `--stdin` for the reference.
+
+Run live provider trials separately when they share a log directory.
+Separate result files do not isolate the shared load and spend labels.
+The paths for partial and metric-context runs are unchanged. Explicit
+rescoring still rewrites files in a disposable checkout.
+
 ### Replaying stored results
 
 From `packages/engine`, put the matching reference truth file in
@@ -303,8 +329,7 @@ uv run python -m trial.rescore drafting-native drafting-nvidia
 Use a disposable checkout for this command. It updates the selected JSON files in
 `docs/trials/T-001/`. Preserve the historical files. The original `discovery-native`
 file lacks join targets and cannot be rescored in place. Use the hybrid replay to
-remeasure joins for both controls on the same reference sources. Running
-`trial.run_discovery` directly replaces its corresponding discovery report.
+remeasure joins for both controls on the same reference sources.
 
 The scorer prepares the entire selection before writing. It rejects duplicate
 JSON fields, nonfinite numbers and numeric literals that would lose precision

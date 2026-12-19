@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 import sys
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from ontaix_engine.models.candidates import DiscoveryResult
@@ -60,11 +61,12 @@ def _drafting(name: str, payload: dict[str, Any], truth_doc: dict[str, Any]) -> 
     payload["correct"] = sum(row["correct"] for row in rows)
 
 
-def read_run(name: str, truth_doc: dict[str, Any]) -> dict[str, Any]:
+def read_run(name: str, truth_doc: dict[str, Any], *, path: Path | None = None) -> dict[str, Any]:
     kind, _, engine = name.partition("-")
     if kind not in {"discovery", "drafting"} or engine not in _ENGINES:
         raise ValueError(f"{name}: expected a discovery or drafting run for native or nvidia.")
-    path = common.RESULTS / f"{name}.json"
+    if path is None:
+        path = common.RESULTS / f"{name}.json"
     payload = read_object(name, path.read_text(encoding="utf-8"))
     if payload.get("run") != name or payload.get("engine") != _ENGINES[engine]:
         raise ValueError(f"{name}: recorded run or engine does not match the file.")

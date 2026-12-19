@@ -3,8 +3,8 @@
     uv run python -m trial.run_discovery native
     uv run python -m trial.run_discovery nvidia [--no-compile]
 
-Writes docs/trials/T-001/discovery-<engine>.json. The NVIDIA engine is scored on the model its last
-compilation produced (``--no-compile`` reads it as it is; otherwise a pass is asked for first).
+The first report goes to docs/trials/T-001/. Repeats go to separate folders in .engine/runs/.
+The NVIDIA run requests compilation first unless ``--no-compile`` selects its latest model.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ def main() -> None:
 
     scores = score(result, truth_doc)
     defects = score_defects(result, truth_doc)
-    path = common.write_result(
+    path = common.write_provider_run(
         f"discovery-{args.engine}",
         {
             **common.run_info(label),
