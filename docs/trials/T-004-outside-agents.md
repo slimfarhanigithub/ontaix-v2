@@ -114,6 +114,16 @@ The security review of the trial build (pull request 177) asks for these before 
 - A [local return experiment](../../apps/gateway/README.md#returning-tasks-in-the-loopback-trial) binds one reply to its recorded chain and dedicated client. The callback identity, parent identifier and one-return rule are provisional. Part B must verify what the external platform preserves. The experiment is confined to loopback and one process.
 - Implemented locally on 19 December 2026. Basic client authentication decodes both form-encoded components with `unquote_plus` (RFC 6749 section 2.3.1).
 
+### Pending consent on loopback
+
+On 19 December 2026 a [local service experiment](../../apps/gateway/README.md#pending-consent-in-the-local-trial)
+used controlled session and authority inputs. A single approval produced a code that the
+registered client exchanged using its verifier. The access token matched the approved
+organization, agent and scopes. The tests also exercised refusal, replay, concurrent
+decisions, expiry and changes to the session, registration and authority. The loopback
+restriction includes the registered redirect. The default HTTP service remains closed to
+code issuance. No human sign-in, browser consent or external platform was tested here.
+
 ## Part B: Microsoft Copilot Studio, Waiting for the Owner
 
 Part B settles what only the real platform can: whether Copilot Studio reads our public card without a token (A-053), which A2A wire format it sends, whether its preview accepts our sign-in, and whether its MCP wizard connects with a client registered by hand under the authorization code grant (D-174, D-185).

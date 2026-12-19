@@ -86,6 +86,29 @@ If exchange or refresh returns `invalid_scope` or `invalid_target`, restart auth
 That attempt has already consumed the one-use code or refresh token, including when a
 request repeats the target. Retrying a spent refresh token can revoke the grant.
 
+## Pending consent in the local trial
+
+[The service tests](tests/t004/test_t004_consent.py) supply a controlled session and a rule for
+one registered agent. A separate service instance uses these inputs. The application factory,
+HTTP routes and default policy have no way to enable this experiment. No account role acquires
+authority over a registered client.
+
+`begin_consent` uses the ordinary authorization checks and requires the peer, listener,
+gateway and registered callback to use `127.0.0.1`. The prompt identifies the person,
+organization, client, agent, contract version, redirect address, resource and scopes.
+The gateway keeps the original request, including the PKCE challenge and OAuth state.
+The opaque decision handle is independent of that state.
+
+`decide_consent` consumes the handle once, then checks the session, authority, registration
+and deadline again. Only explicit approval can issue a code. Refusal returns
+`access_denied` to the registered address. A stale or unknown request gets no redirect.
+The ordinary code exchange and verifier checks still apply.
+
+The single process holds up to 128 pending requests for 60 seconds each. It discards them
+on restart. These measurements cover the service lifecycle only. Browser sign-in,
+the policy that grants a person authority over an agent, the browser decision and durable
+audit evidence remain open before use outside the trial.
+
 ## One-use authorization codes
 
 The Part A gateway keeps the pending approval in process memory, indexed by a digest of
