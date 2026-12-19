@@ -106,7 +106,7 @@ describe('domains', () => {
     store.ui.toasts = [];
   });
 
-  // proves: decision 105 (no domain product owner in wave 0)
+  // Decision 105: a domain product has no owner in wave 0.
   it('New domain proposes a name and a colour, and never an owner', async () => {
     model();
     const create = vi.spyOn(api, 'proposeCreateDomain').mockResolvedValue(change('create_domain'));
@@ -180,7 +180,7 @@ describe('domains', () => {
     expect(store.ui.toasts.map((t) => [t.strong, t.text])).toEqual([['Proposed', 'Deletion of Production']]);
   });
 
-  // proves: decision 105 (no domain product owner in wave 0)
+  // Decision 105: a domain product has no owner in wave 0.
   it('the inspector of a domain product holds no Owner row', () => {
     model();
     const page = render(

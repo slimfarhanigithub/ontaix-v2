@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import fnmatch
 import importlib.util
 import json
 import re
@@ -423,7 +424,21 @@ def test_the_pipeline_runs_every_suite_that_holds_a_tagged_test_and_the_gate_tra
 
     trace_job = gate[gate.index("\n  trace:") : gate.index("\n  verdict:")]
     assert re.search(r"needs: \[nightly, upgrade, reference-data, reference-data-stack\]", trace_job)
-    assert "pattern: junit-*" in trace_job
+    # The tools tests run inside the CI trace job itself. Their report must cross the
+    # job boundary too, or the gate can never see the results for US-147.
+    pattern = re.search(r"pattern: (\S+)", trace_job).group(1)
+    tools_job = ci[ci.index("\n  trace:") :]
+    output = re.search(r"pytest tools/tests .*?--junitxml=(\S+)", tools_job).group(1)
+    uploads = [
+        step for step in re.split(r"^      - ", tools_job, flags=re.M)
+        if "uses: actions/upload-artifact@" in step and "!cancelled()" in step
+    ]
+    assert any(
+        fnmatch.fnmatchcase(name, pattern) and (output == path or output.startswith(path.rstrip("/") + "/"))
+        for step in uploads
+        for name in re.findall(r"^          name: (\S+)", step, flags=re.M)
+        for path in re.findall(r"^          path: (\S+)", step, flags=re.M)
+    ), f"no artifact matching {pattern} carries {output} to the gate"
     assert 'tools/trace.py --gate "$WAVE" --results junit' in trace_job
 
 
