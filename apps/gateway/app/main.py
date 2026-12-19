@@ -84,6 +84,7 @@ def create_app(
             agent,
             clients=components.clients,
             runs=components.runs,
+            chains=components.chains,
             public_url=settings.public_url,
             issuer=components.tokens.issuer,
         )

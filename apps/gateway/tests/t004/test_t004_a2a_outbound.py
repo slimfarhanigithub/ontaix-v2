@@ -68,6 +68,18 @@ async def test_t004_task_to_a_receiver_the_contract_does_not_name_does_not_leave
     assert len(trial_gateway.outside_state.received_texts) == received_before
 
 
+async def test_t004_named_receiver_without_an_approved_card_reports_the_missing_card() -> None:
+    outbound = OutboundTaskService([], ProcessSecretStore())
+
+    with pytest.raises(OutboundTaskError) as refused:
+        await outbound.send_task(
+            ONTAIX_AGENT, OUTSIDE_AGENT_NAME, "record INV-1", return_immediately=False
+        )
+
+    assert refused.value.reason == "receiver_not_named"
+    assert refused.value.sentence == "No approved card for this agent."
+
+
 async def test_t004_changed_card_holds_the_task(trial_gateway: TrialGateway) -> None:
     state = trial_gateway.outside_state
     received_before = len(state.received_texts)

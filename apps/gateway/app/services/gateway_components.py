@@ -14,6 +14,7 @@ from app.models.auth.registered_client import RegisteredClient
 from app.repositories.authorization_code_repository import AuthorizationCodeRepository
 from app.repositories.client_repository import ClientRepository
 from app.repositories.refresh_token_repository import RefreshTokenRepository
+from app.repositories.task_chain_repository import TaskChainRepository
 from app.repositories.unregistered_caller_repository import UnregisteredCallerRepository
 from app.services.authorization_service import AuthorizationService
 from app.services.ontaix_agent_runner import OntaixAgentRunner
@@ -41,6 +42,7 @@ class GatewayComponents:
     tools: ToolService
     agents: dict[str, OntaixAgent]
     runs: RunQueue
+    chains: TaskChainRepository
     outbound: OutboundTaskService
 
 
@@ -81,6 +83,9 @@ def build_components(
         refresh_ttl_seconds=settings.refresh_token_ttl_seconds,
     )
     tools = ToolService(catalogue or NoModelCatalogue())
+    runs = RunQueue(OntaixAgentRunner(tools))
+    native = {agent.agent_id: agent for agent in agents or []}
+    chains = TaskChainRepository(clients or [], agents or [], outside_agents or [], public_url)
     return GatewayComponents(
         settings=settings,
         clients=client_repository,
@@ -89,7 +94,14 @@ def build_components(
         tokens=tokens,
         authorization=authorization,
         tools=tools,
-        agents={agent.agent_id: agent for agent in agents or []},
-        runs=RunQueue(OntaixAgentRunner(tools)),
-        outbound=OutboundTaskService(outside_agents or [], secrets or ProcessSecretStore()),
+        agents=native,
+        runs=runs,
+        chains=chains,
+        outbound=OutboundTaskService(
+            outside_agents or [],
+            secrets or ProcessSecretStore(),
+            chains=chains,
+            runs=runs,
+            agents=native,
+        ),
     )
