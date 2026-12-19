@@ -117,6 +117,7 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     store.ui.toasts = [];
   });
 
+  // proves: US-001/C9
   it('Overview counts ontologies, concepts, relationships and proposals, each a link to its list, nothing bound and no source', () => {
     hostileModel();
     store.ui.proposals = [];
@@ -144,6 +145,7 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(keys(PolicySettings)).toEqual(['twoApprovers']);
   });
 
+  // proves: US-001/C9
   it('a settings form changes nothing until Save changes, which sends what changed in one call; Discard puts the saved values back', async () => {
     hostileModel();
     const patch = vi.spyOn(api, 'patchSettings').mockImplementation((p) => Promise.resolve({ ...settings, ...p }));
@@ -169,6 +171,7 @@ describe('the portal without data sources, connectors, bindings, groups, users, 
     expect(button('saveChanges').disabled).toBe(true);
   });
 
+  // proves: US-001/C9
   it('Relationships reads one plain domain product per row, the one of its From concept, never a pair with an arrow', () => {
     const { n, m } = hostileModel();
     n.label = 'Order';

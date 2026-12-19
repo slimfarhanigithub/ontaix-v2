@@ -45,6 +45,7 @@ function conceptCounts(page: Page): Promise<Record<string, number>> {
 }
 
 
+// proves: US-025/C1
 // proves: US-025/C7 [part]
 test('Studio shows the ontologies from the real API, a taught concept and a drawn relation are approved', async ({ browser }) => {
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
@@ -206,7 +207,7 @@ async function openPropertyForm(page: Page, concept: string, property: string) {
   return page.getByTestId('property-edit-form');
 }
 
-// proves: US-020/C7 [part]
+// proves: US-020/C4 US-020/C7
 test('a declared property is renamed and retyped through its form, approved by the Governor, then removed the same way', async ({ browser }) => {
   const org = await createOrganization(browser, await superAdminPage(browser), ['administrator', 'builder', 'governor']);
   const home = await createOntology(org, 'Billing', 'invoices and payments', 'Finance');

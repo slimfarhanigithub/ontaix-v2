@@ -336,6 +336,20 @@ const modelScenes: SceneScript[] = [
     },
   },
   {
+    name: 'B-08-ocr-cap',
+    play: async (page) => {
+      await fontsReady(page);
+      await answerInPage(page, '/import/sentences$', {
+        status: 429,
+        body: { code: 'ocr_monthly_cap_reached', title: 'Too Many Requests', status: 429 },
+      });
+      await importPage(page, { name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7\n') });
+      await page.click('#importConfirm');
+      await expect(page.getByRole('alert')).toContainText("this month's pages for text recognition are used up");
+      await expect(page.locator('#importConfirm')).toBeDisabled();
+    },
+  },
+  {
     name: 'B-10-concept-selected',
     play: async (page) => {
       await seeded(page);
@@ -1034,6 +1048,7 @@ test.describe('the layout of the Model and of Import', () => {
     }
   });
 
+  // proves: NFR-UXA-04 [part]
   test('the count of a selection stays on one line, and the toolbar stays inside a 360 px screen', async ({ browser }) => {
     const vp = CONTRACT_VIEWPORTS[2];
     const ctx = await browser.newContext({ viewport: vp });
@@ -1055,6 +1070,7 @@ test.describe('the layout of the Model and of Import', () => {
     }
   });
 
+  // proves: NFR-UXA-04 [part]
   test('the drop zone, Choose file and Import fit a 360 px screen', async ({ browser }) => {
     const vp = CONTRACT_VIEWPORTS.find((v) => v.width === 360) as { width: number; height: number };
     const ctx = await browser.newContext({ viewport: vp });

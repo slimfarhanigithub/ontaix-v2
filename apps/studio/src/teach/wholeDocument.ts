@@ -9,29 +9,34 @@ import { liveEvents } from '../api/events';
 import type { DocumentExtraction, ImportResult } from '../api/types';
 import { t } from '../i18n/i18n';
 import { store } from '../store/store';
+import { importFailureReason } from './importFailure';
 
 /** How often a running job is read. */
 export const POLL_MS = 5000;
 
 const FINAL = new Set<DocumentExtraction['state']>(['succeeded', 'failed', 'cancelled']);
 
-/** What became of a whole-document reading; `unavailable` means the caller falls back to sentence by sentence. */
-export type WholeDocumentOutcome = 'proposed' | 'nothing' | 'unavailable';
+/** Both an outage and an exhausted allowance allow the rules to read individual sentences. */
+export type WholeDocumentOutcome = 'proposed' | 'nothing' | 'unavailable' | 'budget_exhausted';
 
 export async function readWholeDocument(imported: ImportResult, companyId: string): Promise<WholeDocumentOutcome> {
+  const session = store.sessionVersion;
   const kicker = t('teach.import.reading', { file: imported.fileName });
   let job: DocumentExtraction;
   try {
     job = await api.startDocumentExtraction(imported.importId, companyId);
-    while (!FINAL.has(job.state)) {
+    while (session === store.sessionVersion && !FINAL.has(job.state)) {
       store.caption(kicker, progressText(job));
       await nextRead(job.id);
+      if (session !== store.sessionVersion) return 'nothing';
       job = await api.getDocumentExtraction(job.id);
     }
   } catch {
+    if (session !== store.sessionVersion) return 'nothing';
     store.caption(kicker, t('teach.import.unavailable'));
     return 'unavailable';
   }
+  if (session !== store.sessionVersion) return 'nothing';
   if (job.state === 'failed' && job.failureReason === 'no_drafts') {
     store.caption(kicker, t('teach.import.nothing', { file: imported.fileName }));
     return 'nothing';
@@ -39,7 +44,7 @@ export async function readWholeDocument(imported: ImportResult, companyId: strin
   if (job.state === 'failed' && job.failureReason === 'budget_exhausted') {
     // The reading falls back to sentence by sentence, whose rules need no model; the caption says why.
     store.caption(kicker, t('teach.model.budgetExhausted'));
-    return 'unavailable';
+    return 'budget_exhausted';
   }
   if (job.state !== 'succeeded') {
     store.caption(kicker, t('teach.import.unavailable'));
@@ -47,6 +52,7 @@ export async function readWholeDocument(imported: ImportResult, companyId: strin
   }
   try {
     const result = await api.getDocumentExtractionResult(job.id);
+    if (session !== store.sessionVersion) return 'nothing';
     if (!result.drafts.length) {
       store.caption(kicker, t('teach.import.nothing', { file: imported.fileName }));
       return 'nothing';
@@ -55,11 +61,14 @@ export async function readWholeDocument(imported: ImportResult, companyId: strin
       job.id,
       result.drafts.map((_, i) => i),
     );
+    if (session !== store.sessionVersion) return 'nothing';
     await store.refreshProposals();
+    if (session !== store.sessionVersion) return 'nothing';
     store.caption(kicker, t('teach.import.proposals', { n: made.length, file: imported.fileName }));
     return 'proposed';
   } catch (err) {
-    store.refused(err);
+    if (session !== store.sessionVersion) return 'nothing';
+    store.showRefusal(importFailureReason(err, 'reading'));
     store.caption(kicker, t('teach.import.nothing', { file: imported.fileName }));
     return 'nothing';
   }

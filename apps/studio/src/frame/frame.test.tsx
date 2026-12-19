@@ -201,7 +201,7 @@ describe('the pages of the frame', () => {
 });
 
 describe('the panel', () => {
-  // proves: US-001/C2
+  // proves: US-001/C2 US-001/C9
   it('lists the pages of the area, the active one current, and keeps its folded state in the browser', async () => {
     await openAt('/admin/policies', ALL);
     const panel = screen.getByTestId('shell-panel');
@@ -217,6 +217,7 @@ describe('the panel', () => {
     expect(localStorage.getItem(PANEL_FOLDED_KEY)).toBe('0');
   });
 
+  // proves: US-001/C9
   it('moves between the pages of the area', async () => {
     await openAt('/catalog/domain-products', ALL);
     fireEvent.click(screen.getByTestId('panel-item-concepts'));

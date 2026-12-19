@@ -123,7 +123,7 @@ describe('Expand', () => {
     expect(noSuggestionsText('used')).toBe('Everything suggested is already in the model');
   });
 
-  // proves: FR-CAP-13 [part]
+  // proves: FR-CAP-13
   it('says the model budget is spent when the monthly cap stopped Expand, and proposes nothing', async () => {
     const { sales } = model();
     vi.spyOn(api, 'expandConcept').mockResolvedValue({ ...result, expansionId: null, expiresAt: null, llmOutcome: 'budget_exhausted', degraded: true, drafts: [], notes: [], skipped: [] });

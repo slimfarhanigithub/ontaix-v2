@@ -259,6 +259,7 @@ async def test_archives_are_bounded_in_members_and_compression_ratio() -> None:
         document_text.extract_document(bomb, document_text.PPTX)
 
 
+# proves: FR-CAP-13
 async def test_scanned_pages_are_recognised_and_joined_in_page_order(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -296,6 +297,7 @@ async def test_scanned_pages_are_recognised_and_joined_in_page_order(
     ]
 
 
+# proves: FR-CAP-13
 @pytest.mark.parametrize(
     "error", [OcrTimeout("timeout", latency_ms=5000), OcrProviderError("status")]
 )
@@ -316,6 +318,7 @@ async def test_a_failed_ocr_call_refuses_the_import_and_records_the_call(
     assert await _import_count(tenant) == 0
 
 
+# proves: FR-CAP-13
 async def test_a_result_missing_a_page_refuses_the_import(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -327,6 +330,7 @@ async def test_a_result_missing_a_page_refuses_the_import(
     assert await _import_count(tenant) == 0
 
 
+# proves: FR-CAP-13
 async def test_ocr_not_configured_or_turned_off_refuses_a_scanned_pdf_only(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -345,7 +349,7 @@ async def test_ocr_not_configured_or_turned_off_refuses_a_scanned_pdf_only(
     assert fake.requests == []
 
 
-# proves: FR-CAP-13 [part]
+# proves: FR-CAP-13
 async def test_the_monthly_page_cap_and_the_page_limit_bound_ocr(
     client: httpx.AsyncClient, tenant: TenantFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:

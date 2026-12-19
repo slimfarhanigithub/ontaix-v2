@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-18, evening.
+Updated 2026-12-19, early morning (Paris).
 
 ## Wave
 
@@ -42,20 +42,22 @@ W0, Foundations. Started 2026-12-17.
 | 7 | QA: the wave 0 criteria outside the editor proven; trace of wave 0: 19 of 51 passing, none failing | #221 |
 | 7 | Wording of section 10 on the list pages: pager names, pressed chips, the Cost empty title | #217 |
 | — | Defects fixed test first: a flaky end-to-end wait (#162), the evaluation bake-off refused every case, the Helm chart did not lint, the dependency scan blamed main's findings on pull requests, the baseline workflow failed when a shard changed nothing, parallel tracks shared one Compose project, a trial scored against a stale truth file | #167, #175, #178, #181, #186, #190, #195 |
+| 7 | Workspaces and ontology editor, operator portal, audit events, proposals and edit or remove a property | #219, #227, #229, #243, #252, #257, #264, #265, #268 |
+| 7 | Data map and retention decisions, including storage outside the database | #234, #235, #239, #242 |
+| 7 | Criteria split by wave and tests for the editor | #247, #249, #258, #263 |
+| 7 | Gate W0 on 205eb8d failed at the trace | gate.yml run 50373445448 |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
-| Front end: Workspaces and the ontology editor (B-02, B-08, B-09, B-10), fixing the UX review's blocking items | #219 |
-| Architect and back end: a proposal says who drafted it, its evidence and who may decide it; a property with a name and a type (L-052 to L-055), with the security reviewer's changes | `architect/w0-proposal-fields` |
-| The data map (NFR-PRV-03) | issue #223 |
-| The issues found on the way: audit fields of a setting change (W1), company names in fixtures | #209, #207 |
-| The win32 screenshot baselines of the changed scenes, regenerated locally | to come |
+| Last Wave 0 criteria, OCR refusal and domain products. Merged main through #268 into the branch. Fixed the test tags and tools result upload. Import now rejects stale replies and retries, uses catalogue messages and retains the monthly allowance warning. Local runs on 19 December passed 930 Studio tests, 41 tools tests and 32 engine tests. The Linux screenshots and full pipeline are pending. The local Studio server stopped during two end-to-end runs. | qa/w0-criteria-3 / #269, #270 |
+| Screenshot comparison of text and controls, phone domain titles and slow showcase scenes | #254, #266, #267 |
 
 ## Next
 
-The editor merged with its criteria tagged; gate W0 run 3 and `docs/reports/gate-W0.md` once the owner decides on the engine; then wave 1.
+Review the fixes and run the suites. Run the Wave 0 gate on the reviewed main commit.
+Record the pipeline results and the engine decision in the gate report before starting Wave 1.
 
 ## Waits For The Owner
 

@@ -5,13 +5,16 @@
  * h1, and a field in error is tied to its error text. The accessible name is computed as
  * accname 1.2 and HTML-AAM compute it, for the cases the Studio uses.
  */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import { App } from '../App';
 import { API_V2_BASE } from '../api/client';
 import { installMockFetch } from '../api/mock/install';
 import { createMockServer } from '../api/mock/server';
 import { AREA_ROUTES } from '../areas/routes';
+import { t } from '../i18n/i18n';
+import { store } from '../store/store';
+import { WORKSPACES_PATH, workspacePath } from '../workspaces/paths';
 
 const INTERACTIVE = [
   'button',
@@ -50,7 +53,6 @@ const go = (path: string) =>
     history.pushState(null, '', path);
     dispatchEvent(new PopStateEvent('popstate'));
   });
-const flush = () => act(() => new Promise((r) => setTimeout(r, 50)));
 
 /** Whether an element is out of the accessibility tree: hidden, inert, or under aria-hidden. */
 function hidden(el: Element): boolean {
@@ -162,10 +164,16 @@ describe('every page of wave 0 names what a screen reader reaches', () => {
     for (const route of AREA_ROUTES) {
       const path = address(route.path, ids);
       await go(path);
-      await flush();
-      await flush();
-      const page = document.querySelector('[data-page]');
-      expect(page, path).not.toBeNull();
+      await waitFor(() => {
+        // Workspaces opens its first workspace. Two catalog pages and two admin pages
+        // share a page id, so check the address and the rendered title as well.
+        expect(location.pathname).toBe(path === WORKSPACES_PATH ? workspacePath(ids.workspace) : path);
+        const page = document.querySelector('[data-page]');
+        expect(page, path).toHaveAttribute('data-page', route.page);
+        expect(page?.getAttribute('data-state'), path).toMatch(/^(ready|empty)$/);
+        if (route.page === 'B-02') expect(screen.getByRole('link', { name: 'First line' })).toBeVisible();
+        else expect(page?.querySelector('h1')?.textContent, path).toBe(t(route.title));
+      });
       const found = findings();
       if (found.length) report[path] = found;
     }
@@ -176,16 +184,30 @@ describe('every page of wave 0 names what a screen reader reaches', () => {
   it('names the controls of the Model with Changes, the inspector of a selection and the ⋯ menu open', async () => {
     const ids = await start();
     await go(address('/workspaces/:workspaceId/items/:itemId/model', ids));
-    await screen.findByPlaceholderText('Describe a change to this model');
-    fireEvent.click(screen.getByTestId('inspector-tab-changes'));
-    await flush();
-    const report: string[] = findings();
-    const more = document.querySelector('button.more');
-    if (more) {
-      fireEvent.click(more);
-      await flush();
-      report.push(...findings());
-    }
+    const input = await screen.findByPlaceholderText('Describe a change to this model');
+    fireEvent.change(input, { target: { value: 'In sales, First line serves customers.' } });
+    fireEvent.click(within(screen.getByTestId('proposal-bar')).getByRole('button', { name: 'Propose' }));
+    const inspector = within(screen.getByTestId('shell-inspector'));
+    fireEvent.click(inspector.getByRole('tab', { name: /^Changes/ }));
+    const card = await inspector.findByTestId('proposal-card');
+    const report = findings();
+    fireEvent.click(within(card).getByRole('button', { name: 'Approve' }));
+    await inspector.findByTestId('changes-empty');
+
+    // jsdom has no canvas hit testing. Select the approved cell through the same
+    // action a click invokes, then exercise the controls of its Details panel.
+    const customer = await waitFor(() => {
+      const concept = store.s.nodes.find((n) => n.kind === 'concept' && n.label === 'Customer' && !n.pending && n.company?.sid === ids.item);
+      if (!concept) throw new Error('Customer was not approved in the open ontology');
+      return concept;
+    });
+    act(() => store.openDrawer(customer));
+    const panel = within(await inspector.findByTestId('concept-panel'));
+    expect(panel.getByRole('heading', { name: 'Customer' })).toBeVisible();
+    report.push(...findings());
+    fireEvent.click(panel.getByRole('button', { name: 'More actions' }));
+    expect(await screen.findByRole('menuitem', { name: 'Grow concept' })).toBeVisible();
+    report.push(...findings());
     expect([...new Set(report)]).toEqual([]);
   }, 30000);
 
@@ -193,12 +215,10 @@ describe('every page of wave 0 names what a screen reader reaches', () => {
   it('ties every field in error of New ontology to its error text', async () => {
     const ids = await start();
     await go(address('/workspaces/:workspaceId/new/ontology', ids));
-    await flush();
-    fireEvent.click(screen.getByRole('radio', { name: /file/i }));
+    fireEvent.click(await screen.findByRole('radio', { name: /file/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Create ontology' }));
-    await flush();
+    await waitFor(() => expect(document.querySelectorAll('.field-error').length).toBeGreaterThanOrEqual(3));
     const errors = [...document.querySelectorAll('.field-error')];
-    expect(errors.length).toBeGreaterThanOrEqual(3);
     const untied: string[] = [];
     for (const error of errors) {
       const field = error.closest('.field')?.querySelector('input, textarea, select');

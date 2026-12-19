@@ -502,7 +502,7 @@ describe('the Model (B-10)', () => {
     const file = new File(['A customer places orders.'], 'notes.txt', { type: 'text/plain' });
     fireEvent.drop(screen.getByTestId('editor-picture'), { dataTransfer: { files: [file] } });
     await waitFor(() => expect(location.pathname).toBe(importPage));
-    await waitFor(() => expect(detect).toHaveBeenCalledWith(file));
+    await waitFor(() => expect(detect).toHaveBeenCalledWith(file, expect.any(AbortSignal)));
     expect(screen.getByTestId('import-chosen').textContent).toContain('notes.txt');
   });
 
@@ -595,6 +595,152 @@ describe('the card of a concept', () => {
 });
 
 describe('Import (B-08)', () => {
+  const upload: ImportResult = {
+    importId: 'notes-1',
+    expiresAt: '2026-09-29T13:00:00Z',
+    fileName: 'notes.txt',
+    origin: 'document',
+    originDetail: { fileName: 'notes.txt', mediaType: 'text/plain' },
+    sentences: ['A customer places orders.'],
+    skipped: 0,
+  };
+
+  async function startUpload(path: string) {
+    await go(path);
+    await screen.findByTestId('import-drop-zone');
+    vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'document', mediaType: 'text/plain', format: null });
+    let finish!: () => void;
+    const pending = new Promise<ImportResult>((resolve) => {
+      finish = () => resolve(upload);
+    });
+    const send = vi.spyOn(api, 'importSentences').mockReturnValue(pending);
+    const file = new File(upload.sentences, upload.fileName, { type: 'text/plain' });
+    fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [file] } });
+    await screen.findByTestId('import-detected');
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    expect(send).toHaveBeenCalledOnce();
+    return () => act(async () => {
+      finish();
+      await pending;
+    });
+  }
+
+  it('discards an upload that finishes after Cancel, even when the Model is already open', async () => {
+    const path = await model();
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
+    const finish = await startUpload(path.replace(/\/model$/, '/import'));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await modelOf(HOME);
+    expect(vi.mocked(api.importSentences).mock.calls[0][2]?.aborted).toBe(true);
+    await finish();
+    expect(read).not.toHaveBeenCalled();
+    expect(location.pathname).toBe(path);
+  });
+
+  it('leaves the next ontology’s Import page empty when a previous upload finishes', async () => {
+    const path = await workspace();
+    await created('Import destination');
+    const next = store.s.companies.find((c) => c.name === 'Import destination')!;
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
+    const finish = await startUpload(path + '/items/' + store.s.companies[0].sid + '/import');
+    const destination = path + '/items/' + next.sid + '/import';
+    await go(destination);
+    await screen.findByTestId('import-drop-zone');
+    await finish();
+    expect(location.pathname).toBe(destination);
+    expect(screen.queryByTestId('import-chosen')).toBeNull();
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('shows the progress of a pending upload and stops waiting when the user leaves', async () => {
+    const path = await model();
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
+    const finish = await startUpload(path.replace(/\/model$/, '/import'));
+    await waitFor(() => expect(document.getElementById('importConfirm')).toHaveAttribute('aria-busy', 'true'));
+    await go('/governance/overview');
+    await finish();
+    expect(location.pathname).toBe('/governance/overview');
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('maps an ontology file to the destination in the Import link, even when a different Model was active', async () => {
+    const path = await workspace();
+    await created('Before mapping');
+    const home = store.s.companies[0].sid;
+    expect(store.s.activeCompany?.sid).not.toBe(home);
+    await go(path + '/items/' + home + '/import');
+    await screen.findByTestId('import-drop-zone');
+    vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'ontology', format: 'turtle', mediaType: 'text/plain' });
+    const map = vi.spyOn(api, 'importOntology').mockRejectedValue(new ApiError(403, { title: 'Forbidden', status: 403, code: 'forbidden' }));
+    const file = new File(['@prefix ex: <https://example.org/> .'], 'valves.ttl', { type: 'text/turtle' });
+    fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [file] } });
+    await screen.findByTestId('import-detected');
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    await modelOf(HOME);
+    expect(map).toHaveBeenCalledWith(file, expect.objectContaining({ companyId: home, format: 'turtle' }));
+  });
+
+  it('lets a replacement file be imported without waiting for the earlier upload', async () => {
+    const path = await model();
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
+    const finish = await startUpload(path.replace(/\/model$/, '/import'));
+    await waitFor(() => expect(document.getElementById('importConfirm')).toHaveAttribute('aria-busy', 'true'));
+    const replacement = new File(['A pump has a valve.'], 'pump.txt', { type: 'text/plain' });
+    vi.mocked(api.importSentences).mockResolvedValueOnce({ ...upload, importId: 'pump-1', fileName: replacement.name });
+    fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [replacement] } });
+    await screen.findByTestId('import-detected');
+    expect(screen.getByRole('button', { name: 'Import' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    await modelOf(HOME);
+    await finish();
+    expect(read).toHaveBeenCalledOnce();
+    expect(read.mock.calls[0][0]).toBe(replacement);
+  });
+
+  it('discards an upload and its file when the session changes', async () => {
+    const path = await model();
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
+    const finish = await startUpload(path.replace(/\/model$/, '/import'));
+    await act(async () => {
+      store.nextSession();
+      await store.reloadScene();
+    });
+    await finish();
+    expect(read).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('import-chosen')).toBeNull();
+  });
+
+  it('reads a document for the ontology in the Import link, even when a different Model was active', async () => {
+    const path = await workspace();
+    await created('Previously open');
+    const home = store.s.companies[0].sid;
+    expect(store.s.activeCompany?.sid).not.toBe(home);
+    const read = vi.spyOn(api, 'startDocumentExtraction').mockRejectedValue(new Error('Unavailable'));
+    const parse = vi.spyOn(api, 'teachParse').mockRejectedValue(new ApiError(403, { title: 'Forbidden', status: 403, code: 'forbidden' }));
+    const skip = store.s.SKIP;
+    store.s.SKIP = true;
+    try {
+      const finish = await startUpload(path + '/items/' + home + '/import');
+      await finish();
+      await waitFor(() => expect(store.ui.importing).toBe(false));
+      expect(read).toHaveBeenCalledWith(upload.importId, home);
+      expect(parse).toHaveBeenCalledWith(expect.objectContaining({ companyId: home, importRef: { importId: upload.importId, sentenceIndex: 0 } }));
+    } finally {
+      store.s.SKIP = skip;
+    }
+  });
+
+  it('offers no upload when the ontology cannot be read', async () => {
+    const path = await workspace();
+    vi.spyOn(api, 'getOntology').mockRejectedValue(new ApiError(403, { title: 'Forbidden', status: 403, code: 'forbidden' }));
+    await act(async () => {
+      history.pushState(null, '', path + '/items/denied/import');
+      dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('no-permission'));
+    expect(screen.queryByTestId('import-drop-zone')).toBeNull();
+  });
+
   // proves: US-010/C4
   it('detects a chosen file, offers Read as, and imports it on the Model read the way chosen', async () => {
     const path = await model();
@@ -611,11 +757,11 @@ describe('Import (B-08)', () => {
     fireEvent.change(screen.getByLabelText('Read as'), { target: { value: 'sentences' } });
     fireEvent.click(screen.getByRole('button', { name: 'Import' }));
     await waitFor(() => expect(location.pathname).toBe(path));
-    expect(upload).toHaveBeenCalledWith(file, 'text/plain');
-    expect(read).toHaveBeenCalledWith(file, expect.objectContaining({ kind: 'document' }), 'sentences', imported);
+    expect(upload).toHaveBeenCalledWith(file, 'text/plain', expect.any(AbortSignal));
+    expect(read).toHaveBeenCalledWith(file, expect.objectContaining({ kind: 'document' }), 'sentences', imported, store.s.companies[0].sid);
   });
 
-  // proves: US-010/C4
+  // proves: US-010/C4 FR-CAP-13
   it('keeps a document refused at the monthly cap of text recognition chosen, says why, and disables Import for it', async () => {
     const path = await model();
     const importPath = path.replace(/\/model$/, '/import');
@@ -639,28 +785,48 @@ describe('Import (B-08)', () => {
     expect(read).not.toHaveBeenCalled();
   });
 
+  // proves: FR-CAP-13
   it('tells a document refused because text recognition is off from one refused at the monthly cap', async () => {
     const path = await model();
     await go(path.replace(/\/model$/, '/import'));
     await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('ready'));
     vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'document', mediaType: 'application/pdf', format: null } as unknown as ImportDetection);
     vi.spyOn(api, 'importSentences').mockRejectedValue(
-      new ApiError(503, { title: 'Unavailable', status: 503, code: 'unavailable', detail: 'scanned pages cannot be read right now; the document was not imported' }),
+      new ApiError(503, { title: 'Unavailable', status: 503, code: 'unavailable', detail: 'internal OCR provider diagnostic' }),
     );
     fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [new File(['%PDF-1.7'], 'scan.pdf', { type: 'application/pdf' })] } });
     await screen.findByTestId('import-detected');
     fireEvent.click(screen.getByRole('button', { name: 'Import' }));
-    expect((await screen.findByRole('alert')).textContent).toBe('scan.pdf could not be read: scanned pages cannot be read right now; the document was not imported');
+    expect((await screen.findByRole('alert')).textContent).toBe('scan.pdf could not be read: text recognition is unavailable');
     expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
+  });
+
+  it('never displays the server title, detail or exception when detection fails', async () => {
+    const path = await model();
+    await go(path.replace(/\/model$/, '/import'));
+    await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('ready'));
+    const detect = vi.spyOn(api, 'detectImport');
+    for (const [index, error] of [
+      new ApiError(500, { title: 'Private title', status: 500, code: 'internal', detail: 'Private diagnostic' }),
+      new ApiError(500, { title: 'Private title', status: 500, code: 'constructor' }),
+      new Error('Private exception'),
+    ].entries()) {
+      detect.mockRejectedValueOnce(error);
+      const file = new File(['x'], 'notes-' + index + '.txt');
+      fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [file] } });
+      await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(file.name + ' could not be read: try again'));
+      expect(screen.queryByText(/Private/)).toBeNull();
+      expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
+    }
   });
 
   it('shows why a file cannot be read, in place of what it was detected as', async () => {
     const path = await model();
     await go(path.replace(/\/model$/, '/import'));
     await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('ready'));
-    vi.spyOn(api, 'detectImport').mockRejectedValue(new ApiError(415, { title: 'Unsupported', status: 415, code: 'unsupported_media_type', detail: 'the file is neither a document nor an ontology the import reads' }));
+    vi.spyOn(api, 'detectImport').mockRejectedValue(new ApiError(415, { title: 'Unsupported', status: 415, code: 'unsupported_media_type', detail: 'private decoder diagnostic' }));
     fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [new File(['x'], 'diagram.png')] } });
-    expect((await screen.findByRole('alert')).textContent).toBe('diagram.png could not be read: the file is neither a document nor an ontology the import reads');
+    expect((await screen.findByRole('alert')).textContent).toBe('diagram.png could not be read: this file format is not supported');
     expect(screen.queryByTestId('import-detected')).toBeNull();
     expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
   });

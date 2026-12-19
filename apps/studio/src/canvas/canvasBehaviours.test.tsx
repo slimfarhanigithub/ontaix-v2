@@ -84,7 +84,7 @@ afterEach(() => {
 });
 
 describe('the canvas behaviours of v1', () => {
-  // proves: FR-MOD-08
+  // proves: US-025/C1 FR-MOD-08
   it('grows a concept by division: born on its parent, it moves away over the split, pushes the parent and takes its own colour', () => {
     stubCanvas();
     let t = 1000;
@@ -116,7 +116,7 @@ describe('the canvas behaviours of v1', () => {
     expect(child.labelAlpha).toBe(1);
   });
 
-  // proves: FR-MOD-08
+  // proves: US-025/C1 FR-MOD-08
   it('selects several concepts with Shift+click and Ctrl+click, opening no drawer, and a click on the background clears the selection', () => {
     const { hooks, canvas, r, concepts, at } = setup();
     const [a, b] = concepts;
@@ -140,7 +140,7 @@ describe('the canvas behaviours of v1', () => {
     expect(store.s.selected.size).toBe(0);
   });
 
-  // proves: FR-MOD-08
+  // proves: US-025/C1 FR-MOD-08
   it('zooms in and out with the wheel, within its bounds', () => {
     const { s, canvas, r } = setup();
     const start = s.cam.ts;
@@ -155,7 +155,7 @@ describe('the canvas behaviours of v1', () => {
     r.stop();
   });
 
-  // proves: FR-MOD-08
+  // proves: US-025/C1 FR-MOD-08
   it('makes a relationship by dropping one concept on another: the box opens for the pair, the concept goes back, and the box proposes the relationship', async () => {
     const { s, hooks, canvas, r, concepts, at } = setup();
     const [a, b] = concepts.filter((n) => n.company === concepts[0].company);
@@ -188,7 +188,7 @@ describe('the canvas behaviours of v1', () => {
     expect(store.s.links.some((l) => l.label === 'feeds')).toBe(false);
   });
 
-  // proves: FR-MOD-08
+  // proves: US-025/C1 FR-MOD-08
   it('grows a concept from another: the box names the parent and proposes the new concept born from it', () => {
     const { plant } = storeModel();
     const sent: ProposalDraft[] = [];
@@ -207,7 +207,7 @@ describe('the canvas behaviours of v1', () => {
     expect(store.s.nodes.some((n) => n.label === 'Kiln')).toBe(false);
   });
 
-  // proves: FR-MOD-08
+  // proves: US-025/C1 FR-MOD-08
   it('puts the picture of the editor in full screen, and leaves it again', () => {
     const picture = document.createElement('div');
     picture.setAttribute('data-testid', 'editor-picture');

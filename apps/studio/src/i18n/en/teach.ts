@@ -22,7 +22,6 @@ export const teach = {
   'teach.import.finishedText': '{file}: {n} sentences read, {added, plural, one {# proposal} other {# proposals}} waiting for approval on the right.{skipped}',
   'teach.import.failed': 'Import failed',
   'teach.import.unreadable': '{file} could not be read ({reason}).',
-  'teach.import.unreadableTypes': '{file} could not be read ({reason}). Text, Markdown, CSV, Word and PDF are supported.',
   'teach.import.reading': 'Reading {file}',
   'teach.import.progress': 'Outline {outline} of {chunks} · sections {sections} of {chunks}',
   'teach.import.unavailable': 'Whole-document reading is not available',

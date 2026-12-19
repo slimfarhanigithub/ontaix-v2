@@ -1,7 +1,7 @@
 """Moving a concept to another domain: the proposal, its refusals, the rights it needs and what
 its approval changes."""
 
-# proves: US-025/C1 [part, file]
+# proves: US-025/C1 [file]
 
 from __future__ import annotations
 

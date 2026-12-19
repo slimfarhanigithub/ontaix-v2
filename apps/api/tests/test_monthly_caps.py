@@ -95,7 +95,7 @@ async def _counts_only_its_own_month(
     assert at_cap == ((TOKEN_CAP, 0) if unit == 0 else (0, PAGE_CAP))
 
 
-# proves: FR-CAP-13 [part]
+# proves: FR-CAP-13
 @pytest.mark.parametrize("where", WHERE_AT_CAP)
 async def test_teaching_a_sentence_stops_at_the_monthly_cap_of_its_organization_only(
     client: httpx.AsyncClient, tenant: TenantFixture, fake_llm: FakeLlmClient, where: str
@@ -121,7 +121,7 @@ async def test_teaching_a_sentence_stops_at_the_monthly_cap_of_its_organization_
         await _counts_only_its_own_month(tenant, where, owner, 0)
 
 
-# proves: FR-CAP-13 [part]
+# proves: FR-CAP-13
 @pytest.mark.parametrize("where", WHERE_AT_CAP)
 async def test_expand_stops_at_the_monthly_cap_of_its_organization_only(
     client: httpx.AsyncClient, tenant: TenantFixture, fake_llm: FakeLlmClient, where: str
@@ -147,7 +147,7 @@ async def test_expand_stops_at_the_monthly_cap_of_its_organization_only(
         await _counts_only_its_own_month(tenant, where, owner, 0)
 
 
-# proves: FR-CAP-13 [part]
+# proves: FR-CAP-13
 @pytest.mark.parametrize("where", WHERE_AT_CAP)
 async def test_reading_a_whole_document_stops_at_the_monthly_cap_of_its_organization_only(
     client: httpx.AsyncClient, tenant: TenantFixture, fake_llm: FakeLlmClient, where: str
@@ -173,7 +173,7 @@ async def test_reading_a_whole_document_stops_at_the_monthly_cap_of_its_organiza
         await _counts_only_its_own_month(tenant, where, owner, 0)
 
 
-# proves: FR-CAP-13 [part]
+# proves: FR-CAP-13
 @pytest.mark.parametrize("where", WHERE_AT_CAP)
 async def test_ocr_stops_at_the_monthly_page_cap_of_its_organization_only(
     client: httpx.AsyncClient, tenant: TenantFixture, where: str
@@ -198,7 +198,7 @@ async def test_ocr_stops_at_the_monthly_page_cap_of_its_organization_only(
         set_ocr_client(None)
 
 
-# proves: FR-CAP-13 [part]
+# proves: FR-CAP-13
 async def test_ocr_at_its_monthly_cap_tells_the_person_so(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:

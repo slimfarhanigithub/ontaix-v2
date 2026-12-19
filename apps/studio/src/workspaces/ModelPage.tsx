@@ -76,7 +76,7 @@ export function ModelPage() {
     e.preventDefault();
     const file = e.dataTransfer?.files?.[0];
     if (!file) return;
-    handOver(file);
+    handOver(file, importPage);
     void navigate(importPage);
   };
 

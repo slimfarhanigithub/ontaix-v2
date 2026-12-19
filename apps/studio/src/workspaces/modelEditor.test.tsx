@@ -98,6 +98,7 @@ describe('the Ontologies menu of the toolbar', () => {
     expect(items[0]).toBeDisabled();
   });
 
+  // proves: US-025/C1
   it('draws only the open ontology, and another one once it is checked', async () => {
     await model();
     const { addCompany } = await import('../canvas/state');
@@ -129,6 +130,7 @@ describe('the Ontologies menu of the toolbar', () => {
 });
 
 describe('the Domains menu of the toolbar', () => {
+  // proves: US-025/C1
   it('checks each domain product, offers Show all, and focuses a domain product on its name; no switch, no disable all', async () => {
     await model();
     await twoConcepts();
@@ -151,6 +153,7 @@ describe('the Domains menu of the toolbar', () => {
 });
 
 describe('the panel of a concept (D-188)', () => {
+  // proves: US-020/C2
   it('shows Concept, the name, its status and its ⋯ in the title block, its facts, then Properties and Relationships', async () => {
     await model();
     const { pump } = await twoConcepts();
@@ -170,6 +173,7 @@ describe('the panel of a concept (D-188)', () => {
     expect(within(panel).getByTestId('concept-section-relationships').querySelector('li')?.textContent).toBe('Pump feeds Valve');
   });
 
+  // proves: US-020/C2
   it('folds a section on a click on its heading and remembers it for the next concept', async () => {
     await model();
     const { pump, valve } = await twoConcepts();
@@ -184,6 +188,7 @@ describe('the panel of a concept (D-188)', () => {
     fireEvent.click(within(inspector()).getByRole('button', { name: /^Relationships/ }));
   });
 
+  // proves: US-020/C4 US-020/C7
   it('proposes a relationship from the + of Relationships, with its action and the concept it goes to', async () => {
     await model();
     const { pump } = await twoConcepts();
@@ -200,6 +205,7 @@ describe('the panel of a concept (D-188)', () => {
     await waitFor(() => expect(within(inspector()).queryByTestId('relationship-form')).toBeNull());
   });
 
+  // proves: US-025/C1
   it('holds every action on the concept in its ⋯, with the words of V2, and Delete shows the impact in place first', async () => {
     await model();
     const { pump } = await twoConcepts();
@@ -322,6 +328,7 @@ describe('the ⋯ of the inspector and Add domain product', () => {
     expect([...document.querySelectorAll('.dr-menu [role="menuitem"]')].map((b) => b.textContent)).toEqual(['Rename…', 'Change colour…', 'Delete…']);
   });
 
+  // proves: US-025/C1
   it('proposes a domain product from Add domain product, with its name and the first colour no domain product uses', async () => {
     await model();
     const create = vi.spyOn(api, 'proposeCreateDomain').mockResolvedValue({ id: 'p-3' } as Proposal);
@@ -647,7 +654,7 @@ describe('the definition, the properties and the evidence of a concept', () => {
     return n;
   }
 
-  // proves: US-020/C4
+  // proves: US-020/C2 US-020/C4
   it('shows the definition, or No definition, and proposes a new one in place', async () => {
     await model();
     const gear = await approvedConcept('Gear', 'A toothed wheel.');
@@ -692,7 +699,7 @@ describe('the definition, the properties and the evidence of a concept', () => {
     expect(open).not.toContain(other.id);
   });
 
-  // proves: US-020/C4
+  // proves: US-020/C4 US-020/C7
   it('proposes a declared property from the + of Properties, with a name and a type but never a reference', async () => {
     await model();
     const valve = await approvedConcept('Gate valve');
@@ -742,6 +749,7 @@ describe('the definition, the properties and the evidence of a concept', () => {
   });
 
   // proves: FR-MOD-06 [part]
+  // proves: US-020/C2
   it('lists in Evidence each proposal that created or changed the concept, with its origin line and its evidence', async () => {
     await model();
     const company = store.s.companies[0];
@@ -830,7 +838,7 @@ describe('Expand from the ⋯ of a concept', () => {
 });
 
 describe('a relationship row of the panel of a concept', () => {
-  // proves: US-020/C7 [part]
+  // proves: US-020/C4 US-020/C7
   it('opens the relationship form on the row, and proposes its new action or its removal through the API of the relationship', async () => {
     await model();
     const { pump } = await twoConcepts();
@@ -911,7 +919,7 @@ describe('a property row of the panel of a concept (decision 103)', () => {
     return within(section()).getByTestId('property-edit-form');
   };
 
-  // proves: US-020/C7 [part]
+  // proves: US-020/C2 US-020/C7
   it('opens the form of a declared property on its row, with Name, Type editable, and Remove property first in the foot', async () => {
     await model();
     const n = await withProperties('Impeller', ['declared']);
@@ -930,7 +938,7 @@ describe('a property row of the panel of a concept (decision 103)', () => {
     expect(within(section()).queryByTestId('property-edit-form')).toBeNull();
   });
 
-  // proves: US-020/C7 [part]
+  // proves: US-020/C4 US-020/C7
   it('proposes a new name and type as edit_property, and the property stays as it is until approval', async () => {
     await model();
     const n = await withProperties('Rotor', ['declared']);
@@ -976,7 +984,7 @@ describe('a property row of the panel of a concept (decision 103)', () => {
     expect(create).toHaveBeenLastCalledWith({ type: 'change', changeKind: 'edit_property', payload: { attributeId, propertyName: 'Bore' } });
   });
 
-  // proves: US-020/C7 [part]
+  // proves: US-020/C7
   it('shows the type of a property read from a source or taught as text, and proposes its name only', async () => {
     await model();
     const n = await withProperties('Casing', ['read', 'taught']);
@@ -999,7 +1007,7 @@ describe('a property row of the panel of a concept (decision 103)', () => {
     expect(create).toHaveBeenCalledWith({ type: 'change', changeKind: 'edit_property', payload: { attributeId: n.attrs[0].sid, propertyName: 'mass' } });
   });
 
-  // proves: US-020/C7 [part]
+  // proves: US-020/C4 US-020/C7
   it('proposes the removal as remove_property, and the property stays until approval', async () => {
     await model();
     const n = await withProperties('Spindle', ['declared']);
