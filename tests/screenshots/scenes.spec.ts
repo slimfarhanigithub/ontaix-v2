@@ -6,7 +6,7 @@
  * sentences through the bar, documents through the Import page, ontologies through New ontology,
  * relations through the relationship box, decisions through Approve all in Changes.
  *
- * Scenes: no concepts yet (the first ontology's root only), a first model taught through text and
+ * Scenes: no concepts yet (an empty canvas: an ontology has no cell of its own), a first model taught through text and
  * approved, its proposals waiting in Changes, a second ontology created from New ontology, the
  * Legend open, each at the three widths of the UI contract; the full model (text, document import, a second
  * ontology taught through text, the panel and the inspector folded for room, equivalences, everything

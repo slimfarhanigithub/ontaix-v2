@@ -28,6 +28,7 @@ from app.services import (
     domain_change_service,
     model_reset_service,
     outbox_service,
+    property_change_service,
 )
 from app.services.concept_removal_service import remove_concepts
 from app.services.ontology_view_service import OntologyView
@@ -61,6 +62,10 @@ async def apply(
             return await _apply_rename(session, caller, view, proposal, bulk)
         case ChangeKind.EDIT_DEFINITION:
             return await _apply_edit_definition(session, caller, view, proposal, bulk)
+        case ChangeKind.EDIT_PROPERTY | ChangeKind.REMOVE_PROPERTY:
+            return await property_change_service.apply(
+                session, caller, view, proposal, open_proposals, bulk
+            )
         case ChangeKind.DELETE_CONCEPT:
             return await _apply_delete_concept(
                 session, caller, view, proposal, open_proposals, bulk

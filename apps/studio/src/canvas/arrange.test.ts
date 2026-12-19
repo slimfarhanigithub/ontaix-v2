@@ -40,12 +40,12 @@ describe('arrange', () => {
     });
   });
 
+  // proves: US-025/C1 FR-MOD-08
   it('lays First line out with one clear region per domain product, nothing covered, at most two crossings', () => {
     const s = createScene();
     const c = firstLineModel(s);
     arrangeAll(s);
-    expect(c.root!.tween).toBeNull();
-    expect([c.root!.x, c.root!.y]).toEqual([c.x, c.y]);
+    expect(s.nodes.filter((n) => n.company === c && n.kind !== 'concept')).toEqual([]);
     settleTweens(s);
     const m = sceneMetrics(s);
     expect(m).toMatchObject({
@@ -127,6 +127,7 @@ describe('arrange', () => {
     expect(Math.abs(loose.x - c.x)).toBeGreaterThan(100);
   });
 
+  // proves: US-025/C1 FR-MOD-08
   it('stages a lineage left to right in a clear area, with nothing crossing or covered', () => {
     const s = createScene();
     const c = firstLineModel(s);

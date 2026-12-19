@@ -9,9 +9,16 @@ import type { Actor, DraftedBy, ProposalEvidence } from '../api/types';
 import { formatNumber, t } from '../i18n/i18n';
 
 export function OriginLine({ draftedBy, proposer, evidence }: { draftedBy: DraftedBy | null | undefined; proposer: Actor; evidence: ProposalEvidence | null | undefined }) {
-  if (draftedBy === 'model') return <span className="mc-origin badge badge-machine">{t('editor.draft.label')}</span>;
-  if (draftedBy === 'person' && proposer.name) return <span className="mc-origin">{t('model.proposal.by', { name: proposer.name })}</span>;
-  if (draftedBy === 'file' && evidence?.fileName) return <span className="mc-origin">{t('model.proposal.fromFile', { file: evidence.fileName })}</span>;
+  const text = originText(draftedBy, proposer, evidence);
+  if (!text) return null;
+  return <span className={draftedBy === 'model' ? 'mc-origin badge badge-machine' : 'mc-origin'}>{text}</span>;
+}
+
+/** The words of the origin line, or null when the server recorded no origin it can vouch for. */
+export function originText(draftedBy: DraftedBy | null | undefined, proposer: Actor, evidence: ProposalEvidence | null | undefined): string | null {
+  if (draftedBy === 'model') return t('editor.draft.label');
+  if (draftedBy === 'person' && proposer.name) return t('model.proposal.by', { name: proposer.name });
+  if (draftedBy === 'file' && evidence?.fileName) return t('model.proposal.fromFile', { file: evidence.fileName });
   return null;
 }
 

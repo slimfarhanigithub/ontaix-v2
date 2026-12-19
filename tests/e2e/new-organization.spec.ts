@@ -53,7 +53,8 @@ test('a new organization holds no ontology, no concept and no figure, and no dem
   expect(await showcaseModules(governor)).toEqual([]);
 });
 
-// proves: US-007, decision 95 (the operator's portal keeps its addresses; the Studio opens on its own)
+// proves: FR-ACC-07 [part]
+// see decision 95 (the operator's portal keeps its addresses; the Studio opens on its own)
 test('the operator enters an organization from the portal and reaches its Studio, never Not found', async ({ browser }) => {
   const operator = await superAdminPage(browser);
   const org = await createOrganization(browser, operator, ['administrator']);

@@ -241,23 +241,11 @@ export function addCompany(s: SceneState, name: string, sub: string): Company {
     x: 0,
     y: 0,
     domains: [],
-    root: null,
   };
   c.domains = DOMAIN_TEMPLATES.map((t, position) => ({ ...t, sid: null, company: c, version: 1.0, hidden: false, position }));
   s.companies.push(c);
   s.DOMAINS = s.companies.flatMap((x) => x.domains);
   layoutCompanies(s);
-  c.root = addNode(s, {
-    label: name,
-    sub: sub || '',
-    kind: 'root',
-    color: C.root,
-    fixed: true,
-    alpha: 1,
-    company: c,
-    x: c.x,
-    y: c.y,
-  });
   s.activeCompany = c;
   s.effects.companiesChanged();
   return c;

@@ -61,8 +61,17 @@ describe('ontology import', () => {
 
     await importOntology(new File(['x'], 'x.owl'));
 
-    expect(toast).toHaveBeenCalledWith('Refused', 'the file is not an ontology');
+    expect(toast).toHaveBeenCalledWith('Refused', 'this file format is not supported');
     expect(propose).not.toHaveBeenCalled();
+  });
+
+  it('shows a safe retry message when the upload connection fails', async () => {
+    vi.spyOn(api, 'importOntology').mockRejectedValue(new TypeError('Private connection diagnostic'));
+    const toast = vi.spyOn(store, 'toast2');
+    await importOntology(new File(['x'], 'x.owl'));
+    expect(toast).toHaveBeenCalledWith('Refused', 'try again');
+    expect(store.ui.history.at(-1)?.text).toBe('try again');
+    expect(store.ui.importing).toBe(false);
   });
 
   it('keeps valid browser language tags, first preferred, at most ten', () => {

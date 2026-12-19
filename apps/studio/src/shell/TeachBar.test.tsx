@@ -78,6 +78,7 @@ describe('the microphone', () => {
     return { container, rec, sentence, stream, teach };
   }
 
+  // proves: FR-CAP-02
   it('sends each finished sentence at once, as speech, while the speaker goes on', async () => {
     const { rec, sentence, stream, teach } = await listen();
     expect(rec.continuous).toBe(true);

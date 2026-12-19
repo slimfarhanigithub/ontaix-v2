@@ -1,3 +1,4 @@
+import { store } from '../store/store';
 import { api, busyRetryDelayMs, hasDevIdentity } from './client';
 import { authSignals, forgetSession, rememberSession } from './session';
 import { ApiError, type Session } from './types';
@@ -12,6 +13,7 @@ const ok = () => new Response(JSON.stringify({ items: [], page: 1, pageSize: 1, 
 describe('503 busy', () => {
   afterEach(() => {
     vi.useRealTimers();
+    forgetSession();
     vi.unstubAllGlobals();
   });
 
@@ -34,6 +36,61 @@ describe('503 busy', () => {
 
     await expect(result).resolves.toMatchObject({ total: 0 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not resend a file after the session rotates while the first upload is in flight', async () => {
+    vi.useFakeTimers();
+    const send = vi.fn().mockResolvedValueOnce(busy('1')).mockResolvedValueOnce(ok());
+    vi.stubGlobal('fetch', send);
+    rememberSession({ csrfToken: 'first-session' } as Session);
+    const upload = api.importSentences(new File(['A report.'], 'report.txt')).catch((err: unknown) => err);
+    rememberSession({ csrfToken: 'second-session' } as Session);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(send).toHaveBeenCalledOnce();
+    expect(await upload).toMatchObject({ problem: { code: 'busy' } });
+  });
+
+  it('does not retry after leaving the organization even before its token rotates', async () => {
+    vi.useFakeTimers();
+    const send = vi.fn().mockResolvedValueOnce(busy('1')).mockResolvedValueOnce(ok());
+    vi.stubGlobal('fetch', send);
+    const detection = api.detectImport(new File(['A report.'], 'report.txt')).catch((err: unknown) => err);
+    await vi.advanceTimersByTimeAsync(999);
+    store.nextSession();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(send).toHaveBeenCalledOnce();
+    expect(await detection).toMatchObject({ problem: { code: 'busy' } });
+  });
+
+  it('never retries a cancelled upload or detection in the same session', async () => {
+    vi.useFakeTimers();
+    const send = vi.fn().mockImplementation(() => Promise.resolve(busy('1')));
+    vi.stubGlobal('fetch', send);
+    const file = new File(['A report.'], 'report.txt');
+    const controller = new AbortController();
+    const detection = api.detectImport(file, controller.signal).catch((err: unknown) => err);
+    const upload = api.importSentences(file, 'text/plain', controller.signal).catch((err: unknown) => err);
+    await vi.advanceTimersByTimeAsync(999);
+    controller.abort();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(send).toHaveBeenCalledTimes(2);
+    for (const [, init] of send.mock.calls) expect(init.signal).toBe(controller.signal);
+    for (const result of await Promise.all([detection, upload])) expect(result).toHaveProperty('name', 'AbortError');
+  });
+
+  it('retries the same multipart upload once when the session and selection are unchanged', async () => {
+    vi.useFakeTimers();
+    const send = vi.fn().mockResolvedValueOnce(busy('1')).mockResolvedValueOnce(new Response(JSON.stringify({ importId: 'notes' })));
+    vi.stubGlobal('fetch', send);
+    rememberSession({ csrfToken: 'original-session' } as Session);
+    const upload = api.importSentences(new File(['A report.'], 'report.txt'), 'text/plain', new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(1000);
+    await expect(upload).resolves.toMatchObject({ importId: 'notes' });
+    expect(send).toHaveBeenCalledTimes(2);
+    const [first, retry] = send.mock.calls.map(([, init]) => init as RequestInit);
+    expect(retry.body).toBeInstanceOf(FormData);
+    expect(retry.body).toBe(first.body);
+    expect(new Headers(retry.headers).get('X-CSRF-Token')).toBe('original-session');
   });
 
   it('gives up after one retry with the busy problem', async () => {

@@ -444,7 +444,7 @@ paths:
     post:
       tags: [Companies]
       summary: Propose a new domain
-      description: Creates a `change` proposal (`create_domain`). On approval the domain joins the tenant with its name, owner and colour, available to every company; a company's domain product for it is created when its first concept joins it. The key is derived from the name (lower case, ASCII letters, digits and `_`, made unique). At most 64 domains per tenant (`409 domain_limit`); a name equal to an existing domain's, case-insensitive, is `409 duplicate_label`. Tenant scope - proposed with `proposal.create` at tenant scope (Builder or Agent at tenant scope), approved by a Governor at tenant scope.
+      description: Creates a `change` proposal (`create_domain`). On approval the domain joins the tenant with its name, owner and colour, one of the nine categorical colours (`DomainColour`; any other is `422`), available to every company; a company's domain product for it is created when its first concept joins it. The key is derived from the name (lower case, ASCII letters, digits and `_`, made unique). At most 64 domains per tenant (`409 domain_limit`); a name equal to an existing domain's, case-insensitive, is `409 duplicate_label`. Tenant scope - proposed with `proposal.create` at tenant scope (Builder or Agent at tenant scope), approved by a Governor at tenant scope.
       operationId: proposeCreateDomain
       x-ontaix-permission: proposal.create
       requestBody:
@@ -477,7 +477,7 @@ paths:
     patch:
       tags: [Companies]
       summary: Propose renaming or recolouring a domain
-      description: Creates a `change` proposal (`edit_domain`) with a new `name`, `color` and/or `owner`. A domain is tenant-wide, so on approval it changes in every company - every concept of the domain takes the new colour, as the UI contract requires a domain's colour to be the same everywhere. Approval writes the colour into the tenant's appearance colours (the value Appearance edits immediately), increments the domain's revision, records `tenant_domain_revision`, and emits `domain.changed` and `appearance.changed`. Scope - the domain scope for that key, proposed by an Owner or Builder with a domain or tenant scope covering it, approved by an Owner of that domain or a Governor. `409 duplicate_label` for a taken name.
+      description: Creates a `change` proposal (`edit_domain`) with a new `name`, `color` and/or `owner`; `color` is one of the nine categorical colours (`DomainColour`), any other is `422`. A domain is tenant-wide, so on approval it changes in every company - every concept of the domain takes the new colour, as the UI contract requires a domain's colour to be the same everywhere. Approval writes the colour into the tenant's appearance colours (the value Appearance edits immediately), increments the domain's revision, records `tenant_domain_revision`, and emits `domain.changed` and `appearance.changed`. Scope - the domain scope for that key, proposed by an Owner or Builder with a domain or tenant scope covering it, approved by an Owner of that domain or a Governor. `409 duplicate_label` for a taken name.
       operationId: proposeEditDomain
       x-ontaix-permission: proposal.create
       requestBody:
@@ -494,7 +494,7 @@ paths:
                   minLength: 1
                   maxLength: 60
                 color:
-                  $ref: '#/components/schemas/Hex'
+                  $ref: '#/components/schemas/DomainColour'
                 owner:
                   type: string
                   maxLength: 60
@@ -1731,7 +1731,7 @@ paths:
     post:
       tags: [Proposals]
       summary: Approve a proposal
-      description: Requires Owner in scope or Governor in an enclosing scope. Refused when not ready (`409 proposal_not_ready`). Four-eyes and one's own proposal - when four-eyes applies to the proposal, its proposer gives none of the approvals it needs (`409 own_proposal`); when it does not apply, the proposer approves their own proposal like any approver, in Changes (a model, engine or file draft always waits for this explicit approval, D-111). In wave 0 four-eyes is the setting `twoApprovers` - on, it applies to every proposal; off, to none. From wave 1 it is the organization policy `fourEyes` (FR-MOD-04) - `off` applies to none; `sensitive` (the default) applies to the Governor's approval of a sensitive change (FR-MOD-03 - a conflict, the rename or deletion of an approved element, a relationship across domain products, a permission increase of an agent, a change to a Live rule or metric), so the proposer, even an Owner who approved it first, never gives that one; `all` applies to every approval of every proposal. When `twoApprovers` is on and the type is `change`, the proposal moves to `half_approved` and needs `second-approve` by a different user; calling this endpoint on a `half_approved` proposal behaves as `second-approve`. Otherwise it is applied - pending cleared, domain revision incremented, audit entry written, events emitted. A `rename` or `rename_source` re-checks label uniqueness at approval and is refused with `409 duplicate_label` when the label was taken meanwhile. An `edit_definition` is refused with `409 definition_changed` when the concept's definition is no longer the `before` of its `DefinitionChange`.
+      description: Requires Owner in scope or Governor in an enclosing scope. Refused when not ready (`409 proposal_not_ready`). Four-eyes and one's own proposal - when four-eyes applies to the proposal, its proposer gives none of the approvals it needs (`409 own_proposal`); when it does not apply, the proposer approves their own proposal like any approver, in Changes (a model, engine or file draft always waits for this explicit approval, D-111). In wave 0 four-eyes is the setting `twoApprovers` - on, it applies to every proposal; off, to none. From wave 1 it is the organization policy `fourEyes` (FR-MOD-04) - `off` applies to none; `sensitive` (the default) applies to the Governor's approval of a sensitive change (FR-MOD-03 - a conflict, the rename or deletion of an approved element, a relationship across domain products, a permission increase of an agent, a change to a Live rule or metric), so the proposer, even an Owner who approved it first, never gives that one; `all` applies to every approval of every proposal. When `twoApprovers` is on and the type is `change`, the proposal moves to `half_approved` and needs `second-approve` by a different user; calling this endpoint on a `half_approved` proposal behaves as `second-approve`. Otherwise it is applied - pending cleared, domain revision incremented, audit entry written, events emitted. A `rename` or `rename_source` re-checks label uniqueness at approval and is refused with `409 duplicate_label` when the label was taken meanwhile. An `edit_definition` is refused with `409 definition_changed` when the concept's definition is no longer the `before` of its `DefinitionChange`, and an `edit_property` or `remove_property` with `409 property_changed` when the property is no longer the `before` of its `PropertyChange`.
       operationId: approveProposal
       x-ontaix-permission: proposal.approve
       parameters:
@@ -2011,7 +2011,7 @@ paths:
 
         Per type - every XML part is read with no DTD and no entity expansion; OOXML archives hold at most 1,000 members; decompression is bounded in bytes - each member at most 50 MiB and the archive at most 200 MiB uncompressed, counted while streaming whatever the declared sizes say, and a compression ratio above 100 for any member is refused - and also stops at the extracted-text limit. PDF at most 2,000 pages. PPTX at most 500 slides; slide text and speaker notes, in slide order; images are not read. XLSX at most 50 sheets and 200,000 non-empty cells; each non-empty row becomes one sentence of its cell values joined by `, `, in sheet and row order; formulas are never evaluated (cached values only) and external links never followed. HTML at most 5 MiB and nesting depth 512; parsed without running anything; `script`, `style`, `template`, `noscript`, `iframe`, `object`, `embed`, `svg` and `math` contents are dropped; no external resource is ever fetched (no image, stylesheet, frame, font, base URL or link); block elements end sentences.
 
-        Scanned PDF - a page whose text layer holds fewer than 20 non-space characters is image-only. When a PDF has image-only pages, those pages are sent to the OCR provider behind the API's OCR client (a Mistral document model on an EU DataZone deployment of Azure AI Foundry by default, `ONTAIX_OCR_*` configuration), at most `ONTAIX_OCR_MAX_PAGES` pages per import (default 100) and within `ONTAIX_OCR_TIMEOUT_SECONDS` (default 120) wall clock; the recognised text joins the text-layer pages in page order and is treated exactly like extracted text. Each image-only page spends one unit of the caller's hourly `ocr` page budget, charged before the call (`429 rate_limited`), and the pages are reserved against the tenant's `ocrMonthlyPageCap` (users and agents together; `503 unavailable` when it would be passed); each OCR call writes one `llm_call` row with purpose `document_ocr` and its page count. When OCR is needed and not configured, turned off by `llmMonthlyTokenCap` 0, timed out or failing, the import is refused as a whole with `503 unavailable` and nothing is stored; more image-only pages than the cap is `413`.
+        Scanned PDF - a page whose text layer holds fewer than 20 non-space characters is image-only. When a PDF has image-only pages, those pages are sent to the OCR provider behind the API's OCR client (a Mistral document model on an EU DataZone deployment of Azure AI Foundry by default, `ONTAIX_OCR_*` configuration), at most `ONTAIX_OCR_MAX_PAGES` pages per import (default 100) and within `ONTAIX_OCR_TIMEOUT_SECONDS` (default 120) wall clock; the recognised text joins the text-layer pages in page order and is treated exactly like extracted text. Each image-only page spends one unit of the caller's hourly `ocr` page budget, charged before the call (`429 rate_limited`), and the pages are reserved against the tenant's `ocrMonthlyPageCap` (users and agents together; `429 ocr_monthly_cap_reached` when it would be passed); each OCR call writes one `llm_call` row with purpose `document_ocr` and its page count. When OCR is needed and not configured, turned off by `llmMonthlyTokenCap` 0, timed out or failing, the import is refused as a whole with `503 unavailable` and nothing is stored; more image-only pages than the cap is `413`.
 
         Common limits - Cuts the text into blocks at blank lines, headings, list items and table rows (a line break that only wraps a paragraph is a space), splits each block on sentence punctuation, and cuts a sentence longer than 399 characters after a clause boundary (`;`, `:`, a comma before a conjunction), else at its last space, else at 399 characters, so no text is lost to the length limit. Pieces shorter than 13 characters are left out and counted in `skipped`; nothing is dropped silently. At most 2,000,000 characters of extracted text and at most 2,000 sentences. Extraction runs in a child process with a wall-clock limit and a memory cap. Past any limit the import is refused as a whole with `413 payload_too_large` and nothing is stored. Rate limit - one import unit is charged from the per-user or per-agent import budget before the upload is read, and the call is refused with `429 rate_limited` when that budget is empty; the unit is spent even when extraction finds no sentence. After extraction one parse unit per sentence is charged, taken before anything is stored; when the parse budget cannot cover every sentence the import is refused as a whole with `429 rate_limited` and nothing is stored. The parse budget allows at least 2,000 units per hour, so the largest document fits. Proposals created from the sentences are charged per draft when they are created. Refused with `409 channel_disabled` when the `importDocs` setting is off, and with `422 validation_failed` when the file name, after its directory part is stripped, is empty, longer than 255 characters or 1020 bytes, or holds a refused character; a file name is refused, never rewritten. Stores one `document_import` row (tenant, actor, file name, media type, SHA-256 of the file, extracted sentences with their positions) that expires one hour after creation, and returns its `importId` and the sentences. The client teaches sentence by sentence, citing each as `importRef` (`importId`, `sentenceIndex`); the import is usable only by the actor that created it, in its tenant. Expired imports answer `410 import_expired` until the purge deletes them 24 hours after expiry, then `404`. Deprecated: replaced by `POST /v2/knowledge/{id}/files`. Served until 2027-09-30, at least six months after its replacement (NFR-PRT-03); every answer carries `Deprecation` and `Sunset`.
       operationId: importSentences
@@ -2039,7 +2039,16 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
         '429':
-          $ref: '#/components/responses/RateLimited'
+          description: '`rate_limited` - the caller''s hourly `import` or `ocr` budget is empty; `ocr_monthly_cap_reached` - the image-only pages would pass the organization''s `ocrMonthlyPageCap` this month. `Retry-After` gives the seconds until the budget refills, or until the next calendar month (UTC) for the monthly cap, which an Administrator may also raise.'
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '200':
           description: The sentences in document order.
           content:
@@ -16562,6 +16571,8 @@ components:
             - same_approver
             - own_proposal
             - definition_changed
+            - property_changed
+            - property_in_use
             - locked_setting
             - confirmation_required
             - confirmation_mismatch
@@ -16590,6 +16601,7 @@ components:
             - duplicate_attribute
             - duplicate_agent
             - unavailable
+            - ocr_monthly_cap_reached
             - busy
             - proposal_changed
             - proposal_not_editable
@@ -17428,7 +17440,7 @@ components:
           $ref: '#/components/schemas/DraftSource'
         changeKind:
           type: string
-          enum: [rename, delete_concept, edit_relation, remove_relation, unbind, rename_source, remove_source, remove_company, resolve_conflict, create_domain, edit_domain, delete_domain, move_concept_domain, delete_bulk, reset_model, edit_definition]
+          enum: [rename, delete_concept, edit_relation, remove_relation, unbind, rename_source, remove_source, remove_company, resolve_conflict, create_domain, edit_domain, delete_domain, move_concept_domain, delete_bulk, reset_model, edit_definition, edit_property, remove_property]
         payload:
           type: object
           properties:
@@ -17443,6 +17455,21 @@ components:
               type: [string, 'null']
               maxLength: 2000
               description: For `edit_definition`, with `conceptId` - the new definition of the concept, or null to clear it. Proposed by an Owner or a Builder of its domain product and approved by its Owners, like a rename; the definition changes on approval only. The proposal serves it as `Proposal.change` (`DefinitionChange`) and sets `Proposal.conceptId` to the concept; the same definition as the current one is `422 validation_failed`.
+            attributeId:
+              x-wave: W0
+              $ref: '#/components/schemas/Id'
+              description: For `edit_property` and `remove_property`, the property (an approved attribute) the proposal changes or removes.
+            propertyName:
+              x-wave: W0
+              type: string
+              minLength: 1
+              maxLength: 80
+              description: For `edit_property`, the new name of the property, stored in lower case like the name of a declared property, and unique on its concept, case-insensitive (`409 duplicate_label`, checked again on approval). Any property may be renamed.
+            attributeType:
+              x-wave: W0
+              type: string
+              enum: [id, text, number, date]
+              description: For `edit_property`, the new type, for a declared property only (a name and a type, no source or value); a property read from a source or taught with a value keeps its type, and sending one for it is `422 validation_failed`. Never `ref`, a reference to another concept being a relationship.
             relationId:
               $ref: '#/components/schemas/Id'
             action:
@@ -17472,7 +17499,7 @@ components:
               minLength: 1
               maxLength: 60
             color:
-              $ref: '#/components/schemas/Hex'
+              $ref: '#/components/schemas/DomainColour'
             owner:
               type: string
               maxLength: 60
@@ -17589,7 +17616,7 @@ components:
           enum: [concept, spec, relation, source, bind, attr, change, reference]
         changeKind:
           type: [string, 'null']
-          enum: [rename, delete_concept, edit_relation, remove_relation, unbind, rename_source, remove_source, remove_company, resolve_conflict, remove_cross_company_links, create_domain, edit_domain, delete_domain, move_concept_domain, delete_bulk, reset_model, remove_reference, edit_definition, null]
+          enum: [rename, delete_concept, edit_relation, remove_relation, unbind, rename_source, remove_source, remove_company, resolve_conflict, remove_cross_company_links, create_domain, edit_domain, delete_domain, move_concept_domain, delete_bulk, reset_model, remove_reference, edit_definition, edit_property, remove_property, null]
         state:
           type: string
           enum: [pending, half_approved, approved, rejected]
@@ -17723,10 +17750,51 @@ components:
     ProposalChange:
       oneOf:
         - $ref: '#/components/schemas/DefinitionChange'
+        - $ref: '#/components/schemas/PropertyChange'
       discriminator:
         propertyName: kind
         mapping:
           edit_definition: '#/components/schemas/DefinitionChange'
+          edit_property: '#/components/schemas/PropertyChange'
+          remove_property: '#/components/schemas/PropertyChange'
+
+    PropertyChange:
+      type: object
+      additionalProperties: false
+      required: [kind, conceptId, conceptLabel, attributeId, before, after]
+      description: |
+        A property of a concept as an `edit_property` or `remove_property` proposal changes it (US-020, the property form of the inspector). Proposed by an Owner or a Builder of the concept's domain product, approved by its Owners; renaming or removing an approved property is a sensitive change (FR-MOD-03), so under four-eyes `sensitive` a Governor gives the second approval. The proposal sets `Proposal.conceptId` and `Proposal.attributeId`. Only an approved property is changed (one still proposed is `422 validation_failed`: it is decided as its own proposal); at least one of `propertyName` and `attributeType` is sent for `edit_property`, and a change to the values it already has is `422 validation_failed`.
+        `before` is the property when the proposal was created, stored with it, so the card shows what the proposer saw; approval is refused with `409 property_changed` when the property is no longer `before`, and approval of `edit_property` checks the new name again, `409 duplicate_label` when another property of the concept took it meanwhile. Approving `remove_property` deletes the property from the model; the client's data is never touched.
+        A property in use cannot be changed or removed - `409 property_in_use`, its uses named in `errors`, one entry per use, `{field: "proposal:<id>", message: <the proposal's title>}` for an open proposal. In wave 0 the only use of a property is another open proposal that names it (an `edit_property` or `remove_property` of the same property): the second change proposal is refused when it is created, so two never wait on each other. From wave 1 a property is also used by a data binding that fills it and by a restriction on it; from wave 2 by a state list, a rule or a metric. A rename is refused only by an open proposal, since every other use names the property by identifier.
+      properties:
+        kind:
+          type: string
+          enum: [edit_property, remove_property]
+        conceptId:
+          $ref: '#/components/schemas/Id'
+        conceptLabel:
+          type: string
+          description: The concept's current label.
+        attributeId:
+          $ref: '#/components/schemas/Id'
+        before:
+          $ref: '#/components/schemas/PropertyState'
+        after:
+          oneOf:
+            - $ref: '#/components/schemas/PropertyState'
+            - type: 'null'
+          description: The property as the proposal leaves it; null for `remove_property` (Property removed).
+
+    PropertyState:
+      type: object
+      additionalProperties: false
+      required: [name, type]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [id, text, number, ref, date]
 
     DefinitionChange:
       type: object
@@ -18819,7 +18887,7 @@ components:
           maxLength: 60
           description: No markup, control or format characters and no surrounding space (`422`).
         color:
-          $ref: '#/components/schemas/Hex'
+          $ref: '#/components/schemas/DomainColour'
         owner:
           type: string
           maxLength: 60
@@ -19903,7 +19971,7 @@ components:
       minimum: 0
       maximum: 1000000
       default: 1000
-      description: Pages of scanned PDFs Ontaix may send to OCR for the tenant per calendar month (UTC), for users and agents together. Each import reserves its image-only page count in `llm_month_usage.ocr_pages` before the OCR call and settles it after; when the reservation would pass the cap, the import is refused with `503 unavailable` and nothing is stored. `0` turns OCR off (text PDFs and every other type still import). OCR is also off whenever `llmMonthlyTokenCap` is 0. A change writes the audit entry `ocrMonthlyPageCap set to <n>`.
+      description: Pages of scanned PDFs Ontaix may send to OCR for the tenant per calendar month (UTC), for users and agents together. Each import reserves its image-only page count in `llm_month_usage.ocr_pages` before the OCR call and settles it after; when the reservation would pass the cap, the import is refused with `429 ocr_monthly_cap_reached` and nothing is stored. `0` turns OCR off (text PDFs and every other type still import), and an import that needs OCR is then `503 unavailable`, as when OCR is not configured. OCR is also off whenever `llmMonthlyTokenCap` is 0. A change writes the audit entry `ocrMonthlyPageCap set to <n>`.
 
     Appearance:
       type: object
@@ -19931,6 +19999,11 @@ components:
             source:
               $ref: '#/components/schemas/Hex'
 
+    DomainColour:
+      type: string
+      enum: ['#d30c55', '#2563eb', '#0e8a6a', '#a07621', '#6f6a64', '#7c3aed', '#0e7490', '#c2410c', '#4d7c0f']
+      description: One of the nine categorical colours of the design system, in lower case, the values of `css.light` accent, link, good, human, text-3, violet, teal, orange and olive in `contracts/design-tokens.json` (FR-MOD-12). Any other colour is `422 validation_failed`.
+
     AppearancePatch:
       type: object
       minProperties: 1
@@ -19938,7 +20011,7 @@ components:
         colors:
           type: object
           additionalProperties:
-            $ref: '#/components/schemas/Hex'
+            $ref: '#/components/schemas/DomainColour'
         accent:
           $ref: '#/components/schemas/Hex'
         source:

@@ -8,6 +8,7 @@ export const canvas = {
   'canvas.company.sub': '{domains, plural, one {# domain product} other {# domain products}} · {concepts, plural, one {# concept} other {# concepts}}',
   'canvas.company.bound': ' · {pct}% with data',
   'canvas.domain.sub': '{owner} · version {version} · {n, plural, one {# concept} other {# concepts}}',
+  'canvas.domain.subVersion': 'version {version} · {n, plural, one {# concept} other {# concepts}}',
   'canvas.domain.pending': ' · {n} awaiting approval',
   'canvas.domain.bound': ' · {bound} of {total} with data',
   'canvas.arrange.lineageTitle': 'Lineage of {label}, arranged',

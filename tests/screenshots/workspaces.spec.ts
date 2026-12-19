@@ -34,6 +34,7 @@ import {
   pageSettled,
   showOntology,
   teachFirstModel,
+  teachSecondModel,
 } from './harness';
 
 interface SceneScript {
@@ -89,6 +90,15 @@ async function clickCell(page: Page, label: string, modifiers: ('Shift' | 'Contr
   await advance(page, 400);
 }
 
+/** The labels of the living concepts on the canvas, in the order they were drawn. */
+function conceptLabels(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    type N = { label: string; kind: string; dying: unknown };
+    const { store } = (window as unknown as { __ontaix: { store: { s: { nodes: N[] } } } }).__ontaix;
+    return store.s.nodes.filter((n) => n.kind === 'concept' && !n.dying).map((n) => n.label);
+  });
+}
+
 const DEFINITION = 'An item the company sells.';
 const DEFINITION_EDITED = 'An item the company sells, with its unit price and its stock.';
 const DEFINITION_OTHER = 'A good or a service the company sells to its customers.';
@@ -121,14 +131,77 @@ async function closeInspectorSheet(page: Page) {
   if (await close.count()) await close.click();
 }
 
-/** The Changes tab, from the inspector the selection left open or folded. */
-async function showChanges(page: Page) {
+/** The Changes tab, from the inspector the selection left open or folded, once a card shows `what`. */
+async function showChanges(page: Page, what = '.mc-definition') {
   const tab = page.locator('[data-testid="inspector-tab-changes"]:visible');
   if (await tab.count()) await tab.click();
   else await openChanges(page);
-  await page.waitForSelector('[data-testid="proposal-card"] .mc-definition');
+  await page.waitForSelector(`[data-testid="proposal-card"] ${what}`);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await advance(page, 1500);
+}
+
+const PROPERTY = 'Unit price';
+
+/** A first model approved, then a property of Product declared from the + of Properties and approved. */
+async function declaredProperty(page: Page) {
+  await seeded(page);
+  await clickCell(page, 'Product');
+  await page.click('button[aria-label="Add property"]');
+  await page.fill('#cpPropertyName', PROPERTY);
+  await page.selectOption('#cpPropertyType', 'number');
+  await page.click('[data-testid="property-form"] button.primary');
+  await page.waitForSelector('[data-testid="property-form"]', { state: 'detached' });
+  await closeInspectorSheet(page);
+  await approveAll(page);
+  await advance(page, 1500);
+}
+
+const TAUGHT = 'list price';
+
+/**
+ * A first model approved, then a property of Product taught with a value and approved in Changes.
+ * The in-browser API makes no taught property from a sentence or an ontology file, so the scene
+ * proposes it through that API in the page, as the import of an ontology file with
+ * `ox:attributeType` does on the API.
+ */
+async function taughtProperty(page: Page) {
+  await seeded(page);
+  await page.evaluate(async (name) => {
+    type N = { label: string; sid?: string; dying?: unknown };
+    const { store } = (window as unknown as { __ontaix: { store: { s: { nodes: N[] } } } }).__ontaix;
+    const product = store.s.nodes.find((n) => n.label === 'Product' && !n.dying);
+    const res = await fetch('/api/v1/proposals', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'attr', conceptId: product?.sid, name, attributeType: 'number', value: '12.50' }),
+    });
+    if (!res.ok) throw new Error(`the taught property was refused: ${res.status}`);
+  }, TAUGHT);
+  await advance(page, 400);
+  await approveAll(page);
+  await advance(page, 1500);
+}
+
+/** The form of a property of Product, opened from its row. */
+async function propertyRowForm(page: Page, property = PROPERTY) {
+  await clickCell(page, 'Product');
+  await page.locator('[data-testid="concept-section-properties"] button.cp-row-open', { hasText: property }).click();
+  await page.waitForSelector('[data-testid="property-edit-form"]');
+}
+
+/** Proposes from the property form: a new name and type, or the removal of the property. */
+async function proposeProperty(page: Page, change: { name: string; type: string } | 'remove') {
+  await propertyRowForm(page);
+  const form = page.locator('[data-testid="property-edit-form"]');
+  if (change === 'remove') await form.locator('button.cp-delete').click();
+  else {
+    await form.locator('input').fill(change.name);
+    await form.locator('select').selectOption(change.type);
+    await form.locator('button.primary').click();
+  }
+  await page.waitForSelector('[data-testid="property-edit-form"]', { state: 'detached' });
+  await advance(page, 400);
 }
 
 const scenes: SceneScript[] = [
@@ -195,6 +268,37 @@ const scenes: SceneScript[] = [
     },
   },
   {
+    // Create with Name and First domain product empty: both fields invalid, Name focused.
+    name: 'B-09-error',
+    play: async (page) => {
+      await fontsReady(page);
+      await newOntology(page);
+      await page.click('button:text-is("Create ontology")');
+      await page.waitForSelector('#noName[aria-invalid="true"]');
+      await page.waitForSelector('#noFirstDomain[aria-invalid="true"]');
+      await expect(page.locator('[data-page="B-09"] .field-error')).toHaveCount(2);
+      // Both borders in the danger colour; the focused one keeps the global focus ring as well (US-001/C8).
+      const danger = 'rgb(192, 24, 29)';
+      await expect(page.locator('#noName')).toBeFocused();
+      await expect(page.locator('#noName')).toHaveCSS('border-top-color', danger);
+      await expect(page.locator('#noFirstDomain')).toHaveCSS('border-top-color', danger);
+      await expect(page.locator('#noName')).toHaveCSS('outline-style', 'solid');
+      // Chromium floors a 2.5px outline to whole device pixels: 2px at a device scale factor of 1.
+      await expect(page.locator('#noName')).toHaveCSS('outline-width', '2px');
+      const link = await page.evaluate(() => {
+        const probe = document.createElement('i');
+        probe.style.color = 'var(--link)';
+        document.body.append(probe);
+        const colour = getComputedStyle(probe).color;
+        probe.remove();
+        return colour;
+      });
+      await expect(page.locator('#noName')).toHaveCSS('outline-color', link);
+      await expect(page.locator('#noName')).toHaveCSS('outline-offset', '2px');
+      await expect(page.locator('#noFirstDomain')).toHaveCSS('outline-style', 'none');
+    },
+  },
+  {
     name: 'B-09-file',
     play: async (page) => {
       await fontsReady(page);
@@ -229,6 +333,20 @@ const modelScenes: SceneScript[] = [
     play: async (page) => {
       await fontsReady(page);
       await importPage(page, { name: 'diagram.png', mimeType: 'image/png', buffer: PICTURE });
+    },
+  },
+  {
+    name: 'B-08-ocr-cap',
+    play: async (page) => {
+      await fontsReady(page);
+      await answerInPage(page, '/import/sentences$', {
+        status: 429,
+        body: { code: 'ocr_monthly_cap_reached', title: 'Too Many Requests', status: 429 },
+      });
+      await importPage(page, { name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7\n') });
+      await page.click('#importConfirm');
+      await expect(page.getByRole('alert')).toContainText("this month's pages for text recognition are used up");
+      await expect(page.locator('#importConfirm')).toBeDisabled();
     },
   },
   {
@@ -337,6 +455,116 @@ const modelScenes: SceneScript[] = [
       await page.click('button[aria-label="Add property"]');
       await page.fill('#cpPropertyName', 'Unit price');
       await page.selectOption('#cpPropertyType', 'number');
+      await advance(page, 300);
+    },
+  },
+  {
+    // A click on a relationship row opens the relationship form on it, with Delete relationship (decision 101).
+    name: 'B-10-relationship-form',
+    play: async (page) => {
+      await seeded(page);
+      await clickCell(page, 'Sales order');
+      await page.locator('[data-testid="concept-section-relationships"] button.cp-row-open').first().click();
+      await page.waitForSelector('[data-testid="relationship-form"]');
+      await advance(page, 300);
+    },
+  },
+  {
+    // A click on a declared property's row opens its form: Name, Type, Remove property (decision 103).
+    name: 'B-10-property-row-form',
+    play: async (page) => {
+      await declaredProperty(page);
+      await propertyRowForm(page);
+      await advance(page, 300);
+    },
+  },
+  {
+    // A taught property's row opens its form with its type as text: only a declared property changes type (decision 103).
+    name: 'B-10-property-row-form-taught',
+    play: async (page) => {
+      await taughtProperty(page);
+      await propertyRowForm(page, TAUGHT);
+      await page.waitForSelector('[data-testid="property-edit-form"] [data-testid="property-type"]');
+      await advance(page, 300);
+    },
+  },
+  {
+    // A second change of a property that an open proposal changes stays in the form (`409 property_in_use`).
+    name: 'B-10-property-in-use',
+    play: async (page) => {
+      await declaredProperty(page);
+      await proposeProperty(page, 'remove');
+      await propertyRowForm(page);
+      const form = page.locator('[data-testid="property-edit-form"]');
+      await form.locator('input').fill('Price');
+      await form.locator('button.primary').click();
+      await page.waitForSelector('[data-testid="property-in-use"]');
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await advance(page, 300);
+    },
+  },
+  {
+    name: 'B-10-changes-property',
+    play: async (page) => {
+      await declaredProperty(page);
+      await proposeProperty(page, { name: 'List price', type: 'text' });
+      await showChanges(page, '.mc-property');
+    },
+  },
+  {
+    name: 'B-10-changes-property-removed',
+    play: async (page) => {
+      await declaredProperty(page);
+      await proposeProperty(page, 'remove');
+      await showChanges(page, '.mc-property');
+    },
+  },
+  {
+    // The property is gone under its proposal: Product is deleted first, so the removal is refused `409 property_changed`.
+    name: 'B-10-changes-property-changed',
+    play: async (page) => {
+      await declaredProperty(page);
+      await proposeProperty(page, 'remove');
+      await clickCell(page, 'Product');
+      await page.click('#drMore');
+      await page.click('#drMoreMenu #drDelete');
+      await page.waitForSelector('[data-testid="concept-delete-impact"] .props');
+      await page.click('[data-testid="concept-delete-impact"] button.danger');
+      await page.click('.dlg .df .btn.danger');
+      await page.waitForSelector('.dlg-back .dlg', { state: 'detached' });
+      await advance(page, 400);
+      await showChanges(page, '.mc-property');
+      await page.locator('[data-testid="proposal-card"]:has-text("Delete Product") button.ok').click();
+      await page.waitForSelector('[data-testid="proposal-card"]:has-text("Delete Product")', { state: 'detached' });
+      await showChanges(page, '.mc-property');
+      await page.locator('[data-testid="proposal-card"]:has(.mc-property) button.ok').click();
+      await page.waitForSelector('[data-testid="proposal-card"] .mc-property .mc-stale');
+      await advance(page, 1500);
+    },
+  },
+  {
+    // A concept the model suggested through Expand and a person approved: its Evidence row reads
+    // Drafted by AI, then Approved and the date (decision 92).
+    name: 'B-10-evidence-approved',
+    play: async (page) => {
+      await seeded(page);
+      const before = await conceptLabels(page);
+      await clickCell(page, 'Product');
+      await page.click('#drMore');
+      await page.click('#drMoreMenu #drExpand');
+      await page.waitForSelector('.dlg-back .dlg');
+      await page.click('.dlg .df .btn.primary');
+      for (let i = 0; i < 40 && (await page.locator('.dlg-back .dlg').count()); i++) await advance(page, 250);
+      await page.waitForSelector('.dlg-back .dlg', { state: 'detached' });
+      await approveAll(page);
+      // Below 1280 px Changes, opened by Expand, is a sheet over the canvas: its × closes it.
+      await closeInspectorSheet(page);
+      await advance(page, 1500);
+      const grown = (await conceptLabels(page)).filter((l) => !before.includes(l));
+      expect(grown.length, 'concepts Expand added').toBeGreaterThan(0);
+      await clickCell(page, grown[0]);
+      await page.waitForSelector('[data-testid="concept-section-evidence"] .mc-outcome');
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await advance(page, 300);
     },
   },
@@ -598,6 +826,58 @@ for (const vp of CONTRACT_VIEWPORTS) {
 }
 
 /** What the baselines cannot say in numbers: the proposal bar's width and the Import page on a phone. */
+/**
+ * The screen boxes of the names and subtitles of the empty ontologies the canvas draws, as the
+ * renderer places them: at each ontology's centre under the camera, 24 px above and below it and
+ * 90 px to each side, the size of a name and its subtitle on screen.
+ */
+function emptyNameBoxes(page: Page): Promise<{ name: string; x0: number; y0: number; x1: number; y1: number }[]> {
+  return page.evaluate(() => {
+    type C = { name: string; x: number; y: number; hidden?: boolean };
+    type N = { company: C | null; kind: string; dying: unknown };
+    const { store } = (window as unknown as { __ontaix: { store: { s: { companies: C[]; nodes: N[]; cam: { x: number; y: number; s: number } } } } }).__ontaix;
+    const r = (document.getElementById('brain') as HTMLCanvasElement).getBoundingClientRect();
+    const { cam, companies, nodes } = store.s;
+    return companies
+      .filter((c) => !c.hidden && !nodes.some((n) => n.company === c && n.kind === 'concept' && !n.dying))
+      .map((c) => {
+        const x = r.left + r.width / 2 + (c.x - cam.x) * cam.s,
+          y = r.top + r.height / 2 + (c.y - cam.y) * cam.s;
+        return { name: c.name, x0: Math.max(r.left, x - 90), y0: y - 24, x1: Math.min(r.right, x + 90), y1: y + 24 };
+      });
+  });
+}
+
+// see decision 102
+for (const vp of [
+  { width: 390, height: 844 },
+  { width: 360, height: 780 },
+])
+  for (const several of [false, true])
+    test(`the No concepts block covers the name of no empty ontology at ${vp.width} px, with ${several ? 'several ontologies' : 'one ontology'}`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: vp, isMobile: vp.width === 390, hasTouch: vp.width === 390 });
+      const page = await ctx.newPage();
+      try {
+        await openStudio(page);
+        await fontsReady(page);
+        await animationsOff(page);
+        if (several) {
+          await addCompany(page, SECOND, SECOND_DESCRIPTION);
+          await showOntology(page, HOME);
+        }
+        await advance(page, 5000);
+        const block = (await page.getByTestId('model-empty').boundingBox()) as { x: number; y: number; width: number; height: number };
+        const names = await emptyNameBoxes(page);
+        expect(names.length).toBe(several ? 2 : 1);
+        for (const n of names) {
+          const apart = n.x1 <= block.x || n.x0 >= block.x + block.width || n.y1 <= block.y || n.y0 >= block.y + block.height;
+          expect(apart, `${n.name} at ${JSON.stringify(n)}, the block at ${JSON.stringify(block)}`).toBe(true);
+        }
+      } finally {
+        await ctx.close();
+      }
+    });
+
 test.describe('the layout of the Model and of Import', () => {
   test('the proposal bar is up to 600 px wide at 1440 px, its field readable', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: CONTRACT_VIEWPORTS.find((v) => v.width === 1440) });
@@ -658,26 +938,69 @@ test.describe('the layout of the Model and of Import', () => {
       }
     });
 
-  test('Fit frames every ontology shown at 1440 px', async ({ browser }) => {
+  test('Fit frames every ontology shown at 1440 px: its region and its name inside the canvas', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: CONTRACT_VIEWPORTS[0] });
     const page = await ctx.newPage();
     try {
       await openStudio(page);
-      await fontsReady(page);
-      await animationsOff(page);
+      await teachFirstModel(page);
       await addCompany(page, SECOND, SECOND_DESCRIPTION);
+      await teachSecondModel(page);
       await showOntology(page, HOME);
-      await advance(page, 5000);
-      const canvas = (await page.locator('#brain').boundingBox()) as { x: number; y: number; width: number; height: number };
-      for (const [label, company] of [
-        [HOME, HOME],
-        [SECOND, SECOND],
-      ]) {
-        const [x, y] = await cellAt(page, label, company);
-        expect(x, `${label} inside the canvas`).toBeGreaterThan(canvas.x);
-        expect(x).toBeLessThan(canvas.x + canvas.width);
-        expect(y).toBeGreaterThan(canvas.y);
-        expect(y).toBeLessThan(canvas.y + canvas.height);
+      await advance(page, 2000);
+      await page.click('[data-testid="toolbar-zoom"]');
+      await page.getByRole('menuitem', { name: 'Fit' }).click();
+      await advance(page, 3000);
+      // Each shown ontology: its region (the hull of its concepts, padded 175 as the renderer
+      // pads it) and the baseline of its name, drawn above the region, in page pixels.
+      const shown = await page.evaluate(() => {
+        type N = { x: number; y: number; dying?: boolean; kind: string; company: { name: string; hidden?: boolean } | null };
+        const { store } = (
+          window as unknown as {
+            __ontaix: { store: { s: { nodes: N[]; companies: { name: string; hidden?: boolean }[]; cam: { x: number; y: number; s: number } }; renderer: { v: { W: number; H: number } } } };
+          }
+        ).__ontaix;
+        const { s, renderer } = store;
+        const box = (document.getElementById('brain') as HTMLCanvasElement).getBoundingClientRect();
+        const sx = (x: number) => box.left + (x - s.cam.x) * s.cam.s + renderer.v.W / 2;
+        const sy = (y: number) => box.top + (y - s.cam.y) * s.cam.s + renderer.v.H / 2;
+        const pad = 175;
+        const k = 1 / Math.max(s.cam.s, 0.5);
+        return {
+          canvas: { left: box.left, top: box.top, right: box.right, bottom: box.bottom },
+          ontologies: s.companies
+            .filter((c) => !c.hidden)
+            .map((c) => {
+              const members = s.nodes.filter((n) => n.company === c && !n.dying && n.kind !== 'source');
+              if (!members.length) return { name: c.name, concepts: 0, region: null, nameAt: null };
+              const xs = members.map((n) => n.x),
+                ys = members.map((n) => n.y);
+              const minY = Math.min(...ys);
+              const cx = xs.reduce((a, x) => a + x, 0) / xs.length;
+              return {
+                name: c.name,
+                concepts: members.length,
+                region: { left: sx(Math.min(...xs) - pad), right: sx(Math.max(...xs) + pad), top: sy(minY - pad), bottom: sy(Math.max(...ys) + pad) },
+                // The name's baseline, and the top of its capitals, 15 px scaled as the renderer draws it.
+                nameAt: { x: sx(cx), baseline: sy(minY - pad - 8 - Math.round(18 * k)), top: sy(minY - pad - 8 - Math.round(18 * k) - Math.round(15 * k)) },
+              };
+            }),
+        };
+      });
+      expect(shown.ontologies.map((o) => o.name).sort()).toEqual([HOME, SECOND].sort());
+      const { canvas } = shown;
+      for (const o of shown.ontologies) {
+        expect(o.concepts, `${o.name} has concepts drawn`).toBeGreaterThan(0);
+        const r = o.region as { left: number; right: number; top: number; bottom: number };
+        const n = o.nameAt as { x: number; baseline: number; top: number };
+        expect.soft(r.left, `${o.name}: region left edge`).toBeGreaterThanOrEqual(canvas.left);
+        expect.soft(r.right, `${o.name}: region right edge`).toBeLessThanOrEqual(canvas.right);
+        expect.soft(r.top, `${o.name}: region top edge`).toBeGreaterThanOrEqual(canvas.top);
+        expect.soft(r.bottom, `${o.name}: region bottom edge`).toBeLessThanOrEqual(canvas.bottom);
+        expect.soft(n.x, `${o.name}: name across`).toBeGreaterThan(canvas.left);
+        expect.soft(n.x, `${o.name}: name across`).toBeLessThan(canvas.right);
+        expect.soft(n.top, `${o.name}: name below the top of the canvas`).toBeGreaterThanOrEqual(canvas.top);
+        expect.soft(n.baseline, `${o.name}: name above the bottom of the canvas`).toBeLessThanOrEqual(canvas.bottom);
       }
     } finally {
       await ctx.close();
@@ -725,6 +1048,7 @@ test.describe('the layout of the Model and of Import', () => {
     }
   });
 
+  // proves: NFR-UXA-04 [part]
   test('the count of a selection stays on one line, and the toolbar stays inside a 360 px screen', async ({ browser }) => {
     const vp = CONTRACT_VIEWPORTS[2];
     const ctx = await browser.newContext({ viewport: vp });
@@ -746,6 +1070,7 @@ test.describe('the layout of the Model and of Import', () => {
     }
   });
 
+  // proves: NFR-UXA-04 [part]
   test('the drop zone, Choose file and Import fit a 360 px screen', async ({ browser }) => {
     const vp = CONTRACT_VIEWPORTS.find((v) => v.width === 360) as { width: number; height: number };
     const ctx = await browser.newContext({ viewport: vp });

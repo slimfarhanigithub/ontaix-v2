@@ -18,14 +18,14 @@ function twoCompanies(): void {
   store.ui.domains = DOMAIN_TEMPLATES.map((t, position) => ({ key: t.key, name: t.name, owner: t.owner, color: t.color, defaultColor: t.color, template: true, position, revision: 0 }));
   const a = addCompany(s, 'First line', '');
   a.sid = 'co-1';
-  addNode(s, { label: 'Plant', kind: 'concept', company: a, domain: domainOf(s, 'production', a), parent: a.root ?? undefined, sid: 'c-plant' });
+  addNode(s, { label: 'Plant', kind: 'concept', company: a, domain: domainOf(s, 'production', a), sid: 'c-plant' });
   const b = addCompany(s, 'Seventh line', '');
   b.sid = 'co-2';
-  addNode(s, { label: 'Depot', kind: 'concept', company: b, domain: domainOf(s, 'production', b), parent: b.root ?? undefined, sid: 'c-depot' });
+  addNode(s, { label: 'Depot', kind: 'concept', company: b, domain: domainOf(s, 'production', b), sid: 'c-depot' });
 }
 
 describe('the relationship box on a relationship', () => {
-  // proves: decision 85
+  // proves: US-001/C12 [part]
   it('offers Delete relationship, an action without article in the V2 word', async () => {
     twoCompanies();
     const s = store.s;

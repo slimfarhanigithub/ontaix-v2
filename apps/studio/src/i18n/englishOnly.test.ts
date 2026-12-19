@@ -20,7 +20,9 @@ function* walk(dir: string): Generator<string> {
   }
 }
 
-// proves: US-001/C5 NFR-UXA-03 [part]
+// proves: US-001/C5
+// proves: NFR-UXA-03 [part]
+// proves: FR-CAP-11 [part]
 describe('the Studio is in English only', () => {
   it('has one catalogue, the English one', () => {
     const entries = readdirSync(join(STUDIO, 'src/i18n'));

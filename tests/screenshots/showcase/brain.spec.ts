@@ -59,8 +59,8 @@ async function templateDomains(page: Page): Promise<void> {
     const names: [string, string][] = [
       ['Production', '#d30c55'],
       ['Supply', '#2563eb'],
-      ['Logistics', '#a16207'],
-      ['Quality', '#64748b'],
+      ['Logistics', '#a07621'],
+      ['Quality', '#6f6a64'],
       ['Maintenance', '#7c3aed'],
       ['Finance', '#0e7490'],
       ['People', '#c2410c'],

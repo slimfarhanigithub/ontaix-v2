@@ -26,7 +26,7 @@ async def built(client: httpx.AsyncClient, migrated_database: str) -> tuple[Tena
     return tenant, other
 
 
-# proves: US-025/C1 [part]
+# proves: US-025/C1
 async def test_the_scene_holds_both_ontologies_with_their_counts(
     client: httpx.AsyncClient, built: tuple[TenantFixture, dict]
 ) -> None:
@@ -62,7 +62,8 @@ async def test_the_scene_holds_both_ontologies_with_their_counts(
     assert top_level and all(n["birthRelationId"] is None for n in top_level)
 
 
-# proves: US-025/C1 [part]
+# proves: US-025/C1
+# proves: FR-MOD-08
 async def test_the_lineage_starts_at_the_ontology(
     client: httpx.AsyncClient, built: tuple[TenantFixture, dict]
 ) -> None:

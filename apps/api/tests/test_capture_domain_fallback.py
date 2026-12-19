@@ -2,7 +2,7 @@
 goes to the ontology's first domain product in the organization's order, and an "In <domain>,"
 prefix names one of the organization's own domains, by name or key, or is no prefix at all."""
 
-# proves: US-010/C1 [part]
+# proves: US-010/C1 [part, file]
 
 from __future__ import annotations
 

@@ -136,8 +136,8 @@ export function step(s: SceneState, v: View, dt: number): void {
   }
   if (s.overlay) {
     // A scene overlay moves the camera itself (`SceneOverlay.step`).
-  } else if (!s.userZoomed && nodes.length > 1 && !s.dragging && !s.panning) {
-    const fit = fitTarget(nodes, v.W - panelW(v) - 60, v.H - 250);
+  } else if (!s.userZoomed && !s.dragging && !s.panning) {
+    const fit = fitScene(s, v.W - panelW(v) - 60, v.H - 250);
     if (fit) {
       cam.ts = fit.ts;
       cam.tx = fit.tx;
@@ -158,22 +158,46 @@ export function step(s: SceneState, v: View, dt: number): void {
  */
 export const FIT_MIN = 0.1;
 
+/** How far above the middle of the canvas Fit sets a frame that holds an empty ontology, in pixels on screen. */
+export const EMPTY_LIFT = 60;
+
 /**
- * The camera that frames every cell drawn, with the room of a hull around them, in a canvas of
- * `width` by `height`; null when no cell is drawn.
+ * The camera Fit takes for the scene: it frames every cell drawn and the centre of every shown
+ * ontology with no concept, where its name stands, so several empty ontologies are framed side by
+ * side as their cells would be. Such a frame stands `EMPTY_LIFT` above the middle, so the names
+ * stay clear of the No concepts block docked at the bottom. One empty ontology and nothing else
+ * drawn is framed at its centre at full size, where its name stands, so the camera never stays on
+ * the empty place of cells that faded. Null for one cell alone: the camera stays where it is.
  */
-export function fitTarget(nodes: Node[], width: number, height: number): { ts: number; tx: number; ty: number } | null {
+export function fitScene(s: SceneState, width: number, height: number): { ts: number; tx: number; ty: number } | null {
+  const centres: [number, number][] = s.companies
+    .filter((c) => !c.hidden && !s.nodes.some((n) => n.company === c && !n.dying && n.kind !== 'source' && shown(n)))
+    .map((c) => [c.x, c.y]);
+  // With an empty ontology only living cells count: a cell fading out is nothing to frame.
+  const cells = centres.length ? s.nodes.filter((n) => !n.dying && shown(n)).length : s.nodes.length;
+  if (!cells && centres.length === 1) return { ts: 1, tx: centres[0][0], ty: centres[0][1] };
+  if (cells + centres.length < 2) return null;
+  const fit = fitTarget(s.nodes, width, height, centres);
+  return fit && centres.length ? { ...fit, ty: fit.ty + EMPTY_LIFT / fit.ts } : fit;
+}
+
+/**
+ * The camera that frames every cell drawn and every point of `centres`, with the room of a hull
+ * around them, in a canvas of `width` by `height`; null when there is nothing to frame.
+ */
+export function fitTarget(nodes: Node[], width: number, height: number, centres: [number, number][] = []): { ts: number; tx: number; ty: number } | null {
   let x0 = 1e9,
     y0 = 1e9,
     x1 = -1e9,
     y1 = -1e9;
-  for (const n of nodes) {
-    if (n.dying || !shown(n)) continue;
-    x0 = Math.min(x0, n.x);
-    y0 = Math.min(y0, n.y);
-    x1 = Math.max(x1, n.x);
-    y1 = Math.max(y1, n.y);
-  }
+  const take = (x: number, y: number) => {
+    x0 = Math.min(x0, x);
+    y0 = Math.min(y0, y);
+    x1 = Math.max(x1, x);
+    y1 = Math.max(y1, y);
+  };
+  for (const n of nodes) if (!n.dying && shown(n)) take(n.x, n.y);
+  for (const [x, y] of centres) take(x, y);
   if (x1 < x0) return null;
   const bw = x1 - x0 + 2 * (175 + 80),
     bh = y1 - y0 + 2 * (175 + 70);

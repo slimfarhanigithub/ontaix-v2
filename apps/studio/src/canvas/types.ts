@@ -18,7 +18,7 @@ export type TemplateKey =
 /** A tenant domain key: a template key or a custom domain's key (`^[a-z][a-z0-9_]{1,39}$`). */
 export type DomainKey = string;
 
-export type NodeKind = 'root' | 'concept' | 'source';
+export type NodeKind = 'concept' | 'source';
 export type LinkKind = 'rel' | 'isa' | 'same' | 'clash' | 'bind';
 
 export interface Company {
@@ -30,7 +30,6 @@ export interface Company {
   x: number;
   y: number;
   domains: Domain[];
-  root: Node | null;
   /** Not drawn: the Model shows the ontology it opens and the ones the person checks. */
   hidden?: boolean;
 }
@@ -63,6 +62,8 @@ export interface Attr {
   /** A taught attribute's value, shown in place of the column; it has no fill. */
   value?: string;
   state: 'approved' | 'proposed';
+  /** Declared by hand: a name and a type, with no source, column or value. Only such a property changes type. */
+  declared?: boolean;
 }
 
 export interface Split {

@@ -1,6 +1,7 @@
 """`reset_model`: one tenant-level change that empties the model and keeps the companies."""
 
-# proves: US-025/C1 [part, file]
+# proves: US-025/C1 [file]
+# proves: FR-MOD-11 [part, file]
 
 from __future__ import annotations
 

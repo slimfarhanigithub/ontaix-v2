@@ -6,9 +6,10 @@
  * use the existing caption; a refusal is the reference's toast.
  */
 import { api } from '../api/client';
-import { ApiError, type OntologyFormat } from '../api/types';
+import type { OntologyFormat } from '../api/types';
 import { t } from '../i18n/i18n';
 import { store } from '../store/store';
+import { importFailureReason } from './importFailure';
 import { beginProcessing } from './processing';
 
 /** At most this many label languages go to the API, first preferred. */
@@ -27,29 +28,32 @@ export function browserLanguages(list: readonly string[] = navigator.languages |
 
 /** Maps a file into the taught company and proposes every draft of the tree; `format`, when
  * given, is the format the file is read as, in place of its extension. */
-export async function importOntology(file: File | null | undefined, format?: OntologyFormat): Promise<void> {
-  const company = store.s.activeCompany;
-  if (!file || store.ui.importing || !company?.sid) return;
+export async function importOntology(file: File | null | undefined, format?: OntologyFormat, companyId = store.s.activeCompany?.sid): Promise<void> {
+  if (!file || store.ui.importing || !companyId) return;
+  const session = store.sessionVersion;
   store.ui.importing = true;
   const end = beginProcessing();
   const kicker = t('teach.import.mapping', { file: file.name });
   try {
     store.caption(kicker, '');
     const mapped = await api.importOntology(file, {
-      companyId: company.sid,
+      companyId,
       languages: browserLanguages(),
       individuals: 'skip',
       ...(format ? { format } : {}),
     });
+    if (session !== store.sessionVersion) return;
     const indexes = mapped.drafts.map((_, i) => i);
     const created = indexes.length ? await api.proposeOntologyImport(mapped.ontologyImportId, indexes) : [];
+    if (session !== store.sessionVersion) return;
     await store.refreshProposals();
+    if (session !== store.sessionVersion) return;
     store.caption(kicker, t('teach.import.mapped', { n: created.length, file: file.name, skipped: mapped.skipped.length }));
   } catch (err) {
-    if (!(err instanceof ApiError)) throw err;
-    store.refused(err);
+    if (session !== store.sessionVersion) return;
+    store.showRefusal(importFailureReason(err, 'reading'));
   } finally {
-    store.ui.importing = false;
+    if (session === store.sessionVersion) store.ui.importing = false;
     end();
   }
 }

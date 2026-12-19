@@ -49,6 +49,7 @@ async def test_a_new_organization_has_five_starter_groups_and_nothing_else(
     assert audit == [("organization_created",)]
 
 
+# proves: FR-AUD-04
 async def test_organization_names_are_unique_and_renames_are_audited_in_both_logs(
     browsers: Callable[[], Browser], super_admin: AccountFixture
 ) -> None:
@@ -236,6 +237,7 @@ async def test_accounts_created_edited_disabled_and_reset_by_the_super_admin(
     ]
 
 
+# proves: FR-ACC-07
 async def test_an_organization_administrator_cannot_reach_the_platform(
     browsers: Callable[[], Browser], super_admin: AccountFixture
 ) -> None:
@@ -268,6 +270,7 @@ async def test_the_super_admin_sees_no_organization_without_a_support_session(
         assert response.status_code == 403, (path, response.text)
 
 
+# proves: FR-ACC-07 FR-AUD-04
 async def test_a_support_session_is_read_only_audited_and_ends(
     browsers: Callable[[], Browser], super_admin: AccountFixture, tenant: TenantFixture
 ) -> None:
@@ -314,6 +317,7 @@ async def test_a_support_session_is_read_only_audited_and_ends(
     assert [a[0] for a in actions] == ["support_session_started", "support_session_ended"]
 
 
+# proves: FR-ACC-07
 async def test_a_support_session_expires_after_its_hour(
     browsers: Callable[[], Browser], super_admin: AccountFixture, tenant: TenantFixture
 ) -> None:
@@ -344,6 +348,7 @@ async def test_a_support_session_expires_after_its_hour(
     assert ended == [(None,)]
 
 
+# proves: FR-AUD-04
 async def test_the_platform_audit_log_filters(
     browsers: Callable[[], Browser], super_admin: AccountFixture
 ) -> None:

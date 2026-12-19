@@ -81,10 +81,14 @@ export function drawCompanies(s: SceneState, v: View, _t: number): void {
   const { ctx, octx, TH } = v;
   const pad = 175;
   const heads: [Company, Node[], number, number][] = [];
+  const bare: Company[] = [];
   let any = false;
   for (const c of s.companies) {
     const members = s.nodes.filter((n) => n.company === c && !n.dying && shown(n) && n.kind !== 'source');
-    if (!members.length) continue;
+    if (!members.length) {
+      if (!c.hidden) bare.push(c);
+      continue;
+    }
     any = true;
     const pts = hull(members.map((n) => [n.x, n.y] as Pt));
     fillHull(octx, pts, pad, TH.hull);
@@ -97,11 +101,23 @@ export function drawCompanies(s: SceneState, v: View, _t: number): void {
     const subtitle = companySubtitle(s, c, members);
     ctx.textAlign = 'center';
     ctx.fillStyle = `rgba(${TH.INK},0.95)`;
-    ctx.font = `600 ${Math.round(15 * k)}px ${FONT_SANS}`;
+    ctx.font = `600 ${companyHeadPx(15, s.cam.s)}px ${FONT_SANS}`;
     ctx.fillText(title, insideCanvas(ctx, v, s.cam.s, title, cx), minY - pad - 8 - Math.round(18 * k));
     ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
-    ctx.font = `300 ${Math.round(11 * k)}px ${FONT_SANS}`;
+    ctx.font = `300 ${companyHeadPx(11, s.cam.s)}px ${FONT_SANS}`;
     ctx.fillText(subtitle, insideCanvas(ctx, v, s.cam.s, subtitle, cx), minY - pad - 8);
+  }
+  // An ontology with no concept has no region: its name and subtitle stand at its centre, by the same rules.
+  for (const c of bare) {
+    const title = c.name.toUpperCase();
+    const subtitle = companySubtitle(s, c, []);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = `rgba(${TH.INK},0.95)`;
+    ctx.font = `600 ${companyHeadPx(15, s.cam.s)}px ${FONT_SANS}`;
+    ctx.fillText(title, insideCanvas(ctx, v, s.cam.s, title, c.x), c.y - Math.round(2 * k));
+    ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
+    ctx.font = `300 ${companyHeadPx(11, s.cam.s)}px ${FONT_SANS}`;
+    ctx.fillText(subtitle, insideCanvas(ctx, v, s.cam.s, subtitle, c.x), c.y + Math.round(16 * k));
   }
 }
 
@@ -122,19 +138,25 @@ function insideCanvas(ctx: CanvasRenderingContext2D, v: View, zoom: number, text
   return Math.min(Math.max(x, left + half), right - half);
 }
 
-/** The zoom under which the name over an ontology stops shrinking with the camera. */
-export const COMPANY_HEAD_FLOOR_ZOOM = 0.28;
-/** The scale on screen of the name over an ontology below that zoom: 13.5 px for its 15 px title, 9.9 px for its subtitle. */
+/** The least scale on screen of the name over an ontology: 13.5 px for its 15 px title, 9.9 px for its subtitle. */
 export const COMPANY_HEAD_FLOOR = 0.9;
 
 /**
  * The world scale of the name and the subtitle over an ontology at the zoom `s`: the same size on
- * screen from 50% up, smaller with the camera down to `COMPANY_HEAD_FLOOR_ZOOM`, and below it a
- * fixed readable size on screen, so the name of every ontology Fit frames, down to its smallest
- * zoom, can be read.
+ * screen from 50% up, smaller with the camera below 50%, but never under `COMPANY_HEAD_FLOOR` on
+ * screen, so the name of every ontology Fit frames, at any zoom, can be read.
  */
 export function companyHeadScale(s: number): number {
-  return s > COMPANY_HEAD_FLOOR_ZOOM ? 1 / Math.max(s, 0.5) : COMPANY_HEAD_FLOOR / s;
+  return Math.max(1 / Math.max(s, 0.5), COMPANY_HEAD_FLOOR / s);
+}
+
+/**
+ * The font size in the world, in whole pixels, of a line of the name over an ontology whose size
+ * is `base` at 100%, at the zoom `s`: rounded, and rounded up where rounding would draw it under
+ * its least size on screen.
+ */
+export function companyHeadPx(base: number, s: number): number {
+  return Math.max(Math.round(base * companyHeadScale(s)), Math.ceil(base * COMPANY_HEAD_FLOOR / s));
 }
 
 export function drawDomains(s: SceneState, v: View, _t: number): void {
@@ -157,30 +179,39 @@ export function drawDomains(s: SceneState, v: View, _t: number): void {
   }
   if (any) compositeLayer(v, s.domainFocus ? TH.domFocusA : TH.domA, true);
   for (const [d, members, minY, cx] of headers) {
-    const pending = members.filter((n) => n.pending).length;
-    const bnd = members.filter((n) => n.bound).length;
     ctx.textAlign = 'center';
     ctx.fillStyle = hex(themedColour(d.color), 0.95);
     ctx.font = `500 12.5px ${FONT_SANS}`;
     ctx.fillText((s.companies.length > 1 ? d.company.name + ' · ' : '') + d.name.toUpperCase(), cx, minY - pad - 18);
     ctx.fillStyle = `rgba(${TH.INK2},0.85)`;
     ctx.font = `300 10.5px ${FONT_SANS}`;
-    ctx.fillText(
-      `${t('canvas.domain.sub', { owner: d.owner, version: d.version.toFixed(1), n: members.length - pending })}${pending ? t('canvas.domain.pending', { n: pending }) : ''}${s.COVERAGE ? t('canvas.domain.bound', { bound: bnd, total: members.length }) : ''}`,
-      cx,
-      minY - pad - 3,
-    );
+    ctx.fillText(domainSubtitle(s, d, members), cx, minY - pad - 3);
   }
 }
 
 /**
- * The line under the name of an ontology: the counts of its domain products and concepts drawn,
- * and with Data coverage the share of concepts with data. Data sources are not on the canvas.
+ * The line under the name of a domain product: its version and its concepts, what awaits approval,
+ * and with Data coverage how many have data. A domain product has no owner in wave 0, so none is named.
+ */
+export function domainSubtitle(s: SceneState, d: Domain, members: Node[]): string {
+  const pending = members.filter((n) => n.pending).length;
+  const bound = members.filter((n) => n.bound).length;
+  return (
+    t('canvas.domain.subVersion', { version: d.version.toFixed(1), n: members.length - pending }) +
+    (pending ? t('canvas.domain.pending', { n: pending }) : '') +
+    (s.COVERAGE ? t('canvas.domain.bound', { bound, total: members.length }) : '')
+  );
+}
+
+/**
+ * The line under the name of an ontology: the count of its domain products, every one the server
+ * knows as the inspector lists them, with concepts or not; the count of its concepts drawn; and
+ * with Data coverage the share of concepts with data. Data sources are not on the canvas.
  */
 export function companySubtitle(s: SceneState, c: Company, members: Node[]): string {
   const concepts = members.filter((n) => n.kind === 'concept').length;
   const bound = members.filter((n) => n.bound).length;
-  const domains = c.domains.filter((d) => members.some((n) => n.domain === d)).length;
+  const domains = c.domains.filter((d) => !!d.sid).length;
   const coverage = s.COVERAGE ? t('canvas.company.bound', { pct: concepts ? Math.round((bound / concepts) * 100) : 0 }) : '';
   return t('canvas.company.sub', { domains, concepts }) + coverage;
 }

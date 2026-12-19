@@ -260,8 +260,27 @@ export interface DefinitionChange {
   after: string | null;
 }
 
+/** A property as a property change saw it or leaves it: its name and its type. */
+export interface PropertyState {
+  name: string;
+  type: AttributeType;
+}
+
+/**
+ * What an `edit_property` or `remove_property` proposal changes: the property when it was
+ * proposed, and the property it leaves (null for a removal).
+ */
+export interface PropertyChange {
+  kind: 'edit_property' | 'remove_property';
+  conceptId: string;
+  conceptLabel: string;
+  attributeId: string;
+  before: PropertyState;
+  after: PropertyState | null;
+}
+
 /** What a `change` proposal changes, typed by its kind. */
-export type ProposalChange = DefinitionChange;
+export type ProposalChange = DefinitionChange | PropertyChange;
 
 /** `GET /v2/concepts/{conceptId}/evidence`: one proposal that created or changed a concept. */
 export interface ConceptEvidence {
@@ -436,7 +455,15 @@ export type ChangeKind =
   | 'move_concept_domain'
   | 'delete_bulk'
   | 'reset_model'
-  | 'edit_definition';
+  | 'edit_definition'
+  | 'edit_property'
+  | 'remove_property';
+
+/** `PATCH /relations/{id}`: a new action, a reversed direction, or both. */
+export interface RelationEdit {
+  action?: string;
+  reverse?: boolean;
+}
 
 export interface ChangeDraft extends DraftOrigin {
   type: 'change';
@@ -460,6 +487,12 @@ export interface ChangeDraft extends DraftOrigin {
     domainProductIds?: string[];
     /** For `edit_definition`: the new definition, or null to clear it. */
     definition?: string | null;
+    /** For `edit_property` and `remove_property`: the approved property it changes. */
+    attributeId?: string;
+    /** For `edit_property`: the new name, stored in lower case. */
+    propertyName?: string;
+    /** For `edit_property` on a declared property only: the new type, never a reference. */
+    attributeType?: Exclude<AttributeType, 'ref'>;
   };
   caption?: string;
 }

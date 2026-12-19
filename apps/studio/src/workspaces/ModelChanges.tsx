@@ -11,7 +11,7 @@
 import { useState } from 'react';
 
 import { confirmDialog } from '../admin/actions';
-import type { DefinitionChange, Proposal, ProposalDecision } from '../api/types';
+import type { AttributeType, DefinitionChange, Proposal, PropertyChange, PropertyState, ProposalDecision } from '../api/types';
 import { NEUTRAL } from '../canvas/constants';
 import { themedColour } from '../design/tokens';
 import { useMe } from '../frame/meStore';
@@ -86,6 +86,8 @@ function ProposalCard({ p, editing, onEdit }: { p: Proposal; editing: boolean; o
       {p.heading ? <div className="mc-heading">{p.heading}</div> : null}
       {p.change?.kind === 'edit_definition' ? (
         <DefinitionChangeView change={p.change} stale={st.ui.definitionChanged.has(p.id)} />
+      ) : p.change?.kind === 'edit_property' || p.change?.kind === 'remove_property' ? (
+        <PropertyChangeView change={p.change} stale={st.ui.propertyChanged.has(p.id)} />
       ) : editing && editableFields(p) ? (
         <PendingEdit p={p} onDone={() => onEdit(false)} />
       ) : (
@@ -95,7 +97,7 @@ function ProposalCard({ p, editing, onEdit }: { p: Proposal; editing: boolean; o
       {governor ? <div className="mc-governor">{t('model.proposal.needsGovernor')}</div> : null}
       {acts ? (
         <div className="act">
-          <BusyButton className="ok btn gold" disabled={!p.ready || !decision?.canDecide || st.ui.definitionChanged.has(p.id)} onClick={() => store.approve(p)}>
+          <BusyButton className="ok btn gold" disabled={!p.ready || !decision?.canDecide || st.ui.definitionChanged.has(p.id) || st.ui.propertyChanged.has(p.id)} onClick={() => store.approve(p)}>
             {t('shell.panel.approve')}
           </BusyButton>
           <BusyButton className="no btn" onClick={() => rejectWithBranch(p, (q) => store.reject(q))}>
@@ -125,6 +127,33 @@ function DefinitionChangeView({ change, stale }: { change: DefinitionChange; sta
     </div>
   );
 }
+
+/** A change of property: the concept, then Before and After with name and type in full, or Property removed. */
+function PropertyChangeView({ change, stale }: { change: PropertyChange; stale: boolean }) {
+  return (
+    <div className="mc-property">
+      <b>{change.conceptLabel}</b>
+      <PropertyList
+        rows={[
+          { id: 'property-before', label: 'model.proposal.definitionBefore', value: propertyText(change.before) },
+          { id: 'property-after', label: 'model.proposal.definitionAfter', value: change.after ? propertyText(change.after) : t('model.proposal.propertyRemoved') },
+        ]}
+      />
+      {stale ? <p className="mc-stale">{t('model.proposal.propertyChanged')}</p> : null}
+    </div>
+  );
+}
+
+const TYPE_KEYS: Record<AttributeType, MessageKey> = {
+  id: 'model.form.type.id',
+  text: 'model.form.type.text',
+  number: 'model.form.type.number',
+  date: 'model.form.type.date',
+  ref: 'model.form.type.ref',
+};
+
+/** A property as its name and the catalogue's name of its type. */
+const propertyText = (p: PropertyState): string => `${p.name} · ${t(TYPE_KEYS[p.type])}`;
 
 /** The line that says why the person may not approve, or who approves in their place; none when they may. */
 function whyLine(d: ProposalDecision, p: Proposal, myId: string | null): string | null {
@@ -179,6 +208,9 @@ function typeKey(p: Proposal): MessageKey {
       return 'model.proposal.type.conflict';
     case 'edit_definition':
       return 'model.proposal.type.definition';
+    case 'edit_property':
+    case 'remove_property':
+      return 'model.proposal.type.property';
     case 'edit_relation':
       return 'model.proposal.type.relationship';
     case 'unbind':

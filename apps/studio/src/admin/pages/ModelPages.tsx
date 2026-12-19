@@ -291,7 +291,6 @@ interface ProductRow extends Record<string, unknown> {
   d: Domain;
   name: string;
   ontology: string;
-  owner: string;
   version: string;
   concepts: number;
 }
@@ -313,7 +312,6 @@ export function DomainProducts() {
     d,
     name: d.name,
     ontology: d.company.name,
-    owner: d.owner,
     version: `v${d.version.toFixed(1)}`,
     concepts: nodes.filter((n) => n.domain === d && !n.dying).length,
   }));
@@ -324,7 +322,6 @@ export function DomainProducts() {
     { label: t('catalog.column.select'), w: '32px' },
     { label: t('catalog.column.domainProduct'), key: 'name' },
     { label: t('catalog.column.ontology'), key: 'ontology' },
-    { label: t('catalog.column.owner'), key: 'owner' },
     { label: t('catalog.column.version'), key: 'version' },
     { label: t('catalog.column.concepts'), key: 'concepts', num: true },
     { label: '', w: '48px' },
@@ -338,7 +335,7 @@ export function DomainProducts() {
           columns={columns}
           rows={rows}
           rowKey={(r) => r.id}
-          searchKeys={['name', 'ontology', 'owner']}
+          searchKeys={['name', 'ontology']}
           filterKey="ontology"
           pageSize={50}
           placeholder={t('catalog.domains.search')}
@@ -367,7 +364,6 @@ export function DomainProducts() {
                   </button>
                 </td>
                 <td>{r.ontology}</td>
-                <td>{r.owner}</td>
                 <td>{r.version}</td>
                 <td className="num">{formatNumber(r.concepts)}</td>
                 <td className="act">
@@ -394,7 +390,6 @@ export function DomainProducts() {
           <PropertyList
             rows={[
               { id: 'type', label: 'catalog.property.type', value: t('catalog.domain.kind') },
-              { id: 'owner', label: 'catalog.property.owner', value: shownOne.owner },
               { id: 'ontology', label: 'catalog.property.ontology', value: shownOne.ontology },
               { id: 'version', label: 'catalog.property.version', value: shownOne.version },
               { id: 'concepts', label: 'catalog.property.concepts', value: formatNumber(shownOne.concepts) },

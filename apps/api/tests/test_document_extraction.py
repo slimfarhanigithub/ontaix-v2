@@ -128,6 +128,7 @@ async def start(
     )
 
 
+# proves: FR-CAP-03 [part]
 async def test_a_document_becomes_one_grounded_tree_of_proposals(
     client: httpx.AsyncClient, tenant: TenantFixture, fake_llm: FakeLlmClient
 ) -> None:

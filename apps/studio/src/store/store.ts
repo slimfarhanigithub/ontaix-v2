@@ -4,7 +4,7 @@
  * a live event (proposal created, approved, rejected, conflict noticed), never from the HTTP
  * response, so the same path serves the in-browser mock and a WebSocket-fed API.
  */
-import { api } from '../api/client';
+import { api, invalidateRetries } from '../api/client';
 import {
   liveEvents,
   type ConceptConflictPayload,
@@ -46,6 +46,7 @@ import {
   addNode,
   bySid,
   createScene,
+  domainCentre,
   domainOf,
   ensureDomain,
   layoutCompanies,
@@ -55,7 +56,7 @@ import {
 import type { Attr, Company, Domain, Link, Node } from '../canvas/types';
 import { singular } from '../nl/parser';
 import { random } from '../runtime/rng';
-import { now } from '../runtime/clock';
+import { now, nowDate } from '../runtime/clock';
 import type { CustomDialog, DialogEntry, DialogSpec } from '../shell/Dialog';
 import { readSkipAnimation, writeSkipAnimation } from './skipAnimation';
 
@@ -72,8 +73,12 @@ function earlyKey(companyId: string, label: string): string {
 
 /** An attribute as the canvas holds it: a taught one keeps its value and has no column or fill. */
 function toAttr(a: Attribute, state: Attr['state'] = a.state): Attr {
-  return { sid: a.id, name: a.name, type: a.type, col: a.col ?? '', fill: a.fill ?? 0, value: a.value ?? undefined, state };
+  const declared = !a.sourceId && a.col == null && a.fill == null && a.value == null;
+  return { sid: a.id, name: a.name, type: a.type, col: a.col ?? '', fill: a.fill ?? 0, value: a.value ?? undefined, state, declared };
 }
+
+/** Distance from its domain's centre at which a concept with no parent appears; the domain's pull then settles it. */
+const STAND_ALONE_R = 60;
 
 /** 409 codes that mean the proposal changed under the caller, so the scene is reloaded. */
 const STALE_PROPOSAL_CODES = new Set(['proposal_decided', 'proposal_not_ready']);
@@ -162,6 +167,8 @@ export interface UiState {
   languageModelDown: boolean;
   /** Definition changes whose approval was refused because the definition moved on, until the list is read again. */
   definitionChanged: ReadonlySet<string>;
+  /** Property changes whose approval was refused because the property moved on, until the list is read again. */
+  propertyChanged: ReadonlySet<string>;
   /** The cell whose Expand suggestions are loading. */
   expanding: Node | null;
   listening: boolean;
@@ -233,6 +240,7 @@ class StudioStore {
       processing: 0,
       languageModelDown: false,
       definitionChanged: new Set(),
+      propertyChanged: new Set(),
       expanding: null,
       listening: false,
       skipAnimation: readSkipAnimation(),
@@ -311,7 +319,9 @@ class StudioStore {
   }
 
   /** Fills the canvas arrays from a snapshot, the way the reference's `restore` does. The
-   * snapshot's data sources and bindings, if any, are not drawn: no cell has data behind it. */
+   * snapshot's data sources and bindings, if any, are not drawn: no cell has data behind it. No
+   * cell stands for the ontology: a concept with no parent stands in its domain product, and a
+   * line to the ontology is not drawn. */
   applyScene(scene: Scene): void {
     const s = this.s;
     s.nodes.length = 0;
@@ -328,12 +338,7 @@ class StudioStore {
       this.bindCompany(c, co);
     }
     for (const n of scene.nodes) {
-      if (isSource(n)) continue;
-      if (n.kind === 'root') {
-        const c = this.companyBySid(n.companyId);
-        if (c?.root) c.root.sid = n.id;
-        continue;
-      }
+      if (isSource(n) || n.kind === 'root') continue;
       const c = this.companyBySid(n.companyId);
       if (!c) continue;
       const node = addNode(s, {
@@ -394,7 +399,6 @@ class StudioStore {
 
   private bindCompany(c: Company, co: ApiCompany): void {
     c.sid = co.id;
-    if (c.root) c.root.sid = co.rootId;
     for (const dp of co.domainProducts) {
       const d = c.domains.find((x) => x.key === dp.key);
       if (d) this.bindDomain(d, dp);
@@ -504,9 +508,20 @@ class StudioStore {
     }
   }
 
+  /** Imports use this version to discard work still in flight when the person or organization changes. */
+  get sessionVersion(): number {
+    return this.sessionGeneration;
+  }
+
   /** A new session or organization: the previous one's scene goes, and so does every answer still in flight for it. */
   nextSession(): void {
     this.sessionGeneration++;
+    invalidateRetries();
+    this.ui.lastImport = null;
+    this.ui.importing = false;
+    this.ui.caption = { kicker: '', text: '', seq: this.ui.caption.seq + 1 };
+    this.ui.history = [];
+    this.ui.toasts = [];
     this.loading = null;
     const s = this.s;
     s.nodes.length = 0;
@@ -528,10 +543,13 @@ class StudioStore {
   }
 
   async refreshProposals(): Promise<void> {
+    const generation = this.sessionGeneration;
     try {
       const page = await api.listProposals();
+      if (generation !== this.sessionGeneration) return;
       this.ui.proposals = page.items;
       this.ui.definitionChanged = new Set();
+      this.ui.propertyChanged = new Set();
     } catch (err) {
       console.error('proposal refresh failed', err);
     }
@@ -550,8 +568,10 @@ class StudioStore {
 
   /**
    * Draws the cell a streamed concept or spec draft proposes, as its proposal's event will draw it,
-   * with the draws made for the draft; the proposal's event takes the cell over. Null when the
-   * draft's parent is not on the canvas or its label already has an early cell.
+   * with the draws made for the draft; the proposal's event takes the cell over. A draft whose
+   * parent is named by an id no cell holds has no parent on the canvas: its cell appears in its
+   * domain product. Null when a parent named by its label is not on the canvas, or the label
+   * already has an early cell.
    */
   drawEarly(draft: ConceptDraft | SpecDraft, draws: BirthDraws): Node | null {
     const s = this.s;
@@ -560,6 +580,16 @@ class StudioStore {
     const parent = draft.parentLabel
       ? this.early.get(earlyKey(draft.companyId, draft.parentLabel)) || this.conceptLabelled(draft.companyId, draft.parentLabel)
       : bySid(s, draft.parentId);
+    if (!parent && !draft.parentLabel) {
+      const company = this.companyBySid(draft.companyId);
+      if (!company) return null;
+      const n = this.standAlone(company, draft.label, draft.domainKey ?? null, draws.noise, draws.node);
+      n.pending = true;
+      if (draft.type === 'spec') this.showRule(n, draft.rule || '');
+      this.early.set(key, n);
+      this.bump();
+      return n;
+    }
     if (!parent || parent.dying) return null;
     const action = draft.type === 'concept' ? draft.action.normalize('NFKC').replace(/s+/g, ' ').trim().toLowerCase() : '';
     const isa = draft.type === 'spec' || action === 'is a';
@@ -611,8 +641,9 @@ class StudioStore {
     return d;
   }
 
-  /** A proposal's pending artefacts appear at once: a cell divides off its parent, a line grows
-   * lighter. A data source or a binding draws nothing: no cell has data behind it. */
+  /** A proposal's pending artefacts appear at once: a cell divides off its parent, or, with no
+   * parent on the canvas, appears in its domain product; a line grows lighter. A data source or a
+   * binding draws nothing: no cell has data behind it. */
   applyCreated(p: Proposal): void {
     const s = this.s;
     const art = p.artefacts || {};
@@ -621,7 +652,7 @@ class StudioStore {
       case 'spec': {
         const c = art.concepts?.[0],
           r = art.relations?.[0];
-        if (!c || !r || bySid(s, c.id)) return;
+        if (!c || bySid(s, c.id)) return;
         const key = earlyKey(c.companyId, c.label);
         const early = this.early.get(key);
         if (early && !early.dying) {
@@ -630,18 +661,27 @@ class StudioStore {
           early.sid = c.id;
           // The proposal's label is the concept's: a preview drawn in the singular reads as proposed.
           early.label = c.label;
-          if (early.birthLink) {
+          if (early.birthLink && r) {
             early.birthLink.sid = r.id;
             if (r.kind !== 'isa') early.birthLink.label = r.label;
           }
           break;
         }
         const parent = bySid(s, c.parentId);
-        if (!parent) return;
+        const own = this.takeBirth(c.companyId, c.label);
+        if (!parent || !r) {
+          const company = this.companyBySid(c.companyId);
+          if (!company) return;
+          const n = this.standAlone(company, c.label, c.domainKey ?? null, own?.noise ?? random(), own?.node);
+          n.sid = c.id;
+          n.pending = true;
+          n.definition = c.definition ?? null;
+          if (p.type === 'spec') this.showRule(n, c.rule || '');
+          break;
+        }
         const isa = r.kind === 'isa';
         // The bend is the server's stored seed; the angle noise and node seed come from the
         // draws made when the draft was posted, or are drawn now for a proposal another client made.
-        const own = this.takeBirth(c.companyId, c.label);
         const draws: BirthDraws = own ? { ...own, link: r.seed } : { noise: random(), node: random() * 100, link: r.seed };
         const n = divide(s, parent, c.label, null, {
           label: isa ? undefined : r.label,
@@ -686,6 +726,29 @@ class StudioStore {
       case 'change':
         break;
     }
+  }
+
+  /**
+   * A concept with no parent: it appears in its domain product, near the domain's centre at an
+   * angle the noise draw chooses, and fades in; nothing divides and no line joins it.
+   */
+  private standAlone(company: Company, label: string, domainKey: string | null, noise: number, seed?: number): Node {
+    const domain = domainKey ? domainOf(this.s, domainKey, company) : null;
+    const [cx, cy] = domain ? domainCentre(domain) : [company.x, company.y];
+    const a = noise * 2 * Math.PI;
+    const n = addNode(this.s, {
+      label,
+      kind: 'concept',
+      company,
+      domain,
+      color: domain ? domain.color : DEFAULT_BRASS,
+      finalColor: domain ? domain.color : null,
+      x: cx + Math.cos(a) * STAND_ALONE_R,
+      y: cy + Math.sin(a) * STAND_ALONE_R,
+      seed,
+    });
+    n.bornAt = nowDate();
+    return n;
   }
 
   /**
@@ -996,9 +1059,14 @@ class StudioStore {
     try {
       await api.approve(p.id, p.revision ?? 0);
     } catch (err) {
-      // The definition moved on under the proposal: its card says so in place, never a toast.
+      // The definition or the property moved on under the proposal: its card says so in place, never a toast.
       if (err instanceof ApiError && err.status === 409 && err.problem.code === 'definition_changed') {
         this.ui.definitionChanged = new Set([...this.ui.definitionChanged, p.id]);
+        this.bump();
+        return;
+      }
+      if (err instanceof ApiError && err.status === 409 && err.problem.code === 'property_changed') {
+        this.ui.propertyChanged = new Set([...this.ui.propertyChanged, p.id]);
         this.bump();
         return;
       }
@@ -1082,7 +1150,11 @@ class StudioStore {
    * retry, …) as the reference's toast; anything else is rethrown. */
   refused(err: unknown): void {
     if (!(err instanceof ApiError)) throw err;
-    const text = err.problem.detail || err.problem.title;
+    this.showRefusal(err.problem.detail || err.problem.title);
+  }
+
+  /** Keep the visible refusal and the history entry identical. */
+  showRefusal(text: string): void {
     const lead = t('common.lead.refused');
     this.remember(lead, text, true);
     this.toast2(lead, text);

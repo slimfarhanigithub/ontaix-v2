@@ -59,6 +59,7 @@ describe('import routing and #imAs', () => {
   });
 
   // proves: US-010/C4
+  // proves: FR-CAP-04
   it('sends a detected ontology to ontology import in the detected format', async () => {
     detected({ kind: 'ontology', format: 'turtle', mediaType: 'text/plain' });
     const mapping = vi.spyOn(api, 'importOntology').mockResolvedValue(mapped);
@@ -148,7 +149,7 @@ describe('import routing and #imAs', () => {
 
     await importFile(new File(['x'], 'run.exe'));
 
-    expect(caption).toHaveBeenLastCalledWith('Import failed', 'run.exe could not be read (the file is not UTF-8 text).');
+    expect(caption).toHaveBeenLastCalledWith('Import failed', 'run.exe could not be read (this file format is not supported).');
     expect(store.ui.lastImport).toBeNull();
     expect(store.ui.importing).toBe(false);
   });

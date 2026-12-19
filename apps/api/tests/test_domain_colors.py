@@ -23,6 +23,7 @@ def test_the_palette_is_the_domain_group_of_the_design_tokens() -> None:
 
 
 # proves: FR-MOD-16 [part]
+# proves: FR-MOD-12
 def test_a_new_domain_takes_the_first_colour_no_domain_uses() -> None:
     assert next_domain_color([]) == "#d30c55"
     assert next_domain_color(["#D30C55", "#0e8a6a"]) == "#2563eb"

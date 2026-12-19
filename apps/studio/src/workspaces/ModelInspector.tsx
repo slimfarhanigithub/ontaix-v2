@@ -100,7 +100,6 @@ function OntologyDetails({ ontology, company }: { ontology: Ontology; company: C
                 <i style={{ background: themedColour(d.color) }} aria-hidden="true"></i>
                 <div>
                   <b>{d.name}</b>
-                  <span>{d.owner}</span>
                 </div>
                 <span className="domain-version">{t('model.domain.version', { version: d.version.toFixed(1) })}</span>
                 <StatusBadge status="draft" />

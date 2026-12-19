@@ -50,6 +50,7 @@ async def _quality_domain(client: httpx.AsyncClient, tenant: TenantFixture) -> d
     }
 
 
+# proves: FR-MOD-12
 async def test_delete_domain_proposal_and_approval_by_a_domain_owner(
     client: httpx.AsyncClient, tenant: TenantFixture, session: AsyncSession
 ) -> None:

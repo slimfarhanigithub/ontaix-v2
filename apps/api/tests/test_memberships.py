@@ -108,6 +108,7 @@ async def test_no_membership_is_refused_after_the_password_check(
     assert (await browsers().sign_in(member.email, member.password)).status_code == 403
 
 
+# proves: FR-ACC-05
 async def test_several_memberships_ask_for_a_choice_then_enter_the_chosen_one(
     browsers: Callable[[], Browser], super_admin: AccountFixture
 ) -> None:
@@ -188,6 +189,7 @@ async def test_choosing_refuses_a_foreign_organization_a_forged_request_and_a_pl
     assert anonymous.status_code == 401
 
 
+# proves: FR-ACC-05
 async def test_switching_moves_the_session_to_the_other_organization(
     browsers: Callable[[], Browser], super_admin: AccountFixture
 ) -> None:

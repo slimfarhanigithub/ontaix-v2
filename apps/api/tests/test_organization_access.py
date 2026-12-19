@@ -131,6 +131,7 @@ async def test_entering_needs_the_csrf_token_and_an_enabled_organization(
     assert disabled.status_code == 409 and disabled.json()["code"] == "organization_disabled"
 
 
+# proves: FR-ACC-07 FR-AUD-04
 async def test_inside_the_organization_the_super_admin_does_everything_and_is_audited(
     browsers: Callable[[], Browser],
     super_admin: AccountFixture,
@@ -427,6 +428,7 @@ async def fresh_super_admin() -> AccountFixture:
     return AccountFixture(email=email, password=password, account_id=account_id)
 
 
+# proves: FR-ACC-07 FR-AUD-04
 async def test_the_access_lasts_an_hour_and_its_end_is_audited(
     browsers: Callable[[], Browser], super_admin: AccountFixture
 ) -> None:

@@ -258,6 +258,7 @@ describe('custom domain placement', () => {
 });
 
 describe('canvas selection', () => {
+  // proves: FR-MOD-08
   it('toggles approved cells in and out, shows them as the sticky focus set, and clears on Escape', () => {
     const c = reset();
     const plant = addNode(store.s, { label: 'Plant', kind: 'concept', company: c, sid: 'c-plant' });
@@ -266,7 +267,6 @@ describe('canvas selection', () => {
     store.toggleSelected(plant);
     store.toggleSelected(line);
     store.toggleSelected(draft);
-    if (c.root) store.toggleSelected(c.root);
     expect([...store.s.selected].map((n) => n.label)).toEqual(['Plant', 'Line']);
     expect(store.s.stickyFocus).toEqual(new Set([plant, line]));
     expect(store.s.focusSet).toBe(store.s.stickyFocus);

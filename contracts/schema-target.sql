@@ -390,6 +390,8 @@ COMMENT ON COLUMN proposal.evidence IS 'What the proposal was drafted from (Prop
 ALTER TABLE concept ADD COLUMN definition text CHECK (definition IS NULL OR char_length(btrim(definition)) BETWEEN 1 AND 2000);
 COMMENT ON COLUMN concept.definition IS 'What the concept means, in the words of its owners (Concept.definition), plain text; null until a proposal gives it one. Written only on approval: by the concept or spec proposal that carries it, or by a change proposal edit_definition. Distinct from rule, the distinguishing rule of a specialisation. Data map: category model content; kept life of the concept; reason what the concept means, written by people, the client description of its business and not a client row.';
 ALTER TYPE change_kind ADD VALUE IF NOT EXISTS 'edit_definition';
+ALTER TYPE change_kind ADD VALUE IF NOT EXISTS 'edit_property';
+ALTER TYPE change_kind ADD VALUE IF NOT EXISTS 'remove_property';
 
 ALTER TABLE attribute DROP CONSTRAINT attribute_read_or_taught;
 ALTER TABLE attribute

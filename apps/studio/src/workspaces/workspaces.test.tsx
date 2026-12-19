@@ -4,7 +4,7 @@ import { App } from '../App';
 import { api, API_V2_BASE } from '../api/client';
 import { installMockFetch } from '../api/mock/install';
 import { createMockServer } from '../api/mock/server';
-import { ApiError, type ImportDetection } from '../api/types';
+import { ApiError, type ImportDetection, type ImportResult } from '../api/types';
 import { store } from '../store/store';
 import * as importing from '../teach/importFile';
 import { CARD_DELAY_MS, pointAt, resetCard } from './ConceptCard';
@@ -102,17 +102,19 @@ describe('Workspaces (B-02)', () => {
 
   it('shows the workspace in the inspector with nothing selected, and an ontology once its row is selected', async () => {
     await workspace();
-    const inspector = screen.getByTestId('shell-inspector');
-    expect(inspector.textContent).toContain('Workspace');
-    expect(within(inspector).getByTestId('property-items').textContent).toBe('Items1');
+    // Regression: under the load of the whole suite the inspector mounts after the table, so every read waits for it.
+    const wait = { timeout: 5000 };
+    const inspector = await screen.findByTestId('shell-inspector', {}, wait);
+    await waitFor(() => expect(inspector.textContent).toContain('Workspace'), wait);
+    expect((await within(inspector).findByTestId('property-items', {}, wait)).textContent).toBe('Items1');
     // A workspace serves when it was created, and no date or author of change.
-    expect(within(inspector).getByTestId('property-created').textContent).toMatch(/^Created\d/);
+    expect((await within(inspector).findByTestId('property-created', {}, wait)).textContent).toMatch(/^Created\d/);
     expect(within(inspector).queryByTestId('property-modified')).toBeNull();
     fireEvent.click(screen.getByTestId('workspace-items').querySelector('tbody tr td:nth-child(2)') as HTMLElement);
-    expect(within(inspector).getByTestId('property-type').textContent).toBe('TypeOntology');
+    expect((await within(inspector).findByTestId('property-type', {}, wait)).textContent).toBe('TypeOntology');
     // The first ontology holds its first domain product only; others come through a proposal.
-    expect(within(inspector).getByTestId('property-domain-products').textContent).toBe('Domain products1');
-    expect(within(inspector).getByRole('button', { name: 'Open' })).toBeInTheDocument();
+    await waitFor(() => expect(within(inspector).getByTestId('property-domain-products').textContent).toBe('Domain products1'), wait);
+    expect(await within(inspector).findByRole('button', { name: 'Open' }, wait)).toBeInTheDocument();
   });
 
   // proves: US-025/C1 [part]
@@ -266,7 +268,75 @@ describe('the Model (B-10)', () => {
     expect(document.querySelector('aside.panel')).toBeNull();
   });
 
-  // proves: US-020/C6 [part]
+  // proves: US-025/C2
+  it('puts each function of the v1 Studio where section 13.1 of the UX specification places it, never in a floating card', async () => {
+    await model();
+    const b10 = page('B-10');
+    const picture = screen.getByTestId('editor-picture');
+    const toolbar = screen.getByRole('toolbar', { name: /./ });
+    const inspector = screen.getByTestId('shell-inspector');
+    // Proposal bar: on the canvas of the Model. Import and Export: the page header.
+    expect(picture.querySelector('form.bar #say')).not.toBeNull();
+    expect(within(b10.querySelector('.ph-actions') as HTMLElement).getAllByRole('button').map((b) => b.textContent)).toEqual(['Import', 'Export']);
+    // The canvas actions, the Domains filter and the Legend: the canvas toolbar.
+    for (const id of ['toolbar-ontologies', 'toolbar-domains', 'toolbar-arrange', 'toolbar-zoom', 'toolbar-legend']) expect(toolbar.contains(screen.getByTestId(id)), id).toBe(true);
+    // The drawer, the Changes panel, the domains card, the legend card and the tools row of v1 do not float over the canvas.
+    expect(picture.querySelector('.drawer, aside, .panel, .dock-l, .dock-r, .legend, .domains, #tools')).toBeNull();
+
+    // The selection bar: in the toolbar while several concepts are selected.
+    const s = store.s;
+    const company = s.companies[0];
+    const { addNode, domainOf } = await import('../canvas/state');
+    const make = (label: string, sid: string) => addNode(s, { label, kind: 'concept', company, domain: domainOf(s, 'production', company), sid });
+    const pump = make('Pump', 'c-pump');
+    const valve = make('Valve', 'c-valve');
+    act(() => {
+      store.toggleSelected(pump);
+      store.toggleSelected(valve);
+    });
+    const selection = screen.getByTestId('toolbar-selection');
+    expect(toolbar.contains(selection)).toBe(true);
+    expect(within(selection).getAllByRole('button').map((b) => b.textContent)).toEqual(['Delete selected', 'Clear selection']);
+    act(() => store.clearSelection());
+
+    // The drawer of a cell: Details of the inspector, its actions in the ⋯ of its header.
+    act(() => store.openDrawer(pump));
+    expect(inspector.querySelector('[data-testid="concept-panel"] h2')?.textContent).toBe('Pump');
+    fireEvent.click(within(inspector).getByRole('button', { name: 'More actions' }));
+    // Grow concept: the new-concept box of v1, a small box on the canvas, not a dialog.
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Grow concept' }));
+    expect(picture.querySelector('#newbox')).not.toBeNull();
+    expect(store.ui.dialogs).toHaveLength(0);
+    act(() => store.closeNewBox());
+
+    // The Changes panel: the Changes tab of the inspector, with Approve all and Reject all.
+    await act(async () => {
+      await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label: 'Impeller', domainKey: 'sales', action: 'has' });
+      await store.refreshProposals();
+    });
+    await flush();
+    fireEvent.click(screen.getByTestId('inspector-tab-changes'));
+    const card = within(inspector).getAllByTestId('proposal-card')[0];
+    expect(within(card).getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: 'Reject' })).toBeInTheDocument();
+    expect(inspector.querySelector('#approveAll')).not.toBeNull();
+    expect(inspector.querySelector('#rejectAll')).not.toBeNull();
+
+    // The keys keep their letters: P folds the inspector, G opens Governance.
+    fireEvent.keyDown(window, { key: 'p' });
+    expect(screen.queryByTestId('shell-inspector')).toBeNull();
+    fireEvent.keyDown(window, { key: 'p' });
+    expect(screen.getByTestId('shell-inspector')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'g' });
+    await waitFor(() => expect(location.pathname).toMatch(/^\/governance\//));
+
+    // Empty the model: Catalog › Concepts until item Settings exist; Admin of v1: the areas.
+    await go('/catalog/concepts');
+    expect(await screen.findByRole('button', { name: 'Empty model…' })).toBeInTheDocument();
+    for (const area of ['Catalog', 'Monitor', 'Governance', 'Admin portal']) expect(within(screen.getByTestId('shell-rail')).getByRole('link', { name: area })).toBeInTheDocument();
+  });
+
+  // proves: US-020/C6
   it('shows the ontology and its domain products with nothing selected, and a selected concept in Details with its ⋯ menu', async () => {
     await model();
     const inspector = screen.getByTestId('shell-inspector');
@@ -274,17 +344,91 @@ describe('the Model (B-10)', () => {
     expect(inspector.querySelector('.insp-title')?.textContent).toBe(`Ontology${HOME}`);
     const products = within(inspector).getByTestId('inspector-section-domain-products');
     expect(products.querySelectorAll('li').length).toBe(store.s.companies[0].domains.filter((d) => d.sid).length);
+    // Wave 0 has no owner of a domain product: a row holds its name, never an owner under it, nor an Owner row of the ontology.
+    for (const li of products.querySelectorAll('li')) expect([...(li.querySelector('div')?.children ?? [])].map((e) => e.tagName)).toEqual(['B']);
+    expect(within(inspector).queryByText('Owner')).toBeNull();
     fireEvent.click(products.querySelector('li button.more') as HTMLElement);
     expect([...document.querySelectorAll('.dr-menu [data-action]')].map((b) => b.getAttribute('data-action'))).toEqual(['rename', 'colour', 'delete']);
     fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
 
     fireEvent.click(screen.getByTestId('inspector-tab-changes'));
-    const root = store.s.companies[0].root;
-    act(() => store.openDrawer(root as NonNullable<typeof root>));
+    const { addNode } = await import('../canvas/state');
+    const company = store.s.companies[0];
+    const concept = addNode(store.s, { label: 'Gearbox', kind: 'concept', company, sid: 'c-gearbox' });
+    act(() => store.openDrawer(concept));
     expect(screen.getByTestId('inspector-tab-details').getAttribute('aria-selected')).toBe('true');
-    expect(inspector.querySelector('[data-testid="concept-panel"] h2')?.textContent).toContain(HOME);
+    expect(inspector.querySelector('[data-testid="concept-panel"] h2')?.textContent).toBe('Gearbox');
     expect(inspector.querySelector('#drMore')).not.toBeNull();
     expect(screen.getByTestId('editor-picture').querySelector('.drawer')).toBeNull();
+  });
+
+  // proves: US-020/C6
+  it('adds, renames, recolours and deletes a domain product from the inspector with nothing selected, each sent as a proposal and applied by none', async () => {
+    await model();
+    const inner = window.fetch;
+    const sent: [string, string, unknown][] = [];
+    vi.spyOn(window, 'fetch').mockImplementation((input, init) => {
+      const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, location.origin);
+      const method = (init?.method ?? 'GET').toUpperCase();
+      if (method !== 'GET') sent.push([method, url.pathname, init?.body ? JSON.parse(String(init.body)) : undefined]);
+      return inner(input, init);
+    });
+    const inspector = screen.getByTestId('shell-inspector');
+    const section = () => within(inspector).getByTestId('inspector-section-domain-products');
+    const names = () => [...section().querySelectorAll('li b')].map((b) => b.textContent);
+    const company = store.s.companies[0];
+    const first = company.domains.filter((d) => d.sid)[0];
+    const before = names();
+    expect(before.length).toBeGreaterThan(0);
+    const changes = () => Number(screen.getByTestId('inspector-tab-changes').querySelector('.insp-count')?.textContent);
+    const open = changes();
+    const proposed = () => sent.filter(([method, path]) => !path.endsWith('/deletion-impact') && method !== 'GET');
+    const menu = (action: string) => {
+      fireEvent.click(section().querySelector(`li[data-row-id="${first.sid}"] button.more`) as HTMLElement);
+      fireEvent.click(document.querySelector(`.dr-menu [data-action="${action}"]`) as HTMLElement);
+    };
+    const dialog = () => document.querySelector('.dlg') as HTMLElement;
+
+    fireEvent.click(within(section()).getByRole('button', { name: 'Add domain product' }));
+    const form = within(section()).getByTestId('domain-form');
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Sustainability' } });
+    const colour = (within(form).getByLabelText('Colour') as HTMLInputElement).value;
+    expect(form.querySelectorAll('input:not([type=hidden]), select, textarea')).toHaveLength(2);
+    expect([...form.querySelectorAll('label, input')].filter((e) => /owner/i.test(`${e.textContent} ${e.id}`))).toEqual([]);
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Propose' }));
+    });
+    await waitFor(() => expect(proposed()).toHaveLength(1));
+    expect(proposed()[0]).toEqual(['POST', '/api/v1/domains', { name: 'Sustainability', color: colour }]);
+
+    // Wave 0 has no owner of a domain product to change: the add form and the dialog hold Name and Colour only.
+    const owner = (root: HTMLElement) => [...root.querySelectorAll('label, input')].filter((e) => /owner/i.test(`${e.textContent} ${e.id} ${e.getAttribute('aria-label') ?? ''}`));
+    menu('rename');
+    expect(dialog().querySelectorAll('input:not([type=hidden]), select, textarea')).toHaveLength(2);
+    expect(dialog().querySelector('#dmName')).not.toBeNull();
+    expect(dialog().querySelector('#dmColor')).not.toBeNull();
+    expect(owner(dialog())).toEqual([]);
+    fireEvent.change(dialog().querySelector('#dmName') as HTMLInputElement, { target: { value: 'Manufacturing' } });
+    act(() => (dialog().querySelectorAll('.df .btn')[1] as HTMLButtonElement).click());
+    await waitFor(() => expect(proposed()).toHaveLength(2));
+    expect(proposed()[1]).toEqual(['PATCH', `/api/v1/domains/${first.key}`, { name: 'Manufacturing' }]);
+
+    menu('colour');
+    fireEvent.change(dialog().querySelector('#dmColor') as HTMLInputElement, { target: { value: '#abcdef' } });
+    act(() => (dialog().querySelectorAll('.df .btn')[1] as HTMLButtonElement).click());
+    await waitFor(() => expect(proposed()).toHaveLength(3));
+    expect(proposed()[2]).toEqual(['PATCH', `/api/v1/domains/${first.key}`, { color: '#abcdef' }]);
+
+    menu('delete');
+    await waitFor(() => expect(dialog()?.querySelector('.df .btn.danger')).not.toBeNull());
+    act(() => (dialog().querySelector('.df .btn.danger') as HTMLButtonElement).click());
+    await waitFor(() => expect(proposed()).toHaveLength(4));
+    expect(proposed()[3]).toEqual(['DELETE', `/api/v1/domain-products/${first.sid}`, undefined]);
+
+    await flush();
+    expect(names()).toEqual(before);
+    await waitFor(() => expect(changes()).toBe(open + 4));
+    expect(store.ui.toasts.map((x) => x.strong).filter((x) => x === 'Proposed').length).toBeGreaterThanOrEqual(3);
   });
 
   // proves: US-020/C1
@@ -293,7 +437,7 @@ describe('the Model (B-10)', () => {
     const s = store.s;
     const company = s.companies[0];
     const { addNode, domainOf } = await import('../canvas/state');
-    const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined });
+    const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain: domainOf(s, 'production', company) });
     act(() => store.openDrawer(pump));
     const inspector = screen.getByRole('complementary', { name: 'Inspector' });
     expect(inspector.querySelector('[data-testid="concept-panel"] h2')?.textContent).toBe('Pump');
@@ -310,7 +454,7 @@ describe('the Model (B-10)', () => {
     const s = store.s;
     const company = s.companies[0];
     const { addNode, domainOf } = await import('../canvas/state');
-    const pump = addNode(s, { label: 'Valve', kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined, sid: 'c-valve' });
+    const pump = addNode(s, { label: 'Valve', kind: 'concept', company, domain: domainOf(s, 'production', company), sid: 'c-valve' });
     act(() => store.openDrawer(pump));
     const inspector = screen.getByRole('complementary', { name: 'Inspector' });
     const panel = inspector.querySelector('[data-testid="concept-panel"]') as HTMLElement;
@@ -332,7 +476,7 @@ describe('the Model (B-10)', () => {
   it('lists the proposals in Changes, with their count on the tab, and approves them there', async () => {
     await model();
     await act(async () => {
-      await store.propose({ type: 'concept', companyId: store.s.companies[0].sid as string, label: 'Pump', parentId: store.s.companies[0].root?.sid as string, domainKey: 'production', predicate: 'makes' } as never);
+      await store.propose({ type: 'concept', companyId: store.s.companies[0].sid as string, label: 'Pump', parentId: store.s.companies[0].sid as string, domainKey: 'production', predicate: 'makes' } as never);
     });
     await flush();
     const tab = screen.getByTestId('inspector-tab-changes');
@@ -358,10 +502,11 @@ describe('the Model (B-10)', () => {
     const file = new File(['A customer places orders.'], 'notes.txt', { type: 'text/plain' });
     fireEvent.drop(screen.getByTestId('editor-picture'), { dataTransfer: { files: [file] } });
     await waitFor(() => expect(location.pathname).toBe(importPage));
-    await waitFor(() => expect(detect).toHaveBeenCalledWith(file));
+    await waitFor(() => expect(detect).toHaveBeenCalledWith(file, expect.any(AbortSignal)));
     expect(screen.getByTestId('import-chosen').textContent).toContain('notes.txt');
   });
 
+  // proves: FR-MOD-08
   it('keeps the keys of the canvas: A arranges, D opens Domains, L the Legend, Escape closes the open menu', async () => {
     await model();
     const arrange = vi.spyOn(store, 'arrange');
@@ -379,6 +524,7 @@ describe('the Model (B-10)', () => {
     expect(arrange).toHaveBeenCalledTimes(1);
   });
 
+  // proves: FR-MOD-08
   it('zooms from the menu of the toolbar, which shows the zoom as a percentage', async () => {
     await model();
     fireEvent.click(screen.getByTestId('toolbar-zoom'));
@@ -402,13 +548,13 @@ describe('the card of a concept', () => {
     act(() => resetCard());
   });
 
-  // proves: US-021/C1, US-021/C2
+  // proves: US-021/C1, US-021/C2 FR-MOD-07
   it('opens after 300 ms of pointing, read only, beside the concept, and never for the concept the inspector shows', async () => {
     await model();
     const s = store.s;
     const company = s.companies[0];
     const { addNode, domainOf } = await import('../canvas/state');
-    const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain: domainOf(s, 'production', company), parent: company.root ?? undefined });
+    const pump = addNode(s, { label: 'Pump', kind: 'concept', company, domain: domainOf(s, 'production', company) });
     vi.useFakeTimers();
     act(() => pointAt(pump, 100, 120));
     act(() => vi.advanceTimersByTime(CARD_DELAY_MS - 1));
@@ -427,16 +573,183 @@ describe('the card of a concept', () => {
     act(() => vi.advanceTimersByTime(CARD_DELAY_MS));
     expect(screen.queryByTestId('concept-card')).toBeNull();
   });
+
+  // proves: US-021/C1 FR-MOD-07
+  it('stays while the pointer goes from the concept onto the card, and goes when the pointer leaves both', async () => {
+    await model();
+    const s = store.s;
+    const company = s.companies[0];
+    const { addNode, domainOf } = await import('../canvas/state');
+    const valve = addNode(s, { label: 'Valve', kind: 'concept', company, domain: domainOf(s, 'production', company) });
+    vi.useFakeTimers();
+    act(() => pointAt(valve, 100, 120));
+    act(() => vi.advanceTimersByTime(CARD_DELAY_MS));
+    const card = screen.getByTestId('concept-card');
+    act(() => pointAt(null, 0, 0));
+    fireEvent.pointerEnter(card);
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.getByTestId('concept-card').textContent).toContain('Valve');
+    fireEvent.pointerLeave(card);
+    expect(screen.queryByTestId('concept-card')).toBeNull();
+  });
 });
 
 describe('Import (B-08)', () => {
+  const upload: ImportResult = {
+    importId: 'notes-1',
+    expiresAt: '2026-09-29T13:00:00Z',
+    fileName: 'notes.txt',
+    origin: 'document',
+    originDetail: { fileName: 'notes.txt', mediaType: 'text/plain' },
+    sentences: ['A customer places orders.'],
+    skipped: 0,
+  };
+
+  async function startUpload(path: string) {
+    await go(path);
+    await screen.findByTestId('import-drop-zone');
+    vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'document', mediaType: 'text/plain', format: null });
+    let finish!: () => void;
+    const pending = new Promise<ImportResult>((resolve) => {
+      finish = () => resolve(upload);
+    });
+    const send = vi.spyOn(api, 'importSentences').mockReturnValue(pending);
+    const file = new File(upload.sentences, upload.fileName, { type: 'text/plain' });
+    fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [file] } });
+    await screen.findByTestId('import-detected');
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    expect(send).toHaveBeenCalledOnce();
+    return () => act(async () => {
+      finish();
+      await pending;
+    });
+  }
+
+  it('discards an upload that finishes after Cancel, even when the Model is already open', async () => {
+    const path = await model();
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
+    const finish = await startUpload(path.replace(/\/model$/, '/import'));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await modelOf(HOME);
+    expect(vi.mocked(api.importSentences).mock.calls[0][2]?.aborted).toBe(true);
+    await finish();
+    expect(read).not.toHaveBeenCalled();
+    expect(location.pathname).toBe(path);
+  });
+
+  it('leaves the next ontology’s Import page empty when a previous upload finishes', async () => {
+    const path = await workspace();
+    await created('Import destination');
+    const next = store.s.companies.find((c) => c.name === 'Import destination')!;
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
+    const finish = await startUpload(path + '/items/' + store.s.companies[0].sid + '/import');
+    const destination = path + '/items/' + next.sid + '/import';
+    await go(destination);
+    await screen.findByTestId('import-drop-zone');
+    await finish();
+    expect(location.pathname).toBe(destination);
+    expect(screen.queryByTestId('import-chosen')).toBeNull();
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('shows the progress of a pending upload and stops waiting when the user leaves', async () => {
+    const path = await model();
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
+    const finish = await startUpload(path.replace(/\/model$/, '/import'));
+    await waitFor(() => expect(document.getElementById('importConfirm')).toHaveAttribute('aria-busy', 'true'));
+    await go('/governance/overview');
+    await finish();
+    expect(location.pathname).toBe('/governance/overview');
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('maps an ontology file to the destination in the Import link, even when a different Model was active', async () => {
+    const path = await workspace();
+    await created('Before mapping');
+    const home = store.s.companies[0].sid;
+    expect(store.s.activeCompany?.sid).not.toBe(home);
+    await go(path + '/items/' + home + '/import');
+    await screen.findByTestId('import-drop-zone');
+    vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'ontology', format: 'turtle', mediaType: 'text/plain' });
+    const map = vi.spyOn(api, 'importOntology').mockRejectedValue(new ApiError(403, { title: 'Forbidden', status: 403, code: 'forbidden' }));
+    const file = new File(['@prefix ex: <https://example.org/> .'], 'valves.ttl', { type: 'text/turtle' });
+    fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [file] } });
+    await screen.findByTestId('import-detected');
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    await modelOf(HOME);
+    expect(map).toHaveBeenCalledWith(file, expect.objectContaining({ companyId: home, format: 'turtle' }));
+  });
+
+  it('lets a replacement file be imported without waiting for the earlier upload', async () => {
+    const path = await model();
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
+    const finish = await startUpload(path.replace(/\/model$/, '/import'));
+    await waitFor(() => expect(document.getElementById('importConfirm')).toHaveAttribute('aria-busy', 'true'));
+    const replacement = new File(['A pump has a valve.'], 'pump.txt', { type: 'text/plain' });
+    vi.mocked(api.importSentences).mockResolvedValueOnce({ ...upload, importId: 'pump-1', fileName: replacement.name });
+    fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [replacement] } });
+    await screen.findByTestId('import-detected');
+    expect(screen.getByRole('button', { name: 'Import' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    await modelOf(HOME);
+    await finish();
+    expect(read).toHaveBeenCalledOnce();
+    expect(read.mock.calls[0][0]).toBe(replacement);
+  });
+
+  it('discards an upload and its file when the session changes', async () => {
+    const path = await model();
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
+    const finish = await startUpload(path.replace(/\/model$/, '/import'));
+    await act(async () => {
+      store.nextSession();
+      await store.reloadScene();
+    });
+    await finish();
+    expect(read).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('import-chosen')).toBeNull();
+  });
+
+  it('reads a document for the ontology in the Import link, even when a different Model was active', async () => {
+    const path = await workspace();
+    await created('Previously open');
+    const home = store.s.companies[0].sid;
+    expect(store.s.activeCompany?.sid).not.toBe(home);
+    const read = vi.spyOn(api, 'startDocumentExtraction').mockRejectedValue(new Error('Unavailable'));
+    const parse = vi.spyOn(api, 'teachParse').mockRejectedValue(new ApiError(403, { title: 'Forbidden', status: 403, code: 'forbidden' }));
+    const skip = store.s.SKIP;
+    store.s.SKIP = true;
+    try {
+      const finish = await startUpload(path + '/items/' + home + '/import');
+      await finish();
+      await waitFor(() => expect(store.ui.importing).toBe(false));
+      expect(read).toHaveBeenCalledWith(upload.importId, home);
+      expect(parse).toHaveBeenCalledWith(expect.objectContaining({ companyId: home, importRef: { importId: upload.importId, sentenceIndex: 0 } }));
+    } finally {
+      store.s.SKIP = skip;
+    }
+  });
+
+  it('offers no upload when the ontology cannot be read', async () => {
+    const path = await workspace();
+    vi.spyOn(api, 'getOntology').mockRejectedValue(new ApiError(403, { title: 'Forbidden', status: 403, code: 'forbidden' }));
+    await act(async () => {
+      history.pushState(null, '', path + '/items/denied/import');
+      dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('no-permission'));
+    expect(screen.queryByTestId('import-drop-zone')).toBeNull();
+  });
+
   // proves: US-010/C4
   it('detects a chosen file, offers Read as, and imports it on the Model read the way chosen', async () => {
     const path = await model();
     await go(path.replace(/\/model$/, '/import'));
     await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('ready'));
     vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'document', mediaType: 'text/plain', format: null } as unknown as ImportDetection);
-    const read = vi.spyOn(importing, 'importDetected').mockResolvedValue();
+    const imported = { importId: 'imp-1', fileName: 'notes.txt', sentences: ['A customer places orders.'], skipped: 0 } as unknown as ImportResult;
+    const upload = vi.spyOn(api, 'importSentences').mockResolvedValue(imported);
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
     expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
     const file = new File(['A customer places orders.'], 'notes.txt', { type: 'text/plain' });
     fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [file] } });
@@ -444,16 +757,76 @@ describe('Import (B-08)', () => {
     fireEvent.change(screen.getByLabelText('Read as'), { target: { value: 'sentences' } });
     fireEvent.click(screen.getByRole('button', { name: 'Import' }));
     await waitFor(() => expect(location.pathname).toBe(path));
-    expect(read).toHaveBeenCalledWith(file, expect.objectContaining({ kind: 'document' }), 'sentences');
+    expect(upload).toHaveBeenCalledWith(file, 'text/plain', expect.any(AbortSignal));
+    expect(read).toHaveBeenCalledWith(file, expect.objectContaining({ kind: 'document' }), 'sentences', imported, store.s.companies[0].sid);
+  });
+
+  // proves: US-010/C4 FR-CAP-13
+  it('keeps a document refused at the monthly cap of text recognition chosen, says why, and disables Import for it', async () => {
+    const path = await model();
+    const importPath = path.replace(/\/model$/, '/import');
+    await go(importPath);
+    await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('ready'));
+    vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'document', mediaType: 'application/pdf', format: null } as unknown as ImportDetection);
+    // The API's refusal of an upload whose scanned pages would pass the organization's monthly OCR page cap.
+    vi.spyOn(api, 'importSentences').mockRejectedValue(
+      new ApiError(429, { title: 'Too Many Requests', status: 429, code: 'ocr_monthly_cap_reached', detail: 'the monthly OCR page cap is reached' }),
+    );
+    const read = vi.spyOn(importing, 'importUploaded').mockResolvedValue();
+    fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [new File(['%PDF-1.7'], 'scan.pdf', { type: 'application/pdf' })] } });
+    await screen.findByTestId('import-detected');
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      "scan.pdf was not read: this month's pages for text recognition are used up. Ask an administrator to raise the limit.",
+    );
+    expect(location.pathname).toBe(importPath);
+    expect(screen.getByTestId('import-chosen').textContent).toContain('scan.pdf');
+    expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  // proves: FR-CAP-13
+  it('tells a document refused because text recognition is off from one refused at the monthly cap', async () => {
+    const path = await model();
+    await go(path.replace(/\/model$/, '/import'));
+    await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('ready'));
+    vi.spyOn(api, 'detectImport').mockResolvedValue({ kind: 'document', mediaType: 'application/pdf', format: null } as unknown as ImportDetection);
+    vi.spyOn(api, 'importSentences').mockRejectedValue(
+      new ApiError(503, { title: 'Unavailable', status: 503, code: 'unavailable', detail: 'internal OCR provider diagnostic' }),
+    );
+    fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [new File(['%PDF-1.7'], 'scan.pdf', { type: 'application/pdf' })] } });
+    await screen.findByTestId('import-detected');
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('scan.pdf could not be read: text recognition is unavailable');
+    expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
+  });
+
+  it('never displays the server title, detail or exception when detection fails', async () => {
+    const path = await model();
+    await go(path.replace(/\/model$/, '/import'));
+    await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('ready'));
+    const detect = vi.spyOn(api, 'detectImport');
+    for (const [index, error] of [
+      new ApiError(500, { title: 'Private title', status: 500, code: 'internal', detail: 'Private diagnostic' }),
+      new ApiError(500, { title: 'Private title', status: 500, code: 'constructor' }),
+      new Error('Private exception'),
+    ].entries()) {
+      detect.mockRejectedValueOnce(error);
+      const file = new File(['x'], 'notes-' + index + '.txt');
+      fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [file] } });
+      await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(file.name + ' could not be read: try again'));
+      expect(screen.queryByText(/Private/)).toBeNull();
+      expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
+    }
   });
 
   it('shows why a file cannot be read, in place of what it was detected as', async () => {
     const path = await model();
     await go(path.replace(/\/model$/, '/import'));
     await waitFor(() => expect(page('B-08')?.getAttribute('data-state')).toBe('ready'));
-    vi.spyOn(api, 'detectImport').mockRejectedValue(new ApiError(415, { title: 'Unsupported', status: 415, code: 'unsupported_media_type', detail: 'the file is neither a document nor an ontology the import reads' }));
+    vi.spyOn(api, 'detectImport').mockRejectedValue(new ApiError(415, { title: 'Unsupported', status: 415, code: 'unsupported_media_type', detail: 'private decoder diagnostic' }));
     fireEvent.change(document.getElementById('importFile') as HTMLInputElement, { target: { files: [new File(['x'], 'diagram.png')] } });
-    expect((await screen.findByRole('alert')).textContent).toBe('diagram.png could not be read: the file is neither a document nor an ontology the import reads');
+    expect((await screen.findByRole('alert')).textContent).toBe('diagram.png could not be read: this file format is not supported');
     expect(screen.queryByTestId('import-detected')).toBeNull();
     expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
   });
@@ -474,6 +847,20 @@ describe('the first page and the keys of the frame', () => {
     await model();
     fireEvent.keyDown(window, { key: 'g' });
     await waitFor(() => expect(location.pathname).toBe('/governance/overview'));
+  });
+});
+
+describe('the audit log, read only where it is shown', () => {
+  // Regression: every page of every area read the audit log, so a Builder opening the Model got
+  // the toast "Unavailable · Reading the audit log requires Administrator, Governor or Auditor".
+  it('is not read when the Model opens, so no refusal can reach the person', async () => {
+    const read = vi.spyOn(api, 'listAudit').mockRejectedValue(
+      new ApiError(403, { title: 'Forbidden', status: 403, code: 'forbidden', detail: 'Reading the audit log requires Administrator, Governor or Auditor' }),
+    );
+    await model();
+    await flush();
+    expect(read).not.toHaveBeenCalled();
+    expect(store.ui.toasts.map((t) => t.strong)).not.toContain('Unavailable');
   });
 });
 

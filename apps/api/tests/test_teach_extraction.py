@@ -223,6 +223,7 @@ async def test_a_zero_cap_is_off_and_sends_nothing(
     assert fake_llm.requests == []
 
 
+# proves: FR-CAP-13
 async def test_an_exhausted_monthly_cap_drafts_nothing_and_sends_nothing(
     client: httpx.AsyncClient, tenant: TenantFixture, fake_llm: FakeLlmClient
 ) -> None:
@@ -308,6 +309,7 @@ async def test_timeouts_and_provider_errors_answer_200_and_release_the_reservati
     assert usage["tokens"] == 10
 
 
+# proves: FR-ADM-04
 async def test_cost_rows_hold_counts_only_and_feed_the_cost_summary(
     client: httpx.AsyncClient, tenant: TenantFixture, fake_llm: FakeLlmClient
 ) -> None:

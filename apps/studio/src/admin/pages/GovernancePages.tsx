@@ -16,7 +16,7 @@ import { useStore } from '../../shell/dom';
 import { Page } from '../../ui/Page';
 import type { PageState } from '../../ui/PageState';
 import { StatusBadge } from '../../ui/StatusBadge';
-import { directory, failed } from '../adminData';
+import { directory, failed, invalidateDirectory, loadDirectory } from '../adminData';
 import { csvText, downloadCsv } from '../csv';
 import { List, type Column } from '../List';
 import { SETTING_NAME } from './PortalPages';
@@ -201,6 +201,23 @@ export function actorName(actor: Actor): string | null {
   if (actor.name) return actor.name;
   if (actor.kind === 'system') return t('operator.audit.person.system');
   if (actor.id) return t('operator.audit.account.unresolved', { id: actor.id.slice(0, 8) });
+  return null;
+}
+
+/**
+ * Reads the audit log while its page is open: when the page opens and again after an action
+ * changed it. It draws nothing and stands beside the page, which shows Loading until the first
+ * answer. No other page reads the audit log, so a role that cannot read it never asks for it.
+ */
+export function AuditLogReader() {
+  const st = useStore();
+  const rev = st.ui.adminRev;
+  useEffect(() => {
+    invalidateDirectory();
+  }, []);
+  useEffect(() => {
+    void loadDirectory();
+  }, [rev]);
   return null;
 }
 

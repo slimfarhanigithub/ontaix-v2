@@ -1,7 +1,7 @@
 """Export (ADR 0016): formats, content types, scope and roles, tenant isolation, limits,
 streaming, the Word document, and the OWL round trip through ontology import."""
 
-# proves: US-025/C1 [part, file]
+# proves: US-025/C1 [file]
 
 from __future__ import annotations
 
@@ -246,6 +246,7 @@ def company_model(scene: dict, company_id: str) -> dict[str, Any]:
     return {"concepts": concepts, "relations": relations, "attributes": attributes}
 
 
+# proves: FR-MOD-14
 async def test_every_format_has_its_content_type_file_name_and_parses_back(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -271,6 +272,7 @@ async def test_every_format_has_its_content_type_file_name_and_parses_back(
             assert "Pending thing" not in labels
 
 
+# proves: FR-MOD-14
 async def test_owl_formats_carry_the_same_axioms_and_validate(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -315,6 +317,7 @@ async def test_owl_formats_carry_the_same_axioms_and_validate(
     assert not list(owl.subjects(RDF.type, ERRNS.ErrorMessage))
 
 
+# proves: FR-MOD-14
 async def test_skos_has_schemes_broader_collections_and_notes(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:
@@ -335,6 +338,7 @@ async def test_skos_has_schemes_broader_collections_and_notes(
     assert list(graph.subjects(RDF.type, SKOS.Collection))
 
 
+# proves: FR-MOD-14
 async def test_word_document_describes_the_model_in_prose_and_tables(
     client: httpx.AsyncClient, tenant: TenantFixture
 ) -> None:

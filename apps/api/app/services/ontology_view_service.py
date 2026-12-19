@@ -60,6 +60,7 @@ from app.utilities.definition_change import changed_concept_id, definition_chang
 from app.utilities.language import language_of
 from app.utilities.layout import ROOT_COLOR, company_centre
 from app.utilities.permissions import Scope
+from app.utilities.property_change import changed_property, property_change
 from app.utilities.proposal_relations import own_relation_ids
 from app.utilities.versions import version_label
 
@@ -502,7 +503,14 @@ class OntologyView:
         proposer_user = (
             self.users.get(proposal.proposer_user_id) if proposal.proposer_user_id else None
         )
-        changed_id = changed_concept_id(proposal)
+        changed_names = changed_property(proposal)
+        changed_id = changed_names[0] if changed_names else changed_concept_id(proposal)
+        changed_concept = self.concepts.get(changed_id) if changed_id else None
+        change = (
+            property_change(proposal, changed_concept)
+            if changed_names
+            else definition_change(proposal, changed_concept)
+        )
         return ProposalDto(
             id=proposal.id,
             type=proposal.type.value,
@@ -525,7 +533,7 @@ class OntologyView:
             relation_ids=list(proposal.relation_ids or []),
             source_id=proposal.source_id,
             binding_ids=list(proposal.binding_ids or []),
-            attribute_id=proposal.attribute_id,
+            attribute_id=proposal.attribute_id or (changed_names[1] if changed_names else None),
             proposer=Actor(
                 kind=proposal.proposer_kind.value,
                 id=proposal.proposer_user_id or proposal.proposer_agent_id,
@@ -535,9 +543,7 @@ class OntologyView:
             origin_detail=proposal.origin_detail,
             drafted_by=proposal.drafted_by,
             evidence=proposal.evidence,
-            change=definition_change(
-                proposal, self.concepts.get(changed_id) if changed_id else None
-            ),
+            change=change,
             approvals=[
                 Approval(
                     ordinal=a.ordinal,
@@ -617,23 +623,33 @@ def attribute_dto(attribute: Attribute) -> AttributeDto:
 async def load_view(
     session: AsyncSession, tenant_id: uuid.UUID, proposals: list[Proposal] | None = None
 ) -> OntologyView:
-    """Load every ontology row of the tenant, plus the approvals of the given proposals."""
-    domains = await tenant_domain_repository.list_in_ring_order(session, tenant_id)
+    """Load every ontology row of the tenant, plus the approvals of the given proposals.
+
+    Each read is its own statement, so a request that commits between two reads is half seen.
+    The domains are read last: a domain is never removed and a domain product can only name a
+    domain that already exists, so every domain product read before holds a domain read after."""
     attributes: dict[uuid.UUID, list[Attribute]] = defaultdict(list)
     for attribute in await attribute_repository.list_for_tenant(session, tenant_id):
         attributes[attribute.concept_id].append(attribute)
+    companies = {c.id: c for c in await company_repository.list_for_tenant(session, tenant_id)}
+    domain_products = {
+        p.id: p for p in await domain_product_repository.list_for_tenant(session, tenant_id)
+    }
+    concepts = {c.id: c for c in await concept_repository.list_for_tenant(session, tenant_id)}
+    relations = {r.id: r for r in await relation_repository.list_for_tenant(session, tenant_id)}
+    users = {u.id: u for u in await app_user_repository.list_for_tenant(session, tenant_id)}
+    settings = await tenant_settings_repository.get(session, tenant_id)
+    domains = await tenant_domain_repository.list_in_ring_order(session, tenant_id)
     view = OntologyView(
         tenant_id=tenant_id,
-        settings=await tenant_settings_repository.get(session, tenant_id),
+        settings=settings,
         domains={d.key: d for d in domains},
-        companies={c.id: c for c in await company_repository.list_for_tenant(session, tenant_id)},
-        domain_products={
-            p.id: p for p in await domain_product_repository.list_for_tenant(session, tenant_id)
-        },
-        concepts={c.id: c for c in await concept_repository.list_for_tenant(session, tenant_id)},
-        relations={r.id: r for r in await relation_repository.list_for_tenant(session, tenant_id)},
+        companies=companies,
+        domain_products=domain_products,
+        concepts=concepts,
+        relations=relations,
         attributes=dict(attributes),
-        users={u.id: u for u in await app_user_repository.list_for_tenant(session, tenant_id)},
+        users=users,
     )
     if proposals:
         for approval in await proposal_approval_repository.list_for_proposals(

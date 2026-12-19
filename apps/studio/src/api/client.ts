@@ -4,7 +4,7 @@
  * Against a real API, `connectRealApi` (./real) adds the live events the responses carry.
  *
  * Drafts leave in the contract's shape (./drafts). A `503 busy` means nothing was written, so the
- * request is sent once more after its `Retry-After` (at most 3 s) before the error reaches the caller.
+ * request is sent once more after its `Retry-After` (at most 3 s), only in the original session.
  *
  * The session is a cookie the browser keeps (./session holds its CSRF token). A `401` from any
  * call other than sign-in and the session read means the session ended, and a
@@ -65,6 +65,7 @@ import {
   type Workspace,
   type ProposalDraft,
   type ProposalEdit,
+  type RelationEdit,
   type Scene,
   type Settings,
   type SettingsPatch,
@@ -111,20 +112,32 @@ const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const BUSY_RETRY_CAP_MS = 3000;
 const BUSY_RETRY_DEFAULT_MS = 1000;
 
-async function call<R>(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<R> {
-  const res = await answered(method, path, body, headers);
+/** Leaving an organization invalidates pending resends even before the next session token arrives. */
+let retryGeneration = 0;
+
+export function invalidateRetries(): void {
+  retryGeneration++;
+}
+
+async function call<R>(method: string, path: string, body?: unknown, headers?: Record<string, string>, signal?: AbortSignal): Promise<R> {
+  const res = await answered(method, path, body, headers, signal);
   if (res.status === 204) return undefined as R;
   return (await res.json()) as R;
 }
 
 /** The successful response of a request; a refusal is thrown as an ApiError, after one resend for `busy`. */
-async function answered(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<Response> {
-  let res = await send(method, path, body, headers);
+async function answered(method: string, path: string, body?: unknown, headers?: Record<string, string>, signal?: AbortSignal): Promise<Response> {
+  const generation = retryGeneration;
+  const csrf = currentCsrfToken();
+  let res = await send(method, path, body, headers, signal);
   let problem = res.ok ? null : await problemOf(res);
   if (problem?.code === 'busy') {
     await new Promise((resolve) => setTimeout(resolve, busyRetryDelayMs(res.headers.get('Retry-After'))));
-    res = await send(method, path, body, headers);
-    problem = res.ok ? null : await problemOf(res);
+    signal?.throwIfAborted();
+    if (generation === retryGeneration && csrf === currentCsrfToken()) {
+      res = await send(method, path, body, headers, signal);
+      problem = res.ok ? null : await problemOf(res);
+    }
   }
   if (problem) {
     if (!SESSION_FREE_PATHS.has(path)) {
@@ -191,16 +204,17 @@ async function teachParseStream(body: TeachRequest, listen: TeachStreamListener)
  * A form body goes as multipart with the boundary the browser picks; anything else as JSON. The
  * session cookie travels with every call, and every unsafe method carries the session's CSRF token.
  */
-function send(method: string, path: string, body: unknown, extra: Record<string, string> = {}): Promise<Response> {
+function send(method: string, path: string, body: unknown, extra: Record<string, string> = {}, signal?: AbortSignal): Promise<Response> {
   const headers: Record<string, string> = { ...IDENTITY, ...extra };
   const csrf = currentCsrfToken();
   if (csrf && UNSAFE_METHODS.has(method)) headers['X-CSRF-Token'] = csrf;
-  if (body instanceof FormData) return fetch(urlOf(path), { method, headers, body, credentials: 'same-origin' });
+  if (body instanceof FormData) return fetch(urlOf(path), { method, headers, body, signal, credentials: 'same-origin' });
   if (body !== undefined) headers['content-type'] = 'application/json';
   return fetch(urlOf(path), {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal,
     credentials: 'same-origin',
   });
 }
@@ -288,6 +302,7 @@ export const api = {
   createOntology: (workspaceId: string, body: OntologyCreate, idempotencyKey: string) =>
     call<OntologyCreated>('POST', `/v2/workspaces/${workspaceId}/ontologies`, body, { 'Idempotency-Key': idempotencyKey }),
   listProposals: () => call<Page & { items: Proposal[] }>('GET', '/proposals'),
+  getProposal: (id: string) => call<Proposal>('GET', `/proposals/${id}`),
   createProposal: (draft: ProposalDraft) => call<Proposal>('POST', '/proposals', contractDraft(draft)),
   createProposalBatch: (drafts: ProposalDraft[], parseId?: string | null) =>
     call<Proposal[]>('POST', '/proposals/batch', {
@@ -323,6 +338,8 @@ export const api = {
   listDomains: () => call<TenantDomain[]>('GET', '/domains'),
   proposeCreateDomain: (body: DomainInput) => call<Proposal>('POST', '/domains', body),
   proposeEditDomain: (key: string, patch: DomainPatch) => call<Proposal>('PATCH', `/domains/${encodeURIComponent(key)}`, patch),
+  proposeEditRelation: (relationId: string, edit: RelationEdit) => call<Proposal>('PATCH', `/relations/${relationId}`, edit),
+  proposeRemoveRelation: (relationId: string) => call<Proposal>('DELETE', `/relations/${relationId}`),
   proposeMoveConcept: (conceptId: string, domainKey: string) => call<Proposal>('POST', `/concepts/${conceptId}/move`, { domainKey }),
   deletionImpact: (target: DeletionTarget) => call<DeletionImpact>('POST', '/deletion-impact', target),
   proposeBulkDelete: (body: BulkDeleteRequest) => call<Proposal>('POST', '/proposals/bulk-delete', body),
@@ -333,16 +350,16 @@ export const api = {
   teachParse: (body: TeachRequest, listen?: TeachStreamListener) =>
     listen ? teachParseStream(body, listen) : call<TeachResult>('POST', '/teach/parse', body),
   speechToken: (companyId: string) => call<SpeechToken>('POST', '/speech/token', { companyId }),
-  importSentences: (file: File, mediaType?: ImportMediaType) => {
+  importSentences: (file: File, mediaType?: ImportMediaType, signal?: AbortSignal) => {
     const form = new FormData();
     form.append('file', file, file.name);
     if (mediaType) form.append('mediaType', mediaType);
-    return call<ImportResult>('POST', '/import/sentences', form);
+    return call<ImportResult>('POST', '/import/sentences', form, undefined, signal);
   },
-  detectImport: (file: File) => {
+  detectImport: (file: File, signal?: AbortSignal) => {
     const form = new FormData();
     form.append('file', file, file.name);
-    return call<ImportDetection>('POST', '/import/detect', form);
+    return call<ImportDetection>('POST', '/import/detect', form, undefined, signal);
   },
   importOntology: (file: File, body: OntologyImportRequest) => {
     const form = new FormData();

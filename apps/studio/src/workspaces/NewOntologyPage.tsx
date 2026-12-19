@@ -191,13 +191,17 @@ export function NewOntologyPage() {
               type="file"
               accept={IMPORT_ACCEPT}
               aria-invalid={errors.file ? 'true' : undefined}
-              aria-describedby="noFileHelp"
+              aria-describedby={errors.file ? 'noFileHelp noFileError' : 'noFileHelp'}
               onChange={(e) => setFile(e.currentTarget.files?.[0] ?? null)}
             />
             <span className="field-help" id="noFileHelp">
               {t('workspaces.newOntology.fileHelp')}
             </span>
-            {errors.file ? <span className="field-error">{errors.file}</span> : null}
+            {errors.file ? (
+              <span className="field-error" id="noFileError">
+                {errors.file}
+              </span>
+            ) : null}
           </div>
         ) : null}
         <div className="form-actions">
