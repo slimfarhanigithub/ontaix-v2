@@ -34,7 +34,7 @@ export function ModelInspector({ ontology, company }: { ontology: Ontology; comp
   }, [node, st.ui.drawerSeq]);
   const tabs: [ModelTab, string, number | null][] = [
     ['details', t('model.tab.details'), null],
-    ['changes', t('model.tab.changes'), st.ui.proposals.length],
+    ['changes', t('model.tab.changes'), st.ui.proposalStatus === 'error' ? null : st.ui.proposals.length],
   ];
   return (
     <div className="model-inspector">

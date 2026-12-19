@@ -640,10 +640,10 @@ const modelScenes: SceneScript[] = [
  * The person is a Builder who is not an Owner of what the proposals touch: the list of proposals
  * answers each with the decision the API computes for such a person, `not_approver` and the owners
  * of its domain product. The in-browser API's person may decide everything, so the answer is given
- * in the page, as the error and no-access scenes do.
+ * in the page, as the error and no-access scenes do. Keep the final decision for mixed permissions.
  */
-async function notOwner(page: Page) {
-  await page.evaluate(() => {
+async function notOwner(page: Page, keepLast = false) {
+  await page.evaluate((keepLast) => {
     type Item = { domainProductId?: string | null; decision?: unknown };
     type Domain = { sid: string | null; name: string };
     const domains = () => (window as unknown as { __ontaix: { store: { s: { DOMAINS: Domain[] } } } }).__ontaix.store.s.DOMAINS;
@@ -654,7 +654,7 @@ async function notOwner(page: Page) {
       const method = (init?.method ?? 'GET').toUpperCase();
       if (method !== 'GET' || !/\/proposals$/.test(new URL(url, location.origin).pathname) || !res.ok) return res;
       const page = (await res.json()) as { items: Item[] };
-      for (const p of page.items) {
+      for (const p of keepLast ? page.items.slice(0, -1) : page.items) {
         const name = domains().find((d) => d.sid === p.domainProductId)?.name;
         p.decision = {
           canDecide: false,
@@ -664,7 +664,7 @@ async function notOwner(page: Page) {
       }
       return new Response(JSON.stringify(page), { status: 200, headers: { 'content-type': 'application/json' } });
     };
-  });
+  }, keepLast);
 }
 
 interface Box {
@@ -879,6 +879,40 @@ for (const vp of [
     });
 
 test.describe('the layout of the Model and of Import', () => {
+  // proves: US-022/C1, NFR-UXA-04 [part]
+  for (const vp of CONTRACT_VIEWPORTS)
+    test(`mixed permissions and a failed Changes refresh at ${vp.width} px`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: vp });
+      const page = await ctx.newPage();
+      try {
+        await openStudio(page);
+        await notOwner(page, true);
+        await teachFirstModel(page);
+        await openChanges(page);
+        await expect(page.getByTestId('proposal-card').nth(1)).toBeVisible();
+        await expect(page.locator('.mc-why').first()).toBeVisible();
+        const reject = page.getByTestId('proposal-card').getByRole('button', { name: 'Reject', exact: true });
+        await expect(reject).toHaveCount(1);
+        await page.locator('#rejectAll').click();
+        await advance(page, 500);
+        const dialog = page.getByRole('dialog', { name: 'Reject 1 proposal?' });
+        await expect(dialog).toContainText('This rejects the proposals you can decide. This cannot be undone.');
+        await expect(dialog.getByRole('button', { name: 'Reject all' })).toBeInViewport({ ratio: 1 });
+        await dialog.getByRole('button', { name: 'Cancel' }).click();
+        await answerInPage(page, '/proposals$', { status: 500 });
+        await reject.click();
+        const cascade = page.getByRole('dialog').getByRole('button', { name: 'Reject', exact: true });
+        if (await cascade.count()) await cascade.click();
+        const error = page.getByRole('alert').filter({ hasText: 'Changes did not load' });
+        await expect(error.getByRole('button', { name: 'Retry' })).toBeInViewport({ ratio: 1 });
+        await expect(page.getByTestId('inspector-tab-changes')).toHaveText('Changes');
+        await expect(page.getByTestId('proposal-card')).toHaveCount(0);
+        await expect(page.locator('#approveAll, #rejectAll')).toHaveCount(0);
+      } finally {
+        await ctx.close();
+      }
+    });
+
   test('the proposal bar is up to 600 px wide at 1440 px, its field readable', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: CONTRACT_VIEWPORTS.find((v) => v.width === 1440) });
     const page = await ctx.newPage();

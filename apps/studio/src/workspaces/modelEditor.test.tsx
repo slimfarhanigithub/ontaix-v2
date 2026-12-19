@@ -59,6 +59,12 @@ async function model(): Promise<void> {
   await modelOf(HOME);
 }
 
+/** A write schedules a fresh queue. Wait for the same read that enables Approve all in the inspector. */
+async function approveLoadedChanges(): Promise<void> {
+  await waitFor(() => expect(store.ui.proposalStatus).toBe('ready'));
+  await store.approveAll();
+}
+
 /** Two approved concepts, Pump and Valve, Pump `feeds` Valve, in the first ontology. */
 async function twoConcepts(): Promise<{ pump: Cell; valve: Cell }> {
   const { addNode, addLink, domainOf } = await import('../canvas/state');
@@ -386,6 +392,80 @@ async function changesOf(proposals: Proposal[]): Promise<HTMLElement[]> {
 const ME = '00000000-0000-4000-8000-0000000000a1';
 
 describe('the Changes tab', () => {
+  // proves: US-022/C1
+  it('uses the entire visible queue on a partial page without rebuilding the canvas', async () => {
+    const all = Array.from({ length: 205 }, (_, i) => proposal({ id: 'change-' + i }));
+    all[204] = proposal({ decision: { canDecide: false, reason: 'not_approver', approvers: [] } });
+    await changesOf([]);
+    const scene = await api.getScene();
+    const company = store.s.companies[0];
+    const snapshot = vi.spyOn(api, 'getScene').mockResolvedValueOnce({ ...scene, proposals: all });
+    vi.mocked(api.listProposals).mockResolvedValueOnce({ items: all.slice(0, 40), page: 1, pageSize: 40, total: all.length });
+    await act(() => store.refreshProposals());
+    expect(within(inspector()).getAllByTestId('proposal-card')).toHaveLength(205);
+    expect(store.s.companies[0]).toBe(company);
+    fireEvent.click(document.getElementById('rejectAll')!);
+    const dialog = screen.getByRole('dialog', { name: 'Reject 204 proposals?' });
+    expect(dialog).toBeVisible();
+    expect(dialog).toHaveTextContent('This rejects the proposals you can decide. This cannot be undone.');
+    await act(() => store.refreshProposals());
+    expect(snapshot).toHaveBeenCalledTimes(1);
+  });
+
+  it('locks bulk decisions during a partial read and ignores its late answer after a newer refresh', async () => {
+    const current = [proposal({})];
+    await changesOf(current);
+    const scene = await api.getScene();
+    let settle!: (value: typeof scene) => void;
+    const slow = new Promise<typeof scene>((resolve) => { settle = resolve; });
+    vi.spyOn(api, 'getScene').mockReturnValueOnce(slow);
+    vi.mocked(api.listProposals).mockResolvedValueOnce({ items: [proposal({})], page: 1, pageSize: 1, total: 2 });
+    let older!: Promise<void>;
+    await act(async () => { older = store.refreshProposals(); });
+    expect(document.getElementById('approveAll')).toBeDisabled();
+    expect(document.getElementById('rejectAll')).toBeDisabled();
+    await act(() => store.refreshProposals());
+    await act(async () => {
+      settle({ ...scene, proposals: [proposal({}), proposal({})] });
+      await older;
+    });
+    expect(store.ui.proposals).toEqual(current);
+    expect(document.getElementById('rejectAll')).toBeEnabled();
+  });
+
+  it('offers Retry instead of incomplete or stale decisions when the full queue cannot load', async () => {
+    const current = [proposal({})];
+    await changesOf(current);
+    vi.spyOn(api, 'getScene').mockRejectedValueOnce(new Error('internal detail'));
+    vi.mocked(api.listProposals).mockResolvedValueOnce({ items: [proposal({})], page: 1, pageSize: 1, total: 2 });
+    const submit = vi.spyOn(api, 'approveAll').mockResolvedValue({ approved: 0, rejected: 0, remaining: 0, rounds: 0 });
+    await act(() => store.refreshProposals());
+    const changes = within(inspector());
+    expect(changes.getByRole('alert')).toHaveTextContent('Changes did not load');
+    expect(changes.queryByText('internal detail')).toBeNull();
+    expect(changes.queryByTestId('proposal-card')).toBeNull();
+    expect(changes.queryByTestId('changes-empty')).toBeNull();
+    expect(screen.getByTestId('inspector-tab-changes')).toHaveTextContent(/^Changes$/);
+    await act(() => store.approveAll());
+    expect(submit).not.toHaveBeenCalled();
+    fireEvent.click(changes.getByRole('button', { name: 'Retry' }));
+    expect(await changes.findByTestId('proposal-card')).toHaveAttribute('data-proposal-id', current[0].id);
+    expect(screen.getByTestId('inspector-tab-changes')).toHaveTextContent(/^Changes1$/);
+    expect(document.getElementById('approveAll')).toBeEnabled();
+  });
+
+  it('requires a new confirmation after the reviewed queue changes', async () => {
+    await changesOf([proposal({})]);
+    const submit = vi.spyOn(api, 'rejectAll').mockResolvedValue({ approved: 0, rejected: 1, remaining: 0, rounds: 0 });
+    fireEvent.click(document.getElementById('rejectAll')!);
+    const dialog = screen.getByRole('dialog', { name: 'Reject 1 proposal?' });
+    vi.mocked(api.listProposals).mockResolvedValueOnce({ items: [proposal({})], page: 1, pageSize: 40, total: 1 });
+    await act(() => store.refreshProposals());
+    await act(async () => { fireEvent.click(within(dialog).getByRole('button', { name: 'Reject all' })); });
+    expect(submit).not.toHaveBeenCalled();
+    expect(store.ui.toasts.at(-1)?.text).toContain('Review the changes again');
+  });
+
   it('says No changes waiting with nothing to decide, and Approve all stays disabled', async () => {
     const cards = await changesOf([]);
     expect(cards).toHaveLength(0);
@@ -646,7 +726,7 @@ describe('the definition, the properties and the evidence of a concept', () => {
     const company = store.s.companies[0];
     await act(async () => {
       await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label, domainKey: 'sales', action: 'makes', ...(definition ? { definition } : {}) });
-      await store.approveAll();
+      await approveLoadedChanges();
     });
     await flush();
     const n = store.s.nodes.find((x) => x.label === label && !x.dying);
@@ -756,7 +836,7 @@ describe('the definition, the properties and the evidence of a concept', () => {
     const { teach } = await import('../teach/teach');
     await act(async () => {
       await teach('Northwind Industries employs welders.');
-      await store.approveAll();
+      await approveLoadedChanges();
     });
     await flush();
     const welder = store.s.nodes.find((x) => x.label === 'Welder' && x.company === company && !x.dying) as Cell;
@@ -813,7 +893,7 @@ describe('Expand from the ⋯ of a concept', () => {
     const company = store.s.companies[0];
     await act(async () => {
       await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label: 'Turbine', domainKey: 'sales', action: 'has' });
-      await store.approveAll();
+      await approveLoadedChanges();
     });
     await flush();
     const turbine = store.s.nodes.find((n) => n.label === 'Turbine' && !n.dying) as Cell;
@@ -896,7 +976,7 @@ describe('a property row of the panel of a concept (decision 103)', () => {
     const company = store.s.companies[0];
     await act(async () => {
       await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label, domainKey: 'sales', action: 'makes' });
-      await store.approveAll();
+      await approveLoadedChanges();
     });
     await flush();
     const n = store.s.nodes.find((x) => x.label === label && !x.dying);
@@ -907,7 +987,7 @@ describe('a property row of the panel of a concept (decision 103)', () => {
         if (kind === 'read') await api.createProposal({ type: 'attr', conceptId: n.sid as string, name: 'weight', attributeType: 'number', col: 'items.weight', fill: 90 });
         if (kind === 'taught') await api.createProposal({ type: 'attr', conceptId: n.sid as string, name: 'colour', attributeType: 'text', value: 'grey' });
       }
-      await store.approveAll();
+      await approveLoadedChanges();
     });
     await flush();
     return n;
@@ -957,7 +1037,7 @@ describe('a property row of the panel of a concept (decision 103)', () => {
     const made = (await api.listProposals()).items.find((p) => p.changeKind === 'edit_property');
     expect(made?.change).toEqual({ kind: 'edit_property', conceptId: n.sid, conceptLabel: 'Rotor', attributeId, before: { name: 'diameter', type: 'number' }, after: { name: 'bore', type: 'text' } });
     await act(async () => {
-      await store.approveAll();
+      await approveLoadedChanges();
     });
     await flush();
     expect(n.attrs.map((a) => [a.name, a.type])).toEqual([['bore', 'text']]);
@@ -1024,7 +1104,7 @@ describe('a property row of the panel of a concept (decision 103)', () => {
     const made = (await api.listProposals()).items.find((p) => p.changeKind === 'remove_property');
     expect(made?.change).toEqual({ kind: 'remove_property', conceptId: n.sid, conceptLabel: 'Spindle', attributeId, before: { name: 'diameter', type: 'number' }, after: null });
     await act(async () => {
-      await store.approveAll();
+      await approveLoadedChanges();
     });
     await flush();
     expect(n.attrs).toEqual([]);
@@ -1200,7 +1280,7 @@ describe('the outcome of a proposal in Evidence', () => {
     const company = store.s.companies[0];
     const made = await api.createProposal({ type: 'concept', companyId: company.sid as string, parentId: company.sid as string, label: 'Bearing', domainKey: 'sales', action: 'has' });
     await act(async () => {
-      await store.approveAll();
+      await approveLoadedChanges();
     });
     await flush();
     const bearing = store.s.nodes.find((n) => n.label === 'Bearing' && !n.dying) as Cell;
@@ -1253,6 +1333,29 @@ describe('bulk decisions in Changes', () => {
     expect(store.ui.definitionChanged.size).toBe(0);
     expect(store.ui.propertyChanged.size).toBe(0);
   });
+
+  for (const result of ['success', 'failure']) {
+    it(`discards a late full proposal read after switching organizations on ${result}`, async () => {
+      const scene = await api.getScene();
+      const items = [proposal({})];
+      vi.spyOn(api, 'listProposals').mockResolvedValueOnce({ items, page: 1, pageSize: 1, total: 2 });
+      let resolve!: (value: typeof scene) => void;
+      let reject!: (reason: Error) => void;
+      const snapshot = vi.spyOn(api, 'getScene').mockReturnValueOnce(new Promise((done, fail) => {
+        resolve = done;
+        reject = fail;
+      }));
+      const pending = store.refreshProposals();
+      await waitFor(() => expect(snapshot).toHaveBeenCalledTimes(1));
+      store.nextSession();
+      if (result === 'failure') reject(new Error('previous organization'));
+      else resolve({ ...scene, proposals: items });
+      await pending;
+      expect(store.ui.proposals).toEqual([]);
+      expect(store.ui.proposalStatus).toBe('ready');
+      expect(store.ui.toasts).toEqual([]);
+    });
+  }
 
   it('reports the rejection caused by an approval even when nothing remains open', async () => {
     vi.spyOn(api, 'approveAll').mockResolvedValueOnce({ approved: 1, rejected: 1, remaining: 0, rounds: 1 });
