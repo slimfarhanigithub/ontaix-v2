@@ -85,6 +85,9 @@ class AuthorizationService:
         if redirect_uri not in client.redirect_uris:
             raise OAuthError("invalid_request", "The redirect address is not registered.")
         state = params.get("state")
+        # Until the authorization step has sign-in and consent, require a confidential client.
+        if client.secret_sha256 is None:
+            return _with_query(redirect_uri, error="unauthorized_client", state=state)
         if params.get("response_type") != "code":
             return _with_query(redirect_uri, error="unsupported_response_type", state=state)
         challenge = params.get("code_challenge", "")
@@ -145,8 +148,7 @@ class AuthorizationService:
     ) -> dict[str, Any]:
         if client.grant != "authorization_code":
             raise OAuthError("unauthorized_client", "The client is not registered for this grant.")
-        if client.secret_sha256 is not None:
-            self._authenticate(client, credentials)
+        self._authenticate(client, credentials)
         pending = self._codes.take(form.get("code", ""))
         if pending is None or pending.client_id != client.client_id:
             raise OAuthError("invalid_grant", "The code is unknown, used or expired.")
@@ -160,8 +162,7 @@ class AuthorizationService:
     def _refresh(
         self, client: RegisteredClient, credentials: ClientCredentials, form: dict[str, str]
     ) -> dict[str, Any]:
-        if client.secret_sha256 is not None:
-            self._authenticate(client, credentials)
+        self._authenticate(client, credentials)
         stored = self._refresh_tokens.take(form.get("refresh_token", ""))
         if stored is None or stored.client_id != client.client_id:
             raise OAuthError("invalid_grant", "The refresh token is unknown, used or expired.")

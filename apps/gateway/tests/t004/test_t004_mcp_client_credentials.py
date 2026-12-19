@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
+import secrets
 from pathlib import Path
+from urllib.parse import quote_plus
 
 import httpx2
 import jwt
@@ -15,6 +18,7 @@ from mcp.client.streamable_http import streamable_http_client
 from pydantic import ValidationError
 
 from app.models.auth.registered_client import RegisteredClient
+from app.repositories.client_repository import ClientRepository
 from tests.t004.conftest import FRAMEWORK_AGENT_ID, TrialGateway
 from tests.t004.framework_agent import client_credentials_token, discover, framework_agent
 from tests.t004.trial_catalogue import INVOICE_ID, TRIAL_ORGANIZATION_ID
@@ -114,6 +118,36 @@ async def test_t004_scope_is_specific_to_the_registration(trial_gateway: TrialGa
     assert accepted.json()["scope"] == "gateway"
     token = await trial_gateway.components.tokens.verify_token(accepted.json()["access_token"])
     assert token is not None and token.scopes == ["gateway"]
+
+
+@pytest.mark.parametrize("method", ["client_secret_basic", "client_secret_post"])
+async def test_t004_client_authentication_decodes_each_component_once(
+    trial_gateway: TrialGateway, method: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clients = trial_gateway.components.clients
+    client = clients.get(trial_gateway.framework_client.client_id)
+    assert client is not None
+    client_id = f"trial +:%2B{secrets.token_hex(4)}"
+    secret = secrets.token_urlsafe(32) + " +:%2B"
+    registered = client.model_copy(
+        update={
+            "client_id": client_id,
+            "secret_sha256": hashlib.sha256(secret.encode()).hexdigest(),
+        }
+    )
+    monkeypatch.setattr(clients, "get", ClientRepository([registered]).get)
+    form = {"grant_type": "client_credentials"}
+    auth = None
+    if method == "client_secret_basic":
+        auth = (quote_plus(client_id), quote_plus(secret))
+    else:
+        form.update(client_id=client_id, client_secret=secret)
+    async with httpx2.AsyncClient() as http:
+        response = await http.post(f"{trial_gateway.url}/oauth/token", data=form, auth=auth)
+
+    assert response.status_code == 200
+    token = await trial_gateway.components.tokens.verify_token(response.json()["access_token"])
+    assert token is not None and token.client_id == client_id
 
 
 async def test_t004_unregistered_client_is_refused_and_listed(trial_gateway: TrialGateway) -> None:

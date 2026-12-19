@@ -31,6 +31,17 @@ tests/
 
 Without registered clients, a catalogue and agents, `create_app()` serves a gateway that refuses every caller, answers `unavailable` to every read tool and serves no A2A address.
 
+## Client authentication in the local trial
+
+Until the gateway can ask a person to sign in and consent, the authorization code flow is
+limited to confidential trial clients with a registered secret and PKCE. The gateway refuses
+public clients at authorization, code exchange and refresh. Keep this trial on loopback.
+
+Use `client_secret_basic` or `client_secret_post` at the token endpoint. For Basic, form-encode
+the identifier and secret separately before joining them with a colon. A space becomes `+`
+and a literal plus becomes `%2B` ([RFC 6749, section 2.3.1](https://www.rfc-editor.org/rfc/rfc6749.html#section-2.3.1)).
+The gateway decodes each component once.
+
 ## Client scopes in the local trial
 
 Register each scope name in `RegisteredClient.allowed_scopes`. The default set is empty. A client

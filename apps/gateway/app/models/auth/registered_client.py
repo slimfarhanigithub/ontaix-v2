@@ -15,8 +15,9 @@ class RegisteredClient(BaseModel):
     """One registered agent or application and the grant chosen when it was created.
 
     A client registered for client credentials keeps a secret. A client registered for the
-    authorization code grant names its redirect addresses and proves possession with PKCE; it
-    may also keep a secret. Only the SHA-256 digest of a secret is held, never the secret.
+    authorization code grant names its redirect addresses and proves possession with PKCE.
+    Public clients remain ineligible until the gateway has sign-in and consent. The registry
+    holds only the SHA-256 digest of a secret.
     """
 
     model_config = ConfigDict(frozen=True)
