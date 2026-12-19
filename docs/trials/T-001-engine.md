@@ -157,11 +157,25 @@ With the rules on, the engine still answered a question end to end. Confinement 
 
 ## Follow-up verification on 19 December 2026
 
-The [trial scoring tests](../../packages/engine/tests/test_trial_drafting.py) checked all 30 stored responses against their recorded expectations. The scores remained 12/15 and 14/15. Neither engine ran again. Future trials skip the checker read when the catalog rejects a draft, and a failed call cannot count as a successful refusal. Free text without SQL or a named gap earns no refusal credit. The current NVIDIA adapter does not supply structured gaps in its drafting response. This limits automatic grading of future refusals. All 15 recorded NVIDIA responses included SQL. The guard covers the trial's own reads. The NVIDIA adapter still reports the engine's execution separately.
+The [trial scoring tests](../../packages/engine/tests/test_trial_drafting.py) checked all 30 stored responses against their recorded expectations. The scores remained 12/15 and 14/15. The scoring checks used no live engine calls. Future trials skip the checker read when the catalog rejects a draft, and a failed call cannot count as a successful refusal. Free text without SQL or a named gap earns no refusal credit. The current NVIDIA adapter does not supply structured gaps in its drafting response. This limits automatic grading of future refusals. All 15 recorded NVIDIA responses included SQL. The guard covers the trial's own reads. The NVIDIA adapter still reports the engine's execution separately.
+
+### Targeted check of the missed join
+
+A separate local PostgreSQL check used the recorded Purchase order binding and two
+reference tables, without a named relationship or a model call. The original implementation
+made no join check. With the [additional check](../../packages/engine/README.md#checking-references-outside-named-relationships),
+one aggregate probe identified a type mismatch for all 60,480 filled values of
+`logistics.goods_receipt.po_ref`. An independent join to `purchasing.po_header.po_id`
+converted to text matched the same 60,480 rows. Discovery proposed no relationship.
+[Regression tests](../../packages/engine/tests/test_native_references.py) exercise the check
+on other table names and changing data.
+
+This check did not run the full 147-table scope, Trino or either live model. The recorded
+native discovery score remains five of six defects. P1 and D-186 remain open.
 
 ## The Package
 
-`packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). 25 unit tests (`uv run pytest`), ruff and pyright clean. `trial/` holds the trial's stack, proxy and scripts; it is not product code.
+`packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.
 
 ## Decision
 
