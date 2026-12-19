@@ -132,6 +132,20 @@ decisions, expiry and changes to the session, registration and authority. The lo
 restriction includes the registered redirect. The default HTTP service remains closed to
 code issuance. No human sign-in, browser consent or external platform was tested here.
 
+### Recording the local decision
+
+On 19 December 2026 the [local consent tests](../../apps/gateway/tests/t004/test_t004_consent.py)
+recorded approvals and refusals in a temporary SQLite file. A separate connection
+observed the approval before code issuance. Rebuilding the service left the entry
+readable and the handle unusable. Opposing decisions racing on one handle produced
+one entry and one matching response. The service refused a second entry with the
+same ID. A blocked insert or a lost confirmation gave no redirect, including when
+the entry had already committed. Loss of authority during the write prevented a code.
+
+This verifies the [local order of operations](../../apps/gateway/README.md#recording-one-choice)
+with controlled identities. A recorded decision alone cannot restore access. The
+production audit path, real sign-in, authorization policy and browser decision are open.
+
 ## Part B: Microsoft Copilot Studio, Waiting for the Owner
 
 Part B settles what only the real platform can: whether Copilot Studio reads our public card without a token (A-053), which A2A wire format it sends, whether its preview accepts our sign-in, and whether its MCP wizard connects with a client registered by hand under the authorization code grant (D-174, D-185).

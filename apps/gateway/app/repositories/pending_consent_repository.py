@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import secrets
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from threading import Lock
 from time import monotonic
+from uuid import uuid4
 
 from app.models.auth.authorization_request import AuthorizationRequest, ConsentSession
 from app.models.auth.registered_client import RegisteredClient
@@ -21,6 +22,7 @@ class PendingConsent:
     session: ConsentSession
     registration: RegisteredClient
     deadline: float
+    request_id: str = field(default_factory=lambda: uuid4().hex)
 
     def expired(self) -> bool:
         return monotonic() >= self.deadline

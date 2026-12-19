@@ -106,8 +106,27 @@ The ordinary code exchange and verifier checks still apply.
 
 The single process holds up to 128 pending requests for 60 seconds each. It discards them
 on restart. These measurements cover the service lifecycle only. Browser sign-in,
-the policy that grants a person authority over an agent, the browser decision and durable
-audit evidence remain open before use outside the trial.
+the policy that grants a person authority over an agent and the browser decision
+remain open before use outside the trial.
+
+### Recording one choice
+
+The service requires an explicit Boolean and a server-supplied recorder. A prompt has a
+fresh internal request ID independent of its handle, PKCE challenge and OAuth state.
+Before returning an approval code or a refusal redirect, the service requires the
+recorder to confirm a new committed entry for that ID. A malformed choice, a duplicate ID,
+an error or a lost confirmation consumes the handle and returns no redirect. Start a
+new request. The service checks the session, authority, registration, resource and
+deadline again after the write. A recorded choice cannot issue a grant on its own.
+
+The [record](app/models/auth/consent_decision.py) holds the request ID, UTC time,
+decision and identifiers for the person, organization, client, agent, contract version
+and scopes. It excludes URLs, state, session and handle values, PKCE material and
+credentials. The [test recorder](tests/t004/consent_journal.py) uses a temporary SQLite
+file and a new connection per operation. The test journal can read the decision
+after the service is rebuilt. Pending requests, codes and grants stay in memory. The default
+gateway has no consent writer or browser flow. A shared production audit log with
+organization chains and retention is still required (FR-AUD-01 to FR-AUD-03).
 
 ## Authorization inputs in the local trial
 
