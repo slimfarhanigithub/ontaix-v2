@@ -311,9 +311,9 @@ and [Trino's plan validation](https://trino.io/docs/current/sql/explain.html#exp
 The former informs the review step. The latter checks SQL syntax and semantics. Only the
 measured results above describe this pinned trial.
 
-### Join verification on 19 December 2026
+## Join verification
 
-The [new run](T-001/hybrid/join-checks.json) repeated the [original replay](T-001/hybrid/replay.json)
+On 2026-12-19 the [new run](T-001/hybrid/join-checks.json) repeated the [original replay](T-001/hybrid/replay.json)
 with the changes on `backend-ask-apps/engine-verification`, base `97a4bca`. The current
 generator produced a different fingerprint. We stopped that attempt and restored only
 the four synthetic sources from the original archive into a disposable local stack.

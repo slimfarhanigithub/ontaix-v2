@@ -238,3 +238,49 @@ def test_hybrid_replay_keeps_the_controls_and_post_hoc_review_separate() -> None
         assert observed[alternate["id"]]["missing"]
         assert alternate["correct"] and alternate["figure"] == reference[alternate["id"]]["expected"]
         assert alternate["figure"] in text
+
+
+def test_join_verification_repeats_the_same_trial_with_one_statement_per_probe() -> None:
+    report = _section(_report(), "Join verification")
+    original, measured = _result("hybrid/replay.json"), _result("hybrid/join-checks.json")
+    assert measured["at"][:10] in report and measured["commit"][:7] in report
+    assert "T-001/hybrid/join-checks.json" in report
+    for field in ("truth_data_sha256", "catalogs", "tables", "changed_from_native"):
+        assert original[field] == measured[field]
+
+    rows = _table(report)
+    groups = [
+        ("hybrid", "hybrid_join_checks"),
+        ("native_verified", "native_control"),
+        ("nvidia_verified", "nvidia_control"),
+    ]
+    removed = 0
+    for row, (group, key) in zip(rows, groups, strict=True):
+        result = measured[group]
+        assert original[group] == result
+        before, after = original["statements"][key], measured["statements"][key]
+        assert before == 3 * after and after > 0
+        removed += before - after
+        assert row[1:] == [str(before), str(after), f"{result['exact']}/{len(result['defects'])}"]
+    assert f"{removed} metadata requests" in report
+    for key in ("metadata_and_profiles", "hybrid_plans_and_reads", "event_plans_and_reads"):
+        assert original["statements"][key] == measured["statements"][key]
+    for group, field in (("drafting", "rows"), ("event_review", "alternatives")):
+        for first, new in zip(original[group][field], measured[group][field], strict=True):
+            assert new == {**first, "plan_validated": True if first["figure"] is not None else None}
+
+
+def test_join_verification_reports_all_catalog_pairs_and_generated_relations() -> None:
+    from trial.check_join_profiles import cases
+
+    measured = _result("hybrid/join-checks.json")
+    extra = measured["additional_checks"]
+    access = extra["catalog_access"]
+    catalogs = measured["catalogs"]
+    assert set(access["tables"]) == set(catalogs)
+    reads = access["catalog_reads"]
+    assert len(reads) == len(catalogs) ** 2
+    assert {(r["identity"], r["target"]): r["result"] for r in reads} == {
+        (a, b): "allowed" if a == b else "denied" for a in catalogs for b in catalogs
+    }
+    assert extra["generated_join_profiles"] == {case.name: case.expected.model_dump() for case in cases()}
