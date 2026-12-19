@@ -87,7 +87,8 @@ W0, Foundations. Started 2026-12-17.
 | 7 | Both T-001 runners validate the final plan under the checker identity. On local Trino 484 a count matched the control, a type mismatch stopped after planning and an unknown column sent no statement. All 185 engine cases passed locally. | #307, run 50485881930, US-141, [T-001](../trials/T-001-engine.md#planning-under-the-checker-identity) |
 | 7 | All 18 session cases passed on Windows and Linux. The six HTTP cases used the API's Origin and CSRF checks in a test application. Invalid requests left the decision available and opposing choices produced one matching record. | #308, runs 50491578025 and 50491578005, US-007, FR-GTW-02, [T-004](../trials/T-004-outside-agents.md#decision-requests-in-the-local-trial) |
 | 7 | The API contract defines how to refuse repeated session cookies and required Origin or CSRF headers. The six description changes preserve the published request and response shapes. All 38 contract tests passed locally. API implementation remains open. | #309, run 50492102322, L-123, US-007, US-147 |
-| 7 | T-001. Join verification fell from 192 to 64 submitted statements across three sets of proposals on the same 147 tables. All discovery summaries and 15 answers matched the earlier replay. Eight further Trino inputs included a million references. Four own-catalog reads succeeded and 12 others were denied. Native prompts now receive permitted definitions. Discovery filters malformed suggestions and drafting stops on inconsistent verdicts. All 270 engine tests passed locally. | #310, US-141, NFR-PRT-02, [measurements](../trials/T-001/hybrid/join-checks.json) |
+| 7 | T-001. Join verification fell from 192 to 64 submitted statements across three sets of proposals on the same 147 tables. All discovery summaries and 15 answers matched the earlier replay. Eight further Trino inputs included a million references. Four own-catalog reads succeeded and 12 others were denied. Native prompts now receive permitted definitions. Discovery filters malformed suggestions and drafting stops on inconsistent verdicts. All 270 engine tests passed locally. | #310, run 50494454251, US-141, NFR-PRT-02, [measurements](../trials/T-001/hybrid/join-checks.json) |
+| 7 | T-001. A fresh answer needs one finite numeric cell. A refusal needs evidence of no execution and must name the expected concept. All 304 local engine tests passed. On 10,000 synthetic invoices the archived native draft counted 2,000 extra records, while the NVIDIA draft could match the total with no correct records. The separate text comparison matched all 3,000 expected IDs in all three variants. | qa/engine-scorer, US-141, [measurements](../trials/T-001/hybrid/invoice-checks.json) |
 
 ## In Progress
 
@@ -97,10 +98,10 @@ W0, Foundations. Started 2026-12-17.
 
 ## Next
 
-Extend T-001 with separate checks for ambiguous numeric results, refusals naming the
-wrong missing concept and queries that only happen to agree on the original data.
-Compare fresh drafts on equal, reviewed definitions and unseen questions. Preserve the
-original evidence and the open D-186 choice.
+Use the new T-001 cases to prevent lossy conversions of text references in native
+join drafts. Verify mixed key types, padded keys, both operand orders and the absence
+of unnecessary reads. Compare fresh drafts on equal, reviewed definitions and unseen
+questions. Preserve the original evidence and the open D-186 choice.
 
 Apply L-123 to the API's sign-in, sign-out, session, member and admin paths. Verify
 repeated values, split cookie fields, normal session rotation and sign-out.

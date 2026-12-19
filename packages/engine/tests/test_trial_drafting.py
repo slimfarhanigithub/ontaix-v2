@@ -17,7 +17,7 @@ from ontaix_engine.models.catalog import Catalog, ConceptBinding, TableRef
 from ontaix_engine.models.draft import DraftedQuery, DraftRefused
 from ontaix_engine.nvidia.nvidia_engine import NvidiaEngine
 from trial import score_drafting
-from trial.questions import Question
+from trial.questions import Kind, Question
 from trial.score_drafting import correct_answer, score_draft
 
 ORDERS = TableRef(source="erp", schema_name="purchasing", table="orders")
@@ -240,7 +240,14 @@ def test_failed_draft_does_not_stop_the_next_question(
     [{"missing": ["Payment", None]}, {"missing": ["", "Payment"]}, {"refused": [1]}],
 )
 def test_rescoring_rejects_malformed_refusal_evidence(change: dict[str, Any]) -> None:
-    row = {"sql": None, "in_release_catalog": True, "refused": "No payments", "missing": ["Payment"]}
+    row = {
+        "sql": None,
+        "in_release_catalog": True,
+        "refused": "No payments",
+        "missing": ["Payment"],
+        "executed_by_engine": False,
+    }
+    assert correct_answer(GAP, row)
     assert not correct_answer(GAP, {**row, **change})
 
 
@@ -356,3 +363,105 @@ def test_replay_never_credits_an_unconfirmed_plan(plan: object) -> None:
     row = {"sql": "SELECT COUNT(*) FROM orders", "in_release_catalog": True, "figure": "2"}
     assert correct_answer(COUNT, row)  # Historic run with no separate plan marker.
     assert not correct_answer(COUNT, {**row, "plan_validated": plan})
+
+
+@pytest.mark.parametrize(
+    "expressions",
+    [
+        "count(*), max(id) + 1",
+        "max(id) + 1, count(*)",
+        "count(*), count(*)",
+        "count(*), NULL",
+        "max(NULL)",
+        "max('2')",
+        "max('_2__')",
+        "'two', count(*)",
+        "max('NaN')",
+        "max('Infinity')",
+        "max('-Infinity')",
+    ],
+)
+def test_one_figure_requires_a_single_finite_cell(
+    expressions: str, database: tuple[sqlite3.Connection, list[str]]
+) -> None:
+    db, _ = database
+    checker = LocalChecker(db)
+    sql = f"SELECT {expressions} FROM orders"
+    row = score_draft(COUNT, _draft(sql), CATALOG, checker)
+    assert row["plan_validated"] is True and row["in_release_catalog"] is True
+    assert [operation for operation, _ in checker.calls] == ["plan", "read"]
+    assert row["figure"] is None and row["run_error"]
+    assert not row["correct"] and not correct_answer(COUNT, row)
+
+
+def test_swapped_refusals_do_not_earn_credit(database: tuple[sqlite3.Connection, list[str]]) -> None:
+    db, queries = database
+    checker = LocalChecker(db)
+    path = Path(__file__).resolve().parents[3] / "docs" / "trials" / "T-001" / "drafting-native.json"
+    refusals = [r for r in json.loads(path.read_text(encoding="utf-8"))["rows"] if r["kind"] == "refuse"]
+    assert len(refusals) == 2
+    for target in refusals:
+        question = Question(target["id"], target["question"], "refuse", None, target["origin"], ())
+        for reply in refusals:
+            draft = DraftRefused(engine="trial", reason=reply["refused"], missing=tuple(reply["missing"]))
+            observed = score_draft(question, draft, CATALOG, checker)
+            expected = target["id"] == reply["id"]
+            assert observed["correct"] is expected
+            assert correct_answer(question, reply) is expected
+    assert not queries and not checker.calls
+
+
+@pytest.mark.parametrize(
+    ("origin", "missing", "expected"),
+    [
+        ("gaps.Payment", "invoice PAYMENT date", True),
+        ("gaps.Payment", "Payments", True),
+        ("gaps.Payment", "repayment dates", False),
+        ("gaps.Payment", "PaymentPlan", False),
+        ("gaps.Penalty claim: no rows", "penalty-claims by supplier", True),
+        ("gaps.Penalty claim: no rows", "Penalty rate and total claim value", False),
+        ("gaps.Crate", "Crate_ID", True),
+        ("gaps.Crate", "Crater", False),
+        ("unknown", "unknown", False),
+    ],
+)
+def test_gap_label_must_match_the_expected_concept(origin: str, missing: str, expected: bool) -> None:
+    question = Question("gap", "Can we measure it?", "refuse", None, origin, ())
+    row = {
+        "sql": None,
+        "in_release_catalog": True,
+        "refused": "No data",
+        "missing": [missing],
+        "executed_by_engine": False,
+    }
+    assert correct_answer(question, row) is expected
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"figure": "2"}, {"executed_by_engine": True}, {"executed_by_engine": None}, {"plan_validated": True}],
+)
+def test_execution_evidence_conflicts_with_a_refusal(change: dict[str, Any]) -> None:
+    row = {
+        "sql": None,
+        "in_release_catalog": True,
+        "refused": "No data",
+        "missing": ["Payment"],
+        "executed_by_engine": False,
+    }
+    assert correct_answer(GAP, row)
+    assert not correct_answer(GAP, {**row, **change})
+
+
+def test_unknown_execution_does_not_confirm_a_refusal() -> None:
+    row = {"sql": None, "in_release_catalog": True, "refused": "No data", "missing": ["Payment"]}
+    assert not correct_answer(GAP, row)
+
+
+@pytest.mark.parametrize("figure", ["_2__", "1e999999999", "2_"])
+@pytest.mark.parametrize("kind", ["rate", "amount"])
+def test_corrupt_numeric_evidence_does_not_score_or_stop_a_replay(figure: str, kind: Kind) -> None:
+    target = Question("x", "How much?", kind, Decimal(2), "metric", ("erp",))
+    row = {"sql": "SELECT sum(id) FROM orders", "in_release_catalog": True, "figure": figure}
+    assert not correct_answer(target, row)
+    assert correct_answer(target, {**row, "figure": "2.0"})

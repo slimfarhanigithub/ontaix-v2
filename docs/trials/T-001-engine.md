@@ -349,6 +349,41 @@ trial rules enabled. All four own-catalog reads returned a positive count. The o
 12 returned `PERMISSION_DENIED`. This checks read isolation only. The original
 write and pass-through checks and the D-186 decision are unchanged.
 
+## Invoice and refusal checks
+
+A [separate local check](T-001/hybrid/invoice-checks.json) on 2026-12-19, base
+`0a28311`, varied 10,000 synthetic invoices on Trino 484. It compared the saved
+Q13 drafts with [rule R12](../../tests/reference-data/refdata/reference_model.py).
+The rule compares each invoice to its order, uses the exact text of the order key
+and excludes invoices at exactly 102% of the order value. An independent calculation
+using decimal amounts identified 3,000 matches. Changing invoice lines alone should
+leave that set unchanged.
+
+| Invoice line amounts | Native count / correct records | NVIDIA count / correct records | Exact text comparison, count / correct records |
+|---|---|---|---|
+| Equal to invoice amounts | 5,000 / 3,000 | 0 / 0 | 3,000 / 3,000 |
+| Low on a disjoint set | 5,000 / 3,000 | 3,000 / 0 | 3,000 / 3,000 |
+| All equal to 100 | 5,000 / 3,000 | 8,000 / 3,000 | 3,000 / 3,000 |
+
+NVIDIA compared against invoice lines, so it could get the total right while selecting
+entirely different invoices. The saved native draft converted reference text to integers.
+That accepted 2,000 padded or space-delimited references. A diagnostic variant converted
+the order key to text instead and matched every reference result. This variant was
+written after seeing the problem. It earns no trial credit. No model ran.
+
+To repeat on local Trino, replace `{line}` in the recorded relation template with each
+line expression, then append each query. The original source names were replaced with
+the generated relations. Validate the plan under `t001_check` before each read. For
+membership, repeat with only `i.invoice_id` as the outer projection. Compare the result
+with IDs from 1 to 10,000 whose last digit is 2, 3 or 9. The [smaller regression](../../packages/engine/tests/test_trial_invoice.py)
+also checks the effect of altering one order and duplicating an invoice line.
+
+The trial now requires a single finite numeric cell for a fresh figure and an explicit
+record of no execution for a refusal. A named gap must include the expected concept.
+Swapping the two recorded refusals earns neither point. The [original scores](#summary)
+are unchanged. This check compares words and cannot establish the meaning of arbitrary
+paraphrases. Single numbers alone still cannot establish record membership.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.
