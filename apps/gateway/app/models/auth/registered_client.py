@@ -34,6 +34,8 @@ class RegisteredClient(BaseModel):
     # The agents of Ontaix this client's contract names as receivers of its tasks (mode
     # Automatic). By default no agent is named, so no task is accepted.
     task_receivers: tuple[str, ...] = ()
+    # Only for a single-use return to the gateway in the local trial.
+    callback_only: bool = False
 
     def requested_scopes(
         self, scope: str | None, granted: tuple[str, ...] | None = None
