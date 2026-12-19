@@ -169,20 +169,30 @@ class NvidiaEngine:
         sql, response = None, ""
         for event in self._stream("/api/chat/completions", {"question": question}):
             kind = event.get("type")
-            if kind == "sql" and event.get("sql"):
-                sql = str(event["sql"])
+            if kind == "sql":
+                sql = _text_field(event, "sql") or sql
             elif kind == "result":
-                answer = event.get("answer") or {}
-                sql = answer.get("sql_code") or sql
-                response = str(answer.get("response") or "")
+                answer = event.get("answer")
+                if answer is None:
+                    answer = {}
+                if not isinstance(answer, dict):
+                    raise EngineUnavailableError("invalid drafting result")
+                sql = _text_field(answer, "sql_code") or sql
+                response = _text_field(answer, "response")
             elif kind == "error":
                 return DraftRefused(
                     engine=ENGINE_NAME,
-                    reason=str(event.get("message") or ""),
+                    reason=str(event.get("message") or "engine error"),
                     executed_by_engine=True,
+                    failed=True,
                 )
         if not sql:
-            return DraftRefused(engine=ENGINE_NAME, reason=response, executed_by_engine=True)
+            return DraftRefused(
+                engine=ENGINE_NAME,
+                reason=response.strip() or "empty drafting response",
+                executed_by_engine=True,
+                failed=not response.strip(),
+            )
         check = validate_drafted_sql(sql, catalog)
         return DraftedQuery(
             engine=ENGINE_NAME,
@@ -277,7 +287,10 @@ class NvidiaEngine:
                     payload = line.removeprefix("data:").strip()
                     if payload == "[DONE]":
                         return
-                    yield json.loads(payload)
+                    event = json.loads(payload)
+                    if not isinstance(event, dict):
+                        raise EngineUnavailableError("invalid drafting event")
+                    yield event
         except httpx.HTTPError as error:
             raise EngineUnavailableError(str(error)) from error
 
@@ -290,6 +303,15 @@ class NvidiaEngine:
         if response.status_code >= 400:
             raise EngineUnavailableError(f"{path} answered {response.status_code}: {response.text[:300]}")
         return response
+
+
+def _text_field(event: dict[str, Any], key: str) -> str:
+    value = event.get(key)
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise EngineUnavailableError(f"invalid drafting field {key}")
+    return value
 
 
 def _key_of(model: ExportedModel, table: TableRef) -> tuple[str, ...]:

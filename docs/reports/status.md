@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-19, early morning (Paris).
+Updated 2026-12-19, morning (Paris).
 
 ## Wave
 
@@ -61,7 +61,8 @@ W0, Foundations. Started 2026-12-17.
 | 7 | The combined [W0 gate](gate-W0.md) on 9b18087 passed all 25 jobs, 53/53 acceptance criteria and 34/34 mandatory requirements. Of 2,944 cases, 2,943 passed. The live provider check skipped. | gate.yml run 50438891780 |
 | 7 | The default gateway refuses authorization codes, exchange and refresh. Only the loopback Part A test client gets automatic approval. Discovery follows the enabled grants. All 127 local gateway tests passed after the gate run above. | #283, T-004, L-115, run 50442211078 |
 | 7 | Both trial endpoints reject malformed and repeated resource addresses. Repeated targets still trigger refresh reuse detection for the authenticated client. Part A checks the S256 challenge and verifier formats. All 184 local gateway tests passed. | #284, run 50442907700, T-004, FR-GTW-02, [input checks](../../apps/gateway/README.md#resource-and-pkce-checks) |
-| 7 | Every gate requires both reference jobs and all 14 JUnit reports. Local replay of the earlier gate passed with all reports and blocked when a screenshot shard was omitted. Overlapping result paths count each file once. All 55 tools tests passed. | US-140, US-147, local replay of run 50438891780 |
+| 7 | Every gate requires both reference jobs and all 14 JUnit reports. Local replay of the earlier gate passed with all reports and blocked when a screenshot shard was omitted. Overlapping result paths count each file once. All 55 tools tests passed. | #285, run 50446927915, US-140, US-147, local replay of run 50438891780 |
+| 7 | The T-001 checker skips rejected drafts and separates failed calls from refusals. Malformed provider replies earn no refusal credit. All 76 engine tests passed. Offline checks preserved the 30 recorded outcomes. Both engines missed P1. Native missed one planted defect. The owner decision remains open. | [T-001](../trials/T-001-engine.md), US-141, D-186 |
 
 ## In Progress
 

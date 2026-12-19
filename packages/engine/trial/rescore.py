@@ -12,11 +12,11 @@ from __future__ import annotations
 import json
 import sys
 from datetime import UTC, datetime
-from decimal import Decimal
 
 from ontaix_engine.models.candidates import DiscoveryResult
 from trial import common, questions, truth
 from trial.score_discovery import score, score_defects
+from trial.score_drafting import correct_answer
 
 
 def main() -> None:
@@ -34,11 +34,7 @@ def main() -> None:
             for row in payload["rows"]:
                 question = by_id[row["id"]]
                 row["expected"] = str(question.expected) if question.expected is not None else "refusal"
-                if row.get("sql"):
-                    figure = Decimal(row["figure"]) if row.get("figure") is not None else None
-                    row["correct"] = question.kind != "refuse" and questions.is_correct(question, figure)
-                else:
-                    row["correct"] = question.kind == "refuse"
+                row["correct"] = correct_answer(question, row)
             payload["correct"] = sum(r["correct"] for r in payload["rows"])
         payload["truth_data_sha256"] = digest
         payload["rescored"] = datetime.now(UTC).isoformat(timespec="seconds")

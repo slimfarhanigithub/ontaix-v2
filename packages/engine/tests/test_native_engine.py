@@ -6,16 +6,23 @@ engine's own logic (prompts in, checks, retries, candidates and defects out) run
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from typing import Any
+
+import httpx
+import pytest
 
 from ontaix_engine.engine import Engine
 from ontaix_engine.models.catalog import CatalogColumn, CatalogTable, TableRef
 from ontaix_engine.models.draft import DraftedQuery, DraftRefused
 from ontaix_engine.models.profile import ColumnProfile, JoinProfile, TableProfile
 from ontaix_engine.models.scope import ConceptSpec, DiscoveryScope, RelationshipSpec
+from ontaix_engine.native.chat_model import OpenAICompatibleChatModel
 from ontaix_engine.native.native_engine import NativeEngine
 from tests.test_validation import CATALOG, DELIVERY, ORDER, VENDOR
+from trial.questions import Question
+from trial.score_drafting import score_question
 
 GOOD_SQL = (
     "SELECT count(*) FROM erp.logistics.inbound_delivery d "
@@ -132,6 +139,14 @@ def test_after_three_refused_drafts_the_engine_refuses() -> None:
     draft = NativeEngine(FakeModel([bad, bad, bad]), _source()).draft_query("q", CATALOG)
     assert isinstance(draft, DraftRefused)
     assert draft.attempts == 3
+    assert draft.failed is True
+
+
+def test_a_missing_draft_does_not_count_as_an_answerability_decision() -> None:
+    model = FakeModel([{"answerable": True, "sql": None}])
+    draft = NativeEngine(model, _source()).draft_query("q", CATALOG)
+    assert isinstance(draft, DraftRefused)
+    assert draft.failed is True
 
 
 def test_a_question_the_catalog_cannot_answer_is_refused_with_what_is_missing() -> None:
@@ -139,6 +154,7 @@ def test_a_question_the_catalog_cannot_answer_is_refused_with_what_is_missing() 
     draft = NativeEngine(model, _source()).draft_query("How many invoices were paid late?", CATALOG)
     assert isinstance(draft, DraftRefused)
     assert draft.missing == ("Payment",)
+    assert draft.failed is False
 
 
 # proves: US-141/C3
@@ -206,3 +222,52 @@ def test_discovery_binds_and_reports_the_defects_of_the_data() -> None:
     assert found[("mismatched_join_types", "inbound_delivery", "po_id")] == 10
     assert found[("missing_values", "po_header", "promised_date")] == 1
     assert found[("near_unique_repeats", "vendor", "vat_no")] == 1
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"missing": [None]},
+        {"missing": "Payment"},
+        {"missing": 5},
+        {"missing": []},
+        {"missing": ["Payment", "  "]},
+        {"missing": ["Payment"], "sql": GOOD_SQL},
+    ],
+)
+def test_malformed_refusal_does_not_confirm_a_gap(fields: dict[str, Any]) -> None:
+    model = FakeModel([{"answerable": False, **fields}])
+    source = _source()
+    draft = NativeEngine(model, source).draft_query("Are payments late?", CATALOG)
+    assert isinstance(draft, DraftRefused)
+    assert draft.failed and not draft.missing
+    assert not source.planned
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [[], {}, {"choices": []}, {"choices": [None]}, {"choices": [{"message": {"content": [1]}}]}],
+)
+def test_trial_continues_after_an_unusable_model_response(
+    payload: object, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content = json.dumps({"answerable": False, "missing": ["Payment"]})
+    replies = iter([payload, {"choices": [{"message": {"content": content}}]}])
+
+    def respond(client: httpx.Client, request: httpx.Request, **kwargs: Any) -> httpx.Response:
+        return httpx.Response(200, json=next(replies), request=request)
+
+    monkeypatch.setattr(httpx.Client, "send", respond)
+    model = OpenAICompatibleChatModel("http://model", "local")
+    engine = NativeEngine(model, _source(), max_attempts=1)
+    first, second = [
+        score_question(
+            engine,
+            Question(name, text, "refuse", None, "gaps.Payment", ("fin",)),
+            CATALOG,
+            lambda sql: pytest.fail("No draft should run"),
+        )
+        for name, text in [("count", "How many payments?"), ("late", "How many late payments?")]
+    ]
+    assert first["run_error"] and not first["correct"] and not first["refused"]
+    assert second["correct"] and second["missing"] == ["Payment"]
