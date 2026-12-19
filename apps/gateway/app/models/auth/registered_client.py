@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Grant = Literal["client_credentials", "authorization_code"]
+# OAuth scope-token (RFC 6749, section 3.3): printable ASCII except space, quote and backslash.
+Scope = Annotated[str, Field(strict=True, pattern=r"^[\x21\x23-\x5B\x5D-\x7E]+$")]
 
 
 class RegisteredClient(BaseModel):
@@ -26,10 +28,29 @@ class RegisteredClient(BaseModel):
     organization_id: str
     agent_id: str
     contract_version: str
+    allowed_scopes: frozenset[Scope] = frozenset()
     allowed_tools: tuple[str, ...] = ()
     # The agents of Ontaix this client's contract names as receivers of its tasks (mode
     # Automatic). By default no agent is named, so no task is accepted.
     task_receivers: tuple[str, ...] = ()
+
+    def requested_scopes(
+        self, scope: str | None, granted: tuple[str, ...] | None = None
+    ) -> tuple[str, ...] | None:
+        """Return the requested scopes, or None if the registration or grant forbids them.
+
+        An omitted scope starts empty or carries the earlier grant. A change to the registration
+        invalidates a grant that includes a scope no longer allowed.
+        """
+        allowed = self.allowed_scopes
+        if granted is not None:
+            if not allowed.issuperset(granted):
+                return None
+            allowed = frozenset(granted)
+        if not scope:
+            return granted or ()
+        requested = tuple(dict.fromkeys(scope.split(" ")))
+        return requested if allowed.issuperset(requested) else None
 
     @model_validator(mode="after")
     def _check_grant(self) -> RegisteredClient:

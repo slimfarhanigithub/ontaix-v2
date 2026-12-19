@@ -31,6 +31,24 @@ tests/
 
 Without registered clients, a catalogue and agents, `create_app()` serves a gateway that refuses every caller, answers `unavailable` to every read tool and serves no A2A address.
 
+## Client scopes in the local trial
+
+Register each scope name in `RegisteredClient.allowed_scopes`. The default set is empty. A client
+that omits `scope` on its first request gets no scopes. Names are case-sensitive and use the
+[OAuth scope syntax](https://www.rfc-editor.org/rfc/rfc6749.html#section-3.3). The agent contract
+still controls which tools the client may use and which agents may receive a task.
+
+Both grants check the requested scopes against the registration. Code exchange and refresh also
+check the earlier grant. A client can request a subset of that grant. A narrower access token on
+refresh leaves the rotated refresh token's grant unchanged, so a later refresh without `scope`
+uses the original grant ([RFC 6749, section 6](https://www.rfc-editor.org/rfc/rfc6749.html#section-6)).
+The gateway checks the current registration again when it reads an access token.
+If exchange or refresh returns `invalid_scope`, restart authorization. That attempt has already
+consumed the one-use code or refresh token.
+
+The other [trial safeguards](../../docs/trials/T-004-outside-agents.md#before-part-b-or-any-deployment-with-registered-clients)
+are still required before part B or deployment with registered clients.
+
 ## Conventions
 
 Same as `apps/api`: absolute imports from `app.`, built-in generics, empty `__init__.py` files, module file order docstring, imports, logger, constants, public symbols, private helpers.

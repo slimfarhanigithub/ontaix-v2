@@ -130,6 +130,7 @@ def _gateway(
             agent_id=FRAMEWORK_AGENT_ID,
             contract_version="1",
             allowed_tools=READ_TOOLS,
+            allowed_scopes=frozenset({"gateway", "trial:read"}),
             task_receivers=(ONTAIX_AGENT_ID,),
         ),
         RegisteredClient(
@@ -140,6 +141,7 @@ def _gateway(
             organization_id=TRIAL_ORGANIZATION_ID,
             agent_id=PLATFORM_AGENT_ID,
             contract_version="1",
+            allowed_scopes=frozenset({"gateway", "trial:read"}),
             allowed_tools=("search_concepts",),
         ),
         RegisteredClient(

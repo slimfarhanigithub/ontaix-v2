@@ -109,7 +109,7 @@ The security review of the trial build (pull request 177) asks for these before 
 
 - A person's sign-in and consent at `/oauth/authorize` before a code is issued; until then, public clients of the code grant (no secret) are refused.
 - Detection of refresh-token reuse: a refresh token presented a second time revokes every token of its chain.
-- The requested `scope` checked against the scopes registered for the client.
+- Implemented locally on 19 December 2026 after part A. Both grants, code exchange, refresh and access token verification check [registered scopes](../../apps/gateway/README.md#client-scopes-in-the-local-trial).
 - The gateway records the chain of each task it sends and checks a returning task against its own record, instead of trusting the `ontaixChain` metadata the sender supplies.
 - Basic client authentication decoded with `unquote_plus` (RFC 6749 section 2.3.1 form encoding), not `unquote`.
 

@@ -12,7 +12,9 @@ import pytest
 import yaml
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
+from pydantic import ValidationError
 
+from app.models.auth.registered_client import RegisteredClient
 from tests.t004.conftest import FRAMEWORK_AGENT_ID, TrialGateway
 from tests.t004.framework_agent import client_credentials_token, discover, framework_agent
 from tests.t004.trial_catalogue import INVOICE_ID, TRIAL_ORGANIZATION_ID
@@ -52,8 +54,66 @@ async def test_t004_client_credentials_token_is_short_lived_for_the_gateway(
     assert claims["iss"] == f"{trial_gateway.url}/oauth"
     assert claims["exp"] - claims["iat"] == 900
     assert claims["org"] == TRIAL_ORGANIZATION_ID
+    assert "scope" not in body
+    assert claims["scope"] == ""
     assert claims["agent"] == FRAMEWORK_AGENT_ID
     assert claims["contract_version"] == "1"
+
+
+@pytest.mark.parametrize("scope", ["", "two words", "a\tb", "é", '"', "\\"])
+def test_t004_each_registered_scope_is_one_valid_token(scope: str) -> None:
+    with pytest.raises(ValidationError, match="allowed_scopes"):
+        RegisteredClient(
+            client_id="trial-scopes",
+            grant="authorization_code",
+            redirect_uris=("http://127.0.0.1:1/callback",),
+            organization_id=TRIAL_ORGANIZATION_ID,
+            agent_id=FRAMEWORK_AGENT_ID,
+            contract_version="1",
+            allowed_scopes=frozenset({scope}),
+        )
+
+
+@pytest.mark.parametrize(
+    "scope", ["unknown", "gateway unknown", "Gateway", "gateway\ttrial:read", "gateway  trial:read"]
+)
+async def test_t004_client_credentials_refuses_invalid_scope(
+    trial_gateway: TrialGateway, scope: str
+) -> None:
+    client = trial_gateway.framework_client
+    async with httpx2.AsyncClient() as http:
+        response = await http.post(
+            f"{trial_gateway.url}/oauth/token",
+            data={"grant_type": "client_credentials", "scope": scope},
+            auth=(client.client_id, client.client_secret),
+        )
+
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_scope"
+    assert "access_token" not in response.json()
+
+
+async def test_t004_scope_is_specific_to_the_registration(trial_gateway: TrialGateway) -> None:
+    framework, narrow = trial_gateway.framework_client, trial_gateway.narrow_client
+    form = {"grant_type": "client_credentials", "scope": "gateway gateway"}
+    async with httpx2.AsyncClient() as http:
+        accepted = await http.post(
+            f"{trial_gateway.url}/oauth/token",
+            data=form,
+            auth=(framework.client_id, framework.client_secret),
+        )
+        refused = await http.post(
+            f"{trial_gateway.url}/oauth/token",
+            data=form,
+            auth=(narrow.client_id, narrow.client_secret),
+        )
+
+    assert refused.status_code == 400
+    assert refused.json()["error"] == "invalid_scope"
+    assert accepted.status_code == 200
+    assert accepted.json()["scope"] == "gateway"
+    token = await trial_gateway.components.tokens.verify_token(accepted.json()["access_token"])
+    assert token is not None and token.scopes == ["gateway"]
 
 
 async def test_t004_unregistered_client_is_refused_and_listed(trial_gateway: TrialGateway) -> None:
