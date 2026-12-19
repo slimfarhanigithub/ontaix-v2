@@ -71,6 +71,16 @@ retrieval if no exported term qualifies for the selected tables.
 
 Run `uv run pytest -q tests/test_discovery_responses.py` to check both adapters.
 
+### Supported locations in discovery scores
+
+`score(result, reference)["supported"]` reports a separate fraction for each
+kind of location. Each concept and field needs a single exact location.
+A field needs its own correct parent. Each physical join needs both parents
+and an exact positive confirmation without a contradictory one in either
+direction. A variant spelling can contest a match but cannot establish it.
+A provider's confirmation alone does not establish a business relationship.
+Run `uv run pytest -q tests/test_discovery_support.py` for the offline cases.
+
 ### Competing concept proposals
 
 Native discovery keeps distinct proposals for review. A concept pointing

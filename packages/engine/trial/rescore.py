@@ -10,6 +10,7 @@ before writing so that an incompatible result leaves the entire selection untouc
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from datetime import UTC, datetime
@@ -19,6 +20,8 @@ from typing import Any
 from sqlglot import exp
 
 from ontaix_engine.models.candidates import DiscoveryResult
+from ontaix_engine.provider_json import without_draft
+from ontaix_engine.release import table_identity
 from trial import common, questions, truth
 from trial.draft_evidence import confirmed_refusal
 from trial.evidence_json import read_object
@@ -116,6 +119,39 @@ def _drafting(name: str, payload: dict[str, Any], truth_doc: dict[str, Any]) -> 
     payload["correct"] = sum(row["correct"] for row in rows)
 
 
+def _read_discovery(name: str, payload: dict[str, Any]) -> DiscoveryResult:
+    """Check all nested evidence before the trial can drop unknown fields or coerce flags."""
+    envelope = payload.copy()
+    raw = envelope.pop("result", None)
+    try:
+        if not without_draft(envelope) or not isinstance(raw, dict):
+            raise ValueError
+        result = DiscoveryResult.model_validate_json(json.dumps(raw), strict=True)
+        # Preserve missing defaults while detecting ignored fields on older Pydantic versions.
+        if result.model_dump(mode="json", exclude_unset=True) != raw:
+            raise ValueError
+        for key, actual in (
+            ("joins_proposed", len(result.joins)),
+            ("new_concepts_proposed", len(result.new_concepts)),
+        ):
+            recorded = envelope.get(key, actual)
+            if type(recorded) is not int or recorded != actual:
+                raise ValueError
+        if "scope_tables" in envelope:
+            count = envelope["scope_tables"]
+            refs = {
+                c.table for c in (*result.concepts, *result.properties, *result.new_concepts, *result.defects)
+            }
+            refs.update(f.target.table for f in result.defects if f.target is not None)
+            for link in result.joins:
+                refs.update((link.from_table, link.to_table))
+            if type(count) is not int or count < len({table_identity(ref) for ref in refs}):
+                raise ValueError
+    except (ValueError, RecursionError, TypeError):
+        raise ValueError(f"{name}: invalid discovery evidence.") from None
+    return result
+
+
 def read_run(name: str, truth_doc: dict[str, Any], *, path: Path | None = None) -> dict[str, Any]:
     kind, _, engine = name.partition("-")
     if kind not in {"discovery", "drafting"} or engine not in _ENGINES:
@@ -133,7 +169,7 @@ def read_run(name: str, truth_doc: dict[str, Any], *, path: Path | None = None) 
     ):
         raise ValueError(f"{name}: reference data fingerprint is missing, invalid or different.")
     if kind == "discovery":
-        result = DiscoveryResult.model_validate(payload["result"])
+        result = _read_discovery(name, payload)
         if result.engine != payload["engine"]:
             raise ValueError(f"{name}: discovery result belongs to a different engine.")
     return payload

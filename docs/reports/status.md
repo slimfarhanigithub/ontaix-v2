@@ -95,7 +95,8 @@ W0, Foundations. Started 2026-12-17.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. Failed discovery replies can no longer choose a table, field or join. The two adapters passed 1,006 independent checks, up from 237. In the 147-table replay, inserting 98 failed alternatives changed no valid binding or prompt. All 2,095 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/discovery-response-checks, US-141, [measurements](../trials/T-001-engine.md#failed-discovery-responses) |
+| T-001. A separate discovery score now requires the correct parent and an uncontested location. It found 37 supported NVIDIA properties among 42 correct locations and 6 supported physical joins among 12 matches. Replays reject inconsistent evidence. All 2,125 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/discovery-support, US-141, [measurements](../trials/T-001-engine.md#supported-discovery-locations) |
+| T-001. Failed discovery replies can no longer choose a table, field or join. The two adapters passed 1,006 independent checks, up from 237. In the 147-table replay, inserting 98 failed alternatives changed no valid binding or prompt. All 2,095 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/discovery-response-checks, local commit 1de2b8c, US-141, [measurements](../trials/T-001-engine.md#failed-discovery-responses) |
 | T-001. Trino validation now requires a single true boolean. Across 425 independent planner checks, the 64 reads after invalid plans and 82 inappropriate retries fell to zero. Actual Trino replays preserved every original judgment and all 12 generated profiles. All 1,959 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/plan-validation, local commit 788df60, US-141, [measurements](../trials/T-001-engine.md#explicit-plan-approval) |
 | T-001. Discarded contradictory provider replies and stale claims that a visible field was missing. Independent checks removed 21 false refusal credits and retained all 72 legitimate refusals. Replay rejected 312 conflicting variants and retained 78 consistent controls. All 1,908 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/refusal-consistency, local commit 5fc854d, US-141, [measurements](../trials/T-001-engine.md#conflicting-answers-and-visible-fields) |
 | T-001. A retry now checks exact references through set comparisons, grouped keys, arrays and indirect equality. All 88 lossy proposals stopped before planning and all 60 valid controls passed. On 46,223 new invoices, eight fixed corrections matched every expected ID and eight exhausted retries produced no gap. All 1,701 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/typed-retry, local commit 041faaa, US-141, [measurements](../trials/T-001-engine.md#invoice-reference-retries) |
@@ -128,9 +129,9 @@ W0, Foundations. Started 2026-12-17.
 
 ## Next
 
-Check the discovery scorer against failed or ambiguous archived proposals.
-Separate a correct location from a single supported binding with its parent.
-Keep the historical candidate measures and the reference reports intact.
+Compare typed and untyped suggestions on fresh pairs of similarly named
+properties. Check the right column, the right parent and necessary abstentions.
+Keep assumed storage types separate from approved product requirements.
 
 Compare fresh drafts with the same reviewed glossary and verify each on unseen
 inputs. Evaluate independent evidence for one-sided or disputed properties. Avoid

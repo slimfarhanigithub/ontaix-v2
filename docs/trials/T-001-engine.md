@@ -1643,6 +1643,45 @@ The original results and the engine decision remain unchanged.
 
 `uv run pytest -q tests/test_discovery_responses.py` runs the response regressions.
 
+### Supported discovery locations
+
+Local, 19 December 2026. A correct location can appear among competing
+suggestions or on a table the same engine did not propose for its concept.
+The original coverage and precision count proposals. A separate diagnostic
+also requires one correct parent and one uncontested field. Multiple reports
+of the same exact location count once. A spelling variant may contest a
+location but cannot supply an exact match.
+
+| Frozen proposals | Concepts found / supported | Properties found / supported | Physical joins found / supported |
+|---|---|---|---|
+| Native | 21 / 21 | 77 / 77 | 17 / 17 |
+| NVIDIA | 15 / 15 | 42 / 37 | 12 / 6 |
+| Hybrid before probes | 21 / 21 | 75 / 75 | 17 / 0 |
+
+The denominators are 21, 77 and 17. A physical join requires two supported
+endpoints, a positive confirmation for the exact columns in either order and
+no contrary report. The initial confirmation is a recorded flag. It gives
+no assurance about the relationship name, direction or key uniqueness.
+The hybrid clears all inherited confirmations before its own checks.
+
+The same Trino 484 inventory and synthetic reference supplied a second
+check of all three runs. Of 64 directed requests, 31 reused an identical
+probe on this frozen fixture. The comparison submitted 251 read statements,
+each preceded by a successful validation. Supported joins after checking
+were 17, 6 and 17 respectively. Exact defect checks gave 6, 4 and 6 of 6.
+An independent comparison rebuilt the expected fully qualified locations
+from the generator file and checked every category. No new model requests.
+
+The replay reader now rejects failed envelopes, malformed nested evidence,
+coerced confirmations and impossible reported counts. In 2,846 independent
+checks, including 110 scope checks, all expected outcomes held. Fourteen
+previously accepted impossible records were rejected. A separate set rejected
+120 nested failure markers and 22 malformed fields without quoting their
+contents in the error. Both original discovery reports still load unchanged.
+
+Run `uv run pytest -q tests/test_discovery_support.py` from the engine package
+to repeat the logistics, conflicting confirmation and archive regressions.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.
