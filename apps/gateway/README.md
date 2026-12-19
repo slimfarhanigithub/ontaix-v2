@@ -54,8 +54,24 @@ check the earlier grant. A client can request a subset of that grant. A narrower
 refresh leaves the rotated refresh token's grant unchanged, so a later refresh without `scope`
 uses the original grant ([RFC 6749, section 6](https://www.rfc-editor.org/rfc/rfc6749.html#section-6)).
 The gateway checks the current registration again when it reads an access token.
-If exchange or refresh returns `invalid_scope`, restart authorization. That attempt has already
-consumed the one-use code or refresh token.
+If exchange or refresh returns `invalid_scope` or `invalid_target`, restart authorization.
+That attempt has already consumed the one-use code or refresh token. Retrying a spent refresh
+token can revoke the grant.
+
+## Refresh token reuse in the local trial
+
+Each authorization code exchange starts a separate grant. A refresh token works once. If the
+same authenticated client presents a spent refresh token again, the gateway refuses the request
+and revokes every access and refresh token from that grant. Restart authorization to get a new grant.
+Other grants, including a second grant for the same client, are independent.
+
+Rotation keeps the original refresh deadline. The default is 24 hours from code exchange
+(`refresh_token_ttl_seconds`). Access tokens have their own expiry. The gateway retains the
+spent token digests long enough to detect reuse while any token from the grant can still be
+used. This record lives in memory in one process. A deployment with multiple workers needs a
+shared store that checks and rotates tokens atomically.
+
+See [OAuth Security Best Current Practice, section 4.14.2](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2).
 
 The other [trial safeguards](../../docs/trials/T-004-outside-agents.md#before-part-b-or-any-deployment-with-registered-clients)
 are still required before part B or deployment with registered clients.

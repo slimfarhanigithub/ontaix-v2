@@ -11,6 +11,7 @@ from mcp.server.auth.provider import AccessToken
 
 from app.models.auth.registered_client import RegisteredClient
 from app.repositories.client_repository import ClientRepository
+from app.repositories.refresh_token_repository import RefreshTokenRepository
 from app.services.signing_key import SigningKey
 from app.utilities.resource_url import canonical_resource
 
@@ -30,18 +31,25 @@ class TokenService:
         *,
         signing_key: SigningKey,
         clients: ClientRepository,
+        refresh_tokens: RefreshTokenRepository,
         issuer: str,
         gateway_resource: str,
         ttl_seconds: int,
     ) -> None:
         self._signing_key = signing_key
         self._clients = clients
+        self._refresh_tokens = refresh_tokens
         self.issuer = issuer
         self.gateway_resource = canonical_resource(gateway_resource)
         self._ttl_seconds = ttl_seconds
 
     def issue_access_token(
-        self, client: RegisteredClient, *, audience: str, scopes: tuple[str, ...] = ()
+        self,
+        client: RegisteredClient,
+        *,
+        audience: str,
+        scopes: tuple[str, ...] = (),
+        refresh_family: str | None = None,
     ) -> tuple[str, int]:
         """Return a signed token for the client and the audience, with its lifetime in seconds."""
         now = int(time.time())
@@ -58,6 +66,8 @@ class TokenService:
             "contract_version": client.contract_version,
             "scope": " ".join(scopes),
         }
+        if refresh_family is not None:
+            claims["refresh_family"] = refresh_family
         return self._signing_key.sign(claims), self._ttl_seconds
 
     async def verify_token(self, token: str) -> AccessToken | None:
@@ -76,6 +86,10 @@ class TokenService:
         if client is None:
             logger.info("token refused: client not registered")
             return None
+        if client.grant == "authorization_code" or "refresh_family" in claims:
+            family = claims.get("refresh_family")
+            if not isinstance(family, str) or not self._refresh_tokens.active(family):
+                return None
         scope = claims.get("scope", "")
         if not isinstance(scope, str):
             return None
