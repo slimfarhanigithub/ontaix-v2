@@ -36,7 +36,21 @@ naming conventions, ambiguous keys, partial matches or defects beyond the limit.
 
 ## Scoring T-001
 
-For each new run the trial records the truth file fingerprint. The checker validates the draft
+For each new run the trial records the truth file fingerprint.
+
+### Discovery
+
+For each named concept and property, coverage asks if the result includes its true binding.
+Precision counts every distinct proposed location for that name once. Repeating the same
+location with different evidence changes neither measure. A row with several alternatives
+lists them in sorted order under `proposals` and leaves `proposed` null. A single binding
+keeps the original `proposed` field. Join coverage is separate. A defect needs the expected
+kind, source, schema, table, column and count. The trial accepts either a repeated key or
+a near-unique column for the two planted repetition checks.
+
+### Drafting
+
+The checker validates the draft
 against the release catalog and checks the final text again if it adds a Trino catalog or
 reformats the query. A failed check prevents the trial from running the draft. This guard
 cannot undo work that an external engine performed before returning a draft. The

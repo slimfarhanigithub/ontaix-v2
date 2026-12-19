@@ -82,8 +82,15 @@ def test_discovery_verdict_checks_all_four_parts_of_p1_for_both_engines() -> Non
 
         # Only the named concepts and properties have measured proposal precision.
         rows = scores["rows"]["concepts"] + scores["rows"]["properties"]
-        proposed = [r for r in rows if r["proposed"] is not None]
-        correct = sum(r["proposed"] == r["expected"] for r in proposed)
+        proposed = [
+            (r["expected"], candidate)
+            for r in rows
+            for candidate in r.get("proposals", [r["proposed"]])
+            if candidate is not None
+        ]
+        correct = sum(actual == expected for expected, actual in proposed)
+        assert len(proposed) == sum(group["proposed"] for group in scores["precision"].values())
+        assert correct == sum(group["correct"] for group in scores["precision"].values())
         assert f"precision {correct} of {len(proposed)} ({correct / len(proposed):.1%})" in cell
         defects = result["defects"]
         assert all(d["reported_with_exact_count"] == (d["planted_count"] in d["reported"]) for d in defects)
