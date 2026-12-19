@@ -306,6 +306,22 @@ Scoring and replay require explicit catalog and execution evidence. A failed
 request, an invalid attempt count or conflicting answer and refusal fields
 disqualify the result. A failed replay preserves known prior execution.
 
+The trial also checks each numeric answer against the required catalogs
+listed in the question. It traces the single output in the release-validated
+query, including rows counted, subquery filters and selected fields. A label,
+a comment, a provider table list or an unused query block cannot supply a
+missing catalog. A source mismatch leaves the plan, observed figure, release
+and execution records intact. Refusal grading uses the named gap instead.
+
+This is a static check on a copy of the query. It does not change what the
+trial plans or reads, select an engine, or add database queries. It can miss
+a real dependency, for example when an outer join changes the number of rows
+without using a field from the optional side. Seeing all required catalogs
+also cannot establish that the draft matched the right records. The
+[invoice comparison](../../docs/trials/T-001-engine.md#source-evidence-for-a-matching-figure)
+checks record identities independently. Run the offline regressions with
+`uv run pytest -q tests/test_source_evidence.py tests/test_trial_invoice.py`.
+
 Each T-001 refusal question has one reference gap. Credit requires a reason,
 confirmed non-execution and one complete matching label. The scorer allows
 case changes, spaces, underscores, hyphens, common English plurals and an

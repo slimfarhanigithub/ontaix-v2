@@ -15,9 +15,10 @@ from sqlglot import exp
 from ontaix_engine.engine import Engine, EngineUnavailableError
 from ontaix_engine.models.catalog import Catalog
 from ontaix_engine.models.draft import DraftedQuery, DraftRefused
-from ontaix_engine.validation import ValidationResult, validate_drafted_sql
+from ontaix_engine.validation import ValidationResult, resolve_drafted_sql
 from trial import questions, truth
 from trial.draft_evidence import confirmed_refusal, has_gap, usable_sql
+from trial.source_evidence import contributing_sources
 
 _CATALOG_OF_SCHEMA = {schema: catalog for catalog, schemas in truth.SCHEMAS.items() for schema in schemas}
 
@@ -109,7 +110,7 @@ def _names_expected_gap(question: questions.Question, missing: object) -> bool:
 
 
 def correct_answer(question: questions.Question, row: dict[str, Any]) -> bool:
-    """Compare a stored answer or a fresh result with the expected figure or refusal."""
+    """Compare only the observed figure or refusal. Use verified_answer for the trial score."""
     if question.kind == "refuse":
         return confirmed_refusal(row) and _names_expected_gap(question, row.get("missing"))
     if not usable_sql(row) or row.get("figure") is None:
@@ -120,20 +121,30 @@ def correct_answer(question: questions.Question, row: dict[str, Any]) -> bool:
         return False
 
 
-def checked_sql(sql: str, catalog: Catalog) -> tuple[str, ValidationResult]:
+def verified_answer(question: questions.Question, row: dict[str, Any], query: exp.Query | None) -> bool:
+    """A matching figure needs evidence from each required source. A refusal needs a named gap."""
+    if not correct_answer(question, row):
+        return False
+    if question.kind == "refuse":
+        return True
+    return query is not None and set(question.sources) <= contributing_sources(query)
+
+
+def checked_sql(sql: str, catalog: Catalog) -> tuple[str, ValidationResult, exp.Query | None]:
     """Check the submitted text and the exact statement the trial would send to Trino."""
-    original = validate_drafted_sql(sql, catalog)
-    if not original.ok:
-        return sql, original
+    result, query = resolve_drafted_sql(sql, catalog)
+    if not result.ok:
+        return sql, result, None
     qualified = _qualified(sql)
-    result = original if qualified == sql else validate_drafted_sql(qualified, catalog)
+    if qualified != sql:
+        result, query = resolve_drafted_sql(qualified, catalog)
     # A supplied binding cannot add a source or schema to this four-catalog trial.
     # Restrict resolved physical tables so an unqualified name gets the same check.
     if result.ok and any(
         b.table.qualified in result.tables and not truth.in_scope(b.table) for b in catalog.concepts
     ):
         result = ValidationResult(ok=False, errors=("table outside the trial schemas",))
-    return qualified, result
+    return qualified, result, query if result.ok else None
 
 
 def score_draft(
@@ -141,9 +152,10 @@ def score_draft(
 ) -> dict[str, Any]:
     """Collect the catalog check, observed value or refusal and score for one draft."""
     row: dict[str, Any] = {"attempts": draft.attempts, "executed_by_engine": draft.executed_by_engine}
+    query = None
     if isinstance(draft, DraftedQuery):
         # The vendor may already have executed its draft. The trial controls its own read.
-        sql, check = checked_sql(draft.sql, catalog)
+        sql, check, query = checked_sql(draft.sql, catalog)
         validated = None
         value = None
         if check.ok:
@@ -175,7 +187,7 @@ def score_draft(
             "missing": list(draft.missing),
             "in_release_catalog": None if error else True,
         }
-    row["correct"] = correct_answer(question, row)
+    row["correct"] = verified_answer(question, row, query)
     return row
 
 

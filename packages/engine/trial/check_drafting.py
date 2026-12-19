@@ -10,19 +10,19 @@ from typing import Any
 
 from trial import questions, rescore, truth
 from trial.evidence_json import read_object
-from trial.score_drafting import correct_answer
+from trial.score_drafting import verified_answer
 
 
 def check(name: str, doc: dict[str, Any], *, path: Path | None = None) -> str:
     payload = rescore.read_run(name, doc, path=path)
-    rescore.validate_questions(name, payload, doc)
+    resolved = rescore.validate_questions(name, payload, doc)
     planned = {q.id: q for q in questions.build(doc)}
     correct = outside = 0
     disagreements = []
     for row in payload["rows"]:
         question = planned[row["id"]]
         expected = str(question.expected) if question.expected is not None else "refusal"
-        verdict = correct_answer(question, row)
+        verdict = verified_answer(question, row, resolved[question.id])
         if row.get("expected") != expected or row.get("correct") is not verdict:
             disagreements.append(question.id)
         correct += verdict

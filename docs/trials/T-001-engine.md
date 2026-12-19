@@ -1275,6 +1275,77 @@ impossible groups but cannot detect every change between reads. An update
 that preserves the observed counts can escape detection. Results from
 these fixtures do not justify enabling this on other connectors.
 
+### Source evidence for a matching figure
+
+A correct total can come from the wrong records. On a five-invoice check
+the order rule selected 11 and 37. The archived NVIDIA line comparison
+selected 29 and 48. Both returned two. The previous trial scorer credited
+both. It now withholds credit for the line comparison because no order
+source contributed to the answer.
+
+For numeric questions the scorer follows the result through the qualified
+query. A row count can depend on a filter, a join or the rows of a
+subquery even when the projection is a literal. Counting a scalar aggregate
+that always returns one row is different. The scorer excludes unused query
+blocks, discarded fields, inactive branches and several constant expressions.
+It ignores table lists reported by the provider. A source mismatch is scored
+as an incorrect answer. The catalog check, plan validation, figure and
+provider execution record remain separate observations.
+
+The source list comes from the scoring question. Neither adapter nor the
+hybrid selector receives it for this check. Fresh grading, verification and
+offline rescoring use the same test. No new SQL goes to the planner or data
+source. A static trace cannot prove that a predicate implements a business
+rule. It can miss indirect contributions such as duplication on an outer
+join, or accept a redundant expression it cannot simplify.
+
+An independent set of 204 fresh results and 148 saved cases previously
+received credit for all 180 unsupported totals. After the change all 180
+lost credit and all 172 positive cases kept it. Twelve more cases checked
+inactive filters and membership subqueries. Five needed credit and seven
+did not. All twelve matched the independent judgments. We also replayed
+the 27 original SQL results and verified all 30 historical judgments.
+Native stayed at 14/15 and NVIDIA at 12/15.
+
+#### Invoice identities on unseen inputs
+
+The [generated inputs and observations](T-001/hybrid/invoice-sources.json)
+use Trino 484, 3,072 orders, 49,152 invoices and 98,304 invoice lines in
+each variant. Keys above 2^53 and padded strings deliberately exceed the
+[reference generator](../../tests/reference-data/refdata/fin.py) width of
+ten characters. These are generated query inputs. All three [fixed comparisons](T-001/hybrid/invoice-checks.json)
+saw the same inputs. Each count and a second projection of the invoice IDs
+passed plan validation before the read. An independent Python calculation
+used exact reference text, integer cents and the strict test
+`100 × invoice > 102 × order`. It also reconstructed the two proposals
+separately. All twelve observed counts and identity sets matched their
+respective calculations. An [offline test](../../packages/engine/tests/test_trial_invoice.py)
+rechecks the recorded sets using decimal arithmetic and the SHA-256 digest
+of sorted integer IDs, each followed by a line feed.
+
+Each cell below shows **selected / correct IDs**. The rule matched 12,288
+invoices every time. Repricing replaced 3,072 of those invoices.
+
+| Input | Native numeric conversion, original release | NVIDIA line comparison | Separate text comparison |
+|---|---:|---:|---:|
+| Two lines adding up to the invoice | 24,576 / 12,288 | 0 / 0 | 12,288 / 12,288 |
+| Low line totals on unrelated invoices | 24,576 / 12,288 | 12,288 / 0 | 12,288 / 12,288 |
+| Low line totals on a mix of invoices | 24,576 / 12,288 | 12,288 / 6,144 | 12,288 / 12,288 |
+| Same mixed lines after repricing orders | 20,480 / 12,288 | 12,288 / 4,096 | 12,288 / 12,288 |
+
+With the text and integer key types supplied, the trial withheld the native
+conversion before planning in all four cases. Its membership counts above
+come from a separate run under the historical untyped release. The NVIDIA
+proposal passed the typed release and plan checks, but all three apparent
+ties lack order evidence and earn no credit. The text comparison is an
+independent diagnostic. Neither engine receives its results.
+
+A separate SQLite holdout varied line totals five ways across 24,576
+invoices and 2,048 orders. In one case the line comparison selected 4,096
+invoices with no overlap with the 4,096 required. The text comparison matched
+the expected IDs on every variant. These checks use generated inputs and
+fixed SQL. No model was called and the original reports are unchanged.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

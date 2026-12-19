@@ -95,7 +95,8 @@ W0, Foundations. Started 2026-12-17.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. A count before grouping cut combined SQL Server and MySQL CPU by 62% and bytes sent by 77% on the synthetic databases. Metadata and profile reads went from 32 to 38 statements per question. All 15 prompts matched and all 12 generated relations agreed with direct counts. All 1,336 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/connector-work, US-141, [measurements](../trials/T-001-engine.md#database-work-for-draft-examples) |
+| T-001. Numeric scores now require evidence from each required catalog. All 364 independent grading checks passed. On 49,152 synthetic invoices, the line comparison tied the correct count three times and earned no credit. The separate text comparison matched every required ID. Original judgments are unchanged. All 1,460 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/required-draft-sources, US-141, [measurements](../trials/T-001-engine.md#source-evidence-for-a-matching-figure) |
+| T-001. A count before grouping cut combined SQL Server and MySQL CPU by 62% and bytes sent by 77% on the synthetic databases. Metadata and profile reads went from 32 to 38 statements per question. All 15 prompts matched and all 12 generated relations agreed with direct counts. All 1,336 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/connector-work, local commit c4324d4, US-141, [measurements](../trials/T-001-engine.md#database-work-for-draft-examples) |
 | T-001. Both adapters check supplied bindings before lookup or provider calls. All 1,860 independent binding checks and 216 additional metadata checks passed. The typed replay withheld one unsafe conversion. The separate text comparison returned exactly 1,380 invoices. All 1,288 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/release-binding-check, local commit f692852, US-141, [measurements](../trials/T-001-engine.md#checking-release-bindings-before-adapter-calls) |
 | T-001. Original and qualified SQL must agree with the recorded release check. Verified 189 report variations and two independent sets of 210 cases. All 27 original SQL results and 30 judgments matched. All 1,229 local engine tests, lint and type checks passed. Hosted checks are pending. | qa/verify-draft-catalog, local commit f15405e, US-141, [measurements](../trials/T-001-engine.md#verifying-saved-sql-against-the-release) |
 | T-001. Mandatory join keys. Independent checks refused 324/324 invalid links (20 previously), kept 168/168 valid links and matched all 4,496 rows across 144 queries in both SQLite and Trino. All 1,133 local engine tests, lint and type checks passed. Hosted checks are pending. | backend-ask-apps/approved-join-conditions, local commit 226cab5, US-141, [measurements](../trials/T-001-engine.md#mandatory-links-in-drafted-joins) |
@@ -121,9 +122,9 @@ W0, Foundations. Started 2026-12-17.
 
 ## Next
 
-Check that a matching number earns no credit if a required source did not contribute.
-Repeat the paired typed comparison with independently generated invoice and
-order inputs. Track corrected proposals separately from the fixed controls.
+Check whether a retry preserves the exact text of an invoice reference when a
+draft fails the typed comparison. Keep experimental proposals separate from
+the fixed controls and repeat on unseen inputs.
 
 Compare fresh drafts with the same reviewed glossary and verify each on unseen
 inputs. Evaluate independent evidence for one-sided or disputed properties. Avoid

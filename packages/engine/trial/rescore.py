@@ -16,17 +16,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from sqlglot import exp
+
 from ontaix_engine.models.candidates import DiscoveryResult
-from ontaix_engine.models.catalog import Catalog
 from trial import common, questions, truth
 from trial.evidence_json import read_object
 from trial.score_discovery import score, score_defects
-from trial.score_drafting import checked_sql, correct_answer
+from trial.score_drafting import checked_sql, verified_answer
 
 _ENGINES = {"native": "native", "nvidia": "nvidia-auto-ontology"}
 
 
-def _check_record(row: dict[str, Any], release: Catalog) -> bool:
+def _check_record(row: dict[str, Any]) -> bool:
     """A wrong answer still contributes to the catalog and execution evidence."""
     sql = row.get("sql")
     catalog = row.get("in_release_catalog")
@@ -47,15 +48,13 @@ def _check_record(row: dict[str, Any], release: Catalog) -> bool:
         return False
     if sql is None:
         return (catalog is None or catalog is True) and (executed is None or isinstance(executed, bool))
-    return (
-        isinstance(sql, str)
-        and bool(sql.strip())
-        and isinstance(executed, bool)
-        and checked_sql(sql, release)[1].ok is catalog
-    )
+    return isinstance(sql, str) and bool(sql.strip()) and isinstance(executed, bool)
 
 
-def validate_questions(name: str, payload: dict[str, Any], truth_doc: dict[str, Any]) -> None:
+def validate_questions(
+    name: str, payload: dict[str, Any], truth_doc: dict[str, Any]
+) -> dict[str, exp.Query | None]:
+    """Rebuild the release and resolve each recorded statement once, keyed by question ID."""
     planned = questions.build(truth_doc)
     remaining = {q.id: q for q in planned}
     rows = payload.get("rows")
@@ -82,24 +81,34 @@ def validate_questions(name: str, payload: dict[str, Any], truth_doc: dict[str, 
     # Check every draft, even if it earned no credit or another proposal would win.
     release = truth.release_catalog(truth_doc)
     outside = 0
+    resolved: dict[str, exp.Query | None] = {}
     for row in rows:
-        if not _check_record(row, release):
-            raise ValueError(f"{name}: inconsistent release or execution record on {row['id']}.")
+        key = row["id"]
+        invalid = f"{name}: inconsistent release or execution record on {key}."
+        if not _check_record(row):
+            raise ValueError(invalid)
+        query = None
+        if row.get("sql") is not None:
+            _, check, query = checked_sql(row["sql"], release)
+            if check.ok is not row.get("in_release_catalog"):
+                raise ValueError(invalid)
+        resolved[key] = query
         outside += row.get("in_release_catalog") is False
     # Some earlier reports did not store this total.
     recorded = payload.get("drafts_outside_release_catalog", outside)
     if type(recorded) is not int or recorded != outside:
         raise ValueError(f"{name}: inconsistent total for drafts_outside_release_catalog.")
+    return resolved
 
 
 def _drafting(name: str, payload: dict[str, Any], truth_doc: dict[str, Any]) -> None:
-    validate_questions(name, payload, truth_doc)
+    resolved = validate_questions(name, payload, truth_doc)
     planned = {q.id: q for q in questions.build(truth_doc)}
     rows = payload["rows"]
     for row in rows:
         question = planned[row["id"]]
         row["expected"] = str(question.expected) if question.expected is not None else "refusal"
-        row["correct"] = correct_answer(question, row)
+        row["correct"] = verified_answer(question, row, resolved[question.id])
     payload["correct"] = sum(row["correct"] for row in rows)
 
 

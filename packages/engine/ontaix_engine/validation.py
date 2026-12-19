@@ -36,26 +36,33 @@ class ValidationResult(BaseModel):
 
 def validate_drafted_sql(sql: str, catalog: Catalog, dialect: str = "trino") -> ValidationResult:
     """Check that ``sql`` is one SELECT that reads only the tables, columns and joins of ``catalog``."""
+    return resolve_drafted_sql(sql, catalog, dialect)[0]
+
+
+def resolve_drafted_sql(
+    sql: str, catalog: Catalog, dialect: str = "trino"
+) -> tuple[ValidationResult, exp.Query | None]:
+    """Return a qualified tree for analysis only when all release checks succeeded."""
     try:
         require_bindings(catalog)
     except EngineUnavailableError as error:
-        return ValidationResult(ok=False, errors=(str(error),))
+        return ValidationResult(ok=False, errors=(str(error),)), None
     try:
         statements = [s for s in sqlglot.parse(sql, read=dialect) if s is not None]
     except (ParseError, TokenError) as error:
-        return ValidationResult(ok=False, errors=(f"cannot parse: {error}",))
+        return ValidationResult(ok=False, errors=(f"cannot parse: {error}",)), None
     if len(statements) != 1:
-        return ValidationResult(ok=False, errors=(f"expected one statement, found {len(statements)}",))
+        return ValidationResult(ok=False, errors=(f"expected one statement, found {len(statements)}",)), None
     tree = statements[0]
     if not isinstance(tree, exp.Query):
-        return ValidationResult(ok=False, errors=(f"only SELECT is allowed, found {tree.key.upper()}",))
+        return ValidationResult(ok=False, errors=(f"only SELECT is allowed, found {tree.key.upper()}",)), None
     if any(isinstance(node, _WRITES) for node in tree.walk()):
-        return ValidationResult(ok=False, errors=("the statement writes or changes data",))
+        return ValidationResult(ok=False, errors=("the statement writes or changes data",)), None
 
     # A natural join can also read matching columns absent from the caller's release.
     # Check before qualification infers a condition using only the visible subset.
     if any(join.method == "NATURAL" for join in tree.find_all(exp.Join)):
-        return ValidationResult(ok=False, errors=("name the approved relationship with ON or USING",))
+        return ValidationResult(ok=False, errors=("name the approved relationship with ON or USING",)), None
 
     allowed = _allowed_tables(catalog)
     errors: list[str] = []
@@ -63,7 +70,7 @@ def validate_drafted_sql(sql: str, catalog: Catalog, dialect: str = "trino") -> 
         normalize_identifiers(tree, dialect=dialect)
         derived = logical_tables(tree)
     except OptimizeError as error:
-        return ValidationResult(ok=False, errors=(f"cannot resolve query sources: {error}",))
+        return ValidationResult(ok=False, errors=(f"cannot resolve query sources: {error}",)), None
     for table in tree.find_all(exp.Table):
         if id(table) in derived:
             continue
@@ -76,7 +83,7 @@ def validate_drafted_sql(sql: str, catalog: Catalog, dialect: str = "trino") -> 
             continue
         _set_qualified(table, ref)
     if errors:
-        return ValidationResult(ok=False, errors=tuple(errors))
+        return ValidationResult(ok=False, errors=tuple(errors)), None
 
     # A caller may see a concept and count its rows without any visible fields.
     # An empty SQLGlot table is invalid. Check actual resolved columns separately.
@@ -91,7 +98,7 @@ def validate_drafted_sql(sql: str, catalog: Catalog, dialect: str = "trino") -> 
         if has_source_wildcard(tree):
             return ValidationResult(
                 ok=False, errors=("list explicit catalog columns instead of a source wildcard",)
-            )
+            ), None
         mapping = MappingSchema(schema, dialect=dialect)
         qualified = qualify(
             tree,
@@ -103,19 +110,20 @@ def validate_drafted_sql(sql: str, catalog: Catalog, dialect: str = "trino") -> 
             identify=False,
         )
     except (OptimizeError, SchemaError) as error:
-        return ValidationResult(ok=False, errors=(f"column outside the catalog: {error}",))
+        return ValidationResult(ok=False, errors=(f"column outside the catalog: {error}",)), None
 
     try:
         sources = DraftSources(qualified, allowed, visible, mapping)
         errors.extend(sources.check(catalog))
     except OptimizeError as error:
-        return ValidationResult(ok=False, errors=(f"cannot resolve query sources: {error}",))
-    return ValidationResult(
+        return ValidationResult(ok=False, errors=(f"cannot resolve query sources: {error}",)), None
+    result = ValidationResult(
         ok=not errors,
         errors=tuple(errors),
         tables=tuple(sorted({ref.qualified for ref in sources.tables.values()})),
         columns=tuple(sorted(sources.columns)),
     )
+    return result, qualified if result.ok and isinstance(qualified, exp.Query) else None
 
 
 _WRITES = (
