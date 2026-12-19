@@ -71,6 +71,8 @@ A requirement passes the gate of `Wn` in one of two ways:
 | All in W0 to Wn | A test that proves it whole (no `[part]`) passed, as the table above says |
 | Some in a wave after Wn | Every criterion of its stories of W0 to Wn passes, and at least one of its tests, with or without `[part]`, passed while none failed. The report shows it as "passing for Wn, continues in W…", or with the criteria still open |
 
+In the summary, a Must counts as “With a test” when at least one test can prove it at the selected gate. A partial test counts only while a later story still covers part of that requirement. The column counts each such requirement once, whether or not its tests ran.
+
 Its later parts are gated at their own waves: at the gate of the wave of its last story it must pass whole again. The stories that cite a requirement are those whose `Refs:` line names it, so a part of a requirement that no later story cites is gated in the wave of its first story.
 
 ### Results

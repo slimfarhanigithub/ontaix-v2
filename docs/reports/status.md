@@ -51,7 +51,7 @@ W0, Foundations. Started 2026-12-17.
 
 | What | Branch / pull request |
 |---|---|
-| Last Wave 0 criteria, OCR refusal and domain products. Merged main through #268 into the branch. Fixed the test tags and tools result upload. Import now rejects stale replies and retries, uses catalogue messages and retains the monthly allowance warning. Local runs on 19 December passed 930 Studio tests, 41 tools tests and 32 engine tests. The Linux screenshots and full pipeline are pending. The local Studio server stopped during two end-to-end runs. | qa/w0-criteria-3 / #269, #270 |
+| Last Wave 0 criteria, OCR refusal and domain products. Merged main through #268 into the branch. Fixed the test tags and tools result upload. Import now rejects stale replies and retries, uses catalogue messages and retains the monthly allowance warning. On 19 December the local API suite passed 1,390 tests with 2 skipped. Studio passed 930, tools 41, engine 32, gateway 46, connectors 2 and reference data without the stack 52. All 15 end-to-end tests passed on the next run after the Studio server stopped twice. UX approved six B-08 Windows images and six Linux images from run 50427443885. The final PR checks are pending. | qa/w0-criteria-3 / #269, #270 |
 | Screenshot comparison of text and controls, phone domain titles and slow showcase scenes | #254, #266, #267 |
 
 ## Next

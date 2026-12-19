@@ -796,7 +796,7 @@ def _summary(criteria: list[dict], requirements: list[dict]) -> dict:
             },
             "requirements_must": {
                 "total": len(rs),
-                "with_test": sum(1 for r in rs if r["tests"]),
+                "with_test": sum(1 for r in rs if r["tests"] or (r["continues_in"] and r["partial_tests"])),
                 "passing": sum(1 for r in rs if r["gate_status"] == "passing"),
             },
         }

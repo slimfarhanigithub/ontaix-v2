@@ -546,7 +546,8 @@ def test_a_requirement_that_continues_in_a_later_wave_passes_a_gate_on_its_crite
     assert listed["FR-SPN-01"]["gate_status"] == "passing"
     assert listed["FR-SPN-01"]["continues_in"] == ["W2"]
     assert listed["FR-ONE-01"]["continues_in"] == []
-    assert built["summary"]["W0"]["requirements_must"]["passing"] == 2
+    # "With a test" counts the evidence eligible at this gate, just as "Passing" does.
+    assert built["summary"]["W0"]["requirements_must"] == {"total": 2, "with_test": 2, "passing": 2}
     summary = trace.render_markdown(built, full=False)
     assert "| FR-SPN-01 | Must | W0 | passing for W0, continues in W2 |" in summary
     assert "| FR-ONE-01 | Must | W0 | passing |" in summary
@@ -580,8 +581,9 @@ def test_a_requirement_that_continues_in_a_later_wave_passes_a_gate_on_its_crite
 
     # Once its last story is in the gate, it must pass whole again.
     criteria_w2 = test(["US-001/C1", "US-001/C2", "US-002/C1", "US-003/C1"], "passed")
-    _, blocking = gate("W2", [criteria_w2, one_whole, test(["FR-SPN-01"], "passed", part=True)])
+    built, blocking = gate("W2", [criteria_w2, one_whole, test(["FR-SPN-01"], "passed", part=True)])
     assert blocking == {"FR-SPN-01": "partial only"}
+    assert built["summary"]["W0"]["requirements_must"] == {"total": 2, "with_test": 1, "passing": 1}
     _, blocking = gate("W2", [criteria_w2, one_whole, test(["FR-SPN-01"], "passed")])
     assert blocking == {}
 
