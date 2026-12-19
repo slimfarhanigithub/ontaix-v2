@@ -32,7 +32,7 @@ from ontaix_engine.models.health import EngineHealth
 from ontaix_engine.models.profile import TableProfile
 from ontaix_engine.models.scope import ConceptSpec, DiscoveryScope
 from ontaix_engine.models.snapshot import EngineSnapshot
-from ontaix_engine.native import defects, prompts
+from ontaix_engine.native import defects, prompts, references
 from ontaix_engine.native.chat_model import ChatModel, ChatModelError
 from ontaix_engine.native.metadata_source import MetadataSource
 from ontaix_engine.validation import validate_drafted_sql
@@ -59,8 +59,11 @@ class NativeEngine:
 
     def discover(self, scope: DiscoveryScope, now: datetime | None = None) -> DiscoveryResult:
         """Bind the concepts, properties and relationships of the scope, then check the data."""
-        tables = {t.ref: t for t in self._source.tables(scope.tables)}
-        profiles = {ref: self._profile(table) for ref, table in tables.items()}
+        allowed = set(scope.tables)
+        tables = {t.ref: t for t in self._source.tables(scope.tables) if t.ref in allowed}
+        # A previous discovery or draft may have observed different keys or row counts.
+        profiles = {ref: self._source.profile(table) for ref, table in tables.items()}
+        self._profiles = profiles.copy()
 
         concepts = self._bind_concepts(scope, tables, profiles)
         bound = {c.concept: c for c in concepts}
@@ -93,6 +96,7 @@ class NativeEngine:
             )
             findings.extend(defects.join_defects(left.table, from_column, right.table, check))
 
+        findings.extend(references.mismatched_references(self._source, tables, profiles, concepts, joins))
         for candidate in concepts:
             profile = profiles[candidate.table]
             columns = {p.column for p in properties if p.table == candidate.table}
@@ -210,17 +214,32 @@ class NativeEngine:
             prompts.BIND_CONCEPTS, f"Concepts:\n{concepts}\n\nTables:\n{listing}"
         )
         by_name = {ref.qualified.lower(): ref for ref in tables}
+        requested = {spec.name for spec in scope.concepts}
+        bindings = answer.get("bindings")
+        if not isinstance(bindings, list):
+            return []
         candidates = []
-        for item in answer.get("bindings") or []:
-            ref = by_name.get(str(item.get("table") or "").lower())
-            if ref is None:
+        for item in bindings:
+            if not isinstance(item, dict):
                 continue
+            concept = item.get("concept")
+            ref = by_name.get(str(item.get("table") or "").lower())
+            if ref is None or not isinstance(concept, str) or concept not in requested:
+                continue
+            # A partial composite key would identify different records.
             columns = {c.name for c in tables[ref].columns}
+            key = item.get("key")
+            if (
+                not isinstance(key, list)
+                or not all(isinstance(k, str) and k in columns for k in key)
+                or len(set(key)) != len(key)
+            ):
+                key = []
             candidates.append(
                 ConceptCandidate(
-                    concept=str(item.get("concept")),
+                    concept=concept,
                     table=ref,
-                    key=tuple(k for k in item.get("key") or () if k in columns),
+                    key=tuple(key),
                     evidence=str(item.get("reason") or ""),
                 )
             )

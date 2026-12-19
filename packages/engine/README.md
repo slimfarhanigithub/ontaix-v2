@@ -17,6 +17,23 @@ Two implementations:
 
 `trial/` holds the setup and the measurement scripts of trial T-001; the report is `docs/trials/T-001-engine.md`.
 
+## Checking references outside named relationships
+
+Native discovery refreshes the profiles for the selected tables on every run. After
+checking the named joins, it looks for text columns ending in `_ref` or `_reference` with
+one corresponding integer `_id` key of the same stem in another table of that source.
+A declared key takes precedence. Otherwise a requested concept must supply a complete,
+valid key. The target must have one filled, distinct key per row. The additional check
+uses simple identifiers only and skips references already used in a named join.
+
+In table and column order, the engine asks the data plane for up to eight extra join
+profiles. The trial's Trino adapter uses two metadata reads and one aggregate per profile,
+so the limit is 24 additional statements. The log gives the number of eligible checks
+omitted if the limit is reached. The engine reports a type mismatch only if every
+non-null value matches after conversion to text and the aggregate agrees with the
+reference count. The finding adds no relationship. The check cannot rule out other
+naming conventions, ambiguous keys, partial matches or defects beyond the limit.
+
 ## Scoring T-001
 
 For each new run the trial records the truth file fingerprint. The checker validates the draft
