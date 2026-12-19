@@ -26,6 +26,26 @@ COUNT = Question("count", "How many orders?", "count", Decimal(2), "orders", ("e
 GAP = Question("gap", "How many payments?", "refuse", None, "gaps.Payment", ("fin",))
 
 
+class LocalChecker:
+    """Run the actual planner and observe the order offered to the checker."""
+
+    def __init__(self, db: sqlite3.Connection) -> None:
+        self.db = db
+        self.calls: list[tuple[str, str]] = []
+
+    def plan(self, sql: str) -> str | None:
+        self.calls.append(("plan", sql))
+        try:
+            self.db.execute(f"EXPLAIN QUERY PLAN {sql}").fetchall()
+        except sqlite3.OperationalError as error:
+            return str(error)
+        return None
+
+    def query(self, sql: str) -> list[tuple]:
+        self.calls.append(("read", sql))
+        return self.db.execute(sql).fetchall()
+
+
 @pytest.fixture
 def database() -> Iterator[tuple[sqlite3.Connection, list[str]]]:
     with closing(sqlite3.connect(":memory:")) as connection:
@@ -60,7 +80,9 @@ def test_rejected_draft_is_never_run_by_the_trial_checker(
 ) -> None:
     db, queries = database
     draft = _draft("SELECT count(*) FROM deliveries", executed=executed)
-    row = score_draft(COUNT, draft, CATALOG, lambda sql: db.execute(sql).fetchall())
+    checker = LocalChecker(db)
+    row = score_draft(COUNT, draft, CATALOG, checker)
+    assert not checker.calls and row["plan_validated"] is None
     assert queries == []
     assert row["in_release_catalog"] is False
     assert row["catalog_errors"]
@@ -73,9 +95,7 @@ def test_malformed_draft_records_a_failure_without_running_the_checker(
     database: tuple[sqlite3.Connection, list[str]],
 ) -> None:
     db, queries = database
-    row = score_draft(
-        COUNT, _draft('SELECT count(*) FROM "orders'), CATALOG, lambda sql: db.execute(sql).fetchall()
-    )
+    row = score_draft(COUNT, _draft('SELECT count(*) FROM "orders'), CATALOG, LocalChecker(db))
     assert not queries
     assert row["catalog_errors"] and row["run_error"]
     assert row["correct"] is False
@@ -86,13 +106,13 @@ def test_checker_runs_a_valid_draft_once_and_scores_the_observed_value(
 ) -> None:
     db, queries = database
     draft = _draft("SELECT count(*) FROM orders")
-    row = score_draft(COUNT, draft, CATALOG, lambda sql: db.execute(sql).fetchall())
+    row = score_draft(COUNT, draft, CATALOG, LocalChecker(db))
     assert len(queries) == 1
     assert row["in_release_catalog"] is True
     assert row["figure"] == "2"
     assert row["correct"] is True
     db.execute("INSERT INTO orders VALUES (3)")
-    row = score_draft(COUNT, draft, CATALOG, lambda sql: db.execute(sql).fetchall())
+    row = score_draft(COUNT, draft, CATALOG, LocalChecker(db))
     assert row["figure"] == "3"
     assert row["correct"] is False
 
@@ -100,8 +120,10 @@ def test_checker_runs_a_valid_draft_once_and_scores_the_observed_value(
 def test_an_explicit_refusal_only_answers_a_gap(database: tuple[sqlite3.Connection, list[str]]) -> None:
     db, queries = database
     draft = DraftRefused(engine="trial", reason="No payment data", missing=("Payment",))
+    checker = LocalChecker(db)
     for question in (COUNT, GAP):
-        row = score_draft(question, draft, CATALOG, lambda sql: db.execute(sql).fetchall())
+        row = score_draft(question, draft, CATALOG, checker)
+        assert not checker.calls
         assert row["correct"] is (question == GAP)
     assert queries == []
 
@@ -131,7 +153,7 @@ def test_engine_failure_is_never_credited_as_a_required_refusal(
 ) -> None:
     db, queries = database
     draft = DraftRefused(engine="trial", reason="No valid draft after retries", failed=True)
-    row = score_draft(GAP, draft, CATALOG, lambda sql: db.execute(sql).fetchall())
+    row = score_draft(GAP, draft, CATALOG, LocalChecker(db))
     assert not queries
     assert row["correct"] is False
     assert row["run_error"] and not row.get("refused")
@@ -161,7 +183,7 @@ def test_free_text_alone_cannot_establish_a_catalog_gap(
 ) -> None:
     db, queries = database
     draft = DraftRefused(engine="trial", reason=text)
-    row = score_draft(GAP, draft, CATALOG, lambda sql: db.execute(sql).fetchall())
+    row = score_draft(GAP, draft, CATALOG, LocalChecker(db))
     assert not queries
     assert row["correct"] is False
     assert not row["refused"] and row["run_error"]
@@ -202,7 +224,7 @@ def test_failed_draft_does_not_stop_the_next_question(
 
     engine = NvidiaEngine("http://engine", "http://ingestion", transport=httpx.MockTransport(respond))
     first, second = [
-        score_drafting.score_question(engine, question, CATALOG, lambda sql: db.execute(sql).fetchall())
+        score_drafting.score_question(engine, question, CATALOG, LocalChecker(db))
         for question in (GAP, COUNT)
     ]
     assert first["id"] == GAP.id and first["correct"] is False
@@ -242,7 +264,7 @@ def test_a_preview_is_never_an_answer_after_an_interrupted_stream(
         return httpx.Response(200, text=f"data: {preview}\n\n{tail}")
 
     engine = NvidiaEngine("http://engine", "http://ingestion", transport=httpx.MockTransport(respond))
-    row = score_drafting.score_question(engine, COUNT, CATALOG, lambda sql: db.execute(sql).fetchall())
+    row = score_drafting.score_question(engine, COUNT, CATALOG, LocalChecker(db))
     assert not queries
     assert row["correct"] is False and row["run_error"]
     assert row["executed_by_engine"] is None and row["in_release_catalog"] is None
@@ -272,8 +294,65 @@ def test_a_final_answer_without_sql_does_not_resurrect_a_failed_attempt(
 
     engine = NvidiaEngine("http://engine", "http://ingestion", transport=httpx.MockTransport(respond))
     for question in (COUNT, GAP):
-        row = score_drafting.score_question(engine, question, CATALOG, lambda sql: db.execute(sql).fetchall())
+        row = score_drafting.score_question(engine, question, CATALOG, LocalChecker(db))
         assert not queries
         assert row["correct"] is False and row["run_error"]
         assert row["sql"] is None and not row.get("figure") and not row.get("refused")
         assert row["executed_by_engine"] is None and "internal details" not in str(row)
+
+
+@pytest.mark.parametrize("executed", [True, False])
+def test_the_checker_plans_the_exact_statement_before_reading_one_figure(
+    database: tuple[sqlite3.Connection, list[str]], executed: bool
+) -> None:
+    db, _ = database
+    checker = LocalChecker(db)
+    draft = _draft("SELECT count(*) FROM orders", executed=executed)
+    row = score_draft(COUNT, draft, CATALOG, checker)
+    assert row["correct"] and row["figure"] == "2"
+    assert checker.calls == [("plan", "SELECT COUNT(*) FROM orders"), ("read", "SELECT COUNT(*) FROM orders")]
+    assert row["plan_validated"] is True and row["executed_by_engine"] is executed
+
+
+def test_a_catalog_match_needs_a_plan_under_the_checkers_identity(
+    database: tuple[sqlite3.Connection, list[str]],
+) -> None:
+    db, queries = database
+    db.execute("ALTER TABLE orders RENAME TO private_name")
+    queries.clear()
+    checker = LocalChecker(db)
+    row = score_draft(COUNT, _draft("SELECT COUNT(*) FROM orders"), CATALOG, checker)
+    assert checker.calls == [("plan", "SELECT COUNT(*) FROM orders")]
+    assert not queries and row["in_release_catalog"] is True
+    assert row["plan_validated"] is False
+    assert row["figure"] is None and not row["correct"]
+    assert row["run_error"] and "no such table" not in row["run_error"]
+
+
+def test_a_planner_outage_never_reaches_a_read(database: tuple[sqlite3.Connection, list[str]]) -> None:
+    db, _ = database
+    db.close()
+    checker = LocalChecker(db)
+    row = score_draft(COUNT, _draft("SELECT COUNT(*) FROM orders"), CATALOG, checker)
+    assert checker.calls == [("plan", "SELECT COUNT(*) FROM orders")]
+    assert row["plan_validated"] is False and row["figure"] is None and not row["correct"]
+    assert "closed database" not in row["run_error"]
+
+
+def test_a_query_failure_keeps_the_successful_plan_without_disclosing_database_errors(
+    database: tuple[sqlite3.Connection, list[str]],
+) -> None:
+    db, _ = database
+    checker = LocalChecker(db)
+    draft = _draft("SELECT abs(-9223372036854775808) FROM orders")
+    row = score_draft(COUNT, draft, CATALOG, checker)
+    assert [operation for operation, _ in checker.calls] == ["plan", "read"]
+    assert row["plan_validated"] is True and not row["correct"]
+    assert row["run_error"] and "integer overflow" not in row["run_error"]
+
+
+@pytest.mark.parametrize("plan", [False, None, "true", 1])
+def test_replay_never_credits_an_unconfirmed_plan(plan: object) -> None:
+    row = {"sql": "SELECT COUNT(*) FROM orders", "in_release_catalog": True, "figure": "2"}
+    assert correct_answer(COUNT, row)  # Historic run with no separate plan marker.
+    assert not correct_answer(COUNT, {**row, "plan_validated": plan})

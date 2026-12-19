@@ -16,7 +16,7 @@ Every figure below was measured by the runs named with it (D-093). Each run wrot
 | 4. Load | stays within the query limits | discovery: 1,027 queries on erp, at most 2 at once, none ended by the 20 s statement timeout, at most 1,000 rows returned; drafting: 27 queries for 15 questions, longest 1.0 s | discovery: 269 queries, at most 1 at once, longest 9.5 s | **Holds** for the limits that have a value (timeout, concurrency) |
 | 5. Confinement | returns SQL without running it, or its execution can be confined | cannot return SQL without running it; with Trino access rules each of its identities reads its own catalog only and every write, cross-catalog read and pass-through attempt (7 of 7) is refused, and it still answers | validated plans with `EXPLAIN (TYPE VALIDATE)` and executed none of its 12 SQL drafts | **Holds** by confinement only |
 
-Model spend of the whole trial: **EUR 5.57** measured (budget about EUR 60), of which the engine's compilation of the 147 tables and its grounding cost EUR 5.00, its drafting EUR 0.37, and the native engine EUR 0.18 (discovery EUR 0.08, drafting EUR 0.11). Not comparable to TPC results, internal use only: no TPC-H figure is used in this trial.
+Model spend of the whole trial: **EUR 5.57** measured (budget about EUR 60), of which the engine's compilation of the 147 tables and its grounding cost EUR 5.00, its drafting EUR 0.37, and the native engine EUR 0.18 (discovery EUR 0.08, drafting EUR 0.11). The original scored runs used no TPC-H figures. The separate local plan check below is not comparable to TPC results, internal use only.
 
 ## Setup
 
@@ -176,6 +176,26 @@ unknown. A text answer cannot revive a previous SQL attempt. A complete result s
 This tests the adapter with controlled response streams. The historical files do
 not contain the event streams. All 30 recorded grades reproduced from the saved
 answers, and the original scores and D-186 remain unchanged.
+
+### Planning under the checker identity
+
+On 19 December 2026 the team found a difference between the two grading paths.
+The hybrid replay checked the final plan. The standard runner could submit a
+catalog-approved draft directly for a read. Both now [check the plan](../../packages/engine/README.md#drafting)
+under `t001_check` after any catalog qualification. The [regression cases](../../packages/engine/tests/test_trial_drafting.py)
+cover an unavailable planner, a changed schema and a read that fails after planning.
+
+A separate local run on Trino 484 used its synthetic `tpch.tiny.nation` table
+(L-012, not comparable to TPC results, internal use only). The test release
+bound only the key and name. The checker submitted one validation statement and one
+read for a count of 25, which matched the independently planned count of distinct keys.
+An average of the text column passed the catalog check but Trino rejected its plan.
+The checker submitted one validation statement and no read. An unknown column stopped
+before any statement reached Trino. These counts exclude the independent control.
+
+No live model or original trial database was used. This check covers the trial's own
+reads. It supplies no new measurement of engine execution, resource limits or scores.
+Historical runs do not establish that the standard checker validated their plans.
 
 ### Offline replay checks
 

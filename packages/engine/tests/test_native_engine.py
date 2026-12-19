@@ -57,6 +57,9 @@ class FakeSource:
     def join_profile(self, a: TableRef, ac: str, b: TableRef, bc: str) -> JoinProfile:
         return self.joins[(a, ac, b, bc)]
 
+    def query(self, sql: str) -> list[tuple]:
+        pytest.fail("No draft should run")
+
     def plan(self, sql: str) -> str | None:
         self.planned.append(sql)
         return self.plan_errors.pop(0) if self.plan_errors else None
@@ -260,14 +263,16 @@ def test_trial_continues_after_an_unusable_model_response(
     monkeypatch.setattr(httpx.Client, "send", respond)
     model = OpenAICompatibleChatModel("http://model", "local")
     engine = NativeEngine(model, _source(), max_attempts=1)
+    checker = _source()
     first, second = [
         score_question(
             engine,
             Question(name, text, "refuse", None, "gaps.Payment", ("fin",)),
             CATALOG,
-            lambda sql: pytest.fail("No draft should run"),
+            checker,
         )
         for name, text in [("count", "How many payments?"), ("late", "How many late payments?")]
     ]
+    assert not checker.planned
     assert first["run_error"] and not first["correct"] and not first["refused"]
     assert second["correct"] and second["missing"] == ["Payment"]
