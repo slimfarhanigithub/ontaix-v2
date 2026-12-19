@@ -5,6 +5,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import secrets
+import time
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from types import SimpleNamespace
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 import httpx2
@@ -12,7 +16,10 @@ import pytest
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
+from app.repositories import refresh_token_repository
 from app.repositories.client_repository import ClientRepository
+from app.services import authorization_service
+from app.services.authorization_service import ClientCredentials, OAuthError
 from tests.t004.conftest import TrialGateway
 from tests.t004.platform_client import platform_auth
 from tests.t004.trial_catalogue import INVOICE_ID
@@ -273,6 +280,148 @@ async def test_t004_refresh_token_rotates(trial_gateway: TrialGateway) -> None:
     assert refreshed.status_code == 200
     assert refreshed.json()["refresh_token"] != first["refresh_token"]
     assert replayed.status_code == 400
+
+
+async def _new_grant(gateway: TrialGateway) -> dict[str, str]:
+    code, verifier = await _authorize(gateway, scope="gateway")
+    granted = await _exchange(gateway, code, verifier=verifier)
+    assert granted.status_code == 200
+    return granted.json()
+
+
+async def _refresh(gateway: TrialGateway, token: str) -> httpx2.Response:
+    return await _token(gateway, {"grant_type": "refresh_token", "refresh_token": token})
+
+
+async def _usable(gateway: TrialGateway, token: str) -> bool:
+    return await gateway.components.tokens.verify_token(token) is not None
+
+
+@pytest.mark.parametrize("generation", [0, 1])
+async def test_t004_reuse_revokes_only_the_entire_affected_family(
+    trial_gateway: TrialGateway, generation: int
+) -> None:
+    other = await _new_grant(trial_gateway)
+    framework = trial_gateway.framework_client
+    async with httpx2.AsyncClient() as http:
+        standalone = await http.post(
+            f"{trial_gateway.url}/oauth/token",
+            data={"grant_type": "client_credentials"},
+            auth=(framework.client_id, framework.client_secret),
+        )
+    family = [await _new_grant(trial_gateway)]
+    for _ in range(2):
+        rotated = await _refresh(trial_gateway, family[-1]["refresh_token"])
+        assert rotated.status_code == 200
+        family.append(rotated.json())
+    for issued in family:
+        assert await _usable(trial_gateway, issued["access_token"])
+
+    replay = await _refresh(trial_gateway, family[generation]["refresh_token"])
+    assert replay.status_code == 400
+    assert replay.json()["error"] == "invalid_grant"
+    for issued in family:
+        assert not await _usable(trial_gateway, issued["access_token"])
+    refused = await _refresh(trial_gateway, family[-1]["refresh_token"])
+    assert refused.status_code == 400
+    assert refused.json()["error"] == "invalid_grant"
+    assert "Restart authorization" in refused.json()["error_description"]
+    assert await _usable(trial_gateway, other["access_token"])
+    assert (await _refresh(trial_gateway, other["refresh_token"])).status_code == 200
+    assert await _usable(trial_gateway, standalone.json()["access_token"])
+
+
+@pytest.mark.parametrize("after_deadline", ["refresh", "reuse", "cleanup"])
+async def test_t004_family_deadline_does_not_slide_and_reuse_survives_it(
+    trial_gateway: TrialGateway, monkeypatch: pytest.MonkeyPatch, after_deadline: str
+) -> None:
+    # Advance only the refresh store and issuer. The most recent access token remains live.
+    now = time.time()
+    clock = SimpleNamespace(time=lambda: now)
+    monkeypatch.setattr(authorization_service, "time", clock)
+    monkeypatch.setattr(refresh_token_repository, "time", clock)
+    settings = trial_gateway.components.settings
+    initial = await _new_grant(trial_gateway)
+    now += settings.refresh_token_ttl_seconds - 1
+    rotated = await _refresh(trial_gateway, initial["refresh_token"])
+    assert rotated.status_code == 200
+    now += 1
+    access = rotated.json()["access_token"]
+    assert await _usable(trial_gateway, access)
+    if after_deadline == "refresh":
+        late = await _refresh(trial_gateway, rotated.json()["refresh_token"])
+        assert late.status_code == 400
+        assert late.json()["error"] == "invalid_grant"
+    elif after_deadline == "reuse":
+        replayed = await _refresh(trial_gateway, initial["refresh_token"])
+        assert replayed.status_code == 400
+        assert not await _usable(trial_gateway, access)
+    else:
+        now += settings.access_token_ttl_seconds
+        assert not await _usable(trial_gateway, access)
+
+
+async def test_t004_wrong_client_cannot_consume_or_revoke_the_grant(
+    trial_gateway: TrialGateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = await _new_grant(trial_gateway)
+    clients = trial_gateway.components.clients
+    client = clients.get(trial_gateway.platform_client.client_id)
+    assert client is not None
+    other_id = secrets.token_urlsafe(16)
+    secret = secrets.token_urlsafe(32)
+    other = client.model_copy(
+        update={"client_id": other_id, "secret_sha256": hashlib.sha256(secret.encode()).hexdigest()}
+    )
+    monkeypatch.setattr(clients, "get", ClientRepository([client, other]).get)
+    async with httpx2.AsyncClient() as http:
+        form = {"grant_type": "refresh_token", "refresh_token": original["refresh_token"]}
+        url = f"{trial_gateway.url}/oauth/token"
+        refused = await http.post(url, data=form, auth=(other_id, secret))
+        assert refused.status_code == 400
+        assert refused.json()["error"] == "invalid_grant"
+        rotated = await _refresh(trial_gateway, original["refresh_token"])
+        assert rotated.status_code == 200
+        again = await http.post(url, data=form, auth=(other_id, secret))
+        assert again.status_code == 400
+        assert again.json()["error"] == "invalid_grant"
+    assert await _usable(trial_gateway, rotated.json()["access_token"])
+    assert (await _refresh(trial_gateway, rotated.json()["refresh_token"])).status_code == 200
+
+
+async def test_t004_concurrent_refresh_cannot_restore_a_revoked_family(
+    trial_gateway: TrialGateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    initial = await _new_grant(trial_gateway)
+    client = trial_gateway.platform_client
+    components = trial_gateway.components
+    entered, resume = Event(), Event()
+    issue = components.tokens.issue_access_token
+
+    def pause_issuance(*args, **kwargs):
+        entered.set()
+        assert resume.wait(10)
+        return issue(*args, **kwargs)
+
+    monkeypatch.setattr(components.tokens, "issue_access_token", pause_issuance)
+    form = {"grant_type": "refresh_token", "refresh_token": initial["refresh_token"]}
+    credentials = ClientCredentials(client.client_id, client.client_secret)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        in_flight = pool.submit(components.authorization.token, form, credentials)
+        try:
+            assert entered.wait(10)
+            replayed = await _refresh(trial_gateway, initial["refresh_token"])
+            assert replayed.status_code == 400
+        finally:
+            resume.set()
+        assert not await _usable(trial_gateway, initial["access_token"])
+        try:
+            result = in_flight.result(timeout=10)
+        except OAuthError as error:
+            assert error.error == "invalid_grant"
+        else:
+            assert not await _usable(trial_gateway, result["access_token"])
+            assert (await _refresh(trial_gateway, result["refresh_token"])).status_code == 400
 
 
 async def test_t004_unregistered_redirect_address_gets_no_redirect(

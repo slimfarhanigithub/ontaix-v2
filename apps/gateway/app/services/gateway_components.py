@@ -62,9 +62,11 @@ def build_components(
     client_repository = ClientRepository(clients)
     unregistered_callers = UnregisteredCallerRepository()
     signing_key = SigningKey()
+    refresh_tokens = RefreshTokenRepository(access_ttl_seconds=settings.access_token_ttl_seconds)
     tokens = TokenService(
         signing_key=signing_key,
         clients=client_repository,
+        refresh_tokens=refresh_tokens,
         issuer=f"{public_url}{AUTHORIZATION_SERVER_PATH}",
         gateway_resource=public_url,
         ttl_seconds=settings.access_token_ttl_seconds,
@@ -72,7 +74,7 @@ def build_components(
     authorization = AuthorizationService(
         clients=client_repository,
         codes=AuthorizationCodeRepository(),
-        refresh_tokens=RefreshTokenRepository(),
+        refresh_tokens=refresh_tokens,
         unregistered_callers=unregistered_callers,
         tokens=tokens,
         code_ttl_seconds=settings.authorization_code_ttl_seconds,

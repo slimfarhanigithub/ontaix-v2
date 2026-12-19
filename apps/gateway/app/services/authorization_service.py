@@ -19,8 +19,8 @@ from app.repositories.authorization_code_repository import (
 )
 from app.repositories.client_repository import ClientRepository
 from app.repositories.refresh_token_repository import (
+    RefreshGrant,
     RefreshTokenRepository,
-    StoredRefreshToken,
 )
 from app.repositories.unregistered_caller_repository import UnregisteredCallerRepository
 from app.services.token_service import TokenService
@@ -163,11 +163,15 @@ class AuthorizationService:
         self, client: RegisteredClient, credentials: ClientCredentials, form: dict[str, str]
     ) -> dict[str, Any]:
         self._authenticate(client, credentials)
-        stored = self._refresh_tokens.take(form.get("refresh_token", ""))
-        if stored is None or stored.client_id != client.client_id:
-            raise OAuthError("invalid_grant", "The refresh token is unknown, used or expired.")
+        stored = self._refresh_tokens.take(
+            form.get("refresh_token", ""), client_id=client.client_id
+        )
+        if stored is None:
+            raise OAuthError(
+                "invalid_grant", "The refresh token is no longer valid. Restart authorization."
+            )
         self._check_resource(form.get("resource"))
-        return self._token_response(client, form.get("scope"), granted=stored.scopes, rotating=True)
+        return self._token_response(client, form.get("scope"), rotating=stored)
 
     def _registered(self, client_id: str, endpoint: str) -> RegisteredClient:
         client = self._clients.get(client_id)
@@ -191,13 +195,25 @@ class AuthorizationService:
         scope: str | None,
         *,
         granted: tuple[str, ...] | None = None,
-        rotating: bool = False,
+        rotating: RefreshGrant | None = None,
     ) -> dict[str, Any]:
-        scopes = client.requested_scopes(scope, granted)
+        scopes = client.requested_scopes(scope, rotating.scopes if rotating else granted)
         if scopes is None:
             raise OAuthError("invalid_scope", "The requested scope is not allowed.")
+        # A narrower access token on refresh never changes the original grant or its expiry.
+        grant = rotating
+        if granted is not None:
+            grant = RefreshGrant(
+                client_id=client.client_id,
+                resource=self._tokens.gateway_resource,
+                scopes=scopes,
+                expires_at=time.time() + self._refresh_ttl_seconds,
+            )
         access_token, expires_in = self._tokens.issue_access_token(
-            client, audience=self._tokens.gateway_resource, scopes=scopes
+            client,
+            audience=self._tokens.gateway_resource,
+            scopes=scopes,
+            refresh_family=grant.family_id if grant else None,
         )
         body: dict[str, Any] = {
             "access_token": access_token,
@@ -206,18 +222,12 @@ class AuthorizationService:
         }
         if scopes:
             body["scope"] = " ".join(scopes)
-        if granted is not None:
-            refresh_token = secrets.token_urlsafe(32)
-            self._refresh_tokens.add(
-                refresh_token,
-                StoredRefreshToken(
-                    client_id=client.client_id,
-                    resource=self._tokens.gateway_resource,
-                    # Rotation preserves the refresh grant even for a narrower access token.
-                    scopes=granted if rotating else scopes,
-                    expires_at=time.time() + self._refresh_ttl_seconds,
-                ),
-            )
+        if grant is not None:
+            refresh_token = self._refresh_tokens.issue(grant, rotating=rotating is not None)
+            if refresh_token is None:
+                raise OAuthError(
+                    "invalid_grant", "The refresh token is no longer valid. Restart authorization."
+                )
             body["refresh_token"] = refresh_token
         return body
 
