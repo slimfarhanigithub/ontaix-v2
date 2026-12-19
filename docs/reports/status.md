@@ -82,9 +82,10 @@ W0, Foundations. Started 2026-12-17.
 | 7 | The loopback consent experiment records approvals and refusals before responding. An isolated file kept the decision after a service restart. A failed or uncertain write produced no redirect. All 294 gateway tests passed locally. | #302, run 50474668018, [T-004](../trials/T-004-outside-agents.md#recording-the-local-decision), L-122, FR-GTW-02, FR-AUD-01 |
 | 7 | The T-001 coverage script now measures the same NVIDIA snapshot it archives. Changing test responses reproduced the earlier mismatch. All 166 engine tests passed locally. No live model ran or historical score changed. | #303, run 50475330099, US-141, [T-001](../trials/T-001-engine.md#single-export-for-the-coverage-report) |
 | 7 | All 12 local consent cases passed with API member cookies, PostgreSQL and a separate gateway process. Only the original session with explicit test permission could decide. All 33 sign-in and membership cases and 294 gateway checks passed locally. | #304, run 50480405890, US-007, FR-GTW-02, [T-004](../trials/T-004-outside-agents.md#consent-with-a-test-member) |
-| 7 | A separate Linux job runs the 12 session cases on selected API, gateway and trial changes or on demand. The job uses PostgreSQL 16 and contributes no gate evidence. All 12 passed on Linux and Windows. | #305, runs 50480921979 and 50480921950, [T-004 workflow](../../.github/workflows/t004.yml), US-007, FR-GTW-02 |
+| 7 | The separate Linux job initially ran 12 session cases on selected API, gateway and trial changes or on demand. The job uses PostgreSQL 16 and contributes no gate evidence. All 12 passed on Linux and Windows. | #305, runs 50480921979 and 50480921950, [T-004 workflow](../../.github/workflows/t004.yml), US-007, FR-GTW-02 |
 | 7 | The trial no longer runs a preliminary NVIDIA query when the stream ends before the answer. The offline check reproduced the unwanted read on SQLite. All 176 engine tests passed, including the 30 stored grades. | #306, run 50485275023, US-141, [T-001](../trials/T-001-engine.md#interrupted-drafting-responses) |
-| 7 | Both T-001 runners validate the final plan under the checker identity. On local Trino 484 a count matched the control, a type mismatch stopped after planning and an unknown column sent no statement. All 185 engine cases passed locally. | backend-ask-apps/checker-plan, US-141, [T-001](../trials/T-001-engine.md#planning-under-the-checker-identity) |
+| 7 | Both T-001 runners validate the final plan under the checker identity. On local Trino 484 a count matched the control, a type mismatch stopped after planning and an unknown column sent no statement. All 185 engine cases passed locally. | #307, run 50485881930, US-141, [T-001](../trials/T-001-engine.md#planning-under-the-checker-identity) |
+| 7 | All 18 local session cases passed on Windows. The six HTTP cases used the API's Origin and CSRF checks in a test application. Invalid requests left the decision available and opposing choices produced one matching record. | qa/t004-decision-post, US-007, FR-GTW-02, [T-004](../trials/T-004-outside-agents.md#decision-requests-in-the-local-trial) |
 
 ## In Progress
 
@@ -96,8 +97,9 @@ W0, Foundations. Started 2026-12-17.
 
 Keep Wave 0 open for D-186 and T-004. Before enabling the consent step, define who may
 authorize the registered agent, bind the decision to a real signed-in browser session
-and connect the recorder to the shared audit log. The local test client signs in through
-the API. Its explicit test permission and isolated decision file apply only to the trial.
+and connect the recorder to the shared audit log. The shared audit contract still needs
+a consent event, its visibility rules and a unique request identifier. The test client
+supplies the HTTP headers. The local permission and decision file apply only to the trial.
 The default gateway offers client credentials only. The Part A gateway uses one process. Its recorded
 task chains work locally. The callback identity, parent identifier and one-return rule still
 need verification with the outside platform.
