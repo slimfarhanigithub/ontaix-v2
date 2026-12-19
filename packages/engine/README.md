@@ -91,3 +91,25 @@ uv run pytest
 uv run ruff check .
 uv run pyright
 ```
+
+### Hybrid replay
+
+Run only on the synthetic T-001 stack. Use a matching truth file, four populated
+catalogs, the contracts declarations and the trial's read-only Trino rules. This
+reuses historical proposals, runs serial aggregate queries and validates selected SQL
+before reading its figure. It needs the trial extra and no model endpoint.
+
+From `packages/engine`, run the following command with the local trial port. The
+default is 18081. The recorded isolated run used 18087.
+
+```text
+uv run --extra trial python -m trial.run_hybrid --port 18087 --event "Goods receipt" posting posted "A goods receipt is the posting in the warehouse system when the goods are counted in at the dock."
+```
+
+The runner reads `.engine/refdata-out/truth.json` in the repository by default. To
+use the exact truth of the isolated stack, pipe that volume's `truth.json` to the
+command and add `--truth-stdin`. The loader's data fingerprint must match the one
+in [T-001](../../docs/trials/T-001-engine.md#hybrid-replay). The run writes
+`docs/trials/T-001/hybrid/replay.json` only after all checks complete. Save that file
+before repeating if you need to keep an earlier experiment. Omitting `--event` skips
+the separate workshop interpretation. A match never overrides the primary refusal.

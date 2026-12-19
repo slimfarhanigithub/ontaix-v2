@@ -189,3 +189,52 @@ def test_native_discovery_queries_are_distinct_from_drafted_answers() -> None:
         assert f"{discovery['queries']} queries" in text
     for text in (summary["5. Confinement"][3], decision):
         assert f"executed none of its {drafts} SQL drafts" in text
+
+
+# proves: US-141/C1 US-141/C3 [part]
+def test_hybrid_replay_keeps_the_controls_and_post_hoc_review_separate() -> None:
+    replay = _result("hybrid/replay.json")
+    text = _section(_report(), "Hybrid replay")
+    assert replay["run"] == "hybrid-replay"
+    assert re.fullmatch(r"[a-f0-9]{40}", replay["commit"]) and replay["at"][:10] in text
+    assert "T-001/hybrid/replay.json" in text
+    for engine in ("native", "nvidia"):
+        for kind in ("discovery", "drafting"):
+            original = _result(f"{kind}-{engine}.json")
+            assert original["truth_data_sha256"] == replay["truth_data_sha256"]
+            if kind == "discovery":
+                assert original["scope_tables"] == replay["tables"]
+
+    rows = _table(text)
+    assert len(rows) == 3
+    for row, name in zip(rows, ("nvidia_verified", "hybrid", "native_verified"), strict=True):
+        measurements = replay[name]
+        cells = [
+            f"{measurements[key]['found']}/{measurements[key]['planted']}"
+            for key in ("concepts", "properties", "relationships")
+        ]
+        precision = measurements["precision"].values()
+        correct = sum(p["correct"] for p in precision)
+        proposed = sum(p["proposed"] for p in precision)
+        exact = sum(d["planted_count"] in d["reported"] for d in measurements["defects"])
+        assert exact == measurements["exact"]
+        assert row[1:] == [*cells, f"{correct}/{proposed}", f"{exact}/{len(measurements['defects'])}"]
+
+    primary = replay["drafting"]
+    observed = {r["id"]: r for r in primary["rows"]}
+    reference = {r["id"]: r for r in _result("drafting-native.json")["rows"]}
+    assert len(observed) == len(primary["rows"]) == primary["questions"]
+    assert observed.keys() == reference.keys()
+    for key, row in observed.items():
+        assert row["correct"] == reference[key]["correct"]
+        assert bool(row["missing"]) == (row["figure"] is None)
+    assert primary["correct"] == sum(row["correct"] for row in observed.values())
+    assert f"**{primary['correct']}/{primary['questions']}**" in text
+    assert f"{replay['properties_from_nvidia']} properties" in text
+    assert len(replay["changed_from_native"]) == (
+        replay["native_verified"]["properties"]["found"] - replay["hybrid"]["properties"]["found"]
+    )
+    for alternate in replay["event_review"]["alternatives"]:
+        assert observed[alternate["id"]]["missing"]
+        assert alternate["correct"] and alternate["figure"] == reference[alternate["id"]]["expected"]
+        assert alternate["figure"] in text
