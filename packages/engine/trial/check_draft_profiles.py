@@ -10,7 +10,7 @@ from datetime import date, timedelta
 from ontaix_engine.models.catalog import CatalogColumn, CatalogTable, TableRef
 from ontaix_engine.models.profile import ColumnProfile, TableProfile
 from trial.draft_profiles import TrinoDraftSource
-from trial.trino_source import _qualified
+from trial.trino_source import _qualified, validate_plan
 
 TABLE = CatalogTable(
     ref=TableRef(source="fin", schema_name="generated", table="loads"),
@@ -98,7 +98,8 @@ class Generated(TrinoDraftSource):
         if sample and (sql.count(table) != 1 or "LIMIT 64" not in sql):
             raise ValueError("expected the bounded count first")
         statement = sql.replace(table, f"({_relation(self.size)})")
-        super().query("EXPLAIN (TYPE VALIDATE) " + statement)
+        if validate_plan(super().query, statement) is not None:
+            raise ValueError("The profile statement did not validate.")
         rows = super().query(statement)
         if sample:
             if len(rows) != 1 or rows[0][0] != min(64, self.size):

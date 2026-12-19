@@ -44,5 +44,8 @@ class MetadataSource(JoinProfiler, Protocol):
         ...
 
     def plan(self, sql: str) -> str | None:
-        """Plan a statement without running it. None when it plans, else the planner's error."""
+        """Return None on approval, a nonblank string for a fixable SQL error, or raise on failure.
+
+        Plan without running the statement. A service failure cannot be fixed by another draft.
+        """
         ...

@@ -156,7 +156,19 @@ class NativeEngine:
             check = validate_drafted_sql(sql, typed_catalog)
             errors = list(check.errors)
             if check.ok:
-                plan_error = self._source.plan(sql)
+                try:
+                    plan_error = self._source.plan(sql)
+                    if plan_error is not None and (not isinstance(plan_error, str) or not plan_error.strip()):
+                        raise ValueError("invalid planner reply")
+                except Exception:
+                    # An operational failure cannot establish a gap or justify
+                    # another provider request. Never pass on driver diagnostics.
+                    return DraftRefused(
+                        engine=ENGINE_NAME,
+                        reason="the query plan could not be validated",
+                        attempts=attempt,
+                        failed=True,
+                    )
                 if plan_error is None:
                     confidence = unit_score(answer.get("confidence"))
                     return DraftedQuery(

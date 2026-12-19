@@ -1557,6 +1557,56 @@ original reports remained byte-identical. No model was called for these checks.
 `uv run pytest -q tests/test_refusal_consistency.py tests/test_check_drafting.py`
 runs the offline regression tests.
 
+### Explicit plan approval
+
+Local, 19 December 2026. A driver call that returned no rows, false, a number
+or several rows was previously treated as approval. A Trino error with a null
+message could also allow a read. Permission and connector errors could start
+a second provider request and end as a credited business refusal.
+
+The trial now requires exactly one row with a single boolean true from
+`EXPLAIN (TYPE VALIDATE)`. The generated profile check uses the same condition.
+A revised proposal is permitted only for a complete Trino user error in the
+six SQL categories listed in the package guide. A driver placeholder for an
+absent diagnostic does not establish a correctable statement error. A failed
+adapter call ends the native attempt without forwarding the diagnostic.
+The checker preserves the engine's execution flag even when its own read
+is withheld. This cannot constrain NVIDIA's separate execution path.
+
+Independent review applied 85 inputs to five paths on `5fc854d` and the
+candidate. Both execution flags were tested in the scorer. For the native
+loop, either a revised SQL response or a named gap followed the first reply.
+
+| Expected behavior | Before | After |
+|---|---:|---:|
+| Direct plan result or sanitized failure | 1/85 | 85/85 |
+| Checker reads, withholding and credit | 106/170 | 170/170 |
+| Native planning and retry outcomes | 14/170 | 170/170 |
+| Total | 121/425 | 425/425 |
+
+There were 64 checker reads after invalid validation results, 64 unvalidated
+native drafts and 82 retries after technical failures before the fix. None
+remained. A further 90 combinations of absent, placeholder and blank
+diagnostics stopped across all six categories. The profile checks withheld
+the read in all 12 failure cases both with and without the optional driver.
+
+On the local Trino 484 instance, all six SQL errors produced a correction
+notice. Missing table and schema errors stopped the attempt. A valid plan
+returned one true boolean. Three proposed corrections after type, function
+and grouping errors passed a new plan and independent checker plan, each
+returning the expected count of two. Generated profile results for all 12
+populations from zero through one million rows matched direct counts.
+
+The same reader replayed the 27 recorded statements with their original
+figures or null result, verified all 30 judgments, and validated 21 count-only
+statements. All 42 physical wildcard projections were withheld. The 14 Q13
+totals and identity sets from the new invoice inputs remained unchanged.
+The historical native and NVIDIA scores remain 14/15 and 12/15.
+
+Run `uv run --extra trial pytest -q tests/test_plan_validation.py` for the
+driver checks. Without the trial extra, 25 cases that construct driver errors
+are skipped. All driver cases ran locally.
+
 ## The Package
 
 `packages/engine` holds the interface (`ontaix_engine/engine.py`: `discover`, `draft_query`, `check_answerable`, `snapshot`, `restore`, `health`, with pydantic types in `ontaix_engine/models/`), the check of a drafted query against the release catalog (`ontaix_engine/validation.py`, sqlglot: one SELECT, catalog tables and columns, approved joins only), the NVIDIA implementation (`ontaix_engine/nvidia/`) and the native one (`ontaix_engine/native/`). See the [package checks](../../packages/engine/README.md#scoring-t-001) for the current test commands. `trial/` holds the trial's stack, proxy and scripts; it is not product code.

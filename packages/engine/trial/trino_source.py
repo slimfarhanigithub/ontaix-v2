@@ -7,7 +7,10 @@ the Trino query log with that user.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from ontaix_engine.discovery_scope import InventoryError
+from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.models.catalog import CatalogColumn, CatalogTable, TableRef
 from ontaix_engine.models.profile import ColumnProfile, JoinProfile, TableProfile
 from ontaix_engine.native.inventory import valid_counts
@@ -156,13 +159,59 @@ class TrinoMetadataSource:
         )
 
     def plan(self, sql: str) -> str | None:
-        from trino.exceptions import TrinoQueryError
+        return validate_plan(self.query, sql)
 
-        try:
-            self.query(f"EXPLAIN (TYPE VALIDATE) {sql}")
-        except TrinoQueryError as error:
-            return error.message
-        return None
+
+# USER_ERROR also covers denied access, time limits and cancellations. Only these
+# statement errors are suitable for a new proposal against the same release.
+_CORRECTABLE = frozenset(
+    {
+        "SYNTAX_ERROR",
+        "TYPE_MISMATCH",
+        "EXPRESSION_NOT_AGGREGATE",
+        "FUNCTION_NOT_FOUND",
+        "COLUMN_NOT_FOUND",
+        "AMBIGUOUS_NAME",
+    }
+)
+
+
+def _correctable(error: Exception) -> bool:
+    try:
+        from trino.exceptions import TrinoUserError
+
+        return (
+            isinstance(error, TrinoUserError)
+            and error.error_type == "USER_ERROR"
+            and isinstance(error.error_name, str)
+            and error.error_name in _CORRECTABLE
+            and isinstance(error.message, str)
+            and bool(error.message.strip())
+            # The driver supplies a nonempty placeholder for an absent message.
+            and error.message != TrinoUserError({}).message
+        )
+    except (ImportError, AttributeError, TypeError):
+        return False
+
+
+def validate_plan(query: Callable[[str], list[tuple]], sql: str) -> str | None:
+    """Trino returns exactly one boolean true for successful TYPE VALIDATE."""
+    try:
+        rows = query(f"EXPLAIN (TYPE VALIDATE) {sql}")
+    except Exception as error:
+        if _correctable(error):
+            return "The planner rejected the SQL statement."
+    else:
+        if (
+            isinstance(rows, list)
+            and len(rows) == 1
+            and isinstance(rows[0], tuple)
+            and len(rows[0]) == 1
+            and rows[0][0] is True
+        ):
+            return None
+    # Keep driver messages, provider identifiers and connection details private.
+    raise EngineUnavailableError("The trial could not validate the plan.")
 
 
 def _frequencies(rows: list[tuple], eligible: dict[str, tuple[int, int]]) -> dict[str, list[str]]:

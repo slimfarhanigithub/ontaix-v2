@@ -344,6 +344,15 @@ that exact statement with `EXPLAIN (TYPE VALIDATE)` under the checker identity
 plan adds one statement to the trial's own workload per read. This checks whether
 the statement can run. It does not estimate its cost or limit rows moved across sources.
 
+The trial expects one row containing only the boolean true. An empty, malformed
+or negative result stops the read. The native loop retries a complete Trino
+`USER_ERROR` only for `SYNTAX_ERROR`, `TYPE_MISMATCH`, `EXPRESSION_NOT_AGGREGATE`,
+`FUNCTION_NOT_FOUND`, `COLUMN_NOT_FOUND` or `AMBIGUOUS_NAME`. An unknown error,
+denial, timeout or incomplete diagnostic stops the attempt without identifying
+a missing concept. The adapter returns a fixed notice and keeps the driver
+message private. Run `uv run --extra trial pytest -q tests/test_plan_validation.py`
+to include all driver-specific tests.
+
 New SQL records have a `plan_validated` field. It is true after validation, false when
 the plan was rejected or unavailable and null when the catalog prevented planning.
 The checker records a failed read separately even after a successful plan. Historical
@@ -376,7 +385,10 @@ Each T-001 refusal question has one reference gap. Credit requires a reason,
 confirmed non-execution and one complete matching label. The scorer allows
 case changes, spaces, underscores, hyphens, common English plurals and an
 ID or key suffix. Four reviewed descriptions cover two reference concepts,
-including the two longer archived replies. The scorer can miss synonyms.
+including the two longer archived replies. Q14 also recognizes the qualified
+form `Invoice.Payment date` when Invoice exists and the field is absent.
+A visible reference concept invalidates an archived gap, including an alternate
+label for that concept. The scorer can miss synonyms.
 It checks the structured gap and the presence of a reason. It cannot verify
 the meaning of arbitrary prose. The engines and the hybrid selector never
 receive these scoring aliases.
