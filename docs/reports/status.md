@@ -56,19 +56,20 @@ W0, Foundations. Started 2026-12-17.
 | 7 | Bulk decisions report visible outcomes, keep stale cards out of approval and discard late responses after session changes. Windows passed 964 Studio tests, all 15 end-to-end flows and 1,396 public API tests. UX reviewed the stale controls in six captures per platform. One Linux-only case skipped and the live provider was excluded. | #278, L-114, US-022, UX decision 109 |
 | 7 | The trial gateway refuses public clients until sign-in and consent are available. Basic authentication now decodes spaces and plus signs correctly. All 74 local gateway tests passed. | #277, T-004 |
 | 7 | Refresh-token reuse revokes all access and refresh tokens from that grant. Concurrent requests and other grants are covered by the 81 local gateway tests. The trial uses a single process. | #279, T-004 |
+| 7 | The loopback task trial checks one reply against the recorded chain, the authenticated sender and an acknowledged pending task. The local gateway passed 111 tests. The published A2A contract is unchanged. | #281, T-004, run 50437840279 |
 
 ## In Progress
 
 | What | Branch / pull request |
 |---|---|
-| Exact text and control comparisons alongside screenshot images. Verified 238 pairs of images and their shared text. Windows passed all 249 Studio checks, all 10 showcase scenes and the focused comparisons for the new headings and controls. Verify Linux in CI. | qa/screenshot-tolerance / #254 |
+| Exact text and control comparisons alongside screenshot images. Verified 238 pairs of images and their shared text. Windows passed all 249 Studio checks and 10 showcase scenes. The Linux comparison caught stale routes in 48 scenes and different line breaks in five showcase labels. The focused Windows checks passed after the fixes. Recheck Linux in CI. | qa/screenshot-tolerance / #254 |
 
 ## Next
 
 Rerun the automated gate on the new candidate after #254. Update the trial decisions and defect
-review in the gate report before starting Wave 1. T-004 still needs sign-in and consent plus
-a gateway record of each outbound task. A returning task needs a link to that record and an
-authenticated sender. A list of agent names from the sender cannot establish that link.
+review in the gate report before starting Wave 1. T-004 still needs sign-in and consent.
+The trial uses one process. Its recorded task chains work locally. The callback identity, parent
+identifier and one-return rule still need verification with the outside platform.
 
 ## Waits For The Owner
 

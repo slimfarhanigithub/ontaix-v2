@@ -8,7 +8,7 @@
   - button "Account menu": EV
 - navigation "Areas":
   - link "Workspaces":
-    - /url: /workspaces
+    - /url: /workspaces/00000000-0000-4000-8000-0000000000b1
   - link "Catalog":
     - /url: /catalog/domain-products
   - link "Monitor":

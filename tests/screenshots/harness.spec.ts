@@ -47,3 +47,28 @@ test('a translucent full-canvas overlay preserves labels while a clear drops the
   expect(result).not.toContain('Outside');
   expect(result).toContain('Current');
 });
+
+test('a measured canvas label may wrap without hiding changed, missing or independent text', async ({ page }) => {
+  await prepare(page);
+  await page.goto('about:blank');
+  await page.setContent('<canvas width="240" height="120"></canvas>');
+  const render = async (lines: string[], measured = true) => {
+    await page.evaluate(({ lines, measured }) => {
+      const ctx = document.querySelector('canvas')!.getContext('2d')!;
+      requestAnimationFrame(() => {
+        ctx.clearRect(0, 0, 240, 120);
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        if (measured) ctx.measureText(lines.join(' '));
+        lines.forEach((line, i) => ctx.fillText(line, 120, 25 + i * 14));
+      });
+    }, { lines, measured });
+    return sceneText(page);
+  };
+  const full = await render(['Data warehouse']);
+  expect(full).toContain('text: "Data warehouse"');
+  expect(await render(['Data', 'warehouse'])).toBe(full);
+  expect(await render(['Data', 'warehouse'], false)).not.toBe(full);
+  expect(await render(['Data', 'lake'])).not.toBe(full);
+  expect(await render(['Data'])).not.toBe(full);
+});

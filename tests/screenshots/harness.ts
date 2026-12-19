@@ -528,13 +528,15 @@ export async function sceneText(page: Page): Promise<string> {
   return `${lines.join('\n')}\n`;
 }
 
+type Drawn = { text: string; x: number; y: number; m: DOMMatrix; font: string; align: CanvasTextAlign; alpha: number; measured?: string };
+
 type CanvasWindow = Window & {
   /** True once the recorder is installed. */
   __ontaixCanvasTexts?: boolean;
   /** True while a frame is recorded. */
   __ontaixCanvasRecording?: boolean;
   /** The texts each canvas drew in the recorded frame, with what tells whether they were shown. */
-  __ontaixCanvasFrames?: Map<HTMLCanvasElement, { text: string; x: number; y: number; m: DOMMatrix; font: string; align: CanvasTextAlign; alpha: number }[]>;
+  __ontaixCanvasFrames?: Map<HTMLCanvasElement, Drawn[]>;
 };
 
 /**
@@ -546,7 +548,6 @@ type CanvasWindow = Window & {
  */
 export async function recordCanvasTexts(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    type Drawn = { text: string; x: number; y: number; m: DOMMatrix; font: string; align: CanvasTextAlign; alpha: number };
     const w = window as Window & {
       __ontaixCanvasTexts?: boolean;
       __ontaixCanvasRecording?: boolean;
@@ -558,7 +559,13 @@ export async function recordCanvasTexts(page: Page): Promise<void> {
     const frames = new Map<HTMLCanvasElement, Drawn[]>();
     w.__ontaixCanvasFrames = frames;
     const proto = CanvasRenderingContext2D.prototype;
-    const { fillRect, clearRect, fillText, strokeText } = proto;
+    const { fillRect, clearRect, fillText, strokeText, measureText } = proto;
+    // The showcase measures a source name just before drawing it on one or two lines.
+    const measured = new WeakMap<CanvasRenderingContext2D, string>();
+    proto.measureText = function (this: CanvasRenderingContext2D, text: string) {
+      if (w.__ontaixCanvasRecording) measured.set(this, text);
+      return measureText.call(this, text);
+    };
     const alphaOf = (style: unknown): number => {
       if (typeof style !== 'string') return 1;
       const m = /^rgba\(.*,\s*([0-9.e+-]+)\)$/.exec(style);
@@ -566,6 +573,7 @@ export async function recordCanvasTexts(page: Page): Promise<void> {
     };
     const wipe = (ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number): void => {
       if (!w.__ontaixCanvasRecording) return;
+      measured.delete(ctx);
       const m = ctx.getTransform();
       if (m.b !== 0 || m.c !== 0) return;
       const xs = [m.a * x + m.e, m.a * (x + width) + m.e];
@@ -576,7 +584,8 @@ export async function recordCanvasTexts(page: Page): Promise<void> {
       if (!w.__ontaixCanvasRecording) return;
       let list = frames.get(ctx.canvas);
       if (!list) frames.set(ctx.canvas, (list = []));
-      list.push({ text: String(text), x, y, m: ctx.getTransform(), font: ctx.font, align: ctx.textAlign, alpha: ctx.globalAlpha * alphaOf(style) });
+      list.push({ text: String(text), x, y, m: ctx.getTransform(), font: ctx.font, align: ctx.textAlign, alpha: ctx.globalAlpha * alphaOf(style), measured: measured.get(ctx) });
+      measured.delete(ctx);
     };
     proto.fillRect = function (this: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
       // A translucent overlay leaves the text underneath visible.
@@ -637,7 +646,10 @@ async function canvasTexts(page: Page): Promise<{ canvas: string; texts: string[
       if (!drawn) throw new Error(`the canvas "${name}" drew no frame in ${frameMs} ms of the fake clock`);
       const ctx = canvas.getContext('2d');
       const texts: string[] = [];
+      let previous: Drawn | undefined;
       for (const d of drawn) {
+        const above = previous;
+        previous = undefined;
         if (d.alpha < minAlpha || !d.text.trim()) continue;
         let width = 0;
         if (ctx) {
@@ -653,7 +665,18 @@ async function canvasTexts(page: Page): Promise<{ canvas: string; texts: string[
         const size = Number(/([\d.]+)px/.exec(d.font)?.[1] ?? 0) * scale;
         const left = d.align === 'center' ? px - wide / 2 : d.align === 'right' || d.align === 'end' ? px - wide : px;
         if (left + wide <= 0 || left >= canvas.width || py + size <= 0 || py - size >= canvas.height) continue;
-        texts.push(d.text);
+        // Font metrics can wrap a measured label differently across operating systems.
+        // Join only its two visible lines, never independent labels or a clipped word.
+        const step = above ? (d.y - above.y) * scale : 0;
+        if (above && above.measured === above.text + ' ' + d.text &&
+            above.font === d.font && above.align === d.align && above.alpha === d.alpha &&
+            above.x === d.x && above.m.toString() === d.m.toString() &&
+            size > 0 && step >= size && step <= size * 1.3) {
+          texts[texts.length - 1] = above.measured;
+        } else {
+          texts.push(d.text);
+          previous = d;
+        }
       }
       out.push({ canvas: name, texts });
     }
