@@ -6,6 +6,10 @@ Updated 2026-12-19, evening (Paris).
 
 W0, Foundations. Started 2026-12-17.
 
+[ADR 0008](../adr/0008-engine-adapter-and-trial.md) and L-124 supersede the
+original NVIDIA selection described in the launch instructions. Native is
+the selected engine. Future changes require owner approval.
+
 ## Finished
 
 | Step | What | Evidence |
@@ -95,7 +99,8 @@ W0, Foundations. Started 2026-12-17.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. A new trial filter held back 406 incorrect property choices across 2,696 independent synthetic decisions. It kept all 666 correct choices and still made 528 errors. Two more permissive rules reached 77 of 77 archived properties but introduced false matches on fresh cases. All 2,207 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/property-storage-evidence, US-141, [measurements](../trials/T-001-engine.md#property-storage-evidence) |
+| T-001. The owner delegated D-186. ADR 0008 now selects native for discovery, drafting and answerability. The package factory uses the supplied model and data plane with no vendor fallback. The adapter remains for comparisons. P1 still needs fresh proof. No deployment. | backend-ask-apps/engine-decision, US-141, [decision](../adr/0008-engine-adapter-and-trial.md) |
+| T-001. A new trial filter held back 406 incorrect property choices across 2,696 independent synthetic decisions. It kept all 666 correct choices and still made 528 errors. Two more permissive rules reached 77 of 77 archived properties but introduced false matches on fresh cases. All 2,207 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/property-storage-evidence, local commit 93b1468, US-141, [measurements](../trials/T-001-engine.md#property-storage-evidence) |
 | T-001. A separate discovery score now requires the correct parent and an uncontested location. It found 37 supported NVIDIA properties among 42 correct locations and 6 supported physical joins among 12 matches. Replays reject inconsistent evidence. All 2,125 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/discovery-support, local commit a4325b5, US-141, [measurements](../trials/T-001-engine.md#supported-discovery-locations) |
 | T-001. Failed discovery replies can no longer choose a table, field or join. The two adapters passed 1,006 independent checks, up from 237. In the 147-table replay, inserting 98 failed alternatives changed no valid binding or prompt. All 2,095 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/discovery-response-checks, local commit 1de2b8c, US-141, [measurements](../trials/T-001-engine.md#failed-discovery-responses) |
 | T-001. Trino validation now requires a single true boolean. Across 425 independent planner checks, the 64 reads after invalid plans and 82 inappropriate retries fell to zero. Actual Trino replays preserved every original judgment and all 12 generated profiles. All 1,959 engine tests, lint, type checks and three reviews passed. Hosted checks are pending. | backend-ask-apps/plan-validation, local commit 788df60, US-141, [measurements](../trials/T-001-engine.md#explicit-plan-approval) |
@@ -125,10 +130,12 @@ W0, Foundations. Started 2026-12-17.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public at 23:15 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Wave 0 trial decisions and the external sign-in and consent step remain open. No public trial or cloud deployment has started. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public at 23:37 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. The Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+
+Compare native with other SQL drafting engines on the same hidden questions, model, release and data. Record errors, refusals, latency and query checks independently of vendor claims.
 
 Test one-sided agreements and plausible same-type alternatives on new schemas.
 Compare a separate source of business evidence with the conservative veto.
@@ -138,12 +145,12 @@ as recovered matches. Do not treat the trial storage assumptions as approved.
 Compare fresh drafts with the same reviewed glossary and verify each on unseen
 inputs. Evaluate independent evidence for one-sided or disputed properties. Avoid
 using names alone to select a column. Preserve the reference reports when starting
-a new primary trial. Leave D-186 open for the owner.
+a new primary trial. Keep the selected native implementation as the control.
 
 Apply L-123 to the API's sign-in, sign-out, session, member and admin paths. Verify
 repeated values, split cookie fields, normal session rotation and sign-out.
 
-Keep Wave 0 open for D-186 and T-004. Before enabling the consent step, define who may
+Keep Wave 0 open for T-004. Before enabling the consent step, define who may
 authorize the registered agent, bind the decision to a real signed-in browser session
 and connect the recorder to the shared audit log. The shared audit contract still needs
 a consent event, its visibility rules and a unique request identifier. The test client
@@ -156,9 +163,8 @@ need verification with the outside platform.
 
 | What | Why |
 |---|---|
-| The engine after trial T-001: keep and fix, discovery only, or the native implementation (advice: native) | D-186; two criteria failed (`docs/trials/T-001-engine.md`); gate W0 waits for it |
 | Running the Azure bootstrap and the first `terraform apply` of V2 dev (steps in `infra/scripts/README.md`) | L-006; his tenant grants role assignments only through him; unlocks V2's own environment |
-| For trial T-004 part B: the name of a Microsoft Copilot Studio environment, his own sign-in at run time, and approval of a short-lived public address for the early gateway | D-175, D-185 |
+| A usable Copilot Studio environment and the signed-in user's live OAuth interaction for Part B | D-175, D-185. Trial authorization granted on 19 December. |
 | A paid GitHub plan for `slimfarhanigithub`, only if `main` must be protected by GitHub | L-005 |
 | Information: `certifi` (MPL-2.0) is accepted unmodified as an exception to the permissive-only list | L-028 |
 | A decision on the Trino image, which bundles MySQL Connector/J (GPL-2.0 with the Universal FOSS Exception); Trino is not deployed before it | L-041 |

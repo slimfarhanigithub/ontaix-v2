@@ -58,7 +58,7 @@ from a state to an action (section 9a).
 | Data | Data plane and policy engine | The only component that reaches client data sources: validates, scopes, plans, limits, runs, logs | Python, sqlglot | New |
 | Data | Federation | One connection path to every data source; passes a single-source query through whole; joins across data sources within limits | Trino (trial) | New |
 | Data | Connectors | Read-only definitions of data sources; the fallback if federation fails its trial | Python | Ontaix v1 |
-| Intelligence | Engine | Drafts bindings from catalog and data; drafts queries for the third step of Ask; says when a question cannot be answered | NVIDIA Auto Ontology behind our adapter, tested in wave 0 and replaced only with the owner's approval (D-186); a native implementation as the baseline | NVIDIA |
+| Intelligence | Engine | Proposes bindings, drafts queries for step three of Ask and checks answerability | Native implementation behind our adapter ([ADR 0008](adr/0008-engine-adapter-and-trial.md)) | Ontaix, with ideas from NVIDIA |
 | Intelligence | Model adapter | Chooses the model by purpose, tier and data zone; caps cost; keeps hashes, not prompts | The v1 clients, extended | Ontaix v1; tiers from NVIDIA |
 | Intelligence | Retrieval index | Matches a question to a certified definition, a statement to an existing concept, a duplicate to its original | pgvector in PostgreSQL | NVIDIA's design |
 | Intelligence | Speech and OCR | Recordings to text with speakers; scanned pages to text | Adapters | Ontaix v1, extended |
@@ -85,11 +85,11 @@ from a state to an action (section 9a).
 
 Left behind: the demo animation and the seeded companies (nothing hints at a demo), floating panels.
 
-### NVIDIA Auto Ontology — the engine and four ideas
+### NVIDIA Auto Ontology — ideas retained after the trial
 
 | Taken | How |
 |---|---|
-| The draft of a model from the catalog and the data: profiles, keys, joins, descriptions | Used as the discovery engine, behind our interface, and for an ontology started from a dataset (FR-DAT-22). It is tested in wave 0 and replaced or reduced only with the owner's approval (D-186) |
+| The draft of a model from the catalog and the data: profiles, keys, joins, descriptions | Native proposes bindings for a named scope. Starting an ontology from a dataset alone (FR-DAT-22) still requires a separate demonstration. |
 | The checks around a drafted query, and the honest "cannot answer" | Kept in our data plane for the third step of Ask, with one more check: every join must be an approved one |
 | Certification by people, with real questions | Target questions, answer tests, approval and release |
 | Model roles: reasoning, non-reasoning, embedding, re-ranking | Tiers per purpose in the model adapter |
@@ -195,7 +195,7 @@ guesses; and why the proof P2 measures the same model with and without the ontol
 
 | Topic | What was found | Consequence |
 |---|---|---|
-| NVIDIA Auto Ontology | Three stages: generate a draft from catalog metadata and profiles, certify with real questions, answer in a loop of retrieve, run a query, submit. Names are checked against the catalog before a query runs; it reports that a question cannot be answered at its limit. Stored in PostgreSQL with pgvector. Eleven SQL engines, not SQL Server; its ingestion can tag personal data. Internal services must stay private. Apache-2.0. | Engine behind our adapter; SQL Server through federation; its checks kept in our data plane. https://github.com/NVIDIA/auto-ontology |
+| NVIDIA Auto Ontology | Three stages: generate a draft from catalog metadata and profiles, certify with real questions, answer in a loop of retrieve, run a query, submit. Names are checked against the catalog before a query runs; it reports that a question cannot be answered at its limit. Stored in PostgreSQL with pgvector. Eleven SQL engines, not SQL Server; its ingestion can tag personal data. Internal services must stay private. Apache-2.0. | Comparison adapter in T-001. V2 uses native and keeps execution checks in the data plane. https://github.com/NVIDIA/auto-ontology |
 | Apache Ossie | The former Open Semantic Interchange, now an Apache incubating project: a declarative YAML standard for metrics, dimensions and joins. Read again on 2026-11-25: its repository lists no release, and the sample on its site carries the version 0.3.0.dev0. | Export only, as a Should; the version is pinned when the story starts (A-035). https://ossie.apache.org/ · https://github.com/apache/ossie |
 | Accuracy of answers | See section 7. | The four steps of Ask; proof P2. https://arxiv.org/abs/2311.07509 · https://arxiv.org/abs/2405.11706 · https://arxiv.org/abs/2409.02038 · https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026 · https://arxiv.org/pdf/2604.25149 |
 | Trino push-down | The plan shows what is pushed down. A calculation inside an aggregate is not pushed; a join is pushed only inside one catalog. A pass-through table function runs a native query whole in the data source for the main relational connectors. | Plan check; routing; trial T-002. https://trino.io/docs/current/optimizer/pushdown.html · https://trino.io/blog/2022/07/22/polymorphic-table-functions |
@@ -248,7 +248,7 @@ be integrated with anything.
 | Product | Its best idea for scale and integration | In Ontaix |
 |---|---|---|
 | Ontaix v1 | People describe the business in their own words, and every change is a proposal; the model is exported in W3C formats; Helm and Terraform | Carried as code. W3C formats stay the exchange format of the meaning. |
-| NVIDIA Auto Ontology | The model drafted from the data itself; eleven SQL engines; model roles on any compatible endpoint; read-only tools for agents with a check that a question can be answered | The engine behind our interface (trial T-001). Its model roles are the tiers of our model adapter. Not taken: its web application, its chat, its execution path. |
+| NVIDIA Auto Ontology | The model drafted from the data itself; eleven SQL engines; model roles on any compatible endpoint; read-only tools for agents with a check that a question can be answered | Trial comparator in T-001. Its model roles inform the tiers of our model adapter. V2 excludes its web application, chat and execution path. |
 | Palantir | The ontology is the interface of everything: applications and agents read objects and run actions through it; actions write to any system by webhook; tables can stay where they are; states, transitions and automations on object types | One gateway for agents and applications; actions by REST API or signed webhook; live datasets; states, transitions and triggers in the model; one portable definition per item. Not taken: a data lake and an index of our own, streaming, many builder tools. |
 | Apollo | A platform, not an application: what is specific to a client stays outside the code and comes through enforced contracts; outside solutions call the platform, never the reverse; durable approvals and a truthful trace | The gateway, the registry, the contract, durable approvals and the audit chain were already taken. Reinforced as rules: no code per client; one door out; one door in for data. |
 

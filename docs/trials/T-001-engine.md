@@ -6,7 +6,7 @@ Every figure below was measured by the runs named with it (D-093). Each run wrot
 
 ## Summary
 
-**Two of the five criteria fail: discovery (criterion 1) and drafting (criterion 2).** The other three hold: the engine runs against Trino, its load stays within the limits the trial could measure, and it can be confined even though it cannot return SQL without running it. Under D-186 the team does not decide: this report goes to the owner with the three options and the team's advice (section Decision).
+**Two of the five criteria fail: discovery (criterion 1) and drafting (criterion 2).** The other three hold: the engine runs against Trino, its load stays within the limits the trial could measure, and it can be confined even though it cannot return SQL without running it. After receiving the three options and recommendation, the owner delegated the choice under D-186. [ADR 0008](../adr/0008-engine-adapter-and-trial.md) selects **native** for discovery, drafting and answerability. Neither primary run met P1. The dated measurements below retain their original verdicts and the decision status at the time of each check.
 
 | Criterion | Threshold | NVIDIA Auto Ontology | Native implementation | Verdict |
 |---|---|---|---|---|
@@ -1769,6 +1769,8 @@ projections were withheld before submission.
 
 ## Decision
 
+### Original escalation under D-186
+
 Criteria 1 and 2 fail. Under D-186 the team does not decide. The owner chooses:
 
 | Option | What it means | What it costs |
@@ -1778,3 +1780,24 @@ Criteria 1 and 2 fail. Under D-186 the team does not decide. The owner chooses:
 | Native implementation | `packages/engine` native engine for discovery, drafting and `check_answerable`; take the engine's ideas (term index, honest refusals, certification with questions) as the plan already says | No second service to run and confine per organization; already built and tested here; it was ahead on both failed criteria. It depends on a scope of named concepts (from knowledge or a person), which the engine did not need |
 
 **Advice of the team: the native implementation**, keeping the adapter so that the engine can come back. The native engine found every planted binding and five of six defects. Both engines answered 12 of 13 answerable questions correctly. Only native refused both questions that required refusal. Native discovery ran 269 queries. During drafting the native engine executed none of its 12 SQL drafts. The trial ran the validated drafts to check the answers. NVIDIA produced a first ontology from the data alone and answered single-source questions well. It also executed its drafts, missed joins across sources and drafted answers to questions that required refusal. Because the question set is small, the team proposes to run criterion 2 again on the sixty questions in wave 3, with both engines behind the same adapter, before the engine's code is removed from the plan.
+
+### Delegated decision, 19 December 2026
+
+**Select the native implementation** for discovery, query drafting and
+`check_answerable`. The owner delegated this choice after the recommendation.
+[ADR 0008](../adr/0008-engine-adapter-and-trial.md) records the decision and the
+limits of the comparison. Keep the NVIDIA adapter for explicit comparisons only.
+
+Of the 15 paired outcomes, both engines were right on 11. Native alone was right
+on Q13, Q14 and Q15. NVIDIA alone was right on Q10. The difference in totals
+comes from the two required refusals. Native also identified all three planted
+cross-catalog relationships and left execution to the data plane. These criteria
+outweighed NVIDIA's shorter median time per question, 10.2 seconds compared with
+19.9 for native, calculated from the recorded
+[NVIDIA](T-001/drafting-nvidia.json) and [native](T-001/drafting-native.json) rows.
+
+The discovery inputs and reasoning settings differed. Native received a named
+scope. NVIDIA generated an ontology from data alone. The result supports this
+architecture choice within Ontaix. It cannot establish a market ranking, and
+the original discovery proof still fails. Repeat P1 with fresh provider results
+and test the dataset-only path independently.

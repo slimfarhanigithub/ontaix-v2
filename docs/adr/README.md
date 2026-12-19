@@ -11,7 +11,7 @@ The ADRs of Ontaix V2, listed in `docs/04-architecture.md` section 15. Each stat
 | [0005](0005-apps-and-the-access-they-give.md) | Apps and the access they give | Accepted | | FR-APP-01 to FR-APP-11, FR-USE-01 to FR-USE-06 |
 | [0006](0006-personal-agents-as-stored-recipes.md) | Personal agents as stored recipes | Accepted | | FR-PAG-01 to FR-PAG-12 |
 | [0007](0007-data-plane-and-trino.md) | Data plane and Trino | Proposed | T-002 | FR-DAT-01 to FR-DAT-05, FR-DAT-18, NFR-SEC-05 |
-| [0008](0008-engine-adapter-and-trial.md) | Engine adapter and trial | Proposed | T-001 (owner decides if a criterion fails, D-186) | FR-DAT-06, FR-DAT-22, FR-ASK-02, NFR-PRT-02 |
+| [0008](0008-engine-adapter-and-trial.md) | Engine adapter and trial | Accepted | [T-001](../trials/T-001-engine.md#decision) · Native (D-186, L-124) | FR-DAT-06, FR-DAT-22, FR-ASK-02, NFR-PRT-02 |
 | [0009](0009-release-model.md) | Release model | Accepted | | FR-REL-01 to FR-REL-10 |
 | [0010](0010-policy-engine.md) | Policy engine | Accepted | | FR-DAT-13, FR-DAT-18, FR-GTW-03, FR-GTW-06, NFR-SEC-05 |
 | [0011](0011-jobs-idempotency-and-the-outbox.md) | Jobs, idempotency and the outbox | Accepted | | NFR-REL-03, FR-AGT-05, FR-GTW-07 |

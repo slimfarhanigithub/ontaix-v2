@@ -10,7 +10,21 @@ The adapter to the discovery and query engine (architecture section 7). The API 
 | `snapshot()` / `restore(snapshot)` | the engine's model, for pinning in a release |
 | `health()` | availability |
 
-Two implementations:
+### Selected implementation
+
+[ADR 0008](../../docs/adr/0008-engine-adapter-and-trial.md) selects the
+native implementation for discovery, drafting and answerability. Call
+`ontaix_engine.create_engine(model, source)` with a scoped metadata source
+and the approved model. Each call creates an independent native instance.
+The attempt limit defaults to three and allows one to four total calls,
+including the first draft (FR-ASK-02). A model failure remains a
+failure and cannot trigger an automatic switch to a different engine.
+
+The NVIDIA adapter is available for explicit trials. API integration and
+tenant isolation remain separate delivery work. The original measurements
+and limits of the choice are in [T-001](../../docs/trials/T-001-engine.md).
+
+### Implementations
 
 - `ontaix_engine.nvidia.nvidia_engine.NvidiaEngine`: NVIDIA Auto Ontology (Apache-2.0) through its REST API, one instance per organization on the private network of the data plane.
 - `ontaix_engine.native.native_engine.NativeEngine`: metadata and profiles from a `MetadataSource`, mapping and drafting by a language model given the catalog, every draft checked by `ontaix_engine.validation.validate_drafted_sql` (sqlglot).

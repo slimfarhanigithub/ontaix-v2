@@ -11,6 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
 from typing import Any
 
+from ontaix_engine import create_engine
 from ontaix_engine.models.catalog import TableRef
 from ontaix_engine.models.scope import DiscoveryScope
 from ontaix_engine.native.chat_model import OpenAICompatibleChatModel
@@ -50,7 +51,7 @@ def scope(source: TrinoMetadataSource, truth_doc: dict[str, Any]) -> DiscoverySc
 
 def native_engine(source: TrinoMetadataSource) -> NativeEngine:
     model = OpenAICompatibleChatModel(f"{PROXY}/native/v1", "gpt-6-sol")
-    return NativeEngine(model, source)
+    return create_engine(model, source)
 
 
 def nvidia_engine() -> NvidiaEngine:
