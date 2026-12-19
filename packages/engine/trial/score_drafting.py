@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import json
 import time
-from collections.abc import Callable
 from decimal import Decimal, InvalidOperation
-from typing import Any
+from typing import Any, Protocol
 
 import httpx
 import sqlglot
@@ -19,11 +18,20 @@ from ontaix_engine.validation import validate_drafted_sql
 from trial import questions, truth
 
 _CATALOG_OF_SCHEMA = {schema: catalog for catalog, schemas in truth.SCHEMAS.items() for schema in schemas}
-Query = Callable[[str], list[tuple]]
+
+
+class Checker(Protocol):
+    """Plan and read under the trial checker's own identity."""
+
+    def plan(self, sql: str) -> str | None:
+        """Return None only after the statement has passed validation."""
+        ...
+
+    def query(self, sql: str) -> list[tuple]: ...
 
 
 def score_question(
-    engine: Engine, question: questions.Question, catalog: Catalog, query: Query
+    engine: Engine, question: questions.Question, catalog: Catalog, checker: Checker
 ) -> dict[str, Any]:
     """Record each attempt independently, even when the engine cannot serve the request."""
     row: dict[str, Any] = {
@@ -49,7 +57,7 @@ def score_question(
             "correct": False,
         }
     row["seconds"] = round(time.monotonic() - started, 1)
-    return {**row, **score_draft(question, draft, catalog, query)}
+    return {**row, **score_draft(question, draft, catalog, checker)}
 
 
 def _has_gap(missing: object) -> bool:
@@ -72,6 +80,9 @@ def correct_answer(question: questions.Question, row: dict[str, Any]) -> bool:
             and bool(reason.strip())
             and _has_gap(row.get("missing"))
         )
+    # Historical rows predate the separate checker plan field.
+    if "plan_validated" in row and row["plan_validated"] is not True:
+        return False
     sql = row.get("sql")
     if not isinstance(sql, str) or not sql.strip() or row.get("figure") is None:
         return False
@@ -83,7 +94,7 @@ def correct_answer(question: questions.Question, row: dict[str, Any]) -> bool:
 
 
 def score_draft(
-    question: questions.Question, draft: DraftedQuery | DraftRefused, catalog: Catalog, query: Query
+    question: questions.Question, draft: DraftedQuery | DraftRefused, catalog: Catalog, checker: Checker
 ) -> dict[str, Any]:
     """Collect the catalog check, observed value or refusal and score for one draft."""
     row: dict[str, Any] = {"attempts": draft.attempts, "executed_by_engine": draft.executed_by_engine}
@@ -93,12 +104,18 @@ def score_draft(
         sql = _qualified(draft.sql) if check.ok else draft.sql
         if sql != draft.sql:
             check = validate_drafted_sql(sql, catalog)
+        validated = None
+        value = None
         if check.ok:
-            value, error = _figure(query, sql)
+            error = _plan_error(checker, sql)
+            validated = error is None
+            if validated:
+                value, error = _figure(checker, sql)
         else:
-            value, error = None, "The release catalog check failed. The trial did not run the draft."
+            error = "The release catalog check failed. The trial did not run the draft."
         row |= {
             "sql": draft.sql,
+            "plan_validated": validated,
             "in_release_catalog": check.ok,
             "catalog_errors": list(check.errors),
             "figure": str(value) if value is not None else None,
@@ -122,12 +139,21 @@ def score_draft(
     return row
 
 
-def _figure(query: Query, sql: str) -> tuple[Decimal | None, str | None]:
+def _plan_error(checker: Checker, sql: str) -> str | None:
+    try:
+        if checker.plan(sql) is None:
+            return None
+    except Exception:  # Provider errors can contain source details.
+        return "The trial could not validate the plan. It did not run the draft."
+    return "The planner rejected the draft. The trial did not run it."
+
+
+def _figure(checker: Checker, sql: str) -> tuple[Decimal | None, str | None]:
     """The first number of the first row the query returns, run by the trial (not by an engine)."""
     try:
-        rows = query(sql)
-    except Exception as error:  # noqa: BLE001 - every failure of the run is reported as its text
-        return None, str(error)[:300]
+        rows = checker.query(sql)
+    except Exception:
+        return None, "The trial could not read the figure."
     if not rows:
         return None, "no row"
     if len(rows) > 1:

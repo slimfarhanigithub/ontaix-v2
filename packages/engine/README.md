@@ -70,9 +70,17 @@ The checker reads nothing and the question stays in the denominator. A complete 
 
 The checker validates the draft
 against the release catalog and checks the final text again if it adds a Trino catalog or
-reformats the query. A failed check prevents the trial from running the draft. This guard
-cannot undo work that an external engine performed before returning a draft. The
-`executed_by_engine` field records the adapter's report separately.
+reformats the query. Both the standard and hybrid trials then ask Trino to validate
+that exact statement with `EXPLAIN (TYPE VALIDATE)` under the checker identity
+`t001_check`. A rejection or an unavailable planner stops the read. A successful
+plan adds one statement to the trial's own workload per read. This checks whether
+the statement can run. It does not estimate its cost or limit rows moved across sources.
+
+New SQL records have a `plan_validated` field. It is true after validation, false when
+the plan was rejected or unavailable and null when the catalog prevented planning.
+The checker records a failed read separately even after a successful plan. Historical
+rows without the field still use their original evidence. The `executed_by_engine`
+field describes earlier work by the adapter's engine, which this check cannot undo.
 
 A matching number earns no credit if the catalog check or query failed. A required refusal
 needs a reason and a named gap. The NVIDIA adapter currently returns only text when it has

@@ -32,11 +32,6 @@ class Source(TrinoMetadataSource):
         self.calls += 1
         return super().query(sql)
 
-    def checked(self, sql: str) -> list[tuple]:
-        if self.plan(sql) is not None:
-            raise ValueError("Trino refused the plan")
-        return self.query(sql)
-
 
 def _drafts(engine: str, doc: dict[str, Any]) -> dict[str, hybrid.Draft]:
     name = f"drafting-{engine}"
@@ -67,13 +62,14 @@ def _summary(result: DiscoveryResult, doc: dict[str, Any]) -> dict[str, Any]:
 def _outcome(
     question: questions.Question, draft: hybrid.Draft, catalog: Catalog, checker: Source
 ) -> dict[str, Any]:
-    observed = score_draft(question, draft, catalog, checker.checked)
+    observed = score_draft(question, draft, catalog, checker)
     if observed["run_error"] or not observed["in_release_catalog"]:
         raise ValueError(f"{question.id}: failed draft, validation, plan or execution")
     return {
         "id": question.id,
         "engine": draft.engine,
         "figure": observed.get("figure"),
+        "plan_validated": observed.get("plan_validated"),
         "missing": observed.get("missing", []),
         "correct": observed["correct"],
     }

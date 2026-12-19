@@ -3,7 +3,7 @@
     uv run python -m trial.run_drafting native
     uv run python -m trial.run_drafting nvidia
 
-The trial runs only drafts that pass the release catalog check. It reads each figure through
+The trial checks the release catalog and validates the final plan before a read. It reads each figure through
 Trino as ``t001_check`` and compares it with the truth file. The result is written to
 docs/trials/T-001/drafting-<engine>.json. Runs with --only go to .engine/partial/.
 """
@@ -49,7 +49,7 @@ def main() -> None:
 
     rows: list[dict[str, Any]] = []
     for question in planned:
-        row = score_question(engine, question, catalog, checker.query)
+        row = score_question(engine, question, catalog, checker)
         rows.append(row)
         print(
             f"{question.id} correct={row['correct']} catalog={row['in_release_catalog']} "
