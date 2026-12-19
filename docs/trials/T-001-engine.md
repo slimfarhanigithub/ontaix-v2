@@ -159,6 +159,24 @@ With the rules on, the engine still answered a question end to end. Confinement 
 
 The [trial scoring tests](../../packages/engine/tests/test_trial_drafting.py) checked all 30 stored responses against their recorded expectations. The scores remained 12/15 and 14/15. The scoring checks used no live engine calls. Future trials skip the checker read when the catalog rejects a draft, and a failed call cannot count as a successful refusal. Free text without SQL or a named gap earns no refusal credit. The current NVIDIA adapter does not supply structured gaps in its drafting response. This limits automatic grading of future refusals. All 15 recorded NVIDIA responses included SQL. The guard covers the trial's own reads. The NVIDIA adapter still reports the engine's execution separately.
 
+### Interrupted drafting responses
+
+On 19 December 2026 the team checked the pinned engine image at `a8bc7cc`
+against its [completion route](https://github.com/NVIDIA/auto-ontology/blob/a8bc7ccff4cf03ab056126cd8ff90d9781a3b659/auto_ontology/server/chat/router.py#L554-L566).
+The route emits a SQL preview before execution. The final result can contain a
+different statement or no SQL at all.
+
+In the [offline regression](../../packages/engine/tests/test_trial_drafting.py),
+a preview followed by a closed stream sent a query to the SQLite checker. Its count
+matched the expected figure even though no answer arrived. The revised adapter takes
+SQL only from the final result. An interrupted response now earns zero credit and
+leaves execution unknown. Errors and replies without final SQL also leave execution
+unknown. A text answer cannot revive a previous SQL attempt. A complete result still works without a chart or closing marker.
+
+This tests the adapter with controlled response streams. The historical files do
+not contain the event streams. All 30 recorded grades reproduced from the saved
+answers, and the original scores and D-186 remain unchanged.
+
 ### Offline replay checks
 
 On 19 December 2026 the team replayed all four discovery and drafting results against the

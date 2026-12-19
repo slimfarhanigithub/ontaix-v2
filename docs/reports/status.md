@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-19, midday (Paris).
+Updated 2026-12-19, afternoon (Paris).
 
 ## Wave
 
@@ -82,7 +82,8 @@ W0, Foundations. Started 2026-12-17.
 | 7 | The loopback consent experiment records approvals and refusals before responding. An isolated file kept the decision after a service restart. A failed or uncertain write produced no redirect. All 294 gateway tests passed locally. | #302, run 50474668018, [T-004](../trials/T-004-outside-agents.md#recording-the-local-decision), L-122, FR-GTW-02, FR-AUD-01 |
 | 7 | The T-001 coverage script now measures the same NVIDIA snapshot it archives. Changing test responses reproduced the earlier mismatch. All 166 engine tests passed locally. No live model ran or historical score changed. | #303, run 50475330099, US-141, [T-001](../trials/T-001-engine.md#single-export-for-the-coverage-report) |
 | 7 | All 12 local consent cases passed with API member cookies, PostgreSQL and a separate gateway process. Only the original session with explicit test permission could decide. All 33 sign-in and membership cases and 294 gateway checks passed locally. | #304, run 50480405890, US-007, FR-GTW-02, [T-004](../trials/T-004-outside-agents.md#consent-with-a-test-member) |
-| 7 | A separate Linux job runs the 12 session cases on selected API, gateway and trial changes or on demand. The job uses PostgreSQL 16 and contributes no gate evidence. The frozen commands passed locally. | platform/t004-session-check, [T-004 workflow](../../.github/workflows/t004.yml), US-007, FR-GTW-02 |
+| 7 | A separate Linux job runs the 12 session cases on selected API, gateway and trial changes or on demand. The job uses PostgreSQL 16 and contributes no gate evidence. All 12 passed on Linux and Windows. | #305, runs 50480921979 and 50480921950, [T-004 workflow](../../.github/workflows/t004.yml), US-007, FR-GTW-02 |
+| 7 | The trial no longer runs a preliminary NVIDIA query when the stream ends before the answer. The offline check reproduced the unwanted read on SQLite. All 176 engine tests passed, including the 30 stored grades. | backend-ask-apps/final-draft, US-141, [T-001](../trials/T-001-engine.md#interrupted-drafting-responses) |
 
 ## In Progress
 

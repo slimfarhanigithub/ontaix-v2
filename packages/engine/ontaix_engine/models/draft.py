@@ -28,7 +28,8 @@ class DraftRefused(BaseModel):
     engine: str
     reason: str
     missing: tuple[str, ...] = ()
-    executed_by_engine: bool = False
+    # A provider may attempt a query before giving up, leaving execution unknown.
+    executed_by_engine: bool | None = False
     attempts: int = 1
     # Failed calls and exhausted retries cannot establish that the catalog lacks an answer.
     failed: bool = False

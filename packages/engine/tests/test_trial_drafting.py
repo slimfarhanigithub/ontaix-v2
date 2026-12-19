@@ -220,3 +220,60 @@ def test_failed_draft_does_not_stop_the_next_question(
 def test_rescoring_rejects_malformed_refusal_evidence(change: dict[str, Any]) -> None:
     row = {"sql": None, "in_release_catalog": True, "refused": "No payments", "missing": ["Payment"]}
     assert not correct_answer(GAP, {**row, **change})
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [
+        "",
+        "data: [DONE]\n\n",
+        'data: {"type":"result"}\n\ndata: [DONE]\n\n',
+        'data: {"type":"result","answer":{"sql_code":"  ","response":" "}}\n\n',
+        'data: [DONE]\n\ndata: {"type":"result","answer":{"sql_code":"SELECT 2"}}\n\n',
+    ],
+)
+def test_a_preview_is_never_an_answer_after_an_interrupted_stream(
+    tail: str, database: tuple[sqlite3.Connection, list[str]]
+) -> None:
+    db, queries = database
+    preview = json.dumps({"type": "sql", "sql": "SELECT count(*) FROM orders"})
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=f"data: {preview}\n\n{tail}")
+
+    engine = NvidiaEngine("http://engine", "http://ingestion", transport=httpx.MockTransport(respond))
+    row = score_drafting.score_question(engine, COUNT, CATALOG, lambda sql: db.execute(sql).fetchall())
+    assert not queries
+    assert row["correct"] is False and row["run_error"]
+    assert row["executed_by_engine"] is None and row["in_release_catalog"] is None
+    assert row["sql"] is None and not row.get("figure") and not row.get("refused")
+
+
+@pytest.mark.parametrize(
+    "terminal",
+    [
+        {"type": "result", "answer": {"sql_code": "", "response": "Cannot construct a query."}},
+        {"type": "error", "message": "internal details"},
+    ],
+)
+def test_a_final_answer_without_sql_does_not_resurrect_a_failed_attempt(
+    terminal: dict[str, Any],
+    database: tuple[sqlite3.Connection, list[str]],
+) -> None:
+    db, queries = database
+    events = [
+        {"type": "sql", "sql": "SELECT count(*) FROM orders"},
+        terminal,
+    ]
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        body = "".join(f"data: {json.dumps(event)}\n\n" for event in events)
+        return httpx.Response(200, text=body + "data: [DONE]\n\n")
+
+    engine = NvidiaEngine("http://engine", "http://ingestion", transport=httpx.MockTransport(respond))
+    for question in (COUNT, GAP):
+        row = score_drafting.score_question(engine, question, CATALOG, lambda sql: db.execute(sql).fetchall())
+        assert not queries
+        assert row["correct"] is False and row["run_error"]
+        assert row["sql"] is None and not row.get("figure") and not row.get("refused")
+        assert row["executed_by_engine"] is None and "internal details" not in str(row)
