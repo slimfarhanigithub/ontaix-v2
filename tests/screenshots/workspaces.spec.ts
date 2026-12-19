@@ -879,8 +879,8 @@ for (const vp of [
     });
 
 test.describe('the layout of the Model and of Import', () => {
-  // proves: US-022/C1, NFR-UXA-04 [part]
   for (const vp of CONTRACT_VIEWPORTS)
+    // proves: US-022/C1, NFR-UXA-04 [part]
     test(`mixed permissions and a failed Changes refresh at ${vp.width} px`, async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: vp });
       const page = await ctx.newPage();
