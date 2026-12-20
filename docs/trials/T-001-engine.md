@@ -43,6 +43,12 @@ the ranking paragraph raised native from 14 to 28 correct responses in
 times and token costs than the candidate. All 294 scored reads used both
 catalogs. The release contained 14 distinct supported questions.
 
+On [56 previously blocked drafts](T-001/visit-corrections/README.md),
+ordinary native correction recovered 28. Adding the same ranking
+paragraph only to the correction recovered 56. These known failures
+covered 28 distinct questions. Both results held on eight extra
+populations. This comparison concerns second attempts only.
+
 The [profile example checks](T-001/profile-examples/README.md)
 stop malformed evidence reaching native prompts. Indexing the fields
 of each observation reduced median collection time on wide profiles.

@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Second attempts after a blocked link](../trials/T-001/visit-corrections/README.md). On 56 past failures across 28 distinct questions the ordinary correction recovered 28 and returned one wrong figure. Adding the ranking paragraph recovered all 56. Both paths repeated their own results on eight extra populations. All 425 reads and 1,812 audit events verified. The 112 new EU requests cost an estimated EUR 0.299921. All 3,562 local engine tests, lint, formatting, types, 788 offline template checks and three reviews passed. Hosted checks pending. | qa/visit-corrections, US-141, local only |
 | T-001. [Registered service visits across two catalogs](../trials/T-001/service-catalogs/README.md). An experimental ranking paragraph raised native from 14 to 28 exact answers in 28 attempts. Both libraries reached 28 with lower median provider time and token cost than the candidate. All 16 missing facts were named. All 294 scored reads used both catalogs and matched independent references. Verified 1,037 events and 128 EU calls at an estimated EUR 0.257705. All 3,553 local engine tests, lint, formatting, types, 676 offline template checks and three reviews passed. Hosted checks pending. | qa/service-catalogs, US-141, local only |
 | T-001. [Unavailable metadata and profiles](../trials/T-001/source-failures.md). Nine SQLite failures stopped before provider and planner calls. All six recovery checks passed after restoring the backing table. In 75 more cycles the profile read was denied after metadata succeeded, and every new request after restoring access succeeded. Native stops operational join failures and keeps driver diagnostics out of the exception chain. All 3,536 local engine tests, lint, formatting, types, 548 offline template checks and three reviews passed. Hosted checks pending. | backend-ask-apps/source-failures, US-141, local only |
 | T-001. [Freshness at full precision](../trials/T-001/freshness-clock/README.md) corrected three false and three missed alerts in twelve synthetic Trino views. All three live checks found the five expected tables. Compared unzoned fields on the UTC clock. All 316 events, 3,484 local engine tests, lint, formatting, types, 548 offline template checks and three reviews passed. Hosted checks pending. | backend-ask-apps/freshness-clock, US-141, local only |
@@ -214,9 +215,10 @@ The [locker study](../trials/T-001/locker-definitions/README.md)
 replicated the ranking gain on a second independent domain. A glossary
 did not improve the already correct place answers. Keep ranking separate.
 The [joined visits test](../trials/T-001/service-catalogs/README.md) tied
-both libraries on correct answers. Compare correction on an actual rejected
-link with the unchanged second attempt. Test the ranking paragraph on rate
-and line controls before any general use. Preserve the A15 wrong total,
+both libraries on correct answers. Next test the [ranking correction](../trials/T-001/visit-corrections/README.md)
+on an independently written holdout. Include cases that require multiple
+events per entity, missing facts, rates and line controls. Keep the
+candidate experimental. Preserve the A15 wrong total,
 the two LangChain meter A06 parser rejections and the original scores.
 Test the location and calendar definitions separately. Keep track of
 unnecessary missing-field claims even on correct refusals.
