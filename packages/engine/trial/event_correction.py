@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 from ontaix_engine import create_engine
@@ -124,8 +125,13 @@ class Recovery:
 
 
 def attempt(job: dict, reply: dict | None, plan: Plan) -> tuple[dict, dict]:
+    return paired_attempt(job, reply, plan, release(job), DOMAINS[job["domain"]].allowed)
+
+
+def paired_attempt(
+    job: dict, reply: dict | None, plan: Plan, catalog: Catalog, allowed: Callable[[str], bool]
+) -> tuple[dict, dict]:
     model = Recovery(job, reply)
-    catalog = release(job)
 
     class Check(Gate):
         def tables(self, refs):
@@ -136,7 +142,7 @@ def attempt(job: dict, reply: dict | None, plan: Plan) -> tuple[dict, dict]:
             _check(model.calls == 2)
             return super().plan(sql)
 
-    gate = Check(False, plan, DOMAINS[job["domain"]].allowed)
+    gate = Check(False, plan, allowed)
     result = create_engine(model, gate, max_attempts=2, single_aggregate=True).draft_query(
         job["question"] + " " + COMMON, catalog
     )

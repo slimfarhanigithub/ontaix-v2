@@ -49,6 +49,14 @@ paragraph only to the correction recovered 56. These known failures
 covered 28 distinct questions. Both results held on eight extra
 populations. This comparison concerns second attempts only.
 
+The [kiln holdout](T-001/kiln-holdout/README.md) found a lost answer
+when ranking advice appeared on every first attempt. Ordinary native
+answered 11/28, the candidate 23/28 and each library 22/28. On the 17
+matched native rejections, advice on the second attempt recovered 15
+answers against 9 with ordinary correction. Both refused the same
+two answerable requests about qualifying kilns. Keep the default
+unchanged. A two-attempt library comparison remains open.
+
 On [synthetic service desk profiles](T-001/profile-transfer/README.md),
 keeping numeric counts at the source and grouping text together reduced
 measured database traffic by 34.3% on the larger eight-field cases.
