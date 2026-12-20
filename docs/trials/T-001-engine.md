@@ -55,7 +55,16 @@ answered 11/28, the candidate 23/28 and each library 22/28. On the 17
 matched native rejections, advice on the second attempt recovered 15
 answers against 9 with ordinary correction. Both refused the same
 two answerable requests about qualifying kilns. Keep the default
-unchanged. A two-attempt library comparison remains open.
+unchanged. The library comparison follows on a separate release.
+
+On [synthetic print lines](T-001/print-corrections/README.md), each
+adapter received the same feedback and at most one retry after a
+blocked self-join. Guided feedback improved native from 16 to 25 exact
+answers in 32 supported attempts, LangChain from 23 to 30 and LlamaIndex
+from 24 to 28. All 24 unsupported attempts were refused. Native missed
+the literal gap check twice with `PaperColor`. All 24 separate rate
+checks passed on admitted drafts. Four blocked rate drafts remain
+unverified. Keep the candidate experimental.
 
 On [synthetic service desk profiles](T-001/profile-transfer/README.md),
 keeping numeric counts at the source and grouping text together reduced

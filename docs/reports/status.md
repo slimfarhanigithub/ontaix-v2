@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Print shop comparison](../trials/T-001/print-corrections/README.md) with equal correction budgets. Guided feedback raised exact answers from 16 to 25/32 for native, 23 to 30 for LangChain and 24 to 28 for LlamaIndex. All 24 unsupported attempts were refused. Native missed the literal check twice on `PaperColor`. Verified 200 model calls, 1,108 Trino events and 24 supplementary rate reads. No default change. All 3,744 engine tests, lint, formatting, types, 1,238 offline request checks and three reviews passed locally. Hosted checks pending. | qa/print-corrections, US-141, local only |
 | T-001. [Width and eligibility comparison](../trials/T-001/profile-width/README.md) on PostgreSQL and MySQL. All 474 reads and 1,422 events verified on 612,336 synthetic rows. Grouping all fields won 141/144 timed pairs but increased traffic in 16/24 conditions. Grouping only text saved 26.52% of read traffic at eight bytes and 4.25% at 96 bytes. Neither variant met the memory and traffic checks across every required combination. Current reader preserved. All 3,730 local engine tests, lint, formatting, types, 1,038 offline request checks and three reviews passed. Hosted checks pending. | qa/profile-width, US-141, local only |
 | T-001. [Independent write path assessments](../trials/T-001/write-paths/README.md) on 96 SQLite tables and 186,734 synthetic rows. Native ranking improved from 55/72 to 66/72, LangChain from 50 to 61 and LlamaIndex from 53 to 63. Native added two new false positives. A fixed order reached 64 but reduced distinct relevant coverage. No candidate passed. Original results and default preserved. All 3,724 local engine tests, lint, formatting, types, 1,038 offline request checks and three reviews passed. Hosted checks pending. | qa/write-path-evidence, US-141, local only |
 | T-001. [Independent kiln holdout](../trials/T-001/kiln-holdout/README.md) on 1,045 synthetic firings. First attempts scored 11/28 for native, 23/28 with ranking advice and 22/28 for each library. The candidate lost a correct A10. On 17 paired rejections, advice on the second attempt recovered 15 against 9 with ordinary correction. Both missed A14 twice. All 32 unsupported requests were correctly refused. No default change. All 3,699 local engine tests, lint, formatting, types, 966 offline request checks and three reviews passed. Hosted checks pending. | qa/kiln-holdout, US-141, local only |
@@ -172,12 +173,12 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 18:15 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Owner consent to pursue the external trial is recorded. At 18:15 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 19:19 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. At 19:19 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
-Work next on the equal-budget comparison and source limits below. The
+Work next on the targeted checks and source limits below. The
 [single-aggregate candidate](../trials/T-001/paired/scalar-scope.md)
 remains disabled. Before another rate or text prompt trial, isolate rate shape and
 line planning failures on synthetic data. Preserve internal characters
@@ -231,10 +232,13 @@ The [joined visits test](../trials/T-001/service-catalogs/README.md) tied
 both libraries on correct answers. The [kiln holdout](../trials/T-001/kiln-holdout/README.md)
 tested the [ranking correction](../trials/T-001/visit-corrections/README.md)
 on an independent release. Keep it experimental. Preserve the reverse
-A10 loss and both A14 false refusals. Compare all three adapters with
-the same call allowance and feedback on fresh rejections. Include
-whole-group qualification, ties, rates, lines and missing facts. Keep
-discovery and load work moving in parallel. Preserve the A15 wrong total,
+A10 loss and both A14 false refusals. The [print comparison](../trials/T-001/print-corrections/README.md)
+tested two-call policies for all three adapters. Compare explicit entity and
+first-observed-day definitions on a new release. Include same-day qualification
+with totals across every day and costs just below, at and above the threshold.
+Separate rate grammar rejections from numerical errors. Keep the guided
+retry experimental. Continue discovery and load work in parallel.
+Preserve the earlier parcel A15 wrong total,
 the two LangChain meter A06 parser rejections and the original scores.
 Test the location and calendar definitions separately. Keep track of
 unnecessary missing-field claims even on correct refusals.
