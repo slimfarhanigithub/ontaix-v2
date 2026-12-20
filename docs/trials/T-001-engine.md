@@ -20,6 +20,15 @@ format. LangChain had the lowest median provider time and estimated token cost.
 The report also distinguishes measured results from documented features of
 four managed products.
 
+**Follow-up on 20 December.** In an [isolated contention test](T-001/admission/README.md)
+the original native identity reached six concurrent queries on one catalog.
+A shared trial group reduced the peak to two, including mixed readers.
+The historical Load verdict below describes its observed workload only.
+The original archive remains unchanged. These measurements are
+not comparable to TPC results, internal use only (L-012).
+
+The [discovery audit](T-001/native-repeat/discovery-audit.md) checks all additional suggestions and the 109 alerts beyond the six planted defects.
+
 ### Original comparison
 
 **Two of the five criteria fail: discovery (criterion 1) and drafting (criterion 2).** The other three hold: the engine runs against Trino, its load stays within the limits the trial could measure, and it can be confined even though it cannot return SQL without running it. After receiving the three options and recommendation, the owner delegated the choice under D-186. [ADR 0008](../adr/0008-engine-adapter-and-trial.md) selects **native** for discovery, drafting and answerability. Neither primary run met P1. The dated measurements below retain their original verdicts and the decision status at the time of each check.
@@ -32,7 +41,7 @@ four managed products.
 | 4. Load | stays within the query limits | discovery: 1,027 queries on erp, at most 2 at once, none ended by the 20 s statement timeout, at most 1,000 rows returned; drafting: 27 queries for 15 questions, longest 1.0 s | discovery: 269 queries, at most 1 at once, longest 9.5 s | **Holds** for the limits that have a value (timeout, concurrency) |
 | 5. Confinement | returns SQL without running it, or its execution can be confined | cannot return SQL without running it; with Trino access rules each of its identities reads its own catalog only and every write, cross-catalog read and pass-through attempt (7 of 7) is refused, and it still answers | validated plans with `EXPLAIN (TYPE VALIDATE)` and executed none of its 12 SQL drafts | **Holds** by confinement only |
 
-Model spend of the whole trial: **EUR 5.57** measured (budget about EUR 60), of which the engine's compilation of the 147 tables and its grounding cost EUR 5.00, its drafting EUR 0.37, and the native engine EUR 0.18 (discovery EUR 0.08, drafting EUR 0.11). The original scored runs used no TPC-H figures. The separate local plan check below is not comparable to TPC results, internal use only.
+Model spend of the whole trial: **EUR 5.57** measured (budget about EUR 60), of which the engine's compilation of the 147 tables and its grounding cost EUR 5.00, its drafting EUR 0.37, and the native engine EUR 0.18 (discovery EUR 0.08, drafting EUR 0.11). The original scored runs used no TPC-H figures. The separate local plan and admission checks are not comparable to TPC results, internal use only.
 
 ## Setup
 
@@ -49,7 +58,12 @@ Model spend of the whole trial: **EUR 5.57** measured (budget about EUR 60), of 
 | Reference data | The initial copy used seed 20261125 and generator 1.0.0. The trial used the running `ontaix-refdata-pg-1`, `-mysql-1`, `-mssql-1` and the volume `ontaix_refdata-files`. All four discovery and drafting results were rescored against the volume’s truth file with `data_sha256` `65b02ca7cfd52fda7e090f3ceddd421ae30b9622f83d43778e9a43a71438c9d8`. | see `tests/reference-data/README.md` |
 | Our package | `packages/engine` (`ontaix-engine` 0.1.0): pydantic 2.14.4 (MIT), httpx 0.29.0 (BSD-3-Clause), sqlglot 30.41.0 (MIT), PyYAML 6.0.5 (MIT); trial only: trino 0.341.0 (Apache-2.0) | |
 
-Everything runs with `docker compose -f packages/engine/trial/compose.yaml --env-file deploy/compose/.env --env-file .engine/engine.env up -d --wait`, project `ontaix-t001`, ports on 127.0.0.1 only. `.engine/engine.env` is written by `packages/engine/trial/make_env.sh` with random passwords. The four sources are connected to the engine through its connection API, one Trino catalog each, with the schema allowlist of the reference data (erp: masterdata, purchasing, logistics; fin: dbo; wms: wms; contracts: files) and the Trino user `ds-<source>`, which puts every query of the engine in the resource group of its source. The engine's settings are its defaults, with semantic compilation on and four model calls in flight at most.
+The setup below describes the original measurement. The current trial
+compose file mounts the [shared group](T-001/admission/README.md).
+The [earlier selectors](T-001/admission/original-groups.json) applied
+to the historical runs.
+
+The original trial ran with `docker compose -f packages/engine/trial/compose.yaml --env-file deploy/compose/.env --env-file .engine/engine.env up -d --wait`, project `ontaix-t001`, ports on 127.0.0.1 only. `.engine/engine.env` is written by `packages/engine/trial/make_env.sh` with random passwords. The four sources are connected to the engine through its connection API, one Trino catalog each, with the schema allowlist of the reference data (erp: masterdata, purchasing, logistics; fin: dbo; wms: wms; contracts: files) and the Trino user `ds-<source>`, which puts every query of the engine in the resource group of its source. The engine's settings are its defaults, with semantic compilation on and four model calls in flight at most.
 
 The engine was not given the truth file, the reference model or any hint. The native engine was given the names of the 21 concepts, their 77 properties and the 17 relationships of the reference model (the scope of `discover`, as architecture section 6.2 defines it), and nothing else.
 
@@ -82,7 +96,7 @@ All runs on 2026-12-17 and 2026-12-18 (UTC), on base commit `3b76aef` with the u
 | What the engine's model covers | `python -m trial.nvidia_coverage` | `T-001/discovery-nvidia-coverage.json` |
 | Native discovery | `python -m trial.run_discovery native` (974.5 s) | `T-001/discovery-native.json` |
 | Drafting | `python -m trial.run_drafting nvidia`, `python -m trial.run_drafting native` | `T-001/drafting-nvidia.json`, `T-001/drafting-native.json` |
-| Load | `python -m trial.load_report` | `T-001/load.json` |
+| Load | `python -m trial.load_report` | Original `T-001/load.json`. New local summaries go to `.engine/partial/load.json`. |
 | Confinement | `python -m trial.confinement open`, then with `compose.rules.yaml`, `python -m trial.confinement rules` | `T-001/confinement-open.json`, `T-001/confinement-rules.json` |
 | Spend | `python -m trial.spend_report` | `T-001/spend.json` |
 

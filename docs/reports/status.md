@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. A [contention test](../trials/T-001/admission/README.md) exposed six simultaneous native reads on one catalog. A shared Trino trial group held the peak to two. All 120 measured reads and 120 plans passed, with 960,000 physical input rows per configuration. Queues lengthened and some tails were slower. The report now separates outstanding and executing statements. Remote database concurrency remains unverified. All 3,065 local engine tests, lint, formatting, type checks and three reviews passed. | platform/trial-admission, US-141, L-012, not comparable to TPC results, internal use only |
 | T-001. [Independent discovery audit](../trials/T-001/native-repeat/discovery-audit.md) reproduced all 115 native repeat counts. Of 97 extra tables, 89 are deliberate background tables and one is staging. NVIDIA suggested 116 background tables among 127 extras. Of 109 alerts beyond the six planted defects, 83 concern background dates. Business precision remains unknown. All 3,028 engine and 57 offline reference tests passed, with 61 stack or TPC-H tests deselected. Local lint, formatting, engine type checks and three reviews passed. | qa/discovery-audit, US-141, local only |
 | T-001. On 32 new depot attempts the native candidate answered 31 exactly, current native 22, LangChain 23 and LlamaIndex 22. Across five sets the candidate cut wrong answers from 25 to one per 160 supported attempts but lost 14 correct supplementary results. Five checks failed, so it remains disabled. The 36 separate repeats located one shape rejection and three plan rejections. All 3,004 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | backend-ask-apps/scalar-scope, US-141, [measurements and decision](../trials/T-001/paired/scalar-scope.md) |
 | T-001. Across 128 supported native attempts with each presentation, catalog definitions reduced false refusals from 15 to five. Exact answers rose from 98 to 104 but wrong figures rose from 14 to 15. On 32 fresh claims attempts with catalog definitions, native scored 30, LangChain 32 and LlamaIndex 31. The benchmark withheld all 11 unsupported SELECTs. All 2,939 engine tests, lint, formatting, type checks and three reviews passed locally. Hosted checks remain pending. | qa/definition-placement, US-141, [measurements and counterexamples](../trials/T-001/paired/placement.md) |
@@ -164,10 +165,19 @@ and direct sums across states. Keep the 14 lost diagnostic results as
 regressions. Require fresh independent questions and retain all five
 criteria, original scores and the native decision.
 
-Test concurrency under contention in isolation. The historical peak used
-submission through completion and cannot prove a running limit. Check
-actual overlaps across identities, including queries on multiple sources.
-Keep trial admission separate from statements at remote databases.
+Verify the native join evidence before further discovery tuning. A
+relationship check must distinguish inconsistent measurements from an
+empty reference. Cover malformed counts and missing or repeated targets
+and check source row totals if they changed between reads. Keep every
+original archive unchanged.
+
+The isolated trial now limits concurrent Trino queries. Source-side
+statement counts and timeout behavior still need independent measurement
+using approved read-only connectors and isolated databases. No daily or
+row limit has been set.
+Keep the admission measurements and their history local under L-012.
+Do not publish this stack of local commits. Any future publication needs
+a separate clean branch excluding the restricted measurements.
 
 Discovery counts and the 97 extra locations have independent checks.
 Before changing prioritization, use fresh labeled catalogs to distinguish
