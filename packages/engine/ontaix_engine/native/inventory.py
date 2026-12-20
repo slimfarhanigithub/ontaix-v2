@@ -7,10 +7,13 @@ from collections import Counter
 from datetime import datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from pydantic import ValidationError
+
 from ontaix_engine.discovery_scope import InventoryError, table_index, table_names
+from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.models.catalog import CatalogTable, TableRef
-from ontaix_engine.models.profile import ColumnProfile, TableProfile
-from ontaix_engine.native.metadata_source import MetadataSource
+from ontaix_engine.models.profile import ColumnProfile, JoinProfile, TableProfile
+from ontaix_engine.native.metadata_source import JoinProfiler, MetadataSource
 
 
 def _require_table(table: CatalogTable) -> None:
@@ -70,7 +73,7 @@ def _valid_date(kind: str, value: str) -> bool:
     return True
 
 
-def valid_counts(rows: int, filled: int, distinct: int) -> bool:
+def valid_counts(rows: object, filled: object, distinct: object) -> bool:
     """Check the original counts before conversion or a follow-up read."""
     return (
         type(rows) is int
@@ -79,6 +82,109 @@ def valid_counts(rows: int, filled: int, distinct: int) -> bool:
         and 0 <= distinct <= filled <= rows
         and bool(filled) == bool(distinct)
     )
+
+
+_JOIN_TYPE = re.compile(
+    r"(?:(?:varbinary|binary|varchar|nvarchar|char|character(?: varying)?)(?:\([0-9]{1,10}\))?"
+    r"|(?:numeric|decimal)(?:\([0-9]{1,2}(?:, ?[0-9]{1,2})?\))?"
+    r"|(?:time|timestamp|datetime2?)(?:\([0-9]{1,2}\))?(?: with(?:out)? time zone)?"
+    r"|date|text|string|tinyint|smallint|bigint|int|integer|real|double(?: precision)?|float"
+    r"|boolean|bool|uuid|ipaddress|json)",
+    re.I | re.ASCII,
+)
+
+
+def _join_type(value: object) -> str:
+    """Compare scalar type names without accepting arbitrary text in a finding."""
+    if type(value) is not str or not _JOIN_TYPE.fullmatch(value):
+        return ""
+    kind = value.lower().partition("(")[0]
+    if kind in {"varchar", "nvarchar", "character varying", "string", "text"}:
+        return "text"
+    if kind in {"char", "character"}:
+        return "char"
+    if kind == "int":
+        return "integer"
+    return value.lower().replace(", ", ",")
+
+
+def _same_type(declared: str, observed: str) -> bool:
+    if _join_type(declared) != _join_type(observed):
+        return False
+    # Some metadata providers report TEXT or unbounded VARCHAR without a width.
+    return (
+        "(" not in declared
+        or "(" not in observed
+        or declared.partition("(")[2].lower().replace(" ", "")
+        == observed.partition("(")[2].lower().replace(" ", "")
+    )
+
+
+def _preserves_distinct(kind: str) -> bool:
+    return kind in {
+        "text",
+        "char",
+        "tinyint",
+        "smallint",
+        "integer",
+        "bigint",
+        "date",
+        "boolean",
+        "bool",
+        "uuid",
+    } or kind.partition("(")[0] in {"decimal", "numeric"}
+
+
+def valid_join_counts(rows: object, unmatched: object, missing: object, left: object, right: object) -> bool:
+    """Missing targets are the distinct keys among unmatched filled references."""
+    return valid_counts(rows, unmatched, missing) and bool(_join_type(left)) and bool(_join_type(right))
+
+
+def read_join(
+    source: JoinProfiler, left: TableProfile, field: str, right: TableProfile, key: str
+) -> JoinProfile:
+    """Reject incoherent joins before any proposed match or defect uses their counts."""
+    origin, target = left.column(field), right.column(key)
+    if origin is None or target is None:
+        raise InventoryError("Incomplete join inventory.")
+    left_kind, right_kind = _join_type(origin.column.type), _join_type(target.column.type)
+    if not left_kind or not right_kind:
+        raise InventoryError("Unsupported join type.")
+    try:
+        measured = source.join_profile(left.table, field, right.table, key)
+    except (InventoryError, ValidationError):
+        raise InventoryError("Invalid join observation.") from None
+    except Exception:
+        # Operational failures must also stop optional checks. Suppress driver diagnostics.
+        raise EngineUnavailableError("The relationship check is unavailable.") from None
+    # Some metadata providers return copied or preconstructed models. Neither
+    # type annotations nor model construction alone prove that the counts agree.
+    if not isinstance(measured, JoinProfile) or not valid_join_counts(
+        getattr(measured, "rows", None),
+        getattr(measured, "unmatched", None),
+        getattr(measured, "missing_targets", None),
+        getattr(measured, "from_type", None),
+        getattr(measured, "to_type", None),
+    ):
+        raise InventoryError("Invalid join observation.")
+    if not _same_type(origin.column.type, measured.from_type) or not _same_type(
+        target.column.type, measured.to_type
+    ):
+        raise InventoryError("Join types disagree with the current inventory.")
+    matched = measured.rows - measured.unmatched
+    if measured.rows != origin.filled or (matched and not target.filled):
+        raise InventoryError("Join counts disagree with the current inventory.")
+    # Only for keys with equality-preserving text casts can we subtract distinct
+    # missing strings from distinct source values. Timestamp zones can differ.
+    if _preserves_distinct(left_kind):
+        distinct_matches = origin.distinct - measured.missing_targets
+        if not 0 <= distinct_matches <= matched or bool(distinct_matches) != bool(matched):
+            raise InventoryError("Join counts disagree with the reference keys.")
+        capacity = target.distinct if _preserves_distinct(right_kind) else target.filled
+        if distinct_matches > capacity:
+            raise InventoryError("Join counts disagree with the target keys.")
+    # Keep the verified catalog names when a reader reports dialect aliases.
+    return measured.model_copy(update={"from_type": origin.column.type, "to_type": target.column.type})
 
 
 def _consistent(field: ColumnProfile, rows: int) -> bool:

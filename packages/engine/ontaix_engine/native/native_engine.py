@@ -107,7 +107,14 @@ class NativeEngine:
             if join is None:
                 continue
             from_column, to_column = join
-            check = self._source.join_profile(left, from_column, right, to_column)
+            try:
+                check = inventory.read_join(
+                    self._source, profiles[left], from_column, profiles[right], to_column
+                )
+            except InventoryError:
+                raise EngineUnavailableError(
+                    "The relationship evidence is incomplete or inconsistent."
+                ) from None
             joins.append(
                 JoinCandidate(
                     from_table=left,

@@ -17,7 +17,7 @@ from ontaix_engine.discovery_scope import InventoryError
 from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.models.catalog import CatalogColumn, CatalogTable, TableRef
 from ontaix_engine.models.profile import ColumnProfile, JoinProfile, TableProfile
-from ontaix_engine.native.inventory import valid_counts
+from ontaix_engine.native.inventory import valid_counts, valid_join_counts
 from ontaix_engine.provider_json import decode_response
 
 #: Columns with at most this many distinct values get their frequent values.
@@ -146,7 +146,7 @@ class TrinoMetadataSource:
         # Trino resolves typeof from the plan even for empty inputs. Group on the converted
         # key so duplicate targets cannot multiply the counts. No key value leaves Trino.
         f, t = quote_identifier(from_column), quote_identifier(to_column)
-        row = self.query(
+        records = self.query(
             f"SELECT count(*), coalesce(count_if(r.k IS NULL), 0), "
             f"count(DISTINCT CASE WHEN r.k IS NULL THEN CAST(s.{f} AS varchar) END), "
             f"typeof(arbitrary(s.{f})), typeof(arbitrary(r.typed_key)) "
@@ -154,13 +154,22 @@ class TrinoMetadataSource:
             f"(SELECT CAST({t} AS varchar) AS k, arbitrary({t}) AS typed_key "
             f"FROM {_qualified(to_table)} GROUP BY 1) r "
             f"ON CAST(s.{f} AS varchar) = r.k WHERE s.{f} IS NOT NULL"
-        )[0]
+        )
+        if (
+            not isinstance(records, list)
+            or len(records) != 1
+            or not isinstance(records[0], tuple)
+            or len(records[0]) != 5
+            or not valid_join_counts(*records[0])
+        ):
+            raise InventoryError("Invalid join measurement.")
+        rows, unmatched, missing, source_type, target_type = records[0]
         return JoinProfile(
-            rows=int(row[0]),
-            unmatched=int(row[1]),
-            missing_targets=int(row[2]),
-            from_type=row[3],
-            to_type=row[4],
+            rows=rows,
+            unmatched=unmatched,
+            missing_targets=missing,
+            from_type=source_type,
+            to_type=target_type,
         )
 
     def plan(self, sql: str) -> str | None:

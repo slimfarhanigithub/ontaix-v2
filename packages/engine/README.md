@@ -192,7 +192,10 @@ From `packages/engine`, run
 a local test instance of Trino. It generates both relations in the query and checks
 empty inputs, changes of type, nulls, duplicates, partial matches and one million
 references. It creates no tables. The ordinary engine suite also checks the aggregate
-against direct counts over 54 datasets, using SQLGlot and SQLite without a Trino client.
+against direct counts over 54 datasets plus 64 additional generated populations, using
+SQLGlot and SQLite without a Trino client. The [relationship checks](../../docs/trials/T-001/native-repeat/join-integrity.md)
+compare each observation with both column profiles. Contradictions stop a named check
+and suppress an optional finding. A provider outage stops discovery in either case.
 
 ## Native proposals and drafting
 

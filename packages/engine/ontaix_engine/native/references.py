@@ -6,10 +6,12 @@ import logging
 import re
 from collections import defaultdict
 
+from ontaix_engine.discovery_scope import InventoryError
 from ontaix_engine.key_types import text_to_integer
 from ontaix_engine.models.candidates import DefectFinding, JoinCandidate, JoinTarget
 from ontaix_engine.models.catalog import TableRef
 from ontaix_engine.models.profile import ColumnProfile, TableProfile
+from ontaix_engine.native.inventory import read_join
 from ontaix_engine.native.metadata_source import JoinProfiler
 
 logger = logging.getLogger(__name__)
@@ -67,12 +69,12 @@ def mismatched_references(
     findings = []
     for ref, column, target, key in candidates[:MAX_EXTRA_PROBES]:
         name = column.column.name
-        probe = source.join_profile(ref, name, target, key)
-        if (
-            probe.rows == column.filled
-            and probe.unmatched == probe.missing_targets == 0
-            and text_to_integer(probe.from_type, probe.to_type)
-        ):
+        try:
+            probe = read_join(source, profiles[ref], name, profiles[target], key)
+        except InventoryError:
+            logger.warning("Skipped an inconclusive optional reference check.")
+            continue
+        if probe.unmatched == probe.missing_targets == 0 and text_to_integer(probe.from_type, probe.to_type):
             findings.append(
                 DefectFinding(
                     kind="mismatched_join_types",

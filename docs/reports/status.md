@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Relationship checks](../trials/T-001/native-repeat/join-integrity.md) now reject contradictory counts before confirming a named link. All 17 named profiles passed replay. All 64 fresh SQLite populations agreed with independent membership and the small enumeration accepted exactly 139 of 1,375 count combinations. Eight generated Trino 484 queries matched, including one million references. Equal counts do not guarantee a consistent snapshot. All 3,216 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | backend-ask-apps/join-integrity, US-141, local only |
 | T-001. A [contention test](../trials/T-001/admission/README.md) exposed six simultaneous native reads on one catalog. A shared Trino trial group held the peak to two. All 120 measured reads and 120 plans passed, with 960,000 physical input rows per configuration. Queues lengthened and some tails were slower. The report now separates outstanding and executing statements. Remote database concurrency remains unverified. All 3,065 local engine tests, lint, formatting, type checks and three reviews passed. | platform/trial-admission, US-141, L-012, not comparable to TPC results, internal use only |
 | T-001. [Independent discovery audit](../trials/T-001/native-repeat/discovery-audit.md) reproduced all 115 native repeat counts. Of 97 extra tables, 89 are deliberate background tables and one is staging. NVIDIA suggested 116 background tables among 127 extras. Of 109 alerts beyond the six planted defects, 83 concern background dates. Business precision remains unknown. All 3,028 engine and 57 offline reference tests passed, with 61 stack or TPC-H tests deselected. Local lint, formatting, engine type checks and three reviews passed. | qa/discovery-audit, US-141, local only |
 | T-001. On 32 new depot attempts the native candidate answered 31 exactly, current native 22, LangChain 23 and LlamaIndex 22. Across five sets the candidate cut wrong answers from 25 to one per 160 supported attempts but lost 14 correct supplementary results. Five checks failed, so it remains disabled. The 36 separate repeats located one shape rejection and three plan rejections. All 3,004 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | backend-ask-apps/scalar-scope, US-141, [measurements and decision](../trials/T-001/paired/scalar-scope.md) |
@@ -151,7 +152,7 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public on 20 December at 09:05 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 09:51 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Owner consent to pursue the external trial is recorded. The Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
@@ -165,11 +166,14 @@ and direct sums across states. Keep the 14 lost diagnostic results as
 regressions. Require fresh independent questions and retain all five
 criteria, original scores and the native decision.
 
-Verify the native join evidence before further discovery tuning. A
-relationship check must distinguish inconsistent measurements from an
-empty reference. Cover malformed counts and missing or repeated targets
-and check source row totals if they changed between reads. Keep every
-original archive unchanged.
+Use fresh independently labeled catalogs to measure false suggestions
+and missed business tables before changing discovery rankings. Keep
+source counts and annotations separate. Include small, empty and
+recently created business tables alongside plausible background tables.
+Keep the native run as control and report exclusions. Where feasible,
+compare both adapters on the same input without disclosing the labels.
+For relationship checks, distinguish drift that changes the counts from
+edits that leave all counts intact. Keep every original archive unchanged.
 
 The isolated trial now limits concurrent Trino queries. Source-side
 statement counts and timeout behavior still need independent measurement
@@ -180,9 +184,8 @@ Do not publish this stack of local commits. Any future publication needs
 a separate clean branch excluding the restricted measurements.
 
 Discovery counts and the 97 extra locations have independent checks.
-Before changing prioritization, use fresh labeled catalogs to distinguish
-background tables from useful unfamiliar ones. Preserve the observed
-counts and distinguish creation and validity dates from an update clock.
+Preserve the observed counts and distinguish creation and validity dates
+from an update clock.
 
 Keep the one-figure check opt-in. Test large and small counts, precision,
 empty denominators and errors separately if changing any rate logic. Do not

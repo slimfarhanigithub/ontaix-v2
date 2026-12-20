@@ -13,7 +13,6 @@ from sqlglot import exp
 
 from ontaix_engine.models.candidates import DiscoveryResult, JoinCandidate
 from ontaix_engine.models.catalog import CatalogColumn, CatalogTable, TableRef
-from ontaix_engine.models.profile import JoinProfile
 from tests.test_trial_discovery import DEFECTS, TABLE
 from trial.hybrid import verify
 from trial.score_discovery import score_defects
@@ -37,21 +36,18 @@ class LocalSource(TrinoMetadataSource):
             table.set("catalog", None)
         statement = tree.sql(dialect="sqlite")
         self.db.execute("EXPLAIN QUERY PLAN " + statement).fetchall()
-        return self.db.execute(statement).fetchall()
+        records = self.db.execute(statement).fetchall()
+        # SQLite reports the storage class of the aggregate value. Supply Trino's
+        # declared type before the reader checks the five raw join fields.
+        if len(records) == 1 and len(records[0]) == 5 and records[0][4] == "null":
+            assert records[0][0] == records[0][1]
+            return [(*records[0][:4], "INTEGER")]
+        return records
 
     def columns(self, ref: TableRef) -> dict[str, str]:
         return dict(
             self.db.execute("SELECT name, type FROM pragma_table_info(?, ?)", (ref.table, ref.schema_name))
         )
-
-    def join_profile(
-        self, from_table: TableRef, from_column: str, to_table: TableRef, to_column: str
-    ) -> JoinProfile:
-        check = super().join_profile(from_table, from_column, to_table, to_column)
-        # With no matching rows SQLite's typeof sees NULL. Trino retains the declared type.
-        if check.to_type == "null":
-            return check.model_copy(update={"to_type": self.columns(to_table)[to_column]})
-        return check
 
 
 @pytest.mark.parametrize(

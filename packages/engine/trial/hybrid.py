@@ -242,7 +242,9 @@ def verify(
             join.from_table in parents.disputed or join.to_table in parents.disputed
         ):
             continue
-        check = source.join_profile(join.from_table, join.from_column, join.to_table, join.to_column)
+        check = inventory.read_join(
+            source, profiles[join.from_table], join.from_column, profiles[join.to_table], join.to_column
+        )
         findings.extend(
             defects.join_defects(join.from_table, join.from_column, join.to_table, join.to_column, check)
         )

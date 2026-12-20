@@ -53,6 +53,11 @@ The [independent discovery audit](discovery-audit.md) now checks the
 It separates background tables, staging, expected nulls and actual
 reference failures without inferring business precision.
 
+The [relationship checks](join-integrity.md) now reject contradictory
+counts and conflicting types. All 17 named relationships passed a replay
+against the source profiles. Unchanged totals cannot detect every edit
+between reads.
+
 ## Three drafting paths on the same release
 
 We used the original 15 questions, the release from the reference independently

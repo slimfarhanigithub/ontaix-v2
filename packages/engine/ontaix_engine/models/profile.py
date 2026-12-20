@@ -40,9 +40,9 @@ class JoinProfile(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    rows: int
-    unmatched: int
-    missing_targets: int
+    rows: int = Field(strict=True, ge=0)
+    unmatched: int = Field(strict=True, ge=0)
+    missing_targets: int = Field(strict=True, ge=0)
     from_type: str
     to_type: str
 
