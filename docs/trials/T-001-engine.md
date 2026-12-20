@@ -56,6 +56,12 @@ Grouping all eight was faster, saving 17.2% of bytes. Both qualified for
 further tests under both memory measures. Six text fields qualified only
 when validation and planning peaks were included. The default is unchanged.
 
+[Type warnings on named relationships](../../packages/engine/README.md#type-warnings-on-named-relationships)
+now treat FLOAT as numeric and BOOL as Boolean. On 81 SQLite checks
+this removed 18 false alarms and preserved all 30 expected warnings.
+The 18 archived relationships retained their classifications. Release
+checks are unchanged.
+
 The [profile example checks](T-001/profile-examples/README.md)
 stop malformed evidence reaching native prompts. Indexing the fields
 of each observation reduced median collection time on wide profiles.

@@ -173,6 +173,32 @@ Run `uv run --extra trial python -m trial.check_draft_profiles --port 18081`
 against a local trial Trino to compare twelve generated relations with direct
 Python counts. The check creates no tables and contacts no model.
 
+## Type warnings on named relationships
+
+A relationship check reports a type mismatch when at least one key
+matches and the two declared types belong to different families.
+`FLOAT` belongs to the numeric family alongside `REAL` and
+`DOUBLE PRECISION`. `BOOL` and `BOOLEAN` belong to one logical family.
+This classification is for reporting only. A reader still has to
+supply acceptable types consistent with the metadata for each
+endpoint. No cast, relationship or SQL is approved by a family match.
+
+The [PostgreSQL type table](https://www.postgresql.org/docs/current/datatype.html)
+lists the Boolean and floating-point aliases. [SQLite's affinity rules](https://www.sqlite.org/datatype3.html)
+group the three floating-point declarations under REAL. Sources checked
+on 20 December 2026. This is a distinction between broad categories.
+Widths, rounding and value equality still matter for actual joins.
+
+In `tests/test_join_type_families.py` SQLite preserved the declared
+names across 27 type pairs and three synthetic populations per pair.
+The original warning logic raised six false alarms per population.
+All 18 are now absent. The 30 expected cross-family warnings remain.
+Python membership checks agreed with the aggregate counts over
+212,814 reference rows including nulls. This is a local regression
+on selected declarations. The 18 archived relationships retain their
+original family classifications. The separate optional probe below
+still only considers text references to integer keys.
+
 ## Checking references outside named relationships
 
 Native discovery refreshes the profiles for the selected tables on every run. After
