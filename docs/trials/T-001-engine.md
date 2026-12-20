@@ -6,6 +6,15 @@ Every figure below was measured by the runs named with it (D-093). Each run wrot
 
 ## Summary
 
+**20 December 2026 event analytics trial.** On 500 new supported questions
+with a shared single-table shape, the [opt-in compiler](T-001/typed-analytics/README.md)
+returned 473 exact answers. Both library SQL paths returned 372. Coverage
+drove the lead. On the 307 questions all four paths answered, the compiler
+got 296 right, LangChain 301 and LlamaIndex 303. Two unsupported compiler proposals
+were blocked using the evaluation labels. A separate guided run achieved
+99/100 and declined all 60 unsupported questions on four new domains.
+Only Ontaix took part in that follow-up. App defaults are unchanged.
+
 **20 December 2026 follow-up.** A [fresh native run](T-001/native-repeat/README.md)
 met all four numerical P1 thresholds on the named scope, including all six
 exact defect counts. Additional suggestions remain ungraded. The same study

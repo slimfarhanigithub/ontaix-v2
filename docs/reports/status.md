@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Typed event analytics](../trials/T-001/typed-analytics/README.md) returned 473/500 exact figures versus 372 each for LangChain and LlamaIndex and 318 for native direct. It gave 17 wrong figures and accepted two unsupported requests. Only 296/307 correct on the shared subset versus 301 and 303 for the libraries. Separate guided trial on four new domains improved 82 to 99/100 and correctly declined all 60 gaps. Opt-in only. Replayed 2,720 model calls and 17,452 Trino events. All 24,000 additional compiler and scope checks passed. All 3,811 engine tests, lint, formatting, types, 1,238 historical request checks and three reviews passed locally. Hosted checks pending. | backend-ask-apps/typed-analytics, US-141, local only |
 | T-001. [Print shop comparison](../trials/T-001/print-corrections/README.md) with equal correction budgets. Guided feedback raised exact answers from 16 to 25/32 for native, 23 to 30 for LangChain and 24 to 28 for LlamaIndex. All 24 unsupported attempts were refused. Native missed the literal check twice on `PaperColor`. Verified 200 model calls, 1,108 Trino events and 24 supplementary rate reads. No default change. All 3,744 engine tests, lint, formatting, types, 1,238 offline request checks and three reviews passed locally. Hosted checks pending. | qa/print-corrections, US-141, local only |
 | T-001. [Width and eligibility comparison](../trials/T-001/profile-width/README.md) on PostgreSQL and MySQL. All 474 reads and 1,422 events verified on 612,336 synthetic rows. Grouping all fields won 141/144 timed pairs but increased traffic in 16/24 conditions. Grouping only text saved 26.52% of read traffic at eight bytes and 4.25% at 96 bytes. Neither variant met the memory and traffic checks across every required combination. Current reader preserved. All 3,730 local engine tests, lint, formatting, types, 1,038 offline request checks and three reviews passed. Hosted checks pending. | qa/profile-width, US-141, local only |
 | T-001. [Independent write path assessments](../trials/T-001/write-paths/README.md) on 96 SQLite tables and 186,734 synthetic rows. Native ranking improved from 55/72 to 66/72, LangChain from 50 to 61 and LlamaIndex from 53 to 63. Native added two new false positives. A fixed order reached 64 but reduced distinct relevant coverage. No candidate passed. Original results and default preserved. All 3,724 local engine tests, lint, formatting, types, 1,038 offline request checks and three reviews passed. Hosted checks pending. | qa/write-path-evidence, US-141, local only |
@@ -173,12 +174,22 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 19:19 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Owner consent to pursue the external trial is recorded. At 19:19 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 20:23 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. At 20:23 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
-Work next on the targeted checks and source limits below. The
+Next, test the [opt-in event compiler](../trials/T-001/typed-analytics/README.md)
+with guidance frozen before collecting more questions. Use independent
+authors and previously unseen schemas, including relationships across
+tables. Compare against native direct, LangChain and LlamaIndex at equal
+budgets. Keep unsupported and out-of-scope requests separate. Report the
+full denominator, what all four answered and wrong figures on that subset.
+Investigate the 17 wrong figures, the two missing filters the original
+candidate accepted and the follow-up rate refusal. Preserve both archives.
+Do not infer production safety from blocking with answer keys.
+
+Continue the targeted checks and source limits below. The
 [single-aggregate candidate](../trials/T-001/paired/scalar-scope.md)
 remains disabled. Before another rate or text prompt trial, isolate rate shape and
 line planning failures on synthetic data. Preserve internal characters

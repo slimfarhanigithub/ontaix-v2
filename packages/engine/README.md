@@ -10,6 +10,35 @@ The adapter to the discovery and query engine (architecture section 7). The API 
 | `snapshot()` / `restore(snapshot)` | the engine's model, for pinning in a release |
 | `health()` | availability |
 
+### Opt-in event analytics trial
+
+Import `ask` from `ontaix_engine.analytics.routing`. Call
+`ask(question, release, organization, approved, complete, guided=True)`
+to try the follow-up instructions. Omitting `guided` uses the original
+trial instructions. Both leave the engine factory and app defaults unchanged.
+
+- The caller supplies a trusted, authorized `EventRelease` for one
+  `catalog.schema.table`. Order its nine fields as unique event ID,
+  parent ID, day, status, units, cents, note, area and verified boolean.
+  Map each status to a single uppercase letter. Scope applies before
+  aggregation. Rates with an empty denominator produce SQL NULL.
+- Supply only authorized, versioned `ApprovedMetric` entries. An exact
+  normalized alias for the organization, table, revision and scope uses
+  the certified selection without a model call. Multiple matches return
+  `ambiguous`. No match sends one request to `complete`, which accepts
+  a request dictionary and returns the approved EU model's JSON text.
+  Missing facts, invalid proposals and transport failures have separate
+  outcomes. The planner never takes SQL from the model.
+- A `certified` or `compiled` decision carries a `query` with Trino SQL,
+  positional `?` placeholders, a parameter tuple, an explanation and a
+  fingerprint. The caller must enforce data-plane authorization, validation
+  and planning before execution. This trial entry point never executes SQL.
+
+`trial.semantic_search` separately tests exact aliases, PostgreSQL text
+search and pgvector ranking on a caller-authorized projection. Search
+results cannot approve a metric. Neither search nor certified reuse was
+credited in the [accuracy comparison](../../docs/trials/T-001/typed-analytics/README.md).
+
 ### Selected implementation
 
 [ADR 0008](../../docs/adr/0008-engine-adapter-and-trial.md) selects the
