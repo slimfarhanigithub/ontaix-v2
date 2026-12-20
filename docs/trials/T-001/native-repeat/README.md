@@ -58,6 +58,10 @@ counts and conflicting types. All 17 named relationships passed a replay
 against the source profiles. Unchanged totals cannot detect every edit
 between reads.
 
+A [blinded comparison on six new catalogs](../suggestions/README.md)
+measures the first six tables a governor might review. It reports empty
+tables and false positives separately from named binding precision.
+
 ## Three drafting paths on the same release
 
 We used the original 15 questions, the release from the reference independently
