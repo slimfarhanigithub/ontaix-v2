@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Profile example validation](../trials/T-001/profile-examples/README.md) stops malformed counts, collections and ambiguous names before the model. Drafting keeps valid siblings. Indexing the current observation reduces repeated lookups on wide tables. All 3,454 local engine tests, lint, formatting, types, 548 offline template checks and three reviews passed. Hosted checks pending. | backend-ask-apps/profile-examples, US-141, local only |
 | T-001. [Independent locker scans](../trials/T-001/locker-definitions/README.md). With and without a glossary the trial-only ranking instruction scored 24/24 supported answers. With the plain catalog native scored 19, LangChain 23 and LlamaIndex 23. With definitions they scored 14, 22 and 23. Both libraries were faster at the HTTP median and cheaper. All 32 refusals named missing facts. Verified all 860 reads including 344 separate diagnostic answers and 2,625 audit events. The 224 EU calls cost an estimated EUR 0.368454. All 3,422 local engine tests, lint, formatting, types, 548 offline template checks and three reviews passed. Hosted checks pending. | qa/locker-definitions, US-141, local only |
 | T-001. [Unseen train stops](../trials/T-001/station-order/README.md). Native gained seven supported answers without losses using one trial-only ranking instruction, from 6/20 to 13/20. LangChain scored 15/20 and LlamaIndex 16/20. All four named the missing fact 4/4, but four replies questioned location too. All 150 reads matched both references. All 477 events were verified. The 96 EU requests cost an estimated EUR 0.146927. No default change. All 3,412 local engine tests, lint, formatting, types, 324 offline template checks and three reviews passed. Hosted checks pending. | qa/station-event-order, US-141, local only |
 | T-001. [Meter readings with tied dates](../trials/T-001/meter-order/README.md). On two passes over 16 questions native returned 10/32 exact answers, LangChain 30/32 and LlamaIndex 31/32. All named the missing fact 8/8. Native tried 21 unapproved self-relationships and one date calculation failed planning. All 213 permitted reads matched both references across three populations. The 120 EU calls cost an estimated EUR 0.189397. All 3,402 local engine tests, lint, formatting, types, 228 offline template checks and three reviews passed. Hosted checks pending. | qa/meter-event-order, US-141, local only |
@@ -215,8 +216,8 @@ the two LangChain meter A06 parser rejections and the original scores.
 Test the location and calendar definitions separately. Keep track of
 unnecessary missing-field claims even on correct refusals.
 
-Review precision at the 365-day alert threshold and reject malformed
-optional example evidence without losing independent valid fields.
+Review precision at the 365-day alert threshold. Keep the profile
+index local to each observation and retain valid independent examples.
 
 Test one-sided agreements and plausible same-type alternatives on new schemas.
 Compare a separate source of business evidence with the conservative veto.

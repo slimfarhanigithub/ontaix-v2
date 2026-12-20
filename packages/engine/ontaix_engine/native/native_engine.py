@@ -262,17 +262,16 @@ class NativeEngine:
             except (InventoryError, ValidationError):
                 # Examples are optional. Never turn invalid counts into hints or a catalog gap.
                 continue
-            if profile is None or profile.table != ref:
+            fields = inventory.profile_fields(profile, ref)
+            if fields is None:
                 continue
-            frequencies = Counter(c.column.name.casefold() for c in profile.columns)
             for column in selected:
-                field = profile.column(column.name)
+                field = fields.get(inventory.field_key(column.name))
                 if (
                     field is not None
                     and field.column == column
-                    and frequencies[column.name.casefold()] == 1
-                    and 0 < len(field.values) == len(set(field.values)) <= field.distinct <= MAX_VALUES_SHOWN
-                    and field.distinct <= field.filled <= profile.rows
+                    and field.values
+                    and field.distinct <= MAX_VALUES_SHOWN
                 ):
                     hints[ref, column.name] = field.values
         return hints
@@ -484,7 +483,7 @@ def _locations(
 def _unambiguous_tables(catalog: Catalog, metadata: tuple[CatalogTable, ...]) -> dict[TableRef, CatalogTable]:
     """Never let column order choose a join type or an example for the prompt."""
     endpoints = {
-        (ref, name.casefold())
+        (ref, inventory.field_key(name))
         for rel in catalog.relationships
         for ref, name in ((rel.from_table, rel.from_column), (rel.to_table, rel.to_column))
     }
@@ -492,11 +491,11 @@ def _unambiguous_tables(catalog: Catalog, metadata: tuple[CatalogTable, ...]) ->
     for table in metadata:
         if table.ref in tables:
             raise EngineUnavailableError("The catalog has ambiguous table metadata.")
-        counts = Counter(c.name.casefold() for c in table.columns)
+        counts = Counter(inventory.field_key(c.name) for c in table.columns)
         if len(counts) != len(table.columns):
             if any(count > 1 and (table.ref, name) in endpoints for name, count in counts.items()):
                 raise EngineUnavailableError("The catalog has ambiguous join metadata.")
-            unique = tuple(c for c in table.columns if counts[c.name.casefold()] == 1)
+            unique = tuple(c for c in table.columns if counts[inventory.field_key(c.name)] == 1)
             table = table.model_copy(update={"columns": unique})
         tables[table.ref] = table
     return tables

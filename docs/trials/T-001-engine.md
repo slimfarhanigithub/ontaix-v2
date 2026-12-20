@@ -37,6 +37,11 @@ and LlamaIndex 23. With the glossary they reached 14, 22 and 23.
 This test had 12 distinct supported questions. The two libraries were
 faster at the HTTP median and cheaper. Keep broader comparisons separate.
 
+The [profile example checks](T-001/profile-examples/README.md)
+stop malformed evidence reaching native prompts. Indexing the fields
+of each observation reduced median collection time on wide profiles.
+Four fields took slightly longer. These are in-memory measurements.
+
 **Follow-up on 20 December.** In an [isolated contention test](T-001/admission/README.md)
 the original native identity reached six concurrent queries on one catalog.
 A shared trial group reduced the peak to two, including mixed readers.

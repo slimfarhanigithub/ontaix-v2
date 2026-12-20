@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-from collections import Counter
 from datetime import datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -11,13 +10,18 @@ from pydantic import ValidationError
 
 from ontaix_engine.discovery_scope import InventoryError, table_index, table_names
 from ontaix_engine.engine import EngineUnavailableError
-from ontaix_engine.models.catalog import CatalogTable, TableRef
+from ontaix_engine.models.catalog import CatalogColumn, CatalogTable, TableRef
 from ontaix_engine.models.profile import ColumnProfile, JoinProfile, TableProfile
 from ontaix_engine.native.metadata_source import JoinProfiler, MetadataSource
 
 
+def field_key(name: str) -> str:
+    """Find ambiguous names only. A value still needs an exact metadata match."""
+    return name.strip().casefold()
+
+
 def _require_table(table: CatalogTable) -> None:
-    fields = {col.name.strip().casefold() for col in table.columns}
+    fields = {field_key(col.name) for col in table.columns}
     if (
         not fields
         or any(not c.type.strip() for c in table.columns)
@@ -188,15 +192,43 @@ def read_join(
 
 
 def _consistent(field: ColumnProfile, rows: int) -> bool:
-    # Readers can omit examples or supply just a few. The underlying counts
-    # still have to describe all rows, including when every value is null.
-    filled, distinct = field.filled, field.distinct
+    # Validate the original carrier before any conversion or set operation.
+    filled = getattr(field, "filled", None)
+    distinct = getattr(field, "distinct", None)
+    values = getattr(field, "values", None)
     return (
         valid_counts(rows, filled, distinct)
-        and all(isinstance(s, str) for s in field.values)
-        and len(field.values) == len(set(field.values)) <= distinct
-        and (field.latest is None or (filled > 0 and _valid_date(field.column.type, field.latest)))
+        and isinstance(values, tuple)
+        and len(values) <= field.distinct
+        and all(type(value) is str for value in values)
+        and len(values) == len(set(values))
+        and (field.latest is None or (field.filled > 0 and _valid_date(field.column.type, field.latest)))
     )
+
+
+def profile_fields(profile: TableProfile | None, ref: TableRef) -> dict[str, ColumnProfile | None] | None:
+    """Index this observation once. An invalid or ambiguous field cannot supply examples."""
+    if not isinstance(profile, TableProfile) or getattr(profile, "table", None) != ref:
+        return None
+    rows = getattr(profile, "rows", None)
+    columns = getattr(profile, "columns", None)
+    if type(rows) is not int or rows < 0 or not isinstance(columns, tuple):
+        return None
+    fields: dict[str, ColumnProfile | None] = {}
+    for field in columns:
+        if not isinstance(field, ColumnProfile):
+            return None
+        column = getattr(field, "column", None)
+        if not isinstance(column, CatalogColumn) or type(getattr(column, "name", None)) is not str:
+            return None
+        key = field_key(column.name)
+        if not key:
+            return None
+        if key in fields or type(getattr(column, "type", None)) is not str or not _consistent(field, rows):
+            fields[key] = None
+        else:
+            fields[key] = field
+    return fields
 
 
 def require_tables(tables: dict[TableRef, CatalogTable]) -> None:
@@ -214,13 +246,13 @@ def require_profiles(tables: dict[TableRef, CatalogTable], profiles: dict[TableR
     if tables.keys() != profiles.keys():
         raise InventoryError("Incomplete discovery profile inventory.")
     for ref, table in tables.items():
-        profile = profiles[ref]
+        fields = profile_fields(profiles[ref], ref)
         if (
-            not isinstance(profile, TableProfile)
-            or profile.table != ref
-            or type(profile.rows) is not int
-            or profile.rows < 0
-            or Counter(table.columns) != Counter(f.column for f in profile.columns)
-            or not all(_consistent(f, profile.rows) for f in profile.columns)
+            fields is None
+            or len(fields) != len(table.columns)
+            or any(
+                (field := fields.get(field_key(column.name))) is None or field.column != column
+                for column in table.columns
+            )
         ):
             raise InventoryError("A discovery profile does not match the current inventory.")
