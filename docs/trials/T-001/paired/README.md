@@ -11,6 +11,10 @@ The [fresh and frozen profile comparison](profiles.md) repeats those questions
 with verified value examples, measures preparation and checks how often
 identical native prompts lead to different answers.
 
+The [equipment hire comparison](rentals.md) repeats 22 new questions on
+the same records with and without six verified Boolean fields. It separates
+unsupported SQL from correct refusals that missed the scoring format.
+
 ## Protocol
 
 We compared the Ontaix native path at 2ff694a with two open-source SQL drafting
