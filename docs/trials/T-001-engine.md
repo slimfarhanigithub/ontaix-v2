@@ -115,6 +115,13 @@ to 69 relevant placements out of 72. It gained 14 and lost 13,
 including an empty compensation table. LangChain changed from 64 to
 65 and LlamaIndex from 69 to 68. No ranker improved in both orders.
 
+On [six catalogs with independent write path assessments](T-001/write-paths/README.md),
+the native ranking candidate improved from 55 to 66 relevant placements
+out of 72. LangChain rose from 50 to 61 and LlamaIndex from 53 to 63.
+A fixed ordering reached 64, but covered fewer distinct relevant tables
+than the current inventory. All four introduced new false positives.
+The production inventory and approval process remain unchanged.
+
 ### Original comparison
 
 **Two of the five criteria fail: discovery (criterion 1) and drafting (criterion 2).** The other three hold: the engine runs against Trino, its load stays within the limits the trial could measure, and it can be confined even though it cannot return SQL without running it. After receiving the three options and recommendation, the owner delegated the choice under D-186. [ADR 0008](../adr/0008-engine-adapter-and-trial.md) selects **native** for discovery, drafting and answerability. Neither primary run met P1. The dated measurements below retain their original verdicts and the decision status at the time of each check.

@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Independent write path assessments](../trials/T-001/write-paths/README.md) on 96 SQLite tables and 186,734 synthetic rows. Native ranking improved from 55/72 to 66/72, LangChain from 50 to 61 and LlamaIndex from 53 to 63. Native added two new false positives. A fixed order reached 64 but reduced distinct relevant coverage. No candidate passed. Original results and default preserved. All 3,724 local engine tests, lint, formatting, types, 1,038 offline request checks and three reviews passed. Hosted checks pending. | qa/write-path-evidence, US-141, local only |
 | T-001. [Independent kiln holdout](../trials/T-001/kiln-holdout/README.md) on 1,045 synthetic firings. First attempts scored 11/28 for native, 23/28 with ranking advice and 22/28 for each library. The candidate lost a correct A10. On 17 paired rejections, advice on the second attempt recovered 15 against 9 with ordinary correction. Both missed A14 twice. All 32 unsupported requests were correctly refused. No default change. All 3,699 local engine tests, lint, formatting, types, 966 offline request checks and three reviews passed. Hosted checks pending. | qa/kiln-holdout, US-141, local only |
 | T-001. [Relationship type warnings](../../packages/engine/README.md#type-warnings-on-named-relationships) now group FLOAT with numeric types and BOOL with BOOLEAN. Across 81 SQLite checks on 212,814 synthetic reference rows the change removed 18 spurious warnings, kept all 30 expected warnings and preserved orphan counts. All 18 archived relationships kept their classifications. All 3,687 local engine tests, lint, formatting, types, 788 offline template checks and three reviews passed. Hosted checks pending. | backend-ask-apps/join-type-families, US-141, local only |
 | T-001. [Measured database traffic](../trials/T-001/profile-transfer/README.md) on PostgreSQL and MySQL. All 378 profile reads matched the independent reference, with 1,134 verified Trino events. On the larger eight-field cases splitting numeric from text cut stream bytes by 34.3%. Grouping all eight cut them by 17.2% and had the fastest checked median. Only the eight-field cases qualified under both memory measures. Retain the current reader pending broader tests. All 3,602 local engine tests, lint, formatting, types, 788 offline template checks and three reviews passed. Hosted checks pending. | qa/profile-transfer, US-141, local only |
@@ -170,12 +171,12 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 16:20 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Owner consent to pursue the external trial is recorded. At 16:20 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 17:17 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. At 17:17 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
-Work next on independent discovery and load evidence below. The
+Work next on measured source load and the equal-budget comparison below. The
 [single-aggregate candidate](../trials/T-001/paired/scalar-scope.md)
 remains disabled. Before another rate or text prompt trial, isolate rate shape and
 line planning failures on synthetic data. Preserve internal characters
@@ -184,15 +185,18 @@ and direct sums across states. Keep the 14 lost diagnostic results as
 regressions. Require fresh independent questions and retain all five
 criteria, original scores and the native decision.
 
-Neither the [first ranking trial](../trials/T-001/suggestions/README.md)
-nor the [simulated history trial](../trials/T-001/source-history/README.md)
-justifies changing default discovery. Test independently verified ownership,
-source-of-record or retention information on fresh domains. Include missing
-and conflicting declarations, copies, true empty tables and misleading names.
-Track newly introduced mistakes and lost tables as well as overall precision.
-Do not hide locations based on rank. For relationship checks, distinguish
-drift that changes counts from edits that preserve every count. Keep
-the original archives and both six-catalog studies unchanged.
+The [first ranking trial](../trials/T-001/suggestions/README.md),
+[simulated history](../trials/T-001/source-history/README.md) and
+[write path assessments](../trials/T-001/write-paths/README.md)
+all leave discovery unchanged. Do not rank away any location. Preserve
+the new false positives on bakery route exports and foundry acknowledgments.
+The two readers shared workflow descriptions. Actual source authority
+remains unverified. Look for independent evidence of operational use or
+retention in logs from actual writes to synthetic sources. Include technical direct writes
+and business records derived from other data. Keep blind judgments separate
+from the evidence used by the rankers. For relationship checks, distinguish
+drift that changes counts from edits that preserve every count. Keep the
+original archives and all three six-catalog studies unchanged.
 
 The coordinator limit does not cap source statements. The
 [profile transfer study](../trials/T-001/profile-transfer/README.md)

@@ -7,6 +7,7 @@ import json
 import re
 import sqlite3
 import time
+from collections.abc import Callable
 from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime
@@ -185,7 +186,9 @@ def measure() -> dict[tuple[str, bool], Scope]:
     return measure_catalog(verified("catalogs.json", SCHEMAS))
 
 
-def measure_catalog(specs: list) -> dict[tuple[str, bool], Scope]:
+def measure_catalog(
+    specs: list, *, verify: Callable[[CatalogTable, TableProfile], None] | None = None
+) -> dict[tuple[str, bool], Scope]:
     check(specs == sorted(specs))
     results = {}
     for domain in sorted({s[0] for s in specs}):
@@ -199,6 +202,9 @@ def measure_catalog(specs: list) -> dict[tuple[str, bool], Scope]:
                 start = time.perf_counter_ns()
                 result = engine.discover(DiscoveryScope(tables=order), now=datetime(2026, 12, 1))
                 elapsed = time.perf_counter_ns() - start
+                if verify is not None:
+                    for ref in order:
+                        verify(source.catalog[ref], source.measured[ref])
                 tables = tuple(source.describe(r) for r in order)
                 native = tuple(order.index(s.table) for s in result.new_concepts)
                 check(native == tuple(i for i, t in enumerate(tables) if t.rows > 0))
