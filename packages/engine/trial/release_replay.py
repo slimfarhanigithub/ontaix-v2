@@ -92,6 +92,7 @@ def replay(
     gaps: Callable[[str], dict[str, str]],
     ref: TableRef,
     gold: list[dict[str, int | None]],
+    instruction: Callable[[str], str] | None = None,
 ) -> dict[tuple[str, str], Score]:
     _check(len(gold) == 6)
     pairs = [(q, arms[(i + j) % len(arms)]) for i, q in enumerate(questions) for j in range(len(arms))]
@@ -111,7 +112,8 @@ def replay(
         )
         bound = index(arm)
         if arm.startswith("native"):
-            question = f"{questions[key]}\n\n{block} {data['suffix']}"
+            extra = instruction(arm) if instruction is not None else ""
+            question = f"{questions[key]}\n\n{block}{extra} {data['suffix']}"
             text = f"{data['system']}\nCatalog:\n{data['contexts'][bound]}\n\nQuestion: {question}"
             _check(_hash(text) == digest)
         _verify(row, catalogs[bound], ref, gaps(arm), gold)

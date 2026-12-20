@@ -19,6 +19,10 @@ The [print-job comparison](press.md) tests three releases on a second
 domain. It separates legitimate docket filters from unsupported account
 substitutions and investigates the effect of a final line break.
 
+The [packaging marks study](marks.md) tests whole-value and line matching
+with a short instruction, verified conditions or both. It records when a
+correct figure on a supported question coexists with an unsupported guess.
+
 ## Protocol
 
 We compared the Ontaix native path at 2ff694a with two open-source SQL drafting
