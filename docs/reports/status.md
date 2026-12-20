@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Meter readings with tied dates](../trials/T-001/meter-order/README.md). On two passes over 16 questions native returned 10/32 exact answers, LangChain 30/32 and LlamaIndex 31/32. All named the missing fact 8/8. Native tried 21 unapproved self-relationships and one date calculation failed planning. All 213 permitted reads matched both references across three populations. The 120 EU calls cost an estimated EUR 0.189397. All 3,402 local engine tests, lint, formatting, types, 228 offline template checks and three reviews passed. Hosted checks pending. | qa/meter-event-order, US-141, local only |
 | T-001. [Undelayed PostgreSQL and MySQL profiling](../trials/T-001/typed-profile/README.md) verified 266 reads and 798 Trino events. On 120 pairs grouping sets reduced tagged source SELECTs from 408 to 120, but 16 of 30 client medians got slower and processed bytes rose in 24 cases. Physical bytes were unavailable. Both queries accepted a category replacement with unchanged counts. Keep the current reader. All 3,388 local engine tests, lint, formatting, types, 108 offline template checks and three reviews passed. Hosted checks pending. | qa/typed-profile-cost, US-141, local only |
 | US-007. Studio now confirms sign-out only after a direct 204. Refused or lost responses clear local account data and warn that the browser may still be signed in. Concurrent startup and sign-out clicks share their respective requests. Stale responses cannot restore a previous session after local sign-out. The new Chromium case simulated a refusal, reloaded a live account, retried against the local API and verified sign-out after reload. Passed 991 Studio tests, 22 Windows authentication snapshots, TypeScript, production build with a chunk-size warning, three reviews and 22 end-to-end cases on both Node 22.24.0 and 24.24.0. See the Windows runtime note below. Hosted checks pending. | frontend/sign-out-result, local only |
 | T-001. [Six further catalogs](../trials/T-001/source-history/README.md) with 96 tables and 40,833 generated rows. With added owner, producer and readership, the native candidate gained 14 correct placements and lost 13, reaching 69 of 72. LangChain changed from 64 to 65, LlamaIndex from 69 to 68. No ranker improved in both orders. All 72 EU calls succeeded for an estimated EUR 0.197051. Keep review order unchanged. All 3,339 local engine tests, lint, formatting, type checks, 108 offline template and mapping checks and three reviews passed. Hosted checks pending. | qa/source-history, US-141, local only |
@@ -203,11 +204,13 @@ a trial diagnostic only. Preserve the original refusal and alias scores.
 Keep ordinary Ask fresh. P1 numeric thresholds on a named scope do not close
 the in-app proofs or the Wave 0 gate.
 
-Investigate how to retain both sort directions when selecting an event, including
-opposite directions for the date and ID. Check whether approved links suffice
-without a self-join. Preserve the A15 wrong total, the first-pass framework
-scores and the retry experiment. Require independent unseen questions before
-changing either native prompt. Keep scalar checks opt-in.
+The [meter study](../trials/T-001/meter-order/README.md) found 21
+blocked self-relationships and a planning failure. Test a single-table
+window instruction with fresh questions and both sort directions.
+Retain the approved relationship check, the A15 wrong total, the
+first-pass framework scores and the retry experiment. Keep scalar checks
+opt-in. Include checks for first restricting to eligible events and for
+testing a chosen row only after ranking.
 
 Test one-sided agreements and plausible same-type alternatives on new schemas.
 Compare a separate source of business evidence with the conservative veto.

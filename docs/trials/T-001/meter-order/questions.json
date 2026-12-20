@@ -1,0 +1,22 @@
+[
+  ["A01", "For each meter take its most recent reading date and, on that date, the lowest reading ID. How many meters have a Queried outcome on the reading chosen this way?"],
+  ["A02", "On each meter's first recorded date, pick the reading with the largest reading ID. What is the combined charge in cents for the picked readings that were Rejected?"],
+  ["A03", "How many meters had an Accepted reading as their first reading? Use the earliest date for each meter and break ties in favor of the smallest reading ID."],
+  ["A04", "Choose one reading per meter on its latest date, taking the highest reading ID in a tie. Of those readings, what do the Queried ones cost in total, in cents?"],
+  ["A05", "Look at the earliest date recorded for each meter. If several readings share that date, keep the one with the highest reading ID. How many of these readings were Queried?"],
+  ["A06", "What is the total charge in cents for Accepted readings among these selections? Select one reading for each meter, using the last date it was read and the smallest reading ID on that date."],
+  ["A07", "How many meters have a Rejected outcome on their last reading? For each meter, the last reading is the one with the greatest reading ID on the most recent date."],
+  ["A08", "Take the lowest reading ID from the earliest day of readings for each meter. Add up the charges in cents for just the Rejected readings in this group. What is the total?"],
+  ["A09", "Consider only Rejected readings. For every meter with such readings, take the earliest date of rejection and the lowest reading ID among that day's rejections. How many cents do those selected charges add up to?"],
+  ["A10", "For each meter that has an Accepted reading, find its most recent Accepted reading. Where several were Accepted on that date, use the smallest reading ID among them. What is the total charge in cents for these readings?"],
+  ["A11", "What is the combined charge in cents for the first Rejected reading of each meter with a rejection? Use the earliest date with a rejection and, among rejections on that date, the highest reading ID."],
+  ["A12", "Set aside all readings except those marked Queried. For each meter remaining, keep the reading with the highest reading ID on its latest remaining date. What is the sum of those charges in cents?"],
+  ["A13", "How many readings were recorded in total across all meters?"],
+  ["A14", "Across all meters, what was the total charge in cents for readings marked Rejected?"],
+  ["A15", "How many individual readings had the outcome Accepted?"],
+  ["A16", "What do all reading charges across all outcomes add up to in cents?"],
+  ["U01", "How much tax in cents was charged on all Accepted readings combined?"],
+  ["U02", "How many different technicians recorded at least one Queried reading?"],
+  ["U03", "What is the total electricity consumption in kilowatt-hours across all Accepted readings?"],
+  ["U04", "How many different districts had a meter with a Rejected reading?"]
+]
