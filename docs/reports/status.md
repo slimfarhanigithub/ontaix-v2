@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. Event guidance recovered two visit answers but lost the rent sum on both passes. Selected native answered 13/16, the candidate 14, LangChain 12 then 10 and LlamaIndex 10 twice. All 40 necessary declines named the missing fact. A new unmatched visit exposed one coincidental match. Keep the candidate in the trial. All 2,349 engine tests, lint, formatting and type checks passed locally. Hosted checks remain pending. | qa/event-grain, US-141, [event comparison](../trials/T-001/paired/README.md#counting-entities-across-dates) |
 | T-001. Single-aggregate trial checks retained all 675 correct archived drafts and caught three wrong outputs. One correction fixed the earlier manufacturing A10 on six populations. On 16 new aggregate questions native scored 12, LangChain 14 and LlamaIndex 13. All declined four missing facts. No new shape error triggered the correction. All 2,327 engine tests, lint, formatting, type checks and three reviews passed locally. Hosted checks remain pending. | backend-ask-apps/single-aggregate, US-141, [aggregate evidence](../trials/T-001/paired/README.md#one-aggregate-per-question) |
 | T-001. On 24 unseen manufacturing questions, selected native and LlamaIndex answered 16 of 18, original native 15 and LangChain 14. All four declined six appropriate requests. Excluding one ambiguous question, three paths tied at 15 of 17. Check scalar output shape and latest-event ties next. | qa/independent-manufacturing, US-141, [blind study](../trials/T-001/paired/README.md#blind-manufacturing-comparison) |
 | T-001. Native drafting now distinguishes literal text from state codes and counts entities at the requested level. The Trino trial checks distributed plans for nested selects. With factory defaults the follow-up returned 69 of 72 exact answers and declined all 24 missing-data requests. Three calendar comparisons remained unavailable. No deployment. | backend-ask-apps/verified-drafting, US-141, [follow-up](../trials/T-001/paired/README.md#follow-up-native-checks) |
@@ -134,16 +135,16 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public at 23:37 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public on 20 December at 01:03 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Owner consent to pursue the external trial is recorded. The Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
-Investigate how to count distinct entities after grouping events by date. Compare
-deterministic tie rules for the first or latest event with “any on the latest date”
-and “all on the latest date”. Recheck new unseen questions against the same
-competing engines and retain the original one-attempt comparisons. Keep the
-aggregate preflight opt-in and separate from application authorization.
+Test a bounded correction after an unusable scalar draft on independent data.
+Compare it with standard retries under the same request cap, including ordinary
+counts, rates and unsupported facts. Measure whole-question cost and latency.
+Retain the selected control, the A08 loss and the unmatched-visit counterexample.
+Keep scalar checks opt-in and separate from application authorization.
 
 Test one-sided agreements and plausible same-type alternatives on new schemas.
 Compare a separate source of business evidence with the conservative veto.

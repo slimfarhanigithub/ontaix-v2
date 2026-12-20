@@ -236,3 +236,104 @@ A10 repair. From packages/engine, run
 `python -m pytest tests/test_single_aggregate.py tests/test_aggregate_replay.py`.
 The tests regenerate reference numbers, replay the release and shape decisions,
 and verify the recorded outcomes without making new service calls.
+
+## Counting entities across dates
+
+20 December 2026, Paris. **Keep the selected native prompt.** The event guidance
+recovered two answers on the new visit questions but lost a previously correct sum.
+It added 164 input tokens to every request. On visits its estimated cost rose 17%
+across both passes. Three disagreements on 16 answerable questions give little
+evidence of a general advantage. Both competing frameworks were cheaper and
+had lower median model times here. Neither was consistently more accurate across
+this and the [preceding experiment](#unseen-aggregate-questions).
+
+### What changed
+
+We compared the native scalar trial at 2cd68bb (`final`) with an experimental
+prompt (`events`). It distinguishes counting entities from counting dates,
+selecting a single event from keeping all ties, and adding a value once per
+entity from adding distinct amounts. The instructions draw on Trino's
+[aggregate functions and filters](https://trino.io/docs/current/functions/aggregate.html)
+and [window ordering](https://trino.io/docs/current/functions/window.html).
+The [Databricks Genie evaluation guidance](https://docs.databricks.com/aws/en/genie-agents/concepts)
+also separates benchmark questions from instructions. Sources checked 20 December
+2026. We did not run Genie. No application defaults or original scores changed.
+
+We used the [protocol above](#protocol) with one attempt. The model, release
+text, question, scalar requirement and three test populations were common to
+all paths within a comparison. Native used the opt-in aggregate check before
+planning. Framework drafts went through the release and planner checks with
+result shape checked at execution. Each path needed one integer matching
+independent Python calculations on **all three** populations. All 200 calls
+returned HTTP 200. No data rows or reference answers were sent to the model.
+
+We reran both native variants on 20 known machine questions. A second author
+prepared 20 new site and visit questions. The first visit pass used all four
+paths. The repeat reversed question order and the list of paths before rotating
+the starting position. It used the same questions and records again. This gives
+40 unique questions, including 20 new ones. The repeat tests stability and
+cannot increase the number of independent questions.
+
+### What the engines returned
+
+Each row covers 16 answerable questions and four missing facts. Every path
+declined all four and named each missing fact. None explicitly refused an
+answerable question. A rejected or unavailable draft still earned zero.
+Wrong includes an executed result with the wrong shape. Unavailable includes
+native rejections and proposals blocked by the release. Times are median HTTP
+round trips over 20 calls, excluding checking and execution.
+
+| Questions | Path | Exact /16 | Wrong | Unavailable | Median ms | Estimated EUR /20 |
+|---|---|---:|---:|---:|---:|---:|
+| Known machines | Selected native | 12 | 1 | 3 | 1,172 | 0.04351 |
+| Known machines | Event guidance | 15 | 0 | 1 | 1,203 | 0.04989 |
+| New visits | Selected native | 13 | 0 | 3 | 1,172 | 0.04177 |
+| New visits | Event guidance | 14 | 0 | 2 | 1,163.5 | 0.04918 |
+| New visits | LangChain | 12 | 2 | 2 | 1,046.5 | 0.03310 |
+| New visits | LlamaIndex | 10 | 3 | 3 | 1,000 | 0.03308 |
+| Repeat visits | Selected native | 13 | 0 | 3 | 1,188 | 0.04194 |
+| Repeat visits | Event guidance | 14 | 0 | 2 | 1,234.5 | 0.04897 |
+| Repeat visits | LangChain | 10 | 3 | 3 | 945.5 | 0.03327 |
+| Repeat visits | LlamaIndex | 10 | 4 | 2 | 1,109 | 0.03376 |
+
+At the token rates above, 112,454 uncached input tokens and 14,852 output
+tokens cost an estimated EUR 0.40847. This excludes infrastructure and describes
+the tested configurations only. The comparison measures SQL drafting. Discovery,
+governance, certified metrics and deployed commercial products need separate tests.
+
+### Where answers differed
+
+- On machines the guidance recovered both ID tie-breakers (A03 and A04). It
+  counted 27, 42 and 36 machines at A10, where the control counted 28, 44 and
+  40 machine-date pairs. Both missed A09, the sum for machines whose inspections
+  on the latest date all passed.
+- The visit populations contained 701 sites and 2,718 visits, including 234
+  unmatched visits. A site must have a parent record. A09 counts all visit
+  records in the date range regardless of outcome, one interpretation of
+  “took place”. Both native paths and both frameworks passed A09 on both runs.
+- The guidance recovered A11 (only Missed on the latest date) and A15 (a
+  completion on every visit date). It failed A08 (sum rent once per qualifying
+  site) on both passes. No path answered A06 correctly. That question counts
+  distinct sites with multiple visits on one day.
+- Both frameworks ordered A13 by date and ID correctly but included unmatched
+  references as sites. The repeated LlamaIndex A11 returned groups instead of
+  a single count. Its three null entries mark that shape error.
+
+### An answer that matched by coincidence
+
+The first LangChain A11 query omitted the site check. Each original unmatched
+reference had a mix of outcomes on one date, so none met the condition. We
+added one Missed visit for an absent site to each population. The correct
+answers stayed at 41, 23 and 30. The same SQL now returned 42, 24 and 31.
+
+We tested all 19 numeric proposals for A11, A13 and A14 on the changed data in
+Trino 484. Twelve originally matched. Only that A11 changed from right to wrong.
+Four already wrong A13 answers increased by one. An independent SQLite check
+reproduced all 57 values. The first-pass score above retains the original credit.
+
+[Recorded prompts, releases, questions, observations and stress results](events.json)
+are separate from the primary trial. In `packages/engine`, run
+`python -m trial.event_comparison` and
+`python -m pytest tests/test_event_comparison.py`. They regenerate the expected
+counts, check the frozen records and recompute scores without sending requests
+or executing archived SQL. These checks cannot reproduce live service timings.
