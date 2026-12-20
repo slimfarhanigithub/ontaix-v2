@@ -20,11 +20,24 @@ def names_visible_binding(catalog: Catalog, missing: list[str] | tuple[str, ...]
     parents = {binding.concept for binding in catalog.concepts}
     names = {_label(name) for name in parents}
     names.update(_label(rel.name) for rel in catalog.relationships)
+    qualified_columns: set[tuple[str, str]] = set()
     for prop in catalog.properties:
         if prop.concept in parents:
-            names.add(_label(prop.property))
-            names.add(f"{_label(prop.concept)}.{_label(prop.property)}")
-    return any(_label(item) in names for item in missing)
+            parent, property_name = _label(prop.concept), _label(prop.property)
+            names.add(property_name)
+            names.add(f"{parent}.{property_name}")
+            # Require the property and its column to agree on the same words.
+            # SQL identifiers use lower(), preserving distinctions such as ß and ss.
+            column = prop.column.lower()
+            if column.isidentifier() and column == prop.property.lower().replace(" ", "_"):
+                qualified_columns.add((parent, column))
+    for item in missing:
+        if _label(item) in names:
+            return True
+        qualifier, dot, field = item.strip().rpartition(".")
+        if dot and (qualifier.casefold(), field.lower()) in qualified_columns:
+            return True
+    return False
 
 
 def require_bindings(catalog: Catalog) -> None:

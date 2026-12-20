@@ -183,6 +183,45 @@ and timings are recorded observations. The additional tests in
 `tests/test_press_release.py` and `tests/test_press_comparison.py` check the
 separate pattern diagnostic and the release boundaries too.
 
+## Rechecking a refusal after a release change
+
+In the comparison, Ontaix reported missing account information on every
+account question on A and B. Eleven explanations named `Job.Account code`
+and five named `Job.account_code`. Both spellings refer to the same exposed
+binding on C. At `2baae0f`, the engine could still accept the second spelling
+as proof of a gap on C even though the release listed that very column.
+
+We replayed all 40 recorded native refusals on every release without asking
+the provider again. All 40 still stand on their original release. On C the
+check now detects 16 of 16 stale account claims, up from 11. All 24 missing
+invoice, shipment, operator or campaign claims remain valid. This is a
+counterfactual replay. The live comparison never returned a missing account
+on C and its original labels are unchanged.
+
+The added check requires a visible parent concept, a property and a matching
+qualified column. The property must spell the column when spaces become
+underscores. A different business role on the same column is insufficient.
+SQL identifiers keep their own comparison rules. In review, an initial
+version confused `gross_mass` with `groß_mass` and ignored padding in
+physical names. Regression tests now cover those differences against SQL
+validation.
+
+On [162 constructed cases](field-gaps.json) spanning 18 concepts, the old
+check caught 36 of 54 contradictions. The revised check caught all 54.
+Both left the other 108 claims unchallenged. These include 18 matching
+only the physical column on the named concept and 18 matching only the
+property spelled with underscores. Passing this check does not prove a
+fact is absent.
+
+Each case exercised drafting and the separate answerability check.
+A contradictory statement produces a failed draft with
+no missing labels or an unavailable answerability result. Neither outcome
+authorizes a plan or read.
+
+Run `python -m pytest tests/test_field_gap.py` from `packages/engine` to
+repeat these local checks. This evidence concerns the validity of a stated
+reason. It does not show how often a model would make that mistake.
+
 Next, test whether an explicit end-of-input instruction helps on unseen
 questions, including legitimate line matches. Preserve the controls and
 require new evidence before changing the selected prompt.
