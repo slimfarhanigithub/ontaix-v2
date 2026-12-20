@@ -175,13 +175,15 @@ def verify_event(
     *,
     error: str | None = None,
     metadata: bool = False,
+    catalogs: tuple[str, ...] = (),
 ) -> None:
     uid = event["id"]
     _check(uid not in seen and re.fullmatch("[a-f0-9]{64}", uid) is not None)
     seen.add(uid)
     _check(event["user"] == user and event["sql"] == _sha(sql))
     _check(event["client"] == "t001-native" and event["group"] == ["trial"])
-    _check(event["inputs"] == (["memory"] if metadata else []))
+    _check(not metadata or not catalogs)
+    _check(event["inputs"] == (["memory"] if metadata else list(catalogs)))
     _check(event["state"] == ("FAILED" if error else "FINISHED") and event["error"] == error)
     _check(type(event["ns"]) is int and event["ns"] > 0)
 

@@ -37,6 +37,12 @@ and LlamaIndex 23. With the glossary they reached 14, 22 and 23.
 This test had 12 distinct supported questions. The two libraries were
 faster at the HTTP median and cheaper. Keep broader comparisons separate.
 
+On [service visits across two catalogs](T-001/service-catalogs/README.md),
+the ranking paragraph raised native from 14 to 28 correct responses in
+28 attempts. Both libraries also reached 28 with lower median provider
+times and token costs than the candidate. All 294 scored reads used both
+catalogs. The release contained 14 distinct supported questions.
+
 The [profile example checks](T-001/profile-examples/README.md)
 stop malformed evidence reaching native prompts. Indexing the fields
 of each observation reduced median collection time on wide profiles.

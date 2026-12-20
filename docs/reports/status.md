@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Registered service visits across two catalogs](../trials/T-001/service-catalogs/README.md). An experimental ranking paragraph raised native from 14 to 28 exact answers in 28 attempts. Both libraries reached 28 with lower median provider time and token cost than the candidate. All 16 missing facts were named. All 294 scored reads used both catalogs and matched independent references. Verified 1,037 events and 128 EU calls at an estimated EUR 0.257705. All 3,553 local engine tests, lint, formatting, types, 676 offline template checks and three reviews passed. Hosted checks pending. | qa/service-catalogs, US-141, local only |
 | T-001. [Unavailable metadata and profiles](../trials/T-001/source-failures.md). Nine SQLite failures stopped before provider and planner calls. All six recovery checks passed after restoring the backing table. In 75 more cycles the profile read was denied after metadata succeeded, and every new request after restoring access succeeded. Native stops operational join failures and keeps driver diagnostics out of the exception chain. All 3,536 local engine tests, lint, formatting, types, 548 offline template checks and three reviews passed. Hosted checks pending. | backend-ask-apps/source-failures, US-141, local only |
 | T-001. [Freshness at full precision](../trials/T-001/freshness-clock/README.md) corrected three false and three missed alerts in twelve synthetic Trino views. All three live checks found the five expected tables. Compared unzoned fields on the UTC clock. All 316 events, 3,484 local engine tests, lint, formatting, types, 548 offline template checks and three reviews passed. Hosted checks pending. | backend-ask-apps/freshness-clock, US-141, local only |
 | T-001. [Profile example validation](../trials/T-001/profile-examples/README.md) stops malformed counts, collections and ambiguous names before the model. Drafting keeps valid siblings. Indexing the current observation reduces repeated lookups on wide tables. All 3,454 local engine tests, lint, formatting, types, 548 offline template checks and three reviews passed. Hosted checks pending. | backend-ask-apps/profile-examples, US-141, local only |
@@ -164,8 +165,8 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 13:42 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Owner consent to pursue the external trial is recorded. At 13:42 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 14:05 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. At 14:05 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
@@ -212,8 +213,10 @@ the in-app proofs or the Wave 0 gate.
 The [locker study](../trials/T-001/locker-definitions/README.md)
 replicated the ranking gain on a second independent domain. A glossary
 did not improve the already correct place answers. Keep ranking separate.
-Test its effect on unseen joined tables, ordinary date comparisons,
-rate and line controls and missing facts. Preserve the A15 wrong total,
+The [joined visits test](../trials/T-001/service-catalogs/README.md) tied
+both libraries on correct answers. Compare correction on an actual rejected
+link with the unchanged second attempt. Test the ranking paragraph on rate
+and line controls before any general use. Preserve the A15 wrong total,
 the two LangChain meter A06 parser rejections and the original scores.
 Test the location and calendar definitions separately. Keep track of
 unnecessary missing-field claims even on correct refusals.

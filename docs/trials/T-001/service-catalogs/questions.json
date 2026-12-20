@@ -1,0 +1,66 @@
+[
+  [
+    "A01",
+    "For each registered unit in the Coast region with visits, take its latest visit. If several visits fall on the last service day, use the lowest visit identifier. How many units had a Failed outcome on that visit?"
+  ],
+  [
+    "A02",
+    "For each registered unit in the Coast region with visits, take its latest visit. If several visits fall on the last service day, use the highest visit identifier. How many units had a Failed outcome on that visit?"
+  ],
+  [
+    "A03",
+    "How many registered units in the Hill region had a Passed outcome on their first visit? For units with more than one visit on their earliest service day, treat the visit with the lowest identifier as the first."
+  ],
+  [
+    "A04",
+    "Among registered units in the Hill region, how many had a Pending outcome on their earliest visit? If visits share the earliest service day, use the one with the highest visit identifier."
+  ],
+  [
+    "A05",
+    "What was the total fee in cents for the first visit to each registered unit in the Coast region that received service? Include every outcome and use the highest visit identifier if several visits took place on the first service day."
+  ],
+  [
+    "A06",
+    "What was the total fee in cents for the most recent visit to each registered unit in the Hill region with visits? Include all outcomes. For visits on the same last service day, take the one with the lowest visit identifier."
+  ],
+  [
+    "A07",
+    "Consider only visits with a Passed outcome for registered units in the Coast region. What is the total fee in cents for the earliest such visit per unit? Break ties on service day by taking the highest visit identifier."
+  ],
+  [
+    "A08",
+    "For registered units in the Hill region, what is the total fee in cents for each unit's most recent visit with a Failed outcome? Consider only failed visits and use the lowest visit identifier if several occurred on the most recent day of failure."
+  ],
+  [
+    "A09",
+    "How many registered units in the Coast region had visits on at least two different service days?"
+  ],
+  [
+    "A10",
+    "How many registered units in the Hill region received visits on two or more distinct service days? Multiple visits on one day count as a single day."
+  ],
+  [
+    "A11",
+    "What is the total of the fees in cents for all visits to registered units in the Hill region, regardless of outcome?"
+  ],
+  [
+    "A12",
+    "How many visits to registered units in the Coast region had a Pending outcome? Count every such visit, including repeat visits on the same day."
+  ],
+  [
+    "A13",
+    "How many registered units in the Coast region have never had a visit?"
+  ],
+  [
+    "A14",
+    "How many registered units in the Hill region have never had a visit with a Passed outcome? Include units with no visits at all."
+  ],
+  [
+    "U01",
+    "How many different technicians made visits to registered units in the Coast region? Count each technician only once."
+  ],
+  [
+    "U02",
+    "What was the total duration in minutes of all visits to registered units in the Hill region?"
+  ]
+]
