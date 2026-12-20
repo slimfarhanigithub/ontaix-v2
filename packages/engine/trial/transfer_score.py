@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
+from collections.abc import Callable
 from datetime import UTC, datetime
 from statistics import median
 
@@ -27,12 +28,26 @@ def load() -> list[dict]:
 def audit(events: list[dict]) -> list[dict]:
     jobs = schedule()
     _check(len(events) == 3 * len(jobs) == 1134)
+    return reconcile(events, jobs, PIN, service_fields)
+
+
+def service_fields(job: dict) -> dict[str, int]:
+    groups = reference(job["size"])
+    return {FIELDS[i][0]: len(groups[i]) for i in SHAPES[job["shape"]]}
+
+
+def reconcile(
+    events: list[dict], jobs: list[dict], pin: str, fields: Callable[[dict], dict[str, int]]
+) -> list[dict]:
+    """Bind the physical source SELECTs and Trino phases to a sealed schedule."""
+    _check(len(events) == 3 * len(jobs) > 0)
     seen = set()
     end = None
     records = []
     for i, job in enumerate(jobs):
         group = events[i * 3 : i * 3 + 3]
         db = job["source"]
+        table_id = job.get("table_id", job["size"])
         for e, phase, prefix in zip(
             group, ("validate", "plan", "read"), (PREFIX, DISTRIBUTED, ""), strict=True
         ):
@@ -61,24 +76,22 @@ def audit(events: list[dict]) -> list[dict]:
         _check(len(tables) == len(tags) > 0 and read["inputs"] == [db] * len(tags))
         _check(
             all(
-                desc.startswith(db + ":")
-                and set(re.findall(r"\bprofile_(\d+)\b", desc)) == {str(job["size"])}
+                desc.startswith(db + ":") and set(re.findall(r"\bprofile_(\d+)\b", desc)) == {str(table_id)}
                 for desc in tables
             )
         )
         _check(
             all(
-                x["source"] == db and x["size"] == job["size"] and x["fields"] and type(x["count"]) is bool
+                x["source"] == db and x["size"] == table_id and x["fields"] and type(x["count"]) is bool
                 for x in tags
             )
         )
         _check(all(len(x["group"]) <= 1 and set(x["group"]) <= set(x["fields"]) for x in tags))
-        names = sorted(FIELDS[j][0] for j in SHAPES[job["shape"]])
+        expected = fields(job)
+        names = sorted(expected)
         _check(sorted(name for t in tags for name in t["fields"]) == names)
         _check(all(read["stream"][k] > 0 for k in (0, 1, 4)))
         # A pushed aggregate returns one row per non-null category. Other scans read the table.
-        groups = reference(job["size"])
-        expected = {k: len(groups[i]) for i, (k, _) in enumerate(FIELDS)}
         physical = sum(expected[t["group"][0]] if t["group"] and t["count"] else job["size"] for t in tags)
         _check(physical == read["physical_rows"])
         predicted = pushed(tables)
@@ -88,7 +101,7 @@ def audit(events: list[dict]) -> list[dict]:
         request, response, uncertain, resets, connections = read["stream"]
         records.append(
             dict(
-                **{k: job[k] for k in ("kind", "iteration", "arm", "source", "shape", "size")},
+                **{k: v for k, v in job.items() if k not in ("sql", "rows")},
                 event=read["event"],
                 actual=actual,
                 predicted=predicted,
@@ -110,7 +123,7 @@ def audit(events: list[dict]) -> list[dict]:
             )
         )
     # Recheck the supplied records, including timing and traffic, after semantic validation.
-    _check(_sha("".join(_strict(event) + "\n" for event in events)) == PIN)
+    _check(_sha("".join(_strict(event) + "\n" for event in events)) == pin)
     return records
 
 

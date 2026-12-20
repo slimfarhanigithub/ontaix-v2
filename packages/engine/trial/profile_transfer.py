@@ -101,7 +101,9 @@ def schedule() -> list[dict]:
     return jobs
 
 
-def source_steps(db: str, lines: list[str]) -> Iterator[tuple[str, dict]]:
+def source_steps(
+    db: str, lines: list[str], fields: tuple[tuple[str, str], ...] = FIELDS
+) -> Iterator[tuple[str, dict]]:
     """Reduce isolated reader logs to query digests and the fields named in each SELECT."""
     _check(db in SOURCES)
     for text in lines:
@@ -118,7 +120,7 @@ def source_steps(db: str, lines: list[str]) -> Iterator[tuple[str, dict]]:
         if db == "wms" and not re.match(r"^(Execute|Query)\t", text):
             continue
         normalized = text.replace("`", '"')
-        mentioned = sorted(k for k, _ in FIELDS if f'"{k}"' in normalized)
+        mentioned = sorted(k for k, _ in fields if f'"{k}"' in normalized)
         group = re.findall(r'(?i)\bGROUP BY "([a-z_]+)"', normalized)
         count = bool(re.search(r"(?i)\bcount\(", text))
         yield _sha(tag[1]), dict(source=db, size=int(table_id[1]), fields=mentioned, group=group, count=count)

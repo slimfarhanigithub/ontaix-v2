@@ -104,6 +104,14 @@ grouping sets reduced tagged source statements from 408 to 120.
 It increased Trino processed bytes in 24 of 30 cases and had a
 slower median client read time in 16 of 30 cases. The current reader remains the default.
 
+A [separate fixed-width comparison](T-001/profile-width/README.md)
+found that combining just the eligible text probes saved 26.52% of
+execution traffic for short text and 4.25% for long text. Combining
+all eligible fields won 141 of 144 timed pairs, yet increased traffic
+in 16 of 24 conditions. All 474 reads matched their independent
+references. Neither query passed both memory and traffic checks across
+every required combination. The current reader remains in use.
+
 On [six new catalogs](T-001/suggestions/README.md), a proposed native
 ranking made 60 relevant placements in 72 review slots. LlamaIndex reached
 60 and LangChain 59. All three repeatedly selected the same five misleading
