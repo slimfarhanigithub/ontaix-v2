@@ -35,6 +35,11 @@ The [definition placement study](placement.md) rechecks the 12 native
 false refusals and compares claims on a new release. It shows where
 attaching a measure to a concept interfered with a direct sum.
 
+The [single-aggregate comparison](scalar-scope.md) tests a change to
+the handling of named measures and text on five sets. It separates
+technical rejections from wrong answers and documents why the candidate
+remains disabled despite higher accuracy on new depot questions.
+
 ## Protocol
 
 We compared the Ontaix native path at 2ff694a with two open-source SQL drafting

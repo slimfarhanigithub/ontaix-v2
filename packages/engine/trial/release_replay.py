@@ -105,7 +105,9 @@ def replay(
     ]
     rows = data["observations"]
     _check([(r["pass"], r["id"], r["arm"]) for r in rows] == order)
-    block = data["glossary_prefix"] + json.dumps(data["definitions"], separators=(",", ":"))
+    block = ""
+    if glossary is None:
+        block = data["glossary_prefix"] + json.dumps(data["definitions"], separators=(",", ":"))
     prompts = {}
     for row in rows:
         key, arm, digest = row["id"], row["arm"], row["prompt_sha256"]

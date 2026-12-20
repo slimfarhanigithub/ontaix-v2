@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-20, early morning (Paris).
+Updated 2026-12-20, morning (Paris).
 
 ## Wave
 
@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. On 32 new depot attempts the native candidate answered 31 exactly, current native 22, LangChain 23 and LlamaIndex 22. Across five sets the candidate cut wrong answers from 25 to one per 160 supported attempts but lost 14 correct supplementary results. Five checks failed, so it remains disabled. The 36 separate repeats located one shape rejection and three plan rejections. All 3,004 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | backend-ask-apps/scalar-scope, US-141, [measurements and decision](../trials/T-001/paired/scalar-scope.md) |
 | T-001. Across 128 supported native attempts with each presentation, catalog definitions reduced false refusals from 15 to five. Exact answers rose from 98 to 104 but wrong figures rose from 14 to 15. On 32 fresh claims attempts with catalog definitions, native scored 30, LangChain 32 and LlamaIndex 31. The benchmark withheld all 11 unsupported SELECTs. All 2,939 engine tests, lint, formatting, type checks and three reviews passed locally. Hosted checks remain pending. | qa/definition-placement, US-141, [measurements and counterexamples](../trials/T-001/paired/placement.md) |
 | T-001. Across 12 first-pass sets, native, LangChain and LlamaIndex matched 143, 145 and 160 of 192 supported questions. On 60 unsupported requests they proposed 0, 10 and 10 SELECTs. All three returned the same wrong numbers nine times. Verified fields raised exact counts to 153, 159 and 166. No routing changes. All 2,858 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | qa/paired-market-summary, US-141, [market comparison and limitations](../trials/T-001/paired/market.md) |
 | T-001. A scalar prompt improved native from 21/32 to 32/32 exact fare answers on standard data and from 23/32 to 32/32 on boundary data. It missed one strict refusal label. A separate diagnostic exposed a wrong count of two instead of four on later lines. We kept both prompts unchanged. Both libraries were faster at the median and cheaper and proposed 11 unsupported SELECTs combined. No unsupported reads. All 2,837 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | backend-ask-apps/scalar-text-boundaries, US-141, [measurements and counterexample](../trials/T-001/paired/fares.md) |
@@ -148,17 +149,19 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public on 20 December at 07:35 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public on 20 December at 08:41 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Owner consent to pursue the external trial is recorded. The Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
-Check the frozen scalar instruction on four familiar sets and a fresh depot
-fixture before any change. Rate definitions can suppress direct sums, and
-a final line feed reproduced all 147 wrong primary cells. Include any-line
-controls, raw Stored and Returned weights and incomplete releases. Limit
-any successful change to the opt-in aggregate path. Keep ordinary Ask,
-answerability, original evidence and the native decision intact.
+Work next on independent discovery and load evidence below. The
+[single-aggregate candidate](../trials/T-001/paired/scalar-scope.md)
+remains disabled. Before another prompt trial, isolate rate shape and
+line planning failures on synthetic data. Preserve internal characters
+surrounded by spaces, empty denominators, complete lines, entire values
+and direct sums across states. Keep the 14 lost diagnostic results as
+regressions. Require fresh independent questions and retain all five
+criteria, original scores and the native decision.
 
 Prioritize independent checks of the 97 additional table proposals and 109
 ungraded findings in the native repeat. Distinguish measurable facts from

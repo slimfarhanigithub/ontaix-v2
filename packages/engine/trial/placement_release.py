@@ -166,7 +166,10 @@ def view_body(name: str, seed: int) -> str:
 
 
 def render(name: str, rows: list[tuple]) -> str:
-    fields = base(name).tables[0].columns
+    return render_columns(base(name).tables[0].columns, rows)
+
+
+def render_columns(fields: tuple[CatalogColumn, ...], rows: list[tuple]) -> str:
     raw = ",".join(
         "(" + ",".join(literal(value, col.type) for value, col in zip(row, fields, strict=True)) + ")"
         for row in rows
