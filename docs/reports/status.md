@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Calculation coverage](../trials/T-001/coverage-controls/README.md) flagged the five historical wrong figures while retaining all 36 exact answers on the two-schema study. Eleven authored plans matched both references in 88 reads. Earlier studies still have missed errors. No new blind score. | backend-ask-apps/calculation-coverage, US-141, local only |
 | T-001. [Independent two-schema test](../trials/T-001/dual-shape/README.md) closed. Typed 36/64, five wrong. Native direct 35, LangChain 45 and LlamaIndex 44. Two direct unsafe attempts were blocked. No advancement. All 338 calls settled. | qa/dual-shape-holdout, US-141, local only |
 | T-001. [Scoped related calculations](../trials/T-001/related-controls/README.md) passed 70 reads from ten authored plans on seven synthetic populations. Verified 218 parents, 1,156 details and 379 distinct events. Metadata visibility, role order, correction scope and bounds hardened after review. Opt-in only. No paid calls, app or default change. Replayed all earlier studies in the matched comparison series. Local engine suite 4,054 passed, 53 focused tests rechecked after prompt clarification. Lint, type checks, QA, security and UX reviews passed. Hosted checks pending. | backend-ask-apps/related-calculations, US-141, local commit 8e2758f |
 | T-001. [Ordering and consecutive days](../trials/T-001/ordered-controls/README.md). New opt-in drafting instructions and deterministic compiler operations. All eight known misses matched on 12 populations each using authored plans. Three additional calculations matched in 30 reads including a 100,000-row source and seven less regular populations. Replayed all 687 audit events and previous studies. No new model requests, app change or default change. The latest measured planner result remains 52/60. All 4,001 local engine tests, lint, formatting, type checks, QA, security and UX reviews passed. Hosted checks pending. | backend-ask-apps/ordered-calculations, US-141, local commit 76a867d |
@@ -187,20 +188,29 @@ the selected engine. Future changes require owner approval.
 ## Next
 
 The [two-schema comparison](../trials/T-001/dual-shape/README.md)
-missed the strict 58/64 threshold. The candidate from 8e2758f answered
-36/64 with five wrong figures. Keep native selected. Do not spend on any
-previous question. The series estimate is EUR 8.119578 of 12. Check the
-latest ledger before spending. Both closed batches and the resumed
-planner failure are archived. No unsettled calls or running trial coordinator.
+at ba003cb scored 36/64 with five wrong figures. Keep native selected.
+All 338 calls settled. Estimated series spend is EUR 8.119578 of 12.
+No paid calls on prior questions. All trial coordinators stopped.
+Check subsequent ledgers before new calls.
+
+[Calculation review](../trials/T-001/coverage-controls/README.md)
+is opt-in only. It detected all five development errors, but misses
+some earlier wrong figures. review_planner.propose checks both release
+shapes with up to two callbacks. Test that actual proposed repairs improve
+the answer count without increasing risk before changing any default.
+The authored repairs only establish expressibility. Preserve all earlier
+planner versions and results.
+
+Even perfect selection among all four saved paths covers only 55/64.
+Eight of nine common misses now have authored control plans. The last,
+31-32, needs repeated pair co-occurrence across dates. Explore a bounded
+operator with explicit cardinality and scope checks. Work on general
+drafting improvements for window aggregates, conditional event anchors,
+pair counting and rankings. Preserve the existing join and access rules.
+Keep all previously seen cases as regression data.
 
 Slim requested continued improvement on a harder blind test. After a
-service limit, resume at the verified checkpoint when capacity returns.
-First address the wrong figures and measure changes on both correct and
-incorrect archived examples. Keep earlier pinned proposals reproducible.
-Inspect missing restrictions, ranking partitions, tie order, anchor rows
-and comparisons between detail events. Treat every seen case as regression
-only. A structural retry introduced an additional wrong number.
-
+service limit resume from the verified checkpoint when capacity returns.
 For a new trial, freeze the candidate and decision before independent
 question writing. Require strictly above 90 percent, a lead over both
 libraries, zero wrong figures and zero false acceptances. Confirm any

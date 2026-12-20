@@ -104,6 +104,16 @@ bound to the query. The data plane must check access, validation, execution
 limits and plans. These experimental functions never execute a query.
 See the [development diagnostic](../../docs/trials/T-001/composable-plans/README.md).
 
+### Optional calculation review
+
+For an already authorized event or related release, call
+`ontaix_engine.analytics.review_planner.propose(question, release, complete)`.
+The caller budgets at most two callbacks in total and independently checks
+the scope and source. An accepted draft must compile and pass a check for
+omitted conditions. The check can reject a draft or miss a semantic error.
+Treat refusal text as untrusted. Never skip access, query or plan validation
+based on this result. See the [regression results](../../docs/trials/T-001/coverage-controls/README.md).
+
 ### Selected implementation
 
 [ADR 0008](../../docs/adr/0008-engine-adapter-and-trial.md) selects the

@@ -6,6 +6,12 @@ Every figure below was measured by the runs named with it (D-093). The records u
 
 ## Summary
 
+**21 December 2026 calculation review.** On the same two-schema
+drafts the [optional check](T-001/coverage-controls/README.md)
+flagged all five wrong answers and retained 36 correct answers. Five
+authored replacements and six further plans matched both references in 88 reads.
+This is a regression result. The blind score remains 36/64.
+
 **21 December 2026 two-schema comparison.** On
 [64 new questions and 16 unavailable cases](T-001/dual-shape/README.md),
 the typed candidate answered 36/64 exactly and returned five wrong figures.
