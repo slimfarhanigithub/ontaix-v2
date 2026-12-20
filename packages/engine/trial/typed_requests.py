@@ -43,7 +43,12 @@ def packets() -> list[dict]:
 
 @lru_cache
 def release(domain: int) -> EventRelease:
-    if domain >= 20:
+    if domain in (24, 25):
+        from trial import blind_requests as blind
+
+        revision = blind.REVISION
+        p = json.loads(blind.verified("releases.json", revision))[domain - 24]
+    elif domain >= 20:
         from trial.typed_challenge import EXTRA
 
         revision = EXTRA

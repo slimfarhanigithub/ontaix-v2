@@ -6,6 +6,14 @@ Every figure below was measured by the runs named with it (D-093). Each run wrot
 
 ## Summary
 
+**20 December 2026 blind comparison.** On [questions written without the
+operation list](T-001/blind-releases/README.md), the guided compiler got 7/40
+right. Native direct got 26/40, LangChain and LlamaIndex each got 28/40.
+All four declined all 12 missing facts. The underlying data combined two or
+three tables per view. Every integration received the same approved views.
+Most questions required calculations outside the planner's vocabulary.
+Use the earlier percentages only for their measured operation families.
+
 **20 December 2026 event analytics trial.** On 500 new supported questions
 with a shared single-table shape, the [opt-in compiler](T-001/typed-analytics/README.md)
 returned 473 exact answers. Both library SQL paths returned 372. Coverage
