@@ -34,6 +34,11 @@ active Trino queries produced as many as eight simultaneous source
 queries. A grouped alternative preserved the measured values with
 fewer source executions. The test did not establish a general cap.
 
+In an [undelayed two-source comparison](T-001/typed-profile/README.md)
+grouping sets reduced tagged source statements from 408 to 120.
+It increased Trino processed bytes in 24 of 30 cases and had a
+slower median client read time in 16 of 30 cases. The current reader remains the default.
+
 On [six new catalogs](T-001/suggestions/README.md), a proposed native
 ranking made 60 relevant placements in 72 review slots. LlamaIndex reached
 60 and LangChain 59. All three repeatedly selected the same five misleading

@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-20, morning (Paris).
+Updated 2026-12-20, afternoon (Paris).
 
 ## Wave
 
@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Undelayed PostgreSQL and MySQL profiling](../trials/T-001/typed-profile/README.md) verified 266 reads and 798 Trino events. On 120 pairs grouping sets reduced tagged source SELECTs from 408 to 120, but 16 of 30 client medians got slower and processed bytes rose in 24 cases. Physical bytes were unavailable. Both queries accepted a category replacement with unchanged counts. Keep the current reader. All 3,388 local engine tests, lint, formatting, types, 108 offline template checks and three reviews passed. Hosted checks pending. | qa/typed-profile-cost, US-141, local only |
 | US-007. Studio now confirms sign-out only after a direct 204. Refused or lost responses clear local account data and warn that the browser may still be signed in. Concurrent startup and sign-out clicks share their respective requests. Stale responses cannot restore a previous session after local sign-out. The new Chromium case simulated a refusal, reloaded a live account, retried against the local API and verified sign-out after reload. Passed 991 Studio tests, 22 Windows authentication snapshots, TypeScript, production build with a chunk-size warning, three reviews and 22 end-to-end cases on both Node 22.24.0 and 24.24.0. See the Windows runtime note below. Hosted checks pending. | frontend/sign-out-result, local only |
 | T-001. [Six further catalogs](../trials/T-001/source-history/README.md) with 96 tables and 40,833 generated rows. With added owner, producer and readership, the native candidate gained 14 correct placements and lost 13, reaching 69 of 72. LangChain changed from 64 to 65, LlamaIndex from 69 to 68. No ranker improved in both orders. All 72 EU calls succeeded for an estimated EUR 0.197051. Keep review order unchanged. All 3,339 local engine tests, lint, formatting, type checks, 108 offline template and mapping checks and three reviews passed. Hosted checks pending. | qa/source-history, US-141, local only |
 | L-123. The API rejects repeated session cookies before choosing an identity and requires exactly one Origin and CSRF field where applicable. Normal sign-in rotation, split cookie fields and idempotent sign-out still work. Eight new regressions. Local public API suite with embedded PostgreSQL passed 1,422 tests with one skip, one deselection and 14 warnings. Lint, formatting and three reviews passed. Hosted checks pending. | backend-structure/session-headers, US-007, local only |
@@ -157,7 +158,7 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 11:28 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 12:01 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Owner consent to pursue the external trial is recorded. The Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
@@ -182,13 +183,11 @@ drift that changes counts from edits that preserve every count. Keep
 the original archives and both six-catalog studies unchanged.
 
 The coordinator limit does not cap source statements. Keep the grouped
-frequency probe experimental. Before considering a default change,
-test wider and mixed-type inventories, nulls, changed counts, several
-row volumes and undelayed sources. Measure memory, bytes and source
-activity under both query forms, including other approved connectors.
-Do not treat the one PostgreSQL timeout as coverage of every failure
-mode. Independent enforcement for other multi-scan statements remains
-open. No daily or row limit has been set.
+frequency probe experimental. On fresh, wider text-heavy cases, check
+whether a distributed plan can identify which aggregates the source
+will perform. Measure actual network traffic separately from processed
+bytes. Verify per-source enforcement and timeout recovery for other
+multi-scan statements. No daily or row limit has been set.
 Keep the admission measurements and their history local under L-012.
 Do not publish this stack of local commits. Any future publication needs
 a separate clean branch excluding the restricted measurements.
