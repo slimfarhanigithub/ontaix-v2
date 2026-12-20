@@ -7,6 +7,10 @@ The [repair and inspection comparison](definitions.md) tests shared business
 definitions and a single property description on 40 additional questions.
 It includes rate denominators, missing values and line-break counterexamples.
 
+The [fresh and frozen profile comparison](profiles.md) repeats those questions
+with verified value examples, measures preparation and checks how often
+identical native prompts lead to different answers.
+
 ## Protocol
 
 We compared the Ontaix native path at 2ff694a with two open-source SQL drafting

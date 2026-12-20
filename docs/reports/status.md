@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. On four synthetic populations, median preparation for 20 questions fell from 12.671 s to 2.288 s. Median native draft time fell from 1.644 s to 1.126 s, with 22/32 correct figures against 25/32 for fresh profiles. Five paired responses changed type despite identical prompts. Ordinary Ask remains fresh. All 2,567 local engine tests, lint, formatting and type checks passed. Three reviews passed. Hosted checks remain pending. | qa/frozen-draft-profiles, US-141, [measurements, failures and limits](../trials/T-001/paired/profiles.md) |
 | T-001. In two independent one-table tests with full context, native matched 9/16 repairs and 10/16 inspections, LangChain 8 and 14, LlamaIndex 16 and 15. Native gave fewer figures and no wrong values on these sets. Six previously successful drafts for three ticket questions failed later line-feed checks. Original results remain intact. All 2,515 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | qa/repair-glossary, US-141, [definitions and limitations](../trials/T-001/paired/definitions.md) |
 | T-001. All six rate drafts included deliveries without promised dates in the denominator. Each path matched M01 in 4/14 generated cases. An independent calculation with the exclusion matched 14/14. Keep this failure separate from the reference scores. All 2,488 engine tests, lint, formatting, type checks and three reviews passed locally. Hosted checks remain pending. | qa/repeat-rate-controls, US-141, [denominator checks](../trials/T-001/native-repeat/README.md#when-a-matching-percentage-hides-the-wrong-denominator) |
 | T-001. Fresh native discovery on 147 tables met the numerical P1 thresholds with 98/98 named bindings, 17/17 relationships and six exact defect counts. Another 97 table suggestions and 109 findings remain ungraded. Preserving typed decimals corrected a checker error on Q13. All 37 rechecked drafts met numeric tolerances. Receipt semantics and gap scoring still need independent checks. All 2,482 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | qa/native-remeasurement from 2b5725b, US-141, [measurements and caveats](../trials/T-001/native-repeat/README.md) |
@@ -139,18 +140,18 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public on 20 December at 03:15 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public on 20 December at 04:26 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Owner consent to pursue the external trial is recorded. The Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
-Check repeated reads of the same approved release in a frozen synthetic trial
-batch against fresh profiles, including mutations and costs. Keep ordinary Ask
-current. Test approved metric bindings on a fresh domain with repeated calls.
-Include conflicting meanings, mixed whitespace and absent denominators. Track
-lost answers and extraneous gaps alongside gains. Keep the original refusal and
-alias scores. P1 numeric thresholds on a named scope do not close the in-app
-proofs or the Wave 0 gate.
+Test approved metric bindings on a new domain with repeated calls. Include
+conflicting meanings, mixed whitespace and absent denominators. Add plausible
+but unsupported substitutions such as a ticket used as a brand. Keep the
+known-gap answer key out of the model and distinguish its protection in the
+benchmark from a real runtime safeguard. Preserve the original refusal and
+alias scores. Keep ordinary Ask fresh. P1 numeric thresholds on a named scope
+do not close the in-app proofs or the Wave 0 gate.
 
 Investigate how to retain both sort directions when selecting an event, including
 opposite directions for the date and ID. Check whether approved links suffice
