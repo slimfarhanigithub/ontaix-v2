@@ -11,6 +11,7 @@ from typing import Any, Protocol
 import httpx
 import sqlglot
 from sqlglot import exp
+from sqlglot.errors import SqlglotError
 
 from ontaix_engine.engine import Engine, EngineUnavailableError
 from ontaix_engine.models.catalog import Catalog
@@ -159,7 +160,12 @@ def checked_sql(sql: str, catalog: Catalog) -> tuple[str, ValidationResult, exp.
     result, query = resolve_drafted_sql(sql, catalog)
     if not result.ok:
         return sql, result, None
-    qualified = _qualified(sql)
+    try:
+        qualified = _qualified(sql)
+    except SqlglotError:
+        qualified = None
+    if qualified is None:
+        return sql, ValidationResult(ok=False, errors=("cannot locate a catalog prefix safely",)), None
     if qualified != sql:
         result, query = resolve_drafted_sql(qualified, catalog)
     # A supplied binding cannot add a source or schema to this four-catalog trial.
@@ -251,10 +257,31 @@ def _figure(checker: Checker, sql: str) -> tuple[Decimal | None, str | None]:
     return None, "expected a finite number"
 
 
-def _qualified(sql: str) -> str:
-    """Give each table its Trino catalog when the draft names only schema and table."""
+def _qualified(sql: str) -> str | None:
+    """Insert only catalog prefixes. Re-rendering a typed decimal can change its scale."""
     tree = sqlglot.parse_one(sql, read="trino")
+    prefixes: dict[int, str] = {}
     for table in tree.find_all(exp.Table):
-        if table.db and not table.catalog and table.db.lower() in _CATALOG_OF_SCHEMA:
-            table.set("catalog", exp.to_identifier(_CATALOG_OF_SCHEMA[table.db.lower()]))
-    return tree.sql(dialect="trino")
+        if table.catalog or not table.db:
+            continue
+        catalog = _CATALOG_OF_SCHEMA.get(table.db.lower())
+        if not catalog:
+            continue
+        schema = table.args.get("db")
+        if not isinstance(schema, exp.Identifier):
+            return None
+        start, end = schema.meta.get("start"), schema.meta.get("end")
+        if type(start) is not int or type(end) is not int or not 0 <= start <= end < len(sql):
+            return None
+        token = f'"{table.db}"' if schema.quoted else table.db
+        if sql[start : end + 1] != token or start in prefixes:
+            return None
+        prefixes[start] = catalog
+        table.set("catalog", exp.to_identifier(catalog))
+    if not prefixes:
+        return sql
+    for start in sorted(prefixes, reverse=True):
+        sql = sql[:start] + prefixes[start] + "." + sql[start:]
+    # A matching word can also appear inside a string, comment or another identifier.
+    # Require exactly the expected table change before the final release check.
+    return sql if sqlglot.parse_one(sql, read="trino") == tree else None

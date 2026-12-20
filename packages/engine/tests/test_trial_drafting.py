@@ -323,7 +323,7 @@ def test_the_checker_plans_the_exact_statement_before_reading_one_figure(
     draft = _draft("SELECT count(*) FROM orders", executed=executed)
     row = score_draft(COUNT, draft, CATALOG, checker)
     assert row["correct"] and row["figure"] == "2"
-    assert checker.calls == [("plan", "SELECT COUNT(*) FROM orders"), ("read", "SELECT COUNT(*) FROM orders")]
+    assert checker.calls == [("plan", draft.sql), ("read", draft.sql)]
     assert row["plan_validated"] is True and row["executed_by_engine"] is executed
 
 
