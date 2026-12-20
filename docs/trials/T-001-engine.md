@@ -6,6 +6,13 @@ Every figure below was measured by the runs named with it (D-093). Each run wrot
 
 ## Summary
 
+**20 December 2026 development check.** One extra structural proposal
+[recovered ten of 15 validation failures](T-001/calculation-feedback/README.md).
+Combining those with 35 earlier exact answers gives 45/50 (90%) on known
+questions. The goal requires at least 46. First results are unchanged.
+The libraries did not get second attempts here. A fresh comparison with
+equal budgets is needed.
+
 **20 December 2026 fresh ledger comparison.** On
 [two new synthetic ledgers](T-001/ledger-holdout/README.md), the Ontaix
 calculation planner got 35/50 exact, native direct 38/50, LangChain 39/50

@@ -28,7 +28,7 @@ def records(name: str, pin: str) -> Iterator[dict]:
     return (json.loads(line) for line in verified(name, pin).splitlines())
 
 
-def audit_spend(events: list[dict]) -> tuple[float, float]:
+def audit_spend(events: list[dict], *, size: int = 256, limit: float = 2.0) -> tuple[float, float]:
     """Bound incremental spend, including a full token reservation per outstanding request."""
     pending: set[int] = set()
     settled: set[int] = set()
@@ -48,8 +48,8 @@ def audit_spend(events: list[dict]) -> tuple[float, float]:
             _check(0 <= cached <= n <= 5000 and 0 < output <= 1200)
             paid += ((n - cached) * 2.187685 + cached * 0.218769 + output * 10.938426) / 1e6
         peak = max(peak, paid + len(pending) * reserve)
-        _check(peak <= 2.0)
-    _check(not pending and settled == set(range(256)))
+        _check(peak <= limit)
+    _check(not pending and settled == set(range(size)))
     return paid, peak
 
 

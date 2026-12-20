@@ -49,6 +49,18 @@ to distinguish an absent fact from an operation the language cannot express.
 The explanation and any missing-fact text are for review. They do not prove
 that a proposal captured every requested condition.
 
+The separate `ontaix_engine.analytics.feedback.propose_with_feedback`
+takes the same arguments. Budget and authorize each callback, up to two.
+A rejected calculation may receive one fresh proposal with a fixed stage
+hint. Earlier model text and query results never enter the second request.
+A refusal, provider failure, unknown step or explicitly out-of-scope
+location constructor ends the attempt. A compiled proposal still requires
+normal review, policy checks and planning. See the [development check](../../docs/trials/T-001/calculation-feedback/README.md).
+
+Use `["exact", "note", ""]` for exactly empty text. This comparison
+returns false for a missing note. Use `["null", "note"]` for absence.
+Comparisons preserve spaces, punctuation and case.
+
 For an already structured calculation use the compiler directly.
 
 ```python

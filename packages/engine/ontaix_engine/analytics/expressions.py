@@ -68,6 +68,16 @@ class Expressions:
                 return Term(self.bind(code), "state", self.states[code])
             require(code in self.release.permitted_areas)
             return Term(self.bind(code), "place", code)
+        if op == "exact":
+            require(len(args) == 2 and args[0] == "note" and isinstance(args[1], str))
+            note = self.field("note").sql
+            phrase = args[1]
+            require(len(phrase) <= 128 and "\x00" not in phrase)
+            return Term(
+                f"COALESCE({note} = {self.bind(phrase)}, FALSE)",
+                "bool",
+                f"note equals the complete text {phrase!r}",
+            )
         if op == "contains":
             require(len(args) == 2 and args[0] == "note" and isinstance(args[1], str))
             note = self.field("note").sql
