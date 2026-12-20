@@ -99,7 +99,8 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Scoped related calculations](../trials/T-001/related-controls/README.md) passed 70 reads from ten authored plans on seven synthetic populations. Verified 218 parents, 1,156 details and 379 distinct events. Metadata visibility, role order, correction scope and bounds hardened after review. Opt-in only. No paid calls, app or default change. Replayed all earlier studies in the matched comparison series. Local engine suite 4,054 passed, 53 focused tests rechecked after prompt clarification. Lint, type checks, QA, security and UX reviews passed. Hosted checks pending. | backend-ask-apps/related-calculations, US-141, local only |
+| T-001. [Independent two-schema test](../trials/T-001/dual-shape/README.md) closed. Typed 36/64, five wrong. Native direct 35, LangChain 45 and LlamaIndex 44. Two direct unsafe attempts were blocked. No advancement. All 338 calls settled. | qa/dual-shape-holdout, US-141, local only |
+| T-001. [Scoped related calculations](../trials/T-001/related-controls/README.md) passed 70 reads from ten authored plans on seven synthetic populations. Verified 218 parents, 1,156 details and 379 distinct events. Metadata visibility, role order, correction scope and bounds hardened after review. Opt-in only. No paid calls, app or default change. Replayed all earlier studies in the matched comparison series. Local engine suite 4,054 passed, 53 focused tests rechecked after prompt clarification. Lint, type checks, QA, security and UX reviews passed. Hosted checks pending. | backend-ask-apps/related-calculations, US-141, local commit 8e2758f |
 | T-001. [Ordering and consecutive days](../trials/T-001/ordered-controls/README.md). New opt-in drafting instructions and deterministic compiler operations. All eight known misses matched on 12 populations each using authored plans. Three additional calculations matched in 30 reads including a 100,000-row source and seven less regular populations. Replayed all 687 audit events and previous studies. No new model requests, app change or default change. The latest measured planner result remains 52/60. All 4,001 local engine tests, lint, formatting, type checks, QA, security and UX reviews passed. Hosted checks pending. | backend-ask-apps/ordered-calculations, US-141, local commit 76a867d |
 | T-001. [Guided event study](../trials/T-001/guided-events/README.md) on 76 new questions. Guided scored 48/60 in A against 49 for both libraries. In B, with one eligible correction at most per path and question, guided scored 52/60, LlamaIndex 49, LangChain 47 and native direct 46. Two wrong guided figures, no false accepts. No advancement. All 60 references varied under stress. No exact answer lost across five populations per domain. Replayed both reports, 304 prompts, 608 variants and earlier studies. Verified 4,956 distinct events and 623 model requests. Original rejected text hashes missing, collector fixed prospectively. No app or default change. Local suite 3,971 passed, then 36 focused checks passed including two more digest tests. Lint, types, QA, security and UX reviews passed. Hosted checks pending. | backend-ask-apps/guided-event-trial, US-141, local commit 5b0aa15 |
 | T-001. [Calculation feedback](../trials/T-001/calculation-feedback/README.md) recovered 10/15 failures on known questions for a composite 45/50, below the requested threshold. Neither peer got a second attempt. Original scores and 14 refusals stand. Five calculations remained unusable. All 45 accepted plans held on four more populations per domain. All 50 answers varied. Verified 40 exact text controls and fixed the trial parameter order with 15 signed date checks. Replayed 4,474 prior request templates and reproduced the saved analytics, blind, composable and ledger results. Verified 2,837 distinct events in this and the original ledger study. Verified 35 separate authored controls for the five misses. No app or default change. All 3,937 local engine tests, lint, type checks, QA, security and UX reviews passed. Hosted checks pending. | backend-ask-apps/calculation-feedback, US-141, local commit d2477e1 |
@@ -185,46 +186,35 @@ the selected engine. Future changes require owner approval.
 
 ## Next
 
-The [guided comparison](../trials/T-001/guided-events/README.md)
-missed the strict 55/60 threshold and returned two wrong figures. The
-[ordered controls](../trials/T-001/ordered-controls/README.md) now
-show all eight misses can be expressed. The shared compiler accepts
-row_by and day_run. Use ordered_events.request and ordered_events.propose
-for the new guidance. It has no fresh blind score. Keep native selected.
-The series estimate remains EUR 7.206394 of 12. Check the latest ledger
-before spending. Do not spend on any previous question.
+The [two-schema comparison](../trials/T-001/dual-shape/README.md)
+missed the strict 58/64 threshold. The candidate from 8e2758f answered
+36/64 with five wrong figures. Keep native selected. Do not spend on any
+previous question. The series estimate is EUR 8.119578 of 12. Check the
+latest ledger before spending. Both closed batches and the resumed
+planner failure are archived. No unsettled calls or running trial coordinator.
 
-Slim requested a tougher blind benchmark and continued improvements on
-20 December. After a service usage limit, resume from the last verified
-checkpoint once capacity returns. Require strictly above 90 percent and
-a lead over both library paths. Retain the zero wrong figure and zero
-false acceptance conditions. Confirm a qualifying score on another fresh
-holdout before declaring readiness.
+Slim requested continued improvement on a harder blind test. After a
+service limit, resume at the verified checkpoint when capacity returns.
+First address the wrong figures and measure changes on both correct and
+incorrect archived examples. Keep earlier pinned proposals reproducible.
+Inspect missing restrictions, ranking partitions, tie order, anchor rows
+and comparisons between detail events. Treat every seen case as regression
+only. A structural retry introduced an additional wrong number.
 
-The [parent and detail controls](../trials/T-001/related-controls/README.md)
-now verify the second release shape. It requires unique keys and details
-limited to visible parents before aggregation. Keep that precondition
-and both independent location scopes in the comparison. Freeze the
-ordered event and related planners before independent question writing.
-Test harder fresh multi-stage questions on both logical shapes against
-native direct, LangChain and LlamaIndex. No paid calls on known controls.
-Preserve existing codes and evidence for rejected drafts.
+For a new trial, freeze the candidate and decision before independent
+question writing. Require strictly above 90 percent, a lead over both
+libraries, zero wrong figures and zero false acceptances. Confirm any
+qualifying result independently. Match scope, model and call ceilings.
+Keep all cases, independent references and paid evidence. Reserve the full
+outstanding exposure. No correction based on observed values. Retain the
+A and B audit limitation and record any interruption. Report per-domain
+accuracy, coverage, wrong figures, cost, latency, refusals and stability.
 
-Use the same model, call ceilings and permitted correction opportunities.
-Reserve the full outstanding exposure before each call. Checkpoint calls,
-charges, rejected response digests and evidence incrementally. Never
-retry a wrong figure based on its result. Preserve the A and B audit
-limitation. Report per-domain scores, cost, latency, refusals, exact
-answers on shared coverage and stability. Do not combine authored plans,
-repeated populations or repeated attempts into question accuracy.
-
-Before another accuracy claim, freeze prompts and controls and use
-independently authored questions without giving writers the operation list.
-The joined sources still shared a logical event view. Include genuinely
-different logical shapes and authorized relationship choices in future
-trials. Retain the full denominators, failures, separate missing-fact
-scores and results on questions all paths answered. Keep prior archives
-and no default change until broad validation.
+The earlier guided study shared one logical event view even on joined
+sources. The new comparison adds separate parent and detail views with
+one permitted relationship. Test further logical shapes and choices among
+several authorized relationships. Retain all denominators, separate
+missing-fact scores and results on questions all paths answered.
 
 Continue the targeted checks and source limits below. The
 [single-aggregate candidate](../trials/T-001/paired/scalar-scope.md)

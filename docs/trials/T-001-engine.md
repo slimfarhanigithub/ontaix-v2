@@ -6,10 +6,17 @@ Every figure below was measured by the runs named with it (D-093). The records u
 
 ## Summary
 
+**21 December 2026 two-schema comparison.** On
+[64 new questions and 16 unavailable cases](T-001/dual-shape/README.md),
+the typed candidate answered 36/64 exactly and returned five wrong figures.
+LangChain answered 45, LlamaIndex 44 and native direct 35. Native direct
+attempted two excluded locations. Both were blocked before planning.
+The candidate missed the 58/64 threshold. No default change.
+
 **21 December 2026 parent and detail controls.** All 70 reads
 from [ten authored calculations](T-001/related-controls/README.md)
 across seven populations matched the Python reference. This verifies a second logical
-shape in development. Planner accuracy on that shape is unmeasured.
+shape in development. Planner accuracy was still unmeasured at this stage.
 
 **20 December 2026 ordering controls.** The
 [ordered calculation compiler](T-001/ordered-controls/README.md)

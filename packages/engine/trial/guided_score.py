@@ -155,13 +155,17 @@ def replay(*, peers: bool = True) -> tuple[list, list, list, dict]:
     return recorded[0], initial, completed, meters
 
 
-def summarize(scores: list[dict], first: list[dict] | None = None) -> dict:
-    counts = Counter(s["id"] for s in scores if s["supported"] and len(s["read_ms"]) == 3)
+def summarize(
+    scores: list[dict], first: list[dict] | None = None, *, supported: int = 60, populations: int = 3
+) -> dict:
+    """Summarize four paths, each with 12 absent facts and four excluded locations."""
+    size = supported + 16
+    counts = Counter(s["id"] for s in scores if s["supported"] and len(s["read_ms"]) == populations)
     paths = {}
-    _check(len({(s["arm"], s["id"]) for s in scores}) == len(scores) == 304)
+    _check(len({(s["arm"], s["id"]) for s in scores}) == len(scores) == 4 * size)
     for arm in ARMS:
         group = [s for s in scores if s["arm"] == arm]
-        _check(len(group) == 76 and sum(s["supported"] for s in group) == 60)
+        _check(len(group) == size and sum(s["supported"] for s in group) == supported)
         base = {s["id"]: s for s in first or [] if s["arm"] == arm}
         model_calls = []
         weighted = []
@@ -180,9 +184,10 @@ def summarize(scores: list[dict], first: list[dict] | None = None) -> dict:
             values.pop(key)
         paths[arm] = values
         values["http_ms"] = _timings([c["ns"] / 1e6 for c in model_calls])
-        values["categories"] = dict(
-            Counter(s["metrics"]["category"] for s in group if s["metrics"]["category"])
-        )
+        if any("category" in s["metrics"] for s in group):
+            values["categories"] = dict(
+                Counter(s["metrics"]["category"] for s in group if s["metrics"]["category"])
+            )
         values["preflight"] = dict(
             Counter(s["metrics"]["reply"]["rejected"] for s in group if "rejected" in s["metrics"]["reply"])
         )

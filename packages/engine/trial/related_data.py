@@ -1,5 +1,6 @@
 """Synthetic development release. No blind questions, model calls or access to a source."""
 
+from ontaix_engine.analytics.contracts import EventRelease
 from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.models.catalog import (
     Catalog,
@@ -15,11 +16,18 @@ from trial.typed_requests import TYPES, release
 
 def example() -> RelatedRelease:
     r = release(29)
-    parent = TableRef(source="memory", schema_name="ops", table="lots")
-    detail = TableRef(source="memory", schema_name="ops", table="nursery_movements")
-    fields = ("lot_id", "opened_day", "grant_cents", "zone")
+    return bind(r, "lots", ("lot_id", "opened_day", "grant_cents", "zone"), ("East", "North"), "dev-01")
+
+
+def bind(
+    r: EventRelease, name: str, fields: tuple[str, str, str, str], zones: tuple[str, ...], revision: str
+) -> RelatedRelease:
+    parent = TableRef(source="memory", schema_name="ops", table=name)
+    detail = TableRef(source="memory", schema_name="ops", table=r.table.split(".")[2])
+    parent_name = r.entity.capitalize()
+    detail_name = r.item.capitalize()
     kinds = ("bigint", "date", "bigint", "varchar")
-    items = (("Lot", parent, fields, kinds), ("Movement", detail, r.fields, TYPES))
+    items = ((parent_name, parent, fields, kinds), (detail_name, detail, r.fields, TYPES))
     catalog = Catalog(
         concepts=tuple(
             ConceptBinding(concept=name, table=ref, key=(cols[0],)) for name, ref, cols, _ in items
@@ -43,9 +51,9 @@ def example() -> RelatedRelease:
         ),
         relationships=(
             RelationshipBinding(
-                name="Movement belongs to lot",
-                from_concept="Movement",
-                to_concept="Lot",
+                name=f"{detail_name} belongs to {r.entity}",
+                from_concept=detail_name,
+                to_concept=parent_name,
                 from_table=detail,
                 to_table=parent,
                 from_column=r.fields[1],
@@ -55,11 +63,11 @@ def example() -> RelatedRelease:
     )
     return RelatedRelease(
         catalog=catalog,
-        revision="dev-01",
+        revision=revision,
         scope="local-parent",
         parent_table=parent.qualified,
         parent_fields=fields,
-        permitted_zones=("East", "North"),
+        permitted_zones=zones,
         detail=r,
     )
 

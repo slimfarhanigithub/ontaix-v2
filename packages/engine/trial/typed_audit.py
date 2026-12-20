@@ -31,7 +31,7 @@ def calls(templates: bool = False) -> list[dict]:
     return check_calls(events, jobs, render() if templates else [])
 
 
-def check_calls(events: list[dict], jobs: list[dict], bodies: list[dict]) -> list[dict]:
+def check_calls(events: list[dict], jobs: list[dict], bodies: list[dict], *, local=native_body) -> list[dict]:
     _check(not bodies or len(bodies) == len(jobs))
     _check(len(events) == len(jobs) * 2)
     starts = sorted([r for r in events if r["action"] == "start"], key=lambda r: r["index"])
@@ -44,7 +44,7 @@ def check_calls(events: list[dict], jobs: list[dict], bodies: list[dict]) -> lis
         _check(all(type(end[k]) is int for k in ("input", "output", "ns", "cached")))
         _check(0 < end["output"] <= 1200 and 0 <= end["cached"] <= end["input"] <= 5000 and end["ns"] > 0)
         if bodies or job["arm"] in {"typed", "native"}:
-            body = bodies[i] if bodies else native_body(job)
+            body = bodies[i] if bodies else local(job)
             _check(start["prompt_sha256"] == _sha(compact(body)))
     return ends
 

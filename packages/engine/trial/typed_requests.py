@@ -43,6 +43,10 @@ def packets() -> list[dict]:
 
 @lru_cache
 def release(domain: int) -> EventRelease:
+    if domain == 30:
+        from trial.shape_requests import release as single
+
+        return single(domain)
     if domain in (28, 29):
         from trial import guided_requests as guided
 

@@ -107,7 +107,7 @@ def verdict(
     terms: dict[str, str] | None = None,
     populations: int = 3,
 ) -> str:
-    _check(populations in (2, 3) and len(answers) == populations and len(draft) == 1)
+    _check(populations in (2, 3, 4) and len(answers) == populations and len(draft) == 1)
     if "sql" not in draft:
         _check(answers == [None] * populations)
     if key.startswith("U"):
