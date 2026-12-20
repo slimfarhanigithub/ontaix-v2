@@ -35,9 +35,15 @@ queries. A grouped alternative preserved the measured values with
 fewer source executions. The test did not establish a general cap.
 
 On [six new catalogs](T-001/suggestions/README.md), a proposed native
-ranking placed 60 relevant tables in 72 review slots. LlamaIndex reached
+ranking made 60 relevant placements in 72 review slots. LlamaIndex reached
 60 and LangChain 59. All three repeatedly selected the same five misleading
 tables. Neither candidate is enabled in the product.
+
+On [six further catalogs](T-001/source-history/README.md), owner,
+producer and readership metadata changed the native candidate from 68
+to 69 relevant placements out of 72. It gained 14 and lost 13,
+including an empty compensation table. LangChain changed from 64 to
+65 and LlamaIndex from 69 to 68. No ranker improved in both orders.
 
 ### Original comparison
 

@@ -134,10 +134,25 @@ def _cost(event: dict, index: int) -> float:
 
 
 def audit(scopes: dict[tuple[str, bool], Scope], events: list[dict]) -> list[Review]:
-    check(len(events) == 84 and len(scopes) == 12)
-    truth = labels()
+    rows = audit_records(
+        scopes, events, schedule(scopes), verified("catalogs.json", SCHEMAS), labels(), PROMPT_ORDER
+    )
+    check(sum(r.cost for r in rows) < 1.50)
+    check(compact(events) == compact(load_calls()))
+    check(digest((ROOT / "protocol.md").read_text(encoding="utf-8")) == PROTOCOL)
+    return rows
+
+
+def audit_records(
+    scopes: dict[tuple[str, bool], Scope],
+    events: list[dict],
+    jobs: list[dict],
+    physical: list,
+    truth: dict[tuple[str, str], int],
+    prompt_order: str,
+) -> list[Review]:
+    check(len(events) == 12 + 2 * len(jobs) and len(scopes) == 12)
     rows = []
-    physical = verified("catalogs.json", SCHEMAS)
     for index, ((domain, reverse), scope) in enumerate(scopes.items()):
         expected = [(s[1], s[2]) for s in physical if s[0] == domain]
         if reverse:
@@ -152,9 +167,13 @@ def audit(scopes: dict[tuple[str, bool], Scope], events: list[dict]) -> list[Rev
         rows.append(_review(scope, event, event, truth, 0))
     hashes = []
     previous = None
-    for index, job in enumerate(schedule(scopes)):
+    for index, job in enumerate(jobs):
         start, end = events[12 + 2 * index : 14 + 2 * index]
-        check(set(start) == set("index action arm domain reverse scope_sha256 prompt_sha256 at".split()))
+        keys = set("index action arm domain reverse scope_sha256 prompt_sha256 at".split())
+        if "history" in job:
+            keys.add("history")
+            check(start.get("history") is job["history"])
+        check(set(start) == keys)
         check(type(start["index"]) is int and start["index"] == index and start["action"] == "start")
         check(start["reverse"] is job["reverse"])
         check(all(start[k] == job[k] for k in ("arm", "domain", "scope_sha256")))
@@ -168,14 +187,15 @@ def audit(scopes: dict[tuple[str, bool], Scope], events: list[dict]) -> list[Rev
         else:
             require_order(job["arm"], end["ids"])
         rows.append(_review(scopes[job["domain"], job["reverse"]], job, end, truth, cost))
-    check(digest(compact(hashes)) == PROMPT_ORDER and sum(r.cost for r in rows) < 1.50)
-    check(compact(events) == compact(load_calls()))
-    check(digest((ROOT / "protocol.md").read_text(encoding="utf-8")) == PROTOCOL)
+    check(digest(compact(hashes)) == prompt_order)
     return rows
 
 
 def summary(rows: list[Review]) -> dict[str, dict]:
-    truth = labels()
+    return summarize(rows, labels())
+
+
+def summarize(rows: list[Review], truth: dict[tuple[str, str], int]) -> dict[str, dict]:
     result = {}
     domains = sorted({d for d, _ in truth})
     for arm in ARMS_WITH_NATIVE:

@@ -99,9 +99,10 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Six further catalogs](../trials/T-001/source-history/README.md) with 96 tables and 40,833 generated rows. With added owner, producer and readership, the native candidate gained 14 correct placements and lost 13, reaching 69 of 72. LangChain changed from 64 to 65, LlamaIndex from 69 to 68. No ranker improved in both orders. All 72 EU calls succeeded for an estimated EUR 0.197051. Keep review order unchanged. All 3,339 local engine tests, lint, formatting, type checks, 108 offline template and mapping checks and three reviews passed. Hosted checks pending. | qa/source-history, US-141, local only |
 | L-123. The API rejects repeated session cookies before choosing an identity and requires exactly one Origin and CSRF field where applicable. Normal sign-in rotation, split cookie fields and idempotent sign-out still work. Eight new regressions. Local public API suite with embedded PostgreSQL passed 1,422 tests with one skip, one deselection and 14 warnings. Lint, formatting and three reviews passed. Hosted checks pending. | backend-structure/session-headers, US-007, local only |
 | T-001. [PostgreSQL source load](../trials/T-001/postgres-load/README.md) reached eight simultaneous view queries with two Trino slots. On 16 ordinary profile frequency reads per arm, grouping sets reduced completed view executions from 64 to 16. The median fell from 797.91 to 583.28 ms, with a slower first solo comparison. All 32 ordinary results and four drift controls matched. First profile samples were lost. Repeat peaks were eight and two. Verified a deliberate 1,500 ms timeout and recovery. No change to the default reader. All 3,307 local engine tests, formatting, lint, type checks and three reviews passed. Hosted checks remain pending. | qa/pg-source-load, US-141, local only |
-| T-001. [Six new catalogs](../trials/T-001/suggestions/README.md) with 96 labeled tables and 74,417 synthetic rows. The ranking candidate placed 60 relevant tables in 72 slots over two orders, current native prefix 37, LangChain 59 and LlamaIndex 60. The candidate covered only two of six relevant empty tables. All three rankers repeatedly chose five misleading tables. All 36 EU requests completed for an estimated EUR 0.08856. Keep the candidate experimental. All 3,272 local engine tests, lint, formatting, type checks, 36 transport checks and three reviews passed. Hosted checks remain pending. | qa/discovery-ranking, US-141, local only |
+| T-001. [Six new catalogs](../trials/T-001/suggestions/README.md) with 96 labeled tables and 74,417 synthetic rows. The ranking candidate made 60 relevant placements in 72 slots over two orders, current native prefix 37, LangChain 59 and LlamaIndex 60. The candidate covered only two of six relevant empty tables. All three rankers repeatedly chose five misleading tables. All 36 EU requests completed for an estimated EUR 0.08856. Keep the candidate experimental. All 3,272 local engine tests, lint, formatting, type checks, 36 transport checks and three reviews passed. Hosted checks remain pending. | qa/discovery-ranking, US-141, local only |
 | T-001. [Relationship checks](../trials/T-001/native-repeat/join-integrity.md) now reject contradictory counts before confirming a named link. All 17 named profiles passed replay. All 64 fresh SQLite populations agreed with independent membership and the small enumeration accepted exactly 139 of 1,375 count combinations. Eight generated Trino 484 queries matched, including one million references. Equal counts do not guarantee a consistent snapshot. All 3,216 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | backend-ask-apps/join-integrity, US-141, local only |
 | T-001. A [contention test](../trials/T-001/admission/README.md) exposed six simultaneous native reads on one catalog. A shared Trino trial group held the peak to two. All 120 measured reads and 120 plans passed, with 960,000 physical input rows per configuration. Queues lengthened and some tails were slower. The report now separates outstanding and executing statements. Remote database concurrency remains unverified. All 3,065 local engine tests, lint, formatting, type checks and three reviews passed. | platform/trial-admission, US-141, L-012, not comparable to TPC results, internal use only |
 | T-001. [Independent discovery audit](../trials/T-001/native-repeat/discovery-audit.md) reproduced all 115 native repeat counts. Of 97 extra tables, 89 are deliberate background tables and one is staging. NVIDIA suggested 116 background tables among 127 extras. Of 109 alerts beyond the six planted defects, 83 concern background dates. Business precision remains unknown. All 3,028 engine and 57 offline reference tests passed, with 61 stack or TPC-H tests deselected. Local lint, formatting, engine type checks and three reviews passed. | qa/discovery-audit, US-141, local only |
@@ -169,14 +170,15 @@ and direct sums across states. Keep the 14 lost diagnostic results as
 regressions. Require fresh independent questions and retain all five
 criteria, original scores and the native decision.
 
-The first [six-catalog ranking trial](../trials/T-001/suggestions/README.md)
-supports further testing only. Measure independently verified ownership
-or source history on new catalogs, including ambiguous names, copies,
-true empty tables and missing evidence. Track false positives, duplicate
-reviews and omissions alongside precision. Compare on equal inputs.
+Neither the [first ranking trial](../trials/T-001/suggestions/README.md)
+nor the [simulated history trial](../trials/T-001/source-history/README.md)
+justifies changing default discovery. Test independently verified ownership,
+source-of-record or retention information on fresh domains. Include missing
+and conflicting declarations, copies, true empty tables and misleading names.
+Track newly introduced mistakes and lost tables as well as overall precision.
 Do not hide locations based on rank. For relationship checks, distinguish
 drift that changes counts from edits that preserve every count. Keep
-the original archives and the six-catalog study unchanged.
+the original archives and both six-catalog studies unchanged.
 
 The coordinator limit does not cap source statements. Keep the grouped
 frequency probe experimental. Before considering a default change,

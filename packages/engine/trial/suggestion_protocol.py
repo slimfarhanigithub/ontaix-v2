@@ -25,17 +25,28 @@ def peer_environment() -> dict[str, str]:
 
 
 def verify_prompts(jobs: list[dict], prompts: list[dict]) -> None:
-    check(len(jobs) == len(prompts) == 36 and digest(compact(prompts)) == PROMPTS)
+    check(len(jobs) == 36)
+    verify_context(jobs, prompts, PROMPTS, 5000)
+
+
+def verify_context(jobs: list[dict], prompts: list[dict], expected: str, byte_limit: int) -> None:
+    check(len(jobs) == len(prompts) and digest(compact(prompts)) == expected)
     for job, body in zip(jobs, prompts, strict=True):
         texts = "\n".join(m["content"] for m in body["messages"])
         check(texts.count(QUESTION) == 1)
         check(all(texts.count(s) == 1 for s in job["documents"]))
         places = [texts.index(s) for s in job["documents"]]
         check(places == sorted(places))
-        check(set(body) <= {"messages", "response_format"} and len(compact(body)) < 5000)
+        check(set(body) <= {"messages", "response_format"} and len(compact(body)) < byte_limit)
 
 
 def render(jobs: list[dict]) -> list[dict]:
+    prompts = render_templates(jobs)
+    verify_prompts(jobs, prompts)
+    return prompts
+
+
+def render_templates(jobs: list[dict]) -> list[dict]:
     result = subprocess.run(
         peer_command() + ["--render"],
         input="".join(compact(job) + "\n" for job in jobs),
@@ -46,9 +57,7 @@ def render(jobs: list[dict]) -> list[dict]:
         timeout=90,
         check=True,
     )
-    prompts = [decode_response(x)["request"] for x in result.stdout.splitlines()]
-    verify_prompts(jobs, prompts)
-    return prompts
+    return [decode_response(x)["request"] for x in result.stdout.splitlines()]
 
 
 def compare_prompts(prompts: list[dict], events: list[dict]) -> None:
@@ -63,6 +72,10 @@ def check_transports() -> None:
 
     prompts = render(jobs)
     compare_prompts(prompts, load_calls())
+    verify_mappings(jobs, prompts)
+
+
+def verify_mappings(jobs: list[dict], prompts: list[dict]) -> None:
     lines = []
     for job in jobs:
         text = (
@@ -82,7 +95,7 @@ def check_transports() -> None:
         check=True,
     )
     rows = [decode_response(line) for line in result.stdout.splitlines()]
-    check(len(rows) == 72)
+    check(len(rows) == 2 * len(jobs))
     for job, prompt, sent, got in zip(jobs, prompts, rows[::2], rows[1::2], strict=True):
         check(sent == dict(request=prompt))
         check(got.get("ids") == ([14, 1] if job["arm"] == "llamaindex" else list(range(16))))

@@ -182,7 +182,10 @@ class _Inventory:
 
 
 def measure() -> dict[tuple[str, bool], Scope]:
-    specs = verified("catalogs.json", SCHEMAS)
+    return measure_catalog(verified("catalogs.json", SCHEMAS))
+
+
+def measure_catalog(specs: list) -> dict[tuple[str, bool], Scope]:
     check(specs == sorted(specs))
     results = {}
     for domain in sorted({s[0] for s in specs}):
