@@ -3,6 +3,10 @@
 19–20 December 2026, Paris. US-141. This is supplementary evidence for T-001.
 The original discovery and drafting archives and the P1 decision remain separate.
 
+The [comparison across 12 question sets](market.md) counts each question
+once. It compares accuracy, unsupported guesses, speed and cost, including
+what changed with verified fields and when three matching answers were wrong.
+
 The [repair and inspection comparison](definitions.md) tests shared business
 definitions and a single property description on 40 additional questions.
 It includes rate denominators, missing values and line-break counterexamples.

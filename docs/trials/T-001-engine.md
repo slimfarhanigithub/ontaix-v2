@@ -13,6 +13,13 @@ found a checker conversion error and a receipt query that matched the total for
 the wrong reason. It preserves the first observations and the separate replay.
 The table below records the original comparison.
 
+The [comparison across 12 question sets](T-001/paired/market.md) separates
+192 supported questions from 60 unsupported requests. LlamaIndex returned the most
+exact figures. Only native declined every unsupported request in the required
+format. LangChain had the lowest median provider time and estimated token cost.
+The report also distinguishes measured results from documented features of
+four managed products.
+
 ### Original comparison
 
 **Two of the five criteria fail: discovery (criterion 1) and drafting (criterion 2).** The other three hold: the engine runs against Trino, its load stays within the limits the trial could measure, and it can be confined even though it cannot return SQL without running it. After receiving the three options and recommendation, the owner delegated the choice under D-186. [ADR 0008](../adr/0008-engine-adapter-and-trial.md) selects **native** for discovery, drafting and answerability. Neither primary run met P1. The dated measurements below retain their original verdicts and the decision status at the time of each check.

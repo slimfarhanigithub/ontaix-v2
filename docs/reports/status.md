@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. Across 12 first-pass sets, native, LangChain and LlamaIndex matched 143, 145 and 160 of 192 supported questions. On 60 unsupported requests they proposed 0, 10 and 10 SELECTs. All three returned the same wrong numbers nine times. Verified fields raised exact counts to 153, 159 and 166. No routing changes. All 2,858 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | qa/paired-market-summary, US-141, [market comparison and limitations](../trials/T-001/paired/market.md) |
 | T-001. A scalar prompt improved native from 21/32 to 32/32 exact fare answers on standard data and from 23/32 to 32/32 on boundary data. It missed one strict refusal label. A separate diagnostic exposed a wrong count of two instead of four on later lines. We kept both prompts unchanged. Both libraries were faster at the median and cheaper and proposed 11 unsupported SELECTs combined. No unsupported reads. All 2,837 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | backend-ask-apps/scalar-text-boundaries, US-141, [measurements and counterexample](../trials/T-001/paired/fares.md) |
 | T-001. A shared text instruction lifted Ontaix from 13/24 to 23/24 exact packaging figures. All three paths reached 24/24 with verified fields. Across four conditions Ontaix declined all 32 unsupported requests. LangChain and LlamaIndex attempted 41 unsupported SELECTs combined. All 121 wrong cells on the six original populations were explained by final line feeds. Independent calendar checks confirmed the outcomes. All 2,795 engine tests, lint, formatting, type checks and three reviews passed locally. Hosted checks remain pending. | qa/mark-text-boundaries, US-141, [measurements and limitations](../trials/T-001/paired/marks.md) |
 | T-001. A named missing field now fails the consistency check if its parent, property and matching column are visible. Replaying all 40 native print refusals on three releases kept the original outcomes and caught all 16 stale account claims, previously 11. Across 162 additional cases the revised check caught 54/54 conflicts and preserved all 108 controls without a full match. All 2,740 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | backend-ask-apps/qualified-gap-evidence, US-141, [measurements and limitations](../trials/T-001/paired/press.md#rechecking-a-refusal-after-a-release-change) |
@@ -146,18 +147,26 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public on 20 December at 07:12 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public on 20 December at 07:35 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Owner consent to pursue the external trial is recorded. The Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
-Compare the distinct paired question sets together. Count a single first pass
-per release and keep missing facts separate from numeric accuracy. Check
-whether changing the mix of domains or using verified fields reverses the
-ranking. Preserve withheld queries, wrong figures and competing speed and
-cost results. For a future independent text trial, test membership after an
-explicit split, with multiple lines before and after the matching line.
-Leave all native prompts unchanged pending fresh evidence.
+Investigate the 12 first-pass false refusals in the market comparison.
+Eleven were on repairs and inspections. Test whether linking reviewed
+business definitions directly to the correct released properties recovers
+them without inventing fields. Include missing terms, misleading labels,
+conflicting definitions and fresh questions on unseen data. Retain the
+existing native prompt and explicit refusals as controls. Peer agreement
+failed on unmatched visits and whole text. It cannot authorize a query.
+For a separate text trial, check membership after an explicit split with
+several lines before and after the matching line. Keep the transit
+diagnostic separate from the frozen scores.
+
+Prioritize independent checks of the 97 additional table proposals and 109
+ungraded findings in the native repeat. Distinguish measurable facts from
+business judgments that require labels. Test the native concurrency limit
+under contention in isolation before treating a serial peak as enforcement.
 
 Keep the one-figure check opt-in. Test large and small counts, precision,
 empty denominators and errors separately if changing any rate logic. Do not
