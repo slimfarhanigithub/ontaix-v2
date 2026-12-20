@@ -118,6 +118,25 @@ reference under the trial's tolerances, including six rates scored to one decima
 place. Only native Q13 changed its figure.
 The first observation remains in the archive.
 
+### When a matching percentage hides the wrong denominator
+
+All six Q04 and Q05 proposals counted all in-scope deliveries in the denominator.
+[Metric M01](../../../../tests/reference-data/refdata/reference_model.py)
+excludes deliveries whose order has no promised date. The questions omitted
+this exclusion.
+We repeated each frozen proposal on the [seven earlier generated populations](../../T-001-engine.md#delivery-rates-with-missing-promises)
+in query-only SQLite, translating the Trino expressions and supplying only the
+generated tables. Each path matched M01 on **4 of 14 cases** at one decimal
+place. With one on-time delivery, one late and one without a promise, all three
+paths returned 33.3% against 50.0%. When all promises were absent they returned
+zero where M01 has no value.
+The separate exclusion-aware calculation matched all 14 cases.
+
+This is a test of the six saved expressions. These populations have been used
+before. It adds no model calls and changes no score. The 37 successful rechecks
+above establish numerical agreement on the original populations only.
+Run `python -m pytest tests/test_repeat_rate_controls.py` from `packages/engine`.
+
 ## Matching totals can hide wrong answers
 
 LlamaIndex counted 768 receipts on Q10. It included both null and trimmed blank

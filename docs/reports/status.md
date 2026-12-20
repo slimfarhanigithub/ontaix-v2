@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. All six rate drafts included deliveries without promised dates in the denominator. Each path matched M01 in 4/14 generated cases. An independent calculation with the exclusion matched 14/14. Keep this failure separate from the reference scores. All 2,488 engine tests, lint, formatting, type checks and three reviews passed locally. Hosted checks remain pending. | qa/repeat-rate-controls, US-141, [denominator checks](../trials/T-001/native-repeat/README.md#when-a-matching-percentage-hides-the-wrong-denominator) |
 | T-001. Fresh native discovery on 147 tables met the numerical P1 thresholds with 98/98 named bindings, 17/17 relationships and six exact defect counts. Another 97 table suggestions and 109 findings remain ungraded. Preserving typed decimals corrected a checker error on Q13. All 37 rechecked drafts met numeric tolerances. Receipt semantics and gap scoring still need independent checks. All 2,482 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | qa/native-remeasurement from 2b5725b, US-141, [measurements and caveats](../trials/T-001/native-repeat/README.md) |
 | T-001. The scalar check now accepts integral rounding. On 20 new numeric parcel questions LangChain answered 20, LlamaIndex 18 and selected native 16 in one attempt. Standard corrections recovered two. Event guidance recovered three but supplied one wrong total. Keep standard instructions. All 27 extra rate checks matched. The first A13 batch of three calls was lost and repeated. All 2,424 local engine tests, lint, formatting and type checks passed. Hosted checks remain pending. | backend-ask-apps/rate-rounding, US-141, [parcel comparison](../trials/T-001/paired/README.md#rounded-rates-and-one-correction) |
 | T-001. Event guidance recovered two visit answers but lost the rent sum on both passes. Selected native answered 13/16, the candidate 14, LangChain 12 then 10 and LlamaIndex 10 twice. All 40 necessary declines named the missing fact. A new unmatched visit exposed one coincidental match. Keep the candidate in the trial. All 2,349 engine tests, lint, formatting and type checks passed locally. Hosted checks remain pending. | qa/event-grain, US-141, [event comparison](../trials/T-001/paired/README.md#counting-entities-across-dates) |
@@ -142,7 +143,9 @@ the selected engine. Future changes require owner approval.
 
 ## Next
 
-Use an independent holdout for event definitions and absent values. Include
+Compare the same glossary on fresh rate questions and independently mixed missing
+values. Check partial and entirely absent denominators without changing original
+scores. Use an independent holdout for event definitions and absent values. Include
 blank strings, separate statuses, plausible but missing fields and ambiguous
 gaps. Preserve the observed refusals and original alias scores. Check repeated
 reads of the same approved release in a frozen trial batch against fresh profiles,
