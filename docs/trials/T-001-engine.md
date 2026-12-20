@@ -6,6 +6,14 @@ Every figure below was measured by the runs named with it (D-093). Each run wrot
 
 ## Summary
 
+**20 December 2026 fresh ledger comparison.** On
+[two new synthetic ledgers](T-001/ledger-holdout/README.md), the Ontaix
+calculation planner got 35/50 exact, native direct 38/50, LangChain 39/50
+and LlamaIndex 40/50. Fifteen calculation proposals failed validation.
+Both libraries overcounted bookings on one question. Native and LangChain
+each proposed one unavailable read. The trial blocked both. No path cleared
+the target. The engine selection and app remain unchanged.
+
 **20 December 2026 development diagnostic.** The
 [composable planner](T-001/composable-plans/README.md) recovered 24 answers
 and lost one on the now-known business questions. That improved 7/40 to

@@ -40,7 +40,7 @@ def _groups(rows: list[dict], field: str) -> dict:
 
 def metrics(scores: list[dict], arm: str) -> dict:
     """Summarize one arm. Cost includes all calls. Read timings are per read."""
-    if arm not in (*_ARMS, "guided"):
+    if arm not in (*_ARMS, "guided", "composed"):
         raise ValueError(f"Unknown arm {arm!r}")
     rows = [row for row in scores if row["arm"] == arm]
     supported = [row for row in rows if row["supported"]]

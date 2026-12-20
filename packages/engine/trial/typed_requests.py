@@ -43,7 +43,12 @@ def packets() -> list[dict]:
 
 @lru_cache
 def release(domain: int) -> EventRelease:
-    if domain in (24, 25):
+    if domain in (26, 27):
+        from trial import ledger_requests as ledger
+
+        revision = ledger.REVISION
+        p = json.loads(ledger.verified("releases.json", revision))[domain - 26]
+    elif domain in (24, 25):
         from trial import blind_requests as blind
 
         revision = blind.REVISION
