@@ -48,6 +48,11 @@ value checks, two type mismatches and one other orphan finding. These 109 have n
 complete business labels. Their false-positive rate is unknown. A rarely updated
 creation date, for instance, need not indicate stale information.
 
+The [independent discovery audit](discovery-audit.md) now checks the
+97 extra locations and 109 extra alerts against generated source data.
+It separates background tables, staging, expected nulls and actual
+reference failures without inferring business precision.
+
 ## Three drafting paths on the same release
 
 We used the original 15 questions, the release from the reference independently
