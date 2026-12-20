@@ -99,7 +99,8 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Calculation feedback](../trials/T-001/calculation-feedback/README.md) recovered 10/15 failures on known questions for a composite 45/50, below the requested threshold. Neither peer got a second attempt. Original scores and 14 refusals stand. Five calculations remained unusable. All 45 accepted plans held on four more populations per domain. All 50 answers varied. Verified 40 exact text controls and fixed the trial parameter order with 15 signed date checks. Replayed 4,474 prior request templates and reproduced the saved analytics, blind, composable and ledger results. Verified 2,837 distinct events in this and the original ledger study. Verified 35 separate authored controls for the five misses. No app or default change. All 3,937 local engine tests, lint, type checks, QA, security and UX reviews passed. Hosted checks pending. | backend-ask-apps/calculation-feedback, US-141, local only |
+| T-001. [Guided event study](../trials/T-001/guided-events/README.md) on 76 new questions. Guided scored 48/60 in A against 49 for both libraries. In B, with one eligible correction at most per path and question, guided scored 52/60, LlamaIndex 49, LangChain 47 and native direct 46. Two wrong guided figures, no false accepts. No advancement. All 60 references varied under stress. No exact answer lost across five populations per domain. Replayed both reports, 304 prompts, 608 variants and earlier studies. Verified 4,956 distinct events and 623 model requests. Original rejected text hashes missing, collector fixed prospectively. No app or default change. Local suite 3,971 passed, then 36 focused checks passed including two more digest tests. Lint, types, QA, security and UX reviews passed. Hosted checks pending. | backend-ask-apps/guided-event-trial, US-141, local only |
+| T-001. [Calculation feedback](../trials/T-001/calculation-feedback/README.md) recovered 10/15 failures on known questions for a composite 45/50, below the requested threshold. Neither peer got a second attempt. Original scores and 14 refusals stand. Five calculations remained unusable. All 45 accepted plans held on four more populations per domain. All 50 answers varied. Verified 40 exact text controls and fixed the trial parameter order with 15 signed date checks. Replayed 4,474 prior request templates and reproduced the saved analytics, blind, composable and ledger results. Verified 2,837 distinct events in this and the original ledger study. Verified 35 separate authored controls for the five misses. No app or default change. All 3,937 local engine tests, lint, type checks, QA, security and UX reviews passed. Hosted checks pending. | backend-ask-apps/calculation-feedback, US-141, local commit d2477e1 |
 | T-001. [Fresh ledger holdout](../trials/T-001/ledger-holdout/README.md) with 256 first attempts on 64 new questions and 2,835 visible rows. Calculation planner 35/50, native direct 38, LangChain 39 and LlamaIndex 40. The calculation planner missed 15 during validation. No incorrect figures or false acceptances for this planner. Label guard stopped one false acceptance each for native and LangChain. Both libraries miscounted bookings. Verified 462 answer reads, 1,531 distinct events, all 150 reference figures and 4,218 earlier prompts. Estimated EUR 0.485235. No advancement. All 3,886 engine tests, lint, type checks, QA, security and UX reviews passed locally. Hosted checks pending. | qa/ledger-holdout, US-141, local commit b680988 || T-001. [Composable calculations](../trials/T-001/composable-plans/README.md) on known questions improved 7 to 30/40 with 24 gains, one loss, three wrong figures, one false refusal and six unusable replies. Named all 12 missing nouns. All 40 authored controls agreed with two references. All 30 correct proposals held on 17 additional populations. Verified 52 model calls, 503 answer reads, 1,921 unique Trino events, 460 SQLite checks and 4,166 historical prompt checks. Development only, no peer rerun. All 3,870 engine tests, lint, formatting, types and three reviews passed locally. Hosted checks pending. | backend-ask-apps/composable-plans, US-141, local only |
 | T-001. [Blind questions on joined releases](../trials/T-001/blind-releases/README.md) with 40 answerable questions and 12 missing facts. Guided got 7, native direct 26 and both libraries 28 exact. Every path correctly identified all missing facts. The guided language could express six requests outright and a seventh on the generated nonnegative data. Only 31 questions had any exact proposal. Verified 120 reference figures, 208 model calls, 285 reads and 1,009 audit events. No default change. All 3,818 local engine tests, lint, formatting, types, 3,958 historical request checks and three reviews passed. Hosted checks pending. | qa/blind-releases, US-141, local only |
 | T-001. [Typed event analytics](../trials/T-001/typed-analytics/README.md) returned 473/500 exact figures versus 372 each for LangChain and LlamaIndex and 318 for native direct. It gave 17 wrong figures and accepted two unsupported requests. Only 296/307 correct on the shared subset versus 301 and 303 for the libraries. Separate guided trial on four new domains improved 82 to 99/100 and correctly declined all 60 gaps. Opt-in only. Replayed 2,720 model calls and 17,452 Trino events. All 24,000 additional compiler and scope checks passed. All 3,811 engine tests, lint, formatting, types, 1,238 historical request checks and three reviews passed locally. Hosted checks pending. | backend-ask-apps/typed-analytics, US-141, local only |
@@ -177,29 +178,33 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 22:33 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Owner consent to pursue the external trial is recorded. At 22:33 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 23:32 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. At 23:32 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
-The [calculation correction diagnostic](../trials/T-001/calculation-feedback/README.md)
-gave 45/50 on known questions with more calls. This misses the strict
-threshold. Keep native selected. Treat all prior ledger and blind studies
-as regression data. No additional calls on the archived 15 failures.
-The series cost estimate is now EUR 5.840150 of 12. Check the latest
-ledger before any spending. Preserve all first responses and old scores.
+The [guided comparison](../trials/T-001/guided-events/README.md)
+missed the strict 55/60 threshold and returned two wrong figures. Keep
+native selected and the guided path opt-in. Preserve all first responses
+and old scores. Treat all earlier questions as regression data. No
+additional paid calls on that bank. The series estimate is now
+EUR 7.206394 of 12. Check the latest ledger before any spending.
 
-Next target first-attempt errors with bounded operator and type guidance.
-Exercise missing versus nonempty text, day intervals and window order,
-and aggregation over tied last days. The five remaining ledger
-questions were expressible with the compiler on all seven populations.
-Keep their authored controls separate from scored model proposals.
-Freeze the candidate for a fresh comparison with both library paths
-and native direct, matching allowed call counts, scope and facts. Test
-real eligibility using the live first response. Do not retain or resend
-rejected drafts. Keep inaccessible, unavailable and unsupported requests
-separate. No SQL fallback based on a known answer. Do not use the 180
-or 276 repeated successful reads as independent question accuracy.
+Next add deterministic numeric ordering with explicit tie choices and
+support runs of consecutive calendar days. Include signed numbers,
+duplicate dates, gaps, tied counts and restricted locations. Check both
+wrong nursery answers (29-27 and 29-35), streaks (28-23 and 29-08),
+failed calculations (28-34, 29-14 and 29-19) and the incorrect refusal
+(29-11). Keep authored controls separate from scored model proposals.
+Use the same call limits and facts for all paths, retain the first
+proposal and all costs, and never retry based on known answers. Discard
+rejected text after hashing. Preserve the A and B audit limitation.
+
+Slim requested a harder blind test on 20 December. Require strictly
+above 90 percent and a lead over both library paths. Retain the safety
+conditions. Confirm any qualifying score on another fresh holdout before
+declaring readiness. Resume from the last verified checkpoint after a
+service limit resets.
 
 Before another accuracy claim, freeze prompts and controls and use
 independently authored questions without giving writers the operation list.

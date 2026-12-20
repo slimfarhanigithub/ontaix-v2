@@ -49,6 +49,13 @@ to distinguish an absent fact from an operation the language cannot express.
 The explanation and any missing-fact text are for review. They do not prove
 that a proposal captured every requested condition.
 
+For the guided trial, `ontaix_engine.analytics.guided_events.propose`
+takes the same arguments. It adds explicit type and step instructions
+on the first attempt, with at most one fixed hint for an eligible failed
+calculation. It has no database access. A valid plan can still choose
+the wrong ordering or grouping. The [matched comparison](../../docs/trials/T-001/guided-events/README.md)
+keeps such errors in the score and leaves the application unchanged.
+
 The separate `ontaix_engine.analytics.feedback.propose_with_feedback`
 takes the same arguments. Budget and authorize each callback, up to two.
 A rejected calculation may receive one fresh proposal with a fixed stage

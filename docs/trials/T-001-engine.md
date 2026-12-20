@@ -2,9 +2,17 @@
 
 Question (trial T-001, story US-141, architecture section 7, ADR 0008): does NVIDIA Auto Ontology meet the five criteria of architecture section 7 on the reference data? If all hold it is kept; if one fails, the owner decides between keep and fix, discovery only, or the native implementation (D-186).
 
-Every figure below was measured by the runs named with it (D-093). Each run wrote its raw result to `docs/trials/T-001/` (one JSON file per run, with its date and commit). No figure here is an estimate unless it says so.
+Every figure below was measured by the runs named with it (D-093). The records under `docs/trials/T-001/` include JSON results, event logs and study notes. The notes identify the dates and code baselines for studies that span several files. No figure here is an estimate unless it says so.
 
 ## Summary
+
+**20 December 2026 matched event study.** The
+[guided calculation planner](T-001/guided-events/README.md) scored
+52/60 (86.7%) in the prespecified replication with up to one correction.
+LlamaIndex scored 49, LangChain 47 and native direct 46. The planner
+returned two wrong figures. In the first one-call sample it scored 48/60,
+one behind each library. Neither sample clears the target. Native remains
+selected. No app change.
 
 **20 December 2026 development check.** One extra structural proposal
 [recovered ten of 15 validation failures](T-001/calculation-feedback/README.md).
