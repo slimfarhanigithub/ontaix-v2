@@ -23,6 +23,10 @@ The [packaging marks study](marks.md) tests whole-value and line matching
 with a short instruction, verified conditions or both. It records when a
 correct figure on a supported question coexists with an unsupported guess.
 
+The [transit comparison](fares.md) tests that instruction in the native
+system prompt. A separate set of fares shows why matching every original
+population can still conceal a line-count error.
+
 ## Protocol
 
 We compared the Ontaix native path at 2ff694a with two open-source SQL drafting

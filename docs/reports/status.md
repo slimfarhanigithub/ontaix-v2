@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. A scalar prompt improved native from 21/32 to 32/32 exact fare answers on standard data and from 23/32 to 32/32 on boundary data. It missed one strict refusal label. A separate diagnostic exposed a wrong count of two instead of four on later lines. We kept both prompts unchanged. Both libraries were faster at the median and cheaper and proposed 11 unsupported SELECTs combined. No unsupported reads. All 2,837 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | backend-ask-apps/scalar-text-boundaries, US-141, [measurements and counterexample](../trials/T-001/paired/fares.md) |
 | T-001. A shared text instruction lifted Ontaix from 13/24 to 23/24 exact packaging figures. All three paths reached 24/24 with verified fields. Across four conditions Ontaix declined all 32 unsupported requests. LangChain and LlamaIndex attempted 41 unsupported SELECTs combined. All 121 wrong cells on the six original populations were explained by final line feeds. Independent calendar checks confirmed the outcomes. All 2,795 engine tests, lint, formatting, type checks and three reviews passed locally. Hosted checks remain pending. | qa/mark-text-boundaries, US-141, [measurements and limitations](../trials/T-001/paired/marks.md) |
 | T-001. A named missing field now fails the consistency check if its parent, property and matching column are visible. Replaying all 40 native print refusals on three releases kept the original outcomes and caught all 16 stale account claims, previously 11. Across 162 additional cases the revised check caught 54/54 conflicts and preserved all 108 controls without a full match. All 2,740 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | backend-ask-apps/qualified-gap-evidence, US-141, [measurements and limitations](../trials/T-001/paired/press.md#rechecking-a-refusal-after-a-release-change) |
 | T-001. On 1,359 synthetic print jobs, explicit row conditions moved native from 15/20 to 17/20 on common requests. With the account field, native reached 23/28, LangChain 25/28 and LlamaIndex 27/28. Ontaix declined 40/40 unsupported requests. Each peer proposed eight unsupported SELECTs. All 88 wrong cells involved a final line feed. A separate pattern diagnostic passed 54/54. Original scores unchanged. All 2,706 engine tests, lint, formatting, type checks and three reviews passed locally. Hosted checks remain pending. | qa/press-release-evidence, US-141, [measurements and limitations](../trials/T-001/paired/press.md) |
@@ -150,11 +151,13 @@ the selected engine. Future changes require owner approval.
 
 ## Next
 
-Check the same instruction in the native system prompt on fresh transit
-questions. Keep the original system prompt as control. Include true line
-matches, unrelated controls, missing facts, zero sums and date boundaries.
-Only consider the opt-in aggregate path if the frozen decision criteria pass.
-Ordinary Ask and the answerability task retain their original prompts.
+Compare the distinct paired question sets together. Count a single first pass
+per release and keep missing facts separate from numeric accuracy. Check
+whether changing the mix of domains or using verified fields reverses the
+ranking. Preserve withheld queries, wrong figures and competing speed and
+cost results. For a future independent text trial, test membership after an
+explicit split, with multiple lines before and after the matching line.
+Leave all native prompts unchanged pending fresh evidence.
 
 Keep the one-figure check opt-in. Test large and small counts, precision,
 empty denominators and errors separately if changing any rate logic. Do not
