@@ -353,6 +353,7 @@ def test_failure_to_read_a_join_is_sanitized_and_never_ignored(
     with pytest.raises(EngineUnavailableError) as exc:
         engine.discover(scope)
     assert "synthetic-private-driver-text" not in "".join(format_exception(exc.value))
+    assert exc.value.__cause__ is exc.value.__context__ is None
 
 
 def test_a_timestamp_may_have_more_than_one_text_representation() -> None:
@@ -549,3 +550,17 @@ def test_live_probe_requires_raw_types_even_if_compatible(monkeypatch: pytest.Mo
     ):
         with pytest.raises(ValueError):
             live.run(0)
+
+
+def test_invalid_join_measurement_stays_distinct_without_source_diagnostics() -> None:
+    class Invalid(Source):
+        def join_profile(self, from_table, from_column, to_table, to_column):
+            raise InventoryError("private_marker")
+
+    reader = Invalid(_entry(SOURCE, REF, "varchar(8)", 3, 2), _entry(TARGET, KEY, "bigint", 2, 2, key=(KEY,)))
+    with pytest.raises(InventoryError) as error:
+        _verify(reader)
+    assert error.value.__cause__ is error.value.__context__ is None
+    assert "private_marker" not in str(error.value)
+    optional = NativeEngine(FakeModel([]), reader).discover(DiscoveryScope(tables=(SOURCE, TARGET)))
+    assert not optional.defects

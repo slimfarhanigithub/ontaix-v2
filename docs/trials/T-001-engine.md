@@ -42,6 +42,10 @@ stop malformed evidence reaching native prompts. Indexing the fields
 of each observation reduced median collection time on wide profiles.
 Four fields took slightly longer. These are in-memory measurements.
 
+[Source failure tests](T-001/source-failures.md) reproduced missing
+tables and access denials in SQLite. All nine failed metadata or profile
+reads stopped before the model or planner. Six recovery checks passed.
+
 On [12 synthetic Trino views](T-001/freshness-clock/README.md),
 both versions flagged five old tables. The previous clock chose three
 wrong tables and missed three. Native now keeps offsets and fractional

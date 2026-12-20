@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import logging
 from collections import Counter
+from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
@@ -36,7 +37,7 @@ from ontaix_engine.models.candidates import (
 from ontaix_engine.models.catalog import Catalog, CatalogTable, TableRef
 from ontaix_engine.models.draft import DraftedQuery, DraftRefused
 from ontaix_engine.models.health import EngineHealth
-from ontaix_engine.models.profile import TableProfile
+from ontaix_engine.models.profile import ColumnProfile, TableProfile
 from ontaix_engine.models.scope import ConceptSpec, DiscoveryScope, RelationshipSpec
 from ontaix_engine.models.snapshot import EngineSnapshot
 from ontaix_engine.native import aggregate, defects, inventory, prompts, references
@@ -54,6 +55,44 @@ SNAPSHOT_FORMAT = "native-stateless"
 
 #: Frequent values shown to the model for a column with at most this many distinct values.
 MAX_VALUES_SHOWN = 12
+
+
+def _source_read[T](read: Callable[[], T]) -> T:
+    """Keep driver details out of the public error, including its exception chain."""
+    try:
+        return read()
+    except (InventoryError, LookupError, ValidationError):
+        message = "The source inventory is incomplete or inconsistent."
+    except Exception:
+        message = "The source inventory is unavailable."
+    # Even a suppressed context would retain the driver error.
+    raise EngineUnavailableError(message)
+
+
+def _for_discovery(
+    source: MetadataSource, refs: tuple[TableRef, ...]
+) -> tuple[dict[TableRef, CatalogTable], dict[TableRef, TableProfile]]:
+    tables = inventory.read_tables(source, refs)
+    profiles = {ref: source.profile(table) for ref, table in tables.items()}
+    inventory.require_profiles(tables, profiles)
+    return tables, profiles
+
+
+def _listing(source: MetadataSource, refs: tuple[TableRef, ...]) -> tuple[CatalogTable, ...]:
+    # Finish reading the listing before using even one table from it.
+    tables = tuple(source.tables(refs))
+    for table in tables:
+        inventory.require_materialized(table)
+    return tables
+
+
+def _examples(source: MetadataSource, table: CatalogTable) -> dict[str, ColumnProfile | None] | None:
+    try:
+        profile = source.draft_profile(table) if isinstance(source, DraftProfiler) else source.profile(table)
+    except (InventoryError, ValidationError):
+        # Invalid optional counts supply no hints. Operational errors must stop the request.
+        return None
+    return inventory.profile_fields(profile, table.ref)
 
 
 class NativeEngine:
@@ -81,12 +120,7 @@ class NativeEngine:
         require_scope(scope)
         if not scope.tables:
             return DiscoveryResult(engine=ENGINE_NAME)
-        try:
-            tables = inventory.read_tables(self._source, scope.tables)
-            profiles = {ref: self._source.profile(table) for ref, table in tables.items()}
-            inventory.require_profiles(tables, profiles)
-        except (InventoryError, LookupError, ValidationError):
-            raise EngineUnavailableError("The discovery inventory is incomplete or inconsistent.") from None
+        tables, profiles = _source_read(lambda: _for_discovery(self._source, scope.tables))
 
         concepts = self._bind_concepts(scope, tables, profiles) if scope.concepts else []
         parents = DiscoveryParents(concepts, tables)
@@ -250,19 +284,14 @@ class NativeEngine:
             if ref is not None and ref in tables and not prop.states:
                 requested.setdefault(ref, set()).add(prop.column)
 
-        read = self._source.draft_profile if isinstance(self._source, DraftProfiler) else self._source.profile
         hints: dict[tuple[TableRef, str], tuple[str, ...]] = {}
         for ref, wanted in requested.items():
             columns = tables[ref].columns
             selected = tuple(c for c in columns if c.name in wanted)
             if not selected:
                 continue
-            try:
-                profile = read(CatalogTable(ref=ref, columns=selected))
-            except (InventoryError, ValidationError):
-                # Examples are optional. Never turn invalid counts into hints or a catalog gap.
-                continue
-            fields = inventory.profile_fields(profile, ref)
+            request = CatalogTable(ref=ref, columns=selected)
+            fields = _source_read(lambda request=request: _examples(self._source, request))
             if fields is None:
                 continue
             for column in selected:
@@ -372,7 +401,8 @@ class NativeEngine:
         fallback = _unambiguous_tables(catalog, catalog.tables)
         expected = {table_identity(ref): ref for ref in refs}
         current = []
-        for table in self._source.tables(tuple(refs)):
+        listed = _source_read(lambda: _listing(self._source, tuple(refs)))
+        for table in listed:
             parent = expected.get(table_identity(table.ref))
             if parent is None:
                 continue

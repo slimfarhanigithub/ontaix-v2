@@ -19,7 +19,30 @@ def field_key(name: str) -> str:
     return name.strip().casefold()
 
 
+def _plain_ref(ref: object) -> bool:
+    return type(ref) is TableRef and all(
+        type(getattr(ref, attr, None)) is str for attr in ("source", "schema_name", "table")
+    )
+
+
+def require_materialized(table: CatalogTable) -> None:
+    """A copied model can contain deferred values that fail after the source read."""
+    if (
+        type(table) is not CatalogTable
+        or not _plain_ref(table.ref)
+        or type(table.columns) is not tuple
+        or type(table.key) is not tuple
+        or any(type(name) is not str for name in table.key)
+        or any(
+            type(field) is not CatalogColumn or type(field.name) is not str or type(field.type) is not str
+            for field in table.columns
+        )
+    ):
+        raise InventoryError("Incomplete table metadata.")
+
+
 def _require_table(table: CatalogTable) -> None:
+    require_materialized(table)
     fields = {field_key(col.name) for col in table.columns}
     if (
         not fields
@@ -127,13 +150,18 @@ def read_join(
     left_kind, right_kind = _join_type(origin.column.type), _join_type(target.column.type)
     if not left_kind or not right_kind:
         raise InventoryError("Unsupported join type.")
+    measured = None
+    unavailable = False
     try:
         measured = source.join_profile(left.table, field, right.table, key)
     except (InventoryError, ValidationError):
-        raise InventoryError("Invalid join observation.") from None
+        # An absent measurement follows the same validation path as invalid counts below.
+        pass
     except Exception:
-        # Operational failures must also stop optional checks. Suppress driver diagnostics.
-        raise EngineUnavailableError("The relationship check is unavailable.") from None
+        unavailable = True
+    if unavailable:
+        # Stop optional checks too, without retaining a reference to the driver error.
+        raise EngineUnavailableError("The relationship check is unavailable.")
     # Some metadata providers return copied or preconstructed models. Neither
     # type annotations nor model construction alone prove that the counts agree.
     if not isinstance(measured, JoinProfile) or not valid_join_counts(
@@ -169,6 +197,8 @@ def _consistent(field: ColumnProfile, rows: int) -> bool:
     filled = getattr(field, "filled", None)
     distinct = getattr(field, "distinct", None)
     values = getattr(field, "values", None)
+    if isinstance(values, tuple) and type(values) is not tuple:
+        raise InventoryError("Incomplete example values.")
     return (
         valid_counts(rows, filled, distinct)
         and isinstance(values, tuple)
@@ -177,25 +207,35 @@ def _consistent(field: ColumnProfile, rows: int) -> bool:
         and len(values) == len(set(values))
         and (
             field.latest is None
-            or (field.filled > 0 and freshness.parse(field.column.type, field.latest) is not None)
+            or (
+                type(field.latest) is str
+                and field.filled > 0
+                and freshness.parse(field.column.type, field.latest) is not None
+            )
         )
     )
 
 
 def profile_fields(profile: TableProfile | None, ref: TableRef) -> dict[str, ColumnProfile | None] | None:
     """Index this observation once. An invalid or ambiguous field cannot supply examples."""
-    if not isinstance(profile, TableProfile) or getattr(profile, "table", None) != ref:
+    if (
+        type(profile) is not TableProfile
+        or not _plain_ref(getattr(profile, "table", None))
+        or profile.table != ref
+    ):
         return None
     rows = getattr(profile, "rows", None)
     columns = getattr(profile, "columns", None)
+    if isinstance(columns, tuple) and type(columns) is not tuple:
+        raise InventoryError("Incomplete column inventory.")
     if type(rows) is not int or rows < 0 or not isinstance(columns, tuple):
         return None
     fields: dict[str, ColumnProfile | None] = {}
     for field in columns:
-        if not isinstance(field, ColumnProfile):
+        if type(field) is not ColumnProfile:
             return None
         column = getattr(field, "column", None)
-        if not isinstance(column, CatalogColumn) or type(getattr(column, "name", None)) is not str:
+        if type(column) is not CatalogColumn or type(getattr(column, "name", None)) is not str:
             return None
         key = field_key(column.name)
         if not key:
