@@ -29,6 +29,16 @@ not comparable to TPC results, internal use only (L-012).
 
 The [discovery audit](T-001/native-repeat/discovery-audit.md) checks all additional suggestions and the 109 alerts beyond the six planted defects.
 
+In a [separate PostgreSQL trial](T-001/postgres-load/README.md), two
+active Trino queries produced as many as eight simultaneous source
+queries. A grouped alternative preserved the measured values with
+fewer source executions. The test did not establish a general cap.
+
+On [six new catalogs](T-001/suggestions/README.md), a proposed native
+ranking placed 60 relevant tables in 72 review slots. LlamaIndex reached
+60 and LangChain 59. All three repeatedly selected the same five misleading
+tables. Neither candidate is enabled in the product.
+
 ### Original comparison
 
 **Two of the five criteria fail: discovery (criterion 1) and drafting (criterion 2).** The other three hold: the engine runs against Trino, its load stays within the limits the trial could measure, and it can be confined even though it cannot return SQL without running it. After receiving the three options and recommendation, the owner delegated the choice under D-186. [ADR 0008](../adr/0008-engine-adapter-and-trial.md) selects **native** for discovery, drafting and answerability. Neither primary run met P1. The dated measurements below retain their original verdicts and the decision status at the time of each check.

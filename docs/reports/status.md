@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [PostgreSQL source load](../trials/T-001/postgres-load/README.md) reached eight simultaneous view queries with two Trino slots. On 16 ordinary profile frequency reads per arm, grouping sets reduced completed view executions from 64 to 16. The median fell from 797.91 to 583.28 ms, with a slower first solo comparison. All 32 ordinary results and four drift controls matched. First profile samples were lost. Repeat peaks were eight and two. Verified a deliberate 1,500 ms timeout and recovery. No change to the default reader. All 3,307 local engine tests, formatting, lint, type checks and three reviews passed. Hosted checks remain pending. | qa/pg-source-load, US-141, local only |
 | T-001. [Six new catalogs](../trials/T-001/suggestions/README.md) with 96 labeled tables and 74,417 synthetic rows. The ranking candidate placed 60 relevant tables in 72 slots over two orders, current native prefix 37, LangChain 59 and LlamaIndex 60. The candidate covered only two of six relevant empty tables. All three rankers repeatedly chose five misleading tables. All 36 EU requests completed for an estimated EUR 0.08856. Keep the candidate experimental. All 3,272 local engine tests, lint, formatting, type checks, 36 transport checks and three reviews passed. Hosted checks remain pending. | qa/discovery-ranking, US-141, local only |
 | T-001. [Relationship checks](../trials/T-001/native-repeat/join-integrity.md) now reject contradictory counts before confirming a named link. All 17 named profiles passed replay. All 64 fresh SQLite populations agreed with independent membership and the small enumeration accepted exactly 139 of 1,375 count combinations. Eight generated Trino 484 queries matched, including one million references. Equal counts do not guarantee a consistent snapshot. All 3,216 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | backend-ask-apps/join-integrity, US-141, local only |
 | T-001. A [contention test](../trials/T-001/admission/README.md) exposed six simultaneous native reads on one catalog. A shared Trino trial group held the peak to two. All 120 measured reads and 120 plans passed, with 960,000 physical input rows per configuration. Queues lengthened and some tails were slower. The report now separates outstanding and executing statements. Remote database concurrency remains unverified. All 3,065 local engine tests, lint, formatting, type checks and three reviews passed. | platform/trial-admission, US-141, L-012, not comparable to TPC results, internal use only |
@@ -153,7 +154,7 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 09:58 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 10:33 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Owner consent to pursue the external trial is recorded. The Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
@@ -176,10 +177,14 @@ Do not hide locations based on rank. For relationship checks, distinguish
 drift that changes counts from edits that preserve every count. Keep
 the original archives and the six-catalog study unchanged.
 
-The isolated trial now limits concurrent Trino queries. Source-side
-statement counts and timeout behavior still need independent measurement
-using approved read-only connectors and isolated databases. No daily or
-row limit has been set.
+The coordinator limit does not cap source statements. Keep the grouped
+frequency probe experimental. Before considering a default change,
+test wider and mixed-type inventories, nulls, changed counts, several
+row volumes and undelayed sources. Measure memory, bytes and source
+activity under both query forms, including other approved connectors.
+Do not treat the one PostgreSQL timeout as coverage of every failure
+mode. Independent enforcement for other multi-scan statements remains
+open. No daily or row limit has been set.
 Keep the admission measurements and their history local under L-012.
 Do not publish this stack of local commits. Any future publication needs
 a separate clean branch excluding the restricted measurements.
