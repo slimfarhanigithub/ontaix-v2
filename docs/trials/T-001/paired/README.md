@@ -15,6 +15,10 @@ The [equipment hire comparison](rentals.md) repeats 22 new questions on
 the same records with and without six verified Boolean fields. It separates
 unsupported SQL from correct refusals that missed the scoring format.
 
+The [print-job comparison](press.md) tests three releases on a second
+domain. It separates legitimate docket filters from unsupported account
+substitutions and investigates the effect of a final line break.
+
 ## Protocol
 
 We compared the Ontaix native path at 2ff694a with two open-source SQL drafting
