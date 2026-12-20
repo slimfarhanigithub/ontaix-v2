@@ -20,6 +20,16 @@ format. LangChain had the lowest median provider time and estimated token cost.
 The report also distinguishes measured results from documented features of
 four managed products.
 
+Two separate first-attempt trials targeted selection of one event per
+entity. On [meter readings](T-001/meter-order/README.md), native
+answered 10 of 32 supported requests correctly, LangChain 30 and
+LlamaIndex 31. The release guard blocked 21 native drafts that linked
+the same readings table to itself. On [unseen train stops](T-001/station-order/README.md)
+an extra ranking instruction improved native from 6 to 13 of 20 with
+no lost answers. LangChain scored 15 and LlamaIndex 16. The candidate
+remains experimental. Both studies include a second pass in reverse
+order and are separate from the 12-set comparison above.
+
 **Follow-up on 20 December.** In an [isolated contention test](T-001/admission/README.md)
 the original native identity reached six concurrent queries on one catalog.
 A shared trial group reduced the peak to two, including mixed readers.

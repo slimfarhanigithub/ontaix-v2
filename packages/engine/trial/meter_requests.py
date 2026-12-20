@@ -6,6 +6,7 @@ import subprocess
 from typing import Any
 
 from ontaix_engine import create_engine
+from ontaix_engine.models.catalog import Catalog
 from ontaix_engine.native import prompts
 from ontaix_engine.native.chat_model import ChatModelError
 from ontaix_engine.native.native_engine import _answerability
@@ -75,10 +76,10 @@ def validate(job: dict, body: dict) -> None:
         check(set(body) == {"messages"} and rendered.count(peer_job(job)["question"]) == 1)
 
 
-def parsed(raw: str | None) -> dict:
+def parsed(raw: str | None, release: Catalog = RELEASE) -> dict:
     try:
         proposal = decode_response(raw or "")
-        if isinstance(proposal, dict) and _answerability(proposal, RELEASE) is not None:
+        if isinstance(proposal, dict) and _answerability(proposal, release) is not None:
             fields = {k: v for k, v in proposal.items() if k in {"answerable", "sql", "missing"}}
             if fields.get("sql") is not None and not isinstance(fields["sql"], str):
                 return dict(failed="unusable")
@@ -91,13 +92,11 @@ def parsed(raw: str | None) -> dict:
     return dict(failed="unusable")
 
 
-def render() -> list[dict]:
-    jobs = schedule()
-    sample = "SELECT count(*) FROM memory.ops.readings"
+def templates(jobs: list[dict], sample: str, native, peer, verify) -> list[dict]:
     packets = []
     for job in jobs:
-        if job["arm"] != "native":
-            packets.extend((compact(peer_job(job)), compact(dict(text=sample))))
+        if job["arm"] in {"langchain", "llamaindex"}:
+            packets.extend((compact(peer(job)), compact(dict(text=sample))))
     run = subprocess.run(
         command(),
         cwd=ENGINE,
@@ -111,14 +110,21 @@ def render() -> list[dict]:
     stream = iter(decode_response(line) for line in run.stdout.splitlines())
     bodies = []
     for job in jobs:
-        if job["arm"] == "native":
-            body = native_body(job)
+        if job["arm"] in {"native", "ranked"}:
+            body = native(job)
         else:
             body = next(stream)["request"]
             check(next(stream) == {"sql": sample})
-        validate(job, body)
+        verify(job, body)
         bodies.append(body)
     check(next(stream, None) is None)
+    return bodies
+
+
+def render() -> list[dict]:
+    bodies = templates(
+        schedule(), "SELECT count(*) FROM memory.ops.readings", native_body, peer_job, validate
+    )
     check(digest(compact(bodies)) == "5f1962487a458405156210c141838c377a84f2ced53325ba635c3e9e41cc9c57")
     return bodies
 

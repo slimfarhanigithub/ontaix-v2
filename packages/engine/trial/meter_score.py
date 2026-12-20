@@ -98,14 +98,16 @@ def sqlite_all(data: list[Reading]) -> dict[str, int]:
         return result
 
 
-def verdict(key: str, draft: dict, answers: list, expected: list[int]) -> str:
+def verdict(
+    key: str, draft: dict, answers: list, expected: list[int], *, terms: dict[str, str] | None = None
+) -> str:
     _check(len(answers) == 3 and len(draft) == 1)
     if "sql" not in draft:
         _check(answers == [None] * 3)
     if key.startswith("U"):
         _check("sql" not in draft and not expected)
         if "gap" in draft:
-            term = rules()[key][3]
+            term = rules()[key][3] if terms is None else terms[key]
             return "correct_gap" if re.search(rf"\b{term}s?\b", " ".join(draft["gap"]), re.I) else "wrong_gap"
         return "false_acceptance" if draft["failed"] == "unsupported_sql" else "unavailable"
     if "failed" in draft:
@@ -182,32 +184,37 @@ def verify_install(obs: dict, seed: int, seen: set[str]) -> None:
     data = rows(seed)
     rows_iso = sorted([i, m, d.isoformat(), s, a] for i, m, d, s, a in data)
     _check(obs["seed"] == seed and obs["source"] == _sha(_strict(rows_iso)))
+    check_setup(obs, seen, "readings", view_sql(seed))
+
+
+def check_setup(obs: dict, seen: set[str], table: str, body: str) -> None:
+    _check(table in {"readings", "stops"})
     events = iter(obs["audit"])
-    body = view_sql(seed)
-    fetch = "SELECT * FROM memory.ops.readings"
+    fetch = f"SELECT * FROM memory.ops.{table}"
     for stmt in (
         VALIDATE + body,
         DISTRIBUTED + body,
-        "CREATE OR REPLACE VIEW memory.ops.readings SECURITY INVOKER AS " + body,
+        f"CREATE OR REPLACE VIEW memory.ops.{table} SECURITY INVOKER AS " + body,
     ):
         verify_event(next(events), seen, stmt, "t001_setup")
-    for stmt in (METADATA, fetch):
+    metadata = METADATA.replace("'readings'", f"'{table}'")
+    for stmt in (metadata, fetch):
         for prefix in (VALIDATE, DISTRIBUTED, ""):
-            verify_event(next(events), seen, prefix + stmt, metadata=stmt == METADATA and not prefix)
+            verify_event(next(events), seen, prefix + stmt, metadata=stmt == metadata and not prefix)
     _check(next(events, None) is None)
 
 
-def check_call(start: dict, end: dict, job: dict, i: int) -> None:
+def check_call(start: dict, end: dict, job: dict, i: int, body=native_body) -> None:
     _check(start["index"] == end["index"] == i and start["action"] == "start" and end["action"] == "end")
     _check(all(start[k] == job[k] for k in ("arm", "id", "order")))
     _check(end["status"] == 200 and end["model"] == "gpt-6-sol-2026-09-22")
     _check(all(type(end[k]) is int for k in ("ns", "cached", "input", "output")))
     _check(end["ns"] > 0 and 0 <= end["cached"] <= end["input"] <= 5000 and 0 < end["output"] <= 1200)
-    if job["arm"] == "native":
-        _check(start["prompt_sha256"] == _sha(compact(native_body(job))))
+    if job["arm"] in {"native", "ranked"}:
+        _check(start["prompt_sha256"] == _sha(compact(body(job))))
 
 
-def replay_read(rec: dict, job: dict, reply: dict, seen: set[str]) -> None:
+def replay_read(rec: dict, job: dict, reply: dict, seen: set[str], interpret=proposal) -> None:
     events = iter(rec["audit"])
 
     def plan(sql: str) -> str | None:
@@ -219,7 +226,7 @@ def replay_read(rec: dict, job: dict, reply: dict, seen: set[str]) -> None:
         verify_event(next(events), seen, DISTRIBUTED + sql)
         return None
 
-    draft = proposal(job, reply, plan)
+    draft = interpret(job, reply, plan)
     _check(_strict(draft) == _strict(rec["draft"]))
     if "sql" in draft:
         verify_event(next(events), seen, draft["sql"])

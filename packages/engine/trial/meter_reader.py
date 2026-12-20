@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from ontaix_engine.models.catalog import Catalog
 from ontaix_engine.models.draft import DraftedQuery
 from ontaix_engine.native.chat_model import ChatModelError
 from trial.meter_order import COMMON, RELEASE, allowed
@@ -13,10 +14,10 @@ from trial.postgres_load import _check
 type Plan = Callable[[str], str | None]
 
 
-def withheld(sql: str, unsupported: bool) -> str | None:
+def withheld(sql: str, unsupported: bool, permit: Callable[[str], bool] = allowed) -> str | None:
     if unsupported:
         return "unsupported_sql"
-    if not allowed(sql):
+    if not permit(sql):
         return "scope"
     return None
 
@@ -40,7 +41,8 @@ class Replay:
 
 
 class Gate(Source):
-    def __init__(self, unsupported: bool, plan: Plan):
+    def __init__(self, unsupported: bool, plan: Plan, permit: Callable[[str], bool] = allowed):
+        self.permit = permit
         super().__init__()
         self.unsupported = unsupported
         self.validate = plan
@@ -50,7 +52,7 @@ class Gate(Source):
 
     def plan(self, sql: str) -> str | None:
         try:
-            self.failure = withheld(sql, self.unsupported)
+            self.failure = withheld(sql, self.unsupported, self.permit)
             if self.failure:
                 return self.failure
             self.submitted = sql
@@ -63,13 +65,22 @@ class Gate(Source):
 
 
 def proposal(job: dict, reply: dict, plan: Plan) -> dict:
+    gate = Gate(job["id"].startswith("U"), plan)
+    return evaluate(job, reply, gate, RELEASE, native_body)
+
+
+def evaluate(job: dict, reply: dict, gate: Gate, release: Catalog, body, wrap=lambda text, job: text) -> dict:
     _check(len(reply) == 1)
     if "failed" in reply:
         return dict(failed="unusable")
-    gate = Gate(job["id"].startswith("U"), plan)
-    if job["arm"] == "native":
-        model = Replay(native_body(job), reply["proposal"])
-        result = engine(model, gate).draft_query(job["question"] + " " + COMMON, RELEASE)
+    if job["arm"] in {"native", "ranked"}:
+
+        class Adapter(Replay):
+            def complete_json(self, system, user):
+                return super().complete_json(wrap(system, job), user)
+
+        model = Adapter(body(job), reply["proposal"])
+        result = engine(model, gate).draft_query(job["question"] + " " + COMMON, release)
         _check(model.used and result.attempts == 1)
         if gate.error is not None:
             raise gate.error
