@@ -46,6 +46,8 @@ class _Pipeline(Expressions):
     def __init__(self, release: EventRelease) -> None:
         super().__init__(release)
         self.used: set[str] = set()
+        self.identity = {"id"}
+        self.run_keys: dict[str, set[str]] = {}
         self.notes: list[str] = ["Use records in the permitted areas."]
         roles = {
             "id": ("id", f"{release.item} ID"),
@@ -67,8 +69,45 @@ class _Pipeline(Expressions):
             f"SELECT {', '.join(projection)} FROM {release.table} WHERE {release.fields[7]} IN ({permitted})"
         )
 
-    def window(self, spec: object, partition: str) -> Term:
+    def expr(self, item: object) -> Term:
+        # A run ID is a local grouping key. It is not a value or a portable identifier.
+        if isinstance(item, str):
+            require(item not in self.run_keys)
+        return super().expr(item)
+
+    def row_by(self, args: list, partition: str, keys: list[str]) -> Term:
+        # A tie must never be settled by physical scan order.
+        require(1 <= len(args) <= 6)
+        covered = set(keys)
+        order, labels = [], []
+        for pair in args:
+            require(isinstance(pair, list) and len(pair) == 2)
+            name, direction = pair
+            field = self.field(name).expect(*NUMERIC, "date", "id", "entity")
+            require(name not in covered and direction in ("asc", "desc"))
+            covered.add(name)
+            order.append(f"{field.sql} {direction.upper()} NULLS LAST")
+            labels.append(f"{field.label} " + ("ascending" if direction == "asc" else "descending"))
+        require(self.identity <= covered)
+        clause = f"{partition} ORDER BY {', '.join(order)}".strip()
+        label = "row number by " + " then ".join(labels) + ", nulls last"
+        return Term(f"ROW_NUMBER() OVER ({clause})", "count", label)
+
+    def window(self, spec: object, partition: str, keys: list[str]) -> Term:
         op, args = unpack(spec)
+        if op == "row_by":
+            return self.row_by(args, partition, keys)
+        if op == "day_run":
+            require(not args)
+            day = self.field("day").expect("date")
+            # Duplicates share a rank. The difference stays constant until a day is skipped.
+            clause = f"{partition} ORDER BY {day.sql} ASC NULLS LAST".strip()
+            days = f"DATE_DIFF('day', DATE '1970-01-01', {day.sql})"
+            return Term(
+                f"({days} - DENSE_RANK() OVER ({clause}))",
+                "run",
+                "the group identifier for consecutive calendar days within this partition",
+            )
         frame = ""
         if op in ("row", "lag", "lead", "running"):
             self.field("day")
@@ -127,6 +166,9 @@ class _Pipeline(Expressions):
         keys = [] if op == "derive" else args[0]
         require(isinstance(keys, list) and all(isinstance(k, str) for k in keys))
         require(len(set(keys)) == len(keys) <= 6)
+        for key in keys:
+            if key in self.run_keys:
+                require(self.run_keys[key].issubset(keys))
         grouped = {k: self.field(k) for k in keys}
         by = ", ".join(v.sql for v in grouped.values())
         names = ", ".join(v.label for v in grouped.values()) or "all records together"
@@ -146,12 +188,16 @@ class _Pipeline(Expressions):
             elif op == "group":
                 value = self.aggregate(spec)
             else:
-                value = self.window(spec, "PARTITION BY " + by if by else "")
+                value = self.window(spec, "PARTITION BY " + by if by else "", keys)
+            if value.kind == "run":
+                self.run_keys[key] = set(keys)
             name = f"value {int(key[1]) + 1}"
             expression = f"COALESCE({value.sql}, 0)" if value.empty_zero else value.sql
             fields.append(f"{expression} AS _{key}")
             new[key] = Term("_" + key, value.kind, name)
             self.notes.append(f"Set {name} to {value.label}.")
+        if op == "group":
+            self.identity = set(keys)
         self.fields = (grouped if op == "group" else self.fields) | new
         group = f" GROUP BY {by}" if op == "group" and by else ""
         self.sql = f"SELECT {', '.join(fields)} FROM {source}{group}"

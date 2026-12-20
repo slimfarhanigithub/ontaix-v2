@@ -6,6 +6,13 @@ Every figure below was measured by the runs named with it (D-093). The records u
 
 ## Summary
 
+**20 December 2026 ordering controls.** The
+[ordered calculation compiler](T-001/ordered-controls/README.md)
+returned the reference values on 96 reads for eight known misses.
+These are authored controls on 12 populations per domain. Three more
+calculations passed 30 checks including a 100,000-row source. The planner
+score remains 52/60. No new blind comparison or default change.
+
 **20 December 2026 matched event study.** The
 [guided calculation planner](T-001/guided-events/README.md) scored
 52/60 (86.7%) in the prespecified replication with up to one correction.

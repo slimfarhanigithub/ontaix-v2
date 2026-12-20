@@ -56,6 +56,13 @@ calculation. It has no database access. A valid plan can still choose
 the wrong ordering or grouping. The [matched comparison](../../docs/trials/T-001/guided-events/README.md)
 keeps such errors in the score and leaves the application unchanged.
 
+The separate `ontaix_engine.analytics.ordered_events.propose` adds guidance
+for ranking by a field and identifying consecutive calendar days. Include
+a deterministic tie order for `row_by`. Use `day_run` only as a key together
+with its partition fields. The [regression controls](../../docs/trials/T-001/ordered-controls/README.md)
+measure hand-written calculations. The new drafting guidance is opt-in.
+The shared compiler accepts both new operations.
+
 The separate `ontaix_engine.analytics.feedback.propose_with_feedback`
 takes the same arguments. Budget and authorize each callback, up to two.
 A rejected calculation may receive one fresh proposal with a fixed stage
