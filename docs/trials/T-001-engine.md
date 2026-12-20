@@ -6,6 +6,13 @@ Every figure below was measured by the runs named with it (D-093). Each run wrot
 
 ## Summary
 
+**20 December 2026 development diagnostic.** The
+[composable planner](T-001/composable-plans/README.md) recovered 24 answers
+and lost one on the now-known business questions. That improved 7/40 to
+30/40 with three wrong figures, one false refusal and six unusable replies.
+All 30 correct plans held on additional synthetic records. All 12 absent
+facts were declined. No peers were rerun. Fresh blind validation is needed.
+
 **20 December 2026 blind comparison.** On [questions written without the
 operation list](T-001/blind-releases/README.md), the guided compiler got 7/40
 right. Native direct got 26/40, LangChain and LlamaIndex each got 28/40.

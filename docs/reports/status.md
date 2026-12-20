@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Composable calculations](../trials/T-001/composable-plans/README.md) on known questions improved 7 to 30/40 with 24 gains, one loss, three wrong figures, one false refusal and six unusable replies. Named all 12 missing nouns. All 40 authored controls agreed with two references. All 30 correct proposals held on 17 additional populations. Verified 52 model calls, 503 answer reads, 1,921 unique Trino events, 460 SQLite checks and 4,166 historical prompt checks. Development only, no peer rerun. All 3,870 engine tests, lint, formatting, types and three reviews passed locally. Hosted checks pending. | backend-ask-apps/composable-plans, US-141, local only |
 | T-001. [Blind questions on joined releases](../trials/T-001/blind-releases/README.md) with 40 answerable questions and 12 missing facts. Guided got 7, native direct 26 and both libraries 28 exact. Every path correctly identified all missing facts. The guided language could express six requests outright and a seventh on the generated nonnegative data. Only 31 questions had any exact proposal. Verified 120 reference figures, 208 model calls, 285 reads and 1,009 audit events. No default change. All 3,818 local engine tests, lint, formatting, types, 3,958 historical request checks and three reviews passed. Hosted checks pending. | qa/blind-releases, US-141, local only |
 | T-001. [Typed event analytics](../trials/T-001/typed-analytics/README.md) returned 473/500 exact figures versus 372 each for LangChain and LlamaIndex and 318 for native direct. It gave 17 wrong figures and accepted two unsupported requests. Only 296/307 correct on the shared subset versus 301 and 303 for the libraries. Separate guided trial on four new domains improved 82 to 99/100 and correctly declined all 60 gaps. Opt-in only. Replayed 2,720 model calls and 17,452 Trino events. All 24,000 additional compiler and scope checks passed. All 3,811 engine tests, lint, formatting, types, 1,238 historical request checks and three reviews passed locally. Hosted checks pending. | backend-ask-apps/typed-analytics, US-141, local only |
 | T-001. [Print shop comparison](../trials/T-001/print-corrections/README.md) with equal correction budgets. Guided feedback raised exact answers from 16 to 25/32 for native, 23 to 30 for LangChain and 24 to 28 for LlamaIndex. All 24 unsupported attempts were refused. Native missed the literal check twice on `PaperColor`. Verified 200 model calls, 1,108 Trino events and 24 supplementary rate reads. No default change. All 3,744 engine tests, lint, formatting, types, 1,238 offline request checks and three reviews passed locally. Hosted checks pending. | qa/print-corrections, US-141, local only |
@@ -175,21 +176,28 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 20:43 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Owner consent to pursue the external trial is recorded. At 20:43 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 21:16 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. At 21:16 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
-The [blind comparison](../trials/T-001/blind-releases/README.md)
-showed the limits of the event grammar. Keep the native engine selected.
-Next implement a bounded, composable representation of calculations in
-the Wave 0 trial. Distinguish an unavailable operation from absent data.
-Start with independent predicates for status, verified flags, exact
-amounts and note conditions. Preserve all requested predicates. Make
-grouping keys, counted units and ordered-event direction explicit.
-Require explicit release bindings, parameterization and the same policy.
-Use all nine cases no path got right as regressions, alongside signed
-amounts, day boundaries and the earlier false acceptances.
+The [composable planner](../trials/T-001/composable-plans/README.md)
+can now express all 40 prior calculations. The first attempts missed ten.
+Keep the native engine selected. Next test the frozen composable planner
+on fresh business questions alongside native direct, LangChain and
+LlamaIndex with equal inputs and call budgets. Do not select among drafts
+using answer keys. Measure the effect of signed amounts, absent filters,
+coincident day ties, scope boundaries and compound grouping. Include
+questions about facts unrelated to the declared business concepts.
+
+Before spending on a revision, record bounded failure categories for
+invalid replies without logging raw replies, credentials or sensitive
+names. Preserve the six unexplained failures as such. Test improvements
+to the distinction between absent data and unexpressible calculations,
+the order of prior events, same-day prefixes and counting all requested
+areas. Compare any correction policy separately at equal budgets. The
+previously blind questions are now regression data. No peer was retested
+during development. Do not use the 276/284 repeated reads as accuracy.
 
 Before another accuracy claim, freeze prompts and controls and use
 independently authored questions without giving writers the operation list.

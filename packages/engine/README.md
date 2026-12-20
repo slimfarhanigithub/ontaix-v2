@@ -39,6 +39,37 @@ search and pgvector ranking on a caller-authorized projection. Search
 results cannot approve a metric. Neither search nor certified reuse was
 credited in the [accuracy comparison](../../docs/trials/T-001/typed-analytics/README.md).
 
+### Opt-in calculations with multiple steps
+
+`ontaix_engine.analytics.calculation_planner.propose(question, release, complete)`
+accepts an authorized event release and uses a single model call. The
+`compiled` route carries a prepared proposal. The other routes are
+`missing`, `unsupported`, `invalid` and `unavailable`. Use the first two
+to distinguish an absent fact from an operation the language cannot express.
+The explanation and any missing-fact text are for review. They do not prove
+that a proposal captured every requested condition.
+
+For an already structured calculation use the compiler directly.
+
+```python
+from ontaix_engine.analytics.calculation import compile_calculation
+
+plan = {
+    "steps": [["filter", ["and", "flag", ["eq", "cents", 0]]]],
+    "result": ["distinct", "entity"],
+}
+prepared = compile_calculation(plan, release)
+```
+
+This example counts distinct parents of verified events with exactly zero
+cost. The compiler applies the permitted areas before any step. It accepts
+up to six steps, ten named intermediate values and eight bindings per step.
+Window orders and offsets are validated structural choices. Filter values
+use positional parameters. Keep the approved release and source identity
+bound to the query. The data plane must check access, validation, execution
+limits and plans. These experimental functions never execute a query.
+See the [development diagnostic](../../docs/trials/T-001/composable-plans/README.md).
+
 ### Selected implementation
 
 [ADR 0008](../../docs/adr/0008-engine-adapter-and-trial.md) selects the
