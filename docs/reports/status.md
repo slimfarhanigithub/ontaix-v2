@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. Across 128 supported native attempts with each presentation, catalog definitions reduced false refusals from 15 to five. Exact answers rose from 98 to 104 but wrong figures rose from 14 to 15. On 32 fresh claims attempts with catalog definitions, native scored 30, LangChain 32 and LlamaIndex 31. The benchmark withheld all 11 unsupported SELECTs. All 2,939 engine tests, lint, formatting, type checks and three reviews passed locally. Hosted checks remain pending. | qa/definition-placement, US-141, [measurements and counterexamples](../trials/T-001/paired/placement.md) |
 | T-001. Across 12 first-pass sets, native, LangChain and LlamaIndex matched 143, 145 and 160 of 192 supported questions. On 60 unsupported requests they proposed 0, 10 and 10 SELECTs. All three returned the same wrong numbers nine times. Verified fields raised exact counts to 153, 159 and 166. No routing changes. All 2,858 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | qa/paired-market-summary, US-141, [market comparison and limitations](../trials/T-001/paired/market.md) |
 | T-001. A scalar prompt improved native from 21/32 to 32/32 exact fare answers on standard data and from 23/32 to 32/32 on boundary data. It missed one strict refusal label. A separate diagnostic exposed a wrong count of two instead of four on later lines. We kept both prompts unchanged. Both libraries were faster at the median and cheaper and proposed 11 unsupported SELECTs combined. No unsupported reads. All 2,837 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | backend-ask-apps/scalar-text-boundaries, US-141, [measurements and counterexample](../trials/T-001/paired/fares.md) |
 | T-001. A shared text instruction lifted Ontaix from 13/24 to 23/24 exact packaging figures. All three paths reached 24/24 with verified fields. Across four conditions Ontaix declined all 32 unsupported requests. LangChain and LlamaIndex attempted 41 unsupported SELECTs combined. All 121 wrong cells on the six original populations were explained by final line feeds. Independent calendar checks confirmed the outcomes. All 2,795 engine tests, lint, formatting, type checks and three reviews passed locally. Hosted checks remain pending. | qa/mark-text-boundaries, US-141, [measurements and limitations](../trials/T-001/paired/marks.md) |
@@ -152,16 +153,12 @@ the selected engine. Future changes require owner approval.
 
 ## Next
 
-Investigate the 12 first-pass false refusals in the market comparison.
-Eleven were on repairs and inspections. Test whether linking reviewed
-business definitions directly to the correct released properties recovers
-them without inventing fields. Include missing terms, misleading labels,
-conflicting definitions and fresh questions on unseen data. Retain the
-existing native prompt and explicit refusals as controls. Peer agreement
-failed on unmatched visits and whole text. It cannot authorize a query.
-For a separate text trial, check membership after an explicit split with
-several lines before and after the matching line. Keep the transit
-diagnostic separate from the frozen scores.
+Check the frozen scalar instruction on four familiar sets and a fresh depot
+fixture before any change. Rate definitions can suppress direct sums, and
+a final line feed reproduced all 147 wrong primary cells. Include any-line
+controls, raw Stored and Returned weights and incomplete releases. Limit
+any successful change to the opt-in aggregate path. Keep ordinary Ask,
+answerability, original evidence and the native decision intact.
 
 Prioritize independent checks of the 97 additional table proposals and 109
 ungraded findings in the native repeat. Distinguish measurable facts from
