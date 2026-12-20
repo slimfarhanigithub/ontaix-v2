@@ -17,6 +17,24 @@ FEEDBACK = (
 # The one-figure trial asks for counts, amounts and rates. Top-level extrema
 # can return text or arrays. They remain available inside per-entity groups.
 _AGGREGATES = (exp.Count, exp.CountIf, exp.Sum, exp.Avg)
+_ROW_TEST = (
+    exp.Column,
+    exp.Identifier,
+    exp.Star,
+    exp.Literal,
+    exp.Null,
+    exp.Paren,
+    exp.EQ,
+    exp.NEQ,
+    exp.GT,
+    exp.GTE,
+    exp.LT,
+    exp.LTE,
+    exp.Is,
+    exp.Not,
+    exp.And,
+    exp.Or,
+)
 _ARITHMETIC = (exp.Add, exp.Sub, exp.Mul, exp.Div, exp.Mod, exp.Neg, exp.Paren)
 
 
@@ -50,6 +68,43 @@ def _numeric_formula(expr: exp.Expr) -> bool:
     return aggregate
 
 
+def _guarded_rate(expr: exp.If | exp.Case) -> bool:
+    """Allow one NULL branch for the exact count used as the rate divisor."""
+    if isinstance(expr, exp.Case):
+        branches = expr.args.get("ifs") or []
+        if expr.this is not None or len(branches) != 1 or not isinstance(branches[0], exp.If):
+            return False
+        branch, rate = branches[0], expr.args.get("default")
+    else:
+        branch, rate = expr, expr.args.get("false")
+
+    test = branch.this
+    if not isinstance(test, exp.EQ) or not isinstance(branch.args.get("true"), exp.Null):
+        return False
+    count, zero = test.this, test.expression
+    if not isinstance(count, (exp.Count, exp.CountIf)) or zero != exp.Literal.number(0):
+        return False
+    # Only ordinary row predicates can repeat here. Identical calls to a
+    # volatile function may disagree even with identical SQL text.
+    if not isinstance(count.this, exp.Star) and count.find(exp.Column) is None:
+        return False
+    if any(not isinstance(node, _ROW_TEST) for child in count.iter_expressions() for node in child.walk()):
+        return False
+    if not isinstance(rate, exp.Expr) or expr.find(exp.Query) is not None:
+        return False
+
+    division = rate
+    while isinstance(division, (exp.Cast, exp.Floor, exp.Ceil, exp.Paren)):
+        division = division.this
+    return (
+        isinstance(division, exp.Div)
+        and division.expression == count
+        and division.this.find(exp.Div, exp.Mod, exp.Interval) is None
+        and _numeric_formula(division.this)
+        and _numeric_formula(rate)
+    )
+
+
 def single_aggregate(query: exp.Query | None) -> bool:
     """Inspect only a resolved, release-validated statement. Never infer intent from user text."""
     if not isinstance(query, exp.Select) or len(query.expressions) != 1:
@@ -63,4 +118,7 @@ def single_aggregate(query: exp.Query | None) -> bool:
             return False
     if any(find_all_in_scope(query, exp.Window)):
         return False
-    return _numeric_formula(query.expressions[0].unalias())
+    expression = query.expressions[0].unalias()
+    if isinstance(expression, (exp.If, exp.Case)):
+        return _guarded_rate(expression)
+    return _numeric_formula(expression)

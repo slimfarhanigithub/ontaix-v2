@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. The opt-in one-figure check now accepts an explicit NULL branch for a matching count divisor. Across 13 populations, Trino matched 351/351 supported rates. The unsupported insurance substitution also passes the shape check and remained unexecuted. Additional counts exposed rounding errors near BIGINT limits. Median reads on six new draws took 153 ms, p95 6,296 ms under memory pressure. No prompt or ordinary Ask changes. All 2,673 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | backend-ask-apps/guarded-rates, US-141, [measurements and remaining risks](../trials/T-001/paired/rentals.md#replaying-conditional-rates) |
 | T-001. Verified six additional fields on 1,540 synthetic hires. Across two passes, native exact figures rose from 22/32 to 29/32. LangChain reached 30 and LlamaIndex 32 with the fields. Both peers also attempted unsupported SQL twice each on that release. Ontaix declined all 12 missing-fact requests. No change to ordinary Ask or the original scores. All 2,612 engine tests, lint, formatting, type checks and three reviews passed locally. Hosted checks remain pending. | qa/rental-measure-bindings, US-141, [measurements and limitations](../trials/T-001/paired/rentals.md) |
 | T-001. On four synthetic populations, median preparation for 20 questions fell from 12.671 s to 2.288 s. Median native draft time fell from 1.644 s to 1.126 s, with 22/32 correct figures against 25/32 for fresh profiles. Five paired responses changed type despite identical prompts. Ordinary Ask remains fresh. All 2,567 local engine tests, lint, formatting and type checks passed. Three reviews passed. Hosted checks remain pending. | qa/frozen-draft-profiles, US-141, [measurements, failures and limits](../trials/T-001/paired/profiles.md) |
 | T-001. In two independent one-table tests with full context, native matched 9/16 repairs and 10/16 inspections, LangChain 8 and 14, LlamaIndex 16 and 15. Native gave fewer figures and no wrong values on these sets. Six previously successful drafts for three ticket questions failed later line-feed checks. Original results remain intact. All 2,515 local engine tests, lint, formatting, type checks and three reviews passed. Hosted checks remain pending. | qa/repair-glossary, US-141, [definitions and limitations](../trials/T-001/paired/definitions.md) |
@@ -141,21 +142,24 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public on 20 December at 05:17 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public on 20 December at 05:30 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Owner consent to pursue the external trial is recorded. The Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
-Replay the three correct rental A02 drafts that native preflight blocks. Test
-narrow support for rates that explicitly return NULL when the divisor is zero.
-Keep this opt-in and verify that groups, mismatched divisors and hidden fields
-still stop before planning. Preserve the original judgments.
+Confirm row conditions on a second independent domain. Use the same frozen
+inputs across native and peer libraries. Rotate and reverse the paths. Include
+a genuine identifier in one release and a misleading label of the same type
+in another. Score both unsupported substitutions and missed valid filters.
+Keep benchmark withholding distinct from actual runtime protection. Do not
+draw a conclusion from the 16 answerable rental questions alone.
 
-Confirm row conditions on a second independent domain. Include plausible
-unsupported substitutions and separate benchmark withholding from actual
-runtime protection. Preserve the original refusal and alias scores. Keep
-ordinary Ask fresh. P1 numeric thresholds on a named scope do not close the
-in-app proofs or the Wave 0 gate.
+Keep the one-figure check opt-in. Test large and small counts, precision,
+empty denominators and errors separately if changing any rate logic. Do not
+rewrite drafts from the recorded results. The exact remainder calculation is
+a trial diagnostic only. Preserve the original refusal and alias scores.
+Keep ordinary Ask fresh. P1 numeric thresholds on a named scope do not close
+the in-app proofs or the Wave 0 gate.
 
 Investigate how to retain both sort directions when selecting an event, including
 opposite directions for the date and ID. Check whether approved links suffice

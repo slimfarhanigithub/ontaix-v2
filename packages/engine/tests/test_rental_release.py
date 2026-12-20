@@ -61,7 +61,10 @@ def test_a_same_named_column_with_the_wrong_type_cannot_satisfy_readback() -> No
             rental_release.check_table(good.model_copy(update={"columns": columns}))
 
 
-@pytest.mark.parametrize("seed", rental_holdout.SEEDS + rental_holdout.BOUNDARY_SEEDS)
+@pytest.mark.parametrize(
+    "seed",
+    rental_holdout.SEEDS + rental_holdout.BOUNDARY_SEEDS + (38557, 39619, 40763, 41903, 42179, 43237, 44194),
+)
 def test_one_literal_view_and_six_boolean_facts_per_record(seed: int) -> None:
     body = rental_release.view_body(seed)
     (statement,) = sqlglot.parse(body, read="trino")

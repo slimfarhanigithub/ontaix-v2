@@ -21,6 +21,8 @@ from ontaix_engine.validation import validate_drafted_sql
 from trial import rental_holdout as fixture
 
 REF = TableRef(source="memory", schema_name="ops", table="rentals")
+RATE_SEEDS = (38557, 39619, 40763, 41903, 42179, 43237)
+ROUNDING_SEED = 44194
 _FIELDS = (
     ("Hire number", "rental_id", "bigint"),
     ("Depot", "depot", "varchar"),
@@ -109,7 +111,8 @@ def _literal(value: date | str | int | None, kind: str) -> str:
 
 
 def view_body(seed: int) -> str:
-    if type(seed) is not int or seed not in fixture.SEEDS + fixture.BOUNDARY_SEEDS:
+    allowed_seeds = fixture.SEEDS + fixture.BOUNDARY_SEEDS + RATE_SEEDS + (ROUNDING_SEED,)
+    if type(seed) is not int or seed not in allowed_seeds:
         raise ValueError("Unknown rental population.")
     rows = ",".join(
         "(" + ",".join(_literal(value, field[2]) for value, field in zip(row, _FIELDS, strict=True)) + ")"

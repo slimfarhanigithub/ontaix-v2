@@ -145,7 +145,90 @@ part of T-001 and cannot establish a market ranking.
   and labels against regenerated references. This offline replay uses recorded
   peer hashes and measurements. It makes no provider or database calls.
 
-Next, replay the three correct LangChain A02 drafts that native preflight
-currently rejects. Require a zero-count check on the actual divisor. Preserve
-the original scores. Validate on another independent domain before considering
-a general change to Ask.
+## Replaying conditional rates
+
+After the comparison we tested the original proposals through a revised
+opt-in aggregate check. This replay used **no new model calls**. It cannot
+establish which expressions the native path originally withheld.
+
+The earlier check blocked three correct LangChain A02 submissions, representing
+two distinct formulas. Native can now send a single IF or searched CASE to
+the planner when it explicitly returns NULL on zero and otherwise divides an
+aggregate by that same count. The check applies to a limited set of row
+predicates. The SQL stays unchanged. All 24 deliberately mismatched divisors
+stopped before planning. Ordinary Ask, prompts and the original scores are
+unchanged.
+
+A fourth archived proposal now meets the shape check too. LangChain used
+`voucher = 'Granite'` to infer insurance coverage on R04. That would be an
+unsupported answer. We verified the shape offline and kept the query
+unexecuted. A matching divisor says nothing about whether insurance was
+recorded.
+
+We replayed the three A02 submissions, and built 24 controls from six rates,
+two releases and two [conditional forms](https://trino.io/docs/current/functions/conditional.html).
+The controls used `1000e0` for the multiplier. Trino 484 checked every SQL
+plan before a read. Only supported questions were eligible. The same 27 drafts
+ran on each population. The six additional ordinary populations contained
+1,586 hires and the deliberately selected stress case contained 229.
+
+| Populations | Archived correct | Constructed correct | Plan median / p95 ms | Read median / p95 ms |
+|---|---:|---:|---:|---:|
+| Original six | 18/18 | 144/144 | 61 / 95 | 134 / 206 |
+| Six new draws | 18/18 | 144/144 | 68 / 2,208 | 153 / 6,296 |
+| Selected fractional boundary | 3/3 | 24/24 | 59 / 90 | 142 / 2,192 |
+
+All 351 results matched, including eight zeros and 15 undefined rates. Two
+archived proposals were identical, leaving 26 distinct SQL texts in each
+population. The timings are client wall time on one reused local checker with
+up to two concurrent requests. Major garbage collections paused the worker for
+over two seconds during the additional runs. Across the 351 cases, 24 plans
+and 34 reads took over a second. The slowest read took 8.86 seconds. We kept
+those observations. This run cannot establish a latency improvement.
+
+[Recorded scalar results](guarded-rates.json) include one result, plan time
+and read time per case and population, with both times in nanoseconds.
+The earlier 264 model responses and 984 reads remain separate. From
+`packages/engine`, run
+`python -m pytest tests/test_guarded_rates.py tests/test_rate_limits.py`
+to check both archives offline.
+
+### Rounding at large counts
+
+We selected seed 44194 because 8 timely returns out of 21 give 380.95238…
+per thousand. Rounding to one decimal before rounding down would give 381.
+Trino 484 returned **380** for all three archived drafts. On that worker,
+`typeof(1000.0 * h / b)` with two BIGINT inputs returned `decimal(38,15)`.
+The [scientific notation](https://trino.io/docs/current/language/types.html)
+form `1000e0` uses DOUBLE.
+
+We then tested arithmetic alone on synthetic count pairs, including counts
+near the signed BIGINT limit. No large tables were created. The reference was
+exact nonnegative integer division in Python. The first set contained 111
+distinct pairs including a zero denominator. The next used 17,982 pairs,
+one count below, at and above each of 999 thresholds on six denominators.
+Those denominators ranged from 10,000 to 9,000,000,000,000,000,000.
+This deliberately concentrates on numerical boundaries.
+
+| Method | Errors /111 | Wrong figures /17,982 | Unexpected NULLs /17,982 |
+|---|---:|---:|---:|
+| Decimal multiplier, then floor | 3 | 999 | 0 |
+| DOUBLE multiplier, then floor | 10 | 1,218 | 0 |
+| BIGINT multiplication and division | 14 | 0 | 3,225 |
+| Wide decimal with remainder removed before division | 0 | 0 | 0 |
+
+The BIGINT errors were overflows. We used TRY to observe them as NULLs and
+verified one separately without TRY. Trino reported
+`NUMERIC_VALUE_OUT_OF_RANGE`. An empty denominator must remain distinct
+from arithmetic failure. All four methods agreed for the threshold sets up
+to and including a denominator of 10¹⁵. These failure proportions cannot
+estimate the incidence in ordinary business data.
+
+For the last method, scale the numerator in DECIMAL(38,0), set a zero
+denominator to NULL and subtract the remainder before dividing. That makes
+the quotient integral before the division rounds it. The [literal SQL and
+measurements](rate-limits.json) include all 111 first results and hashes of
+each ordered output column on the threshold sets. The offline test reproduces
+all 24 hashes. This diagnostic is outside the opt-in shape rule. It changes
+no SQL at runtime. Another independent domain and review of unsupported
+substitutions remain necessary before considering broader adoption.
