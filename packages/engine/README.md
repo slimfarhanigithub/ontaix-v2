@@ -16,9 +16,14 @@ The adapter to the discovery and query engine (architecture section 7). The API 
 native implementation for discovery, drafting and answerability. Call
 `ontaix_engine.create_engine(model, source)` with a scoped metadata source
 and the approved model. Each call creates an independent native instance.
-The attempt limit defaults to three and allows one to four total calls,
-including the first draft (FR-ASK-02). A model failure remains a
-failure and cannot trigger an automatic switch to a different engine.
+Both the factory and direct construction of `NativeEngine` require an
+integer attempt limit from one to four. By default, each `draft_query`
+makes up to three model calls including the first draft (FR-ASK-02).
+A rejected draft consumes one attempt whether it fails the release
+check or the plan check. Exhaustion returns `DraftRefused` with
+`failed=True` and no missing items. A valid catalog refusal stops
+immediately with `failed=False` and names the missing items. A model
+failure ends the request without switching to another engine.
 
 The T-001 runner uses `single_aggregate=True` for questions that request one
 count, amount or rate. This checks the outer expression before planning. It does

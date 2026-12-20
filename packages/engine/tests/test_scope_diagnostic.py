@@ -17,10 +17,11 @@ from trial import scope_release as release
         ("SELECT count(*) FROM memory.ops.depot", True, "plan"),
     ],
 )
+@pytest.mark.parametrize("reason", ["no valid query after 1 attempt", "no valid query after 1 attempts"])
 def test_failure_reason_does_not_expose_sql_or_diagnostics(
-    candidate: str | None, sent: bool, stage: str
+    candidate: str | None, sent: bool, stage: str, reason: str
 ) -> None:
-    refused = DraftRefused(engine="native", reason="no valid query after 1 attempts", failed=True)
+    refused = DraftRefused(engine="native", reason=reason, failed=True)
     assert probe.classify(refused, candidate, release.catalogs("depot")[0], sent) == stage
 
 

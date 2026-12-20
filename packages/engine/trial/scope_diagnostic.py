@@ -31,7 +31,9 @@ def classify(refused: DraftRefused, sql: str | None, release: Catalog, planned: 
         raise ValueError("Expected a single technical rejection.")
     if refused.reason == "the query plan could not be validated":
         return "plan failure"
-    if refused.reason != "no valid query after 1 attempts" or not isinstance(sql, str) or not sql.strip():
+    # Earlier one-attempt runs used the plural. Preserve their stage classification.
+    exhausted = refused.reason in ("no valid query after 1 attempt", "no valid query after 1 attempts")
+    if not exhausted or not isinstance(sql, str) or not sql.strip():
         return "response"
     sql = sql.strip().rstrip(";")
     checked, tree = resolve_drafted_sql(sql, release)

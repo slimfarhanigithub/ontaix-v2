@@ -3,8 +3,8 @@
 Discovery reads the columns and the profiles of the tables of the scope, asks the model to bind each
 concept to a table, each property to a column and each relationship to a join, and checks every join
 against the data. Drafting gives the model the release catalog, checks its SQL with sqlglot against
-that catalog, asks the planner for a plan without running it, and returns the errors to the model at
-most ``max_attempts`` times. The native engine never runs a query: the data plane does.
+that catalog and asks the planner for a plan without running it. The limit ``max_attempts`` includes
+the first draft and at most three corrections. Only the data plane executes queries.
 
 The native engine keeps no model of its own: its model is the release catalog it is given, so its
 snapshot is empty.
@@ -108,6 +108,8 @@ class NativeEngine:
         max_attempts: int = 3,
         single_aggregate: bool = False,
     ) -> None:
+        if type(max_attempts) is not int or not 1 <= max_attempts <= 4:
+            raise ValueError("Allow one initial draft and at most three corrections.")
         if type(single_aggregate) is not bool:
             raise ValueError("The single aggregate option must be a boolean.")
         self._single_aggregate = single_aggregate
@@ -244,9 +246,10 @@ class NativeEngine:
                 preserve_reference = True
             elif preserve_reference:
                 feedback += f"\n\nKeep this rule from the earlier attempt: {PRESERVE_REFERENCE}."
+        unit = "attempt" if self._max_attempts == 1 else "attempts"
         return DraftRefused(
             engine=ENGINE_NAME,
-            reason=f"no valid query after {self._max_attempts} attempts",
+            reason=f"no valid query after {self._max_attempts} {unit}",
             attempts=self._max_attempts,
             failed=True,
         )

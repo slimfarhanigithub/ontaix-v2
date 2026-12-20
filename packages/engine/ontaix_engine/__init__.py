@@ -16,6 +16,4 @@ def create_engine(
     """Bind the caller's model and scoped data plane without a global client or provider fallback."""
     from ontaix_engine.native.native_engine import NativeEngine
 
-    if type(max_attempts) is not int or not 1 <= max_attempts <= 4:
-        raise ValueError("Allow one initial draft and at most three corrections.")
     return NativeEngine(model, source, max_attempts=max_attempts, single_aggregate=single_aggregate)
