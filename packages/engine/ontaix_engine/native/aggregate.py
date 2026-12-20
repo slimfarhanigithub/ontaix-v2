@@ -32,6 +32,12 @@ def _numeric_formula(expr: exp.Expr) -> bool:
             aggregate = True
         elif isinstance(node, exp.Literal) and node.is_number:
             continue
+        elif isinstance(node, (exp.Floor, exp.Ceil)):
+            # Trino's numeric rounding takes one argument. Some dialects also
+            # accept precision or a date unit. Keep those shapes unsupported.
+            if node.args.get("decimals") is not None or node.args.get("to") is not None:
+                return False
+            pending.append(node.this)
         elif isinstance(node, exp.Cast):
             target = node.args.get("to")
             if not isinstance(target, exp.DataType) or target.this not in exp.DataType.NUMERIC_TYPES:

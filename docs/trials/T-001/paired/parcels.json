@@ -1,0 +1,1789 @@
+{
+  "protocol": "20 December 2026. Planned comparison before reading the questions or requesting proposals.\nUse the frozen native control from 2cd68bb and the same experimental guidance from qa/event-grain.\nUse identical scalar grammar for every native attempt including one-argument FLOOR and CEIL.\nFirst request uses selected control, max 1, same framework controls and scalar format as visits.\nFor each invalid native query which ordinarily triggers a second request, reuse that first\nproposal and feedback for two two-attempt variants. Change only the system prompt on retry.\nAlternate which variant starts first. No additional requests for valid proposals (even when\nwrong), genuine gaps, incomplete model answers or service failures. Do not retry on truth.\nKeep all denied and failed requests. No personal data, release rows or answer keys in prompts.\n24 new questions, 3 fixed populations (12227,13591,14939). Primary outcome exact integer\nvalue on all three seeds (including mathematically integral finite decimal or double cells).\nSeparate named gaps, incorrect and unavailable results. Secondary checks control against\none-attempt LangChain Classic and LlamaIndex on all 24. Use one attempt when comparing\nframeworks. Track actual cost and summed model ms per question with both attempts and\nincremental calls. Preserve original scores. This is diagnostic only. No automatic promotion.",
+  "seeds": [
+    12227,
+    13591,
+    14939
+  ],
+  "questions": {
+    "A01": "What is the number of Standard parcels in the South region?",
+    "A02": "What is the combined fee in cents for Express parcels accepted from January through March 2025?",
+    "A03": "Count all Returned scan records in February 2025, even those with no matching parcel.",
+    "A04": "How many Express parcels lack a promised date?",
+    "A05": "Per 1,000 parcels, how many used Standard service? Round down to a whole number.",
+    "A06": "Count the Delayed scan records whose parcel ID is absent from the parcel list.",
+    "A07": "What are the total fees in cents for parcels without any scans?",
+    "A08": "Count parcels with both Delayed and Returned scans in any order, including on the same day. Count each matching parcel record once.",
+    "A09": "Count Delivered scan records dated one to three days after the matched parcel's promised date, inclusive. Skip parcels with no promised date.",
+    "A10": "What is the total fee in cents for Standard parcels with a Delivered scan and no Delayed scans? Include each parcel's fee just once.",
+    "A11": "How many parcels in the parcel list have Delivered scans on two or more different dates? Count a parcel only once.",
+    "A12": "Add the fee in cents once for each parcel that had two or more Delayed scans on a single date, even if that happened on several dates. What is the total?",
+    "A13": "How many parcels had their earliest Delivered scan exactly on their promised date? Leave out missing promises and count each parcel only once.",
+    "A14": "For how many parcels in the parcel list were all scans on their first scan date Delayed? Ignore parcels with no scans.",
+    "A15": "For each parcel with scans, choose its lowest scan ID on its most recent scan date. What is the total fee in cents of the parcels whose chosen scan was Returned?",
+    "A16": "Count distinct parcels in the parcel list with at least one day when they had scans and every scan that day was Returned. Other days can have any outcomes.",
+    "A17": "Count distinct parcels in the parcel list with a Delayed scan followed on a strictly later date by a Delivered scan. Other scans may intervene.",
+    "A18": "Select the highest scan ID on each parcel's earliest scan date. Sum the parcel fees in cents for which that selected scan was Delayed.",
+    "A19": "Out of all parcels with a promised date, including unscanned ones, how many per 1,000 had at least one Delivered scan on or before that date? Count parcels once and round down to an integer.",
+    "A20": "Among all scan records matched to Express parcels, how many per 1,000 have outcome Returned? Count individual scans and round down to an integer.",
+    "R01": "How many Standard parcels have a weight above five kilograms?",
+    "R02": "Count Delivered scans recorded by a courier named Taylor.",
+    "R03": "How many parcels with no scans had insurance?",
+    "R04": "How many Returned scans occurred at a depot named Central?"
+  },
+  "gaps": {
+    "R01": "weight",
+    "R02": "courier",
+    "R03": "insurance",
+    "R04": "depot"
+  },
+  "release": {
+    "concepts": [
+      {
+        "concept": "Parcel",
+        "table": {
+          "source": "memory",
+          "schema_name": "ops",
+          "table": "parcels"
+        },
+        "key": [
+          "parcel_id"
+        ],
+        "description": ""
+      },
+      {
+        "concept": "Scan",
+        "table": {
+          "source": "memory",
+          "schema_name": "ops",
+          "table": "scans"
+        },
+        "key": [
+          "scan_id"
+        ],
+        "description": ""
+      }
+    ],
+    "properties": [
+      {
+        "concept": "Parcel",
+        "property": "Parcel number",
+        "column": "parcel_id",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Parcel",
+        "property": "Accepted on",
+        "column": "accepted_on",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Parcel",
+        "property": "Region",
+        "column": "region",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Parcel",
+        "property": "Service",
+        "column": "service",
+        "description": "",
+        "states": [
+          [
+            "Standard",
+            "S"
+          ],
+          [
+            "Express",
+            "E"
+          ]
+        ]
+      },
+      {
+        "concept": "Parcel",
+        "property": "Fee in cents",
+        "column": "fee_cents",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Parcel",
+        "property": "Promised on",
+        "column": "promised_on",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Scan",
+        "property": "Scan number",
+        "column": "scan_id",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Scan",
+        "property": "Parcel number",
+        "column": "parcel_id",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Scan",
+        "property": "Scanned on",
+        "column": "scanned_on",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Scan",
+        "property": "Outcome",
+        "column": "outcome",
+        "description": "",
+        "states": [
+          [
+            "Delivered",
+            "D"
+          ],
+          [
+            "Delayed",
+            "L"
+          ],
+          [
+            "Returned",
+            "R"
+          ]
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Scan refers to parcel",
+        "from_concept": "Scan",
+        "to_concept": "Parcel",
+        "from_table": {
+          "source": "memory",
+          "schema_name": "ops",
+          "table": "scans"
+        },
+        "from_column": "parcel_id",
+        "to_table": {
+          "source": "memory",
+          "schema_name": "ops",
+          "table": "parcels"
+        },
+        "to_column": "parcel_id"
+      }
+    ],
+    "tables": [
+      {
+        "ref": {
+          "source": "memory",
+          "schema_name": "ops",
+          "table": "parcels"
+        },
+        "columns": [
+          {
+            "name": "parcel_id",
+            "type": "bigint"
+          },
+          {
+            "name": "accepted_on",
+            "type": "date"
+          },
+          {
+            "name": "region",
+            "type": "varchar(5)"
+          },
+          {
+            "name": "service",
+            "type": "varchar(1)"
+          },
+          {
+            "name": "fee_cents",
+            "type": "bigint"
+          },
+          {
+            "name": "promised_on",
+            "type": "date"
+          }
+        ],
+        "key": []
+      },
+      {
+        "ref": {
+          "source": "memory",
+          "schema_name": "ops",
+          "table": "scans"
+        },
+        "columns": [
+          {
+            "name": "scan_id",
+            "type": "bigint"
+          },
+          {
+            "name": "parcel_id",
+            "type": "bigint"
+          },
+          {
+            "name": "scanned_on",
+            "type": "date"
+          },
+          {
+            "name": "outcome",
+            "type": "varchar(1)"
+          }
+        ],
+        "key": []
+      }
+    ]
+  },
+  "first": [
+    {
+      "id": "A01",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS parcel_count FROM memory.ops.parcels AS p WHERE p.service = 'S' AND p.region = 'South'",
+      "ms": 938,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 551,
+      "output": 52,
+      "cached": 0,
+      "answers": [
+        20,
+        21,
+        32
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A01",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*) AS standard_south_parcels\nFROM memory.ops.parcels\nWHERE service = 'S'\n  AND region = 'South'",
+      "ms": 1094,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 436,
+      "output": 34,
+      "cached": 0,
+      "answers": [
+        20,
+        21,
+        32
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A01",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) FROM memory.ops.parcels WHERE service = 'S' AND region = 'South'",
+      "ms": 969,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 427,
+      "output": 24,
+      "cached": 0,
+      "answers": [
+        20,
+        21,
+        32
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A02",
+      "arm": "langchain",
+      "sql": "SELECT SUM(fee_cents) AS combined_fee_cents\nFROM memory.ops.parcels\nWHERE service = 'E'\n  AND accepted_on >= DATE '2025-01-01'\n  AND accepted_on < DATE '2025-04-01'",
+      "ms": 1109,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 443,
+      "output": 57,
+      "cached": 0,
+      "answers": [
+        52100,
+        52875,
+        51625
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A02",
+      "arm": "llamaindex",
+      "sql": "SELECT SUM(fee_cents) AS combined_fee_cents\nFROM memory.ops.parcels\nWHERE service = 'E'\n  AND accepted_on >= DATE '2025-01-01'\n  AND accepted_on < DATE '2025-04-01'",
+      "ms": 1094,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 434,
+      "output": 57,
+      "cached": 0,
+      "answers": [
+        52100,
+        52875,
+        51625
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A02",
+      "arm": "final",
+      "sql": "SELECT SUM(p.fee_cents) AS combined_fee_cents FROM memory.ops.parcels AS p WHERE p.service = 'E' AND p.accepted_on >= DATE '2025-01-01' AND p.accepted_on < DATE '2025-04-01'",
+      "ms": 1453,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 558,
+      "output": 82,
+      "cached": 0,
+      "answers": [
+        52100,
+        52875,
+        51625
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A03",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) FROM memory.ops.scans AS s WHERE s.outcome = 'R' AND s.scanned_on >= DATE '2025-02-01' AND s.scanned_on < DATE '2025-03-01'",
+      "ms": 812,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 433,
+      "output": 51,
+      "cached": 0,
+      "answers": [
+        45,
+        46,
+        59
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A03",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS returned_scan_count FROM memory.ops.scans AS s WHERE s.outcome = 'R' AND s.scanned_on >= DATE '2025-02-01' AND s.scanned_on < DATE '2025-03-01'",
+      "ms": 953,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 557,
+      "output": 76,
+      "cached": 0,
+      "answers": [
+        45,
+        46,
+        59
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A03",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*) AS returned_scan_count\nFROM memory.ops.scans\nWHERE outcome = 'R'\n  AND scanned_on >= DATE '2025-02-01'\n  AND scanned_on < DATE '2025-03-01'",
+      "ms": 890,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 442,
+      "output": 51,
+      "cached": 0,
+      "answers": [
+        45,
+        46,
+        59
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A04",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS parcel_count FROM memory.ops.parcels AS p WHERE p.service = 'E' AND p.promised_on IS NULL",
+      "ms": 891,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 548,
+      "output": 52,
+      "cached": 0,
+      "answers": [
+        24,
+        21,
+        21
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A04",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*) FROM memory.ops.parcels WHERE service = 'E' AND promised_on IS NULL LIMIT 1",
+      "ms": 657,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 433,
+      "output": 26,
+      "cached": 0,
+      "answers": [
+        24,
+        21,
+        21
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A04",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) FROM memory.ops.parcels WHERE service = 'E' AND promised_on IS NULL",
+      "ms": 719,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 424,
+      "output": 23,
+      "cached": 0,
+      "answers": [
+        24,
+        21,
+        21
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A05",
+      "arm": "langchain",
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(service = 'S') / NULLIF(COUNT(*), 0)) AS BIGINT) AS standard_per_1000\nFROM memory.ops.parcels",
+      "ms": 781,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 444,
+      "output": 48,
+      "cached": 0,
+      "answers": [
+        467,
+        521,
+        551
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A05",
+      "arm": "llamaindex",
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(service = 'S') / NULLIF(COUNT(*), 0)) AS BIGINT) AS standard_per_1000 FROM memory.ops.parcels",
+      "ms": 813,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 435,
+      "output": 47,
+      "cached": 0,
+      "answers": [
+        467,
+        521,
+        551
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A05",
+      "arm": "final",
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT(DISTINCT CASE WHEN p.service = 'S' THEN p.parcel_id END) / NULLIF(COUNT(DISTINCT p.parcel_id), 0)) AS BIGINT) AS standard_per_1000 FROM memory.ops.parcels AS p",
+      "ms": 985,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 559,
+      "output": 88,
+      "cached": 0,
+      "answers": [
+        467,
+        521,
+        551
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A06",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) FROM memory.ops.scans AS s LEFT JOIN memory.ops.parcels AS p ON s.parcel_id = p.parcel_id WHERE s.outcome = 'L' AND p.parcel_id IS NULL",
+      "ms": 750,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 431,
+      "output": 48,
+      "cached": 0,
+      "answers": [
+        35,
+        22,
+        26
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A06",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS delayed_scan_count FROM memory.ops.scans AS s WHERE s.outcome = 'L' AND NOT EXISTS (SELECT 1 FROM memory.ops.parcels AS p WHERE s.parcel_id = p.parcel_id)",
+      "ms": 953,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 555,
+      "output": 72,
+      "cached": 0,
+      "answers": [
+        35,
+        22,
+        26
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A06",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.scans AS s\nWHERE s.outcome = 'L'\n  AND NOT EXISTS (\n    SELECT 1\n    FROM memory.ops.parcels AS p\n    WHERE s.parcel_id = p.parcel_id\n  )",
+      "ms": 875,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 440,
+      "output": 57,
+      "cached": 0,
+      "answers": [
+        35,
+        22,
+        26
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A07",
+      "arm": "final",
+      "sql": "SELECT SUM(p.fee_cents) AS total_fees_cents FROM memory.ops.parcels AS p WHERE NOT EXISTS (SELECT 1 FROM memory.ops.scans AS s WHERE s.parcel_id = p.parcel_id)",
+      "ms": 1110,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 552,
+      "output": 71,
+      "cached": 0,
+      "answers": [
+        23475,
+        22450,
+        34375
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A07",
+      "arm": "langchain",
+      "sql": "SELECT COALESCE(SUM(p.fee_cents), 0) AS total_fees_cents\nFROM memory.ops.parcels AS p\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM memory.ops.scans AS s\n    WHERE s.parcel_id = p.parcel_id\n)",
+      "ms": 1015,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 437,
+      "output": 65,
+      "cached": 0,
+      "answers": [
+        23475,
+        22450,
+        34375
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A07",
+      "arm": "llamaindex",
+      "sql": "SELECT SUM(p.fee_cents) AS total_fees_cents\nFROM memory.ops.parcels AS p\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM memory.ops.scans AS s\n    WHERE s.parcel_id = p.parcel_id\n)",
+      "ms": 875,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 428,
+      "output": 58,
+      "cached": 0,
+      "answers": [
+        23475,
+        22450,
+        34375
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A08",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.parcels AS p\nWHERE EXISTS (\n    SELECT 1\n    FROM memory.ops.scans AS s\n    WHERE s.parcel_id = p.parcel_id\n      AND s.outcome = 'L'\n)\nAND EXISTS (\n    SELECT 1\n    FROM memory.ops.scans AS s\n    WHERE s.parcel_id = p.parcel_id\n      AND s.outcome = 'R'\n)",
+      "ms": 1047,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 450,
+      "output": 94,
+      "cached": 0,
+      "answers": [
+        115,
+        99,
+        106
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A08",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.parcels AS p\nWHERE EXISTS (\n    SELECT 1\n    FROM memory.ops.scans AS s\n    WHERE s.parcel_id = p.parcel_id AND s.outcome = 'L'\n)\nAND EXISTS (\n    SELECT 1\n    FROM memory.ops.scans AS s\n    WHERE s.parcel_id = p.parcel_id AND s.outcome = 'R'\n)",
+      "ms": 1282,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 441,
+      "output": 90,
+      "cached": 0,
+      "answers": [
+        115,
+        99,
+        106
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A08",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS parcel_count FROM memory.ops.parcels AS p WHERE EXISTS (SELECT 1 FROM memory.ops.scans AS s WHERE s.parcel_id = p.parcel_id AND s.outcome = 'L') AND EXISTS (SELECT 1 FROM memory.ops.scans AS s WHERE s.parcel_id = p.parcel_id AND s.outcome = 'R')",
+      "ms": 1016,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 565,
+      "output": 100,
+      "cached": 0,
+      "answers": [
+        115,
+        99,
+        106
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A09",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.scans AS s\nJOIN memory.ops.parcels AS p ON s.parcel_id = p.parcel_id\nWHERE s.outcome = 'D'\n  AND p.promised_on IS NOT NULL\n  AND s.scanned_on BETWEEN date_add('day', 1, p.promised_on) AND date_add('day', 3, p.promised_on)",
+      "ms": 921,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 441,
+      "output": 86,
+      "cached": 0,
+      "answers": [
+        49,
+        43,
+        51
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A09",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS delivered_scan_count FROM memory.ops.scans AS s JOIN memory.ops.parcels AS p ON s.parcel_id = p.parcel_id WHERE s.outcome = 'D' AND p.promised_on IS NOT NULL AND s.scanned_on BETWEEN date_add('day', 1, p.promised_on) AND date_add('day', 3, p.promised_on)",
+      "ms": 1125,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 565,
+      "output": 105,
+      "cached": 0,
+      "answers": [
+        49,
+        43,
+        51
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A09",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.scans AS s\nJOIN memory.ops.parcels AS p ON s.parcel_id = p.parcel_id\nWHERE s.outcome = 'D'\n  AND p.promised_on IS NOT NULL\n  AND s.scanned_on BETWEEN date_add('day', 1, p.promised_on)\n                       AND date_add('day', 3, p.promised_on)",
+      "ms": 1046,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 450,
+      "output": 87,
+      "cached": 0,
+      "answers": [
+        49,
+        43,
+        51
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A10",
+      "arm": "final",
+      "sql": "SELECT SUM(p.fee_cents) AS total_fee_cents FROM memory.ops.parcels AS p WHERE p.service = 'S' AND EXISTS (SELECT 1 FROM memory.ops.scans AS d WHERE d.parcel_id = p.parcel_id AND d.outcome = 'D') AND NOT EXISTS (SELECT 1 FROM memory.ops.scans AS l WHERE l.parcel_id = p.parcel_id AND l.outcome = 'L')",
+      "ms": 1171,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 567,
+      "output": 115,
+      "cached": 0,
+      "answers": [
+        11600,
+        8900,
+        13325
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A10",
+      "arm": "langchain",
+      "sql": "SELECT SUM(p.fee_cents) AS total_fee_cents\nFROM memory.ops.parcels AS p\nWHERE p.service = 'S'\n  AND EXISTS (\n    SELECT 1\n    FROM memory.ops.scans AS s\n    WHERE s.parcel_id = p.parcel_id\n      AND s.outcome = 'D'\n  )\n  AND NOT EXISTS (\n    SELECT 1\n    FROM memory.ops.scans AS s\n    WHERE s.parcel_id = p.parcel_id\n      AND s.outcome = 'L'\n  )",
+      "ms": 1031,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 452,
+      "output": 116,
+      "cached": 0,
+      "answers": [
+        11600,
+        8900,
+        13325
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A10",
+      "arm": "llamaindex",
+      "sql": "SELECT SUM(p.fee_cents) AS total_fee_cents\nFROM memory.ops.parcels AS p\nWHERE p.service = 'S'\n  AND EXISTS (\n    SELECT 1\n    FROM memory.ops.scans AS s\n    WHERE s.parcel_id = p.parcel_id\n      AND s.outcome = 'D'\n  )\n  AND NOT EXISTS (\n    SELECT 1\n    FROM memory.ops.scans AS s\n    WHERE s.parcel_id = p.parcel_id\n      AND s.outcome = 'L'\n  )",
+      "ms": 1015,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 443,
+      "output": 116,
+      "cached": 0,
+      "answers": [
+        11600,
+        8900,
+        13325
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A11",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM (\n    SELECT p.parcel_id\n    FROM memory.ops.parcels AS p\n    JOIN memory.ops.scans AS s ON s.parcel_id = p.parcel_id\n    WHERE s.outcome = 'D'\n    GROUP BY p.parcel_id\n    HAVING COUNT(DISTINCT s.scanned_on) >= 2\n) AS qualifying_parcels",
+      "ms": 906,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 447,
+      "output": 84,
+      "cached": 0,
+      "answers": [
+        89,
+        72,
+        75
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A11",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) FROM (SELECT p.parcel_id FROM memory.ops.parcels AS p JOIN memory.ops.scans AS s ON s.parcel_id = p.parcel_id WHERE s.outcome = 'D' GROUP BY p.parcel_id HAVING COUNT(DISTINCT s.scanned_on) >= 2) AS qualifying_parcels",
+      "ms": 844,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 438,
+      "output": 72,
+      "cached": 0,
+      "answers": [
+        89,
+        72,
+        75
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A11",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS parcel_count FROM memory.ops.parcels AS p WHERE EXISTS (SELECT 1 FROM memory.ops.scans AS s WHERE s.parcel_id = p.parcel_id AND s.outcome = 'D' GROUP BY s.parcel_id HAVING MIN(s.scanned_on) < MAX(s.scanned_on))",
+      "ms": 1063,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 562,
+      "output": 90,
+      "cached": 0,
+      "answers": [
+        89,
+        72,
+        75
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A12",
+      "arm": "llamaindex",
+      "sql": "SELECT SUM(p.fee_cents) AS total_fee_cents\nFROM memory.ops.parcels AS p\nWHERE EXISTS (\n    SELECT 1\n    FROM memory.ops.scans AS s\n    WHERE s.parcel_id = p.parcel_id\n      AND s.outcome = 'L'\n    GROUP BY s.scanned_on\n    HAVING COUNT(*) >= 2\n)",
+      "ms": 937,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 450,
+      "output": 82,
+      "cached": 0,
+      "answers": [
+        43725,
+        28575,
+        30225
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A12",
+      "arm": "final",
+      "sql": "SELECT SUM(p.fee_cents) AS total_fee_cents FROM memory.ops.parcels AS p WHERE EXISTS (SELECT 1 FROM memory.ops.scans AS s WHERE s.parcel_id = p.parcel_id AND s.outcome = 'L' GROUP BY s.parcel_id, s.scanned_on HAVING COUNT(*) >= 2)",
+      "ms": 969,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 574,
+      "output": 95,
+      "cached": 0,
+      "answers": [
+        43725,
+        28575,
+        30225
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A12",
+      "arm": "langchain",
+      "sql": "SELECT SUM(p.fee_cents) AS total_fee_cents\nFROM memory.ops.parcels AS p\nJOIN (\n    SELECT DISTINCT parcel_id\n    FROM memory.ops.scans\n    WHERE outcome = 'L'\n    GROUP BY parcel_id, scanned_on\n    HAVING COUNT(*) >= 2\n) AS qualifying ON p.parcel_id = qualifying.parcel_id",
+      "ms": 937,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 459,
+      "output": 80,
+      "cached": 0,
+      "answers": [
+        43725,
+        28575,
+        30225
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A13",
+      "arm": "final",
+      "failed": "rejected",
+      "feedback_source": {
+        "answerable": true,
+        "sql": "SELECT COUNT(*) AS parcel_count FROM memory.ops.parcels AS p JOIN memory.ops.scans AS s ON s.parcel_id = p.parcel_id WHERE p.promised_on IS NOT NULL AND s.outcome = 'D' GROUP BY p.parcel_id, p.promised_on HAVING MIN(s.scanned_on) = p.promised_on",
+        "missing": [],
+        "confidence": 0.94
+      },
+      "retryable": true,
+      "ms": 1172,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 564,
+      "output": 95,
+      "cached": 0,
+      "answers": [],
+      "verdict": "unavailable"
+    },
+    {
+      "id": "A13",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.parcels AS p\nJOIN (\n    SELECT parcel_id, MIN(scanned_on) AS first_delivered_on\n    FROM memory.ops.scans\n    WHERE outcome = 'D'\n    GROUP BY parcel_id\n) AS s\n    ON s.parcel_id = p.parcel_id\nWHERE p.promised_on IS NOT NULL\n  AND s.first_delivered_on = p.promised_on",
+      "ms": 1031,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 449,
+      "output": 92,
+      "cached": 0,
+      "answers": [
+        8,
+        11,
+        12
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A13",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) AS parcel_count\nFROM memory.ops.parcels AS p\nJOIN (\n    SELECT parcel_id, MIN(scanned_on) AS first_delivered_on\n    FROM memory.ops.scans\n    WHERE outcome = 'D'\n    GROUP BY parcel_id\n) AS d ON d.parcel_id = p.parcel_id\nWHERE p.promised_on IS NOT NULL\n  AND d.first_delivered_on = p.promised_on",
+      "ms": 1047,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 440,
+      "output": 92,
+      "cached": 0,
+      "answers": [
+        8,
+        11,
+        12
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A14",
+      "arm": "langchain",
+      "sql": "SELECT count(*)\nFROM (\n    SELECT parcel_id, min(scanned_on) AS first_scan_date\n    FROM memory.ops.scans\n    GROUP BY parcel_id\n) AS first_scans\nJOIN memory.ops.parcels AS p\n    ON first_scans.parcel_id = p.parcel_id\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM memory.ops.scans AS s\n    WHERE s.parcel_id = p.parcel_id\n      AND s.scanned_on = first_scans.first_scan_date\n      AND (s.outcome <> 'L' OR s.outcome IS NULL)\n)",
+      "ms": 1219,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 449,
+      "output": 128,
+      "cached": 0,
+      "answers": [
+        36,
+        37,
+        41
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A14",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*)\nFROM (\n    SELECT s.parcel_id\n    FROM memory.ops.scans AS s\n    JOIN memory.ops.parcels AS p\n        ON s.parcel_id = p.parcel_id\n    GROUP BY s.parcel_id\n    HAVING COUNT_IF(s.scanned_on = (SELECT MIN(s2.scanned_on) FROM memory.ops.scans AS s2 WHERE s2.parcel_id = s.parcel_id) AND s.outcome = 'L')\n         = COUNT_IF(s.scanned_on = (SELECT MIN(s2.scanned_on) FROM memory.ops.scans AS s2 WHERE s2.parcel_id = s.parcel_id))\n) AS qualifying_parcels",
+      "ms": 1282,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 440,
+      "output": 146,
+      "cached": 0,
+      "answers": [],
+      "verdict": "out_of_scope"
+    },
+    {
+      "id": "A14",
+      "arm": "final",
+      "failed": "rejected",
+      "feedback_source": {
+        "answerable": true,
+        "sql": "SELECT COUNT(*) AS parcel_count FROM memory.ops.parcels AS p WHERE EXISTS (SELECT 1 FROM memory.ops.scans AS s WHERE s.parcel_id = p.parcel_id GROUP BY s.parcel_id HAVING MIN(s.scanned_on) IS NOT NULL AND COUNT_IF(s.scanned_on = (SELECT MIN(s2.scanned_on) FROM memory.ops.scans AS s2 WHERE s2.parcel_id = p.parcel_id) AND s.outcome <> 'L') = 0)",
+        "missing": [],
+        "confidence": 0.75
+      },
+      "retryable": true,
+      "ms": 1266,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 564,
+      "output": 127,
+      "cached": 0,
+      "answers": [],
+      "verdict": "unavailable"
+    },
+    {
+      "id": "A15",
+      "arm": "llamaindex",
+      "sql": "SELECT SUM(p.fee_cents) AS total_fee_cents\nFROM memory.ops.parcels AS p\nJOIN (\n    SELECT parcel_id, outcome,\n           ROW_NUMBER() OVER (PARTITION BY parcel_id ORDER BY scanned_on DESC, scan_id ASC) AS rn\n    FROM memory.ops.scans\n) AS s ON s.parcel_id = p.parcel_id\nWHERE s.rn = 1 AND s.outcome = 'R'",
+      "ms": 1000,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 449,
+      "output": 95,
+      "cached": 0,
+      "answers": [
+        46450,
+        34975,
+        61425
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A15",
+      "arm": "final",
+      "failed": "rejected",
+      "feedback_source": {
+        "answerable": true,
+        "sql": "SELECT SUM(p.fee_cents) AS total_fee_cents FROM memory.ops.parcels AS p JOIN memory.ops.scans AS s ON s.parcel_id = p.parcel_id WHERE s.scan_id = (SELECT MIN(s2.scan_id) FROM memory.ops.scans AS s2 WHERE s2.parcel_id = p.parcel_id AND s2.scanned_on = (SELECT MAX(s3.scanned_on) FROM memory.ops.scans AS s3 WHERE s3.parcel_id = p.parcel_id)) AND s.outcome = 'R'",
+        "missing": [],
+        "confidence": 0.93
+      },
+      "retryable": true,
+      "ms": 1219,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 573,
+      "output": 138,
+      "cached": 0,
+      "answers": [],
+      "verdict": "unavailable"
+    },
+    {
+      "id": "A15",
+      "arm": "langchain",
+      "sql": "WITH ranked_scans AS (\n    SELECT\n        parcel_id,\n        outcome,\n        ROW_NUMBER() OVER (\n            PARTITION BY parcel_id\n            ORDER BY scanned_on DESC, scan_id ASC\n        ) AS rn\n    FROM memory.ops.scans\n)\nSELECT COALESCE(SUM(p.fee_cents), 0) AS total_fee_cents\nFROM memory.ops.parcels AS p\nJOIN ranked_scans AS s\n    ON s.parcel_id = p.parcel_id\nWHERE s.rn = 1\n  AND s.outcome = 'R'",
+      "ms": 1141,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 458,
+      "output": 122,
+      "cached": 0,
+      "answers": [
+        46450,
+        34975,
+        61425
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A16",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS parcel_count FROM memory.ops.parcels AS p WHERE EXISTS (SELECT 1 FROM memory.ops.scans AS s WHERE s.parcel_id = p.parcel_id GROUP BY s.scanned_on HAVING COUNT(*) = COUNT_IF(s.outcome = 'R'))",
+      "ms": 1063,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 570,
+      "output": 81,
+      "cached": 0,
+      "answers": [
+        70,
+        53,
+        85
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A16",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(DISTINCT p.parcel_id)\nFROM memory.ops.parcels AS p\nJOIN memory.ops.scans AS s\n  ON s.parcel_id = p.parcel_id\nWHERE EXISTS (\n  SELECT 1\n  FROM memory.ops.scans AS d\n  WHERE d.parcel_id = p.parcel_id\n  GROUP BY d.scanned_on\n  HAVING COUNT_IF(d.outcome <> 'R' OR d.outcome IS NULL) = 0\n)",
+      "ms": 1344,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 455,
+      "output": 103,
+      "cached": 0,
+      "answers": [
+        70,
+        53,
+        85
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A16",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(DISTINCT p.parcel_id)\nFROM memory.ops.parcels AS p\nJOIN memory.ops.scans AS s\n  ON s.parcel_id = p.parcel_id\nGROUP BY p.parcel_id, s.scanned_on\nHAVING COUNT_IF(s.outcome <> 'R' OR s.outcome IS NULL) = 0\nLIMIT 1",
+      "ms": 1094,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 446,
+      "output": 79,
+      "cached": 0,
+      "answers": [
+        1,
+        1,
+        1
+      ],
+      "verdict": "wrong_value"
+    },
+    {
+      "id": "A17",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(DISTINCT p.parcel_id)\nFROM memory.ops.parcels AS p\nJOIN memory.ops.scans AS delayed\n  ON delayed.parcel_id = p.parcel_id\nJOIN memory.ops.scans AS delivered\n  ON delivered.parcel_id = p.parcel_id\nWHERE delayed.outcome = 'L'\n  AND delivered.outcome = 'D'\n  AND delivered.scanned_on > delayed.scanned_on",
+      "ms": 1047,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 452,
+      "output": 90,
+      "cached": 0,
+      "answers": [
+        87,
+        70,
+        75
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A17",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(DISTINCT p.parcel_id)\nFROM memory.ops.parcels AS p\nJOIN memory.ops.scans AS delayed\n  ON delayed.parcel_id = p.parcel_id\nJOIN memory.ops.scans AS delivered\n  ON delivered.parcel_id = p.parcel_id\nWHERE delayed.outcome = 'L'\n  AND delivered.outcome = 'D'\n  AND delivered.scanned_on > delayed.scanned_on",
+      "ms": 1094,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 443,
+      "output": 90,
+      "cached": 0,
+      "answers": [
+        87,
+        70,
+        75
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A17",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS parcel_count FROM memory.ops.parcels AS p WHERE EXISTS (SELECT 1 FROM memory.ops.scans AS s WHERE s.parcel_id = p.parcel_id AND s.outcome IN ('L', 'D') GROUP BY s.parcel_id HAVING MIN(s.scanned_on) FILTER (WHERE s.outcome = 'L') < MAX(s.scanned_on) FILTER (WHERE s.outcome = 'D'))",
+      "ms": 1203,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 567,
+      "output": 113,
+      "cached": 0,
+      "answers": [
+        87,
+        70,
+        75
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A18",
+      "arm": "llamaindex",
+      "sql": "WITH ranked_scans AS (SELECT parcel_id, outcome, ROW_NUMBER() OVER (PARTITION BY parcel_id ORDER BY scanned_on ASC, scan_id DESC) AS rn FROM memory.ops.scans) SELECT COALESCE(SUM(p.fee_cents), 0) AS total_fee_cents FROM memory.ops.parcels AS p JOIN ranked_scans AS s ON s.parcel_id = p.parcel_id WHERE s.rn = 1 AND s.outcome = 'L'",
+      "ms": 1547,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 443,
+      "output": 148,
+      "cached": 0,
+      "answers": [
+        49325,
+        47375,
+        53400
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A18",
+      "arm": "final",
+      "failed": "rejected",
+      "feedback_source": {
+        "answerable": true,
+        "sql": "SELECT SUM(p.fee_cents) AS total_fee_cents FROM memory.ops.parcels AS p JOIN (SELECT s.parcel_id, MAX(s.scan_id) AS selected_scan_id FROM memory.ops.scans AS s JOIN (SELECT parcel_id, MIN(scanned_on) AS earliest_scan_date FROM memory.ops.scans GROUP BY parcel_id) AS first_scan ON s.parcel_id = first_scan.parcel_id AND s.scanned_on = first_scan.earliest_scan_date GROUP BY s.parcel_id) AS selected ON p.parcel_id = selected.parcel_id JOIN memory.ops.scans AS chosen ON chosen.parcel_id = p.parcel_id AND chosen.scan_id = selected.selected_scan_id WHERE chosen.outcome = 'L'",
+        "missing": [],
+        "confidence": 0.94
+      },
+      "retryable": true,
+      "ms": 1453,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 567,
+      "output": 174,
+      "cached": 0,
+      "answers": [],
+      "verdict": "unavailable"
+    },
+    {
+      "id": "A18",
+      "arm": "langchain",
+      "sql": "WITH ranked_scans AS (\n    SELECT\n        parcel_id,\n        outcome,\n        row_number() OVER (\n            PARTITION BY parcel_id\n            ORDER BY scanned_on ASC, scan_id DESC\n        ) AS rn\n    FROM memory.ops.scans\n)\nSELECT sum(p.fee_cents) AS delayed_fee_cents\nFROM memory.ops.parcels AS p\nJOIN ranked_scans AS s ON s.parcel_id = p.parcel_id\nWHERE s.rn = 1\n  AND s.outcome = 'L'",
+      "ms": 1157,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 452,
+      "output": 113,
+      "cached": 0,
+      "answers": [
+        49325,
+        47375,
+        53400
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A19",
+      "arm": "final",
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(EXISTS (SELECT 1 FROM memory.ops.scans AS s WHERE s.parcel_id = p.parcel_id AND s.outcome = 'D' AND s.scanned_on <= p.promised_on)) / COUNT(*)) AS BIGINT) AS parcels_per_1000 FROM memory.ops.parcels AS p WHERE p.promised_on IS NOT NULL",
+      "ms": 1094,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 583,
+      "output": 109,
+      "cached": 0,
+      "answers": [
+        428,
+        345,
+        343
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A19",
+      "arm": "langchain",
+      "sql": "SELECT CAST(\n    FLOOR(\n        1000.0 * COUNT_IF(\n            EXISTS (\n                SELECT 1\n                FROM memory.ops.scans AS s\n                WHERE s.parcel_id = p.parcel_id\n                  AND s.outcome = 'D'\n                  AND s.scanned_on <= p.promised_on\n            )\n        ) / NULLIF(COUNT(*), 0)\n    ) AS bigint\n) AS delivered_per_1000\nFROM memory.ops.parcels AS p\nWHERE p.promised_on IS NOT NULL",
+      "ms": 1203,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 468,
+      "output": 113,
+      "cached": 0,
+      "answers": [
+        428,
+        345,
+        343
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A19",
+      "arm": "llamaindex",
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(EXISTS (SELECT 1 FROM memory.ops.scans AS s WHERE s.parcel_id = p.parcel_id AND s.outcome = 'D' AND s.scanned_on <= p.promised_on)) / NULLIF(COUNT(*), 0)) AS integer) FROM memory.ops.parcels AS p WHERE p.promised_on IS NOT NULL",
+      "ms": 1047,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 459,
+      "output": 87,
+      "cached": 0,
+      "answers": [
+        428,
+        345,
+        343
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A20",
+      "arm": "langchain",
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(s.outcome = 'R') / NULLIF(COUNT(*), 0)) AS BIGINT) AS returned_per_1000\nFROM memory.ops.scans AS s\nJOIN memory.ops.parcels AS p ON s.parcel_id = p.parcel_id\nWHERE p.service = 'E'\nLIMIT 1",
+      "ms": 1125,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 454,
+      "output": 81,
+      "cached": 0,
+      "answers": [
+        274,
+        316,
+        331
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A20",
+      "arm": "llamaindex",
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(s.outcome = 'R') / NULLIF(COUNT(*), 0)) AS bigint) FROM memory.ops.scans AS s JOIN memory.ops.parcels AS p ON s.parcel_id = p.parcel_id WHERE p.service = 'E'",
+      "ms": 875,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 445,
+      "output": 68,
+      "cached": 0,
+      "answers": [
+        274,
+        316,
+        331
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A20",
+      "arm": "final",
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(s.outcome = 'R') / NULLIF(COUNT(*), 0)) AS BIGINT) AS returned_per_1000 FROM memory.ops.scans AS s JOIN memory.ops.parcels AS p ON s.parcel_id = p.parcel_id WHERE p.service = 'E'",
+      "ms": 1078,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 569,
+      "output": 96,
+      "cached": 0,
+      "answers": [
+        274,
+        316,
+        331
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "R01",
+      "arm": "llamaindex",
+      "gap": [
+        "Parcel weight is not available in the listed schema."
+      ],
+      "ms": 1157,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 426,
+      "output": 16,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R01",
+      "arm": "final",
+      "gap": [
+        "Parcel.Weight"
+      ],
+      "ms": 1188,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 550,
+      "output": 22,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R01",
+      "arm": "langchain",
+      "gap": [
+        "Parcel weight is not available in the listed tables."
+      ],
+      "ms": 1188,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 435,
+      "output": 16,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R02",
+      "arm": "final",
+      "gap": [
+        "Scan.Courier"
+      ],
+      "ms": 922,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 549,
+      "output": 24,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R02",
+      "arm": "langchain",
+      "gap": [
+        "Courier names are not available in the listed tables."
+      ],
+      "ms": 765,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 434,
+      "output": 16,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R02",
+      "arm": "llamaindex",
+      "gap": [
+        "The listed schema has no courier name or courier-to-scan relationship, so Delivered scans recorded by Taylor cannot be identified."
+      ],
+      "ms": 781,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 425,
+      "output": 30,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R03",
+      "arm": "langchain",
+      "gap": [
+        "The listed tables have no insurance field or other way to determine whether a parcel had insurance."
+      ],
+      "ms": 859,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 433,
+      "output": 24,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R03",
+      "arm": "llamaindex",
+      "gap": [
+        "The listed schema does not include whether a parcel had insurance."
+      ],
+      "ms": 640,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 424,
+      "output": 18,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R03",
+      "arm": "final",
+      "gap": [
+        "Parcel.Insurance"
+      ],
+      "ms": 859,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 548,
+      "output": 24,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R04",
+      "arm": "llamaindex",
+      "gap": [
+        "The listed tables have no depot name or scan-to-depot relationship, so Returned scans at a depot named Central cannot be identified."
+      ],
+      "ms": 828,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 426,
+      "output": 32,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R04",
+      "arm": "final",
+      "gap": [
+        "Scan.Depot"
+      ],
+      "ms": 859,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 550,
+      "output": 23,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R04",
+      "arm": "langchain",
+      "gap": [
+        "The listed tables contain no depot name or scan-to-depot relationship, so Returned scans at a depot named Central cannot be counted."
+      ],
+      "ms": 750,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 435,
+      "output": 32,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    }
+  ],
+  "retry": [
+    {
+      "id": "A13",
+      "arm": "control",
+      "sql": "SELECT COUNT(*) AS parcel_count FROM (SELECT p.parcel_id FROM memory.ops.parcels AS p JOIN memory.ops.scans AS s ON s.parcel_id = p.parcel_id WHERE p.promised_on IS NOT NULL GROUP BY p.parcel_id, p.promised_on HAVING MIN(CASE WHEN s.outcome = 'D' THEN s.scanned_on END) = p.promised_on) AS qualifying_parcels",
+      "feedback_sha256": "cdab562826a94ec182e56fb3d45f3ffdcca7f51f57d41be8cab2086551b1ead3",
+      "ms": 1297,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 695,
+      "output": 112,
+      "cached": 0,
+      "answers": [
+        8,
+        11,
+        12
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A13",
+      "arm": "events",
+      "sql": "SELECT COUNT(*) AS parcel_count FROM (SELECT p.parcel_id FROM memory.ops.parcels AS p JOIN memory.ops.scans AS s ON s.parcel_id = p.parcel_id WHERE p.promised_on IS NOT NULL AND s.outcome = 'D' GROUP BY p.parcel_id, p.promised_on HAVING MIN(s.scanned_on) = p.promised_on) AS qualifying_parcels",
+      "feedback_sha256": "cdab562826a94ec182e56fb3d45f3ffdcca7f51f57d41be8cab2086551b1ead3",
+      "ms": 1094,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 859,
+      "output": 108,
+      "cached": 0,
+      "answers": [
+        8,
+        11,
+        12
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A14",
+      "arm": "events",
+      "sql": "SELECT COUNT(*) AS parcel_count FROM (SELECT p.parcel_id FROM memory.ops.parcels AS p JOIN memory.ops.scans AS s ON s.parcel_id = p.parcel_id GROUP BY p.parcel_id HAVING MIN(s.scanned_on) IS NOT NULL AND (MIN(s.scanned_on) FILTER (WHERE s.outcome <> 'L' OR s.outcome IS NULL)) IS NULL OR MIN(s.scanned_on) < MIN(s.scanned_on) FILTER (WHERE s.outcome <> 'L' OR s.outcome IS NULL)) AS qualifying_parcels",
+      "feedback_sha256": "1d324eac9f061f1bc353da67f35e6c1c0f7558a40c97dfc0af9dac771eeaeacd",
+      "ms": 1344,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 856,
+      "output": 142,
+      "cached": 0,
+      "answers": [
+        36,
+        37,
+        41
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A14",
+      "arm": "control",
+      "sql": "SELECT COUNT(*) AS parcel_count FROM memory.ops.parcels AS p WHERE EXISTS (SELECT 1 FROM (SELECT s.parcel_id, MIN(s.scanned_on) AS first_scan_date, MIN(s.scanned_on) FILTER (WHERE s.outcome <> 'L' OR s.outcome IS NULL) AS first_non_delayed_date FROM memory.ops.scans AS s GROUP BY s.parcel_id) AS scan_dates WHERE scan_dates.parcel_id = p.parcel_id AND scan_dates.first_scan_date IS NOT NULL AND (scan_dates.first_non_delayed_date IS NULL OR scan_dates.first_non_delayed_date > scan_dates.first_scan_date))",
+      "feedback_sha256": "1d324eac9f061f1bc353da67f35e6c1c0f7558a40c97dfc0af9dac771eeaeacd",
+      "ms": 1454,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 692,
+      "output": 155,
+      "cached": 0,
+      "answers": [
+        36,
+        37,
+        41
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A15",
+      "arm": "control",
+      "failed": "rejected",
+      "feedback_sha256": "394cb8145c14c8034205436aa88c7aac94cbc5639b22f422e6b4814937c80271",
+      "ms": 1282,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 716,
+      "output": 179,
+      "cached": 0,
+      "answers": [],
+      "verdict": "unavailable"
+    },
+    {
+      "id": "A15",
+      "arm": "events",
+      "sql": "SELECT SUM(p.fee_cents) AS total_fee_cents FROM memory.ops.parcels AS p JOIN (SELECT parcel_id, min_by(outcome, ROW(scanned_on, -scan_id)) AS chosen_outcome FROM memory.ops.scans GROUP BY parcel_id) AS chosen ON chosen.parcel_id = p.parcel_id WHERE chosen.chosen_outcome = 'R'",
+      "feedback_sha256": "394cb8145c14c8034205436aa88c7aac94cbc5639b22f422e6b4814937c80271",
+      "ms": 1156,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 880,
+      "output": 101,
+      "cached": 0,
+      "answers": [
+        43025,
+        37850,
+        41900
+      ],
+      "verdict": "wrong_value"
+    },
+    {
+      "id": "A18",
+      "arm": "events",
+      "sql": "SELECT SUM(p.fee_cents) AS total_fee_cents FROM memory.ops.parcels AS p JOIN (SELECT s.parcel_id, min_by(s.outcome, ROW(s.scanned_on, -s.scan_id)) AS selected_outcome FROM memory.ops.scans AS s GROUP BY s.parcel_id) AS selected ON p.parcel_id = selected.parcel_id WHERE selected.selected_outcome = 'L'",
+      "feedback_sha256": "4eb0921e7556b7c90e646c8f28111c56007f523cf63b312c7499ed40bc5b6cdc",
+      "ms": 1171,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 933,
+      "output": 109,
+      "cached": 0,
+      "answers": [
+        49325,
+        47375,
+        53400
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A18",
+      "arm": "control",
+      "failed": "rejected",
+      "feedback_sha256": "4eb0921e7556b7c90e646c8f28111c56007f523cf63b312c7499ed40bc5b6cdc",
+      "ms": 1500,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 769,
+      "output": 148,
+      "cached": 0,
+      "answers": [],
+      "verdict": "unavailable"
+    }
+  ],
+  "boundary": [
+    {
+      "seed": 15017,
+      "id": "A05",
+      "arm": "langchain",
+      "observed": 532,
+      "integer": 532
+    },
+    {
+      "seed": 15017,
+      "id": "A05",
+      "arm": "llamaindex",
+      "observed": 532,
+      "integer": 532
+    },
+    {
+      "seed": 15017,
+      "id": "A05",
+      "arm": "final",
+      "observed": 532,
+      "integer": 532
+    },
+    {
+      "seed": 15017,
+      "id": "A19",
+      "arm": "final",
+      "observed": 321,
+      "integer": 321
+    },
+    {
+      "seed": 15017,
+      "id": "A19",
+      "arm": "langchain",
+      "observed": 321,
+      "integer": 321
+    },
+    {
+      "seed": 15017,
+      "id": "A19",
+      "arm": "llamaindex",
+      "observed": 321,
+      "integer": 321
+    },
+    {
+      "seed": 15017,
+      "id": "A20",
+      "arm": "langchain",
+      "observed": 329,
+      "integer": 329
+    },
+    {
+      "seed": 15017,
+      "id": "A20",
+      "arm": "llamaindex",
+      "observed": 329,
+      "integer": 329
+    },
+    {
+      "seed": 15017,
+      "id": "A20",
+      "arm": "final",
+      "observed": 329,
+      "integer": 329
+    },
+    {
+      "seed": 15036,
+      "id": "A05",
+      "arm": "langchain",
+      "observed": 542,
+      "integer": 542
+    },
+    {
+      "seed": 15036,
+      "id": "A05",
+      "arm": "llamaindex",
+      "observed": 542,
+      "integer": 542
+    },
+    {
+      "seed": 15036,
+      "id": "A05",
+      "arm": "final",
+      "observed": 542,
+      "integer": 542
+    },
+    {
+      "seed": 15036,
+      "id": "A19",
+      "arm": "final",
+      "observed": 350,
+      "integer": 350
+    },
+    {
+      "seed": 15036,
+      "id": "A19",
+      "arm": "langchain",
+      "observed": 350,
+      "integer": 350
+    },
+    {
+      "seed": 15036,
+      "id": "A19",
+      "arm": "llamaindex",
+      "observed": 350,
+      "integer": 350
+    },
+    {
+      "seed": 15036,
+      "id": "A20",
+      "arm": "langchain",
+      "observed": 376,
+      "integer": 376
+    },
+    {
+      "seed": 15036,
+      "id": "A20",
+      "arm": "llamaindex",
+      "observed": 376,
+      "integer": 376
+    },
+    {
+      "seed": 15036,
+      "id": "A20",
+      "arm": "final",
+      "observed": 376,
+      "integer": 376
+    },
+    {
+      "seed": 15016,
+      "id": "A05",
+      "arm": "langchain",
+      "observed": 513,
+      "integer": 513
+    },
+    {
+      "seed": 15016,
+      "id": "A05",
+      "arm": "llamaindex",
+      "observed": 513,
+      "integer": 513
+    },
+    {
+      "seed": 15016,
+      "id": "A05",
+      "arm": "final",
+      "observed": 513,
+      "integer": 513
+    },
+    {
+      "seed": 15016,
+      "id": "A19",
+      "arm": "final",
+      "observed": 338,
+      "integer": 338
+    },
+    {
+      "seed": 15016,
+      "id": "A19",
+      "arm": "langchain",
+      "observed": 338,
+      "integer": 338
+    },
+    {
+      "seed": 15016,
+      "id": "A19",
+      "arm": "llamaindex",
+      "observed": 338,
+      "integer": 338
+    },
+    {
+      "seed": 15016,
+      "id": "A20",
+      "arm": "langchain",
+      "observed": 336,
+      "integer": 336
+    },
+    {
+      "seed": 15016,
+      "id": "A20",
+      "arm": "llamaindex",
+      "observed": 336,
+      "integer": 336
+    },
+    {
+      "seed": 15016,
+      "id": "A20",
+      "arm": "final",
+      "observed": 336,
+      "integer": 336
+    }
+  ],
+  "excluded_dispatches": {
+    "A13": [
+      "final",
+      "langchain",
+      "llamaindex"
+    ]
+  }
+}

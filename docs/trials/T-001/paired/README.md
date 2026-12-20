@@ -337,3 +337,98 @@ are separate from the primary trial. In `packages/engine`, run
 `python -m pytest tests/test_event_comparison.py`. They regenerate the expected
 counts, check the frozen records and recompute scores without sending requests
 or executing archived SQL. These checks cannot reproduce live service timings.
+
+## Rounded rates and one correction
+
+20 December 2026, Paris. **LangChain led on this set**, answering all 20 numeric
+questions on the first attempt. LlamaIndex answered 18 and selected native 16.
+Giving native one ordinary correction raised its count to 18. The experimental
+correction reached 19 but supplied a wrong fee total where the ordinary path
+withheld the answer. Keep the existing correction instructions.
+
+### Changes and controls
+
+The opt-in scalar check now accepts one-argument `FLOOR`, `CEIL` and `CEILING`
+around supported numeric aggregates. The previous check rejected all 15 valid
+test cases before planning. The revised check retained all 15. Trino 484 also
+returned 18 expected values including negative inputs. Precision and date-unit
+arguments remain unsupported. The release checker and planner still apply.
+The change follows [Trino's mathematical functions](https://trino.io/docs/current/functions/math.html)
+(checked 20 December 2026). Ordinary grouped requests are unchanged.
+
+The independent parcel challenge covers 597 parcels, 2,968 scans, 261 unmatched
+scans and 155 missing promises across three populations. It includes ordinary
+counts, fees, rates and opposing directions for date and ID ordering. We checked
+all 60 numeric references against independent SQLite calculations. All three native
+rate drafts used `FLOOR` and matched all populations. This shows that the new check
+retains these valid proposals. We did not measure what the previous check would
+have recovered on subsequent attempts.
+
+The [frozen protocol and records](parcels.json) use the [same model and framework
+versions](#protocol) and scalar requirement as the visit comparison. The common
+release fingerprint was `532e477f9d4ff8c1`. A single finite, mathematically integral
+number had to equal the reference exactly on all three seeds. Every first-pass
+path declined the four unsupported requests and named all four gaps. None
+declined an answerable question. Rejections count as unavailable.
+
+**Recording failure.** The first A13 batch of three requests could not be saved
+because a decimal confidence value failed JSON serialization. We retained the
+previous 36 records, fixed the recorder and repeated that batch for all three
+paths. The first A13 responses cannot be audited. Of 83 calls attempted, 80
+were recorded, including 72 first responses and eight corrections. Their
+41,065 input tokens and 6,462 output tokens cost an estimated EUR 0.16052.
+The cost and timing figures exclude the three lost responses.
+
+### First attempt on the same questions
+
+| Path | Exact /20 | Wrong | Unavailable | Median model time | Estimated EUR /24 |
+|---|---:|---:|---:|---:|---:|
+| LangChain | 20 | 0 | 0 | 1,038.5 ms | 0.04234 |
+| LlamaIndex | 18 | 1 | 1 | 953 ms | 0.04105 |
+| Selected native | 16 | 0 | 4 | 1,070.5 ms | 0.05160 |
+
+LlamaIndex A14 failed the release check. Its A16 grouped by parcel and scan date,
+then took one group, returning one on each seed against 70, 53 and 85.
+Native stopped A13
+for grouping at the outer level, A14 at planning, and A15 and A18 at release
+validation. These four decisions alone triggered the follow-up.
+
+### Native correction on the same four rejected drafts
+
+Each variant reused the original response and identical feedback. We alternated
+which variant ran first. The experimental variant changed only the system prompt
+of the second attempt to the event guidance above. No variant saw reference
+answers or retried an accepted but incorrect proposal. Cost and time below
+include both calls on the four affected questions. Other questions use their
+original calls. Times sum model HTTP round trips per question, excluding
+planning and execution. The paths share the first pass, so their costs cannot
+be added.
+
+| Correction | Exact /20 | Wrong | Unavailable | Median over 24 | Median on four corrected questions | Estimated EUR /24 |
+|---|---:|---:|---:|---:|---:|---:|
+| Standard | 18 | 0 | 2 | 1,070.5 ms | 2,610.5 ms | 0.06438 |
+| Event guidance | 19 | 1 | 0 | 1,070.5 ms | 2,492.5 ms | 0.06435 |
+
+Both recovered A13 and A14. Standard produced no usable A15 or A18.
+Event guidance recovered A18, which needs the highest scan ID on the earliest
+date. It used the same ordering for A15, which needs the lowest ID on the latest
+date. The wrong totals were 43,025, 37,850 and 41,900 cents. The correct totals
+were 46,450, 34,975 and 61,425 cents. There was no matching two-attempt trial
+of either framework.
+
+### Rate precision on separate populations
+
+An independent check selected three additional seeds where rounding to one
+decimal place before rounding down could inflate a rate by one. For example,
+97 of 182 gives 532.967… per thousand. Trino returned 532. The expression
+`1000.0 * CAST(97 AS BIGINT) / CAST(182 AS BIGINT)` had type `DECIMAL(38,15)`
+on this server. All nine original rate drafts matched on all three new
+populations (27/27). Replacing just `1000.0 *` with `1000 *` in a
+separate diagnostic also matched 27/27. No archived SQL was changed. This does not establish
+precision for other types or server configurations.
+
+From `packages/engine`, run `python -m trial.parcel_comparison` and
+`python -m pytest tests/test_rate_rounding.py tests/test_parcel_comparison.py`.
+The tests check the trigger for each retry, the user prompt digest, cumulative
+usage and preserved results. The offline A14 check supplies the recorded planner
+decision. No archived SQL runs during these checks.

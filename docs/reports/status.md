@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. The scalar check now accepts integral rounding. On 20 new numeric parcel questions LangChain answered 20, LlamaIndex 18 and selected native 16 in one attempt. Standard corrections recovered two. Event guidance recovered three but supplied one wrong total. Keep standard instructions. All 27 extra rate checks matched. The first A13 batch of three calls was lost and repeated. All 2,424 local engine tests, lint, formatting and type checks passed. Hosted checks remain pending. | backend-ask-apps/rate-rounding, US-141, [parcel comparison](../trials/T-001/paired/README.md#rounded-rates-and-one-correction) |
 | T-001. Event guidance recovered two visit answers but lost the rent sum on both passes. Selected native answered 13/16, the candidate 14, LangChain 12 then 10 and LlamaIndex 10 twice. All 40 necessary declines named the missing fact. A new unmatched visit exposed one coincidental match. Keep the candidate in the trial. All 2,349 engine tests, lint, formatting and type checks passed locally. Hosted checks remain pending. | qa/event-grain, US-141, [event comparison](../trials/T-001/paired/README.md#counting-entities-across-dates) |
 | T-001. Single-aggregate trial checks retained all 675 correct archived drafts and caught three wrong outputs. One correction fixed the earlier manufacturing A10 on six populations. On 16 new aggregate questions native scored 12, LangChain 14 and LlamaIndex 13. All declined four missing facts. No new shape error triggered the correction. All 2,327 engine tests, lint, formatting, type checks and three reviews passed locally. Hosted checks remain pending. | backend-ask-apps/single-aggregate, US-141, [aggregate evidence](../trials/T-001/paired/README.md#one-aggregate-per-question) |
 | T-001. On 24 unseen manufacturing questions, selected native and LlamaIndex answered 16 of 18, original native 15 and LangChain 14. All four declined six appropriate requests. Excluding one ambiguous question, three paths tied at 15 of 17. Check scalar output shape and latest-event ties next. | qa/independent-manufacturing, US-141, [blind study](../trials/T-001/paired/README.md#blind-manufacturing-comparison) |
@@ -140,11 +141,11 @@ the selected engine. Future changes require owner approval.
 
 ## Next
 
-Test a bounded correction after an unusable scalar draft on independent data.
-Compare it with standard retries under the same request cap, including ordinary
-counts, rates and unsupported facts. Measure whole-question cost and latency.
-Retain the selected control, the A08 loss and the unmatched-visit counterexample.
-Keep scalar checks opt-in and separate from application authorization.
+Investigate how to retain both sort directions when selecting an event, including
+opposite directions for the date and ID. Check whether approved links suffice
+without a self-join. Preserve the A15 wrong total, the first-pass framework
+scores and the retry experiment. Require independent unseen questions before
+changing either native prompt. Keep scalar checks opt-in.
 
 Test one-sided agreements and plausible same-type alternatives on new schemas.
 Compare a separate source of business evidence with the conservative veto.
