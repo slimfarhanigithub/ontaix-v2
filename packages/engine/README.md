@@ -56,6 +56,14 @@ calculation. It has no database access. A valid plan can still choose
 the wrong ordering or grouping. The [matched comparison](../../docs/trials/T-001/guided-events/README.md)
 keeps such errors in the score and leaves the application unchanged.
 
+For one authorized parent and detail relationship, use
+`ontaix_engine.analytics.related_planner.propose` with a trusted
+`RelatedRelease`. Check the scoped views and key integrity first. At
+parent grain the compiler summarizes matching details before joining,
+keeping childless parents. At detail grain it omits the parent amount.
+The [development study](../../docs/trials/T-001/related-controls/README.md)
+describes the supported roles, safety limits and replay.
+
 The separate `ontaix_engine.analytics.ordered_events.propose` adds guidance
 for ranking by a field and identifying consecutive calendar days. Include
 a deterministic tie order for `row_by`. Use `day_run` only as a key together

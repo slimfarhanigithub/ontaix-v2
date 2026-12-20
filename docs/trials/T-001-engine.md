@@ -6,6 +6,11 @@ Every figure below was measured by the runs named with it (D-093). The records u
 
 ## Summary
 
+**21 December 2026 parent and detail controls.** All 70 reads
+from [ten authored calculations](T-001/related-controls/README.md)
+across seven populations matched the Python reference. This verifies a second logical
+shape in development. Planner accuracy on that shape is unmeasured.
+
 **20 December 2026 ordering controls.** The
 [ordered calculation compiler](T-001/ordered-controls/README.md)
 returned the reference values on 96 reads for eight known misses.

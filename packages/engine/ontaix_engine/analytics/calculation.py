@@ -202,6 +202,11 @@ class _Pipeline(Expressions):
         group = f" GROUP BY {by}" if op == "group" and by else ""
         self.sql = f"SELECT {', '.join(fields)} FROM {source}{group}"
 
+    def source_material(self, tree: exp.Select) -> dict:
+        tables = list(tree.find_all(exp.Table))
+        require(len(tables) == 1 and tables[0].sql(dialect="trino") == self.release.table)
+        return self.release.model_dump()
+
     def result(self, plan: dict) -> Prepared:
         final = self.aggregate(plan["result"], final=True).expect(*NUMERIC)
         self.notes.append(f"Return the {final.label}.")
@@ -218,10 +223,9 @@ class _Pipeline(Expressions):
             tree = sqlglot.parse_one(sql, read="trino")
         except SqlglotError as exc:
             raise ValueError("Invalid compiled query") from exc
-        require(isinstance(tree, exp.Select) and single_aggregate(tree))
-        tables = list(tree.find_all(exp.Table))
-        require(len(tables) == 1 and tables[0].sql(dialect="trino") == self.release.table)
-        material = json.dumps([self.release.model_dump(), plan, sql, params], ensure_ascii=True)
+        if not isinstance(tree, exp.Select) or not single_aggregate(tree):
+            raise ValueError("Expected a single aggregate")
+        material = json.dumps([self.source_material(tree), plan, sql, params], ensure_ascii=True)
         return Prepared(
             sql, tuple(params), hashlib.sha256(material.encode()).hexdigest(), " ".join(self.notes)
         )
