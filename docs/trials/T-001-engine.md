@@ -49,6 +49,13 @@ paragraph only to the correction recovered 56. These known failures
 covered 28 distinct questions. Both results held on eight extra
 populations. This comparison concerns second attempts only.
 
+On [synthetic service desk profiles](T-001/profile-transfer/README.md),
+keeping numeric counts at the source and grouping text together reduced
+measured database traffic by 34.3% on the larger eight-field cases.
+Grouping all eight was faster, saving 17.2% of bytes. Both qualified for
+further tests under both memory measures. Six text fields qualified only
+when validation and planning peaks were included. The default is unchanged.
+
 The [profile example checks](T-001/profile-examples/README.md)
 stop malformed evidence reaching native prompts. Indexing the fields
 of each observation reduced median collection time on wide profiles.

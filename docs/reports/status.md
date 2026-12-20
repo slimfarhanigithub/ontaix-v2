@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Measured database traffic](../trials/T-001/profile-transfer/README.md) on PostgreSQL and MySQL. All 378 profile reads matched the independent reference, with 1,134 verified Trino events. On the larger eight-field cases splitting numeric from text cut stream bytes by 34.3%. Grouping all eight cut them by 17.2% and had the fastest checked median. Only the eight-field cases qualified under both memory measures. Retain the current reader pending broader tests. All 3,602 local engine tests, lint, formatting, types, 788 offline template checks and three reviews passed. Hosted checks pending. | qa/profile-transfer, US-141, local only |
 | T-001. [Native drafting limits](../../packages/engine/README.md#selected-implementation). Direct construction allowed nine attempts in an offline replay. Both paths now enforce one to four total calls including the first draft (FR-ASK-02). Replaying each of the 56 historical rejections repeatedly through both paths gave 448 runs within budget and 672 invalid configurations rejected at construction, without live calls. Single-attempt exhaustion now uses the singular. Both wordings still classify correctly in the diagnostic. All 3,576 local engine tests, lint, formatting, types, 788 offline template checks and three reviews passed. Hosted checks pending. | backend-ask-apps/draft-attempts, US-141, local only |
 | T-001. [Second attempts after a blocked link](../trials/T-001/visit-corrections/README.md). On 56 past failures across 28 distinct questions the ordinary correction recovered 28 and returned one wrong figure. Adding the ranking paragraph recovered all 56. Both paths repeated their own results on eight extra populations. All 425 reads and 1,812 audit events verified. The 112 new EU requests cost an estimated EUR 0.299921. All 3,562 local engine tests, lint, formatting, types, 788 offline template checks and three reviews passed. Hosted checks pending. | qa/visit-corrections, US-141, local only |
 | T-001. [Registered service visits across two catalogs](../trials/T-001/service-catalogs/README.md). An experimental ranking paragraph raised native from 14 to 28 exact answers in 28 attempts. Both libraries reached 28 with lower median provider time and token cost than the candidate. All 16 missing facts were named. All 294 scored reads used both catalogs and matched independent references. Verified 1,037 events and 128 EU calls at an estimated EUR 0.257705. All 3,553 local engine tests, lint, formatting, types, 676 offline template checks and three reviews passed. Hosted checks pending. | qa/service-catalogs, US-141, local only |
@@ -167,8 +168,8 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 14:43 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Owner consent to pursue the external trial is recorded. At 14:43 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 20 December at 15:00 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. At 15:00 Paris on 20 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
@@ -191,12 +192,13 @@ Do not hide locations based on rank. For relationship checks, distinguish
 drift that changes counts from edits that preserve every count. Keep
 the original archives and both six-catalog studies unchanged.
 
-The coordinator limit does not cap source statements. Keep the grouped
-frequency probe experimental. On fresh, wider text-heavy cases, check
-whether a distributed plan can identify which aggregates the source
-will perform. Measure actual network traffic separately from processed
-bytes. Verify per-source enforcement and timeout recovery for other
-multi-scan statements. No daily or row limit has been set.
+The coordinator limit does not cap source statements. The
+[profile transfer study](../trials/T-001/profile-transfer/README.md)
+verified the plan predictions and measured stream bytes. Keep grouped
+and split probes experimental. Vary text widths and eligible counts
+independently on new tables, measure both memory scopes, and check
+concurrency, per-source enforcement and timeout recovery. The six-text
+result depends on memory scope. No daily or row limit has been set.
 Keep the admission measurements and their history local under L-012.
 Do not publish this stack of local commits. Any future publication needs
 a separate clean branch excluding the restricted measurements.
