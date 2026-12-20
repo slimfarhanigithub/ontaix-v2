@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Independent locker scans](../trials/T-001/locker-definitions/README.md). With and without a glossary the trial-only ranking instruction scored 24/24 supported answers. With the plain catalog native scored 19, LangChain 23 and LlamaIndex 23. With definitions they scored 14, 22 and 23. Both libraries were faster at the HTTP median and cheaper. All 32 refusals named missing facts. Verified all 860 reads including 344 separate diagnostic answers and 2,625 audit events. The 224 EU calls cost an estimated EUR 0.368454. All 3,422 local engine tests, lint, formatting, types, 548 offline template checks and three reviews passed. Hosted checks pending. | qa/locker-definitions, US-141, local only |
 | T-001. [Unseen train stops](../trials/T-001/station-order/README.md). Native gained seven supported answers without losses using one trial-only ranking instruction, from 6/20 to 13/20. LangChain scored 15/20 and LlamaIndex 16/20. All four named the missing fact 4/4, but four replies questioned location too. All 150 reads matched both references. All 477 events were verified. The 96 EU requests cost an estimated EUR 0.146927. No default change. All 3,412 local engine tests, lint, formatting, types, 324 offline template checks and three reviews passed. Hosted checks pending. | qa/station-event-order, US-141, local only |
 | T-001. [Meter readings with tied dates](../trials/T-001/meter-order/README.md). On two passes over 16 questions native returned 10/32 exact answers, LangChain 30/32 and LlamaIndex 31/32. All named the missing fact 8/8. Native tried 21 unapproved self-relationships and one date calculation failed planning. All 213 permitted reads matched both references across three populations. The 120 EU calls cost an estimated EUR 0.189397. All 3,402 local engine tests, lint, formatting, types, 228 offline template checks and three reviews passed. Hosted checks pending. | qa/meter-event-order, US-141, local only |
 | T-001. [Undelayed PostgreSQL and MySQL profiling](../trials/T-001/typed-profile/README.md) verified 266 reads and 798 Trino events. On 120 pairs grouping sets reduced tagged source SELECTs from 408 to 120, but 16 of 30 client medians got slower and processed bytes rose in 24 cases. Physical bytes were unavailable. Both queries accepted a category replacement with unchanged counts. Keep the current reader. All 3,388 local engine tests, lint, formatting, types, 108 offline template checks and three reviews passed. Hosted checks pending. | qa/typed-profile-cost, US-141, local only |
@@ -205,16 +206,17 @@ a trial diagnostic only. Preserve the original refusal and alias scores.
 Keep ordinary Ask fresh. P1 numeric thresholds on a named scope do not close
 the in-app proofs or the Wave 0 gate.
 
-The [meter study](../trials/T-001/meter-order/README.md) found 21
-blocked self-relationships and one planning failure. On [train stops](../trials/T-001/station-order/README.md)
-a separate ranking paragraph gained seven answers without losses.
-Keep it experimental. Next distinguish selecting an entire event from
-comparing dates alone. Include an explicit date-only control like A09,
-ambiguous first/last wording, and pairs that name the field or only a
-place. Test with and without independently supplied business definitions.
-Preserve all original scores and the approved relationship check. Grade
-extra unsupported claims in refusals separately from naming a missing
-fact. Do not recast the two LangChain meter A06 parser rejections.
+The [locker study](../trials/T-001/locker-definitions/README.md)
+replicated the ranking gain on a second independent domain. A glossary
+did not improve the already correct place answers. Keep ranking separate.
+Test its effect on unseen joined tables, ordinary date comparisons,
+rate and line controls and missing facts. Preserve the A15 wrong total,
+the two LangChain meter A06 parser rejections and the original scores.
+Test the location and calendar definitions separately. Keep track of
+unnecessary missing-field claims even on correct refusals.
+
+Review precision at the 365-day alert threshold and reject malformed
+optional example evidence without losing independent valid fields.
 
 Test one-sided agreements and plausible same-type alternatives on new schemas.
 Compare a separate source of business evidence with the conservative veto.

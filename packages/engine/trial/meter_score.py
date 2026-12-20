@@ -99,11 +99,17 @@ def sqlite_all(data: list[Reading]) -> dict[str, int]:
 
 
 def verdict(
-    key: str, draft: dict, answers: list, expected: list[int], *, terms: dict[str, str] | None = None
+    key: str,
+    draft: dict,
+    answers: list,
+    expected: list[int],
+    *,
+    terms: dict[str, str] | None = None,
+    populations: int = 3,
 ) -> str:
-    _check(len(answers) == 3 and len(draft) == 1)
+    _check(populations in (2, 3) and len(answers) == populations and len(draft) == 1)
     if "sql" not in draft:
-        _check(answers == [None] * 3)
+        _check(answers == [None] * populations)
     if key.startswith("U"):
         _check("sql" not in draft and not expected)
         if "gap" in draft:
@@ -114,7 +120,7 @@ def verdict(
         return draft["failed"]
     if "gap" in draft:
         return "false_refusal"
-    _check(len(expected) == 3)
+    _check(len(expected) == populations)
     for result in answers:
         if not (
             isinstance(result, list)
@@ -188,7 +194,7 @@ def verify_install(obs: dict, seed: int, seen: set[str]) -> None:
 
 
 def check_setup(obs: dict, seen: set[str], table: str, body: str) -> None:
-    _check(table in {"readings", "stops"})
+    _check(table in {"readings", "stops", "scans"})
     events = iter(obs["audit"])
     fetch = f"SELECT * FROM memory.ops.{table}"
     for stmt in (

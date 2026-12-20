@@ -30,6 +30,13 @@ no lost answers. LangChain scored 15 and LlamaIndex 16. The candidate
 remains experimental. Both studies include a second pass in reverse
 order and are separate from the 12-set comparison above.
 
+On [locker scans](T-001/locker-definitions/README.md), the same
+experimental ranking instruction reached 24 of 24 supported responses
+on each catalog. On the plain catalog, native reached 19, LangChain 23
+and LlamaIndex 23. With the glossary they reached 14, 22 and 23.
+This test had 12 distinct supported questions. The two libraries were
+faster at the HTTP median and cheaper. Keep broader comparisons separate.
+
 **Follow-up on 20 December.** In an [isolated contention test](T-001/admission/README.md)
 the original native identity reached six concurrent queries on one catalog.
 A shared trial group reduced the peak to two, including mixed readers.
