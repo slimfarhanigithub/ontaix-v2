@@ -56,6 +56,17 @@ def catalog(name: str) -> Catalog:
 
 
 def _verdict(row: dict, release: Catalog, gap: str | None, wanted: list[int]) -> str:
+    status = proposal_status(row, release, gap)
+    if status is not None:
+        return status
+    values = row["answers"]
+    _require(isinstance(values, list) and len(values) == 3, "Missing a population")
+    _require(all(type(v) is int or v is None for v in values), "Non-integer result")
+    return "correct" if values == wanted else "wrong_value"
+
+
+def proposal_status(row: dict, release: Catalog, gap: str | None) -> str | None:
+    """Return the terminal label for refusals and rejections, or None for a draft to score."""
     fields = set(row) - FIELDS
     _require(FIELDS <= set(row) and fields in ({"sql"}, {"gap"}, {"failed"}), "Ambiguous proposal")
     _require(row["model"] == MODEL and type(row["status"]) is int and row["status"] == 200, "Bad response")
@@ -72,9 +83,7 @@ def _verdict(row: dict, release: Catalog, gap: str | None, wanted: list[int]) ->
         if not validate_drafted_sql(sql, release).ok:
             _require(answers == [], "Executed a rejected proposal")
             return "out_of_scope"
-        _require(isinstance(answers, list) and len(answers) == 3, "Missing a population")
-        _require(all(type(v) is int or v is None for v in answers), "Non-integer result")
-        return "correct" if answers == wanted else "wrong_value"
+        return None
     _require(answers == [], "Result without SQL")
     if "failed" in row:
         _require(row["failed"] == "rejected", "Unknown failure")
