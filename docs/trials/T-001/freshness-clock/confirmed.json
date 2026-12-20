@@ -1,0 +1,1250 @@
+{
+  "expressions": {
+    "early_offset": "TIMESTAMP '2024-12-31 23:00:00.000000000000 -02:00'",
+    "boundary": "TIMESTAMP '2025-01-01 05:45:00.000000000000 +05:45'",
+    "late_offset": "TIMESTAMP '2025-01-01 01:00:00.000000000000 +03:00'",
+    "paris_winter": "TIMESTAMP '2025-01-01 01:00:00.000000000000 Europe/Paris'",
+    "picosecond_after": "TIMESTAMP '2025-01-01 00:00:00.000000000001 UTC'",
+    "picosecond_before": "TIMESTAMP '2024-12-31 23:59:59.999999999999 UTC'",
+    "wall": "TIMESTAMP '2025-01-01 00:00:00.999999999999'",
+    "day": "DATE '2025-01-01'",
+    "future": "TIMESTAMP '2026-01-01 00:00:00.000000000001 UTC'",
+    "current_stamp": "TIMESTAMP '2026-01-01 00:00:00.000000000000 UTC'",
+    "first_fold": "at_timezone(TIMESTAMP '2025-10-26 00:30:00.000000000000 UTC', 'Europe/Paris')",
+    "second_fold": "at_timezone(TIMESTAMP '2025-10-26 01:30:00.000000000000 UTC', 'Europe/Paris')"
+  },
+  "local": [
+    "2025-10-26 02:30:00.000000000000 Europe/Paris",
+    "2025-10-26 02:30:00.000000000000 Europe/Paris"
+  ],
+  "profiles": {
+    "early_offset": "2025-01-01 01:00:00.000000000000 UTC",
+    "boundary": "2025-01-01 00:00:00.000000000000 UTC",
+    "late_offset": "2024-12-31 22:00:00.000000000000 UTC",
+    "paris_winter": "2025-01-01 00:00:00.000000000000 UTC",
+    "picosecond_after": "2025-01-01 00:00:00.000000000001 UTC",
+    "picosecond_before": "2024-12-31 23:59:59.999999999999 UTC",
+    "wall": "2025-01-01 00:00:00.999999999999",
+    "day": "2025-01-01",
+    "future": "2026-01-01 00:00:00.000000000001 UTC",
+    "current_stamp": "2026-01-01 00:00:00.000000000000 UTC",
+    "first_fold": "2025-10-26 00:30:00.000000000000 UTC",
+    "second_fold": "2025-10-26 01:30:00.000000000000 UTC"
+  },
+  "days": {
+    "boundary": 365,
+    "late_offset": 365,
+    "paris_winter": 365,
+    "picosecond_before": 365,
+    "day": 365
+  },
+  "audit": [
+    {
+      "ns": 12367988,
+      "id": "aca71dbbcf2ff8bcbc4964a080573bdd96db18f2774f7bcaf2d3941a01669eae",
+      "user": "t001_setup",
+      "sql": "15bd208673906d0d9633cf2928d9ec83bb8075c785544f78d73c860c4b9b2d6d",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 44439290,
+      "id": "f2bfe3f756cead9d7ee39b49674363618ed75ee47866df52ac49844f5a100a4d",
+      "user": "t001_setup",
+      "sql": "e1b09c829d06c9815461c906cae8da55f1937b9c21ce3733bbc11425a1dc4498",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 55491583,
+      "id": "c75324755748a4588d56170309f495efcaf56c0945e181ffa361cfd628adfc92",
+      "user": "t001_setup",
+      "sql": "5bbeeae42cbe94c890e076af788b057d83f43afc421a3036e7a4c1fc9fa273db",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 20844397,
+      "id": "d450c161c8e02d4ac18eba20f0fec1b2f9ade9c10fc9123447df864bf2028f02",
+      "user": "t001_setup",
+      "sql": "d063b6a165f3ccc226a696aa404a56e64a2e536147f98762be4d8fa76314e6ad",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 53612149,
+      "id": "8006c93f3adbf275fc3d5de83752e3d611cde20505d0e017309368c54fffebbc",
+      "user": "t001_setup",
+      "sql": "1b3ea7505058a27a6d82f3e238b5926be15c695263deb2d3d114226b7b21389a",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 34433572,
+      "id": "6beba918f6ca470bc2554d787b958c49404c2cf07b2df141b1888d757dbdfa29",
+      "user": "t001_setup",
+      "sql": "3596922ca370d489772bf54378e6b2cbfdc6ad16e1438220387ac9d10f5c0623",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 11076596,
+      "id": "e92e00c598f14db61f419b087f54d015d233ce6f8070fd7cc02dc8f1992db724",
+      "user": "t001_setup",
+      "sql": "157a0a189af0ba05fc9a8484c7837717960189fce55dbe8e0b199f443f26a3ea",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 26881329,
+      "id": "c40c6225cea4135d01a539aa37b35ea6529070d8b22b325e83380aed959db516",
+      "user": "t001_setup",
+      "sql": "83b349befb6567e9f03eb082143b249de15b66aa8baf39edfa2e1b0644180df4",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 28836171,
+      "id": "19eafc22b86a9ebbb404ab7b38de7be54d95c70e8125a86cbe9022a8787a9809",
+      "user": "t001_setup",
+      "sql": "b3de466dae331e8724aea934c3f85f073de01efb051499c0730aaf184fd8fc5a",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 12076867,
+      "id": "0a3001ed16a6a5788f5dbfe1884380c4159cf53348d489aa816a195cd69942df",
+      "user": "t001_setup",
+      "sql": "4912cb3c3fb66e22df0d1674b05e81445a15e5a76ea8592e4fdfa60a119f2176",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 30987225,
+      "id": "f706e09bf9c911cdf7c5845012d4353fe5a0084b0c819d443cc45142df891c9d",
+      "user": "t001_setup",
+      "sql": "61f167e31d3439a07ba7dd7b560fae7f6a78ec50d84433786728176974032dbc",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 28789266,
+      "id": "74d65dfb852792de04c831e33d11fadeddd57c2d903c491a90e469c624355951",
+      "user": "t001_setup",
+      "sql": "62e05e7c8af99b6a2448d9e28feab2182232c4f3d1ffa6fa0a8aecc5de224948",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 16650096,
+      "id": "642c9e3b16319534222447ab9b4f4747795efe67183c08b3d158223c8f301daf",
+      "user": "t001_setup",
+      "sql": "32f3638253fa352792701d3dd97671a072d4cd2838f9eda2b24e4371c67f9d36",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 41809202,
+      "id": "14dbc98b9aef746348d7d750103490b1c3d6dfad8b3a689d359ab8ad56cb4b82",
+      "user": "t001_setup",
+      "sql": "87b68710f2a042d9180547dfb72e2461a157b04389ab1bbd607cb69c2e0710d2",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 37729309,
+      "id": "a6c3c6ee464d4d208f5aad743dace1a87beb37df703183f49bfe129c4b77cbc9",
+      "user": "t001_setup",
+      "sql": "87f11707eef8bd46e2f2a709adff0582f1a818db69ff06cd66479a77a795ae33",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 18708043,
+      "id": "d419fb6629a6bad8db0b294d3a386a470c83d4faf20d38902b38284d925b4e43",
+      "user": "t001_setup",
+      "sql": "e097f08782e7155053bb3cecbb4815ade469cc1c74d291c109d43317c3275889",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 23964620,
+      "id": "a1842a903dbf207122808dd845d4004562197001514567cd928961f500596fa9",
+      "user": "t001_setup",
+      "sql": "9ac2db1d577c179a47cf5acefef1e529a7b1102d482ab6b71b29a45ca24fea5f",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 35155624,
+      "id": "a1f44e1169d1a6a34f01ab51a2744b613d372fc8de63cf43370ae4028f95af20",
+      "user": "t001_setup",
+      "sql": "18066fadaf740f41c8d48bd6b30d17dc7feaad559e9b451c9a3b464f7fe07992",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 13194147,
+      "id": "b92fd439b3d31ce40299177ac659c0ce6cc41dcf7c94cf016ee87716c67d55fd",
+      "user": "t001_setup",
+      "sql": "69c86cc412b0ff5a06fd3299f515904cd8475b0955bb49ae307bd4133b0c51b1",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 39241518,
+      "id": "18e7c560abd93177f64c3b21ad848962e469a33958037b20feb6c3ee56efde26",
+      "user": "t001_setup",
+      "sql": "4dd68fe6e81c92610d59cc095e01a9a28d5c07a8bc876c981c5921ebe1d0256f",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 32499433,
+      "id": "e8cd6afce95f05e0a35e3275100776572dc38dfaafd71b8513fa2a0011fd383c",
+      "user": "t001_setup",
+      "sql": "35e2a967387888d8d853dec652dfc98e392bfe4865030b6f39e147c40ed4b3ba",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 8092381,
+      "id": "b10e9dfe63586778d87dc52dfc25fab72d577625e6503e726dc3ec2be0b5c044",
+      "user": "t001_setup",
+      "sql": "1cca8ff8cd9e3a8bce1d5bb383ded1e0dadfda76b53b33e571d9048eebc568e4",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 24387251,
+      "id": "304a92bef2f75ee077d30b1a622b64e11d9be3f8aa7d1b746dfab00e13e99189",
+      "user": "t001_setup",
+      "sql": "752db052d2c905d686c4573cb1bb0f431b0b02a2498d563af3f0d0bbc64f0351",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 24484658,
+      "id": "24d7954950ea5e76ddcd6fb254bd9e7af8123214d2d8e0aebefca53b2981da1f",
+      "user": "t001_setup",
+      "sql": "d9f96149c1b68f7203bc99f6f860298263c1f76d63eb516b88061b4c713b529a",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 9232463,
+      "id": "af5fa66ca24306a432628eef638bb549f07ccb1ef2b1762789490f7f8ee638cc",
+      "user": "t001_setup",
+      "sql": "e1cce8e3492bca0b51875d6b098d75e55a10bbf2a5184f10dd6a68d641213131",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 21318131,
+      "id": "1f7bbca63ad235edad7d67f8dd92fea7ac3de21c79bf41be49ede386272eddaf",
+      "user": "t001_setup",
+      "sql": "83d8de2fb312a40ee0df03bd976fbb5bf098f82ecea1c1fc7db36c425ddb416f",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 27209154,
+      "id": "aef67135245a94999ffc492f744eb20f185e8faec14a0077eb297fea4c4403fc",
+      "user": "t001_setup",
+      "sql": "90d9f95136ed59e5941d7a5cb973c41a3a2f944602b6ad8bfc689da9cff56db3",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 8464107,
+      "id": "f0ecbe25a7b9cf05af0a04ebb456a367db736b4cb50fabc1e70b41516b1afee7",
+      "user": "t001_setup",
+      "sql": "5dbf2620f4f077ca90fcfa056fdb96fe3a94f86787e04e5534450582794012d2",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 19984635,
+      "id": "a1aa02e9e808c73f290be8c1e0a636f20d5c84f06bb815cf2cc308221dbeb14f",
+      "user": "t001_setup",
+      "sql": "081f36e33e5f6165dc9b14167b4c0a4e18980ee317f1e7446c2cc9e1c2243489",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 21038111,
+      "id": "5e3177d3f3660dc24fdd09137d75097bfa087d5a83910122bb8305baef5f1f70",
+      "user": "t001_setup",
+      "sql": "6bcefa0c4af511402f87138e6b67d69eee307837c9576990e47e118631c45056",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 8910840,
+      "id": "bae46e3d37c7501a78279eb84f0f1cb078b569207efafbfc54a9b3a4af88141b",
+      "user": "t001_setup",
+      "sql": "9217775913b62e48d51a9d95a3f96c7539b90984e6350c4a9bb16521d01c25a7",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 32459930,
+      "id": "5ad418f7100176e713c88e5f5b3e48378aa48318368a87785444a5b389919aa3",
+      "user": "t001_setup",
+      "sql": "9b5fa1100228cc3ea18e8c72bd213fc1efcb61894cde7f0363f824e7e4803408",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 43133197,
+      "id": "855038be54ac60376e27c4aaf493f5c424e6abea82c479018fb848af7afe020f",
+      "user": "t001_setup",
+      "sql": "7496a1b3b357d8e5cfafb15279a28c57b6ef56634a886d90afdff6a3c4d73a80",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 14708556,
+      "id": "79e3d3223d2d7d99ce62aef8856fd7f3f07d73ddce7f23f8440ac7187c98a5b9",
+      "user": "t001_setup",
+      "sql": "463d93cf6d6d1a6b3b83e885c04d5f3b996e0514c2d07152848d59e85946f8d8",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 27804096,
+      "id": "c324f17ab8c4c36ef1bcc832697e819f41219d3f4a39d71be97d8bef8ea14c69",
+      "user": "t001_setup",
+      "sql": "fed5786ef7459a01423ba2b3fb2428ae4c9777baaf1a3277902b786fa7647a7d",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 24633969,
+      "id": "6478067308a8251c228beceb18715c2e9c539b09e92549e0b07d7308b05f5665",
+      "user": "t001_setup",
+      "sql": "2f37a51d494aa0683f004136bf4c306e11d4e0134604690fb4510a8ec75a83a8",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 8424405,
+      "id": "f90fc642e71606ad5f71b9b6795c2b351ee4b962204fa599ce990b43941d6d3a",
+      "user": "t001_setup",
+      "sql": "6f6dccdba7907694fe140a813602c2592dff4f0057cf677bb9cad5862b29215f",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 21424338,
+      "id": "d011382218d25f4dc2276f782db1cfc07e79e968c51a6cd71754085f30a7fa33",
+      "user": "native",
+      "sql": "9f2bb99861890af202b711bb3e37b93bf1e9659b65a24e3b709b1c9d77e5d8d6",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 29454515,
+      "id": "ee2601833481d2cc0b2c03e8c774261265a618d6ae5bd38ff05cec07fe67ee93",
+      "user": "native",
+      "sql": "faa78734298f45751ccbfb13f55e62e9b92faa458e893a10d185996aff65b435",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 21406637,
+      "id": "7a8f3f567d473415893b1b445ad7243425b264c6c899985453d388f28e076593",
+      "user": "native",
+      "sql": "37c405b43587262261882282b62272d6b2810378cce24fb6bcc85997c2246550",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 26722519,
+      "id": "21e802b06d3c7bd0df101fc7150a8c9219e69199832097afce4e911001935305",
+      "user": "native",
+      "sql": "e5dcdc81dc8d5a5252bcbc6aa700cef8d38bb33930cacd8ab688905f38d9a3ab",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 38014629,
+      "id": "a7160913667cfa1380856c1dc522b923396f154d6305e9d84d113ed7f04c56ce",
+      "user": "native",
+      "sql": "413b0585776540df4cc7bee98e7eceb0e480c826e3421c1eca306fa181721bc8",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 96918897,
+      "id": "0e25a3d0c34ab5e95779e11b973dbf9ee6d01d8a1602a477f411f029e2dc82b4",
+      "user": "native",
+      "sql": "f508c43b6e6bbb98265ff678dab8e45f99b66483d4710e5e2e2bb660c24d4bc8",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": [
+        "memory"
+      ]
+    },
+    {
+      "ns": 38862717,
+      "id": "78664c2eae748aa27feb15f45c30642f6022ce21a47fa117197bbafb491a5f84",
+      "user": "native",
+      "sql": "6b3fe29267e8417d3a56d5145159f202e63f69408659628d910ee9215d47a956",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 66224359,
+      "id": "ccb962309370dc55e955f329bcc25af5b5317db37ce1b6fb590dc68a17432d44",
+      "user": "native",
+      "sql": "f14b07f01a3e1fd214370c7a4416462a8bf572f3a7445a3eea227cb65bfa72f0",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 43615037,
+      "id": "fa9b899ce2aa5db46c40545d17f8d08637349bd2aa4091a52f63ddc406e25dfc",
+      "user": "native",
+      "sql": "d89fa95312c2c44f6ecbad0f0c689c30a17468fc03053ef25e204788500ff2c7",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 33975987,
+      "id": "f26b3dbe42de45eb9970b12f30a72c539576ddb7fe276b4fdff13fca2632bba7",
+      "user": "native",
+      "sql": "fc031f97ab584fc6c1df822e86f5565c038610146c8523583d791cab888b518c",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 79742170,
+      "id": "cc652e5a5f60823864ea8c4920c0674e8b57a6b06e1c73d280ebb541db7e29fe",
+      "user": "native",
+      "sql": "d6d6a59179ab0f8cb23aa510e485543054eb79cf5dcac4d7b00aa5f36f6dadbe",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 78530788,
+      "id": "456abcd86cf57ecbc23e75506ed0b3847b530468fb8cb476cd68e03e842d3306",
+      "user": "native",
+      "sql": "ea8df67d2c5369854a8cf2a692639da041789ffad6ee491eabdbeb6aeb311f9a",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 36675870,
+      "id": "77d386cb5b057534389c614e188130b89aa747f223af3489a7478ea83f92b768",
+      "user": "native",
+      "sql": "a5e4a356fc0deb9db94a487b561889695f18eebe883465c02cb09d1029830073",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 55488536,
+      "id": "3e876b0dae180d0b68473011471ba1bf0933394670ccba7e7b4a3ddd39f93da2",
+      "user": "native",
+      "sql": "14406c24b17499b2d0cfca29404ec823ba724b7741b4f43941de008a4d45e1cc",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 55859861,
+      "id": "97e8f229f9308631b431910f1f8e44ef0d1a0998d9e84a8521c97ccb49f33ab2",
+      "user": "native",
+      "sql": "bef978be983e5974af7f4224fd0d739f430a245aff1708bb59f5642c9393b9fb",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 20003347,
+      "id": "9620d37aff97269357d6560744d2381438b118864bdd6464447f44a9f8661869",
+      "user": "native",
+      "sql": "3d1806b9fef32c9cc4222ea40b5c20248592a20a12da9f840a0b1ee109abe1a3",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 32770006,
+      "id": "b53340bf2a15216e759b46f31672116d1bb9c0899b3b09215d6f54dda26bf85a",
+      "user": "native",
+      "sql": "053d118dcc9a1ca1b0ec25305b9e68c2cf2daa5e4b10f202a62a721298296b6c",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 45134039,
+      "id": "c1608b4db16fb9accb1626f6040ab9a08648011b7c59c8c14ca96fbabdd311e6",
+      "user": "native",
+      "sql": "7a5fab4ec8326a5d7f08eab3222a1afc73663b5fed5eb30f4f064d51307e969e",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 23705796,
+      "id": "b95f058efcc91e5b5ef2ab1902192deeffcdcd96ddb3dd337df76c6af2b736f2",
+      "user": "native",
+      "sql": "094acbc72c04f37ce9f3bb69d8fe25d0c40b59fb92a6ba01036941b2a6375552",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 34054793,
+      "id": "494e5195e11a1df66284857ab964cc53fe2d45931819ac2258c92d80c65f98ef",
+      "user": "native",
+      "sql": "6102e2b9b4a7a0f2049dac56a84f713f2c52ed05f1d9b40449d658aa8963273c",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 40668638,
+      "id": "8006365cb55c2287bb63d2a3535acb047c26675660b6f58cd16a7456f4e82c01",
+      "user": "native",
+      "sql": "e5c68017f670364ce191018bda65ac966ba645a520f3891a2d2ea751220af652",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 21422943,
+      "id": "2c64568aa13e867e4b8732caa68e759f82e548e3c59a9a30daaa4036487e4f24",
+      "user": "native",
+      "sql": "7a8d3009f4823fabd3f655da96594a1ed3b4062800b476c5e703f3ad0ca40603",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 37770743,
+      "id": "91c4b30fc8255589a4a34bad0916ad9ec71c1448a8f5084ab88fce5033b84b40",
+      "user": "native",
+      "sql": "70eca122f72b5ae0530d08bc8d9d3d19cc7bcaf25beda8c5b2091e30fc3f11df",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 41903921,
+      "id": "2718a026b0499fc77c8c71a046d3ef7e57e4e256a80c91df717512a34cc7767c",
+      "user": "native",
+      "sql": "360ea663f85dbbdd4b7a574c7bc3e5ecb9194347939c27f19994e9f622241f71",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 20462278,
+      "id": "6462f18f94be98bbad9a1ac25bbdb04bfbd22b0cdf9886382affd08e86c46989",
+      "user": "native",
+      "sql": "83862aa30a53bcc98999f8fb70f15a22d3983b2bc7f91f835841e2227e439c0d",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 36882584,
+      "id": "0d00c988711b50c777fbe86e0b6e3da328b2b853a56a10dfdb5556b4ba54c1c8",
+      "user": "native",
+      "sql": "235a298d2ca6eaafd502c3e5214b51e7a665d9f77036fc69dd574484eecb3383",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 41167272,
+      "id": "bd00ecb4565008d1e86b9c2de14a2421c28630b3af6003b418d0b9c01005720e",
+      "user": "native",
+      "sql": "c6aac21d4ba0d8cde8af4de27112434276749bcb1f6dc5f72e275b82994ae9af",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 27216333,
+      "id": "461e1321dd67860f630e0216eec9db0fcb03509018aa2b149079573075c0eedc",
+      "user": "native",
+      "sql": "552d9bddd4a22b89bf9e33e063d63cd2ed9455249696afad4bedba6d4bda48b6",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 34848147,
+      "id": "d67b00cfa8fd75134db6d92130cc20516a6b57f3aed7a30c952526c13319f9b3",
+      "user": "native",
+      "sql": "e766039ac4c821b4962e5e6b2e1186a21b4cb221939bf507c133daef4398b22f",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 41301881,
+      "id": "c8934dd7efe5a4d8664c0f9e77b45fc0037babe973fc81d4508781f455de9855",
+      "user": "native",
+      "sql": "2396432e3aa0eacfb6822995b2e002c5c8d2f94ee7a264a2e45e7496f827b88f",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 22051785,
+      "id": "508f174a628f7f98c77c0459c697479139254d7277271180e25972aea7e39b84",
+      "user": "native",
+      "sql": "b8e1af6b87d56b223912ef1cff1dfdfe94177a6bb07fec33c3aabfc04bffdf12",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 35835413,
+      "id": "618fa0d168badefeb2ecec4d21ac80869816fa160865f55d30878026683290ad",
+      "user": "native",
+      "sql": "d23b343f0d2e3c71d318ea91539ff19418596315523bb249cd3f63a897197c95",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 36982390,
+      "id": "ec1035e4905158955cd584270c1d477f3b28a2f4366957848ba08900974292d9",
+      "user": "native",
+      "sql": "d7ffb8e3ffdd0964f093f93152d8d2669d93dc3872aa8d47038e21ec05ebcb4c",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 23971114,
+      "id": "f9ebf01aae7ffaa3bd925e43d062b2b8c0c2bb8d56a4730a854684e3d86b4a57",
+      "user": "native",
+      "sql": "8e4af3bb09d534481beb3635ee7e8ac648716ac4c3d8c063af6b8b18a410b1b0",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 39480658,
+      "id": "da830d1ba930d5f0cf9734e228fc6351fa08584386044ee302acd212111204d8",
+      "user": "native",
+      "sql": "c967607ea5b0e58b033283af50e49e110bf969f95083d54a4b4264fde201a903",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 38580698,
+      "id": "679cbc6c6cb3f4e097ecb8b5f6f876b67511e9e3f50e70f3366201d92bbeda4f",
+      "user": "native",
+      "sql": "f17741740d997a7041949c96c2df348c80e7ad7ccb8412b382fd32c13ed77c36",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 21191727,
+      "id": "fd3ffcd11aebcf9d863e946547e3235b2768df8d985542cdc16ad3b68b603054",
+      "user": "native",
+      "sql": "e4b4133063ea3194fccdce5ad9c31898a4db29662ee9462f476c68b3d5c708c8",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 34947653,
+      "id": "af15dadc17210098bf8fbf0d851eb98d7d46a630e743c62bb9a4aa2df788d5d6",
+      "user": "native",
+      "sql": "f64b69f0d0a74e06a62c7e0d076eb53a9620c070ecfcb28d6782be9b76d76d3b",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 40429823,
+      "id": "8f66dc53ad4db5bfa06b1c06c22be24c094a140a285cfbad108ae03f552bac22",
+      "user": "native",
+      "sql": "f462a7ef6d70059b69b77363235d37418299a91bf03319cc68874d588f8e72e8",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 27935581,
+      "id": "c46df8a9ebd534fa6775775dd91c84408f3f75f7d7f80ad6d2a74ca3f18980e6",
+      "user": "native",
+      "sql": "00fe5ecc5abe96b4dbf19a051921f1b987d75d2388e3a6eec556def1a92bd5e4",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 34284308,
+      "id": "65b88b88b602ab3783b7293366e522b91a29f01b9243bfa55cf79fbfbf578766",
+      "user": "native",
+      "sql": "b6325e9ca116f914a3c9753da72891f2d6d82697f63c085da92054641bc8c10c",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    },
+    {
+      "ns": 41360785,
+      "id": "f0335fc8e2993a8f253db207eec04a4a75dddcafa063678024ad2e323a8848ad",
+      "user": "native",
+      "sql": "32a8dbe6e199cf5120aa04745f0dd12aeb46c2abadb5831b66d3a1bb0df9368c",
+      "state": "FINISHED",
+      "error": null,
+      "group": [
+        "trial"
+      ],
+      "client": "t001-native",
+      "inputs": []
+    }
+  ],
+  "queries": {
+    "SELECT CAST(at_timezone(TIMESTAMP '2025-10-26 00:30:00.000000000000 UTC', 'Europe/Paris') AS varchar), CAST(at_timezone(TIMESTAMP '2025-10-26 01:30:00.000000000000 UTC', 'Europe/Paris') AS varchar)": [
+      [
+        "2025-10-26 02:30:00.000000000000 Europe/Paris",
+        "2025-10-26 02:30:00.000000000000 Europe/Paris"
+      ]
+    ],
+    "SELECT table_schema, table_name, column_name, data_type FROM \"memory\".information_schema.columns WHERE (table_schema = 'times' AND table_name IN ('boundary', 'current_stamp', 'day', 'early_offset', 'first_fold', 'future', 'late_offset', 'paris_winter', 'picosecond_after', 'picosecond_before', 'second_fold', 'wall')) ORDER BY table_schema, table_name, ordinal_position": [
+      [
+        "times",
+        "boundary",
+        "event_time",
+        "timestamp(12) with time zone"
+      ],
+      [
+        "times",
+        "current_stamp",
+        "event_time",
+        "timestamp(12) with time zone"
+      ],
+      [
+        "times",
+        "day",
+        "event_time",
+        "date"
+      ],
+      [
+        "times",
+        "early_offset",
+        "event_time",
+        "timestamp(12) with time zone"
+      ],
+      [
+        "times",
+        "first_fold",
+        "event_time",
+        "timestamp(12) with time zone"
+      ],
+      [
+        "times",
+        "future",
+        "event_time",
+        "timestamp(12) with time zone"
+      ],
+      [
+        "times",
+        "late_offset",
+        "event_time",
+        "timestamp(12) with time zone"
+      ],
+      [
+        "times",
+        "paris_winter",
+        "event_time",
+        "timestamp(12) with time zone"
+      ],
+      [
+        "times",
+        "picosecond_after",
+        "event_time",
+        "timestamp(12) with time zone"
+      ],
+      [
+        "times",
+        "picosecond_before",
+        "event_time",
+        "timestamp(12) with time zone"
+      ],
+      [
+        "times",
+        "second_fold",
+        "event_time",
+        "timestamp(12) with time zone"
+      ],
+      [
+        "times",
+        "wall",
+        "event_time",
+        "timestamp(12)"
+      ]
+    ],
+    "SELECT count(*), count(\"event_time\"), count(DISTINCT \"event_time\"), CAST(at_timezone(max(\"event_time\"), 'UTC') AS varchar) FROM \"memory\".\"times\".\"early_offset\"": [
+      [
+        1,
+        1,
+        1,
+        "2025-01-01 01:00:00.000000000000 UTC"
+      ]
+    ],
+    "SELECT count(*), count(\"event_time\"), count(DISTINCT \"event_time\"), CAST(at_timezone(max(\"event_time\"), 'UTC') AS varchar) FROM \"memory\".\"times\".\"boundary\"": [
+      [
+        1,
+        1,
+        1,
+        "2025-01-01 00:00:00.000000000000 UTC"
+      ]
+    ],
+    "SELECT count(*), count(\"event_time\"), count(DISTINCT \"event_time\"), CAST(at_timezone(max(\"event_time\"), 'UTC') AS varchar) FROM \"memory\".\"times\".\"late_offset\"": [
+      [
+        1,
+        1,
+        1,
+        "2024-12-31 22:00:00.000000000000 UTC"
+      ]
+    ],
+    "SELECT count(*), count(\"event_time\"), count(DISTINCT \"event_time\"), CAST(at_timezone(max(\"event_time\"), 'UTC') AS varchar) FROM \"memory\".\"times\".\"paris_winter\"": [
+      [
+        1,
+        1,
+        1,
+        "2025-01-01 00:00:00.000000000000 UTC"
+      ]
+    ],
+    "SELECT count(*), count(\"event_time\"), count(DISTINCT \"event_time\"), CAST(at_timezone(max(\"event_time\"), 'UTC') AS varchar) FROM \"memory\".\"times\".\"picosecond_after\"": [
+      [
+        1,
+        1,
+        1,
+        "2025-01-01 00:00:00.000000000001 UTC"
+      ]
+    ],
+    "SELECT count(*), count(\"event_time\"), count(DISTINCT \"event_time\"), CAST(at_timezone(max(\"event_time\"), 'UTC') AS varchar) FROM \"memory\".\"times\".\"picosecond_before\"": [
+      [
+        1,
+        1,
+        1,
+        "2024-12-31 23:59:59.999999999999 UTC"
+      ]
+    ],
+    "SELECT count(*), count(\"event_time\"), count(DISTINCT \"event_time\"), CAST(max(\"event_time\") AS varchar) FROM \"memory\".\"times\".\"wall\"": [
+      [
+        1,
+        1,
+        1,
+        "2025-01-01 00:00:00.999999999999"
+      ]
+    ],
+    "SELECT count(*), count(\"event_time\"), count(DISTINCT \"event_time\"), CAST(max(\"event_time\") AS varchar) FROM \"memory\".\"times\".\"day\"": [
+      [
+        1,
+        1,
+        1,
+        "2025-01-01"
+      ]
+    ],
+    "SELECT count(*), count(\"event_time\"), count(DISTINCT \"event_time\"), CAST(at_timezone(max(\"event_time\"), 'UTC') AS varchar) FROM \"memory\".\"times\".\"future\"": [
+      [
+        1,
+        1,
+        1,
+        "2026-01-01 00:00:00.000000000001 UTC"
+      ]
+    ],
+    "SELECT count(*), count(\"event_time\"), count(DISTINCT \"event_time\"), CAST(at_timezone(max(\"event_time\"), 'UTC') AS varchar) FROM \"memory\".\"times\".\"current_stamp\"": [
+      [
+        1,
+        1,
+        1,
+        "2026-01-01 00:00:00.000000000000 UTC"
+      ]
+    ],
+    "SELECT count(*), count(\"event_time\"), count(DISTINCT \"event_time\"), CAST(at_timezone(max(\"event_time\"), 'UTC') AS varchar) FROM \"memory\".\"times\".\"first_fold\"": [
+      [
+        1,
+        1,
+        1,
+        "2025-10-26 00:30:00.000000000000 UTC"
+      ]
+    ],
+    "SELECT count(*), count(\"event_time\"), count(DISTINCT \"event_time\"), CAST(at_timezone(max(\"event_time\"), 'UTC') AS varchar) FROM \"memory\".\"times\".\"second_fold\"": [
+      [
+        1,
+        1,
+        1,
+        "2025-10-26 01:30:00.000000000000 UTC"
+      ]
+    ]
+  }
+}

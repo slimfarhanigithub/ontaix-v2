@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import logging
 from collections import Counter
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import ValidationError
@@ -129,7 +129,7 @@ class NativeEngine:
 
         findings.extend(references.mismatched_references(self._source, profiles, parents.keys, joins))
         findings.extend(parents.findings(profiles, properties))
-        findings.extend(defects.stale_tables(list(profiles.values()), now or datetime.now()))
+        findings.extend(defects.stale_tables(list(profiles.values()), now or datetime.now(UTC)))
 
         bound_tables = {c.table for c in concepts}
         return DiscoveryResult(

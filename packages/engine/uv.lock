@@ -172,6 +172,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "sqlglot" },
+    { name = "tzdata" },
 ]
 
 [package.optional-dependencies]
@@ -193,6 +194,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0.5" },
     { name = "sqlglot", specifier = ">=27.0" },
     { name = "trino", marker = "extra == 'trial'", specifier = ">=0.336" },
+    { name = "tzdata", specifier = ">=2026.6" },
 ]
 provides-extras = ["trial"]
 

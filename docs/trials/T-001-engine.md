@@ -42,6 +42,12 @@ stop malformed evidence reaching native prompts. Indexing the fields
 of each observation reduced median collection time on wide profiles.
 Four fields took slightly longer. These are in-memory measurements.
 
+On [12 synthetic Trino views](T-001/freshness-clock/README.md),
+both versions flagged five old tables. The previous clock chose three
+wrong tables and missed three. Native now keeps offsets and fractional
+seconds in its comparison. Each of three checks identified all five
+expected tables. Business meaning still requires a separate check.
+
 **Follow-up on 20 December.** In an [isolated contention test](T-001/admission/README.md)
 the original native identity reached six concurrent queries on one catalog.
 A shared trial group reduced the peak to two, including mixed readers.

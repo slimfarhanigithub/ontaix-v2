@@ -7,6 +7,7 @@ from datetime import datetime
 from ontaix_engine.models.candidates import DefectFinding, JoinTarget
 from ontaix_engine.models.catalog import TableRef
 from ontaix_engine.models.profile import JoinProfile, TableProfile
+from ontaix_engine.native import freshness
 
 #: A column whose distinct values cover at least this share of its filled rows, without covering all,
 #: is meant to identify its rows and repeats a few: the repeats are reported.
@@ -108,22 +109,25 @@ def stale_tables(profiles: list[TableProfile], now: datetime) -> list[DefectFind
     Dates after ``now`` (a promised date, the end of a validity) say nothing about freshness and
     are left out.
     """
-    latest: dict[TableRef, tuple[datetime, str]] = {}
+    cutoff = freshness.ticks(now)
+    latest: dict[TableRef, tuple[int, str, str]] = {}
     for profile in profiles:
         for column in profile.columns:
-            moment = _parse(column.latest)
-            if (
-                moment is not None
-                and moment <= now
-                and (profile.table not in latest or moment > latest[profile.table][0])
-            ):
-                latest[profile.table] = (moment, column.column.name)
+            value = column.latest
+            if value is None:
+                continue
+            moment = freshness.parse(column.column.type, value)
+            previous = latest.get(profile.table)
+            if moment is None or moment > cutoff or (previous and previous[0] >= moment):
+                continue
+            label = value + " 00:00:00" if len(value) == 10 else value
+            latest[profile.table] = (moment, column.column.name, label)
     if not latest:
         return []
-    newest = max(moment for moment, _ in latest.values())
+    newest = max(moment for moment, _, _ in latest.values())
     findings = []
-    for table, (moment, column) in latest.items():
-        days = (newest - moment).days
+    for table, (moment, column, label) in latest.items():
+        days = (newest - moment) // freshness.DAY
         if days >= STALE_AFTER_DAYS:
             findings.append(
                 DefectFinding(
@@ -131,17 +135,8 @@ def stale_tables(profiles: list[TableProfile], now: datetime) -> list[DefectFind
                     table=table,
                     column=column,
                     count=days,
-                    detail=f"latest {column} is {moment.isoformat(sep=' ')}, {days} days before"
-                    f" the latest date of the scope",
+                    detail=f"latest {column} is {label}, {days} full days behind the latest eligible"
+                    " timestamp in this scope",
                 )
             )
     return findings
-
-
-def _parse(value: str | None) -> datetime | None:
-    if not value:
-        return None
-    try:
-        return datetime.fromisoformat(value[:19])
-    except ValueError:
-        return None

@@ -87,7 +87,11 @@ class TrinoMetadataSource:
             quoted = quote_identifier(column.name)
             parts += [f"count({quoted})", f"count(DISTINCT {quoted})"]
             if column.type.lower().startswith(_DATE_TYPES):
-                parts.append(f"CAST(max({quoted}) AS varchar)")
+                maximum = f"max({quoted})"
+                # A repeated local hour can identify two instants. Preserve the instant in UTC.
+                if column.type.lower().strip().endswith(" with time zone"):
+                    maximum = f"at_timezone({maximum}, 'UTC')"
+                parts.append(f"CAST({maximum} AS varchar)")
         aggregate = self.query(f"SELECT {', '.join(parts)} FROM {name}")
         if len(aggregate) != 1 or len(aggregate[0]) != len(parts):
             raise InventoryError("Incomplete profile inventory.")

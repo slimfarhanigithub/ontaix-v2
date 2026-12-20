@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import ValidationError
 
@@ -12,6 +10,7 @@ from ontaix_engine.discovery_scope import InventoryError, table_index, table_nam
 from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.models.catalog import CatalogColumn, CatalogTable, TableRef
 from ontaix_engine.models.profile import ColumnProfile, JoinProfile, TableProfile
+from ontaix_engine.native import freshness
 from ontaix_engine.native.metadata_source import JoinProfiler, MetadataSource
 
 
@@ -49,32 +48,6 @@ def read_tables(source: MetadataSource, refs: tuple[TableRef, ...]) -> dict[Tabl
     if len(tables) != len(refs):
         raise InventoryError("Incomplete discovery inventory.")
     return tables
-
-
-_TEMPORAL = re.compile(r"(?:date|(?:timestamp|datetime2?)(?:\(\d{1,2}\))?(?: with(?:out)? time zone)?)", re.I)
-_MOMENT = re.compile(
-    r"(?P<stamp>\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}:\d{2}(?:\.\d{1,12})?(?:Z| ?[+-]\d{2}:[0-5]\d)?)?)"
-    r"(?: (?P<zone>[A-Za-z][A-Za-z0-9_+/-]*))?"
-)
-
-
-def _valid_date(kind: str, value: str) -> bool:
-    if not _TEMPORAL.fullmatch(kind.strip()) or not isinstance(value, str):
-        return False
-    match = _MOMENT.fullmatch(value)
-    if not match:
-        return False
-    try:
-        # Trino inserts a space before a fixed offset when casting to varchar.
-        stamp = datetime.fromisoformat(match["stamp"].replace(" +", "+").replace(" -", "-"))
-        zone = match["zone"]
-        if zone:
-            if len(match["stamp"]) == 10 or stamp.tzinfo is not None:
-                return False
-            ZoneInfo(zone)
-    except (OSError, ValueError, ZoneInfoNotFoundError):
-        return False
-    return True
 
 
 def valid_counts(rows: object, filled: object, distinct: object) -> bool:
@@ -202,7 +175,10 @@ def _consistent(field: ColumnProfile, rows: int) -> bool:
         and len(values) <= field.distinct
         and all(type(value) is str for value in values)
         and len(values) == len(set(values))
-        and (field.latest is None or (field.filled > 0 and _valid_date(field.column.type, field.latest)))
+        and (
+            field.latest is None
+            or (field.filled > 0 and freshness.parse(field.column.type, field.latest) is not None)
+        )
     )
 
 
