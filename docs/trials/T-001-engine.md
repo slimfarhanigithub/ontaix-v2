@@ -6,10 +6,17 @@ Every figure below was measured by the runs named with it (D-093). The records u
 
 ## Summary
 
+The [four-domain blind study](T-001/scoped-holdout/README.md)
+measured native at 46/64 (71.88%), LangChain at 38/64 and LlamaIndex
+at 37/64. Each returned one wrong figure and refused all 16 unavailable
+questions correctly, including two shared prechecks. Each was correct
+on 30 of 31 commonly executed questions. Native also missed a repeated
+percentage. Qualification failed. No default change.
+
 [Additional regression data](T-001/scoped-drafting/README.md) exposed
 a null result for an empty sum. Requiring all eight populations left
 13/16 for native direct at low effort and 12/16 for each library.
-The optional scoped path still needs its own fresh comparison.
+The four-domain comparison above tests the scoped path separately.
 
 The [reasoning pilot](T-001/effort-pilot/README.md) measured native
 direct at 14/16 with low reasoning effort and both libraries at 12/16.

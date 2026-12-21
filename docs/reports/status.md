@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Blind study on four domains](../trials/T-001/scoped-holdout/README.md) at 119a2df. Native 46/64, LangChain 38/64, LlamaIndex 37/64. All missed one sparse window and accepted zero of 16 unavailable cases. Native returned a wrong repeat percentage. 258 settled calls and 2,678 distinct events verified. All 4,200 engine tests and nine subtests passed. Replay, lint, targeted types and independent review passed. No promotion. | qa/scoped-holdout, US-141, local only |
 | T-001. [Scoped native drafting](../trials/T-001/scoped-drafting/README.md) is opt-in. Extra independent populations exposed one empty total, leaving 13/16 on all eight for low native and 12/16 per library. A retrospective veto caught four prior attempts with no previous read lost. No new blind score, spend or deployment. | backend-ask-apps/scoped-drafting, US-141, local only |
 | T-001. [Paired reasoning pilot](../trials/T-001/effort-pilot/README.md). With low effort native direct gave 14/16 exact answers and both libraries 12/16. Programs gave 8/16. All four had one false acceptance and no wrong figures. No qualification. All 187 requests settled. | qa/effort-pilot, US-141, local only |
 | T-001. Optional event programs. Authored plans for all 28 prior numerical misses matched 308 checks. The 36 earlier successes matched 108 further checks. Thirty pair reads included three safe refusals. No new blind score or model spend. | backend-ask-apps/event-programs, US-141, [controls](../trials/T-001/event-programs/README.md), local only |
@@ -185,57 +186,25 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 01:04 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Owner consent to pursue the external trial is recorded. At 01:04 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 02:07 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. At 02:07 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
-The [reasoning pilot](../trials/T-001/effort-pilot/README.md)
-showed the strongest result for native direct with low reasoning effort.
-It answered 14/16 with zero wrong figures and one false acceptance on
-the six unavailable cases. Both libraries gave 12/16 with the same risk.
-Programs improved from 3/16 to 8/16. Use low for further research.
-This is selection evidence only. Keep the existing default. No deployment.
-All 187 calls settled and coordinators stopped. Estimated series spend
-is EUR 8.809018 of 12. Check later ledgers before any new calls.
-Keep all seen questions for regression only. Avoid further paid calls
-on those questions. Preserve the A and B audit limitation.
+The [four-domain comparison](../trials/T-001/scoped-holdout/README.md)
+is closed. The selected engine remains native. Keep the existing default.
+The harder blind study found 46/64, one wrong window and 17 missing
+numbers. The repeat sample exposed premature rounding. Next test an
+opt-in approach to exact rates, ranking including zero and same-source
+comparisons within the original governance checks. Treat all seen items
+as regressions only. Use no paid calls on them. Freeze any new candidate
+and rules before fresh questions. Require two independent qualifying
+runs before readiness. Keep the original scores and A and B audit caveat.
 
-[Scoped native drafting](../trials/T-001/scoped-drafting/README.md)
-now supports one direct proposal per authorized release, without
-profiling, and the optional client reasoning setting. The retrospective
-veto stopped four previous excluded-location attempts across three
-distinct questions. It cannot catch every phrasing or missing fact.
-The pilot's 14/16 becomes 13/16 when the same proposals must also
-match four new populations including empty details. Both libraries
-kept 12/16. Preserve the interrupted calendar control separately.
-No additional model calls. All scoped study coordinators stopped.
-
-Next implement the [registered four-domain test](../trials/T-001/scoped-drafting/prospective.md)
-of the reviewed draft_scalar path with low effort and both libraries.
-Use the committed releases and the independent writer restrictions.
-Question writing, references, fixtures and new evidence are still pending.
-Use the same closed location screen, approved relations, scalar gate,
-call maximum and reasoning setting for all three. Test empty, sparse
-and dense populations, calendar thresholds on both sides, ties,
-duplicate measures and unfamiliar question structures. Check
-execution and stable interpretation independently. Keep the
-reference-based pre-execution support guard separate from the
-scored system. Require 58 or more out of 64 numerical questions,
-plus 16 unsupported cases. Current series
-headroom is about EUR 3.19. Leave enough for independent confirmation.
-Avoid choosing a new winner based on reused questions.
-
-Slim requested continued improvement on a harder blind test. After a
-service limit resume from the verified checkpoint when capacity returns.
-For a new trial, freeze the candidate and decision before independent
-question writing. Require strictly above 90 percent, a lead over both
-libraries, zero wrong figures and zero false acceptances. Confirm any
-qualifying result independently. Match scope, model and call ceilings.
-Keep all cases, independent references and paid evidence. Reserve the full
-outstanding exposure. No correction based on observed values. Retain the
-A and B audit limitation and record any interruption. Report per-domain
-accuracy, coverage, wrong figures, cost, latency, refusals and stability.
+All 258 requests settled. The coordinator stopped. The current series
+estimate is EUR 10.300925710897 of 12. Check all subsequent ledgers
+before any dispatch. Reserve remaining funds for blind evidence and
+confirmation. A reset of model usage does not reset spend.
 
 The earlier guided study shared one logical event view even on joined
 sources. The new comparison adds separate parent and detail views with
