@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Grounded comparison](../trials/T-001/grounded-five/protocol.md) candidate frozen. Two prior wrong answers now blocked. No live score for this version. | qa/grounded-filters, US-141, local only |
 | T-001. [Constrained generation](../trials/T-001/bound-operations.md) parsed 9/9 development replies. Only 3/9 correct. 14 wrong figures on 36 authorized reads. No comparative claim. | qa/bound-operations, US-141, local only |
 | T-001. [Portable study](../trials/T-001/portable-five/results.md) closed with Ontaix 0/15, LangChain 3/15 and the others 4/15. All 90 requests captured and 825 events verified. No native read. Reject this configuration. | qa/portable-answers, US-141, local only |
 | T-001. [Grouped five-way result](../trials/T-001/group-five/README.md) closed. Native and LangChain 3/15 each. LlamaIndex, Haystack and Pydantic AI 2/15 each. All five overflowed on a stress input. 154 reads and 799 events verified. No promotion. | qa/group-five, US-141, local only |
@@ -240,14 +241,14 @@ portable-five-21d96a2 and the nine in bound-operations-0223058.
 No retries. The local model and coordinator stopped. No hosted cost
 or ordinary Ask changes. Keep both sets as regressions.
 
-Ground the requested result itself and reject invented predicates.
-Last-day cost was counted as events after zero filters, and a station
-total gained unrequested network, status and flag filters. Cover both
-without special casing the data or questions. Repeat the full comparison
-only on new independent questions after freezing the next candidate,
-including grouped, temporal and multi-stage cases. Retain all four
-competitors, equivalent scope, one call per position, all questions
-in the denominator and independent confirmation for any qualifying score.
+The new [grounded candidate](../trials/T-001/grounded-five/protocol.md)
+adds evidence checks for filters and a constrained format for each
+installed handler. Its fixed-proposal check blocked the two known
+wrong answers. The correct count did not increase. No new model
+calls on old questions. Freeze fresh independent questions, dual
+references and a separate witness before any inference. Use
+trial.grounded_five for generation and capture, with exact request
+pins and the common portable authorization and scoring checks.
 
 The full engine run passed 7,146 tests and 237 subtests. Ruff passed
 on 728 files. The engine and the grouped and portable trial paths
