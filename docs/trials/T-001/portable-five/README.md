@@ -74,3 +74,37 @@ repeats separately and withholds attempts on unavailable facts.
 Decision timing excludes peer handler processing and report extraction.
 An unclassified timeout loses credit and cannot establish a read count.
 No live score for this candidate is available yet.
+
+## Registered questions and execution status
+
+Candidate 21d96a2 was frozen before three independent authors wrote
+[15 questions](questions.json). Each saw only one domain description.
+The normalized questions are distinct from 87 earlier questions.
+No questions were excluded. An independent reviewer supplied the
+[missing facts and aliases](gaps.json). No inference has been scored.
+
+Two independent [Python](../../../../packages/engine/trial/portable_truth_python.py)
+and [SQLite](../../../../packages/engine/trial/portable_truth_sqlite.py)
+implementations agreed on all 96 primary numerical targets. The
+Python calculation uses the raw note. SQLite uses the verified
+Boolean column. Reversing row order preserves every result.
+Question 52/0 has eight zero answers. The other eleven numerical
+questions each have at least two different primary values.
+
+All twelve [additional checks](../../../../packages/engine/trial/portable_counterexamples.py)
+have nonzero expected results. The extra charge on 52/0 is 550 cents.
+These cases must be checked separately on admitted first attempts.
+They cannot improve the score. Counts and figures for this section
+come from the [independently verified targets](targets.json).
+
+The [registration](inputs.json) pins the inputs and authorized
+populations. All five installed handlers rendered the 90 scheduled
+positions under the size limit. The largest request was 6,138 bytes.
+The [ordered hashes](requests.json) cover every first and repeat
+position. The [runner](../../../../packages/engine/trial/portable_study.py)
+checks those hashes and existing dispatch markers before inference.
+Dispatch requires a contiguous prefix of original positions. A marker
+without a final response is a missed opportunity. The private capture
+remains unchanged even if its message is malformed. Missing message
+metadata yields an incomplete response or transport error, with no
+answer credit. Preserve the digest of any malformed reply.

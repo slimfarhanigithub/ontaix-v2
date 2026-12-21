@@ -477,7 +477,21 @@ A fixed ordering reached 64, but covered fewer distinct relevant tables
 than the current inventory. All four introduced new false positives.
 The production inventory and approval process remain unchanged.
 
-### Comparing the same questions
+### Original comparison
+
+**Two of the five criteria fail: discovery (criterion 1) and drafting (criterion 2).** The other three hold: the engine runs against Trino, its load stays within the limits the trial could measure, and it can be confined even though it cannot return SQL without running it. After receiving the three options and recommendation, the owner delegated the choice under D-186. [ADR 0008](../adr/0008-engine-adapter-and-trial.md) selects **native** for discovery, drafting and answerability. Neither primary run met P1. The dated measurements below retain their original verdicts and the decision status at the time of each check.
+
+| Criterion | Threshold | NVIDIA Auto Ontology | Native implementation | Verdict |
+|---|---|---|---|---|
+| 1. Discovery | P1 requires at least 90% of concept bindings, 85% of property bindings and 85% precision on the proposed bindings, plus every defect with its exact count | concepts 15 of 21 (71.4%), properties 42 of 77 (54.5%), precision 57 of 98 (58.2%), joins 12 of 17 (70.6%), defects 0 of 6 | concepts 21 of 21, properties 77 of 77, precision 98 of 98 (100.0%), joins 17 of 17, defects 5 of 6 | **Fails** for both engines |
+| 2. Drafting | its drafted SQL beats the native implementation on the question set | 12 of 15 correct; 0 drafts outside the release catalog; 0 of 2 refusals | 14 of 15 correct; 0 drafts outside the release catalog; 2 of 2 refusals | **Fails** |
+| 3. Federation | it runs against Trino | ingestion, compilation and answering ran on 4 Trino catalogs, 147 tables | (reads through Trino by design) | **Holds**, with the limits named below |
+| 4. Load | stays within the query limits | discovery: 1,027 queries on erp, at most 2 at once, none ended by the 20 s statement timeout, at most 1,000 rows returned; drafting: 27 queries for 15 questions, longest 1.0 s | discovery: 269 queries, at most 1 at once, longest 9.5 s | **Holds** for the limits that have a value (timeout, concurrency) |
+| 5. Confinement | returns SQL without running it, or its execution can be confined | cannot return SQL without running it; with Trino access rules each of its identities reads its own catalog only and every write, cross-catalog read and pass-through attempt (7 of 7) is refused, and it still answers | validated plans with `EXPLAIN (TYPE VALIDATE)` and executed none of its 12 SQL drafts | **Holds** by confinement only |
+
+Model spend of the whole trial: **EUR 5.57** measured (budget about EUR 60), of which the engine's compilation of the 147 tables and its grounding cost EUR 5.00, its drafting EUR 0.37, and the native engine EUR 0.18 (discovery EUR 0.08, drafting EUR 0.11). The original scored runs used no TPC-H figures. The separate local plan and admission checks are not comparable to TPC results, internal use only.
+
+## Comparing the same questions
 
 In the [first study](T-001/end-to-end-five/README.md) each pair
 answered the same 15 questions. The following counts match
@@ -516,19 +530,12 @@ fresh test. Keep both sets separate because the native version and
 questions changed. The [scope corrections](T-001/term-study/README.md#scope-regressions)
 have no new end-to-end score.
 
-### Original comparison
-
-**Two of the five criteria fail: discovery (criterion 1) and drafting (criterion 2).** The other three hold: the engine runs against Trino, its load stays within the limits the trial could measure, and it can be confined even though it cannot return SQL without running it. After receiving the three options and recommendation, the owner delegated the choice under D-186. [ADR 0008](../adr/0008-engine-adapter-and-trial.md) selects **native** for discovery, drafting and answerability. Neither primary run met P1. The dated measurements below retain their original verdicts and the decision status at the time of each check.
-
-| Criterion | Threshold | NVIDIA Auto Ontology | Native implementation | Verdict |
-|---|---|---|---|---|
-| 1. Discovery | P1 requires at least 90% of concept bindings, 85% of property bindings and 85% precision on the proposed bindings, plus every defect with its exact count | concepts 15 of 21 (71.4%), properties 42 of 77 (54.5%), precision 57 of 98 (58.2%), joins 12 of 17 (70.6%), defects 0 of 6 | concepts 21 of 21, properties 77 of 77, precision 98 of 98 (100.0%), joins 17 of 17, defects 5 of 6 | **Fails** for both engines |
-| 2. Drafting | its drafted SQL beats the native implementation on the question set | 12 of 15 correct; 0 drafts outside the release catalog; 0 of 2 refusals | 14 of 15 correct; 0 drafts outside the release catalog; 2 of 2 refusals | **Fails** |
-| 3. Federation | it runs against Trino | ingestion, compilation and answering ran on 4 Trino catalogs, 147 tables | (reads through Trino by design) | **Holds**, with the limits named below |
-| 4. Load | stays within the query limits | discovery: 1,027 queries on erp, at most 2 at once, none ended by the 20 s statement timeout, at most 1,000 rows returned; drafting: 27 queries for 15 questions, longest 1.0 s | discovery: 269 queries, at most 1 at once, longest 9.5 s | **Holds** for the limits that have a value (timeout, concurrency) |
-| 5. Confinement | returns SQL without running it, or its execution can be confined | cannot return SQL without running it; with Trino access rules each of its identities reads its own catalog only and every write, cross-catalog read and pass-through attempt (7 of 7) is refused, and it still answers | validated plans with `EXPLAIN (TYPE VALIDATE)` and executed none of its 12 SQL drafts | **Holds** by confinement only |
-
-Model spend of the whole trial: **EUR 5.57** measured (budget about EUR 60), of which the engine's compilation of the 147 tables and its grounding cost EUR 5.00, its drafting EUR 0.37, and the native engine EUR 0.18 (discovery EUR 0.08, drafting EUR 0.11). The original scored runs used no TPC-H figures. The separate local plan and admission checks are not comparable to TPC results, internal use only.
+In the [third study](T-001/group-five/README.md), Ontaix and LangChain
+each had one exclusive success, two shared successes and eleven
+shared misses. Against each other peer, Ontaix had one exclusive
+success, the peer had none, and both missed twelve questions.
+The kiln comparison that earned LangChain an exclusive point failed
+on three additional populations. Keep the registered result intact.
 
 ## Setup
 
