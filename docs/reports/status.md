@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Wide ranking controls](../trials/T-001/wide-rankings/README.md) recovered 129 range errors and retained 656 correct figures. Median read time rose from 57 to 79 ms. All 238 focused tests, 900 handler comparisons, lint and targeted type checks passed. Authored controls only. | backend-ask-apps/wide-rankings, US-141, local only |
 | T-001. [Four-domain regression](../trials/T-001/wide-transfer/README.md) preserved all 264 decisions and earlier mistakes on 108 populations. On [independent sum inputs](../trials/T-001/sum-boundaries/README.md) the opt-in path corrected 34 of 57 overflows, with 23 still open. Verified 900 offline handler messages and 15,116 distinct Trino events. All 6,163 engine tests and 237 subtests passed. No blind promotion. | qa/w0-wide-transfer, US-141, local only |
 | T-001. [Wide integer sums](../trials/T-001/wide-sums/README.md) recovered all 60 overflows in the prior opt-in path. Verified 1,120 new reads and 252 handler probes. Stress now 25/27 for all three. All 6,146 engine tests and 85 subtests passed across two runs, with lint and targeted type checks. No new blind evidence. | backend-ask-apps/wide-integer-sums, US-141, local only |
 | T-001. [Integer stress](../trials/T-001/integer-transfer/README.md) gave 21/27 on all three paths. Of 75 overflows, 51 had in-range answers. The [bounded supplement](../trials/T-001/integer-supplement/README.md) gave 25/27 with both vetoes retained. Verified 3,486 reads and 12,116 events. All 6,089 tests and 85 subtests passed with lint, formatting and targeted types. No blind score change or spend. | qa/w0-integer-transfer, US-141, local only |
@@ -328,11 +329,15 @@ inputs. Keep all earlier scores, seven wrong figures, 27 failed
 plans, 23 remaining overflows and all vetoes. No live model calls.
 All isolated coordinators stopped.
 
-Next verify the opt-in area-rate comparison on totals above BIGINT.
-The current compiler narrows its two operands before ranking.
-Use paired exact references and check signed totals, cancellation,
-close winners and ties. Test the five retained statements that
-still overflow under the separate boundary study. Preserve filters,
+The [wide ranking controls](../trials/T-001/wide-rankings/README.md)
+are complete. Use draft_ratio_report for opt-in ranking checks.
+The 11 operations now pass all 785 paired observations, recovering
+129 range failures. All older results remain. No model made a new
+choice. The isolated rank coordinator stopped.
+
+Next test the five retained statements that still overflow on the
+independent sum inputs. Keep all earlier populations and decisions,
+including the seven wrong figures and every veto. Preserve filters,
 typed lineage, metadata approval and execution checks. Any widening
 change must pass old controls and new adverse inputs.
 

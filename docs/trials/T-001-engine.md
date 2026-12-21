@@ -128,6 +128,11 @@ the optional compiler recovered 34 of 57 overflows, retained
 87 correct figures and left 23 overflows in five statements.
 No new blind evidence.
 
+The [wide ranking controls](T-001/wide-rankings/README.md)
+recovered 129 failed reads and retained all 656 correct figures.
+Median read time rose from 57 to 79 ms. This checks only authored
+area-rate plans. It changes no model veto or blind score.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

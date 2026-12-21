@@ -64,25 +64,30 @@ def _total(r: EventRelease, measure: Measure, condition: str = "") -> str:
     return f"SUM(CAST({term} AS DECIMAL(38,0)))"
 
 
-def _area(r: EventRelease, p: _Rate) -> str:
+def _area_source(r: EventRelease, p: _Rate) -> str:
+    """Compute all three area totals under the same checked filters."""
     if p.score_codes and not set(p.numerator_codes) <= set(p.score_codes):
         raise ValueError("Numerator outside scoring subset")
     denominator = _where(r, p.score_codes, p.score_flag)
     numerator = _where(r, p.numerator_codes or p.score_codes, p.score_flag)
     reported = _where(r, p.value_codes, p.value_flag)
-    win = ">" if p.best == "max" else "<"
-    tie = "<" if p.tie == "first" else ">"
-    # Keep one row per authorized area (at most 100). A BIGINT component
-    # times a BIGINT component fits DECIMAL(38,0). Never subtract the products.
-    left = "CAST(a.n AS DECIMAL(38,0))*CAST(b.d AS DECIMAL(38,0))"
-    right = "CAST(b.n AS DECIMAL(38,0))*CAST(a.d AS DECIMAL(38,0))"
     return f"""WITH per_area AS (
  SELECT e.{r.fields[7]} AS place_key,
         {_total(r, p.numerator, numerator)} AS total_n,
         {_total(r, p.denominator, denominator)} AS total_d,
         {_total(r, p.value, reported)} AS amount
  FROM {r.table} AS e GROUP BY e.{r.fields[7]}
-), winner AS (
+)"""
+
+
+def _area(r: EventRelease, p: _Rate) -> str:
+    win = ">" if p.best == "max" else "<"
+    tie = "<" if p.tie == "first" else ">"
+    # Keep one row per authorized area (at most 100). A BIGINT component
+    # times a BIGINT component fits DECIMAL(38,0). Never subtract the products.
+    left = "CAST(a.n AS DECIMAL(38,0))*CAST(b.d AS DECIMAL(38,0))"
+    right = "CAST(b.n AS DECIMAL(38,0))*CAST(a.d AS DECIMAL(38,0))"
+    return f"""{_area_source(r, p)}, winner AS (
  SELECT element_at(array_sort(array_agg(
     CAST(ROW(place_key,CAST(total_n AS BIGINT),CAST(total_d AS BIGINT),amount)
          AS ROW(place_key VARCHAR,n BIGINT,d BIGINT,amount DECIMAL(38,0)))),
