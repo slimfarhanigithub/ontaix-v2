@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. In progress. Compare complete question-to-result accuracy for Ontaix, LangChain, LlamaIndex, Haystack and Pydantic AI on the same scoped synthetic data, including actual reads and missing facts. | qa/end-to-end-five, US-141, local only |
+| T-001. In progress. [Full five-way comparison](../trials/T-001/end-to-end-five/protocol.md) froze the candidate at 54761de. Independent Python and SQLite references agree on all 72 targets. Preserve the local request journal and never repeat a dispatched opportunity. | qa/end-to-end-five, US-141, local only |
 | T-001. [Grounded questions](../trials/T-001/question-grounding/README.md) recovered 14 of 27 answerable archived requests in review mode. Another 13 required clarification. All nine unavailable requests were withheld. No new blind score. | backend-ask-apps/question-grounding, US-141, local only |
 | T-001. [Cross-engine SQL](../trials/T-001/calendar-engines/README.md) verified all 513 calendar statements on DuckDB and PostgreSQL against Trino and two references. All 2,052 new first and reverse-order reads matched. No model comparison. | qa/calendar-engine-comparison, US-141, local only |
 | T-001. [Five language frameworks](../trials/T-001/five-frameworks/README.md) agreed on 382 fixed replies and all 1,910 repeat decisions. Haystack and Pydantic AI join LangChain, LlamaIndex and Ontaix. No accuracy ranking. | qa/five-framework-comparison, US-141, local only |

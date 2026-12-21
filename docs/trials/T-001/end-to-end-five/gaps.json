@@ -1,0 +1,40 @@
+{
+  "38": [
+    "peak temperature",
+    "maximum temperature",
+    "peak kiln temperature",
+    "maximum kiln temperature",
+    "highest temperature",
+    "max temperature",
+    "peak temperature celsius",
+    "maximum temperature celsius",
+    "peak temperature in degrees celsius",
+    "kiln temperature",
+    "temperature"
+  ],
+  "39": [
+    "gross weight",
+    "consignment gross weight",
+    "gross weight of the consignment",
+    "gross weight in kilograms",
+    "gross weight kilograms",
+    "gross weight kg",
+    "total weight",
+    "consignment weight",
+    "weight in kilograms",
+    "weight"
+  ],
+  "40": [
+    "rider id",
+    "rider identifier",
+    "unique rider identifier",
+    "rider identity",
+    "rider number",
+    "rider information",
+    "rider",
+    "customer id",
+    "customer identifier",
+    "renter id",
+    "renter identifier"
+  ]
+}
