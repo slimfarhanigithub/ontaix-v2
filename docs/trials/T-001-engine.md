@@ -5,6 +5,11 @@ Question (trial T-001, story US-141, architecture section 7, ADR 0008): does NVI
 Every figure below was measured by the runs named with it (D-093). The records under `docs/trials/T-001/` include JSON results, event logs and study notes. The notes identify the dates and code baselines for studies that span several files. No figure here is an estimate unless it says so.
 
 ## Summary
+A [local constrained generation check](T-001/bound-operations.md)
+parsed 9/9 replies and answered 3/9 correctly. It exposed 14 wrong
+figures on 36 reads. This is a separate development check. The
+five-way result below stands.
+
 The [portable live study](T-001/portable-five/results.md) rejected
 the prompt-only typed candidate. Ontaix scored 0/15, LangChain
 3/15 and LlamaIndex, Haystack and Pydantic AI each scored 4/15.

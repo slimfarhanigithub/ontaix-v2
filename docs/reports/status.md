@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. Test a release-specific output schema on fresh local English questions after the portable failure. No Ask or deployment changes. | qa/bound-operations, US-141, local only |
+| T-001. [Constrained generation](../trials/T-001/bound-operations.md) parsed 9/9 development replies. Only 3/9 correct. 14 wrong figures on 36 authorized reads. No comparative claim. | qa/bound-operations, US-141, local only |
 | T-001. [Portable study](../trials/T-001/portable-five/results.md) closed with Ontaix 0/15, LangChain 3/15 and the others 4/15. All 90 requests captured and 825 events verified. No native read. Reject this configuration. | qa/portable-answers, US-141, local only |
 | T-001. [Grouped five-way result](../trials/T-001/group-five/README.md) closed. Native and LangChain 3/15 each. LlamaIndex, Haystack and Pydantic AI 2/15 each. All five overflowed on a stress input. 154 reads and 799 events verified. No promotion. | qa/group-five, US-141, local only |
 | T-001. [Grouped comparisons](../trials/T-001/group-controls/README.md) verified 156/156 Trino results across 39 scoped populations including overflow and high multiplicity. Authored operations only. | backend-ask-apps/group-comparison, US-141, local only |
@@ -233,16 +233,21 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
-The [portable study](../trials/T-001/portable-five/results.md)
-is closed. Candidate 21d96a2 and bank cc89d0b are frozen. Preserve
-all 90 private captures in portable-five-21d96a2. No retries.
-Ten original native responses failed JSON decoding, four violated
-the contract and one abstained. Try a simpler typed representation
-with a constrained output on fresh controls. Require independent
-accuracy tests for the actual meaning, especially grouping, flags
-and temporal order. Keep the four peers, same scope, one model
-call per opportunity and all questions in the denominator. The
-coordinator stopped. No hosted cost or ordinary Ask changes.
+The [portable five-way study](../trials/T-001/portable-five/results.md)
+rejected 21d96a2. The [constrained calibration](../trials/T-001/bound-operations.md)
+scored 3/9 in development. Preserve the 90 private captures in
+portable-five-21d96a2 and the nine in bound-operations-0223058.
+No retries. The local model and coordinator stopped. No hosted cost
+or ordinary Ask changes. Keep both sets as regressions.
+
+Ground the requested result itself and reject invented predicates.
+Last-day cost was counted as events after zero filters, and a station
+total gained unrequested network, status and flag filters. Cover both
+without special casing the data or questions. Repeat the full comparison
+only on new independent questions after freezing the next candidate,
+including grouped, temporal and multi-stage cases. Retain all four
+competitors, equivalent scope, one call per position, all questions
+in the denominator and independent confirmation for any qualifying score.
 
 The full engine run passed 7,146 tests and 237 subtests. Ruff passed
 on 728 files. The engine and the grouped and portable trial paths
