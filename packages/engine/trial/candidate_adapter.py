@@ -64,7 +64,13 @@ def _incomplete_attempt(payload: dict) -> bool:
 
 
 def assess(
-    job: dict, payload: object, peer: dict | None, *, concise: bool = False, entity_ranks: bool = False
+    job: dict,
+    payload: object,
+    peer: dict | None,
+    *,
+    concise: bool = False,
+    entity_ranks: bool = False,
+    exact_fallbacks: bool = False,
 ) -> Decision:
     """Compare native JSON or a peer's recorded interpretation to the raw text.
 
@@ -116,9 +122,11 @@ def assess(
     # without creating a Trino plan or granting permission to run it.
     native = dict(job, arm="native")
     gate = Guard(d)
-    if concise or entity_ranks:
+    if concise or entity_ranks or exact_fallbacks:
         model = Replay(concise_requests.own(native, entity_ranks=entity_ranks), proposal)
-        result = draft_concise_report(job["question"], r, model, gate, entity_ranks=entity_ranks)
+        result = draft_concise_report(
+            job["question"], r, model, gate, entity_ranks=entity_ranks, exact_fallbacks=exact_fallbacks
+        )
     else:
         model = Replay(own(native), proposal)
         result = draft_label_report(job["question"], r, model, gate)

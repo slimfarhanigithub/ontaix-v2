@@ -49,6 +49,12 @@ kept all 264 opportunities and tested 137 archived SQL drafts on
 and 37/64 for native, LangChain and LlamaIndex. One native repeat
 was corrected. The window and decimal-average misses remain visible.
 
+The [empty-set percentage checks](T-001/empty-percentages/README.md)
+recovered 20 wrong figures on the retained LangChain repeat and 23
+on a separate basis-point variant. Across 31 populations the other
+retained percentage drafts still had five incorrect cells. The typed
+window control matched all 31 targets. No blind score changed.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

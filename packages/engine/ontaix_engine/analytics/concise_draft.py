@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from ontaix_engine.analytics.contributors import INSTRUCTIONS, _compile_choice, draft_contributor_report
+from ontaix_engine.analytics.empty_percentages import exact_empty_percentage
 from ontaix_engine.analytics.entity_ranking import INSTRUCTIONS as RANKS
 from ontaix_engine.analytics.entity_ranking import compile_entity_ranking
 from ontaix_engine.analytics.group_ranking import rank_guidance
@@ -61,7 +62,10 @@ def guidance(r: Release, *, entity_ranks: bool = False) -> str:
 
 
 class _Concise:
-    def __init__(self, model: ChatModel, r: Release, *, entity_ranks: bool = False):
+    def __init__(
+        self, model: ChatModel, r: Release, *, entity_ranks: bool = False, exact_fallbacks: bool = False
+    ):
+        self.exact_fallbacks = exact_fallbacks
         self.entity_ranks = entity_ranks
         self.model = model
         self.release = r
@@ -74,14 +78,31 @@ class _Concise:
             raise ChatModelError("Unexpected draft instructions")
         guide = guidance(self.release, entity_ranks=self.entity_ranks)
         proposal = self.model.complete_json(prompts.DRAFT_QUERY + "\n" + guide, user)
+        if (
+            self.exact_fallbacks
+            and type(proposal) is dict
+            and proposal.get("answerable") is True
+            and isinstance(proposal.get("sql"), str)
+            and proposal.get("missing") == []
+            and not set(proposal) - {"answerable", "missing", "sql", "confidence"}
+        ):
+            return dict(proposal, sql=exact_empty_percentage(proposal["sql"], self.release))
         if self.entity_ranks:
             return _compile_choice(proposal, self.release, "entity_rank", compile_entity_ranking)
         return proposal
 
 
 def draft_concise_report(
-    question: str, release: Release, model: ChatModel, source: MetadataSource, *, entity_ranks: bool = False
+    question: str,
+    release: Release,
+    model: ChatModel,
+    source: MetadataSource,
+    *,
+    entity_ranks: bool = False,
+    exact_fallbacks: bool = False,
 ) -> DraftedQuery | DraftRefused:
     """One scoped attempt. Keep the existing compiler, guard and caller obligations."""
     r = _checked(release)
-    return draft_contributor_report(question, r, _Concise(model, r, entity_ranks=entity_ranks), source)
+    return draft_contributor_report(
+        question, r, _Concise(model, r, entity_ranks=entity_ranks, exact_fallbacks=exact_fallbacks), source
+    )
