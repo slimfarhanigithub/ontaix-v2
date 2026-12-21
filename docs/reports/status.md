@@ -99,7 +99,8 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Empty-set percentages](../trials/T-001/empty-percentages/README.md) verified 465 figures on 31 populations with 12 additional inputs. Corrected 20 repeat errors and 23 basis-point controls. Five more incorrect percentages remain. All 4,962 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/empty-percentages, US-141, local only |
+| T-001. [Projected percentages](../trials/T-001/projected-percentages/README.md) corrected nine wrong figures and one basis-point control. All six drafts of one question matched across 39 populations. Audited 468 Trino reads and 1,876 events. All 5,074 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/projected-percentages, US-141, local only |
+| T-001. [Empty-set percentages](../trials/T-001/empty-percentages/README.md) verified 465 figures on 31 populations with 12 additional inputs. Corrected 20 repeat errors and 23 basis-point controls. Five more incorrect percentages remain. All 4,962 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/empty-percentages, US-141, local 196b137 |
 | T-001. [Four-domain transfer](../trials/T-001/four-domain-transfer/README.md) checked 264 opportunities, 417 evaluations and 1,456 events. The same 46/64, 38/64 and 37/64 first-pass counts. Corrected one native repeat. Six wrong figures and six failed plans across both versions. All 4,884 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | qa/w0-four-domain-transfer, US-141, local 9f6d305 |
 | T-001. [Entity ranking](../trials/T-001/entity-ranking/README.md) verified 531 results on 59 populations with 21 additional inputs. Authored plans matched all ten archived values for 34-17 and 36-05. Verified 2,614 events and 684 offline responses. All 4,849 engine tests and nine subtests, lint and targeted types passed. No fresh blind score or model spend. | backend-ask-apps/entity-ranking, US-141, local ae6f105 |
 | T-001. [Shorter shared guidance](../trials/T-001/concise-guidance/README.md) reduced 102 serialized templates by 15.93% in total. Verified 522 offline messages and 258 more templates on four older domains. All 4,771 engine tests and nine subtests, lint and targeted types passed. No spending, fresh model score or change to ordinary Ask. | backend-ask-apps/concise-guidance, US-141, local 1baa571 |
@@ -197,7 +198,7 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 06:58 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 07:45 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Owner consent to pursue the external trial is recorded. At 07:07 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
@@ -250,11 +251,26 @@ is closed. The optional compiler recovered one native repeat only.
 Keep all first-pass scores unchanged. All local coordinators stopped.
 The [empty-set percentage controls](../trials/T-001/empty-percentages/README.md)
 are complete. The opt-in compiler fixed all 20 misses on one retained
-repeat. The next priority is to correct the five remaining percentage
-errors with a proven binary projection and the right null denominator.
+repeat.
+
+The [projected percentage study](../trials/T-001/projected-percentages/README.md)
+is complete. All six archived percentage proposals matched across
+39 populations after correction. Use the opt-in draft_projected_report
+for further offline comparisons. All local coordinators stopped.
 Keep free-form windows separate from authored plans. Never infer that
 a filter can be removed based on a reference result.
+
+Next investigate the two retained LangChain planning failures on
+34-00 and 36-10. Both involve FILTER on a window aggregate. Test
+conditional arguments for proven null-ignoring aggregate forms.
+Do not assume the same treatment for max_by or min_by. Retain all
+unsupported, invalid and ambiguous forms as failures. Verify both
+earlier and new cases with independent references, including same-day
+order, missed matches, ties, different locations and empty populations.
+For 36-10 check a removal that claims the last available adjustment.
+The archived predicate tests for a positive depth after the removal.
 Review locally before publishing.
+
 No unobserved model result may be inferred from a scripted proposal.
 Require a fresh qualifying study and a second independent confirmation
 with a frozen candidate before readiness. Hold new paid work until

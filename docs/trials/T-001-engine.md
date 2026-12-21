@@ -55,6 +55,12 @@ on a separate basis-point variant. Across 31 populations the other
 retained percentage drafts still had five incorrect cells. The typed
 window control matched all 31 targets. No blind score changed.
 
+The [projected percentage study](T-001/projected-percentages/README.md)
+corrected all five remaining percentage errors and four further
+misses from eight additional populations. Six retained proposals
+gave 234 correct figures for one known question. One additional
+basis-point control improved. No new blind comparison was run.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

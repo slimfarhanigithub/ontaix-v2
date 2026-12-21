@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from ontaix_engine.analytics.concise_draft import draft_concise_report
+from ontaix_engine.analytics.projected_percentages import draft_projected_report
 from ontaix_engine.analytics.scoped_draft import location_gap
 from ontaix_engine.analytics.scoped_labels import draft_label_report
 from ontaix_engine.models.draft import DraftedQuery
@@ -71,6 +72,7 @@ def assess(
     concise: bool = False,
     entity_ranks: bool = False,
     exact_fallbacks: bool = False,
+    projected: bool = False,
 ) -> Decision:
     """Compare native JSON or a peer's recorded interpretation to the raw text.
 
@@ -122,7 +124,10 @@ def assess(
     # without creating a Trino plan or granting permission to run it.
     native = dict(job, arm="native")
     gate = Guard(d)
-    if concise or entity_ranks or exact_fallbacks:
+    if projected:
+        model = Replay(concise_requests.own(native, entity_ranks=True), proposal)
+        result = draft_projected_report(job["question"], r, model, gate)
+    elif concise or entity_ranks or exact_fallbacks:
         model = Replay(concise_requests.own(native, entity_ranks=entity_ranks), proposal)
         result = draft_concise_report(
             job["question"], r, model, gate, entity_ranks=entity_ranks, exact_fallbacks=exact_fallbacks
