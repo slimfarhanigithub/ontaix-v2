@@ -99,7 +99,8 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Calendar transfer](../trials/T-001/calendar-transfer/README.md) verified all 264 opportunities across 76 additional populations. The candidate corrected nine figures and 19 plans. Four read failures remain. Verified 9,501 events. All 5,650 engine tests and nine subtests, lint and targeted types passed. No new blind score or spend. | qa/w0-calendar-transfer, US-141, local only |
+| T-001. [Integer products](../trials/T-001/integer-products/README.md) corrected 12 overflows on two retained LlamaIndex statements. The native veto on 36-11 remains. Verified 455 reads, 2,212 events and 846 offline responses. 5,812 engine tests plus nine subtests passed before the final ASCII guard. All 200 focused tests, including two extra cases, lint and targeted types passed after it. No fresh score or spend. | backend-ask-apps/exact-integer-products, US-141, local only |
+| T-001. [Calendar transfer](../trials/T-001/calendar-transfer/README.md) verified all 264 opportunities across 76 additional populations. The candidate corrected nine figures and 19 plans. Four read failures remain. Verified 9,501 events. All 5,650 engine tests and nine subtests, lint and targeted types passed. No new blind score or spend. | qa/w0-calendar-transfer, US-141, local 022bb6c |
 | T-001. [Exact mean comparisons](../trials/T-001/exact-mean-comparisons/README.md) corrected seven wrong numbers in 36-14. Verified 567 reads, 3,973 events and 819 offline responses. The first native refusal remains. All 5,564 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/exact-mean-comparisons, US-141, local f958048 |
 | T-001. [Active weeks](../trials/T-001/active-weeks/README.md) verified 648 authored figures and replayed all 36-14 attempts. The original native refusal stands. Two incorrect LangChain figures surfaced on additional rows. Verified 4,030 events and 792 offline responses. All 5,346 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/active-weeks, US-141, local b30a3e1 |
 | T-001. [Filtered windows](../trials/T-001/filtered-windows/README.md) recovered 34-00 across 47 populations. The unsupported 36-10 plan remained blocked. Verified 535 reads, 63 planning failures, 16 unavailable observations and 738 offline messages. All 5,188 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/filtered-windows, US-141, local aba0c0d |
@@ -279,19 +280,17 @@ are complete. Use draft_mean_report for exact comparisons of filtered
 means. The corrected LangChain statement matched on all 27 inputs.
 All isolated coordinators stopped. No promotion.
 
-The [calendar transfer](../trials/T-001/calendar-transfer/README.md)
-is closed. All 264 archived opportunities remain. The seven changed
-statements corrected nine figures and 19 failed plans across the
-76 populations. Keep the 36-10 planning failure and native 36-14
-refusal. All local coordinators stopped. No new blind comparison.
+The [integer products](../trials/T-001/integer-products/README.md)
+are complete. Use draft_product_report for subsequent opt-in checks.
+The two LlamaIndex statements matched all 70 targets. Keep the
+native 36-11 veto. All local coordinators stopped.
 
-Next address the BIGINT multiplication errors in 34-19 and 36-11.
-Only widen integer comparisons with proven inputs and unchanged
-scope. Apply the same option to each handler. Verify every available
-draft, retain the native veto and check the same questions on more
-data. Use exact integer thresholds in SQLite. An additional large
-input for 36-11 exposed a one-unit error in the original product.
-Review locally before publishing.
+Next stress the three retained proposals on 36-19, the largest
+within-meter rate spread. Test very close rates, opposite signs,
+ties and exact halves. Reconcile rational extrema and pairwise
+SQLite with exact integer division. Retain all missed results,
+including plausible answers after early rounding. Review locally
+before publishing.
 
 No unobserved model result may be inferred from a scripted proposal.
 Require a fresh qualifying study and a second independent confirmation

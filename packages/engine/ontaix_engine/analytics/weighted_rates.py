@@ -96,7 +96,7 @@ def _integer(node: exp.Expr, sources: Sources) -> bool:
     return False
 
 
-def _sources(tree: exp.Select, target: exp.Expr, release: Release) -> Sources | None:
+def _sources(tree: exp.Select, target: exp.Expr, release: Release, *, prove=_integer) -> Sources | None:
     base = {
         (t.ref.source, t.ref.schema_name, t.ref.table): {c.name: c.type == "bigint" for c in t.columns}
         for t in _catalog(release).tables
@@ -124,7 +124,7 @@ def _sources(tree: exp.Select, target: exp.Expr, release: Release) -> Sources | 
             name = item.output_name
             if not name or name in outputs:
                 return None
-            outputs[name] = _integer(item.unalias(), sources)
+            outputs[name] = prove(item.unalias(), sources)
         projected[id(scope)] = outputs
     return None
 

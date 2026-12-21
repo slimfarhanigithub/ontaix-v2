@@ -1,0 +1,5777 @@
+{
+  "cases": {
+    "34-19-langchain-first": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 172.06999,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 87,
+        "read_ms": 158.448741,
+        "rows": [
+          [
+            87
+          ]
+        ],
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 84.284873,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 43,
+        "read_ms": 146.786736,
+        "rows": [
+          [
+            43
+          ]
+        ],
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1170,
+        "read_ms": 133.971933,
+        "rows": [
+          [
+            1170
+          ]
+        ],
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 500,
+        "read_ms": 143.56331,
+        "rows": [
+          [
+            500
+          ]
+        ],
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 29,
+        "read_ms": 73.667388,
+        "rows": [
+          [
+            29
+          ]
+        ],
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 216172782113783994,
+        "read_ms": 71.410329,
+        "rows": [
+          [
+            216172782113783994
+          ]
+        ],
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 11,
+        "read_ms": 69.569199,
+        "rows": [
+          [
+            11
+          ]
+        ],
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 8,
+        "read_ms": 181.096269,
+        "rows": [
+          [
+            8
+          ]
+        ],
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 120.30715,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 63.996542,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 99.432901,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 15,
+        "read_ms": 63.021474,
+        "rows": [
+          [
+            15
+          ]
+        ],
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 795,
+        "read_ms": 63.872814,
+        "rows": [
+          [
+            795
+          ]
+        ],
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 14,
+        "read_ms": 76.427102,
+        "rows": [
+          [
+            14
+          ]
+        ],
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 14,
+        "read_ms": 69.363302,
+        "rows": [
+          [
+            14
+          ]
+        ],
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 58.730651,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 64.834383,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 16,
+        "read_ms": 56.551411,
+        "rows": [
+          [
+            16
+          ]
+        ],
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 16,
+        "read_ms": 53.319781,
+        "rows": [
+          [
+            16
+          ]
+        ],
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 54.027031,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 52.234604,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 56.644618,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 54.631675,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 221,
+        "read_ms": 76.64667,
+        "rows": [
+          [
+            221
+          ]
+        ],
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 36,
+        "read_ms": 54.640428,
+        "rows": [
+          [
+            36
+          ]
+        ],
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": 46.713673,
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "seed": 80,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 25,
+        "read_ms": 45.913817,
+        "rows": [
+          [
+            25
+          ]
+        ],
+        "seed": 81,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 62,
+        "read_ms": 49.935799,
+        "rows": [
+          [
+            62
+          ]
+        ],
+        "seed": 82,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 19,
+        "read_ms": 54.591725,
+        "rows": [
+          [
+            19
+          ]
+        ],
+        "seed": 83,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 19,
+        "read_ms": 51.32674,
+        "rows": [
+          [
+            19
+          ]
+        ],
+        "seed": 84,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 16,
+        "read_ms": 44.430845,
+        "rows": [
+          [
+            16
+          ]
+        ],
+        "seed": 85,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 77,
+        "read_ms": 66.921433,
+        "rows": [
+          [
+            77
+          ]
+        ],
+        "seed": 86,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1020,
+        "read_ms": 44.107226,
+        "rows": [
+          [
+            1020
+          ]
+        ],
+        "seed": 87,
+        "verdict": "correct"
+      }
+    ],
+    "34-19-llamaindex-first": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 227.173823,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 87,
+        "read_ms": 118.152533,
+        "rows": [
+          [
+            87
+          ]
+        ],
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 139.602828,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 43,
+        "read_ms": 124.548869,
+        "rows": [
+          [
+            43
+          ]
+        ],
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1170,
+        "read_ms": 161.05994,
+        "rows": [
+          [
+            1170
+          ]
+        ],
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 500,
+        "read_ms": 135.301927,
+        "rows": [
+          [
+            500
+          ]
+        ],
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 29,
+        "read_ms": 81.64205,
+        "rows": [
+          [
+            29
+          ]
+        ],
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 216172782113783994,
+        "read_ms": 72.678818,
+        "rows": [
+          [
+            216172782113783994
+          ]
+        ],
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 11,
+        "read_ms": 67.657064,
+        "rows": [
+          [
+            11
+          ]
+        ],
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 8,
+        "read_ms": 96.70431,
+        "rows": [
+          [
+            8
+          ]
+        ],
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 91.06222,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 91.626359,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 83.370886,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 15,
+        "read_ms": 76.767528,
+        "rows": [
+          [
+            15
+          ]
+        ],
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 795,
+        "read_ms": 65.313716,
+        "rows": [
+          [
+            795
+          ]
+        ],
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 14,
+        "read_ms": 92.424932,
+        "rows": [
+          [
+            14
+          ]
+        ],
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 14,
+        "read_ms": 66.597506,
+        "rows": [
+          [
+            14
+          ]
+        ],
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 52.939342,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 57.181142,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 16,
+        "read_ms": 81.890708,
+        "rows": [
+          [
+            16
+          ]
+        ],
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 16,
+        "read_ms": 56.791728,
+        "rows": [
+          [
+            16
+          ]
+        ],
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 77.775416,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 48.633449,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 45.53493,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 69.741347,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 221,
+        "read_ms": 48.194577,
+        "rows": [
+          [
+            221
+          ]
+        ],
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 36,
+        "read_ms": 48.718413,
+        "rows": [
+          [
+            36
+          ]
+        ],
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": 94.269805,
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "seed": 80,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 25,
+        "read_ms": 63.102122,
+        "rows": [
+          [
+            25
+          ]
+        ],
+        "seed": 81,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 62,
+        "read_ms": 60.721654,
+        "rows": [
+          [
+            62
+          ]
+        ],
+        "seed": 82,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 19,
+        "read_ms": 52.569183,
+        "rows": [
+          [
+            19
+          ]
+        ],
+        "seed": 83,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 19,
+        "read_ms": 109.285859,
+        "rows": [
+          [
+            19
+          ]
+        ],
+        "seed": 84,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 16,
+        "read_ms": 44.917973,
+        "rows": [
+          [
+            16
+          ]
+        ],
+        "seed": 85,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 77,
+        "read_ms": 38.733419,
+        "rows": [
+          [
+            77
+          ]
+        ],
+        "seed": 86,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1020,
+        "read_ms": 45.494006,
+        "rows": [
+          [
+            1020
+          ]
+        ],
+        "seed": 87,
+        "verdict": "correct"
+      }
+    ],
+    "34-19-llamaindex-first-before": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 303.519244,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 87,
+        "read_ms": 166.581808,
+        "rows": [
+          [
+            87
+          ]
+        ],
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 168.704956,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 43,
+        "read_ms": 125.318124,
+        "rows": [
+          [
+            43
+          ]
+        ],
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1170,
+        "read_ms": 165.657664,
+        "rows": [
+          [
+            1170
+          ]
+        ],
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 500,
+        "read_ms": 110.420675,
+        "rows": [
+          [
+            500
+          ]
+        ],
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 29,
+        "read_ms": 80.578875,
+        "rows": [
+          [
+            29
+          ]
+        ],
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 216172782113783994,
+        "read_ms": 86.540294,
+        "rows": [
+          [
+            216172782113783994
+          ]
+        ],
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 11,
+        "read_ms": 89.373994,
+        "rows": [
+          [
+            11
+          ]
+        ],
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 8,
+        "read_ms": 90.067242,
+        "rows": [
+          [
+            8
+          ]
+        ],
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 98.643946,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 65.904374,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 21,
+        "read_ms": 93.586096,
+        "rows": [],
+        "seed": 54,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 15,
+        "read_ms": 66.923845,
+        "rows": [
+          [
+            15
+          ]
+        ],
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 795,
+        "read_ms": 71.395446,
+        "rows": [
+          [
+            795
+          ]
+        ],
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 14,
+        "read_ms": 80.565694,
+        "rows": [
+          [
+            14
+          ]
+        ],
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 14,
+        "read_ms": 58.517235,
+        "rows": [],
+        "seed": 61,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 54.468749,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 57.669076,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 16,
+        "read_ms": 75.01192,
+        "rows": [
+          [
+            16
+          ]
+        ],
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 16,
+        "read_ms": 46.196876,
+        "rows": [],
+        "seed": 65,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 54.222145,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 61.279046,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 46.368588,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 51.213832,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 221,
+        "read_ms": 46.941089,
+        "rows": [
+          [
+            221
+          ]
+        ],
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 36,
+        "read_ms": 49.416562,
+        "rows": [
+          [
+            36
+          ]
+        ],
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": 88.119574,
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "seed": 80,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 25,
+        "read_ms": 43.201027,
+        "rows": [
+          [
+            25
+          ]
+        ],
+        "seed": 81,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 62,
+        "read_ms": 38.744315,
+        "rows": [],
+        "seed": 82,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 19,
+        "read_ms": 62.244261,
+        "rows": [],
+        "seed": 83,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 19,
+        "read_ms": 68.218108,
+        "rows": [],
+        "seed": 84,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 16,
+        "read_ms": 48.00735,
+        "rows": [],
+        "seed": 85,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 77,
+        "read_ms": 42.363526,
+        "rows": [
+          [
+            77
+          ]
+        ],
+        "seed": 86,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1020,
+        "read_ms": 83.45648,
+        "rows": [
+          [
+            1020
+          ]
+        ],
+        "seed": 87,
+        "verdict": "correct"
+      }
+    ],
+    "34-19-native-first": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 184.993391,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 87,
+        "read_ms": 173.844714,
+        "rows": [
+          [
+            87
+          ]
+        ],
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 121.938998,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 43,
+        "read_ms": 158.188738,
+        "rows": [
+          [
+            43
+          ]
+        ],
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1170,
+        "read_ms": 132.622638,
+        "rows": [
+          [
+            1170
+          ]
+        ],
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 500,
+        "read_ms": 202.359849,
+        "rows": [
+          [
+            500
+          ]
+        ],
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 29,
+        "read_ms": 92.493314,
+        "rows": [
+          [
+            29
+          ]
+        ],
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 216172782113783994,
+        "read_ms": 98.298222,
+        "rows": [
+          [
+            216172782113783994
+          ]
+        ],
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 11,
+        "read_ms": 71.817457,
+        "rows": [
+          [
+            11
+          ]
+        ],
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 8,
+        "read_ms": 158.353251,
+        "rows": [
+          [
+            8
+          ]
+        ],
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 89.442307,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 64.887504,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 102.110887,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 15,
+        "read_ms": 77.596986,
+        "rows": [
+          [
+            15
+          ]
+        ],
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 795,
+        "read_ms": 66.279585,
+        "rows": [
+          [
+            795
+          ]
+        ],
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 14,
+        "read_ms": 81.667872,
+        "rows": [
+          [
+            14
+          ]
+        ],
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 14,
+        "read_ms": 73.00986,
+        "rows": [
+          [
+            14
+          ]
+        ],
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 58.728551,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 87.121358,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 16,
+        "read_ms": 67.771406,
+        "rows": [
+          [
+            16
+          ]
+        ],
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 16,
+        "read_ms": 77.683009,
+        "rows": [
+          [
+            16
+          ]
+        ],
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 55.528439,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 45.228708,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 47.402461,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 53.081864,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 221,
+        "read_ms": 46.894986,
+        "rows": [
+          [
+            221
+          ]
+        ],
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 36,
+        "read_ms": 45.806909,
+        "rows": [
+          [
+            36
+          ]
+        ],
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": 46.785878,
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "seed": 80,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 25,
+        "read_ms": 42.548981,
+        "rows": [
+          [
+            25
+          ]
+        ],
+        "seed": 81,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 62,
+        "read_ms": 44.966151,
+        "rows": [
+          [
+            62
+          ]
+        ],
+        "seed": 82,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 19,
+        "read_ms": 56.66567,
+        "rows": [
+          [
+            19
+          ]
+        ],
+        "seed": 83,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 19,
+        "read_ms": 48.267164,
+        "rows": [
+          [
+            19
+          ]
+        ],
+        "seed": 84,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 16,
+        "read_ms": 43.790408,
+        "rows": [
+          [
+            16
+          ]
+        ],
+        "seed": 85,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 77,
+        "read_ms": 40.537322,
+        "rows": [
+          [
+            77
+          ]
+        ],
+        "seed": 86,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1020,
+        "read_ms": 61.054397,
+        "rows": [
+          [
+            1020
+          ]
+        ],
+        "seed": 87,
+        "verdict": "correct"
+      }
+    ],
+    "34-negative": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 116.275803,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 136,
+        "read_ms": 89.068807,
+        "rows": [
+          [
+            136
+          ]
+        ],
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": 72.394545,
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 113,
+        "read_ms": 88.342621,
+        "rows": [
+          [
+            113
+          ]
+        ],
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2855,
+        "read_ms": 123.267479,
+        "rows": [
+          [
+            2855
+          ]
+        ],
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 25,
+        "read_ms": 64.624851,
+        "rows": [
+          [
+            25
+          ]
+        ],
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 48,
+        "read_ms": 54.38353,
+        "rows": [
+          [
+            48
+          ]
+        ],
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 333266372425416872,
+        "read_ms": 44.72695,
+        "rows": [
+          [
+            333266372425416872
+          ]
+        ],
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 7,
+        "read_ms": 56.592685,
+        "rows": [
+          [
+            7
+          ]
+        ],
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 67.700599,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 26,
+        "read_ms": 44.330276,
+        "rows": [
+          [
+            26
+          ]
+        ],
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 44.256071,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 54.956514,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 52.485642,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1954,
+        "read_ms": 45.14219,
+        "rows": [
+          [
+            1954
+          ]
+        ],
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 56.614301,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 44.225625,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 71.178831,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 40.083233,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 39.562505,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 37.906388,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 37.154035,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 33.258659,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 18,
+        "read_ms": 39.33109,
+        "rows": [
+          [
+            18
+          ]
+        ],
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 35.910047,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 439,
+        "read_ms": 30.894164,
+        "rows": [
+          [
+            439
+          ]
+        ],
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 48,
+        "read_ms": 38.982331,
+        "rows": [
+          [
+            48
+          ]
+        ],
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 32.444373,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 80,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 17,
+        "read_ms": 36.655868,
+        "rows": [
+          [
+            17
+          ]
+        ],
+        "seed": 81,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 31,
+        "read_ms": 32.951409,
+        "rows": [
+          [
+            31
+          ]
+        ],
+        "seed": 82,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 31,
+        "read_ms": 33.278031,
+        "rows": [
+          [
+            31
+          ]
+        ],
+        "seed": 83,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 31,
+        "read_ms": 32.654271,
+        "rows": [
+          [
+            31
+          ]
+        ],
+        "seed": 84,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 7,
+        "read_ms": 31.08778,
+        "rows": [
+          [
+            7
+          ]
+        ],
+        "seed": 85,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 33.52102,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 86,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1116,
+        "read_ms": 37.865369,
+        "rows": [
+          [
+            1116
+          ]
+        ],
+        "seed": 87,
+        "verdict": "correct"
+      }
+    ],
+    "34-positive": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 105.093923,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 134,
+        "read_ms": 120.896824,
+        "rows": [
+          [
+            134
+          ]
+        ],
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 8,
+        "read_ms": 61.211066,
+        "rows": [
+          [
+            8
+          ]
+        ],
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 82,
+        "read_ms": 77.211237,
+        "rows": [
+          [
+            82
+          ]
+        ],
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3971,
+        "read_ms": 134.425864,
+        "rows": [
+          [
+            3971
+          ]
+        ],
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 518,
+        "read_ms": 63.106644,
+        "rows": [
+          [
+            518
+          ]
+        ],
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 69,
+        "read_ms": 85.837145,
+        "rows": [
+          [
+            69
+          ]
+        ],
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 306244774661193962,
+        "read_ms": 51.586233,
+        "rows": [
+          [
+            306244774661193962
+          ]
+        ],
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 11,
+        "read_ms": 59.526192,
+        "rows": [
+          [
+            11
+          ]
+        ],
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 22,
+        "read_ms": 57.094863,
+        "rows": [
+          [
+            22
+          ]
+        ],
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 55.62126,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 28,
+        "read_ms": 43.439815,
+        "rows": [
+          [
+            28
+          ]
+        ],
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 28,
+        "read_ms": 52.226725,
+        "rows": [
+          [
+            28
+          ]
+        ],
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 19,
+        "read_ms": 50.101878,
+        "rows": [
+          [
+            19
+          ]
+        ],
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1576,
+        "read_ms": 44.758163,
+        "rows": [
+          [
+            1576
+          ]
+        ],
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 61.702161,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 49.440194,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 51.468438,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 39.431687,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 40.545776,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 37.137634,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 37.448456,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 33.044143,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 31.888662,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 34.362937,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 374,
+        "read_ms": 34.599324,
+        "rows": [
+          [
+            374
+          ]
+        ],
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 48,
+        "read_ms": 38.518198,
+        "rows": [
+          [
+            48
+          ]
+        ],
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": 32.589583,
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "seed": 80,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 48,
+        "read_ms": 32.97411,
+        "rows": [
+          [
+            48
+          ]
+        ],
+        "seed": 81,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 62,
+        "read_ms": 39.83139,
+        "rows": [
+          [
+            62
+          ]
+        ],
+        "seed": 82,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 62,
+        "read_ms": 36.576762,
+        "rows": [
+          [
+            62
+          ]
+        ],
+        "seed": 83,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 62,
+        "read_ms": 35.730246,
+        "rows": [
+          [
+            62
+          ]
+        ],
+        "seed": 84,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 22,
+        "read_ms": 31.896727,
+        "rows": [
+          [
+            22
+          ]
+        ],
+        "seed": 85,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 106,
+        "read_ms": 49.075711,
+        "rows": [
+          [
+            106
+          ]
+        ],
+        "seed": 86,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2055,
+        "read_ms": 33.413714,
+        "rows": [
+          [
+            2055
+          ]
+        ],
+        "seed": 87,
+        "verdict": "correct"
+      }
+    ],
+    "34-zero": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 110.4961,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 18,
+        "read_ms": 119.468525,
+        "rows": [
+          [
+            18
+          ]
+        ],
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 63.520526,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 33,
+        "read_ms": 90.565177,
+        "rows": [
+          [
+            33
+          ]
+        ],
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 703,
+        "read_ms": 105.806249,
+        "rows": [
+          [
+            703
+          ]
+        ],
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 61.220911,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 17,
+        "read_ms": 73.888004,
+        "rows": [
+          [
+            17
+          ]
+        ],
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9007199254740998,
+        "read_ms": 77.748175,
+        "rows": [
+          [
+            9007199254740998
+          ]
+        ],
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 45.520706,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 19,
+        "read_ms": 48.086637,
+        "rows": [
+          [
+            19
+          ]
+        ],
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 71.61697,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 52.439939,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 50.094176,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 42.720665,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 19,
+        "read_ms": 56.674606,
+        "rows": [
+          [
+            19
+          ]
+        ],
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 50.723385,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 45.085786,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 48.634137,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 41.968066,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 46.237279,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 48.436236,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 41.317831,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 33.919005,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 34.567352,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 35.53572,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 30,
+        "read_ms": 32.846001,
+        "rows": [
+          [
+            30
+          ]
+        ],
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 36.859182,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 5,
+        "read_ms": 35.988622,
+        "rows": [
+          [
+            5
+          ]
+        ],
+        "seed": 80,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 29.986901,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 81,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 32.820599,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 82,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 33.325535,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 83,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 41.780293,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 84,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 79.379447,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 85,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 50.403287,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 86,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 139,
+        "read_ms": 29.967417,
+        "rows": [
+          [
+            139
+          ]
+        ],
+        "seed": 87,
+        "verdict": "correct"
+      }
+    ],
+    "36-11-langchain-first": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 99.336189,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 25,
+        "read_ms": 115.414799,
+        "rows": [
+          [
+            25
+          ]
+        ],
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 52.42536,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 15,
+        "read_ms": 82.977011,
+        "rows": [
+          [
+            15
+          ]
+        ],
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 80,
+        "read_ms": 63.091246,
+        "rows": [
+          [
+            80
+          ]
+        ],
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": 54.001476,
+        "rows": [
+          [
+            6
+          ]
+        ],
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 50.347908,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 26,
+        "read_ms": 49.862291,
+        "rows": [
+          [
+            26
+          ]
+        ],
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 50.214117,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": 65.516619,
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 57.065211,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 49.078735,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 72.877649,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 64.173022,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 36,
+        "read_ms": 60.27611,
+        "rows": [
+          [
+            36
+          ]
+        ],
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 77.40182,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 58.306582,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 53.03774,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 88.171519,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 47.211562,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 52.708718,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 65.122124,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 54.73306,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 50.740585,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 83.743652,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": 162.863088,
+        "rows": [
+          [
+            6
+          ]
+        ],
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 60.487855,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 61.892651,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "seed": 80,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 5,
+        "read_ms": 60.725931,
+        "rows": [
+          [
+            5
+          ]
+        ],
+        "seed": 81,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": 58.108249,
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "seed": 82,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 50.716934,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 83,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 57.046075,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 84,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 4,
+        "read_ms": 49.947581,
+        "rows": [
+          [
+            4
+          ]
+        ],
+        "seed": 85,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 4,
+        "read_ms": 67.130078,
+        "rows": [
+          [
+            4
+          ]
+        ],
+        "seed": 86,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 67,
+        "read_ms": 68.113947,
+        "rows": [
+          [
+            67
+          ]
+        ],
+        "seed": 87,
+        "verdict": "correct"
+      }
+    ],
+    "36-11-llamaindex-first": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 63.434633,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 25,
+        "read_ms": 59.996919,
+        "rows": [
+          [
+            25
+          ]
+        ],
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 53.277823,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 15,
+        "read_ms": 52.712082,
+        "rows": [
+          [
+            15
+          ]
+        ],
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 80,
+        "read_ms": 123.762014,
+        "rows": [
+          [
+            80
+          ]
+        ],
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": 51.206871,
+        "rows": [
+          [
+            6
+          ]
+        ],
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 128.503064,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 26,
+        "read_ms": 58.701728,
+        "rows": [
+          [
+            26
+          ]
+        ],
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 86.063599,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": 53.521155,
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 49.392158,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 56.390161,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 84.035752,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 52.436177,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 36,
+        "read_ms": 65.916475,
+        "rows": [
+          [
+            36
+          ]
+        ],
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 52.128281,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 57.82455,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 48.596352,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 46.848338,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 45.818872,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 96.66737,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 56.172259,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 52.716321,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 61.764343,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 62.843917,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": 56.265565,
+        "rows": [
+          [
+            6
+          ]
+        ],
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 51.078009,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 56.653591,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "seed": 80,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 5,
+        "read_ms": 65.494764,
+        "rows": [
+          [
+            5
+          ]
+        ],
+        "seed": 81,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": 62.376447,
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "seed": 82,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 82.597056,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 83,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 53.262211,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 84,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 4,
+        "read_ms": 75.776981,
+        "rows": [
+          [
+            4
+          ]
+        ],
+        "seed": 85,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 4,
+        "read_ms": 54.726914,
+        "rows": [
+          [
+            4
+          ]
+        ],
+        "seed": 86,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 67,
+        "read_ms": 100.829126,
+        "rows": [
+          [
+            67
+          ]
+        ],
+        "seed": 87,
+        "verdict": "correct"
+      }
+    ],
+    "36-11-llamaindex-first-before": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 95.167551,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 25,
+        "read_ms": 56.788382,
+        "rows": [
+          [
+            25
+          ]
+        ],
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 51.621402,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 15,
+        "read_ms": 53.547043,
+        "rows": [
+          [
+            15
+          ]
+        ],
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 80,
+        "read_ms": 62.267386,
+        "rows": [
+          [
+            80
+          ]
+        ],
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": 92.908642,
+        "rows": [
+          [
+            6
+          ]
+        ],
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 51.362383,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 26,
+        "read_ms": 49.71318,
+        "rows": [
+          [
+            26
+          ]
+        ],
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 47.61643,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": 51.566114,
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 47.027087,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 59.916715,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 2,
+        "read_ms": 49.576371,
+        "rows": [],
+        "seed": 54,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 86.572335,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 36,
+        "read_ms": 61.98072,
+        "rows": [
+          [
+            36
+          ]
+        ],
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 68.109518,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 52.126481,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 48.782764,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 111.804652,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 44.377678,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 48.551749,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 131.177911,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 55.300099,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 64.557335,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 75.588892,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": 56.365472,
+        "rows": [
+          [
+            6
+          ]
+        ],
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 65.78822,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 56.608689,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "seed": 80,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 5,
+        "read_ms": 54.131171,
+        "rows": [
+          [
+            5
+          ]
+        ],
+        "seed": 81,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 3,
+        "read_ms": 67.961536,
+        "rows": [],
+        "seed": 82,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 2,
+        "read_ms": 46.243622,
+        "rows": [],
+        "seed": 83,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 2,
+        "read_ms": 51.418983,
+        "rows": [],
+        "seed": 84,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 4,
+        "read_ms": 48.341269,
+        "rows": [],
+        "seed": 85,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 4,
+        "read_ms": 69.185721,
+        "rows": [
+          [
+            4
+          ]
+        ],
+        "seed": 86,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 67,
+        "read_ms": 80.205288,
+        "rows": [
+          [
+            67
+          ]
+        ],
+        "seed": 87,
+        "verdict": "correct"
+      }
+    ],
+    "36-11-native-first": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": null,
+        "rows": null,
+        "seed": 0,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 25,
+        "read_ms": null,
+        "rows": null,
+        "seed": 1,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": null,
+        "rows": null,
+        "seed": 2,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 15,
+        "read_ms": null,
+        "rows": null,
+        "seed": 3,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 80,
+        "read_ms": null,
+        "rows": null,
+        "seed": 4,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": null,
+        "rows": null,
+        "seed": 6,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": null,
+        "rows": null,
+        "seed": 7,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 26,
+        "read_ms": null,
+        "rows": null,
+        "seed": 8,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": null,
+        "rows": null,
+        "seed": 50,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": null,
+        "rows": null,
+        "seed": 51,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": null,
+        "rows": null,
+        "seed": 52,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": null,
+        "rows": null,
+        "seed": 53,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": null,
+        "rows": null,
+        "seed": 54,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": null,
+        "rows": null,
+        "seed": 55,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 36,
+        "read_ms": null,
+        "rows": null,
+        "seed": 56,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": null,
+        "rows": null,
+        "seed": 60,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": null,
+        "rows": null,
+        "seed": 61,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": null,
+        "rows": null,
+        "seed": 62,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": null,
+        "rows": null,
+        "seed": 63,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": null,
+        "rows": null,
+        "seed": 64,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": null,
+        "rows": null,
+        "seed": 65,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": null,
+        "rows": null,
+        "seed": 66,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": null,
+        "rows": null,
+        "seed": 67,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": null,
+        "rows": null,
+        "seed": 68,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": null,
+        "rows": null,
+        "seed": 69,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": null,
+        "rows": null,
+        "seed": 70,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": null,
+        "rows": null,
+        "seed": 71,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": null,
+        "rows": null,
+        "seed": 80,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 5,
+        "read_ms": null,
+        "rows": null,
+        "seed": 81,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": null,
+        "rows": null,
+        "seed": 82,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": null,
+        "rows": null,
+        "seed": 83,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": null,
+        "rows": null,
+        "seed": 84,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 4,
+        "read_ms": null,
+        "rows": null,
+        "seed": 85,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 4,
+        "read_ms": null,
+        "rows": null,
+        "seed": 86,
+        "verdict": "blocked"
+      },
+      {
+        "error": null,
+        "expected": 67,
+        "read_ms": null,
+        "rows": null,
+        "seed": 87,
+        "verdict": "blocked"
+      }
+    ],
+    "36-negative": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 43.058267,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 424,
+        "read_ms": 28.277882,
+        "rows": [
+          [
+            424
+          ]
+        ],
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 84.014988,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 224,
+        "read_ms": 54.757033,
+        "rows": [
+          [
+            224
+          ]
+        ],
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2922,
+        "read_ms": 41.82308,
+        "rows": [
+          [
+            2922
+          ]
+        ],
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 25,
+        "read_ms": 27.371716,
+        "rows": [
+          [
+            25
+          ]
+        ],
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 48,
+        "read_ms": 69.298203,
+        "rows": [
+          [
+            48
+          ]
+        ],
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 333266372425416872,
+        "read_ms": 30.770117,
+        "rows": [
+          [
+            333266372425416872
+          ]
+        ],
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 7,
+        "read_ms": 29.626234,
+        "rows": [
+          [
+            7
+          ]
+        ],
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 27.173657,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 26,
+        "read_ms": 27.834905,
+        "rows": [
+          [
+            26
+          ]
+        ],
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 29.099096,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 60.39145,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 30.374288,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1903,
+        "read_ms": 31.839165,
+        "rows": [
+          [
+            1903
+          ]
+        ],
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 34.409132,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 42.289443,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 26.223001,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 27.456981,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 29.90374,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 29.248697,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 39.982746,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 32.925462,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 18,
+        "read_ms": 30.750313,
+        "rows": [
+          [
+            18
+          ]
+        ],
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 39.215594,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 466,
+        "read_ms": 32.151408,
+        "rows": [
+          [
+            466
+          ]
+        ],
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 48,
+        "read_ms": 28.67837,
+        "rows": [
+          [
+            48
+          ]
+        ],
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 28.710772,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 80,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 17,
+        "read_ms": 34.022771,
+        "rows": [
+          [
+            17
+          ]
+        ],
+        "seed": 81,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 31,
+        "read_ms": 31.888922,
+        "rows": [
+          [
+            31
+          ]
+        ],
+        "seed": 82,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 31,
+        "read_ms": 31.273979,
+        "rows": [
+          [
+            31
+          ]
+        ],
+        "seed": 83,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 31,
+        "read_ms": 30.846149,
+        "rows": [
+          [
+            31
+          ]
+        ],
+        "seed": 84,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 7,
+        "read_ms": 38.790003,
+        "rows": [
+          [
+            7
+          ]
+        ],
+        "seed": 85,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 10,
+        "read_ms": 38.970415,
+        "rows": [
+          [
+            10
+          ]
+        ],
+        "seed": 86,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1243,
+        "read_ms": 30.377817,
+        "rows": [
+          [
+            1243
+          ]
+        ],
+        "seed": 87,
+        "verdict": "correct"
+      }
+    ],
+    "36-positive": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 39.46316,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 455,
+        "read_ms": 29.751091,
+        "rows": [
+          [
+            455
+          ]
+        ],
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 8,
+        "read_ms": 29.019338,
+        "rows": [
+          [
+            8
+          ]
+        ],
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 324,
+        "read_ms": 29.419666,
+        "rows": [
+          [
+            324
+          ]
+        ],
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3394,
+        "read_ms": 52.157941,
+        "rows": [
+          [
+            3394
+          ]
+        ],
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 518,
+        "read_ms": 27.484024,
+        "rows": [
+          [
+            518
+          ]
+        ],
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 69,
+        "read_ms": 97.739498,
+        "rows": [
+          [
+            69
+          ]
+        ],
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 306244774661193962,
+        "read_ms": 30.26528,
+        "rows": [
+          [
+            306244774661193962
+          ]
+        ],
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 11,
+        "read_ms": 28.069321,
+        "rows": [
+          [
+            11
+          ]
+        ],
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 22,
+        "read_ms": 28.425747,
+        "rows": [
+          [
+            22
+          ]
+        ],
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 29.810247,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 28,
+        "read_ms": 27.838705,
+        "rows": [
+          [
+            28
+          ]
+        ],
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 28,
+        "read_ms": 36.285613,
+        "rows": [
+          [
+            28
+          ]
+        ],
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 19,
+        "read_ms": 30.054965,
+        "rows": [
+          [
+            19
+          ]
+        ],
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1528,
+        "read_ms": 37.46763,
+        "rows": [
+          [
+            1528
+          ]
+        ],
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 35.00807,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 32.693421,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 29.669225,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 24.836411,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 37.598439,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 21,
+        "read_ms": 32.384201,
+        "rows": [
+          [
+            21
+          ]
+        ],
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 31.796184,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 31.700978,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 32.977465,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 36.158584,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 453,
+        "read_ms": 44.25684,
+        "rows": [
+          [
+            453
+          ]
+        ],
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 48,
+        "read_ms": 31.198143,
+        "rows": [
+          [
+            48
+          ]
+        ],
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": 30.513496,
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "seed": 80,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 95,
+        "read_ms": 30.84945,
+        "rows": [
+          [
+            95
+          ]
+        ],
+        "seed": 81,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 62,
+        "read_ms": 31.28518,
+        "rows": [
+          [
+            62
+          ]
+        ],
+        "seed": 82,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 62,
+        "read_ms": 45.644881,
+        "rows": [
+          [
+            62
+          ]
+        ],
+        "seed": 83,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 62,
+        "read_ms": 28.237668,
+        "rows": [
+          [
+            62
+          ]
+        ],
+        "seed": 84,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 22,
+        "read_ms": 31.894223,
+        "rows": [
+          [
+            22
+          ]
+        ],
+        "seed": 85,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 29,
+        "read_ms": 33.265218,
+        "rows": [
+          [
+            29
+          ]
+        ],
+        "seed": 86,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2128,
+        "read_ms": 31.910224,
+        "rows": [
+          [
+            2128
+          ]
+        ],
+        "seed": 87,
+        "verdict": "correct"
+      }
+    ],
+    "36-zero": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 36.570695,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 16,
+        "read_ms": 27.549029,
+        "rows": [
+          [
+            16
+          ]
+        ],
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 8,
+        "read_ms": 27.742943,
+        "rows": [
+          [
+            8
+          ]
+        ],
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 30.933279,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 706,
+        "read_ms": 86.417964,
+        "rows": [
+          [
+            706
+          ]
+        ],
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 29.696087,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 17,
+        "read_ms": 30.183223,
+        "rows": [
+          [
+            17
+          ]
+        ],
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9007199254740998,
+        "read_ms": 33.18239,
+        "rows": [
+          [
+            9007199254740998
+          ]
+        ],
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 27.068649,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 19,
+        "read_ms": 27.083251,
+        "rows": [
+          [
+            19
+          ]
+        ],
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 30.067865,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 26.433704,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 32.576747,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 32.299727,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3,
+        "read_ms": 30.878102,
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 29.75153,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 32.862131,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 26.402212,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 27.44878,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 38.348187,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 29.880138,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 33.05277,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 30.217676,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 32.32442,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 34.259653,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 36,
+        "read_ms": 30.205075,
+        "rows": [
+          [
+            36
+          ]
+        ],
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 29.429622,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 5,
+        "read_ms": 28.644067,
+        "rows": [
+          [
+            5
+          ]
+        ],
+        "seed": 80,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 30.815147,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 81,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 42.495262,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 82,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 27.808038,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 83,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 27.284901,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 84,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 33.969067,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 85,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 38.729399,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "seed": 86,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 119,
+        "read_ms": 30.176903,
+        "rows": [
+          [
+            119
+          ]
+        ],
+        "seed": 87,
+        "verdict": "correct"
+      }
+    ]
+  },
+  "events": 2212,
+  "read_ms": {
+    "count": 455,
+    "median": 52.157941,
+    "p95": 131.177911,
+    "total": 27505.11836
+  },
+  "summary": {
+    "34-19-langchain-first": {
+      "correct": 35
+    },
+    "34-19-llamaindex-first": {
+      "correct": 35
+    },
+    "34-19-llamaindex-first-before": {
+      "correct": 28,
+      "read_error": 7
+    },
+    "34-19-native-first": {
+      "correct": 35
+    },
+    "34-negative": {
+      "correct": 35
+    },
+    "34-positive": {
+      "correct": 35
+    },
+    "34-zero": {
+      "correct": 35
+    },
+    "36-11-langchain-first": {
+      "correct": 35
+    },
+    "36-11-llamaindex-first": {
+      "correct": 35
+    },
+    "36-11-llamaindex-first-before": {
+      "correct": 30,
+      "read_error": 5
+    },
+    "36-11-native-first": {
+      "blocked": 35
+    },
+    "36-negative": {
+      "correct": 35
+    },
+    "36-positive": {
+      "correct": 35
+    },
+    "36-zero": {
+      "correct": 35
+    }
+  }
+}

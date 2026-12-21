@@ -85,6 +85,11 @@ candidate answered 47/64 for native, 40/64 for LangChain and 36/64
 for LlamaIndex. Two retained LlamaIndex statements overflowed on
 four inputs. No new blind comparison or model spend.
 
+The [integer products study](T-001/integer-products/README.md)
+corrected twelve execution errors on two retained LlamaIndex
+statements. The native veto on 36-11 remains. The optional
+compiler preserved all other observed figures. No new blind score.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
