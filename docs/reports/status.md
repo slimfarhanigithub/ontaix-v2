@@ -102,7 +102,7 @@ the selected engine. Future changes require owner approval.
 | T-001. [Cross-engine SQL](../trials/T-001/calendar-engines/README.md) verified all 513 calendar statements on DuckDB and PostgreSQL against Trino and two references. All 2,052 new first and reverse-order reads matched. No model comparison. | qa/calendar-engine-comparison, US-141, local only |
 | T-001. [Five language frameworks](../trials/T-001/five-frameworks/README.md) agreed on 382 fixed replies and all 1,910 repeat decisions. Haystack and Pydantic AI join LangChain, LlamaIndex and Ontaix. No accuracy ranking. | qa/five-framework-comparison, US-141, local only |
 | T-001. In progress. [Local CPU comparison](../trials/T-001/local-frameworks/protocol.md) on nine new questions with three repeats on all five paths. Preserve the first capture failure as a miss. No paid calls. | qa/five-framework-comparison, US-141, local only |
-| T-001. In progress. Slim requested a common typed selection across query languages. Start with SQL and Power BI DAX under the same authorization path. Keep live execution disabled pending target-specific checks. | backend-ask-apps/business-query-targets, US-141, local only |
+| T-001. [Cross-language planner](../trials/T-001/query-targets/README.md) implements a typed selection for SQL and DAX. All 360 Trino and 7,680 DuckDB checks matched. All 120 XMLA cases round-tripped offline. No live Power BI claim. | backend-ask-apps/business-query-targets, US-141, local only |
 | T-001. [Rolling calendar choices](../trials/T-001/calendar-eligibility/README.md) passed 513 authored controls over 63 scoped populations and reproduced all 81 earlier hub figures under the chosen filters. All seven wrong answers stand. All 317 focused checks, lint, formatting and targeted types passed. No new blind comparison. | backend-ask-apps/calendar-eligibility, US-141, local only |
 | T-001. [Derived sums](../trials/T-001/derived-sums/README.md) recovered all 23 remaining arithmetic failures on the independent sum populations and preserved 172 correct paired observations. All earlier model decisions stand. Median read time rose from 109 to 121 ms. All 6,278 engine tests and 237 subtests passed across the suite and focused checks. No new blind comparison. | backend-ask-apps/derived-integer-sums, US-141, local only |
 | T-001. [Wide ranking controls](../trials/T-001/wide-rankings/README.md) recovered 129 range errors and retained 656 correct figures. Median read time rose from 57 to 79 ms. All 238 focused tests, 900 handler comparisons, lint and targeted type checks passed. Authored controls only. | backend-ask-apps/wide-rankings, US-141, local only |
@@ -365,6 +365,15 @@ A local synthetic CPU pilot is in progress. Never dispatch a question
 twice. The first call lost its response during capture and must remain
 a miss. Use the existing process and the frozen registration. No
 external calls. Treat the results as development evidence only.
+
+The [shared business query](../trials/T-001/query-targets/README.md)
+is opt-in. The SQL checks passed on Trino and DuckDB. DAX has
+offline structural coverage only. No unattended supported semantic
+model endpoint is ready. Test live equivalence on an approved synthetic
+model including blank counts, delegated role enforcement, denied
+rows, ties and measures that remove filters. Never infer equivalence
+from XMLA text or use Power BI Desktop internals as a service.
+Do not enable on production traffic.
 
 Next assess whether the three explicit choices can be offered to
 all handlers under the existing 8,500-byte ceiling. Preserve the

@@ -154,6 +154,11 @@ on all 382 fixed responses with no invalid admissions on the tested
 controls. New framework paths are Haystack and Pydantic AI. This
 checks admission and compilation with preselected proposals only.
 
+The opt-in [cross-language planner](T-001/query-targets/README.md)
+supports SQL and DAX templates. All 360 prepared Trino and 7,680
+DuckDB checks matched. Only XMLA structure and parameter handling
+were tested for Power BI. No live semantic model was queried.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
