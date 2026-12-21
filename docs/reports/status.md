@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Grouped comparisons](../trials/T-001/group-controls/README.md) verified 156/156 Trino results across 39 scoped populations including overflow and high multiplicity. Authored operations only. | backend-ask-apps/group-comparison, US-141, local only |
 | T-001. [Scope safeguards](../trials/T-001/term-study/README.md#scope-regressions) passed 70 local regressions. [Paired results](../trials/T-001-engine.md#comparing-the-same-questions) identify nine multi-step misses in the second study. No new blind score. | backend-ask-apps/measure-scope, US-141, local only |
 | T-001. [English selector transfer](../trials/T-001/term-study/README.md) closed at 2/8 numerical requests. It named 1/2 unavailable facts and withheld two unsupported requests. No promotion. | backend-ask-apps/entity-terms, US-141, local only |
 | T-001. [CPU calibration](../trials/T-001/model-calibration/README.md) 4B 3/4 and 9B 2/4. Both scored 2/3 on numerical requests and matched all 44 reads. Keep 4B for local testing. | qa/model-calibration, US-141, local only |
@@ -460,6 +461,12 @@ Keep one authorized execution path. Test each target separately.
 Freeze the next candidate before new independent questions, compare
 all five paths under equal budgets and count every miss. Broaden
 schemas, input populations and wording before any readiness claim.
+
+[Group comparisons](../trials/T-001/group-controls/README.md) passed 156/156
+on 39 inputs with the original and wider totals. Include the
+newly verified operation in an independent five-way test. The next
+question is whether the native path can recognize the right group,
+condition, amount and final subject from a user's wording.
 
 Next assess whether the three explicit choices can be offered to
 all handlers under the existing 8,500-byte ceiling. Preserve the

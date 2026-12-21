@@ -6,6 +6,11 @@ Every figure below was measured by the runs named with it (D-093). The records u
 
 ## Summary
 
+The [conditional group compiler](T-001/group-controls/README.md)
+matched an independent calculation on 156 authorized reads. It covers
+two-stage comparisons, repeated entities across days and empty parents.
+It is an optional Trino compiler. Language selection needs a new trial.
+
 The [group ranking controls](T-001/group-ranking/README.md) verified
 330 figures from authored plans on 66 populations. The optional
 operations express both native abstentions from the integer study.
