@@ -139,6 +139,11 @@ observations across 117 scoped populations. Median read time
 rose from 109 to 121 ms. No correction to the seven wrong
 figures on 34-05. No new model score.
 
+The [rolling eligibility controls](T-001/calendar-eligibility/README.md)
+reproduced all 81 earlier hub figures under the chosen filters,
+including all seven wrong answers. The explicit policies passed
+513 authored controls. The model's interpretation remains untested.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

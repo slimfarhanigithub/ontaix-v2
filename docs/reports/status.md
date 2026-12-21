@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Rolling calendar choices](../trials/T-001/calendar-eligibility/README.md) passed 513 authored controls over 63 scoped populations and reproduced all 81 earlier hub figures under the chosen filters. All seven wrong answers stand. All 317 focused checks, lint, formatting and targeted types passed. No new blind comparison. | backend-ask-apps/calendar-eligibility, US-141, local only |
 | T-001. [Derived sums](../trials/T-001/derived-sums/README.md) recovered all 23 remaining arithmetic failures on the independent sum populations and preserved 172 correct paired observations. All earlier model decisions stand. Median read time rose from 109 to 121 ms. All 6,278 engine tests and 237 subtests passed across the suite and focused checks. No new blind comparison. | backend-ask-apps/derived-integer-sums, US-141, local only |
 | T-001. [Wide ranking controls](../trials/T-001/wide-rankings/README.md) recovered 129 range errors and retained 656 correct figures. Median read time rose from 57 to 79 ms. All 238 focused tests, 900 handler comparisons, lint and targeted type checks passed. Authored controls only. | backend-ask-apps/wide-rankings, US-141, local only |
 | T-001. [Four-domain regression](../trials/T-001/wide-transfer/README.md) preserved all 264 decisions and earlier mistakes on 108 populations. On [independent sum inputs](../trials/T-001/sum-boundaries/README.md) the opt-in path corrected 34 of 57 overflows, with 23 still open. Verified 900 offline handler messages and 15,116 distinct Trino events. All 6,163 engine tests and 237 subtests passed. No blind promotion. | qa/w0-wide-transfer, US-141, local only |
@@ -210,7 +211,7 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 11:01 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 11:56 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
@@ -342,16 +343,20 @@ The five revised statements passed all 195 paired targets. Keep
 the three previous vetoes and separate original scores. All isolated
 coordinators stopped.
 
-Next examine calendar ranking eligibility. On 34-05, excluding
-windows with no scoring event reproduces both incorrect native
-and LlamaIndex figures. Requiring a positive score reproduces
-all three LangChain misses. The original prompt says to skip
-idle hubs and is ambiguous about the activity measure. Keep the
-reference and all original scores. Never delete an authored
-predicate to recover a target. Test separate explicit rules on
-new sparse and dense inputs under identical authorization.
-Also check the remaining BIGINT risk for conditional window sums
-with no ELSE. A missing input and a zero must stay distinct.
+The [rolling eligibility controls](../trials/T-001/calendar-eligibility/README.md)
+are complete. The three explicit choices reproduced all 81 prior
+numbers on 34-05, including the seven mistakes. All 513 authored
+operations passed. No model selected these choices. Keep all codes,
+filters and original scores. The last isolated coordinator stopped.
+
+Next assess whether the three explicit choices can be offered to
+all handlers under the existing 8,500-byte ceiling. Preserve the
+original contract and keep the opt-in guide separate. Distinguish
+windows with no scoring event from those with a zero score.
+Never infer how to define an idle site when the meaning remains
+ambiguous. Test a targeted refusal or clarification where no rule
+is approved. Check conditional window sums with no ELSE for
+BIGINT overflow while preserving nulls.
 
 In the integer bank the two native losses are ranking vetoes,
 39-03 and 40-03. Both can be expressed by the reviewed controls.
