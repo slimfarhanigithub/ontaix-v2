@@ -234,6 +234,25 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+[Clause planning checks](../trials/T-001/relational-clauses/README.md)
+closed. Reject this planner for a fresh five-way trial. Forced approval
+yielded 270/270 correct values for 30 of 36 previously seen calculations.
+Six had no plan. All nine unavailable facts were blocked. Verified 1,723
+events, then stopped Trino. Independent rewording after source freeze
+produced **zero plans for 18 calculations** and none for three missing
+facts. No model or new score for these diagnostics. Keep all 21 variants
+out of future blind trials. The 0/15 model result below stands.
+
+Use the released terms to constrain a typed calculation the model can
+compose when the wording is unfamiliar. Test on these known development
+requests before new blind data. Preserve every failure, one authorization
+path and all five arms. Keep ordinary Ask and all readiness gates unchanged.
+Independent review cleared keeping the rejected evidence locally.
+The full run during development passed 7,982 tests and 237 subtests.
+The final focused checks included 1,089 tests and an additional run
+of all 13 control tests after the type guard split. Ruff, Pyright and
+the four previously archived replays passed.
+
 [Semantic planning results](../trials/T-001/semantic-five/results.md)
 closed. Candidate 297cb31 and registration def3739 remain frozen. Reject
 this configuration. Preserve all 90 private replies in semantic-five-297cb31
