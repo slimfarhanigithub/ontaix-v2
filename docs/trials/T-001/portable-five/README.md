@@ -2,9 +2,9 @@
 
 21 December 2026 in Paris. **The new typed proposals matched 131/131
 authorized Trino results.** These were authored operations, with no
-language-model selection. The last [end-to-end comparison](../group-five/README.md)
-remains a 3/15 tie with LangChain. New questions and live generation
-are required under the [next protocol](protocol.md).
+language-model selection. In the [live five-way study](results.md)
+under the [registered protocol](protocol.md), native scored 0/15.
+None of the authored control results count as language credit.
 
 ## Change
 
@@ -73,7 +73,7 @@ proposal is read. It counts every first question once, tracks all 15
 repeats separately and withholds attempts on unavailable facts.
 Decision timing excludes peer handler processing and report extraction.
 An unclassified timeout loses credit and cannot establish a read count.
-No live score for this candidate is available yet.
+See the [live results](results.md) for all 90 decisions.
 
 ## Registered questions and execution status
 
@@ -81,7 +81,7 @@ Candidate 21d96a2 was frozen before three independent authors wrote
 [15 questions](questions.json). Each saw only one domain description.
 The normalized questions are distinct from 87 earlier questions.
 No questions were excluded. An independent reviewer supplied the
-[missing facts and aliases](gaps.json). No inference has been scored.
+[missing facts and aliases](gaps.json). The registration preceded inference.
 
 Two independent [Python](../../../../packages/engine/trial/portable_truth_python.py)
 and [SQLite](../../../../packages/engine/trial/portable_truth_sqlite.py)

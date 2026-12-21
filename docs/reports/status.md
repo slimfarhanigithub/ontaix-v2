@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Portable study](../trials/T-001/portable-five/README.md#registered-questions-and-execution-status) candidate 21d96a2 frozen. All 15 fresh questions, 90 request hashes, 96 primary targets and 12 nonzero counterexamples locked. Live local generation pending. | qa/portable-answers, US-141, local only |
+| T-001. [Portable study](../trials/T-001/portable-five/results.md) closed with Ontaix 0/15, LangChain 3/15 and the others 4/15. All 90 requests captured and 825 events verified. No native read. Reject this configuration. | qa/portable-answers, US-141, local only |
 | T-001. [Grouped five-way result](../trials/T-001/group-five/README.md) closed. Native and LangChain 3/15 each. LlamaIndex, Haystack and Pydantic AI 2/15 each. All five overflowed on a stress input. 154 reads and 799 events verified. No promotion. | qa/group-five, US-141, local only |
 | T-001. [Grouped comparisons](../trials/T-001/group-controls/README.md) verified 156/156 Trino results across 39 scoped populations including overflow and high multiplicity. Authored operations only. | backend-ask-apps/group-comparison, US-141, local only |
 | T-001. [Scope safeguards](../trials/T-001/term-study/README.md#scope-regressions) passed 70 local regressions. [Paired results](../trials/T-001-engine.md#comparing-the-same-questions) identify nine multi-step misses in the second study. No new blind score. | backend-ask-apps/measure-scope, US-141, local only |
@@ -232,21 +232,16 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
-The next five-way trial is ready for local generation. Use
-[portable_study](../../packages/engine/trial/portable_study.py) on
-qa/portable-answers. Candidate 21d96a2 preceded authorship. Confirm
-the [registration](../trials/T-001/portable-five/README.md#registered-questions-and-execution-status)
-and the clean bank commit. No model calls have been dispatched for
-this bank. Use the private folder portable-five-21d96a2 alongside
-group-five-762bffc with the same CPU directory and interpreters.
-Recheck any existing markers before resuming. Never retry a sent call.
-Use generate, then decisions, and pin the normalized decision file
-before grading. Verify all pairs and scoped data with verified_targets.
-Score 0 through 7 with portable_score, withhold index 4, and check
-seed 8 separately on admitted numerical originals. Use only signed-off
-synthetic views, both Trino plans and a unique audit for every read.
-Keep all 15 questions even when the grammar lacks the operation.
-No new hosted calls. No ordinary Ask or gate change.
+The [portable study](../trials/T-001/portable-five/results.md)
+is closed. Candidate 21d96a2 and bank cc89d0b are frozen. Preserve
+all 90 private captures in portable-five-21d96a2. No retries.
+Ten original native responses failed JSON decoding, four violated
+the contract and one abstained. Try a simpler typed representation
+with a constrained output on fresh controls. Require independent
+accuracy tests for the actual meaning, especially grouping, flags
+and temporal order. Keep the four peers, same scope, one model
+call per opportunity and all questions in the denominator. The
+coordinator stopped. No hosted cost or ordinary Ask changes.
 
 The full engine run passed 7,146 tests and 237 subtests. Ruff passed
 on 728 files. The engine and the grouped and portable trial paths
