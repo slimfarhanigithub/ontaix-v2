@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001 · Freeze typed role selection for a five-way development comparison. Preserve known meanings and prior scores. New independent wording pending. | `qa/role-bound-model` · local only |
 | T-001. [Typed expression calibration](../trials/T-001/field-calibration/results.md) rejected. One of 18 calculations and two of three missing facts correct on familiar development requests. No new blind score. | qa/typed-expressions, 67f9ba5 and local evidence, US-141, local only |
 | T-001. [Clause checks](../trials/T-001/relational-clauses/README.md) rejected. All 270 known values matched with forced acceptance. Zero proposals for 18 reworded calculations. | qa/relational-clauses, 86c6438, local only |
 | T-001. [Semantic study](../trials/T-001/semantic-five/results.md) rejected. Ontaix 0/15, LangChain 2, LlamaIndex 4, Haystack and Pydantic AI 1 each. 90 captured, 974 events verified. | qa/semantic-operations, 7075377, local only |
