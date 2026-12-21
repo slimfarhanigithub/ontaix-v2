@@ -20,7 +20,7 @@ from trial.postgres_load import _sha
 from trial.shape_score import snapshot
 from trial.transfer_replay import inspect
 
-ROOT = Path(__file__).resolve().parents[3] / "docs/trials/T-001"
+ROOT = Path(__file__).resolve().parents[3] / "docs/trials/T-001/bound-operations"
 QUESTIONS = "fb32f04ed6928e64a0ec5ada9c3e808a1fcbfdd7b91028bd8bc29b3d8954d859"
 REFERENCE = "4b0a5d009ad72b9f438497651161a5de4a296160e4e99f9c7c9ef47c501cb8d7"
 GAP = (52, 2)

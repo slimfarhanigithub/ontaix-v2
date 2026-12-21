@@ -60,8 +60,8 @@ syntax failures on this set but left serious errors in meaning.
 Do not promote this candidate or infer a score against any peer.
 
 Code and rules were frozen in 93b746e. Commit 0223058 locked the
-[questions and request hashes](bound-questions.json) and
-[reference values and refusal phrases](bound-reference.json).
+[questions and request hashes](bound-operations/bound-questions.json) and
+[reference values and refusal phrases](bound-operations/bound-reference.json).
 A second author independently wrote a [SQLite calculation](../../../packages/engine/trial/bound_sqlite_control.py)
 during inference, before seeing the [Python answers](../../../packages/engine/trial/bound_examples.py).
 The two methods agreed on all 72 numerical targets and the missing fact.
@@ -82,7 +82,7 @@ The generator saw only the release, question and constrained format.
 There were 22 exact and 14 incorrect values among the 36 authorized
 reads, including coincidences on empty or sparse populations. Every
 plan and read succeeded. None of those coincidences changes a question
-score. The [full results](bound-results.json) retain each observation.
+score. The [full results](bound-operations/bound-results.json) retain each observation.
 The records include 325 unique audited events. The coordinator stopped.
 
 The local model used 7,188 prompt and 479 generated tokens in 284.78
@@ -93,8 +93,8 @@ These were separate timings on a shared development machine. Hosted
 charges were EUR 0. No energy or hardware costs were measured.
 
 Run `python -m trial.bound_check` from packages/engine. This checks
-[decisions](bound-decisions.jsonl) against the ordered request hashes,
-recomputes the reference answers and verifies the [event log](bound-observations.jsonl)
+[decisions](bound-operations/bound-decisions.jsonl) against the ordered request hashes,
+recomputes the reference answers and verifies the [event log](bound-operations/bound-observations.jsonl)
 and final scores. The decision classifications were also recomputed from
 the nine private local captures. Preserve these as development regressions.
 The next candidate should separately ground the requested result measure
