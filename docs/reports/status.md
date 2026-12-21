@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Grounded comparison](../trials/T-001/grounded-five/protocol.md) candidate frozen. Two prior wrong answers now blocked. No live score for this version. | qa/grounded-filters, US-141, local only |
+| T-001. [Grounded inputs](../trials/T-001/grounded-five/README.md) registered after f31c235. 90 ordered prompts. 108 targets verified independently. Preserve all dispatched positions. | qa/grounded-filters, US-141, local only |
 | T-001. [Constrained generation](../trials/T-001/bound-operations.md) parsed 9/9 development replies. Only 3/9 correct. 14 wrong figures on 36 authorized reads. No comparative claim. | qa/bound-operations, US-141, local only |
 | T-001. [Portable study](../trials/T-001/portable-five/results.md) closed with Ontaix 0/15, LangChain 3/15 and the others 4/15. All 90 requests captured and 825 events verified. No native read. Reject this configuration. | qa/portable-answers, US-141, local only |
 | T-001. [Grouped five-way result](../trials/T-001/group-five/README.md) closed. Native and LangChain 3/15 each. LlamaIndex, Haystack and Pydantic AI 2/15 each. All five overflowed on a stress input. 154 reads and 799 events verified. No promotion. | qa/group-five, US-141, local only |
@@ -241,14 +241,18 @@ portable-five-21d96a2 and the nine in bound-operations-0223058.
 No retries. The local model and coordinator stopped. No hosted cost
 or ordinary Ask changes. Keep both sets as regressions.
 
-The new [grounded candidate](../trials/T-001/grounded-five/protocol.md)
-adds evidence checks for filters and a constrained format for each
-installed handler. Its fixed-proposal check blocked the two known
-wrong answers. The correct count did not increase. No new model
-calls on old questions. Freeze fresh independent questions, dual
-references and a separate witness before any inference. Use
-trial.grounded_five for generation and capture, with exact request
-pins and the common portable authorization and scoring checks.
+[Grounded five-way study](../trials/T-001/grounded-five/README.md)
+registered for candidate f31c235. Use trial.grounded_study.generate
+and collect with the pinned local CPU and existing four installed
+handlers. Private directory grounded-five-f31c235 under i-x20.
+Inspect its exclusive markers before resuming. Never resend a
+dispatched position. No hosted cost or changes to Ask.
+
+Use the portable scorer with trial.grounded_study.locked_inputs
+and trial.grounded_inputs.population for the new witnesses.
+Require both Trino plans and a unique audit event for every read.
+Keep all 15 original questions per arm, repeats and the separate
+nonzero witnesses. No qualification without a fresh confirmation.
 
 The full engine run passed 7,146 tests and 237 subtests. Ruff passed
 on 728 files. The engine and the grouped and portable trial paths
