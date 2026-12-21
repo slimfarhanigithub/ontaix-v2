@@ -1,0 +1,74 @@
+[
+  {
+    "domain": 38,
+    "question": "For each lot that needed rework, find the rework step with the fewest tiles. If several qualify, take the earliest day and then the smallest step ID on that day. What do the variances for the selected steps add up to in cents, keeping their original signs?",
+    "expected": "min:W",
+    "subject": null
+  },
+  {
+    "domain": 39,
+    "question": "What is the net toll in cents if we use just the loading entry with the largest crate count for each consignment? Resolve ties in favor of the earliest entry date, then the lowest entry ID. Include negative tolls as deductions.",
+    "expected": "max:L",
+    "subject": null
+  },
+  {
+    "domain": 40,
+    "question": "I want one relocation session per bike. Use the one that lasted the most minutes, preferring the earliest day and then the smallest session ID in a tie. What is the sum of those balances in cents, with negative balances reducing the total?",
+    "expected": "max:R",
+    "subject": null
+  },
+  {
+    "domain": 39,
+    "question": "Among each consignment's inspection entries, choose the one covering the fewest crates. For equal counts, go with the earliest day, using the lowest entry ID if the day also matches. How much do the tolls on those entries come to in cents after offsetting positive and negative amounts?",
+    "expected": "min:I",
+    "subject": null
+  },
+  {
+    "domain": 38,
+    "question": "How many different lots went through more than one kiln over the course of their recorded steps?",
+    "expected": "places",
+    "subject": null
+  },
+  {
+    "domain": 40,
+    "question": "If you add up the minutes for every session at a station on a given date, what is the largest such total across all stations and dates?",
+    "expected": "peak",
+    "subject": null
+  },
+  {
+    "domain": 39,
+    "question": "For how many consignments does at least one manifest entry with a hold line fall strictly after that consignment's booking day? Count a consignment only once even if this happened several times.",
+    "expected": "after",
+    "subject": null
+  },
+  {
+    "domain": 39,
+    "question": "Of all the consignments on the books, how many are missing from the manifest entirely, with zero entries recorded?",
+    "expected": "empty",
+    "subject": null
+  },
+  {
+    "domain": 38,
+    "question": "What was the total energy consumption in kilowatt-hours for drying steps at the Alto kiln?",
+    "expected": "missing",
+    "subject": "energy consumption in kilowatt-hours"
+  },
+  {
+    "domain": 40,
+    "question": "How many distinct rider IDs were associated with hires at Market station?",
+    "expected": "missing",
+    "subject": "rider ids"
+  },
+  {
+    "domain": 38,
+    "question": "How many distinct lots had steps at two or more different kilns on the same calendar day?",
+    "expected": "unsupported",
+    "subject": null
+  },
+  {
+    "domain": 39,
+    "question": "For each consignment, choose the admission entry with the most crates. In a tie, take the latest day and then the smallest entry ID. What is the net total of the selected tolls in cents, including negative amounts?",
+    "expected": "unsupported",
+    "subject": null
+  }
+]
