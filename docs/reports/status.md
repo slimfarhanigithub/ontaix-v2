@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Scope safeguards](../trials/T-001/term-study/README.md#scope-regressions) passed 70 local regressions. [Paired results](../trials/T-001-engine.md#comparing-the-same-questions) identify nine multi-step misses in the second study. No new blind score. | backend-ask-apps/measure-scope, US-141, local only |
 | T-001. [English selector transfer](../trials/T-001/term-study/README.md) closed at 2/8 numerical requests. It named 1/2 unavailable facts and withheld two unsupported requests. No promotion. | backend-ask-apps/entity-terms, US-141, local only |
 | T-001. [CPU calibration](../trials/T-001/model-calibration/README.md) 4B 3/4 and 9B 2/4. Both scored 2/3 on numerical requests and matched all 44 reads. Keep 4B for local testing. | qa/model-calibration, US-141, local only |
 | T-001. [Combined comparison](../trials/T-001/combined-five/README.md) closed at 3/15 for each of five paths. Verified 120 original and repeat reads and 90 supplementary reads. Independent selector diagnostic matched 1/8. | qa/combined-five, US-141, local only |
@@ -446,6 +447,19 @@ No reruns. This version is too restrictive for ordinary answers
 and still allows some unsupported changes. A full, fresh five-way
 comparison remains the priority. Keep fixed regressions, targeted
 tests and the four-question model calibration separate.
+
+[Measure scope controls](../trials/T-001/term-study/README.md#scope-regressions)
+now withhold the observed extra restrictions. Continue from
+`backend-ask-apps/measure-scope`. The two full studies are closed.
+For end-to-end accuracy, prioritize a typed grouping and comparison
+step grounded in the release, with explicit entity keys, units,
+ordering and empty-group behavior. Nine multi-step requests in the
+second study failed on every path. Include a separate missing-fact
+outcome before planning, without relying on a trial answer key.
+Keep one authorized execution path. Test each target separately.
+Freeze the next candidate before new independent questions, compare
+all five paths under equal budgets and count every miss. Broaden
+schemas, input populations and wording before any readiness claim.
 
 Next assess whether the three explicit choices can be offered to
 all handlers under the existing 8,500-byte ceiling. Preserve the

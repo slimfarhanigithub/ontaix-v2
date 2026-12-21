@@ -61,3 +61,30 @@ Run the exact replay and negative tests from `packages/engine`.
 ```powershell
 .venv/Scripts/python -B -m pytest -q tests/test_term_study.py tests/test_entity_terms.py
 ```
+
+## Scope regressions
+
+After the study, independent review found requests where a valid
+operation would lose a restriction. The active selector checks
+thresholds against each operation. A two-location condition cannot
+authorize an unrestricted daily total. Mixed status codes, the
+tested dates and time offsets, and qualified units such as repair
+minutes now stop the proposal. Two incomplete count phrases now
+lead to clarification without naming a fictitious missing field.
+
+The [70 scope tests](../../../../packages/engine/tests/test_measure_scope.py)
+include positive controls. In particular, both previously accepted
+choices survive with fixed responses. The original study still
+uses its frozen selection rules and reproduces all 12 decisions.
+These are offline regressions. The stored questions, outcomes and
+reads have no new credit. No model or database was called for
+this change.
+
+The checks cover a limited English vocabulary. They can refuse a
+valid paraphrase and miss an unrecognized restriction. A proposal
+still requires review. This code is outside the default Ask path
+and has no authority to read data.
+
+```powershell
+.venv/Scripts/python -B -m pytest -q tests/test_measure_scope.py tests/test_term_study.py tests/test_entity_terms.py
+```

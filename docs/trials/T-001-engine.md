@@ -212,6 +212,8 @@ The [English selector transfer](T-001/term-study/README.md)
 answered 2/8 numerical requests on all eleven populations. It
 identified one of two missing facts and withheld both unsupported
 requests. The selector remains opt-in.
+See the [paired comparison](#comparing-the-same-questions) for the
+remaining gaps against all four frameworks.
 
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
@@ -458,6 +460,45 @@ out of 72. LangChain rose from 50 to 61 and LlamaIndex from 53 to 63.
 A fixed ordering reached 64, but covered fewer distinct relevant tables
 than the current inventory. All four introduced new false positives.
 The production inventory and approval process remain unchanged.
+
+### Comparing the same questions
+
+In the [first study](T-001/end-to-end-five/README.md) each pair
+answered the same 15 questions. The following counts match
+`domain` and `index` in [results](T-001/end-to-end-five/results.json),
+exclude repeats and use only `correct` and `correct_gap` as successes.
+
+| Peer | Ontaix alone correct | Peer alone correct | Both correct | Both missed |
+|---|---:|---:|---:|---:|
+| LangChain | 2 | 3 | 3 | 7 |
+| LlamaIndex | 1 | 3 | 4 | 7 |
+| Haystack | 0 | 2 | 5 | 8 |
+| Pydantic AI | 0 | 2 | 5 | 8 |
+
+Haystack and Pydantic AI each gained the same two refusals over
+Ontaix. The [first study](T-001/end-to-end-five/README.md#first-attempts)
+describes the wording effects. No grade has changed.
+
+In the [second study](T-001/combined-five/results.json), every pair
+had three shared successes, twelve shared failures and no unique
+wins. All three successes were filtered totals. Reviewing the
+[questions](T-001/combined-five/questions.json) after scoring shows
+where the numerical failures concentrate.
+
+| Multi-step request | Domain and question index | Ontaix correct |
+|---|---|---:|
+| Group membership or comparison | 38/1, 38/2, 40/1, 40/2 | 0/4 |
+| Parent and child aggregation | 39/1, 39/2 | 0/2 |
+| Order, first dates and adjacent records | 38/3, 39/3, 40/3 | 0/3 |
+
+Eight of these nine stopped before planning. One failed planning.
+All three missing-fact questions also failed. Even perfect refusals
+alone could only bring that run to 6/15. Prioritize a verified
+grouped calculation and explicit units before the next comparison.
+The categories describe past failures and cannot stand in for a
+fresh test. Keep both sets separate because the native version and
+questions changed. The [scope corrections](T-001/term-study/README.md#scope-regressions)
+have no new end-to-end score.
 
 ### Original comparison
 

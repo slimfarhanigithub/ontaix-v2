@@ -72,7 +72,8 @@ def interpret(d: int, q: str, send) -> dict:
             row.update(kind="error", error="invalid")
             return {}
 
-    result = terms.select(q, b, Once())
+    # Preserve the frozen 7c52956 selector for this historical study and offline audit.
+    result = terms._select_v1(q, b, Once())
     if isinstance(result, terms.MissingFact):
         row.update(kind="missing", subject=result.subject)
     if isinstance(result, em.Suggestion):

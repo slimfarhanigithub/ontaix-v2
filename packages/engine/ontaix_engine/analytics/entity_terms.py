@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from ontaix_engine.analytics import entity_measures as em
@@ -184,19 +185,25 @@ SYSTEM = (
 )
 
 
-def select(question: str, release: Release, model: ChatModel) -> em.Suggestion | MissingFact | None:
+def _select_v1(question: str, release: Release, model: ChatModel) -> em.Suggestion | MissingFact | None:
     b = _checked(release)
-    raw = _text(question)
     missing = missing_subject(question, b)
     if missing:
         return MissingFact(missing)
+    return _choose(question, b, model, _supported)
+
+
+def _choose(
+    question: str, b: Release, model: ChatModel, eligible: Callable[[str, Release, em.Measure], bool]
+) -> em.Suggestion | None:
+    raw = _text(question)
     if location_gap(question, b) or any(em._mentions(raw, v) for _, values in _locations(b) for v in values):
         return None
     text = _language(raw, b)
     if not text:
         return None
     choices = em.options(b)
-    allowed = {key: plan for key, (plan, _) in choices.items() if _supported(text, b, plan)}
+    allowed = {key: plan for key, (plan, _) in choices.items() if eligible(text, b, plan)}
     if not allowed:
         return None
     catalog = {key: desc for key, (_, desc) in choices.items()}
@@ -208,3 +215,117 @@ def select(question: str, release: Release, model: ChatModel) -> em.Suggestion |
     if plan is None:
         return None
     return em.Suggestion(plan, em._context(question, b, plan))
+
+
+# None of these operations binds an arbitrary date, offset or numeric predicate.
+_CALENDAR = re.compile(
+    r"\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|"
+    r"sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|"
+    r"(?:mon|tue|wed|thu|fri|sat|sun)(?:day)?s?|tuesdays?|wednesdays?|thursdays?|saturdays?|"
+    r"weeks?|weekends?|weekdays?|months?|quarters?|years?|fiscal|annual|monthly|weekly|quarterly|"
+    r"spring|summer|autumn|fall|winter|mornings?|evenings?|afternoons?|nights?|noon|midnight|"
+    r"yesterday|tomorrow|today|since|until|between|within|past|previous|last|next)\b"
+)
+_THRESHOLD = re.compile(
+    r"\d|[<>≤≥=]|\b(?:at least|at most|more than|less than|fewer than|(?<!add )up to|above|below|"
+    r"under|exactly|minimum of|maximum of|twice|thrice|three|four|five|six|seven|eight|nine|ten|"
+    r"eleven|twelve|\w+teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|"
+    r"dozen|hundred|thousand|million|billion|"
+    r"(?:a|the|one|two|per) (?:business |working |calendar )?(?:days?|hours?|minutes?) "
+    r"(?:before|after|earlier|later))\b"
+)
+
+
+def _eligible(text: str, b: Release, plan: em.Measure) -> bool:
+    if not _supported(text, b, plan) or _CALENDAR.search(text):
+        return False
+    r = b.detail if isinstance(b, RelatedRelease) else b
+    # Consume only thresholds this particular operation emits, including their operand.
+    if plan.op in {"before", "after"}:
+        text = re.sub(r"\bat least (?:one|1) " + re.escape(r.item.casefold()) + r"\b", "", text)
+    if plan.op == "places":
+        area = em._noun(r.fields[7])
+        text = re.sub(
+            r"\b(?:at least (?:two|2)|(?:two|2) or more|more than one|multiple) "
+            r"(?:(?:different|distinct|unique) )?(?:" + area + r"|locations?|sites?)\b",
+            "",
+            text,
+            count=1,
+        )
+    if plan.op in {"min", "max"}:
+        text = re.sub(r"\bif two or more (?=lasted equally|tie\b|are tied\b)", "", text)
+    if _THRESHOLD.search(text) or re.search(r"\b(?:multiple|two)\b", text):
+        return False
+    return plan.op != "peak" or _daily_quantity(text, b)
+
+
+def _daily_quantity(text: str, b: Release) -> bool:
+    """A daily total has one released unit. Reject a second or qualified quantity."""
+    r = b.detail if isinstance(b, RelatedRelease) else b
+    quantity = r.fields[4].casefold().replace("_", " ")
+    unit = quantity.removesuffix(" count") if quantity.endswith(" count") else quantity.split()[-1]
+    item = re.escape(r.item.casefold())
+    amount = rf"(?:{item} )?(?:{em._noun(unit)}|{re.escape(quantity)})"
+    # Check every mention so a valid one cannot hide a request for a different measure.
+    matches = list(re.finditer(r"\b" + amount + r"\b", text))
+    for m in matches:
+        prefix = text[: m.start()].rstrip()
+        if prefix and not re.search(
+            r"\b(?:of|the|total|sum|daily|highest|largest|greatest|peak|maximum|most|many|all|up)$", prefix
+        ):
+            return False
+        if re.match(r"\s+(?:of|spent|waiting|for)\b", text[m.end() :]) and not re.match(
+            r"\s+(?:of|for) (?:(?:a|each|every|all|the) )?(?:"
+            + em._noun(r.item)
+            + "|"
+            + em._noun(r.fields[7])
+            + r")(?=$|[?.,!]| (?:at|on|in|across|per|by|from)\b)",
+            text[m.end() :],
+        ):
+            return False
+    return bool(matches)
+
+
+def _bare_status(question: str, b: Release) -> bool:
+    """Only full labels bind status. Bare single-letter codes can lose a filter."""
+    r = b.detail if isinstance(b, RelatedRelease) else b
+    codes = {code.casefold() for _, code in r.states}
+    # Keep case to distinguish a status A from a lowercase article before a known noun.
+    text = " ".join(question.replace("’", "'").split())
+    text = re.sub(r"(?<=\w)'s\b", "", text, flags=re.IGNORECASE)
+    nouns = (r.entity, r.item, r.flag, r.fields[7].replace("_", " "), "day", "date")
+    article = r" (?:" + "|".join(re.escape(noun.casefold()) for noun in nouns) + r")\b"
+    for m in re.finditer(r"\b[A-Za-z]\b", text):
+        if m[0].casefold() not in codes:
+            continue
+        if (
+            m[0] == "a"
+            and re.match(article, text[m.end() :].casefold())
+            and not re.search(
+                r"\b(?:an|the|code|category|status|action|type|stage) $", text[: m.start()].casefold()
+            )
+        ):
+            continue
+        return True
+    return False
+
+
+def select(question: str, release: Release, model: ChatModel) -> em.Suggestion | MissingFact | None:
+    """Withhold if the approved operation cannot express a requested qualification."""
+    b = _checked(release)
+    _text(question)
+    if _bare_status(question, b):
+        return None
+    missing = missing_subject(question, b)
+    if missing:
+        r = b.detail if isinstance(b, RelatedRelease) else b
+        # A motion verb can belong to a location count, not to the subject.
+        if re.fullmatch(em._noun(r.entity) + r" visited", missing):
+            return _choose(question, b, model, lambda t, s, p: p.op == "places" and _eligible(t, s, p))
+        # A partial clause is not evidence that a specific count subject is missing.
+        if not re.fullmatch(r"(?:[\w-]+ ){0,3}[\w-]+s", missing) or re.match(
+            r"(?:are|is|was|were|has|have|had|can|did|do|does) ", missing
+        ):
+            return None
+        return MissingFact(missing)
+    return _choose(question, b, model, _eligible)
