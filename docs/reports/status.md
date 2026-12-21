@@ -99,7 +99,6 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001 · Live local comparison of 297cb31. Private folder `semantic-five-297cb31` in i-x20. One call per position, no retries. The native grammar covers none of the 12 new numerical requests. Preserve all 90 positions including all refusals. | `qa/semantic-operations` · local only |
 | T-001. [Grounded results](../trials/T-001/grounded-five/results.md) rejected. Ontaix 0/15, LangChain 2, LlamaIndex 4, Haystack and Pydantic AI 3 each. All 90 captured, 290 reads, 1,303 events verified. | qa/grounded-filters, US-141, local only |
 | T-001. [Constrained generation](../trials/T-001/bound-operations.md) parsed 9/9 development replies. Only 3/9 correct. 14 wrong figures on 36 authorized reads. No comparative claim. | qa/bound-operations, US-141, local only |
 | T-001. [Portable study](../trials/T-001/portable-five/results.md) closed with Ontaix 0/15, LangChain 3/15 and the others 4/15. All 90 requests captured and 825 events verified. No native read. Reject this configuration. | qa/portable-answers, US-141, local only |
@@ -235,6 +234,28 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+[Semantic planning results](../trials/T-001/semantic-five/results.md)
+closed. Candidate 297cb31 and registration def3739 remain frozen. Reject
+this configuration. Preserve all 90 private replies in semantic-five-297cb31
+in i-x20. No retries. The primary and witness replay verifies 974 events
+with trial.semantic_replay. Local inference and Trino stopped. EUR 0 hosted.
+
+Ontaix 0/15, LangChain 2, LlamaIndex 4, Haystack 1, Pydantic AI 1.
+The compiler reproduced all 108 known controls. The English planner
+constructed no numerical plan for the 12 new requests. Two relevant
+identity refusals failed the native validator. No arm earned refusal
+credit. Six unsupported peer proposals passed admission and were withheld.
+Use the full bank as regressions. Verify broader composition of clauses,
+missing business facts and amount versus count, with explicit controls
+for lost predicates, false refusals and wrong results. Prove broader
+coverage before another expensive local comparison. Preserve five arms,
+all prior scores and independent answers. Keep ordinary Ask unchanged.
+
+The full engine run during development passed 7,460 tests and 237 subtests.
+The final focused run passed 619 tests including trial criteria and all
+four archived replays. Ruff passed on 773 files. Pyright passed on the
+engine and the focused trial paths.
+
 [Grounded five-way study](../trials/T-001/grounded-five/results.md)
 closed. Candidate f31c235 and registration e65121f remain frozen.
 Keep all 90 private responses under grounded-five-f31c235 in i-x20.
