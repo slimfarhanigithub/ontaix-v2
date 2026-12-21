@@ -99,7 +99,8 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Scoped labels](../trials/T-001/scoped-labels/README.md) verified 56 SQL templates, 616 correct reads and 616 blocks before planning on 66 populations. All 84 accepted SQL statements in the integer study were unchanged by this check. Verified 2,905 events. All 4,548 engine tests and nine subtests, lint, targeted types and independent review passed. No new blind score. | backend-ask-apps/scoped-labels, US-141, local only |
+| T-001. [Three-path comparison](../trials/T-001/candidate-adapter/README.md) verified 414 offline replies, 1,176 correct reads and 4,105 events. Includes 18 new input populations plus 18 earlier ranking inputs. Preserved questions still tie at 25/27. All 4,662 engine tests and nine subtests, lint and targeted types passed. No new blind score, spend or promotion. | qa/w0-candidate-adapter, US-141, local only |
+| T-001. [Scoped labels](../trials/T-001/scoped-labels/README.md) verified 56 SQL templates, 616 correct reads and 616 blocks before planning on 66 populations. All 84 accepted SQL statements in the integer study were unchanged by this check. Verified 2,905 events. All 4,548 engine tests and nine subtests, lint, targeted types and independent review passed. No new blind score. | backend-ask-apps/scoped-labels, US-141, local 0a6e0e8 |
 | T-001. [Group ranking](../trials/T-001/group-ranking/README.md) produced 330/330 correct figures for authored plans over 66 populations. Two legacy SQLite errors on additional large values are documented. Exact references agreed on 2,640 further combinations. Verified 2,047 events, 102 templates and 54 format checks. All 4,493 engine tests and nine subtests, lint, targeted types and independent review passed. No fresh model calls or blind score. | backend-ask-apps/group-ranking, US-141, local f68e7cb |
 | T-001. [Weighted rates and signed differences](../trials/T-001/weighted-rates/README.md) corrected 17 wrong figures in 120 additional reads on four known questions. All 192 final checks matched, including 16 unchanged controls. Verified 312 answer reads, 2,353 distinct events and 40,328 local arithmetic comparisons. All 4,436 engine tests and nine subtests, lint, targeted types and independent review passed. No new model calls, blind score or promotion. | backend-ask-apps/weighted-rates, US-141, local commit 7e5104f |
 | T-001. [Blind integer comparison](../trials/T-001/integer-holdout/README.md) at bd6c00a. Native, LangChain and LlamaIndex tied at 25/27 (92.59%). Each had two blocked proposals, six correct declines, no wrong figures or false acceptances and three identical repeat results. Independent review, full three-path replay, 504 answer reads and 2,017 distinct events verified. All 4,366 engine tests and nine subtests, lint and targeted type checks passed. No qualification. | qa/integer-holdout, US-141, local commit 45cfbe8 |
@@ -216,10 +217,16 @@ gave two wrong winners on new inputs beyond 64-bit products.
 The [scoped label controls](../trials/T-001/scoped-labels/README.md)
 are complete. The opt-in draft_label_report recovered 14 label
 collisions and blocked 22 previously accepted invalid templates.
-Next exercise the new capabilities in a shared offline adapter for
-all three paths using the installed request and reply handlers.
-Retain all authorization, binding, shape and planning gates. Do not
-infer the contents of rejected drafts from a digest.
+
+The [adapter replay](../trials/T-001/candidate-adapter/README.md) is
+complete. All three handlers matched. The transfer run checked 1,176
+figures over 36 populations. All local coordinators stopped.
+The original questions remain regressions. Do not infer the contents
+of rejected drafts from a digest. The cost replay would stop before
+call 55 of 102 under identical serialized costs outside the reserve.
+Next address more of the older four-domain coverage gaps, including
+the minimum number of positive contributors needed to reach a share.
+Retain all authorization, binding, shape and planning gates.
 Require a fresh qualifying study and a second independent confirmation
 with a frozen candidate before readiness. Hold new paid work until
 the remaining balance can cover a credible prospective plan for both.

@@ -19,6 +19,13 @@ were recovered and 22 previously accepted invalid predicates were blocked.
 All 616 executed counts matched independent references. The 84 accepted
 statements from the integer study were unchanged by this check.
 
+The [shared comparison adapter](T-001/candidate-adapter/README.md)
+matched all three installed handlers on 106 scripted cases per path.
+The 96 preserved replies also passed the new checks. Across 18 new
+populations and 18 earlier ranking inputs all 1,176 transfer reads were
+correct, including 168 paired controls. The original two abstentions
+per path remain misses. No provider calls or fresh blind evidence.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
