@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. Test a release-specific output schema on fresh local English questions after the portable failure. No Ask or deployment changes. | qa/bound-operations, US-141, local only |
 | T-001. [Portable study](../trials/T-001/portable-five/results.md) closed with Ontaix 0/15, LangChain 3/15 and the others 4/15. All 90 requests captured and 825 events verified. No native read. Reject this configuration. | qa/portable-answers, US-141, local only |
 | T-001. [Grouped five-way result](../trials/T-001/group-five/README.md) closed. Native and LangChain 3/15 each. LlamaIndex, Haystack and Pydantic AI 2/15 each. All five overflowed on a stress input. 154 reads and 799 events verified. No promotion. | qa/group-five, US-141, local only |
 | T-001. [Grouped comparisons](../trials/T-001/group-controls/README.md) verified 156/156 Trino results across 39 scoped populations including overflow and high multiplicity. Authored operations only. | backend-ask-apps/group-comparison, US-141, local only |
