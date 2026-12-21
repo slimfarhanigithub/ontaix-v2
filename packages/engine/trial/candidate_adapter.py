@@ -89,6 +89,7 @@ def assess(
     wide_sums: bool = False,
     wide_ranks: bool = False,
     derived: bool = False,
+    additional_peers: bool = False,
 ) -> Decision:
     """Compare native JSON or a peer's recorded interpretation to the raw text.
 
@@ -99,7 +100,10 @@ def assess(
     d = job["domain"]
     r = study.binding(d)
     if (
-        job["arm"] not in study.ARMS
+        (
+            job["arm"] not in study.ARMS
+            and not (additional_peers and derived and job["arm"] in {"haystack", "pydantic_ai"})
+        )
         or job["skip"]
         or location_gap(job["question"], r)
         or (job["arm"] == "native" and peer is not None)
@@ -141,7 +145,7 @@ def assess(
     elif attempted or any(_answer_in_gap(t) for t in proposal["missing"]):
         return Decision("invalid", True, digest)
 
-    # Reuse the same compiler, metadata and vetoes for all three transports.
+    # Reuse the same compiler, metadata and vetoes for all transports.
     # This local replay uses no provider. The guard records SQL in memory
     # without creating a Trino plan or granting permission to run it.
     native = dict(job, arm="native")

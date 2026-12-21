@@ -100,6 +100,9 @@ the selected engine. Future changes require owner approval.
 | What | Branch / pull request |
 |---|---|
 | T-001. [Cross-engine SQL](../trials/T-001/calendar-engines/README.md) verified all 513 calendar statements on DuckDB and PostgreSQL against Trino and two references. All 2,052 new first and reverse-order reads matched. No model comparison. | qa/calendar-engine-comparison, US-141, local only |
+| T-001. [Five language frameworks](../trials/T-001/five-frameworks/README.md) agreed on 382 fixed replies and all 1,910 repeat decisions. Haystack and Pydantic AI join LangChain, LlamaIndex and Ontaix. No accuracy ranking. | qa/five-framework-comparison, US-141, local only |
+| T-001. In progress. [Local CPU comparison](../trials/T-001/local-frameworks/protocol.md) on nine new questions with three repeats on all five paths. Preserve the first capture failure as a miss. No paid calls. | qa/five-framework-comparison, US-141, local only |
+| T-001. In progress. Slim requested a common typed selection across query languages. Start with SQL and Power BI DAX under the same authorization path. Keep live execution disabled pending target-specific checks. | backend-ask-apps/business-query-targets, US-141, local only |
 | T-001. [Rolling calendar choices](../trials/T-001/calendar-eligibility/README.md) passed 513 authored controls over 63 scoped populations and reproduced all 81 earlier hub figures under the chosen filters. All seven wrong answers stand. All 317 focused checks, lint, formatting and targeted types passed. No new blind comparison. | backend-ask-apps/calendar-eligibility, US-141, local only |
 | T-001. [Derived sums](../trials/T-001/derived-sums/README.md) recovered all 23 remaining arithmetic failures on the independent sum populations and preserved 172 correct paired observations. All earlier model decisions stand. Median read time rose from 109 to 121 ms. All 6,278 engine tests and 237 subtests passed across the suite and focused checks. No new blind comparison. | backend-ask-apps/derived-integer-sums, US-141, local only |
 | T-001. [Wide ranking controls](../trials/T-001/wide-rankings/README.md) recovered 129 range errors and retained 656 correct figures. Median read time rose from 57 to 79 ms. All 238 focused tests, 900 handler comparisons, lint and targeted type checks passed. Authored controls only. | backend-ask-apps/wide-rankings, US-141, local only |
@@ -354,11 +357,14 @@ The [database comparison](../trials/T-001/calendar-engines/README.md)
 is complete. All 513 earlier queries agreed in DuckDB and PostgreSQL,
 including separate reverse-order repeats. Disposable readers exited.
 
-Slim requested two more language frameworks in addition to LangChain
-and LlamaIndex. Compare actual offline Haystack and Pydantic AI
-implementations with all three installed paths under equal scoped
-inputs. Use sealed proposals and adversarial scripts, clearly separate
-from accuracy. Do not incur new provider spend.
+All five [language frameworks](../trials/T-001/five-frameworks/README.md)
+agreed on all 382 supplied responses twice. Keep both new paths in
+future comparisons. The archived studies remain unchanged.
+
+A local synthetic CPU pilot is in progress. Never dispatch a question
+twice. The first call lost its response during capture and must remain
+a miss. Use the existing process and the frozen registration. No
+external calls. Treat the results as development evidence only.
 
 Next assess whether the three explicit choices can be offered to
 all handlers under the existing 8,500-byte ceiling. Preserve the

@@ -149,6 +149,11 @@ reproduced all 513 authorized calendar results in both DuckDB
 and PostgreSQL, including fresh reverse-order repeats.
 These are data-plane tests. Keep language frameworks separate.
 
+The [five language frameworks](T-001/five-frameworks/README.md) agreed
+on all 382 fixed responses with no invalid admissions on the tested
+controls. New framework paths are Haystack and Pydantic AI. This
+checks admission and compilation with preselected proposals only.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
