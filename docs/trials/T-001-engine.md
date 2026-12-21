@@ -208,6 +208,11 @@ found two correct numerical answers out of three for each local model.
 Retain 4B for local trials. The 9B candidate had no numerical advantage
 and took longer.
 
+The [English selector transfer](T-001/term-study/README.md)
+answered 2/8 numerical requests on all eleven populations. It
+identified one of two missing facts and withheld both unsupported
+requests. The selector remains opt-in.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

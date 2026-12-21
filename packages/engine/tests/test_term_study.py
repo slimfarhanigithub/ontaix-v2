@@ -37,3 +37,18 @@ def test_a_malformed_reply_does_not_count_as_a_deliberate_skip():
     ]:
         result = study.interpret(39, q, lambda body, value=raw: dict(elapsed_ns=1, reply=payload(value)))
         assert result["kind"] == kind and not result["sql"]
+
+
+def test_verification_rejects_impossible_failed_timing():
+    q = "How many bikes had work at two or more stations?"
+    row = study.interpret(40, q, lambda body: dict(error="invalid", elapsed_ns=1))
+    with pytest.raises(ValueError):
+        study.check(40, q, dict(row, elapsed_ns=-1))
+
+
+def test_every_registered_outcome_is_independently_reproduced():
+    results = study.audit()
+    assert len(results["results"]) == 12
+    assert sum(r["status"] == "correct" for r in results["results"]) == 2
+    assert sum(len(c["cells"]) for c in results["results"]) == 22
+    assert all(len(c["cells"]) == 11 for c in results["results"] if c["status"] == "correct")

@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. Whole-subject and unit validation for reviewable measures. In progress. | backend-ask-apps/entity-terms, US-141, local only |
+| T-001. [English selector transfer](../trials/T-001/term-study/README.md) closed at 2/8 numerical requests. It named 1/2 unavailable facts and withheld two unsupported requests. No promotion. | backend-ask-apps/entity-terms, US-141, local only |
 | T-001. [CPU calibration](../trials/T-001/model-calibration/README.md) 4B 3/4 and 9B 2/4. Both scored 2/3 on numerical requests and matched all 44 reads. Keep 4B for local testing. | qa/model-calibration, US-141, local only |
 | T-001. [Combined comparison](../trials/T-001/combined-five/README.md) closed at 3/15 for each of five paths. Verified 120 original and repeat reads and 90 supplementary reads. Independent selector diagnostic matched 1/8. | qa/combined-five, US-141, local only |
 | T-001. [Entity measures](../trials/T-001/entity-measures/README.md) agreed with Python and SQLite on 350/350 authorized Trino reads. Two corrected operations passed across ten inputs each. No question score. | backend-ask-apps/entity-measures, US-141, local only |
@@ -439,6 +439,13 @@ two exact numerical outcomes. A fixed refusal suffix made the difference.
 Retain 4B for local trials. Address whole subject and unit checks before
 generic drafting, reduce placeholder copying and test vocabulary variants
 without dropping scope or eligibility checks. No change to ordinary Ask.
+
+[English selector transfer](../trials/T-001/term-study/README.md)
+closed at 2/8. The local captures are in `term-study-7c52956`.
+No reruns. This version is too restrictive for ordinary answers
+and still allows some unsupported changes. A full, fresh five-way
+comparison remains the priority. Keep fixed regressions, targeted
+tests and the four-question model calibration separate.
 
 Next assess whether the three explicit choices can be offered to
 all handlers under the existing 8,500-byte ceiling. Preserve the

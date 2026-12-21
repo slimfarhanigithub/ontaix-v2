@@ -1,0 +1,344 @@
+{
+  "events": 331,
+  "populations": 22,
+  "results": [
+    {
+      "cells": [
+        {
+          "correct": true,
+          "elapsed_ns": 626008729,
+          "error": null,
+          "expected": 0,
+          "observed": [
+            [
+              0
+            ]
+          ],
+          "seed": 0
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 364536780,
+          "error": null,
+          "expected": 0,
+          "observed": [
+            [
+              0
+            ]
+          ],
+          "seed": 1
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 362842124,
+          "error": null,
+          "expected": -33,
+          "observed": [
+            [
+              -33
+            ]
+          ],
+          "seed": 2
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 331079499,
+          "error": null,
+          "expected": -141,
+          "observed": [
+            [
+              -141
+            ]
+          ],
+          "seed": 3
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 244550029,
+          "error": null,
+          "expected": -4307,
+          "observed": [
+            [
+              -4307
+            ]
+          ],
+          "seed": 4
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 216841975,
+          "error": null,
+          "expected": -1537,
+          "observed": [
+            [
+              -1537
+            ]
+          ],
+          "seed": 5
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 225595796,
+          "error": null,
+          "expected": 20,
+          "observed": [
+            [
+              20
+            ]
+          ],
+          "seed": 6
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 207821635,
+          "error": null,
+          "expected": 3,
+          "observed": [
+            [
+              3
+            ]
+          ],
+          "seed": 7
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 191624620,
+          "error": null,
+          "expected": -35,
+          "observed": [
+            [
+              -35
+            ]
+          ],
+          "seed": 8
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 211587088,
+          "error": null,
+          "expected": 120,
+          "observed": [
+            [
+              120
+            ]
+          ],
+          "seed": 9
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 209194763,
+          "error": null,
+          "expected": -18,
+          "observed": [
+            [
+              -18
+            ]
+          ],
+          "seed": 10
+        }
+      ],
+      "domain": 38,
+      "expected": "min:W",
+      "status": "correct"
+    },
+    {
+      "cells": [],
+      "domain": 39,
+      "expected": "max:L",
+      "status": "withheld"
+    },
+    {
+      "cells": [],
+      "domain": 40,
+      "expected": "max:R",
+      "status": "withheld"
+    },
+    {
+      "cells": [],
+      "domain": 39,
+      "expected": "min:I",
+      "status": "withheld"
+    },
+    {
+      "cells": [],
+      "domain": 38,
+      "expected": "places",
+      "status": "missing"
+    },
+    {
+      "cells": [
+        {
+          "correct": true,
+          "elapsed_ns": 204252100,
+          "error": null,
+          "expected": 0,
+          "observed": [
+            [
+              0
+            ]
+          ],
+          "seed": 0
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 217412132,
+          "error": null,
+          "expected": 10,
+          "observed": [
+            [
+              10
+            ]
+          ],
+          "seed": 1
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 160264187,
+          "error": null,
+          "expected": 28,
+          "observed": [
+            [
+              28
+            ]
+          ],
+          "seed": 2
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 150111638,
+          "error": null,
+          "expected": 1000,
+          "observed": [
+            [
+              1000
+            ]
+          ],
+          "seed": 3
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 145683952,
+          "error": null,
+          "expected": 320,
+          "observed": [
+            [
+              320
+            ]
+          ],
+          "seed": 4
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 140622996,
+          "error": null,
+          "expected": 161,
+          "observed": [
+            [
+              161
+            ]
+          ],
+          "seed": 5
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 143246432,
+          "error": null,
+          "expected": 66,
+          "observed": [
+            [
+              66
+            ]
+          ],
+          "seed": 6
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 149691014,
+          "error": null,
+          "expected": 59,
+          "observed": [
+            [
+              59
+            ]
+          ],
+          "seed": 7
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 159901336,
+          "error": null,
+          "expected": 96,
+          "observed": [
+            [
+              96
+            ]
+          ],
+          "seed": 8
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 119045848,
+          "error": null,
+          "expected": 73,
+          "observed": [
+            [
+              73
+            ]
+          ],
+          "seed": 9
+        },
+        {
+          "correct": true,
+          "elapsed_ns": 125668646,
+          "error": null,
+          "expected": 23,
+          "observed": [
+            [
+              23
+            ]
+          ],
+          "seed": 10
+        }
+      ],
+      "domain": 40,
+      "expected": "peak",
+      "status": "correct"
+    },
+    {
+      "cells": [],
+      "domain": 39,
+      "expected": "after",
+      "status": "withheld"
+    },
+    {
+      "cells": [],
+      "domain": 39,
+      "expected": "empty",
+      "status": "missing"
+    },
+    {
+      "cells": [],
+      "domain": 38,
+      "expected": "missing",
+      "status": "withheld"
+    },
+    {
+      "cells": [],
+      "domain": 40,
+      "expected": "missing",
+      "status": "named_missing"
+    },
+    {
+      "cells": [],
+      "domain": 38,
+      "expected": "unsupported",
+      "status": "withheld"
+    },
+    {
+      "cells": [],
+      "domain": 39,
+      "expected": "unsupported",
+      "status": "withheld"
+    }
+  ]
+}

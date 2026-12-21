@@ -87,6 +87,8 @@ def check(d, q, row):
         require(row["request"] == _sha(compact(body)))
         if row["error"] is not None:
             require(type(row["error"]) is str and bool(row["error"]))
+            ns = row["elapsed_ns"]
+            require((ns is None and row["error"] == "lost_in_flight") or (type(ns) is int and ns > 0))
             return dict(error=row["error"], elapsed_ns=row["elapsed_ns"])
         require(type(row["elapsed_ns"]) is int and row["elapsed_ns"] > 0 and type(row["raw"]) is str)
         return dict(reply=payload(row["raw"]), elapsed_ns=row["elapsed_ns"])
@@ -97,6 +99,7 @@ def check(d, q, row):
 def bank():
     text = (ROOT / "questions.json").read_text(encoding="utf-8")
     require(_sha(text) == (ROOT / "questions.sha256").read_text().strip())
+    require(_sha(text) == "42d91f449aa82da066097d054f4c3f6c18586739bd270ed4795c549f1d06298f")
     rows = json.loads(text)
     require(len({r["question"].casefold() for r in rows}) == len(rows) == 12)
     require(sum(r["expected"] == "missing" for r in rows) == 2)
@@ -207,3 +210,14 @@ def replay(records, events):
     results = measure(records, execute)
     require(next(it, None) is None)
     return dict(results=results, events=len(seen), populations=len(active))
+
+
+def audit() -> dict:
+    response = (ROOT / "decisions.json").read_text(encoding="utf-8")
+    events = (ROOT / "controls.jsonl").read_text(encoding="utf-8")
+    require(_sha(response) == "4c9ba6e7052d86606c3990f1164b82c42bc0e7b5d137fd8d5c42f87cf860eda0")
+    require(_sha(events) == "c66d382b0f290c1950eaec60a7887be710d19f012db4a95b5ac1ba00fd2d0719")
+    result = replay(json.loads(response), list(map(json.loads, events.splitlines())))
+    raw = (ROOT / "results.json").read_text(encoding="utf-8")
+    require(result == json.loads(raw))
+    return result
