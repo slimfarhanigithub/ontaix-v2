@@ -70,19 +70,24 @@ def _check_jobs(jobs):
     require(jobs == schedule([{k: j[k] for k in keys} for j in jobs[:75:5]]))
 
 
-def _batch(arm, jobs, raw, interpreters):
+def _batch(arm, jobs, raw, interpreters, *, native=None):
+    if arm == "native" and native is not None:
+        require(len(jobs) == len(raw))
+        return ((native.own(j), None) for j in jobs)
     probes = [Probe("full", j, text, "unused") for j, text in zip(jobs, raw, strict=True)]
     return exchange(arm, probes, interpreters, profile=answer_prompts)
 
 
-def templates(jobs: list[dict], interpreters: dict[str, Path]) -> list[dict]:
+def templates(jobs: list[dict], interpreters: dict[str, Path], *, native=None) -> list[dict]:
     _check_jobs(jobs)
+    if native is not None:
+        native.preflight(jobs)
     requests = {}
     for arm in ARMS:
         part = [j for j in jobs if j["arm"] == arm]
         replies = ["REFUSE: unavailable"] * len(part)
-        for j, (body, _) in zip(part, _batch(arm, part, replies, interpreters), strict=True):
-            answer_prompts.validate(j, body)
+        for j, (body, _) in zip(part, _batch(arm, part, replies, interpreters, native=native), strict=True):
+            (native if arm == "native" and native is not None else answer_prompts).validate(j, body)
             require(requests.setdefault((arm, j["id"]), body) == body)
     return [requests[j["arm"], j["id"]] for j in jobs]
 
@@ -132,9 +137,9 @@ def dispatch(out: Path, index: int, job: dict, body: dict, ask) -> dict:
     return capture(out, index, job, body)
 
 
-def generate(bank: list[dict], home: Path, interpreters: dict[str, Path], out: Path):
+def generate(bank: list[dict], home: Path, interpreters: dict[str, Path], out: Path, *, native=None):
     jobs = schedule(bank)
-    bodies = templates(jobs, interpreters)
+    bodies = templates(jobs, interpreters, native=native)
     print("Preflight passed", len(jobs), max(len(compact(body).encode()) for body in bodies), flush=True)
     out.mkdir(exist_ok=True)
     identity = dict(jobs=_sha(compact(jobs)), bodies=_sha(compact(bodies)))
@@ -148,9 +153,13 @@ def generate(bank: list[dict], home: Path, interpreters: dict[str, Path], out: P
             print(i + 1, job["arm"], record.get("error", "received"), flush=True)
 
 
-def decide(jobs: list[dict], captures: list[dict], interpreters: dict[str, Path]) -> list[dict]:
+def decide(
+    jobs: list[dict], captures: list[dict], interpreters: dict[str, Path], *, native=None
+) -> list[dict]:
     _check_jobs(jobs)
     require(len(jobs) == len(captures))
+    if native is not None:
+        native.preflight(jobs)
     results = []
     outputs = []
     for j, c in zip(jobs, captures, strict=True):
@@ -190,14 +199,21 @@ def decide(jobs: list[dict], captures: list[dict], interpreters: dict[str, Path]
         prompts = [jobs[i] for i in indices]
         raw = [envelope(outputs[i])[0] if outputs[i] is not None else None for i in indices]
         # An incomplete reply is never parsed or scored as a refusal.
-        bodies = _batch(arm, prompts, [t or "REFUSE: unavailable" for t in raw], interpreters)
+        bodies = _batch(arm, prompts, [t or "REFUSE: unavailable" for t in raw], interpreters, native=native)
         for i, (body, peer) in zip(indices, bodies, strict=True):
-            answer_prompts.validate(jobs[i], body)
+            (native if arm == "native" and native is not None else answer_prompts).validate(jobs[i], body)
             require(_sha(compact(body)) == results[i]["request"])
+            if arm == "native" and native is not None:
+                results[i]["route"] = native.route(jobs[i])
             if outputs[i] is None:
                 continue
             start = perf_counter_ns()
-            decision = assess(jobs[i], outputs[i], peer, derived=True, additional_peers=True)
+            if arm == "native" and native is not None:
+                decision = native.assess_native(jobs[i], outputs[i])
+                if results[i]["route"] == "typed" and decision.kind == "sql":
+                    results[i]["choice"] = json.loads(envelope(outputs[i])[0] or "")["choice"]
+            else:
+                decision = assess(jobs[i], outputs[i], peer, derived=True, additional_peers=True)
             if decision.sql is not None and decision.proposed:
                 proposal = json.loads(decision.proposed)
                 original = proposal.get("sql")
@@ -211,4 +227,6 @@ def decide(jobs: list[dict], captures: list[dict], interpreters: dict[str, Path]
                 sql=decision.sql,
                 missing=list(decision.missing),
             )
+            if arm == "native" and native is not None:
+                native.verify(jobs[i], results[i])
     return results
