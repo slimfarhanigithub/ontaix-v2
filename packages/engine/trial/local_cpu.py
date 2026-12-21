@@ -26,10 +26,22 @@ STRONG = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
 STRONG_SHA = "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
 
 
-def verify(home: Path, *, strong: bool = False):
+CHALLENGER = "Qwen3.5-9B-Q4_K_M.gguf"
+CHALLENGER_SHA = "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+
+
+def weights(*, strong: bool = False, challenger: bool = False) -> tuple[str, str]:
+    if type(strong) is not bool or type(challenger) is not bool or strong and challenger:
+        raise ValueError("Choose exactly one model profile")
+    if challenger:
+        return CHALLENGER, CHALLENGER_SHA
+    return (STRONG, STRONG_SHA) if strong else (MODEL, MODEL_SHA)
+
+
+def verify(home: Path, *, strong: bool = False, challenger: bool = False):
     from zipfile import ZipFile
 
-    model = (STRONG, STRONG_SHA) if strong else (MODEL, MODEL_SHA)
+    model = weights(strong=strong, challenger=challenger)
     for name, pin in (model, (RUNTIME, RUNTIME_SHA)):
         with (home / name).open("rb") as stream:
             _check(hashlib.file_digest(stream, "sha256").hexdigest() == pin)
@@ -39,9 +51,10 @@ def verify(home: Path, *, strong: bool = False):
 
 
 @contextmanager
-def local_model(home: Path, *, strong: bool = False):
+def local_model(home: Path, *, strong: bool = False, challenger: bool = False):
     home = home.resolve()
-    verify(home, strong=strong)
+    verify(home, strong=strong, challenger=challenger)
+    model, _ = weights(strong=strong, challenger=challenger)
     host = "127.0.0.1"
     with socket.socket() as sock:
         sock.bind((host, 0))
@@ -57,7 +70,7 @@ def local_model(home: Path, *, strong: bool = False):
         "--no-cache-prompt",
         "--no-context-shift",
         "-m",
-        str(home / (STRONG if strong else MODEL)),
+        str(home / model),
         "-ngl",
         "0",
         "-t",
@@ -72,6 +85,8 @@ def local_model(home: Path, *, strong: bool = False):
         "local",
         "--log-disable",
     ]
+    if challenger:
+        command.extend(["--chat-template-kwargs", json.dumps({"enable_thinking": False})])
     env = {
         k: v for k, v in os.environ.items() if k.upper() in {"PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP"}
     }
@@ -115,7 +130,7 @@ def local_model(home: Path, *, strong: bool = False):
             max_tokens=512,
             cache_prompt=False,
         )
-        if strong:
+        if strong or challenger:
             body["stop"] = ["\nSQLResult:"]
         if response_schema is not None:
             body["response_format"] = dict(type="json_schema", schema=response_schema)
