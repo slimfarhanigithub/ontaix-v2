@@ -144,6 +144,11 @@ reproduced all 81 earlier hub figures under the chosen filters,
 including all seven wrong answers. The explicit policies passed
 513 authored controls. The model's interpretation remains untested.
 
+The [execution controls](T-001/calendar-engines/README.md)
+reproduced all 513 authorized calendar results in both DuckDB
+and PostgreSQL, including fresh reverse-order repeats.
+These are data-plane tests. Keep language frameworks separate.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
