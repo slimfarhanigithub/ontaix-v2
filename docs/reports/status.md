@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Integer comparison preparation](../trials/T-001/integer-holdout/README.md) at bd6c00a. Three new domains, 33 questions, 18 populations and 102 verified templates. Independent Python and SQLite references agreed on 162 numerical cases. 89 focused checks passed. No provider dispatch. | qa/integer-holdout, US-141, local only |
+| T-001. [Blind integer comparison](../trials/T-001/integer-holdout/README.md) at bd6c00a. Native, LangChain and LlamaIndex tied at 25/27 (92.59%). Each had two blocked proposals, six correct declines, no wrong figures or false acceptances and three identical repeat results. Independent review, full three-path replay, 504 answer reads and 2,017 distinct events verified. All 4,366 engine tests and nine subtests, lint and targeted type checks passed. No qualification. | qa/integer-holdout, US-141, local only |
 | T-001. [Integer and window regression checks](../trials/T-001/precise-integers/README.md) verified 48 final ratios, 38 window results and 85 authored examples across existing and new data. One interrupted validation retained. Separate control run found 12 fractional cells in the superseded compiler. All coordinators stopped. Engine suite passed 4,272 tests and nine subtests. Lint, targeted types, offline replay and independent review passed. No further paid calls or default change. | backend-ask-apps/precise-integers, US-141, local commit bd6c00a |
 | T-001. [Blind study on four domains](../trials/T-001/scoped-holdout/README.md) at 119a2df. Native 46/64, LangChain 38/64, LlamaIndex 37/64. All missed one sparse window and accepted zero of 16 unavailable cases. Native returned a wrong repeat percentage. 258 settled calls and 2,678 distinct events verified. All 4,200 engine tests and nine subtests passed. Replay, lint, targeted types and independent review passed. No promotion. | qa/scoped-holdout, US-141, local commit c9f1cf1 |
 | T-001. [Scoped native drafting](../trials/T-001/scoped-drafting/README.md) is opt-in. Extra independent populations exposed one empty total, leaving 13/16 on all eight for low native and 12/16 per library. A retrospective veto caught four prior attempts with no previous read lost. No new blind score, spend or deployment. | backend-ask-apps/scoped-drafting, US-141, local only |
@@ -188,39 +188,30 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 02:07 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Owner consent to pursue the external trial is recorded. At 02:07 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 03:06 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. At 03:06 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
-The harder blind study is closed. Native scored 46/64. Keep native
-selected and preserve the original scores. The new
-[integer path](../trials/T-001/precise-integers/README.md) addresses
-the failed ranking and repeated percentage. Its controls are regression
-evidence only. The first control run stopped when the validation of
-37-17 lacked a compliant audit event. The separate corrected run and
-final ratio run are complete. All coordinators stopped.
-
 The [integer study](../trials/T-001/integer-holdout/README.md)
-has all independent questions, references and populations, plus 102
-verified templates. Candidate and protocol frozen at bd6c00a. All 162
-numerical reference pairs agreed. No dispatch or source setup yet.
-Next implement strict capture and replay for all three real interfaces.
-The prior native parser can lose window fields. Peers return window JSON
-as text. Verify valid, malformed and contradictory proposals with all
-three paths. Share the compilers, prechecks and enforced limits. Preserve
-proposal and effective SQL, rejection categories and raw discard hashes.
-Count unavailable attempts before the hidden support veto. Pin sources,
-references, templates, logging and decision before paid inference.
-Preserve incomplete evidence and all previously seen data as regressions.
-No further paid calls on seen questions. Require two independent
-qualifying scores. Preserve the A and B audit limitation.
+is closed. All three scored 25/27. The score clears 90% on this set
+and fails the strict lead. Native remains selected. No promotion.
+All 102 calls settled. The coordinator is stopped. Keep previous
+scores separate and use these questions only as regressions.
 
-All 258 requests from the four-domain study settled. The series estimate
-is EUR 10.300925710897 of 12. Verify all subsequent ledgers. Reserve
-full outstanding exposure and respect both the prospective EUR 0.84 cap
-and the confirmation reserve. Usage resets cannot change spending limits.
+Next test rate thresholds on additional synthetic populations using the
+retained SQL. Look for wrong numbers even in accepted answers. Strengthen
+the opt-in candidate and test complete-group ranking and exact rates.
+Do not infer the contents of discarded SQL from a digest. Check alias
+lineage in the supplemental closed-value checker without widening access.
+Require a fresh qualifying study and a second independent confirmation
+with a frozen candidate before readiness. Hold new paid work until
+the remaining balance can cover a credible prospective plan for both.
 
+The series is EUR 10.843443620150 of 12. Check all subsequent ledgers,
+respect the existing reserve and include full outstanding exposure.
+No redispatch of completed studies. Usage resets cannot change spending
+limits. Preserve the A and B audit limitation.
 The earlier guided study shared one logical event view even on joined
 sources. The new comparison adds separate parent and detail views with
 one permitted relationship. Test further logical shapes and choices among

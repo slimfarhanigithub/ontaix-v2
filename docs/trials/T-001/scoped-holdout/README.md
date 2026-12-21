@@ -86,7 +86,9 @@ These are per-operation observations, with different read coverage.
 
 All 258 calls settled. Six local prechecks consumed no tokens.
 Uncached input, cached input and completion rates were EUR 2.187685,
-0.218769 and 10.938426 per million respectively. No cached input.
+0.218769 and 10.938426 per million respectively. The first pass had
+no cached input. The native repeat on 35-00 had 1,024 cached input
+tokens at call index 243. The reported cost already includes the credit.
 The total estimate was EUR 1.491908068196. Peak exposure including
 reservations was EUR 1.519548 rounded up, within EUR 1.55. The series
 estimate is EUR 10.300925710897 of 12. Verify every later ledger before

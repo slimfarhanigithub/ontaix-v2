@@ -39,7 +39,7 @@ def manifest() -> None:
             _check(_sha((base / name).read_text(encoding="utf-8")) == pin)
 
 
-def inspect(rec: dict, job: dict, end: dict, missing: bool, seen: set[str]) -> dict:
+def inspect(rec: dict, job: dict, end: dict, missing: bool, seen: set[str], *, prepare=prepare) -> dict:
     events = iter(rec["audit"])
 
     def plan(sql):
@@ -179,10 +179,10 @@ def replay(*, peers: bool = True) -> tuple[list, dict]:
     return rows, meters
 
 
-def statistics(rows: list[dict]) -> dict:
+def statistics(rows: list[dict], *, seeds=SEEDS) -> dict:
     calls = [r["metrics"] for r in rows if not r["skip"]]
     eligible = [r for r in rows if r["supported"]]
-    complete = [r for r in eligible if len(r["read_ms"]) == len(SEEDS)]
+    complete = [r for r in eligible if len(r["read_ms"]) == len(seeds)]
     numbers = [r for r in eligible if set(r["checks"]) <= {"correct", "wrong_number"}]
     gaps = [r for r in rows if not r["supported"]]
     success = [r for r in eligible if r["verdict"] == "correct"]
@@ -212,7 +212,7 @@ def statistics(rows: list[dict]) -> dict:
         skipped=[r["id"] for r in rows if r["skip"]],
         provider_gap_verdicts=dict(Counter(r["verdict"] for r in gaps if not r["skip"])),
         outcomes={r["id"]: r["verdict"] for r in rows},
-        by_population=[sum(r["checks"][i] == "correct" for r in eligible) for i in SEEDS],
+        by_population=[sum(r["checks"][i] == "correct" for r in eligible) for i in seeds],
         planning_or_read_errors=dict(Counter(e for r in rows for e in r["errors"])),
         blocked=dict(Counter(c["reply"]["rejected"] for c in calls if "rejected" in c["reply"])),
         model_ms=_timings([c["ns"] / 1e6 for c in calls]),
@@ -251,7 +251,7 @@ def qualifies(first: dict, repeat: dict) -> bool:
     )
 
 
-def consistency(primary: list[dict], sample: list[dict]) -> dict:
+def consistency(primary: list[dict], sample: list[dict], *, seeds=SEEDS) -> dict:
     """Compare verdicts and observed rows. Separate reproducible numbers from paired denials."""
     original = {r["id"]: r for r in primary}
     identical = []
@@ -270,7 +270,7 @@ def consistency(primary: list[dict], sample: list[dict]) -> dict:
         if old["verdict"] == r["verdict"] == "blocked":
             vetoes.append(key)
         if all(
-            set(item["checks"]) <= {"correct", "wrong_number"} and len(item["checks"]) == len(SEEDS)
+            set(item["checks"]) <= {"correct", "wrong_number"} and len(item["checks"]) == len(seeds)
             for item in (old, r)
         ):
             numeric_pairs.append(key)

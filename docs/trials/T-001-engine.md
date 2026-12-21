@@ -6,11 +6,19 @@ Every figure below was measured by the runs named with it (D-093). The records u
 
 ## Summary
 
+The [integer comparison](T-001/integer-holdout/README.md) tied
+at 25/27 (92.59%) for native, LangChain and LlamaIndex. Each path
+declined all six unavailable cases correctly, had two numerical
+proposals blocked and returned no incorrect figures across six
+populations. All nine repeats matched. Each peer won once and lost
+once against native. The strict lead failed. The opt-in candidate
+remains unqualified.
+
 The [integer and window controls](T-001/precise-integers/README.md)
 verified 48 corrected ratios, 38 window results and 85 reads of authored
 examples. A first run stopped at a failed validation. A separate run
 found 12 fractional cells in the original ratio compiler. All failures
-remain recorded. The next candidate needs a new blind comparison.
+remain recorded. The comparison above evaluated the candidate.
 
 The [four-domain blind study](T-001/scoped-holdout/README.md)
 measured native at 46/64 (71.88%), LangChain at 38/64 and LlamaIndex
