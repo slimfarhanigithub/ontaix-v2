@@ -1,0 +1,21 @@
+{
+  "cases": {
+    "correct_refusals": 12,
+    "false_admissions": 0,
+    "false_refusals": 0,
+    "matched": 16,
+    "total": 28,
+    "wrong": 0
+  },
+  "digest": "258052d241a48e6c0e797059dbb794859d8909f350c5ea20dd063ff9c170518c",
+  "duckdb": "2.0.1",
+  "live_dax": 0,
+  "mismatches": 0,
+  "prior": {
+    "expressible_references": 0,
+    "requests": 24,
+    "reviewed": 11,
+    "vetoed": 11
+  },
+  "reads": 512
+}

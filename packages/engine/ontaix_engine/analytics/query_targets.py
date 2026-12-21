@@ -22,6 +22,7 @@ from ontaix_engine.analytics.business_query import (
     authorize,
     checked,
 )
+from ontaix_engine.analytics.explicit_query import Wording, confirm, resolve
 from ontaix_engine.analytics.query_capacity import Busy, QueryCapacity
 from ontaix_engine.native.chat_model import ChatModel
 
@@ -231,6 +232,9 @@ def _digest(obj: object) -> str:
     return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+_DIRECT = object()
+
+
 class QueryPlanner:
     """Register trusted compiler implementations once per worker."""
 
@@ -254,6 +258,27 @@ class QueryPlanner:
             raise Unsupported("Target unavailable")
         target.authorize(b, a)
         return target
+
+    def explicit(
+        self,
+        question: str,
+        binding: Binding,
+        access: Access,
+        wording: Wording,
+        *,
+        proposal: object = _DIRECT,
+    ) -> Selection:
+        """Resolve an explicit selection or check a supplied proposal before either compiler sees it."""
+        b, a = Binding.model_validate(binding), Access.model_validate(access)
+        self._preflight(b, a)
+        if proposal is _DIRECT:
+            selection = resolve(question, b, a, wording)
+        elif isinstance(proposal, Selection):
+            selection = confirm(question, proposal, b, a, wording)
+        else:
+            raise ValueError("A supplied proposal must be a complete selection")
+        self.compile(selection, b, a)
+        return selection
 
     def draft(self, question: str, binding: Binding, access: Access, model: ChatModel) -> Selection:
         b, a = Binding.model_validate(binding), Access.model_validate(access)

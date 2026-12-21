@@ -173,6 +173,13 @@ zero on both fresh twelve-question sets. Of eleven compiled
 proposals, ten selected the wrong intent and one was a false
 acceptance. Keep the candidate disabled.
 
+The [explicit query check](T-001/explicit-query-checks/README.md)
+verified 16 supported requests and refused 12 others. All 512
+DuckDB reads and another 32 on one million rows matched. It
+rejected 11 earlier bad drafts but could
+confirm none of the 18 answerable free-form requests even with
+correct proposals. Use it only to review explicit choices.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

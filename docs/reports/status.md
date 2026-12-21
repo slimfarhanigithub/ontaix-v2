@@ -104,6 +104,7 @@ the selected engine. Future changes require owner approval.
 | T-001. [Five-way local generation](../trials/T-001/local-frameworks/README.md) closed with 0/9 per path using the small CPU model. Zero SQL reads. The hosted study remains 25/27 per original path. No new spend. | qa/local-framework-generation, US-141, local only |
 | T-001. [Typed generation](../trials/T-001/typed-local/README.md) scored 0/12 without constrained output. Load checks passed across 320 synthetic tenants. | qa/typed-query-generation, US-141, local only |
 | T-001. [Scoped output schema](../trials/T-001/typed-schema/README.md) scored 0/12 on each fresh bank with the small local model. Reject this configuration. No live Power BI claim. | qa/typed-query-generation, US-141, local only |
+| T-001. [Explicit confirmation](../trials/T-001/explicit-query-checks/README.md) verified 16 supported requests and refused 12 others. All 512 small reads and 32 million-row reads matched. The release checks covered 320 tenants. Zero coverage on 18 prior answerable free-form requests. Optional only. | backend-ask-apps/explicit-query-checks, US-141, local only |
 | T-001. [Cross-language planner](../trials/T-001/query-targets/README.md) implements a typed selection for SQL and DAX. All 360 Trino and 7,680 DuckDB checks matched. All 120 XMLA cases round-tripped offline. No live Power BI claim. | backend-ask-apps/business-query-targets, US-141, local only |
 | T-001. [Rolling calendar choices](../trials/T-001/calendar-eligibility/README.md) passed 513 authored controls over 63 scoped populations and reproduced all 81 earlier hub figures under the chosen filters. All seven wrong answers stand. All 317 focused checks, lint, formatting and targeted types passed. No new blind comparison. | backend-ask-apps/calendar-eligibility, US-141, local only |
 | T-001. [Derived sums](../trials/T-001/derived-sums/README.md) recovered all 23 remaining arithmetic failures on the independent sum populations and preserved 172 correct paired observations. All earlier model decisions stand. Median read time rose from 109 to 121 ms. All 6,278 engine tests and 237 subtests passed across the suite and focused checks. No new blind comparison. | backend-ask-apps/derived-integer-sums, US-141, local only |
@@ -387,6 +388,14 @@ filter, ranking and date. The small model often invented dates
 and limits or substituted legal but unrelated dimensions. Check
 refusals for unsupported requested dimensions. Use new independent
 questions for further comparisons and keep all opt-in paths gated.
+
+[Explicit confirmation](../trials/T-001/explicit-query-checks/README.md)
+can check a reviewed selection in restricted English. Retain the
+11/11 vetoes and zero coverage on the 18 earlier answerable questions
+together. Never count them as a new score or turn the check on for
+ordinary Ask. Test general selection against independent references
+before spending any fresh blind questions on a local candidate.
+Keep the earlier scores and use archived failures as regressions only.
 
 Next assess whether the three explicit choices can be offered to
 all handlers under the existing 8,500-byte ceiling. Preserve the
