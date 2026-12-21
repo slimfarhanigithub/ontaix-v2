@@ -6,6 +6,11 @@ Every figure below was measured by the runs named with it (D-093). The records u
 
 ## Summary
 
+[Additional regression data](T-001/scoped-drafting/README.md) exposed
+a null result for an empty sum. Requiring all eight populations left
+13/16 for native direct at low effort and 12/16 for each library.
+The optional scoped path still needs its own fresh comparison.
+
 The [reasoning pilot](T-001/effort-pilot/README.md) measured native
 direct at 14/16 with low reasoning effort and both libraries at 12/16.
 The program candidate had 8/16. All four paths attempted one answer

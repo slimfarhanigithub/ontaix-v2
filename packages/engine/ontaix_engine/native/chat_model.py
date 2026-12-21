@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import httpx
 
@@ -30,25 +30,31 @@ class OpenAICompatibleChatModel:
         headers: dict[str, str] | None = None,
         timeout_s: float = 300.0,
         max_completion_tokens: int = 16000,
+        reasoning_effort: Literal["none", "low"] | None = None,
     ) -> None:
+        if reasoning_effort is not None and (
+            type(reasoning_effort) is not str or reasoning_effort not in ("none", "low")
+        ):
+            raise ValueError("reasoning_effort must be None, 'none' or 'low'")
         self._client = httpx.Client(base_url=base_url.rstrip("/"), headers=headers or {}, timeout=timeout_s)
         self._model = model
         self._max_tokens = max_completion_tokens
+        self._reasoning_effort = reasoning_effort
 
     def complete_json(self, system: str, user: str) -> dict[str, Any]:
+        body: dict[str, object] = {
+            "model": self._model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "response_format": {"type": "json_object"},
+            "max_completion_tokens": self._max_tokens,
+        }
+        if self._reasoning_effort is not None:
+            body["reasoning_effort"] = self._reasoning_effort
         try:
-            response = self._client.post(
-                "/chat/completions",
-                json={
-                    "model": self._model,
-                    "messages": [
-                        {"role": "system", "content": system},
-                        {"role": "user", "content": user},
-                    ],
-                    "response_format": {"type": "json_object"},
-                    "max_completion_tokens": self._max_tokens,
-                },
-            )
+            response = self._client.post("/chat/completions", json=body)
             if response.status_code != 200:
                 raise ChatModelError(f"model answered {response.status_code}")
             payload = decode_response(response.content)

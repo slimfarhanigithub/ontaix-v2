@@ -114,6 +114,22 @@ omitted conditions. The check can reject a draft or miss a semantic error.
 Treat refusal text as untrusted. Never skip access, query or plan validation
 based on this result. See the [regression results](../../docs/trials/T-001/coverage-controls/README.md).
 
+### Scoped native scalar drafting
+
+`ontaix_engine.analytics.scoped_draft.draft_scalar(question, release, model, source)`
+accepts an authorized EventRelease or RelatedRelease. The source must
+already expose exactly the approved views, with scoped rows, matching
+metadata and validated keys. The function can refuse a named location
+before contacting the model. Otherwise it drafts at most once, without
+profiles, and asks the source to plan a checked scalar. It never executes
+the query. The caller still enforces the full data-plane policy.
+
+For a compatible deployment, the optional OpenAICompatibleChatModel
+keyword `reasoning_effort` accepts `"low"` or `"none"`. Omitting it
+leaves the wire request unchanged. Meter each request and set the
+completion ceiling explicitly. The [stress report](../../docs/trials/T-001/scoped-drafting/README.md)
+explains the English phrase and SQL literal checks and their limitations.
+
 ### Event programs
 
 The opt-in `analytics.program_planner.propose` can compile conditional

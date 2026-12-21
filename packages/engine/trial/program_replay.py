@@ -20,8 +20,8 @@ PAIRS = "bb80114ec586aa74551b9890d27d7d38d8872320845b3bfb87c079e7a1fd633d"
 PROGRAMS = "24ec25e489e460c06594e8785765130af001597e29b4cb512f6b7acf882be99d"
 
 
-def records(name: str, pin: str, seen: set[str]) -> Iterator[dict]:
-    data = (ROOT / name).read_text(encoding="utf-8")
+def records(name: str, pin: str, seen: set[str], *, root=ROOT) -> Iterator[dict]:
+    data = (root / name).read_text(encoding="utf-8")
     _check(_sha(data) == pin)
     rows = iter(json.loads(line) for line in data.splitlines())
     row = next(rows)

@@ -1,0 +1,207 @@
+[
+  {
+    "domain": 34,
+    "table": "parcel_events",
+    "item": "handling event",
+    "entity": "parcel",
+    "columns": [
+      "event_id",
+      "parcel_id",
+      "event_day",
+      "handling_kind",
+      "pieces",
+      "adjustment_cents",
+      "annotation",
+      "hub",
+      "hold_line"
+    ],
+    "states": [
+      [
+        "Loaded",
+        "L"
+      ],
+      [
+        "Collected",
+        "C"
+      ],
+      [
+        "Inspected",
+        "I"
+      ],
+      [
+        "Returned",
+        "R"
+      ]
+    ],
+    "areas": [
+      "River Gate",
+      "Oriole",
+      "Hazel",
+      "Beacon"
+    ],
+    "flag": "hold line",
+    "definition": "line",
+    "excluded": [
+      "Summit"
+    ]
+  },
+  {
+    "domain": 35,
+    "table": "performances",
+    "item": "performance",
+    "entity": "production",
+    "columns": [
+      "performance_id",
+      "production_id",
+      "performance_day",
+      "slot_code",
+      "attendance",
+      "receipts_cents",
+      "brief",
+      "venue",
+      "blank_brief"
+    ],
+    "states": [
+      [
+        "Preview",
+        "P"
+      ],
+      [
+        "Matinee",
+        "M"
+      ],
+      [
+        "Evening",
+        "E"
+      ],
+      [
+        "Benefit",
+        "B"
+      ]
+    ],
+    "areas": [
+      "Iris",
+      "Jade",
+      "Silver Hall"
+    ],
+    "flag": "blank brief",
+    "definition": "blank",
+    "excluded": [
+      "Northern",
+      "Willow"
+    ],
+    "parent_table": "productions",
+    "parent_fields": [
+      "production_id",
+      "premiere_day",
+      "subsidy_cents",
+      "circuit"
+    ],
+    "zones": [
+      "City",
+      "Lake",
+      "Forest",
+      "Old Town"
+    ]
+  },
+  {
+    "domain": 36,
+    "table": "meter_jobs",
+    "item": "service job",
+    "entity": "meter",
+    "columns": [
+      "job_id",
+      "meter_id",
+      "job_day",
+      "work_code",
+      "minutes_spent",
+      "charge_cents",
+      "work_note",
+      "depot",
+      "hold_marker"
+    ],
+    "states": [
+      [
+        "Survey",
+        "S"
+      ],
+      [
+        "Adjustment",
+        "A"
+      ],
+      [
+        "Removal",
+        "R"
+      ]
+    ],
+    "areas": [
+      "Heather",
+      "Moss",
+      "Flint"
+    ],
+    "flag": "hold marker",
+    "definition": "marker",
+    "excluded": [
+      "Slate"
+    ]
+  },
+  {
+    "domain": 37,
+    "table": "tool_movements",
+    "item": "movement",
+    "entity": "agreement",
+    "columns": [
+      "movement_id",
+      "agreement_id",
+      "movement_day",
+      "movement_code",
+      "tools",
+      "fee_cents",
+      "comment_text",
+      "branch",
+      "no_comment"
+    ],
+    "states": [
+      [
+        "Checkout",
+        "C"
+      ],
+      [
+        "Return",
+        "R"
+      ],
+      [
+        "Exchange",
+        "E"
+      ],
+      [
+        "Writeoff",
+        "W"
+      ]
+    ],
+    "areas": [
+      "Elm",
+      "Coral",
+      "Fir",
+      "Granite"
+    ],
+    "flag": "no comment",
+    "definition": "absent",
+    "excluded": [
+      "Rail",
+      "Sand"
+    ],
+    "parent_table": "agreements",
+    "parent_fields": [
+      "agreement_id",
+      "start_day",
+      "deposit_cents",
+      "division"
+    ],
+    "zones": [
+      "Main",
+      "Rural",
+      "Industrial"
+    ]
+  }
+]

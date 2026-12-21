@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Scoped native drafting](../trials/T-001/scoped-drafting/README.md) is opt-in. Extra independent populations exposed one empty total, leaving 13/16 on all eight for low native and 12/16 per library. A retrospective veto caught four prior attempts with no previous read lost. No new blind score, spend or deployment. | backend-ask-apps/scoped-drafting, US-141, local only |
 | T-001. [Paired reasoning pilot](../trials/T-001/effort-pilot/README.md). With low effort native direct gave 14/16 exact answers and both libraries 12/16. Programs gave 8/16. All four had one false acceptance and no wrong figures. No qualification. All 187 requests settled. | qa/effort-pilot, US-141, local only |
 | T-001. Optional event programs. Authored plans for all 28 prior numerical misses matched 308 checks. The 36 earlier successes matched 108 further checks. Thirty pair reads included three safe refusals. No new blind score or model spend. | backend-ask-apps/event-programs, US-141, [controls](../trials/T-001/event-programs/README.md), local only |
 | T-001. [Calculation coverage](../trials/T-001/coverage-controls/README.md) flagged the five historical wrong figures while retaining all 36 exact answers on the two-schema study. Eleven authored plans matched both references in 88 reads. Earlier studies still have missed errors. No new blind score. | backend-ask-apps/calculation-coverage, US-141, local only |
@@ -200,12 +201,30 @@ is EUR 8.809018 of 12. Check later ledgers before any new calls.
 Keep all seen questions for regression only. Avoid further paid calls
 on those questions. Preserve the A and B audit limitation.
 
-Test a guarded native direct draft over explicitly authorized releases.
-Address excluded locations and requests for facts outside the catalog.
-Use window calculations for same-source comparisons where possible.
-Keep the existing scopes and join checks. The optional program compiler
-can express all 28 numerical misses in the earlier two-schema comparison
-with authored plans. Do not mix authored controls into inference.
+[Scoped native drafting](../trials/T-001/scoped-drafting/README.md)
+now supports one direct proposal per authorized release, without
+profiling, and the optional client reasoning setting. The retrospective
+veto stopped four previous excluded-location attempts across three
+distinct questions. It cannot catch every phrasing or missing fact.
+The pilot's 14/16 becomes 13/16 when the same proposals must also
+match four new populations including empty details. Both libraries
+kept 12/16. Preserve the interrupted calendar control separately.
+No additional model calls. All scoped study coordinators stopped.
+
+Next implement the [registered four-domain test](../trials/T-001/scoped-drafting/prospective.md)
+of the reviewed draft_scalar path with low effort and both libraries.
+Use the committed releases and the independent writer restrictions.
+Question writing, references, fixtures and new evidence are still pending.
+Use the same closed location screen, approved relations, scalar gate,
+call maximum and reasoning setting for all three. Test empty, sparse
+and dense populations, calendar thresholds on both sides, ties,
+duplicate measures and unfamiliar question structures. Check
+execution and stable interpretation independently. Keep the
+reference-based pre-execution support guard separate from the
+scored system. Require 58 or more out of 64 numerical questions,
+plus 16 unsupported cases. Current series
+headroom is about EUR 3.19. Leave enough for independent confirmation.
+Avoid choosing a new winner based on reused questions.
 
 Slim requested continued improvement on a harder blind test. After a
 service limit resume from the verified checkpoint when capacity returns.
