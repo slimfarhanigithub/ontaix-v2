@@ -16,6 +16,7 @@ from ontaix_engine.analytics.integer_products import draft_product_report
 from ontaix_engine.analytics.projected_percentages import draft_projected_report
 from ontaix_engine.analytics.scoped_draft import location_gap
 from ontaix_engine.analytics.scoped_labels import draft_label_report
+from ontaix_engine.analytics.wide_sums import draft_sum_report
 from ontaix_engine.models.draft import DraftedQuery
 from ontaix_engine.provider_json import decode_response
 from trial import concise_requests
@@ -83,6 +84,7 @@ def assess(
     means: bool = False,
     products: bool = False,
     spreads: bool = False,
+    wide_sums: bool = False,
 ) -> Decision:
     """Compare native JSON or a peer's recorded interpretation to the raw text.
 
@@ -124,6 +126,12 @@ def assess(
         proposal = dict(answerable=True, sql=parsed["sql"], missing=[])
     if proposal["answerable"]:
         attempted = True
+        if spreads or wide_sums:
+            # Peer handlers can remove a run of final terminators. Inspect
+            # the original text as well as the parsed SQL before rewriting.
+            statement = proposal.get("sql") if job["arm"] == "native" else visible
+            if statement and re.search(r";\s*;\s*(?:```)?\s*$", statement):
+                return Decision("invalid", True, digest)
         if proposal.get("sql") and re.search(r"(?i)\b(?:SQLQuery|SQLResult|REFUSE):", proposal["sql"]):
             return Decision("invalid", True, digest)
     elif attempted or any(_answer_in_gap(t) for t in proposal["missing"]):
@@ -134,7 +142,10 @@ def assess(
     # without creating a Trino plan or granting permission to run it.
     native = dict(job, arm="native")
     gate = Guard(d)
-    if spreads:
+    if wide_sums:
+        model = Replay(concise_requests.own(native, weekly=True), proposal)
+        result = draft_sum_report(job["question"], r, model, gate)
+    elif spreads:
         model = Replay(concise_requests.own(native, weekly=True), proposal)
         result = draft_spread_report(job["question"], r, model, gate)
     elif products:

@@ -114,6 +114,12 @@ All three paths passed 25/27 with two original vetoes each.
 All 1,176 reads matched the references. Both studies use known
 questions. No new blind evidence or model cost.
 
+The [wide sum regression](T-001/wide-sums/README.md)
+recovered 60 failed observations in the previous opt-in path and
+retained 1,060 correct figures on changed SQL. All three paths
+now score 25/27 on the stress set. No improvement on either
+original ranking veto for native. No new blind evidence.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
