@@ -180,6 +180,12 @@ rejected 11 earlier bad drafts but could
 confirm none of the 18 answerable free-form requests even with
 correct proposals. Use it only to review explicit choices.
 
+The [natural wording regression](T-001/question-grounding/README.md)
+recovered 14 of the 27 known answerable selections with a trusted
+catalog. It left 13 unanswered and could only ask for clarification
+on the nine missing facts. This optional review step cannot replace
+a full five-way result.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

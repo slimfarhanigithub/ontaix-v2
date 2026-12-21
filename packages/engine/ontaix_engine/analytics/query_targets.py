@@ -24,6 +24,7 @@ from ontaix_engine.analytics.business_query import (
 )
 from ontaix_engine.analytics.explicit_query import Wording, confirm, resolve
 from ontaix_engine.analytics.query_capacity import Busy, QueryCapacity
+from ontaix_engine.analytics.question_grounding import English, Suggestion, suggest
 from ontaix_engine.native.chat_model import ChatModel
 
 
@@ -258,6 +259,14 @@ class QueryPlanner:
             raise Unsupported("Target unavailable")
         target.authorize(b, a)
         return target
+
+    def suggest(self, question: str, binding: Binding, access: Access, english: English) -> Suggestion:
+        """Propose an interpretation for review. No statement execution or approval."""
+        b, a = Binding.model_validate(binding), Access.model_validate(access)
+        self._preflight(b, a)
+        result = suggest(question, b, a, english)
+        self.compile(result.selection, b, a)
+        return result
 
     def explicit(
         self,
