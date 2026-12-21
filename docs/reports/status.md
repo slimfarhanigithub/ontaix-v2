@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. Optional event programs. Authored plans for all 28 prior numerical misses matched 308 checks. The 36 earlier successes matched 108 further checks. Thirty pair reads included three safe refusals. No new blind score or model spend. | backend-ask-apps/event-programs, US-141, [controls](../trials/T-001/event-programs/README.md), local only |
 | T-001. [Calculation coverage](../trials/T-001/coverage-controls/README.md) flagged the five historical wrong figures while retaining all 36 exact answers on the two-schema study. Eleven authored plans matched both references in 88 reads. Earlier studies still have missed errors. No new blind score. | backend-ask-apps/calculation-coverage, US-141, local only |
 | T-001. [Independent two-schema test](../trials/T-001/dual-shape/README.md) closed. Typed 36/64, five wrong. Native direct 35, LangChain 45 and LlamaIndex 44. Two direct unsafe attempts were blocked. No advancement. All 338 calls settled. | qa/dual-shape-holdout, US-141, local only |
 | T-001. [Scoped related calculations](../trials/T-001/related-controls/README.md) passed 70 reads from ten authored plans on seven synthetic populations. Verified 218 parents, 1,156 details and 379 distinct events. Metadata visibility, role order, correction scope and bounds hardened after review. Opt-in only. No paid calls, app or default change. Replayed all earlier studies in the matched comparison series. Local engine suite 4,054 passed, 53 focused tests rechecked after prompt clarification. Lint, type checks, QA, security and UX reviews passed. Hosted checks pending. | backend-ask-apps/related-calculations, US-141, local commit 8e2758f |
@@ -182,8 +183,8 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 00:00 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Owner consent to pursue the external trial is recorded. At 00:00 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 01:04 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. At 01:04 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
@@ -201,13 +202,13 @@ the answer count without increasing risk before changing any default.
 The authored repairs only establish expressibility. Preserve all earlier
 planner versions and results.
 
-Even perfect selection among all four saved paths covers only 55/64.
-Eight of nine common misses now have authored control plans. The last,
-31-32, needs repeated pair co-occurrence across dates. Explore a bounded
-operator with explicit cardinality and scope checks. Work on general
-drafting improvements for window aggregates, conditional event anchors,
-pair counting and rankings. Preserve the existing join and access rules.
-Keep all previously seen cases as regression data.
+[Event programs](../trials/T-001/event-programs/README.md) now cover
+all 28 numerical misses with authored plans on 11 populations. The 36
+previously correct plans matched all three additional populations. Keep
+the trial's label-based plan selection strictly offline. Use the optional
+program planner in a fresh matched comparison. Test the drafting benefit
+and cost of additional reasoning before a larger holdout. Keep the
+existing join and access rules and all prior cases as regressions.
 
 Slim requested continued improvement on a harder blind test. After a
 service limit resume from the verified checkpoint when capacity returns.

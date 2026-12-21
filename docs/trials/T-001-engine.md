@@ -6,6 +6,10 @@ Every figure below was measured by the runs named with it (D-093). The records u
 
 ## Summary
 
+[Event programs](T-001/event-programs/README.md) passed 446 local
+checks, including authored plans for all 28 prior numerical misses.
+The blind score remains 36/64. A fresh comparison is still required.
+
 **21 December 2026 calculation review.** On the same two-schema
 drafts the [optional check](T-001/coverage-controls/README.md)
 flagged all five wrong answers and retained 36 correct answers. Five

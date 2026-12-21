@@ -19,6 +19,7 @@ class _Uses:
     labels: set[tuple[str, str]] = field(default_factory=set)
     ranks: list[set[str]] = field(default_factory=list)
     orders: list[list[tuple[str, str]]] = field(default_factory=list)
+    has_id: bool = True
     joint: bool = False
     separate: set[str] = field(default_factory=set)
 
@@ -41,6 +42,16 @@ class _Uses:
                 elif len(args) == 3:
                     self.expression(args[2])
                 return
+            if op == "shared_days":
+                self.fields.update(("day", "entity", "area"))
+                return
+            if op == "at_event":
+                direction = "asc" if args[0] == "first" else "desc"
+                self.orders.append([("day", direction), ("id", direction)])
+                self.fields.update(("day", "id"))
+                self.expression(args[1])
+                self.expression(args[2])
+                return
             if op in ("state", "place", "zone"):
                 if not isinstance(args[0], str):
                     raise ValueError("Uncompiled label")
@@ -58,7 +69,9 @@ class _Uses:
                 if op in ("lag", "lead", "running", "range", "day_run"):
                     self.separate.add("day")
                 if op in ("lag", "lead", "running"):
-                    self.fields.update(("day", "id"))
+                    self.fields.add("day")
+                    if self.has_id:
+                        self.fields.add("id")
                 if op in ("range", "day_run"):
                     self.fields.add("day")
                 for arg in args:
@@ -79,12 +92,18 @@ class _Uses:
 
     def steps(self, steps: list) -> None:
         aliases = {}
+        order_keys = []
+        has_id = True
         for step in steps:
+            order_keys.append(has_id)
+            if step[0] == "group":
+                has_id = "id" in step[1]
             if step[0] == "derive":
                 for name, expr in step[1].items():
                     if isinstance(expr, str):
                         aliases[name] = aliases.get(expr, expr)
-        for step in reversed(steps):
+        for step, has_id in zip(reversed(steps), reversed(order_keys), strict=True):
+            self.has_id = has_id
             action = step[0]
             if action == "filter":
                 self.expression(step[1])
@@ -111,6 +130,10 @@ class _Uses:
 def _lineage(plan: dict) -> _Uses:
     use = _Uses()
     use.expression(plan["result"])
+    if "parent_top" in plan:
+        use.fields.update(("entity", "opened"))
+        if plan["parent_top"][0] == "region":
+            use.fields.add("region")
     use.steps(plan.get("steps", []))
     if plan.get("grain") == "parent":
         if use.outputs(plan.get("rollup", {})):
@@ -240,6 +263,11 @@ def missing_dependency(question: str, plan: dict, release: EventRelease | Relate
         if (
             re.search(r"\b(?:smaller|lowest|smallest) " + identifier + r"s?\b", text)
             and ("id", "desc") in order
+        ):
+            return "order"
+        if (
+            re.search(r"\b(?:larger|highest|largest) " + identifier + r"s?\b", text)
+            and ("id", "asc") in order
         ):
             return "order"
     if _mentions(text, r.fields[0]) and "id" not in use.fields:

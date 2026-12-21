@@ -114,6 +114,14 @@ omitted conditions. The check can reject a draft or miss a semantic error.
 Treat refusal text as untrusted. Never skip access, query or plan validation
 based on this result. See the [regression results](../../docs/trials/T-001/coverage-controls/README.md).
 
+### Event programs
+
+The opt-in `analytics.program_planner.propose` can compile conditional
+event anchors, grouped navigation, parent selection and bounded shared-day
+pair counts. Pass an authorized release and meter each callback. Enforce
+the read policy and validate pair counts with `analytics.event_program.pair_value`.
+A null result requires abstention. See [limits and known-question checks](../../docs/trials/T-001/event-programs/README.md).
+
 ### Selected implementation
 
 [ADR 0008](../../docs/adr/0008-engine-adapter-and-trial.md) selects the
