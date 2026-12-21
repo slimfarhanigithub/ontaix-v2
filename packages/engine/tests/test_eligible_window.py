@@ -2,7 +2,8 @@
 
 import pytest
 
-from ontaix_engine.analytics.ranked_window import compile_eligible_window, compile_window
+from ontaix_engine.analytics.eligible_window import compile_eligible_window
+from ontaix_engine.analytics.ranked_window import compile_window
 from trial.contributor_study import bank
 from trial.holdout_policy import screen
 from trial.holdout_requests import release

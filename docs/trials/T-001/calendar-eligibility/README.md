@@ -12,7 +12,7 @@ can still have a reportable adjustment.
 | events | Dates whose window includes a scoring row, even if the score is zero |
 | positive | Dates whose total score is above zero |
 
-The [opt-in compiler](../../../../packages/engine/ontaix_engine/analytics/ranked_window.py)
+The [opt-in compiler](../../../../packages/engine/ontaix_engine/analytics/eligible_window.py)
 requires a choice for the new entry point. The original interface
 still uses all observed dates. Its SQL matched the observed option
 for all 12 operations. The two narrower options apply after the

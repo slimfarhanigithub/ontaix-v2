@@ -40,24 +40,8 @@ def compile_window(spec: dict, release: EventRelease) -> str:
     This compiles SQL, never authorizes or executes it. The caller must enforce the
     release's row and column restrictions before windowing and validate the statement.
     """
-    return _compile(checked_release(release), _Window.model_validate(spec), "observed")
-
-
-type Eligibility = Literal["observed", "events", "positive"]
-
-
-class _EligibleWindow(_Window):
-    eligible: Eligibility
-
-
-def compile_eligible_window(spec: dict, release: EventRelease) -> str:
-    """Rank the selected calendar windows without filtering their underlying events."""
     r = checked_release(release)
-    w = _EligibleWindow.model_validate(spec)
-    return _compile(r, w, w.eligible)
-
-
-def _compile(r: EventRelease, w: _Window, eligible: Eligibility) -> str:
+    w = _Window.model_validate(spec)
     _, entity, day, status, quantity, cents, _, area, _ = r.fields
     codes = {code for _, code in r.states}
     group = area if w.group == "area" else entity
@@ -77,25 +61,16 @@ def _compile(r: EventRelease, w: _Window, eligible: Eligibility) -> str:
     )
     direction = "DESC" if w.best == "max" else "ASC"
     tie = "ASC" if w.tie == "earliest" else "DESC"
-    # A window can have matching events whose quantities or net cents sum
-    # to zero. Test the count separately when the user asks for activity.
-    day_count = window_count = restriction = ""
-    if eligible == "events":
-        day_count = f", {total('count', w.score_codes)} AS _occurrences"
-        window_count = f", SUM(_occurrences) OVER ({frame}) AS _matching"
-        restriction = " WHERE _matching > 0"
-    elif eligible == "positive":
-        restriction = " WHERE _metric > 0"
     return f"""WITH _daily AS (
  SELECT e.{group} AS _key, e.{day} AS _day,
         {total(w.score, w.score_codes)} AS _score,
-        {total(w.value, w.value_codes)} AS _amount{day_count}
+        {total(w.value, w.value_codes)} AS _amount
  FROM {r.table} AS e GROUP BY e.{group}, e.{day}
 ), _rolling AS (
  SELECT _key, _day, SUM(_score) OVER ({frame}) AS _metric,
-        SUM(_amount) OVER ({frame}) AS _value{window_count} FROM _daily
+        SUM(_amount) OVER ({frame}) AS _value FROM _daily
 ), _ordered AS (
  SELECT _value, ROW_NUMBER() OVER (PARTITION BY _key ORDER BY _metric {direction}, _day {tie}) AS _place
- FROM _rolling{restriction}
+ FROM _rolling
 )
 SELECT COALESCE(SUM(_value),0) FROM _ordered WHERE _place=1"""

@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from ontaix_engine.analytics.ranked_window import compile_eligible_window
+from ontaix_engine.analytics.eligible_window import compile_eligible_window
 from trial import wide_transfer_study as earlier
 from trial.contributor_study import bank
 from trial.holdout_policy import screen as previous
