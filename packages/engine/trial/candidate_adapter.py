@@ -9,6 +9,7 @@ from typing import Literal
 
 from ontaix_engine.analytics.active_weeks import draft_week_report
 from ontaix_engine.analytics.concise_draft import draft_concise_report
+from ontaix_engine.analytics.exact_means import draft_mean_report
 from ontaix_engine.analytics.filtered_windows import draft_filtered_report
 from ontaix_engine.analytics.projected_percentages import draft_projected_report
 from ontaix_engine.analytics.scoped_draft import location_gap
@@ -77,6 +78,7 @@ def assess(
     projected: bool = False,
     filtered: bool = False,
     weekly: bool = False,
+    means: bool = False,
 ) -> Decision:
     """Compare native JSON or a peer's recorded interpretation to the raw text.
 
@@ -128,7 +130,10 @@ def assess(
     # without creating a Trino plan or granting permission to run it.
     native = dict(job, arm="native")
     gate = Guard(d)
-    if weekly:
+    if means:
+        model = Replay(concise_requests.own(native, weekly=True), proposal)
+        result = draft_mean_report(job["question"], r, model, gate)
+    elif weekly:
         model = Replay(concise_requests.own(native, weekly=True), proposal)
         result = draft_week_report(job["question"], r, model, gate)
     elif filtered:

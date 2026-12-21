@@ -73,6 +73,12 @@ the original native refusal remains a miss. New rows exposed two
 wrong figures in the first LangChain proposal. The largest of the
 recent offline templates used 8,402 bytes. No new blind score.
 
+The [exact mean comparisons](T-001/exact-mean-comparisons/README.md)
+corrected seven wrong figures in the first LangChain proposal on
+36-14, including five exposed by additional populations. All 405
+further controls matched. The native first refusal is unchanged.
+There was no new model score.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
