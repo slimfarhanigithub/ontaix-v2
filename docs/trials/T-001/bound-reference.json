@@ -1,0 +1,136 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "values": [
+      0,
+      0,
+      290,
+      84,
+      52,
+      47,
+      0,
+      56,
+      147
+    ]
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "values": [
+      0,
+      1,
+      12,
+      4,
+      5,
+      0,
+      3,
+      11,
+      9
+    ]
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "values": [
+      0,
+      5000,
+      69048,
+      44772,
+      46418,
+      12748,
+      43526,
+      67819,
+      1273
+    ]
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "values": [
+      0,
+      10000,
+      18824,
+      12449,
+      12576,
+      3875,
+      14399,
+      39375,
+      5385
+    ]
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "values": [
+      0,
+      0,
+      147,
+      79,
+      9,
+      9,
+      20,
+      52,
+      262
+    ]
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "values": [
+      "travel distance",
+      "travel distance in kilometres",
+      "distance travelled",
+      "distance traveled",
+      "kilometres travelled",
+      "kilometers traveled",
+      "travel kilometres",
+      "travel kilometers"
+    ]
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "values": [
+      0,
+      80,
+      220,
+      222,
+      96,
+      119,
+      418,
+      328,
+      35
+    ]
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "values": [
+      0,
+      0,
+      10,
+      2,
+      3,
+      0,
+      4,
+      1,
+      1
+    ]
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "values": [
+      0,
+      0,
+      16,
+      5,
+      8,
+      6,
+      6,
+      15,
+      0
+    ]
+  }
+]
