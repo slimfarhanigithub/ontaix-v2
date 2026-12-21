@@ -5,6 +5,12 @@ Question (trial T-001, story US-141, architecture section 7, ADR 0008): does NVI
 Every figure below was measured by the runs named with it (D-093). The records under `docs/trials/T-001/` include JSON results, event logs and study notes. The notes identify the dates and code baselines for studies that span several files. No figure here is an estimate unless it says so.
 
 ## Summary
+The [grounded five-way study](T-001/grounded-five/results.md)
+found Ontaix 0/15, LangChain 2/15, LlamaIndex 4/15, Haystack
+and Pydantic AI 3/15 each. All 90 replies parsed, but each path
+attempted all three unavailable facts. Native returned wrong figures
+on five questions. Reject this candidate.
+
 A [local constrained generation check](T-001/bound-operations.md)
 parsed 9/9 replies and answered 3/9 correctly. It exposed 14 wrong
 figures on 36 reads. This is a separate development check. The

@@ -44,4 +44,4 @@ The [runner](../../../../packages/engine/trial/grounded_study.py)
 checks the [64 input fingerprints](inputs.json) before generating
 and collecting. Keep the private response directory separate. Its
 exclusive markers prevent a dispatched position from being repeated.
-No result or leadership claim is implied by registration.
+The [completed results](results.md) reject this configuration.
