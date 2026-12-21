@@ -6,6 +6,11 @@ Every figure below was measured by the runs named with it (D-093). The records u
 
 ## Summary
 
+The [reasoning pilot](T-001/effort-pilot/README.md) measured native
+direct at 14/16 with low reasoning effort and both libraries at 12/16.
+The program candidate had 8/16. All four paths attempted one answer
+on an unavailable case. This small pilot cannot qualify a release.
+
 [Event programs](T-001/event-programs/README.md) passed 446 local
 checks, including authored plans for all 28 prior numerical misses.
 The blind score remains 36/64. A fresh comparison is still required.

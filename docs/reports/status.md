@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Paired reasoning pilot](../trials/T-001/effort-pilot/README.md). With low effort native direct gave 14/16 exact answers and both libraries 12/16. Programs gave 8/16. All four had one false acceptance and no wrong figures. No qualification. All 187 requests settled. | qa/effort-pilot, US-141, local only |
 | T-001. Optional event programs. Authored plans for all 28 prior numerical misses matched 308 checks. The 36 earlier successes matched 108 further checks. Thirty pair reads included three safe refusals. No new blind score or model spend. | backend-ask-apps/event-programs, US-141, [controls](../trials/T-001/event-programs/README.md), local only |
 | T-001. [Calculation coverage](../trials/T-001/coverage-controls/README.md) flagged the five historical wrong figures while retaining all 36 exact answers on the two-schema study. Eleven authored plans matched both references in 88 reads. Earlier studies still have missed errors. No new blind score. | backend-ask-apps/calculation-coverage, US-141, local only |
 | T-001. [Independent two-schema test](../trials/T-001/dual-shape/README.md) closed. Typed 36/64, five wrong. Native direct 35, LangChain 45 and LlamaIndex 44. Two direct unsafe attempts were blocked. No advancement. All 338 calls settled. | qa/dual-shape-holdout, US-141, local only |
@@ -188,27 +189,23 @@ the selected engine. Future changes require owner approval.
 
 ## Next
 
-The [two-schema comparison](../trials/T-001/dual-shape/README.md)
-at ba003cb scored 36/64 with five wrong figures. Keep native selected.
-All 338 calls settled. Estimated series spend is EUR 8.119578 of 12.
-No paid calls on prior questions. All trial coordinators stopped.
-Check subsequent ledgers before new calls.
+The [reasoning pilot](../trials/T-001/effort-pilot/README.md)
+showed the strongest result for native direct with low reasoning effort.
+It answered 14/16 with zero wrong figures and one false acceptance on
+the six unavailable cases. Both libraries gave 12/16 with the same risk.
+Programs improved from 3/16 to 8/16. Use low for further research.
+This is selection evidence only. Keep the existing default. No deployment.
+All 187 calls settled and coordinators stopped. Estimated series spend
+is EUR 8.809018 of 12. Check later ledgers before any new calls.
+Keep all seen questions for regression only. Avoid further paid calls
+on those questions. Preserve the A and B audit limitation.
 
-[Calculation review](../trials/T-001/coverage-controls/README.md)
-is opt-in only. It detected all five development errors, but misses
-some earlier wrong figures. review_planner.propose checks both release
-shapes with up to two callbacks. Test that actual proposed repairs improve
-the answer count without increasing risk before changing any default.
-The authored repairs only establish expressibility. Preserve all earlier
-planner versions and results.
-
-[Event programs](../trials/T-001/event-programs/README.md) now cover
-all 28 numerical misses with authored plans on 11 populations. The 36
-previously correct plans matched all three additional populations. Keep
-the trial's label-based plan selection strictly offline. Use the optional
-program planner in a fresh matched comparison. Test the drafting benefit
-and cost of additional reasoning before a larger holdout. Keep the
-existing join and access rules and all prior cases as regressions.
+Test a guarded native direct draft over explicitly authorized releases.
+Address excluded locations and requests for facts outside the catalog.
+Use window calculations for same-source comparisons where possible.
+Keep the existing scopes and join checks. The optional program compiler
+can express all 28 numerical misses in the earlier two-schema comparison
+with authored plans. Do not mix authored controls into inference.
 
 Slim requested continued improvement on a harder blind test. After a
 service limit resume from the verified checkpoint when capacity returns.

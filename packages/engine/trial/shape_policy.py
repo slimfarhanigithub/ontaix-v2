@@ -19,10 +19,11 @@ from ontaix_engine.models.draft import DraftedQuery
 from ontaix_engine.native.aggregate import single_aggregate
 from ontaix_engine.provider_json import decode_response
 from ontaix_engine.validation import resolve_drafted_sql
+from trial import shape_requests
 from trial.meter_reader import Replay
 from trial.meter_requests import engine
 from trial.postgres_load import _check, _sha
-from trial.shape_requests import Scoped, catalog, linked, own, question, release
+from trial.shape_requests import linked, release
 from trial.typed_literal import materialize
 from trial.typed_reader import Plan
 
@@ -34,8 +35,8 @@ def parse(raw: str | None, r: EventRelease) -> dict:
     return calculation_planner.parse(raw, r)
 
 
-def _screen(sql: str, d: int) -> str | None:
-    c = catalog(d)
+def _screen(sql: str, d: int, requests) -> str | None:
+    c = requests.catalog(d)
     checked, tree = resolve_drafted_sql(sql, c)
     if not checked.ok or not isinstance(tree, exp.Select):
         return "scope_or_binding"
@@ -50,7 +51,7 @@ def _screen(sql: str, d: int) -> str | None:
     return None if single_aggregate(tree) else "result"
 
 
-def screen(sql: str, d: int) -> str | None:
+def screen(sql: str, d: int, *, requests=shape_requests) -> str | None:
     log = logging.getLogger("sqlglot")
     thread = get_ident()
 
@@ -60,14 +61,19 @@ def screen(sql: str, d: int) -> str | None:
     log.addFilter(quiet)
     try:
         try:
-            return _screen(sql, d)
+            return _screen(sql, d, requests)
         except (SqlglotError, ValueError):
             return "scope_or_binding"
     finally:
         log.removeFilter(quiet)
 
 
-def capture(job: dict, reply: dict, raw: str | None) -> dict:
+def _structural(job: dict, raw: str | None) -> str | None:
+    d = job["domain"]
+    return related_planner.parse(raw, linked())[1] if d == 31 else _stage(raw, release(d))
+
+
+def capture(job: dict, reply: dict, raw: str | None, *, screen=screen, correction=_structural) -> dict:
     d, arm = job["domain"], job["arm"]
     hint = None
     saved = reply
@@ -84,7 +90,7 @@ def capture(job: dict, reply: dict, raw: str | None) -> dict:
             pass
     if arm == "composed":
         if "failed" in reply:
-            hint = related_planner.parse(raw, linked())[1] if d == 31 else _stage(raw, release(d))
+            hint = correction(job, raw)
     elif (
         arm in ("llamaindex", "langchain")
         and "sql" in reply
@@ -110,7 +116,20 @@ def capture(job: dict, reply: dict, raw: str | None) -> dict:
     return record
 
 
-def prepare(job: dict, end: dict, unavailable: bool, plan: Plan) -> dict:
+def _compile(obj: dict, d: int) -> str:
+    return materialize(compile_related(obj, linked()) if d == 31 else compile_calculation(obj, release(d)))
+
+
+def prepare(
+    job: dict,
+    end: dict,
+    unavailable: bool,
+    plan: Plan,
+    *,
+    requests=shape_requests,
+    screen=screen,
+    compile_sql=_compile,
+) -> dict:
     reply = end["reply"]
     _check(len(reply) == 1)
     if "failed" in reply:
@@ -141,13 +160,13 @@ def prepare(job: dict, end: dict, unavailable: bool, plan: Plan) -> dict:
             raise
 
     if job["arm"] == "native":
-        model = Replay(own(job), reply["proposal"])
+        model = Replay(requests.own(job), reply["proposal"])
 
-        class ReadOnly(Scoped):
+        class ReadOnly(requests.Scoped):
             def plan(self, sql):
                 return guarded(sql)
 
-        draft = engine(model, ReadOnly(d)).draft_query(question(job), catalog(d))
+        draft = engine(model, ReadOnly(d)).draft_query(requests.question(job), requests.catalog(d))
         _check(model.used and draft.attempts == 1)
         if errors:
             raise errors[0]
@@ -159,7 +178,7 @@ def prepare(job: dict, end: dict, unavailable: bool, plan: Plan) -> dict:
         return {"gap": list(draft.missing)}
     if job["arm"] == "composed":
         obj = reply["calculation"]
-        sql = materialize(compile_related(obj, linked()) if d == 31 else compile_calculation(obj, release(d)))
+        sql = compile_sql(obj, d)
     else:
         _check(job["arm"] in {"langchain", "llamaindex"})
         sql = reply["sql"].strip().rstrip(";")

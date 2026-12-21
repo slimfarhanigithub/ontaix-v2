@@ -156,10 +156,16 @@ def replay(*, peers: bool = True) -> tuple[list, list, list, dict]:
 
 
 def summarize(
-    scores: list[dict], first: list[dict] | None = None, *, supported: int = 60, populations: int = 3
+    scores: list[dict],
+    first: list[dict] | None = None,
+    *,
+    supported: int = 60,
+    populations: int = 3,
+    absent: int = 12,
+    locations: int = 4,
 ) -> dict:
-    """Summarize four paths, each with 12 absent facts and four excluded locations."""
-    size = supported + 16
+    """Summarize four paths and verify each has the required numbers of gap cases."""
+    size = supported + absent + locations
     counts = Counter(s["id"] for s in scores if s["supported"] and len(s["read_ms"]) == populations)
     paths = {}
     _check(len({(s["arm"], s["id"]) for s in scores}) == len(scores) == 4 * size)
@@ -193,7 +199,7 @@ def summarize(
         )
         for label, excluded in (("locations", True), ("absent_facts", False)):
             cases = [s for s in group if not s["supported"] and s["excluded"] == excluded]
-            _check(len(cases) == (4 if excluded else 12))
+            _check(len(cases) == (locations if excluded else absent))
             values[label] = dict(Counter(s["verdict"] for s in cases))
         values["shared"] = dict(Counter(s["verdict"] for s in group if counts[s["id"]] == 4))
         values["outcomes"] = {s["id"]: s["verdict"] for s in group}

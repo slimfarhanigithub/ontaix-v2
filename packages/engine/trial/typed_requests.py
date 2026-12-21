@@ -87,7 +87,10 @@ def release(domain: int) -> EventRelease:
 
 @lru_cache
 def catalog(domain: int) -> Catalog:
-    r = release(domain)
+    return event_catalog(release(domain))
+
+
+def event_catalog(r: EventRelease) -> Catalog:
     ref = TableRef(source="memory", schema_name="ops", table=r.table.split(".")[2])
     table = CatalogTable(
         ref=ref, columns=tuple(CatalogColumn(name=n, type=t) for n, t in zip(r.fields, TYPES, strict=True))
