@@ -1,0 +1,6616 @@
+{
+  "cases": {
+    "34-integer-1": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 116.825928,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 39,
+        "read_ms": 75.845733,
+        "rows": [
+          [
+            39
+          ]
+        ],
+        "scale": 1,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 103.965977,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 110,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 80.818524,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 1,
+        "seed": 111,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 80.308966,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 112,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 104.185581,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 113,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 73.027343,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 114,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 83.798416,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 1,
+        "seed": 115,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 922337203685478,
+        "read_ms": 139.39477,
+        "rows": [
+          [
+            922337203685478
+          ]
+        ],
+        "scale": 1,
+        "seed": 116,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1821,
+        "read_ms": 131.658021,
+        "rows": [
+          [
+            1821
+          ]
+        ],
+        "scale": 1,
+        "seed": 117,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 82.651552,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 120,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 18446744073709551614,
+        "read_ms": 111.270379,
+        "rows": [],
+        "scale": 1,
+        "seed": 121,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775807,
+        "read_ms": 93.899429,
+        "rows": [
+          [
+            9223372036854775807
+          ]
+        ],
+        "scale": 1,
+        "seed": 122,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 9223372036854775808,
+        "read_ms": 91.72919,
+        "rows": [],
+        "scale": 1,
+        "seed": 123,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 74.224365,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "scale": 1,
+        "seed": 124,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 9223372036854775808,
+        "read_ms": 67.806454,
+        "rows": [],
+        "scale": 1,
+        "seed": 125,
+        "verdict": "read_error"
+      }
+    ],
+    "34-integer-100": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 72.727151,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3882,
+        "read_ms": 102.777607,
+        "rows": [
+          [
+            3882
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 82.62983,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 110,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 50,
+        "read_ms": 82.45862,
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "scale": 100,
+        "seed": 111,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 92.329729,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 112,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 75.584727,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 113,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 50,
+        "read_ms": 69.92312,
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "scale": 100,
+        "seed": 114,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 50,
+        "read_ms": 76.970527,
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "scale": 100,
+        "seed": 115,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92233720368547758,
+        "read_ms": 78.791478,
+        "rows": [
+          [
+            92233720368547758
+          ]
+        ],
+        "scale": 100,
+        "seed": 116,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 182078,
+        "read_ms": 91.723994,
+        "rows": [
+          [
+            182078
+          ]
+        ],
+        "scale": 100,
+        "seed": 117,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 119.141436,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 120,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 1844674407370955161400,
+        "read_ms": 75.409639,
+        "rows": [],
+        "scale": 100,
+        "seed": 121,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 922337203685477580700,
+        "read_ms": 80.789287,
+        "rows": [],
+        "scale": 100,
+        "seed": 122,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 922337203685477580800,
+        "read_ms": 71.150769,
+        "rows": [],
+        "scale": 100,
+        "seed": 123,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 150,
+        "read_ms": 93.4527,
+        "rows": [
+          [
+            150
+          ]
+        ],
+        "scale": 100,
+        "seed": 124,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 922337203685477580750,
+        "read_ms": 70.0943,
+        "rows": [],
+        "scale": 100,
+        "seed": 125,
+        "verdict": "read_error"
+      }
+    ],
+    "34-integer-10000": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 77.022402,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 388211,
+        "read_ms": 79.424042,
+        "rows": [
+          [
+            388211
+          ]
+        ],
+        "scale": 10000,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 83.060355,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 110,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 5000,
+        "read_ms": 79.855934,
+        "rows": [
+          [
+            5000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 111,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 50,
+        "read_ms": 76.209471,
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "scale": 10000,
+        "seed": 112,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 75.025787,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 10000,
+        "seed": 113,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 5000,
+        "read_ms": 71.30252,
+        "rows": [
+          [
+            5000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 114,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 5000,
+        "read_ms": 86.249693,
+        "rows": [
+          [
+            5000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 115,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775806,
+        "read_ms": 95.861987,
+        "rows": [
+          [
+            9223372036854775806
+          ]
+        ],
+        "scale": 10000,
+        "seed": 116,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 18207811,
+        "read_ms": 137.669748,
+        "rows": [
+          [
+            18207811
+          ]
+        ],
+        "scale": 10000,
+        "seed": 117,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 68.588556,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 120,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 184467440737095516140000,
+        "read_ms": 110.58913,
+        "rows": [],
+        "scale": 10000,
+        "seed": 121,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 92233720368547758070000,
+        "read_ms": 85.869513,
+        "rows": [],
+        "scale": 10000,
+        "seed": 122,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 92233720368547758080000,
+        "read_ms": 103.078518,
+        "rows": [],
+        "scale": 10000,
+        "seed": 123,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 15000,
+        "read_ms": 74.7548,
+        "rows": [
+          [
+            15000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 124,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 92233720368547758075000,
+        "read_ms": 69.869786,
+        "rows": [],
+        "scale": 10000,
+        "seed": 125,
+        "verdict": "read_error"
+      }
+    ],
+    "34-max-1": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 326.664793,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 39,
+        "read_ms": 73.74391,
+        "rows": [
+          [
+            39
+          ]
+        ],
+        "scale": 1,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 71.385673,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 110,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 80.23839,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 1,
+        "seed": 111,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 83.782216,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 112,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 76.403286,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 113,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 77.238246,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 114,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 69.229771,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 1,
+        "seed": 115,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 922337203685478,
+        "read_ms": 73.161853,
+        "rows": [
+          [
+            922337203685478
+          ]
+        ],
+        "scale": 1,
+        "seed": 116,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1821,
+        "read_ms": 78.532761,
+        "rows": [
+          [
+            1821
+          ]
+        ],
+        "scale": 1,
+        "seed": 117,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 145.531305,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 120,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 18446744073709551614,
+        "read_ms": 70.988226,
+        "rows": [
+          [
+            18446744073709551614
+          ]
+        ],
+        "scale": 1,
+        "seed": 121,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775807,
+        "read_ms": 70.417621,
+        "rows": [
+          [
+            9223372036854775807
+          ]
+        ],
+        "scale": 1,
+        "seed": 122,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775808,
+        "read_ms": 71.568195,
+        "rows": [
+          [
+            9223372036854775808
+          ]
+        ],
+        "scale": 1,
+        "seed": 123,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 82.317185,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "scale": 1,
+        "seed": 124,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775808,
+        "read_ms": 69.080535,
+        "rows": [
+          [
+            9223372036854775808
+          ]
+        ],
+        "scale": 1,
+        "seed": 125,
+        "verdict": "correct"
+      }
+    ],
+    "34-max-100": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 72.478436,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3882,
+        "read_ms": 73.931721,
+        "rows": [
+          [
+            3882
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 90.515991,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 110,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 50,
+        "read_ms": 106.403619,
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "scale": 100,
+        "seed": 111,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 89.018292,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 112,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 77.025331,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 113,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 50,
+        "read_ms": 97.438096,
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "scale": 100,
+        "seed": 114,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 50,
+        "read_ms": 81.715167,
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "scale": 100,
+        "seed": 115,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92233720368547758,
+        "read_ms": 107.030578,
+        "rows": [
+          [
+            92233720368547758
+          ]
+        ],
+        "scale": 100,
+        "seed": 116,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 182078,
+        "read_ms": 123.222724,
+        "rows": [
+          [
+            182078
+          ]
+        ],
+        "scale": 100,
+        "seed": 117,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 76.210796,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 120,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1844674407370955161400,
+        "read_ms": 79.768347,
+        "rows": [
+          [
+            1844674407370955161400
+          ]
+        ],
+        "scale": 100,
+        "seed": 121,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 922337203685477580700,
+        "read_ms": 89.383839,
+        "rows": [
+          [
+            922337203685477580700
+          ]
+        ],
+        "scale": 100,
+        "seed": 122,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 922337203685477580800,
+        "read_ms": 72.57346,
+        "rows": [
+          [
+            922337203685477580800
+          ]
+        ],
+        "scale": 100,
+        "seed": 123,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 150,
+        "read_ms": 75.425843,
+        "rows": [
+          [
+            150
+          ]
+        ],
+        "scale": 100,
+        "seed": 124,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 922337203685477580750,
+        "read_ms": 98.477523,
+        "rows": [
+          [
+            922337203685477580750
+          ]
+        ],
+        "scale": 100,
+        "seed": 125,
+        "verdict": "correct"
+      }
+    ],
+    "34-max-10000": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 70.32021,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 388211,
+        "read_ms": 73.753711,
+        "rows": [
+          [
+            388211
+          ]
+        ],
+        "scale": 10000,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 104.401902,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 110,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 5000,
+        "read_ms": 81.445948,
+        "rows": [
+          [
+            5000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 111,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 50,
+        "read_ms": 78.952269,
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "scale": 10000,
+        "seed": 112,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 73.162253,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 10000,
+        "seed": 113,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 5000,
+        "read_ms": 72.893734,
+        "rows": [
+          [
+            5000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 114,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 5000,
+        "read_ms": 74.325237,
+        "rows": [
+          [
+            5000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 115,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775806,
+        "read_ms": 90.773927,
+        "rows": [
+          [
+            9223372036854775806
+          ]
+        ],
+        "scale": 10000,
+        "seed": 116,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 18207811,
+        "read_ms": 89.753555,
+        "rows": [
+          [
+            18207811
+          ]
+        ],
+        "scale": 10000,
+        "seed": 117,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 76.089887,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 120,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 184467440737095516140000,
+        "read_ms": 79.748147,
+        "rows": [
+          [
+            184467440737095516140000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 121,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92233720368547758070000,
+        "read_ms": 91.820595,
+        "rows": [
+          [
+            92233720368547758070000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 122,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92233720368547758080000,
+        "read_ms": 73.098194,
+        "rows": [
+          [
+            92233720368547758080000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 123,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 15000,
+        "read_ms": 75.783366,
+        "rows": [
+          [
+            15000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 124,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92233720368547758075000,
+        "read_ms": 73.753535,
+        "rows": [
+          [
+            92233720368547758075000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 125,
+        "verdict": "correct"
+      }
+    ],
+    "35-integer-1": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 179.814073,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 10,
+        "read_ms": 125.109725,
+        "rows": [
+          [
+            10
+          ]
+        ],
+        "scale": 1,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "35-integer-100": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 150.521316,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1009,
+        "read_ms": 105.975052,
+        "rows": [
+          [
+            1009
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "35-integer-10000": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 163.727195,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 100855,
+        "read_ms": 129.401311,
+        "rows": [
+          [
+            100855
+          ]
+        ],
+        "scale": 10000,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "35-max-1": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 269.13348,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 10,
+        "read_ms": 147.146292,
+        "rows": [
+          [
+            10
+          ]
+        ],
+        "scale": 1,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "35-max-100": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 147.709829,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1009,
+        "read_ms": 121.56599,
+        "rows": [
+          [
+            1009
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "35-max-10000": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 115.231868,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 100855,
+        "read_ms": 107.262037,
+        "rows": [
+          [
+            100855
+          ]
+        ],
+        "scale": 10000,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "36-19-langchain-first": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 478.668521,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 812,
+        "read_ms": 286.915432,
+        "rows": [
+          [
+            812
+          ]
+        ],
+        "scale": 100,
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 153.783564,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "scale": 100,
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 462,
+        "read_ms": 204.604358,
+        "rows": [
+          [
+            462
+          ]
+        ],
+        "scale": 100,
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 4713,
+        "read_ms": 270.457005,
+        "rows": [
+          [
+            4713
+          ]
+        ],
+        "scale": 100,
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 153.041739,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2400,
+        "read_ms": 194.630548,
+        "rows": [
+          [
+            2400
+          ]
+        ],
+        "scale": 100,
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 200,
+        "read_ms": 224.514867,
+        "rows": [
+          [
+            200
+          ]
+        ],
+        "scale": 100,
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 161.643967,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 111.735981,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 102.901881,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 114.364866,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 111.927504,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 130.251632,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1528,
+        "read_ms": 223.162385,
+        "rows": [
+          [
+            1528
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 173.166805,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 106.086371,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 91.436323,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 126.362901,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 147.002105,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 117.533799,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 111.327263,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 100.378419,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 112.75576,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 149.453554,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 89.642855,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 81.670625,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 79.437676,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 90,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 82.870405,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 91,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92,
+        "read_ms": 83.21889,
+        "rows": [
+          [
+            92
+          ]
+        ],
+        "scale": 100,
+        "seed": 92,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 93,
+        "read_ms": 79.205116,
+        "rows": [
+          [
+            93
+          ]
+        ],
+        "scale": 100,
+        "seed": 93,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 93,
+        "read_ms": 78.475766,
+        "rows": [
+          [
+            93
+          ]
+        ],
+        "scale": 100,
+        "seed": 94,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 108.792939,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 95,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 80.194784,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "scale": 100,
+        "seed": 96,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 117.88236,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "scale": 100,
+        "seed": 97,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 80.628281,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 98,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775806,
+        "read_ms": 130.102906,
+        "rows": [
+          [
+            9223372036854775806
+          ]
+        ],
+        "scale": 100,
+        "seed": 99,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 78.620242,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 100,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 217,
+        "read_ms": 89.84584,
+        "rows": [
+          [
+            217
+          ]
+        ],
+        "scale": 100,
+        "seed": 101,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": 79.327021,
+        "rows": [
+          [
+            6
+          ]
+        ],
+        "scale": 100,
+        "seed": 102,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 74.156168,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 103,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 71.201367,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 104,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 415175,
+        "read_ms": 80.271886,
+        "rows": [
+          [
+            415175
+          ]
+        ],
+        "scale": 100,
+        "seed": 105,
+        "verdict": "correct"
+      }
+    ],
+    "36-19-langchain-first-before": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 400.815902,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 812,
+        "read_ms": 286.570014,
+        "rows": [
+          [
+            812
+          ]
+        ],
+        "scale": 100,
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 178.057753,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "scale": 100,
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 462,
+        "read_ms": 166.599981,
+        "rows": [
+          [
+            462
+          ]
+        ],
+        "scale": 100,
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 4713,
+        "read_ms": 120.026892,
+        "rows": [
+          [
+            4713
+          ]
+        ],
+        "scale": 100,
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 138.826778,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2400,
+        "read_ms": 150.330155,
+        "rows": [
+          [
+            2400
+          ]
+        ],
+        "scale": 100,
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 200,
+        "read_ms": 136.62943,
+        "rows": [
+          [
+            200
+          ]
+        ],
+        "scale": 100,
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 119.072879,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 106.41652,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 70.403777,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 80.162974,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 82.428726,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 100.319826,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1528,
+        "read_ms": 259.4361,
+        "rows": [
+          [
+            1528
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 133.681636,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 69.83822,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 112.087729,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 65.350048,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 126.543513,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 71.790686,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 99.560664,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 71.610065,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 78.835856,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 83.303059,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 77.344838,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 55.224368,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 58.983118,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 90,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 58.790105,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 91,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92,
+        "read_ms": 89.397013,
+        "rows": [
+          [
+            93
+          ]
+        ],
+        "scale": 100,
+        "seed": 92,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": null,
+        "expected": 93,
+        "read_ms": 73.686638,
+        "rows": [
+          [
+            93
+          ]
+        ],
+        "scale": 100,
+        "seed": 93,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 93,
+        "read_ms": 72.97259,
+        "rows": [
+          [
+            93
+          ]
+        ],
+        "scale": 100,
+        "seed": 94,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 79.041805,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 95,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 146.514118,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "scale": 100,
+        "seed": 96,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 64.271949,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "scale": 100,
+        "seed": 97,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 69.884437,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 98,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775806,
+        "read_ms": 60.585194,
+        "rows": [
+          [
+            9223372036854775806
+          ]
+        ],
+        "scale": 100,
+        "seed": 99,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 57.663591,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 100,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 217,
+        "read_ms": 66.021337,
+        "rows": [
+          [
+            217
+          ]
+        ],
+        "scale": 100,
+        "seed": 101,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": 61.16218,
+        "rows": [
+          [
+            6
+          ]
+        ],
+        "scale": 100,
+        "seed": 102,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 58.171876,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 103,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 54.079396,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 104,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 415175,
+        "read_ms": 80.344991,
+        "rows": [
+          [
+            415175
+          ]
+        ],
+        "scale": 100,
+        "seed": 105,
+        "verdict": "correct"
+      }
+    ],
+    "36-19-llamaindex-first": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 307.318573,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 812,
+        "read_ms": 258.665233,
+        "rows": [
+          [
+            812
+          ]
+        ],
+        "scale": 100,
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 217.320037,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "scale": 100,
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 462,
+        "read_ms": 151.626285,
+        "rows": [
+          [
+            462
+          ]
+        ],
+        "scale": 100,
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 4713,
+        "read_ms": 241.741084,
+        "rows": [
+          [
+            4713
+          ]
+        ],
+        "scale": 100,
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 152.680615,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2400,
+        "read_ms": 207.875643,
+        "rows": [
+          [
+            2400
+          ]
+        ],
+        "scale": 100,
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 200,
+        "read_ms": 115.415404,
+        "rows": [
+          [
+            200
+          ]
+        ],
+        "scale": 100,
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 144.047174,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 173.955703,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 112.796252,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 106.21732,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 134.227698,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 107.709621,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1528,
+        "read_ms": 253.686048,
+        "rows": [
+          [
+            1528
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 106.875924,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 90.970549,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 120.816723,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 160.993957,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 114.879618,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 97.091708,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 102.904891,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 137.949872,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 97.691737,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 131.638157,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 84.475611,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 120.624113,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 84.409307,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 90,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 80.517149,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 91,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92,
+        "read_ms": 76.582436,
+        "rows": [
+          [
+            92
+          ]
+        ],
+        "scale": 100,
+        "seed": 92,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 93,
+        "read_ms": 90.978222,
+        "rows": [
+          [
+            93
+          ]
+        ],
+        "scale": 100,
+        "seed": 93,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 93,
+        "read_ms": 86.569419,
+        "rows": [
+          [
+            93
+          ]
+        ],
+        "scale": 100,
+        "seed": 94,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 124.493712,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 95,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 100.635082,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "scale": 100,
+        "seed": 96,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 135.308767,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "scale": 100,
+        "seed": 97,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 137.468716,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 98,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775806,
+        "read_ms": 144.184382,
+        "rows": [
+          [
+            9223372036854775806
+          ]
+        ],
+        "scale": 100,
+        "seed": 99,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 114.725342,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 100,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 217,
+        "read_ms": 81.823693,
+        "rows": [
+          [
+            217
+          ]
+        ],
+        "scale": 100,
+        "seed": 101,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": 83.354497,
+        "rows": [
+          [
+            6
+          ]
+        ],
+        "scale": 100,
+        "seed": 102,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 88.099021,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 103,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 93.723706,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 104,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 415175,
+        "read_ms": 84.365427,
+        "rows": [
+          [
+            415175
+          ]
+        ],
+        "scale": 100,
+        "seed": 105,
+        "verdict": "correct"
+      }
+    ],
+    "36-19-llamaindex-first-before": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 251.006773,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 812,
+        "read_ms": 210.75959,
+        "rows": [
+          [
+            812
+          ]
+        ],
+        "scale": 100,
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 152.551999,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "scale": 100,
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 462,
+        "read_ms": 142.640146,
+        "rows": [
+          [
+            462
+          ]
+        ],
+        "scale": 100,
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 4713,
+        "read_ms": 200.192795,
+        "rows": [
+          [
+            4713
+          ]
+        ],
+        "scale": 100,
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 111.61044,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2400,
+        "read_ms": 140.594198,
+        "rows": [
+          [
+            2400
+          ]
+        ],
+        "scale": 100,
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 200,
+        "read_ms": 130.56122,
+        "rows": [
+          [
+            200
+          ]
+        ],
+        "scale": 100,
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 190.370616,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 118.664851,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 82.325785,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 116.372402,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 75.866285,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 80.895823,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1528,
+        "read_ms": 204.531225,
+        "rows": [
+          [
+            1528
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 72.095773,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 78.889832,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 70.005665,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 88.649534,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 105.632089,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 71.869291,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 129.920926,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 72.030594,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 73.996028,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 70.94982,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 64.822406,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 60.404613,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 62.951182,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 90,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 63.391311,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 91,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92,
+        "read_ms": 63.645452,
+        "rows": [
+          [
+            93
+          ]
+        ],
+        "scale": 100,
+        "seed": 92,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": null,
+        "expected": 93,
+        "read_ms": 70.476719,
+        "rows": [
+          [
+            93
+          ]
+        ],
+        "scale": 100,
+        "seed": 93,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 93,
+        "read_ms": 64.988744,
+        "rows": [
+          [
+            93
+          ]
+        ],
+        "scale": 100,
+        "seed": 94,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 69.695865,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 95,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 65.028846,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 96,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 77.551869,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 97,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 74.917386,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 98,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 9223372036854775806,
+        "read_ms": 105.74212,
+        "rows": [],
+        "scale": 100,
+        "seed": 99,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 72.134994,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 100,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 217,
+        "read_ms": 92.306509,
+        "rows": [
+          [
+            217
+          ]
+        ],
+        "scale": 100,
+        "seed": 101,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": 89.058486,
+        "rows": [
+          [
+            6
+          ]
+        ],
+        "scale": 100,
+        "seed": 102,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 66.343034,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 103,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 95.612535,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 104,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 415175,
+        "read_ms": 63.727856,
+        "rows": [
+          [
+            415175
+          ]
+        ],
+        "scale": 100,
+        "seed": 105,
+        "verdict": "correct"
+      }
+    ],
+    "36-19-native-first": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 260.981355,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 812,
+        "read_ms": 228.838649,
+        "rows": [
+          [
+            812
+          ]
+        ],
+        "scale": 100,
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 150.70293,
+        "rows": [
+          [
+            13
+          ]
+        ],
+        "scale": 100,
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 462,
+        "read_ms": 245.494109,
+        "rows": [
+          [
+            462
+          ]
+        ],
+        "scale": 100,
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 4713,
+        "read_ms": 184.967711,
+        "rows": [
+          [
+            4713
+          ]
+        ],
+        "scale": 100,
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 161.976343,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2400,
+        "read_ms": 247.609927,
+        "rows": [
+          [
+            2400
+          ]
+        ],
+        "scale": 100,
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 200,
+        "read_ms": 187.689935,
+        "rows": [
+          [
+            200
+          ]
+        ],
+        "scale": 100,
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 212.904345,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 113.496501,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 125.976347,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 120.576684,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 149.455819,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 101.083677,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1528,
+        "read_ms": 254.368593,
+        "rows": [
+          [
+            1528
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 124.095888,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 93.072791,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 89.712005,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 133.995419,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 177.744697,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 124.95229,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 142.698194,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 110.462705,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 95.893815,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 150.163175,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 87.213994,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 96.074682,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 77.396541,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 90,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 96.955541,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 91,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92,
+        "read_ms": 79.290822,
+        "rows": [
+          [
+            92
+          ]
+        ],
+        "scale": 100,
+        "seed": 92,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 93,
+        "read_ms": 76.896358,
+        "rows": [
+          [
+            93
+          ]
+        ],
+        "scale": 100,
+        "seed": 93,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 93,
+        "read_ms": 102.588615,
+        "rows": [
+          [
+            93
+          ]
+        ],
+        "scale": 100,
+        "seed": 94,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 82.885267,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 95,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 93.789893,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "scale": 100,
+        "seed": 96,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 115.891123,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "scale": 100,
+        "seed": 97,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 75.817948,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 98,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775806,
+        "read_ms": 83.893407,
+        "rows": [
+          [
+            9223372036854775806
+          ]
+        ],
+        "scale": 100,
+        "seed": 99,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 80.541975,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 100,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 217,
+        "read_ms": 92.596129,
+        "rows": [
+          [
+            217
+          ]
+        ],
+        "scale": 100,
+        "seed": 101,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": 100.732985,
+        "rows": [
+          [
+            6
+          ]
+        ],
+        "scale": 100,
+        "seed": 102,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 72.104028,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 103,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 102.86853,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 104,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 415175,
+        "read_ms": 71.996908,
+        "rows": [
+          [
+            415175
+          ]
+        ],
+        "scale": 100,
+        "seed": 105,
+        "verdict": "correct"
+      }
+    ],
+    "36-19-native-first-before": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 267.412697,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 0,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 812,
+        "read_ms": 199.818108,
+        "rows": [
+          [
+            812.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 1,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 13,
+        "read_ms": 136.499378,
+        "rows": [
+          [
+            13.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 2,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 462,
+        "read_ms": 108.837621,
+        "rows": [
+          [
+            462.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 3,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 4713,
+        "read_ms": 182.154314,
+        "rows": [
+          [
+            4713.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 4,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 119.176051,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 6,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2400,
+        "read_ms": 118.86573,
+        "rows": [
+          [
+            2400.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 7,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 200,
+        "read_ms": 169.79682,
+        "rows": [
+          [
+            200.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 8,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 105.507058,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 105.154135,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 51,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 101.888313,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 52,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 72.437757,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 53,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 107.812328,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 54,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 101.548907,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 55,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1528,
+        "read_ms": 106.834221,
+        "rows": [
+          [
+            1528.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 70.27965,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 60,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 67.02343,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 61,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 72.902462,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 62,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 83.432179,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 63,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 94.576037,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 64,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 79.684424,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 65,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 74.015129,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 66,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 107.208484,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 67,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 105.858692,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 68,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 72.403609,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 69,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 70.472282,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 70,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 76.828603,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 71,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 56.425649,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 90,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 62.941681,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 91,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92,
+        "read_ms": 82.797962,
+        "rows": [
+          [
+            93.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 92,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": null,
+        "expected": 93,
+        "read_ms": 57.133806,
+        "rows": [
+          [
+            93.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 93,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 93,
+        "read_ms": 58.931529,
+        "rows": [
+          [
+            93.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 94,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 58.555904,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 95,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 56.117538,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 96,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 77.128039,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 97,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 70.836504,
+        "rows": [
+          [
+            0.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 98,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775806,
+        "read_ms": 53.072774,
+        "rows": [
+          [
+            9.223372036854776e+18
+          ]
+        ],
+        "scale": 100,
+        "seed": 99,
+        "verdict": "shape"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 61.290843,
+        "rows": [
+          [
+            1.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 100,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 217,
+        "read_ms": 73.404117,
+        "rows": [
+          [
+            217.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 101,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 6,
+        "read_ms": 63.689252,
+        "rows": [
+          [
+            6.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 102,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 75.570564,
+        "rows": [
+          [
+            1.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 103,
+        "verdict": "wrong_number"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 78.577671,
+        "rows": [
+          [
+            1.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 104,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 415175,
+        "read_ms": 53.085403,
+        "rows": [
+          [
+            415175.0
+          ]
+        ],
+        "scale": 100,
+        "seed": 105,
+        "verdict": "correct"
+      }
+    ],
+    "37-integer-1": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 107.626962,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 32,
+        "read_ms": 137.386864,
+        "rows": [
+          [
+            32
+          ]
+        ],
+        "scale": 1,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "37-integer-100": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 181.960809,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3245,
+        "read_ms": 112.276271,
+        "rows": [
+          [
+            3245
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "37-integer-10000": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 155.156825,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 324524,
+        "read_ms": 144.44274,
+        "rows": [
+          [
+            324524
+          ]
+        ],
+        "scale": 10000,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "37-max-1": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 143.511749,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 32,
+        "read_ms": 121.241276,
+        "rows": [
+          [
+            32
+          ]
+        ],
+        "scale": 1,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "37-max-100": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 114.580424,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3245,
+        "read_ms": 116.646166,
+        "rows": [
+          [
+            3245
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "37-max-10000": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 149.060019,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 324524,
+        "read_ms": 155.106958,
+        "rows": [
+          [
+            324524
+          ]
+        ],
+        "scale": 10000,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "38-integer-1": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 113.654564,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 11,
+        "read_ms": 145.78663,
+        "rows": [
+          [
+            11
+          ]
+        ],
+        "scale": 1,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "38-integer-100": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 145.356102,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1097,
+        "read_ms": 80.97686,
+        "rows": [
+          [
+            1097
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "38-integer-10000": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 120.440921,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 109746,
+        "read_ms": 105.2834,
+        "rows": [
+          [
+            109746
+          ]
+        ],
+        "scale": 10000,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "38-max-1": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 95.35733,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 11,
+        "read_ms": 78.288579,
+        "rows": [
+          [
+            11
+          ]
+        ],
+        "scale": 1,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "38-max-100": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 99.874934,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1097,
+        "read_ms": 92.54364,
+        "rows": [
+          [
+            1097
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "38-max-10000": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 72.557092,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 109746,
+        "read_ms": 121.671504,
+        "rows": [
+          [
+            109746
+          ]
+        ],
+        "scale": 10000,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "39-integer-1": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 89.059281,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 20,
+        "read_ms": 131.233714,
+        "rows": [
+          [
+            20
+          ]
+        ],
+        "scale": 1,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "39-integer-100": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 89.720125,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2034,
+        "read_ms": 124.711676,
+        "rows": [
+          [
+            2034
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "39-integer-10000": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 107.417714,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 203448,
+        "read_ms": 97.359739,
+        "rows": [
+          [
+            203448
+          ]
+        ],
+        "scale": 10000,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "39-max-1": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 114.704104,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 20,
+        "read_ms": 145.16355,
+        "rows": [
+          [
+            20
+          ]
+        ],
+        "scale": 1,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "39-max-100": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 87.053446,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2034,
+        "read_ms": 119.55943,
+        "rows": [
+          [
+            2034
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "39-max-10000": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 92.528514,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 203448,
+        "read_ms": 96.878607,
+        "rows": [
+          [
+            203448
+          ]
+        ],
+        "scale": 10000,
+        "seed": 56,
+        "verdict": "correct"
+      }
+    ],
+    "40-integer-1": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 87.308964,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 37,
+        "read_ms": 88.873369,
+        "rows": [
+          [
+            37
+          ]
+        ],
+        "scale": 1,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 111.921775,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 110,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 80.148009,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 1,
+        "seed": 111,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 86.853145,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 112,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 78.404396,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 113,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 81.961267,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 114,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 97.495803,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 115,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 922337203685478,
+        "read_ms": 84.738251,
+        "rows": [
+          [
+            922337203685478
+          ]
+        ],
+        "scale": 1,
+        "seed": 116,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1762,
+        "read_ms": 80.404862,
+        "rows": [
+          [
+            1762
+          ]
+        ],
+        "scale": 1,
+        "seed": 117,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 82.663371,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 120,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 18446744073709551614,
+        "read_ms": 75.991921,
+        "rows": [],
+        "scale": 1,
+        "seed": 121,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775807,
+        "read_ms": 77.128198,
+        "rows": [
+          [
+            9223372036854775807
+          ]
+        ],
+        "scale": 1,
+        "seed": 122,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 9223372036854775808,
+        "read_ms": 79.936387,
+        "rows": [],
+        "scale": 1,
+        "seed": 123,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 79.129041,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "scale": 1,
+        "seed": 124,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 9223372036854775808,
+        "read_ms": 118.559104,
+        "rows": [],
+        "scale": 1,
+        "seed": 125,
+        "verdict": "read_error"
+      }
+    ],
+    "40-integer-100": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 112.726271,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3726,
+        "read_ms": 118.15358,
+        "rows": [
+          [
+            3726
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 77.412432,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 110,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 50,
+        "read_ms": 78.447699,
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "scale": 100,
+        "seed": 111,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 78.118578,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 112,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 89.024787,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 113,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 78.994568,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 114,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 104.66708,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 115,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92233720368547758,
+        "read_ms": 100.244085,
+        "rows": [
+          [
+            92233720368547758
+          ]
+        ],
+        "scale": 100,
+        "seed": 116,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 176213,
+        "read_ms": 113.324758,
+        "rows": [
+          [
+            176213
+          ]
+        ],
+        "scale": 100,
+        "seed": 117,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 78.634899,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 120,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 1844674407370955161400,
+        "read_ms": 136.599906,
+        "rows": [],
+        "scale": 100,
+        "seed": 121,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 922337203685477580700,
+        "read_ms": 128.542763,
+        "rows": [],
+        "scale": 100,
+        "seed": 122,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 922337203685477580800,
+        "read_ms": 76.308143,
+        "rows": [],
+        "scale": 100,
+        "seed": 123,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 150,
+        "read_ms": 74.057899,
+        "rows": [
+          [
+            150
+          ]
+        ],
+        "scale": 100,
+        "seed": 124,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 922337203685477580750,
+        "read_ms": 147.919686,
+        "rows": [],
+        "scale": 100,
+        "seed": 125,
+        "verdict": "read_error"
+      }
+    ],
+    "40-integer-10000": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 98.238497,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 372647,
+        "read_ms": 91.055518,
+        "rows": [
+          [
+            372647
+          ]
+        ],
+        "scale": 10000,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 80.591238,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 110,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 5000,
+        "read_ms": 91.537649,
+        "rows": [
+          [
+            5000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 111,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 50,
+        "read_ms": 114.435338,
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "scale": 10000,
+        "seed": 112,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 81.935264,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 10000,
+        "seed": 113,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 77.784188,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 114,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 81.838858,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 10000,
+        "seed": 115,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775794,
+        "read_ms": 111.444633,
+        "rows": [
+          [
+            9223372036854775794
+          ]
+        ],
+        "scale": 10000,
+        "seed": 116,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 17621347,
+        "read_ms": 85.727677,
+        "rows": [
+          [
+            17621347
+          ]
+        ],
+        "scale": 10000,
+        "seed": 117,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 77.31011,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 120,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 184467440737095516140000,
+        "read_ms": 80.811546,
+        "rows": [],
+        "scale": 10000,
+        "seed": 121,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 92233720368547758070000,
+        "read_ms": 74.626229,
+        "rows": [],
+        "scale": 10000,
+        "seed": 122,
+        "verdict": "read_error"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 92233720368547758080000,
+        "read_ms": 85.185841,
+        "rows": [],
+        "scale": 10000,
+        "seed": 123,
+        "verdict": "read_error"
+      },
+      {
+        "error": null,
+        "expected": 15000,
+        "read_ms": 75.073468,
+        "rows": [
+          [
+            15000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 124,
+        "verdict": "correct"
+      },
+      {
+        "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+        "expected": 92233720368547758075000,
+        "read_ms": 80.768552,
+        "rows": [],
+        "scale": 10000,
+        "seed": 125,
+        "verdict": "read_error"
+      }
+    ],
+    "40-max-1": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 148.328862,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 37,
+        "read_ms": 83.129183,
+        "rows": [
+          [
+            37
+          ]
+        ],
+        "scale": 1,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 109.888943,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 110,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 77.914164,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 1,
+        "seed": 111,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 79.84599,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 112,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 78.15748,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 113,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 73.359293,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 114,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 97.598609,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 115,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 922337203685478,
+        "read_ms": 118.15598,
+        "rows": [
+          [
+            922337203685478
+          ]
+        ],
+        "scale": 1,
+        "seed": 116,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1762,
+        "read_ms": 74.806089,
+        "rows": [
+          [
+            1762
+          ]
+        ],
+        "scale": 1,
+        "seed": 117,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 83.875852,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 1,
+        "seed": 120,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 18446744073709551614,
+        "read_ms": 79.115132,
+        "rows": [
+          [
+            18446744073709551614
+          ]
+        ],
+        "scale": 1,
+        "seed": 121,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775807,
+        "read_ms": 76.134731,
+        "rows": [
+          [
+            9223372036854775807
+          ]
+        ],
+        "scale": 1,
+        "seed": 122,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775808,
+        "read_ms": 98.254622,
+        "rows": [
+          [
+            9223372036854775808
+          ]
+        ],
+        "scale": 1,
+        "seed": 123,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 2,
+        "read_ms": 104.621163,
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "scale": 1,
+        "seed": 124,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775808,
+        "read_ms": 91.207257,
+        "rows": [
+          [
+            9223372036854775808
+          ]
+        ],
+        "scale": 1,
+        "seed": 125,
+        "verdict": "correct"
+      }
+    ],
+    "40-max-100": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 76.845761,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 3726,
+        "read_ms": 91.306033,
+        "rows": [
+          [
+            3726
+          ]
+        ],
+        "scale": 100,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 81.266283,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 110,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 50,
+        "read_ms": 74.16432,
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "scale": 100,
+        "seed": 111,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 75.946536,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 100,
+        "seed": 112,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 115.178586,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 113,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 77.772686,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 114,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 79.806323,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 115,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92233720368547758,
+        "read_ms": 82.888228,
+        "rows": [
+          [
+            92233720368547758
+          ]
+        ],
+        "scale": 100,
+        "seed": 116,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 176213,
+        "read_ms": 83.430264,
+        "rows": [
+          [
+            176213
+          ]
+        ],
+        "scale": 100,
+        "seed": 117,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 70.466748,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 100,
+        "seed": 120,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1844674407370955161400,
+        "read_ms": 80.527426,
+        "rows": [
+          [
+            1844674407370955161400
+          ]
+        ],
+        "scale": 100,
+        "seed": 121,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 922337203685477580700,
+        "read_ms": 76.158232,
+        "rows": [
+          [
+            922337203685477580700
+          ]
+        ],
+        "scale": 100,
+        "seed": 122,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 922337203685477580800,
+        "read_ms": 75.412582,
+        "rows": [
+          [
+            922337203685477580800
+          ]
+        ],
+        "scale": 100,
+        "seed": 123,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 150,
+        "read_ms": 76.319252,
+        "rows": [
+          [
+            150
+          ]
+        ],
+        "scale": 100,
+        "seed": 124,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 922337203685477580750,
+        "read_ms": 134.672592,
+        "rows": [
+          [
+            922337203685477580750
+          ]
+        ],
+        "scale": 100,
+        "seed": 125,
+        "verdict": "correct"
+      }
+    ],
+    "40-max-10000": [
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 160.781799,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 50,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 372647,
+        "read_ms": 79.678679,
+        "rows": [
+          [
+            372647
+          ]
+        ],
+        "scale": 10000,
+        "seed": 56,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 74.435638,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 110,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 5000,
+        "read_ms": 111.064119,
+        "rows": [
+          [
+            5000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 111,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 50,
+        "read_ms": 83.556531,
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "scale": 10000,
+        "seed": 112,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 81.791823,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 10000,
+        "seed": 113,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 78.399929,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 114,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 1,
+        "read_ms": 74.288555,
+        "rows": [
+          [
+            1
+          ]
+        ],
+        "scale": 10000,
+        "seed": 115,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 9223372036854775794,
+        "read_ms": 111.55884,
+        "rows": [
+          [
+            9223372036854775794
+          ]
+        ],
+        "scale": 10000,
+        "seed": 116,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 17621347,
+        "read_ms": 78.78961,
+        "rows": [
+          [
+            17621347
+          ]
+        ],
+        "scale": 10000,
+        "seed": 117,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 0,
+        "read_ms": 72.517087,
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "scale": 10000,
+        "seed": 120,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 184467440737095516140000,
+        "read_ms": 82.816781,
+        "rows": [
+          [
+            184467440737095516140000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 121,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92233720368547758070000,
+        "read_ms": 86.750546,
+        "rows": [
+          [
+            92233720368547758070000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 122,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92233720368547758080000,
+        "read_ms": 101.918268,
+        "rows": [
+          [
+            92233720368547758080000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 123,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 15000,
+        "read_ms": 74.557333,
+        "rows": [
+          [
+            15000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 124,
+        "verdict": "correct"
+      },
+      {
+        "error": null,
+        "expected": 92233720368547758075000,
+        "read_ms": 107.886583,
+        "rows": [
+          [
+            92233720368547758075000
+          ]
+        ],
+        "scale": 10000,
+        "seed": 125,
+        "verdict": "correct"
+      }
+    ]
+  },
+  "events": 2569,
+  "read_ms": {
+    "count": 498,
+    "median": 89.716065,
+    "p95": 207.875643,
+    "total": 53000.10736
+  },
+  "summary": {
+    "34-integer-1": {
+      "correct": 13,
+      "read_error": 3
+    },
+    "34-integer-100": {
+      "correct": 12,
+      "read_error": 4
+    },
+    "34-integer-10000": {
+      "correct": 12,
+      "read_error": 4
+    },
+    "34-max-1": {
+      "correct": 16
+    },
+    "34-max-100": {
+      "correct": 16
+    },
+    "34-max-10000": {
+      "correct": 16
+    },
+    "35-integer-1": {
+      "correct": 2
+    },
+    "35-integer-100": {
+      "correct": 2
+    },
+    "35-integer-10000": {
+      "correct": 2
+    },
+    "35-max-1": {
+      "correct": 2
+    },
+    "35-max-100": {
+      "correct": 2
+    },
+    "35-max-10000": {
+      "correct": 2
+    },
+    "36-19-langchain-first": {
+      "correct": 43
+    },
+    "36-19-langchain-first-before": {
+      "correct": 41,
+      "wrong_number": 2
+    },
+    "36-19-llamaindex-first": {
+      "correct": 43
+    },
+    "36-19-llamaindex-first-before": {
+      "correct": 36,
+      "read_error": 1,
+      "wrong_number": 6
+    },
+    "36-19-native-first": {
+      "correct": 43
+    },
+    "36-19-native-first-before": {
+      "correct": 36,
+      "shape": 1,
+      "wrong_number": 6
+    },
+    "37-integer-1": {
+      "correct": 2
+    },
+    "37-integer-100": {
+      "correct": 2
+    },
+    "37-integer-10000": {
+      "correct": 2
+    },
+    "37-max-1": {
+      "correct": 2
+    },
+    "37-max-100": {
+      "correct": 2
+    },
+    "37-max-10000": {
+      "correct": 2
+    },
+    "38-integer-1": {
+      "correct": 2
+    },
+    "38-integer-100": {
+      "correct": 2
+    },
+    "38-integer-10000": {
+      "correct": 2
+    },
+    "38-max-1": {
+      "correct": 2
+    },
+    "38-max-100": {
+      "correct": 2
+    },
+    "38-max-10000": {
+      "correct": 2
+    },
+    "39-integer-1": {
+      "correct": 2
+    },
+    "39-integer-100": {
+      "correct": 2
+    },
+    "39-integer-10000": {
+      "correct": 2
+    },
+    "39-max-1": {
+      "correct": 2
+    },
+    "39-max-100": {
+      "correct": 2
+    },
+    "39-max-10000": {
+      "correct": 2
+    },
+    "40-integer-1": {
+      "correct": 13,
+      "read_error": 3
+    },
+    "40-integer-100": {
+      "correct": 12,
+      "read_error": 4
+    },
+    "40-integer-10000": {
+      "correct": 12,
+      "read_error": 4
+    },
+    "40-max-1": {
+      "correct": 16
+    },
+    "40-max-100": {
+      "correct": 16
+    },
+    "40-max-10000": {
+      "correct": 16
+    }
+  }
+}

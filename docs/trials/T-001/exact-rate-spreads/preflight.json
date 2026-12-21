@@ -1,0 +1,73 @@
+{
+  "added": 54,
+  "baseline": {
+    "added": 27,
+    "baseline": {
+      "added": 27,
+      "baseline": {
+        "added": 108,
+        "baseline": {
+          "current_bank": {
+            "max_bytes": 8402,
+            "template_sha256": "598d8699b534f5bd2f88eb4494050091847a8b7b330e89899d7b86e781172229",
+            "templates": 102
+          },
+          "matched": 196,
+          "messages": 684,
+          "older_bank": {
+            "max_bytes": 8233,
+            "template_sha256": "3f74ddb491df4f5bef1d8d172184cc6e08987cb03fbfef0c2d96453597d077d2",
+            "templates": 258
+          },
+          "outcomes": {
+            "langchain": {
+              "blocked": 79,
+              "changed": 5,
+              "gap": 7,
+              "invalid": 21,
+              "sql": 93,
+              "unchanged": 23
+            },
+            "llamaindex": {
+              "blocked": 79,
+              "changed": 5,
+              "gap": 7,
+              "invalid": 21,
+              "sql": 93,
+              "unchanged": 23
+            },
+            "native": {
+              "blocked": 79,
+              "changed": 4,
+              "gap": 7,
+              "invalid": 21,
+              "sql": 93,
+              "unchanged": 24
+            }
+          },
+          "trace_sha256": "c7ef2e0cc0888c727dc1618af47276a627651be5abfb65e5a16996f7e5790971"
+        },
+        "digest": "3c469cb45569e162727b6ffa9f4dbcfe360c4faac6b6312017a1395b95a25375",
+        "matched": 36
+      },
+      "digest": "684638f3bfbd12351def5aa9792d2ca1b9c5b5581e944d5a6c7693ff01e85b62",
+      "earlier": [
+        "36-14-langchain-first"
+      ],
+      "matched": 9
+    },
+    "digest": "9d2aa7f390a71235b69b6e2bced9197ad4bb6fdf6bb55edc95165d89b629e324",
+    "earlier": [
+      "34-19-llamaindex-first",
+      "36-11-llamaindex-first"
+    ],
+    "matched": 9
+  },
+  "digest": "e9dc81f79ba3423a8ed753b077565806ad05f8cb93f6fbb7ddbcf3b4afa4409c",
+  "earlier": [
+    "36-19-langchain-first",
+    "36-19-llamaindex-first",
+    "36-19-native-first"
+  ],
+  "matched": 18
+}

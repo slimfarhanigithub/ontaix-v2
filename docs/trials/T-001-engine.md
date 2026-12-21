@@ -96,6 +96,12 @@ three previously retained proposals. All matched on 27 previous
 inputs. All missed at least two of the 16 additional inputs.
 A separate exact control matched 43/43 and receives no model credit.
 
+The [opt-in spread correction](T-001/exact-rate-spreads/README.md)
+recovered all 16 misses in the three archived proposals for 36-19.
+Each now matches on all 43 inputs. The 240 authored controls
+included 22 failed final BIGINT casts, all outside its range.
+No new blind score or model calls.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

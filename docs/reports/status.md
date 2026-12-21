@@ -99,7 +99,8 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Signed rate spreads](../trials/T-001/rate-spread/README.md) exposed 14 wrong figures, one invalid cell and one overflow. A separate exact control matched all 43 inputs. Verified 172 reads and 1,039 events. All 5,876 engine tests plus nine subtests, lint and targeted types passed, including the final product guard. No new blind score or spend. | qa/w0-rate-spread, US-141, local only |
+| T-001. [Exact rate spreads](../trials/T-001/exact-rate-spreads/README.md). All three corrected statements passed 43/43 each. The 240 wider controls had 22 overflows at the retained BIGINT cast. All 498 reads audited. The full suite passed 6,056 tests plus nine subtests. A final transport fix passed 72 focused tests, audit replay, lint and targeted type checks. No new blind score. | backend-ask-apps/exact-rate-spreads, US-141, local only |
+| T-001. [Signed rate spreads](../trials/T-001/rate-spread/README.md) exposed 14 wrong figures, one invalid cell and one overflow. A separate exact control matched all 43 inputs. Verified 172 reads and 1,039 events. All 5,876 engine tests plus nine subtests, lint and targeted types passed, including the final product guard. No new blind score or spend. | qa/w0-rate-spread, US-141, local 38eee0f |
 | T-001. [Integer products](../trials/T-001/integer-products/README.md) corrected 12 overflows on two retained LlamaIndex statements. The native veto on 36-11 remains. Verified 455 reads, 2,212 events and 846 offline responses. 5,812 engine tests plus nine subtests passed before the final ASCII guard. All 200 focused tests, including two extra cases, lint and targeted types passed after it. No fresh score or spend. | backend-ask-apps/exact-integer-products, US-141, local 21fd6f5 |
 | T-001. [Calendar transfer](../trials/T-001/calendar-transfer/README.md) verified all 264 opportunities across 76 additional populations. The candidate corrected nine figures and 19 plans. Four read failures remain. Verified 9,501 events. All 5,650 engine tests and nine subtests, lint and targeted types passed. No new blind score or spend. | qa/w0-calendar-transfer, US-141, local 022bb6c |
 | T-001. [Exact mean comparisons](../trials/T-001/exact-mean-comparisons/README.md) corrected seven wrong numbers in 36-14. Verified 567 reads, 3,973 events and 819 offline responses. The first native refusal remains. All 5,564 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/exact-mean-comparisons, US-141, local f958048 |
@@ -204,8 +205,8 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 09:49 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Owner consent to pursue the external trial is recorded. At 09:03 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 10:02 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. At 10:02 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
@@ -291,20 +292,17 @@ regression is complete. Native gave six wrong figures and one
 invalid cell. Preserve the 43 inputs and all original scores.
 No model chose the separately authored calculation.
 
-Next implement exact comparisons of within-entity spreads in
-rates of totals, with rounding only after subtraction. Keep the
-same choice available to every handler. Prove the original grouping,
-filter, denominators, scale, tie rule and final aggregation before
-any SQL rewrite. Never turn arbitrary SQL into a trusted answer.
-The three-depot control misses nonadjacent pairs for larger groups.
-Require a proven bound or cover all pairs. Test adjacent integer
-amounts, opposite signs, sparse and dense inputs and a fourth depot.
-Consider all forward offsets in location order using LEAD, with
-self-pairs worth zero when an offset is absent. This requires a
-closed authorized set of areas. Check four and five areas and
-scales of 1, 100 and 10000 with independent references. Prove the
-general calculation in Trino before treating it as a repair.
-Keep every veto and error. Verify locally before publication.
+The [opt-in spread correction](../trials/T-001/exact-rate-spreads/README.md)
+is complete. All three archived statements matched every target
+after correction. Keep the final BIGINT overflows visible. Use
+draft_spread_report for the next opt-in regression. The coordinator
+stopped.
+
+Next check the 27 supported questions in the latest integer bank
+on more populations. Retain all six gaps and three repeats per arm.
+Compare the original and revised statements and count every veto.
+Verify the references independently, especially at the limits of
+signed arithmetic. Use those results to prioritize general fixes.
 
 No unobserved model result may be inferred from a scripted proposal.
 Require a fresh qualifying study and a second independent confirmation
