@@ -102,6 +102,18 @@ Each now matches on all 43 inputs. The 240 authored controls
 included 22 failed final BIGINT casts, all outside its range.
 No new blind score or model calls.
 
+The [integer transfer](T-001/integer-transfer/README.md)
+exposed four failures per path on wide signed inputs. Every
+path passed 21/27 on the full stress set and 25/27 on the
+common subset. All 75 physical read failures were overflows.
+The exact answer fit BIGINT in 51 of them.
+
+The [bounded supplement](T-001/integer-supplement/README.md)
+varied all 27 numerical targets across 36 additional populations.
+All three paths passed 25/27 with two original vetoes each.
+All 1,176 reads matched the references. Both studies use known
+questions. No new blind evidence or model cost.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

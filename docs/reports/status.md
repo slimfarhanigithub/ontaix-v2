@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Integer stress](../trials/T-001/integer-transfer/README.md) gave 21/27 on all three paths. Of 75 overflows, 51 had in-range answers. The [bounded supplement](../trials/T-001/integer-supplement/README.md) gave 25/27 with both vetoes retained. Verified 3,486 reads and 12,116 events. All 6,089 tests and 85 subtests passed with lint, formatting and targeted types. No blind score change or spend. | qa/w0-integer-transfer, US-141, local only |
 | T-001. [Exact rate spreads](../trials/T-001/exact-rate-spreads/README.md). All three corrected statements passed 43/43 each. The 240 wider controls had 22 overflows at the retained BIGINT cast. All 498 reads audited. The full suite passed 6,056 tests plus nine subtests. A final transport fix passed 72 focused tests, audit replay, lint and targeted type checks. No new blind score. | backend-ask-apps/exact-rate-spreads, US-141, local only |
 | T-001. [Signed rate spreads](../trials/T-001/rate-spread/README.md) exposed 14 wrong figures, one invalid cell and one overflow. A separate exact control matched all 43 inputs. Verified 172 reads and 1,039 events. All 5,876 engine tests plus nine subtests, lint and targeted types passed, including the final product guard. No new blind score or spend. | qa/w0-rate-spread, US-141, local 38eee0f |
 | T-001. [Integer products](../trials/T-001/integer-products/README.md) corrected 12 overflows on two retained LlamaIndex statements. The native veto on 36-11 remains. Verified 455 reads, 2,212 events and 846 offline responses. 5,812 engine tests plus nine subtests passed before the final ASCII guard. All 200 focused tests, including two extra cases, lint and targeted types passed after it. No fresh score or spend. | backend-ask-apps/exact-integer-products, US-141, local 21fd6f5 |
@@ -205,7 +206,7 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 10:02 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 10:46 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Owner consent to pursue the external trial is recorded. At 10:02 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
@@ -298,11 +299,32 @@ after correction. Keep the final BIGINT overflows visible. Use
 draft_spread_report for the next opt-in regression. The coordinator
 stopped.
 
-Next check the 27 supported questions in the latest integer bank
-on more populations. Retain all six gaps and three repeats per arm.
-Compare the original and revised statements and count every veto.
-Verify the references independently, especially at the limits of
-signed arithmetic. Use those results to prioritize general fixes.
+The [integer transfer](../trials/T-001/integer-transfer/README.md)
+is closed. The full stress result is 21/27 per path, with 75
+physical read failures across both versions. Preserve the blind
+score of 25/27 and every later result separately.
+
+The [bounded supplement](../trials/T-001/integer-supplement/README.md)
+is closed. The new data varied all 27 targets and all 1,176 reads
+matched. The two original vetoes per path remain misses. Both
+coordinators stopped.
+
+Next test widening integral SUM inputs before accumulation.
+The affected bicycle statements include the change in minutes
+over two weeks, the count of qualifying bikes, the percentage
+below local means and the largest balance drop. Only the change
+in minutes required a result wider than BIGINT. A final cast alone
+cannot repair intermediate overflow. Require proven column lineage
+and exact arithmetic. Preserve explicit casts and integer division.
+Never widen arbitrary fractional values. Test the original accepted
+statements, paired controls, denials and additional limits on all
+three paths. Keep the six supported vetoes.
+
+Review also found that the original peer transport can remove
+multiple trailing statement terminators while native handling
+blocks them. Single final terminators now agree. Reject ambiguous
+repeated terminators consistently in future optional adapters
+and verify all three handlers before a new comparison.
 
 No unobserved model result may be inferred from a scripted proposal.
 Require a fresh qualifying study and a second independent confirmation
