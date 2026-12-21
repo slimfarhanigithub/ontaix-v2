@@ -61,6 +61,12 @@ misses from eight additional populations. Six retained proposals
 gave 234 correct figures for one known question. One additional
 basis-point control improved. No new blind comparison was run.
 
+The [filtered window study](T-001/filtered-windows/README.md)
+recovered the LangChain draft on 34-00 across 47 populations.
+The MAX_BY proposal on 36-10 still failed all 16 plans. The
+audit retained every failure and missing response. All 535 reads
+matched, including 378 additional controls. No blind score changed.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
