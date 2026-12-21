@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Entity measures](../trials/T-001/entity-measures/README.md) agreed with Python and SQLite on 350/350 authorized Trino reads. Two corrected operations passed across ten inputs each. No question score. | backend-ask-apps/entity-measures, US-141, local only |
 | T-001. [Full five-way comparison](../trials/T-001/end-to-end-five/README.md) closed. Native 5/15, LangChain 6/15, LlamaIndex, Haystack and Pydantic AI 7/15 each. All 90 calls captured. Verified 198 primary and repeat reads and 64 additional reads on Trino. No paid calls. | qa/end-to-end-five, US-141, local only |
 | T-001. [Grounded questions](../trials/T-001/question-grounding/README.md) recovered 14 of 27 answerable archived requests in review mode. Another 13 required clarification. All nine unavailable requests were withheld. No new blind score. | backend-ask-apps/question-grounding, US-141, local only |
 | T-001. [Cross-engine SQL](../trials/T-001/calendar-engines/README.md) verified all 513 calendar statements on DuckDB and PostgreSQL against Trino and two references. All 2,052 new first and reverse-order reads matched. No model comparison. | qa/calendar-engine-comparison, US-141, local only |
@@ -411,6 +412,12 @@ visible. Freeze any new candidate and rules before commissioning a
 fresh full five-way study and require an independent confirmation.
 The shared postprocessor and identical Haystack and Pydantic AI
 prompts limit conclusions. Keep the candidate out of ordinary Ask.
+
+[Entity measures](../trials/T-001/entity-measures/README.md) passed 350 checks.
+Both numerical fixes hold on ten populations per release. The selector
+now requires separate evidence for the requested identity, filters and
+ranking. Test the selection itself on fresh questions with the other
+four paths. Keep the 5/15 baseline separate.
 
 Next assess whether the three explicit choices can be offered to
 all handlers under the existing 8,500-byte ceiling. Preserve the

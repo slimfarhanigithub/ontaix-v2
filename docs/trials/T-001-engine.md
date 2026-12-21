@@ -193,6 +193,11 @@ audited reads including repeats and 64 extra checks. All five
 proposed an answer when a requested identifier was missing. No
 candidate qualified. This result is separate from the hosted study.
 
+The opt-in [entity measures](T-001/entity-measures/README.md) gave
+350/350 correct authorized Trino results. These include two previously
+failed operations on ten populations each. This is compiler evidence.
+Ordinary Ask and the five-way score are unchanged.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
