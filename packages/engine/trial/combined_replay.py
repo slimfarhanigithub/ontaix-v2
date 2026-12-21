@@ -170,3 +170,39 @@ def pairs(cases: list[dict]) -> dict:
         )
         for a, peer in groups.items()
     }
+
+
+PINS = {
+    "decisions.jsonl": "c9b6dd988ad9cedc8296c6edeb917921a2196dff04e4b5429287ac3b7fa0362d",
+    "controls.jsonl": "8a1035f0fb6a208eb2cb7a80fd8ede452af646c5dc9bebcf04fc1912079405ed",
+    "results.json": "89d5c50ad41ea67f7b3d7c0e98f1a60eaf4a4b13e0f5d597c6295c1012a7e908",
+    "stress.json": "5bf859c56ea5d80c25c57608c7325ae1f2f4fe30776706b2b37adc8c03d00c60",
+}
+PRIMARY_END = 175
+
+
+def audit() -> tuple[dict, dict]:
+    """Recompute all statuses and totals from the original decisions and ordered event stream."""
+    from trial.end_score import replay
+
+    data = {}
+    for name, pin in PINS.items():
+        raw = (ROOT / name).read_text(encoding="utf-8")
+        require(_sha(raw) == pin)
+        data[name] = list(map(json.loads, raw.splitlines())) if name.endswith(".jsonl") else json.loads(raw)
+    bank, gaps = inputs()
+    records = data["decisions.jsonl"]
+    verify_requests(bank, records)
+    events = data["controls.jsonl"]
+    primary = events[:PRIMARY_END]
+    result: dict = replay(bank, records, gaps, targets(False), primary)
+    supplement = extra_audit(bank, records, primary, events[PRIMARY_END:])
+    require(result == data["results.json"] and supplement == data["stress.json"])
+    pairs(result["cases"])
+    return result, supplement
+
+
+if __name__ == "__main__":
+    result, extra_results = audit()
+    print({k: v["correct"] for k, v in result["arms"].items()})
+    print("Verified", result["events"] + extra_results["events"], "audit events")

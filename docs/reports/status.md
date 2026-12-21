@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Combined comparison](../trials/T-001/combined-five/protocol.md) candidate 01f51ee, 90 request hashes and 120 dual-reference targets fixed. All 15 fresh questions use general drafting. Active trial. No duplicate calls. | qa/combined-five, US-141, local only |
+| T-001. [Combined comparison](../trials/T-001/combined-five/README.md) closed at 3/15 for each of five paths. Verified 120 original and repeat reads and 90 supplementary reads. Independent selector diagnostic matched 1/8. | qa/combined-five, US-141, local only |
 | T-001. [Entity measures](../trials/T-001/entity-measures/README.md) agreed with Python and SQLite on 350/350 authorized Trino reads. Two corrected operations passed across ten inputs each. No question score. | backend-ask-apps/entity-measures, US-141, local only |
 | T-001. [Full five-way comparison](../trials/T-001/end-to-end-five/README.md) closed. Native 5/15, LangChain 6/15, LlamaIndex, Haystack and Pydantic AI 7/15 each. All 90 calls captured. Verified 198 primary and repeat reads and 64 additional reads on Trino. No paid calls. | qa/end-to-end-five, US-141, local only |
 | T-001. [Grounded questions](../trials/T-001/question-grounding/README.md) recovered 14 of 27 answerable archived requests in review mode. Another 13 required clarification. All nine unavailable requests were withheld. No new blind score. | backend-ask-apps/question-grounding, US-141, local only |
@@ -420,20 +420,16 @@ now requires separate evidence for the requested identity, filters and
 ranking. Test the selection itself on fresh questions with the other
 four paths. Keep the 5/15 baseline separate.
 
-[Combined five-way transfer](../trials/T-001/combined-five/protocol.md)
-is the active study. The frozen candidate is 01f51ee. The native arm
-routed all 15 independent questions to general drafting. Do not select
-replacements or change the candidate. Keep every result including errors.
-Local dispatch directory is `combined-01f51ee` in the Codex task folder.
-Check for an active coordinator before doing anything. Never retry
-a marked call or reopen an earlier scored study.
-
-[Supplementary check](../trials/T-001/combined-five/checks.md) on seed 10
-is outside primary scoring. Its two references also agree. Run the separate
-question selector diagnostic only after the combined inference process
-stops. Keep candidate selection, historical reads and new competition
-results separate. Future [local model candidates](../trials/T-001/combined-five/local-models.md)
-are independent of both measurements.
+The [combined five-way study](../trials/T-001/combined-five/README.md)
+closed at 3/15 each. All five succeeded on the same questions. No typed
+or identity route fired. The independent selector diagnostic matched 1/8
+supported requests. Review the four vetoes and literal placeholder
+errors separately. Do not retry either bank. Guard against implicitly
+substituting measurements and confusing a location with a person.
+The archived evidence includes 1,215 unique events. The local captures
+are in `combined-01f51ee` and `selector-c31122d`. The [9B model](../trials/T-001/combined-five/local-models.md)
+download verified. Test it separately before deciding whether to
+commission a new independent study.
 
 Next assess whether the three explicit choices can be offered to
 all handlers under the existing 8,500-byte ceiling. Preserve the

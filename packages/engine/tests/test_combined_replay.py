@@ -55,3 +55,31 @@ def test_question_level_pairs_keep_both_wrong_separate_from_both_right():
         compare.pairs(scored["cases"] + [scored["cases"][0]])
     with pytest.raises(ValueError):
         compare.pairs(scored["cases"][1:])
+
+
+def test_audit_includes_every_first_attempt_and_all_separate_supplements():
+    primary, extra = compare.audit()
+    cases = primary["cases"]
+    assert len(cases) == 90 and sum(not row["repeat"] for row in cases) == 75
+    assert len(compare.pairs(cases)) == 4
+    first = [r for r in cases if r["index"] != 4 and not r["repeat"] and r["kind"] == "sql"]
+    assert len(extra["cells"]) == 5 * len(first)
+    assert {r["seed"] for r in extra["cells"]} == {6, 7, 8, 9, 10}
+    assert primary["events"] > primary["actual_reads"] * 3 and extra["events"] > 0
+
+
+def test_reordered_or_reused_observations_cannot_change_results():
+    import json
+
+    from trial.end_score import replay
+
+    events = list(map(json.loads, (compare.ROOT / "controls.jsonl").read_text(encoding="utf-8").splitlines()))
+    records = list(
+        map(json.loads, (compare.ROOT / "decisions.jsonl").read_text(encoding="utf-8").splitlines())
+    )
+    bank, gaps = compare.inputs()
+    answers = compare.targets(False)
+    primary = events[: compare.PRIMARY_END]
+    for changed in ([primary[0], primary[1], primary[3], primary[2], *primary[4:]], [*primary, primary[-1]]):
+        with pytest.raises((ValueError, StopIteration, KeyError)):
+            replay(bank, records, gaps, answers, changed)

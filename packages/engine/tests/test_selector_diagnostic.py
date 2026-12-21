@@ -57,3 +57,15 @@ def test_failed_calls_never_become_deliberate_abstentions():
             assert r["outcome"] == "error" and r["status"] == "error"
         else:
             assert r["outcome"] == "preflight"
+
+
+def test_separate_selector_snapshot_has_no_unverified_matches():
+    from trial.selector_diagnostic import audit_selections
+
+    results = audit_selections()
+    assert len(results) == 10
+    assert all(
+        r["status"] != "matched"
+        or (r["choice"] == r["model_choice"] and r["request"] and r["sql"] and r["error"] is None)
+        for r in results
+    )

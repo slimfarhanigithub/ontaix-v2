@@ -198,6 +198,11 @@ The opt-in [entity measures](T-001/entity-measures/README.md) gave
 failed operations on ten populations each. This is compiler evidence.
 Ordinary Ask and the five-way score are unchanged.
 
+The [second full comparison](T-001/combined-five/README.md) closed
+with 3/15 each and identical success sets. General drafting handled
+all native questions. The separate operation diagnostic matched 1/8
+numerical questions. No qualification. No hosted cost.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

@@ -159,3 +159,12 @@ def evaluate(records):
             status = "matched"
         results.append(dict(r, status=status, outcome=outcome))
     return results
+
+
+def audit_selections():
+    raw = (DIRECTORY / "diagnostic-results.json").read_text(encoding="utf-8")
+    require(_sha(raw) == "1f9254063305fe52c95a8dd5dd9cfefc15b32a80d04b8917b298486b50693c78")
+    data = json.loads(raw)
+    records = [{k: v for k, v in item.items() if k not in ("outcome", "status")} for item in data]
+    require(evaluate(records) == data)
+    return data
