@@ -428,6 +428,13 @@ Local dispatch directory is `combined-01f51ee` in the Codex task folder.
 Check for an active coordinator before doing anything. Never retry
 a marked call or reopen an earlier scored study.
 
+[Supplementary check](../trials/T-001/combined-five/checks.md) on seed 10
+is outside primary scoring. Its two references also agree. Run the separate
+question selector diagnostic only after the combined inference process
+stops. Keep candidate selection, historical reads and new competition
+results separate. Future [local model candidates](../trials/T-001/combined-five/local-models.md)
+are independent of both measurements.
+
 Next assess whether the three explicit choices can be offered to
 all handlers under the existing 8,500-byte ceiling. Preserve the
 original contract and keep the opt-in guide separate. Distinguish
