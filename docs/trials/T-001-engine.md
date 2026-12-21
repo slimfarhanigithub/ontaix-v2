@@ -6,6 +6,13 @@ Every figure below was measured by the runs named with it (D-093). The records u
 
 ## Summary
 
+The [group ranking controls](T-001/group-ranking/README.md) verified
+330 figures from authored plans on 66 populations. The optional
+operations express both native abstentions from the integer study.
+Two earlier SQLite expressions produced incorrect winners on new
+stress inputs. Independent exact comparisons and Trino agreed.
+There was no new provider run or change to the blind score.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
