@@ -39,17 +39,17 @@ def read_peer(output: str) -> dict:
     return dict(sql=text.rstrip(";")) if text else dict(failed="blank")
 
 
-def body(job: dict) -> dict:
+def body(job: dict, *, profile=concise_requests) -> dict:
     _check(job["arm"] in ADDITIONAL and not job["skip"])
-    packet = concise_requests.peer(job, weekly=True)
+    packet = profile.peer(job, weekly=True)
     user = "Schema\n" + packet["context"] + "\n\nRequest\n" + packet["question"]
     request = dict(messages=[dict(role="system", content=SYSTEM), dict(role="user", content=user)])
-    concise_requests.validate(job, request, weekly=True)
+    profile.validate(job, request, weekly=True)
     return request
 
 
-def unpack(record: dict, index: str, job: dict, reply: str) -> dict:
-    first, last = body(job)["messages"]
+def unpack(record: dict, index: str, job: dict, reply: str, *, profile=concise_requests) -> dict:
+    first, last = body(job, profile=profile)["messages"]
     _check(
         record
         == dict(
@@ -66,16 +66,16 @@ def unpack(record: dict, index: str, job: dict, reply: str) -> dict:
 
 
 def exchange(
-    arm: str, probes: list[Probe], interpreters: dict[str, Path]
+    arm: str, probes: list[Probe], interpreters: dict[str, Path], *, profile=concise_requests
 ) -> Iterator[tuple[dict, dict | None]]:
     _check(arm in ARMS and all(p.job["arm"] == arm and not p.job["skip"] for p in probes))
     if arm == "native":
         for p in probes:
-            yield concise_requests.own(p.job, weekly=True), None
+            yield profile.own(p.job, weekly=True), None
         return
     lines = []
     for i, p in enumerate(probes):
-        packet = concise_requests.peer(p.job, weekly=True)
+        packet = profile.peer(p.job, weekly=True)
         if arm in ADDITIONAL:
             del packet["arm"]
             lines.append(compact(dict(id=str(i), reply=p.raw, **packet)))
@@ -111,11 +111,11 @@ def exchange(
     stream = iter(decode_response(line) for line in run.stdout.splitlines())
     for i, p in enumerate(probes):
         if arm in ADDITIONAL:
-            parsed = unpack(next(stream), str(i), p.job, p.raw)
-            yield body(p.job), parsed
+            parsed = unpack(next(stream), str(i), p.job, p.raw, profile=profile)
+            yield body(p.job, profile=profile), parsed
         else:
             request = next(stream)["request"]
-            concise_requests.validate(p.job, request, weekly=True)
+            profile.validate(p.job, request, weekly=True)
             yield request, next(stream)
     _check(next(stream, None) is None)
 

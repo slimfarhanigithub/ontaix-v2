@@ -22,10 +22,15 @@ RUNTIME = "llama-b13565-bin-win-cpu-x64.zip"
 RUNTIME_SHA = "b04710b727a01a358d53fe5acc00db001967b2bc3db7b7821a4fac5e297c39ef"
 
 
-def verify(home: Path):
+STRONG = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+STRONG_SHA = "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+
+
+def verify(home: Path, *, strong: bool = False):
     from zipfile import ZipFile
 
-    for name, pin in ((MODEL, MODEL_SHA), (RUNTIME, RUNTIME_SHA)):
+    model = (STRONG, STRONG_SHA) if strong else (MODEL, MODEL_SHA)
+    for name, pin in (model, (RUNTIME, RUNTIME_SHA)):
         with (home / name).open("rb") as stream:
             _check(hashlib.file_digest(stream, "sha256").hexdigest() == pin)
     with ZipFile(home / RUNTIME) as source:
@@ -34,9 +39,9 @@ def verify(home: Path):
 
 
 @contextmanager
-def local_model(home: Path):
+def local_model(home: Path, *, strong: bool = False):
     home = home.resolve()
-    verify(home)
+    verify(home, strong=strong)
     host = "127.0.0.1"
     with socket.socket() as sock:
         sock.bind((host, 0))
@@ -52,7 +57,7 @@ def local_model(home: Path):
         "--no-cache-prompt",
         "--no-context-shift",
         "-m",
-        str(home / MODEL),
+        str(home / (STRONG if strong else MODEL)),
         "-ngl",
         "0",
         "-t",
@@ -110,6 +115,8 @@ def local_model(home: Path):
             max_tokens=512,
             cache_prompt=False,
         )
+        if strong:
+            body["stop"] = ["\nSQLResult:"]
         if response_schema is not None:
             body["response_format"] = dict(type="json_schema", schema=response_schema)
         start = time.perf_counter_ns()
