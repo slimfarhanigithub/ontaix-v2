@@ -164,6 +164,15 @@ zero of nine per path. Preserve the capture failure, every blocked
 or invalid draft and every length stop. No SQL was admitted. Do not
 adopt this configuration. The hosted study remains separate.
 
+The [first local typed test](T-001/typed-local/README.md) scored
+0/12. Preserve the twelve invalid decisions separately from
+the authored compiler tests.
+
+The [scoped schema pilot](T-001/typed-schema/README.md) scored
+zero on both fresh twelve-question sets. Of eleven compiled
+proposals, ten selected the wrong intent and one was a false
+acceptance. Keep the candidate disabled.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

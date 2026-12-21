@@ -100,8 +100,8 @@ def local_model(home: Path):
         finally:
             conn.close()
 
-    def generate(messages: list[dict]):
-        body = dict(
+    def generate(messages: list[dict], *, response_schema: dict | None = None):
+        body: dict = dict(
             messages=messages,
             model="local",
             temperature=0,
@@ -110,6 +110,8 @@ def local_model(home: Path):
             max_tokens=512,
             cache_prompt=False,
         )
+        if response_schema is not None:
+            body["response_format"] = dict(type="json_schema", schema=response_schema)
         start = time.perf_counter_ns()
         status, data = request("/v1/chat/completions", body)
         elapsed = time.perf_counter_ns() - start
