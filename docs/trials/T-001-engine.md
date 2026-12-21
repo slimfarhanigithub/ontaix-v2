@@ -13,6 +13,12 @@ Two earlier SQLite expressions produced incorrect winners on new
 stress inputs. Independent exact comparisons and Trino agreed.
 There was no new provider run or change to the blind score.
 
+The [scoped label checks](T-001/scoped-labels/README.md) traced projected
+names through bound SQL. Of 56 authored templates, 14 legitimate collisions
+were recovered and 22 previously accepted invalid predicates were blocked.
+All 616 executed counts matched independent references. The 84 accepted
+statements from the integer study were unchanged by this check.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
