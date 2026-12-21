@@ -31,6 +31,12 @@ verified 228 results across seven releases. An authored plan matched
 all five independent answers for the earlier meter case 36-11.
 The optional operation has no new blind score.
 
+The [shorter guide](T-001/concise-guidance/README.md) reduced
+serialized size by 15.93% across the same 102 request templates,
+with the largest at 7,382 bytes. We verified 522 offline messages
+and 258 additional templates. No model cost or accuracy improvement
+can be inferred from these checks.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

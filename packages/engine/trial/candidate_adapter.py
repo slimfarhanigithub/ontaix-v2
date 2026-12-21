@@ -7,10 +7,12 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
+from ontaix_engine.analytics.concise_draft import draft_concise_report
 from ontaix_engine.analytics.scoped_draft import location_gap
 from ontaix_engine.analytics.scoped_labels import draft_label_report
 from ontaix_engine.models.draft import DraftedQuery
 from ontaix_engine.provider_json import decode_response
+from trial import concise_requests
 from trial import integer_requests as study
 from trial.integer_policy import _numeric_reason, _parsed, attempt, envelope, screen
 from trial.meter_reader import Replay
@@ -61,7 +63,7 @@ def _incomplete_attempt(payload: dict) -> bool:
     return False
 
 
-def assess(job: dict, payload: object, peer: dict | None) -> Decision:
+def assess(job: dict, payload: object, peer: dict | None, *, concise: bool = False) -> Decision:
     """Compare native JSON or a peer's recorded interpretation to the raw text.
 
     The provider envelope must have passed strict JSON decoding. A framework
@@ -110,9 +112,11 @@ def assess(job: dict, payload: object, peer: dict | None) -> Decision:
     # Reuse the same compiler, metadata and vetoes for all three transports.
     # This local replay uses no provider. The guard records SQL in memory
     # without creating a Trino plan or granting permission to run it.
-    model = Replay(own(dict(job, arm="native")), proposal)
+    render = concise_requests.own if concise else own
+    draft = draft_concise_report if concise else draft_label_report
+    model = Replay(render(dict(job, arm="native")), proposal)
     gate = Guard(d)
-    result = draft_label_report(job["question"], r, model, gate)
+    result = draft(job["question"], r, model, gate)
     _check(model.used and result.attempts == 1)
     if isinstance(result, DraftedQuery):
         _check(attempted and gate.plans == [result.sql] and not result.executed_by_engine)
