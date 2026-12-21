@@ -26,6 +26,11 @@ populations and 18 earlier ranking inputs all 1,176 transfer reads were
 correct, including 168 paired controls. The original two abstentions
 per path remain misses. No provider calls or fresh blind evidence.
 
+The [minimum contributor controls](T-001/contributors/README.md)
+verified 228 results across seven releases. An authored plan matched
+all five independent answers for the earlier meter case 36-11.
+The optional operation has no new blind score.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
