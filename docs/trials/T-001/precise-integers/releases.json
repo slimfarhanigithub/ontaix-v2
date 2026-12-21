@@ -1,0 +1,158 @@
+[
+  {
+    "domain": 38,
+    "table": "kiln_steps",
+    "item": "kiln step",
+    "entity": "lot",
+    "columns": [
+      "step_id",
+      "lot_id",
+      "step_day",
+      "stage_code",
+      "tile_count",
+      "variance_cents",
+      "log_text",
+      "kiln",
+      "blank_log"
+    ],
+    "states": [
+      [
+        "Dried",
+        "D"
+      ],
+      [
+        "Fired",
+        "F"
+      ],
+      [
+        "Glazed",
+        "G"
+      ],
+      [
+        "Rejected",
+        "R"
+      ],
+      [
+        "Reworked",
+        "W"
+      ]
+    ],
+    "areas": [
+      "Alto",
+      "Indigo",
+      "Violet",
+      "Snow"
+    ],
+    "flag": "blank log",
+    "definition": "blank",
+    "excluded": [
+      "Cobalt"
+    ]
+  },
+  {
+    "domain": 39,
+    "table": "consignment_entries",
+    "item": "manifest entry",
+    "entity": "consignment",
+    "columns": [
+      "entry_id",
+      "consignment_id",
+      "entry_day",
+      "action_code",
+      "crate_count",
+      "toll_cents",
+      "seal_note",
+      "quay",
+      "hold_line"
+    ],
+    "states": [
+      [
+        "Admitted",
+        "A"
+      ],
+      [
+        "Inspected",
+        "I"
+      ],
+      [
+        "Loaded",
+        "L"
+      ],
+      [
+        "Released",
+        "R"
+      ]
+    ],
+    "areas": [
+      "Sable",
+      "Spruce",
+      "Thistle"
+    ],
+    "flag": "hold line",
+    "definition": "line",
+    "excluded": [
+      "Western",
+      "Calder"
+    ],
+    "parent_table": "consignments",
+    "parent_fields": [
+      "consignment_id",
+      "booking_day",
+      "retainer_cents",
+      "district"
+    ],
+    "zones": [
+      "Canal",
+      "Delta",
+      "North Shore",
+      "Upland"
+    ]
+  },
+  {
+    "domain": 40,
+    "table": "rental_sessions",
+    "item": "session",
+    "entity": "bike",
+    "columns": [
+      "session_id",
+      "bike_id",
+      "session_day",
+      "category_code",
+      "duration_minutes",
+      "balance_cents",
+      "rider_note",
+      "station",
+      "hold_marker"
+    ],
+    "states": [
+      [
+        "Hired",
+        "H"
+      ],
+      [
+        "Serviced",
+        "S"
+      ],
+      [
+        "Relocated",
+        "R"
+      ],
+      [
+        "Tested",
+        "T"
+      ]
+    ],
+    "areas": [
+      "Atrium",
+      "Forum",
+      "Market",
+      "Old Mill",
+      "Park"
+    ],
+    "flag": "hold marker",
+    "definition": "marker",
+    "excluded": [
+      "Museum"
+    ]
+  }
+]

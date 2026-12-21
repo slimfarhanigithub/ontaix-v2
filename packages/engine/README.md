@@ -130,6 +130,24 @@ leaves the wire request unchanged. Meter each request and set the
 completion ceiling explicitly. The [stress report](../../docs/trials/T-001/scoped-drafting/README.md)
 explains the English phrase and SQL literal checks and their limitations.
 
+### Whole-number and window drafting
+
+For an explicitly requested whole number, opt in with
+`ontaix_engine.analytics.precise_draft.draft_integer(question, release, model, source)`.
+It uses the same scoped source and single metered request as draft_scalar.
+Use a release whose row visibility, including geography, is already
+enforced. Require the exact authorized views, verified types and keys.
+This function cannot authorize or execute its own proposal.
+
+The optional compiler handles certain outer whole percentages and
+basis points. Other SQL may pass through unchanged. A single event
+release also allows one constrained window program over every observed
+date. The shared provider checks now reject competing window drafts.
+After the data plane independently checks and executes accepted SQL,
+call `integer_cell(rows)` on the typed driver rows. Reject the result
+on ValueError. Never treat a missing value as zero by default.
+See [scope and regression evidence](../../docs/trials/T-001/precise-integers/README.md).
+
 ### Event programs
 
 The opt-in `analytics.program_planner.propose` can compile conditional

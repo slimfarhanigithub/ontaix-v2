@@ -51,6 +51,16 @@ def complete_response(data: dict[str, Any]) -> bool:
 
 def complete_proposal(data: dict[str, Any]) -> bool:
     """Reject a second dialect alongside a native proposal or recorded trial row."""
+    window = data.get("window")
+    if window is not None and (
+        not isinstance(window, dict)
+        or not window
+        or data.get("answerable") is not True
+        or data.get("missing") != []
+        or "sql" not in data
+        or data["sql"] is not None
+    ):
+        return False
     return complete_response(data) and all(
         data.get(field) is None
         for field in (
@@ -70,6 +80,7 @@ def without_draft(data: dict[str, Any]) -> bool:
     return complete_proposal(data) and all(
         data.get(field) is None
         for field in (
+            "window",
             "answerable",
             "missing",
             "sql",

@@ -6,6 +6,12 @@ Every figure below was measured by the runs named with it (D-093). The records u
 
 ## Summary
 
+The [integer and window controls](T-001/precise-integers/README.md)
+verified 48 corrected ratios, 38 window results and 85 reads of authored
+examples. A first run stopped at a failed validation. A separate run
+found 12 fractional cells in the original ratio compiler. All failures
+remain recorded. The next candidate needs a new blind comparison.
+
 The [four-domain blind study](T-001/scoped-holdout/README.md)
 measured native at 46/64 (71.88%), LangChain at 38/64 and LlamaIndex
 at 37/64. Each returned one wrong figure and refused all 16 unavailable

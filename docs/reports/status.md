@@ -99,7 +99,8 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Blind study on four domains](../trials/T-001/scoped-holdout/README.md) at 119a2df. Native 46/64, LangChain 38/64, LlamaIndex 37/64. All missed one sparse window and accepted zero of 16 unavailable cases. Native returned a wrong repeat percentage. 258 settled calls and 2,678 distinct events verified. All 4,200 engine tests and nine subtests passed. Replay, lint, targeted types and independent review passed. No promotion. | qa/scoped-holdout, US-141, local only |
+| T-001. [Integer and window regression checks](../trials/T-001/precise-integers/README.md) verified 48 final ratios, 38 window results and 85 authored examples across existing and new data. One interrupted validation retained. Separate control run found 12 fractional cells in the superseded compiler. All coordinators stopped. Engine suite passed 4,272 tests and nine subtests. Lint, targeted types, offline replay and independent review passed. No further paid calls or default change. | backend-ask-apps/precise-integers, US-141, local only |
+| T-001. [Blind study on four domains](../trials/T-001/scoped-holdout/README.md) at 119a2df. Native 46/64, LangChain 38/64, LlamaIndex 37/64. All missed one sparse window and accepted zero of 16 unavailable cases. Native returned a wrong repeat percentage. 258 settled calls and 2,678 distinct events verified. All 4,200 engine tests and nine subtests passed. Replay, lint, targeted types and independent review passed. No promotion. | qa/scoped-holdout, US-141, local commit c9f1cf1 |
 | T-001. [Scoped native drafting](../trials/T-001/scoped-drafting/README.md) is opt-in. Extra independent populations exposed one empty total, leaving 13/16 on all eight for low native and 12/16 per library. A retrospective veto caught four prior attempts with no previous read lost. No new blind score, spend or deployment. | backend-ask-apps/scoped-drafting, US-141, local only |
 | T-001. [Paired reasoning pilot](../trials/T-001/effort-pilot/README.md). With low effort native direct gave 14/16 exact answers and both libraries 12/16. Programs gave 8/16. All four had one false acceptance and no wrong figures. No qualification. All 187 requests settled. | qa/effort-pilot, US-141, local only |
 | T-001. Optional event programs. Authored plans for all 28 prior numerical misses matched 308 checks. The 36 earlier successes matched 108 further checks. Thirty pair reads included three safe refusals. No new blind score or model spend. | backend-ask-apps/event-programs, US-141, [controls](../trials/T-001/event-programs/README.md), local only |
@@ -191,20 +192,28 @@ the selected engine. Future changes require owner approval.
 
 ## Next
 
-The [four-domain comparison](../trials/T-001/scoped-holdout/README.md)
-is closed. The selected engine remains native. Keep the existing default.
-The harder blind study found 46/64, one wrong window and 17 missing
-numbers. The repeat sample exposed premature rounding. Next test an
-opt-in approach to exact rates, ranking including zero and same-source
-comparisons within the original governance checks. Treat all seen items
-as regressions only. Use no paid calls on them. Freeze any new candidate
-and rules before fresh questions. Require two independent qualifying
-runs before readiness. Keep the original scores and A and B audit caveat.
+The harder blind study is closed. Native scored 46/64. Keep native
+selected and preserve the original scores. The new
+[integer path](../trials/T-001/precise-integers/README.md) addresses
+the failed ranking and repeated percentage. Its controls are regression
+evidence only. The first control run stopped when the validation of
+37-17 lacked a compliant audit event. The separate corrected run and
+final ratio run are complete. All coordinators stopped.
 
-All 258 requests settled. The coordinator stopped. The current series
-estimate is EUR 10.300925710897 of 12. Check all subsequent ledgers
-before any dispatch. Reserve remaining funds for blind evidence and
-confirmation. A reset of model usage does not reset spend.
+Next follow the [registered protocol](../trials/T-001/precise-integers/prospective.md)
+for domains 38 through 40. Freeze the reviewed integer path and rules
+before commissioning new questions. Give all paths the same window and
+percentage options. Use independent questions, Python and SQLite
+references, data and review. Before any dispatch pin all templates and
+check raw attempt logging, including windows and contradictory refusals.
+Preserve incomplete evidence and all previously seen data as regressions.
+No further paid calls on seen questions. Require two independent
+qualifying scores. Preserve the A and B audit limitation.
+
+All 258 requests from the four-domain study settled. The series estimate
+is EUR 10.300925710897 of 12. Verify all subsequent ledgers. Reserve
+full outstanding exposure and respect both the prospective EUR 0.84 cap
+and the confirmation reserve. Usage resets cannot change spending limits.
 
 The earlier guided study shared one logical event view even on joined
 sources. The new comparison adds separate parent and detail views with
