@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Four-domain regression](../trials/T-001/wide-transfer/README.md) preserved all 264 decisions and earlier mistakes on 108 populations. On [independent sum inputs](../trials/T-001/sum-boundaries/README.md) the opt-in path corrected 34 of 57 overflows, with 23 still open. Verified 900 offline handler messages and 15,116 distinct Trino events. All 6,163 engine tests and 237 subtests passed. No blind promotion. | qa/w0-wide-transfer, US-141, local only |
 | T-001. [Wide integer sums](../trials/T-001/wide-sums/README.md) recovered all 60 overflows in the prior opt-in path. Verified 1,120 new reads and 252 handler probes. Stress now 25/27 for all three. All 6,146 engine tests and 85 subtests passed across two runs, with lint and targeted type checks. No new blind evidence. | backend-ask-apps/wide-integer-sums, US-141, local only |
 | T-001. [Integer stress](../trials/T-001/integer-transfer/README.md) gave 21/27 on all three paths. Of 75 overflows, 51 had in-range answers. The [bounded supplement](../trials/T-001/integer-supplement/README.md) gave 25/27 with both vetoes retained. Verified 3,486 reads and 12,116 events. All 6,089 tests and 85 subtests passed with lint, formatting and targeted types. No blind score change or spend. | qa/w0-integer-transfer, US-141, local only |
 | T-001. [Exact rate spreads](../trials/T-001/exact-rate-spreads/README.md). All three corrected statements passed 43/43 each. The 240 wider controls had 22 overflows at the retained BIGINT cast. All 498 reads audited. The full suite passed 6,056 tests plus nine subtests. A final transport fix passed 72 focused tests, audit replay, lint and targeted type checks. No new blind score. | backend-ask-apps/exact-rate-spreads, US-141, local only |
@@ -207,8 +208,8 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 10:58 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Owner consent to pursue the external trial is recorded. At 10:02 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 11:01 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
@@ -319,13 +320,21 @@ vetoes remain. The three handlers agreed on 252 fixed messages
 including single and repeated final statement terminators.
 No model saw these cases. All test coordinators stopped.
 
-Next check whether the optional wider sums change results in
-the earlier four-domain bank. Trace all 264 opportunities and
-compare with the latest compiled versions. Carry every gap and
-rejected attempt. Check decimal precision, subtraction at both
-limits, sparse data, empty groups, tie order and the full set
-of prior errors. Verify the entire scripted handler corpus under
-the new option. Do not equate scripted choices with live proposals.
+The [four-domain regression](../trials/T-001/wide-transfer/README.md)
+and [sum boundaries](../trials/T-001/sum-boundaries/README.md)
+are complete. All 264 archived opportunities retained their
+results. The wider sums recovered 34 overflows on independent
+inputs. Keep all earlier scores, seven wrong figures, 27 failed
+plans, 23 remaining overflows and all vetoes. No live model calls.
+All isolated coordinators stopped.
+
+Next verify the opt-in area-rate comparison on totals above BIGINT.
+The current compiler narrows its two operands before ranking.
+Use paired exact references and check signed totals, cancellation,
+close winners and ties. Test the five retained statements that
+still overflow under the separate boundary study. Preserve filters,
+typed lineage, metadata approval and execution checks. Any widening
+change must pass old controls and new adverse inputs.
 
 In the integer bank the two native losses are ranking vetoes,
 39-03 and 40-03. Both can be expressed by the reviewed controls.

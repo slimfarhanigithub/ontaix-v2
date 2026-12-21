@@ -120,6 +120,14 @@ retained 1,060 correct figures on changed SQL. All three paths
 now score 25/27 on the stress set. No improvement on either
 original ranking veto for native. No new blind evidence.
 
+The [four-domain regression](T-001/wide-transfer/README.md)
+preserved every prior result across 264 opportunities. Seven
+wrong figures and 27 planning failures remain visible. On the
+[separate sum boundaries](T-001/sum-boundaries/README.md)
+the optional compiler recovered 34 of 57 overflows, retained
+87 correct figures and left 23 overflows in five statements.
+No new blind evidence.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
