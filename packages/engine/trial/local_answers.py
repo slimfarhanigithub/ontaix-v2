@@ -77,7 +77,8 @@ def _validate(records: list[dict]) -> None:
         key = (r["arm"], r["domain"], r["index"], r["repeat"])
         _check(key in required)
         required.remove(key)
-        _check(r["kind"] in _KINDS and type(r["attempted"]) is bool)
+        _check(r["kind"] in _KINDS)
+        _check(type(r["attempted"]) is bool or (r["kind"] == "error" and r["attempted"] is None))
         _check(r["sql"] is None or type(r["sql"]) is str)
         _check(type(r["missing"]) is list and all(type(x) is str for x in r["missing"]))
 

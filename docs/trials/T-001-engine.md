@@ -159,6 +159,11 @@ supports SQL and DAX templates. All 360 prepared Trino and 7,680
 DuckDB checks matched. Only XMLA structure and parameter handling
 were tested for Power BI. No live semantic model was queried.
 
+The [small local model](T-001/local-frameworks/README.md) scored
+zero of nine per path. Preserve the capture failure, every blocked
+or invalid draft and every length stop. No SQL was admitted. Do not
+adopt this configuration. The hosted study remains separate.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

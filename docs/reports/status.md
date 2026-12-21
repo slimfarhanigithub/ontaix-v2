@@ -101,7 +101,8 @@ the selected engine. Future changes require owner approval.
 |---|---|
 | T-001. [Cross-engine SQL](../trials/T-001/calendar-engines/README.md) verified all 513 calendar statements on DuckDB and PostgreSQL against Trino and two references. All 2,052 new first and reverse-order reads matched. No model comparison. | qa/calendar-engine-comparison, US-141, local only |
 | T-001. [Five language frameworks](../trials/T-001/five-frameworks/README.md) agreed on 382 fixed replies and all 1,910 repeat decisions. Haystack and Pydantic AI join LangChain, LlamaIndex and Ontaix. No accuracy ranking. | qa/five-framework-comparison, US-141, local only |
-| T-001. In progress. [Local CPU comparison](../trials/T-001/local-frameworks/protocol.md) on nine new questions with three repeats on all five paths. Preserve the first capture failure as a miss. No paid calls. | qa/five-framework-comparison, US-141, local only |
+| T-001. [Five-way local generation](../trials/T-001/local-frameworks/README.md) closed with 0/9 per path using the small CPU model. Zero SQL reads. The hosted study remains 25/27 per original path. No new spend. | qa/local-framework-generation, US-141, local only |
+| T-001. In progress. Exercise the opt-in typed selector on twelve fresh requests and verify tenant isolation under contention. | qa/typed-query-generation, US-141, local only |
 | T-001. [Cross-language planner](../trials/T-001/query-targets/README.md) implements a typed selection for SQL and DAX. All 360 Trino and 7,680 DuckDB checks matched. All 120 XMLA cases round-tripped offline. No live Power BI claim. | backend-ask-apps/business-query-targets, US-141, local only |
 | T-001. [Rolling calendar choices](../trials/T-001/calendar-eligibility/README.md) passed 513 authored controls over 63 scoped populations and reproduced all 81 earlier hub figures under the chosen filters. All seven wrong answers stand. All 317 focused checks, lint, formatting and targeted types passed. No new blind comparison. | backend-ask-apps/calendar-eligibility, US-141, local only |
 | T-001. [Derived sums](../trials/T-001/derived-sums/README.md) recovered all 23 remaining arithmetic failures on the independent sum populations and preserved 172 correct paired observations. All earlier model decisions stand. Median read time rose from 109 to 121 ms. All 6,278 engine tests and 237 subtests passed across the suite and focused checks. No new blind comparison. | backend-ask-apps/derived-integer-sums, US-141, local only |
@@ -361,10 +362,11 @@ All five [language frameworks](../trials/T-001/five-frameworks/README.md)
 agreed on all 382 supplied responses twice. Keep both new paths in
 future comparisons. The archived studies remain unchanged.
 
-A local synthetic CPU pilot is in progress. Never dispatch a question
-twice. The first call lost its response during capture and must remain
-a miss. Use the existing process and the frozen registration. No
-external calls. Treat the results as development evidence only.
+The [local CPU trial](../trials/T-001/local-frameworks/README.md)
+is closed. Each of five paths scored 0/9. One capture failure, 24
+length stops, 24 blocked responses and 11 invalid replies including
+repeats. Do not rerun or claim market superiority. Keep hosted
+scores intact and avoid using this configuration for deployment.
 
 The [shared business query](../trials/T-001/query-targets/README.md)
 is opt-in. The SQL checks passed on Trino and DuckDB. DAX has
