@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-21, afternoon (Paris).
+Updated 2026-12-21, evening (Paris).
 
 ## Wave
 
@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Grouped five-way protocol](../trials/T-001/group-five/protocol.md) frozen at 762bffc. Verified 168 independent targets including a later diagnostic. Preflight found 11 general and four suspected identity routes, zero grouped choices. Keep all 90 scheduled attempts. Private folder `group-five-762bffc`. | qa/group-five, US-141, local only |
+| T-001. [Grouped five-way result](../trials/T-001/group-five/README.md) closed. Native and LangChain 3/15 each. LlamaIndex, Haystack and Pydantic AI 2/15 each. All five overflowed on a stress input. 154 reads and 799 events verified. No promotion. | qa/group-five, US-141, local only |
 | T-001. [Grouped comparisons](../trials/T-001/group-controls/README.md) verified 156/156 Trino results across 39 scoped populations including overflow and high multiplicity. Authored operations only. | backend-ask-apps/group-comparison, US-141, local only |
 | T-001. [Scope safeguards](../trials/T-001/term-study/README.md#scope-regressions) passed 70 local regressions. [Paired results](../trials/T-001-engine.md#comparing-the-same-questions) identify nine multi-step misses in the second study. No new blind score. | backend-ask-apps/measure-scope, US-141, local only |
 | T-001. [English selector transfer](../trials/T-001/term-study/README.md) closed at 2/8 numerical requests. It named 1/2 unavailable facts and withheld two unsupported requests. No promotion. | backend-ask-apps/entity-terms, US-141, local only |
@@ -231,6 +231,14 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+The [third five-way comparison](../trials/T-001/group-five/README.md)
+is closed. Keep 762bffc and 62c8d27, all 90 captures in the private
+group-five-762bffc folder, and the original marks. The English route
+offered zero comparisons. Test structured planning without that route
+on new vocabularies, with wider sums before aggregation. Keep one
+approval path and count rejected operations as misses. Do not retry
+this bank. The coordinator stopped. No hosted spend.
+
 
 The [integer study](../trials/T-001/integer-holdout/README.md)
 is closed. All three scored 25/27. The score clears 90% on this set

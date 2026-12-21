@@ -5,11 +5,17 @@ Question (trial T-001, story US-141, architecture section 7, ADR 0008): does NVI
 Every figure below was measured by the runs named with it (D-093). The records under `docs/trials/T-001/` include JSON results, event logs and study notes. The notes identify the dates and code baselines for studies that span several files. No figure here is an estimate unless it says so.
 
 ## Summary
+The [third live five-way comparison](T-001/group-five/README.md)
+scored Ontaix and LangChain 3/15 and the others 2/15. Ontaix
+delivered two numerical answers and one accepted refusal. The
+group menu never opened. Every system overflowed on an additional
+large sum. The previous figures stand. No candidate qualifies.
+
 
 The [conditional group compiler](T-001/group-controls/README.md)
 matched an independent calculation on 156 authorized reads. It covers
 two-stage comparisons, repeated entities across days and empty parents.
-It is an optional Trino compiler. Language selection needs a new trial.
+It is an optional Trino compiler. The third trial did not route any question to it.
 
 The [group ranking controls](T-001/group-ranking/README.md) verified
 330 figures from authored plans on 66 populations. The optional
