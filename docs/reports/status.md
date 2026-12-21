@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001 · Freeze expression calibration under `field-calibration/requests.json`. One local inference on each of the 21 known development requests. No retries or comparative credit. | `qa/typed-expressions` · local only |
+| T-001. [Typed expression calibration](../trials/T-001/field-calibration/results.md) rejected. One of 18 calculations and two of three missing facts correct on familiar development requests. No new blind score. | qa/typed-expressions, 67f9ba5 and local evidence, US-141, local only |
 | T-001. [Clause checks](../trials/T-001/relational-clauses/README.md) rejected. All 270 known values matched with forced acceptance. Zero proposals for 18 reworded calculations. | qa/relational-clauses, 86c6438, local only |
 | T-001. [Semantic study](../trials/T-001/semantic-five/results.md) rejected. Ontaix 0/15, LangChain 2, LlamaIndex 4, Haystack and Pydantic AI 1 each. 90 captured, 974 events verified. | qa/semantic-operations, 7075377, local only |
 | T-001. [Grounded results](../trials/T-001/grounded-five/results.md) rejected. Ontaix 0/15, LangChain 2, LlamaIndex 4, Haystack and Pydantic AI 3 each. All 90 captured, 290 reads, 1,303 events verified. | qa/grounded-filters, US-141, local only |
@@ -233,10 +233,38 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 11:56 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 23:40 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+[Typed expression development](../trials/T-001/field-calibration/results.md)
+closed. Candidate 67f9ba5 fails the predeclared six-calculation screen.
+Keep all 21 private replies and markers in field-calibration-67f9ba5
+in i-x20. No retries. Verify with trial.field_replay. One calculation
+matched all nine authorized reads. Two valid named refusals, zero attempts
+on absent facts, 136 events. No fresh score or change to Ask. Hosted EUR 0.
+
+Next, start from the latest reviewed local qa/typed-expressions commit.
+Prioritize general fixes for incorrect calculations. Check reversed distinct
+comparisons, preserve the side bearing each predicate and reject an OR
+that escapes a shared restriction. The model copied a missing-name
+placeholder nine times. Remove the literal placeholder. Present just
+the relevant operation form. Resolve exact unambiguous release aliases
+to typed roles without passing fragments to SQL. Preserve unsupported
+semantics, plan and scope checks. Test on development data and register
+new independently worded development requests before any inference.
+Exclude all known questions from later blind trials. The current blind
+result still stands. Require a stronger candidate before the next
+full five-way study and keep the original thresholds and confirmation.
+
+At 23:40 Paris on 21 December GitHub still reported public, read only,
+no open PRs and a successful main run 50760627724 at c52bf56. No upload.
+The local CPU model and isolated Trino coordinator have stopped.
+The final focused run passed 1,336 tests. Ruff passed on 799 files
+and Pyright passed on the engine and focused trial paths. The four
+earlier offline replays and the 136-event development replay all passed.
+Independent review cleared keeping these results as rejected evidence.
+
 [Clause planning checks](../trials/T-001/relational-clauses/README.md)
 closed. Reject this planner for a fresh five-way trial. Forced approval
 yielded 270/270 correct values for 30 of 36 previously seen calculations.
