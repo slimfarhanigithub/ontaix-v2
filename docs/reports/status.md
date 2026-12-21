@@ -99,6 +99,9 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001 · Freeze expression calibration under `field-calibration/requests.json`. One local inference on each of the 21 known development requests. No retries or comparative credit. | `qa/typed-expressions` · local only |
+| T-001. [Clause checks](../trials/T-001/relational-clauses/README.md) rejected. All 270 known values matched with forced acceptance. Zero proposals for 18 reworded calculations. | qa/relational-clauses, 86c6438, local only |
+| T-001. [Semantic study](../trials/T-001/semantic-five/results.md) rejected. Ontaix 0/15, LangChain 2, LlamaIndex 4, Haystack and Pydantic AI 1 each. 90 captured, 974 events verified. | qa/semantic-operations, 7075377, local only |
 | T-001. [Grounded results](../trials/T-001/grounded-five/results.md) rejected. Ontaix 0/15, LangChain 2, LlamaIndex 4, Haystack and Pydantic AI 3 each. All 90 captured, 290 reads, 1,303 events verified. | qa/grounded-filters, US-141, local only |
 | T-001. [Constrained generation](../trials/T-001/bound-operations.md) parsed 9/9 development replies. Only 3/9 correct. 14 wrong figures on 36 authorized reads. No comparative claim. | qa/bound-operations, US-141, local only |
 | T-001. [Portable study](../trials/T-001/portable-five/results.md) closed with Ontaix 0/15, LangChain 3/15 and the others 4/15. All 90 requests captured and 825 events verified. No native read. Reject this configuration. | qa/portable-answers, US-141, local only |
