@@ -99,7 +99,8 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Integer and window regression checks](../trials/T-001/precise-integers/README.md) verified 48 final ratios, 38 window results and 85 authored examples across existing and new data. One interrupted validation retained. Separate control run found 12 fractional cells in the superseded compiler. All coordinators stopped. Engine suite passed 4,272 tests and nine subtests. Lint, targeted types, offline replay and independent review passed. No further paid calls or default change. | backend-ask-apps/precise-integers, US-141, local only |
+| T-001. [Integer comparison preparation](../trials/T-001/integer-holdout/README.md) at bd6c00a. Three new domains, 33 questions, 18 populations and 102 verified templates. Independent Python and SQLite references agreed on 162 numerical cases. 89 focused checks passed. No provider dispatch. | qa/integer-holdout, US-141, local only |
+| T-001. [Integer and window regression checks](../trials/T-001/precise-integers/README.md) verified 48 final ratios, 38 window results and 85 authored examples across existing and new data. One interrupted validation retained. Separate control run found 12 fractional cells in the superseded compiler. All coordinators stopped. Engine suite passed 4,272 tests and nine subtests. Lint, targeted types, offline replay and independent review passed. No further paid calls or default change. | backend-ask-apps/precise-integers, US-141, local commit bd6c00a |
 | T-001. [Blind study on four domains](../trials/T-001/scoped-holdout/README.md) at 119a2df. Native 46/64, LangChain 38/64, LlamaIndex 37/64. All missed one sparse window and accepted zero of 16 unavailable cases. Native returned a wrong repeat percentage. 258 settled calls and 2,678 distinct events verified. All 4,200 engine tests and nine subtests passed. Replay, lint, targeted types and independent review passed. No promotion. | qa/scoped-holdout, US-141, local commit c9f1cf1 |
 | T-001. [Scoped native drafting](../trials/T-001/scoped-drafting/README.md) is opt-in. Extra independent populations exposed one empty total, leaving 13/16 on all eight for low native and 12/16 per library. A retrospective veto caught four prior attempts with no previous read lost. No new blind score, spend or deployment. | backend-ask-apps/scoped-drafting, US-141, local only |
 | T-001. [Paired reasoning pilot](../trials/T-001/effort-pilot/README.md). With low effort native direct gave 14/16 exact answers and both libraries 12/16. Programs gave 8/16. All four had one false acceptance and no wrong figures. No qualification. All 187 requests settled. | qa/effort-pilot, US-141, local only |
@@ -200,12 +201,17 @@ evidence only. The first control run stopped when the validation of
 37-17 lacked a compliant audit event. The separate corrected run and
 final ratio run are complete. All coordinators stopped.
 
-Next follow the [registered protocol](../trials/T-001/precise-integers/prospective.md)
-for domains 38 through 40. Freeze the reviewed integer path and rules
-before commissioning new questions. Give all paths the same window and
-percentage options. Use independent questions, Python and SQLite
-references, data and review. Before any dispatch pin all templates and
-check raw attempt logging, including windows and contradictory refusals.
+The [integer study](../trials/T-001/integer-holdout/README.md)
+has all independent questions, references and populations, plus 102
+verified templates. Candidate and protocol frozen at bd6c00a. All 162
+numerical reference pairs agreed. No dispatch or source setup yet.
+Next implement strict capture and replay for all three real interfaces.
+The prior native parser can lose window fields. Peers return window JSON
+as text. Verify valid, malformed and contradictory proposals with all
+three paths. Share the compilers, prechecks and enforced limits. Preserve
+proposal and effective SQL, rejection categories and raw discard hashes.
+Count unavailable attempts before the hidden support veto. Pin sources,
+references, templates, logging and decision before paid inference.
 Preserve incomplete evidence and all previously seen data as regressions.
 No further paid calls on seen questions. Require two independent
 qualifying scores. Preserve the A and B audit limitation.
