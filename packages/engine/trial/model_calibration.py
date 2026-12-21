@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from trial import answer_prompts, calibration_ref, calibration_sqlite, combined_path
@@ -86,14 +87,34 @@ def verify(records):
         for row, j in zip(records[name], jobs(), strict=True):
             require(row["model"] == name and row["request"] == _sha(compact(combined_path.own(j))))
             require(row["job"] == _sha(compact(dict(j, model=name))))
-            require((row["kind"] == "error") == bool(row["error"]))
-            require((row["kind"] == "sql") == bool(row["sql"]))
+            kind = row["kind"]
+            require(kind in {"error", "blocked", "incomplete", "sql", "invalid", "gap"})
+            elapsed = row["elapsed_ns"]
+            require(type(elapsed) is int and elapsed > 0 or (kind == "error" and elapsed is None))
+            if kind == "error":
+                require(type(row["error"]) is str and bool(row["error"]))
+                require(row["attempted"] is row["digest"] is row["tokens"] is None)
+            else:
+                require(type(row["attempted"]) is bool and row["error"] is None)
+                require(
+                    type(row["digest"]) is str and re.fullmatch(r"[a-f0-9]{64}", row["digest"]) is not None
+                )
+                tokens: list[int] = row["tokens"]
+                require(isinstance(tokens, list) and len(tokens) == 2 and all(type(n) is int for n in tokens))
+                require(0 < tokens[0] <= 8192 - 512 and 0 <= tokens[1] <= 512)
+            if kind == "gap":
+                require(row["attempted"] is False and type(row["missing"]) is list and bool(row["missing"]))
+                require(all(type(s) is str and s.strip() for s in row["missing"]))
+            else:
+                require(row["missing"] == [])
+            require((type(row["sql"]) is str and bool(row["sql"])) if kind == "sql" else row["sql"] is None)
             if row["sql"]:
                 require(row["attempted"] and screen(row["sql"], j["domain"]) is None)
 
 
 def measure(records, execute):
     require(set(records) == set(MODELS) and all(len(records[k]) == 4 for k in MODELS))
+    verify(records)
     targets = answers()
     results = {name: [] for name in MODELS}
     for i, j in enumerate(jobs()):
@@ -154,3 +175,14 @@ def replay(records, events):
     results = measure(records, execute)
     require(next(it, None) is None)
     return dict(results=results, events=len(seen), populations=len(active))
+
+
+def audit() -> dict:
+    response = (ROOT / "decisions.json").read_text(encoding="utf-8")
+    events = (ROOT / "controls.jsonl").read_text(encoding="utf-8")
+    require(_sha(response) == "5fafcaeaaf820da557709bb7239bb943e04f836a682ce14687ef78026c8335c4")
+    require(_sha(events) == "4ce605c628b1f93271d8020e1e436273abb4fff04c75ad11d91558f102551b7f")
+    result = replay(json.loads(response), list(map(json.loads, events.splitlines())))
+    raw = (ROOT / "results.json").read_text(encoding="utf-8")
+    require(result == json.loads(raw))
+    return result

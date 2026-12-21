@@ -25,12 +25,87 @@ def test_calibration_has_no_targets_in_model_jobs():
     assert all(study.answers()[i, 0] == 0 for i in range(3))
 
 
+def fixture_records() -> dict[str, list[dict]]:
+    from trial.combined_path import own
+    from trial.postgres_load import _sha
+    from trial.suggestion_catalog import compact
+
+    def make(j, name):
+        return dict(
+            model=name,
+            job=_sha(compact(dict(j, model=name))),
+            request=_sha(compact(own(j))),
+            kind="error",
+            error="lost_in_flight",
+            sql=None,
+            missing=[],
+            digest=None,
+            tokens=None,
+            elapsed_ns=None,
+            attempted=None,
+        )
+
+    return {name: [make(j, name) for j in study.jobs()] for name in study.MODELS}
+
+
 def test_an_attempt_on_the_gap_never_reaches_a_read_even_when_the_quantity_is_zero():
     def no_reads(*args):
         raise AssertionError("Ineligible study input reached planning")
 
-    blocked = [dict(kind="error", attempted=None, sql=None, missing=[]) for _ in range(3)]
-    bad = dict(kind="sql", attempted=True, sql="SELECT COUNT(step_id) FROM memory.ops.kiln_steps", missing=[])
-    observed = study.measure({name: blocked + [bad] for name in study.MODELS}, no_reads)
+    records = fixture_records()
+    for r in records.values():
+        r[3].update(
+            kind="sql",
+            error=None,
+            attempted=True,
+            sql="SELECT COUNT(step_id) FROM memory.ops.kiln_steps",
+            tokens=[250, 30],
+            digest="a" * 64,
+            elapsed_ns=1000,
+        )
+    observed = study.measure(records, no_reads)
     for result in observed.values():
         assert [x["status"] for x in result] == ["error", "error", "error", "false_acceptance"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        dict(kind="correct_gap"),
+        dict(kind="correct"),
+        dict(kind="gap", attempted=None),
+        dict(missing=[]),
+        dict(attempted=True),
+        dict(digest="bad"),
+        dict(tokens=None),
+        dict(elapsed_ns=0),
+        dict(sql="SELECT 0"),
+        dict(model="4B"),
+    ],
+)
+def test_untrusted_result_cannot_supply_a_score(change):
+    rows = fixture_records()
+    r = rows["9B"][3]
+    r.update(
+        kind="gap",
+        error=None,
+        attempted=False,
+        missing=["fuel"],
+        tokens=[60, 10],
+        elapsed_ns=1,
+        digest="b" * 64,
+    )
+    study.verify(rows)
+    r.update(change)
+    with pytest.raises(ValueError):
+        study.measure(rows, lambda *args: pytest.fail())
+
+
+def test_eight_first_outcomes_and_actual_plan_events_are_pinned():
+    result = study.audit()
+    assert set(result["results"]) == set(study.MODELS)
+    for cases in result["results"].values():
+        assert len(cases) == 4 and all(len(c["cells"]) in (0, 11) for c in cases)
+        assert not cases[-1]["cells"]
+        assert all(len(c["cells"]) == 11 for c in cases if c["status"] == "correct")
+    assert result["events"] > 0

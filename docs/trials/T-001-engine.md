@@ -203,6 +203,11 @@ with 3/15 each and identical success sets. General drafting handled
 all native questions. The separate operation diagnostic matched 1/8
 numerical questions. No qualification. No hosted cost.
 
+The [CPU calibration](T-001/model-calibration/README.md)
+found two correct numerical answers out of three for each local model.
+Retain 4B for local trials. The 9B candidate had no numerical advantage
+and took longer.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

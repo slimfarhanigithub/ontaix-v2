@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. Independent four-question CPU calibration. Model choice only. | qa/model-calibration, US-141, local only |
+| T-001. [CPU calibration](../trials/T-001/model-calibration/README.md) 4B 3/4 and 9B 2/4. Both scored 2/3 on numerical requests and matched all 44 reads. Keep 4B for local testing. | qa/model-calibration, US-141, local only |
 | T-001. [Combined comparison](../trials/T-001/combined-five/README.md) closed at 3/15 for each of five paths. Verified 120 original and repeat reads and 90 supplementary reads. Independent selector diagnostic matched 1/8. | qa/combined-five, US-141, local only |
 | T-001. [Entity measures](../trials/T-001/entity-measures/README.md) agreed with Python and SQLite on 350/350 authorized Trino reads. Two corrected operations passed across ten inputs each. No question score. | backend-ask-apps/entity-measures, US-141, local only |
 | T-001. [Full five-way comparison](../trials/T-001/end-to-end-five/README.md) closed. Native 5/15, LangChain 6/15, LlamaIndex, Haystack and Pydantic AI 7/15 each. All 90 calls captured. Verified 198 primary and repeat reads and 64 additional reads on Trino. No paid calls. | qa/end-to-end-five, US-141, local only |
@@ -431,6 +431,13 @@ The archived evidence includes 1,215 unique events. The local captures
 are in `combined-01f51ee` and `selector-c31122d`. The [9B model](../trials/T-001/combined-five/local-models.md)
 download verified. Test it separately before deciding whether to
 commission a new independent study.
+
+[Local model calibration](../trials/T-001/model-calibration/README.md)
+closed at 3/4 for Qwen3 4B and 2/4 for Qwen3.5 9B. Both had the same
+two exact numerical outcomes. A fixed refusal suffix made the difference.
+Retain 4B for local trials. Address whole subject and unit checks before
+generic drafting, reduce placeholder copying and test vocabulary variants
+without dropping scope or eligibility checks. No change to ordinary Ask.
 
 Next assess whether the three explicit choices can be offered to
 all handlers under the existing 8,500-byte ceiling. Preserve the
