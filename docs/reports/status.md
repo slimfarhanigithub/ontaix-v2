@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. Whole-subject and unit validation for reviewable measures. In progress. | backend-ask-apps/entity-terms, US-141, local only |
 | T-001. [CPU calibration](../trials/T-001/model-calibration/README.md) 4B 3/4 and 9B 2/4. Both scored 2/3 on numerical requests and matched all 44 reads. Keep 4B for local testing. | qa/model-calibration, US-141, local only |
 | T-001. [Combined comparison](../trials/T-001/combined-five/README.md) closed at 3/15 for each of five paths. Verified 120 original and repeat reads and 90 supplementary reads. Independent selector diagnostic matched 1/8. | qa/combined-five, US-141, local only |
 | T-001. [Entity measures](../trials/T-001/entity-measures/README.md) agreed with Python and SQLite on 350/350 authorized Trino reads. Two corrected operations passed across ten inputs each. No question score. | backend-ask-apps/entity-measures, US-141, local only |
