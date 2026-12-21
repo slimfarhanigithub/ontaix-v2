@@ -6,6 +6,12 @@ Every figure below was measured by the runs named with it (D-093). The records u
 
 ## Summary
 
+The [additional percentage controls](T-001/weighted-rates/README.md)
+exposed 17 incorrect results in 120 reads of twelve accepted drafts.
+An optional compiler corrected all 17. It preserved the other 103
+correct figures and the 72 results on the original populations. These
+development checks leave the blind scores and default path unchanged.
+
 The [integer comparison](T-001/integer-holdout/README.md) tied
 at 25/27 (92.59%) for native, LangChain and LlamaIndex. Each path
 declined all six unavailable cases correctly, had two numerical

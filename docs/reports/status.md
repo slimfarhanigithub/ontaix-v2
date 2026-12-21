@@ -99,7 +99,8 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Blind integer comparison](../trials/T-001/integer-holdout/README.md) at bd6c00a. Native, LangChain and LlamaIndex tied at 25/27 (92.59%). Each had two blocked proposals, six correct declines, no wrong figures or false acceptances and three identical repeat results. Independent review, full three-path replay, 504 answer reads and 2,017 distinct events verified. All 4,366 engine tests and nine subtests, lint and targeted type checks passed. No qualification. | qa/integer-holdout, US-141, local only |
+| T-001. [Weighted rates and signed differences](../trials/T-001/weighted-rates/README.md) corrected 17 wrong figures in 120 additional reads on four known questions. All 192 final checks matched, including 16 unchanged controls. Verified 312 answer reads, 2,353 distinct events and 40,328 local arithmetic comparisons. All 4,436 engine tests and nine subtests, lint, targeted types and independent review passed. No new model calls, blind score or promotion. | backend-ask-apps/weighted-rates, US-141, local only |
+| T-001. [Blind integer comparison](../trials/T-001/integer-holdout/README.md) at bd6c00a. Native, LangChain and LlamaIndex tied at 25/27 (92.59%). Each had two blocked proposals, six correct declines, no wrong figures or false acceptances and three identical repeat results. Independent review, full three-path replay, 504 answer reads and 2,017 distinct events verified. All 4,366 engine tests and nine subtests, lint and targeted type checks passed. No qualification. | qa/integer-holdout, US-141, local commit 45cfbe8 |
 | T-001. [Integer and window regression checks](../trials/T-001/precise-integers/README.md) verified 48 final ratios, 38 window results and 85 authored examples across existing and new data. One interrupted validation retained. Separate control run found 12 fractional cells in the superseded compiler. All coordinators stopped. Engine suite passed 4,272 tests and nine subtests. Lint, targeted types, offline replay and independent review passed. No further paid calls or default change. | backend-ask-apps/precise-integers, US-141, local commit bd6c00a |
 | T-001. [Blind study on four domains](../trials/T-001/scoped-holdout/README.md) at 119a2df. Native 46/64, LangChain 38/64, LlamaIndex 37/64. All missed one sparse window and accepted zero of 16 unavailable cases. Native returned a wrong repeat percentage. 258 settled calls and 2,678 distinct events verified. All 4,200 engine tests and nine subtests passed. Replay, lint, targeted types and independent review passed. No promotion. | qa/scoped-holdout, US-141, local commit c9f1cf1 |
 | T-001. [Scoped native drafting](../trials/T-001/scoped-drafting/README.md) is opt-in. Extra independent populations exposed one empty total, leaving 13/16 on all eight for low native and 12/16 per library. A retrospective veto caught four prior attempts with no previous read lost. No new blind score, spend or deployment. | backend-ask-apps/scoped-drafting, US-141, local only |
@@ -199,17 +200,28 @@ and fails the strict lead. Native remains selected. No promotion.
 All 102 calls settled. The coordinator is stopped. Keep previous
 scores separate and use these questions only as regressions.
 
-Next test rate thresholds on additional synthetic populations using the
-retained SQL. Look for wrong numbers even in accepted answers. Strengthen
-the opt-in candidate and test complete-group ranking and exact rates.
-Do not infer the contents of discarded SQL from a digest. Check alias
-lineage in the supplemental closed-value checker without widening access.
+The [rate regression](../trials/T-001/weighted-rates/README.md)
+is closed. The compiler behind the opt-in draft_rate_report corrected
+all 17 observed arithmetic failures in replay. No new blind score.
+Keep ordinary Ask unchanged. All local coordinators stopped.
+
+Next address the numerical abstentions. Test complete-group ranking,
+retaining ties and counting a parent once across winning groups. For
+rates, keep the separate reporting measure on the grouped row, compare
+wide cross products and use the explicit tie key. Verify against
+independent references before a new comparison. Never infer the contents
+of rejected drafts from a digest. Independently test closed-value
+lineage through aliases and case conversion without widening access.
 Require a fresh qualifying study and a second independent confirmation
 with a frozen candidate before readiness. Hold new paid work until
 the remaining balance can cover a credible prospective plan for both.
 
 The series is EUR 10.843443620150 of 12. Check all subsequent ledgers,
-respect the existing reserve and include full outstanding exposure.
+include full outstanding exposure and preserve the EUR 0.85 reserve.
+That leaves EUR 0.306556379850 outside the reserve. The latest first
+pass alone cost an estimated EUR 0.508824926512. Do not start a copy
+of that protocol on the assumption that it will fit. Use offline
+development controls while researching a funded, fair comparison.
 No redispatch of completed studies. Usage resets cannot change spending
 limits. Preserve the A and B audit limitation.
 The earlier guided study shared one logical event view even on joined
