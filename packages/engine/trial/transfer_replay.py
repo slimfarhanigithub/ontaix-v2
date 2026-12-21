@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
+from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
 
@@ -14,7 +15,17 @@ from trial.integer_score import numeric
 from trial.meter_score import DISTRIBUTED, VALIDATE, verify_event
 from trial.postgres_load import _check
 from trial.shape_score import snapshot
-from trial.transfer_study import DOMAINS, SEEDS, Attempt, attempts, entries, fingerprint, fixture, targets
+from trial.transfer_study import (
+    DOMAINS,
+    SEEDS,
+    Attempt,
+    Run,
+    attempts,
+    entries,
+    fingerprint,
+    fixture,
+    targets,
+)
 from trial.typed_stats import _timings
 
 ROOT = Path(__file__).resolve().parents[3] / "docs/trials/T-001/four-domain-transfer"
@@ -55,8 +66,9 @@ def inspect(row: dict, sql: str, seen: set[str], expected: int) -> dict:
     return dict(verdict=verdict, error=read["error"], rows=rows, read_ms=read["ns"] / 1e6)
 
 
-def evaluate(a: Attempt, controls: dict, phase: str) -> dict:
-    expected = [targets(a.domain, s)[a.position] for s in SEEDS]
+def evaluate(a: Attempt, controls: dict, phase: str, *, seeds=SEEDS, reference=targets) -> dict:
+    _check(phase in ("archived", "candidate") and bool(seeds))
+    expected = [reference(a.domain, s)[a.position] for s in seeds]
     supported = all(type(n) is int for n in expected)
     _check(supported or (len(set(expected)) == 1 and type(expected[0]) is str))
     status = a.status
@@ -68,7 +80,7 @@ def evaluate(a: Attempt, controls: dict, phase: str) -> dict:
         else:
             suffix = "-candidate" if phase == "candidate" and a.proposed != a.revised else "-archived"
             readings = controls[a.key + suffix]
-            _check(len(readings) == len(SEEDS))
+            _check(len(readings) == len(seeds))
             flags = {r["verdict"] for r in readings}
             status = next(
                 v for v in ("wrong_number", "shape", "null", "read_error", "planner", "correct") if v in flags
@@ -80,14 +92,14 @@ def evaluate(a: Attempt, controls: dict, phase: str) -> dict:
         supported=supported,
         expected=expected,
         verdict=status,
-        checks=[r["verdict"] for r in readings] or [status] * len(SEEDS),
+        checks=[r["verdict"] for r in readings] or [status] * len(seeds),
         errors=[r["error"] for r in readings],
         values=[r["rows"] for r in readings],
         read_ms=[r["read_ms"] for r in readings if r["read_ms"] is not None],
     )
 
 
-def summarize(rows: list[dict]) -> dict:
+def summarize(rows: list[dict], *, seeds=SEEDS) -> dict:
     primary = [r for r in rows if not r["repeat"] and r["supported"]]
     repeated = [r for r in rows if r["repeat"]]
     gaps = [r for r in rows if not r["supported"]]
@@ -99,15 +111,26 @@ def summarize(rows: list[dict]) -> dict:
         first_cells=Counter(v for r in primary for v in r["checks"]),
         repeat_cells=Counter(v for r in repeated for v in r["checks"]),
         stability=consistency(
-            [dict(r, skip=False) for r in primary], [dict(r, skip=False) for r in repeated], seeds=SEEDS
+            [dict(r, skip=False) for r in primary], [dict(r, skip=False) for r in repeated], seeds=seeds
         ),
         read_ms=_timings([v for r in rows for v in r["read_ms"]]),
     )
 
 
-def replay() -> dict:
-    _check(fingerprint() == PIN)
-    stream = iter(map(json.loads, verified("controls.jsonl", ARCHIVE, folder=ROOT).splitlines()))
+def reconcile(
+    archive: str,
+    *,
+    seeds: tuple[int, ...],
+    inputs: Callable[[int, int], tuple],
+    reference: Callable[[int, int], tuple],
+    register: tuple[Attempt, ...],
+    runs: tuple[Run, ...],
+) -> dict:
+    """Check every observation in order against one pinned four-domain study."""
+    _check(len(set(seeds)) == len(seeds) > 0)
+    _check(len({a.key for a in register}) == len(register) == 264)
+    _check(len({r.key for r in runs}) == len(runs))
+    stream = iter(map(json.loads, archive.splitlines()))
     seen: set[str] = set()
     setup = next(stream)
     _check(setup["schema"] == "memory")
@@ -116,9 +139,9 @@ def replay() -> dict:
     controls: dict[str, list] = {}
     times = []
     for d in DOMAINS:
-        for seed in SEEDS:
-            snapshot(next(stream), d, seed, seen, True, fixture=fixture)
-            for run in entries():
+        for seed in seeds:
+            snapshot(next(stream), d, seed, seen, True, fixture=inputs)
+            for run in runs:
                 if run.attempt.domain != d:
                     continue
                 row = next(stream)
@@ -126,7 +149,7 @@ def replay() -> dict:
                     (row["domain"], row["seed"], row["key"]) == (d, seed, run.key)
                     and not row.get("interrupted")
                 )
-                want = targets(d, seed)[run.attempt.position]
+                want = reference(d, seed)[run.attempt.position]
                 _check(type(want) is int)
                 point = inspect(row, run.sql, seen, want)
                 controls.setdefault(run.key, []).append(point)
@@ -136,11 +159,12 @@ def replay() -> dict:
     cases: dict[str, dict] = {}
     summary = {}
     for phase in ("archived", "candidate"):
-        for a in attempts():
-            result = evaluate(a, controls, phase)
+        for a in register:
+            result = evaluate(a, controls, phase, seeds=seeds, reference=reference)
             cases.setdefault(a.key, {})[phase] = result
         summary[phase] = {
-            arm: summarize([c[phase] for c in cases.values() if c[phase]["arm"] == arm]) for arm in ARMS
+            arm: summarize([c[phase] for c in cases.values() if c[phase]["arm"] == arm], seeds=seeds)
+            for arm in ARMS
         }
     return dict(
         events=len(seen),
@@ -149,6 +173,18 @@ def replay() -> dict:
         observed=Counter(r["verdict"] for reads in controls.values() for r in reads),
         summary=summary,
         cases=cases,
+    )
+
+
+def replay() -> dict:
+    _check(fingerprint() == PIN)
+    return reconcile(
+        verified("controls.jsonl", ARCHIVE, folder=ROOT),
+        seeds=SEEDS,
+        inputs=fixture,
+        reference=targets,
+        register=attempts(),
+        runs=entries(),
     )
 
 

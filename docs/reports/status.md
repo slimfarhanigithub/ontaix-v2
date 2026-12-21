@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-21, early morning (Paris).
+Updated 2026-12-21, morning (Paris).
 
 ## Wave
 
@@ -99,7 +99,8 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Exact mean comparisons](../trials/T-001/exact-mean-comparisons/README.md) corrected seven wrong numbers in 36-14. Verified 567 reads, 3,973 events and 819 offline responses. The first native refusal remains. All 5,564 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/exact-mean-comparisons, US-141, local only |
+| T-001. [Calendar transfer](../trials/T-001/calendar-transfer/README.md) verified all 264 opportunities across 76 additional populations. The candidate corrected nine figures and 19 plans. Four read failures remain. Verified 9,501 events. All 5,650 engine tests and nine subtests, lint and targeted types passed. No new blind score or spend. | qa/w0-calendar-transfer, US-141, local only |
+| T-001. [Exact mean comparisons](../trials/T-001/exact-mean-comparisons/README.md) corrected seven wrong numbers in 36-14. Verified 567 reads, 3,973 events and 819 offline responses. The first native refusal remains. All 5,564 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/exact-mean-comparisons, US-141, local f958048 |
 | T-001. [Active weeks](../trials/T-001/active-weeks/README.md) verified 648 authored figures and replayed all 36-14 attempts. The original native refusal stands. Two incorrect LangChain figures surfaced on additional rows. Verified 4,030 events and 792 offline responses. All 5,346 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/active-weeks, US-141, local b30a3e1 |
 | T-001. [Filtered windows](../trials/T-001/filtered-windows/README.md) recovered 34-00 across 47 populations. The unsupported 36-10 plan remained blocked. Verified 535 reads, 63 planning failures, 16 unavailable observations and 738 offline messages. All 5,188 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/filtered-windows, US-141, local aba0c0d |
 | T-001. [Projected percentages](../trials/T-001/projected-percentages/README.md) corrected nine wrong figures and one basis-point control. All six drafts of one question matched across 39 populations. Audited 468 Trino reads and 1,876 events. All 5,074 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/projected-percentages, US-141, local 99b04b4 |
@@ -201,8 +202,8 @@ the selected engine. Future changes require owner approval.
 | T-001. The two offline previews matched on all 15 questions and on Q04 and Q05 alone. Both adapter requests carried the same definitions on a separate fixture. Changing the scoring key stops a run before startup. All 404 local tests, lint, type checks and three reviews passed. Provider runs and hosted checks are pending. | backend-ask-apps/metric-context, local commit 6933303, US-141, [comparison](../trials/T-001-engine.md#comparing-drafts-with-the-same-definitions) |
 | T-001. On 1,635 deliveries the saved drafts matched M01 in 4 of 14 cases per engine. The original questions omitted the exclusion. A separate diagnostic matched all 14. SQLite and Trino agreed on all 42 outputs. All 384 local tests, lint, type checks and three reviews passed. Hosted checks are pending. | qa/delivery-rate-holdouts, local commit 7137aa0, US-141, [measurements](../trials/T-001-engine.md#delivery-rates-with-missing-promises) |
 | T-001. Local scope checks preserve the catalog verdicts for all 27 original SQL drafts. Six forms of a query matched every expected ID on 30,000 synthetic shipments in Trino 484. Numeric casts and trimming stopped before planning. All 372 local engine tests, lint, type checks and three reviews passed. Private publication and hosted checks are pending. | backend-ask-apps/scoped-reference-joins, local commit e9af2e6, US-141, [measurements](../trials/T-001-engine.md#reference-checks-across-query-blocks) |
-| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 08:44 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
-| Owner consent to pursue the external trial is recorded. At 08:03 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
+| On 2026-12-19 at 15:05 Paris GitHub reported public visibility, contrary to A-001 and L-005. Still public with read access on 21 December at 09:03 Paris. Retain new work locally while that discrepancy is open. The local branches above build on one another. The newest is at the top. | A-001, L-005 |
+| Owner consent to pursue the external trial is recorded. At 09:03 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
 
@@ -278,14 +279,18 @@ are complete. Use draft_mean_report for exact comparisons of filtered
 means. The corrected LangChain statement matched on all 27 inputs.
 All isolated coordinators stopped. No promotion.
 
-Next transfer the complete four-domain archive to the 76 applicable
-additional calendar and signed populations, 19 per domain. Check all
-137 retained statements, keep the full 264 opportunities and recheck
-authorization on every query. Never infer a discarded statement.
-Before scoring compare the exact Python and SQLite references on all
-inputs. The older SQLite 36-14 cross product gave zero instead of 13
-on input 54. Use the independent calendar references for that operation.
-Preserve arithmetic failures and every unavailable or failed result.
+The [calendar transfer](../trials/T-001/calendar-transfer/README.md)
+is closed. All 264 archived opportunities remain. The seven changed
+statements corrected nine figures and 19 failed plans across the
+76 populations. Keep the 36-10 planning failure and native 36-14
+refusal. All local coordinators stopped. No new blind comparison.
+
+Next address the BIGINT multiplication errors in 34-19 and 36-11.
+Only widen integer comparisons with proven inputs and unchanged
+scope. Apply the same option to each handler. Verify every available
+draft, retain the native veto and check the same questions on more
+data. Use exact integer thresholds in SQLite. An additional large
+input for 36-11 exposed a one-unit error in the original product.
 Review locally before publishing.
 
 No unobserved model result may be inferred from a scripted proposal.

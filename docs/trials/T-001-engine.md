@@ -79,6 +79,12 @@ corrected seven wrong figures in the first LangChain proposal on
 further controls matched. The native first refusal is unchanged.
 There was no new model score.
 
+The [calendar transfer](T-001/calendar-transfer/README.md) preserved
+all 264 archived opportunities on 76 additional populations. The
+candidate answered 47/64 for native, 40/64 for LangChain and 36/64
+for LlamaIndex. Two retained LlamaIndex statements overflowed on
+four inputs. No new blind comparison or model spend.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
