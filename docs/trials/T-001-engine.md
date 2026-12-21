@@ -133,6 +133,12 @@ recovered 129 failed reads and retained all 656 correct figures.
 Median read time rose from 57 to 79 ms. This checks only authored
 area-rate plans. It changes no model veto or blind score.
 
+The [derived sums regression](T-001/derived-sums/README.md)
+recovered 23 overflows and preserved all 172 correct paired
+observations across 117 scoped populations. Median read time
+rose from 109 to 121 ms. No correction to the seven wrong
+figures on 34-05. No new model score.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

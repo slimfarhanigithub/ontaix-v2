@@ -64,6 +64,13 @@ def _spans(sql: str) -> dict[int, int]:
     stack = []
     pairs = {}
     for i, token in enumerate(tokens):
+        if token.token_type == TokenType.COMMA and (
+            not i
+            or i + 1 == len(tokens)
+            or tokens[i - 1].token_type in (TokenType.COMMA, TokenType.L_PAREN)
+            or tokens[i + 1].token_type == TokenType.R_PAREN
+        ):
+            return {}
         if token.token_type == TokenType.L_PAREN:
             stack.append(i)
         elif token.token_type == TokenType.R_PAREN:

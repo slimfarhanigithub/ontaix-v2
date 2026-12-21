@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Derived sums](../trials/T-001/derived-sums/README.md) recovered all 23 remaining arithmetic failures on the independent sum populations and preserved 172 correct paired observations. All earlier model decisions stand. Median read time rose from 109 to 121 ms. All 6,278 engine tests and 237 subtests passed across the suite and focused checks. No new blind comparison. | backend-ask-apps/derived-integer-sums, US-141, local only |
 | T-001. [Wide ranking controls](../trials/T-001/wide-rankings/README.md) recovered 129 range errors and retained 656 correct figures. Median read time rose from 57 to 79 ms. All 238 focused tests, 900 handler comparisons, lint and targeted type checks passed. Authored controls only. | backend-ask-apps/wide-rankings, US-141, local only |
 | T-001. [Four-domain regression](../trials/T-001/wide-transfer/README.md) preserved all 264 decisions and earlier mistakes on 108 populations. On [independent sum inputs](../trials/T-001/sum-boundaries/README.md) the opt-in path corrected 34 of 57 overflows, with 23 still open. Verified 900 offline handler messages and 15,116 distinct Trino events. All 6,163 engine tests and 237 subtests passed. No blind promotion. | qa/w0-wide-transfer, US-141, local only |
 | T-001. [Wide integer sums](../trials/T-001/wide-sums/README.md) recovered all 60 overflows in the prior opt-in path. Verified 1,120 new reads and 252 handler probes. Stress now 25/27 for all three. All 6,146 engine tests and 85 subtests passed across two runs, with lint and targeted type checks. No new blind evidence. | backend-ask-apps/wide-integer-sums, US-141, local only |
@@ -335,11 +336,22 @@ The 11 operations now pass all 785 paired observations, recovering
 129 range failures. All older results remain. No model made a new
 choice. The isolated rank coordinator stopped.
 
-Next test the five retained statements that still overflow on the
-independent sum inputs. Keep all earlier populations and decisions,
-including the seven wrong figures and every veto. Preserve filters,
-typed lineage, metadata approval and execution checks. Any widening
-change must pass old controls and new adverse inputs.
+The [derived sums regression](../trials/T-001/derived-sums/README.md)
+is complete. Use draft_derived_report in the next opt-in check.
+The five revised statements passed all 195 paired targets. Keep
+the three previous vetoes and separate original scores. All isolated
+coordinators stopped.
+
+Next examine calendar ranking eligibility. On 34-05, excluding
+windows with no scoring event reproduces both incorrect native
+and LlamaIndex figures. Requiring a positive score reproduces
+all three LangChain misses. The original prompt says to skip
+idle hubs and is ambiguous about the activity measure. Keep the
+reference and all original scores. Never delete an authored
+predicate to recover a target. Test separate explicit rules on
+new sparse and dense inputs under identical authorization.
+Also check the remaining BIGINT risk for conditional window sums
+with no ELSE. A missing input and a zero must stay distinct.
 
 In the integer bank the two native losses are ranking vetoes,
 39-03 and 40-03. Both can be expressed by the reviewed controls.

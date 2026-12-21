@@ -71,9 +71,21 @@ _ALLOWED = {
 _WEIGHTED = {exp.Mul, exp.Mod, exp.Div, exp.Cast, exp.DataType, exp.DataTypeParam}
 
 
-def _grammar(tree: exp.Select, weighted: bool) -> bool:
+def _grammar(tree: exp.Select, weighted: bool, *, derived: bool = False) -> bool:
+    # Trino resolves unquoted CTE names without regard to case. A nested
+    # name shadow must never transfer the outer measure's type.
+    names = [q.alias.lower() for q in tree.find_all(exp.CTE)]
+    if len(set(names)) != len(names):
+        return False
+    allowed = _ALLOWED
+    if derived:
+        allowed = allowed | {exp.FirstValue, exp.LastValue, exp.Join, exp.NullSafeNEQ}
     for node in tree.walk():
-        if node.comments or (type(node) not in _ALLOWED and not (weighted and type(node) in _WEIGHTED)):
+        if node.comments or (type(node) not in allowed and not (weighted and type(node) in _WEIGHTED)):
+            return False
+        # Rebinding names at the consuming table can swap quantities and
+        # signed amounts without changing the producing projection.
+        if type(node) is exp.TableAlias and node.args.get("columns"):
             return False
         if type(node) is exp.Identifier and node.quoted:
             return False
@@ -82,7 +94,17 @@ def _grammar(tree: exp.Select, weighted: bool) -> bool:
         if type(node) is exp.Cast and not (_plain_cast(node, "DECIMAL(38,0)") or _plain_cast(node, "BIGINT")):
             return False
         if type(node) is exp.Star and type(node.parent) is not exp.Count:
-            return False
+            parent = node.parent
+            owner = parent.parent if type(parent) is exp.Column else parent
+            if not derived or type(owner) is not exp.Select or any(node.args.values()):
+                return False
+        if type(node) in (exp.FirstValue, exp.LastValue):
+            if (
+                type(node.parent) is not exp.Window
+                or type(node.this) is not exp.Column
+                or set(node.args) - {"this"}
+            ):
+                return False
         if type(node) is exp.With and node.args.get("recursive"):
             return False
         if type(node) in (exp.Max, exp.Min) and node.expressions:

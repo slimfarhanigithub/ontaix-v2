@@ -9,6 +9,7 @@ from typing import Literal
 
 from ontaix_engine.analytics.active_weeks import draft_week_report
 from ontaix_engine.analytics.concise_draft import draft_concise_report
+from ontaix_engine.analytics.derived_sums import draft_derived_report
 from ontaix_engine.analytics.exact_means import draft_mean_report
 from ontaix_engine.analytics.exact_spreads import draft_spread_report
 from ontaix_engine.analytics.filtered_windows import draft_filtered_report
@@ -87,6 +88,7 @@ def assess(
     spreads: bool = False,
     wide_sums: bool = False,
     wide_ranks: bool = False,
+    derived: bool = False,
 ) -> Decision:
     """Compare native JSON or a peer's recorded interpretation to the raw text.
 
@@ -128,7 +130,7 @@ def assess(
         proposal = dict(answerable=True, sql=parsed["sql"], missing=[])
     if proposal["answerable"]:
         attempted = True
-        if spreads or wide_sums or wide_ranks:
+        if spreads or wide_sums or wide_ranks or derived:
             # Peer handlers can remove a run of final terminators. Inspect
             # the original text as well as the parsed SQL before rewriting.
             statement = proposal.get("sql") if job["arm"] == "native" else visible
@@ -144,7 +146,10 @@ def assess(
     # without creating a Trino plan or granting permission to run it.
     native = dict(job, arm="native")
     gate = Guard(d)
-    if wide_ranks:
+    if derived:
+        model = Replay(concise_requests.own(native, weekly=True), proposal)
+        result = draft_derived_report(job["question"], r, model, gate)
+    elif wide_ranks:
         model = Replay(concise_requests.own(native, weekly=True), proposal)
         result = draft_ratio_report(job["question"], r, model, gate)
     elif wide_sums:
