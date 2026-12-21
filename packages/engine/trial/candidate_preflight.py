@@ -125,10 +125,14 @@ def _retained():
         yield Probe("retained", job, raw, "sql" if "final_sql" in event else "gap", event.get("final_sql"))
 
 
-def _replies(probes: list[Probe], first: dict, *, concise: bool = False):
+def _replies(probes: list[Probe], first: dict, *, concise: bool = False, entity_ranks: bool = False):
     from trial import concise_requests
 
-    render = concise_requests.peer if concise else peer
+    def render(job):
+        if concise or entity_ranks:
+            return concise_requests.peer(job, entity_ranks=entity_ranks)
+        return peer(job)
+
     blocks = []
     for p in probes:
         if p.job["arm"] != "native":
@@ -151,7 +155,7 @@ def _replies(probes: list[Probe], first: dict, *, concise: bool = False):
             _check(next(stream) == dict(request=first[j["arm"], j["id"]]))
             parsed = next(stream)
         payload = dict(choices=[dict(message=dict(role="assistant", content=p.raw), finish_reason="stop")])
-        yield assess(j, payload, parsed, concise=concise)
+        yield assess(j, payload, parsed, concise=concise, entity_ranks=entity_ranks)
     _check(next(stream, None) is None)
 
 

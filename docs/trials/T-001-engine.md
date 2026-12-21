@@ -37,6 +37,12 @@ with the largest at 7,382 bytes. We verified 522 offline messages
 and 258 additional templates. No model cost or accuracy improvement
 can be inferred from these checks.
 
+The [entity ranking controls](T-001/entity-ranking/README.md)
+verified 531 Trino figures across 59 populations. Authored plans
+matched the ten archived reference values for 34-17 and 36-05.
+All three handlers agreed on the scripted cases. No model selected
+these plans. This is an opt-in compiler change only.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

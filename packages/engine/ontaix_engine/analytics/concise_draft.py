@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from ontaix_engine.analytics.contributors import INSTRUCTIONS, draft_contributor_report
+from ontaix_engine.analytics.contributors import INSTRUCTIONS, _compile_choice, draft_contributor_report
+from ontaix_engine.analytics.entity_ranking import INSTRUCTIONS as RANKS
+from ontaix_engine.analytics.entity_ranking import compile_entity_ranking
 from ontaix_engine.analytics.group_ranking import rank_guidance
 from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.analytics.scoped_draft import Release, _checked
@@ -49,12 +51,18 @@ end date and the preceding days for a total of 1 to 366 calendar days.
 "value":"measure","value_codes":[],"best":"max|min","tie":"earliest|latest"}"""
 
 
-def guidance(r: Release) -> str:
-    return _COMMON + "\n" + (_RELATED if isinstance(_checked(r), RelatedRelease) else _SINGLE)
+def guidance(r: Release, *, entity_ranks: bool = False) -> str:
+    return (
+        _COMMON
+        + "\n"
+        + (_RELATED if isinstance(_checked(r), RelatedRelease) else _SINGLE)
+        + ("\n" + RANKS if entity_ranks else "")
+    )
 
 
 class _Concise:
-    def __init__(self, model: ChatModel, r: Release):
+    def __init__(self, model: ChatModel, r: Release, *, entity_ranks: bool = False):
+        self.entity_ranks = entity_ranks
         self.model = model
         self.release = r
 
@@ -64,12 +72,16 @@ class _Concise:
         expected = "\n".join((prompts.DRAFT_QUERY, rank_guidance(self.release), INSTRUCTIONS))
         if system != expected:
             raise ChatModelError("Unexpected draft instructions")
-        return self.model.complete_json(prompts.DRAFT_QUERY + "\n" + guidance(self.release), user)
+        guide = guidance(self.release, entity_ranks=self.entity_ranks)
+        proposal = self.model.complete_json(prompts.DRAFT_QUERY + "\n" + guide, user)
+        if self.entity_ranks:
+            return _compile_choice(proposal, self.release, "entity_rank", compile_entity_ranking)
+        return proposal
 
 
 def draft_concise_report(
-    question: str, release: Release, model: ChatModel, source: MetadataSource
+    question: str, release: Release, model: ChatModel, source: MetadataSource, *, entity_ranks: bool = False
 ) -> DraftedQuery | DraftRefused:
     """One scoped attempt. Keep the existing compiler, guard and caller obligations."""
     r = _checked(release)
-    return draft_contributor_report(question, r, _Concise(model, r), source)
+    return draft_contributor_report(question, r, _Concise(model, r, entity_ranks=entity_ranks), source)

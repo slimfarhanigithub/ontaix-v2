@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Literal
 
 from pydantic import Field
@@ -85,27 +86,34 @@ class _Model:
 
     def complete_json(self, system: str, user: str) -> dict:
         proposal = self.model.complete_json(system + "\n" + INSTRUCTIONS, user)
-        if type(proposal) is not dict:
-            return {}
-        plan = proposal.get("window")
-        if type(plan) is not dict or plan.get("kind") != "contributors":
-            return proposal
-        # The downstream ranking wrapper still validates all other fields,
-        # including confidence. Never hide contradictory SQL or a refusal.
-        if (
-            proposal.get("answerable") is not True
-            or proposal.get("missing") != []
-            or "sql" not in proposal
-            or proposal["sql"] is not None
-        ):
-            return {}
-        try:
-            sql = compile_contributors(plan, self.release)
-        except ValueError:
-            return {}
-        compiled = dict(proposal, sql=sql)
-        del compiled["window"]
-        return compiled
+        return _compile_choice(proposal, self.release, "contributors", compile_contributors)
+
+
+def _compile_choice(
+    proposal: dict, release: Release, kind: str, compile_fn: Callable[[dict, Release], str]
+) -> dict:
+    """Replace only the selected typed operation in an unambiguous draft."""
+    if type(proposal) is not dict:
+        return {}
+    plan = proposal.get("window")
+    if type(plan) is not dict or plan.get("kind") != kind:
+        return proposal
+    # The downstream ranking wrapper still validates all other fields,
+    # including confidence. Never hide contradictory SQL or a refusal.
+    if (
+        proposal.get("answerable") is not True
+        or proposal.get("missing") != []
+        or "sql" not in proposal
+        or proposal["sql"] is not None
+    ):
+        return {}
+    try:
+        sql = compile_fn(plan, release)
+    except ValueError:
+        return {}
+    compiled = dict(proposal, sql=sql)
+    del compiled["window"]
+    return compiled
 
 
 def draft_contributor_report(

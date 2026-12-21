@@ -63,7 +63,9 @@ def _incomplete_attempt(payload: dict) -> bool:
     return False
 
 
-def assess(job: dict, payload: object, peer: dict | None, *, concise: bool = False) -> Decision:
+def assess(
+    job: dict, payload: object, peer: dict | None, *, concise: bool = False, entity_ranks: bool = False
+) -> Decision:
     """Compare native JSON or a peer's recorded interpretation to the raw text.
 
     The provider envelope must have passed strict JSON decoding. A framework
@@ -112,11 +114,14 @@ def assess(job: dict, payload: object, peer: dict | None, *, concise: bool = Fal
     # Reuse the same compiler, metadata and vetoes for all three transports.
     # This local replay uses no provider. The guard records SQL in memory
     # without creating a Trino plan or granting permission to run it.
-    render = concise_requests.own if concise else own
-    draft = draft_concise_report if concise else draft_label_report
-    model = Replay(render(dict(job, arm="native")), proposal)
+    native = dict(job, arm="native")
     gate = Guard(d)
-    result = draft(job["question"], r, model, gate)
+    if concise or entity_ranks:
+        model = Replay(concise_requests.own(native, entity_ranks=entity_ranks), proposal)
+        result = draft_concise_report(job["question"], r, model, gate, entity_ranks=entity_ranks)
+    else:
+        model = Replay(own(native), proposal)
+        result = draft_label_report(job["question"], r, model, gate)
     _check(model.used and result.attempts == 1)
     if isinstance(result, DraftedQuery):
         _check(attempted and gate.plans == [result.sql] and not result.executed_by_engine)
