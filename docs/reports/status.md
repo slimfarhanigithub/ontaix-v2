@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001. [Portable answer candidate](../trials/T-001/portable-five/README.md) verified 131 authored Trino reads across 53 populations and 90 fixed handler positions. Next use the [registered protocol](../trials/T-001/portable-five/protocol.md) for a fresh five-way language trial. | qa/portable-answers, US-141, local only |
 | T-001. [Grouped five-way result](../trials/T-001/group-five/README.md) closed. Native and LangChain 3/15 each. LlamaIndex, Haystack and Pydantic AI 2/15 each. All five overflowed on a stress input. 154 reads and 799 events verified. No promotion. | qa/group-five, US-141, local only |
 | T-001. [Grouped comparisons](../trials/T-001/group-controls/README.md) verified 156/156 Trino results across 39 scoped populations including overflow and high multiplicity. Authored operations only. | backend-ask-apps/group-comparison, US-141, local only |
 | T-001. [Scope safeguards](../trials/T-001/term-study/README.md#scope-regressions) passed 70 local regressions. [Paired results](../trials/T-001-engine.md#comparing-the-same-questions) identify nine multi-step misses in the second study. No new blind score. | backend-ask-apps/measure-scope, US-141, local only |
@@ -231,6 +232,14 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+The [portable path](../trials/T-001/portable-five/README.md) uses typed
+operations on every native request. Use the commit introducing the
+[protocol](../trials/T-001/portable-five/protocol.md) as the freeze
+point. Next commission fresh questions and independent references for
+51, 52 and 53. Keep previous data as regressions. Use the same local
+CPU model and five installed handlers. Require pins for all requests,
+decisions, counterexamples and timing records. No new hosted calls.
+
 The [third five-way comparison](../trials/T-001/group-five/README.md)
 is closed. Keep 762bffc and 62c8d27, all 90 captures in the private
 group-five-762bffc folder, and the original marks. The English route

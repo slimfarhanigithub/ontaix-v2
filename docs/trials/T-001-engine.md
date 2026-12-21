@@ -5,6 +5,11 @@ Question (trial T-001, story US-141, architecture section 7, ADR 0008): does NVI
 Every figure below was measured by the runs named with it (D-093). The records under `docs/trials/T-001/` include JSON results, event logs and study notes. The notes identify the dates and code baselines for studies that span several files. No figure here is an estimate unless it says so.
 
 ## Summary
+The [portable candidate](T-001/portable-five/README.md) verified
+131 authored results including the overflow and distinct-count
+counterexamples. It accepts a typed proposal on every native
+question. Its live five-way accuracy is unmeasured.
+
 The [third live five-way comparison](T-001/group-five/README.md)
 scored Ontaix and LangChain 3/15 and the others 2/15. Ontaix
 delivered two numerical answers and one accepted refusal. The
