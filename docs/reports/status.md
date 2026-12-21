@@ -99,7 +99,8 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Entity ranking](../trials/T-001/entity-ranking/README.md) verified 531 results on 59 populations with 21 additional inputs. Authored plans matched all ten archived values for 34-17 and 36-05. Verified 2,614 events and 684 offline responses. All 4,849 engine tests and nine subtests, lint and targeted types passed. No fresh blind score or model spend. | backend-ask-apps/entity-ranking, US-141, local only |
+| T-001. [Four-domain transfer](../trials/T-001/four-domain-transfer/README.md) checked 264 opportunities, 417 evaluations and 1,456 events. The same 46/64, 38/64 and 37/64 first-pass counts. Corrected one native repeat. Six wrong figures and six failed plans across both versions. All 4,884 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | qa/w0-four-domain-transfer, US-141, local only |
+| T-001. [Entity ranking](../trials/T-001/entity-ranking/README.md) verified 531 results on 59 populations with 21 additional inputs. Authored plans matched all ten archived values for 34-17 and 36-05. Verified 2,614 events and 684 offline responses. All 4,849 engine tests and nine subtests, lint and targeted types passed. No fresh blind score or model spend. | backend-ask-apps/entity-ranking, US-141, local ae6f105 |
 | T-001. [Shorter shared guidance](../trials/T-001/concise-guidance/README.md) reduced 102 serialized templates by 15.93% in total. Verified 522 offline messages and 258 more templates on four older domains. All 4,771 engine tests and nine subtests, lint and targeted types passed. No spending, fresh model score or change to ordinary Ask. | backend-ask-apps/concise-guidance, US-141, local 1baa571 |
 | T-001. [Minimum contributors](../trials/T-001/contributors/README.md) verified 228/228 authored counts across 38 populations on seven releases, including 36-11. The references agreed on 912 additional combinations and 5,544 exhaustive cases. Verified 1,345 events and 108 scripted replies. All 4,746 engine tests and nine subtests, lint and targeted types passed. No fresh model call or blind score. | backend-ask-apps/contributors, US-141, local 7f2911e |
 | T-001. [Three-path comparison](../trials/T-001/candidate-adapter/README.md) verified 414 offline replies, 1,176 correct reads and 4,105 events. Includes 18 new input populations plus 18 earlier ranking inputs. Preserved questions still tie at 25/27. All 4,662 engine tests and nine subtests, lint and targeted types passed. No new blind score, spend or promotion. | qa/w0-candidate-adapter, US-141, local 85d71a2 |
@@ -243,11 +244,13 @@ The [entity ranking controls](../trials/T-001/entity-ranking/README.md)
 are complete. Authored plans express 34-17 and 36-05. All 531
 controls passed. All local coordinators stopped.
 
-Next test the retained proposals from the four-domain study on
-the additional inputs. Check reference arithmetic independently
-before evaluation, especially overflow in 36-19. Test all available
-queries, preserve every missing response and keep planning and read
-failures visible. Review locally before publishing.
+The [four-domain transfer](../trials/T-001/four-domain-transfer/README.md)
+is closed. The optional compiler recovered one native repeat only.
+Keep all first-pass scores unchanged. All local coordinators stopped.
+Next address precise whole percentages with an empty-set fallback
+inside the rounding call. Test the 34-04 repeat pattern and retain
+positive eligibility restrictions in 34-05 unless a structured plan
+explicitly selects all dates. Review locally before publishing.
 No unobserved model result may be inferred from a scripted proposal.
 Require a fresh qualifying study and a second independent confirmation
 with a frozen candidate before readiness. Hold new paid work until

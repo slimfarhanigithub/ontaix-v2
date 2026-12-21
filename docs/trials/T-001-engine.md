@@ -43,6 +43,12 @@ matched the ten archived reference values for 34-17 and 36-05.
 All three handlers agreed on the scripted cases. No model selected
 these plans. This is an opt-in compiler change only.
 
+The [four-domain transfer](T-001/four-domain-transfer/README.md)
+kept all 264 opportunities and tested 137 archived SQL drafts on
+12 additional populations. First-pass counts stayed at 46/64, 38/64
+and 37/64 for native, LangChain and LlamaIndex. One native repeat
+was corrected. The window and decimal-average misses remain visible.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103
