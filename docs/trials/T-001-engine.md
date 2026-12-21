@@ -186,6 +186,13 @@ catalog. It left 13 unanswered and could only ask for clarification
 on the nine missing facts. This optional review step cannot replace
 a full five-way result.
 
+The [full five-way study](T-001/end-to-end-five/README.md)
+closed at 5/15 for native, 6/15 for LangChain and 7/15 each for
+LlamaIndex, Haystack and Pydantic AI. The 90 calls yielded 198
+audited reads including repeats and 64 extra checks. All five
+proposed an answer when a requested identifier was missing. No
+candidate qualified. This result is separate from the hosted study.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

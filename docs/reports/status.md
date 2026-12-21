@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. In progress. [Full five-way comparison](../trials/T-001/end-to-end-five/protocol.md) froze the candidate at 54761de. Independent Python and SQLite references agree on all 72 targets. Preserve the local request journal and never repeat a dispatched opportunity. | qa/end-to-end-five, US-141, local only |
+| T-001. [Full five-way comparison](../trials/T-001/end-to-end-five/README.md) closed. Native 5/15, LangChain 6/15, LlamaIndex, Haystack and Pydantic AI 7/15 each. All 90 calls captured. Verified 198 primary and repeat reads and 64 additional reads on Trino. No paid calls. | qa/end-to-end-five, US-141, local only |
 | T-001. [Grounded questions](../trials/T-001/question-grounding/README.md) recovered 14 of 27 answerable archived requests in review mode. Another 13 required clarification. All nine unavailable requests were withheld. No new blind score. | backend-ask-apps/question-grounding, US-141, local only |
 | T-001. [Cross-engine SQL](../trials/T-001/calendar-engines/README.md) verified all 513 calendar statements on DuckDB and PostgreSQL against Trino and two references. All 2,052 new first and reverse-order reads matched. No model comparison. | qa/calendar-engine-comparison, US-141, local only |
 | T-001. [Five language frameworks](../trials/T-001/five-frameworks/README.md) agreed on 382 fixed replies and all 1,910 repeat decisions. Haystack and Pydantic AI join LangChain, LlamaIndex and Ontaix. No accuracy ranking. | qa/five-framework-comparison, US-141, local only |
@@ -399,18 +399,18 @@ ordinary Ask. Test general selection against independent references
 before spending any fresh blind questions on a local candidate.
 Keep the earlier scores and use archived failures as regressions only.
 
-[Natural wording](../trials/T-001/question-grounding/README.md)
-now gives a reviewable selection on 14 of 27 archived answerable
-requests. Keep all 13 misses. The nine unavailable requests produced
-clarifications, which earn no specific refusal credit. Do not spend
-new blind material on this limited resolver alone.
-
-The latest priority is end-to-end accuracy against LangChain,
-LlamaIndex, Haystack and Pydantic AI on identical questions.
-Score actual authorized execution over multiple populations and
-explicit refusals. Keep all paths, wrong answers, abstentions,
-repeats and costs. Run a development smoke test before freezing
-a stronger local candidate. Never redispatch an earlier pilot.
+[Full five-way accuracy](../trials/T-001/end-to-end-five/README.md)
+is the highest priority. The study is closed. Native scored 5/15,
+LangChain 6/15 and the other three 7/15. All five incorrectly
+proposed an answer without a rider identity. The two native numerical
+errors counted events instead of distinct entities and silently
+excluded zero durations. Preserve all 90 local captures and scores.
+Do not rerun these prompts. Test general fixes on archived proposals
+and independent populations. Keep the two prose refusal failures
+visible. Freeze any new candidate and rules before commissioning a
+fresh full five-way study and require an independent confirmation.
+The shared postprocessor and identical Haystack and Pydantic AI
+prompts limit conclusions. Keep the candidate out of ordinary Ask.
 
 Next assess whether the three explicit choices can be offered to
 all handlers under the existing 8,500-byte ceiling. Preserve the
