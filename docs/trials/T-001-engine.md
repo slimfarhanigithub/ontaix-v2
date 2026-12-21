@@ -67,6 +67,12 @@ The MAX_BY proposal on 36-10 still failed all 16 plans. The
 audit retained every failure and missing response. All 535 reads
 matched, including 378 additional controls. No blind score changed.
 
+The [active-week study](T-001/active-weeks/README.md) verified 648
+authored figures across 108 populations on seven releases. On 36-14
+the original native refusal remains a miss. New rows exposed two
+wrong figures in the first LangChain proposal. The largest of the
+recent offline templates used 8,402 bytes. No new blind score.
+
 The [additional percentage controls](T-001/weighted-rates/README.md)
 exposed 17 incorrect results in 120 reads of twelve accepted drafts.
 An optional compiler corrected all 17. It preserved the other 103

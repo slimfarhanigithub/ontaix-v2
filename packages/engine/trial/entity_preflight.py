@@ -32,13 +32,13 @@ def _entity(job: dict):
             )
 
 
-def _requests(jobs: list[dict]) -> tuple[dict, dict]:
+def _requests(jobs: list[dict], *, weekly: bool = False) -> tuple[dict, dict]:
     messages = templates(
         jobs,
         "SELECT count(*) FROM memory.ops.synthetic",
-        partial(concise_requests.own, entity_ranks=True),
-        partial(concise_requests.peer, entity_ranks=True),
-        partial(concise_requests.validate, entity_ranks=True),
+        partial(concise_requests.own, entity_ranks=True, weekly=weekly),
+        partial(concise_requests.peer, entity_ranks=True, weekly=weekly),
+        partial(concise_requests.validate, entity_ranks=True, weekly=weekly),
     )
     first = {}
     for j, b in zip(jobs, messages, strict=True):
@@ -48,11 +48,11 @@ def _requests(jobs: list[dict]) -> tuple[dict, dict]:
     )
 
 
-def probe() -> dict:
+def probe(*, weekly: bool = False) -> dict:
     older.freeze()
-    _, past = _requests(older.schedule())
+    _, past = _requests(older.schedule(), weekly=weekly)
     jobs = study.schedule()
-    first, sizes = _requests(jobs)
+    first, sizes = _requests(jobs, weekly=weekly)
     examples = [j for j in jobs if j["id"].endswith("-03") and not j["repeat"]]
     standard = [p for j in examples for p in _scripted(j)] + list(_retained())
     standard.extend(p for j in examples for p in _extra(j))
@@ -62,7 +62,9 @@ def probe() -> dict:
     trace = []
     common = {}
     totals = {arm: Counter() for arm in study.ARMS}
-    for p, result in zip(checks, _replies(checks, first, concise=True, entity_ranks=True), strict=True):
+    for p, result in zip(
+        checks, _replies(checks, first, concise=True, entity_ranks=True, weekly=weekly), strict=True
+    ):
         j = p.job
         arm = j["arm"]
         label = _outcome(p, result)

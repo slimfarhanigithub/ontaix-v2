@@ -99,7 +99,8 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001. [Filtered windows](../trials/T-001/filtered-windows/README.md) recovered 34-00 across 47 populations. The unsupported 36-10 plan remained blocked. Verified 535 reads, 63 planning failures, 16 unavailable observations and 738 offline messages. All 5,188 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/filtered-windows, US-141, local only |
+| T-001. [Active weeks](../trials/T-001/active-weeks/README.md) verified 648 authored figures and replayed all 36-14 attempts. The original native refusal stands. Two incorrect LangChain figures surfaced on additional rows. Verified 4,030 events and 792 offline responses. All 5,346 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/active-weeks, US-141, local only |
+| T-001. [Filtered windows](../trials/T-001/filtered-windows/README.md) recovered 34-00 across 47 populations. The unsupported 36-10 plan remained blocked. Verified 535 reads, 63 planning failures, 16 unavailable observations and 738 offline messages. All 5,188 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/filtered-windows, US-141, local aba0c0d |
 | T-001. [Projected percentages](../trials/T-001/projected-percentages/README.md) corrected nine wrong figures and one basis-point control. All six drafts of one question matched across 39 populations. Audited 468 Trino reads and 1,876 events. All 5,074 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/projected-percentages, US-141, local 99b04b4 |
 | T-001. [Empty-set percentages](../trials/T-001/empty-percentages/README.md) verified 465 figures on 31 populations with 12 additional inputs. Corrected 20 repeat errors and 23 basis-point controls. Five more incorrect percentages remain. All 4,962 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | backend-ask-apps/empty-percentages, US-141, local 196b137 |
 | T-001. [Four-domain transfer](../trials/T-001/four-domain-transfer/README.md) checked 264 opportunities, 417 evaluations and 1,456 events. The same 46/64, 38/64 and 37/64 first-pass counts. Corrected one native repeat. Six wrong figures and six failed plans across both versions. All 4,884 engine tests and nine subtests, lint and targeted types passed. No fresh score or spend. | qa/w0-four-domain-transfer, US-141, local 9f6d305 |
@@ -266,11 +267,18 @@ is closed. The opt-in draft_filtered_report recovered 34-00. All
 16 MAX_BY plans on 36-10 failed. Never replace a failed plan with
 a plausible answer. The full audit includes 63 planning failures.
 
-Next investigate 36-14, the historical native false refusal.
-Consider a typed comparison of active weekday and weekend daily
-averages with exact cross products. Keep first-pass scores, scope
-and calls unchanged. Test partial weeks and calendar boundaries
-including weeks spanning a year. Review locally before publishing.
+The [active-week controls](../trials/T-001/active-weeks/README.md)
+are complete. The opt-in draft_week_report can express 36-14.
+The native false refusal remains. All 648 authored controls passed.
+The largest measured request was 8,402 bytes. Keep the 8,500 check.
+
+Next test an exact comparison of filtered averages when a verified
+integer total feeds both averages. The retained LangChain first
+proposal on 36-14 returned zero instead of 13 twice. Preserve nulls,
+refusals, the scope gates and every earlier score. Do not infer the
+intended precision of explicit rounded expressions. Verify on wider
+signed inputs with different active dates. Review locally before
+publishing.
 
 No unobserved model result may be inferred from a scripted proposal.
 Require a fresh qualifying study and a second independent confirmation
