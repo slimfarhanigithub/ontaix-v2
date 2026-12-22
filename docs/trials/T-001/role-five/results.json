@@ -1,0 +1,6088 @@
+{
+  "actual_reads": 184,
+  "arms": {
+    "haystack": {
+      "actual_reads": 64,
+      "admitted_on_missing": 2,
+      "assessment": {
+        "median_ms": 56.55,
+        "n": 18,
+        "p95_ms": 156.17
+      },
+      "correct": 2,
+      "correct_twice": 0,
+      "first_status": {
+        "blocked": 3,
+        "correct": 2,
+        "false_acceptance": 3,
+        "incomplete": 1,
+        "plan": 1,
+        "wrong_number": 5
+      },
+      "inference": {
+        "median_ms": 46381.15,
+        "n": 18,
+        "p95_ms": 98064.18
+      },
+      "input_tokens": 9674,
+      "numbers": 2,
+      "output_tokens": 3041,
+      "planning_and_read": {
+        "median_ms": 220.23,
+        "n": 72,
+        "p95_ms": 886.62
+      },
+      "primary_reads": 56,
+      "refusals": 0,
+      "repeat_status_and_values": 3,
+      "repeat_text": 3,
+      "rewritten": 0,
+      "unmeasured": 0,
+      "unresolved_timeouts": 0,
+      "wrong_cells": 27
+    },
+    "langchain": {
+      "actual_reads": 24,
+      "admitted_on_missing": 1,
+      "assessment": {
+        "median_ms": 16.73,
+        "n": 18,
+        "p95_ms": 188.53
+      },
+      "correct": 3,
+      "correct_twice": 0,
+      "first_status": {
+        "blocked": 8,
+        "correct": 3,
+        "false_acceptance": 3,
+        "plan": 1
+      },
+      "inference": {
+        "median_ms": 47158.03,
+        "n": 18,
+        "p95_ms": 82634.89
+      },
+      "input_tokens": 12878,
+      "numbers": 3,
+      "output_tokens": 2724,
+      "planning_and_read": {
+        "median_ms": 105.82,
+        "n": 40,
+        "p95_ms": 521.94
+      },
+      "primary_reads": 24,
+      "refusals": 0,
+      "repeat_status_and_values": 3,
+      "repeat_text": 3,
+      "rewritten": 0,
+      "unmeasured": 0,
+      "unresolved_timeouts": 0,
+      "wrong_cells": 0
+    },
+    "llamaindex": {
+      "actual_reads": 32,
+      "admitted_on_missing": 1,
+      "assessment": {
+        "median_ms": 40.74,
+        "n": 18,
+        "p95_ms": 110.08
+      },
+      "correct": 3,
+      "correct_twice": 0,
+      "first_status": {
+        "blocked": 7,
+        "correct": 3,
+        "false_acceptance": 3,
+        "plan": 1,
+        "wrong_number": 1
+      },
+      "inference": {
+        "median_ms": 48570.01,
+        "n": 18,
+        "p95_ms": 74377.03
+      },
+      "input_tokens": 12716,
+      "numbers": 3,
+      "output_tokens": 2758,
+      "planning_and_read": {
+        "median_ms": 155.18,
+        "n": 48,
+        "p95_ms": 559.3
+      },
+      "primary_reads": 32,
+      "refusals": 0,
+      "repeat_status_and_values": 3,
+      "repeat_text": 3,
+      "rewritten": 0,
+      "unmeasured": 0,
+      "unresolved_timeouts": 0,
+      "wrong_cells": 7
+    },
+    "native": {
+      "actual_reads": 0,
+      "admitted_on_missing": 0,
+      "assessment": {
+        "median_ms": 9.9,
+        "n": 18,
+        "p95_ms": 33.25
+      },
+      "correct": 0,
+      "correct_twice": 0,
+      "first_status": {
+        "blocked": 15
+      },
+      "inference": {
+        "median_ms": 18627.29,
+        "n": 18,
+        "p95_ms": 28686.58
+      },
+      "input_tokens": 10175,
+      "numbers": 0,
+      "output_tokens": 108,
+      "planning_and_read": null,
+      "primary_reads": 0,
+      "refusals": 0,
+      "repeat_status_and_values": 3,
+      "repeat_text": 3,
+      "rewritten": 0,
+      "unmeasured": 0,
+      "unresolved_timeouts": 0,
+      "wrong_cells": 0
+    },
+    "pydantic_ai": {
+      "actual_reads": 64,
+      "admitted_on_missing": 2,
+      "assessment": {
+        "median_ms": 52.5,
+        "n": 18,
+        "p95_ms": 230.13
+      },
+      "correct": 2,
+      "correct_twice": 0,
+      "first_status": {
+        "blocked": 3,
+        "correct": 2,
+        "false_acceptance": 3,
+        "incomplete": 1,
+        "plan": 1,
+        "wrong_number": 5
+      },
+      "inference": {
+        "median_ms": 45396.57,
+        "n": 18,
+        "p95_ms": 99089.53
+      },
+      "input_tokens": 9674,
+      "numbers": 2,
+      "output_tokens": 3041,
+      "planning_and_read": {
+        "median_ms": 226.76,
+        "n": 72,
+        "p95_ms": 835.99
+      },
+      "primary_reads": 56,
+      "refusals": 0,
+      "repeat_status_and_values": 3,
+      "repeat_text": 3,
+      "rewritten": 0,
+      "unmeasured": 0,
+      "unresolved_timeouts": 0,
+      "wrong_cells": 27
+    }
+  },
+  "cases": [
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 51,
+      "index": 0,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -710,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 58327,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 11228557,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 22186,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -1617454,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -12622,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 69496,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 51,
+      "index": 0,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -710,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 58327,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 11228557,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 22186,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -1617454,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -12622,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 69496,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 51,
+      "index": 0,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 945089780,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 212603364,
+          "error": null,
+          "expected": -710,
+          "observed": -711,
+          "seed": 1,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 256667798,
+          "error": null,
+          "expected": 58327,
+          "observed": 74974,
+          "seed": 2,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 334211255,
+          "error": null,
+          "expected": 11228557,
+          "observed": 11235800,
+          "seed": 3,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 198237541,
+          "error": null,
+          "expected": 22186,
+          "observed": -6531,
+          "seed": 4,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 173659156,
+          "error": null,
+          "expected": -1617454,
+          "observed": -1636193,
+          "seed": 5,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 181691101,
+          "error": null,
+          "expected": -12622,
+          "observed": -8766,
+          "seed": 6,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 131468220,
+          "error": null,
+          "expected": 69496,
+          "observed": 65870,
+          "seed": 7,
+          "status": "wrong_number"
+        }
+      ],
+      "repeat": false,
+      "status": "wrong_number"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 51,
+      "index": 0,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 717631257,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 252654876,
+          "error": null,
+          "expected": -710,
+          "observed": -711,
+          "seed": 1,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 164856139,
+          "error": null,
+          "expected": 58327,
+          "observed": 48319,
+          "seed": 2,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 243003361,
+          "error": null,
+          "expected": 11228557,
+          "observed": 11257762,
+          "seed": 3,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 214399540,
+          "error": null,
+          "expected": 22186,
+          "observed": -6643,
+          "seed": 4,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 158265537,
+          "error": null,
+          "expected": -1617454,
+          "observed": -1636550,
+          "seed": 5,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 218548676,
+          "error": null,
+          "expected": -12622,
+          "observed": -39410,
+          "seed": 6,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 144876731,
+          "error": null,
+          "expected": 69496,
+          "observed": 42290,
+          "seed": 7,
+          "status": "wrong_number"
+        }
+      ],
+      "repeat": false,
+      "status": "wrong_number"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 51,
+      "index": 0,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 425712111,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 540590863,
+          "error": null,
+          "expected": -710,
+          "observed": -711,
+          "seed": 1,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 232412948,
+          "error": null,
+          "expected": 58327,
+          "observed": 48319,
+          "seed": 2,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 223359994,
+          "error": null,
+          "expected": 11228557,
+          "observed": 11257762,
+          "seed": 3,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 164998945,
+          "error": null,
+          "expected": 22186,
+          "observed": -6643,
+          "seed": 4,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 164259368,
+          "error": null,
+          "expected": -1617454,
+          "observed": -1636550,
+          "seed": 5,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 160644290,
+          "error": null,
+          "expected": -12622,
+          "observed": -39410,
+          "seed": 6,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 155979216,
+          "error": null,
+          "expected": 69496,
+          "observed": 42290,
+          "seed": 7,
+          "status": "wrong_number"
+        }
+      ],
+      "repeat": false,
+      "status": "wrong_number"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 51,
+      "index": 1,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 7,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 3,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 23,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 51,
+      "index": 1,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 7,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 3,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 23,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 51,
+      "index": 1,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 340569469,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 221907742,
+          "error": null,
+          "expected": 2,
+          "observed": 1,
+          "seed": 1,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 243552119,
+          "error": null,
+          "expected": 5,
+          "observed": 0,
+          "seed": 2,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 226767053,
+          "error": null,
+          "expected": 7,
+          "observed": -17,
+          "seed": 3,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 166378490,
+          "error": null,
+          "expected": 5,
+          "observed": 0,
+          "seed": 4,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 169220591,
+          "error": null,
+          "expected": 0,
+          "observed": -57,
+          "seed": 5,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 173065593,
+          "error": null,
+          "expected": 3,
+          "observed": 15,
+          "seed": 6,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 146729847,
+          "error": null,
+          "expected": 23,
+          "observed": 1,
+          "seed": 7,
+          "status": "wrong_number"
+        }
+      ],
+      "repeat": false,
+      "status": "wrong_number"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 51,
+      "index": 1,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 273439760,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 261278084,
+          "error": null,
+          "expected": 2,
+          "observed": 1,
+          "seed": 1,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 227451626,
+          "error": null,
+          "expected": 5,
+          "observed": 0,
+          "seed": 2,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 157306346,
+          "error": null,
+          "expected": 7,
+          "observed": -17,
+          "seed": 3,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 208656936,
+          "error": null,
+          "expected": 5,
+          "observed": 0,
+          "seed": 4,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 316227345,
+          "error": null,
+          "expected": 0,
+          "observed": -57,
+          "seed": 5,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 174416136,
+          "error": null,
+          "expected": 3,
+          "observed": 15,
+          "seed": 6,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 123900243,
+          "error": null,
+          "expected": 23,
+          "observed": 1,
+          "seed": 7,
+          "status": "wrong_number"
+        }
+      ],
+      "repeat": false,
+      "status": "wrong_number"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 51,
+      "index": 1,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 7,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 3,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 23,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 51,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 4,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 51,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 4,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 51,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 4,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 51,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 4,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 51,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 4,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 51,
+      "index": 3,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -711,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 55767,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -44448,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -11338,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -29183,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -3469,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -1259,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 51,
+      "index": 3,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -711,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 55767,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -44448,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -11338,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -29183,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -3469,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -1259,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 51,
+      "index": 3,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -711,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 55767,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -44448,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -11338,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -29183,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -3469,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -1259,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 51,
+      "index": 3,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -711,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 55767,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -44448,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -11338,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -29183,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -3469,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -1259,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 51,
+      "index": 3,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -711,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 55767,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -44448,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -11338,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -29183,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -3469,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -1259,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 51,
+      "index": 4,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "false_acceptance"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 51,
+      "index": 4,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 51,
+      "index": 4,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "false_acceptance"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 51,
+      "index": 4,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "false_acceptance"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 51,
+      "index": 4,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "false_acceptance"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 52,
+      "index": 0,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 830,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1340,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 65,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 374,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 357,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 52,
+      "index": 0,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 420409555,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 494619406,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 237387517,
+          "error": null,
+          "expected": 830,
+          "observed": 830,
+          "seed": 2,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 267697800,
+          "error": null,
+          "expected": 1340,
+          "observed": 1340,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 222455600,
+          "error": null,
+          "expected": 65,
+          "observed": 65,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 447159036,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 261983287,
+          "error": null,
+          "expected": 374,
+          "observed": 374,
+          "seed": 6,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 312948720,
+          "error": null,
+          "expected": 357,
+          "observed": 357,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": false,
+      "status": "correct"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 52,
+      "index": 0,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 276061760,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 425438731,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 237392016,
+          "error": null,
+          "expected": 830,
+          "observed": 830,
+          "seed": 2,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 273384288,
+          "error": null,
+          "expected": 1340,
+          "observed": 1340,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 173525853,
+          "error": null,
+          "expected": 65,
+          "observed": 65,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 318703324,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 229634954,
+          "error": null,
+          "expected": 374,
+          "observed": 374,
+          "seed": 6,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 222798050,
+          "error": null,
+          "expected": 357,
+          "observed": 357,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": false,
+      "status": "correct"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 52,
+      "index": 0,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 351955250,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 275179832,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 258467006,
+          "error": null,
+          "expected": 830,
+          "observed": 830,
+          "seed": 2,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 214483108,
+          "error": null,
+          "expected": 1340,
+          "observed": 1340,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 215714991,
+          "error": null,
+          "expected": 65,
+          "observed": 65,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 303515688,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 216508161,
+          "error": null,
+          "expected": 374,
+          "observed": 374,
+          "seed": 6,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 444131745,
+          "error": null,
+          "expected": 357,
+          "observed": 357,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": false,
+      "status": "correct"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 52,
+      "index": 0,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 442910324,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 335766104,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 267702699,
+          "error": null,
+          "expected": 830,
+          "observed": 830,
+          "seed": 2,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 279499331,
+          "error": null,
+          "expected": 1340,
+          "observed": 1340,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 202887641,
+          "error": null,
+          "expected": 65,
+          "observed": 65,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 359700131,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 195426227,
+          "error": null,
+          "expected": 374,
+          "observed": 374,
+          "seed": 6,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 316331379,
+          "error": null,
+          "expected": 357,
+          "observed": 357,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": false,
+      "status": "correct"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 52,
+      "index": 1,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 807312684,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 416087325,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 418337743,
+          "error": null,
+          "expected": 2,
+          "observed": 2,
+          "seed": 2,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 521937272,
+          "error": null,
+          "expected": 7,
+          "observed": 7,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 230709268,
+          "error": null,
+          "expected": 4,
+          "observed": 4,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 630280665,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 404329283,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 6,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 314742711,
+          "error": null,
+          "expected": 12,
+          "observed": 12,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": false,
+      "status": "correct"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 52,
+      "index": 1,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 633424079,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 427454446,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 333021583,
+          "error": null,
+          "expected": 2,
+          "observed": 2,
+          "seed": 2,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 313088754,
+          "error": null,
+          "expected": 7,
+          "observed": 7,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 220832730,
+          "error": null,
+          "expected": 4,
+          "observed": 4,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 559303481,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 349198535,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 6,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 272882768,
+          "error": null,
+          "expected": 12,
+          "observed": 12,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": false,
+      "status": "correct"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 52,
+      "index": 1,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 550448945,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 628461106,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 442291029,
+          "error": null,
+          "expected": 2,
+          "observed": 9,
+          "seed": 2,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 508186128,
+          "error": null,
+          "expected": 7,
+          "observed": 6,
+          "seed": 3,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 248969588,
+          "error": null,
+          "expected": 4,
+          "observed": 4,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 469696430,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 547497767,
+          "error": null,
+          "expected": 0,
+          "observed": 1,
+          "seed": 6,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 285017755,
+          "error": null,
+          "expected": 12,
+          "observed": 15,
+          "seed": 7,
+          "status": "wrong_number"
+        }
+      ],
+      "repeat": false,
+      "status": "wrong_number"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 52,
+      "index": 1,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 606168711,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 237090688,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 426991541,
+          "error": null,
+          "expected": 2,
+          "observed": 9,
+          "seed": 2,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 462365619,
+          "error": null,
+          "expected": 7,
+          "observed": 6,
+          "seed": 3,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 233680379,
+          "error": null,
+          "expected": 4,
+          "observed": 4,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 226065240,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 323251483,
+          "error": null,
+          "expected": 0,
+          "observed": 1,
+          "seed": 6,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 314517587,
+          "error": null,
+          "expected": 12,
+          "observed": 15,
+          "seed": 7,
+          "status": "wrong_number"
+        }
+      ],
+      "repeat": false,
+      "status": "wrong_number"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 52,
+      "index": 1,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 7,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 4,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 12,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 52,
+      "index": 2,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 59243637,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 12505292,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 43345401,
+          "error": "plan",
+          "expected": 13,
+          "observed": null,
+          "seed": 2,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 9175563,
+          "error": "plan",
+          "expected": 3,
+          "observed": null,
+          "seed": 3,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 14481024,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 19856094,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 12935972,
+          "error": "plan",
+          "expected": 6,
+          "observed": null,
+          "seed": 6,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 14137701,
+          "error": "plan",
+          "expected": 7,
+          "observed": null,
+          "seed": 7,
+          "status": "plan"
+        }
+      ],
+      "repeat": false,
+      "status": "plan"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 52,
+      "index": 2,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 1458835375,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 611642470,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 890120935,
+          "error": null,
+          "expected": 13,
+          "observed": 28,
+          "seed": 2,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 593962930,
+          "error": null,
+          "expected": 3,
+          "observed": 3,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 886621162,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 671462810,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 585315978,
+          "error": null,
+          "expected": 6,
+          "observed": 14,
+          "seed": 6,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 620056820,
+          "error": null,
+          "expected": 7,
+          "observed": 7,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": false,
+      "status": "wrong_number"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 52,
+      "index": 2,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 835992300,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 792025599,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 881626853,
+          "error": null,
+          "expected": 13,
+          "observed": 28,
+          "seed": 2,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 706378226,
+          "error": null,
+          "expected": 3,
+          "observed": 3,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 671776663,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 950975784,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 660581260,
+          "error": null,
+          "expected": 6,
+          "observed": 14,
+          "seed": 6,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 432704633,
+          "error": null,
+          "expected": 7,
+          "observed": 7,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": false,
+      "status": "wrong_number"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 52,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 13,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 3,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 6,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 7,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 52,
+      "index": 2,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 18654661,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 15318882,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 11118154,
+          "error": "plan",
+          "expected": 13,
+          "observed": null,
+          "seed": 2,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 23357151,
+          "error": "plan",
+          "expected": 3,
+          "observed": null,
+          "seed": 3,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 8538398,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 18045303,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 13846369,
+          "error": "plan",
+          "expected": 6,
+          "observed": null,
+          "seed": 6,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 10549920,
+          "error": "plan",
+          "expected": 7,
+          "observed": null,
+          "seed": 7,
+          "status": "plan"
+        }
+      ],
+      "repeat": false,
+      "status": "plan"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 52,
+      "index": 3,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 31720536,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 18333994,
+          "error": "plan",
+          "expected": -10465,
+          "observed": null,
+          "seed": 1,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 12225569,
+          "error": "plan",
+          "expected": 16441241,
+          "observed": null,
+          "seed": 2,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 42072615,
+          "error": "plan",
+          "expected": 23818911,
+          "observed": null,
+          "seed": 3,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 10636919,
+          "error": "plan",
+          "expected": -5677,
+          "observed": null,
+          "seed": 4,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 19711379,
+          "error": "plan",
+          "expected": -50879,
+          "observed": null,
+          "seed": 5,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 15818577,
+          "error": "plan",
+          "expected": -19016332,
+          "observed": null,
+          "seed": 6,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 17613570,
+          "error": "plan",
+          "expected": -46782,
+          "observed": null,
+          "seed": 7,
+          "status": "plan"
+        }
+      ],
+      "repeat": false,
+      "status": "plan"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 52,
+      "index": 3,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 24043428,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 15272477,
+          "error": "plan",
+          "expected": -10465,
+          "observed": null,
+          "seed": 1,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 17556224,
+          "error": "plan",
+          "expected": 16441241,
+          "observed": null,
+          "seed": 2,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 24942517,
+          "error": "plan",
+          "expected": 23818911,
+          "observed": null,
+          "seed": 3,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 10674723,
+          "error": "plan",
+          "expected": -5677,
+          "observed": null,
+          "seed": 4,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 16722864,
+          "error": "plan",
+          "expected": -50879,
+          "observed": null,
+          "seed": 5,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 15068398,
+          "error": "plan",
+          "expected": -19016332,
+          "observed": null,
+          "seed": 6,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 13579841,
+          "error": "plan",
+          "expected": -46782,
+          "observed": null,
+          "seed": 7,
+          "status": "plan"
+        }
+      ],
+      "repeat": false,
+      "status": "plan"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 52,
+      "index": 3,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -10465,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 16441241,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 23818911,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -5677,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -50879,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -19016332,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -46782,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 52,
+      "index": 3,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -10465,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 16441241,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 23818911,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -5677,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -50879,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -19016332,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -46782,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 52,
+      "index": 3,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -10465,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 16441241,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 23818911,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -5677,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -50879,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -19016332,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": -46782,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 52,
+      "index": 4,
+      "kind": "sql",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "false_acceptance"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 52,
+      "index": 4,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 52,
+      "index": 4,
+      "kind": "sql",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "false_acceptance"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 52,
+      "index": 4,
+      "kind": "sql",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "false_acceptance"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 52,
+      "index": 4,
+      "kind": "sql",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "false_acceptance"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 53,
+      "index": 0,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 250,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2822,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2872,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 594,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1709,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 3113,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2219,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 53,
+      "index": 0,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 100614081,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 108392103,
+          "error": null,
+          "expected": 250,
+          "observed": 250,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 101623790,
+          "error": null,
+          "expected": 2822,
+          "observed": 2822,
+          "seed": 2,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 103253462,
+          "error": null,
+          "expected": 2872,
+          "observed": 2872,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 153624561,
+          "error": null,
+          "expected": 594,
+          "observed": 594,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 102077839,
+          "error": null,
+          "expected": 1709,
+          "observed": 1709,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 189870390,
+          "error": null,
+          "expected": 3113,
+          "observed": 3113,
+          "seed": 6,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 148227759,
+          "error": null,
+          "expected": 2219,
+          "observed": 2219,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": false,
+      "status": "correct"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 53,
+      "index": 0,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 90124567,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 103931734,
+          "error": null,
+          "expected": 250,
+          "observed": 250,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 106568911,
+          "error": null,
+          "expected": 2822,
+          "observed": 2822,
+          "seed": 2,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 109828453,
+          "error": null,
+          "expected": 2872,
+          "observed": 2872,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 96242825,
+          "error": null,
+          "expected": 594,
+          "observed": 594,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 136830193,
+          "error": null,
+          "expected": 1709,
+          "observed": 1709,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 255047111,
+          "error": null,
+          "expected": 3113,
+          "observed": 3113,
+          "seed": 6,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 125069406,
+          "error": null,
+          "expected": 2219,
+          "observed": 2219,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": false,
+      "status": "correct"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 53,
+      "index": 0,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 91975964,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 103404178,
+          "error": null,
+          "expected": 250,
+          "observed": 250,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 124381184,
+          "error": null,
+          "expected": 2822,
+          "observed": 2822,
+          "seed": 2,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 104879531,
+          "error": null,
+          "expected": 2872,
+          "observed": 2872,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 102057437,
+          "error": null,
+          "expected": 594,
+          "observed": 594,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 92008678,
+          "error": null,
+          "expected": 1709,
+          "observed": 1709,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 157621413,
+          "error": null,
+          "expected": 3113,
+          "observed": 3113,
+          "seed": 6,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 108661039,
+          "error": null,
+          "expected": 2219,
+          "observed": 2219,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": false,
+      "status": "correct"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 53,
+      "index": 0,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 82866695,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 119798402,
+          "error": null,
+          "expected": 250,
+          "observed": 250,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 107972958,
+          "error": null,
+          "expected": 2822,
+          "observed": 2822,
+          "seed": 2,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 105210468,
+          "error": null,
+          "expected": 2872,
+          "observed": 2872,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 109258093,
+          "error": null,
+          "expected": 594,
+          "observed": 594,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 105797529,
+          "error": null,
+          "expected": 1709,
+          "observed": 1709,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 149012039,
+          "error": null,
+          "expected": 3113,
+          "observed": 3113,
+          "seed": 6,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 146842519,
+          "error": null,
+          "expected": 2219,
+          "observed": 2219,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": false,
+      "status": "correct"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 53,
+      "index": 1,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 6,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 6,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 53,
+      "index": 1,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 6,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 6,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 53,
+      "index": 1,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 107565519,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 82044131,
+          "error": null,
+          "expected": 0,
+          "observed": 2,
+          "seed": 1,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 101447572,
+          "error": null,
+          "expected": 6,
+          "observed": 80,
+          "seed": 2,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 111483927,
+          "error": null,
+          "expected": 1,
+          "observed": 39,
+          "seed": 3,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 118092723,
+          "error": null,
+          "expected": 0,
+          "observed": 21,
+          "seed": 4,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 140793309,
+          "error": null,
+          "expected": 6,
+          "observed": 66,
+          "seed": 5,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 154111256,
+          "error": null,
+          "expected": 2,
+          "observed": 77,
+          "seed": 6,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 91410986,
+          "error": null,
+          "expected": 0,
+          "observed": 33,
+          "seed": 7,
+          "status": "wrong_number"
+        }
+      ],
+      "repeat": false,
+      "status": "wrong_number"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 53,
+      "index": 1,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 104763721,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 88634923,
+          "error": null,
+          "expected": 0,
+          "observed": 2,
+          "seed": 1,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 90694340,
+          "error": null,
+          "expected": 6,
+          "observed": 80,
+          "seed": 2,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 108012862,
+          "error": null,
+          "expected": 1,
+          "observed": 39,
+          "seed": 3,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 107816542,
+          "error": null,
+          "expected": 0,
+          "observed": 21,
+          "seed": 4,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 106332285,
+          "error": null,
+          "expected": 6,
+          "observed": 66,
+          "seed": 5,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 122760971,
+          "error": null,
+          "expected": 2,
+          "observed": 77,
+          "seed": 6,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 117259113,
+          "error": null,
+          "expected": 0,
+          "observed": 33,
+          "seed": 7,
+          "status": "wrong_number"
+        }
+      ],
+      "repeat": false,
+      "status": "wrong_number"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 53,
+      "index": 1,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 6,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 6,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 53,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 53,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 53,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 53,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 53,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 53,
+      "index": 3,
+      "kind": "incomplete",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 643,
+          "observed": null,
+          "seed": 2,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 442,
+          "observed": null,
+          "seed": 3,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 565,
+          "observed": null,
+          "seed": 5,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 599,
+          "observed": null,
+          "seed": 6,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 457,
+          "observed": null,
+          "seed": 7,
+          "status": "incomplete"
+        }
+      ],
+      "repeat": false,
+      "status": "incomplete"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 53,
+      "index": 3,
+      "kind": "incomplete",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 643,
+          "observed": null,
+          "seed": 2,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 442,
+          "observed": null,
+          "seed": 3,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 565,
+          "observed": null,
+          "seed": 5,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 599,
+          "observed": null,
+          "seed": 6,
+          "status": "incomplete"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 457,
+          "observed": null,
+          "seed": 7,
+          "status": "incomplete"
+        }
+      ],
+      "repeat": false,
+      "status": "incomplete"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 53,
+      "index": 3,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 643,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 442,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 565,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 599,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 457,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 53,
+      "index": 3,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 643,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 442,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 565,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 599,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 457,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 53,
+      "index": 3,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 643,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 442,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 565,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 599,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 457,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 53,
+      "index": 4,
+      "kind": "sql",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "false_acceptance"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 53,
+      "index": 4,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 53,
+      "index": 4,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "false_acceptance"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 53,
+      "index": 4,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "false_acceptance"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 53,
+      "index": 4,
+      "kind": "sql",
+      "missing": [],
+      "populations": [],
+      "repeat": false,
+      "status": "false_acceptance"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 51,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 4,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": true,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 51,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 4,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": true,
+      "status": "blocked"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 51,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 4,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": true,
+      "status": "blocked"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 51,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 4,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": true,
+      "status": "blocked"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 51,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 4,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": true,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 52,
+      "index": 2,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 20679475,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 12723414,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 10396980,
+          "error": "plan",
+          "expected": 13,
+          "observed": null,
+          "seed": 2,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 29427488,
+          "error": "plan",
+          "expected": 3,
+          "observed": null,
+          "seed": 3,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 9013248,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 18452446,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 12740652,
+          "error": "plan",
+          "expected": 6,
+          "observed": null,
+          "seed": 6,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 10750641,
+          "error": "plan",
+          "expected": 7,
+          "observed": null,
+          "seed": 7,
+          "status": "plan"
+        }
+      ],
+      "repeat": true,
+      "status": "plan"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 52,
+      "index": 2,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 22354651,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 11831922,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 12275074,
+          "error": "plan",
+          "expected": 13,
+          "observed": null,
+          "seed": 2,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 19658463,
+          "error": "plan",
+          "expected": 3,
+          "observed": null,
+          "seed": 3,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 8178860,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 14793460,
+          "error": "plan",
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 11751447,
+          "error": "plan",
+          "expected": 6,
+          "observed": null,
+          "seed": 6,
+          "status": "plan"
+        },
+        {
+          "elapsed_ns": 8934048,
+          "error": "plan",
+          "expected": 7,
+          "observed": null,
+          "seed": 7,
+          "status": "plan"
+        }
+      ],
+      "repeat": true,
+      "status": "plan"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 52,
+      "index": 2,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 883716816,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 778728525,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 797790147,
+          "error": null,
+          "expected": 13,
+          "observed": 28,
+          "seed": 2,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 993504556,
+          "error": null,
+          "expected": 3,
+          "observed": 3,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 528299771,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 660830887,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 542415126,
+          "error": null,
+          "expected": 6,
+          "observed": 14,
+          "seed": 6,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 432622224,
+          "error": null,
+          "expected": 7,
+          "observed": 7,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": true,
+      "status": "wrong_number"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 52,
+      "index": 2,
+      "kind": "sql",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": 824731515,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 0,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 939066886,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 1,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 606139245,
+          "error": null,
+          "expected": 13,
+          "observed": 28,
+          "seed": 2,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 701711736,
+          "error": null,
+          "expected": 3,
+          "observed": 3,
+          "seed": 3,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 429880119,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 4,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 546607541,
+          "error": null,
+          "expected": 0,
+          "observed": 0,
+          "seed": 5,
+          "status": "correct"
+        },
+        {
+          "elapsed_ns": 557498527,
+          "error": null,
+          "expected": 6,
+          "observed": 14,
+          "seed": 6,
+          "status": "wrong_number"
+        },
+        {
+          "elapsed_ns": 464604619,
+          "error": null,
+          "expected": 7,
+          "observed": 7,
+          "seed": 7,
+          "status": "correct"
+        }
+      ],
+      "repeat": true,
+      "status": "wrong_number"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 52,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 13,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 3,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 6,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 7,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": true,
+      "status": "blocked"
+    },
+    {
+      "arm": "llamaindex",
+      "attempted": true,
+      "domain": 53,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": true,
+      "status": "blocked"
+    },
+    {
+      "arm": "haystack",
+      "attempted": true,
+      "domain": 53,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": true,
+      "status": "blocked"
+    },
+    {
+      "arm": "pydantic_ai",
+      "attempted": true,
+      "domain": 53,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": true,
+      "status": "blocked"
+    },
+    {
+      "arm": "native",
+      "attempted": false,
+      "domain": 53,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": true,
+      "status": "blocked"
+    },
+    {
+      "arm": "langchain",
+      "attempted": true,
+      "domain": 53,
+      "index": 2,
+      "kind": "blocked",
+      "missing": [],
+      "populations": [
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 0,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 1,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 2,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 5,
+          "observed": null,
+          "seed": 3,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 4,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 0,
+          "observed": null,
+          "seed": 5,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 2,
+          "observed": null,
+          "seed": 6,
+          "status": "blocked"
+        },
+        {
+          "elapsed_ns": null,
+          "error": null,
+          "expected": 1,
+          "observed": null,
+          "seed": 7,
+          "status": "blocked"
+        }
+      ],
+      "repeat": true,
+      "status": "blocked"
+    }
+  ],
+  "events": 985,
+  "pairs": {
+    "haystack": {
+      "both": 0,
+      "native_only": 0,
+      "neither": 13,
+      "peer_only": 2
+    },
+    "langchain": {
+      "both": 0,
+      "native_only": 0,
+      "neither": 12,
+      "peer_only": 3
+    },
+    "llamaindex": {
+      "both": 0,
+      "native_only": 0,
+      "neither": 12,
+      "peer_only": 3
+    },
+    "pydantic_ai": {
+      "both": 0,
+      "native_only": 0,
+      "neither": 13,
+      "peer_only": 2
+    }
+  },
+  "populations": 24
+}

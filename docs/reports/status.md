@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001 · [Five-way wording study](../trials/T-001/role-five/README.md) registered for d7cbcbc. Exclusive local CPU run `role-five-d7cbcbc` in i-x20. Check sent markers before recovery. Never resend. | `qa/role-bound-model` · local only |
+| T-001 · [Five-way wording study](../trials/T-001/role-five/results.md) rejected. Known meanings. Native 0/15, LangChain and LlamaIndex 3/15 each, Haystack and Pydantic AI 2/15 each. | `qa/role-bound-model` · local only |
 | T-001. [Typed expression calibration](../trials/T-001/field-calibration/results.md) rejected. One of 18 calculations and two of three missing facts correct on familiar development requests. No new blind score. | qa/typed-expressions, 67f9ba5 and local evidence, US-141, local only |
 | T-001. [Clause checks](../trials/T-001/relational-clauses/README.md) rejected. All 270 known values matched with forced acceptance. Zero proposals for 18 reworded calculations. | qa/relational-clauses, 86c6438, local only |
 | T-001. [Semantic study](../trials/T-001/semantic-five/results.md) rejected. Ontaix 0/15, LangChain 2, LlamaIndex 4, Haystack and Pydantic AI 1 each. 90 captured, 974 events verified. | qa/semantic-operations, 7075377, local only |
@@ -238,6 +238,38 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+[Five-way wording development](../trials/T-001/role-five/results.md)
+closed. Candidate d7cbcbc rejected. Registration 69d773d. The 15 independent
+rewordings of known meanings gave Ontaix 0, LangChain 3, LlamaIndex 3,
+Haystack 2 and Pydantic AI 2. Ontaix allowed a calculation on just one of
+12 answerable originals and abstained on all 18 calls. The four peers
+attempted all 12 missing facts. Six passed admission and none ran. All
+90 captures and sent markers remain private in role-five-d7cbcbc in i-x20.
+Never resend. Verified 1,100 events, 184 primary reads including repeats
+and 21 witnesses on the isolated coordinator. Every prior score stands.
+Development only. No hosted cost or production change.
+
+Resume from the latest reviewed local qa/role-bound-model commit.
+Stop requiring an exact parse of the entire sentence before allowing
+any answer. Try a compact typed assignment of release-linked mentions to
+report, scope, comparison operands and event roles. Verify each quantity,
+signed threshold, boolean scope, date direction and group key locally.
+Keep missing facts and abstention available without offering one literal
+response as the only concrete example. Never drop unresolved business
+conditions. Preserve typed compilation and a single authorization path.
+Test the available response forms ahead of generation. Use familiar
+requests for development only. Register an improved candidate before
+new questions. Continue to require a full five-way test on new meanings
+and independent confirmation before considering a production change.
+
+At 01:20 Paris on 22 December GitHub was public and read only with no
+open PRs. Main run 50760627724 at c52bf56 passed. No upload. Both model
+and Trino stopped. The registered checkout passed all 8,391 engine tests
+and 237 subtests. The final focused run with archive tests passed 1,540,
+Ruff on 819 files, engine and focused Pyright, and six offline replays
+including trial.role_replay. Independent review recalculated the outcomes
+and cleared retention as rejected evidence.
+
 [Typed expression development](../trials/T-001/field-calibration/results.md)
 closed. Candidate 67f9ba5 fails the predeclared six-calculation screen.
 Keep all 21 private replies and markers in field-calibration-67f9ba5
