@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001 · [Operation-level screen](../trials/T-001/frame-calibration/protocol.md). Native development on 30 known questions and three repeats. | `qa/operation-frames` · local only |
 | T-001 · [Five-way transfer results](../trials/T-001/intent-five/results.md). Reject candidate 333cbd8. Never resend the 90 captured positions. | `qa/intent-five` · local only |
 | T-001 · [Typed clause development results](../trials/T-001/clause-calibration/results.md). Passed on known cases only. Preserve all captures. | `qa/typed-clauses` · local only |
 | T-001 · [Paired populations](../trials/T-001/paired-five/results.md) rejected. Ontaix 0/15, peers 1, 1, 3, 3. | `qa/paired-five` · local only |
@@ -244,6 +245,16 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+Current work on local qa/operation-frames, based on reviewed
+24d7b9e. Run the [registered development screen](../trials/T-001/frame-calibration/protocol.md).
+Only the 33 new registered positions may run. Check .engine/frame-captures
+for sent markers before starting. Never resend. Preserve private
+captures and check both Trino plans and every authorized result.
+Prioritize a fresh full five-way study after a passing screen. No
+promotion on known tasks. All earlier evidence below remains historical.
+GitHub still public and read-only at 08:15 Paris on 22 December.
+Keep local, no uploads. No new hosted cost or OAuth grants.
+
 [Intent transfer results](../trials/T-001/intent-five/results.md)
 closed. Reject 333cbd8. All five configurations scored 0/15 on
 fresh requests. Ontaix could only abstain even on the three missing
