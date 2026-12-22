@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "question": "How many metres were scoured at Flax or Madder on treatments costing at least 2 cents but less than 5 cents per metre? Use the exact rate before rounding, exclude treatments with zero or negative metres and count repeat passes separately."
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "question": "At how many dye houses did treatments with a HOLD instruction account for a larger share of the house’s total metres than of its treatment count? Compare the shares without rounding. Use only treatments covering a positive number of metres and skip houses with none."
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "question": "How many batches were first fixed one to three calendar days after they were first tinted, inclusive? Use the earliest date for each step across all dye houses and exclude batches missing either step."
+  },
+  {
+    "domain": 51,
+    "index": 3,
+    "question": "For each dye house, find the two highest distinct daily totals of metres tinted, using only days with tinting. What is the single grand total of net dye costs in cents across all houses, counting every process at each house on its selected dates? Include every date tied at either level. Use the sole level if there’s only one and skip houses with no tinting."
+  },
+  {
+    "domain": 51,
+    "index": 4,
+    "question": "How many metres were fixed at Madder on treatments that failed their final colourfastness test? Count each treatment’s metres once and exclude treatments without a recorded result."
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "question": "For undocumented operations at Spindle or Pulley with at least 30 but fewer than 120 labour minutes, what was the net charge in cents? Include credits as negative amounts."
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "question": "On how many work orders did paused and cancelled operations together account for more labour minutes than completed operations? Only compare orders with at least one completed operation and at least one paused or cancelled operation."
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "question": "How many work orders had their first completed operation in the calendar month immediately after the request month? Use the earliest completion date on each order, count January as the month after December, and skip orders with no completed operations."
+  },
+  {
+    "domain": 52,
+    "index": 3,
+    "question": "In each service region, select the three work orders with the most total labour minutes across all operations. Favour lower work order IDs in ties and take all orders if there are fewer than three. Orders without operations have zero minutes and zero charges. Across those picks, what was the total overspend in cents? Add only positive differences between each order’s net charges and its authorised amount. Return zero if none."
+  },
+  {
+    "domain": 52,
+    "index": 4,
+    "question": "How many distinct technicians led completed operations at both Spindle and Piston on the same calendar day? Count each person once, even if they did this on several days."
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "question": "For the Ridge network’s billing audit, how many passed checks had an upward adjustment of at least 100 cents but less than 500 cents? Count each check separately, even if the same station passed more than once that day."
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "question": "Across all networks, how many stations had both leaks and power faults and recorded more readings in total on leak checks than on power fault checks despite having fewer leak checks?"
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "question": "In how many calendar months did Prairie checks record more readings in the last seven days of the month than in the first seven? Compare totals separately for each year and month, use the actual month end, and count a seven-day period with no checks as zero."
+  },
+  {
+    "domain": 53,
+    "index": 3,
+    "question": "Within each network, rank stations with at least one failed check by total readings on failed checks, highest first. Treat every diagnosis except Passed as a failure. Take the first three stations plus all ties with the third, or all if fewer than three. What is the net adjustment in cents on failed checks for those stations in the networks that selected them? Return zero if none qualify."
+  },
+  {
+    "domain": 53,
+    "index": 4,
+    "question": "How many distinct stations had at least one leak detected while the station was covered by a manufacturer's warranty?"
+  }
+]

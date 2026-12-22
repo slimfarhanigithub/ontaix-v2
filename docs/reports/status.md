@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001 · [Paired populations](../trials/T-001/paired-five/protocol.md) · freeze before independent question authorship. | `qa/paired-five` · local only |
+| T-001 · [Paired populations registered](../trials/T-001/paired-five/README.md) at b69aae7. Keep i-x20/paired-five-b69aae7 dispatch markers. Never resend. | `qa/paired-five` · local only |
 | T-001 · [Count subject development](../trials/T-001/subject-calibration/results.md) passed for a new comparison. 30/36 on familiar requests. | `qa/grounded-output` · local only |
 | T-001 · [Released business measure selection](../trials/T-001/business-calibration/results.md) rejected. 20/30 exact on familiar calculations, 1/6 credited refusals. Zero wrong figures on 207 reads. | `qa/business-output` · local only |
 | T-001 · [Typed output selection](../trials/T-001/mention-calibration/results.md) rejected. 4/30 exact on known calculations. All six attempts on unavailable facts were blocked. | `qa/mention-planning` · local only |
@@ -242,6 +242,14 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+[Paired five-way study](../trials/T-001/paired-five/README.md)
+registered for offline inference. The frozen native path cannot earn
+a point on these changed meanings. Keep all 90 positions. The new
+calendar and grouped semantics, row arithmetic, multistage analyses
+and absent facts require broader coverage before a fresh confirmation.
+Use the known bank as regression data after the study. Never select
+a question based on whether the adapters can answer it.
+
 [Count subject calibration](../trials/T-001/subject-calibration/results.md)
 closed. Candidate 1dad0c2 passed the development screen. Correct on
 25/30 familiar calculations and 5/6 named refusals, 30/36 overall.
