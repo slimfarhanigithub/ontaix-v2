@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001 · [Released business measures](../trials/T-001/business-calibration/protocol.md) registered. Exclusive local CPU in i-x20/business-calibration-registration. Preserve every sent marker. | `qa/business-output` · local only |
+| T-001 · [Released business measure selection](../trials/T-001/business-calibration/results.md) rejected. 20/30 exact on familiar calculations, 1/6 credited refusals. Zero wrong figures on 207 reads. | `qa/business-output` · local only |
 | T-001 · [Typed output selection](../trials/T-001/mention-calibration/results.md) rejected. 4/30 exact on known calculations. All six attempts on unavailable facts were blocked. | `qa/mention-planning` · local only |
 | T-001 · [Five-way wording study](../trials/T-001/role-five/results.md) rejected. Known meanings. Native 0/15, LangChain and LlamaIndex 3/15 each, Haystack and Pydantic AI 2/15 each. | `qa/role-bound-model` · local only |
 | T-001. [Typed expression calibration](../trials/T-001/field-calibration/results.md) rejected. One of 18 calculations and two of three missing facts correct on familiar development requests. No new blind score. | qa/typed-expressions, 67f9ba5 and local evidence, US-141, local only |
@@ -240,6 +240,37 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+[Business measure calibration](../trials/T-001/business-calibration/results.md)
+closed. Candidate 2dd0346 improved from 4 to 20 of the same 30 numerical
+requests. Only 1/6 justified refusals, no false acceptances or wrong
+figures. Overall 21/36 with 8/15 on the familiar wording bank. Rejected.
+Two reasons were plausible but failed the frozen matcher. No change to
+earlier scores or Ask. Do not rank these development results against
+earlier peer scores. All 207 reads and 1,054 events verified. No hosted cost.
+Private sent markers in i-x20/business-calibration-registration.
+Never resend. Independent review confirmed all figures and rejection.
+
+Resume from the reviewed local qa/business-output checkpoint. For
+unavailable facts, propose only unreleased noun phrases actually present
+in the question. Check the noun following a count request, possessive
+wording and harmless quantifiers such as distinct. Keep abstention,
+exclude released fields, refuse unresolved semantics and test unrelated
+qualifiers. Never read scoring aliases during generation. Keep the
+registered matcher unchanged. Five comparisons picked locations instead
+of the entities under comparison. Highlight which noun the original
+question asks to count. Preserve all earlier outcomes and the same
+screen on the 36 known originals and three repeats. Once passed,
+prioritize a fresh independently authored five-way comparison with
+changed meanings and new populations, then confirmation if qualified.
+Multistage rankings and some event synonyms remain unsupported.
+Do not declare readiness on a development bank.
+
+At 02:53 Paris on 22 December GitHub remained public and read only, no
+open PRs. Main CI 50760627724 passed on c52bf56. No upload. Both model
+and isolated Trino stopped. All 1,822 focused tests, Ruff across 837
+engine files, engine and targeted Pyright and eight offline replays
+including trial.business_replay passed.
+
 [Output selection development](../trials/T-001/mention-calibration/results.md)
 closed. Candidate 453c7ba rejected. A typed interpretation was possible
 for 26/30 familiar calculations. The model chose event count on 30/39
