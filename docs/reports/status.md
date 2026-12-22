@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001 · Count subject and missing fact registration. Keep i-x20/subject-calibration-registration markers. Never resend. | `qa/grounded-output` · local only |
+| T-001 · [Count subject development](../trials/T-001/subject-calibration/results.md) passed for a new comparison. 30/36 on familiar requests. | `qa/grounded-output` · local only |
 | T-001 · [Released business measure selection](../trials/T-001/business-calibration/results.md) rejected. 20/30 exact on familiar calculations, 1/6 credited refusals. Zero wrong figures on 207 reads. | `qa/business-output` · local only |
 | T-001 · [Typed output selection](../trials/T-001/mention-calibration/results.md) rejected. 4/30 exact on known calculations. All six attempts on unavailable facts were blocked. | `qa/mention-planning` · local only |
 | T-001 · [Five-way wording study](../trials/T-001/role-five/results.md) rejected. Known meanings. Native 0/15, LangChain and LlamaIndex 3/15 each, Haystack and Pydantic AI 2/15 each. | `qa/role-bound-model` · local only |
@@ -241,6 +241,24 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+[Count subject calibration](../trials/T-001/subject-calibration/results.md)
+closed. Candidate 1dad0c2 passed the development screen. Correct on
+25/30 familiar calculations and 5/6 named refusals, 30/36 overall.
+No incorrect figures on 252 reads. No attempted answers on missing
+facts. Independent review confirmed the results. Preserve every
+sent marker under i-x20/subject-calibration-registration. Do not retry.
+Run a new independent five-way comparison with changed meanings and
+new paired sparse and dense populations. Freeze before authors see
+the release descriptions. Keep the 14/15 requirement, strict wins
+over each peer and independent replication. Historical screens
+below are superseded for next steps. No readiness claim.
+
+At 03:47 Paris on 22 December the repository remained public and
+read only. No PRs open. Main CI 50760627724 passed on c52bf56.
+No upload or hosted cost. Local model and isolated Trino stopped.
+All 1,876 focused tests, Ruff across 843 engine files, engine and
+targeted Pyright and nine offline replays passed.
+
 [Business measure calibration](../trials/T-001/business-calibration/results.md)
 closed. Candidate 2dd0346 improved from 4 to 20 of the same 30 numerical
 requests. Only 1/6 justified refusals, no false acceptances or wrong
