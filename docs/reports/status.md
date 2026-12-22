@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-22, early morning (Paris).
+Updated 2026-12-22, morning (Paris).
 
 ## Wave
 
@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001 · [Five-way transfer registration](../trials/T-001/intent-five/README.md). Preserve all i-x20/intent-five-333cbd8 markers. Never resend. | `qa/intent-five` · local only |
+| T-001 · [Five-way transfer results](../trials/T-001/intent-five/results.md). Reject candidate 333cbd8. Never resend the 90 captured positions. | `qa/intent-five` · local only |
 | T-001 · [Typed clause development results](../trials/T-001/clause-calibration/results.md). Passed on known cases only. Preserve all captures. | `qa/typed-clauses` · local only |
 | T-001 · [Paired populations](../trials/T-001/paired-five/results.md) rejected. Ontaix 0/15, peers 1, 1, 3, 3. | `qa/paired-five` · local only |
 | T-001 · [Count subject development](../trials/T-001/subject-calibration/results.md) passed for a new comparison. 30/36 on familiar requests. | `qa/grounded-output` · local only |
@@ -244,14 +244,44 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
-[Intent study registered](../trials/T-001/intent-five/README.md).
-Candidate 333cbd8 failed to offer a correct choice on any of the
-15 new questions. Run the entire registered five-way study and
-withhold deployment. Preserve all failures. Use intent_study
-from the clean local registration commit with i-x20/intent-five-333cbd8.
-Never resend. Independent checks confirmed all 108 answers,
-165 identities, 90 positions and the native ceiling. All 229 local
-candidate and study tests, Ruff and targeted Pyright passed.
+[Intent transfer results](../trials/T-001/intent-five/results.md)
+closed. Reject 333cbd8. All five configurations scored 0/15 on
+fresh requests. Ontaix could only abstain even on the three missing
+facts. No native reads. Every peer attempted every missing fact.
+The study withheld all 12 attempts including seven admitted proposals.
+Of 142 query attempts, 43 failed at planning. Peers returned 80
+wrong figures on 99 actual reads. Independent review verified all
+scores, 773 audit events and 90 one-call captures. Never resend
+i-x20/intent-five-333cbd8. No hosted cost or readiness claim.
+
+Next, start from the reviewed local qa/intent-five checkpoint.
+The rule that the entire question must match before the model can
+propose anything prevented any correct answer again. Change this
+interface. Keep complete checked plans. When absent, extract small
+typed operations from the question and release, then have the model
+propose their roles and combinations in one call. Avoid a fixed list
+of whole requests. Preserve scope, reject ambiguous combinations and
+ground each missing fact in the original wording. Use the same typed
+compiler and final authorization. No raw statement channel. Prior
+free-form programs, unrestricted expression fields and closed
+whole-question readers all failed on fresh meanings. See the
+[research and experiment proposal](../trials/T-001/intent-five/results.md#next-experiment).
+
+Test signed magnitude, grouping before a threshold, combining visible
+parent amounts exactly once, active-day denominators, calendar
+boundaries and essential unavailable facts. Treat these 15 questions
+as regressions. Use separately authored development tasks to assess
+transfer before the next blind freeze. Preserve every failure.
+Run the next full comparison on new data and changed meanings.
+Keep all five installed configurations, all T-001 criteria and the
+14/15 plus four strict wins and separate confirmation requirement.
+
+At 08:13 Paris on 22 December GitHub remained public with read-only
+access. No open PRs. Main CI 50760627724 passed on c52bf56.
+No upload. The local model and isolated Trino stopped. All 2,563
+focused tests, 54 subtests, Ruff across 907 engine files, engine
+and targeted Pyright and twelve offline verifiers passed.
+Older next steps below are historical.
 
 [Typed clause screen](../trials/T-001/clause-calibration/results.md)
 closed. Candidate 05f808a passed on development data. 12/12 prior
