@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "question": "For the small-lot review, what was the net dye cost in cents of Tinted treatments performed at Amber with an absolute fabric quantity of 1 to 50 metres inclusive? Exclude treatments whose colour note contains a line reading exactly HOLD. Keep treatments with no note."
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "question": "How many batches cost more to fix at Madder than at Lichen? Compare only batches with at least one Fixed treatment at each house. For each batch, add up the signed dye costs of all its Fixed treatments separately at the two houses. Leave out ties."
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "question": "How many distinct batches did Flax tint on the last calendar day of a month and rinse on the first calendar day of the following month? Count a batch only once, even if it made that turnaround more than once."
+  },
+  {
+    "domain": 51,
+    "index": 3,
+    "question": "For each batch, find the first day a colour note contained a line reading exactly HOLD and the first strictly later day the batch was Fixed at any house. Skip batches missing either day. From the day after the hold through that Fixed day inclusive, total all signed treatment costs separately for each batch and dye house. What reserve in cents would cover the sum of just the positive balances?"
+  },
+  {
+    "domain": 51,
+    "index": 4,
+    "question": "What minimum monthly dye charge in cents are we guaranteed to pay Flax under our current supply contract, before any treatment credits are applied?"
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "question": "For the invoice review, what was the net charge in cents for undocumented Completed operations at Spindle on work orders in the Iron Valley service region authorised for at least 25,000 cents? Include credits. An operation is undocumented if its technician note is missing, empty or made up entirely of ASCII spaces and tabs."
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "question": "On how many work orders did Spindle log strictly more net labour minutes than Pulley while posting a strictly lower net charge? Compare only Completed operations and require at least one at each of the two workshops on the same order. Include signed adjustments in both comparisons."
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "question": "Of the work orders opened in the 14 calendar days beginning with the earliest observed request day, how many had their first observed Started operation exactly one calendar day after opening? Each work order’s opening day is its request day. The start may fall outside the fortnight. Count each order once, even if several operations started that day."
+  },
+  {
+    "domain": 52,
+    "index": 3,
+    "question": "What combined top-up is needed in cents if spare authorisation can cover other orders only within the same service region? For each work order, subtract its signed authorised amount once from its net Completed charges, using zero charges for orders without completions. Sum the differences within each region, then add only the positive regional totals."
+  },
+  {
+    "domain": 52,
+    "index": 4,
+    "question": "How many Orchard work orders were originally submitted through the customer self-service portal? Count each order once, regardless of how later updates arrived."
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "question": "How many cents of gross adjustment activity came from Passed checks in Dune or Prairie with adjustments of at least 50 cents in either direction? Count both credits and debits as positive amounts, including adjustments of exactly +50 or −50 cents."
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "question": "For a workload review, how many checks took place on days when their station handled more checks than its own daily average? Calculate each station’s average using only days when it recorded at least one check, combining all networks. Use the unrounded average and count every check on qualifying days."
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "question": "In how many calendar months did Dune record at least one Power fault on a weekday and at least one on a weekend? Weekdays run Monday through Friday. Count the same month in different years separately."
+  },
+  {
+    "domain": 53,
+    "index": 3,
+    "question": "Our reserve covers the portion of each station’s largest daily net adjustment above 100 cents. Combine all checks for the same station and day across networks, retaining the signs of the adjustments. A station whose daily totals never exceed 100 cents contributes zero. How many cents should we reserve across all stations?"
+  },
+  {
+    "domain": 53,
+    "index": 4,
+    "question": "How many distinct weather stations recorded a Power fault on a day when solar panels were their primary source of electricity?"
+  }
+]

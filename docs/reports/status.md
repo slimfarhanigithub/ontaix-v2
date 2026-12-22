@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001 · [Five-way transfer protocol](../trials/T-001/intent-five/protocol.md). Freeze before independent authorship. Local synthetic data only. | `qa/intent-five` · local only |
+| T-001 · [Five-way transfer registration](../trials/T-001/intent-five/README.md). Preserve all i-x20/intent-five-333cbd8 markers. Never resend. | `qa/intent-five` · local only |
 | T-001 · [Typed clause development results](../trials/T-001/clause-calibration/results.md). Passed on known cases only. Preserve all captures. | `qa/typed-clauses` · local only |
 | T-001 · [Paired populations](../trials/T-001/paired-five/results.md) rejected. Ontaix 0/15, peers 1, 1, 3, 3. | `qa/paired-five` · local only |
 | T-001 · [Count subject development](../trials/T-001/subject-calibration/results.md) passed for a new comparison. 30/36 on familiar requests. | `qa/grounded-output` · local only |
@@ -244,17 +244,14 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
-[New five-way protocol](../trials/T-001/intent-five/protocol.md)
-and candidate frozen on qa/intent-five. Start with independent
-question authors, one per release. Supply only the facts of 51,
-52 and 53 and the protocol task mix. No new inferences yet.
-Keep every question. Review historical meaning and eligibility
-before checking available plans. Freeze independent answers,
-diagnostic witnesses, installed applications and all 90 positions
-before the one-call local study. No change to production or T-001.
-The candidate recovered 18 historical options, kept 48 previous
-ones through polite wording and blocked ambiguous grouped counts
-identified in independent review. This is coverage only.
+[Intent study registered](../trials/T-001/intent-five/README.md).
+Candidate 333cbd8 failed to offer a correct choice on any of the
+15 new questions. Run the entire registered five-way study and
+withhold deployment. Preserve all failures. Use intent_study
+from the clean local registration commit with i-x20/intent-five-333cbd8.
+Never resend. Independent checks confirmed all 108 answers,
+165 identities, 90 positions and the native ceiling. All 229 local
+candidate and study tests, Ruff and targeted Pyright passed.
 
 [Typed clause screen](../trials/T-001/clause-calibration/results.md)
 closed. Candidate 05f808a passed on development data. 12/12 prior
