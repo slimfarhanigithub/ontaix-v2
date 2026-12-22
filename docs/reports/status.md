@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001 · [Typed output selection](../trials/T-001/mention-calibration/protocol.md) registered with 39 positions. Local CPU development in i-x20/mention-calibration-registration. Preserve dispatched markers. | `qa/mention-planning` · local only |
+| T-001 · [Typed output selection](../trials/T-001/mention-calibration/results.md) rejected. 4/30 exact on known calculations. All six attempts on unavailable facts were blocked. | `qa/mention-planning` · local only |
 | T-001 · [Five-way wording study](../trials/T-001/role-five/results.md) rejected. Known meanings. Native 0/15, LangChain and LlamaIndex 3/15 each, Haystack and Pydantic AI 2/15 each. | `qa/role-bound-model` · local only |
 | T-001. [Typed expression calibration](../trials/T-001/field-calibration/results.md) rejected. One of 18 calculations and two of three missing facts correct on familiar development requests. No new blind score. | qa/typed-expressions, 67f9ba5 and local evidence, US-141, local only |
 | T-001. [Clause checks](../trials/T-001/relational-clauses/README.md) rejected. All 270 known values matched with forced acceptance. Zero proposals for 18 reworded calculations. | qa/relational-clauses, 86c6438, local only |
@@ -239,6 +239,29 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+[Output selection development](../trials/T-001/mention-calibration/results.md)
+closed. Candidate 453c7ba rejected. A typed interpretation was possible
+for 26/30 familiar calculations. The model chose event count on 30/39
+calls and agreed with only four of those 26 originals. The six attempted
+answers to unavailable facts were all blocked. No figures were wrong on
+the 54 authorized reads including repeats and witnesses. Offline replay
+trial.mention_replay verified 379 events. No blind or peer score change.
+Private markers in i-x20/mention-calibration-registration. Never resend.
+The model and isolated Trino coordinator stopped. Hosted cost EUR 0.
+Independent review confirmed the rejection. All 1,752 focused tests,
+Ruff on 831 files, engine and targeted Pyright and seven offline replays
+passed.
+
+Next start from the reviewed local qa/mention-planning checkpoint.
+Keep the typed readers and the shared guards. Replace the generic
+report labels with the actual released business measures. Present
+the question as plain text in the last user message. Require the model
+to discriminate distinct entities, event counts and amounts, and
+identify unanswerable facts without offering substitute quantities.
+Preserve the registered threshold on the 36 known originals and three
+repeats. After it passes, prioritize a new full five-way comparison.
+No deployment or promotion based on development or historical wording.
+
 [Five-way wording development](../trials/T-001/role-five/results.md)
 closed. Candidate d7cbcbc rejected. Registration 69d773d. The 15 independent
 rewordings of known meanings gave Ontaix 0, LangChain 3, LlamaIndex 3,
