@@ -1,0 +1,146 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "question": "How many metres were bleached at Amber or Lichen on treatments costing more than 1 cent but no more than 4 cents per metre? Use the exact rate before rounding, exclude treatments with zero or negative metres and count repeat passes separately.",
+    "explanation": "Sum metres on each qualifying bleaching pass at either house. For positive lengths the total cents must exceed the metres and be at most four times the metres."
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "question": "At how many dye houses did treatments with a HOLD instruction account for a smaller share of the house’s total metres than of its treatment count? Compare the shares without rounding. Use only treatments covering a positive number of metres and skip houses with none.",
+    "explanation": "Use the verified full-line marker. Compare held metres divided by all metres with held treatments divided by all treatments at each house, using positive lengths only."
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "question": "How many fabric batches were last rinsed two to five calendar days before they were first fixed?",
+    "explanation": "The earliest fixing date minus the latest rinsing date must be two through five days inclusive. Ignore batches missing either process."
+  },
+  {
+    "domain": 51,
+    "index": 3,
+    "question": "For each dye house, find the highest daily total of metres bleached, using only days with bleaching. What is the single grand total of net dye costs in cents across all houses, counting every process at each house on its selected dates? Include every date tied for first place and skip houses with no bleaching.",
+    "explanation": "Sum signed treatment costs on all house-day pairs tied for that house’s highest bleaching volume. Include the costs of other processes on those days."
+  },
+  {
+    "domain": 51,
+    "index": 4,
+    "question": "How many batches had both scouring and rinsing and recorded more metres in total on scouring treatments than on rinsing treatments despite having fewer scouring treatments?",
+    "explanation": "Require both processes, greater total scoured length and strictly fewer scouring passes. Count each qualifying batch once."
+  },
+  {
+    "domain": 51,
+    "index": 5,
+    "question": "How many distinct batches were covered by a service agreement when they were tinted?",
+    "explanation": "Missing the service agreement and its effective dates for each batch."
+  },
+  {
+    "domain": 51,
+    "index": 6,
+    "question": "How many batches were first bleached one to four days before they were first rinsed? Use the last rinsing date for each batch.",
+    "explanation": "The first and last rinsing rules conflict. Ask which occurrence to use."
+  },
+  {
+    "domain": 51,
+    "index": 7,
+    "question": "At Lichen, how many metres were tinted at a rate between 2 and 8 cents per metre? Include the lower bound. Exclude both endpoints.",
+    "explanation": "The lower rate is simultaneously included and excluded. An exact boundary cannot be inferred."
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "question": "For undocumented operations at Piston or Pulley with more than 15 but no more than 90 labour minutes, what was the net charge in cents? Include credits as negative amounts.",
+    "explanation": "Sum signed charges when the note is missing or blank under the verified definition and labour time is in the interval (15, 90]."
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "question": "On how many work orders did queued and started operations together account for fewer labour minutes than cancelled operations? Only compare orders with at least one cancelled operation and at least one queued or started operation.",
+    "explanation": "Sum labour minutes by work order for the two sets of outcomes. Require both groups to be present and the first total strictly smaller."
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "question": "How many work orders had their last completed operation in the same calendar month as the request month?",
+    "explanation": "Compare the year and month of the latest completion with the request year and month. Skip orders without a completion."
+  },
+  {
+    "domain": 52,
+    "index": 3,
+    "question": "In each service region, select the two work orders with the most total labour minutes across all operations. Favour higher work order IDs in ties and take all orders if there are fewer than two. Orders without operations have zero minutes and zero charges. Across those picks, what was the total overspend in cents? Add only positive differences between each order’s net charges and its authorised amount. Return zero if none.",
+    "explanation": "Rank all parents by descending total minutes and then descending order ID in each region. Sum positive overruns, using each parent’s budget once."
+  },
+  {
+    "domain": 52,
+    "index": 4,
+    "question": "In how many calendar months did Spindle operations record more labour minutes in the first five days of the month than in the last five?",
+    "explanation": "Compare opening and closing five-day labour totals for each separate calendar month, with zero minutes for an empty period."
+  },
+  {
+    "domain": 52,
+    "index": 5,
+    "question": "How many distinct inspectors led cancelled operations at Pulley?",
+    "explanation": "The lead inspector assigned to each operation is missing."
+  },
+  {
+    "domain": 52,
+    "index": 6,
+    "question": "How many orders were completed soon after the request day?",
+    "explanation": "The requested time window is unspecified."
+  },
+  {
+    "domain": 52,
+    "index": 7,
+    "question": "For each region, pick its two busiest orders by labour minutes. How many cents were authorised for the winners altogether? Break ties first by the lowest work order ID and first by the highest work order ID.",
+    "explanation": "The two tie-break directions cannot both govern which orders to include."
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "question": "For the Dune network, how many Drift checks recorded at least 3 but fewer than 40 readings? Count each check separately.",
+    "explanation": "Count checks with diagnosis Drift in Dune, including 3 and excluding 40."
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "question": "Across all networks, how many stations had both signal loss and drift and recorded more readings in total on signal loss checks than on drift checks despite having fewer signal loss checks?",
+    "explanation": "At each station compare both the sum of readings and the number of checks. Require both diagnoses. The two comparisons go in opposite directions."
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "question": "In how many calendar months did Marsh checks record more readings in the first three days of the month than in the last three? Compare totals separately for each year and month, use the actual month end, and count a three-day period with no checks as zero.",
+    "explanation": "Per year and month, sum Marsh readings for days 1 through 3 and compare with the last three calendar dates. Count strict wins by the opening period."
+  },
+  {
+    "domain": 53,
+    "index": 3,
+    "question": "Within each network, rank stations with at least one leak check by total readings on leak checks, highest first. Take the first two stations plus all ties with the second, or all if fewer than two. What is the net adjustment in cents on leak checks for those stations in the networks that selected them? Return zero if none qualify.",
+    "explanation": "Rank each station independently within each network on Leak checks only. Include stations tied at the second position. Add only the signed Leak adjustments of selected station-network pairs."
+  },
+  {
+    "domain": 53,
+    "index": 4,
+    "question": "How many stations had their last Passed check between 1 and 5 days after their first Power fault check?",
+    "explanation": "Compare the latest pass and earliest power fault across all networks. Count stations with both and a difference of one through five calendar days inclusive."
+  },
+  {
+    "domain": 53,
+    "index": 5,
+    "question": "How many stations had a check that failed a calibration audit?",
+    "explanation": "The calibration audit result is missing. A diagnosis is not an audit result."
+  },
+  {
+    "domain": 53,
+    "index": 6,
+    "question": "How many stations had checks with above-average readings? Compare against both the network average and the station average, but use only one of those averages.",
+    "explanation": "The question does not determine which comparison group to use."
+  },
+  {
+    "domain": 53,
+    "index": 7,
+    "question": "How many months did Estuary checks record more readings in the last 35 days of the month than in the first 35?",
+    "explanation": "A calendar month contains fewer than 35 days. The requested periods cannot both be wholly within that month."
+  }
+]
