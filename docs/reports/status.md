@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001 · [Paired populations registered](../trials/T-001/paired-five/README.md) at b69aae7. Keep i-x20/paired-five-b69aae7 dispatch markers. Never resend. | `qa/paired-five` · local only |
+| T-001 · [Paired populations](../trials/T-001/paired-five/results.md) rejected. Ontaix 0/15, peers 1, 1, 3, 3. | `qa/paired-five` · local only |
 | T-001 · [Count subject development](../trials/T-001/subject-calibration/results.md) passed for a new comparison. 30/36 on familiar requests. | `qa/grounded-output` · local only |
 | T-001 · [Released business measure selection](../trials/T-001/business-calibration/results.md) rejected. 20/30 exact on familiar calculations, 1/6 credited refusals. Zero wrong figures on 207 reads. | `qa/business-output` · local only |
 | T-001 · [Typed output selection](../trials/T-001/mention-calibration/results.md) rejected. 4/30 exact on known calculations. All six attempts on unavailable facts were blocked. | `qa/mention-planning` · local only |
@@ -242,13 +242,37 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
-[Paired five-way study](../trials/T-001/paired-five/README.md)
-registered for offline inference. The frozen native path cannot earn
-a point on these changed meanings. Keep all 90 positions. The new
-calendar and grouped semantics, row arithmetic, multistage analyses
-and absent facts require broader coverage before a fresh confirmation.
-Use the known bank as regression data after the study. Never select
-a question based on whether the adapters can answer it.
+[Paired five-way study](../trials/T-001/paired-five/results.md)
+closed. Reject b69aae7. All 90 live local requests captured once.
+Never resend i-x20/paired-five-b69aae7. On fresh meanings Ontaix
+scored 0/15, LangChain 1, LlamaIndex 1, Haystack 3 and Pydantic AI
+3. The last two fell to 2 each on the extra witnesses. The native
+reader allowed no calculation and no correct refusal. Zero native
+reads. No evidence of numerical safety. All peers attempted all
+three missing facts. No such attempt ran. Independent review verified
+931 events, 160 reads and all scores. Keep these questions and data
+as regressions. Preserve earlier results. No promotion or replication.
+
+Next, start from the local qa/paired-five result checkpoint. Improve
+the typed reader before changing the model. Start with two-sided
+bounds on one field, exact rates with positive denominators and
+safe signed sums. Carry the requested measure and grain through
+typed projections instead of requiring a literal final expression.
+Then cover conditional groups, multiple comparisons, calendar
+boundaries, tied ranks and missing dependencies in conditions.
+Use supported typed steps wherever possible. Test independent
+wordings, swapped roles, unauthorized scope and arithmetic limits.
+Check known-bank plan coverage separately from end-to-end accuracy.
+Keep the same authorizer and exact refusal scorer. Recompute answers
+through both references and isolated Trino. Preserve every failure.
+Freeze another candidate before new blind questions.
+
+At 05:29 Paris on 22 December GitHub remained public and read only.
+No open PRs. Main CI 50760627724 passed on c52bf56. No upload or
+hosted cost. Local model and isolated Trino stopped. All 2,031
+focused tests plus 35 subtests, Ruff across 862 engine files,
+engine and targeted Pyright and ten offline replays passed.
+Earlier next steps below are historical.
 
 [Count subject calibration](../trials/T-001/subject-calibration/results.md)
 closed. Candidate 1dad0c2 passed the development screen. Correct on
