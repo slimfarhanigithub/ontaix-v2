@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001 · [Typed clause registration](../trials/T-001/clause-calibration/protocol.md). Preserve i-x20/clause-calibration-registration markers and never resend. | `qa/typed-clauses` · local only |
+| T-001 · [Typed clause development results](../trials/T-001/clause-calibration/results.md). Passed on known cases only. Preserve all captures. | `qa/typed-clauses` · local only |
 | T-001 · [Paired populations](../trials/T-001/paired-five/results.md) rejected. Ontaix 0/15, peers 1, 1, 3, 3. | `qa/paired-five` · local only |
 | T-001 · [Count subject development](../trials/T-001/subject-calibration/results.md) passed for a new comparison. 30/36 on familiar requests. | `qa/grounded-output` · local only |
 | T-001 · [Released business measure selection](../trials/T-001/business-calibration/results.md) rejected. 20/30 exact on familiar calculations, 1/6 credited refusals. Zero wrong figures on 207 reads. | `qa/business-output` · local only |
@@ -243,6 +243,37 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+[Typed clause screen](../trials/T-001/clause-calibration/results.md)
+closed. Candidate 05f808a passed on development data. 12/12 prior
+paired calculations, 15/15 contrasts, 6/6 missing dependencies,
+6/6 explicit abstentions on ambiguity and 3/3 exact repeats.
+No attempted answers on missing or ambiguous cases. All 270 reads
+matched on eight primary populations and a nonzero witness per
+calculation. Independent review confirmed the results. All 42
+local calls received one response. Do not retry any markers in
+i-x20/clause-calibration-registration. EUR 0 in hosted cost.
+
+The previous 0/15 blind loss remains. No competitive claim. The
+model agreed with every proposed measure. Across 75 numerical
+questions from portable, grounded, semantic, role, paired and
+clause banks, the current reader offered 48 plans. Adding a simple
+“Please ” removed all 48. A plan alone earns no credit. Preserve
+the original question through review and authorization. Handle
+neutral request wording and recover only independently checked
+historical plans that cannot override an ambiguity or a conflict.
+Use all earlier banks as regressions. Next, freeze the strongest safe
+candidate before new independent five-way questions on fresh
+synthetic populations. Keep all original scores, even on requests
+that offer no correct option, and require independent replication.
+
+At 06:26 Paris on 22 December GitHub remained public with read-only
+access. No open PRs. Main CI 50760627724 passed on c52bf56.
+No upload. Local model and isolated Trino stopped. The focused run
+passed 2,329 tests and 54 subtests. The additional response-digest
+regression and all six original replay tests passed together.
+Ruff across 886 engine files, engine and targeted Pyright and
+eleven offline replays passed. The older next steps below are historical.
+
 [Paired five-way study](../trials/T-001/paired-five/results.md)
 closed. Reject b69aae7. All 90 live local requests captured once.
 Never resend i-x20/paired-five-b69aae7. On fresh meanings Ontaix
