@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001 · [Released business measures](../trials/T-001/business-calibration/protocol.md) registered. Exclusive local CPU in i-x20/business-calibration-registration. Preserve every sent marker. | `qa/business-output` · local only |
 | T-001 · [Typed output selection](../trials/T-001/mention-calibration/results.md) rejected. 4/30 exact on known calculations. All six attempts on unavailable facts were blocked. | `qa/mention-planning` · local only |
 | T-001 · [Five-way wording study](../trials/T-001/role-five/results.md) rejected. Known meanings. Native 0/15, LangChain and LlamaIndex 3/15 each, Haystack and Pydantic AI 2/15 each. | `qa/role-bound-model` · local only |
 | T-001. [Typed expression calibration](../trials/T-001/field-calibration/results.md) rejected. One of 18 calculations and two of three missing facts correct on familiar development requests. No new blind score. | qa/typed-expressions, 67f9ba5 and local evidence, US-141, local only |
