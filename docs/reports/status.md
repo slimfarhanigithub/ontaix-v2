@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-21, evening (Paris).
+Updated 2026-12-22, early morning (Paris).
 
 ## Wave
 
@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001 · [Typed output selection](../trials/T-001/mention-calibration/protocol.md) registered with 39 positions. Local CPU development in i-x20/mention-calibration-registration. Preserve dispatched markers. | `qa/mention-planning` · local only |
 | T-001 · [Five-way wording study](../trials/T-001/role-five/results.md) rejected. Known meanings. Native 0/15, LangChain and LlamaIndex 3/15 each, Haystack and Pydantic AI 2/15 each. | `qa/role-bound-model` · local only |
 | T-001. [Typed expression calibration](../trials/T-001/field-calibration/results.md) rejected. One of 18 calculations and two of three missing facts correct on familiar development requests. No new blind score. | qa/typed-expressions, 67f9ba5 and local evidence, US-141, local only |
 | T-001. [Clause checks](../trials/T-001/relational-clauses/README.md) rejected. All 270 known values matched with forced acceptance. Zero proposals for 18 reworded calculations. | qa/relational-clauses, 86c6438, local only |
