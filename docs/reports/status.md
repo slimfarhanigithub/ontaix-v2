@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-23, morning (Paris).
+Updated 2026-12-23, afternoon (Paris).
 
 ## Wave
 
@@ -99,6 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
+| T-001 · [Multistage study](../trials/T-001/pipeline-five/protocol.md). Freeze the new architecture and fresh populations before independent authorship. | `qa/pipeline-five` and `backend-ask-apps/multistage` · local only |
 | T-001 · [Operation transfer](../trials/T-001/operation-five/results.md). Reject 7aec9bc. Ontaix 1/15, peers 1, 2, 2, 2. Preserve all 90 positions. | `qa/operation-five` · local only |
 | T-001 · [Composition diagnostics](../trials/T-001/operation-five/composition.md). Known requests only. c0f0678 reached 7/12, blind replay unchanged. | `backend-ask-apps/proposal-composition` · local only |
 | T-001 · [Development results](../trials/T-001/frame-calibration/results.md). Candidate 2ce9e3e passed both known banks at 14/15. All 225 reads exact. Two model abstentions. Never resend. | `qa/operation-frames` · local only |
@@ -247,6 +248,12 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
+The multistage candidate starts at c0f0678. Keep development isolated
+from the new holdout. The QA branch has eight fresh populations per
+release. Check the [protocol](../trials/T-001/pipeline-five/protocol.md)
+before registering a study. Preserve every dispatch marker and never
+repeat an attempted position. No hosted benchmark spend or public upload.
+
 The [operation study](../trials/T-001/operation-five/results.md)
 failed both the minimum accuracy and peer comparison. The read-only
 replay is trial.op_replay. Keep every sent marker and private response
