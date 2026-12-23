@@ -100,7 +100,8 @@ the selected engine. Future changes require owner approval.
 | What | Branch / pull request |
 |---|---|
 | T-001 · [Multistage comparison](../trials/T-001/pipeline-five/results.md). Reject 4c3a54e. Ontaix 0/15, peers 1, 1, 2, 2. All 90 decisions and 852 events verified. | `qa/pipeline-five` · local only |
-| T-001 · [Synthesis development](../trials/T-001/pipeline-five/synthesis.md). fe66614 has one reachable historical calculation. Its 17 new Trino checks passed, five of eight refusal probes failed. | `backend-ask-apps/plan-synthesis` · local only |
+| T-001 · [Clause coverage checks](../trials/T-001/pipeline-five/synthesis.md#follow-up). Check both grouping keys and compare event counts before offering a result. | `backend-ask-apps/span-composition` · local only |
+| T-001 · [Synthesis development](../trials/T-001/pipeline-five/synthesis.md). 4a18ae4 reached 8/12 on known diagnostics and 1/15 on the older hard set. Wording checks exposed eight unsafe options. | `backend-ask-apps/plan-synthesis` · local only |
 | T-001 · [Operation transfer](../trials/T-001/operation-five/results.md). Reject 7aec9bc. Ontaix 1/15, peers 1, 2, 2, 2. Preserve all 90 positions. | `qa/operation-five` · local only |
 | T-001 · [Composition diagnostics](../trials/T-001/operation-five/composition.md). Known requests only. c0f0678 reached 7/12, blind replay unchanged. | `backend-ask-apps/proposal-composition` · local only |
 | T-001 · [Development results](../trials/T-001/frame-calibration/results.md). Candidate 2ce9e3e passed both known banks at 14/15. All 225 reads exact. Two model abstentions. Never resend. | `qa/operation-frames` · local only |
@@ -253,8 +254,10 @@ The [multistage comparison](../trials/T-001/pipeline-five/results.md)
 failed both thresholds. Replay offline with trial.pipeline_replay.
 Preserve every marker and reply in .engine/pipeline-captures-4c3a54e
 and checks in .engine/pipeline-five-bc8025f. Never resend a position.
-Development stays isolated on backend-ask-apps/plan-synthesis.
-Improve the reach of checked proposals on familiar hard questions.
+Keep 4a18ae4 frozen on backend-ask-apps/plan-synthesis.
+New development stays isolated on backend-ask-apps/span-composition.
+Test inherited proposals on the wording checks and compare coverage on
+familiar hard questions before any new blind dispatch.
 Reuse identical responses. Freeze the next candidate before new
 independent authorship and fresh populations. Keep the [safety and
 confirmation rules](../trials/T-001/pipeline-five/protocol.md).

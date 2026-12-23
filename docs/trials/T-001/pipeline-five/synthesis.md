@@ -104,3 +104,78 @@ The next study's offline data, handler and registration checks passed
 branch before new independent authorship. Screen for semantic overlap
 with the 292 earlier requests. Preserve every result of the current
 [comparison](results.md).
+
+## Selection and coverage on 4a18ae4
+
+Keep the development branch separate. All 264 synthesis tests, Ruff
+and Pyright passed. In a targeted check, all eight missing-dependency
+and unsupported-calculation probes passed. Sixteen of 18 additional
+probes passed. Two multiword dependency names were still missed. All
+440 earlier paired arithmetic checks still passed.
+
+The local model picked both new calculations correctly. Eleven of 27
+requests exactly matched archived inputs, including the two earlier
+syntax failures. The 16 changed requests were sent once. They used
+8,708 input and 128 output tokens in 251.458 seconds, with no paid
+benchmark calls. Recollection verified the same decisions.
+
+| Familiar set | Calculations | Named refusals | Total | Exact reads |
+|---|---:|---:|---:|---:|
+| Targeted diagnostics | 8/12 | — | 8/12 | 64/64 |
+| Historical operation study | 1/12 | 0/3 | 1/15 | 9/9 |
+
+The diagnostic total rose by one from `024ed93`. On the older hard
+set a calculation replaced the only previously correct named refusal.
+The eleven other numerical questions still had no calculation on offer.
+Ten were answered with a missing-fact message or skip and one was
+invalid. The three genuine gaps received no attempt and no credit.
+The single passing calculation also passed its nonzero witness.
+This development result is at the maximum attainable for these request
+schemas. Trino verified 712 events. The decision digest is
+`b503be1d6521b6bf7b10a292b5d97754ddf3b430a20caa117fae420b71f2d3e9`
+and the control digest is
+`11d5f34141702991112f50c171b2ca156c39515ba023aa1c763d33c2d5cfb44d`.
+The [blind result](results.md) is unchanged.
+
+## Independent wording stress test
+
+A separate author supplied four wordings each for nine new diagnostic
+calculations. Of the 36 wordings, 17 offered exclusively correct
+calculations, three offered an incorrect calculation, ten gave no
+admitted calculation and six allowed open programs that this enumerator
+could not assess. One of the three with incorrect options also had a
+correct option. Two of nine calculations had only correct admitted
+options across all four wordings.
+
+On 24 fresh synthetic populations, 19 finite proposals were entirely
+correct and eight failed at least once. Another 107 finite replies
+were blocked. Of 648 SQLite reads, 460 matched and 188 disagreed with
+the arithmetic. These are counts of offered calculations. No model
+made a selection in this check.
+
+* Requiring three occurrences for the same station on the same day
+  produced both an across-station partition and an across-day partition.
+* Comparing frequencies of two distinct diagnoses produced six wrong
+  proposals. Three required both outcomes to occur, while three imposed
+  incompatible conditions.
+
+A separate replay exercised all nine choices from the three problem
+wordings on eight familiar Trino populations. The first run stopped on
+a result without a source input. After retaining that failed run, the
+diagnostic recorded every event before inspection. The same-row
+contradiction failed the input audit on all eight populations. Those
+eight observations received no credit. Of 64 source-backed observations,
+43 were wrong and 21 correct. All 64 matched the SQLite outputs on the
+same populations. Only the correctly grouped calculation was exact
+throughout. The diagnostic replay checked 313 events, with control digest
+`3652f8c6335bcc632786770588c66dd7d72b05eaa18a4bd9e88a287e7e7cbdd4`.
+Keep the registered benchmark and its read requirements unchanged.
+
+## Follow-up
+
+Investigate explicit binding of each clause, its grouping keys and its
+comparison operands. Recheck inherited choices before exposing them.
+Cover entity and date together, guard against contradictions in a single
+row, and separate dependencies from expressions that the compiler cannot
+represent. Continue development and independent QA before freezing a
+new candidate for the next five-way trial.
