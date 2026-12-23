@@ -99,7 +99,8 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001 · [Blind registration](../trials/T-001/operation-five/README.md). Candidate 7aec9bc. Score all 90 positions under the registered rule. | `qa/operation-five` · local only |
+| T-001 · [Operation transfer](../trials/T-001/operation-five/results.md). Reject 7aec9bc. Ontaix 1/15, peers 1, 2, 2, 2. Preserve all 90 positions. | `qa/operation-five` · local only |
+| T-001 · [Composition diagnostics](../trials/T-001/operation-five/composition.md). Known requests only. c0f0678 reached 7/12, blind replay unchanged. | `backend-ask-apps/proposal-composition` · local only |
 | T-001 · [Development results](../trials/T-001/frame-calibration/results.md). Candidate 2ce9e3e passed both known banks at 14/15. All 225 reads exact. Two model abstentions. Never resend. | `qa/operation-frames` · local only |
 | T-001 · [Five-way transfer results](../trials/T-001/intent-five/results.md). Reject candidate 333cbd8. Never resend the 90 captured positions. | `qa/intent-five` · local only |
 | T-001 · [Typed clause development results](../trials/T-001/clause-calibration/results.md). Passed on known cases only. Preserve all captures. | `qa/typed-clauses` · local only |
@@ -246,17 +247,21 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
-The [blind five-way study](../trials/T-001/operation-five/README.md)
-uses candidate 7aec9bc, 15 fresh questions and 27 synthetic populations.
-The unchanged selector offers no numerical plan and may earn at most
-three named refusals. Preserve the frozen rule and all five applications,
-including all unsuccessful positions. No tuning during evaluation.
-Check .engine/operation-five-captures-7aec9bc for dispatch markers.
-Never resend. Audit all admitted numerical results with both Trino
-plans and the common scope controls. Keep the prior 28/30 development
-score distinct. Development is isolated on backend-ask-apps/proposal-composition
-at the earlier checkpoint, with no new blind inputs. GitHub remained
-public and read-only on 23 December. No upload or hosted benchmark spending.
+The [operation study](../trials/T-001/operation-five/results.md)
+failed both the minimum accuracy and peer comparison. The read-only
+replay is trial.op_replay. Keep every sent marker and private response
+in .engine/operation-five-captures-7aec9bc. No redispatch. A failed
+validation may lack a resource group. Keep that evidence separate
+from successful reads and preserve all guards in the next protocol.
+
+The [native diagnostics](../trials/T-001/operation-five/composition.md)
+tested three opt-in versions through c0f0678. The review step improved
+known requests. No blind request reached it. Keep the candidate off
+the production path. Develop reusable typing for multistage calculations
+and missing populations. Use new independent requests after a freeze
+and retain the same five-way thresholds. Do not select questions by
+coverage. No upload or hosted benchmark spending.
+
 Earlier entries below are historical.
 
 The [operation-level screen](../trials/T-001/frame-calibration/results.md)
