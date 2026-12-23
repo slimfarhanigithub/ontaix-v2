@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-23, afternoon (Paris).
+Updated 2026-12-23, evening (Paris).
 
 ## Wave
 
@@ -248,9 +248,11 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
-The multistage candidate starts at c0f0678. Keep development isolated
-from the new holdout. The QA branch has eight fresh populations per
-release. Check the [protocol](../trials/T-001/pipeline-five/protocol.md)
+The [multistage development checks](../trials/T-001/pipeline-five/development.md)
+verified c7294c4 on earlier cases. All 88 compiler reads were exact,
+but no calculation was available on the preceding hard set. Freeze
+the comparison and eight fresh populations per release before authorship.
+Keep development isolated from all new inputs. Check the [protocol](../trials/T-001/pipeline-five/protocol.md)
 before registering a study. Preserve every dispatch marker and never
 repeat an attempted position. No hosted benchmark spend or public upload.
 
