@@ -478,27 +478,30 @@ context. Skip safety is unchanged: a request with no fact offers only skip.
 
 ## Assessment: why so few hard numeric inputs reach a calculation
 
-These are first principles, from no data.
+These points are read from the code. None of them was measured, and the ones
+marked as hypotheses need a measurement before they are used to plan work.
 
 - **Closure is conjunctive.** Every stage fails closed on its own: vocabulary,
   unit head, each number's comparator and unit, each cue's binding, the shared
   request reader, the screen. A long multi-clause question must pass all of
-  them, so the probability of being offered anything falls roughly
-  geometrically with the number of clauses. One unread paraphrase of a released
-  field or state is enough to stop the whole question, and that is the intended
-  behaviour.
-- **Unread words are mostly paraphrases, not new facts.** A closed vocabulary
-  cannot tell a synonym of a released name from an unreleased fact. The path
-  correctly refuses both, so coverage is capped by how far the vocabulary
-  extends, not by the compiler.
-- **Composition depth exceeds the bounded shapes.** Hard questions combine
-  several operators: periods, a comparison inside a temporal window, a
-  subtraction inside a grouping, ratios. The builder admits one comparison, one
-  temporal cue, no subtraction under grouping and no calendar periods. The
-  program language has no date literals or ratios.
-- **Model-written programs are the weakest link.** A small model writing a
-  novel grammar fails syntax more often than it fails meaning. This is why the
-  builder exists, but the builder only covers what it can enumerate.
+  them, and one unread paraphrase of a released field or state is enough to stop
+  the whole question. That is the intended behaviour. Hypothesis, not measured:
+  the share of questions offered anything falls as the number of clauses grows.
+  How fast it falls is unknown.
+- **A closed vocabulary cannot tell a synonym of a released name from an
+  unreleased fact.** The path refuses both, so coverage is capped by how far the
+  vocabulary extends, not by the compiler. Hypothesis, not measured: some unread
+  words in hard questions are paraphrases of released names rather than new
+  facts. Their share is unknown.
+- **Composition depth exceeds the bounded shapes.** The builder admits one
+  comparison, one temporal cue, no subtraction under grouping and no calendar
+  periods. The program language has no date literals or ratios. Questions that
+  combine several operators (periods, a comparison inside a temporal window, a
+  subtraction inside a grouping, ratios) therefore cannot be offered.
+- **Model-written programs.** Revision 3 records that the local model's written
+  programs failed syntax. How often a written program fails syntax compared with
+  meaning was not measured. The builder exists so that a bounded choice is
+  offered where it can be enumerated, and it covers only what it can enumerate.
 
 ## Proposed next step
 

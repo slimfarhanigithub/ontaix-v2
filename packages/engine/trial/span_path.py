@@ -1,0 +1,443 @@
+"""Opt-in span composition with guarded inheritance of every earlier wire.
+
+The public contract is that of synth_path: request, decide, program, route,
+kind, binding, check and audit, with the same Decision verdicts and the same
+typed program keys.
+
+Every question first gets its earlier outcome (`base`):
+
+    hazard   a place outside the release or an unprovable qualifier (stage path)
+    held     an earlier named missing fact, or an earlier reader that failed
+    stage    a stage review of verified readings
+    prior    a compose review, or a checked frame plan on the compose wire
+    options  bounded synthesis options
+    program  a written synthesis program
+    abstain  the synthesis abstain request
+    open     nothing offered
+
+Then one policy applies, in this order:
+
+1. hazard and held: the earlier wire, unchanged. A hazard is never overridden;
+   a named gap is never replaced.
+2. An earlier choice (stage review, compose review, synthesis options): every
+   option is checked by span_guard.
+   - All pass: the earlier wire, unchanged (equivalent plans can differ in
+     structure, so sharing a plan with the frame is recorded, not required).
+   - Otherwise the request offers the guard-clean earlier options plus the
+     span frame's verified, guarded options, at most six. An unsafe earlier
+     option is never offered. With nothing left, the request offers only the
+     skip.
+3. A checked frame plan on the compose wire: the span request when it
+   composes; otherwise the earlier wire.
+4. Wires without enumerable plans (a written program, an abstain, nothing):
+   the span request when it composes. Otherwise an abstain lists every possible
+   missing fact (span_gaps, a superset of the earlier names), and any other wire
+   stays.
+
+Whenever an earlier wire is reused, every admitted decision is checked again
+by span_guard on its exact plan. A plan that breaks an obligation is blocked
+as an attempt, and program() returns None for it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+
+from ontaix_engine.analytics.scoped_draft import Release, _checked
+from trial import compose_review, frame_path, span_gaps, stage_path, synth_build, synth_path
+from trial.bound_path import _object
+from trial.candidate_adapter import Decision
+from trial.frame_cardinality import prepare, widened
+from trial.integer_policy import envelope
+from trial.relation_path import _ERRORS
+from trial.span_canon import canonical
+from trial.span_compose import MAX_SHOWN, Composed, compose, programs
+from trial.span_frame import read, render
+from trial.span_guard import violations
+from trial.suggestion_catalog import compact
+from trial.synth_check import Rejected, verify
+from trial.synth_ground import ground, meanings
+from trial.synth_program import parse
+from trial.synth_program import render as canonical_text
+
+
+@dataclass(frozen=True)
+class _Plan:
+    base: str
+    policy: str  # earlier, span, guarded, refused or abstain
+    offer: synth_path.Offer | None = None  # None: the earlier wire, decisions guarded
+    composed: Composed | None = None
+    inherited: tuple[dict, ...] = ()
+    names: tuple[str, ...] = field(default_factory=tuple)
+    earlier: frozenset[str] = frozenset()  # offered identities decided as the earlier wire decides them
+
+
+def _earlier(question: str, r: Release) -> tuple[str, synth_path.Offer | None, dict | None, bool]:
+    """(base, synthesis offer, earlier plans by identity, whether the earlier wire is a choice of them)."""
+    found = stage_path.route(question, r)
+    if found in ("outside", "refused"):
+        return "hazard", None, None, False
+    try:
+        if found == "stage":
+            review = stage_path._review(question, r)
+            return "stage", None, (None if review is None else review[1]), True
+        if stage_path._hazard(question, r) is not None:
+            return "hazard", None, None, False
+        if synth_path._prior(question, r):
+            names = frame_path.unresolved(question, r)
+            if names and not synth_path._covered(question, names, r):
+                return "held", None, None, False
+            review = compose_review._review(question, r)
+            if review is not None:
+                return "prior", None, review[1], True
+            candidate = frame_path.candidate(question, r)
+            if candidate is None:
+                return "prior", None, None, False
+            typed = candidate["typed"]
+            return "prior", None, {compose_review._identity(question, r, typed): dict(typed=typed)}, False
+        offer = synth_path._synth(question, r)
+    except _ERRORS:
+        return "held", None, None, False
+    if offer is None:
+        return "open", None, None, False
+    if offer.kind == "options":
+        return "options", offer, dict(offer.options), True
+    return offer.kind, offer, None, False
+
+
+def _span_offer(question: str, r: Release, composed: Composed) -> synth_path.Offer | None:
+    if composed.stage != "composed" or composed.grounded is None:
+        return None
+    try:
+        body = compose_review._body(question, r, composed.options)
+    except _ERRORS:
+        return None
+    return synth_path.Offer("options", body, composed.grounded, composed.options)
+
+
+def _built(question: str, r: Release) -> dict[str, dict]:
+    """The bounded builder's verified readings of the question that meet every obligation, by identity.
+
+    synth_build runs the full synth_check chain on every option; the guards are applied on top.
+    Used only to replace an earlier option that a guard removed.
+    """
+    try:
+        found = synth_build.build(question, r, ground(question, r)) or []
+    except _ERRORS:
+        return {}
+    out: dict[str, dict] = {}
+    for x in found:
+        if not violations(question, r, x["typed"]):
+            out[compose_review._identity(question, r, x["typed"])] = x
+    return out
+
+
+def _abstain_body(question: str, r: Release, names: tuple[str, ...]) -> dict:
+    """The synthesis abstain request with the given possible missing facts."""
+    body, details, metadata = synth_path._split(question, r)
+    messages = body["messages"]
+    messages[0]["content"] = synth_path._ABSTAIN
+    listed = "Possible missing facts\n" + (compact(list(names)) if names else "none")
+    messages[-1]["content"] = "\n\n".join([details, metadata, listed, "Business question\n" + question])
+    forms = [_object(["missing"], missing=dict(enum=list(names)))] if names else []
+    body["response_schema"] = {"oneOf": [*forms, synth_path._SKIP]}
+    return synth_path._seal(body)
+
+
+def _plan(question: str, r: Release) -> _Plan:
+    base, offer, earlier, choice = _earlier(question, r)
+    if base in ("hazard", "held"):
+        return _Plan(base, "earlier")
+    composed = compose(question, r)
+    span = _span_offer(question, r, composed)
+    derived = set(composed.options) if span is not None else set()
+    inherited: tuple[dict, ...] = ()
+    if earlier is not None:
+        verdicts = {k: violations(question, r, v.get("typed")) for k, v in earlier.items()}
+        inherited = tuple(
+            dict(identity=k, guard=list(verdicts[k]), derived=k in derived) for k in sorted(earlier)
+        )
+        safe = {k: v for k, v in earlier.items() if not verdicts[k]}
+        # A guard-clean earlier choice is kept byte-identical, whether or not it shares a plan
+        # with the frame: equivalent readings may differ in structure. `inherited` records both.
+        if choice and len(safe) == len(earlier):
+            return _Plan(base, "earlier", None, composed, inherited)
+        if not choice:
+            if span is not None:
+                return _Plan(base, "span", span, composed, inherited)
+            if not safe:
+                # An unsafe checked plan is replaced by verified readings when there are any.
+                built = _built(question, r)
+                if 1 <= len(built) <= MAX_SHOWN:
+                    try:
+                        body = compose_review._body(question, r, built)
+                        offer = synth_path.Offer("options", body, None, built)
+                        return _Plan(base, "guarded", offer, composed, inherited)
+                    except _ERRORS:
+                        pass
+            # One checked plan on a non-choice wire: kept, and its decision is guarded.
+            return _Plan(base, "earlier", None, composed, inherited)
+        # A choice with an unsafe option: keep every guard-clean earlier option and add the
+        # verified, guarded readings of the clause frame and of the bounded builder.
+        fresh = {**_built(question, r), **(span.options if span is not None else {})}
+        added = {k: v for k, v in fresh.items() if k not in safe}
+        merged = {**safe, **added}
+        try:
+            if merged and len(merged) <= MAX_SHOWN:
+                if not safe and span is not None and set(merged) == set(span.options):
+                    return _Plan(base, "span", span, composed, inherited, earlier=frozenset())
+                g = span.grounded if span is not None else None
+                body = compose_review._body(question, r, merged)
+                offer = synth_path.Offer("options", body, g, merged)
+                return _Plan(base, "guarded", offer, composed, inherited, earlier=frozenset(safe))
+            if span is not None:
+                return _Plan(base, "span", span, composed, inherited, earlier=frozenset())
+            for subset in (safe, added):
+                if 1 <= len(subset) <= MAX_SHOWN:
+                    body = compose_review._body(question, r, subset)
+                    offer = synth_path.Offer("options", body, None, subset)
+                    kept = frozenset(subset) & frozenset(safe)
+                    return _Plan(base, "guarded", offer, composed, inherited, earlier=kept)
+        except _ERRORS:
+            pass
+        body = stage_path._skip_body(question, r)
+        return _Plan(base, "refused", synth_path.Offer("options", body, None, {}), composed, inherited)
+    if span is not None:
+        return _Plan(base, "span", span, composed)
+    if base == "abstain" and offer is not None:
+        names = tuple(sorted(set(offer.names) | set(span_gaps.missing(question, r))))
+        if names != tuple(sorted(offer.names)):
+            try:
+                body = _abstain_body(question, r, names)
+                return _Plan(
+                    base, "abstain", synth_path.Offer("abstain", body, names=names), composed, names=names
+                )
+            except _ERRORS:
+                pass
+        return _Plan(base, "earlier", None, composed, names=tuple(offer.names))
+    return _Plan(base, "earlier", None, composed)
+
+
+def route(question: str, release: Release) -> str:
+    """'outside', 'refused', 'stage', 'prior', 'synth' as before, 'span', or 'guarded'."""
+    r = _checked(release)
+    plan = _plan(question, r)
+    if plan.policy == "span":
+        return "span"
+    if plan.policy in ("guarded", "refused"):
+        return "guarded"
+    return synth_path.route(question, r)
+
+
+def kind(question: str, release: Release) -> str | None:
+    """'span', 'guarded', 'refused', 'abstain', or the earlier synthesis kind."""
+    r = _checked(release)
+    plan = _plan(question, r)
+    if plan.policy in ("span", "guarded", "refused", "abstain"):
+        return plan.policy
+    return synth_path.kind(question, r)
+
+
+def request(question: str, release: Release) -> dict:
+    r = _checked(release)
+    plan = _plan(question, r)
+    return synth_path.request(question, r) if plan.offer is None else plan.offer.body
+
+
+def _earlier_program(question: str, response: object, r: Release) -> dict | None:
+    try:
+        return synth_path.program(question, response, r)
+    except _ERRORS:
+        return None
+
+
+def decide(question: str, response: object, release: Release) -> Decision:
+    r = _checked(release)
+    plan = _plan(question, r)
+    if plan.offer is not None:
+        return synth_path._answer(question, response, r, plan.offer)
+    decision = _attempt(synth_path.decide(question, response, r), response)
+    if plan.base == "hazard":
+        return decision
+    return guarded(question, r, decision, _earlier_program(question, response, r))
+
+
+_KEYED = ('"plan"', '"choice"', '"compose"')
+
+
+def _attempt(decision: Decision, response: object) -> Decision:
+    """An invalid reply on a reused earlier wire that carries a decision key is an attempt.
+
+    The synthesis wire counts a written program, a choice or a composition as an attempt even
+    when it is outside the offered grammar; earlier wires do not read "plan". Only the attempted
+    flag changes: the kind (invalid, incomplete or blocked) stays, no SQL is added, and the
+    digest is the earlier one. An admitted decision or a named gap is never touched.
+    """
+    if decision.kind == "sql" or decision.kind == "gap" or decision.attempted:
+        return decision
+    if not isinstance(response, dict):
+        return decision
+    try:
+        raw = envelope(response)[0]
+    except _ERRORS:
+        return decision
+    # A pure skip carries no decision key, so it stays an abstention.
+    if raw and any(key in raw for key in _KEYED):
+        return replace(decision, attempted=True)
+    return decision
+
+
+def guarded(question: str, r: Release, decision: Decision, chosen: dict | None) -> Decision:
+    """A reused earlier decision, blocked as an attempt when its exact plan breaks an obligation.
+
+    Only an admitted decision ("sql") is read. Its plan must be readable and meet every
+    obligation of span_guard; anything else is blocked, never repaired.
+    """
+    if decision.kind != "sql":
+        return decision
+    if chosen is None or violations(question, r, chosen.get("typed")):
+        return Decision("blocked", True, decision.digest)
+    return decision
+
+
+def binding(question: str, release: Release, typed: dict) -> str:
+    """The identity of one admitted calculation: question, release and exact typed plan (16 hex)."""
+    return compose_review._identity(question, _checked(release), typed)
+
+
+def program(question: str, response: object, release: Release) -> dict | None:
+    """For review: the exact typed plan behind an admitted reply, or None."""
+    r = _checked(release)
+    plan = _plan(question, r)
+    if plan.offer is None:
+        chosen = _earlier_program(question, response, r)
+        if chosen is None or plan.base == "hazard":
+            return chosen
+        return None if violations(question, r, chosen.get("typed")) else chosen
+    if plan.policy not in ("span", "guarded") or not isinstance(response, dict):
+        return None
+    if synth_path._answer(question, response, r, plan.offer).kind != "sql":
+        return None
+    raw = envelope(response)[0]
+    if raw is None:
+        return None
+    obj = synth_path._reply(raw, plan.offer)
+    selected = synth_path._selected(question, r, plan.offer, obj)
+    typed = selected["typed"]
+    if str(obj.get("choice")) in plan.earlier:
+        # A kept earlier option is described exactly as its own wire describes it.
+        chosen = _earlier_program(question, response, r)
+        if chosen is not None and chosen.get("typed") == typed and not violations(question, r, typed):
+            return chosen
+        return dict(
+            mode="guarded",
+            typed=typed,
+            report=selected.get("report"),
+            roles=dict(source="inherited", binding=binding(question, r, typed), guard="passed"),
+            explanation=prepare(typed, r).explanation,
+            sql=widened(typed, r),
+        )
+    c = plan.composed
+    g = plan.offer.grounded
+    return dict(
+        mode="span",
+        typed=typed,
+        report=selected["report"],
+        roles=dict(
+            program=selected["program"],
+            meanings="; ".join(meanings(g)) if g is not None else "none",
+            binding=binding(question, r, typed),
+            source="span" if c is not None and str(obj.get("choice")) in c.options else "built",
+            frame=render(c.frame) if c is not None and c.frame is not None else "none",
+            canonical=(c.canon.rule or "none") if c is not None and c.canon is not None else "none",
+            # How many verified readings the wording allows; "exact" only for one locked reading.
+            readings=str(len(plan.offer.options)),
+            exact="yes" if len(plan.offer.options) == 1 else "no",
+        ),
+        explanation=selected["explanation"],
+        sql=selected["sql"],
+    )
+
+
+def check(question: str, text: str, release: Release) -> dict:
+    """For QA: the verdict of one program for one question on the span reading, without a model.
+
+    "ungrounded", "rejected at <stage>" of the synthesis chain, "rejected at
+    guard" when an obligation of span_guard fails, "rejected at frame" when
+    the clause frame does not derive the program (the span route would never
+    offer it), or "admitted".
+    """
+    r = _checked(release)
+    out: dict = dict(route=route(question, r))
+    try:
+        canon = canonical(question)
+        g = ground(canon.question, r)
+    except _ERRORS:
+        return dict(out, verdict="ungrounded")
+    try:
+        selected = verify(question, r, g, text)
+    except Rejected as exc:
+        return dict(out, verdict="rejected at " + exc.stage)
+    broken = violations(question, r, selected["typed"])
+    if broken:
+        return dict(out, verdict="rejected at guard", guard=list(broken))
+    try:
+        derived = {canonical_text(parse(x)) for x in programs(read(g, canon))}
+    except _ERRORS:
+        derived = set()
+    if canonical_text(parse(text)) not in derived:
+        return dict(out, verdict="rejected at frame")
+    # One locked interpretation only when the frame derives exactly one reading; otherwise the
+    # program is one of several readings the wording allows, and none of them is claimed exact.
+    return dict(
+        out,
+        readings=len(derived),
+        exact=len(derived) == 1,
+        verdict="admitted",
+        typed=selected["typed"],
+        report=selected["report"],
+        explanation=selected["explanation"],
+        sql=selected["sql"],
+        program=selected["program"],
+    )
+
+
+def audit(question: str, release: Release) -> dict:
+    """Route, earlier outcome, policy, inherited guard verdicts, frame and candidates. No model."""
+    r = _checked(release)
+    plan = _plan(question, r)
+    c = plan.composed if plan.composed is not None else compose(question, r)
+    g = c.grounded
+    spans = []
+    if c.frame is not None and g is not None:
+        spans = [
+            dict(
+                start=s.start,
+                end=s.end,
+                role=s.role,
+                evidence=s.evidence,
+                text=" ".join(g.tokens[s.start : s.end]),
+            )
+            for s in c.frame.spans
+        ]
+    return dict(
+        route=route(question, r),
+        kind=kind(question, r),
+        base=plan.base,
+        policy=plan.policy,
+        inherited=list(plan.inherited),
+        names=list(plan.names),
+        stage=c.stage,
+        bytes=None if plan.offer is None else len(compact(plan.offer.body).encode()),
+        canonical=None
+        if c.canon is None
+        else dict(
+            rule=c.canon.rule, reverse=c.canon.reverse, evidence=list(c.canon.evidence), text=c.canon.question
+        ),
+        frame=None if c.frame is None else render(c.frame),
+        spans=spans,
+        candidates=[dict(program=p, verdict=v) for p, v in c.candidates],
+        options={}
+        if plan.offer is None
+        else {k: v.get("program", "") for k, v in sorted(plan.offer.options.items())},
+    )
