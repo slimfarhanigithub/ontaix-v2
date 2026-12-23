@@ -454,3 +454,73 @@ The QA source inventory digest is
 `2c28d9c5a8a1fd22b04f79dd754cc5f3c74bb412e50191a5d59abcfc51a94a7b`.
 The development evidence digest is
 `ce610d204f21cd584cc871396586e177d848270cda2865a9c5cbd34a712e55e2`.
+
+## Interval recovery and scope checks
+
+24 December 2026 in Paris. **Reject the fourth temporal draft.**
+It preserved all 11 date-ordering calculations and recovered the
+five interval calculations that were blocked in the third draft.
+Fresh tests exposed incorrect handling of absence and the distinction
+between which entities qualify and which rows contribute to a report.
+
+These checks enumerate calculations reachable through the public
+request and decision functions. The compiler and admission checks ran
+before query translation to SQLite. Independent Python arithmetic
+supplied the references. This is a development check with no model
+selection or Trino execution. The [blind comparison](results.md)
+remains unchanged.
+
+### Replays and new questions
+
+| Development check | Questions | Questions with an exact option | Questions with a wrong option | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Ordering and exact days | 11 | 11 | 0 | 0/352 |
+| Duration variants | 10 | 10 | 0 | 0/320 |
+| Earlier absence, scope and sequence cases | 6 | 3 | 0 | 0/96 |
+| Additional modifiers and clause positions | 8 | 4 | 5 | 192/320 |
+| Shared values and amount thresholds | 4 | 2 | 1 | 63/128 |
+
+One question in the eight-question check had both a correct option
+and two wrong alternatives. A question with multiple proposals can
+appear in both columns. Each plan ran on 32 populations. Three of
+the earlier six questions now led to no calculation. One additional
+case lost a valid calculation because the zero in an amount threshold
+was treated as an absence condition.
+
+### What still fails
+
+* Requests for no matching events could produce a count of entities
+  with at least one nonmatching event. Additional verbs, disjunctions
+  and amount filters changed the result. Every entity in these tests
+  had the required anchor, so missing events cannot explain the error.
+* Moving a location filter into the qualification step changed
+  which entities met the threshold. In the first shared-value
+  population, the two offered plans returned three and two. The
+  correct count was four. Another plan treated the location as a
+  requirement for the entity, then reported rows from every location.
+* An additional written-program check found that the parser flagged
+  ambiguous missing anchors but the public decision still admitted
+  a calculation. Adding eight entities without an anchor changed the
+  count from one to nine. The test checks consistency of the refusal
+  policy and has no numerical accuracy credit.
+
+Before model selection, verify that each path preserves absence,
+the intended population and all filters on reported rows. Require
+the same checks for written programs and inherited proposals.
+
+### Other checks
+
+The 19 developer examples had 608/608 exact observations. The
+previous 15 examples had 480/480. Finite plan coverage held at
+19/36 on the wording check and 2/9 on the additional event
+questions. The prior hard set still has an upper bound of 3/15.
+The 117 focused temporal tests passed. Ruff and Pyright passed.
+All 461 tests in the span suite passed across six disjoint parts
+with the same inventory.
+
+The local span source digest is
+`b5e39fb000be33f1331bf60d67afc7681dddcb93743698f88dcd9d6a0d55cf45`.
+The QA source inventory digest is
+`288ba47b6fa85797105141fe47a18e2689c446c451b99a1520964862389c08a0`.
+The development evidence digest is
+`d2a8ef6807bf3204754428b6d2798c3f522cb40c21d2cfa169cbb389544cbde6`.
