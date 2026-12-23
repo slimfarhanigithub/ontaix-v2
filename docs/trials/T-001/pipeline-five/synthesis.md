@@ -326,3 +326,63 @@ These are development checks. The [blind comparison](results.md)
 remains unchanged. Retain c1a2d6b as a baseline for further work on
 coverage, particularly temporal relationships and counts over
 parent and child records. No promotion is justified.
+
+## Temporal development checks
+
+23 December 2026 in Paris. **Reject the second temporal draft.** It
+changed "the day after" to any later day, and "the day before" to
+any earlier day. On the first test population both calculations
+returned seven stations where only one qualified. Both errors
+recurred on all 32 populations. These are isolated development
+checks on synthetic data. The [blind result](results.md) stands.
+
+### What the checks measured
+
+The local draft on top of `c1a2d6b` passed 421 tests in six
+disjoint slices with the same test inventory, including 77 temporal
+tests. Ruff and Pyright passed. All 19 developer examples had an
+exact plan on 32 populations each, giving 608 correct SQLite reads.
+
+The independent checks exercised the public request, decision,
+program, compiler and admission functions. Each available query
+ran after translation to SQLite. Python arithmetic supplied the
+expected answers. These counts describe the available calculations
+before model selection. No model or Trino call was made in this check.
+
+| Development check | Result |
+|---|---|
+| 36 previously tested wordings | 19 had an exact finite option, up from 18 on the baseline. Five used an open program. All 480 executed reads matched. |
+| Nine questions on event and parent constraints | Two had an exact finite option, four had no calculation and three used an open program. All 192 executed reads matched. |
+| 11 questions on date ordering and offsets | Two had a correct result, two had an incorrect result and seven yielded no admitted calculation. |
+| 15 historical hard questions | At most 3/15 remain reachable, including one numerical calculation. |
+
+The first temporal draft had blocked a correct child-to-parent date
+comparison. The second restored it. The additional 11 date checks
+revealed that the new validation still dropped correct plans and,
+in two cases, replaced them with a broader calculation. The prior
+synthesis route supplied an exact result on all 11 questions over
+the same populations. The draft returned 64 wrong values across
+the 128 submitted reads. Refusing seven other questions reduces
+coverage further.
+
+For the nine event and parent checks, Python and SQLite agreed on
+864 reference values. The 96 populations include 64 additional
+combinations of parent and child counts. They exercise empty data,
+parents without children, missing anchors, ties, signed amounts,
+duplicate children and exact threshold values.
+
+### Required follow-up
+
+Preserve the exact day interval, its direction and its anchor
+through every fallback. Check both direct date comparisons and
+computed dates. Exercise reply formats that carry a report and
+its roles as well as replies that select an identifier. A positive
+test must prove at least one correct calculation can be selected.
+Repeat the independent ordering checks before model evaluation.
+
+The archived local source fingerprint for the experimental span
+modules is `bbc6012aedd168a33c809671d00fb6df2fd6add1b4bb6dcd7362d63d90f47c5c`.
+The QA source inventory digest is
+`f7fadcba72a717f76c8f7a85987bd4bf4dcbc15589b8a08a21811bd62c714fab`.
+The development evidence digest is
+`8b18154c9b40bb9a7982b91cbb1133d0eccfd7268419ecad52d0d807c639fe74`.
