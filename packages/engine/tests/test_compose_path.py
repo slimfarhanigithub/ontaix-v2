@@ -346,7 +346,13 @@ def test_no_runtime_access_to_cases_or_answers():
     root = Path(compose_path.__file__).parent
     sources = sorted(root.glob("compose_*.py"))
     names = {p.name for p in sources}
-    assert names == {"compose_mentions.py", "compose_path.py", "compose_program.py", "compose_scope.py"}
+    assert names == {
+        "compose_mentions.py",
+        "compose_path.py",
+        "compose_program.py",
+        "compose_review.py",
+        "compose_scope.py",
+    }
     for path in sources:
         source = path.read_text(encoding="utf-8")
         for forbidden in (
