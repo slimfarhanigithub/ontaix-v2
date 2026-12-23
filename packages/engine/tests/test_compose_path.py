@@ -122,8 +122,18 @@ def test_request_offers_only_grounded_constrained_slots(fresh):
     assert len(compact(_locked(body)).encode()) <= 8500
     assert body["messages"][-1]["content"].endswith("Business question\n" + GROUP)
     assert "SELECT " not in compact(body)
-    compose, missing = body["response_schema"]["oneOf"]
-    assert missing["properties"] == {"missing": {"type": "string", "maxLength": 96}}
+    # Exactly two discriminated forms: a full composition or one explicit abstention.
+    compose, skip = body["response_schema"]["oneOf"]
+    assert compose["required"] == ["compose"] and set(compose["properties"]) == {"compose"}
+    assert skip == dict(
+        type="object", required=["skip"], properties={"skip": {"const": True}}, additionalProperties=False
+    )
+    assert "missing" not in compact(body["response_schema"])
+    # The prompt lists the actual options of every slot and the shape of both forms.
+    text = body["messages"][0]["content"] + body["messages"][-1]["content"]
+    assert '{"skip":true}' in text and '{"compose":' in text
+    assert 'm1 (at least 3 (events)): "group threshold"' in text
+    assert 'per: "none" | "entity"' in text
     slots = compose["properties"]["compose"]["properties"]
     assert set(slots) == {"result", "per", "total", "pick", "mentions"}
     assert slots["per"]["enum"] == ["none", "entity"]
@@ -289,10 +299,24 @@ def test_off_menu_choice_and_raw_sql_never_reach_planning(fresh):
     assert compose_path.decide(EXCLUDED, extra, r).kind == "incomplete"
 
 
-def test_empty_missing_is_a_safe_skip(fresh):
+def test_explicit_skip_is_the_only_abstention(fresh):
     r = binding(51)
-    found = compose_path.decide(EXCLUDED, payload(compact(dict(missing=""))), r)
-    assert found.kind == "blocked" and not found.attempted and found.sql is None
+    found = compose_path.decide(EXCLUDED, payload(compact(dict(skip=True))), r)
+    assert found.kind == "blocked" and not found.attempted and found.sql is None and not found.missing
+    # A free-form missing name is not on this wire. It is never credited as a gap.
+    for reply in (dict(missing=""), dict(missing="none"), dict(missing="dye house")):
+        found = compose_path.decide(EXCLUDED, payload(compact(reply)), r)
+        assert found.kind == "invalid" and found.sql is None and not found.missing, reply
+    # No defaults for a malformed abstention or two forms at once.
+    choice = dict(
+        result=_label(r, "cents"), per="none", total="none", pick="none", mentions=dict(m1="exclude")
+    )
+    for reply in (dict(skip=False), dict(skip="true"), dict(skip=True, compose=choice)):
+        found = compose_path.decide(EXCLUDED, payload(compact(reply)), r)
+        assert found.kind == "invalid" and found.sql is None, reply
+    # A numerical attempt under the abstention key is counted as an attempt.
+    found = compose_path.decide(EXCLUDED, payload(compact(dict(skip=True, answer=1250))), r)
+    assert found.kind == "invalid" and found.attempted and found.sql is None
 
 
 # Known plans and missing facts are preserved
