@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-22, morning (Paris).
+Updated 2026-12-23, morning (Paris).
 
 ## Wave
 
@@ -99,7 +99,7 @@ the selected engine. Future changes require owner approval.
 
 | What | Branch / pull request |
 |---|---|
-| T-001 · [Five-way operation study](../trials/T-001/operation-five/protocol.md). Freeze handlers, populations and criteria before original questions. | `qa/operation-five` · local only |
+| T-001 · [Blind registration](../trials/T-001/operation-five/README.md). Candidate 7aec9bc. Score all 90 positions under the registered rule. | `qa/operation-five` · local only |
 | T-001 · [Development results](../trials/T-001/frame-calibration/results.md). Candidate 2ce9e3e passed both known banks at 14/15. All 225 reads exact. Two model abstentions. Never resend. | `qa/operation-frames` · local only |
 | T-001 · [Five-way transfer results](../trials/T-001/intent-five/results.md). Reject candidate 333cbd8. Never resend the 90 captured positions. | `qa/intent-five` · local only |
 | T-001 · [Typed clause development results](../trials/T-001/clause-calibration/results.md). Passed on known cases only. Preserve all captures. | `qa/typed-clauses` · local only |
@@ -246,15 +246,18 @@ the selected engine. Future changes require owner approval.
 | Owner consent to pursue the external trial is recorded. At 11:01 Paris on 21 December the Power Platform API listed zero environments for the signed-in identity. No public gateway or external agent was created. | D-186, T-001, T-004 |
 
 ## Next
-Current work on qa/operation-five builds on the reviewed
-[development study](../trials/T-001/frame-calibration/results.md).
-The [new comparison](../trials/T-001/operation-five/protocol.md)
-freezes unchanged frame_path from 2ce9e3e with all five handlers,
-fresh paired histories and the strict pass rule. Obtain independent
-questions after the freeze. Never replace a request because of
-lack of coverage. Register every task and both references before
-the one-shot local runs. Do not retry any old pilot or capture.
-Remain in Wave 0. No external publication or hosted spending.
+The [blind five-way study](../trials/T-001/operation-five/README.md)
+uses candidate 7aec9bc, 15 fresh questions and 27 synthetic populations.
+The unchanged selector offers no numerical plan and may earn at most
+three named refusals. Preserve the frozen rule and all five applications,
+including all unsuccessful positions. No tuning during evaluation.
+Check .engine/operation-five-captures-7aec9bc for dispatch markers.
+Never resend. Audit all admitted numerical results with both Trino
+plans and the common scope controls. Keep the prior 28/30 development
+score distinct. Development is isolated on backend-ask-apps/proposal-composition
+at the earlier checkpoint, with no new blind inputs. GitHub remained
+public and read-only on 23 December. No upload or hosted benchmark spending.
+Earlier entries below are historical.
 
 The [operation-level screen](../trials/T-001/frame-calibration/results.md)
 passed the development rule at 28/30 with six named refusals, zero

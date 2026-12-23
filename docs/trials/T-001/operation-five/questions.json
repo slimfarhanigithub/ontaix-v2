@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "question": "How many net metres did Amber and Flax record together on Fixed treatments costing at least 500 cents apiece, excluding treatments with a hold instruction?"
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "question": "How many batches were treated at both Madder and Lichen and had a higher total dye cost at Lichen than at Madder?"
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "question": "How many distinct batches were treated on both the last day of a month and the first day of the following month, even if the dye house changed?"
+  },
+  {
+    "domain": 51,
+    "index": 3,
+    "question": "After combining all dye costs for each batch by day, what was the sum in cents of each batch’s largest cost increase over its previous treatment day? Count zero for batches with no increase."
+  },
+  {
+    "domain": 51,
+    "index": 4,
+    "question": "How many batches received their first Fixed treatment after the completion date promised to the customer?"
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "question": "What was the net charge in cents for undocumented operations at Pulley marked Started or Paused that logged at least 30 but fewer than 90 labour minutes?"
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "question": "Among orders with at least one Completed operation, how many cents separated the highest and lowest regional totals of authorised amounts, including all four regions?"
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "question": "In how many Monday-to-Sunday weeks did Spindle log more net labour minutes on Saturday and Sunday combined than on Monday through Friday combined?"
+  },
+  {
+    "domain": 52,
+    "index": 3,
+    "question": "For orders with at least one Completed operation at Piston, what was the total budget overrun in cents? Compare each order’s net Completed charges across all workshops with its authorised amount and add only positive overruns."
+  },
+  {
+    "domain": 52,
+    "index": 4,
+    "question": "How many pairs of Iron Valley work orders opened on the same day involved at least one piece of equipment in common?"
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "question": "How many Dune or Estuary checks had an adjustment of −100 cents or less and weren’t marked HOLD? Include checks with no note."
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "question": "How many stations had more Signal loss and Power fault checks combined than Passed checks? Include stations with no passes."
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "question": "How many times did a station record Drift or Leak on a Saturday or Sunday, counting each station just once per day?"
+  },
+  {
+    "domain": 53,
+    "index": 3,
+    "question": "We cover the portion of each station’s monthly loss above 500 cents. After netting all adjustments except those on checks marked HOLD separately for each station and calendar month, how many cents would we cover in total?"
+  },
+  {
+    "domain": 53,
+    "index": 4,
+    "question": "At the agreed flat labor fee per check, how many cents did all Power fault checks cost in labor?"
+  }
+]
