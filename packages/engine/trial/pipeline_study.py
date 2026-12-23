@@ -14,7 +14,7 @@ from trial.portable_replay import order
 from trial.portable_truth import COUNTER
 from trial.postgres_load import _sha
 
-MANIFEST = "0000000000000000000000000000000000000000000000000000000000000000"
+MANIFEST = "be4679cbd99624594cb81175f224263cb8c09125cbe32abf16eebbb49a31a85b"
 
 
 def locked():
