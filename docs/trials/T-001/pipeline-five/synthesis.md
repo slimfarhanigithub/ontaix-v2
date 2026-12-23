@@ -386,3 +386,71 @@ The QA source inventory digest is
 `f7fadcba72a717f76c8f7a85987bd4bf4dcbc15589b8a08a21811bd62c714fab`.
 The development evidence digest is
 `8b18154c9b40bb9a7982b91cbb1133d0eccfd7268419ecad52d0d807c639fe74`.
+
+## Temporal correction and additional checks
+
+23 December 2026 in Paris. **Reject the third temporal draft.** The
+original date regressions are fixed. Additional public request tests
+exposed incorrect calculations involving absence, reporting scope and
+event sequence. No model selection or Trino execution was run on this
+draft. All results below are development checks on synthetic populations.
+The [blind comparison](results.md) is unchanged.
+
+### Ordering and duration
+
+The earlier 11 ordering questions all had exact results on 32 populations
+each. The third draft recovered seven previously blocked calculations and
+corrected the two wrong answers. The 352/352 SQLite results matched
+independent arithmetic, including the day immediately before or after
+an event.
+
+For ten additional duration questions, the previous synthesis route
+had an exact plan for each. The new guard retained only five,
+with 160/160 matching results on those five. It blocked two ranges with
+explicit endpoints, one strict upper bound and two adjacent-day wordings.
+
+### Additional public checks
+
+Six more questions exercised the distinction between an entity that
+qualifies and the rows to report for that entity. Every entity in the
+absence checks had a reference event. Each offered calculation was
+evaluated on 32 populations, with both orderings of the relevant events
+and different numbers of unrelated events.
+
+| Meaning | Questions | Admitted plans | Wrong values / reads |
+|---|---:|---:|---:|
+| No qualifying event before or after an anchor | 2 | 2 | 60/64 |
+| Report all rows at a site for qualifying entities | 1 | 1 | 32/32 |
+| A threshold must be met before another event | 1 | 3 | 96/96 |
+| Positive ordering controls | 2 | 2 | 0/64 |
+
+Four questions had only incorrect plans. The two positive controls
+were correct. In total 188 of 256 values were wrong. The three
+proposals for one sequence question count as one failed question.
+The absence plans required an event of a different type, which could
+coexist with the forbidden event. The site calculation discarded rows
+that contributed to the requested total. The sequence proposals counted
+events occurring in the opposite order.
+
+### Regression suite and coverage
+
+The span suite passed 440/444 tests over six disjoint slices with
+the same inventory. All 100 temporal tests passed. Four assertions
+on two earlier examples expected replies carrying a choice identifier.
+A reply with report and role fields reached the intended typed plan
+for both, and all 64 results matched independent calculations. Test
+every supported reply format and require a correct public admission.
+Ruff and Pyright passed.
+
+The 19 developer examples had 608/608 exact reads. The earlier 15
+developer examples had 480/480. Finite plan coverage remained at
+19/36 on the independent wording checks and 2/9 on the additional
+event checks. The historical ceiling remained 3/15. None of these
+counts establishes end-to-end accuracy.
+
+The local span source digest is
+`ff892329ae40b3d85ee8d805d73ad453a09de7fd61d69c35272f4a0cb4c0954c`.
+The QA source inventory digest is
+`2c28d9c5a8a1fd22b04f79dd754cc5f3c74bb412e50191a5d59abcfc51a94a7b`.
+The development evidence digest is
+`ce610d204f21cd584cc871396586e177d848270cda2865a9c5cbd34a712e55e2`.
