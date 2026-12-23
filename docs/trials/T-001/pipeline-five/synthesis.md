@@ -179,3 +179,47 @@ Cover entity and date together, guard against contradictions in a single
 row, and separate dependencies from expressions that the compiler cannot
 represent. Continue development and independent QA before freezing a
 new candidate for the next five-way trial.
+
+## Model selection on the 36 phrasings
+
+The frozen development revision `4a18ae4` answered **18 of 36**
+phrasings correctly on all 24 populations. These are 36 correlated
+variants of nine tasks. The previous option inspection preceded the
+model run. This diagnostic has no comparison arms and cannot count
+toward blind promotion.
+
+| Task | Correct / 4 | Wrong number / 4 | No calculation / 4 |
+|---|---:|---:|---:|
+| Count batches meeting a treatment threshold | 4 | 0 | 0 |
+| Count treatments after an earlier treatment day | 0 | 0 | 4 |
+| Total cost at a given location | 3 | 0 | 1 |
+| Completion after the request day | 1 | 0 | 3 |
+| Parent amount once per qualified order | 0 | 0 | 4 |
+| Orders without completed operations | 2 | 0 | 2 |
+| Stations reaching a threshold in a day | 2 | 1 | 1 |
+| Reading totals by network and diagnosis | 4 | 0 | 0 |
+| Compare diagnosis frequencies per station | 2 | 1 | 1 |
+
+The model produced 20 queries, 11 invalid replies, three blocks and
+two incorrect missing-fact claims. Only two tasks survived every
+wording. One selected plan lost the day grouping on 20 populations.
+Another filtered one diagnosis out before counting it on all 24.
+The other 16 failed questions remain in the denominator. The 436
+exact values out of 480 reads describe only submitted calculations.
+They cannot be used as the question accuracy.
+
+All 36 request and grammar identities, the synthetic rows, reference
+results and diagnostic code were pinned before dispatch. The same
+local model and sampling settings applied. The model received no rows,
+targets or examples from this diagnostic. There were 36 markers,
+36 replies, 36 verified receipts and no retries. The calls used 24,733
+input and 624 output tokens in 706.145 seconds. No paid benchmark
+calls were made. A second collection reproduced the decision digest
+`8265c3e21f54055df97d28222c46612287321c0827ed2d95d067e5cb431e7766`.
+
+Isolated Trino 484 verified all 72 scoped populations against the
+generated rows. SQLite and Trino agreed on all 480 observed results,
+including all 44 wrong values. An offline replay verified 2,593
+distinct events. The control digest is
+`3d099a9a43eb90cde1c079999be5fcc624607d63efbc25bb9a7866555732e829`.
+Keep these diagnostics separate from the [blind result](results.md).
