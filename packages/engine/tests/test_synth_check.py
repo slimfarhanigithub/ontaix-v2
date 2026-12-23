@@ -15,8 +15,8 @@ from trial.framework_compare import payload
 from trial.portable_admission import assess, screen
 from trial.portable_fixtures import binding
 from trial.suggestion_catalog import compact
-from trial.synth_examples import ADMITTED, AFTER_FIRST, EQUIVALENT, REJECTED
-from trial.synth_ground import ground, head, known
+from trial.synth_examples import ADMITTED, AFTER_FIRST, AMBIGUOUS, EQUIVALENT, REJECTED
+from trial.synth_ground import ground, head, known, unknown_spans
 from trial.synth_lower import lower
 from trial.synth_program import parse
 
@@ -81,6 +81,27 @@ def test_a_counted_zero_is_an_equality_and_any_other_bare_number_raises():
     assert (bound.op, bound.value, bound.unit) == ("eq", 0, "rows")
     with pytest.raises(ValueError):
         ground("What is the total charge of work orders with 0 cents?", binding(52))
+
+
+@pytest.mark.parametrize("d,q", AMBIGUOUS)
+def test_ambiguous_quantities_and_signed_ranges_never_ground(d, q):
+    with pytest.raises(ValueError):
+        ground(q, binding(d))
+
+
+def test_an_unread_quantity_is_never_a_missing_fact_but_a_fact_beside_it_still_is():
+    r = binding(51)
+    spans = unknown_spans("How many urgent fabric batches had a single Bleached treatment?", r)
+    assert ("urgent", True) in spans and ("single", False) in spans
+    assert unknown_spans(AMBIGUOUS[0][1], r) == [("single", False)]
+
+
+def test_exact_single_counts_and_per_row_amounts_are_marked_in_grounding():
+    (one,) = ground(ADMITTED[22][1], binding(51)).bounds
+    assert (one.op, one.value, one.unit, one.each) == ("eq", 1, "rows", False)
+    (each,) = ground(ADMITTED[29][1], binding(51)).bounds
+    assert (each.op, each.value, each.unit, each.each) == ("gt", 100, "cents", True)
+    assert ground(ADMITTED[24][1], binding(51)).dedup == "entities"
 
 
 @pytest.mark.parametrize("d,q,text,stage", REJECTED)

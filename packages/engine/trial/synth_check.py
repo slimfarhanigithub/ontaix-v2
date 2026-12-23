@@ -28,7 +28,7 @@ Nothing is repaired: the first failure rejects the program.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from ontaix_engine.analytics.expressions import require
 from ontaix_engine.analytics.related import RelatedRelease
@@ -73,6 +73,7 @@ from trial.synth_program import Program, parse, render
 _KEY_UNIT = {"entity": "entities", "area": "areas", "day": "days"}
 _NOUN = {"entity": frozenset({"@entity"}), "area": frozenset({"@area"}), "day": DAY_WORDS}
 _MIRROR = {"gt": "lt", "lt": "gt"}
+OUTNUMBER = frozenset({"outnumber", "outnumbers", "outnumbered", "outnumbering"})
 _SIDE_NOUNS = frozenset({"@event", "@cents", "@units", "@area", "@entity"})
 
 
@@ -88,6 +89,7 @@ class Rejected(ValueError):
 class _Uses:
     values: set[int] = field(default_factory=set)
     bounds: list[tuple[int, str]] = field(default_factory=list)
+    row_bounds: set[int] = field(default_factory=set)
     ranks: list[tuple[str, bool]] = field(default_factory=list)
     days: list[tuple[str, str]] = field(default_factory=list)
     fields: set[str] = field(default_factory=set)
@@ -114,6 +116,7 @@ def _row(u: _Uses, x: tuple) -> None:
         u.values.add(x[1])
     elif kind == "n":
         u.bounds.append((x[1], x[2]))
+        u.row_bounds.add(x[1])
         u.fields.add(x[2])
     elif kind == "day":
         u.days.append((x[1], x[2]))
@@ -208,11 +211,15 @@ def _meanings(g: Grounded, p: Program) -> None:
     require(sorted(i for i, _ in u.bounds) == list(range(1, len(g.bounds) + 1)))
     for i, unit in u.bounds:
         require(g.bounds[i - 1].unit == unit)
+        # "100 cents each": a bound of every single row, never of a total.
+        require(not g.bounds[i - 1].each or i in u.row_bounds)
 
 
 def _unit(g: Grounded, p: Program) -> str:
     unit = report_unit(p)
     require(head(g) == unit)
+    # "count each batch once" restates a distinct count of exactly that object.
+    require(not g.dedup or g.dedup == unit)
     try:
         asked = requested(g.question, g.text)
     except _ERRORS:
@@ -305,6 +312,17 @@ def _structures(g: Grounded) -> list[tuple[int, int, int, int, str]]:
     t = list(g.tokens)
     out = []
     for m in range(len(t)):
+        if g.free[m] and t[m] in OUTNUMBER:
+            # "A outnumbered B": A is the clause before the verb, B the phrase after it.
+            lo = m - 1
+            while lo >= 0 and t[lo] not in PUNCT:
+                lo -= 1
+            end = _clause_end(t, m + 1)
+            head = m + 1
+            while head < end and t[head] not in _SIDE_NOUNS:
+                head += 1
+            out.append((lo, m, min(head + 1, end), end, "gt"))
+            continue
         if not g.free[m] or t[m] != "than" or (m and t[m - 1] == "other"):
             continue
         k = m - 1
@@ -345,21 +363,27 @@ def _comparisons(g: Grounded, p: Program) -> None:
         require(ops == {op})
         return
     require(len(found) == 1)
-    k, m, head, _, want = found[0]
+    k, m, head, end, want = found[0]
     if op == _MIRROR.get(want):
         left, right, op = right, left, want
     require(op == want)
     unit = _side_unit(t[k + 1 : m]) or _side_unit(t[m + 1 : head])
     require(bool(unit) and unit_of(left) == unit and unit_of(right) == unit)
     lv, rv = _mvals(left), _mvals(right)
+    # Values used anywhere else in the program: a keep, another test, the report.
+    rest = replace(p, qualify=tuple(x for x in p.qualify if x[0] != "cmp"))
+    outside = set().union(*(_vals(x) for x in _trees(rest)), *_parents(rest))
+    left_kinds = {v.kind for v in g.values if any(k < a < m for a in v.at)}
     for i, v in enumerate(g.values, 1):
         in_left = any(k < a < m for a in v.at)
         in_right = any(m < a < head for a in v.at)
-        require(not (in_left and in_right))
+        # "more A at X than B at Y": a modifier of B of the same kind as A's is B's own.
+        own = v.kind in left_kinds and any(head <= a < end for a in v.at)
+        require(not (in_left and (in_right or own)))
         if in_left:
-            require(i in lv and i not in rv)
-        elif in_right:
-            require(i in rv and i not in lv)
+            require(i in lv and i not in rv and i not in outside)
+        elif in_right or own:
+            require(i in rv and i not in lv and i not in outside)
         else:
             require((i in lv) == (i in rv))
 
@@ -403,6 +427,29 @@ def _temporal(g: Grounded, p: Program) -> None:
     outside = set().union(*(_vals(x, anchors=False) for x in _trees(p)), *_parents(p))
     for i in anchor & outside:
         require(any(not c < a < end for a in g.values[i - 1].at))
+    # A number written in the anchor phrase ("first had a Tinted treatment costing more than
+    # 5200 cents") bounds the anchor rows only; any other number never bounds them.
+    written = {n for n, b in enumerate(g.bounds, 1) if c < b.start < end}
+    require(_bnums(inner) == written)
+    elsewhere = set().union(*(_bnums(x, anchors=False) for x in _trees(p)))
+    elsewhere |= {x[1] for x in p.qualify if x[0] == "bound"}
+    require(not written & elsewhere)
+
+
+def _bnums(x: tuple | None, anchors: bool = True) -> set[int]:
+    """The row-level number meanings a row tree uses; without anchors, not inside first() or last()."""
+    if x is None:
+        return set()
+    kind = x[0]
+    if kind == "n":
+        return {x[1]}
+    if kind == "p":
+        return set()
+    if kind == "day":
+        return _bnums(x[3]) if anchors else set()
+    if kind == "not":
+        return _bnums(x[1], anchors)
+    return set().union(*(_bnums(y, anchors) for y in x[1]))
 
 
 def _parents(p: Program) -> list[set[int]]:
@@ -523,12 +570,18 @@ def _require(condition: bool) -> None:
     require(condition)
 
 
-def verify(question: str, r: Release, g: Grounded, text: object) -> dict:
-    """The admitted plan of one program for one grounded question, or Rejected(stage)."""
+def precheck(g: Grounded, text: object) -> tuple[Program, str]:
+    """The pure checks before lowering: syntax, meanings, unit and wording. No compiler."""
     program = _at("syntax", parse, text)
     _at("meanings", _meanings, g, program)
     measure = _at("unit", _unit, g, program)
     _at("wording", _wording, g, program)
+    return program, measure
+
+
+def verify(question: str, r: Release, g: Grounded, text: object) -> dict:
+    """The admitted plan of one program for one grounded question, or Rejected(stage)."""
+    program, measure = precheck(g, text)
     plan = _at("lower", lower, g, program, isinstance(r, RelatedRelease))
     explanation = _at("compile", lambda: prepare(plan, r).explanation)
     sql = _at("compile", widened, plan, r)

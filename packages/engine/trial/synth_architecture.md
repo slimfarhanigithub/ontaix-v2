@@ -316,6 +316,136 @@ Examples: `synth_examples.ADMITTED` (now 20), `EQUIVALENT` (mirrored or
 symmetric forms that must be admitted), and `REJECTED` (now 28, including every
 wrong form QA reported, each rejected at `wording`).
 
+## Revision 3: a bounded builder before any written program
+
+The local model's written programs failed syntax: it used unsupported nouns and
+fields, extra stages and free text. So on the synthesis route the model is now
+asked to write a program only when nothing better is possible. `_synth` chooses
+one of three requests, always one call:
+
+| kind | when | grammar |
+|---|---|---|
+| `options` | `synth_build.build` admits 1–6 distinct plans | the compose review wire: `{"choice": id}` or `{"skip": true}`; id = `compose_review._identity(question, release, typed)` |
+| `program` | grounded, numeric head, no bounded set | the program grammar of revision 1 |
+| `abstain` | unread wording, no earlier named missing fact | `{"missing": one of the unread qualifying spans}` or `{"skip": true}` |
+
+### The builder (`synth_build`)
+
+The builder derives candidate programs only from grounded meanings and closed
+cues:
+
+- **Runs:** values of one kind joined by or/and/comma. A negation or "only"
+  directly before a run (across bridge words) fixes its polarity.
+- **Numbers:** a number attaches to the runs inside its own noun phrase and is
+  placed by its unit.
+  - A count, distinct days, places or entities, or a parent amount become group
+    tests.
+  - An amount becomes a group total, one described row (`any(X and nN(f))`), a
+    row filter, or a condition of the reported rows.
+- **Shapes**, each gated by its cue:
+  - flat rows, with a signed difference by operand order when "minus/difference"
+    is written;
+  - one group grain: entity, day (one calendar day, or "each/per day"), area,
+    or entity and day;
+  - a ranking with its owner;
+  - a temporal anchor;
+  - "A than B" or "A outnumbered B".
+- **Run roles:** each run that no number claims takes one role: a row filter,
+  the reported rows only, or a group test (`any`, `none`, `all`, the parent
+  region).
+
+Bounds:
+
+- `MAX_UNITS` = 4: free runs plus numbers.
+- `MAX_GENERATED` = 256 texts; above that, nothing is offered.
+- Only the pure checks (`synth_check.precheck`) run on every text.
+- `MAX_CHECKED` = 12 may reach lowering and compilation; more means nothing is
+  offered.
+- `MAX_SHOWN` = 6 distinct admitted plans.
+
+Every option is the full `verify` result, and `decide` reruns the stage
+obligations and admission on the chosen plan.
+
+Audit:
+
+- `synth_path.audit(...)["options"]` maps each identity to its canonical program.
+- `["builder"]` lists every candidate with its verdict.
+- `program()` returns `roles.source` = `built` or `written`.
+- `synth_path.kind(question, release)` names the request.
+
+### Wording covered, without stored questions
+
+- **Counted zero:** a bare 0 before any counted noun (rows, places, days).
+- **Signed magnitude:** a sign merged with the one number of the same amount in
+  its phrase. "negative … more than N" is `< -N`; "at least N" is `<= -N`. An
+  upper bound on a negative magnitude is a range and refuses.
+- **Definitions:** one clause "T means/is defined as …" whose term is unread
+  vocabulary and whose body is only released values and row amounts with their
+  comparators. Each later use of T becomes one value (`kind="defined"`). An
+  unused term or an unread body refuses.
+- **Same day as:** "on the same day as" is one calendar day.
+- **Verb comparisons:** "A outnumbered B" is bound like "more A than B".
+- **Context and missing facts:**
+  - An unread run next to a counted noun, a value or a number may be a missing
+    fact.
+  - A run with an operation word (average, rate, share, …) is an unsupported
+    calculation, and any other run is context.
+  - Context and operations are never offered as missing facts, so the
+    abstaining model can only skip.
+
+### Limits of this revision
+
+- No date literals: the linker rejects them and the expression language has no
+  date literal.
+- No calendar months or weeks: `month_end` fails the shared consistency compile.
+- No "since" or "until".
+- No averages or ratios.
+- No two comparisons, two temporal cues or two definitions.
+- The builder offers nothing with more than four free runs and numbers, no
+  subtraction inside a grouping, and ranking only without grouping.
+- Equivalent readings (a row filter versus a group existence test for the same
+  count) can appear as separate options, because plans are merged only when
+  identical.
+- The abstain request replaces the earlier free-text missing request only when no
+  earlier missing name exists. Where the frame path names one, that path is kept.
+
+## Revision 4: scope of anchors, exact counts, operand-local modifiers
+
+QA found three wrong admissions. Each is closed in both the checker (so a
+written program fails too) and the builder.
+
+- **Anchor numbers** (`_temporal`, `_anchored`). A number written after the
+  temporal cue, within its clause, bounds the anchor rows only. That is
+  `first(p2 and n1(cents))` for "first had a Tinted treatment costing more than
+  5200 cents". A number written anywhere else never appears inside the anchor.
+- **Exact single counts** (`_ones`). Only "just / only / exactly (a) single |
+  one" before a counted noun is an equality to one. A bare "single" or "once"
+  is no longer neutral vocabulary, so it never grounds.
+  - "count(ing) each X once" is removed as a restatement of a distinct count, and
+    the reported unit must be X (`Grounded.dedup`).
+  - In the abstain request a quantity word is its own span, never a missing
+    fact. A real fact beside it is still offered, so named missing facts are not
+    lost.
+- **Operand-local modifiers** (`_comparisons`, `_compared`). In "more A at X
+  than B at Y", a value after B's noun of a kind A also has belongs to B only.
+  - A side's own values may not be used anywhere else (keep, other tests,
+    report).
+  - Other trailing values still apply to both sides or neither.
+
+Coverage, from the same closed rules and no question text:
+
+- **Noun reading** (`noun_after`) crosses values, measure adjectives and up to
+  three closed neutral words ("zero recorded Cancelled operations"). It stops at
+  connectives, cues and punctuation.
+- **Per-row amounts:** "100 cents each", "each cost more than 100 cents",
+  "… per treatment" mark the bound `each`. It must be used as a row filter
+  (`nN(cents)`), never as a total.
+- **Signed comparisons:** "more negative than -100" is `< -100` (the magnitude
+  for a positive number); "less negative than" (a range) refuses. A signed bound
+  may restate "in magnitude" or "in absolute terms/value".
+- **Definitions** also as "T is B" and "B are called T". A term used alone
+  stands for its rows ("how many redos").
+
 ## Extension path
 
 - New operator: add a closed form to `synth_program` with its canonical rendering;

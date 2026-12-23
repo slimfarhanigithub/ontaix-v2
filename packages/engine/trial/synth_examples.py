@@ -293,6 +293,112 @@ ADMITTED = (
     ),
 )
 
+PASSED = ["eq", "status", ["state", "V"]]
+RIDGE = ["eq", "area", ["place", "Ridge"]]
+MARSH = ["eq", "area", ["place", "Marsh"]]
+LICHEN = ["eq", "area", ["place", "Lichen"]]
+
+# (domain, question, plan the bounded builder must offer), at least two wordings per capability.
+BUILT = (
+    # A peak over groups.
+    ADMITTED[6][:2] + (ADMITTED[6][3],),
+    # A peak over calendar days.
+    ADMITTED[8][:2] + (ADMITTED[8][3],),
+    (
+        53,
+        "What is the largest number of Leak checks recorded on any one day?",
+        dict(
+            steps=[["group", ["day"], {"v0": ["count_if", LEAK]}], ["group", [], {"v1": ["max", "v0"]}]],
+            result=["sum", "v1"],
+        ),
+    ),
+    # Temporal order relative to each entity's first anchored row.
+    ADMITTED[7][:2] + (ADMITTED[7][3],),
+    ADMITTED[14][:2] + (ADMITTED[14][3],),
+    # Comparing two qualified histories, by "than" and by a verb.
+    ADMITTED[13][:2] + (ADMITTED[13][3],),
+    ADMITTED[15][:2] + (ADMITTED[15][3],),
+    (
+        51,
+        "How many fabric batches had Tinted treatments that outnumbered their Rinsed treatments?",
+        ADMITTED[0][3],
+    ),
+    # A zero count of events.
+    ADMITTED[16][:2] + (ADMITTED[16][3],),
+    (
+        51,
+        "How many fabric batches had 0 Rinsed treatments?",
+        dict(
+            steps=[["group", ["entity"], {"v0": ["count_if", RINSED]}], ["filter", ["eq", "v0", 0]]],
+            result=["distinct", "entity"],
+        ),
+    ),
+    # A signed threshold: a boundary below zero, and a magnitude with a direction.
+    ADMITTED[17][:2] + (ADMITTED[17][3],),
+    (
+        53,
+        "What is the total adjustment of checks with a negative adjustment of more than 100 cents?",
+        dict(steps=[["filter", ["lt", "cents", -100]]], result=["sum", "cents"]),
+    ),
+    # Row-local conditions, one of them defined by the question itself.
+    (
+        51,
+        "A costly treatment means one that cost more than 5000 cents. "
+        "How many costly Tinted treatments were recorded at Lichen?",
+        dict(steps=[["filter", ["and", ["gt", "cents", 5000], TINTED, LICHEN]]], result=["count"]),
+    ),
+    (
+        51,
+        "A heavy treatment is defined as one with more than 20 fabric metres. "
+        "What is the total dye cost of heavy Rinsed treatments?",
+        dict(steps=[["filter", ["and", ["gt", "units", 20], RINSED]]], result=["sum", "cents"]),
+    ),
+)
+
+# More than the builder may place: one written program over numbered meanings.
+WRITTEN = (
+    53,
+    "What is the largest total adjustment of any weather station that recorded at least 2 Drift checks "
+    "and a Leak check at Ridge and a Passed check at Marsh?",
+    "group entity; qualify n1(rows(p1)) and any(p2 and p3) and any(p4 and p5); report max(sum(cents))",
+    dict(
+        steps=[
+            [
+                "group",
+                ["entity"],
+                {
+                    "v0": ["count_if", DRIFT],
+                    "v1": ["count_if", ["and", LEAK, RIDGE]],
+                    "v2": ["count_if", ["and", PASSED, MARSH]],
+                    "v3": ["sum", "cents"],
+                },
+            ],
+            ["filter", ["and", ["ge", "v0", 2], ["ge", "v1", 1], ["ge", "v2", 1]]],
+            ["group", [], {"v4": ["max", "v3"]}],
+        ],
+        result=["sum", "v4"],
+    ),
+)
+
+# (domain, question, the only names an abstaining request may offer)
+ABSTAINED = (
+    # An unread qualifier of the counted population may be a missing fact.
+    (52, "How many urgent work orders had a Cancelled operation?", ["urgent"]),
+    (51, "How many organic fabric batches had a Tinted treatment?", ["organic"]),
+    # An unsupported operation is not a missing fact.
+    (51, "What is the average dye cost of Tinted treatments?", []),
+)
+
+# Wording that must never ground: a range of a signed magnitude, an unread definition.
+UNGROUNDED = (
+    (53, "What is the total adjustment of checks with a negative adjustment of less than 100 cents?"),
+    (51, "A costly treatment means one that was urgent. How many costly Tinted treatments were there?"),
+    (
+        51,
+        "A costly treatment means one that cost more than 5000 cents. How many Tinted treatments were there?",
+    ),
+)
+
 # Equivalent forms that must also be admitted.
 EQUIVALENT = (
     # The mirrored comparison is the same test.
@@ -350,3 +456,189 @@ REJECTED = (
     (52, ADMITTED[10][1], "group entity; qualify rows>budget; report groups", "wording"),
     (52, ADMITTED[10][1], "group entity; qualify sum(cents)<budget; report groups", "wording"),
 )
+
+MADDER = ["eq", "area", ["place", "Madder"]]
+# A number in the anchor phrase bounds the anchor; before the cue it bounds the counted rows.
+ANCHOR_COST = (
+    "How many Rinsed treatments happened after each fabric batch first had a Tinted treatment "
+    "costing more than 5200 cents?"
+)
+COUNTED_COST = (
+    "How many Rinsed treatments costing more than 5200 cents happened after each fabric batch "
+    "first had a Tinted treatment?"
+)
+# Exact single counts, and each object counted once.
+SINGLE = "How many fabric batches had just a single Bleached treatment?"
+ONLY_ONE = "How many fabric batches had only one Bleached treatment?"
+ONCE = "How many fabric batches had a Bleached treatment, counting each batch once?"
+# Two operand-local places.
+PLACED = "How many fabric batches had more Bleached treatments at Amber than Fixed treatments at Madder?"
+ONE_PER_BATCH = dict(
+    steps=[["group", ["entity"], {"v0": ["count_if", BLEACHED]}], ["filter", ["eq", "v0", 1]]],
+    result=["distinct", "entity"],
+)
+PER_ROW_TINTED = dict(steps=[["filter", ["and", TINTED, ["gt", "cents", 100]]]], result=["sum", "cents"])
+BELOW_100 = dict(steps=[["filter", ["lt", "cents", -100]]], result=["sum", "cents"])
+REDO_AT_LICHEN = dict(steps=[["filter", ["and", RINSED, ["gt", "cents", 100], LICHEN]]], result=["count"])
+EACH_COST = "How many fabric batches had Tinted treatments that each cost more than 100 cents?"
+
+ADMITTED += (
+    (
+        51,
+        ANCHOR_COST,
+        "report rows(p1 and day>first(p2 and n1(cents)))",
+        dict(
+            steps=[
+                [
+                    "window",
+                    ["entity"],
+                    {"v0": ["min", ["if", ["and", TINTED, ["gt", "cents", 5200]], "day"]]},
+                ],
+                ["filter", ["and", RINSED, ["gt", "day", "v0"]]],
+            ],
+            result=["count"],
+        ),
+        False,
+    ),
+    (
+        51,
+        COUNTED_COST,
+        "report rows(p1 and n1(cents) and day>first(p2))",
+        dict(
+            steps=[
+                ["window", ["entity"], {"v0": ["min", ["if", TINTED, "day"]]}],
+                ["filter", ["and", RINSED, ["gt", "cents", 5200], ["gt", "day", "v0"]]],
+            ],
+            result=["count"],
+        ),
+        False,
+    ),
+    (51, SINGLE, "group entity; qualify n1(rows(p1)); report groups", ONE_PER_BATCH, False),
+    (51, ONLY_ONE, "group entity; qualify n1(rows(p1)); report groups", ONE_PER_BATCH, False),
+    (
+        51,
+        ONCE,
+        "group entity; qualify any(p1); report groups",
+        dict(
+            steps=[["group", ["entity"], {"v0": ["count_if", BLEACHED]}], ["filter", ["ge", "v0", 1]]],
+            result=["distinct", "entity"],
+        ),
+        False,
+    ),
+    (
+        51,
+        PLACED,
+        "group entity; qualify rows(p1 and p2)>rows(p3 and p4); report groups",
+        dict(
+            steps=[
+                [
+                    "group",
+                    ["entity"],
+                    {
+                        "v0": ["count_if", ["and", BLEACHED, AMBER]],
+                        "v1": ["count_if", ["and", FIXED, MADDER]],
+                    },
+                ],
+                ["filter", ["gt", "v0", "v1"]],
+            ],
+            result=["distinct", "entity"],
+        ),
+        False,
+    ),
+    # A zero count across a neutral participle.
+    (
+        52,
+        "How many work orders had zero recorded Cancelled operations?",
+        "group entity; qualify n1(rows(p1)); report groups",
+        ADMITTED[16][3],
+        False,
+    ),
+    (
+        51,
+        "How many fabric batches had 0 logged Rinsed treatments?",
+        "group entity; qualify n1(rows(p1)); report groups",
+        dict(
+            steps=[["group", ["entity"], {"v0": ["count_if", RINSED]}], ["filter", ["eq", "v0", 0]]],
+            result=["distinct", "entity"],
+        ),
+        False,
+    ),
+    # An amount of every single row.
+    (
+        51,
+        "What is the total dye cost of Tinted treatments costing more than 100 cents each?",
+        "report sum(cents,p1 and n1(cents))",
+        PER_ROW_TINTED,
+        False,
+    ),
+    (
+        51,
+        EACH_COST,
+        "group entity; qualify any(p1 and n1(cents)); report groups",
+        dict(
+            steps=[
+                ["group", ["entity"], {"v0": ["count_if", ["and", TINTED, ["gt", "cents", 100]]]}],
+                ["filter", ["ge", "v0", 1]],
+            ],
+            result=["distinct", "entity"],
+        ),
+        False,
+    ),
+    # A negative amount compared by its magnitude.
+    (
+        53,
+        "What is the total adjustment of checks that were more negative than -100 cents?",
+        "report sum(cents,n1(cents))",
+        BELOW_100,
+        False,
+    ),
+    (
+        53,
+        "What is the total adjustment of checks with a negative adjustment exceeding 100 cents in magnitude?",
+        "report sum(cents,n1(cents))",
+        BELOW_100,
+        False,
+    ),
+    # A released action named by a definition.
+    (
+        51,
+        "A redo is a Rinsed treatment that cost more than 100 cents. "
+        "How many redo treatments were recorded at Lichen?",
+        "report rows(p1 and p2)",
+        REDO_AT_LICHEN,
+        False,
+    ),
+    (
+        51,
+        "Rinsed treatments costing more than 100 cents are called redos. How many redos happened at Lichen?",
+        "report rows(p1 and p2)",
+        REDO_AT_LICHEN,
+        False,
+    ),
+)
+
+REJECTED += (
+    # The anchor phrase's number may not bound the counted rows, nor the reverse.
+    (51, ANCHOR_COST, "report rows(p1 and n1(cents) and day>first(p2))", "wording"),
+    (51, COUNTED_COST, "report rows(p1 and day>first(p2 and n1(cents)))", "wording"),
+    # An exact single count is never an existence test.
+    (51, SINGLE, "group entity; qualify any(p1); report groups", "meanings"),
+    # Counting each batch once fixes the reported unit.
+    (51, "How many Bleached treatments were recorded, counting each batch once?", "report rows(p1)", "unit"),
+    # Operand-local places stay with their operands.
+    (51, PLACED, "keep p4; group entity; qualify rows(p1 and p2)>rows(p3); report groups", "wording"),
+    (51, PLACED, "group entity; qualify rows(p1 and p2 and p4)>rows(p3 and p4); report groups", "wording"),
+    (51, PLACED, "keep p2; group entity; qualify rows(p1)>rows(p3 and p4); report groups", "wording"),
+    # An amount of every single row is never a group total.
+    (51, EACH_COST, "group entity; qualify n1(sum(cents,p1)); report groups", "meanings"),
+)
+
+# Ambiguous quantities and two-sided signed ranges are never read.
+AMBIGUOUS = (
+    (51, "How many fabric batches had a single Bleached treatment?"),
+    (51, "How many fabric batches had a Bleached treatment only once?"),
+    (53, "What is the total adjustment of checks that were less negative than -100 cents?"),
+)
+
+# Every new case the builder must offer itself, except one whose bound and value are two tests.
+BUILT += tuple((x[0], x[1], x[3]) for x in ADMITTED[20:] if x[1] != EACH_COST)

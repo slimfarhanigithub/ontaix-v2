@@ -21,7 +21,7 @@ from ontaix_engine.analytics.expressions import require
 from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.analytics.scoped_draft import Release, _checked
 from trial import intent_path
-from trial.compose_mentions import _AFTER, _BEFORE, _SIGNED, _daily, _marked, _phrase
+from trial.compose_mentions import _AFTER, _BEFORE, _SIGNED, _WEEKDAYS, _daily, _marked, _phrase
 from trial.compose_scope import foreign_place
 from trial.relation_terms import link
 from trial.role_path import _normalized
@@ -60,7 +60,7 @@ FEWEST = frozenset({"fewest", "least", "smallest", "lowest", "minimum", "quietes
 COMPARE = frozenset(
     """
     than exceed exceeds exceeded exceeding more fewer less greater higher lower larger smaller above below
-    over under beyond outnumber outnumbered equal same
+    over under beyond outnumber outnumbers outnumbered outnumbering equal same
     """.split()
 )
 SUBTRACT = frozenset({"minus", "difference", "subtract", "subtracting", "subtracted", "deduct", "deducting"})
@@ -84,7 +84,7 @@ GROUPING = frozenset({"each", "every", "per"})
 # None of them can carry a condition: every condition is a released value or number.
 EXTRA = frozenset(
     """
-    both than any all only same single just ever also either neither nor whose when while then once still
+    both than any all only same just ever also either neither nor whose when while then still
     other fell fall falls occur occurs happen happens landed show showed shows if whether so thus however
     though although additionally furthermore moreover likewise namely some ones return provide determine
     """.split()
@@ -158,6 +158,7 @@ class Bound:
     label: str
     start: int
     end: int
+    each: bool = False  # an amount written for every single row: "100 cents each"
 
 
 @dataclass(frozen=True)
@@ -174,6 +175,7 @@ class Grounded:
     ties: bool = False
     signed: bool = False
     daily: bool = False
+    dedup: str = ""  # "count each batch once": the unit every object is counted once in
 
 
 def _human(name: str) -> str:
@@ -252,25 +254,316 @@ def known(word: str, release: Release) -> bool:
     return bool(_plurals(word) & labels or _stems(word) & _forms(neutral))
 
 
+_COUNTED = frozenset({"@event", "@area"}) | DAY_WORDS
+# Words that end a noun phrase: a number never counts a noun beyond them.
+_PHRASE_END = frozenset({"and", "but", "or", "nor", "than", "that", "which", "who", "whose", "where", "when"})
+
+
+def noun_after(tokens: list[str], end: int, at: set[int], hops: int = 3) -> int:
+    """The position of the noun after a number or quantifier.
+
+    Values, measure adjectives and at most `hops` closed neutral words (a
+    participle such as "recorded", an article) may stand between; a cue, a
+    connective, punctuation or any other word ends the phrase.
+    """
+    neutral = (NEUTRAL | EXTRA) - CUES - _PHRASE_END
+    j, spent = end, 0
+    while j < len(tokens) and tokens[j] not in PUNCT:
+        if tokens[j] in _BETWEEN or j in at:
+            j += 1
+        elif tokens[j] in neutral and spent < hops:
+            j += 1
+            spent += 1
+        else:
+            break
+    return j
+
+
 def _zeros(tokens: list[str], at: set[int]) -> list[int]:
-    """A bare zero before the event noun counts no events: "with zero Cancelled operations"."""
+    """A bare zero before a counted noun counts nothing: "with zero Cancelled operations", "on 0 days"."""
     out = []
     for i, token in enumerate(tokens):
         if token != "0" or _phrase(tokens, i, _BEFORE) is not None or tuple(tokens[i + 1 : i + 3]) in _AFTER:
             continue
-        j = i + 1
-        while j < len(tokens) and (tokens[j] in _BETWEEN or j in at):
-            j += 1
-        if j < len(tokens) and tokens[j] == "@event":
+        j = noun_after(tokens, i + 1, at)
+        if j < len(tokens) and tokens[j] in _COUNTED:
             out.append(i)
     return out
 
 
+_EXACT = frozenset({"just", "only", "exactly"})
+
+
+def _ones(tokens: list[str], at: set[int]) -> list[tuple[int, int]]:
+    """Spans of an exact single count before a counted noun: "just one", "only a single".
+
+    "exactly 1" is a comparator the number reader owns. A bare "single" or
+    "one" is ambiguous (one, or at least one) and is never read here.
+    """
+    out = []
+    for i, token in enumerate(tokens):
+        if token not in ("1", "single"):
+            continue
+        j = i - 1
+        if token == "single" and j >= 0 and tokens[j] == "a":
+            j -= 1
+        if j < 0 or tokens[j] not in _EXACT or (token == "1" and tokens[j] == "exactly" and j == i - 1):
+            continue
+        n = noun_after(tokens, i + 1, at)
+        if n < len(tokens) and tokens[n] in _COUNTED:
+            out.append((j, i + 1))
+    return out
+
+
+def _dedup(tokens: list[str]) -> tuple[list[str], str]:
+    """Remove "count each batch once": every counted object once, a restatement of a distinct count.
+
+    The phrase must name a countable object after "each" or "every". Any
+    other "once" stays and is never read.
+    """
+    for k, token in enumerate(tokens):
+        if token != "once":
+            continue
+        j = k - 1
+        while j >= 0 and tokens[j] in ("only", "just", "at", "most"):
+            j -= 1
+        if j < 1 or tokens[j - 1] not in ("each", "every"):
+            continue
+        noun = tokens[j]
+        if noun not in ("@entity", "@area") and noun not in DAY_WORDS:
+            continue
+        lo = j - 1
+        if lo >= 1 and tokens[lo - 1] in ("count", "counting", "counted"):
+            lo -= 1
+        return _collapse(tokens[:lo] + tokens[k + 1 :]), UNITS[noun]
+    return tokens, ""
+
+
+# "more negative than -100", "more positive than 50": a signed bound written with its direction.
+def _ordered(tokens: list[str]) -> list[Number]:
+    out = []
+    for i in range(1, len(tokens) - 2):
+        if tokens[i] not in _SIGN_WORDS or tokens[i + 1] != "than" or tokens[i - 1] not in ("more", "less"):
+            continue
+        require(re.fullmatch(r"[+-]?[0-9]+", tokens[i + 2]) is not None)
+        # "less negative than" bounds a range on both sides: never read.
+        require(tokens[i - 1] == "more")
+        n = abs(int(tokens[i + 2]))
+        op, value = ("lt", -n) if tokens[i] == "negative" else ("gt", n)
+        out.append(Number(i + 2, i - 1, i + 3, op, value, " ".join(tokens[i - 1 : i + 3])))
+    return out
+
+
+def _suffix(tokens: list[str], end: int) -> int:
+    """A magnitude restated after a signed bound: "100 cents in magnitude", "in absolute terms"."""
+    k = end + 1 if tokens[end : end + 1] in (["@cents"], ["@units"]) else end
+    for words in (["in", "magnitude"], ["in", "absolute", "terms"], ["in", "absolute", "value"]):
+        if tokens[k : k + len(words)] == words:
+            return k + len(words)
+    return end
+
+
+_PER_ROW = frozenset({"each", "apiece", "individually", "singly"})
+
+
+def _per_row(tokens: list[str], x: Number) -> tuple[int, int] | None:
+    """The span of an amount written for every single row: "100 cents each", "each costing over 100".
+
+    Returns the widened span, or None. "each" before an object noun is a
+    grouping, never this adverb.
+    """
+    k = x.end
+    while k < len(tokens) and tokens[k] in ("@cents", "@units"):
+        k += 1
+    if k < len(tokens) and tokens[k] in _PER_ROW:
+        nxt = tokens[k + 1] if k + 1 < len(tokens) else ""
+        if nxt not in ("@entity", "@area", "@event") and nxt not in DAY_WORDS:
+            return x.start, k + 1
+    if tokens[k : k + 2] == ["per", "@event"]:
+        return x.start, k + 2
+    j, hops = x.start - 1, 0
+    while j >= 0 and tokens[j] in _LEADING and hops < 2:
+        j -= 1
+        hops += 1
+    if j >= 0 and tokens[j] in _PER_ROW:
+        return j, x.end
+    return None
+
+
+# Between a sign and the number that gives its magnitude: "a negative adjustment of more than 100 cents".
+_MAGNITUDE = frozenset(
+    {"of", "by", "with", "a", "an", "the", "@cents", "@units", "value", "values", "amount"}
+)
+_SIGN_WORDS = frozenset({"negative", "positive"})
+
+
+def _signed(numbers: list[Number], tokens: list[str], at: set[int]) -> list[tuple[Number, str]]:
+    """Each number with its unit, a sign merged into the number that gives its magnitude.
+
+    "negative ... more than N" is below -N and "negative ... at least N" at most -N;
+    "positive ... more than N" is above N. A sign with an upper bound on its
+    magnitude would be a range, so it raises. A negative bound below a negative
+    number already implies the sign. A sign and a number of another unit,
+    another value or a clause boundary between them stay separate.
+    """
+    signs = [x for x in numbers if x.label in _SIGN_WORDS and x.value == 0 and x.end == x.start + 1]
+    plain = [x for x in numbers if x not in signs]
+    units = {id(x): _unit(tokens, x.start, x.end, at) for x in numbers}
+    merged: dict[int, Number] = {}
+    out: list[tuple[Number, str]] = []
+    for s in signs:
+        near = []
+        for x in plain:
+            lo, hi = (s.end, x.start) if s.start < x.start else (x.end, s.start)
+            between = tokens[lo:hi]
+            # The sign's own amount, when it names one, is the number's amount.
+            same = units[id(s)] in ("", units[id(x)])
+            if same and not any(k in at for k in range(lo, hi)) and set(between) <= _MAGNITUDE:
+                near.append(x)
+        if not near:
+            out.append((s, units[id(s)]))
+            continue
+        require(len(near) == 1 and id(near[0]) not in merged)
+        x = near[0]
+        unit = units[id(x)]
+        require(unit in ("cents", "units"))
+        negative = s.label == "negative"
+        if x.value < 0 or (x.value == 0 and x.op in ("lt", "le")):
+            require(negative and x.op in ("lt", "le"))
+            op, value = x.op, x.value
+        else:
+            require(x.op in ("gt", "ge"))
+            op, value = ({"gt": "lt", "ge": "le"}[x.op], -x.value) if negative else (x.op, x.value)
+        start, end = min(s.start, x.start), _suffix(tokens, max(s.end, x.end))
+        label = " ".join(tokens[start:end])
+        merged[id(x)] = Number(x.index, start, end, op, value, label)
+        out.append((merged[id(x)], unit))
+    out += [(x, units[id(x)]) for x in plain if id(x) not in merged]
+    return sorted(out, key=lambda item: item[0].start)
+
+
+# A row-local definition: "A costly treatment means one that cost more than 5000 cents."
+_DEFINE = frozenset({"means", "mean", "meaning", "denotes", "denote", "defined", "refers"})
+_NAMING = frozenset({"called", "termed"})
+_COPULA = frozenset({"is", "are"})
+_DEFINE_LEAD = frozenset({"a", "an", "the", "is", "are", "@event", "@entity"})
+# "one" is linked as the digit 1; here it is a pronoun, never a count.
+_DEFINE_TAIL = frozenset({"as", "a", "an", "the", "1", "ones", "any", "to"})
+
+
+def _form(tokens: list[str], lo: int, hi: int) -> tuple[list[str], int, int] | None:
+    """The term and the body range of one definitional clause, or None.
+
+    "T means / is defined as / refers to B", "T is B" and "B are called T".
+    """
+
+    def skip(j: int) -> int:
+        while j < hi and tokens[j] in _DEFINE_TAIL:
+            j += 1
+        return j
+
+    cue = [k for k in range(lo, hi) if tokens[k] in _DEFINE]
+    if len(cue) == 1:
+        d = cue[0]
+        return [tokens[k] for k in range(lo, d) if tokens[k] not in _DEFINE_LEAD], skip(d + 1), hi
+    named = [k for k in range(lo, hi) if tokens[k] in _NAMING]
+    if len(named) == 1:
+        k = named[0]
+        return [tokens[i] for i in range(k + 1, hi) if tokens[i] not in _DEFINE_LEAD], lo, k
+    copula = [k for k in range(lo, hi) if tokens[k] in _COPULA]
+    if copula:
+        d = copula[0]
+        return [tokens[k] for k in range(lo, d) if tokens[k] not in _DEFINE_LEAD], skip(d + 1), hi
+    return None
+
+
+@dataclass(frozen=True)
+class Definition:
+    term: tuple[str, ...]
+    test: object
+    label: str
+
+
+def _spans(tokens: list[str]) -> list[tuple[int, int]]:
+    out, start = [], 0
+    for i, token in enumerate(tokens):
+        if token in PUNCT:
+            out.append((start, i))
+            start = i + 1
+    out.append((start, len(tokens)))
+    return [(a, b) for a, b in out if a < b]
+
+
+def _definitions(tokens: list[str], r: Release) -> tuple[list[str], list[Definition]]:
+    """Remove at most one definition clause and mark each later use of its term.
+
+    The clause names a term of one to three words outside the vocabulary,
+    one definitional verb, and a conjunction of released values and row
+    amounts with their comparators, nothing else. No operator cue may occur
+    in it. The term must be used outside the clause, where each use becomes
+    one defined value. Anything else is not a definition.
+    """
+    found = []
+    for lo, hi in _spans(tokens):
+        form = _form(tokens, lo, hi)
+        if form is None:
+            continue
+        term, b0, b1 = form
+        if not 1 <= len(term) <= 3 or any(known(w, r) or w.startswith("@") for w in term):
+            continue
+        body = [w for w in tokens[b0:b1] if w not in _COPULA] if b0 == lo else tokens[b0:b1]
+        operands = _operands(body, r)
+        numbers = _numbers(body)
+        at = {o.index for o in operands}
+        consumed = at | {k for x in numbers for k in range(x.start, x.end)}
+        words = [w for k, w in enumerate(body) if k not in consumed]
+        require(all(known(w, r) and w not in CUES for w in words))
+        require(bool(operands or numbers) and not any(o.kind == "region" for o in operands))
+        parts: list = [o.test for o in operands]
+        labels = [_label(o.kind, o.label, r) for o in operands]
+        for x in numbers:
+            unit = _unit(body, x.start, x.end, at)
+            require(unit in ("cents", "units"))
+            parts.append([x.op, unit, x.value])
+            labels.append(f"{unit} {_SYMBOL[x.op]} {x.value}")
+        test = parts[0] if len(parts) == 1 else ["and", *parts]
+        found.append((lo, hi, Definition(tuple(term), test, " and ".join(labels))))
+    if not found:
+        return tokens, []
+    require(len(found) == 1)
+    lo, hi, definition = found[0]
+    rest = tokens[:lo] + tokens[hi + 1 :] if hi < len(tokens) else tokens[:lo]
+    n = len(definition.term)
+    out: list[str] = []
+    i, uses = 0, 0
+    while i < len(rest):
+        if tuple(rest[i : i + n]) == definition.term:
+            # A defined term is row-local: used alone ("how many redos") it names the rows.
+            following = rest[i + n] if i + n < len(rest) else ""
+            out += ["@d0"] if following.startswith("@") else ["@d0", "@event"]
+            i += n
+            uses += 1
+        else:
+            out.append(rest[i])
+            i += 1
+    require(uses >= 1)
+    return _collapse(out), [definition]
+
+
+def defined_words(question: str, release: Release) -> frozenset[str]:
+    """The words of a term the question itself defines, or none."""
+    r = _checked(release)
+    try:
+        q = _normalized(intent_path._readable(question, r))
+        _, found = _definitions(link(q, r).split(), r)
+    except (ValueError, KeyError, IndexError, TypeError):
+        return frozenset()
+    return frozenset(w for d in found for w in d.term)
+
+
 def _unit(tokens: list[str], start: int, end: int, at: set[int]) -> str:
     """What a number counts or bounds: the noun after it, else an amount just before it."""
-    j = end
-    while j < len(tokens) and (tokens[j] in _BETWEEN or j in at):
-        j += 1
+    j = noun_after(tokens, end, at)
     if j < len(tokens) and tokens[j] == "@event":
         # "at least 2 movements in different places" counts places.
         tail = tokens[j + 1 : j + 4]
@@ -318,6 +611,10 @@ def ground(question: str, release: Release) -> Grounded:
     used = [False] * len(raw)
     # "on the same day", "on any 1 day": one group per calendar day, never a threshold.
     daily = _daily(raw, used)
+    for i in range(len(raw) - 1):
+        # "on the same day as a Drift check": the comparison word belongs to the day phrase.
+        if used[i] and raw[i] in ("day", "date") and raw[i + 1] == "as" and not used[i + 1]:
+            used[i + 1] = True
     ties = _marked(raw, used, KEEP_TIES)
     # Before signs are read, so "keep negative values" never becomes a filter.
     signed = _marked(raw, used, _SIGNED)
@@ -325,33 +622,53 @@ def ground(question: str, release: Release) -> Grounded:
     core, tail = _tail_zero(_collapse([t for t, k in zip(raw, keep, strict=True) if k]))
     tokens = _collapse(core)
     require(bool(tokens) and any(t not in PUNCT for t in tokens))
+    tokens, definitions = _definitions(tokens, r)
+    tokens, dedup = _dedup(tokens)
+    require(bool(tokens) and any(t not in PUNCT for t in tokens))
 
-    operands = sorted(_operands(tokens, r), key=lambda o: o.index)
-    at = {o.index for o in operands}
+    # (position, kind, test, label) of every released or defined value, in reading order.
+    found = [(o.index, o.kind, o.test, _label(o.kind, o.label, r)) for o in _operands(tokens, r)]
+    for d in definitions:
+        label = f"{' '.join(d.term)} (defined: {d.label})"
+        found += [(k, "defined", d.test, label) for k, t in enumerate(tokens) if t == "@d0"]
+    found.sort(key=lambda item: item[0])
+    at = {k for k, *_ in found}
     zeros = _zeros(tokens, at)
-    # A counted zero is an equality; every other integer needs its comparator.
-    masked = ["@zero" if i in zeros else t for i, t in enumerate(tokens)]
+    ones = _ones(tokens, at)
+    ordered = _ordered(tokens)
+    # A counted zero or an exact single count is an equality, a signed bound with its
+    # direction is one bound; every other integer needs its comparator.
+    special = set(zeros) | {k for a, b in ones for k in range(a, b)}
+    special |= {k for x in ordered for k in range(x.start, x.end)}
+    masked = ["@read" if i in special else t for i, t in enumerate(tokens)]
     numbers = _numbers(masked) + [Number(i, i, i + 1, "eq", 0, tokens[i]) for i in zeros]
-    consumed = at | {k for x in numbers for k in range(x.start, x.end)}
+    numbers += [Number(b - 1, a, b, "eq", 1, " ".join(tokens[a:b])) for a, b in ones] + ordered
+    measured = []
+    for x, unit in _signed(numbers, tokens, at):
+        end = _suffix(tokens, x.end) if x in ordered else x.end
+        x = Number(x.index, x.start, end, x.op, x.value, x.label)
+        span = _per_row(tokens, x) if unit in ("cents", "units") else None
+        if span is not None:
+            x = Number(x.index, span[0], span[1], x.op, x.value, x.label)
+        measured.append((x, unit, span is not None))
+    consumed = at | {k for x, _, _ in measured for k in range(x.start, x.end)}
     free = tuple(k not in consumed for k in range(len(tokens)))
     for k, token in enumerate(tokens):
         if free[k] and not known(token, r):
             raise ValueError("Ungrounded word")
 
     values: list[Value] = []
-    for o in operands:
-        same = next((i for i, v in enumerate(values) if v.test == o.test), None)
+    for k, kind, test, label in found:
+        same = next((i for i, v in enumerate(values) if v.test == test and v.kind == kind), None)
         if same is None:
-            key = f"p{len(values) + 1}"
-            values.append(Value(key, o.kind, o.test, _label(o.kind, o.label, r), (o.index,)))
+            values.append(Value(f"p{len(values) + 1}", kind, test, label, (k,)))
         else:
             v = values[same]
-            values[same] = Value(v.key, v.kind, v.test, v.label, (*v.at, o.index))
+            values[same] = Value(v.key, v.kind, v.test, v.label, (*v.at, k))
     bounds: list[Bound] = []
-    for x in sorted(numbers, key=lambda x: x.start):
-        unit = _unit(tokens, x.start, x.end, at)
+    for x, unit, each in measured:
         require(bool(unit))
-        bounds.append(Bound(f"n{len(bounds) + 1}", x.op, x.value, unit, x.label, x.start, x.end))
+        bounds.append(Bound(f"n{len(bounds) + 1}", x.op, x.value, unit, x.label, x.start, x.end, each))
     require(len(values) <= MAX_VALUES and len(bounds) <= MAX_BOUNDS)
     return Grounded(
         question=q,
@@ -366,6 +683,7 @@ def ground(question: str, release: Release) -> Grounded:
         ties=ties,
         signed=signed,
         daily=daily,
+        dedup=dedup,
     )
 
 
@@ -417,4 +735,68 @@ def fields(release: Release) -> list[str]:
     ]
     if isinstance(r, RelatedRelease):
         out.append(f"budget: {_human(r.parent_fields[2])} of each {e.entity}")
+    return out
+
+
+_ARTICLES = frozenset({"a", "an", "the"})
+# Closed quantity words that the grammar reads only in exact phrases (just one, count each X once).
+_QUANTITY = frozenset(
+    """
+    single once twice thrice several multiple few couple dozen numerous various singly apiece
+    individually
+    """.split()
+)
+
+
+def unknown_spans(question: str, release: Release) -> list[tuple[str, bool]]:
+    """Runs of words no vocabulary reads, each with whether it may name a missing fact.
+
+    A run next to a counted noun, a released value or a number qualifies what
+    is measured, so it may be an absent business fact. A run with an operation
+    word (an average, a rate, a share) names an unsupported calculation, and
+    any other run is context: neither is a missing fact. Raises when the
+    question cannot be linked.
+    """
+    r = _checked(release)
+    q = intent_path._readable(question, r)
+    q = re.sub(r"(?<!\S)−(?=[0-9])", "-", q)
+    q = re.sub(r"(?<=[A-Za-z]s)['’](?=\s)", "", q)
+    t = link(_normalized(q), r).split()
+    defined = defined_words(question, r)
+
+    def readable(w: str) -> bool:
+        return (
+            w.startswith("@")
+            or re.fullmatch(r"[+-]?[0-9]+", w) is not None
+            or w in PUNCT
+            or w in _WEEKDAYS
+            or w in defined
+            or known(w, r)
+        )
+
+    def near(k: int, step: int) -> bool:
+        while 0 <= k < len(t) and (t[k] in _ARTICLES or t[k] in _QUANTITY):
+            k += step
+        return 0 <= k < len(t) and (t[k].startswith("@") or re.fullmatch(r"[+-]?[0-9]+", t[k]) is not None)
+
+    out: list[tuple[str, bool]] = []
+    i = 0
+    while i < len(t):
+        if readable(t[i]):
+            i += 1
+            continue
+        if t[i] in _QUANTITY:
+            # An unread quantity (once, single, several) is its own span and never a missing fact;
+            # a fact beside it is still read as one.
+            out.append((t[i], False))
+            i += 1
+            continue
+        j = i
+        while j < len(t) and not readable(t[j]) and t[j] not in _QUANTITY:
+            j += 1
+        words = t[i:j]
+        # An operation word (average, rate, share) names an unsupported calculation, not a fact.
+        operation = bool(set(words) & _NOT_LABELS)
+        out.append((" ".join(words), not operation and (near(i - 1, -1) or near(j, 1))))
+        i = j
     return out
