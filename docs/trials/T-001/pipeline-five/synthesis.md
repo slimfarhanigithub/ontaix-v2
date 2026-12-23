@@ -223,3 +223,106 @@ including all 44 wrong values. An offline replay verified 2,593
 distinct events. The control digest is
 `3d099a9a43eb90cde1c079999be5fcc624607d63efbc25bb9a7866555732e829`.
 Keep these diagnostics separate from the [blind result](results.md).
+
+## Clause composition and validation
+
+The experimental branch `backend-ask-apps/span-composition` at
+`c1a2d6b` adds clause binding in `packages/engine/trial/span_architecture.md`
+and applies semantic checks to inherited options. Reviewed locally on
+23 December 2026 in Paris. This prototype remains isolated from the
+[blind comparison](results.md). Its development checkout has no copy
+of the pipeline or prospective frontier banks.
+
+### Implementation checks
+
+The early revision still admitted a wrong daily grouping, a count of
+two mutually exclusive states after one was filtered out, and a
+negative amount required to exceed a positive threshold. A first
+correction mistakenly rejected valid three-step programs. The next
+checks also found two cases in which an invalid proposed calculation
+was rejected without recording an attempt. The final version
+preserves the refusal and records the attempt on such replies.
+
+Some failed tests had assumed a particular route or variable name.
+Independent execution showed that five earlier routes already
+returned the required results. The revised tests check the accepted
+reply format, grouping keys, dependencies and result of the query.
+
+* All 344 span tests passed in six disjoint parts with one identical
+  test inventory. Ruff and Pyright passed. All 264 previous synthesis
+  tests passed during development.
+* Directly probing seven request types with seven payload forms verified
+  49 decisions on the final revision. No unsupported calculation was
+  admitted or misreported as a non-attempt.
+* The guard rejected all eight previously wrong proposals and retained
+  the correct daily grouping. It accepted all 42 positive controls.
+* In the separate 36-wording development check, 19 available finite
+  proposals agreed with arithmetic on all 456 SQLite reads. Eighteen
+  wordings had at least one correct finite proposal. Twelve lacked an
+  admitted finite calculation, and six asked for a program that could
+  not be exhaustively enumerated. The earlier eight wrong options
+  disappeared. The number of questions with an exact option did not rise.
+
+### Additional targeted checks
+
+During development, after the grouping and signed-bound corrections,
+the earlier 11 paired questions matched 440/440 SQLite reads. The
+15 developer examples matched 480/480 observations across 32 generated
+populations. A further 14 variants varied operand order, strict and
+inclusive thresholds, daily grouping and signed amounts. Initially
+four produced incorrect figures in all 32 populations. After correction,
+13 supplied exact calculations on 416/416 observations, with one
+daily phrasing still unsupported. Missing-fact checks passed 8/8
+original and 17/18 supplementary probes. The remaining case required
+a multiword dependency containing a date. The control checks exercise
+options directly and are separate from model selection.
+
+The prior hard set still has an attainable ceiling of **3/15** under the current selection protocol.
+Only one calculation and two of three acceptable missing dependencies
+are reachable, even with perfect selection. Further work needs to
+raise the number of questions with an exact proposal before further
+five-way evaluation can justify promotion.
+
+### Model selection and execution on c1a2d6b
+
+| Development sample | Previous (4a18ae4) | c1a2d6b | Correct calculations on every population | Correct missing facts |
+|---|---:|---:|---:|---:|
+| Independent wording variants | 18/36 | 18/36 | 18 | 0 |
+| Targeted diagnostics | 8/12 | 8/12 | 8 | 0 |
+| Former hard questions | 1/15 | 2/15 | 1 | 1 |
+
+The wording score held at **50%**. The revision stopped returning the
+two wrong numbers. It produced 18 exact calculations, 11 invalid
+replies, four blocks and three incorrect missing-fact claims. Only two
+of nine intents were correct in all four phrasings. All 432 returned
+values agreed with independent arithmetic in SQLite and live Trino 484
+across the 24 populations per question. All 18 unsolved questions
+remain in the denominator.
+
+On the former hard questions, one additional correct refusal explains
+the entire gain. One of the 12 numerical questions was solved. Two
+of the three missing dependencies were missed. None of the three
+prompted an attempted calculation. The eight successful diagnostic
+calculations and one historical calculation matched all 73 reference
+values, including the additional historical witness. The same 2/15
+holds with and without that witness.
+
+The local capture reused 28 exact wording requests and 18 exact
+diagnostic or historical requests. Eight new wording calls used 3,760
+input and 116 output tokens in 99.615 seconds. Nine new calls on the
+other two sets used 5,048 input and 61 output tokens in 157.913 seconds.
+All 63 positions have a dispatch marker, reply and verified receipt.
+There were no resends or paid benchmark calls.
+
+A second collection reproduced both decision digests. Separate offline
+replays verified all control events from the isolated Trino runs.
+
+| Run | Events | Decision SHA-256 | Control SHA-256 |
+|---|---:|---|---|
+| Wording | 2,449 | `9bb43834c485c8809dfea1feb2c54542a6d94666723e48c4935793156b05c561` | `704525637cb5cecb952928aefd3e00cae9bc0cd7977cdfd4c8c772867504c115` |
+| Diagnostic and historical | 712 | `2803a0b066096db141f4eb97c2c1703b9703b5614bbc84d9e48b2943417be9a4` | `40cfa5b444c98ed85cba1676b672ea1387f1fa82dbf93b1bb236a4bbaa416228` |
+
+These are development checks. The [blind comparison](results.md)
+remains unchanged. Retain c1a2d6b as a baseline for further work on
+coverage, particularly temporal relationships and counts over
+parent and child records. No promotion is justified.
