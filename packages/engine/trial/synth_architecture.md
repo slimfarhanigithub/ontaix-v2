@@ -446,6 +446,87 @@ Coverage, from the same closed rules and no question text:
 - **Definitions** also as "T is B" and "B are called T". A term used alone
   stands for its rows ("how many redos").
 
+## Revision 5: missing facts versus unsupported calculations, empty counts in scope
+
+**Named dependencies** (`unknown_spans`). An unread run is a missing fact when
+it reaches a counted noun, a released value or a number in its clause. It may do
+so across up to four closed connector words: articles, quantity words, negations
+and non-cue neutral words. Examples: "with a warranty", "were organic",
+"without a permit".
+
+A run is an unsupported calculation, never a fact, when:
+
+- it contains an operation word; or
+- it heads a released amount, either right after it ("dye cost variance") or
+  with the amount as its "of" complement ("variance of dye cost").
+
+A run before an amount still qualifies it ("warranty charge"). Any other run is
+context. Skip safety is unchanged: a request with no fact offers only skip.
+
+**Empty counts in scope.**
+
+- "visible" and "permitted" before a counted noun or the entity are scope
+  adjectives that restate the release. So is a word of the release's own scope
+  name, before the noun that name links to.
+- These are consumed in that position only (`Grounded.scoped`). Anywhere else
+  they stay unread, and no word is added to the general vocabulary.
+- A bare "no" before a counted noun with no value in between is a zero count
+  ("no visible operations"). A "no" before a value stays an absence test, and
+  "no more than" stays a comparator.
+- On an event release such a test is still refused at lowering, since an entity
+  without rows cannot be observed.
+
+## Assessment: why so few hard numeric inputs reach a calculation
+
+These are first principles, from no data.
+
+- **Closure is conjunctive.** Every stage fails closed on its own: vocabulary,
+  unit head, each number's comparator and unit, each cue's binding, the shared
+  request reader, the screen. A long multi-clause question must pass all of
+  them, so the probability of being offered anything falls roughly
+  geometrically with the number of clauses. One unread paraphrase of a released
+  field or state is enough to stop the whole question, and that is the intended
+  behaviour.
+- **Unread words are mostly paraphrases, not new facts.** A closed vocabulary
+  cannot tell a synonym of a released name from an unreleased fact. The path
+  correctly refuses both, so coverage is capped by how far the vocabulary
+  extends, not by the compiler.
+- **Composition depth exceeds the bounded shapes.** Hard questions combine
+  several operators: periods, a comparison inside a temporal window, a
+  subtraction inside a grouping, ratios. The builder admits one comparison, one
+  temporal cue, no subtraction under grouping and no calendar periods. The
+  program language has no date literals or ratios.
+- **Model-written programs are the weakest link.** A small model writing a
+  novel grammar fails syntax more often than it fails meaning. This is why the
+  builder exists, but the builder only covers what it can enumerate.
+
+## Proposed next step
+
+Separate reading from composing, and make vocabulary a governed artefact rather
+than a heuristic.
+
+1. **Span roles, not words.** Segment the question into spans and give each span
+   exactly one role from a closed set: measure head, population, released value
+   (with its release token), number with unit, temporal relation, comparison
+   side, context, or candidate missing fact.
+   - Deterministic rules assign every role they can prove, as today.
+   - For the remaining spans only, one constrained call chooses a role from an
+     enum built per span: the grounded options for that span, plus "fact" and
+     "context". This is a small, flat grammar, unlike a program.
+2. **Compose deterministically from roles.** The builder enumerates programs
+   from the role table instead of from cue heuristics. Every program still
+   passes the same check, compile, screen and admission chain, and ambiguity
+   stays visible as options.
+3. **Governed synonyms.** A span the model labels as a released value or field
+   becomes a proposed synonym of the release, approved by a person, never used
+   silently. That follows S2: the model proposes, the platform executes. Over
+   time, coverage grows by approval instead of by widening closed lists in code.
+4. **Coverage measured by construction.** Generate paraphrase families from
+   typed plans: one plan, many wordings that use only released vocabulary and
+   closed operators. Measure how many are read back to the same plan. This needs
+   no client data, questions or archives, and it tells apart vocabulary,
+   composition and grammar gaps before any benchmark is run.
+
 ## Extension path
 
 - New operator: add a closed form to `synth_program` with its canonical rendering;

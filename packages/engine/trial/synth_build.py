@@ -144,7 +144,7 @@ def runs(g: Grounded) -> list[Run]:
 
 
 def _noun(g: Grounded, end: int) -> int:
-    at = {k for v in g.values for k in v.at}
+    at = {k for v in g.values for k in v.at} | set(g.scoped)
     return noun_after(list(g.tokens), end, at)
 
 

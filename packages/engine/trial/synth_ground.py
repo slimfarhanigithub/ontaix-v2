@@ -176,6 +176,7 @@ class Grounded:
     signed: bool = False
     daily: bool = False
     dedup: str = ""  # "count each batch once": the unit every object is counted once in
+    scoped: tuple[int, ...] = ()  # scope adjectives that restate the release ("visible operations")
 
 
 def _human(name: str) -> str:
@@ -279,15 +280,58 @@ def noun_after(tokens: list[str], end: int, at: set[int], hops: int = 3) -> int:
     return j
 
 
-def _zeros(tokens: list[str], at: set[int]) -> list[int]:
-    """A bare zero before a counted noun counts nothing: "with zero Cancelled operations", "on 0 days"."""
+def _zeros(tokens: list[str], skip: set[int], values: set[int] | None = None) -> list[int]:
+    """A zero count before a counted noun: "zero Cancelled operations", "on 0 days", "no visible operations".
+
+    A bare "no" counts zero only when no released value stands before its noun
+    ("no Cancelled operation" is an absence test of that value) and it opens no
+    comparator ("no more than").
+    """
+    values = skip if values is None else values
     out = []
     for i, token in enumerate(tokens):
-        if token != "0" or _phrase(tokens, i, _BEFORE) is not None or tuple(tokens[i + 1 : i + 3]) in _AFTER:
+        if token == "0":
+            if _phrase(tokens, i, _BEFORE) is not None or tuple(tokens[i + 1 : i + 3]) in _AFTER:
+                continue
+        elif token != "no" or tokens[i + 1 : i + 2] in (["more"], ["fewer"], ["less"]):
             continue
-        j = noun_after(tokens, i + 1, at)
+        j = noun_after(tokens, i + 1, skip)
+        if token == "no" and any(k in values for k in range(i + 1, j)):
+            continue
         if j < len(tokens) and tokens[j] in _COUNTED:
             out.append(i)
+    return out
+
+
+# Adjectives that restate the release's own scope: every released row is visible and permitted.
+_SCOPE = frozenset({"visible", "permitted"})
+
+
+def _scoped(tokens: list[str], at: set[int], r: Release) -> set[int]:
+    """Positions of a scope adjective directly before the noun it restates.
+
+    "visible" or "permitted" before a counted noun or the entity, or a word of
+    the release's scope name before the noun that name links to ("approved
+    workshops" for a scope named approved-workshops). Anywhere else the word
+    stays unread.
+    """
+    pairs: set[tuple[str, str]] = set()
+    e = r.detail if isinstance(r, RelatedRelease) else r
+    for scope in {r.scope, e.scope}:
+        try:
+            linked = link(re.sub(r"[_\-]+", " ", scope), r).split()
+        except (ValueError, KeyError, IndexError, TypeError):
+            continue
+        steps = zip(linked, linked[1:], strict=False)
+        pairs |= {(a, b) for a, b in steps if a.isalpha() and b.startswith("@")}
+    out = set()
+    for k, word in enumerate(tokens):
+        j = k + 1
+        while j < len(tokens) and (tokens[j] in _BETWEEN or j in at):
+            j += 1
+        following = tokens[j] if j < len(tokens) else ""
+        if (word in _SCOPE and following in _COUNTED | {"@entity"}) or (word, following) in pairs:
+            out.add(k)
     return out
 
 
@@ -633,8 +677,11 @@ def ground(question: str, release: Release) -> Grounded:
         found += [(k, "defined", d.test, label) for k, t in enumerate(tokens) if t == "@d0"]
     found.sort(key=lambda item: item[0])
     at = {k for k, *_ in found}
-    zeros = _zeros(tokens, at)
-    ones = _ones(tokens, at)
+    scoped = _scoped(tokens, at, r)
+    # Values and restated scope adjectives may stand between a number and its noun.
+    near = at | scoped
+    zeros = _zeros(tokens, near, at)
+    ones = _ones(tokens, near)
     ordered = _ordered(tokens)
     # A counted zero or an exact single count is an equality, a signed bound with its
     # direction is one bound; every other integer needs its comparator.
@@ -644,14 +691,14 @@ def ground(question: str, release: Release) -> Grounded:
     numbers = _numbers(masked) + [Number(i, i, i + 1, "eq", 0, tokens[i]) for i in zeros]
     numbers += [Number(b - 1, a, b, "eq", 1, " ".join(tokens[a:b])) for a, b in ones] + ordered
     measured = []
-    for x, unit in _signed(numbers, tokens, at):
+    for x, unit in _signed(numbers, tokens, near):
         end = _suffix(tokens, x.end) if x in ordered else x.end
         x = Number(x.index, x.start, end, x.op, x.value, x.label)
         span = _per_row(tokens, x) if unit in ("cents", "units") else None
         if span is not None:
             x = Number(x.index, span[0], span[1], x.op, x.value, x.label)
         measured.append((x, unit, span is not None))
-    consumed = at | {k for x, _, _ in measured for k in range(x.start, x.end)}
+    consumed = near | {k for x, _, _ in measured for k in range(x.start, x.end)}
     free = tuple(k not in consumed for k in range(len(tokens)))
     for k, token in enumerate(tokens):
         if free[k] and not known(token, r):
@@ -684,13 +731,14 @@ def ground(question: str, release: Release) -> Grounded:
         signed=signed,
         daily=daily,
         dedup=dedup,
+        scoped=tuple(sorted(scoped)),
     )
 
 
 def head(g: Grounded) -> str:
     """The unit the question asks for, from its first head cue. Raises when there is none."""
     t = g.tokens
-    at = {k for v in g.values for k in v.at}
+    at = {k for v in g.values for k in v.at} | set(g.scoped)
     for i in range(len(t)):
         pair = list(t[i : i + 2])
         if pair in (["how", "many"], ["number", "of"], ["count", "of"]):
@@ -748,14 +796,25 @@ _QUANTITY = frozenset(
 )
 
 
+_NUMERAL = re.compile(r"[+-]?[0-9]+")
+_MEASURED = frozenset({"@cents", "@units", "@budget"})
+_CONNECT_HOPS = 4
+
+
 def unknown_spans(question: str, release: Release) -> list[tuple[str, bool]]:
     """Runs of words no vocabulary reads, each with whether it may name a missing fact.
 
-    A run next to a counted noun, a released value or a number qualifies what
-    is measured, so it may be an absent business fact. A run with an operation
-    word (an average, a rate, a share) names an unsupported calculation, and
-    any other run is context: neither is a missing fact. Raises when the
-    question cannot be linked.
+    A run is a missing business fact when it qualifies what is measured: it
+    reaches a counted noun, a released value or a number within its clause,
+    across closed connector words only ("work orders with a warranty",
+    "batches were organic", "orders without a permit").
+
+    A run is an unsupported calculation, never a fact, when it contains an
+    operation word (average, rate, share), or when it is the head of a released
+    amount: right after it ("the dye cost variance") or taking it as its "of"
+    complement ("the variance of dye cost"). A run before an amount still
+    qualifies it ("the warranty charge"). Any other run is context. Raises when
+    the question cannot be linked.
     """
     r = _checked(release)
     q = intent_path._readable(question, r)
@@ -763,26 +822,49 @@ def unknown_spans(question: str, release: Release) -> list[tuple[str, bool]]:
     q = re.sub(r"(?<=[A-Za-z]s)['’](?=\s)", "", q)
     t = link(_normalized(q), r).split()
     defined = defined_words(question, r)
+    scoped = _scoped(t, set(), r)
+    connectors = _ARTICLES | _QUANTITY | NEGATION | ((NEUTRAL | EXTRA) - CUES)
 
-    def readable(w: str) -> bool:
+    def readable(k: int) -> bool:
+        w = t[k]
         return (
             w.startswith("@")
-            or re.fullmatch(r"[+-]?[0-9]+", w) is not None
+            or _NUMERAL.fullmatch(w) is not None
             or w in PUNCT
             or w in _WEEKDAYS
             or w in defined
+            or k in scoped
             or known(w, r)
         )
 
-    def near(k: int, step: int) -> bool:
-        while 0 <= k < len(t) and (t[k] in _ARTICLES or t[k] in _QUANTITY):
+    def related(k: int, step: int) -> bool:
+        """Whether a noun, a value or a number is reached across connector words in the clause."""
+        hops = 0
+        while 0 <= k < len(t) and t[k] not in PUNCT and hops <= _CONNECT_HOPS:
+            if t[k].startswith("@") or _NUMERAL.fullmatch(t[k]):
+                return True
+            if t[k] not in connectors:
+                return False
             k += step
-        return 0 <= k < len(t) and (t[k].startswith("@") or re.fullmatch(r"[+-]?[0-9]+", t[k]) is not None)
+            hops += 1
+        return False
+
+    def heads_amount(i: int, j: int) -> bool:
+        """The run is the head of a released amount: "dye cost variance", "variance of dye cost"."""
+        if i > 0 and t[i - 1] in _MEASURED:
+            return True
+        k = j
+        if k < len(t) and t[k] == "of":
+            k += 1
+            while k < len(t) and t[k] in _ARTICLES:
+                k += 1
+            return k < len(t) and t[k] in _MEASURED
+        return False
 
     out: list[tuple[str, bool]] = []
     i = 0
     while i < len(t):
-        if readable(t[i]):
+        if readable(i):
             i += 1
             continue
         if t[i] in _QUANTITY:
@@ -792,11 +874,10 @@ def unknown_spans(question: str, release: Release) -> list[tuple[str, bool]]:
             i += 1
             continue
         j = i
-        while j < len(t) and not readable(t[j]) and t[j] not in _QUANTITY:
+        while j < len(t) and not readable(j) and t[j] not in _QUANTITY:
             j += 1
         words = t[i:j]
-        # An operation word (average, rate, share) names an unsupported calculation, not a fact.
-        operation = bool(set(words) & _NOT_LABELS)
-        out.append((" ".join(words), not operation and (near(i - 1, -1) or near(j, 1))))
+        calculation = bool(set(words) & _NOT_LABELS) or heads_amount(i, j)
+        out.append((" ".join(words), not calculation and (related(i - 1, -1) or related(j, 1))))
         i = j
     return out
