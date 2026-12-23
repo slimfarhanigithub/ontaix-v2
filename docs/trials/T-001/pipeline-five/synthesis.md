@@ -53,3 +53,54 @@ claim. Eleven reachable calculations are necessary to reach 14/15
 even with all three refusals correct. Enforce the full
 [protocol](protocol.md) again on fresh data and independently authored
 questions for any candidate that advances.
+
+## Bounded choices on the development branch
+
+Local snapshot `fe66614` proposed a short list of verified calculations
+before asking for a free-form program. It passed 248 synthesis tests,
+Ruff and Pyright. Full offline engine testing on the separate frozen
+QA branch at `e3fa55a` passed 10,291 tests and 291 subtests.
+
+Independent stress checks found a shifted price filter, a lost
+exactly-one constraint and a comparison with one location applied to
+both operands. On 40 randomized populations, 197 of 320 results from
+the first two errors were wrong across the initial eight offered choices.
+The location error was reproducible in the builder. An earlier path
+intercepted it at the application boundary.
+
+After revision, all **440/440** SQLite observations matched independent
+arithmetic. The 11 questions moved amount conditions before or after a
+time reference, exercised strict and inclusive cutoffs, swapped locations
+and varied exact-count wording. Of 39 finite reply variants, 11 returned
+a checked query and 28 were rejected. Each question had one correct
+choice. Only three of eight separate checks for absent facts versus
+unsupported calculations passed. The failures were three omitted
+dependencies and two statistical calculations treated as missing facts.
+
+On the earlier known hard set, only **one of twelve** numerical questions
+had any calculation available. The response schemas permitted no
+registered successful refusal on the three other requests. This put the
+ceiling at one point even with perfect selection. Do not start a new
+blind run on this version.
+
+Two new finite choices were checked without model selection. The newly
+covered diagnostic matched 8/8 populations, and the older hard question
+matched 9/9 including the nonzero witness. Isolated Trino 484 verified
+256 events, then offline replay agreed. The control digest is
+`e478a0f890920f21cf84694012c7bbafeeb8c308db16aecd9a3679497e85a996`.
+These are plan tests only. They do not update any model score.
+
+## Fresh data preflight
+
+The next study has 24 prospective synthetic populations, distinct from
+each other and the 54 populations of the last two hard studies. No new
+questions have been commissioned. A first smoke script omitted schema
+creation and stopped on a missing object. With that step restored,
+Trino exposed the exact expected 3,024 detail rows and 204 visible parent
+rows. All 385 events replayed. The control digest is
+`0b9798123a4840edb3f09d5289e8c10be337fb1b9066048ba5f251f6606d193f`.
+The next study's offline data, handler and registration checks passed
+95 tests and 30 subtests. Freeze source, release and data on a clean
+branch before new independent authorship. Screen for semantic overlap
+with the 292 earlier requests. Preserve every result of the current
+[comparison](results.md).
