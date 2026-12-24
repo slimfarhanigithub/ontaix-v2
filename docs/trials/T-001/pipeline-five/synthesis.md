@@ -1178,3 +1178,113 @@ The full inventory including the four synthesis helpers is
 `cb223df8fad6b549a649bc98e87227e5a4dd6aa40832c580f2cca9f0a0b10fe4`.
 The development evidence including the additional fixture digests is
 `2f44b0d7d97ebc31582c78a8c15ba34b7c093e215437baa99d41fd6d03c6665a`.
+
+## Transfer to parcel scans and separate event conditions
+
+24 December 2026 in Paris. **Reject the twelfth temporal draft.**
+It recovered both daily peaks and corrected the earlier negation
+and parent date errors. Two new review questions each offered a
+single calculation that was wrong on all 32 populations. On the
+new parcel release, three of eight calculations had an exact choice
+and a fourth had an exact written program.
+
+### New synthetic release
+
+We recorded the candidate and a new release for parcel scans before
+question authorship. The independent author received the accessible
+business facts and ten question types. The author had no access to
+the candidate, previous questions, answers or row data. A separate
+SQLite reference and a Python calculation agreed on all 256 expected
+values for eight calculations on 32 new synthetic populations.
+
+The release used new labels, status codes, hub names and fields for
+weight and signed handling cost. The data included empty input,
+threshold ties, repeated scans, multiple hubs and dates across a leap
+day and year end. This tests transfer within the event contract.
+
+| Request | Development outcome |
+|---|---|
+| Minimum daily count of a status | Exact choice, 32/32 |
+| Collection at one hub without a heavy delay that day | The wording for weight was listed as a missing fact |
+| Delivery count after multiple delays | Exact choice, 32/32 |
+| Net handling for returns without a delivery at one hub | One exact written program, 32/32. Four other programs rejected. |
+| More delays than sorts | Exact choice, 32/32 |
+| Bounded interval after first collection | Skip only |
+| Highest daily returns across the network | The network was listed as a missing fact |
+| Visits to two specified hubs | The offered reasons named parts of the wording |
+| Delivery after the promised date | No calculation. None of the offered names identified the promised date. |
+| Handling cost with a parcel dimension limit | No calculation. The longest side was named. |
+
+We sampled the open program response for the signed total. This
+does not measure how often a model would produce the correct program.
+The two genuinely missing facts are separate from the calculations.
+No model chose a refusal.
+
+Across six independently authored development groups, an exact finite
+option was available for **19 of 42 calculations**. The first five
+groups had 3/10, 4/6, 6/6, 1/6 and 2/6. The parcel group added 3/8.
+The written program adds one further reachable calculation. All
+eight missing-fact requests are tracked separately. These are counts
+of available plans before model selection.
+
+We added 128 scans from an excluded hub to the parcel data. On each
+population the unfiltered reference changed. The local scope filter
+restored the original rows and all 256 reference values. The trial
+rejected all 12 invalid replies on the two missing facts and one
+out-of-scope question without returning a query or plan. The earlier
+16 work order challenges also passed.
+
+### Independent event conditions
+
+The new developer review paired two failing questions with controls.
+The first required three checks of a particular type and a check of
+any type at one network. The only option required all three checks
+there. The second asked about events on days other than the day
+that qualified a station. The only option counted events on the
+qualifying day. Each population had at most one qualifying day per
+station, so the two date sets were unambiguous.
+
+| Developer request | Wrong values / reads |
+|---|---:|
+| Separate status count and network requirement | 32/32 |
+| Status count at the specified network | 0/32 |
+| Report on other days | 32/32 |
+| Report on the same days | 0/32 |
+| Peak daily count, two correct options | 0/64 |
+
+In a guard-only mutation, negating the status inside the daily count
+also passed the checks. It was wrong on 31/32 populations. The public
+request did not offer that plan.
+
+One earlier work order question lost its exact option. A developer
+pair reproduced the problem. A request for orders without a particular
+operation worked until it explicitly included orders with no operations
+at all. The added phrase restates which orders are eligible. Two
+separate absence conditions still worked. With a different phrasing
+using neither and nor, the program response rejected all five samples.
+
+### Regression checks and limits
+
+Both earlier daily peaks recovered two exact choices each. The prior
+incorrect options disappeared. All four combinations of location and
+event polarity returned exact options, and the six incorrect parent
+date mutations failed validation. All four parent date requests and
+21 earlier time controls retained exact options.
+
+All 716 span tests passed in six disjoint parts. All 264 earlier
+synthesis tests passed. Ruff and Pyright passed on the trial files.
+Finite coverage fell from 20/36 to 19/36 on previous rewordings and
+held at 2/9 on additional event questions. The earlier hard set upper
+bound remained 3/15 with one calculation reachable.
+
+These offline checks used the request and decision functions, compiler
+and admission checks before translated SQLite reads. There was no
+benchmark inference, Trino execution or new five-engine run. The
+previous [blind comparison](results.md) stands.
+
+The local span source digest is
+`209637b915d9333c99b314cfd5f01552ac87833cbc4c6d0e22d6324687f41597`.
+The full inventory including the four synthesis helpers is
+`9a73b3086a088588e1fc6363188bb3ccc385c9f4a6d2042b4047e7ee5c30f3b6`.
+The development evidence including the parcel fixture digests is
+`fbb941480a2f396b280f941fd5f693e3d34f6f09303f9cd6bb01d528782d59a9`.
