@@ -1288,3 +1288,96 @@ The full inventory including the four synthesis helpers is
 `9a73b3086a088588e1fc6363188bb3ccc385c9f4a6d2042b4047e7ee5c30f3b6`.
 The development evidence including the parcel fixture digests is
 `fbb941480a2f396b280f941fd5f693e3d34f6f09303f9cd6bb01d528782d59a9`.
+
+## Rental transactions and daily grouping
+
+24 December 2026 in Paris. **Reject the thirteenth temporal draft.**
+On a new rental release, all three choices for the highest network
+booking count grouped transactions by agreement and day. The question
+required grouping by day alone. The three choices produced 89 wrong
+values in 96 reads. In one population the correct count was 11 and
+the choices returned 6, 2 and 2.
+
+### Transfer to a new release
+
+We recorded the candidate and a synthetic rental release before
+question authorship. An independent author received the accessible
+business facts and ten question types. The author had no access to
+the candidate, prior questions, rows or reference answers. A separate
+SQLite reference and a Python calculation agreed on 256/256 expected
+values for eight calculations across 32 new synthetic populations.
+
+| Request | Development outcome |
+|---|---|
+| Minimum count of one transaction type and a transaction at a branch | The word status was offered as a missing fact |
+| Bookings at one branch for agreements with a refund | Exact choice, 32/32 |
+| More charges than refunds, including agreements without refunds | Open program response, all six sampled programs rejected |
+| Multiple extensions on the same date | Exact choice, 32/32 |
+| Highest daily booking count across the network | Three wrong choices, no exact choice |
+| Closure in a bounded interval after first charge | Exact choice, 32/32 |
+| Signed total of refunds on agreements without closure | A verb and the word sign were offered as missing facts |
+| Multiple transactions meeting a minimum rental duration | Exact choice, 32/32 |
+| Primary renter age at first booking | No calculation. The renter was named but the age requirement was missing. |
+| Charges for battery-electric vehicles | No calculation. The vehicle type was named. |
+
+Across seven independently authored development groups, an exact
+finite choice was available for **24 of 50 calculations**. The first
+six groups reached 3/10, 5/6, 6/6, 1/6, 2/6 and 3/8. The rental
+group added 4/8. One additional parcel calculation had an exact
+written program. Sampling the open program responses does not
+establish exhaustive coverage. The ten missing-fact requests are
+separate. No model selected a calculation or refusal.
+
+We added 128 transactions at an excluded branch. The unfiltered
+reference changed on every population. The local scope filter
+restored the original rows and all 256 reference values. The trial
+rejected all 12 invalid replies on the missing facts and an
+out-of-scope question without returning a query or a program. All
+28 earlier work order and parcel challenges also passed.
+
+### Grouping and conditions on different days
+
+Using two existing developer questions for daily peaks, we tested
+every nonempty subset of the day, entity and area grouping keys,
+with both positive and negative status predicates. The guard accepted
+both correct controls. It also accepted 20 of the 26 incorrect plans.
+In particular, adding an entity key disabled the sign check on the
+counted rows. These were direct tests of the guard. On the two
+developer questions the actual public choices were all exact.
+
+A separate developer check asked for a daily threshold on one event
+and an event of another type on a different day. The sole option
+required the events to occur on the same day. It was wrong on 32/32
+populations. Each entity had at most one qualifying date. The
+same-day control was exact. Earlier-day and later-day variants offered
+an open response and rejected all eight sampled programs. The any-day
+variant offered no calculation. Two reference calculations agreed
+on all 160 counts.
+
+The prior failures involving distinct event subjects and a report
+on other days no longer returned wrong values in the review set.
+The event subjects were separated correctly. The report on other
+days was withheld. Restating that work orders without operations
+were eligible once again preserved the exact choice.
+
+### Regression checks and limits
+
+All 724 span tests and 264 earlier synthesis tests passed. Ruff and
+Pyright passed on the trial files. The 21 previous time controls and
+all four parent date questions retained exact options. Finite
+coverage rose from 19/36 to 20/36 on earlier rewordings and stayed
+at 2/9 on additional event questions. The earlier hard set upper
+bound remained 3/15 with one calculation reachable.
+
+These are offline development checks. They use the public request
+and decision functions, compiler and admission checks before
+translated SQLite reads. There was no benchmark inference, Trino
+execution or new five-engine run. The previous
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`6130bef41dd7c625cdb18dadbd08f2261784d3185d1f0fe2d735cb8582b4eafd`.
+The full inventory including the four synthesis helpers is
+`1f70df138ea1e586187bf6b4c108d0e7c6f7808df055037c519af3dc0c806bec`.
+The development evidence including the rental fixture digests is
+`12d031f4717d08d92d0cb4c7b542afa047fcef8c01816b4baf263bb42790c98a`.
