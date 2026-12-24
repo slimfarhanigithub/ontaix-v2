@@ -1485,3 +1485,113 @@ The inventory including the four synthesis helpers is
 `dbaccc5868a8eefb30d355cfd40ff53c18ce3bf27a55a5d8c119f3391a2c97bd`.
 The evidence including the printing fixture digests is
 `909a2f5d8238c3a0e09e4ed9b2e86ed1d1e133a0ba64c9fc1496d62762aeda55`.
+
+## Service visits and changes in wording
+
+24 December 2026 in Paris. **Reject the fifteenth temporal draft.**
+The earlier every-day and network examples no longer offered wrong
+answers. Small changes in wording exposed the same errors in nine
+other questions with finite replies and one with an open program
+reply. On the first eight development groups, an exact finite option
+was still available on 27 of 58 calculations. The new group added
+two of eight.
+
+### Transfer to elevator service visits
+
+We froze the candidate, then the synthetic release. An independent
+author received the accessible facts and ten task categories, without
+the implementation, earlier examples, rows or answers. An independent
+SQLite calculation and Python arithmetic agreed on all 256 expected
+values for eight calculations over 32 populations. These covered
+empty input, several districts per elevator, repeated visits, signed
+costs, leap day, the year boundary and values on both sides of the
+requested time interval.
+
+| Request | Development outcome |
+|---|---|
+| At least three inspections | Missing-fact response only |
+| Multiple repairs and no safety audits | Missing-fact response only |
+| Multiple visits on at least one day | Skip only |
+| Cleaning visits for elevators serviced in three or more districts | Offered the word serviced as a missing fact |
+| Highest daily repair count across districts | Missing-fact response only |
+| More calibrations than inspections | Exact option on 32/32 populations |
+| Net repair cost in one district for elevators with an audit anywhere | Exact option on 32/32 populations |
+| Calibration two to seven days after the first repair | Skip only |
+| Elevator age at first inspection | No calculation. The trial named years old. |
+| More than one technician required for a repair | No calculation. The trial offered technician and required separately. |
+
+For the three answerable questions with only an open missing-fact
+field, none of 15 sampled replies was accepted. On the two real
+missing facts and a request naming an excluded district, all 12
+challenge replies were rejected without SQL, a typed program or an
+invented missing fact. Adding 128 visits in the excluded district
+changed the unfiltered reference on every population. The local
+projection restored the original rows and all 256 answers.
+
+Across nine groups, **29 of 66 calculations** had an exact finite
+choice. The prior eight retained 3/10, 5/6, 6/6, 1/6, 2/6, 3/8, 4/8
+and 3/8. Two other questions allowed written programs, with an exact
+sampled program for one parcel calculation. We did not exhaust
+open responses. The 14 missing-fact requests are separate. No model
+selected an answer or refusal.
+
+Of the 37 without a finite exact answer, span composition stopped
+at grounding on 23 and frame analysis on 14. The extended lexical
+normalizer changed two of the 66 calculations. Both still failed
+at frame analysis. On a separate developer exercise that reworded
+two count questions eight ways each, 14 of 16 had an exact option.
+All 480 reads from the 15 admitted options were correct.
+
+### Meaning lost across wording changes
+
+The three previously wrong developer questions now withheld their
+erroneous options. All three earlier positive controls remained
+exact. On a new 21-question variation set, Python and SQLite agreed
+on 224 reference values for seven base calculations over 32
+populations. Each wording was assigned its reference calculation
+before evaluating replies.
+
+- Three universal-day questions admitted an existential count. A
+  comma before the universal condition or an imperative count
+  exposed the problem. Each missed on 32/32 populations. On another
+  wording a written program making the same error was accepted and
+  also missed on 32/32.
+- Six phrasings of the peak by network after qualifying stations
+  admitted a maximum by station instead. Each missed on 31/32
+  populations. The smallest population had two eligible stations
+  with one event each on the same network. The result was one
+  instead of two.
+- Three existential count controls each had an exact choice. The
+  remaining five questions had no calculation or written program
+  field. In total the finite answers produced 282 wrong values in
+  384 reads. Among the four open program fields, one of 16 sampled
+  replies was admitted, with the 32 wrong values described above.
+
+The next development priority is to bind the required grouping and
+day conditions throughout parsing, including across punctuation,
+and verify them on every accepted plan. The coverage results also
+point to a need for a way to interpret complete clauses when the
+first grounding step fails.
+
+### Regression checks and limits
+
+All 816 span tests, including 64 new tests, and 264 earlier synthesis
+tests passed. Ruff passed. Pyright reported one incompatible list
+type at `tests/test_span_reach.py:335`. The previous type error was
+fixed. The 21 time controls and four parent date questions retained
+exact options. The rewording set stayed at 20/36, the additional
+events at 2/9 and the earlier hard set upper bound at 3/15 with one
+calculation reachable.
+
+These are offline development checks. They use the public request,
+decision and program interfaces, compiler and admission checks before
+translated SQLite reads. There was no benchmark inference, Trino
+execution or new five-engine run. The previous
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`5f5c5181312298c09611266d77fdd5672871cbb6df80455fd5f83ed688a4884c`.
+The inventory including the four synthesis helpers is
+`e1a0d676cd03ac7cfbd79aad23cb4af556091d725ebf03455ac66f2e1f2b28a8`.
+The development evidence including the service visit fixture digests is
+`9ae4107a99be2ba5e3f41aacdd799a95190bae8bec1cb8765b930075a9339194`.
