@@ -1885,3 +1885,43 @@ The first full test run of the draft failed three earlier ownership tests: the n
 These were offline development checks through the public request, decision and program interfaces, the compiler and the admission checks before translated SQLite reads. There was no benchmark inference, Trino execution or new five-engine run. The previous [blind comparison](results.md) stands.
 
 The local span source digest is `ab5a7fa96bf0fac5553306bebc19f014de074d93ab747227d8ab10e301f95523`. The library fixture, specification and reference digests are `0fbd2b9bea982d7cba9623bd74d6f919338c2d20f8f123d96323d68743afa94b`, `7451548140575085ac8eefe06f39dc6565f657f3643a299c7da79c7f16c64fbf` and `f4e407eb358c6d8458f79ea7aff2c9734b856d6576ff52f3cc39032be42742d8`. Their agreement digest is `fc038d1c7c26f92e9175c0874b0d194830674ee934ed55da21a4cca273fdfbb1`.
+
+## Veterinary visits and verbs of occurrence
+
+25 December 2026 in Paris. **Keep the nineteenth temporal draft as the development base. The coverage target is unmet.** No wrong figure was found on revision `84f4041`. Exact options rose from 41 to 45 on the eleven earliest groups.
+
+### Coverage across thirteen groups
+
+| Groups | Eighteenth draft | Nineteenth draft |
+|---|---|---|
+| Eleven earliest groups | 41/82 | 45/82 |
+| Library events | 0/8 | 4/8 |
+| Veterinary visits, written after the freeze | not measured | 3/8 |
+| Total | 41/90 | **52/98** |
+
+The four gains on the earliest groups were two recycling calculations, one orchard calculation and one rental calculation. Every exact option matched all 32 populations of its question. The library gain is not independent evidence: the brief for this draft carried developer reproductions of that group's failures. The six-part dye enumeration again gave three exact options and no wrong read.
+
+We froze the candidate, then added a veterinary visits release. An independent author received the accessible facts and ten task categories, without the implementation, earlier questions, rows or reference answers. A Python fixture and a separately written SQLite calculation agreed on all 256 expected answers for eight calculations over 32 populations. The first fixture gave too few distinct answers for two calculations; its service mix was widened before any engine result was read.
+
+| Request | Development outcome |
+|---|---|
+| At least 12 visits of one service | Exact option on 32/32 populations |
+| At least 8 of one service and none of another | Exact option on 32/32 populations |
+| A service more than once on a single calendar day | Skip only |
+| Minutes of one service at shelters qualifying by another | Open program field only |
+| Highest number of visits on one day across the whole network | No calculation. "network" was offered as a missing fact. |
+| More visits of one service than of another | Exact option on 32/32 populations |
+| Net fees of one service and practice at qualifying shelters | No calculation. "refunds" was offered as a missing fact. |
+| A service 1 to 14 days after the first visit of another | No calculation. "window", "as inside" and two ordinal suffixes were offered as missing facts. |
+| Average satisfaction rating | Skip only. The absent rating was not named. |
+| Visits for dogs rather than cats | "cats" and "dogs rather" were offered as missing facts. |
+
+### Regression checks and limits
+
+All 1,029 span tests, including 68 new tests, and 264 earlier synthesis tests passed in a run separate from the developer's. Ruff and Pyright passed. Of the 112 earlier checks replayed on this revision, none failed; 49 logs differ from the previous draft, by the source digest, the four gains above, plain counts that now offer a bounded choice in place of a review of the same plan, and refused questions that now offer only skip. No replayed log holds a wrong read that the previous draft did not hold, and those are the planted mutants that the guards block. All 52 sampled written programs on eleven negation questions were refused. Earlier rewordings stayed at 20/36 and the earlier hard set upper bound at one reachable calculation.
+
+One developer wording raised an error instead of a refusal: a daily maximum "across the whole network" on the weather release, where "network" is the area noun, stops in the earliest route with "A named location is outside the release".
+
+These were offline development checks through the public request, decision and program interfaces. There was no benchmark inference, Trino execution or new five-engine run. The previous [blind comparison](results.md) stands.
+
+The local span source digest is `e7bc7d7d2aa67119350c9fdc94c9c14560d9dc842e534b0508b043da7fa3e7f0`. The veterinary fixture, specification and reference digests are `6ef330acc39e9684308038ea17bc8ec7cbb0664c18d53ab0643b94019b38eabc`, `c42133fe3c8e26456bc763048a72201ad98a71543478b94085ac7ce717bc896f` and `c3fb76eae1f6717798d16f608de0760580828baa2811c4eed949c1ae75deb0f7`. Their agreement digest is `af8f456aacc3b2af589a7544b6d4c843c03ddb48c36f655d680469c23f060cda`.
