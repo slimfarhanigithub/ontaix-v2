@@ -679,3 +679,87 @@ The QA source inventory digest is
 `b7bd49b0817281576c44438dbf30c7210c454b1c421d13f486a45b115d8abece`.
 The development evidence digest is
 `26461753c2bd784878c06367fc20303e000727e59c3954f19f1e16f63c533edf`.
+
+## Clause boundaries and independent wording
+
+24 December 2026 in Paris. **Reject the seventh temporal draft.**
+The punctuation errors and both structural errors from the previous
+draft were fixed. All 590 span tests passed. Only two of ten new
+analyst questions had a correct calculation available. One offered
+only incorrect calculations, and seven offered none.
+
+### Independent wording screen
+
+We fixed the source before giving the author the field descriptions
+and a mix of question types. The author had no access to the candidate,
+the previous questions or the reference answers. A second author
+implemented a SQLite reference. A separate Python calculation agreed
+on all 320 expected values for 32 fresh synthetic populations. These
+included an empty population, signed costs, equal dates and missing
+anchor events.
+
+We enumerated all 722 finite calculation replies across the ten
+requests. The two successful questions each had one option. One
+other question exposed 720 combinations. The decision function
+blocked 718 and admitted two, both wrong on 31 of 32 populations.
+The seven other requests offered only refusals or possible missing
+facts even though their answers could be calculated from the data.
+
+The failing question required a threshold on the sum of costs at
+one location, then a quantity total for a particular treatment
+across locations. Both admitted options moved the treatment filter
+into the threshold and summed unfiltered quantities. One also grouped
+by location instead of batch. Reading all the words did not establish
+which filters belonged to which calculation.
+
+### Other development checks
+
+| Check | Questions | With an exact finite option | With a wrong finite option | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Ordering and durations | 21 | 21 | 0 | 0/672 |
+| Prior absence, scope and sequence cases | 18 | 12 | 0 | 0/384 |
+| Fabric and work order questions | 12 | 11 | 0 | 0/352 |
+| Numeric and location restrictions | 8 | 8 | 0 | 0/256 |
+| Combinations of conditions and bounds | 10 | 10 | 0 | 0/320 |
+| Seven paired questions without a comma | 7 | 7 | 0 | 0/224 |
+| Same seven using “having” | 7 | 7 | 0 | 0/224 |
+| Same seven using “that registered” | 7 | 4 | 2 | 186/320 |
+| Independently written analyst questions | 10 | 2 | 1 | 62/128 |
+
+Every exact option had to match all 32 populations. The paired
+variants reuse the same data and meanings. They should not be pooled
+as independent evidence. For “that registered”, the frame failed
+to resolve the clause despite recognizing the verb. Six wrong
+choices remained on two questions. One more question allowed
+written programs. Of four sample programs, one was correct, two
+were each wrong on 31 of 32 reads, and one was rejected. These
+attempts are separate from the finite counts above.
+
+Removing the comma now led to a verified finite option on each
+question. All four earlier written attempts were declined on the
+changed route and recorded as attempted. The two previously
+accepted mutations involving repeated window totals and lost
+zero-match groups now failed the scope check. Both corresponding
+public options remained correct on all 64 reads.
+
+### Regression checks and limits
+
+The focused runs passed all 32 boundary, 24 vocabulary, 37 proof,
+36 scope and 117 temporal tests. The full span run used six disjoint
+parts with one inventory. Ruff and Pyright passed. Developer
+examples retained 608/608 exact observations and earlier examples
+480/480. Finite plan coverage remained at 19/36 for known rewordings
+and 2/9 for additional event questions. The prior hard set still has
+an upper bound of 3/15 with one of 12 calculations reachable.
+
+This is a development screen of the available plans after compilation
+and admission, using translated SQLite queries. No model selected
+answers, no Trino query was run and no competitor was rescored.
+The [blind comparison](results.md) stands.
+
+The local span source digest is
+`eca7972a5fe37fbb92230b5f72047b6af44a22cbaa939f38173438be9491b3cf`.
+The QA source inventory digest is
+`67e9c6825cdb98f2348a686bdb49b4131e9a64edd00818722192967910862b9d`.
+The development evidence digest is
+`b05ce1ad449af7bdd76686ebbc4060e15e97566ad4710faca0a7eb1c461ccbb2`.
