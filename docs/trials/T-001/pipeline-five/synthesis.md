@@ -1381,3 +1381,107 @@ The full inventory including the four synthesis helpers is
 `1f70df138ea1e586187bf6b4c108d0e7c6f7808df055037c519af3dc0c806bec`.
 The development evidence including the rental fixture digests is
 `12d031f4717d08d92d0cb4c7b542afa047fcef8c01816b4baf263bb42790c98a`.
+
+## Print runs and universal conditions
+
+24 December 2026 in Paris. **Reject the fourteenth temporal draft.**
+The earlier daily peak errors were withheld. Three new developer
+questions each had one option that was wrong on every population.
+Two required a condition on every day. One required a peak by
+network after qualifying individual stations.
+
+### Coverage across releases
+
+We fixed the candidate and then the new synthetic printing release
+before commissioning ten new questions. The author saw the business
+facts and task categories, with no access to the candidate, earlier
+examples, test populations or answers. A separate SQLite reference
+and Python calculations agreed on 256/256 answers for the eight
+calculations on 32 populations. These included an empty population,
+leap day and year boundaries, signed costs and jobs spanning shops.
+
+| Request | Development outcome |
+|---|---|
+| Exactly two rejected runs | Exact choice on 32/32 populations |
+| At most one cancellation, including none | Skip only |
+| Three or more reprints on one day | All 24 candidate replies blocked |
+| Approved runs after qualifying jobs by rejection count | Exact choice on 32/32 populations |
+| Maximum daily count across shops | Skip only |
+| More rejected than approved runs | Exact choice on 32/32 populations |
+| Signed cost at one shop for jobs with a cancellation anywhere | All 240 candidate replies blocked |
+| Reprint within the inclusive interval after the first printed run | Only a missing-fact response available. None of nine sampled replies was accepted. |
+| Delay until delivery to the customer | No calculation. The trial offered the customer and delivery as separate missing facts. |
+| Recycled sheet count on eligible jobs | No calculation. Recycled paper was among the missing facts offered. |
+
+Adding 128 runs at an excluded shop changed the unfiltered reference
+in all 32 populations. Restricting the rows restored the original
+256 answers. The trial rejected all 12 challenge replies on the
+two missing facts and a request naming the excluded shop. No query,
+program or spurious missing-fact decision was returned in those
+challenges.
+
+Across eight independently authored development groups, an exact
+finite choice was available for **27 of 58 calculations**. The first
+seven groups stayed at 24/50, with 3/10, 5/6, 6/6, 1/6, 2/6, 3/8 and
+4/8 respectively. Printing added 3/8. Two of the 31 remaining
+calculations had open program replies. One sampled parcel program
+was exact. We did not exhaust those open responses. The twelve
+missing-fact requests are separate. No model selected any response.
+
+The new repetition normalizer made zero edits across all 58
+calculations. Of the 31 without an exact finite choice, span
+composition stopped during grounding on 21 and frame analysis on
+10. The grounding failures comprised 12 unread phrases, eight
+refusals and one unsupported field. A different route can still
+make a written program available.
+
+### Independent checks of grouping
+
+Each of 32 developer populations contained exactly two consecutive
+days. Every station was observed on both days. Python and SQLite
+agreed on all 224 answers to seven questions.
+
+- Two versions of an every-day threshold returned the number of
+  stations reaching the threshold on at least one day. Both missed
+  on 32/32 populations. The smallest example returned two instead
+  of one.
+- When a condition applied to stations and a peak applied to networks,
+  the sole option maximized counts per station. It missed on 32/32
+  populations. In the smallest example, two eligible stations in
+  the same network contributed one each. The result was one instead
+  of two. Another phrasing allowed an open response and rejected all
+  four sampled programs.
+- The three controls for a threshold on any one day, an exact count
+  across all days and a maximum per qualifying station were each
+  exact on 32/32 populations.
+
+The peak guard now rejected all 26 incorrect key and sign mutations
+on the two earlier daily questions and accepted both good controls.
+The rental peak with three wrong choices now allowed only a skip.
+The condition requiring events on different days no longer offered
+the wrong option. Four written alternatives were rejected, including
+the earlier same-day interpretation. Its same-day control remained
+exact.
+
+### Regression checks and limits
+
+All 752 span tests and 264 earlier synthesis tests passed. Ruff
+passed. Pyright reported one incompatible list type in the new
+test helper at `tests/test_span_normal.py:300`. All 21 time controls
+and four parent date questions retained exact options. The earlier
+rewordings stayed at 20/36, the additional event questions at 2/9
+and the earlier hard set upper bound at 3/15 with one calculation
+reachable.
+
+These were offline development checks. They use the public request
+and decision functions, compiler and admission checks before
+translated SQLite reads. There was no benchmark inference, Trino
+execution or new five-engine run. The previous
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`0e600adf5999492a3f01ea5e36d4b0a8a8afb3807537f004125b1c6ae49db4f5`.
+The inventory including the four synthesis helpers is
+`dbaccc5868a8eefb30d355cfd40ff53c18ce3bf27a55a5d8c119f3391a2c97bd`.
+The evidence including the printing fixture digests is
+`909a2f5d8238c3a0e09e4ed9b2e86ed1d1e133a0ba64c9fc1496d62762aeda55`.
