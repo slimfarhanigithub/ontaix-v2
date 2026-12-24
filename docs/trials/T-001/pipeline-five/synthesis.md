@@ -1844,3 +1844,44 @@ The inventory including the four synthesis helpers is
 `290c2732a2795b0f087d8fe1ea6d8610b9128f02e956aba5c498f8f7f5d5e028`.
 The development evidence including the recycling fixture digests is
 `b1cc34315d029001fb083a03f72217c10a5b92121ea2442d9c4d184b73b730b9`.
+
+## Library events and negative scope
+
+24 December 2026 in Paris. **Keep the eighteenth temporal draft as the development base. The coverage target is unmet.** No wrong figure was found on revision `bc0cb1b`. The six incorrect negation readings and the signed daily maximum conflicts of the previous draft are gone. No independent group gained an exact option.
+
+### Coverage across twelve groups
+
+The eleven earlier groups stayed at **41/82** calculations with an exact finite option. Every screen log of those groups matched the previous draft, except two recycling routes: the highest daily Metal count across all sites and operators moved from a frame refusal to a grounding refusal and still offered only skip, and the signed Food waste cost kept its exact option on a composed route. The six-part dye enumeration again gave three exact options, 720 blocked replies and no wrong read.
+
+We froze the candidate, then added a library events release. An independent author had written ten questions from the accessible facts and task categories, without the implementation, earlier questions, rows or reference answers. A Python fixture and a separately written SQLite calculation agreed on all 256 expected answers for eight calculations over 32 populations. The rows included several organizers at a branch, repeated events on a day, negative costs, zero attendance, an empty population, leap day, the year boundary and lectures on either side of the inclusive interval.
+
+| Request | Development outcome |
+|---|---|
+| At least four workshops | No calculation. An unnamed missing fact was the only reply. |
+| Three or more readings and no lectures | No calculation. "held" was offered as a missing fact. |
+| Two or more film screenings on the same day | Skip only |
+| Exhibition attendance at branches with at least two lectures | No calculation. "held" was offered as a missing fact. |
+| Highest single-day attendance across all events, organizers and branches | Skip only |
+| More readings than workshops | Open program field only |
+| Signed cost of Cedar workshops at branches with at least three exhibitions | No calculation. "held", "negative" and "organized" were offered as missing facts. |
+| Lecture 7 to 30 days after the first reading | Skip only |
+| Registered for workshops without attending | No calculation. "people" was offered as a missing fact. |
+| Film screenings that filled every seat | No calculation. "filled", "room" and "seat" were offered as missing facts. |
+
+The library group added 0/8, bringing the total to **41/90**. Three calculable questions offered a verb or a modifier of the question as a missing fact. The release holds every fact those three need.
+
+### Negative conditions and signed maxima
+
+The 22 negation phrasings of the previous round now have nine exact and no incorrect finite choices. The three questions requiring a station never to fall below two checks in a day, and the three excluding stations with both event types, offer no finite calculation. Five of them offer an open program field. All 52 sampled written programs on eleven negation questions were refused, including 26 on those five.
+
+For the signed daily maximum, the three questions that leave the days unresolved offer only skip. The question naming qualifying days at a location kept four exact options, and the option that tested for any event on the day is no longer offered. The two controls kept exact options only.
+
+### Regression checks and limits
+
+All 961 span tests, including 40 new tests, and 264 earlier synthesis tests passed. Ruff and Pyright passed. Of the 112 earlier checks replayed on this revision, none failed and 97 gave the same log as on the previous draft. The other 15 differ by the changes above, the source digest and five route labels with no change in options. Earlier rewordings stayed at 20/36 and the earlier hard set upper bound at one reachable calculation.
+
+The first full test run of the draft failed three earlier ownership tests: the new guard refused an absence on the day of a positive event ("a Passed check at Ridge and no Drift check on the same day"). The guard was corrected and a test now fixes the kept form and six refused mutations. The session that made this correction then took over these checks, so the correction was not written blind to them; it was made before any independent question was read.
+
+These were offline development checks through the public request, decision and program interfaces, the compiler and the admission checks before translated SQLite reads. There was no benchmark inference, Trino execution or new five-engine run. The previous [blind comparison](results.md) stands.
+
+The local span source digest is `ab5a7fa96bf0fac5553306bebc19f014de074d93ab747227d8ab10e301f95523`. The library fixture, specification and reference digests are `0fbd2b9bea982d7cba9623bd74d6f919338c2d20f8f123d96323d68743afa94b`, `7451548140575085ac8eefe06f39dc6565f657f3643a299c7da79c7f16c64fbf` and `f4e407eb358c6d8458f79ea7aff2c9734b856d6576ff52f3cc39032be42742d8`. Their agreement digest is `fc038d1c7c26f92e9175c0874b0d194830674ee934ed55da21a4cca273fdfbb1`.
