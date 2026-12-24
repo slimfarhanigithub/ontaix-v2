@@ -524,3 +524,75 @@ The QA source inventory digest is
 `288ba47b6fa85797105141fe47a18e2689c446c451b99a1520964862389c08a0`.
 The development evidence digest is
 `d2a8ef6807bf3204754428b6d2798c3f522cb40c21d2cfa169cbb389544cbde6`.
+
+## Numeric conditions on qualifying events
+
+24 December 2026 in Paris. **Reject the fifth temporal draft.**
+The previous scope checks no longer exposed wrong calculations.
+One new question still produced four incorrect choices and no correct
+choice. The amount restriction belonged to each qualifying event.
+The alternatives moved it to the report, a separate existence test,
+the sum of charges or a filter on the entire population.
+
+### Where a correct plan was available
+
+| Development check | Questions | With an exact option | With a wrong option | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Ordering and durations | 21 | 21 | 0 | 0/672 |
+| Prior absence, scope and sequence cases | 6 | 3 | 0 | 0/96 |
+| Additional modifiers and clause positions | 8 | 5 | 0 | 0/160 |
+| Shared values and amount thresholds | 4 | 4 | 0 | 0/128 |
+| New fabric and work order questions | 12 | 11 | 0 | 0/352 |
+| New numeric and location conditions | 8 | 7 | 1 | 126/352 |
+
+A correct option must match the independent calculation on all 32
+populations. A wrong option has at least one mismatch. We exercised
+the public request and decision functions, admission and compilation,
+then translated the admitted queries to SQLite for execution. The
+new questions have independent Python and SQLite references that
+agreed on all 640 expected values. There was no model selection or
+Trino execution. These are development checks. They do not measure
+end-to-end accuracy or change the [blind comparison](results.md).
+
+### The amount restriction
+
+In a population with one station and two matching checks costing
+10 and 60 cents, only one check cost more than 50 cents. The station
+therefore did not qualify for the report requiring two such checks.
+Three of the four choices still reported a positive count. The fourth
+also failed on other populations. In all, the four choices disagreed
+with the references on 126/128 reads. The program checker accepted
+the intended interpretation, which the public request omitted.
+
+The validator tracked which values occurred in each phase but missed
+the association between the numeric restriction and the counted
+event. It must preserve the unit, operator, amount and event predicate
+together. Separate guard checks also identified missing checks for
+shared values, entity grouping and modifiers moved between conditions.
+Those guard checks alone do not establish that the public request
+offered such options.
+
+### Regression checks
+
+The written program with ambiguous missing anchors was blocked and
+recorded as attempted. All 19 developer examples had an exact option
+on 608/608 reads and all 15 earlier examples on 480/480. Finite
+coverage remained 19/36 on rewordings and 2/9 on extra event
+questions. The previous hard set still has an upper bound of 3/15,
+with only one of 12 calculations reachable.
+
+The full span suite passed 495 of 497 tests across six disjoint parts
+with one inventory. The two failures also appeared in the focused
+scope run, which passed 34 of 36. Both failed assertions compared a
+conditional sum with an equivalent sum over a previously derived
+column. In separate executions on signed charges the public and
+inline forms each agreed with all 64 reference values. These two
+failures are distinct from the numerical error above. All 117 focused
+temporal tests passed. Ruff and Pyright passed.
+
+The local span source digest is
+`4ebbc39440703698496d975fd18128dc376b4904860122f94fafaa495ec9f165`.
+The QA source inventory digest is
+`0fe891a898e506bed92e8c8f215be5eee54d097e32b4ff07b9e48d3b1d6e699e`.
+The development evidence digest is
+`30c2afffe7cbec72562c179534976134c8fa8be13998bb2945a2f17e097be0c5`.
