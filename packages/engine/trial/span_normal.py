@@ -38,7 +38,19 @@ Roles:
 - "whole-population": a quantifier over every released entity or place ("across all
   networks", "over every weather station") names no grouping key and restricts nothing (the
   release scope is that population), so it is removed with its source range. Another
-  determiner, a following qualifier, a value or the day keeps it as written.
+  determiner, a following qualifier, a value or the day keeps it as written. A coordinated
+  list of distinct released unit nouns ("across all checks, networks, and weather stations")
+  is one modifier; a value, another term, a grouping word or an unreleased noun in the list
+  keeps it as written, and the event noun is read only inside a list.
+- "occurrence": a verb of occurrence in a connector position ("stations that held four Drift
+  checks", "Leak checks held at stations", "did not hold") is the matching form of "record".
+- "restated-existential": "at least once", "at least one time" or "on at least one occasion"
+  right after an existential one-day phrase of a qualified population is removed: it restates
+  that such a day exists.
+- "measure-total": after a peak word, "single-day" before the release's amount or quantity label
+  is its one-day grain, and "summed", "added up" or "in total" after it restates the total
+  ("the highest single-day reading count summed" -> "the highest total reading count on a
+  single day").
 
 Left unchanged, each with a named reason in `Normal.refused`: a bare multiplier ("recorded a
 Drift check twice": exact or at least?), two comparators for one count, a multiplier of an
@@ -60,7 +72,8 @@ from ontaix_engine.analytics.scoped_draft import Release, _checked
 from trial.relation_path import _ERRORS
 from trial.relation_terms import link
 from trial.semantic_terms import _NUMBERS, _name
-from trial.synth_ground import CUES
+from trial.stage_graph import NEUTRAL
+from trial.synth_ground import CUES, known
 
 _MULTIPLIERS = {"once": 1, "twice": 2, "thrice": 3}
 _BEFORE = (
@@ -104,6 +117,76 @@ _PLACE_PREPOSITIONS = frozenset({"at", "in", "from"})
 _STATUS = re.compile(r"@s[0-9]+")
 _DAY_ENDINGS = ("day", "days", "date", "dates")
 _MAX_PHRASE = 6
+
+# Verbs of occurrence: a finite verb, a participle or a passive that only links an entity to its
+# events, or an event to where it took place ("stations that held four Drift checks", "Leak
+# checks held at stations"). None of them names a fact of its own, so each has the role of the
+# release's neutral connector "record". A verb that carries a fact ("cancelled", "rescheduled",
+# "failed") is not in the class. The chart and the missing-fact reader use the same class.
+# Transitive forms link an entity to its events or an event to its place; the intransitive ones
+# ("occurred", "took place") only follow their events.
+OCCURRENCE_PAST = frozenset("held ran organized organised conducted staged hosted performed".split())
+OCCURRENCE_ING = frozenset(
+    "holding running organizing organising conducting staging hosting performing".split()
+)
+OCCURRENCE_PRESENT = frozenset("holds runs organizes organises conducts stages hosts performs".split())
+OCCURRENCE_BASE = frozenset("hold run organize organise conduct stage host perform".split())
+OCCURRENCE_EVENT = frozenset("occurred happened occurring happening occurs happens occur happen".split())
+# Two-word forms, by tense: "carried out by", and the intransitive "took place at".
+OCCURRENCE_PHRASES: dict[tuple[str, str], str] = {
+    ("carried", "out"): "past",
+    ("carrying", "out"): "ing",
+    ("carries", "out"): "present",
+    ("carry", "out"): "base",
+}
+OCCURRENCE_EVENT_PHRASES = frozenset(
+    {("took", "place"), ("taken", "place"), ("taking", "place"), ("takes", "place"), ("take", "place")}
+)
+OCCURRENCE = (
+    OCCURRENCE_PAST
+    | OCCURRENCE_ING
+    | OCCURRENCE_PRESENT
+    | OCCURRENCE_BASE
+    | OCCURRENCE_EVENT
+    | frozenset(w for pair in [*OCCURRENCE_PHRASES, *OCCURRENCE_EVENT_PHRASES] for w in pair)
+)
+# A verb of occurrence is a connector only between these words: after the entity, an event, a
+# value, a relative word, an auxiliary or a negation, and before what a condition or a place
+# starts with. Anything else ("held back", "a run", "on hold") is left as written.
+_OCCURRENCE_BEFORE = frozenset(
+    "that which who never not also ever and , were was been be being is are have has had did do does".split()
+)
+_OCCURRENCE_AFTER = frozenset(
+    "a an any some no zero at more fewer less exactly multiple both the by in on from during".split()
+)
+# Existential one-day phrases: a preposition, one of these determiners, an optional "calendar",
+# and "day" or "date". The chart reads the same closed form.
+_ONE_DAY_PREP = frozenset({"on", "in", "during"})
+EXISTENTIAL_DAY: tuple[tuple[str, ...], ...] = (
+    ("the", "same"),
+    ("a", "single"),
+    ("any", "single"),
+    ("any", "one"),
+    ("one", "single"),
+    ("at", "least", "one"),
+    ("one",),
+    ("a",),
+    ("any",),
+)
+# Restatements of an existential: that such a day exists at least once.
+_AT_LEAST_ONCE: tuple[tuple[str, ...], ...] = (
+    ("at", "least", "once"),
+    ("at", "least", "one", "time"),
+    ("on", "at", "least", "one", "occasion"),
+)
+_PEAK_WORDS = frozenset(
+    "most largest highest maximum peak busiest greatest biggest fewest least smallest lowest minimum".split()
+)
+_MAX_PEAK = frozenset("highest largest greatest maximum biggest".split())
+_TOTAL_AFTER: tuple[tuple[str, ...], ...] = (("summed",), ("added", "up"), ("in", "total"))
+_AUX_BE_HAVE = frozenset("were was been be being is are have has had".split())
+_TERM = re.compile(r"@(?:entity|event|[sar][0-9]+)")
+_VALUE_TERM = re.compile(r"@(?:event|[sar][0-9]+)")
 
 
 @dataclass(frozen=True)
@@ -470,18 +553,69 @@ _WHOLE_PREP = frozenset({"across", "over", "throughout", "among", "from", "for",
 _WHOLE_TAIL = frozenset({"combined", "together", "altogether"})
 _WHOLE_BLOCK = frozenset({"that", "which", "who", "whose", "with", "having", "where", "without"})
 _SCOPE_WORDS = frozenset({"visible", "permitted"})
+# Words after a list separator that make a whole-population list something else: a grouping, a
+# key or another determiner.
+LIST_STOP = frozenset("each per by every any one a an the all some its their single".split())
 
 
 def _whole_unit(question: str, ws: list[_Word], j: int, r: Release) -> tuple[int, str] | None:
-    """(words, token) of the release's entity or place noun starting at word j, or None."""
+    """(words, token) of the release's entity, place or event noun starting at word j, or None."""
     for m in (3, 2, 1):
         if j + m > len(ws) or not all(w.text.isalpha() for w in ws[j : j + m]):
             continue
         linked = _linked(question[ws[j].start : ws[j + m - 1].end], r)
-        if linked in (["@entity"], ["@area"]):
+        if linked in (["@entity"], ["@area"], ["@event"]):
             assert linked is not None
             return m, linked[0]
     return None
+
+
+def whole_list(
+    question: str, ws: list[_Word], lows: tuple[str, ...], j: int, r: Release
+) -> tuple[int, list[str]] | None:
+    """The coordinated released nouns of a whole-population modifier from word j: (index past the
+    last noun, their tokens), or None when the list is not one.
+
+    "networks and weather stations", "checks, networks, and weather stations": distinct unit
+    nouns of the release joined by commas or "and", each optionally after "all" again. A
+    separator followed by a value, another release term, a determiner or a grouping word ("and
+    Ridge stations", "and each station", "and by network") makes it no list at all. The event
+    noun names every event only beside another unit ("across all checks" alone may quantify a
+    condition over every event), so it is read only in a list.
+    """
+    unit = _whole_unit(question, ws, j, r)
+    if unit is None:
+        return None
+    units = [unit[1]]
+    end = j + unit[0]
+    while end < len(ws):
+        k = end
+        if lows[k] == ",":
+            k += 1
+        if lows[k : k + 1] == ("and",):
+            k += 1
+        if k == end or k >= len(ws):
+            break
+        if lows[k] in ("all", "every"):
+            k += 1
+            if k >= len(ws):
+                return None
+        nxt = _whole_unit(question, ws, k, r)
+        if nxt is None:
+            word = ws[k].text
+            linked = (_linked(word, r) or []) if word.isalpha() else []
+            if lows[k] in LIST_STOP or any(x.startswith("@") for x in linked):
+                return None  # a value, another term or a grouping word inside the list
+            if word.isalpha() and not known(lows[k], r):
+                return None  # a noun the release does not hold ("and observers")
+            break
+        if nxt[1] in units:
+            return None
+        units.append(nxt[1])
+        end = k + nxt[0]
+    if "@event" in units and len(units) < 2:
+        return None
+    return end, units
 
 
 def _whole_population(question: str, ws: list[_Word], lows: tuple[str, ...], r: Release) -> list[Edit]:
@@ -514,11 +648,17 @@ def _whole_population(question: str, ws: list[_Word], lows: tuple[str, ...], r: 
             j += 2
         while j < len(ws) and lows[j] in _SCOPE_WORDS:
             j += 1
-        unit = _whole_unit(question, ws, j, r)
-        if unit is None:
+        listed = whole_list(question, ws, lows, j, r)
+        if listed is None:
             k += 1
             continue
-        end = j + unit[0]
+        end, units = listed
+        if "@event" in units and k > 0 and _VALUE_TERM.fullmatch((_linked(ws[k - 1].text, r) or [""])[-1]):
+            # A value or the event noun right before a list over every event ("Drift across all
+            # checks and networks") may own it as a condition: left as written.
+            k += 1
+            continue
+        unit = (end - j, "+".join(units))
         if end < len(ws) and lows[end] in _WHOLE_TAIL:
             end += 1
         nxt = lows[end] if end < len(ws) else ""
@@ -544,6 +684,197 @@ def _whole_population(question: str, ws: list[_Word], lows: tuple[str, ...], r: 
             )
         )
         k = end
+    return edits
+
+
+def one_day_end(lows: tuple[str, ...], k: int) -> int | None:
+    """The index past an existential one-day phrase starting at word k ("on the same day", "in a
+    single calendar day", "on at least one day"), or None. "every day" and "each day" are
+    universal and never match."""
+    if k >= len(lows) or lows[k] not in _ONE_DAY_PREP:
+        return None
+    for words in EXISTENTIAL_DAY:
+        j = k + 1
+        if lows[j : j + len(words)] != words:
+            continue
+        j += len(words)
+        if lows[j : j + 1] == ("calendar",):
+            j += 1
+        return j + 1 if lows[j : j + 1] in (("day",), ("date",)) else None
+    return None
+
+
+def restatement_end(lows: tuple[str, ...], j: int) -> int | None:
+    """The index past a restatement of an existential at word j ("at least once", "at least one
+    time", "on at least one occasion"), or None. Any other frequency ("at least twice", "more
+    than once", "every time") is not one."""
+    for words in _AT_LEAST_ONCE:
+        if lows[j : j + len(words)] == words:
+            return j + len(words)
+    return None
+
+
+def _restated_existential(question: str, ws: list[_Word], lows: tuple[str, ...], r: Release) -> list[Edit]:
+    """The restatement "at least once" after an existential one-day phrase of a population.
+
+    "stations that recorded two Drift checks on the same day at least once": a day with two
+    Drift checks exists, which is what the day phrase already says, so the restatement is
+    removed with its source range. It is never a count bound. Read only after the population's
+    entity, with no peak word before it, and only at the end of its clause (punctuation, "and",
+    "but" or the end); a negation keeps its scope over the day phrase as written.
+    """
+    edits: list[Edit] = []
+    for k in range(len(lows)):
+        day = one_day_end(lows, k)
+        if day is None:
+            continue
+        stop = restatement_end(lows, day)
+        if stop is None:
+            continue
+        if stop < len(lows) and lows[stop] not in (".", "?", ",", ";", "and", "but"):
+            continue
+        before = lows[:k]
+        if any(w in _PEAK_WORDS and not (i > 0 and before[i - 1] == "at") for i, w in enumerate(before)):
+            continue
+        if "@entity" not in (_linked(question[: ws[k].start], r) or []):
+            continue
+        start, end = ws[day - 1].end, ws[stop - 1].end
+        edits.append(
+            Edit(
+                start,
+                end,
+                question[start:end],
+                "",
+                "restated-existential",
+                "exists a day",
+                "after an existential day phrase, at least once restates that such a day exists; "
+                "it is no count bound",
+            )
+        )
+    return edits
+
+
+def measure_run(question: str, ws: list[_Word], j: int, r: Release) -> tuple[int, str] | None:
+    """(words, token) of the release's own amount or quantity label starting at word j."""
+    for m in (3, 2, 1):
+        if j + m > len(ws) or not all(w.text.isalpha() for w in ws[j : j + m]):
+            continue
+        linked = _linked(question[ws[j].start : ws[j + m - 1].end], r)
+        if linked in (["@units"], ["@cents"]):
+            assert linked is not None
+            return m, linked[0]
+    return None
+
+
+def total_end(lows: tuple[str, ...], j: int) -> int | None:
+    """The index past a restatement of a total written after its measure ("summed", "added up",
+    "in total"), or None."""
+    for words in _TOTAL_AFTER:
+        if lows[j : j + len(words)] == words:
+            return j + len(words)
+    return None
+
+
+def _measure_totals(question: str, ws: list[_Word], lows: tuple[str, ...], r: Release) -> list[Edit]:
+    """A peak's measure written with "single-day" before it or a total word after it.
+
+    "the highest single-day reading count summed" -> "the highest total reading count on a single
+    day": "single-day" before the measure is the one-day grain, and "summed", "added up" or "in
+    total" after it restates the total. Read only right after a peak word, on the release's own
+    amount or quantity label, and not before "of" (where the counted events follow the measure).
+    Without a total word the measure keeps its own reading ("single-day" only moves).
+    """
+    edits: list[Edit] = []
+    for k, w in enumerate(lows):
+        if w not in _MAX_PEAK:
+            continue
+        j = k + 1
+        single = lows[j : j + 3] == ("single", "-", "day")
+        if single:
+            j += 3
+        total = lows[j : j + 1] == ("total",)
+        if total:
+            j += 1
+        unit = measure_run(question, ws, j, r)
+        if unit is None:
+            continue
+        end = j + unit[0]
+        after = total_end(lows, end)
+        if not single and after is None:
+            continue
+        stop = after if after is not None else end
+        if lows[stop : stop + 1] == ("of",):
+            continue
+        label = question[ws[j].start : ws[end - 1].end]
+        text = (
+            ("total " if total or after is not None else "") + label + (" on a single day" if single else "")
+        )
+        edits.append(
+            Edit(
+                ws[k + 1].start,
+                ws[stop - 1].end,
+                question[ws[k + 1].start : ws[stop - 1].end],
+                text,
+                "measure-total",
+                f"{'total ' if total or after is not None else ''}{unit[1]}{' per day' if single else ''}",
+                "single-day before a peak's measure is its one-day grain, and summed, added up or in "
+                "total after it restates the total",
+            )
+        )
+    return edits
+
+
+def _occurrences(question: str, ws: list[_Word], lows: tuple[str, ...], r: Release) -> list[Edit]:
+    """Verbs of occurrence in a connector position, restated as the matching form of "record".
+
+    "stations that held at least four Drift checks" -> "stations that recorded at least four
+    Drift checks"; "Leak checks held at stations" -> "Leak checks recorded at stations"; "did
+    not hold" -> "did not record". Forms the grounding already reads as closed vocabulary
+    ("hosted", "performed", "occurred", "took place", "carried out") and release terms ("Held"
+    as a status) are left as written, and so is a verb outside a connector position.
+    """
+    edits: list[Edit] = []
+    single = OCCURRENCE_PAST | OCCURRENCE_ING | OCCURRENCE_PRESENT | OCCURRENCE_BASE | OCCURRENCE_EVENT
+    for k, w in enumerate(lows):
+        if w not in single or w in NEUTRAL or k == 0 or k + 1 >= len(ws):
+            continue
+        if any(t.startswith("@") for t in _linked(ws[k].text, r) or ["@"]):
+            continue  # a release term, never a connector
+        prev = lows[k - 1]
+        before = _linked(question[: ws[k].start], r) or []
+        last = before[-1] if before else ""
+        if not (prev in _OCCURRENCE_BEFORE or _TERM.fullmatch(last)):
+            continue
+        if w in OCCURRENCE_EVENT and not _VALUE_TERM.fullmatch(last):
+            continue  # "occurring at Ridge" follows its events, never an entity
+        after = _linked(question[ws[k + 1].start :], r) or []
+        nxt = after[0] if after else ""
+        if not (
+            lows[k + 1] in _OCCURRENCE_AFTER or _number(lows[k + 1]) is not None or _VALUE_TERM.fullmatch(nxt)
+        ):
+            continue
+        if w in OCCURRENCE_ING:
+            text = "recording"
+        elif prev in _AUX_BE_HAVE or (_VALUE_TERM.fullmatch(last) and prev not in _OCCURRENCE_BEFORE):
+            text = "recorded"  # a passive or a participle after its event: "checks held at"
+        elif prev in ("did", "do", "does", "not") or w in OCCURRENCE_BASE:
+            text = "record"
+        elif w in OCCURRENCE_PRESENT:
+            text = "records"
+        else:
+            text = "recorded"
+        edits.append(
+            Edit(
+                ws[k].start,
+                ws[k].end,
+                ws[k].text,
+                text,
+                "occurrence",
+                f"'{w}' links to its events",
+                "a verb of occurrence only links an entity to its events, or an event to where it "
+                "took place: the release's neutral connector, naming no fact of its own",
+            )
+        )
     return edits
 
 
@@ -578,6 +909,9 @@ def lexical(question: str, release: Release) -> Normal:
     lows = tuple(w.low for w in ws)
     refused: list[str] = []
     found = [
+        *_restated_existential(question, ws, lows, r),
+        *_measure_totals(question, ws, lows, r),
+        *_occurrences(question, ws, lows, r),
         *_counts(question, ws, lows, r, refused),
         *_quantifiers(question, ws, lows, r, refused),
         *_bounds(ws, lows),

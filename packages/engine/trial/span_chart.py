@@ -63,38 +63,67 @@ from trial.compose_scope import foreign_place
 from trial.relation_path import _ERRORS
 from trial.relation_terms import _nouns
 from trial.semantic_terms import _NUMBERS, _lexicon, _name, atom
-from trial.span_normal import _AFTER, _BEFORE, _MULTIPLIERS, _WRITTEN, Edit
+from trial.span_normal import (
+    _AFTER,
+    _AT_LEAST_ONCE,
+    _BEFORE,
+    _MULTIPLIERS,
+    _TOTAL_AFTER,
+    _WRITTEN,
+    EXISTENTIAL_DAY,
+    LIST_STOP,
+    OCCURRENCE_BASE,
+    OCCURRENCE_EVENT,
+    OCCURRENCE_EVENT_PHRASES,
+    OCCURRENCE_ING,
+    OCCURRENCE_PAST,
+    OCCURRENCE_PHRASES,
+    OCCURRENCE_PRESENT,
+    Edit,
+)
 from trial.stage_ground import context_hazard
 
 MAX_PREDICATES = 4
 _CACHE_SIZE = 512
 
 # Closed grammar words. Each is consumed by one rule below; any other word stops the reader.
-_PAST = frozenset(
-    "recorded had logged saw showed got experienced registered reported received underwent".split()
+# The verbs of occurrence ("held", "ran", "conducted", "took place") are connectors like
+# "recorded": they link an entity to its events and name no fact of their own.
+_PAST = (
+    frozenset("recorded had logged saw showed got experienced registered reported received underwent".split())
+    | OCCURRENCE_PAST
 )
-_BASE = frozenset("record have log see show get experience register report receive undergo".split())
-_ING = frozenset(
-    "recording having logging seeing showing getting experiencing registering reporting receiving "
-    "undergoing".split()
+_BASE = (
+    frozenset("record have log see show get experience register report receive undergo".split())
+    | OCCURRENCE_BASE
 )
-_PRESENT = frozenset("has have records logs sees shows gets registers reports receives".split())
+_ING = (
+    frozenset(
+        "recording having logging seeing showing getting experiencing registering reporting receiving "
+        "undergoing".split()
+    )
+    | OCCURRENCE_ING
+)
+_PRESENT = (
+    frozenset("has have records logs sees shows gets registers reports receives".split()) | OCCURRENCE_PRESENT
+)
 _RELATIVE = frozenset({"that", "which", "who"})
 _AUX = frozenset({"did", "do", "does"})
 _BE = frozenset({"were", "was"})
 _PLACE_PREP = frozenset({"at", "in", "from"})
 _DAY_PREP = frozenset({"on", "in", "during", "within"})
-_EXISTENTIAL_DAY = (
-    ("the", "same"),
-    ("a", "single"),
-    ("any", "single"),
-    ("any", "one"),
-    ("one", "single"),
-    ("at", "least", "one"),
-    ("one",),
-    ("a",),
-    ("any",),
-)
+_EXISTENTIAL_DAY = EXISTENTIAL_DAY
+# A past participle after "were" / "was": the past forms, and "run".
+_PARTICIPLE = _PAST | frozenset({"run"})
+# A verb of occurrence that is also a release term ("Held" as a status) is read as that term.
+_OCCURRENCE_WORDS = OCCURRENCE_PAST | OCCURRENCE_BASE | OCCURRENCE_ING | OCCURRENCE_PRESENT
+# The tense a two-word verb of occurrence must have where a set of verb forms is expected.
+_TENSE_FORMS = {
+    "past": OCCURRENCE_PAST,
+    "base": OCCURRENCE_BASE,
+    "ing": OCCURRENCE_ING,
+    "present": OCCURRENCE_PRESENT,
+}
 _UNIVERSAL = frozenset({"each", "every", "all", "per", "daily"})
 _MAX_WORDS = frozenset("highest largest greatest maximum biggest".split())
 _MIN_WORDS = frozenset("lowest smallest fewest minimum".split())
@@ -287,7 +316,7 @@ def lexemes(question: str, r: Release) -> list[Lex]:
             phrase = " ".join(t[0].casefold() for t in toks[i:j])
             roles = index.get(phrase)
             if roles:
-                if len(roles) > 1 or (j == i + 1 and phrase in _CLOSED):
+                if len(roles) > 1 or (j == i + 1 and phrase in _CLOSED - _OCCURRENCE_WORDS):
                     found = Lex("ambiguous", -1, phrase, start, toks[j - 1][2])
                 else:
                     ((kind, arg),) = roles
@@ -346,8 +375,15 @@ class _Parser:
         so it is restated away, with its evidence. Never read: a determiner other than "all" /
         "every" ("by any network", "in each network": a key or a grouping), a unit followed by
         a qualifier ("across all stations with a Drift check": a population), a value before or
-        after the unit, or the day ("every day" is a universal condition)."""
+        after the unit, or the day ("every day" is a universal condition).
+
+        A coordinated list of distinct released unit nouns is one modifier ("across all networks
+        and weather stations", "across all checks, networks, and weather stations combined").
+        The event noun names every event only inside such a list, and not right after a value
+        or an event, which may own it as a condition. A value, another term or a grouping word
+        after a separator ("and Ridge stations", "and each station") is never read."""
         keep = self.i
+        before = self.at(-1) if self.i > 0 else None
         if not self.one(_WHOLE_PREP):
             return False
         self.one({"the"})
@@ -357,19 +393,45 @@ class _Parser:
         self.seq(("of", "the"))
         while self.one(_SCOPE_WORDS):
             pass
-        x = self.at()
-        if x is None or x.kind not in ("entity", "place"):
+        units = self._units()
+        if units is None:
             self.i = keep
             return False
-        self.i += 1
+        if "event" in units and (
+            len(units) < 2 or (before is not None and before.kind in ("state", "event"))
+        ):
+            self.i = keep
+            return False
         self.one(_WHOLE_TAIL)
         nxt = self.low()
         opened = nxt in _WHOLE_BLOCK or (nxt.isalpha() and len(nxt) >= 6 and nxt.endswith("ing"))
         if opened or self.kind() in ("state", "area", "event"):
             self.i = keep
             return False
-        self.wholes.append((keep, self.i, x.kind))
+        self.wholes.append((keep, self.i, "+".join(units)))
         return True
+
+    def _units(self) -> list[str] | None:
+        """The distinct unit nouns of a whole-population list, consumed; None when it is not one."""
+        units: list[str] = []
+        while True:
+            x = self.at()
+            if x is None or x.kind not in ("entity", "place", "event") or x.kind in units:
+                return None
+            units.append(x.kind)
+            self.i += 1
+            mark = self.i
+            comma = self.punct(frozenset({","}))
+            joined = bool(self.one({"and"}))
+            if not (comma or joined):
+                return units
+            self.one({"all", "every"})
+            if self.kind() in ("entity", "place", "event"):
+                continue
+            if self.kind() in ("state", "area", "day") or self.low() in LIST_STOP:
+                return None
+            self.i = mark  # the separator belongs to what follows
+            return units
 
     def at(self, k: int = 0) -> Lex | None:
         j = self.i + k
@@ -394,6 +456,29 @@ class _Parser:
         if w and w in words:
             self.i += 1
             return w
+        return ""
+
+    def verb(self, forms: frozenset[str]) -> str:
+        """One connector verb of these forms, or a two-word verb of occurrence of the same tense
+        ("took place", "carried out")."""
+        w = self.one(forms)
+        if w:
+            return w
+        tense = OCCURRENCE_PHRASES.get((self.low(), self.low(1)))
+        if tense is not None and _TENSE_FORMS[tense] <= forms:
+            self.i += 2
+            return "occurrence"
+        return ""
+
+    def event_verb(self) -> str:
+        """The verb after an event reference: a past participle of a connector ("recorded",
+        "held"), or an intransitive verb of occurrence ("occurred", "took place")."""
+        w = self.verb(_PARTICIPLE) or self.one(OCCURRENCE_EVENT)
+        if w:
+            return w
+        if (self.low(), self.low(1)) in OCCURRENCE_EVENT_PHRASES:
+            self.i += 2
+            return "occurrence"
         return ""
 
     def take(self, kind: str) -> Lex | None:
@@ -633,16 +718,16 @@ def _predicate(p: _Parser, polarity: int) -> Pred:
 def _opening(p: _Parser, first: bool) -> int | None:
     """The polarity a connector opens for the predicates after it, or None when none is written."""
     p.one(_RELATIVE)
-    if p.one({"with", "having"}) or p.one(_ING) or p.one(_PAST) or p.one(_PRESENT):
+    if p.one({"with", "having"}) or p.verb(_ING) or p.verb(_PAST) or p.verb(_PRESENT):
         return 1
     if p.one({"without"}):
         return -1
     if p.one({"never"}):
-        p.one(_PAST)
+        p.verb(_PAST)
         return -1
     if p.low() in _AUX and p.low(1) == "not":
         p.i += 2
-        if not p.one(_BASE):
+        if not p.verb(_BASE):
             raise _Refuse("negated-verb")
         return -1
     if p.low() == "not" and p.low(1) in _ING:
@@ -704,6 +789,10 @@ def _population(p: _Parser) -> tuple[list[Pred], bool]:
                 # another question; no program form states the universal.
                 raise _Refuse("negated-day")
             daily = True
+            # "at least once" after the day phrase restates that such a day exists; never a bound.
+            for words in _AT_LEAST_ONCE:
+                if p.seq(words):
+                    break
             while p.whole():
                 pass
             break
@@ -724,6 +813,8 @@ def _population(p: _Parser) -> tuple[list[Pred], bool]:
 def _opens(p: _Parser) -> bool:
     w = p.low()
     if w in _PAST or w in _PRESENT or w in ("never", "with", "without", "having"):
+        return True
+    if OCCURRENCE_PHRASES.get((w, p.low(1))) in ("past", "present"):
         return True
     return w in _AUX and p.low(1) == "not"
 
@@ -769,10 +860,10 @@ def _counted_reference(p: _Parser) -> Pred:
     state, area, _ = _reference(p)
     amount = _amount(p)
     if p.one(_BE):
-        if not p.one(_PAST):
+        if not p.event_verb():
             raise _Refuse("rows-verb")
     else:
-        p.one(_PAST)
+        p.event_verb()
     after = p.place()
     if after >= 0:
         if area >= 0:
@@ -802,8 +893,10 @@ def _qualified_by(p: _Parser) -> tuple[list[Pred], bool]:
     return preds, daily
 
 
-def _peak_keys(p: _Parser) -> tuple[str, ...]:
-    keys: list[str] = []
+def _peak_keys(p: _Parser, written: tuple[str, ...] = ()) -> tuple[str, ...]:
+    """The peak's grouping keys: those written before its measure ("single-day"), then up to two
+    grains after it. A key written twice is refused."""
+    keys: list[str] = list(written)
     for _ in range(2):
         while p.whole():
             pass  # "across all networks": the whole population, never a key
@@ -882,15 +975,24 @@ def _parse(p: _Parser) -> _Parsed:
             return _Parsed("report", preds, head_end=head_end, report=counted, measure=measure)
         if not p.one(_MAX_WORDS):
             raise _Refuse("head")
-        if p.one({"total"}):
+        # "single-day" before the measure is the peak's one-day grain ("the highest single-day
+        # reading count").
+        nxt = p.at(1)
+        single = p.low() == "single" and nxt is not None and nxt.kind == "day" and nxt.text == "day"
+        if single:
+            p.i += 2
+        total = bool(p.one({"total"}))
+        if total or single or p.kind() in ("cents", "units"):
             # A peak of a total per group. Signed amount: only over every row ("the highest total
             # adjustment recorded on a single day"); with a row condition, which groups carry a
             # total is not written (a day without such events has none, or a zero total?), and
             # the maxima of signed totals differ, so it is refused. Unsigned quantity: a group
             # without matching rows totals zero, which never exceeds a matching group's total,
-            # so a row condition is read.
+            # so a row condition is read. The total is "total" before the measure, or "summed",
+            # "added up" or "in total" right after it; without one the measure is not read.
             measure = _measure_noun(p)
-            if not measure:
+            restated = any(p.seq(words) for words in _TOTAL_AFTER)
+            if not measure or not (total or restated):
                 raise _Refuse("head")
             head_end = p.i
             state = area = -1
@@ -900,13 +1002,13 @@ def _parse(p: _Parser) -> _Parsed:
                 p.i += 1
                 state, area, _ = _reference(p)
             p.one(_BE)
-            p.one(_PAST)
+            p.event_verb()
             after = p.place()
             if after >= 0:
                 if measure == "cents" or area >= 0:
                     raise _Refuse("signed-peak-scope" if measure == "cents" else "place")
                 area = after
-            keys = _peak_keys(p)
+            keys = _peak_keys(p, ("day",) if single else ())
             p.end()
             pred = Pred(state, area, None, 1, None, head_end, p.i)
             return _Parsed("peak", [pred], keys=keys, head_end=head_end, measure=measure)
@@ -915,7 +1017,7 @@ def _parse(p: _Parser) -> _Parsed:
         head_end = p.i
         state, area, _ = _reference(p)
         p.one(_BE)
-        p.one(_PAST)
+        p.event_verb()
         after = p.place()
         if after >= 0:
             if area >= 0:
@@ -1285,7 +1387,10 @@ def _build(question: str, r: Release) -> Chart:
     edits = _edits(question, lx, found, text)
     e = r.detail if isinstance(r, RelatedRelease) else r
     wholes = tuple(
-        (question[lx[a].start : lx[b - 1].end], "area" if kind == "place" else kind)
+        (
+            question[lx[a].start : lx[b - 1].end],
+            "+".join("area" if part == "place" else part for part in kind.split("+")),
+        )
         for a, b, kind in parser.wholes
     )
     return Chart(

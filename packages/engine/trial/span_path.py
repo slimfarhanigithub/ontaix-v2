@@ -31,12 +31,17 @@ Then one policy applies, in this order:
    composes; otherwise the earlier wire.
 4. Wires without enumerable plans (a written program, an abstain, nothing):
    the span request when it composes. Otherwise an abstain lists every possible
-   missing fact (span_gaps, a superset of the earlier names), and any other wire
+   missing fact (span_gaps, and every earlier name that may name data), and any other wire
    stays.
 
 Whenever an earlier wire is reused, every admitted decision is checked again
 by span_guard on its exact plan. A plan that breaks an obligation is blocked
 as an attempt, and program() returns None for it.
+
+Before any of this, a question with a plan-independent refusal (span_guard.refusals) gets a
+request with only the skip, and a missing fact only when one may be named. A checked frame plan
+that is exactly the span path's one composed plan is offered as that bounded choice. A reused
+earlier request never offers an empty missing name: the skip takes its place.
 """
 
 from __future__ import annotations
@@ -45,6 +50,7 @@ import re
 from dataclasses import dataclass, field, replace
 
 from ontaix_engine.analytics.scoped_draft import Release, _checked
+from ontaix_engine.provider_json import decode_response
 from trial import (
     compose_review,
     frame_path,
@@ -65,7 +71,7 @@ from trial.integer_policy import envelope
 from trial.relation_path import _ERRORS
 from trial.span_compose import MAX_SHOWN, Composed, compose, programs, restated
 from trial.span_frame import render
-from trial.span_guard import daily, violations
+from trial.span_guard import daily, refusals, violations
 from trial.suggestion_catalog import compact
 from trial.synth_check import Rejected, verify
 from trial.synth_ground import ground, meanings
@@ -156,6 +162,14 @@ def _abstain_body(question: str, r: Release, names: tuple[str, ...]) -> dict:
     return synth_path._seal(body)
 
 
+def _names(question: str, r: Release, offer: synth_path.Offer | None) -> tuple[str, ...]:
+    """The possible missing facts: every earlier name that may name data the release lacks, and
+    every unread run of span_gaps. A verb of occurrence or a closed modifier is never one."""
+    earlier = offer.names if offer is not None else ()
+    kept = {n for n in earlier if span_gaps.fact(n, question, r)}
+    return tuple(sorted(kept | set(span_gaps.missing(question, r))))
+
+
 def _explained(question: str, r: Release) -> bool:
     """Whether every missing fact an earlier reader names is a word of a proven normal form.
 
@@ -196,6 +210,18 @@ def _plan(question: str, r: Release) -> _Plan:
         base, offer, earlier, choice = "open", None, None, False
     if base in ("hazard", "held"):
         return _Plan(base, "earlier")
+    if refusals(question, r):
+        # No plan of any wire meets a plan-independent refusal: the request offers no plan,
+        # choice or report, only the skip, and a missing fact only when one may be named.
+        names = _names(question, r, offer)
+        try:
+            if names:
+                body = _abstain_body(question, r, names)
+                return _Plan(base, "abstain", synth_path.Offer("abstain", body, names=names), names=names)
+            body = stage_path._skip_body(question, r)
+            return _Plan(base, "refused", synth_path.Offer("options", body, None, {}))
+        except _ERRORS:
+            pass
     composed = compose(question, r)
     span = _span_offer(question, r, composed)
     derived = set(composed.options) if span is not None else set()
@@ -211,6 +237,10 @@ def _plan(question: str, r: Release) -> _Plan:
         if choice and len(safe) == len(earlier):
             return _Plan(base, "earlier", None, composed, inherited)
         if not choice:
+            if safe and span is not None and set(span.options) == set(safe):
+                # The frame's one checked plan is exactly the plan the span path composes: the
+                # same exact plan is offered as a bounded choice instead of a review of fields.
+                return _Plan(base, "span", span, composed, inherited)
             if safe:
                 # A guard-clean checked plan is kept exactly: a replacement could state a broader
                 # or different relation (an exact day widened to every later day).
@@ -266,7 +296,7 @@ def _plan(question: str, r: Release) -> _Plan:
             except _ERRORS:
                 pass
     if base == "abstain" and offer is not None:
-        names = tuple(sorted(set(offer.names) | set(span_gaps.missing(question, r))))
+        names = _names(question, r, offer)
         if names != tuple(sorted(offer.names)):
             try:
                 body = _abstain_body(question, r, names)
@@ -302,7 +332,83 @@ def kind(question: str, release: Release) -> str | None:
 def request(question: str, release: Release) -> dict:
     r = _checked(release)
     plan = _plan(question, r)
-    return synth_path.request(question, r) if plan.offer is None else plan.offer.body
+    return _named_only(synth_path.request(question, r))[0] if plan.offer is None else plan.offer.body
+
+
+# An earlier wire's instruction to reply with an empty missing name.
+_EMPTY_REPLY = re.compile(r'\{\s*"missing"\s*:\s*""\s*\}')
+
+
+def _named_only(body: dict) -> tuple[dict, bool]:
+    """A reused earlier request without an empty missing name, and whether it had one.
+
+    An empty name is never a missing fact. Earlier review wires use it for "reject" or "unsure";
+    here it is removed from every missing branch (a free name must have a character), the skip is
+    offered in its place, and the instruction names the skip. Every other branch is unchanged.
+    """
+    branches = body["response_schema"]["oneOf"]
+    out: list[dict] = []
+    emptied = False
+    for b in branches:
+        props = b.get("properties", {})
+        spec = props.get("missing") if set(props) == {"missing"} else None
+        if not isinstance(spec, dict):
+            out.append(b)
+            continue
+        if "enum" in spec:
+            names = [n for n in spec["enum"] if isinstance(n, str) and n.strip()]
+            if len(names) == len(spec["enum"]):
+                out.append(b)
+                continue
+            emptied = True
+            if names:
+                out.append(dict(b, properties={"missing": dict(spec, enum=names)}))
+        elif spec.get("type") == "string" and not spec.get("minLength"):
+            emptied = True
+            out.append(dict(b, properties={"missing": dict(spec, minLength=1)}))
+        else:
+            out.append(b)
+    if not emptied:
+        return body, False
+    if not any(b.get("properties") == {"skip": {"const": True}} for b in out):
+        out.append(synth_path._SKIP)
+    messages = [
+        dict(m, content=_EMPTY_REPLY.sub('{"skip":true}', m["content"]))
+        if isinstance(m.get("content"), str)
+        else m
+        for m in body["messages"]
+    ]
+    return dict(body, messages=messages, response_schema=dict(body["response_schema"], oneOf=out)), True
+
+
+def _reply_object(response: object) -> object:
+    """The one decoded reply object of a single-channel response, or None."""
+    if not isinstance(response, dict):
+        return None
+    try:
+        raw = envelope(response)[0]
+        return decode_response(raw) if raw else None
+    except _ERRORS:
+        return None
+
+
+def _without_empty(question: str, r: Release, response: object, decision: Decision) -> Decision:
+    """A reused earlier wire's decision, read against the request without an empty name.
+
+    An empty or blank missing name is outside that request: invalid, never a gap or a skip. The
+    skip offered in its place is the neutral abstention the empty name was: blocked, no attempt.
+    """
+    if decision.kind == "incomplete":
+        return decision  # a side channel or a malformed reply keeps its earlier verdict
+    obj = _reply_object(response)
+    if not isinstance(obj, dict) or len(obj) != 1:
+        return decision
+    if "missing" in obj and isinstance(obj["missing"], str) and not obj["missing"].strip():
+        return Decision("invalid", False, decision.digest)
+    if obj == {"skip": True} and decision.kind == "invalid" and not decision.attempted:
+        if _named_only(synth_path.request(question, r))[1]:
+            return Decision("blocked", False, decision.digest)
+    return decision
 
 
 def _earlier_program(question: str, response: object, r: Release) -> dict | None:
@@ -320,6 +426,7 @@ def decide(question: str, response: object, release: Release) -> Decision:
     decision = _attempt(synth_path.decide(question, response, r), response)
     if plan.base == "hazard":
         return decision
+    decision = _without_empty(question, r, response, decision)
     return guarded(question, r, decision, _earlier_program(question, response, r))
 
 

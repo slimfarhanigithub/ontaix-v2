@@ -830,16 +830,11 @@ def scope_obligations(question: str, r: Release, typed: dict, t: list[str]) -> l
     """
     found = span_reader.reading(question, r)
     v = span_scope.verdict(question, r, found)
-    if v.kind == "unsupported":
-        return ["unsupported:" + v.reason]
+    refused = _scope_refusals(found, v, t)
+    if refused:
+        return refused
     basis = found.basis
     per_day = daily(t) or (basis is not None and basis.daily)
-    if span_reader.two_grain(found, per_day):
-        # A daily qualification with an all-events report: no released form states two grains.
-        return ["unsupported:two-grain-report"]
-    if span_reader.day_sets_differ(found, per_day):
-        # A qualifying clause on another day set than the daily grouping's.
-        return ["unsupported:day-sets"]
     # The question's own typed readings: the frame's for a grouped frame, the bounded parser's
     # for a qualified question the frame stops on. The same readings composition offers.
     read_by = (v.kind == "frame" and v.grouped) or (found.frame is None and found.qualified)
@@ -857,25 +852,35 @@ def scope_obligations(question: str, r: Release, typed: dict, t: list[str]) -> l
     return ["scope"] if span_scope.unproven(t, typed) else []
 
 
-def violations(question: str, r: Release, typed: object) -> tuple[str, ...]:
-    """The names of every obligation the exact plan breaks for this question; empty when none."""
-    if not isinstance(typed, dict):
-        return ("unreadable",)
-    # Every obligation reads the span path's proven normal form of the wording (span_normal):
-    # the same text the reading, composition and checks read. Identity stays the question's.
-    said = span_normal.wording(question, r)
+def _scope_refusals(found: span_reader.Reading, v: span_scope.Verdict, t: list[str]) -> list[str]:
+    """The plan-independent refusals of the shared reading: a binding frame refusal, a daily
+    qualification with an all-events report, or a qualifying clause on another day set."""
+    if v.kind == "unsupported":
+        return ["unsupported:" + v.reason]
+    basis = found.basis
+    per_day = daily(t) or (basis is not None and basis.daily)
+    if span_reader.two_grain(found, per_day):
+        # A daily qualification with an all-events report: no released form states two grains.
+        return ["unsupported:two-grain-report"]
+    if span_reader.day_sets_differ(found, per_day):
+        # A qualifying clause on another day set than the daily grouping's.
+        return ["unsupported:day-sets"]
+    return []
+
+
+def _lexical_tokens(question: str, r: Release, t: list[str]) -> list[str]:
+    """The tokens of the question's own lexical normal form (the reading's tokens when unreadable)."""
     try:
-        t = stage_path._tokens(said, r)
+        return stage_path._tokens(span_normal.lexical(question, r).text, r)
     except _ERRORS:
-        return ("unreadable",)
+        return t
+
+
+def _wording_refusals(t: list[str], lexical: list[str]) -> list[str]:
+    """Plan-independent refusals read on the wording. They read the question's own lexical form
+    as well as the text the reading uses (the chart's restatement when the chart reads the
+    question), so neither text can hide them."""
     out: list[str] = []
-    # Plan-independent refusals: no plan of any wire states these, so none is let through. They
-    # read the question's own lexical form as well as the text the reading uses (the chart's
-    # restatement when the chart reads the question), so neither text can hide them.
-    try:
-        lexical = stage_path._tokens(span_normal.lexical(question, r).text, r)
-    except _ERRORS:
-        lexical = t
     if span_invariants.universal_days(t) or span_invariants.universal_days(lexical):
         out.append("unsupported:universal-days")
     if span_invariants.separate_grain(t) or span_invariants.separate_grain(lexical):
@@ -888,6 +893,44 @@ def violations(question: str, r: Release, typed: object) -> tuple[str, ...]:
         out.append("unsupported:negated-conjunction")
     if span_invariants.signed_peak_scope(t) or span_invariants.signed_peak_scope(lexical):
         out.append("unsupported:signed-peak-scope")
+    return out
+
+
+def refusals(question: str, r: Release) -> tuple[str, ...]:
+    """Every `unsupported:*` obligation of the question that holds for every plan of every wire.
+
+    The same refusals `violations` names first for any plan: no program form states them, so a
+    request for such a question offers no plan, choice or report at all. Empty when the wording
+    cannot be read (each plan is then refused as unreadable on its own).
+    """
+    said = span_normal.wording(question, r)
+    try:
+        t = stage_path._tokens(said, r)
+    except _ERRORS:
+        return ()
+    out = _wording_refusals(t, _lexical_tokens(question, r, t))
+    try:
+        found = span_reader.reading(question, r)
+        out += _scope_refusals(found, span_scope.verdict(question, r, found), t)
+    except _ERRORS:
+        pass
+    return tuple(out)
+
+
+def violations(question: str, r: Release, typed: object) -> tuple[str, ...]:
+    """The names of every obligation the exact plan breaks for this question; empty when none."""
+    if not isinstance(typed, dict):
+        return ("unreadable",)
+    # Every obligation reads the span path's proven normal form of the wording (span_normal):
+    # the same text the reading, composition and checks read. Identity stays the question's.
+    said = span_normal.wording(question, r)
+    try:
+        t = stage_path._tokens(said, r)
+    except _ERRORS:
+        return ("unreadable",)
+    # Plan-independent refusals first: no plan of any wire states these, so none is let through.
+    lexical = _lexical_tokens(question, r, t)
+    out: list[str] = _wording_refusals(t, lexical)
     if stage_path._violates(said, typed, r):
         out.append("wording")
     try:

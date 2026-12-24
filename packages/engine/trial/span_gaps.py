@@ -14,10 +14,12 @@ fact:
 - it is the head of a released amount ("dye cost variance", "variance of dye
   cost"): an operation on that amount;
 - it is only a closed quantity word (once, several);
-- it is a purpose framing the shared scope reader already removes.
+- it is a purpose framing the shared scope reader already removes;
+- every word is a closed function word, a verb of occurrence ("held", "organized by"), the
+  preposition "including", or a sign word of a released amount (`fact`).
 
 The model may still only name one listed run exactly, or skip. Naming a run
-yields a gap, never a number. The earlier names are always kept.
+yields a gap, never a number. Every earlier name that may name data (`fact`) is kept.
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ from trial import compose_scope, intent_path
 from trial.relation_path import _ERRORS
 from trial.relation_terms import link
 from trial.role_path import _normalized
+from trial.span_normal import OCCURRENCE
 from trial.stage_graph import NEUTRAL
 from trial.stage_ground import _NOT_LABELS, DAY_WORDS
 from trial.synth_ground import (
@@ -47,6 +50,12 @@ from trial.synth_ground import (
 
 # Closed operator cues and neutral connectives, with their regular inflections.
 _CLOSED_FORMS = _forms(CUES | NEUTRAL | EXTRA)
+_FUNCTION = CUES | NEUTRAL | EXTRA | _ARTICLES
+
+# Closed modifiers that name no fact: "including" before what a total covers, and the signs of a
+# released amount.
+_MODIFIERS = frozenset({"including"})
+_SIGNS = frozenset({"negative", "positive", "negatives", "positives"})
 
 # Unit words of a measure or a distance: alone they name no business fact.
 _UNIT_WORDS = frozenset({"calendar", "day", "days", "date", "dates", "cent", "cents", "unit", "units"})
@@ -77,6 +86,33 @@ def _heads_amount(t: list[str], words: list[str]) -> bool:
     return False
 
 
+def fact(name: str, question: str, release: Release) -> bool:
+    """Whether a named run may name data the release does not hold.
+
+    Not a fact when every word is a closed function word, a verb of occurrence ("held",
+    "organized by", "took place at": it only links an entity to its events,
+    span_normal.OCCURRENCE), the preposition "including", or a sign word ("negative",
+    "positive") in a question that names a released amount (it states the sign of that amount).
+    A noun naming an unreleased fact ("capacity", "rejection reason") and a verb that carries a
+    fact of its own ("cancelled", "failed") keep the run a possible fact.
+    """
+    words = [w for w in re.findall(r"[a-z]+", name.casefold())]
+    if not words:
+        return False
+    try:
+        tokens = _tokens(question, _checked(release))
+    except _ERRORS:
+        tokens = []
+    amount = any(t in _MEASURED for t in tokens) or bool({"amount", "amounts"} & set(tokens))
+    for w in words:
+        if w in OCCURRENCE or w in _MODIFIERS or w in _FUNCTION or _stems(w) & _CLOSED_FORMS:
+            continue
+        if amount and w in _SIGNS:
+            continue
+        return True
+    return False
+
+
 def missing(question: str, release: Release) -> tuple[str, ...]:
     """Every unread run that may name a missing business fact, sorted. Empty when none or unreadable."""
     r = _checked(release)
@@ -101,6 +137,8 @@ def missing(question: str, release: Release) -> tuple[str, ...]:
             # Every word is a regular inflection of a closed operator cue or neutral connective
             # (an operator verb in another tense): a grammatical fragment, never a business fact.
             # The question still does not ground, so nothing is answered from it.
+            continue
+        if not fact(text, question, r):
             continue
         if qualifies:
             out.add(text)

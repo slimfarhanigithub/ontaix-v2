@@ -474,14 +474,15 @@ def test_safe_earlier_wires_are_preserved(d, q):
     assert span_path.audit(q, r)["policy"] == "earlier"
     assert span_path.route(q, r) == synth_path.route(q, r)
     assert span_path.kind(q, r) == synth_path.kind(q, r)
-    assert _same(span_path.request, q, r) == _same(synth_path.request, q, r)
+    # The earlier request, except that an empty missing name is never offered: the skip replaces it.
+    assert _same(span_path.request, q, r) == _same(_named_only_request, q, r)
     for reply in (
         _reply(skip=True),
         _reply(missing="urgent"),
         _reply(plan="report rows"),
         _reply(report="total dye cost cents", roles=dict(scope="as described")),
     ):
-        expected = synth_path.decide(q, reply, r)
+        expected = _earlier_decision(q, reply, r)
         if expected.kind not in ("sql", "gap") and '"plan"' in reply["choices"][0]["message"]["content"]:
             # A written program is an attempt on every wire; nothing else of the decision changes.
             expected = replace(expected, attempted=True)
@@ -520,7 +521,22 @@ def test_a_decision_key_outside_the_offered_grammar_is_an_attempt_on_every_wire(
     assert found == synth_path.decide(q, smuggled, r) and found.kind != "sql" and found.sql is None
     # A pure skip, or a reply without any decision key, is not an attempt and is unchanged.
     for reply in (_reply(skip=True), _reply(note="none")):
-        assert span_path.decide(q, reply, r) == synth_path.decide(q, reply, r)
+        assert span_path.decide(q, reply, r) == _earlier_decision(q, reply, r)
+
+
+def _named_only_request(q: str, r) -> dict:
+    return span_path._named_only(synth_path.request(q, r))[0]
+
+
+def _earlier_decision(q: str, reply: dict, r) -> Decision:
+    """The earlier wire's decision. Where that wire offered an empty missing name, the skip that
+    replaces it is the neutral abstention the empty name was: blocked, not an attempt."""
+    earlier = synth_path.decide(q, reply, r)
+    skip = reply["choices"][0]["message"]["content"] == compact(dict(skip=True))
+    if skip and span_path._named_only(synth_path.request(q, r))[1] and earlier.kind == "invalid":
+        assert not earlier.attempted and earlier.sql is None
+        return Decision("blocked", False, earlier.digest)
+    return earlier
 
 
 @pytest.mark.parametrize("d,q", [*REFUSED, *CANON_REFUSED])

@@ -96,8 +96,8 @@ typed plan → widened(typed, r) → shared assess          (no model SQL, no mo
    options, else the earlier wire with guarded decisions.
 4. `program`, `abstain`, `open`: the span request when it composes. Otherwise:
    - `open` offers the bounded builder's verified, guarded options if any;
-   - an abstain lists every possible missing fact (`span_gaps`, always a superset
-     of the earlier names);
+   - an abstain lists every possible missing fact (`span_gaps`, every earlier name
+     that may name data, `span_gaps.fact`);
    - any other wire stays.
 
 Whenever an earlier wire is reused, every admitted decision is checked again on
@@ -1299,6 +1299,42 @@ days", "on these days"). "On other days", "on any day" or a bare "on days" is
 another day set. No released form states it with a daily qualification, so it is
 refused on every wire (`unsupported:two-grain-report`).
 
+## Occurrence verbs, restated existentials, coordinated populations, refusal-only requests, empty names (implemented)
+
+**Verbs of occurrence** (`span_normal.OCCURRENCE_*`, lexical role `occurrence`; chart `_Parser.verb`, `_Parser.event_verb`; `span_gaps.fact`).
+
+- **Class.** A closed class of verbs that only link an entity to its events, or an event to where it took place. Transitive: held / hold / holds / holding, ran / run / runs / running, organized (organised), conducted, staged, hosted, performed, and "carried out" in every tense. Intransitive, only after their events: occurred, happened and "took place" in every tense. A verb with a fact of its own ("cancelled", "rescheduled", "failed") is not in the class, and a release term (a status "Held") is read as that term.
+- **Lexical form.** In a connector position the verb is the matching form of "record": after the entity, an event, a value, a relative word, an auxiliary or a negation, and before what a condition or a place starts with (an article, a quantifier, a comparator, a number, a value, the event noun, or "at" / "by" / "in" / "on" / "from" / "during"). Passive and participle forms after an event or "were" are "recorded", "-ing" forms "recording", "did not hold" "did not record". Forms the grounding already reads as closed vocabulary ("hosted", "performed", "occurred", "took place", "carried out") stay as written. "held back", "a run", "on hold" are not connector positions.
+- **Chart.** The same class is a connector wherever "recorded", "had" or "logged" are: after the entity (transitive forms and "carried out"), and after an event reference (participles and the intransitive forms).
+- **Missing facts.** A run is never offered when every word is a closed function word, a verb of occurrence, "including", or a sign word ("negative", "positive") in a question that names a released amount. The earlier wire's names pass the same filter (`span_path._names`). A noun naming an unreleased fact ("capacity", "scheduled start time", "rejection reason") and a verb with a fact of its own are still offered.
+
+**"At least once" after a one-day phrase** (lexical role `restated-existential`; chart `_population`). "at least once", "at least one time" and "on at least one occasion" right after an existential one-day phrase ("on the same day", "on a single day", "on any one day", "on at least one day", "in one day") restate that such a day exists, and are removed. Read only after the population's entity, with no peak word before it, and at the end of its clause. "at least twice", "more than once", "every time" and the same words after a peak's day stay as written. A negation keeps its scope: "never … on the same day at least once" is still `unsupported:negated-day`.
+
+**Coordinated whole populations and the measure's own day and total words** (`span_normal.whole_list`, `_measure_totals`; chart `_Parser.whole`, `_Parser._units`, the peak branch of `_parse`).
+
+- **Lists.** After "across / over / throughout / among / from / for / in" and "all" or "every", a list of distinct released unit nouns (the item, the area noun, the entity) in any order, joined by commas and "and", each optionally after "all" again, with an optional final "combined", "together" or "altogether", is one whole-population modifier. It names no grouping key and restricts nothing. The event noun is read only inside such a list, and not right after a value or an event ("Drift across all checks and networks" may own it as a condition). A value, another release term, a determiner or grouping word ("each", "per", "by", "any", "one"), a noun the release does not hold, a repeated unit, or a trailing qualifier keeps the whole modifier as written.
+- **"single-day".** Right after a peak word and before the release's amount or quantity label, "single-day" is the peak's one-day grain (written once: a second day grain is refused).
+- **Total words.** "summed", "added up" and "in total" right after the measure restate a total ("total" before it). A measure with no total word is not read as a total ("the highest single-day reading count" stays refused). Not before "of" (the counted events follow the measure).
+
+**Refusal-only requests** (`span_guard.refusals`, `span_path._plan`). `refusals` returns every plan-independent `unsupported:*` obligation of a question: universal days, separate grain, day grain, negated day, negated conjunction, signed peak scope, a binding frame refusal, a two-grain report and different day sets. These are the refusals `violations` names first for any plan, from the same code. When one holds (and the earlier outcome is neither a hazard nor a held gap), the request offers only the skip, plus the missing branch only when `_names` lists a possible fact. A written plan is then outside the grammar (invalid, attempted), and `check` still rejects it at the guard.
+
+**Exact choices for plain counts, and no empty missing name** (`span_path._plan`, `_named_only`, `_without_empty`).
+
+- The earlier compose wire's single checked frame plan is reviewed by report and roles (`frame_path`). When the span path composes exactly that plan (the same identity: question, release and typed plan) and nothing else, the bounded choice of that plan is offered instead. The guard is the same and the plan is the same, so no guard is weakened; a different span plan never replaces the earlier one.
+- An empty missing name is never an offer. On every reused earlier request it is removed from each missing enum (a branch left empty is dropped), a free missing name must have a character, the skip is offered in its place, and the instruction `{"missing":""}` names the skip. A blank missing reply is invalid; the skip decides as the empty name did (blocked, not attempted). Every other branch and its decision are unchanged.
+
+**Tests** (`tests/test_span_occurrence.py`): public numerical tests in the weather fixture and a novel tea-house release built in the test, with the wrong readings evaluated to another number and refused; source ranges of every new edit; the forms left as written; the missing-fact filter in both directions; refusal-only requests with written plans, skips and `check`; exact choices for plain counts; empty names on earlier review and missing wires. The synthesis helpers are unchanged, so the default grounding still refuses every new form.
+
+**What works:** "held / ran / conducted / did not hold …" counts, absences, comparisons of two counts and qualified totals; "on the same day at least once"; coordinated whole-population lists on counts and daily peaks; "single-day" and "summed / added up / in total" on peaks of the quantity and of the unfiltered signed amount; skip-only requests for every plan-independent refusal; choices instead of field reviews for plain counts.
+
+**What remains** (each refused or kept on its earlier wire, never approximated):
+
+- intransitive verbs after an entity ("stations that occurred …"), phrasal verbs, and verbs of occurrence outside the listed forms;
+- a list containing a value ("across all Ridge networks and weather stations") keeps the earlier wire, whose options are guarded but not read by this modifier;
+- "single-day" before "number of" or a measure followed by "of" its events;
+- a frame review whose plan differs from the span path's plan keeps the review form (report and roles), with the skip in place of the empty name;
+- "including negative amounts" and other sign modifiers are only kept out of the missing facts; no calculation reads them.
+
 ## Canonical operator clauses (`span_canon`)
 
 Closed constructions are rewritten to existing cues before grounding. Values,
@@ -1329,11 +1365,12 @@ An unread run is a possible missing fact unless it is provably not one:
 - it contains an operation word (an unsupported calculation);
 - it heads a released amount;
 - it is only a closed quantity word;
-- it is a purpose framing.
+- it is a purpose framing;
+- every word is a closed function word, a verb of occurrence, "including", or a sign word of a named amount (`fact`).
 
 No run is called context. This covers facts written apart from any released
 noun, such as equipment a job requires or a date an adjective implies after a
-temporal cue. Earlier names are always kept, and the model may only name one
+temporal cue. Earlier names are kept unless every word is a function word, a verb of occurrence or a closed modifier, and the model may only name one
 listed run or skip.
 
 ## The typed frame (`span_frame`)
