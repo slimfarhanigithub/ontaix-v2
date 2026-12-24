@@ -1595,3 +1595,129 @@ The inventory including the four synthesis helpers is
 `e1a0d676cd03ac7cfbd79aad23cb4af556091d725ebf03455ac66f2e1f2b28a8`.
 The development evidence including the service visit fixture digests is
 `9ae4107a99be2ba5e3f41aacdd799a95190bae8bec1cb8765b930075a9339194`.
+
+## Orchard tasks and concurrent requests
+
+24 December 2026 in Paris. **Reject the sixteenth temporal draft.**
+The new parser recovered four calculations on the earlier development
+sets. Six developer questions still admitted incorrect calculations.
+In two controlled concurrency checks, the same request offered
+different responses depending on which thread read the cache first.
+
+### Coverage across ten groups
+
+On the first nine independently authored groups, availability of
+an exact finite choice rose from **29/66 to 33/66**. Printing gained
+one and elevator service gained three. A new orchard release added
+four of eight, bringing the total to **37/74**. Each of the 37 offered
+calculations matched its reference across 32 synthetic populations.
+Two other questions allowed written programs, with an exact sampled
+program for one parcel calculation. We did not exhaust open responses.
+The 16 missing-fact requests are separate. No model selected an
+answer or refusal.
+
+| Development group | Calculations with an exact finite option |
+|---|---:|
+| Dye treatments | 3/10 |
+| Maintenance | 5/6 |
+| Weather stations | 6/6 |
+| Fleet | 1/6 |
+| Textiles | 2/6 |
+| Parcels | 3/8 |
+| Rentals | 4/8 |
+| Printing | 4/8 |
+| Elevator service | 5/8 |
+| Orchard operations | 4/8 |
+
+On the 37 without an exact finite choice, span composition stopped at
+grounding on 24 and frame analysis on 13. The earlier hard set upper
+bound stayed at 3/15 with one calculation reachable.
+
+### Orchard tasks
+
+We froze the candidate, then the synthetic orchard release. An
+independent author received the available business facts and ten
+task categories without the candidate, earlier questions, rows or
+answers. Separate Python and SQLite calculations agreed on 256/256
+answers across 32 populations. These included an empty population,
+several crews per orchard, negative costs, leap day, year boundaries
+and observations on both sides of the time interval.
+
+| Request | Development outcome |
+|---|---|
+| Exactly three pruning tasks | Exact choice on 32/32 populations |
+| Two or more irrigations without planting | Exact choice on 32/32 populations |
+| Repeated harvesting on the same day | Skip only |
+| Pruning hours after qualifying orchards by irrigation count | Offered spend as a missing fact |
+| Highest daily soil test count across all crews and orchards | Offered completed as a missing fact |
+| More harvests than pruning tasks | Exact choice on 32/32 populations |
+| Net cost for one crew on orchards qualifying across all crews | Offered work as a missing fact |
+| Irrigation one to seven days after the first planting | Exact choice on 32/32 populations |
+| Number of crates harvested by one crew | No calculation. Crates and fruit were offered separately. |
+| Distinct workers on one crew's planting tasks | No calculation. Workers and part were offered separately. |
+
+Adding 128 tasks by an excluded crew changed the unfiltered reference
+on all 32 populations. Projecting the rows back into scope recovered
+the original 256 values. On the two actual gaps and a question naming
+the excluded crew, the trial rejected all 12 challenge replies without
+returning SQL, a program or an invented gap.
+
+### Changes in meaning
+
+The prior set of 21 variations no longer admitted a wrong finite
+choice. Three existential controls stayed correct and all 40 sampled
+programs on ten open replies were rejected. A separate count exercise
+rose from 14/16 to 16/16 with an exact option. Its 17 offered choices
+gave 544 correct values in 544 reads.
+
+A new developer exercise tested 16 questions based on nine calculations.
+Python and SQLite agreed on all 288 reference values. Eight questions
+had an exact choice, six had a wrong choice and two had no finite
+choice. Six sampled programs for the one open program field were
+rejected. The finite choices returned 185 wrong values in 448 reads.
+
+- After an absence condition, the parser applied the negative to a
+  second condition introduced by but. A requirement of at least two
+  events became at most one. Across three questions, 94 of 96 values
+  were wrong.
+- When the first condition applied to a station and the second to
+  one day, the parser tested both on the same day. Two events on
+  Monday and three of the other type on Tuesday should have counted.
+  Three questions gave 91 wrong values in 96 reads.
+
+### Concurrent requests
+
+In fresh processes, all three serial controls gave identical request
+digests on first and second use. We then paused the first thread at
+entry to the earlier parser, after the shared cache recorded a
+temporary empty value. A second thread requested the same question
+and release. On both tested questions, the second thread saw a
+missing-fact response where the first and later requests offered a
+calculation. This is a controlled reproduction of the interleaving.
+It gives no estimate of how often the issue occurs under load.
+
+Separately, calling `legacy_reads` on a third question before its
+first public request left an empty cache entry. The request allowed
+only a skip. Its control in a clean process offered a calculation.
+Recursion state needs to be local to each caller, with only final
+results shared.
+
+### Regression checks and limits
+
+All 882 span tests and 264 earlier synthesis tests passed. Ruff and
+Pyright passed. All 21 time controls and four parent date questions
+retained exact choices. Earlier rewordings stayed at 20/36 and the
+additional events at 2/9.
+
+These are offline development checks. They use the public request,
+decision and program interfaces, compiler and admission checks before
+translated SQLite reads. There was no benchmark inference, Trino
+execution or new five-engine run. The previous
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`707cad52b2e7d3f5430cb93975964772295685d4364ee98f4a1bf75dda830517`.
+The inventory including the four synthesis helpers is
+`71442ace88293d53b39e070f511d72c483cf8114884d2e61ccb44ef3f0dda14f`.
+The development evidence including the orchard fixture digests is
+`b4e50c28c7327e2a8357ac820c29e43ac00a322f010e22ad34ddbe2845dc7853`.
