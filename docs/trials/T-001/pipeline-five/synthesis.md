@@ -1721,3 +1721,126 @@ The inventory including the four synthesis helpers is
 `71442ace88293d53b39e070f511d72c483cf8114884d2e61ccb44ef3f0dda14f`.
 The development evidence including the orchard fixture digests is
 `b4e50c28c7327e2a8357ac820c29e43ac00a322f010e22ad34ddbe2845dc7853`.
+
+## Recycling collections and signed daily totals
+
+24 December 2026 in Paris. **Reject the seventeenth temporal draft.**
+The concurrency failures were resolved in the controlled replays.
+New developer checks found six incorrect readings of negative
+conditions and one incorrect choice for a signed daily maximum
+with an explicit place requirement.
+
+### Coverage across eleven groups
+
+The first ten independently authored groups stayed at 37 of 74
+calculations with an exact finite option. The new recycling release
+added 4/8, bringing the total to **41/82**. Each of the 41 options
+matched all 32 populations for its question. Two more calculations
+allowed open program replies. One sampled parcel program was exact.
+The 18 missing-fact requests are separate. No model selected a
+response. Of the 41 without an exact finite option, 27 stopped at
+grounding and 14 at frame analysis on the span path.
+
+We froze the candidate, then the recycling release. An independent
+author received the accessible facts and task categories, without the
+implementation, earlier questions, rows or reference answers. Python
+and an independent SQLite calculation agreed on all 256 expected
+answers for eight calculations over 32 populations. The rows included
+different operators on a site, repeated collections, negative costs,
+an empty population, leap day, the year boundary and cases on either
+side of the inclusive interval.
+
+| Request | Development outcome |
+|---|---|
+| At least five glass collections | Exact option on 32/32 populations |
+| Three or more paper collections and no metal | Exact option on 32/32 populations |
+| Repeated collection on the same day | Skip only |
+| Number of plastic collections at sites meeting a total frequency threshold | Exact option on 32/32 populations |
+| Highest daily metal count across sites and operators | Skip only |
+| More paper than plastic collections with missing counts treated as zero | Offered the words “as” and “missing” as gaps |
+| Signed food waste cost at sites qualifying by glass count | Exact option on 32/32 populations |
+| Metal within two to seven days of first plastic collection | Skip only |
+| Delayed collection starts | No calculation. Scheduled start time was among the missing facts offered. |
+| Loads rejected for contamination | No calculation. Rejection and contamination were offered separately. |
+
+Adding 192 collections for an excluded operator changed the unfiltered
+reference in every population. The local scope filter restored the
+original rows and all 256 answers. The trial rejected all 12 challenge
+replies on the two actual gaps and a question naming the excluded
+operator without returning SQL, a program or an invented missing fact.
+
+### Cache and prior semantic failures
+
+Both controlled interleavings paused one caller inside the earlier
+parser while the second caller made an identical request. The second
+finished before the first resumed. Each request digest matched the
+serial control and the later cached request. The third question also
+kept its original digest when the earlier reader ran first.
+
+The 16 prior developer questions about contrasting predicates and
+day scope now had 11 exact choices and no wrong finite option. The
+three contrast cases were answered correctly. The three cases applying
+a day to a separate clause no longer produced a calculation. The
+16 count rewordings retained exact choices, and the 21 variations on
+universal conditions and peak grouping yielded no wrong finite choice.
+
+### Negating a condition over days or a pair of events
+
+On two new developer exercises, Python and SQLite agreed on 416
+reference values for 13 underlying calculations. The 22 phrasings
+had nine exact and six incorrect finite choices. The remaining seven
+had no finite calculation. Four allowed an open program field and
+rejected all 18 sampled replies. The six errors accounted for 176
+wrong values in 480 reads.
+
+- Three questions required the station never to fall below two checks
+  in one day. The plans asked whether it reached two on any day. All
+  96 values were wrong. Every station had checks on both days, so
+  the failure was independent of how missing dates were handled.
+- Two questions excluded stations with both event types on any one
+  day. The plans instead required a day with the second event and
+  none of the first. All 64 values were wrong. A station with both
+  events on Monday and only the second on Tuesday was counted.
+- A third question excluded stations with both types across the
+  full period. The plan required the second type without the first.
+  It missed on 16/32 populations.
+
+### Which days count in a signed maximum
+
+Two independent calculations agreed on 224 reference values. When
+a question specified qualifying days at a location, one of five
+admitted options tested for any event on the day. It summed only
+the specified location's values. With a single adjustment of −50
+at the location on day one and events only elsewhere on day two,
+it returned zero instead of −50. It missed on 16/32 populations.
+The other four options were exact.
+
+Three additional questions left the eligibility of days with no
+matching rows unresolved. For each, the new parser recorded a scope
+refusal but inherited choices still offered both interpretations.
+Filtering to matching rows before grouping and treating absent rows
+as zero gave different maxima on 16/32 populations in every case.
+We recorded these conflicts separately from the explicit error.
+The two controls requiring a matching event type on the day and
+the unfiltered maximum had exact options only.
+
+### Regression checks and limits
+
+All 921 span tests, including 39 new tests, and 264 earlier synthesis
+tests passed. Ruff and Pyright passed. All 21 time controls and four
+parent date questions kept exact choices. Earlier rewordings stayed
+at 20/36, additional events at 2/9 and the earlier hard set upper
+bound at 3/15 with one calculation reachable.
+
+These were offline development checks. They use the public request,
+decision and program interfaces, compiler and admission checks before
+translated SQLite reads. There was no benchmark inference, Trino
+execution or new five-engine run. The previous
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`51652ad28db39e3a871aeffc1096efc761c1546aeb7d7ead343e721e65088650`.
+The inventory including the four synthesis helpers is
+`290c2732a2795b0f087d8fe1ea6d8610b9128f02e956aba5c498f8f7f5d5e028`.
+The development evidence including the recycling fixture digests is
+`b1cc34315d029001fb083a03f72217c10a5b92121ea2442d9c4d184b73b730b9`.
