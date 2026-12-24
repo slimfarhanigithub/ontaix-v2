@@ -100,7 +100,7 @@ the selected engine. Future changes require owner approval.
 | What | Branch / pull request |
 |---|---|
 | T-001 · [Multistage comparison](../trials/T-001/pipeline-five/results.md). Reject 4c3a54e. Ontaix 0/15, peers 1, 1, 2, 2. All 90 decisions and 852 events verified. | `qa/pipeline-five` · local only |
-| T-001 · [Clause coverage checks](../trials/T-001/pipeline-five/synthesis.md#event-grouping-and-calendar-ranges). Reject the eighth temporal draft. Three of six independent work order questions had an exact option. Daily counts and report filters still yielded wrong calculations. | `backend-ask-apps/span-composition` · local only |
+| T-001 · [Clause coverage checks](../trials/T-001/pipeline-five/synthesis.md#numeric-scope-and-endpoint-wording). Reject the ninth temporal draft. Daily counts and five of six lost date controls recovered. A condition on qualifying events still filtered the report incorrectly. | `backend-ask-apps/span-composition` · local only |
 | T-001 · [Synthesis development](../trials/T-001/pipeline-five/synthesis.md). 4a18ae4 and c1a2d6b both scored 18/36 on wording diagnostics. The number of questions with wrong figures fell from two to zero. | `backend-ask-apps/plan-synthesis` · local only |
 | T-001 · [Operation transfer](../trials/T-001/operation-five/results.md). Reject 7aec9bc. Ontaix 1/15, peers 1, 2, 2, 2. Preserve all 90 positions. | `qa/operation-five` · local only |
 | T-001 · [Composition diagnostics](../trials/T-001/operation-five/composition.md). Known requests only. c0f0678 reached 7/12, blind replay unchanged. | `backend-ask-apps/proposal-composition` · local only |

@@ -864,3 +864,107 @@ The full source inventory including the four synthesis helpers is
 `dce4677649e3ef60f4b3852477e1eedd27cd3323d87560d74eada098bf84a8ca`.
 The development evidence including the additional fixture scripts is
 `142ce26a64e0ec652aab7800dc4de6e7a55388125d3092f66eab92f10ae8f40e`.
+
+## Numeric scope and endpoint wording
+
+24 December 2026 in Paris. **Reject the ninth temporal draft.**
+Daily counts and five of the six lost date controls recovered.
+A numeric condition on qualifying events still restricted the rows
+reported. The error appeared both on an earlier question about cost
+and on a new question about a different quantity.
+
+### Independent weather questions
+
+After fixing the source, we gave an independent author the release
+description and eight question types. The author had no access to
+the candidate, previous tests or reference answers. A separate
+SQLite reference and a Python calculation agreed on all 192 expected
+integer values across 32 new synthetic populations.
+
+| Question type | Requests | Available outcomes |
+|---|---:|---|
+| Daily count, comparison and signed total | 3 | One exact option each, 96/96 correct reads |
+| Event count with a quantity threshold | 1 | One exact and one incorrect program among five sampled replies |
+| Calendar ranges | 2 | No calculation, endpoint wording listed as a missing fact |
+| Unavailable business facts | 2 | No numerical attempt on the offered refusals, one adequate reason |
+
+The quantity question required two qualifying events with enough
+readings each, then a count of events of another type. A written
+program applied the quantity threshold to every event before grouping.
+It was wrong on 31/32 populations. A second program was correct on
+all 32 and three attempts were rejected. The open program language
+was sampled, so these checks do not establish exhaustive coverage.
+
+A refusal named the missing repair work order. The other question
+required station elevation above sea level. The offered reasons
+named the unit or the reference level separately. Neither identified
+the missing station attribute, so we did not credit that refusal.
+
+### Other development checks
+
+| Check | Questions | With an exact finite option | With a wrong finite option | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Previous work order questions | 6 | 3 | 0 | 0/96 |
+| Controlled work order rewordings | 6 | 6 | 0 | 0/192 |
+| Previous dye treatment questions | 10 | 2 | 0 | 0/64 |
+| Ordering and durations | 21 | 20 | 0 | 0/640 |
+| Prior absence, scope and sequence cases | 18 | 12 | 0 | 0/384 |
+| Fabric and work order questions | 12 | 11 | 0 | 0/352 |
+| Numeric and location restrictions | 8 | 8 | 0 | 0/256 |
+| Combinations of conditions and bounds | 10 | 10 | 0 | 0/320 |
+| Paired connector and punctuation variants | 21 | 21 | 0 | 0/672 |
+| Trailing report modifier | 7 | 4 | 1 | 31/160 |
+| Strict and inclusive starts at one and three days | 4 | 4 | 0 | 0/128 |
+
+Every exact option matched all 32 populations. The paired variants
+reuse meanings and data. The dye treatment replay checked all 722
+calculation replies in six disjoint parts. Two were exact and 720
+were blocked.
+
+The five failed calendar questions across the two independent sets
+shared an unrecognized endpoint modifier. The earlier parent request
+date check also remained blocked. The window parser overwrote its
+switch for opening dates with a set of positions. Without a window
+that set was empty.
+
+The previous two incorrect daily programs were blocked and both
+exact programs still worked. On questions with a trailing modifier,
+a report filter no longer leaked into qualification. The reverse
+error still appeared through one finite option and one sampled
+written program. Each was wrong on 31 of 32 populations. The other
+seven written attempts included two correct programs and five
+rejections.
+
+A separate guard test accepted a positive location condition where
+the question excluded that location. The positive plan was wrong on
+all 32 populations. The rejected negative plan was correct on all 32.
+The public request offered only a skip, so the guard failure did not
+produce a public calculation in this test.
+
+### Regression checks and limits
+
+The full span run passed 653 of 656 tests in six disjoint parts.
+One test rejected a time unit as daily grouping, one lost an earlier
+parent-date plan and one expected fewer diagnostics on an already
+blocked program. The focused role run passed 37 of 39. The separate
+synthesis suite passed all 264. Ruff passed. Pyright reported three
+errors involving the opening-date switch and a test helper.
+
+Finite coverage remained 18/36 on earlier rewordings and 2/9 on
+additional event questions. The prior hard set still has an upper
+bound of 3/15 with one of 12 calculations reachable. All 19 developer
+examples and 15 earlier examples retained exact options on 608 and
+480 observations respectively.
+
+These are offline development checks. They use the public request
+and decision functions, compiler and admission checks before
+translated SQLite execution. No model selected a reply and no
+Trino query or new competitor run was made. The previous
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`18874df9cbcdb393a2c66f9ef05127d4d509ebaf9d20d981b6bf59e8a28c76d2`.
+The full source inventory including the four synthesis helpers is
+`597483c33c31898cf7939930812f650405820c4f10cebaafa345679bcc4abe4c`.
+The development evidence including the additional fixture scripts is
+`d676f70d2af7a05af0fc6aadbeec6fa22973387456bd68c0b14f4e6ac9af2aa0`.
