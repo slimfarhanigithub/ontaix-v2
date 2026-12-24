@@ -41,19 +41,31 @@ as an attempt, and program() returns None for it.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field, replace
 
 from ontaix_engine.analytics.scoped_draft import Release, _checked
-from trial import compose_review, frame_path, span_gaps, stage_path, synth_build, synth_path
+from trial import (
+    compose_review,
+    frame_path,
+    span_chart,
+    span_gaps,
+    span_lexicon,
+    span_normal,
+    span_parse,
+    span_reader,
+    stage_path,
+    synth_build,
+    synth_path,
+)
 from trial.bound_path import _object
 from trial.candidate_adapter import Decision
 from trial.frame_cardinality import prepare, widened
 from trial.integer_policy import envelope
 from trial.relation_path import _ERRORS
-from trial.span_canon import canonical
-from trial.span_compose import MAX_SHOWN, Composed, compose, programs
-from trial.span_frame import read, render
-from trial.span_guard import violations
+from trial.span_compose import MAX_SHOWN, Composed, compose, programs, restated
+from trial.span_frame import render
+from trial.span_guard import daily, violations
 from trial.suggestion_catalog import compact
 from trial.synth_check import Rejected, verify
 from trial.synth_ground import ground, meanings
@@ -144,8 +156,44 @@ def _abstain_body(question: str, r: Release, names: tuple[str, ...]) -> dict:
     return synth_path._seal(body)
 
 
+def _explained(question: str, r: Release) -> bool:
+    """Whether every missing fact an earlier reader names is a word of a proven normal form.
+
+    "a Drift check at least twice" names "twice" as unread to an earlier reader; the span path's
+    front end proves it is a count of that event (span_normal). Only when every named run lies
+    inside such a rewrite, and the normalized wording names none, is the gap not a real one. A
+    hazard, a scope refusal or any other named fact keeps its earlier outcome.
+
+    A chart reading (span_chart) covers every word of the question with a typed constituent of
+    release terms and closed grammar words, so an earlier reader that names no fact but failed
+    is explained by it as well; an unknown word stops the chart, so a real gap never is.
+    """
+    try:
+        norm = span_normal.normalize(question, r)
+        if not norm.edits:
+            return False
+        rest = frame_path.unresolved(norm.text, r)
+    except _ERRORS:
+        return False
+    try:
+        names = frame_path.unresolved(question, r)
+    except _ERRORS:
+        if not norm.chart:
+            return False
+        names = ()  # an earlier reader that fails names no fact; the chart covers every word
+    if not norm.chart:
+        rewritten = {w.casefold() for e in norm.edits for w in e.source.split()}
+        return bool(names) and not rest and all(set(n.casefold().split()) <= rewritten for n in names)
+    # The chart's constituents partition the question; words are compared without punctuation.
+    words = {w.casefold() for e in norm.edits for w in re.findall(r"[A-Za-z0-9]+", e.source)}
+    covered = all(set(re.findall(r"[a-z0-9]+", n.casefold())) <= words for n in names)
+    return not rest and covered
+
+
 def _plan(question: str, r: Release) -> _Plan:
     base, offer, earlier, choice = _earlier(question, r)
+    if base == "held" and _explained(question, r):
+        base, offer, earlier, choice = "open", None, None, False
     if base in ("hazard", "held"):
         return _Plan(base, "earlier")
     composed = compose(question, r)
@@ -163,6 +211,10 @@ def _plan(question: str, r: Release) -> _Plan:
         if choice and len(safe) == len(earlier):
             return _Plan(base, "earlier", None, composed, inherited)
         if not choice:
+            if safe:
+                # A guard-clean checked plan is kept exactly: a replacement could state a broader
+                # or different relation (an exact day widened to every later day).
+                return _Plan(base, "earlier", None, composed, inherited)
             if span is not None:
                 return _Plan(base, "span", span, composed, inherited)
             if not safe:
@@ -204,6 +256,15 @@ def _plan(question: str, r: Release) -> _Plan:
         return _Plan(base, "refused", synth_path.Offer("options", body, None, {}), composed, inherited)
     if span is not None:
         return _Plan(base, "span", span, composed)
+    if base == "open":
+        # Nothing was offered: the bounded builder's verified, guarded readings resolve it if any.
+        built = _built(question, r)
+        if 1 <= len(built) <= MAX_SHOWN:
+            try:
+                body = compose_review._body(question, r, built)
+                return _Plan(base, "guarded", synth_path.Offer("options", body, None, built), composed)
+            except _ERRORS:
+                pass
     if base == "abstain" and offer is not None:
         names = tuple(sorted(set(offer.names) | set(span_gaps.missing(question, r))))
         if names != tuple(sorted(offer.names)):
@@ -369,23 +430,39 @@ def check(question: str, text: str, release: Release) -> dict:
     """
     r = _checked(release)
     out: dict = dict(route=route(question, r))
-    try:
-        canon = canonical(question)
-        g = ground(canon.question, r)
-    except _ERRORS:
+    found = span_reader.reading(question, r)
+    g, frame = found.grounded, found.frame
+    if g is None:
         return dict(out, verdict="ungrounded")
+    parsed = None
+    if frame is not None:
+        g = restated(g, frame)
+    else:
+        # The bounded parser's readings stand where the frame stops (the same ones composition
+        # offers and the guard proves plans against).
+        parsed = span_parse.parse(found, r, _per_day(question, r, g))
+        if parsed.grounded is not None:
+            g = parsed.grounded
     try:
-        selected = verify(question, r, g, text)
+        said = span_normal.wording(question, r)
+        selected = verify(question, r, g, text, windows=True, wording=said)
     except Rejected as exc:
         return dict(out, verdict="rejected at " + exc.stage)
     broken = violations(question, r, selected["typed"])
     if broken:
         return dict(out, verdict="rejected at guard", guard=list(broken))
+    chart = span_chart.read(question, r) if span_normal.normalize(question, r).chart else None
+    if chart is not None and not span_chart.met(chart, selected["typed"], r):
+        # A program on the chart's restatement must state the chart's own typed obligations.
+        return dict(out, verdict="rejected at chart-obligations")
     try:
-        derived = {canonical_text(parse(x)) for x in programs(read(g, canon))}
+        texts = programs(frame) if frame is not None else list(parsed.texts if parsed else ())
+        if chart is not None:
+            texts += list(chart.programs)
+        derived = {canonical_text(parse(x, True)) for x in texts}
     except _ERRORS:
         derived = set()
-    if canonical_text(parse(text)) not in derived:
+    if canonical_text(parse(text, True)) not in derived:
         return dict(out, verdict="rejected at frame")
     # One locked interpretation only when the frame derives exactly one reading; otherwise the
     # program is one of several readings the wording allows, and none of them is claimed exact.
@@ -402,12 +479,21 @@ def check(question: str, text: str, release: Release) -> dict:
     )
 
 
+def _per_day(question: str, r: Release, g) -> bool:
+    """Whether the wording groups by calendar day (the guard's own reading of it)."""
+    try:
+        return daily(stage_path._tokens(span_normal.wording(question, r), r)) or bool(g.daily)
+    except _ERRORS:
+        return bool(g.daily)
+
+
 def audit(question: str, release: Release) -> dict:
     """Route, earlier outcome, policy, inherited guard verdicts, frame and candidates. No model."""
     r = _checked(release)
     plan = _plan(question, r)
     c = plan.composed if plan.composed is not None else compose(question, r)
     g = c.grounded
+    found_reading = span_reader.reading(question, r)
     spans = []
     if c.frame is not None and g is not None:
         spans = [
@@ -428,6 +514,7 @@ def audit(question: str, release: Release) -> dict:
         inherited=list(plan.inherited),
         names=list(plan.names),
         stage=c.stage,
+        reason=c.reason,
         bytes=None if plan.offer is None else len(compact(plan.offer.body).encode()),
         canonical=None
         if c.canon is None
@@ -440,4 +527,20 @@ def audit(question: str, release: Release) -> dict:
         options={}
         if plan.offer is None
         else {k: v.get("program", "") for k, v in sorted(plan.offer.options.items())},
+        # The effective roles of the shared reading (what the role proof checks), and the
+        # source-linked lexical evidence of every span (audit only; never a decision by itself).
+        # The lexical front end: each proven rewrite with its source range, and each refusal.
+        normal=span_normal.summary(span_normal.normalize(question, r)),
+        # The typed chart: its reading of the whole question, or why it does not read it.
+        chart=span_chart.summary(span_chart.read(question, r), span_chart.refusal(question, r)),
+        roles=span_reader.summary(found_reading),
+        # The bounded parser's typed fragments per span, its readings, and why when none.
+        parsed=span_parse.summary(
+            span_parse.parse(
+                found_reading,
+                r,
+                _per_day(question, r, found_reading.grounded) if found_reading.grounded else False,
+            )
+        ),
+        evidence=span_lexicon.summary(span_lexicon.evidence(question, r)),
     )

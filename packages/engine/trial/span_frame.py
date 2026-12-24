@@ -43,7 +43,8 @@ text of synth_program, and synth_check decides admission.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from itertools import product
 
 from ontaix_engine.analytics.expressions import require
 from trial.span_canon import Canon
@@ -56,35 +57,63 @@ from trial.synth_ground import (
     AMOUNTS,
     CUES,
     DISTINCT,
+    EARLIER,
     FEWEST,
+    FIRST,
     GREATER,
+    GROUPING,
+    LAST,
+    LATER,
     MOST,
     ONLY,
     OR,
     SMALLER,
     SUBTRACT,
+    UNCLEAR_TIME,
     UNITS,
     Grounded,
     head,
 )
+from trial.synth_lower import admits_zero
 
 ROLES = frozenset({"head", "population", "scope", "condition", "punct"})
 MAX_TESTS = 6
+MAX_TEXTS = 64
+_TIME = LATER | EARLIER | UNCLEAR_TIME
+# Prepositions of an ownership ending after an anchor noun: "first X of each station".
+_OWN_PREP = frozenset({"of", "for", "at", "in", "within", "from"})
+
+
+class Unsupported(ValueError):
+    """A wording the frame reads but cannot express, with a machine-readable reason code."""
+
+    def __init__(self, reason: str):
+        super().__init__("Unsupported: " + reason)
+        self.reason = reason
+
+
+def _need(condition: bool, reason: str) -> None:
+    if not condition:
+        raise Unsupported(reason)
+
 
 # Words before the qualified entity that only introduce it: "for", "among", "of any". "each",
 # "every" and "per" are never leads: they may ask for one number per entity, which a frame never sums.
-_LEADS = frozenset("for among across of in within from any these those the all their".split())
+_LEADS = frozenset("for among across of in within from by any these those the all their".split())
 # Words right after the entity that open its qualifying clause.
 _OPENERS = frozenset(
-    "that which who with having had has have did logged recorded saw received underwent without never".split()
+    "that which who whose with having had has have did logged recorded saw received underwent without "
+    "never".split()
 )
 # A finite verb after a completed noun phrase opens the next condition: "with 2 X had more Y than Z".
 _SPLIT_VERBS = frozenset("had has have did saw received underwent".split())
 # Words that may open a condition before its quantifier.
 _CONNECT = frozenset(
-    ", and but also then ever both that which who with having had has have did logged recorded saw "
+    ", and but also ever both that which who whose with having had has have did logged recorded saw "
     "received underwent were was".split()
 )
+# "then" orders two conditions in time ("at least 2 X and then a Y"): never a neutral connective.
+_SEQUENCE = frozenset({"then", "afterwards", "afterward", "subsequently"})
 _ARTICLES = frozenset({"a", "an", "any", "some"})
 _ABSENT = frozenset({"no", "without", "never", "not"})
 # Negations that may stand inside a clause, directly before the values they negate.
@@ -101,6 +130,23 @@ _NOUNS = frozenset({"@event", "@cents", "@units", "@budget", "@area"}) | DAY_WOR
 _OPENS = _ARTICLES | _ABSENT | ONLY | _TOTALS | GREATER | SMALLER | {"their", "its", "@budget"}
 _ROW_AMOUNTS = frozenset({"cents", "units"})
 _KEY = {"days": "day", "areas": "area"}
+# Closed words that may stand between a head's wh-word and its cue: "what is the", "which was the".
+_AUX = frozenset({"is", "was", "were", "are"})
+_HEAD_WORDS = frozenset({"what", "which", "the"}) | _AUX
+# Words that ask: inside a population clause, one makes the head boundary ambiguous.
+_ASKS = frozenset({"what", "how"})
+# Clause marks that may separate a population clause from its head, or a head from a trailing one.
+_MARKS = frozenset({",", ";"})
+# Closed words that never stand as a clause's connective verb: prepositions (a place between the
+# entity and its clause stays unread), articles, joiners, asking words, grouping words.
+_NOT_CONNECTIVE = (
+    _LEADS
+    | _SCOPE_PREP
+    | _ARTICLES
+    | _ASKS
+    | frozenset({"at", "on", "to", "during", "into", "than", "and", "or", "nor", "but", "the", "then"})
+    | frozenset({"each", "every", "per", "same", "other"})
+)
 
 
 @dataclass(frozen=True)
@@ -242,6 +288,7 @@ class _Reader:
         cues: frozenset[str] = frozenset(),
         skip: frozenset[int] = frozenset(),
         amounts: frozenset[str] = _ROW_AMOUNTS,
+        anchors: bool = False,
     ) -> tuple[list[_Run], list[int], list[int]]:
         """The value runs, written numbers and nouns of one clause body.
 
@@ -252,8 +299,39 @@ class _Reader:
         amount it names, and its amount noun may stand beside it. Every other
         token is a noun the caller allows, a cue the caller consumes, a
         skipped position, or a closed neutral connective; anything else raises.
+
+        With `anchors`, a temporal cue ("after", "on or before", ...) ends the
+        body and opens one anchor phrase ("after their first Drift check"),
+        read by `dated` as one more row part. Without it, a temporal cue raises.
         """
         t = self.t
+        temporal: _Run | None = None
+        free = [k for k in range(lo, hi) if k not in skip and k not in self.vpos and k not in self.binside]
+        _need(not any(t[k] in _SEQUENCE for k in free), "sequence-of-conditions")
+        cue = next((k for k in free if t[k] in _TIME), -1)
+        if cue >= 0:
+            _need(t[cue] not in UNCLEAR_TIME, "temporal-unclear-strictness")
+            _need(anchors, "temporal-position")
+            inclusive = cue - 2 >= lo and t[cue - 2 : cue] == ["on", "or"]
+            stop = cue - 2 if inclusive else cue
+            window = self.binside.get(stop - 1, 0)
+            if window and self.g.bounds[window - 1].window and self.g.bounds[window - 1].end == stop:
+                # An opt-in day window written before its cue: "within 3 days after their first
+                # X", or both endpoints of "between 2 and 4 days after their first X".
+                limits = [window]
+                b = self.g.bounds[window - 1]
+                low = self.binside.get(b.start - 1, 0)
+                if low and self.g.bounds[low - 1].window and self.g.bounds[low - 1].end == b.start:
+                    limits = [low, window]
+                    b = self.g.bounds[low - 1]
+                _need(b.start >= lo, "anchor-day-offset")
+                temporal = self.dated(cue, hi, inclusive, tuple(limits))
+                for n in limits:
+                    self.use_bound(n)
+                hi = b.start
+            else:
+                temporal = self.dated(cue, hi, inclusive)
+                hi = self.restated_day(lo, stop)
         values: list[int] = []
         joins: set[int] = set()
         negations: list[int] = []
@@ -329,7 +407,89 @@ class _Reader:
             out.append(_Run(text, self.kind(run[0]), run[0]))
         for n in bounds:
             self.use_bound(n)
+        if temporal is not None:
+            out.append(temporal)
         return out, bounds, found
+
+    def dated(self, cue: int, hi: int, inclusive: bool, window: tuple[int, ...] = ()) -> _Run:
+        """A day comparison with each entity's first or last matching event.
+
+        "after their first Drift check" is day > first(Drift); "on or before
+        each station's last Leak check" is day <= last(Leak). The phrase is: the
+        cue, owner words (their, its, each <entity>), one first/last word, the
+        anchor's own values and amounts, and its event noun, which ends it. A
+        value after that noun could belong to either side, so it raises. An
+        entity with no matching anchor event has no anchor day, so none of its
+        rows compares as later or earlier: it is never counted.
+        """
+        t = self.t
+        op = (">" if t[cue] in LATER else "<") + ("=" if inclusive else "")
+        j = cue + 1
+        while j < hi and j not in self.vpos and j not in self.binside:
+            owner = t[j] == "@entity" or (t[j] in GROUPING and j + 1 < hi and t[j + 1] == "@entity")
+            # "after the day of their first X": the anchor event's own day.
+            dayof = t[j] in DAY_WORDS and j + 1 < hi and t[j + 1] == "of"
+            if not (owner or dayof or self.plain(j)):
+                break
+            j += 1
+        within = (" within " + " to ".join(f"n{n}" for n in window)) if window else ""
+        if j < hi and t[j] == "@opened" and j not in self.vpos:
+            # Opt-in grounding: the anchor is the row's own parent's opening day ("after their
+            # work order's request day"). Nothing but restating words may follow it.
+            for k in range(j + 1, hi):
+                _need(k not in self.vpos and k not in self.binside and self.plain(k), "anchor-trailing-value")
+            return _Run(f"day{op}opened{within}", "parent-day", cue)
+        _need(j < hi and t[j] in FIRST | LAST, "anchor-without-first-or-last")
+        which = "first" if t[j] in FIRST else "last"
+        noun = next((k for k in range(j + 1, hi) if t[k] == "@event"), -1)
+        _need(noun > j, "anchor-noun")
+        runs, bounds, nouns = self.body(j + 1, hi, _EVENT, skip=self.ending(noun + 1, hi))
+        _need(len(nouns) == 1, "anchor-noun")
+        _need(all(r.start < nouns[0] for r in runs), "anchor-trailing-value")
+        inner = conj(self.rows(runs, bounds)) or ""
+        return _Run(f"day{op}{which}({inner}){within}", "anchor", cue)
+
+    def ending(self, lo: int, hi: int) -> frozenset[int]:
+        """Positions after an anchor noun that restate only the anchor's day or its owner.
+
+        "first Drift check date" names the anchor event's own day. "first Drift check of each
+        station" / "per station" declares that each entity has its own anchor; the shared
+        ownership check reads exactly such an "each/every/per <entity>". An ending with a
+        pronoun owner ("of their station") or "same" is not read by that check, so it raises.
+        """
+        t = self.t
+        out: set[int] = set()
+        k = lo
+        if k < hi and t[k] in DAY_WORDS:
+            out.add(k)
+            k += 1
+        entities = [p for p in range(k, hi) if t[p] == "@entity"]
+        if not entities:
+            return frozenset(out)
+        _need(not any(t[p] == "same" for p in range(k, hi)), "anchor-same-owner")
+        e = entities[-1]
+        _need(len(entities) == 1 and e == hi - 1, "anchor-owner-ending")
+        _need(e - 1 >= k and t[e - 1] in GROUPING, "anchor-owner-not-each")
+        out |= {e - 1, e}
+        if t[e - 1] != "per":
+            _need(e - 2 >= k and t[e - 2] in _OWN_PREP, "anchor-owner-ending")
+            out.add(e - 2)
+        return frozenset(out)
+
+    def restated_day(self, lo: int, stop: int) -> int:
+        """The end of the reported rows before a cue, without "on days" restating their own day.
+
+        Only the plural is read: "on the day after X" or "a day after X" may name one day
+        exactly after the anchor (an offset), so a singular day before a cue raises.
+        """
+        t = self.t
+        p = stop - 1
+        if p < lo or t[p] not in DAY_WORDS or p in self.vpos:
+            return stop
+        _need(t[p] in ("days", "dates"), "anchor-day-offset")
+        q = p - 1
+        _need(q >= lo and t[q] == "on", "anchor-day-offset")
+        return q
 
     def rows(self, runs: list[_Run], bounds: list[int]) -> list[str]:
         return [r.text for r in runs] + [f"n{n}({self.unit(n)})" for n in bounds]
@@ -357,7 +517,7 @@ class _Reader:
             regions = [p for p in range(first, k) if self.region(p)]
             if not regions:
                 k, negated = a + 1, False
-            if k < self.n and t[k] in _OPENERS and k not in self.vpos:
+            if k < self.n and k not in self.vpos and (t[k] in _OPENERS or self.connective(k)):
                 return a, k, regions, negated
         return None
 
@@ -383,9 +543,12 @@ class _Reader:
     def opens(self, j: int, hi: int) -> bool:
         """Whether a new condition starts at j: a quantifier, a number, a value or a comparative."""
         t = self.t
-        while j < hi and j not in self.vpos and t[j] in ("also", "then"):
+        while j < hi and j not in self.vpos and t[j] == "also":
             j += 1
         if j < hi and j not in self.vpos and t[j] in _SPLIT_VERBS | {"logged", "recorded"}:
+            j += 1
+        elif j < hi and j not in self.vpos and j not in self.binside and self.connective(j, opening=False):
+            # Another closed neutral verb opening the next condition: "… and showed a Leak check".
             j += 1
         while j < hi and j not in self.vpos and t[j] in ("also", "ever"):
             j += 1
@@ -420,10 +583,28 @@ class _Reader:
         return out
 
     def lead(self, j: int) -> bool:
-        return j not in self.vpos and j not in self.binside and self.t[j] in _CONNECT
+        if j in self.vpos or j in self.binside:
+            return False
+        return self.t[j] in _CONNECT or self.connective(j, opening=False)
+
+    def connective(self, k: int, opening: bool = True) -> bool:
+        """A closed neutral verb that grounding accepted, standing as a clause's connective.
+
+        "stations reporting at least 2 X", "orders showing a Y": the verb carries no condition
+        (grounding admits it only as closed vocabulary or a regular variant of it) and the role
+        is fixed by what follows. After the entity it must open a condition directly (a written
+        number, a value, a quantifier or a comparative). Prepositions, articles, joiners, asking
+        and grouping words are never connectives, and neither is any cue.
+        """
+        w = self.t[k]
+        if not (w.isalpha() and self.plain(k)) or w in _NOT_CONNECTIVE or w in _OPENS:
+            return False
+        return not opening or self.opens(k + 1, self.n)
 
     def condition(self, lo: int, hi: int) -> Test:
         t = self.t
+        sequenced = any(t[k] in _SEQUENCE for k in range(lo, hi) if k not in self.vpos)
+        _need(not sequenced, "sequence-of-conditions")
         j = lo
         while j < hi and self.lead(j):
             j += 1
@@ -444,6 +625,12 @@ class _Reader:
             return self.budget(j, hi)
         if w in _TOTALS | _AMOUNT_NOUNS or (w in _ARTICLES and nxt in _TOTALS | _AMOUNT_NOUNS):
             return self.amount(j, hi)
+        # A total word later in the clause with an amount bound ("whose Leak checks totalled more
+        # than 500 cents") bounds the entity's total, never one row: read as an amount.
+        totalled = any(t[k] in _TOTALS and k not in self.vpos for k in range(j, hi))
+        amounted = any(self.unit(n) in ("cents", "units") for k, n in self.bstart.items() if j <= k < hi)
+        if totalled and amounted:
+            return self.amount(j, hi)
         if w in _ARTICLES:
             return self.quantified("exists", "any", j + 1, hi)
         if j in self.vpos:
@@ -451,8 +638,16 @@ class _Reader:
         raise ValueError("A condition without a closed quantifier")
 
     def quantified(self, label: str, test: str, lo: int, hi: int) -> Test:
-        """any/none/all over the rows one noun phrase describes."""
-        runs, bounds, nouns = self.body(lo, hi, _EVENT)
+        """any/none/all over the rows one noun phrase describes.
+
+        An anchored existence ("a Leak check after their first Drift check") is read; an
+        absence or a universal over an anchor is not, because whether an entity without any
+        anchor event qualifies is not written.
+        """
+        if test != "any":
+            timed = any(self.t[k] in _TIME for k in range(lo, hi) if k not in self.vpos)
+            _need(not timed, "anchor-under-absence")
+        runs, bounds, nouns = self.body(lo, hi, _EVENT, anchors=test == "any")
         require(len(nouns) == 1 and bool(runs))
         row = conj(self.rows(runs, bounds))
         return Test(label, (f"{test}({row})",))
@@ -461,10 +656,15 @@ class _Reader:
         """A written count of rows, or of distinct days or places, over the rows a noun phrase describes."""
         n = self.bstart[j]
         b = self.g.bounds[n - 1]
+        _need(not b.window, "anchor-day-offset")  # a day window is never a count
         self.use_bound(n)
         if b.unit == "rows":
-            runs, bounds, nouns = self.body(b.end, hi, _EVENT)
+            runs, bounds, nouns = self.body(b.end, hi, _EVENT, anchors=True)
             require(len(nouns) == 1)
+            if any(x.kind in ("anchor", "parent-day") for x in runs):
+                # "zero / at most 2 Leak checks after their first Drift check" would admit entities
+                # with no anchor event at all: whether they qualify is not written.
+                _need(not admits_zero(b.op, b.value), "anchor-under-absence")
             row = conj(self.rows(runs, bounds))
             return Test("count", (f"n{n}(rows({row}))" if row else f"n{n}(rows)",))
         if b.unit in _KEY:
@@ -515,7 +715,11 @@ class _Reader:
         b = self.g.bounds[n - 1]
         amounts = [k for k in nouns if t[k] in _AMOUNT_NOUNS]
         events = [k for k in nouns if t[k] == "@event"]
-        require(len(amounts) == 1 and UNITS[t[amounts[0]]] == b.unit and len(events) <= 1)
+        # "a total adjustment above 500 cents": the unit word right after the number restates
+        # the number's own unit; it is the same amount, never a second one.
+        require(all(UNITS[t[k]] == b.unit for k in amounts))
+        named = [k for k in amounts if k != b.end] or amounts
+        require(len(named) == 1 and len(events) <= 1)
         parts = [r.text for r in runs]
         focus = conj(parts)
         total = f"n{n}(sum({b.unit}" + ("," + focus if focus else "") + "))"
@@ -549,6 +753,14 @@ class _Reader:
         skip: set[int] = set() if noun is None else {noun}
         for k in range(c1, hi):
             if t[k] == "@entity":
+                nxt = self.next_meaningful(k + 1, hi, frozenset())
+                if nxt >= 0 and t[nxt] in FIRST | LAST:
+                    # The owner of an anchor ("after each station's first X"): read by `dated`.
+                    continue
+                if any(t[p] in _TIME for p in range(c1, k)):
+                    # Inside an anchor phrase ("... first X of each station"): `dated` reads it
+                    # and raises, with its reason, unless it is exactly an ownership ending.
+                    continue
                 # The qualified entity restated after the measure: "of these fabric batches".
                 # A grouping word before it ("of each batch") stays unexplained and raises.
                 require(echo)
@@ -560,7 +772,7 @@ class _Reader:
         minus = [k for k in range(c1, hi) if t[k] in SUBTRACT and k not in frozen]
         require(len(minus) <= 1)
         if not minus:
-            runs, bounds, nouns = self.body(c1, hi, _EVENT, skip=frozen)
+            runs, bounds, nouns = self.body(c1, hi, _EVENT, skip=frozen, anchors=True)
             require(len(nouns) <= 1)
             self.row_level(bounds, c1)
             return peak, self.rows(runs, bounds), [], [], False
@@ -593,6 +805,39 @@ class _Reader:
             shared.append(Shared(r.text, modes))
         return peak, self.rows(left, lb), self.rows(right, rb), shared, True
 
+    def boundary(self, lo: int, c0: int) -> tuple[int, int, str]:
+        """(head start, separating comma or -1, evidence) of a head after a population clause.
+
+        Punctuation is never required and never trusted alone. The head starts at the nearest
+        wh-word before its cue over closed head words only ("what is the", "which was the",
+        a peak word), or at the cue itself when it opens the head ("how many", "count"). A clause
+        mark (comma or semicolon) followed only by closed neutral words up to the cue ("..., tell
+        me the total") starts the head after it, as before. A wh-word or "how" inside the clause
+        region, or a cue with no opening word, leaves the boundary unproven and raises
+        clause-boundary.
+        """
+        t = self.t
+
+        def neutral(k: int) -> bool:
+            return k not in self.vpos and (self.plain(k) or t[k] in MOST | FEWEST)
+
+        marks = [k for k in range(lo, c0) if t[k] in _MARKS]
+        if marks and all(neutral(k) for k in range(marks[-1] + 1, c0)):
+            _need(not any(t[k] in _ASKS for k in range(lo, marks[-1])), "clause-boundary")
+            return marks[-1] + 1, marks[-1], f"after '{t[marks[-1]]}'"
+        start = -1
+        j = c0 - 1
+        while j >= lo and neutral(j) and (t[j] in _HEAD_WORDS or t[j] in MOST | FEWEST):
+            if t[j] == "what" or (t[j] == "which" and j + 1 < c0 and t[j + 1] in _AUX):
+                start = j
+                break
+            j -= 1
+        if start < 0 and t[c0] in ("how", "count"):
+            start = c0
+        _need(start > lo, "clause-boundary")
+        _need(not any(t[k] in _ASKS for k in range(lo, start)), "clause-boundary")
+        return start, -1, f"from '{t[start]}' without a clause mark"
+
     def row_level(self, bounds: list[int], start: int) -> None:
         """A number in a measured operand bounds single rows: written "each", or after the row noun."""
         for n in bounds:
@@ -617,7 +862,8 @@ def read(g: Grounded, canon: Canon | None = None) -> Frame:
     """The typed frame of one grounded question, or ValueError when any token is unexplained."""
     canon = canon or Canon(g.question)
     # Ranking and calendar-day grouping keep the earlier readers.
-    require(not g.ties and not g.daily)
+    _need(not g.ties, "ranking-ties")
+    _need(not g.daily, "daily-grouping")
     x = _Reader(g)
     t, n = x.t, x.n
     require(n > 0)
@@ -631,8 +877,9 @@ def read(g: Grounded, canon: Canon | None = None) -> Frame:
     keeps: list[str] = []
     grouped = found is not None
     if found is None:
-        # One clause with a difference of two measured operands.
-        require("@entity" not in t and not any(t[k] in PUNCT for k in range(last)))
+        # One clause: a measure of rows (possibly anchored per entity) or a difference of two.
+        # An entity may appear only as the owner of a first/last anchor; head() refuses any other.
+        _need(not any(t[k] in PUNCT for k in range(last)), "flat-clauses")
         peak, left, right, shared, minus = x.head(0, last, c0, c1, noun, echo=False)
         x.span(0, last, "head", f"asks {unit} by '{cue}'" + ("; minus" if minus else ""))
     else:
@@ -654,30 +901,47 @@ def read(g: Grounded, canon: Canon | None = None) -> Frame:
             x.span(a, a + 1, "population", "the counted entity")
             qualify(opener, last)
         elif c0 > a:
-            # "For fabric batches with ..., what is ...": the population clause comes first.
+            # "For fabric batches with ..., what is ...": the population clause comes first. The
+            # clause ends at the head's own start, proven from the head cue, with or without a
+            # comma; the same conditions are read either way.
             for k in range(a):
                 require(x.plain(k))
             x.span(0, a + 1, "population", "entity introduced by '" + (x.words(0, a) or "-") + "'")
-            commas = [k for k in range(opener, c0) if t[k] == ","]
-            require(bool(commas))
-            comma = commas[-1]
-            require(not any(t[k] in PUNCT and t[k] != "," for k in range(opener, comma)))
-            require(not any(t[k] in PUNCT for k in range(comma + 1, last)))
-            qualify(opener, comma)
-            x.span(comma, comma + 1, "punct", "ends the population clause")
-            peak, left, right, shared, minus = x.head(comma + 1, last, c0, c1, noun, echo=True)
-            x.span(comma + 1, last, "head", f"asks {unit} by '{cue}'" + ("; minus" if minus else ""))
+            hs, sep, evidence = x.boundary(opener, c0)
+            # A second asking word after the cue opens another head: which clause it closes is
+            # not written.
+            _need(not any(t[k] in _ASKS for k in range(c1, last)), "clause-boundary")
+            end = hs if sep < 0 else sep
+            require(not any(t[k] in PUNCT and t[k] != "," for k in range(opener, end)))
+            require(not any(t[k] in PUNCT for k in range(hs, last)))
+            qualify(opener, end)
+            if sep >= 0:
+                x.span(sep, hs, "punct", "ends the population clause")
+            peak, left, right, shared, minus = x.head(hs, last, c0, c1, noun, echo=True)
+            x.span(hs, last, "head", f"asks {unit} by '{cue}'; {evidence}" + ("; minus" if minus else ""))
         else:
-            # "What is the total ... of any fabric batch that ...": the measure comes first.
+            # "What is the total ... of any fabric batch that ...": the measure comes first. A
+            # comma before the lead words only ends the head.
             ls = a
             while ls - 1 > noun and t[ls - 1] in _LEADS and (ls - 1) not in x.vpos:
                 ls -= 1
-            require(ls < a and not any(t[k] in PUNCT for k in range(ls)))
-            peak, left, right, shared, minus = x.head(0, ls, c0, c1, noun, echo=False)
-            x.span(0, ls, "head", f"asks {unit} by '{cue}'" + ("; minus" if minus else ""))
+            require(ls < a)
+            he = ls - 1 if ls - 1 > noun and t[ls - 1] in _MARKS else ls
+            require(not any(t[k] in PUNCT for k in range(he)))
+            peak, left, right, shared, minus = x.head(0, he, c0, c1, noun, echo=False)
+            x.span(0, he, "head", f"asks {unit} by '{cue}'" + ("; minus" if minus else ""))
+            if he < ls:
+                x.span(he, ls, "punct", "ends the head")
             x.span(ls, a + 1, "population", f"entity introduced by '{x.words(ls, a)}'")
             qualify(opener, last)
         require(1 <= len(tests) + len(keeps) and len(tests) <= MAX_TESTS)
+        # A qualifying condition relative to the parent's own day is lowered only at detail grain
+        # for flat questions; at parent grain the day is not a row field of the rollup. The
+        # earlier reason is kept, and the role proof decides inherited plans.
+        _need(
+            not any("opened" in o for x in tests for o in x.options),
+            "unsupported-field:parent-day",
+        )
     if last < n:
         x.span(last, n, "punct", "ends the question")
     spans = x.covered()
@@ -698,8 +962,9 @@ def read(g: Grounded, canon: Canon | None = None) -> Frame:
             report = "measure"
         require(report == "budget" or unit in ("rows", "cents", "units"))
     else:
-        require(minus and not peak and unit in ("rows", "cents", "units"))
-        report = "difference"
+        _need(not peak, "peak-without-groups")
+        _need(unit in ("rows", "cents", "units"), "flat-unit")
+        report = "difference" if minus else "measure"
     # A canonical difference is read as a difference, and only it may reverse the operands. A
     # canonical count comparison is read as exactly one comparison test, never as a difference.
     if canon.rule == "comparative":
@@ -737,3 +1002,59 @@ def render(frame: Frame) -> str:
     out += ["keep " + k for k in frame.keeps]
     out += [f"{x.kind} {' | '.join(x.options)}" for x in frame.tests]
     return "; ".join(out)
+
+
+def _report(frame: Frame, modes: tuple[str, ...]) -> str:
+    unit = frame.unit
+    if frame.report == "groups":
+        return "groups"
+    if frame.report == "budget":
+        return "budget"
+    focus = conj(list(frame.left))
+    if frame.report == "peak":
+        m = _measure(unit, focus)
+        require(bool(m))
+        return f"{frame.peak}({m})"
+    if frame.report == "measure":
+        m = _measure(unit, focus)
+        require(bool(m))
+        return m
+    require(frame.report == "difference" and len(modes) == len(frame.shared))
+    both = [s.part for s, mode in zip(frame.shared, modes, strict=True) if mode == "both"]
+    a = _measure(unit, conj([*frame.left, *both]))
+    b = _measure(unit, conj([*frame.right, *(s.part for s in frame.shared)]))
+    require(bool(a) and bool(b))
+    return f"{b}-{a}" if frame.reverse else f"{a}-{b}"
+
+
+def programs(frame: Frame) -> list[str]:
+    """Every program text the frame allows, in a fixed order. Raises above MAX_TEXTS."""
+    out: list[str] = []
+    tests = [x.options for x in frame.tests]
+    shared = [s.modes for s in frame.shared]
+    for combo in product(*tests):
+        for modes in product(*shared):
+            stages = [f"keep {conj(list(frame.keeps))}"] if frame.keeps else []
+            if frame.grouped:
+                stages.append("group entity")
+                if combo:
+                    stages.append("qualify " + " and ".join(combo))
+            stages.append("report " + _report(frame, modes))
+            text = "; ".join(stages)
+            if text not in out:
+                out.append(text)
+                require(len(out) <= MAX_TEXTS)
+    return out
+
+
+def restated(g: Grounded, frame: Frame) -> Grounded:
+    """The grounding the checker reads, with a once-per-parent restatement resolved by the frame.
+
+    Grounding removes "count each <entity> once" and asks the checker for a report counted in
+    entities. With a parent amount summed per qualifying entity, the parent-grain plan already
+    sums each parent's amount exactly once, so the phrase restates that and nothing else. Only
+    then is the entity requirement lifted; any other report keeps it, and the checker refuses.
+    """
+    if g.dedup == "entities" and frame.grouped and frame.report == "budget":
+        return replace(g, dedup="")
+    return g

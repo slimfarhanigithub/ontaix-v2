@@ -14,6 +14,8 @@ numbered meanings pN and nN of the grounded question.
     term    := ["not"] atom
     atom    := "(" row ")" | pN | nN "(" ("units"|"cents") ")"
              | "day" cmp ("first"|"last") "(" [row] ")"
+               [opt-in only: "within" nN ["to" nN]]
+             | opt-in only: "day" cmp "opened" ["within" nN ["to" nN]]
     key     := "entity" | "day" | "area"
     test    := ("any"|"none"|"all") "(" row ")" | nN "(" (measure|"budget") ")"
              | ["not"] pN | measure cmp (measure|"budget")
@@ -85,9 +87,10 @@ def lex(text: object) -> list[str]:
 
 
 class _Parser:
-    def __init__(self, lexemes: list[str]):
+    def __init__(self, lexemes: list[str], windows: bool = False):
         self.t = lexemes
         self.i = 0
+        self.windows = windows
 
     def peek(self) -> str | None:
         return self.t[self.i] if self.i < len(self.t) else None
@@ -138,10 +141,31 @@ class _Parser:
         if word == "day":
             self.next()
             op = self.cmp()
+            if self.windows and self.peek() == "opened":
+                # Opt-in: "day>opened [within nN [to nN]]", the row's day against its own parent's
+                # opening day.
+                self.next()
+                limits: list[int] = []
+                if self.peek() == "within":
+                    self.next()
+                    limits.append(self.ref(_N))
+                    if self.peek() == "to":
+                        self.next()
+                        limits.append(self.ref(_N))
+                return ("opened", op, *limits)
             which = self.take("first", "last")
             self.take("(")
             inner = None if self.peek() == ")" else self.row(depth + 1)
             self.take(")")
+            if self.windows and self.peek() == "within":
+                # Opt-in: "day>first(R) within nN", the days from the anchor bounded by nN, or
+                # "within nA to nB", the days from the anchor between nA and nB inclusive.
+                self.next()
+                n = self.ref(_N)
+                if self.peek() == "to":
+                    self.next()
+                    return ("day", op, which, inner, n, self.ref(_N))
+                return ("day", op, which, inner, n)
             return ("day", op, which, inner)
         if word is not None and _N.fullmatch(word):
             n = self.ref(_N)
@@ -267,9 +291,14 @@ class _Parser:
         return Program(tuple(before), rank, tuple(after), group, qualify, report)
 
 
-def parse(text: object) -> Program:
-    """The tree of one program. Raises ValueError on any doubt."""
-    return _Parser(lex(text)).program()
+def parse(text: object, windows: bool = False) -> Program:
+    """The tree of one program. Raises ValueError on any doubt.
+
+    `windows` (default off) also reads "day<cmp>first(R) within nN": the row's day is after (or
+    before) its entity's anchor and the days between them are bounded by the opt-in day-window
+    number nN. Without it the language is exactly the established one.
+    """
+    return _Parser(lex(text), windows).program()
 
 
 def _row(x: tuple) -> str:
@@ -278,9 +307,22 @@ def _row(x: tuple) -> str:
         return f"p{x[1]}"
     if kind == "n":
         return f"n{x[1]}({x[2]})"
+    if kind == "opened":
+        limits = [f"n{n}" for n in x[2:]]
+        window = (" within " + " to ".join(limits)) if limits else ""
+        return f"day{SYMBOL[x[1]]}opened{window}"
     if kind == "day":
-        inner = "" if x[3] is None else _row(x[3])
-        return f"day{SYMBOL[x[1]]}{x[2]}({inner})"
+        match x:
+            case ("day", op, which, inner):
+                window = ""
+            case ("day", op, which, inner, n):
+                window = f" within n{n}"
+            case ("day", op, which, inner, low, high):
+                window = f" within n{low} to n{high}"
+            case _:
+                raise ValueError("A malformed day comparison")
+        text = "" if inner is None else _row(inner)
+        return f"day{SYMBOL[op]}{which}({text}){window}"
     if kind == "not":
         inner = _row(x[1])
         return "not " + (f"({inner})" if x[1][0] in ("and", "or") else inner)

@@ -47,7 +47,7 @@ def _values(g: Grounded, x: tuple) -> list[Value]:
     if kind == "p":
         require(1 <= x[1] <= len(g.values))
         return [g.values[x[1] - 1]]
-    if kind == "n":
+    if kind in ("n", "opened"):
         return []
     if kind == "day":
         return [] if x[3] is None else _values(g, x[3])
@@ -110,11 +110,12 @@ def parent_grain(g: Grounded, p: Program) -> bool:
 
 
 class _Lower:
-    def __init__(self, g: Grounded, p: Program, grain: str):
+    def __init__(self, g: Grounded, p: Program, grain: str, windows: bool = False):
         self.g = g
         self.p = p
         self.grain = grain  # event, detail or parent
         self.name = _Names()
+        self.windows = windows
 
     def value(self, i: int) -> Value:
         require(1 <= i <= len(self.g.values))
@@ -135,15 +136,40 @@ class _Lower:
             b = self.bound(x[1])
             require(x[2] in ("units", "cents"))
             return [b.op, x[2], b.value]
+        if kind == "opened":
+            # Opt-in: the row's day against its own parent's opening day, a field of every detail
+            # row of a related release. Inside a parent rollup the parent's day is not a row
+            # field, so that form is not lowered.
+            require(self.windows and self.grain == "detail" and x[1] in ("gt", "ge", "lt", "le"))
+            op = x[1]
+            gap = ["days", "opened", "day"] if op in ("gt", "ge") else ["days", "day", "opened"]
+            limits = [self.bound(i) for i in x[2:]]
+            require(len(limits) <= 2 and all(b.window and b.unit == "days" for b in limits))
+            if len(limits) == 2:
+                low, high = limits
+                require(low.op == "ge" and high.op == "le" and low.value <= high.value)
+            return conj([op, "day", "opened"], *([b.op, gap, b.value] for b in limits))
         if kind == "day":
-            _, op, which, inner = x
+            op, which, inner = x[1], x[2], x[3]
             # A window output cannot reference another output of the same window.
             if win is None:
                 raise ValueError("Nested day comparison")
             base = "day" if inner is None else ["if", self.pred(inner, None), "day"]
             v = self.name()
             win[v] = ["min" if which == "first" else "max", base]
-            return [op, "day", v]
+            if len(x) == 4:
+                return [op, "day", v]
+            # Opt-in day window: the order of the row and its anchor, and the days between them
+            # (expressions.days: end minus start) bounded by the window number.
+            require(self.windows and len(x) in (5, 6) and op in ("gt", "ge", "lt", "le"))
+            gap = ["days", v, "day"] if op in ("gt", "ge") else ["days", "day", v]
+            limits = [self.bound(i) for i in x[4:]]
+            require(all(b.window and b.unit == "days" for b in limits))
+            if len(limits) == 2:
+                # A two-sided window: both endpoints, inclusive, in the cue's direction.
+                low, high = limits
+                require(low.op == "ge" and high.op == "le" and low.value <= high.value)
+            return conj([op, "day", v], *([b.op, gap, b.value] for b in limits))
         if kind == "not":
             return ["not", self.pred(x[1], win, region)]
         parts = [self.pred(y, win, region) for y in x[1]]
@@ -407,8 +433,12 @@ class _Lower:
         return self.plan(steps, result)
 
 
-def lower(g: Grounded, p: Program, related: bool) -> dict:
-    """The typed plan of one program. Deterministic; raises when it cannot be represented."""
+def lower(g: Grounded, p: Program, related: bool, windows: bool = False) -> dict:
+    """The typed plan of one program. Deterministic; raises when it cannot be represented.
+
+    `windows` (default off) lowers an opt-in day window ("day>first(R) within nN") with the
+    compiler's own day difference; without it such a node raises.
+    """
     if related and parent_grain(g, p):
-        return _Lower(g, p, "parent").parent()
-    return _Lower(g, p, "detail" if related else "event").detail()
+        return _Lower(g, p, "parent", windows).parent()
+    return _Lower(g, p, "detail" if related else "event", windows).detail()

@@ -29,8 +29,27 @@ from trial import compose_scope, intent_path
 from trial.relation_path import _ERRORS
 from trial.relation_terms import link
 from trial.role_path import _normalized
-from trial.stage_ground import _NOT_LABELS
-from trial.synth_ground import _ARTICLES, _MEASURED, _QUANTITY, unknown_spans
+from trial.stage_graph import NEUTRAL
+from trial.stage_ground import _NOT_LABELS, DAY_WORDS
+from trial.synth_ground import (
+    _ARTICLES,
+    _MEASURED,
+    _QUANTITY,
+    CUES,
+    EARLIER,
+    ENDPOINT_WORDS,
+    EXTRA,
+    LATER,
+    _forms,
+    _stems,
+    unknown_spans,
+)
+
+# Closed operator cues and neutral connectives, with their regular inflections.
+_CLOSED_FORMS = _forms(CUES | NEUTRAL | EXTRA)
+
+# Unit words of a measure or a distance: alone they name no business fact.
+_UNIT_WORDS = frozenset({"calendar", "day", "days", "date", "dates", "cent", "cents", "unit", "units"})
 
 
 def _tokens(question: str, r: Release) -> list[str]:
@@ -67,9 +86,21 @@ def missing(question: str, release: Release) -> tuple[str, ...]:
     except _ERRORS:
         return ()
     out: set[str] = set()
+    ranged = any(w in DAY_WORDS for w in t) and any(w in LATER | EARLIER for w in t)
     for text, qualifies in spans:
         words = text.split()
         if not words or compose_scope.framing(question, text):
+            continue
+        if ranged and set(words) <= ENDPOINT_WORDS:
+            # "inclusive", "both endpoints included" beside a day range: it restates which
+            # endpoints the range includes. The opt-in grounding reads it; it is no business fact.
+            continue
+        if set(words) <= _UNIT_WORDS:
+            continue  # a measure unit alone names no fact
+        if all(_stems(w) & _CLOSED_FORMS for w in words):
+            # Every word is a regular inflection of a closed operator cue or neutral connective
+            # (an operator verb in another tense): a grammatical fragment, never a business fact.
+            # The question still does not ground, so nothing is answered from it.
             continue
         if qualifies:
             out.add(text)

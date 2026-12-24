@@ -100,6 +100,8 @@ class _Uses:
     compares: bool = False
     subtract: bool = False
     peak: str = ""
+    windows: set[int] = field(default_factory=set)  # opt-in day-window numbers
+    parent_days: list[str] = field(default_factory=list)  # opt-in: comparators with the parent's day
 
 
 def unit_of(m: tuple) -> str:
@@ -118,11 +120,24 @@ def _row(u: _Uses, x: tuple) -> None:
         u.bounds.append((x[1], x[2]))
         u.row_bounds.add(x[1])
         u.fields.add(x[2])
+    elif kind == "opened":
+        # Opt-in: the row's day against its parent's opening day, with optional window numbers.
+        u.parent_days.append(x[1])
+        u.negated |= x[1] == "ne"
+        for n in x[2:]:
+            u.bounds.append((n, "days"))
+            u.row_bounds.add(n)
+            u.windows.add(n)
     elif kind == "day":
         u.days.append((x[1], x[2]))
         u.negated |= x[1] == "ne"
         if x[3] is not None:
             _row(u, x[3])
+        for n in x[4:]:
+            # Opt-in day window: its numbers bound days between a row and its anchor.
+            u.bounds.append((n, "days"))
+            u.row_bounds.add(n)
+            u.windows.add(n)
     elif kind == "not":
         u.negated = True
         _row(u, x[1])
@@ -213,6 +228,9 @@ def _meanings(g: Grounded, p: Program) -> None:
         require(g.bounds[i - 1].unit == unit)
         # "100 cents each": a bound of every single row, never of a total.
         require(not g.bounds[i - 1].each or i in u.row_bounds)
+    # A day-window number is used exactly as a window, and only a window number is (opt-in only;
+    # by default no bound is a window and no program has one).
+    require(u.windows == {i for i, b in enumerate(g.bounds, 1) if b.window})
 
 
 def _unit(g: Grounded, p: Program) -> str:
@@ -235,7 +253,7 @@ def _vals(x: tuple | None, anchors: bool = True) -> set[int]:
     kind = x[0]
     if kind == "p":
         return {x[1]}
-    if kind == "n":
+    if kind in ("n", "opened"):
         return set()
     if kind == "day":
         return _vals(x[3]) if anchors else set()
@@ -272,13 +290,15 @@ def _trees(p: Program) -> list[tuple]:
     return out
 
 
-def _days(x: tuple) -> list[tuple]:
-    if x[0] == "day":
+def _days(x: tuple, kind: str = "day") -> list[tuple]:
+    """The day comparisons of a row tree: with an anchor ("day"), or opt-in with the parent's
+    own day ("opened")."""
+    if x[0] == kind:
         return [x]
     if x[0] == "not":
-        return _days(x[1])
+        return _days(x[1], kind)
     if x[0] in ("and", "or"):
-        return [d for y in x[1] for d in _days(y)]
+        return [d for y in x[1] for d in _days(y, kind)]
     return []
 
 
@@ -408,11 +428,40 @@ def _temporal(g: Grounded, p: Program) -> None:
             strict = "gt" if t[k] in LATER else "lt"
             cues.append((k, {"gt": "ge", "lt": "le"}[strict] if inclusive else strict))
     days = [d for x in _trees(p) for d in _days(x)]
-    require(len(days) == len(cues) <= 1)
+    parents = [d for x in _trees(p) for d in _days(x, "opened")]
+    require(len(days) + len(parents) == len(cues) <= 1)
+    if parents:
+        # Opt-in: the cue's own direction and strictness against the parent's opening day,
+        # written as the noun phrase after the cue, with no first/last event and no value there.
+        (op, *numbers), (c, want) = parents[0][1:], cues[0]
+        require(op == want)
+        end = _clause_end(t, c + 1)
+        require("@opened" in t[c + 1 : end])
+        require(not any(g.free[j] and t[j] in FIRST | LAST for j in range(c + 1, end)))
+        require(not any(c < a < end for v in g.values for a in v.at))
+        if numbers:
+            limits = [g.bounds[i - 1] for i in numbers]
+            inclusive = op in ("ge", "le")
+            require(all(b.window for b in limits) and limits[-1].end == (c - 2 if inclusive else c))
+            if len(limits) == 2:
+                low, high = limits
+                require(low.op == "ge" and high.op == "le" and low.end <= high.start)
+                require(low.value <= high.value and (inclusive or low.value >= 1))
+        return
     if not days:
         return
-    (_, op, which, inner), (c, want) = days[0], cues[0]
+    (op, which, inner), (c, want) = days[0][1:4], cues[0]
     require(op == want)
+    if len(days[0]) > 4:
+        # An opt-in day window is the distance written directly before its own cue; a two-sided
+        # one is its lower then its upper endpoint, adjacent, the upper one ending at the cue.
+        limits = [g.bounds[i - 1] for i in days[0][4:]]
+        inclusive = op in ("ge", "le")
+        require(all(b.window for b in limits) and limits[-1].end == (c - 2 if inclusive else c))
+        if len(limits) == 2:
+            low, high = limits
+            require(low.op == "ge" and high.op == "le" and low.end <= high.start)
+            require(low.value <= high.value and (inclusive or low.value >= 1))
     end = _clause_end(t, c + 1)
     words = FIRST if which == "first" else LAST
     picks = [j for j in range(c + 1, end) if g.free[j] and t[j] in words]
@@ -443,7 +492,7 @@ def _bnums(x: tuple | None, anchors: bool = True) -> set[int]:
     kind = x[0]
     if kind == "n":
         return {x[1]}
-    if kind == "p":
+    if kind in ("p", "opened"):
         return set()
     if kind == "day":
         return _bnums(x[3]) if anchors else set()
@@ -570,26 +619,44 @@ def _require(condition: bool) -> None:
     require(condition)
 
 
-def precheck(g: Grounded, text: object) -> tuple[Program, str]:
-    """The pure checks before lowering: syntax, meanings, unit and wording. No compiler."""
-    program = _at("syntax", parse, text)
+def precheck(g: Grounded, text: object, windows: bool = False) -> tuple[Program, str]:
+    """The pure checks before lowering: syntax, meanings, unit and wording. No compiler.
+
+    `windows` (default off) admits the opt-in day-window form of the program language.
+    """
+    program = _at("syntax", parse, text, windows)
     _at("meanings", _meanings, g, program)
     measure = _at("unit", _unit, g, program)
     _at("wording", _wording, g, program)
     return program, measure
 
 
-def verify(question: str, r: Release, g: Grounded, text: object) -> dict:
-    """The admitted plan of one program for one grounded question, or Rejected(stage)."""
-    program, measure = precheck(g, text)
-    plan = _at("lower", lower, g, program, isinstance(r, RelatedRelease))
+def verify(
+    question: str,
+    r: Release,
+    g: Grounded,
+    text: object,
+    windows: bool = False,
+    wording: str | None = None,
+) -> dict:
+    """The admitted plan of one program for one grounded question, or Rejected(stage).
+
+    Both options default to off and leave the established checks unchanged:
+    - `windows` admits and lowers the opt-in day-window form; every later check (compile,
+      consistency, output, screen, obligation, admission) is the same;
+    - `wording` is the text the wording obligations read (an opt-in normal form of the
+      question, with every rewrite proven); admission still reads the question itself.
+    """
+    program, measure = precheck(g, text, windows)
+    plan = _at("lower", lower, g, program, isinstance(r, RelatedRelease), windows)
     explanation = _at("compile", lambda: prepare(plan, r).explanation)
     sql = _at("compile", widened, plan, r)
     _at("consistency", lambda: _require(_consistent(g.question, plan, r)))
     produced = _at("output", intent_legacy.output, plan)
     _at("output", _require, produced is None or produced == UNIT[measure])
     _at("screen", lambda: _require(screen(sql, r) is None))
-    _at("obligation", lambda: _require(not stage_path._violates(question, plan, r)))
+    said = question if wording is None else wording
+    _at("obligation", lambda: _require(not stage_path._violates(said, plan, r)))
     packet = dict(answerable=True, sql=sql, missing=[])
     job = dict(question=question, arm="native", skip=None)
     _at("admission", lambda: _require(assess(job, payload(compact(packet)), None, r).kind == "sql"))

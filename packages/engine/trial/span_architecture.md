@@ -1,10 +1,26 @@
 # Multistage analytics: span composition (wave 0 trial T-001)
 
 Status: research trial only, opt-in. Entry point: `trial/span_path.py`. Nothing
-here is wired into a product path, the shared policy, sources or benchmarks. No
-earlier file was changed except the wording of unmeasured claims in
-`synth_architecture.md`. None of the code or tests in this document were run while
-it was written. They must be run before any claim is made.
+here is wired into a product path, the shared policy, sources or benchmarks.
+
+Earlier files changed by this trial:
+
+- `synth_architecture.md`: only the wording of unmeasured claims;
+- four trial synthesis helpers, each through explicit keyword arguments that
+  default to off, so the established synthesis baseline is unchanged unless the
+  span path passes the setting:
+  - `synth_ground.ground(..., windows=False, opened=False)`, and the
+    default-false fields `Bound.window` and `Grounded.restated`;
+  - `synth_program.parse(..., windows=False)`;
+  - `synth_check.precheck(..., windows=False)` and
+    `verify(..., windows=False, wording=None)`;
+  - `synth_lower.lower(..., windows=False)`.
+
+No shared production module, release, compiler or admission check is changed.
+
+The author of these modules does not run them. Test outcomes are reported by QA
+runs against each revision; this document states what the code does, not measured
+results. Any change since the last QA run is unverified until it is run again.
 
 ## Why
 
@@ -32,6 +48,8 @@ a product of roles, and the model only chooses.
 ```
 question + release
   │  earlier outcome (base)        hazard, held, stage, prior, options, program, abstain, open
+  │  span_normal.normalize         lexical normal form, or the typed chart's restatement
+  │                                (span_chart, only where the lexical form composes nothing)
   │  span_canon.canonical          closed operator constructions → existing cues
   │  synth_ground.ground           unchanged grounding of the canonical text
   │  span_frame.read               typed spans, bindings, complete coverage
@@ -60,25 +78,27 @@ typed plan → widened(typed, r) → shared assess          (no model SQL, no mo
 1. `hazard`, `held`: the earlier wire, unchanged. A hazard is never overridden and
    a named gap is never replaced.
 2. An earlier choice: every option's exact plan is checked by `span_guard`.
-   - All pass, and the choice shares a plan with the span frame (or the frame
-     reads nothing): the earlier wire is kept unchanged (`earlier`).
-   - Otherwise the request offers the guard-clean earlier options plus the
+   - All pass: the earlier wire is kept unchanged (`earlier`). Whether it shares
+     a plan with the frame is recorded in `audit()["inherited"]`, not required:
+     equivalent plans can differ in structure (a kept place versus the same place
+     on both sides of a comparison).
+   - Any fails: the request offers the guard-clean earlier options plus the
      frame's verified, guarded options, at most six (`guarded`). Only frame
-     options remain when none is safe (`span`), and only the skip when nothing
-     is left (`refused`). An earlier set that shares no plan with the complete
-     clause reading is not taken as exact. Its safe options stay visible, because
-     equivalent plans can differ in structure (a kept place versus the same
-     place on both sides of a comparison).
+     options remain when none is safe (`span`), and only the skip when nothing is
+     left (`refused`).
    - The bounded builder's guarded options (`synth_build.build`, full
      `synth_check` chain) are added beside the frame's, so a correct reading of
      wording the frame does not read stays reachable.
    - A kept earlier option is decided and described exactly as its own wire
      decides and describes it.
-3. One checked frame plan on the compose wire: the span request when it
-   composes; otherwise the earlier wire.
-4. `program`, `abstain`, `open`: the span request when it composes. Otherwise an
-   abstain lists every possible missing fact (`span_gaps`, always a superset of
-   the earlier names), and any other wire stays.
+3. One checked frame plan on the compose wire: kept unchanged when guard-clean.
+   When unsafe: the span request if it composes, else the builder's guarded
+   options, else the earlier wire with guarded decisions.
+4. `program`, `abstain`, `open`: the span request when it composes. Otherwise:
+   - `open` offers the bounded builder's verified, guarded options if any;
+   - an abstain lists every possible missing fact (`span_gaps`, always a superset
+     of the earlier names);
+   - any other wire stays.
 
 Whenever an earlier wire is reused, every admitted decision is checked again on
 its exact plan. A broken obligation gives `blocked` (attempted), and `program()`
@@ -93,17 +113,1191 @@ refused, never repaired.
 | name | wording | the plan must |
 |---|---|---|
 | `wording` | any | meet `stage_path._violates` |
+| `polarity` | any absence | match the plan's zero-admitting conditions to the written absences one to one, on the restatement and on the question's own lexical wording |
 | `contradiction` | any | leave some row possible. A field must not equal two values, and integer bounds must leave a value (not "cents < 0 and cents > 100"). This holds in one conjunction, in successive row filters before a regrouping, and between those filters and each conditional aggregate (`count_if`, `if`) of a later group, window or parent rollup, which would be forced to zero. A filter after a window is not applied to it. "Or", "!=" and comparisons of two fields never conflict. |
 | `comparison` | a comparison cue with no number after it: "than", "exceed…", "above", "over", "beyond", "below", "under", "outnumber…" | compare two computed measures (or a measure and the parent amount); a co-occurrence or a filter is refused |
 | `difference` | "how many/much more/fewer/less … than" | subtract two computed measures; a test is refused |
-| `daily` | entities and one calendar day ("on the same day", "on any one day", "per day", …) | group by entity and day together somewhere, never by day without entity, and report distinct entities when entities are counted |
+| `unsupported:universal-days` | a universal day quantifier anywhere in the sentence of a condition in a question about entities, across commas ("more than once, every day", "two Drift checks each day", "per day", "daily"); a sentence-initial "For each day," is a per-day report | nothing: declined on every route |
+| `unsupported:separate-grain` | a qualified peak with any reporting unit other than the entity, however introduced ("by network", "in any network", "for a network", "on the same day") | nothing: declined on every route |
+| `unsupported:negated-day` | a negative operator ("never", "did not", "without", "no") whose scope contains a one-day phrase, except a counted absence joined by "and" to an earlier positive event "on the same day" | nothing: declined on every route |
+| `unsupported:negated-conjunction` | a negative operator whose scope contains "both" | nothing: declined on every route |
+| `unsupported:signed-peak-scope` | a peak of a signed total with a row condition and no written group condition | nothing: declined on every route |
+| `peak-eligibility` | a peak of a signed total | range over exactly the written groups (every group, or the written group condition), read from the plan's own filters |
+| `unsupported:day-grain` | a one-day phrase that closes one clause of a population whose other clause has its own conditions ("with exactly two Drifts had at least three Leaks in a day") | nothing: declined on every route |
+| `daily` | entities and one calendar day ("on the same day", "on any one day", …) | group by entity and day together somewhere, never by day without entity, and report distinct entities when entities are counted |
+| `order` | an ordering word: after, before, later, earlier, following, subsequent, prior, preceding, since, until | state exactly the date relation of each cue: direction, strictness, offset or window, and anchor (see below) |
+| `absence-order` | "no / without / never / zero / did not …" scoping a time-ordered relation in its own condition | nothing: declined on every route (whether an entity with no anchor event qualifies is not written, and "no" over the relation is never the existence of its negation) |
+| `scope` | the frame reads a population qualified by conditions with a separate report | keep qualification-only values in the qualification and report-only values in the report, in both directions (`span_scope`) |
+| `unsupported:<reason>` | the frame refuses with a binding reason (absence or universal over an anchor, a sequence) | nothing: declined on every route |
+| `parent-once` | any | sum a parent amount only at parent grain, once per parent, never over child rows |
 | `unreadable` | — | be a readable typed plan for a readable question |
+
+The `order` obligation compares the plan's actual date relations with the
+wording's cues (`span_guard.relations`, `cues`, `_fits`).
+
+**Date points and their provenance.**
+
+| point | kind |
+|---|---|
+| `day` | the event's own day |
+| `opened` | its parent's opening day |
+| an output that is the min of event days (of matching rows only, if any) | `first` anchor |
+| an output that is the max of event days | `last` anchor |
+| an output that is the min or max of opening days | parent `cohort` |
+
+Any other output is not a date point.
+
+**Relations.** A comparison between two points ("day > v0", "day >= opened") or
+`["days", start, end]` against an integer is reduced to integer bounds on later
+minus earlier. The compiler reads `days` as end minus start in days. Bounds are
+intersected per pair of points, only inside one conjunction:
+
+- one "and";
+- one conditional aggregate's predicate;
+- the successive row filters of one step list before a regrouping.
+
+Bounds from unrelated predicates are never combined. A relation only between
+opening days (a cohort window such as "opened in the 8 days starting with the
+earliest request day") is not an event relation and is never matched to an event
+cue.
+
+**Cues.** Each temporal cue gives a direction, a form and an anchor (what the
+reference day is: a first or last event, or the opening):
+
+| wording | d = event day − reference day |
+|---|---|
+| after, later, following, later than | d ≥ 1 |
+| on or after, no earlier than | d ≥ 0 |
+| before, earlier, prior | d ≤ −1 |
+| on or before, no later than | d ≤ 0 |
+| the (next/previous) day (immediately) after/before, the day following | d = 1 (d = −1) |
+| exactly N days after, N days after | d = N |
+| within N / at most N / no more than N / in the (first) N days after | 0 or 1 ≤ d ≤ N |
+| less than N / fewer than N days after | 0 or 1 ≤ d ≤ N − 1 |
+| between M and N / from M to (through) N / M to N / at least M but at most N days after | M ≤ d ≤ N |
+| at least N / N or more / more than N days after | d ≥ N / d ≥ N / d ≥ N + 1 |
+| since, until | either strictness in their direction |
+| about / around N days | nothing exact: refused |
+| "then", "afterwards", "subsequently" between conditions | a sequence: refused on every route |
+
+These readings follow the earlier relation route (`relation_time._intervals` and
+`_distance`). "Before" mirrors each into negative days. An adjacent day (d = ±1)
+is always distinct from every later or earlier day.
+
+**Sequences.** "at least 2 X and then a Y" orders two conditions in time. No form
+of this path states that sequence: the frame refuses it
+(`frame:sequence-of-conditions`), and the guard refuses every plan for it on every
+route, inherited choices and written programs included. It is never read as
+co-occurrence; without "then", co-occurrence stays reachable.
+
+An offset is read only from a day word directly before the cue with a count or
+"the" before it. A count of events before the cue ("at least 2 Leak checks after
+…") is not an offset. "later than" and "earlier than" are temporal, never a
+measure comparison.
+
+**Matching.**
+
+- Every cue needs one relation whose reference has the cue's anchor kind and
+  whose bounds are exactly the cue's.
+- Every event relation must fit a cue.
+- There may be no more distinct event relations than cues: two different
+  relations for one cue are ambiguous.
+
+So an exact or bounded day is never widened to an unbounded interval, lost or
+added strictness is refused, a missing offset is refused, and the wrong direction
+or the wrong anchor (a last event for "first") is refused.
+
+**Where it applies.** The same check runs on direct, computed and inherited plans:
+
+- span options;
+- the bounded builder's options (`_built`);
+- every option of a guarded or replacement wire;
+- every admitted decision of a reused earlier wire.
+
+A guard-clean single checked plan on the compose wire is kept unchanged; it is
+never replaced by a span or builder reading.
+
+**Absence over an ordered relation.** `absence_over_order` reads back from each
+temporal cue, after any day offset or window written before it, to the start of
+its clause or to the quantifier that opens its condition. Passive verbs ("were
+recorded"), relative words ("that were"), alternatives ("Leak or Passed") and value
+conditions ("at Ridge") between the quantifier and the cue never end the
+condition.
+
+The condition is absent when any of these holds:
+
+- it contains a negation ("no", "without", "never", "zero", "none", or "not"
+  before a verb or quantifier);
+- a quantifier is negated across auxiliaries ("never had a", "did not have any");
+- it contains a universal ("only");
+- its count admits zero ("0", "at most 1", "fewer than 2", "no more than N",
+  "N or fewer").
+
+A positive quantifier ("a", "at least 2") ends the scan without absence. So does
+a separate clause or condition. A number that bounds an amount ("costing more
+than 0 cents") is not a count. "no later than" is a cue, and "not at Ridge" is a
+value negation.
+
+For absent wording every plan is refused on every route:
+
+- the existence of the negation (`any(not X and after …)`) answers another
+  question;
+- a zero-admitting count would count entities without any anchor event;
+- what such entities should count as is not written.
+
+The frame refuses the same wording (`anchor-under-absence`), and that refusal
+binds too (below).
+
+**Qualification versus report scope (`span_scope`).** One structural comparison
+of two small representations governs every candidate on every wire: span
+options, builder options, guarded replacements, kept earlier choices, an inherited
+checked plan, and every decision of a written program or other reused wire.
+
+- **The question's verdict** (`span_scope.verdict`) comes from the clause frame:
+  - `frame`: every released value is placed by phase, from the frame's own
+    program fragments read with the program language's lexer. It is bound only
+    to entity qualification, only to the reported rows, or to both (kept rows, or
+    written on both sides). It is mapped to its released row test (a nested list
+    from grounding). Values written in every condition are recorded too.
+  - `unsupported`: a binding frame refusal (`anchor-under-absence`,
+    `sequence-of-conditions`). Every plan from every route is refused as
+    `unsupported:<reason>`.
+  - `unknown`: no frame (with the frame's reason, e.g. `clause-boundary`).
+- **Which proof decides** (`span_guard.scope_obligations`, from one shared reading;
+  see "The shared semantic reader" below):
+  1. a binding refusal refuses every plan;
+  2. a grouped frame with checked reference readings: the plan must be equivalent
+     to one of them;
+  3. otherwise, for a question that qualifies a population: the role proof
+     (`span_reader.obligations`). This covers a frame that raised, could not
+     compose, or yields no reference. A per-entity grouping proves nothing, and
+     no builder is re-run to judge a plan (the earlier builder-based
+     "independent" proof is removed);
+  4. a flat question: the phase obligations under a flat frame, or the weak rule
+     without one. Calendar-day groups and kept ties keep their dedicated `daily`
+     and `order` obligations instead of step 3.
+- **The plan's phases** (`span_scope.phases`) say where each predicate acts:
+  - `pre`: row filters before any per-entity aggregate, and the anchors they
+    reference. These restrict both qualification and report.
+  - `qualify`: the predicates of the aggregates the qualifying conditions read
+    (post-aggregate filters, parent filters, rollup tests), followed through
+    every referenced output and anchor.
+  - `report`: the predicates of the aggregates the result reads, with their
+    anchors. Also row filters after a per-entity window, and every row filter for
+    a plain row count.
+
+  A value is present in a phase when its released test is a structural subtree of
+  a predicate there. Nothing is compared as text.
+- **Obligations under a grouped frame** (`span_scope.problems`):
+  - entities are qualified by an aggregate: parent grain, or a group or window
+    keyed by entity with a count or total. A window of first/last days alone
+    qualifies no one;
+  - a qualification-only value qualifies the entities and never restricts the
+    reported rows or every row. Exception: with an entity or parent-amount report,
+    a row filter before aggregation is equivalent when the frame writes the value
+    in every condition **and** the plan's own conditions are proven to exclude an
+    entity left without matching rows (`fails_empty`). A zero-admitting condition
+    ("no", "at most", "fewer than") never takes the exception;
+  - a report-only value restricts the reported rows and never the qualification or
+    every row, so it can never become a mere existence or threshold check;
+  - shared values may stand anywhere.
+
+A guard-clean inherited plan that breaks any of these is unsafe. The policy then
+offers the frame's verified option (merged with any safe earlier options).
+
+**Proven equivalence to a checked frame reading (`span_scope.structure`,
+`equivalent`, `references`, `proven`).** Phase placement alone flattens values
+across a phase. It cannot tell:
+
+- a count of events that each meet an amount bound from a count plus an
+  independent second condition;
+- a bound on a sum from a bound on each event;
+- which threshold a modifier belongs to.
+
+So under a grouped frame the guard now asks for a proof. The candidate must be
+equivalent to one of the frame's own readings: every frame program that passes
+the pure checks (syntax, meanings, unit, wording) and lowers. Composition still
+runs the full chain before offering anything.
+
+The proof compares one restricted normal form of each plan:
+
+| part | normal form |
+|---|---|
+| grain | `entity` (a group keyed exactly by entity, or an entity window with aggregates) or `parent` (a rollup); an empty or other key has no form |
+| aggregate | (kind, field, predicate); predicate = the row filters before it ∧ its own condition, as a sorted tuple of normalized atoms |
+| condition | (bound, operator, aggregate, signed integer) or (compare, operator, aggregate, aggregate | parent amount); `> n` is `≥ n+1`, comparisons oriented |
+| parent condition | a normalized atom on the parent row (a region) |
+| report | entities, the parent amount, the total of one per-entity value (an aggregate, a difference, a peak) at one row per entity, or the total of a row field over the qualifying entities' rows after a window |
+| support | which entities exist before any condition: `("rows", P)` for the entities with a row passing the row predicate P where they are first aggregated, `("parents",)` for every parent (a left join with zero counts and sums) |
+
+Three facts are proven, not only predicates:
+
+- **input**: each aggregate's kind, field and full row predicate, each condition,
+  parent condition and report are equal;
+- **output grain**: a per-entity value is totalled once per entity. A window keeps
+  detail rows, so a per-entity count it writes on every row and then sums is a
+  count times the entity's row count. Such a result has no normal form. A window
+  after a row filter of reported rows has none either (it reads fewer rows than
+  its predicate states);
+- **entity support**: the supports are equal, or every entity in only one of them
+  fails the conditions. Equal normal forms put both supports' row predicates
+  inside every aggregate, so such an entity has all its aggregates over no row
+  (0 for counts and sums, NULL otherwise). It is excluded on both sides exactly
+  when the conjunction of conditions fails at those empty values
+  (`fails_empty`). Ranges, peaks and parent fields are never assumed empty.
+
+Rewritings that are proven sound and applied:
+
+- a row-level derived alias is replaced by its definition, recursively, so a
+  summed conditional alias equals the inline conditional sum. Only a sum with a
+  zero default is read as conditional;
+- a per-entity first/last window becomes a term carrying its own aggregate and
+  row predicate;
+- a row filter before aggregation is conjoined into every aggregate it feeds. It
+  changes both the qualifying and the reported populations, and it narrows the
+  entity support. It distributes into `count_if` only where an entity left
+  without rows cannot qualify: `≥ 2`, `> 0`, `= 3`, `≠ 0`, a strict comparison,
+  or a conjunction with one such conjunct. It never distributes into `= 0`,
+  `≤ 1`, `< 2`, `≠ 4` or a non-strict comparison of two counts;
+- a child-row filter before a parent rollup keeps every parent, so it is
+  equivalent to the same predicate inside the rollup aggregates, also for an
+  absence;
+- parent and entity grain agree only when the conditions exclude an entity
+  without rows, there is no parent condition, and the report is not the parent
+  amount.
+
+Anything else has no normal form and is never proven. A plan proven equivalent
+to no reading is refused as `scope` on every wire. A correct frame option
+therefore stays available through the policy's merge whenever all earlier
+options fail the proof. Without any reading to compare (the frame yields none),
+the phase obligations above decide.
+
+What the proof distinguishes, each with a mutation test in
+`tests/test_span_proof.py`:
+
+- operator, threshold and sign;
+- count versus sum, and the amount's unit;
+- grouping key;
+- a dropped term;
+- a term cross-assigned between two aggregates;
+- the same event meeting two conditions versus two independent conditions;
+- a bound on a sum versus a bound on each event;
+- a modifier migrating between conjuncts;
+- a location bound to the report versus to the threshold;
+- a window count summed over detail rows versus the total of per-entity counts;
+- a prefilter versus a conditional count under a zero-admitting condition or an
+  upper bound;
+- parent versus entity grain under an absence or an upper bound.
+
+What it keeps equivalent:
+
+- aliases, closed bounds and mirrored comparisons;
+- prefilters under conditions that exclude an entity without rows;
+- a row field totalled over the rows after a window versus the total of
+  per-entity sums;
+- `any` written as a count of at least 1;
+- detail grain versus parent grain where no empty parent can qualify.
+
+Limits:
+
+- the normal form is syntactic within these rewritings. Two plans that are
+  equivalent by other algebra (a negated bound, a disjunction split into two
+  counts) are not proven, and are refused when a frame reading exists;
+- the proof is only as complete as the frame's readings. A correct reading the
+  frame does not derive is removed from an earlier choice when the frame reads the
+  question.
+
+So three layers differ:
+
+- the **compiler** supports `days` and min/max anchors;
+- an **inherited route** may use either, and its plans are guarded;
+- the **frame** builds only per-entity first/last anchors with plain or inclusive
+  order, and records a reason for offsets (`anchor-day-offset`) and for the
+  parent's own day (`unsupported-field:parent-day`).
+
+Limits: the anchor's event class (which status the first/last event has) is
+bound by `synth_check._temporal` for span plans only. For inherited plans the
+guard checks the anchor's kind (first, last, opening), not its predicate.
 
 The `daily` and `comparison` rules close the two classes QA reported on the
 synthesis path. The checker accepted a day-only grouping because a daily phrase
 asked only for "day" in the grouping. A free "exceeded" or "count of A … count of
 B" was bound to no operator, so a co-occurrence passed, and so did a filter
 equating one status to two values.
+
+## The shared semantic reader (`span_reader`; implemented)
+
+**Why.** Two development failures had one cause. Replacing a clause connector by
+another known verb made the frame raise a generic error, and the old weak rule
+then passed wrong choices. A per-entity total plus a separate reported status
+made the frame say `flat-clauses`, and an inherited composition passed with the
+status moved, an unfiltered report, and even a grouping by place. In both, a frame
+failure left no proof, and the fallback passed.
+
+**One reading.** `span_reader.reading(question, release)` is built once and used by
+composition, the scope verdict, the reference plans, `check`, the guard and the
+audit. It holds the canonical text, the opt-in grounding (with day windows), the
+frame or its refusal reason, whether the question qualifies a population, and the
+effective roles:
+
+| role | content |
+|---|---|
+| population | the qualified entity (leading, trailing or counted; a region scope after it) |
+| clause | one condition: count, distinct count, total or row amount, parent amount, existence, absence, comparison (both sides) or parent region |
+| report | the head: its unit, peak, difference, and the values and numbers written in it |
+
+Each role keeps its token offsets and its original value (`pN`) and number (`nN`)
+bindings. Nothing is deleted. A value or number that no role places, a temporal
+clause, an unproven boundary or an unplaced population is a named gap.
+
+**Qualified populations.** An entity with a clause opener inside its own clause
+("stations with …", "batches at Amber with …", "orders in Basin that had …")
+qualifies a population. The owner of an anchor ("after each station's first X")
+does not. This is read on linked tokens too, so it holds where the frame, and
+even grounding, do not read the question.
+
+**Role proof** (`span_reader.obligations`). The proof is on the plan's normal form,
+and nothing is re-run to judge the plan:
+
+- **grain**: one row per entity or parent; under daily wording ("on the same
+  day", "a day with …"), one row per entity and calendar day, read on its own as
+  `entity-day`. Any other key (a place, a day alone) has no normal form and fails.
+  A daily grouping where none is written, or none where one is, fails;
+- **report**, verified independently of the conditions:
+  - the asked unit: entities (after a daily grouping: the entities with a
+    qualifying day, never the entity-days); rows; the sum of the asked field; the
+    parent amount;
+  - a peak exactly where the head asks one, and a difference exactly where it
+    subtracts;
+  - every value written in the head, shared ones included, as a conjunct of the
+    reported aggregate with its written polarity. No qualification-only value
+    may be inside it;
+  - every number written in the head as a conjunct of the reported aggregate.
+    Such a number never appears in any qualifying aggregate: a report-only
+    threshold never limits which entities qualify, and a row filter before
+    aggregation would put it into every aggregate;
+- **clauses**: each clause is matched to one distinct condition:
+  - its own operator and closed, signed number;
+  - an aggregate of its own unit: a count, a sum of cents or units, a distinct
+    count, or the parent amount;
+  - existence is at least 1, absence is 0;
+  - a total word forbids the per-row reading;
+  - its predicate holds its own values as written: a conjunct, a negated
+    conjunct ("not X", "outside X"), or a member of a written alternative;
+  - it holds every number that bounds its counted events ("at least 2 Drift
+    checks costing more than 100 cents" is one count of events meeting both),
+    so a separate count of expensive events or a sum of charges fails;
+  - it never holds a value or number written only in another clause or in the
+    report. A value or per-event number written in every clause may be a row
+    filter before aggregation;
+  - a comparison, by "than" or by a verb ("A outnumbered B"), has its direction,
+    strictness and one side per aggregate;
+  - a time-ordered clause: the target's values and quantifier as above, the
+    anchor's values inside the condition. An existence may also be stated as an
+    extreme day of the target rows compared with the anchor. The relation itself
+    (direction, strictness, endpoints, offsets, anchor kind) is the guard's exact
+    `order` obligation, which every plan also meets; further bounds of the same
+    day relation belong to that clause;
+- **no extra condition**: every plan condition must have a clause;
+- **regions**: a parent region (or "outside" it) is a parent condition, or
+  restricts every aggregate, with its polarity.
+
+Any gap proves nothing, so the plan is refused (`scope`, `role:<gap>`). Gaps
+include:
+
+- an unproven boundary;
+- an unplaced value or number;
+- a universal ("only");
+- kept ties;
+- a sequence or an unclear time bound;
+- an absence over an anchor.
+
+No specialist wording is exempt from the role proof.
+
+**Where it decides.** Only where no reference reading can decide: the frame raised,
+composed nothing, or yields no reference for a qualified question. Where the frame
+yields references, equivalence to them decides exactly as before, so every earlier
+proven case is kept. An earlier route's plan is kept whenever it shows all
+obligations, by either proof.
+
+**The parent's request day.** Composition does not read the parent's opening day.
+For the roles only, the reader grounds the question once more with the opt-in
+`opened` argument, so a qualified clause relative to that day ("work orders that
+had a Cancelled operation after their request day") still has its target values
+and quantifier proven. The day relation is the `order` obligation's, and the
+normal form reads the parent's day (`("parent", "opened")`) and day differences as
+per-entity values. An earlier exact route for such a question stays reachable.
+
+## The bounded phrase parser (`span_parse`; implemented)
+
+**Why.** An audit, a role checker and the frame each read the question their own
+way, and they disagreed. The proof of an inherited plan was hand-written
+ownership rules, while composition used the frame. A wrong prefilter could pass
+one and fail the other. The parser makes one typed reading drive both sides.
+
+**How it reads.** Over the reader's source-linked spans (population, clauses,
+head), each span gets its compatible typed fragments:
+
+- a qualifying clause becomes one closed program test of its kind (count,
+  distinct count, total or per-event amount, parent amount, existence, absence,
+  comparison by "than" or by a verb, parent region), with a time-ordered relation
+  and its window where written;
+- the head becomes one report (rows, a total of the asked field, entities, the
+  parent amount, or a peak of one).
+
+Each fragment keeps:
+
+- the values with their written polarity and alternatives;
+- each number's unit, comparator and sign;
+- whether a number bounds each event or a total;
+- the reported measure's own restrictions;
+- the anchor's first/last event, comparator and window numbers.
+
+A span whose wording allows two readings gets both (an amount without a total
+word). A span with a material word that no fragment consumes gets none, and the
+parse says why (`unread-cue:<word>`). Such words include:
+
+- a first/last or temporal cue outside a time-ordered clause;
+- a distinct cue without a distinct count;
+- a grouping word outside a calendar-day grouping;
+- two values of one kind joined by "and";
+- a region inside a row;
+- any cue outside every span.
+
+**How it combines.** By grammatical role: grain (`entity`, or `entity+day` where the
+wording groups by day), qualifying tests, report. The bounds are explicit:
+
+- `MAX_ALTERNATIVES = 2` per span;
+- `MAX_STATES = 64` combinations, more is refused as `too-many-states` before
+  any check;
+- `MAX_READINGS = 6` distinct meanings, more is `too-many-readings`.
+
+Every complete combination is rendered as a program and passes the unchanged
+pure checks and lowering (with the opt-in windows). Plans equal under the scope
+normal form are one meaning.
+
+**When it reads.** Only for a qualified question whose frame stopped on a generic
+unexplained token or on a calendar-day grouping (`PARSED_AFTER`). Every other
+frame refusal binds the parser too, so nothing the frame refuses for a reason is
+guessed. Examples: an absence over an anchor, a sequence, an unclear time bound,
+an ownership the shared check does not read, a day offset, ranking ties, a clause
+boundary.
+
+**One reading for generation and approval:**
+
+- `span_compose.compose` offers the parser's readings, after the full verify
+  chain and the guards, when the frame reads nothing;
+- `span_scope.references` returns them, so the guard accepts an inherited plan
+  only when it equals one of them under the normal form. The complete normalized
+  predicate of every aggregate (shared terms, signs, units, negation), the
+  retained population (support, childless parents at parent grain) and the
+  report are compared exactly;
+- `span_path.check` derives the same texts, so a written program is "rejected at
+  frame" unless the shared reading states it;
+- `audit` shows every span's fragments, the readings, and the checks that refused
+  a combination (`parsed`).
+
+The readings come from the question alone; a candidate never proves itself.
+
+**What it replaced.** For every question the parser reads, the role proof's
+hand-written ownership rules no longer decide; exact equality does. The role proof
+remains only as the fallback where no typed reading can be stated in the program
+language: a clause relative to the parent's own request day, or a gap. It is also
+strengthened in the reverse leak direction: a qualifier's per-event number never
+restricts the report.
+
+## Polarity, quantified subject and report grain (implemented)
+
+**Why.** Once one interpretation drives both composition and approval, an error in it is
+approved by itself. Three code-review probes showed such errors:
+
+- a negation of one place became an absence of the event;
+- an existential amount ("any check over N") was also read as a total;
+- a daily qualification narrowed the reported rows to the qualifying days.
+
+**In the interpretation** (`span_reader`, carried into every frame-less fragment):
+
+- **one owner per negation** (`_owners`): a negation written before a value's
+  closed preposition or article ("not at Ridge") negates that value only, and is
+  never also the clause's absence quantifier. "no", "without", "never", or a
+  "not" before a verb remain absences;
+- **the quantified subject** (`_per_event`): an existential article ("a", "an",
+  "any", "some") whose subject is an event makes its amount a bound of that one
+  event. An amount with no event subject and no total word keeps both readings
+  (total or one row); an explicit total keeps the total;
+- **source evidence per operator** (`Clause.evidence`): each quantifier, negation
+  owner, per-event subject and number keeps its token position and word. The
+  parser's fragments carry it into the audit.
+
+**Independent invariants over the lowered steps** (`span_invariants`; guard names
+`polarity`, `per-event`). They are read from the linked wording and the typed
+plan's own filter steps, with their own rules, never from the shared
+interpretation, and they are checked on every plan of every wire:
+
+- **polarity**: a count or total condition that a group without matching rows
+  passes (= 0, <= n, < n) needs a written absence or a number that admits zero.
+  A value's own negation never licenses it;
+- **per-event**: a number written for one event under an existential article is
+  never compared with a sum of events (the number or the number closed by one).
+
+They are necessary conditions only, and never make a plan acceptable alone.
+
+**Two grains** (probe 3): a population qualified per entity and day whose report
+counts every event of the qualifying entities needs a qualifying grain different
+from the report's. The approved program language states one grain per program:
+a qualifying group and a report over the same rows. A plan with an entity-day
+window, then a per-entity maximum of it, then all rows, may be expressible in the
+typed plan language, but no verified lowering produces it here. So it is an
+explicit unsupported decision on every wire (`unsupported:two-grain-report`,
+parser reason `two-grain-report`): no composition, every inherited plan and
+written program blocked. Daily qualifications reported per entity (or per entity
+and day) stay supported.
+
+**The parent's own day, flat questions** (opt-in, `ground(..., opened=True)`):
+
+- the frame reads "after / on or after / before / within N days after / between M
+  and N days after their work order's request day" as a relation of each row
+  with its own parent's opening day;
+- the program form is `day>opened [within nN [to nN]]`; the checker binds it to
+  its cue, strictness and window numbers; lowering emits the compiler's `days`
+  difference at detail grain;
+- a qualifying condition relative to the parent's day at parent grain is not
+  lowered (the day is not a rollup row field). Those questions keep their earlier
+  reason (`unsupported-field:parent-day`), and the role proof with the `order`
+  obligation decides inherited plans.
+
+## Cue ownership, both ways (implemented)
+
+**Why.** A word somewhere in the sentence could authorize an unrelated expression:
+
+- a consumed "not at Marsh" licensed an absence elsewhere;
+- an absence over an expensive event was read as an amount;
+- a daily word anywhere made a peak over days look like two grains.
+
+**Ownership in the reading** (`span_reader`):
+
+- each quantifier is owned by its own clause: an existential article, or an
+  absence quantifier not consumed by a value's negation;
+- each negation has one owner;
+- each per-event number belongs to its own subject. "no Leak check costing more
+  than N" is zero such events (`none(p and nN(cents))`); "a/any Leak check …" is
+  one such event; a total word keeps the total; a negated total ("no total
+  above N") is refused, never dropped;
+- a clause holding two plain values of one kind (one event with two statuses) is
+  unread, which triggers the bounded alternative splits (below);
+- the target's own named extreme ("their latest X was …") is recorded as such.
+
+**Ownership in the independent invariants** (`span_invariants`), read from the
+linked wording and the plan's own steps:
+
+- **polarity**: every zero-admitting condition is matched one to one with an
+  absence quantifier written over its own event phrase, whose values all
+  restrict that condition's aggregate (row filters before it included). "No X"
+  stated as "some X", or an absence where none is written, fails. A value's
+  negation is consumed and licenses nothing. A zero wording the phrase reader
+  does not place ("none", "zero", "at most", "exclude …") leaves this invariant
+  without a claim;
+- **per-event**: under an existential article or an absence quantifier, a
+  number written for one event is never compared with a sum;
+- **peak rows**: in a peak over groups (days, places), every written value
+  restricts the rows each group counts. No condition between the grouping and
+  the peak selects groups, unless the wording qualifies them ("days with …").
+  The largest count of all rows on the days having one requested event is
+  refused; a conditional count per day, or a row filter first, passes.
+
+**Two grains, proven.** The rule now needs a qualified population, with a
+qualifying clause holding the daily wording and a head that does not group by
+day. A peak over calendar days with no population has one grain and is
+supported again.
+
+**Extremes of the target, in the guard and the role proof.** Against the
+parent's day or another anchor, an extreme of the target's rows stands for "some
+row" only where it is exact:
+
+- with no upper end in the cue's direction: the latest day after, the earliest
+  day before;
+- never for a bounded window (+2 and +7 defeat the latest for "within 5 days
+  after"; 0 and +2 defeat the earliest);
+- where the wording names the target's extreme ("their latest X"), that extreme
+  and only it, and a count of rows is then refused.
+
+This holds in `span_guard._fits` (via `Cue.target`) and in the role proof.
+
+**Bounded alternative splits** (`span_reader._alternative_splits`). When the
+committed split leaves a clause unread, at most `MAX_SPLITS = 8` other splits are
+tried: one more cut at a joiner, finite verb or connective verb after a noun
+phrase ("… also recorded a Leak check"), or two adjacent clauses merged. Exactly
+one complete alternative is used. Two complete alternatives are a
+`split-ambiguous` gap, and none keeps the first failure. The parser then reads
+the alternative like any other split, so composition and approval agree.
+
+**Gap reader.** A run that is only a regular inflection of a closed operator cue
+or neutral connective is a grammatical fragment, not a missing business fact.
+The question still does not ground, so nothing is answered from it.
+
+## Lexical front end (`span_normal`; implemented)
+
+**What it does.** Before the span path grounds its own reading, closed English
+constructions whose meaning grammar alone fixes are rewritten into forms the
+grounding already reads. Each rewrite is an `Edit`:
+
+- the character range of the original question it replaces, and the source text;
+- the replacement text and its role;
+- its binding (`"ge 2 over 'Drift check'"`) and the justification.
+
+Nothing is guessed: no domain synonym is added, and no unknown word is removed or
+made neutral. A construction the stage does not prove is left exactly as written,
+with a named reason in `Normal.refused`. Audit shows both (`normal`).
+
+**Implemented roles.** Every rewrite is one occurrence; rewrites never overlap
+(a later one over the same characters is refused as `overlapping-rewrite`).
+
+1. **`count`: a count of one event phrase with an explicit comparator.**
+
+   | written | normalized |
+   |---|---|
+   | a Drift check at least twice | at least 2 Drift check |
+   | Drift checks at least twice (no article) | at least 2 Drift checks |
+   | Drift at least twice (a released status alone) | at least 2 Drift check |
+   | a Signal loss check on more than one occasion | more than 1 Signal loss check |
+   | a Renewed loan on two or more occasions | at least 2 Renewed loan |
+   | a Leak check at Ridge two or more times | at least 2 Leak check at Ridge |
+   | a Paused operation at most once | at most 1 Paused operation |
+
+   - **Counts:** once, twice, thrice; "N times" (singular "1 time" only); "N or
+     more / fewer / less times"; "on N occasions" with the comparator before the
+     number or after it (singular "occasion" only for one).
+   - **Comparators:** at least, at most, no / not more than, no / not fewer
+     than, no / not less than, more than, fewer than, less than, exactly; or
+     more, or fewer, or less after the number. Exact and lower or upper bounds
+     stay distinct. One count with two comparators is refused.
+   - **The counted phrase**, read with the release's own linker:
+     - the phrase introduced by "a"/"an" right before the count, which must link
+       to exactly one event noun, with no entity, number or operator cue;
+     - otherwise, the longest run right before the count made only of released
+       values, the event noun, and "at"/"in"/"from" before a place. It must hold
+       exactly one event noun, or exactly one released status. A status is the
+       status of one event, so the release's own event noun (the last word of its
+       item label) is written after it. A multiword value is one unit: "Signal loss
+       checks" is never split into "loss checks".
+     - The word before the phrase may not be an operator cue, a determiner, an
+       article left behind, "and"/"but", or a number. "No Drift checks more than
+       once", "Drift or Leak checks at least twice" and "a Leak check and Drift
+       checks at least twice" (does the count cover both?) stay as written.
+2. **`quantifier`:** "multiple" right before an event phrase (as above, with one
+   event noun) is "at least 2".
+3. **`comparator`:** "not more than N" is "at most N"; "not fewer than N" and
+   "not less than N" are "at least N". The negated strict bound is the
+   complementary closed bound, so zero stays admitted exactly where it was.
+4. **`field-label`:** the release's own day field (`check_day`, `treatment_day`,
+   `loan_day`) written with its other day word ("check dates", "check days",
+   "treatment date") is that day field. It is never rewritten after a value, the
+   event noun or a number: "the Drift check date" is the date of a Drift check
+   and stays as written (`field-label-qualified`). The label "check day" itself
+   is already read by the linker.
+5. **`possessive`:** a plural possessive mark ("stations' checks") names the
+   same noun. Grounding already drops it; the guard's own tokens now see the
+   same text, so such a question is no longer "unreadable" there.
+
+The forms come only from the checked release: its labels, its statuses and its
+day field. No domain synonym, no example text and no question wording is used.
+
+**Refused, left as written:**
+
+- `bare-multiplier`: "a Drift check twice", "on two occasions" (exact or at least?);
+- `two-comparators`;
+- `multiplier-of-amount`: "twice the adjustment", "three times as much";
+- `occasions-qualified`: "on two separate occasions" ("separate" may mean days);
+- `phrase-led-by-operator`, `quantifier-led-by-operator`,
+  `quantifier-without-event`, `field-label-qualified`;
+- `no-event-phrase`, `phrase-unlinked`, `phrase-not-one-event`,
+  `phrase-with-entity-or-number`, `phrase-with-cue`.
+
+An unknown noun inside the phrase ("by a technician") is never erased. The
+question keeps that word, and nothing is answered from it.
+
+**How it is carried through.** One normalized text drives everything:
+
+- the shared reading (`span_reader.reading`), so the frame, the parser, the
+  scope proof and the role proof read it;
+- the guard (`span_guard.violations`): every wording obligation and invariant
+  reads the normalized text;
+- composition and `check`, through `synth_check.verify(..., wording=...)`. The
+  wording obligation reads the normal form, while admission still reads the
+  question itself.
+
+The question itself keeps controlling identity, the request body, hazards, user
+scope and admission.
+
+One earlier outcome is reconsidered: an earlier reader's "held" whose every named
+missing fact lies inside a proven rewrite, with nothing named on the normalized
+wording, is not a real gap (`span_path._explained`). Every other hold, every
+hazard and every named fact keeps its earlier outcome.
+
+**Tests** (`tests/test_span_normal.py`). Public acceptance in the three fixture
+domains and in a novel library-lending event release built in the test. Every
+supported count must:
+
+- be rewritten with its source range and binding;
+- compose;
+- reach a public option, and every option it reaches must give the right number
+  on rows built to separate exact from lower bounds;
+- have its wrong bounds blocked.
+
+Refusals and untouched questions are tested too, and the established grounding
+still refuses the unread word.
+
+`tests/test_span_reach.py` adds public reach for several phrasings of one count
+in two domains, the weather fixture and the novel lending release:
+
+- no article, a status alone, occasions, "two or more times", "multiple",
+  "not fewer than", "more than once";
+- every phrasing must be rewritten, reach a public option, and give the right
+  number; wrong bounds are blocked;
+- day field labels reach the daily choices in three domains;
+- the negative controls above stay as written with their reasons;
+- the defaults still refuse every new form.
+
+**What the front end does not do** (each is left as written):
+
+- verb forms of the event noun ("stations checked for Drift");
+- word order other than a phrase before its count ("at least twice a Drift
+  check");
+- vague quantities ("several", "repeatedly", "a few");
+- ordinals ("a second Drift check");
+- any synonym of a released label, and any spelling variant of a field label
+  other than its own day word.
+
+The linker already reads regular plurals, verb forms of states, the possessive
+"'s", hyphenated labels and each label's last word; nothing is duplicated here.
+
+**Not measured here:** how much of the development set these forms reach. That
+needs a QA run.
+
+## Universal days and separate peak grains (implemented; revised)
+
+Both are plan-independent refusals in `span_guard.violations`. They are read on
+the question's lexical form and on the text the reading uses (the chart's
+restatement, when the chart reads the question), so neither text can hide them.
+They are checked before any other obligation, so a read error elsewhere cannot
+mask them.
+
+- **One population reading** (`span_invariants.counts_entities`, `population`).
+  The daily guard (`span_guard.asks_entities` now delegates), the universal-day
+  invariant and the peak invariants share one entity-count reading:
+  - "how many / number of / count of" followed by the entity;
+  - a bare imperative "Count stations …" and "count the number of …";
+  - a qualified population: the entity followed in its clause by a relative
+    word, "with", any of the frame's own finite openers ("recorded", "had", …),
+    or a participle ("recording", "having"; prepositions ending in -ing
+    excluded).
+- **Universal days** (`universal_days`). In a question about entities, a day
+  quantifier ("every / each / all / per … day", "every calendar day", "on all
+  days", "each of the days", "daily") anywhere in the sentence of a condition
+  constrains that condition. This holds on either side of a comma or semicolon:
+  "a Drift check more than once, every day" and "two or more Drift checks, every
+  calendar day" are universal.
+
+  The existential plan is wrong there (on two observed days it counts a station
+  with two checks on only one of them), and no program form proves a whole day
+  domain. So the question is `unsupported:universal-days` on every wire: span
+  options, inherited and built choices, decided replies, and a written program
+  through `span_path.check`. The parser and the chart stop on it too.
+
+  Not universal:
+  - a sentence-initial framing followed by a comma ("For each day, how many …"),
+    which is a per-day report;
+  - a question about events ("How many Drift checks were recorded each day?");
+  - a delay ("each day after …");
+  - "on the same day" and "on any one day", which keep the existential reading
+    and still reach their choices.
+- **Separate peak grains** (`separate_grain`, `report_units`). Every place, day,
+  region or entity noun outside a qualifier is a reporting unit the plan must
+  account for, whatever introduces it: "by network", "by any network", "in a
+  network", "for a network", "at a network", "per network", "on the same day".
+  No list of key words decides it. These are not reporting units:
+  - a qualified population entity, and every unit inside its qualifier. The
+    qualifier runs to punctuation, or to the head of the question when no
+    punctuation is written ("… with a Drift check what is the highest …");
+  - a day after a number ("within 3 days") or an ordinal, or before a temporal
+    relation;
+  - a place noun after one of its own values ("the Ridge network").
+
+  A qualified peak with any reporting unit other than the entity regroups the
+  qualifying rows. That includes "by one station on the same day", whose
+  qualification and report have different grains. No program form states it, so
+  the question is `unsupported:separate-grain` on every wire. The per-station
+  control ("recorded by a single station") and a unit owned by the qualifier
+  ("stations with a Drift check in any network, … by a single station") keep the
+  population's grain.
+
+  For an unqualified peak, the reporting units are its exact keys (`peak-rows`):
+  missing, extra and crossed keys and wrong signs are refused on every key
+  subset, now including units written without a key word ("by network").
+
+## Typed chart route (`span_chart`; implemented)
+
+**Why.** Every other span reader starts from the synthesis grounding and inherits
+what it omits. A question the grounder refuses composes nothing, for example a
+state named as a countable noun with no event noun: "exactly two Drifts", "no
+Leaks". So does a question whose frame and parser read nothing, or whose every
+reading is rejected. The chart starts from the question's own tokens instead.
+
+**Lexemes.** The original tokens are matched against a lexicon derived only from
+the checked release, longest phrase first. Each lexeme keeps its exact character
+range:
+- the release linker's own vocabulary (`semantic_terms._lexicon`): entity and
+  event labels and last words with plurals, state labels with their verb and
+  plural forms, places, the place and amount fields, and the day field;
+- nominal state forms (`relation_terms._nouns`);
+- the day field with its other day word.
+
+A phrase with two release roles, a release form that is also a closed grammar
+word, or a release term the chart does not lower (a note, a flag, the units field,
+a parent region or day) stops the chart. Hyphens and possessive marks are covered
+as such; any other mark stops it.
+
+**Constituents.** A closed grammar covers every lexeme with a typed constituent:
+- **heads:** an entity count ("how many / count / what is the number of"), an
+  event count, or a peak ("what is the highest number of …");
+- **predicates**, each with its own quantity and polarity:
+  - quantities: "a", "any", "no", "zero", "multiple", a comparator and number
+    ("exactly two", "more than one", "two or more", "no more than 3"), a bare
+    plural (existence), or a multiplier after the phrase ("at least twice", "on
+    two or more occasions");
+  - the event reference: a state with or without the event noun. A state is the
+    status of one event, so a countable state mention refers to its events with
+    the event noun implicit; it must name exactly one release value;
+  - a place ("at Ridge") and a per-event amount ("costing more than 100 cents").
+    A per-entity total is never read here;
+  - polarity: "never", "did not", "without" and "no" negate their own predicate
+    only. A negated bound is its complement, and a negated exact count is
+    refused;
+  - connectors: relatives, "with", participles, finite verbs, "and", "but" and
+    commas;
+- **an existential day modifier** at the end of the predicate list ("on the same
+  day", "on a single day", "on any one day", "on at least one day"). A universal
+  one is refused;
+- **peak grains**: "on the same day", "per day", "each day", "by one / a single /
+  any / a <entity or place>", and "in one <place>", up to two.
+
+The chart stops on any unconsumed word (nothing unresolved is dropped), and on
+each named ambiguity:
+- a bare number ("two Drifts": exact or at least?) or a bare multiplier;
+- pooled values ("Drift or Leak checks");
+- a multiplier in a coordinated list ("a Leak check and Drift checks at least
+  twice");
+- an absence on one day, a place together with an amount, or a lowest peak;
+- any head other than the three above, which includes every qualified peak.
+
+**Typed obligations and lowering.** The reading is a typed structure. Each
+predicate has its row atoms (state, place, per-event amount) and the closed
+interval of matching events per group. The structure also fixes the grain
+(entity; entity and day; or the peak's keys) and the report. It is written twice,
+from the same types:
+- **program texts** of the existing program language. Value and number
+  references are numbered in the restatement's reading order, as grounding does;
+- **a restatement** in plain forms the existing reader reads. Absences come
+  first; a conjunction does not depend on its order.
+
+`span_normal.normalize` returns the restatement (`Normal.chart`) only where the
+chart is active, with one evidence edit per typed constituent; the edits partition
+the question. That text is then what the grounding, the frame, the parser, the
+checks and every guard read. Identity, the request body, hazards, named gaps,
+authorization, attempts and admission keep the original question.
+
+**When it is active** (`span_chart.active`). All of the following must hold:
+- the chart reads the whole question;
+- its restatement differs from the lexical form;
+- the span path does not compose the lexical form (`legacy_reads`: no options,
+  and no binding or `unsupported:` refusal named on any candidate).
+
+**Shared state (revised: deterministic under concurrency and in any order).**
+The previous revision published a provisional None while a decision ran. A
+concurrent caller then saw a lexical reading (missing or skip only), and an early
+`legacy_reads` probe could leave that None behind for good. Now:
+- **Completed results only.** Readings and decisions are kept in bounded maps of
+  immutable results (`span_chart._Results`). Each has one short lock for get,
+  put and oldest-first eviction, and no computation ever runs under it. The
+  first result published for a key wins; a concurrent duplicate is identical
+  because every computation is deterministic. A failed decision (an `_ERRORS`
+  exception) is not published.
+- **Context-local recursion guard.** While a decision runs, only the deciding
+  context reads the question as its lexical form. `span_chart.deciding` keeps a
+  context variable of (key, thread) pairs, set on entry and always reset on the
+  way out, exceptions included. Every other thread and every later call computes
+  or reads the completed result.
+- **No global serialization.** Unrelated questions never wait for each other, and
+  a reentrant call never waits on a lock. Keys are the question and the checked
+  release's full contents, so releases never share a decision.
+
+Tested in `tests/test_span_chart_state.py`, from a fresh state each time
+(`span_chart.clear`): a decision held open in one thread while another requests;
+four concurrent first requests released by a barrier; a legacy probe before the
+first request; an exception inside a decision; probe order across two releases;
+the bound and first-result rule; and public admission afterwards.
+
+**Cross-check** (`span_compose._charted`). Each chart program goes through:
+1. the unchanged opt-in chain on the restatement's grounding (`verify`: syntax,
+   meanings, unit, wording, lower, compile, consistency, output, screen,
+   obligation, and admission of the question itself);
+2. `span_chart.met`: the plan must state exactly the structure's obligations,
+   read from its own steps independently of every reader. That covers the keys
+   and report, and per predicate the atoms and integer interval (with `gt n` ≡
+   `ge n+1`). A row filter before grouping is accepted only when no predicate
+   admits zero, and at parent grain only parent-grain plans meet an absence;
+3. every guard.
+
+When the reader also composes from the restatement, only plans both produce are
+offered; if they share none, nothing is offered (`chart:disagree`).
+`span_path.check` applies `met` and counts chart programs as derived. An earlier
+held outcome whose named words lie in chart constituents (or which named none
+because an earlier reader failed) is reopened (`_explained`); hazards never are.
+
+**What this reaches that was impossible before** (`tests/test_span_chart.py`,
+public numerical tests in the weather and textile fixtures and in a novel
+deliveries release built in the test):
+- countable states with exact counts ("exactly two Drifts / Rinses / Delays");
+- several predicates with independent quantities and negation ("more than one
+  Drift and no Leaks", "at least two Breakdowns but never had a Refusal", "did
+  not record any Refusal had two or more Breakdowns", "with multiple Tints and
+  without any Fixes");
+- a per-event amount versus a per-entity total;
+- the existential day count ("multiple Drift checks on at least one day");
+- peaks over a day with a countable state.
+
+Legacy behaviour is asserted where it shows the gap (the span and synthesis
+groundings both refuse the nominal forms). Wrong bounds, dropped absences,
+absences read as existence, totals and cross-day counts are blocked, and `met`
+is tested against grain, report, atom, interval and prefilter mutations.
+
+**Scope of every predicate (revised).**
+- **Polarity.** A connector ("with", a verb, "without", "never", "did not") sets
+  the polarity of its own predicate only. A predicate after "but" with no
+  connector of its own is the contrast and is positive ("without a Drift but at
+  least one Leak", "did not record a Drift but a Leak"), with its own explicit
+  bound. A negative carried by "and" or a comma into a predicate with no
+  connector ("without a Drift and a Leak": neither, or not both?) is refused
+  (`negation-scope`). "neither … nor" and "or" between predicates are not read.
+- **Polarity checked on the original spans.** The guard also runs the polarity
+  invariant on the question's lexical wording. There it places an absence over a
+  countable state with no event noun (`zero_without_absence(..., nominal=True)`;
+  off by default). A plan whose absences outnumber the written ones is refused
+  even when the restatement and the compiled plan share the mistake.
+- **Grain.** Each predicate records its clause, one per connector. A one-day
+  modifier belongs to the clause before it. When another clause has its own
+  conditions ("stations with exactly two Drifts had at least three Leaks in a
+  day"), the grains differ, and no program form states one condition per grain
+  in one qualification. So the chart refuses (`independent-day-grain`), and the
+  guard refuses on every wire (`unsupported:day-grain`, from
+  `span_invariants.mixed_day_grain`, read on both texts; the parser stops too).
+  - The guard cuts clauses at the population's openers, up to its head or the
+    end of its sentence. "with" or a relative word right after an event noun
+    modifies that event and does not open a clause.
+  - Kept: a single coordinated clause before the day phrase ("at least two Drifts
+    and a Leak on the same day": a shared day), and an all-time qualification
+    with no day phrase.
+
+**Reports over a qualified population (new).** A count or a signed total of the
+qualifying entities' own events:
+- "For stations with exactly two Drifts, how many Leaks were recorded?"
+- "How many Leaks were recorded by stations with at least two Drifts?"
+- "What is the total adjustment of Leaks for stations with at least two Drifts?"
+
+The qualifier's predicates bound per-entity counts. The report's own row
+predicate (state, place, per-event amount) restricts only the reported
+aggregate, and a qualifier value never restricts it.
+- **Restatements:** the plain forms the reader already reads. Counts take the
+  "were recorded by <entities> that had …" form; totals take the "For <entities>
+  with …, what is the total <amount> of …" form.
+- **Programs:** `group entity; qualify …; report rows(R)` or `report sum(cents,R)`.
+- **`met`** requires one per-entity grouping, the qualifier's exact intervals,
+  and a result that totals one aggregate with exactly the report's atoms: a
+  count, or a signed `sum(cents)` / `sum(if(P, cents, 0))`. No row filter may
+  precede the grouping, since it would restrict the qualification too.
+- **Refused:** a daily qualifier with a report (`two-grain`), a per-day report
+  list, and parent releases (`parent-report`).
+
+**Whole-population peaks of a signed total (new).** "What is the highest total
+adjustment recorded on a single day?" becomes `group day; report max(sum(cents))`,
+with `met` requiring an unfiltered `sum(cents)` per group. With a row condition
+("the highest total adjustment of Leaks on a single day") it is refused
+(`signed-peak-scope`): whether a day without such events has no total or a zero
+total changes the maximum of signed totals, and the wording does not say.
+
+Tested in `tests/test_span_chart_scope.py` with public numerical tests and
+mutation refusals:
+- contrasts with the shared two-absence mistake;
+- the mixed-grain variants with their same-day and all-time controls;
+- count and signed-total reports in the weather, textile and deliveries
+  releases;
+- signed daily peaks in two releases;
+- the default-off nominal polarity reading.
+
+**Remaining** (each refused, never approximated):
+- qualified peaks and every separate grain;
+- one condition per grain in one qualification (the mixed-grain family);
+- a count of days ("on how many days …"), per-day lists and per-group reports;
+- totals of the units field, averages and other measures; differences of totals;
+- a peak of a total with a row condition;
+- reports at parent grain, regions and parent amounts;
+- temporal order and comparisons of two counts in the chart;
+- a place together with an amount, and two values of one kind;
+- lowest peaks, "neither … nor", and "or" between predicates;
+- word orders outside the grammar.
+
+The chart's restatement depends on the reader reading its plain forms: if it
+does not, nothing is offered. How much of the development set this reaches is
+not measured here.
+
+## Negative scope, peak eligibility, whole population, quantity totals (implemented)
+
+**Negative scope** (`span_invariants._negation_scopes`). A negative operator keeps
+its whole scope in the typed reading:
+- **operators:** "never", an unowned "not", "without", "no" and "zero";
+- **not operators:** a negation of one value ("not at Marsh") and a written bound
+  ("no more than 3");
+- **scope:** to a contrast ("but", "however", "yet") or the end of the sentence.
+
+Two scopes cannot be represented, and each is refused on every wire (span
+options, inherited and built choices, decided replies, written programs through
+`check`; the parser stops too):
+- **`unsupported:negated-day`** (`negated_daily`): the scope contains a one-day
+  phrase. "Never recorded fewer than two Drifts in a single day" means no day may
+  have fewer than two, a universal over the station's days. A day with at least
+  two, the complement inside one day, is another question. The chart keeps
+  `Pred.negated` and refuses a day modifier over a negated predicate
+  (`negated-day`). One form is kept (`_anchored_absence`): a counted absence
+  ("no", "zero") joined by "and" to an earlier positive event that no negative
+  operator reaches, where every day phrase in its scope is "the same day".
+  "Recorded a Passed check at Ridge and no Drift check on the same day" names
+  the day of the Passed check: one day group with `any()` and `none()`. The
+  same absence under "never" or "did not", with no earlier positive event, or
+  with a day of its own ("on any one day", "in a single day") is declined.
+- **`unsupported:negated-conjunction`** (`negated_conjunction`): the scope
+  contains "both". "Never recorded both a Drift check and a Leak check (on the
+  same day)" is an alternative of absences, not a conjunction of them, and no
+  qualification here states it.
+
+Kept: independent exclusions that write their own negations ("no Drift check and
+no Leak check"), contrasts ("never … but recorded …"), positive conjunctions, the
+positive daily reading, and plain non-daily negatives.
+
+**Day eligibility of signed peaks.** A maximum of signed totals depends on which
+groups it ranges over.
+- **`unsupported:signed-peak-scope`** (`signed_peak_scope`, plan-independent): a
+  peak of a total of the amount field with a row condition on the summed rows and
+  no written group condition. "The highest total adjustment of Drift checks on any
+  one day" may range over the days with a Drift check (rows filtered first) or
+  over every day, a day without one counting zero; with negative totals the two
+  differ. Refused on every wire, prior synthesis included.
+- **`peak-eligibility`** (`signed_peak_broken`, per plan). The plan's groups are
+  read from its own steps: a row filter before grouping makes "a row with those
+  atoms", and each filter between the grouping and the peak is a bound on a count.
+  They must equal the wording's groups:
+  - no condition: every group. "Every group has a row", such as `count >= 1`, is
+    no condition;
+  - or the written condition ("on a day with at least one check at Ridge"),
+    parsed as one count interval over released atoms.
+
+  So `count(all) >= 1` before `max(sum(if(Ridge, cents, 0)))` is refused, and
+  filtering by Ridge or counting Ridge checks are kept.
+- **Not covered:** qualified-population peaks keep their own proofs. Totals of the
+  unsigned quantity field are exempt: a zero total never exceeds a matching one.
+
+**Whole-population modifiers** (`span_normal._whole_population`, lexical role
+`whole-population`; the chart reads the same closed form in `_Parser.whole`).
+- **Form:** across / over / throughout / among / from / for / in, then "all" or
+  "every", an optional "of the" and scope adjective ("visible", "permitted"), then
+  the release's own entity or place noun, and an optional "combined", "together"
+  or "altogether".
+- **Reading:** the release scope is the population every calculation ranges over,
+  so the modifier names no grouping key and restricts nothing. It is removed with
+  its source range; the chart records it as `Chart.wholes`. A peak's keys then
+  differ: "across all networks" is no key, "by one network" is a key.
+- **Never read:** another determiner ("by any network" is a key, "in each network"
+  a grouping); a following qualifier, participle or release term ("across all
+  stations with a Drift check" is a population); a value ("across all Ridge
+  networks"); and the day ("every day" stays a universal condition).
+- **Tested:** public counts, daily peaks and reports over qualifying entities, in
+  the weather fixture and a novel orchard release.
+
+**Totals of the unsigned quantity field** (chart measure `units`, typed evidence
+`Chart.field`; the release's own label, e.g. "reading count", "crate count"):
+- **reports over qualifying entities:** "What is the total reading count of Leaks
+  for stations with at least two Drifts?" becomes `report sum(units,R)`;
+- **peaks**, with or without a row condition: `group K; report max(sum(units[,R]))`.
+
+`met` requires `sum(units)` or `sum(if(P, units, 0))` with exactly the report's
+atoms, so the amount field or every event's quantity is refused. `span_eval.row`
+gained a default-zero `units` field.
+
+**Remaining, each refused rather than approximated:**
+- universals over day domains, written or by negation;
+- negated conjunctions;
+- signed peaks whose group condition is not written;
+- group conditions outside the closed count form;
+- whole-population modifiers over days;
+- averages and other measures of the quantity field.
+
+## Peak keys and day sets of every clause (implemented)
+
+- **Peak keys** (`span_invariants._grouping_keys`, now `report_keys`). A peak
+  over groups binds exactly the reporting units the wording names ("on the same
+  day", "on any one day", "by one batch", "per station", "by network", in any
+  combination; see "Universal days and separate peak grains"). Signed row
+  predicates are checked on every group configuration, entity included. An entity
+  named as a qualified population ("among stations that …") is no grouping key;
+  for such a peak only the keys are bound here, and the exact reading proves the
+  rest.
+- **Day sets of every clause** (`span_reader.day_sets_differ`). Under a daily
+  grouping, a qualifying clause on another day set ("a Leak check on other days",
+  "on a different day") or ordered against those days ("after that day") is an
+  explicit unsupported decision on every wire (`unsupported:day-sets`). A clause
+  on the same day, or with no day of its own, shares the grouping.
+
+## Evidence-based clause boundaries, signed membership, coverage, day sets (implemented)
+
+**One event per clause** (`span_reader._clause`). A clause quantifies one event
+phrase. Two event nouns before any time cue are two subjects ("at least 3 Drift
+checks also recorded a check at Ridge"), so the committed split is eliminated.
+The bounded alternative splits then give the new verb its own subject: the second
+clause is an existence of a check at Ridge, not a place restriction on the
+counted Drift checks. A single event with a place ("at least 3 Drift checks at
+Ridge") is still one clause. Together with the one-kind rule (one event cannot
+have two statuses), this eliminates readings inconsistent with the event
+evidence before anything is rendered.
+
+**Signed membership** (`span_invariants._signed`). Membership is a conjunct of
+the aggregate's own row predicate (count_if(P), or sum/min/max of if(P, …)) or of
+a row filter before it, with the written sign:
+
+- a value is a conjunct of its own; a negated value is a negated conjunct;
+- an alternative is a member of an "or" conjunct;
+- a value found only under another negation, inside another expression, or in
+  the aggregate's field is not described.
+
+The peak-row and absence ownership checks use it, so a daily count of the
+complement (`count_if(not Leak)`) never stands for a count of Leak checks.
+
+**Parent coverage restated** (`span_invariants.coverage_positions`).
+"…, including orders with no operations at all" is the released reader's own
+coverage clause: grounding removes it as a whole and keeps parents without
+children. The same closed rule (inclusion lead, closed words, an absence over
+the event noun) is read in the invariants:
+
+- the clause states no second absence, so it never requires a second zero
+  aggregate;
+- a plan that would lose those parents (detail grain) breaks the new `coverage`
+  obligation;
+- a second absence written as a real predicate ("and no Cancelled operation")
+  is still a second absence.
+
+**Day sets of a report** (`span_reader.two_grain`). A day in the head shares the
+qualifying grain only when it refers back to the qualifying days ("on those same
+days", "on these days"). "On other days", "on any day" or a bare "on days" is
+another day set. No released form states it with a daily qualification, so it is
+refused on every wire (`unsupported:two-grain-report`).
 
 ## Canonical operator clauses (`span_canon`)
 
@@ -160,6 +1354,139 @@ fabric batches with …, what is …"); or the measure comes first ("What is the
 largest total adjustment of any weather station that …"). A question with no
 qualified entity is read only as one clause with a difference of two operands.
 
+### Clause boundaries without trusted punctuation (`_Reader.boundary`; implemented)
+
+Punctuation is neither required nor trusted alone:
+
+- **leading population**: the clause ends where the head proves its own start.
+  That is the nearest wh-word before the head cue over closed head words only
+  ("what is the", "which was the", a peak word), or the cue itself when it opens
+  the head ("how many", "count"). A comma or semicolon directly followed by
+  closed neutral words up to the cue starts the head after it, as before. The
+  same conditions are read with or without the mark; a list comma inside the
+  clause stays a list comma;
+- **trailing population**: a comma or semicolon before the lead words ("…,
+  for fabric batches with …") only ends the head;
+- **final mark**: optional;
+- **ambiguity**: a wh-word or "how" inside the population clause, a second asking
+  word after the head cue, or a cue with no opening word raises
+  `clause-boundary`. The reader then records the same gap in the roles, so the
+  role proof fails and no plan from any wire is admitted. A plan is never
+  accepted merely because it groups by entity.
+
+The head span records how its start was proven ("from 'what' without a clause
+mark", "after ','"). A missing mark never waives an obligation: the scope verdict,
+the proof against the frame's readings and every guard read the same frame.
+Tests: `tests/test_span_boundary.py` covers omitted, replaced and added marks
+over leading and trailing populations in three domains, the choice, roles and
+written routes, and the unproven and ambiguous cases.
+
+### Connectives, "whose" clauses and totals inside a clause (implemented)
+
+- **A closed neutral verb as the connective** (`_Reader.connective`): after the
+  entity, a word that grounding admits only as closed vocabulary (or a regular
+  variant of it) opens the qualifying clause when a condition follows it directly
+  ("stations showed at least 2 …"). It also leads a condition, and opens the next
+  condition after "and" or a comma ("… and showed a Leak check"). Prepositions,
+  articles, joiners, asking and grouping words, and every cue, are never
+  connectives, so "batches at Amber with …" stays unread.
+- **"whose"** opens a clause like "that" or "with".
+- **A total word later in a clause** with an amount number ("whose Leak checks
+  totalled more than 500 cents") is a total per entity, never one row.
+
+### Anchored day windows (opt-in; implemented)
+
+These forms are read as a window on the anchor, before "after", "before", "on or
+after", "on or before" and the other cue words:
+
+- one-sided: "within N", "at most N", "no more than N", "less/fewer than N", "at
+  least N", "more than N", "exactly N" or a bare N days;
+- two-sided: "between M and N days", "from M to/through N days", "M to/through N
+  days", "at least M days but at most N days";
+- the adjacent day: "the day", "the next day", "the previous day".
+
+- **grounding** (`synth_ground.ground(..., windows=True)`): each distance becomes
+  numbers of unit days, flagged `window`; a two-sided one keeps both endpoints
+  (`ge M`, `le N`, inclusive). The distances are validated by
+  `relation_time._distance`, the earlier time route's own reader: "within N" is
+  1..N, "less than N" 1..N-1, "more than N" N+1 and up, M..N inclusive, the
+  adjacent day exactly 1. The operator comes from the words, never from the
+  values: "within 1 day on or after" is 0..1, never collapsed to exactly 1. An
+  unreadable range ("between M or N") raises;
+- **frame**: the window number written directly before the cue is consumed by the
+  anchor phrase, so the frame captures direction (the cue), strictness ("on or"),
+  the endpoints (the row's day and the entity's first or last matching event),
+  the bound, and the anchor's ownership and order (first/last);
+- **program** (`synth_program.parse(..., windows=True)`):
+  `day>first(R) within nN` and `day>first(R) within nA to nB`;
+- **check** (`synth_check.precheck/verify(..., windows=True)`):
+  - every window number is used exactly as a window, of unit days;
+  - the upper (or only) one ends directly before the anchor's own cue, or its
+    "on or";
+  - a two-sided one is `ge` then `le`, adjacent, low <= high, and low >= 1
+    unless the cue is inclusive;
+  - every other check is unchanged;
+- **lowering** (`synth_lower.lower(..., windows=True)`): the strict or inclusive
+  order with the anchor, and the compiler's `days` difference (`expressions.days`,
+  end minus start) bounded by each number: `[op, ["days", anchor, "day"], N]`
+  after, `["days", "day", anchor]` before.
+
+The windows apply to event counts (flat), existence and counts per entity, and
+the distinct entities they qualify.
+
+**Anchors and same-day inclusion:**
+
+- an entity without an anchor event never matches (its anchor is null), and an
+  absence or zero-admitting count over a window is refused (`anchor-under-absence`);
+- a same-day event is included only by an inclusive cue ("on or after");
+- a zero lower endpoint is refused, as the earlier reader refuses it.
+
+**Guard fixes:**
+
+- the `order` guard's cue reader now reads the distance written before "on or"
+  ("within 3 days on or after X" is 0..3, previously misread as unbounded);
+- the `daily` reader treats "N days on or after" as a delay, never as a
+  calendar-day group.
+
+The `order` guard reads exactly these bounds as the cue's interval, so a window
+plan meets the same interval obligation as every inherited one.
+
+**Normal form.** The scope normal form merges all bounds on the same two date
+points into one interval. That holds inside one conjunct, across separate
+conjuncts and across separate row filters. So `day > v0` with
+`days(v0, day) <= 3` and the earlier relation route's `days(v0, day) >= 1` with
+the same upper bound are one relation. It also reads the distinct entities of
+filtered rows as entities with at least one such row, so an equivalent earlier
+plan stays proven (this fixed the rejected 3-calendar-day relation route).
+
+**Endpoint modifiers** (opt-in, `windows=True`): "inclusive", "inclusively",
+"inclusive of both endpoints", "both endpoints included", "including the
+endpoints" and the like are read wherever they stand: before the range, between
+it and its cue, or as a trailing clause with its mark. Each restates that both
+written endpoints are included, which the two-sided range already states, so it
+is removed as a whole phrase and recorded in `Grounded.restated`. It is read only
+beside a two-sided day range with a cue. With a one-sided window, beside an
+excluding word, or twice, grounding raises and nothing is composed. The bounds
+stay exactly the numbers written. The guard's interval reader skips a modifier
+between the range and its cue. The gap reader never offers a modifier, or a lone
+unit word, as a missing business fact.
+
+"at least M days but no more than N days" keeps both endpoints in grounding and
+now in the guard's interval reader too (it used to drop M). "1 day" in such a
+range is the unit of a distance to a cue, never a calendar-day group.
+
+**Defaults.** Every new argument (`windows`, `opened`) defaults to off:
+
+- `ground` reads no window, `Bound.window` is always false, and the parent's
+  day stays unsupported;
+- `parse` has no `within`;
+- `precheck`, `verify` and `lower` are the established ones.
+
+Only the span path passes `windows=True`. The established synthesis baseline,
+its routes and its tests are unchanged. `tests/test_span_reader.py` checks this:
+grounding without a window phrase is identical with and without the flag, and
+without the flag a window is never parsed, prechecked or lowered.
+
 Conditions are split at a joiner (",", "and", "but") or a finite verb after a
 completed noun phrase, when what follows opens a condition: a quantifier, a
 written number, a value or a comparative. Each condition has one closed
@@ -194,6 +1521,77 @@ operand's noun:
 A value after a finite verb inside the first operand ("A were recorded at X than
 B") raises, because whether X restricts B too is not written.
 
+### Time-ordered relations (`_Reader.dated`)
+
+A temporal cue in a measured operand, an existence condition or a row-count
+condition opens one anchor phrase. The phrase has four parts:
+
+1. the cue: after, later, following, subsequent (`>`); before, earlier, prior,
+   preceding (`<`); "on or …" makes it inclusive (`>=`, `<=`);
+2. owner words (their, its, each <entity>), optionally "the day of";
+3. one first/last word;
+4. the anchor's own values and amounts, then its event noun, then optionally:
+   - a day word ("… first Drift check date");
+   - an ownership ending "of/for/at/in each|every <entity>" or "per <entity>".
+
+The reported side may restate its own day as "on days" before the cue ("Leak
+checks recorded on days after …"). The anchor filter and the report filter are
+kept apart: values before the cue are the report's, values inside the phrase are
+the anchor's.
+
+The phrase becomes one row part, `day>first(R)` or `day<=last(R)`. It lowers to a
+per-entity window of the first or last matching day, followed by the comparison
+on the reported rows. Values before the cue belong to the reported rows, and
+values and amounts inside the phrase belong to the anchor. `synth_check._temporal`
+then binds direction, strictness, the anchor values and the numbers again.
+
+What is refused, each with its reason code:
+
+| wording | reason |
+|---|---|
+| a value after the anchor noun ("… first Drift check at Ridge"): either side | `anchor-trailing-value` |
+| no first/last word ("after a Drift check") | `anchor-without-first-or-last` |
+| "since", "until": strictness not written | `temporal-unclear-strictness` |
+| absence, universal, or a count that admits zero over an anchor | `anchor-under-absence` |
+| an anchor in a difference, a comparison, a distinct count, an amount condition | `temporal-position` |
+| "the same <entity>" in an ending (the checker's "same" asks for a grouping) | `anchor-same-owner` |
+| a pronoun owner in an ending ("of their station"): the shared ownership check reads only a possessive before first/last or an each/every/per <entity> in the sentence | `anchor-owner-not-each` |
+| any other ending | `anchor-owner-ending` |
+| a singular day before the cue ("a day after", "on the day after"): may be an offset of exactly one day | `anchor-day-offset` |
+
+An entity without any anchor event has no anchor day, so none of its rows
+compares as later or earlier, and it is never counted. That is why absence over
+an anchor is refused: there, a station without any Drift check would qualify
+vacuously, and the wording does not say whether it should.
+
+A question with no qualified entity may now report a single measure ("How many
+Leak checks were recorded after each weather station's first Drift check?"). An
+entity there may appear only as the owner of a first/last anchor.
+
+### Qualified parent totals
+
+"The total authorised amount of work orders that had at least 2 Completed
+operations" is a parent-grain plan: one row per permitted parent, child counts
+rolled up with zero for parents without children, the parent amount summed once
+per qualifying parent. Absence (`none`) and a zero count (`no operations`) admit
+parents without children. The `parent-once` guard refuses any plan, inherited or
+new, that sums the parent amount over child rows.
+
+Two semantics-preserving variants are read:
+
+- **A stated once-per-parent count.** Grounding removes "count each <entity>
+  once" and asks the checker for a report in entities. For a parent amount summed
+  per qualifying entity, the parent-grain plan already sums each parent once, so
+  `span_compose.restated` lifts only that requirement. Any other report keeps
+  it: "the total charge …, count each work order once" is refused at `unit`.
+- **Child amount thresholds**, either in the qualifying condition ("with a
+  Completed operation costing more than 5000 cents") or on the reported children
+  ("the total charge of Completed operations costing more than 5000 cents for
+  work orders with …"). Both are parent-grain rollups of the released compiler.
+
+When the earlier wire offered nothing at all (`open`), the bounded builder's
+verified, guarded options are offered if any exist.
+
 ### Coverage
 
 `read` raises unless all of these hold:
@@ -221,7 +1619,29 @@ most 64 texts. There is no new program language. Every text passes
 - obligation, admission;
 
 and then the `span_guard` obligations. Equal typed plans are merged. 1 to 6
-distinct plans are offered; otherwise nothing is offered. Every candidate keeps its named verdict for audit.
+distinct plans are offered; otherwise nothing is offered. Every candidate keeps
+its named verdict for audit.
+
+When nothing is composed, `Composed.reason` (and `audit()["reason"]`) records a
+machine-readable code for the first stage that stopped:
+
+| code | stage |
+|---|---|
+| `canonical:unordered`, `canonical:partial` | canonical construction |
+| `unsupported-field:parent-day`, `unsupported-field:note` | grounding saw an unreleased field |
+| `calendar-window` | grounding saw a calendar period |
+| `unread-words` | grounding saw a possible missing fact |
+| `ground-refused`, `ground-unlinkable` | any other grounding refusal |
+| `frame:<code>` | the frame's own codes; `frame:unexplained-token` otherwise |
+| `programs:too-many-alternatives`, `bounds:too-many-checked` | bounds |
+| `verify:<stage>` | the most frequent named rejection of the checker or a guard |
+| `options:too-many-readings`, `options:identity-collision` | the offer |
+
+Frame codes: `anchor-trailing-value`, `anchor-without-first-or-last`,
+`anchor-noun`, `temporal-unclear-strictness`, `anchor-under-absence`,
+`temporal-position`, `flat-clauses`, `flat-unit`, `peak-without-groups`. Every
+other frame refusal is still a plain `ValueError`, reported as
+`frame:unexplained-token`.
 
 ## API (same contract as `synth_path`)
 
@@ -246,7 +1666,12 @@ distinct plans are offered; otherwise nothing is offered. Every candidate keeps 
   with its guard verdict and whether the frame derives it, possible missing
   facts, the composition stage, canonical rule and text, the frame line, every
   span with its role, evidence and tokens, every candidate with its verdict, the
-  options and the body size.
+  options and the body size. Two more entries:
+  - `roles` (`span_reader.summary`): whether the question qualifies a
+    population, the asked unit, each clause with its span, kind and bindings, and
+    every gap. This is what the role proof checks;
+  - `evidence` (`span_lexicon.summary`): lexical linkage of every span, with each
+    unlinked span's note and source. Audit only.
 
 ## Development examples and tests
 
@@ -272,6 +1697,40 @@ Guard examples:
 - `BOTH` is the counterexample where co-occurrence is right. `PEAK_DAY` and
   `NOT_DAILY` are counterexamples where a single key is right.
 - `GAPS` holds missing facts and unsupported calculations.
+- `ORDERED` holds seven anchored relations: strict, inclusive, before-last, a
+  reported-side predicate, an anchor-side amount, beside a count condition, and a
+  count of later events. `UNORDERED` is the same relation without its ordering.
+- `PARENT_TOTAL` holds four qualified parent totals, including absence and no
+  children. `FANNED_OUT` sums a parent amount over child rows.
+- `TEMPORAL_REFUSED` holds the near-misses, each with its recorded reason code.
+- `ORDERED_VARIANTS` holds the same relations as event-day phrases and ownership
+  endings. `PARENT_VARIANTS` holds a stated once-per-parent count and child amount
+  thresholds on both sides.
+- `PARENT_DAY` holds a child day against its own parent's opening day.
+  `PARENT_DAY_RIGHT` and `PARENT_DAY_WRONG` hold direct differences that state the
+  cue exactly and that do not; the right ones are also confirmed numerically in
+  the tests.
+- `tests/test_span_temporal.py` covers the frame, composition, guards and public
+  reachability for these, the strict/inclusive distinction, a written-program wire
+  turned into a choice, and the reason of each near-miss.
+- `SCOPE_CASES` holds leading and trailing qualification, with the separate value
+  on the qualifying side or the report side, in two released domains.
+  `scope_plan` generates every placement of that value: qualifying aggregate,
+  reported aggregate, both, neither, and a row filter before aggregation.
+  `ABSENT_ORDER_MORE` holds absence, universal and zero-admitting counts over an
+  anchor through passive verbs, alternatives and value conditions.
+  `PRESENT_CONTROLS` holds a positive amount at zero, a zero event count in a
+  separate condition, and an absence in a separate clause.
+- `tests/test_span_scope.py` covers:
+  - the two representations;
+  - that exactly the correct placement passes, in both directions;
+  - that a report filter never becomes an existence check;
+  - public reachability of the frame plan with no wrong placement reachable
+    through any reply form;
+  - written wrong placements never admitted;
+  - absence declined on every wire, with written programs still attempts;
+  - the binding frame refusal;
+  - the controls.
 
 Tests, one file per layer:
 
@@ -286,7 +1745,10 @@ Tests, one file per layer:
   subtraction order and shared modifiers, and the refused constructions.
 - `tests/test_span_path.py`:
   - each wording reaches its plan at the public entrypoint, whatever wire offers
-    it, and every offered plan is guard-clean;
+    it. Every valid reply form is enumerated: choice, report with roles, accept. At
+    least one real admission must carry the expected plan (up to aggregate names)
+    and SQL; on a choice wire its identity and digest are checked too. Every
+    admitted plan is guard-clean;
   - unsafe inherited options are never offered or admitted;
   - a reused written-program wire blocks an unsafe admitted plan;
   - safe built options stay offered and decide as before;
@@ -294,6 +1756,53 @@ Tests, one file per layer:
   - missing facts and calculations;
   - hazards, grammar, attempts, stale identities, side channels, audit and parent
     grain.
+- `tests/test_span_proof.py`: the proof against frame readings, structural
+  mutations blocked at the public guard, and the soundness of output grain and
+  entity support. A window count summed over rows is never an entity total. A
+  prefilter distributes only where empty entities cannot qualify, and never under
+  an absence or upper bound. Parent prefilters keep every parent. Test plans are
+  built fresh by typed builders, so nothing mutates nested data in place.
+- `tests/test_span_boundary.py`: omitted, replaced and added clause marks
+  (`PUNCTUATION`, `UNPUNCTUATED`), the same frame and options, the scope proof on
+  the choice, roles and written routes, and the unproven or ambiguous boundary
+  (`NO_BOUNDARY`, `TWO_ASKS`), which admits no plan.
+- `tests/test_span_lexicon.py`: lexical evidence in three domains. Linked
+  questions name the source of every span. Operations, calendar periods, unclear
+  time bounds and unknown runs are unlinked with their note and kept whole. The
+  audit carries the evidence beside the roles that decide.
+- `tests/test_span_reader.py`:
+  - the role proof alone, with the frame removed from the reading: exactly the
+    correct placement of every scope case passes, and every wrong plan of the
+    connective and total families fails, including a grouping by place;
+  - the public decisions for the new wordings (`CONNECTIVE`, `TOTALLED`): every
+    enumerable reply is decided, only the correct plan is admitted, and every
+    wrong plan is blocked as an attempt;
+  - a qualified population the reader cannot place (`UNREAD_POPULATION`) admits
+    nothing;
+  - the anchored windows (`WINDOWS`, three domains): composed, lowered with the
+    compiler's day difference and admitted; a flipped direction or a dropped
+    bound is rejected;
+  - the defaults: grounding without a window is identical with and without the
+    flag, and without the flag no window is read, parsed, prechecked or lowered.
+- `tests/test_span_roles.py`:
+  - a daily threshold whose counted events each meet an amount. Two correct
+    plans (one with the amount distributed into a row filter) and two correct
+    written programs pass. A separate count of expensive events, a sum of
+    charges, no daily grain, a reversed amount, entity-days reported, and the two
+    wrong written programs are blocked;
+  - the article-day positive control;
+  - a report-only threshold: the prefilter, moved, both-sided, dropped, negated,
+    reversed and sign-flipped placements are blocked by the frame proof and by
+    the role proof alone. So are missing or negated shared statuses. The
+    correct plan stays composed, and the written prefilter is an attempt;
+  - typed windows in three domains (two-sided, inclusive, one-day, adjacent, both
+    directions): every composed plan admits exactly the written days. Every
+    endpoint widened or narrowed by one, reversed or dropped breaks `order`; a
+    flipped direction, a dropped endpoint and a dropped window are rejected; an
+    absence over a window is never answered; the defaults reject every window;
+  - a qualified relation to the parent's request day keeps its exact earlier
+    plan, with wrong-direction and wrong-status controls;
+  - a verb comparison ("outnumbered") in both directions and non-strict.
 
 ## Coverage of this slice
 
@@ -308,24 +1817,38 @@ Within the closed vocabulary, from the clause rules and no question text:
 - the difference wording "how many/much more/fewer/less … than", ordered by the
   comparative, and comparisons written as "the count of A exceeded the count of
   B";
-- zero qualifying rows of a parent population, lowered at parent grain.
+- zero qualifying rows of a parent population, lowered at parent grain;
+- time-ordered relations between two event classes, anchored on each entity's
+  first or last matching event, strict or inclusive. They can carry predicates on
+  the reported side and on the anchor side, alone or beside other conditions of
+  the entity;
+- qualified parent totals, summed once per parent, including absent children.
 
 ## Boundaries
 
 Not read by the frame, so the earlier wire is kept:
 
-- ranking, first/last, temporal order, calendar days, kept ties;
-- calendar windows and date literals;
+- ranking (rank first/last without a temporal relation), calendar days, kept
+  ties;
+- absence, universals or zero-admitting counts over an anchor; "since" and
+  "until"; more than one temporal relation (the checker binds one);
+- the parent's own day against a child day: the frame does not read the opening
+  day (`unsupported-field:parent-day`). An inherited route that computes it with
+  the compiler's `days` difference is kept, guarded by `order`;
+- calendar windows and date literals: no trusted form exists in the program
+  language or the shared consistency check (`calendar-window`);
 - averages, ratios, rates and percentages;
 - top-N and lists;
 - grouping by area or day;
 - distinct-count heads;
-- a place between the entity and its clause ("batches at Amber with …");
+- a place between the entity and its clause ("batches at Amber with …"); this is
+  a qualified population, so every plan is refused, never passed by the fallback;
 - a region inside a row condition;
 - "and" between two values of one kind;
-- "whose …" clauses;
 - disjunctions of conditions;
 - more than one subtraction;
+- a population clause before the head with no wh-word or opening cue
+  (`clause-boundary`), or two asking words;
 - an unread word anywhere.
 
 The long-term list (first/last and calendar windows, grouped comparison of
@@ -335,15 +1858,47 @@ check accepts.
 
 ## Risks
 
-- **Not run.** No test or claim here has been executed. The frame's token
-  assumptions (for example that "checks" links to the event noun and "at least 2"
-  is one bound span) come from reading the grounding code. They may be wrong; if
-  so, a family fails closed and its test fails.
-- **Earlier exactness is checked, not proven.** An earlier choice is kept
-  unchanged only when it is guard-clean and shares a plan with the frame. The
-  guards are general obligations, not a proof of meaning: an earlier option that
-  breaks none of them but misreads the question stays offered beside the
-  frame's reading.
+- **Absence over order is always declined.** No route currently answers "no X after
+  their first Y", even where the wording would make missing anchors explicit. Some
+  over-refusal follows: a value negation directly before a negated verb in the
+  same condition is read as absence.
+- **Sequences are always declined.** "and then", "afterwards" and "subsequently"
+  refuse every plan, because no released form states an ordered sequence of two
+  conditions.
+- **The full scope check needs the frame.** The two-direction qualification/report
+  check runs only where the clause frame reads the whole question. Where the
+  frame yields no reference for a qualified question, the role proof decides. It
+  is stricter than equivalence in places (a correct plan whose clauses the reader
+  splits differently, or a comparison phrased outside its sides, is refused) and
+  never weaker on grain, report, clause binding or extra conditions. Flat
+  questions without a frame keep only the weak rule.
+- **The empty-entity rule is conservative.** Only counts and conditional sums are
+  evaluated over no row; a condition on a range, a peak or a parent field never
+  proves exclusion, so some equivalent prefiltered plans are refused.
+- **Phases are found structurally.** An inherited plan that restricts rows in a
+  shape these rules do not read (a derived flag, a nested regrouping) is placed by
+  the nearest rule, which may over- or under-refuse.
+- **Repeated values are shared.** A value written on both sides (the same status
+  in the condition and the report) carries no placement obligation; only the
+  values written on one side do.
+- **The absence reader is lexical in its stops.** It ends a condition at a
+  positive quantifier or a clause mark. A positive quantifier inside a negated
+  phrase that it does not see ("no checks among a set …") could end the scan early.
+- **Token assumptions of the newest forms are unverified until the next QA run.**
+  These come from reading the grounding code and may be wrong; a wrong one fails
+  closed and its test fails. The newest are:
+  - possessives reduce so that first/last follows the entity or "their";
+  - "zero" grounds as `0`;
+  - "on days", "the day of" and "check date" are not consumed as a daily scope;
+  - "Count each <entity> once." is removed by grounding.
+- **Coverage is measured by QA, not here.** QA reported a regression from 18 to
+  17 of 36 development wordings, caused by the `order` guard refusing a correct
+  direct opening-day plan. This revision fixes that cause; the new coverage is
+  not known until it is measured.
+- **Earlier exactness is guarded, not proven.** A guard-clean earlier choice is
+  kept unchanged, even when it shares no plan with the frame. The guards are
+  general obligations, not a proof of meaning: an earlier option that breaks none
+  of them but misreads the question stays offered.
 - **Guards over-refuse by design.** Any free comparison cue without a number
   needs a measure comparison. Any one-day phrase with an entity needs both keys.
   Rare correct plans, for example a same-day-as anchor computed by a window, can
@@ -371,6 +1926,203 @@ check accepts.
 - **Governed synonyms are not built.** Paraphrases of released names still stop
   at grounding. The route for them is a proposal approved by a person, then
   linked by the release. It is never linked silently in code.
+
+## Next layer: open-language grounding to typed roles (design; the implemented parts are listed at its end)
+
+**Why.** Safety now holds across the wires, but coverage plateaus: 19/36
+rewordings, 2/9 extra event questions, and at best 3/15 on the earlier hard set
+(1/12 calculations). Those figures are QA's. The dominant stops are:
+
+- grounding refuses any unread word;
+- a temporal window has no form.
+
+The closed vocabulary of `synth_ground` is a gate. It cannot tell a paraphrase of
+a released name from an unreleased fact, so it refuses both. The next layer
+replaces that gate with evidence, without letting any model compute, link
+silently or widen scope.
+
+**1. Spans, not words.** The question is segmented into spans: maximal runs
+between the anchors the release already proves (values, field nouns, numbers
+with comparators, cues). Each span gets one candidate role from a closed set:
+
+| role | what it is |
+|---|---|
+| entity, event | the populations |
+| value of field F | a status, place or region |
+| measure of field F | an amount |
+| comparator, number with unit | a bound |
+| temporal relation, calendar window | time |
+| scope restatement | the release's own scope ("visible", "approved …") |
+| purpose | a framing clause, never a condition |
+| unread fact | a possible missing business fact |
+| unsupported operation | average, ratio, … |
+
+Roles are proven where the release proves them (today's linker). Everything else
+stays unread and keeps its span; nothing is erased.
+
+**2. Candidate evidence, compared to the span.** For an unread span the
+deterministic layer lists the release's candidate referents of every type the
+span's position allows: values of the field a neighbouring noun names, field
+nouns, entity and event names. Each candidate carries its evidence: the
+release's own labels, approved synonyms, morphology of the release name, and the
+governed knowledge item the label came from. A candidate is linked only when its
+evidence is an **approved** synonym or a proven morphological variant (as
+`known` does today). Anything else stays a proposal: it becomes a governed
+synonym proposal for a person to approve, never a silent link. A span with no
+approved evidence keeps the earlier behaviour: an abstain with that span as a
+possible missing fact, or a skip.
+
+**3. One bounded request, unchanged.** Where a span has several approved
+candidates, or one candidate and the reading "fact", the alternatives join the
+existing choice: each alternative is a fully grounded question reading, composed
+and checked to a plan, and shown as its compiler explanation. The model still
+names one identity or skips. No second request, no free text, no model-computed
+value.
+
+**4. Explicit calendar and window semantics.** Windows become typed terms of the
+frame, lowered only to forms the compiler already accepts and the guard already
+checks:
+
+| wording | typed term | lowering |
+|---|---|---|
+| "within N days after X", "between M and N days after X", "the day after X" | relative window on a pair of date points | integer bounds on `days(anchor, day)` (the existing `order` reading) |
+| "in the first N days starting with the earliest Y" | cohort window | a window min over the opening day, and a bound on `days(v, opened)`, as the earlier time route already lowers it |
+| "in a calendar month", "the last day of a month" | calendar term | `month(day)` and the adjacency forms the earlier time route emits; only where `relation_time` / `frame_time` prove them |
+| "this quarter", "last year", a date literal | relative or literal period | unsupported: no released clock or literal form; declined with `calendar-window` |
+
+Each term records its endpoints, strictness and reference point, so the `order`
+check compares interval to interval exactly as today.
+
+**5. Safe abstention without a vocabulary gate.** A reading is offered only when
+every span has a proven or approved role. Abstention is then a typed verdict per
+span, not a refusal of the whole question on the first unknown word:
+
+- `fact`: a possible missing fact, offered to the abstain wire;
+- `operation`: unsupported, never a fact;
+- `calendar`: an unsupported period;
+- `purpose`: a framing clause.
+
+The guards, the scope proof, admission and the single bounded request stay
+exactly as they are. Every grounded alternative passes the same chain, and a
+span's link is part of the option identity, so a stale or unapproved link can
+never bind.
+
+**What would change in code.**
+
+- `span_frame` would accept span roles from a role table instead of reading tokens
+  only.
+- `span_scope.verdict` would carry the role table into the proof.
+- A new pure module would list candidate referents with their evidence from the
+  release and the approved synonyms.
+- A proposal record would carry unapproved candidates to a person.
+
+### Implemented so far, separately from the design
+
+- **Clause boundaries** (`span_frame._Reader.boundary`): implemented, see the frame
+  section. The head start is proven from closed head words; marks are optional.
+- **Typed spans as effective roles** (`span_reader`): implemented, and they decide.
+  The spans are converted into population, clause and report roles with their
+  offsets and bindings, normalized across leading, trailing and counted-entity
+  forms. The role proof binds every route wherever no reference reading decides.
+- **Lexical evidence** (`span_lexicon`): audit only. It records each span's kind,
+  source and linkage. Linkage is never sufficient proof, and an unlinked span is
+  never an abstention on its own. The earlier `possible-fact` and `read` labels
+  are replaced by `unread` with a `listed` flag, and `linked`.
+- **Connectives, "whose", in-clause totals**: implemented in the frame.
+- **Anchored day windows**: implemented, opt-in, through grounding, program,
+  check and lowering, with every default unchanged. This covers one- and
+  two-sided ranges, inclusive starts, and the adjacent next or previous day, both
+  directions, for event counts and per-entity counts and existence.
+- **Exact clause ownership**: implemented in the role proof:
+  - per-event numbers are bound to their own count, at daily grain too;
+  - report-only thresholds never appear in qualification;
+  - polarity and alternatives are kept;
+  - verb comparisons are read;
+  - shared values must restrict the report positively.
+- **Daily grain**: implemented as its own normal form (`entity-day`), required
+  exactly where the wording groups by day.
+- **Earlier exact temporal routes**: kept reachable by proving the non-temporal
+  roles and letting the guard's exact `order` obligation prove the relation,
+  including a relation to the parent's request day.
+- **Paraphrase acceptance**: grounding links each label's last word, regular
+  plurals and verb forms. The lexical front end adds count, quantifier,
+  comparator, day-field-label and possessive forms (see "Lexical front end").
+  Synonyms need approved release forms; none is invented in code.
+- **Calendar periods**: not implemented ("last month", "this quarter", date
+  literals). There is no released clock or literal form.
+
+Questions that remain unsupported on the span route:
+
+- averages, rates, shares, ratios and percentages;
+- calendar periods, date literals, "since" and "until";
+- a zero lower window endpoint ("between 0 and 3 days");
+- on the span route's own composition, windows on the parent's opening day (an
+  earlier route's exact plan is kept), and the note field;
+- a paraphrase of a released name that the linker does not read;
+- refused on every wire rather than answered by an unproven fallback:
+  - a leading population with no proven head start;
+  - a place between the entity and its clause;
+  - a universal or kept ties in a qualified question;
+  - any qualified question whose roles have a gap;
+- more than one temporal relation;
+- a clause whose counted events carry two amounts, or a count and a total in
+  one clause.
+
+Also remaining after the evidence revision:
+
+- **Lexical front end** (superseded: see "Lexical front end"). Repetition
+  words, occasions, article-less count phrases, "multiple", negated bounds, day
+  field labels and plural possessives are now read. An unknown word and a
+  scope-wide business term still compose nothing.
+- **Narrow alternatives.** Alternative splits still start only after an
+  eliminated or unread reading; there is no full chart over every boundary.
+- **No complement report.** A report on the complement of the qualifying days
+  is refused rather than lowered.
+- **No universal day domain and no regrouped peak.** Both are refused on every
+  wire (`unsupported:universal-days`, `unsupported:separate-grain`), not
+  answered.
+
+Also remaining after the ownership revision:
+
+- the alternative splits only run after a reader gap, and offer at most one more
+  cut or one merge. A mistaken split that still reads completely is not
+  revisited;
+- the ownership invariants place absences only on event phrases with a value or
+  an event noun after the quantifier. Other zero wordings make no claim there,
+  and stay with the reading's exact equivalence;
+- a negated total, and absence over an anchored event, are refused rather than
+  answered;
+- coverage on ordinary paraphrases is not measured here; a QA run is needed.
+
+Also remaining after the polarity revision:
+
+- two-grain questions (a daily qualification with an all-events report) are
+  unsupported, not answered;
+- parent-relative conditions at parent grain are not composed (flat ones are);
+- a general compositional path for parent masks (regions with parent measures
+  counted once and windows relative to the parent day in one qualified question)
+  is not implemented. Regions and parent amounts are read by the frame as before;
+- repeated bounds or units are not read as restatements, even when equal;
+  a question writing one is refused;
+- the invariants are deliberately narrow (absence, per-event subject). They do
+  not certify a plan; they only refuse two classes of wrong ones independently.
+
+Real limits of the bounded parser in this revision:
+
+- it reads only qualified populations after a generic frame stop or a
+  calendar-day grouping. Flat questions, differences in the head, distinct-count
+  heads and qualified heads that count entities with their own values stay with
+  the frame;
+- its spans are the reader's clause segmentation. A clause the reader splits
+  wrongly is read wrongly in the same way by composition and approval (they
+  agree, and the checks still bind), so a correct plan in another shape can be
+  refused;
+- alternatives are bounded at two per span and come only from the amount
+  reading. Attachment ambiguity of a value between head and clause is not
+  enumerated; such a value is placed by its span;
+- an endpoint modifier is read only as restating a two-sided range;
+- coverage changes were not measured here. The development set, the
+  work-order questions and the old hard set need a new QA run.
 
 ## Extension path
 

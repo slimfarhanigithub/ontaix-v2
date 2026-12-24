@@ -8,6 +8,7 @@ import pytest
 
 from trial import span_path, synth_path
 from trial.frame_cardinality import prepare, widened
+from trial.framework_compare import payload
 from trial.portable_fixtures import binding
 from trial.span_compose import MAX_SHOWN, compose
 from trial.span_examples import (
@@ -34,6 +35,7 @@ from trial.span_examples import (
     SCOPED_PLAN,
     TWO_READINGS,
 )
+from trial.suggestion_catalog import compact
 
 
 @pytest.mark.parametrize("d,q,text,plan", FAMILIES)
@@ -108,10 +110,17 @@ def test_two_plausible_readings_are_never_both_claimed_exact():
 
 
 def test_a_program_the_chain_admits_but_a_guard_refuses_is_named():
-    # Counting stations whose day had 2 Drift checks across all stations: the daily guard refuses it.
+    # Counting stations whose day had 2 Drift checks across all stations: the daily guard refuses
+    # it, and so does the scope proof, since the question's own reading (one entity on one day)
+    # is a different grain. No other obligation is named.
     d, q = DAILY[0]
     found = span_path.check(q, "group day; qualify n1(rows(p1)); report distinct(entity)", binding(d))
-    assert found["verdict"] == "rejected at guard" and found["guard"] == ["daily"]
+    assert found["verdict"] == "rejected at guard" and "typed" not in found
+    assert found["guard"][0] == "daily" and "scope" in found["guard"]
+    assert set(found["guard"]) <= {"daily", "scope", "role:grain"}
+    # The question's own daily reading is admitted by the same check.
+    right = span_path.check(q, "group entity+day; qualify n1(rows(p1)); report distinct(entity)", binding(d))
+    assert right["verdict"] == "admitted"
 
 
 @pytest.mark.parametrize("d,q", CANON_REFUSED)
@@ -187,13 +196,30 @@ def test_wrong_programs_fail_a_named_check(d, q, text, stage):
         (51, DIFFERENCE[1][1], "report rows(p1 and p3)-rows(p2 and p3)"),
         # A modifier after a finite verb applies to both operands, never to the second only.
         (51, DIFFERENCE[0][1], "report rows(p1)-rows(p2 and p3)"),
-        # The scoped totals are subtracted in the order written.
-        (51, SCOPED[0][1], "group entity; qualify n1(rows(p1)); report sum(cents,p3)-sum(cents,p2)"),
     ],
 )
 def test_a_program_the_frame_does_not_derive_is_rejected_at_frame(d, q, text):
     found = span_path.check(q, text, binding(d))
     assert found["verdict"] == "rejected at frame" and "typed" not in found
+
+
+def test_scoped_totals_subtracted_in_reverse_are_rejected_at_the_scope_guard():
+    # The scoped totals are subtracted in the order written. The reversed subtraction is a
+    # grouped plan with a normal form, so the structural proof against the frame's own readings
+    # rejects it before the frame comparison: the exact diagnostic is the scope obligation.
+    d, q = SCOPED[0][0], SCOPED[0][1]
+    r = binding(d)
+    text = "group entity; qualify n1(rows(p1)); report sum(cents,p3)-sum(cents,p2)"
+    found = span_path.check(q, text, r)
+    assert found["verdict"] == "rejected at guard" and "typed" not in found
+    assert "scope" in found["guard"]
+    # The correct order is admitted by the same check, so the rejection is the order alone.
+    assert span_path.check(q, SCOPED[0][2], r)["verdict"] == "admitted"
+    # On the public wire the written program is an attempt, never an answer or a reviewed plan.
+    reply = payload(compact(dict(plan=text)))
+    decided = span_path.decide(q, reply, r)
+    assert decided.kind != "sql" and decided.sql is None and decided.attempted
+    assert span_path.program(q, reply, r) is None
 
 
 @pytest.mark.parametrize("d,q", REFUSED)

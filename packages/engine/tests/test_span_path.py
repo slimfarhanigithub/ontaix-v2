@@ -17,6 +17,7 @@ from trial.frame_cardinality import prepare, widened
 from trial.framework_compare import payload
 from trial.grounded_five import _locked
 from trial.portable_fixtures import binding
+from trial.postgres_load import _sha
 from trial.span_examples import (
     ABSENT,
     ACROSS_DAYS,
@@ -186,27 +187,54 @@ def _offered_plans(q: str, r) -> list[dict]:
     return out
 
 
+def _admissions(q: str, r) -> list[tuple[dict, Decision, dict | None]]:
+    """(reply object, decision, program) for every reply the public request allows that is admitted.
+
+    Every branch whose fields are enums or consts is enumerated: a choice, a report with roles,
+    an accept. Skip and missing branches never admit a calculation and are left out.
+    """
+    out = []
+    for branch in span_path.request(q, r)["response_schema"]["oneOf"]:
+        props = branch.get("properties", {})
+        if "skip" in props or "missing" in props:
+            continue
+        for obj in _values(props):
+            reply = _reply(**obj)
+            found = span_path.decide(q, reply, r)
+            if found.kind == "sql":
+                out.append((obj, found, span_path.program(q, reply, r)))
+    return out
+
+
 @pytest.mark.parametrize("d,q,text,plan", REACHED)
 def test_each_wording_reaches_its_plan_at_the_public_entrypoint(d, q, text, plan):
     r = binding(d)
     body = span_path.request(q, r)
     _bounded(body)
-    digest = compose_review._identity(q, r, plan)
-    assert digest in _offered(q, r)
-    found = span_path.decide(q, _reply(choice=digest), r)
-    assert found.kind == "sql" and found.attempted and found.sql and not found.missing
-    chosen = span_path.program(q, _reply(choice=digest), r)
-    assert chosen is not None and chosen["typed"] == plan
-    assert chosen["sql"] == widened(plan, r)
-    assert chosen["explanation"] == prepare(plan, r).explanation
-    assert set(chosen) == {"mode", "typed", "report", "roles", "explanation", "sql"}
+    admitted = _admissions(q, r)
+    # Not vacuous: at least one real reply of the offered form admits exactly this plan.
+    hits = [x for x in admitted if x[2] is not None and _normal(x[2]["typed"]) == _normal(plan)]
+    assert hits, [x[0] for x in admitted]
+    for obj, found, chosen in hits:
+        assert chosen is not None
+        assert found.attempted and found.sql and not found.missing
+        assert {"typed", "sql"} <= set(chosen) and chosen["sql"]
+        if "choice" in obj:
+            assert chosen["sql"] == widened(chosen["typed"], r)
+            # On a choice wire the option identity binds question, release and the exact plan,
+            # and the decision digest is that of the one reply content.
+            assert obj["choice"] == compose_review._identity(q, r, chosen["typed"])
+            assert found.digest == _sha(_reply(**obj)["choices"][0]["message"]["content"])
+            assert chosen["explanation"] == prepare(chosen["typed"], r).explanation
+    # Every admission of every reply form meets every obligation.
+    assert all(x[2] is not None and violations(q, r, x[2]["typed"]) == () for x in admitted)
 
 
 @pytest.mark.parametrize("d,q,text,plan", REACHED)
 def test_every_option_offered_for_a_wording_meets_every_obligation(d, q, text, plan):
     r = binding(d)
-    plans = _offered_plans(q, r)
-    assert plan in plans
+    plans = [x[2]["typed"] for x in _admissions(q, r) if x[2] is not None]
+    assert any(_normal(p) == _normal(plan) for p in plans)
     assert all(violations(q, r, p) == () for p in plans)
     found = span_path.audit(q, r)
     assert found["policy"] in ("span", "earlier", "guarded")

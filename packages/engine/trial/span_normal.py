@@ -1,0 +1,628 @@
+"""Opt-in lexical front end of the span path: source-preserving normal forms before grounding.
+
+The span path grounds its own reading of a question. Before that, this stage rewrites closed
+English constructions whose meaning is fixed by grammar, or by the checked release's own labels,
+into the forms the grounding already reads. Every rewrite is one occurrence with its source
+range, role, binding and justification. It never adds a domain synonym and never removes or
+neutralizes an unknown word, a negation, an exclusion or a quantifier it does not prove: anything
+it does not prove is left exactly as written, so the question grounds (or fails to) as before.
+
+Roles:
+
+- "count": a multiplicative count of one event phrase with an explicit comparator.
+
+      recorded a Drift check at least twice          ->  recorded at least 2 Drift check
+      recorded Drift checks more than once           ->  recorded more than 1 Drift checks
+      recorded Drift at least twice                  ->  recorded at least 2 Drift check
+      had a Rinsed treatment on two or more occasions ->  had at least 2 Rinsed treatment
+      recorded a Leak check two or more times        ->  recorded at least 2 Leak check
+
+  Multipliers: once, twice, thrice, "N times", "N or more times", "on N occasions" (with its
+  comparator inside or before it). Comparators: at least, at most, no more than, not more
+  than, no fewer / no less / not fewer / not less than, more than, fewer than, less than,
+  exactly; or more, or fewer, or less after the number. The counted phrase is either the
+  phrase introduced by "a" / "an" right before the count, or the longest run right before it
+  of released values and the event noun (with "at"/"in"/"from" before a place). It must link,
+  with the release's own linker, to exactly one event noun, or to exactly one released status
+  (a status is the status of one event, so the release's own event noun is written after it),
+  and to no entity, number or operator cue. The word before the phrase may not be an operator,
+  a determiner, a conjunction or a number ("no Drift checks more than once" and "a Leak check
+  and Drift checks at least twice" are left as written).
+- "quantifier": "multiple" before an event phrase is "at least 2" (more than one).
+- "comparator": "not more than N" is "at most N"; "not fewer than N" and "not less than N" are
+  "at least N" (a negated strict bound is the complementary closed bound).
+- "field-label": the release's own day field written with its other day word ("check dates",
+  "check days" for a released "check_day") is that day field; never after a value or a
+  number ("the Drift check date" is the date of a Drift check and is left as written).
+- "possessive": a plural possessive mark ("stations' checks") names the same noun.
+- "whole-population": a quantifier over every released entity or place ("across all
+  networks", "over every weather station") names no grouping key and restricts nothing (the
+  release scope is that population), so it is removed with its source range. Another
+  determiner, a following qualifier, a value or the day keeps it as written.
+
+Left unchanged, each with a named reason in `Normal.refused`: a bare multiplier ("recorded a
+Drift check twice": exact or at least?), two comparators for one count, a multiplier of an
+amount ("twice the charge"), a count whose phrase is not one linked event phrase, a phrase led
+by an operator, "occasions" qualified by an adjective ("separate occasions" may mean days), and
+two rewrites over one span.
+
+The normalized text drives the span path's reading, its plan checks and its guards. The
+original question keeps controlling identity, the request, hazards, named gaps and admission.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from ontaix_engine.analytics.related import RelatedRelease
+from ontaix_engine.analytics.scoped_draft import Release, _checked
+from trial.relation_path import _ERRORS
+from trial.relation_terms import link
+from trial.semantic_terms import _NUMBERS, _name
+from trial.synth_ground import CUES
+
+_MULTIPLIERS = {"once": 1, "twice": 2, "thrice": 3}
+_BEFORE = (
+    (("no", "more", "than"), "le"),
+    (("not", "more", "than"), "le"),
+    (("no", "fewer", "than"), "ge"),
+    (("not", "fewer", "than"), "ge"),
+    (("no", "less", "than"), "ge"),
+    (("not", "less", "than"), "ge"),
+    (("at", "least"), "ge"),
+    (("at", "most"), "le"),
+    (("more", "than"), "gt"),
+    (("fewer", "than"), "lt"),
+    (("less", "than"), "lt"),
+    (("exactly",), "eq"),
+)
+_AFTER = ((("or", "more"), "ge"), (("or", "fewer"), "le"), (("or", "less"), "le"))
+# A negated strict bound before a number: the complementary closed bound.
+_NEGATED_BOUND: dict[tuple[str, ...], str] = {
+    ("more", "than"): "le",
+    ("fewer", "than"): "ge",
+    ("less", "than"): "ge",
+}
+_WRITTEN = {"ge": "at least", "le": "at most", "gt": "more than", "lt": "fewer than", "eq": "exactly"}
+# Words after a multiplier that make it a multiplier of an amount, never a count.
+_AMOUNT_NEXT = frozenset({"the", "as", "that", "this", "their", "its", "more", "less", "larger", "higher"})
+_ARTICLES = frozenset({"a", "an"})
+_OCCASIONS = frozenset({"occasion", "occasions"})
+_OCCASION_ADJECTIVES = frozenset({"separate", "different", "distinct", "individual", "unique"})
+# Words that may not lead a counted phrase: an operator, a determiner or a quantifier owns it,
+# or a conjunction may share the count with an earlier phrase ("a Drift check and Leak checks at
+# least twice"). An article before an article-less run would be left behind by the rewrite.
+_LEAD_STOP = CUES | frozenset(
+    "the this that these those their its his her our your both some any no each every all a an and "
+    "but".split()
+)
+# Inside an article-less phrase: released values, the event noun, and a preposition before a place.
+_PHRASE_TOKEN = re.compile(r"@(?:event|[sar][0-9]+)")
+_PLACE = re.compile(r"@[ar][0-9]+")
+_PLACE_PREPOSITIONS = frozenset({"at", "in", "from"})
+_STATUS = re.compile(r"@s[0-9]+")
+_DAY_ENDINGS = ("day", "days", "date", "dates")
+_MAX_PHRASE = 6
+
+
+@dataclass(frozen=True)
+class Edit:
+    """One rewrite: the original source range, its replacement, and why it is the same."""
+
+    start: int  # character offsets into the original question
+    end: int
+    source: str
+    text: str
+    role: str
+    binding: str
+    justification: str
+
+
+@dataclass(frozen=True)
+class Normal:
+    question: str
+    text: str
+    edits: tuple[Edit, ...] = ()
+    refused: tuple[str, ...] = ()
+    # The text is the chart's typed restatement (span_chart), not a splice of the edits: each
+    # edit is then the source range and role of one typed constituent.
+    chart: bool = False
+
+
+@dataclass(frozen=True)
+class _Word:
+    text: str
+    low: str
+    start: int
+    end: int
+
+
+@dataclass(frozen=True)
+class _Count:
+    value: int
+    start: int  # word index of the first word of the count
+    end: int  # word index past its last word
+    op: str | None  # a comparator written inside the count ("two or more times")
+
+
+def _words(question: str) -> list[_Word]:
+    return [
+        _Word(m.group(0), m.group(0).casefold(), m.start(), m.end())
+        for m in re.finditer(r"[A-Za-z]+|[0-9]+|[^\sA-Za-z0-9]", question)
+    ]
+
+
+def _number(w: str) -> int | None:
+    if w.isdigit():
+        return int(w)
+    value = _NUMBERS.get(w)
+    return int(value) if value is not None else None
+
+
+def _after(lows: tuple[str, ...], k: int) -> str | None:
+    return next((op for words, op in _AFTER if lows[k : k + len(words)] == words), None)
+
+
+def _ahead(lows: tuple[str, ...], k: int) -> tuple[str, int] | None:
+    """A comparator starting at word k: (op, its end index)."""
+    for words, op in _BEFORE:
+        if lows[k : k + len(words)] == words:
+            return op, k + len(words)
+    return None
+
+
+def _count(lows: tuple[str, ...], k: int) -> _Count | str | None:
+    """The count starting at word k, the reason it is refused, or None when there is none."""
+    w = lows[k]
+    if w in _MULTIPLIERS:
+        return _Count(_MULTIPLIERS[w], k, k + 1, None)
+    n = _number(w)
+    if n is not None and k + 1 < len(lows):
+        if lows[k + 1] in ("times", "time"):
+            if (n == 1) != (lows[k + 1] == "time"):
+                return None  # "1 times", "2 time": not a closed form
+            return _Count(n, k, k + 2, None)
+        op = _after(lows, k + 1)
+        if op is not None and lows[k + 3 : k + 4] == ("times",):
+            return _Count(n, k, k + 4, op)  # "two or more times"
+    if w != "on":
+        return None
+    # "on at least two occasions", "on two or more occasions", "on more than one occasion"
+    j = k + 1
+    ahead = _ahead(lows, j)
+    op = None
+    if ahead is not None:
+        op, j = ahead
+    n = _number(lows[j]) if j < len(lows) else None
+    if n is None:
+        return None
+    j += 1
+    later = _after(lows, j)
+    if later is not None:
+        if op is not None:
+            return "two-comparators"
+        op, j = later, j + 2
+    if j < len(lows) and lows[j] in _OCCASION_ADJECTIVES:
+        return "occasions-qualified" if j + 1 < len(lows) and lows[j + 1] in _OCCASIONS else None
+    if j >= len(lows) or lows[j] not in _OCCASIONS:
+        return None
+    if (lows[j] == "occasion") != (n == 1 and later is None):
+        return None  # "on two occasion", "on one occasions": not a closed form
+    return _Count(n, k, j + 1, op)
+
+
+def _before(lows: tuple[str, ...], n: int) -> tuple[str, int] | None:
+    """The comparator ending right before word n: (op, its first word index)."""
+    for words, op in _BEFORE:
+        m = len(words)
+        if n - m >= 0 and lows[n - m : n] == words:
+            return op, n - m
+    return None
+
+
+def _linked(text: str, r: Release) -> list[str] | None:
+    try:
+        return link(text.casefold(), r).split()
+    except _ERRORS:
+        return None
+
+
+def _event_phrase(text: str, r: Release) -> str:
+    """Why this text is not exactly one linked event phrase, or the empty string."""
+    tokens = _linked(text, r)
+    if tokens is None:
+        return "phrase-unlinked"
+    if tokens.count("@event") != 1:
+        return "phrase-not-one-event"
+    if "@entity" in tokens or any(re.fullmatch(r"[+-]?[0-9]+", w) for w in tokens):
+        return "phrase-with-entity-or-number"
+    if any(w in CUES for w in tokens):
+        return "phrase-with-cue"
+    return ""
+
+
+def _head(r: Release) -> str:
+    """The release's own event noun, singular: the last word of its item label."""
+    e = r.detail if isinstance(r, RelatedRelease) else r
+    return _name(e.item).split()[-1]
+
+
+def _bare(tokens: list[str]) -> bool:
+    """Released values, the event noun and a preposition right before a place, led by a value
+    or the event noun."""
+    if not tokens or not _PHRASE_TOKEN.fullmatch(tokens[0]):
+        return False
+    for i, w in enumerate(tokens):
+        if _PHRASE_TOKEN.fullmatch(w):
+            continue
+        if w in _PLACE_PREPOSITIONS and i + 1 < len(tokens) and _PLACE.fullmatch(tokens[i + 1]):
+            continue
+        return False
+    return True
+
+
+def _led(ws: list[_Word], start: int) -> bool:
+    """Whether the word before a phrase is an operator, a determiner or a number that owns it."""
+    if start == 0:
+        return False
+    w = ws[start - 1].low
+    return w in _LEAD_STOP or _number(w) is not None
+
+
+def _phrase(
+    question: str, ws: list[_Word], lows: tuple[str, ...], stop: int, r: Release
+) -> tuple[str | None, int | None, str, str]:
+    """The counted phrase ending right before word `stop`: (first word index, phrase, text to
+    count) or the reason there is none."""
+    article = next(
+        (j for j in range(stop - 1, max(-1, stop - 1 - _MAX_PHRASE), -1) if lows[j] in _ARTICLES),
+        None,
+    )
+    reason = "no-event-phrase"
+    if article is not None and all(ws[j].text.isalnum() for j in range(article + 1, stop)):
+        if article + 1 < stop:
+            phrase = question[ws[article + 1].start : ws[stop - 1].end]
+            reason = _event_phrase(phrase, r)
+            if not reason:
+                return ("phrase-led-by-operator" if _led(ws, article) else None), article, phrase, phrase
+    # The longest run of released values and the event noun right before the count.
+    for start in range(max(0, stop - _MAX_PHRASE), stop):
+        if not all(ws[j].text.isalnum() for j in range(start, stop)):
+            continue
+        phrase = question[ws[start].start : ws[stop - 1].end]
+        tokens = _linked(phrase, r)
+        if tokens is None or not _bare(tokens):
+            continue
+        if _led(ws, start):
+            return "phrase-led-by-operator", start, phrase, phrase
+        if tokens.count("@event") == 1:
+            return None, start, phrase, phrase
+        statuses = [w for w in tokens if _STATUS.fullmatch(w)]
+        if "@event" not in tokens and len(statuses) == 1:
+            # A released status is the status of one event: the release's own event noun.
+            counted = f"{phrase} {_head(r)}"
+            if not _event_phrase(counted, r):
+                return None, start, phrase, counted
+        break  # the longest run decides; a shorter run would split a value
+    return reason, None, "", ""
+
+
+def _counts(
+    question: str, ws: list[_Word], lows: tuple[str, ...], r: Release, refused: list[str]
+) -> list[Edit]:
+    edits: list[Edit] = []
+    k = 0
+    while k < len(ws):
+        found = _count(lows, k)
+        if found is None:
+            k += 1
+            continue
+        if isinstance(found, str):
+            refused.append(found)
+            k += 1
+            continue
+        end = found.end
+        nxt = lows[end] if end < len(ws) else ""
+        if nxt in _AMOUNT_NEXT or (nxt and _number(nxt) is not None):
+            refused.append("multiplier-of-amount")
+            k = end
+            continue
+        before = _before(lows, found.start)
+        after = _after(lows, end)
+        written = [op for op in (found.op, before[0] if before else None, after) if op is not None]
+        if len(written) > 1:
+            refused.append("two-comparators")
+            k = end
+            continue
+        if not written:
+            refused.append("bare-multiplier")
+            k = end
+            continue
+        op = written[0]
+        stop = before[1] if before else found.start
+        finish = end + (2 if after else 0)
+        reason, first, _, counted = _phrase(question, ws, lows, stop, r)
+        if reason or first is None:
+            refused.append(reason or "no-event-phrase")
+            k = finish
+            continue
+        source = question[ws[first].start : ws[finish - 1].end]
+        edits.append(
+            Edit(
+                ws[first].start,
+                ws[finish - 1].end,
+                source,
+                f"{_WRITTEN[op]} {found.value} {counted}",
+                "count",
+                f"{op} {found.value} over '{counted}'",
+                "a multiplier or a number of occasions with an explicit comparator counts the "
+                "events of one linked event phrase; the number and its comparator are written "
+                "before that phrase",
+            )
+        )
+        k = finish
+    return edits
+
+
+def _quantifiers(
+    question: str, ws: list[_Word], lows: tuple[str, ...], r: Release, refused: list[str]
+) -> list[Edit]:
+    edits: list[Edit] = []
+    for k, w in enumerate(lows):
+        if w != "multiple":
+            continue
+        if _led(ws, k):
+            refused.append("quantifier-led-by-operator")
+            continue
+        best = None
+        for stop in range(k + 2, min(len(ws), k + 1 + _MAX_PHRASE) + 1):
+            if not all(ws[j].text.isalnum() for j in range(k + 1, stop)):
+                break
+            phrase = question[ws[k + 1].start : ws[stop - 1].end]
+            tokens = _linked(phrase, r)
+            if tokens is not None and _bare(tokens) and tokens.count("@event") == 1:
+                best = phrase
+        if best is None:
+            refused.append("quantifier-without-event")
+            continue
+        edits.append(
+            Edit(
+                ws[k].start,
+                ws[k].end,
+                ws[k].text,
+                "at least 2",
+                "quantifier",
+                f"ge 2 over '{best}'",
+                "multiple events of one linked event phrase are more than one of them",
+            )
+        )
+    return edits
+
+
+def _bounds(ws: list[_Word], lows: tuple[str, ...]) -> list[Edit]:
+    edits: list[Edit] = []
+    for k, w in enumerate(lows):
+        if w != "not" or k + 3 >= len(ws):
+            continue
+        op = _NEGATED_BOUND.get(lows[k + 1 : k + 3])
+        if op is None or _number(lows[k + 3]) is None:
+            continue
+        edits.append(
+            Edit(
+                ws[k].start,
+                ws[k + 2].end,
+                " ".join(x.text for x in ws[k : k + 3]),
+                _WRITTEN[op],
+                "comparator",
+                f"{op} {lows[k + 3]}",
+                "a negated strict bound before a number is the complementary closed bound",
+            )
+        )
+    return edits
+
+
+def _qualified(ws: list[_Word], k: int, r: Release) -> bool:
+    """Whether a value, the event noun or a number stands right before word k."""
+    lead = " ".join(w.text for w in ws[max(0, k - 2) : k] if w.text.isalnum())
+    if not lead:
+        return False
+    tokens = _linked(lead, r)
+    if tokens is None:
+        return True
+    return any(re.fullmatch(r"@(?:[sar][0-9]+|flag|event)|[+-]?[0-9]+", w) for w in tokens)
+
+
+def _field_labels(ws: list[_Word], lows: tuple[str, ...], r: Release, refused: list[str]) -> list[Edit]:
+    e = r.detail if isinstance(r, RelatedRelease) else r
+    words = _name(e.fields[2]).split()
+    if len(words) < 2 or words[-1] not in ("day", "date"):
+        return []
+    prefix = tuple(words[:-1])
+    m = len(prefix)
+    edits: list[Edit] = []
+    for k in range(len(ws) - m):
+        if lows[k : k + m] != prefix or lows[k + m] not in _DAY_ENDINGS:
+            continue
+        ending = lows[k + m]
+        if ending == "day":
+            continue  # the linker reads the released label itself
+        if _qualified(ws, k, r):
+            refused.append("field-label-qualified")
+            continue
+        edits.append(
+            Edit(
+                ws[k].start,
+                ws[k + m].end,
+                " ".join(x.text for x in ws[k : k + m + 1]),
+                ws[k + m].text,
+                "field-label",
+                e.fields[2],
+                "the release's own day field written with its other day word",
+            )
+        )
+    return edits
+
+
+# Whole-population modifiers: a quantifier over every released entity or place. The chart reads
+# the same closed form (span_chart._Parser.whole).
+_WHOLE_PREP = frozenset({"across", "over", "throughout", "among", "from", "for", "in"})
+_WHOLE_TAIL = frozenset({"combined", "together", "altogether"})
+_WHOLE_BLOCK = frozenset({"that", "which", "who", "whose", "with", "having", "where", "without"})
+_SCOPE_WORDS = frozenset({"visible", "permitted"})
+
+
+def _whole_unit(question: str, ws: list[_Word], j: int, r: Release) -> tuple[int, str] | None:
+    """(words, token) of the release's entity or place noun starting at word j, or None."""
+    for m in (3, 2, 1):
+        if j + m > len(ws) or not all(w.text.isalpha() for w in ws[j : j + m]):
+            continue
+        linked = _linked(question[ws[j].start : ws[j + m - 1].end], r)
+        if linked in (["@entity"], ["@area"]):
+            assert linked is not None
+            return m, linked[0]
+    return None
+
+
+def _whole_population(question: str, ws: list[_Word], lows: tuple[str, ...], r: Release) -> list[Edit]:
+    """Modifiers that quantify over the whole authorized population of a released unit ("across
+    all networks", "over every weather station", "in all of the permitted networks combined").
+
+    The release's scope is the population every calculation already ranges over, so such a
+    modifier names no grouping key and restricts nothing: it is restated away, with its source
+    range. Never read, each left as written:
+    - another determiner ("by any network" names a key, "in each network" a grouping);
+    - a unit followed by a qualifier or a participle ("across all stations with a Drift check":
+      a population), or by another release term;
+    - a value inside the phrase ("across all Ridge networks");
+    - the day ("every day" is a universal condition, span_invariants.universal_days).
+    """
+    edits: list[Edit] = []
+    k = 0
+    while k < len(ws):
+        if lows[k] not in _WHOLE_PREP:
+            k += 1
+            continue
+        j = k + 1
+        if lows[j : j + 1] == ("the",):
+            j += 1
+        if lows[j : j + 1] not in (("all",), ("every",)):
+            k += 1
+            continue
+        j += 1
+        if lows[j : j + 2] == ("of", "the"):
+            j += 2
+        while j < len(ws) and lows[j] in _SCOPE_WORDS:
+            j += 1
+        unit = _whole_unit(question, ws, j, r)
+        if unit is None:
+            k += 1
+            continue
+        end = j + unit[0]
+        if end < len(ws) and lows[end] in _WHOLE_TAIL:
+            end += 1
+        nxt = lows[end] if end < len(ws) else ""
+        participle = nxt.isalpha() and len(nxt) >= 6 and nxt.endswith("ing")
+        term = nxt.isalpha() and any(w.startswith("@") for w in _linked(ws[end].text, r) or [])
+        if nxt in _WHOLE_BLOCK or participle or term:
+            k += 1
+            continue
+        start, stop = (ws[k - 1].end, ws[end - 1].end) if k > 0 else (ws[k].start, ws[end - 1].end)
+        if k == 0 and nxt == ",":
+            # A leading "Across all networks, how many ...": the comma goes with it.
+            stop = ws[end + 1].start if end + 1 < len(ws) else ws[end].end
+        edits.append(
+            Edit(
+                start,
+                stop,
+                question[start:stop],
+                "",
+                "whole-population",
+                unit[1],
+                "the release's scope is the whole population every calculation ranges over: "
+                "quantifying over all of its units names no key and restricts nothing",
+            )
+        )
+        k = end
+    return edits
+
+
+def _possessives(question: str) -> list[Edit]:
+    why = "a plural possessive names the same noun"
+    return [
+        Edit(m.start(), m.end(), m.group(0), "", "possessive", "", why)
+        for m in re.finditer(r"(?<=[A-Za-z]s)['’](?=\s)", question)
+    ]
+
+
+def normalize(question: str, release: Release) -> Normal:
+    """The text the span path reads, with its evidence.
+
+    The lexical normal form (`lexical`), unless the typed chart (span_chart) reads the whole
+    question and the earlier readers do not read its lexical form: then the chart's typed
+    restatement, with one edit per typed constituent.
+    """
+    found = lexical(question, release)
+    from trial import span_chart  # the chart builds on this module's lexical tables
+
+    chart = span_chart.active(question, release, found.text)
+    if chart is None:
+        return found
+    return Normal(question, chart.text, chart.edits, found.refused, chart=True)
+
+
+def lexical(question: str, release: Release) -> Normal:
+    """The question with every proven lexical normal form rewritten, and every refusal named."""
+    r = _checked(release)
+    ws = _words(question)
+    lows = tuple(w.low for w in ws)
+    refused: list[str] = []
+    found = [
+        *_counts(question, ws, lows, r, refused),
+        *_quantifiers(question, ws, lows, r, refused),
+        *_bounds(ws, lows),
+        *_field_labels(ws, lows, r, refused),
+        *_whole_population(question, ws, lows, r),
+        *_possessives(question),
+    ]
+    # Earlier roles win; a later rewrite over the same characters is refused, never merged.
+    edits: list[Edit] = []
+    for e in found:
+        if any(e.start < x.end and x.start < e.end for x in edits):
+            refused.append("overlapping-rewrite")
+            continue
+        edits.append(e)
+    edits.sort(key=lambda e: e.start)
+    out = question
+    for e in reversed(edits):
+        out = out[: e.start] + e.text + out[e.end :]
+    return Normal(question, out, tuple(edits), tuple(refused))
+
+
+def wording(question: str, release: Release) -> str:
+    """The text the span path reads and checks: the question with its proven normal forms."""
+    try:
+        return normalize(question, release).text
+    except _ERRORS:
+        return question
+
+
+def summary(found: Normal) -> dict:
+    """The audit form: each rewrite with its source range, role, binding and justification."""
+    return dict(
+        text=found.text,
+        chart=found.chart,
+        edits=[
+            dict(
+                start=e.start,
+                end=e.end,
+                source=e.source,
+                text=e.text,
+                role=e.role,
+                binding=e.binding,
+                justification=e.justification,
+            )
+            for e in found.edits
+        ],
+        refused=list(found.refused),
+    )

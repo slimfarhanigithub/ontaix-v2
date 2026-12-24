@@ -159,6 +159,9 @@ class Bound:
     start: int
     end: int
     each: bool = False  # an amount written for every single row: "100 cents each"
+    # Opt-in only (ground(..., windows=True)): a distance in days before a temporal cue, "within
+    # 3 days after", bounding days between each row and its anchor. Never set by default.
+    window: bool = False
 
 
 @dataclass(frozen=True)
@@ -177,6 +180,9 @@ class Grounded:
     daily: bool = False
     dedup: str = ""  # "count each batch once": the unit every object is counted once in
     scoped: tuple[int, ...] = ()  # scope adjectives that restate the release ("visible operations")
+    # Opt-in only (windows=True): endpoint modifiers that restate an inclusive day range and were
+    # removed as whole phrases ("inclusive", "both endpoints included"). Empty by default.
+    restated: tuple[str, ...] = ()
 
 
 def _human(name: str) -> str:
@@ -640,7 +646,172 @@ def _label(kind: str, label: str, r: Release) -> str:
     return f"{label} (true)"
 
 
-def ground(question: str, release: Release) -> Grounded:
+# The operator each distance phrase states, by its own words: an upper bound stays an upper
+# bound even at 1 ("within 1 day on or after" is 0..1, never exactly 1).
+_WINDOW_OP = {
+    ("no", "more", "than"): "le",
+    ("at", "most"): "le",
+    ("less", "than"): "le",
+    ("fewer", "than"): "le",
+    ("within",): "le",
+    ("at", "least"): "ge",
+    ("more", "than"): "ge",
+    ("exactly",): "eq",
+    (): "eq",
+}
+_ADJACENT_DAY = frozenset({"next", "previous", "following", "preceding"})
+
+
+def _numeral(token: str) -> bool:
+    return re.fullmatch(r"[0-9]+", token) is not None
+
+
+def _windows(tokens: list[str]) -> list[Number]:
+    """Opt-in: each day distance written directly before a temporal cue, as bounds in days.
+
+    Read before "after", "before", "on or after", "on or before" and the other cue words:
+
+    - one-sided, "[within|at most|no more than|less than|fewer than|at least|more than|exactly]
+      N [calendar] day(s)": one bound;
+    - two-sided, "between M and N", "from M to|through N", "M to|through N", "at least M [days]
+      but|and at most|no more than N" days: a lower and an upper endpoint, both inclusive;
+    - the adjacent day, "the [next|previous|following|preceding] day": exactly 1.
+
+    The distances are read by relation_time._distance, the earlier time route's own reader, so
+    the same words mean the same interval ("within N" is 1..N, "less than N" 1..N-1, "more
+    than N" N+1 and up, M..N inclusive). The operator comes from the words, never from the
+    values: an upper bound of 1 stays an upper bound. Anything else before the cue is not read.
+    """
+    from trial.relation_time import _distance  # local: the default grounding never imports it
+
+    out: list[Number] = []
+    for d, token in enumerate(tokens):
+        if token not in ("day", "days", "date", "dates"):
+            continue
+        k = d + 1
+        cue = tokens[k + 2 : k + 3] if tokens[k : k + 2] == ["on", "or"] else tokens[k : k + 1]
+        if not cue or cue[0] not in LATER | EARLIER:
+            continue
+        j = d - 1
+        if token in ("day", "date") and j >= 0 and not _numeral(tokens[j]):
+            if tokens[j] in _ADJACENT_DAY:
+                j -= 1
+            if j >= 0 and tokens[j] == "the":
+                out.append(Number(d, j, d + 1, "eq", 1, " ".join(tokens[j : d + 1])))
+            continue
+        if j >= 0 and tokens[j] == "calendar":
+            j -= 1
+        if j < 0 or not _numeral(tokens[j]):
+            continue
+        n = int(tokens[j])
+        p = j - 1
+        if p >= 1 and tokens[p] in ("and", "to", "through") and _numeral(tokens[p - 1]):
+            # "between M and N", "from M to N", "M through N": both endpoints, inclusive.
+            m = int(tokens[p - 1])
+            lead = tokens[p - 2] if p >= 2 else ""
+            require(tokens[p] != "and" or lead == "between")
+            start = p - 2 if lead in ("between", "from") else p - 1
+            _distance(f"{m} to {n} days")  # the earlier reader's own validation: 1 <= M <= N
+            out.append(Number(p - 1, start, p, "ge", m, " ".join(tokens[start:p])))
+            out.append(Number(j, p, d + 1, "le", n, " ".join(tokens[p : d + 1])))
+            continue
+        uppers = (("at", "most"), ("no", "more", "than"))
+        upper = next((w for w in uppers if tuple(tokens[max(0, j - len(w)) : j]) == w), None)
+        if upper is not None:
+            q = j - len(upper) - 1
+            if q >= 0 and tokens[q] in ("but", "and"):
+                # "at least M [days] but at most N days": both endpoints, inclusive.
+                e = q - 1 if q >= 1 and tokens[q - 1] in ("day", "days") else q
+                require(e >= 3 and _numeral(tokens[e - 1]) and tokens[e - 3 : e - 1] == ["at", "least"])
+                m = int(tokens[e - 1])
+                _distance(f"{m} to {n} days")
+                out.append(Number(e - 1, e - 3, q, "ge", m, " ".join(tokens[e - 3 : q])))
+                out.append(Number(j, q, d + 1, "le", n, " ".join(tokens[q : d + 1])))
+                continue
+        words = next(
+            (w for w in _WINDOW_OP if w and tuple(tokens[max(0, j - len(w)) : j]) == w),
+            (),
+        )
+        start = j - len(words)
+        # The upper end of an unread range ("between M or N days") is never one bound.
+        require(not (start >= 1 and tokens[start - 1] in ("and", "but", "to", "through")))
+        low, high = _distance(" ".join([*words, str(n), "days"]))
+        op = _WINDOW_OP[words]
+        value = n
+        if op == "le":
+            require(high is not None)
+            value = high if high is not None else n
+        elif op == "ge":
+            value = low
+        out.append(Number(j, start, d + 1, op, value, " ".join(tokens[start : d + 1])))
+    return out
+
+
+# Endpoint modifiers of a day range: they restate that both written endpoints are included,
+# before or after the range or in a trailing clause. Longest first.
+_INCLUSIVE = sorted(
+    {
+        ("inclusive",),
+        ("inclusively",),
+        ("inclusive", "of", "both", "endpoints"),
+        ("inclusive", "of", "both", "ends"),
+        ("inclusive", "of", "both", "days"),
+        ("both", "endpoints", "included"),
+        ("both", "ends", "included"),
+        ("both", "days", "included"),
+        ("both", "days", "inclusive"),
+        ("endpoints", "included"),
+        ("including", "both", "endpoints"),
+        ("including", "the", "endpoints"),
+        ("counting", "both", "endpoints"),
+    },
+    key=len,
+    reverse=True,
+)
+# Modifiers that would exclude an endpoint: the range is then not the one the numbers state.
+_EXCLUSIVE = frozenset({"exclusive", "exclusively", "excluding", "exclude", "excluded", "except"})
+ENDPOINT_WORDS = frozenset(w for phrase in _INCLUSIVE for w in phrase) | {"endpoint", "end"}
+
+
+def _endpoints(tokens: list[str]) -> tuple[list[str], tuple[str, ...]]:
+    """Opt-in: the tokens without the endpoint modifiers of a day range, and the removed phrases.
+
+    A modifier restates what the range already states (both written endpoints included), so it
+    is removed as a whole phrase, with its own clause mark when it is a trailing clause. It is
+    read only beside a day range with a temporal cue in the question; anywhere else, or beside
+    a modifier that excludes an endpoint, it raises (the endpoints would not be the numbers').
+    """
+    out: list[str] = []
+    removed: list[str] = []
+    i = 0
+    while i < len(tokens):
+        phrase = next((p for p in _INCLUSIVE if tuple(tokens[i : i + len(p)]) == p), None)
+        if phrase is None:
+            out.append(tokens[i])
+            i += 1
+            continue
+        require(not (_EXCLUSIVE & {*tokens[max(0, i - 3) : i + len(phrase) + 3]}))
+        end = i + len(phrase)
+        # A trailing clause ", inclusive" or ", both endpoints included": its mark goes with it.
+        if out and out[-1] == "," and (end == len(tokens) or tokens[end] in PUNCT):
+            out.pop()
+        removed.append(" ".join(phrase))
+        i = end
+    if removed:
+        require(len(removed) == 1)
+        require(any(t in DAY_WORDS for t in out) and any(t in LATER | EARLIER for t in out))
+    return out, tuple(removed)
+
+
+def ground(question: str, release: Release, windows: bool = False, opened: bool = False) -> Grounded:
+    """The grounded question.
+
+    Both options default to off and leave the established grounding unchanged:
+    - `windows` also reads anchored day windows;
+    - `opened` also admits the parent's opening day as a field noun (`@opened`). The span path
+      uses it only to place the roles of a clause relative to that day; no frame or program is
+      read from such a grounding, and the day relation itself is proven by the order guard.
+    """
     r = _checked(release)
     require(foreign_place(question, r) is None and context_hazard(question) is None)
     q = intent_path._readable(question, r)
@@ -651,7 +822,7 @@ def ground(question: str, release: Release) -> Grounded:
     text = link(q, r)
     raw = text.split()
     require(0 < len(raw) <= MAX_TOKENS)
-    require(not set(raw) & UNSUPPORTED)
+    require(not set(raw) & (UNSUPPORTED - {"@opened"} if opened else UNSUPPORTED))
     used = [False] * len(raw)
     # "on the same day", "on any 1 day": one group per calendar day, never a threshold.
     daily = _daily(raw, used)
@@ -669,6 +840,9 @@ def ground(question: str, release: Release) -> Grounded:
     tokens, definitions = _definitions(tokens, r)
     tokens, dedup = _dedup(tokens)
     require(bool(tokens) and any(t not in PUNCT for t in tokens))
+    restated: tuple[str, ...] = ()
+    if windows:
+        tokens, restated = _endpoints(tokens)
 
     # (position, kind, test, label) of every released or defined value, in reading order.
     found = [(o.index, o.kind, o.test, _label(o.kind, o.label, r)) for o in _operands(tokens, r)]
@@ -687,6 +861,8 @@ def ground(question: str, release: Release) -> Grounded:
     # direction is one bound; every other integer needs its comparator.
     special = set(zeros) | {k for a, b in ones for k in range(a, b)}
     special |= {k for x in ordered for k in range(x.start, x.end)}
+    spans = [x for x in _windows(tokens) if not set(range(x.start, x.end)) & special] if windows else []
+    special |= {k for x in spans for k in range(x.start, x.end)}
     masked = ["@read" if i in special else t for i, t in enumerate(tokens)]
     numbers = _numbers(masked) + [Number(i, i, i + 1, "eq", 0, tokens[i]) for i in zeros]
     numbers += [Number(b - 1, a, b, "eq", 1, " ".join(tokens[a:b])) for a, b in ones] + ordered
@@ -698,10 +874,13 @@ def ground(question: str, release: Release) -> Grounded:
         if span is not None:
             x = Number(x.index, span[0], span[1], x.op, x.value, x.label)
         measured.append((x, unit, span is not None))
+    window_starts = {x.start for x in spans}
+    if spans:
+        measured = sorted([*measured, *((x, "days", False) for x in spans)], key=lambda m: m[0].start)
     consumed = near | {k for x, _, _ in measured for k in range(x.start, x.end)}
     free = tuple(k not in consumed for k in range(len(tokens)))
     for k, token in enumerate(tokens):
-        if free[k] and not known(token, r):
+        if free[k] and not known(token, r) and not (opened and token == "@opened"):
             raise ValueError("Ungrounded word")
 
     values: list[Value] = []
@@ -715,8 +894,16 @@ def ground(question: str, release: Release) -> Grounded:
     bounds: list[Bound] = []
     for x, unit, each in measured:
         require(bool(unit))
-        bounds.append(Bound(f"n{len(bounds) + 1}", x.op, x.value, unit, x.label, x.start, x.end, each))
+        window = x.start in window_starts and unit == "days"
+        bounds.append(
+            Bound(f"n{len(bounds) + 1}", x.op, x.value, unit, x.label, x.start, x.end, each, window)
+        )
     require(len(values) <= MAX_VALUES and len(bounds) <= MAX_BOUNDS)
+    if restated:
+        # An endpoint modifier restates that both written endpoints of a range are included;
+        # without a two-sided window it would have no written endpoints to restate.
+        lows = {b.end for b in bounds if b.window and b.op == "ge"}
+        require(any(b.window and b.op == "le" and b.start in lows for b in bounds))
     return Grounded(
         question=q,
         text=text,
@@ -732,6 +919,7 @@ def ground(question: str, release: Release) -> Grounded:
         daily=daily,
         dedup=dedup,
         scoped=tuple(sorted(scoped)),
+        restated=restated,
     )
 
 
