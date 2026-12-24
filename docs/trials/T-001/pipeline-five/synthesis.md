@@ -596,3 +596,86 @@ The QA source inventory digest is
 `0fe891a898e506bed92e8c8f215be5eee54d097e32b4ff07b9e48d3b1d6e699e`.
 The development evidence digest is
 `30c2afffe7cbec72562c179534976134c8fa8be13998bb2945a2f17e097be0c5`.
+
+## Scope proofs and punctuation
+
+24 December 2026 in Paris. **Reject the sixth temporal draft.**
+The earlier amount error disappeared on its original wording. Removing
+a comma brought it back. A second question moved a location restriction
+from the reported rows to the qualifying events. The decision function
+accepted wrong calculations through both choices and written programs.
+
+### Which calculations were available
+
+| Development check | Questions | With an exact finite option | With a wrong finite option | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Ordering and durations | 21 | 21 | 0 | 0/672 |
+| Prior absence, scope and sequence cases | 18 | 12 | 0 | 0/384 |
+| Fabric and work order questions | 12 | 11 | 0 | 0/352 |
+| Numeric and location restrictions | 8 | 8 | 0 | 0/256 |
+| New combinations of conditions and bounds | 10 | 10 | 0 | 0/320 |
+| Removing one comma from seven numeric or location questions | 7 | 4 | 2 | 155/288 |
+
+Each exact option had to match all 32 populations. The ten new
+questions combined conditions on the same event, conditions on
+different events, and strict or inclusive amount thresholds.
+Independent Python and SQLite references agreed on all 320 new
+values and all 640 earlier transfer and amount values.
+
+### The effect of punctuation
+
+On the seven original questions with a comma, every calculation
+was correct. Without the comma, five choices across two questions
+were wrong, including all four choices on the earlier amount problem.
+One of the seven questions allowed written programs. It is included
+in the question count and excluded from the finite option totals.
+
+Of four attempts on that written route, one program was correct on
+all 32 populations. Two others were each wrong on 31 populations.
+The fourth was rejected and recorded as attempted. These four
+attempts are a sample of the open route. They are separate from
+the finite choices and do not exhaust that route.
+
+### Unsafe equivalences
+
+Separate structural tests found two mutations accepted by the
+equivalence check. Neither appeared in the public options tested.
+
+* A window repeated the entity total on each row. Summing the
+  repeated totals returned four for two checks.
+* A prefilter removed an entity with no matching checks, although
+  zero matches satisfy a limit of fewer than two. The result fell from one
+  to zero.
+
+Both mutations disagreed with the reference on all 32 populations
+apiece. The public options and the original plans each matched all
+64 values. The proof needs to preserve both the number of rows per
+entity and which entities survive a filter.
+
+### Regression checks
+
+The 19 developer examples had 608/608 exact observations and the
+earlier 15 had 480/480. The ambiguous missing-anchor program remained
+blocked with the attempt recorded. Finite plan coverage held at 19/36
+on rewordings and 2/9 on the additional event questions. The earlier
+hard set still has an upper bound of 3/15 with one of 12 calculations
+reachable.
+
+Across six disjoint parts of the same suite, 520 of 521 tests passed.
+A reversed subtraction was rejected at the guard instead of the
+expected frame check. No typed plan was returned. All 117 temporal,
+36 scope and 24 equivalence tests passed in the focused runs.
+Ruff passed. Pyright reported 17 errors in the new equivalence test
+file concerning assignments to nested plan structures.
+
+These development checks used the request and decision functions,
+the compiler, admission checks and translated SQLite execution.
+They involved no model selection or Trino execution. The
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`d5c991ac1b4cdfdd74ba81129737e9501f7a480214a8d2f3f90acbd13f0f91ca`.
+The QA source inventory digest is
+`b7bd49b0817281576c44438dbf30c7210c454b1c421d13f486a45b115d8abece`.
+The development evidence digest is
+`26461753c2bd784878c06367fc20303e000727e59c3954f19f1e16f63c533edf`.
