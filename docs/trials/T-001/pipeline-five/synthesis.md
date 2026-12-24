@@ -968,3 +968,103 @@ The full source inventory including the four synthesis helpers is
 `597483c33c31898cf7939930812f650405820c4f10cebaafa345679bcc4abe4c`.
 The development evidence including the additional fixture scripts is
 `d676f70d2af7a05af0fc6aadbeec6fa22973387456bd68c0b14f4e6ac9af2aa0`.
+
+## Daily qualification and report scope
+
+24 December 2026 in Paris. **Reject the tenth temporal draft.**
+Three new code review questions exposed incorrect calculations that
+passed the public decision and admission checks. On separate development
+questions, the draft offered an exact calculation for 15 of 28. Only
+one of the six new calculations had an exact option. These counts
+measure which plans are available before a model selects a reply.
+
+### New work order questions
+
+We fixed the source and recorded its inventory before an independent
+author received a release description and eight question types. The
+author saw no candidate, earlier questions or answers. A separate
+SQLite reference and a Python calculation agreed on all 192 values
+for the six answerable questions across 32 new synthetic populations.
+The fixtures include empty orders, equal budgets on different orders,
+threshold ties and dates across a leap day and a year boundary.
+
+Only the question that counted orders with multiple operations above
+a labour threshold had a calculation. That option matched all 32
+values. Four questions offered only a skip. The other offered a skip
+or a claim that a verb naming a status was a missing fact.
+
+The two genuinely missing facts concerned the vehicle's odometer
+reading on the request date and the contractor status of each
+operation. The first request offered four names, including
+`odometer`, a unit, a generic noun and a verb phrase. The second
+offered only `contractors`. Neither request offered a calculation.
+Those words identify possible topics. No model selected a reason,
+and we did not award end-to-end refusal credit.
+
+In a separate scope check, adding 32 excluded orders and 192 operations
+changed the unfiltered reference on every population. The approved
+Python projection recovered every original row and all 192 expected
+answers. We tried four invalid replies per question on both missing
+facts and two out-of-scope requests. The decision function rejected
+all 16 without returning a query or a program. This checks local
+policy behavior, without exercising a live database or its audit log.
+
+### Incorrect calculations after admission
+
+The three developer questions came from a separate review of the
+parser. We checked every finite calculation against 32 populations
+per question, including examples constructed to distinguish the
+readings. Development can use these examples. The independent
+questions and their answers stay separate.
+
+| Failure | Exact options | Wrong options | Wrong values / reads |
+|---|---:|---:|---:|
+| A negative location became absence of the event | 0 | 1 | 31/32 |
+| An individual price threshold became a daily total | 1 | 1 | 27/64 |
+| The report included only the days that qualified a station | 0 | 1 | 31/32 |
+
+The first plan counted days with no matching event outside the
+named network. The request required at least one such event. In
+the second case, two 60-cent events could meet a threshold above
+100 cents intended for a single event. The third plan lost events
+on other days even when the station qualified. The parser and
+guard accepted the same wrong interpretation in these examples.
+
+### Replays and limits
+
+| Independently authored development set | Calculations | With an exact finite option | Wrong finite options | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Dye treatments | 10 | 3 | 0 | 0/96 |
+| Earlier work orders | 6 | 5 | 0 | 0/160 |
+| Weather stations | 6 | 6 | 0 | 0/192 |
+| New work orders | 6 | 1 | 0 | 0/32 |
+
+The dye replay examined 723 possible calculation replies in six
+disjoint parts. Three were exact and 720 were blocked. Both previous
+weather refusal requests still offered the same reasons. The missing
+repair work order was named, but the missing station elevation was
+not. These refusals and the two new ones are separate from the
+28 calculations above.
+
+All 21 ordering and range controls, seven trailing modifiers, four
+start bounds and six controlled work order rewordings had exact
+options. Earlier finite coverage rose to 20/36 on rewordings and
+remained 2/9 on additional event questions. The earlier hard set
+still has an upper bound of 3/15 with one calculation reachable.
+The two developer example groups retained 19/19 and 15/15 exact
+options on 608 and 480 reads.
+
+All 688 span tests passed in six disjoint parts, including 32 new
+parser tests. All 264 earlier synthesis tests passed. Ruff and
+Pyright passed. These offline checks use the public request and
+decision functions, compiled plans and admission checks followed
+by translated SQLite reads. There was no model inference, Trino
+execution or new five-engine run. The earlier
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`33b9685554b65cf0d5525666a35e0f84dbe61e3940ba8d40fdaff6b67c20ac9a`.
+The inventory including the four synthesis helpers is
+`dc54d6cd9f07b9864080b789f617d16297a6c3abcd87779dd171a78fe9d9021f`.
+The development evidence including the additional fixture digests is
+`fb2db6cf961276bc7d323ab32d3a659b97054b87fa7488e1e357a5d3702cba83`.
