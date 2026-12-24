@@ -1068,3 +1068,113 @@ The inventory including the four synthesis helpers is
 `dc54d6cd9f07b9864080b789f617d16297a6c3abcd87779dd171a78fe9d9021f`.
 The development evidence including the additional fixture digests is
 `fb2db6cf961276bc7d323ab32d3a659b97054b87fa7488e1e357a5d3702cba83`.
+
+## Negation across conditions and daily peaks
+
+24 December 2026 in Paris. **Reject the eleventh temporal draft.**
+It corrected the two earlier daily calculations and withheld the
+unsupported report that needed a second grouping. A new review question
+still admitted two plans that reversed a condition. Both were wrong
+on every population. Two previously reachable daily peak calculations
+also became unavailable.
+
+### Independent textile questions
+
+After recording the source inventory, we gave an independent author
+the release description and eight question types. The author had
+no access to the candidate, earlier questions or reference answers.
+A separate SQLite reference and a Python calculation agreed on all
+192 values for six calculations across 32 new synthetic populations.
+The fixtures include threshold ties, repeated treatments on the same
+day, multiple qualifying days and dates across leap day and year end.
+
+| Request | Public options |
+|---|---|
+| Two statuses on one day, with a location excluded for one status | No calculation. An adverb was offered as a missing fact. |
+| Two statuses on one day, with a minimum individual treatment cost | No calculation. Only a missing-fact response was offered. |
+| Count events on all dates after a batch qualifies on any one day | Skip only |
+| Signed total for batches without a particular status at a location | Skip only |
+| More treatments of one status than another | One exact option, 32/32 values correct |
+| A bounded interval after the earliest treatment of a given status | One exact option, 32/32 values correct |
+| First colourfastness inspection result | No calculation. The first inspection was named. |
+| Water consumption for the requested treatments | No calculation. The options named water, a unit or a verb separately. |
+
+The two missing facts concern the first inspection outcome and the
+quantity of water used. A name on a list does not establish a correct
+final refusal. No model selected a response.
+
+Across the five independent development groups, an exact finite option
+was available for **17 of 34 calculations**. The first four groups
+retained 3/10, 5/6, 6/6 and 1/6 respectively. The new group added 2/6.
+The 17 exact choices gave 544 correct values. The other 17 questions
+without an exact option remain in the denominator. The six missing
+facts are tracked separately.
+
+### Negation on different conditions
+
+A developer question asked for stations with a check outside a named
+network and no check of another type above a price threshold that day.
+One plan required an expensive check. The other required the total for
+those checks to exceed the threshold. Neither expressed absence. A
+location exclusion in the first condition masked the missing negative
+condition in the second.
+
+We varied the location and existence conditions independently. Python
+and SQLite agreed on all 128 expected counts.
+
+| Location | Second condition | Findings |
+|---|---|---|
+| Outside | No expensive event | Both options wrong, 64/64 wrong values |
+| Outside | Any expensive event | One exact option, 32/32 correct |
+| Inside | No expensive event | Open program response. All four sampled replies rejected. |
+| Inside | Any expensive event | One exact option, 32/32 correct |
+
+The open program language was sampled. The time and amount checks
+must establish which event each condition describes and whether that
+event is required or excluded.
+
+### Date checks and lost peak counts
+
+Four developer questions asked whether an operation occurred before or
+after its parent request date, with or without a four-day limit. Each
+had an exact public option, with 128/128 correct values. In a separate
+guard check, six incorrect plans using an earliest or latest operation
+date passed validation. Each failed on 31/32 populations. The public
+requests did not offer those plans. A bounded interval can contain
+a matching operation even when both extremes fall outside it.
+
+Two existing developer questions ask for the highest daily count of a
+particular type of event. The current draft offered only a skip. It
+treated a daily maximum as a daily qualification followed by a report
+across all days. We loaded the archived tenth draft and checked its
+source digests and imports. For each question it offered two exact
+options and one that counted all events on days containing a match.
+That third option was wrong on 31/32 populations for each question.
+Recovery requires preserving the event filter in the daily count.
+
+### Regression checks and limits
+
+The full span run passed 698 of 703 tests in six disjoint parts.
+All five failures concerned daily peaks. The separate guard check
+failed on the two earlier positive examples. All 15 focused polarity
+tests and 264 earlier synthesis tests passed. Ruff and Pyright passed
+on the trial files. The scope projection and all 16 invalid replies
+from the previous check passed again.
+
+The previous 21 ordering and range controls and seven trailing
+modifiers retained exact options. Earlier finite coverage remained
+20/36 on rewordings and 2/9 on additional event questions. The prior
+hard set upper bound stayed at 3/15 with one calculation reachable.
+
+These are offline development checks. They use the public request and
+decision functions, compiled plans and admission checks before
+translated SQLite reads. There was no benchmark inference, Trino
+execution or new comparison with the four frameworks. The earlier
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`1a7c4a8c7207db9d08e9ac74dd0d7c14bd889ac750887dac4f2e7cb4ded159d4`.
+The full inventory including the four synthesis helpers is
+`cb223df8fad6b549a649bc98e87227e5a4dd6aa40832c580f2cca9f0a0b10fe4`.
+The development evidence including the additional fixture digests is
+`2f44b0d7d97ebc31582c78a8c15ba34b7c093e215437baa99d41fd6d03c6665a`.
