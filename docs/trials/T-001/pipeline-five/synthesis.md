@@ -763,3 +763,104 @@ The QA source inventory digest is
 `67e9c6825cdb98f2348a686bdb49b4131e9a64edd00818722192967910862b9d`.
 The development evidence digest is
 `b05ce1ad449af7bdd76686ebbc4060e15e97566ad4710faca0a7eb1c461ccbb2`.
+
+## Event grouping and calendar ranges
+
+24 December 2026 in Paris. **Reject the eighth temporal draft.**
+All seven questions using “that registered” recovered an exact
+calculation. The two incorrect calculations on the earlier independent
+questions were blocked. Correct coverage on those questions remained
+at two of ten. New checks exposed wrong daily counts and a filter
+that changed which entities qualified.
+
+### Fresh analyst questions
+
+We fixed the source before giving a separate author only a description
+of the maintenance data and the six question types. The author had
+no access to the candidate or prior questions. Independent Python
+and SQLite calculations agreed on all 192 answers across 32 fresh
+populations. The data included work orders with no activity, missing
+anchors, ties, signed charges and dates at both window boundaries.
+
+Three of six questions had an exact option. The three failures all
+specified an inclusive range starting one day after or before an
+anchor. The engine offered only missing facts or a refusal. All six
+controlled rewordings had exact options on the same data. The controls
+are a separate development check. They do not replace the first six
+results.
+
+### Public decision checks
+
+| Development check | Questions | With an exact finite option | With a wrong finite option | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Original analyst questions about work orders | 6 | 3 | 0 | 0/96 |
+| Controlled work order rewordings | 6 | 6 | 0 | 0/192 |
+| Prior independent questions about dye treatments | 10 | 2 | 0 | 0/64 |
+| Ordering and durations | 21 | 15 | 0 | 0/480 |
+| Prior absence, scope and sequence cases | 18 | 12 | 0 | 0/384 |
+| Fabric and work order questions | 12 | 11 | 0 | 0/352 |
+| Numeric and location restrictions | 8 | 8 | 0 | 0/256 |
+| Combinations of conditions and bounds | 10 | 10 | 0 | 0/320 |
+| Without a comma, “having” and “that registered” | 21 | 21 | 0 | 0/672 |
+| Report wording with a trailing modifier | 7 | 4 | 1 | 32/160 |
+| Strict and inclusive starts at one and three days | 4 | 2 | 0 | 0/64 |
+
+Each exact option matched all 32 populations. A question may have
+both exact and wrong options. The wording variants reuse data and
+meanings and should not be pooled as independent evidence. For the
+ten earlier independent questions, six disjoint parts covered all
+722 calculation replies. Both correct options remained available.
+The other 720 combinations were blocked.
+
+The two strict window controls returned the expected answers. Adding
+“on or after” to include the starting day yielded no calculation for
+either window. Both stopped at the guard.
+
+### Why the draft failed
+
+* A daily question required at least two matching events on the
+  same day, each above an amount threshold. Two written programs
+  separated the amount from the event count. One required only
+  one expensive event, the other a high total. Both returned wrong
+  counts on all 32 populations. Two other written forms were exact
+  and a fifth was rejected. All five attempts were recorded.
+* A trailing modifier exposed a choice that moved a report-only
+  amount filter ahead of qualification. It changed the answer on
+  all 32 populations. The same question also had a correct choice.
+  Two further questions used written responses. Of eight sampled
+  programs across those questions, one was exact, one changed the
+  population incorrectly on all 32 reads and six were rejected.
+  The written samples are separate from the finite options above.
+
+### Regressions and limits
+
+Six previously correct date checks now yielded no calculation.
+Two used an event relative to the parent request date. Four used
+explicit lower and upper bounds or the next or previous day.
+Exact finite coverage on prior rewordings fell from 19 to 18 of 36.
+The additional event check remained at 2/9 and the earlier hard set
+still has an upper bound of 3/15 with one of 12 calculations reachable.
+The 19 developer examples had 608/608 exact observations and the
+earlier 15 had 480/480.
+
+The full span run passed 613 of 617 tests. Two failures involved
+the same comparison read as an existence test, one involved a
+valid daily grouping, and one blocked an earlier exact window plan
+even though another correct option remained. The separate positive
+control check also flagged the comparison. The existing synthesis
+suite passed all 264 tests. Ruff passed. Pyright reported five tuple
+index errors in the new window rendering code. We updated the local
+reply counter for renamed audit fields and verified its totals against
+the complete enumeration.
+
+These were offline development checks. They used the public request
+and decision functions, compiler and admission checks before SQLite
+translation. There was no selection by a model, Trino execution or
+new competitor run. The [blind comparison](results.md) stands.
+
+The local span source digest is
+`5c4a6cf30bc96814dd1da16cef2a49b126d7dee07a92a9457fcefbd7a21477a5`.
+The full source inventory including the four synthesis helpers is
+`dce4677649e3ef60f4b3852477e1eedd27cd3323d87560d74eada098bf84a8ca`.
+The development evidence including the additional fixture scripts is
+`142ce26a64e0ec652aab7800dc4de6e7a55388125d3092f66eab92f10ae8f40e`.
