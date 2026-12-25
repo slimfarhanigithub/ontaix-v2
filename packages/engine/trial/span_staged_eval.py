@@ -145,6 +145,12 @@ def reference(spec: Spec, r: Release, details: list[dict], parents: list[dict] |
 
 def execute(sql: str, r: Release, details: list[dict], parents: list[dict] | None = None) -> int:
     """The number the admitted statement returns over these rows in SQLite."""
+    return int(run(_adapt(sql), r, details, parents))  # type: ignore[call-overload]
+
+
+def run(statement: str, r: Release, details: list[dict], parents: list[dict] | None = None) -> object:
+    """The one value a SQLite statement returns over these rows, loaded under the release's own
+    table and column names. A reference query written for a question is run this way."""
     event = _event(r)
     with closing(sqlite3.connect(":memory:")) as db:
         name = event.table.split(".")[-1]
@@ -182,8 +188,8 @@ def execute(sql: str, r: Release, details: list[dict], parents: list[dict] | Non
                 f"INSERT INTO {parent_name} VALUES (?, ?, ?, ?)",
                 [(p["entity"], p["opened"], p["budget"], p["region"]) for p in parents],
             )
-        (value,) = db.execute(_adapt(sql)).fetchone()
-        return int(value)
+        (value,) = db.execute(statement).fetchone()
+        return value
 
 
 def _event(r: Release):
@@ -200,6 +206,8 @@ def _match(rows: Rows, x: dict, region: str | None) -> bool:
     if rows.areas is not None and x["area"] not in rows.areas:
         return False
     if rows.zones is not None and region not in rows.zones:
+        return False
+    if rows.weekdays is not None and date.fromisoformat(x["day"]).isoweekday() not in rows.weekdays:
         return False
     if not all(_CMP[op](x["day"], day) for op, day in rows.days):
         return False
@@ -221,6 +229,11 @@ def _adapt(sql: str) -> str:
             later, earlier = node.this.copy(), node.expression.copy()
             gap = exp.Sub(this=exp.func("JULIANDAY", later), expression=exp.func("JULIANDAY", earlier))
             node.replace(exp.Cast(this=exp.paren(gap), to=exp.DataType.build("INTEGER")))
+        elif isinstance(node, exp.DayOfWeekIso):
+            # Sunday is 0 in SQLite and 7 in the statement; every other day has the same number.
+            day = node.this.sql(dialect="sqlite")
+            weekday = f"((CAST(STRFTIME('%w', {day}) AS INTEGER) + 6) % 7 + 1)"
+            node.replace(sqlglot.parse_one(weekday, read="sqlite"))
     for node in list(tree.walk()):
         if isinstance(node, exp.Cast):
             kind = node.to.this

@@ -133,9 +133,23 @@ def predicate(rows: Rows, regions: bool = True) -> object:
         parts.append(_member("area", "place", rows.areas))
     if rows.zones is not None and regions:
         parts.append(_member("region", "zone", rows.zones))
+    if rows.weekdays is not None:
+        parts += _weekdays(rows.weekdays)
     parts += [[op, "day", ["date", day]] for op, day in rows.days]
     parts += [[op, field, n] for field, op, n in rows.bounds]
     return _conj(parts)
+
+
+def _weekdays(days: frozenset[int]) -> list:
+    """The tests of a set of ISO weekdays: one day, a run of days, or every day outside it."""
+    require(bool(days) and days <= frozenset(range(1, 8)))
+    weekday = ["weekday", "day"]
+    low, high = min(days), max(days)
+    if len(days) == 1:
+        return [["eq", weekday, low]]
+    if len(days) == high - low + 1:
+        return [*([["ge", weekday, low]] if low > 1 else []), *([["le", weekday, high]] if high < 7 else [])]
+    return [["ne", weekday, n] for n in range(1, 8) if n not in days]
 
 
 def _both(scope: Rows, rows: Rows) -> Rows:

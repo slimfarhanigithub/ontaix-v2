@@ -1,0 +1,864 @@
+"""The plan family of the evidence reader: every plan the items of a question give evidence for.
+
+A plan is a staged specification (span_staged_spec.Spec) of one of five shapes. Each shape needs
+its own evidence and uses every cue of the question; a cue that the shape does not use leaves no
+plan:
+
+    scalar   one head and conditions: rows, a signed sum, distinct entities or distinct days
+    keep     entities kept by one or more bounds on their own quantities, then their number, their
+             rows or a sum over their rows; needs the entity noun
+    peak     the largest or smallest quantity of one entity; needs one extreme and the entity noun
+    spread   the largest minus the smallest quantity across every permitted area or parent
+             region; needs a difference, both extremes and the place noun
+    span     days from the first to the last matching day, over all rows or as a peak per entity;
+             needs a first and a last
+
+Where the items leave a choice, every choice is a plan of its own:
+
+- A bound on a field is a bound on each row, or on the entity's total. A word of totalling in
+  its clause makes it the total; without the entity noun it is the row; otherwise both are plans.
+- A condition belongs to the quantity whose head stands in its sentence. In a sentence with
+  several heads it is tried with each. A condition in a sentence without any head or bound is
+  the scope of everything. A condition written inside a bound belongs to that bound only.
+
+`view` states what a plan computes for the clarifications, and `describe` renders it as one line
+of plain English from the release's own names.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from dataclasses import field as default
+from itertools import product
+
+from ontaix_engine.analytics.expressions import require
+from ontaix_engine.analytics.related import RelatedRelease
+from ontaix_engine.analytics.scoped_draft import Release
+from trial import span_staged_plan
+from trial.span_evidence_items import Bound, Cond, Head, Items
+from trial.span_evidence_notes import View
+from trial.span_staged_spec import ALL, Rows, Spec, _check_shape
+from trial.span_staged_terms import AREAN, ENT, ITEM, OPENED, REGIONN
+
+MAX_READINGS = 16
+_SYMBOL = {"eq": "=", "ne": "<>", "gt": ">", "ge": ">=", "lt": "<", "le": "<="}
+_OPEN = {"ge": "gt", "le": "lt"}
+_CMP = {
+    "eq": lambda a, b: a == b,
+    "ne": lambda a, b: a != b,
+    "gt": lambda a, b: a > b,
+    "ge": lambda a, b: a >= b,
+    "lt": lambda a, b: a < b,
+    "le": lambda a, b: a <= b,
+}
+_WEEKDAY = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+
+@dataclass
+class _Measure:
+    kind: str
+    field: str | None
+    sentences: set[int] = default(default_factory=set)
+    asked: bool = False
+    kept: bool = False
+    refers: bool = False
+    stated: bool = False
+
+
+@dataclass
+class _Keep:
+    bound: Bound
+    index: int
+    mode: str  # own (its own count or total) or ref (the quantity defined before)
+
+
+def _fail(why: str) -> ValueError:
+    return ValueError(why)
+
+
+def _piece(cond: Cond, edge: str | None) -> Rows:
+    kind, value = cond.kind, cond.value
+    if kind == "states":
+        return Rows(states=value)  # type: ignore[arg-type]
+    if kind == "no_states":
+        return Rows(no_states=value)  # type: ignore[arg-type]
+    if kind == "areas":
+        return Rows(areas=value)  # type: ignore[arg-type]
+    if kind == "zones":
+        return Rows(zones=value)  # type: ignore[arg-type]
+    if kind == "flag":
+        return Rows(flag=bool(value))
+    if kind == "weekdays":
+        return Rows(weekdays=value)  # type: ignore[arg-type]
+    if kind == "bound":
+        return Rows(bounds=(value,))  # type: ignore[arg-type]
+    assert kind == "days" and isinstance(value, tuple)
+    days = tuple((str(op), str(day)) for op, day in value)
+    if cond.open:
+        if edge is None:
+            raise _fail("a day bound whose end is not stated to count or not")
+        if edge == "excl":
+            days = tuple((_OPEN.get(op, op), day) for op, day in days)
+    return Rows(days=days)
+
+
+def _rows(conds: list[Cond], edge: str | None) -> Rows:
+    rows = ALL
+    for c in conds:
+        merged = rows.merge(_piece(c, edge))
+        if merged is None:
+            raise _fail("two different values of one field")
+        rows = merged
+    return rows
+
+
+def _measures(heads: list[Head]) -> list[_Measure]:
+    out: dict[tuple[str, str | None], _Measure] = {}
+    for h in heads:
+        m = out.setdefault((h.kind, h.field), _Measure(h.kind, h.field))
+        m.sentences.add(h.sentence)
+        m.asked = m.asked or h.asked
+        m.kept = m.kept or h.kept
+        m.refers = m.refers or h.refers
+        m.stated = m.stated or h.stated
+    return list(out.values())
+
+
+def _quantity(m: _Measure, rows: Rows) -> tuple:
+    if m.kind == "sum":
+        return ("budget",) if m.field == "budget" else ("sum", m.field, rows)
+    return (m.kind, rows)
+
+
+def readings(items: Items, r: Release, edge: str | None) -> tuple[list[Spec], str]:
+    """Every specification the items give evidence for, and why there is none."""
+    related = isinstance(r, RelatedRelease)
+    entity_named = ENT in items.nouns or "entity" in items.each
+    levels: list[list[str]] = []
+    for b in items.bounds:
+        if b.target in ("rows", "days"):
+            levels.append(["own"])
+        elif b.target == "ref":
+            levels.append(["ref"])
+        elif b.target == "budget":
+            if not related:
+                return [], "a parent amount on a release without a parent"
+            levels.append(["own"])
+        elif b.target in ("units", "cents"):
+            levels.append(["own"] if b.summed else ["row", "own"] if entity_named else ["row"])
+        else:
+            return [], "a bound on a number of entities"
+    out: list[Spec] = []
+    why = ""
+    seen: set[Spec] = set()
+    for combo in product(*levels):
+        try:
+            found = _Assembly(items, r, edge, combo).specs()
+        except ValueError as exc:
+            why = why or str(exc)
+            continue
+        for spec in found:
+            if spec not in seen:
+                seen.add(spec)
+                out.append(spec)
+        if len(out) > MAX_READINGS:
+            return [], "too many readings"
+    return out, "" if out else why or "no plan"
+
+
+class _Assembly:
+    def __init__(self, items: Items, r: Release, edge: str | None, combo: tuple[str, ...]):
+        self.items = items
+        self.r = r
+        self.edge = edge
+        self.related = isinstance(r, RelatedRelease)
+        self.keeps: list[_Keep] = []
+        self.free: list[Cond] = []
+        self.zones: list[Cond] = []
+        for i, (b, level) in enumerate(zip(items.bounds, combo, strict=True)):
+            if level == "row":
+                self.free.append(Cond("bound", (b.target, b.op, b.n), b.sentence))
+            else:
+                self.keeps.append(_Keep(b, i, level))
+        for c in items.conds:
+            if c.kind == "zones":
+                self.zones.append(c)
+            elif c.owner is None:
+                self.free.append(c)
+        self.measures = _measures(items.heads)
+        self.folded = False
+        self.entity_named = ENT in items.nouns or "entity" in items.each
+        self.row_evidence = bool(
+            ITEM in items.nouns or self.free or any(c.owner is not None for c in items.conds)
+        ) or any(m.kind in ("rows", "days") or m.field in ("units", "cents") for m in self.measures)
+
+    def owned(self, index: int) -> list[Cond]:
+        return [c for c in self.items.conds if c.owner == index]
+
+    def scope(self, extra: list[Cond] | None = None) -> Rows:
+        if self.zones and not self.related:
+            raise _fail("a parent region on a release without a parent")
+        return _rows([*self.zones, *(extra or [])], self.edge)
+
+    def one(self) -> _Measure:
+        if len(self.measures) != 1:
+            raise _fail(
+                "no quantity is asked for"
+                if not self.measures
+                else "two quantities and no bound that uses one"
+            )
+        return self.measures[0]
+
+    def fold(self) -> None:
+        """A bound of at least one row is no stage of its own where entities or days are
+        counted: its conditions are conditions of what is counted."""
+        if not self.keeps or len(self.measures) != 1 or self.measures[0].kind not in ("entities", "days"):
+            return
+        if not all(
+            k.bound.target == "rows" and (k.bound.op, k.bound.n) in (("ge", 1), ("gt", 0)) for k in self.keeps
+        ):
+            return
+        if any(k.bound.refers for k in self.keeps):
+            return
+        for k in self.keeps:
+            self.free += self.owned(k.index)
+        self.keeps = []
+        self.folded = True
+
+    def specs(self) -> list[Spec]:
+        items = self.items
+        self.fold()
+        joined = any(c.joined for c in items.conds)
+        if items.first != items.last:
+            raise _fail("a first or a last without the other")
+        places = [m for m in self.measures if m.kind in ("areas", "regions")]
+        by_day = "day" in items.each
+        by_place = bool(items.each & {"area", "region"}) or (
+            bool(items.nouns & {AREAN, REGIONN}) and not self.entity_named
+        )
+        pair = self.pair()
+        plain = False
+        if items.extremes and any(
+            m.kind == "sum" and m.field != "budget" and not m.stated for m in self.measures
+        ):
+            # "the largest reading count of any station": of one row, or of the station's total?
+            raise _fail("an extreme of a field without a word of totalling")
+        if by_day and not (items.extremes and not items.diff and not items.first):
+            raise _fail("a quantity per day without a largest")
+        if items.diff and pair is not None and not items.extremes:
+            found = [self.gap(*pair)]
+        elif items.diff:
+            found = self.spread()
+        elif items.first:
+            found = [self.span()]
+            plain = OPENED not in items.nouns
+        elif items.extremes and by_day:
+            found = [self.day_peak()]
+        elif items.extremes and by_place:
+            found = self.place_peak()
+        elif items.extremes:
+            found = self.peak()
+            plain = True
+        elif places:
+            found = [self.place_count()]
+        elif self.keeps:
+            found = self.keep()
+            plain = True
+        else:
+            found = [self.scalar()]
+            plain = True
+        if places and not (found and found[0].result == ("groups",) and found[0].group in ("area", "region")):
+            raise _fail("a number of places beside another calculation")
+        for spec in found:
+            if joined and not (spec.group is None and spec.result[0] in ("rows", "sum")):
+                raise _fail("states joined by and beside an entity")
+            if plain and not (spec.group is None and spec.result[0] == "days"):
+                _check_shape(spec, self.related)
+        return found
+
+    def pair(self) -> tuple[str, Cond, Cond] | None:
+        """Two single places of one kind, named apart: the two sides of a difference."""
+        for kind, pool in (("areas", self.free), ("zones", self.zones)):
+            found = [c for c in pool if c.kind == kind]
+            if len(found) == 2 and all(isinstance(c.value, frozenset) and len(c.value) == 1 for c in found):
+                if found[0].value != found[1].value:
+                    return kind, found[0], found[1]
+        return None
+
+    def gap(self, kind: str, first: Cond, second: Cond) -> Spec:
+        """The quantity of the place named first minus that of the place named second."""
+        items = self.items
+        if self.keeps or items.each - {"area", "region"} or items.first:
+            raise _fail("a difference of two places beside another stage")
+        m = self.one()
+        if m.kind not in ("rows", "sum", "entities") or m.field == "budget":
+            raise _fail("a difference of two places of an unsupported quantity")
+        if ENT in items.nouns and m.kind != "entities":
+            raise _fail("a difference of two places beside the entity")
+        rest = [c for c in self.free if c is not first and c is not second]
+        zones = [c for c in self.zones if c is not first and c is not second]
+        if zones and not self.related:
+            raise _fail("a parent region on a release without a parent")
+        rows = _rows(rest, self.edge)
+        if (kind == "areas" and rows.areas is not None) or (kind == "zones" and zones):
+            raise _fail("a third place beside a difference of two")
+        a, b = (next(iter(c.value)) for c in (first, second))  # type: ignore[call-overload]
+        return Spec(_rows(zones, self.edge), None, None, (), ("gap", m.kind, m.field, rows, kind, a, b))
+
+    def day_peak(self) -> Spec:
+        items = self.items
+        if items.extremes != {"max"} or self.keeps or items.each != {"day"}:
+            raise _fail("a quantity per day that is no largest count")
+        m = self.one()
+        if m.kind not in ("rows", "entities"):
+            raise _fail("a largest per day of a quantity that is no count")
+        return Spec(self.scope(), "day", _quantity(m, _rows(self.free, self.edge)), (), ("peak", "max"))
+
+    def place_peak(self) -> list[Spec]:
+        items = self.items
+        area = "area" in items.each or AREAN in items.nouns
+        region = "region" in items.each or REGIONN in items.nouns
+        if len(items.extremes) != 1 or self.keeps or area == region or self.entity_named:
+            raise _fail("an extreme over places without one extreme and one place noun")
+        m = self.one()
+        if m.kind not in ("rows", "sum", "entities") or m.field == "budget":
+            raise _fail("an extreme over places of an unsupported quantity")
+        rows = _rows(self.free, self.edge)
+        spec = Spec(self.scope(), "area" if area else "region", _quantity(m, rows), (), ("spread",))
+        _check_shape(spec, self.related)
+        extreme = next(iter(items.extremes))
+        peak = Spec(spec.scope, spec.group, spec.measure, (), ("peak", extreme))
+        if extreme == "max" and m.kind != "sum":
+            return [peak]  # no count is below zero, so an empty place never changes the largest
+        return [peak, _present(peak)] if area else [peak]
+
+    def place_count(self) -> Spec:
+        """The permitted areas whose quantity meets one bound. A place without any row has a
+        quantity of zero, so the bound must be one that zero fails."""
+        items = self.items
+        others = [m for m in self.measures if m.kind not in ("areas", "regions")]
+        if any(m.kind == "regions" for m in self.measures) or self.entity_named:
+            raise _fail("a number of places beside another quantity")
+        if len(self.keeps) != 1 or items.each - {"area"}:
+            raise _fail("a number of places without one bound")
+        k = self.keeps[0]
+        b = k.bound
+        if _CMP[b.op](0, b.n):
+            raise _fail("a number of places with a bound that an empty place meets")
+        rows = _rows([*self.owned(k.index), *self.free], self.edge)
+        if rows.areas is not None:
+            raise _fail("a place inside a number of places")
+        if k.mode == "ref":
+            if len(others) != 1 or others[0].kind not in ("rows", "sum") or others[0].field == "budget":
+                raise _fail("a bound on a total that is not defined")
+            if b.unit is not None and b.unit != others[0].field:
+                raise _fail("a bound in another unit than its total")
+            quantity = _quantity(others[0], rows)
+        elif others or b.target not in ("rows", "units", "cents") or b.refers:
+            raise _fail("a number of places with an unsupported bound")
+        else:
+            quantity = ("rows", rows) if b.target == "rows" else ("sum", b.target, rows)
+        return Spec(self.scope(), "area", None, ((quantity, b.op, b.n),), ("groups",))
+
+    def spread(self) -> list[Spec]:
+        items = self.items
+        if items.extremes != {"max", "min"} or items.first or self.keeps:
+            raise _fail("a difference that is no spread of a largest and a smallest")
+        area = "area" in items.each or AREAN in items.nouns
+        region = "region" in items.each or REGIONN in items.nouns
+        m = self.one()
+        rows = _rows(self.free, self.edge)
+        if not area and not region and self.entity_named:
+            # The largest minus the smallest quantity of one entity.
+            if self.related or m.kind not in ("rows", "sum") or m.field == "budget":
+                raise _fail("a spread across entities that the plan language does not state")
+            spec = Spec(self.scope(), "entity", _quantity(m, rows), (), ("spread",))
+            return [spec] if rows == ALL else [spec, _present(spec)]
+        if area == region or "entity" in items.each:
+            raise _fail("a spread without one place noun")
+        if m.kind == "days":
+            raise _fail("a spread of days")
+        if ENT in items.nouns and m.kind != "entities":
+            raise _fail("a spread across places beside the entity")
+        quantity = _quantity(m, rows)
+        if quantity == ("budget",) and rows != ALL:
+            raise _fail("a parent amount with row conditions")
+        if m.kind == "entities" and region and not self.row_evidence:
+            quantity = ("parents",)
+        spec = Spec(self.scope(), "area" if area else "region", quantity, (), ("spread",))
+        _check_shape(spec, self.related)
+        # A place without any row: it counts zero, or it takes no part. Both are plans; a
+        # clarification that names the zero keeps the first only.
+        return [spec, _present(spec)] if area else [spec]
+
+    def span(self) -> Spec:
+        items = self.items
+        if any(m.kind != "days" for m in self.measures) or self.keeps:
+            raise _fail("a first and a last day beside another quantity")
+        if OPENED in items.nouns:
+            if not self.related or self.free or items.extremes or items.each or ITEM in items.nouns:
+                raise _fail("a span of parent days beside rows")
+            return Spec(self.scope(), None, None, (), ("pspan",))
+        rows = _rows(self.free, self.edge)
+        if items.extremes:
+            if len(items.extremes) != 1 or not self.entity_named or items.each & {"area", "region"}:
+                raise _fail("a span peak without one extreme and the entity")
+            return Spec(self.scope(), "entity", ("span", rows), (), ("peak", next(iter(items.extremes))))
+        if items.each:
+            raise _fail("a span per group without an extreme")
+        return Spec(self.scope(), None, None, (), ("span", rows))
+
+    def peak(self) -> list[Spec]:
+        items = self.items
+        if len(items.extremes) != 1 or not self.entity_named or items.each & {"area", "region"}:
+            raise _fail("an extreme without the entity it is taken over")
+        extreme = next(iter(items.extremes))
+        out = []
+        for scope, keeps, rows, m in self.placed(peak=True):
+            if m.kind == "entities":
+                raise _fail("a peak of entities")
+            quantity = _quantity(m, rows)
+            out.append(Spec(scope, "entity", quantity, keeps, ("peak", extreme)))
+            both = scope.merge(rows)
+            empty = self.related or both != ALL
+            if empty and quantity != ("budget",) and (extreme == "min" or m.kind == "sum"):
+                # An entity without any matching row: its zero takes part, or it does not.
+                some = (("rows", rows), "ge", 1)
+                out.append(Spec(scope, "entity", quantity, (*keeps, some), ("peak", extreme)))
+        return out
+
+    def keep(self) -> list[Spec]:
+        items = self.items
+        if not self.entity_named or items.each & {"area", "region"}:
+            raise _fail("a bound on a total without the entity it is taken over")
+        out = []
+        for scope, keeps, rows, m in self.placed(peak=False):
+            if m.kind == "entities":
+                result: tuple = ("groups",)
+            elif m.kind == "days":
+                raise _fail("days of kept entities")
+            else:
+                result = _quantity(m, rows)
+                if result == ("budget",) and rows != ALL:
+                    raise _fail("a parent amount with row conditions")
+            out.append(Spec(scope, "entity", None, keeps, result))
+        return out
+
+    def placed(self, peak: bool) -> list[tuple[Rows, tuple, Rows, _Measure]]:
+        """Every placement of the free conditions: (scope, keeps, rows of the result, result)."""
+        refs = [k for k in self.keeps if k.mode == "ref"]
+        measures = list(self.measures)
+        defined: _Measure | None = None
+        if refs:
+            named = [m for m in measures if not m.asked] or [m for m in measures if m.kind != "entities"]
+            if len(named) != 1 or named[0].kind == "entities":
+                raise _fail("a bound on a total that is not defined")
+            defined = named[0]
+            for k in refs:
+                unit = k.bound.unit
+                if unit is not None and unit != ("cents" if defined.field == "budget" else defined.field):
+                    raise _fail("a bound in another unit than its total")
+        if peak and defined is not None and len(measures) == 1:
+            result = defined  # the peak of the quantity that is also bounded
+        else:
+            rest = [m for m in measures if m is not defined]
+            if len(rest) != 1:
+                raise _fail("no quantity is asked for" if not rest else "two quantities are asked for")
+            result = rest[0]
+        # Slots a free condition can belong to, by the sentences of their heads.
+        slots: list[tuple[str, set[int]]] = []
+        if defined is not None and defined is not result:
+            slots.append(("defined", defined.sentences))
+        if result.kind != "entities":
+            slots.append(("result", result.sentences))
+        own = [k for k in self.keeps if k.mode == "own"]
+        for k in own:
+            slots.append((f"keep{k.index}", {k.bound.sentence}))
+        options: list[list[str]] = []
+        for c in self.free:
+            here = [name for name, where in slots if c.sentence in where]
+            if not here:
+                if c.sentence in self.items.cued:
+                    raise _fail("a condition beside a bound or a count it does not belong to")
+                here = ["scope"]
+            options.append(here)
+        out = []
+        why: ValueError | None = None
+        for choice in product(*options):
+            try:
+                out.append(self.placement(choice, defined, result))
+            except ValueError as exc:
+                why = why or exc
+        if not out:
+            raise why or _fail("no placement")
+        return out
+
+    def placement(
+        self, choice: tuple[str, ...], defined: _Measure | None, result: _Measure
+    ) -> tuple[Rows, tuple, Rows, _Measure]:
+        at: dict[str, list[Cond]] = {}
+        for c, name in zip(self.free, choice, strict=True):
+            at.setdefault(name, []).append(c)
+        scope = self.scope(at.get("scope"))
+        base = _rows(at.get("defined", []), self.edge) if defined is not None else ALL
+        if defined is result:
+            base = _rows(at.get("result", []), self.edge)
+        keeps = []
+        for k in self.keeps:
+            b = k.bound
+            if k.mode == "ref":
+                assert defined is not None
+                quantity = _quantity(defined, base)
+            else:
+                rows = _rows([*self.owned(k.index), *at.get(f"keep{k.index}", [])], self.edge)
+                if b.refers:
+                    if defined is None:
+                        raise _fail("rows named before without a quantity before")
+                    merged = rows.merge(base)
+                    if merged is None:
+                        raise _fail("two different values of one field")
+                    rows = merged
+                if b.target == "budget":
+                    quantity = ("budget",)
+                elif b.target in ("rows", "days"):
+                    quantity = (b.target, rows)
+                else:
+                    quantity = ("sum", b.target, rows)
+            keeps.append((quantity, b.op, b.n))
+        rows = base if defined is result else _rows(at.get("result", []), self.edge)
+        if result.refers and defined is not None and defined is not result:
+            merged = rows.merge(base)
+            if merged is None:
+                raise _fail("two different values of one field")
+            rows = merged
+        return scope, tuple(keeps), rows, result
+
+    def scalar(self) -> Spec:
+        if self.items.each:
+            raise _fail("a quantity per group without a bound, an extreme or a spread")
+        m = self.one()
+        if m.kept or m.refers:
+            raise _fail("kept entities or rows named before, and nothing before")
+        rows = _rows(self.free, self.edge)
+        if m.kind == "sum" and m.field == "budget":
+            if rows != ALL:
+                raise _fail("a parent amount with row conditions")
+            return Spec(self.scope(), "entity", None, (), ("budget",))
+        if m.kind == "entities" and self.related and not self.row_evidence:
+            return Spec(self.scope(), "entity", None, (), ("groups",))
+        if m.kind == "entities" and not self.folded and (rows.no_states or rows.flag is False):
+            # "batches whose treatments are not Fixed": some row, or every row?
+            raise _fail("a negated condition beside a count of entities")
+        if m.kind == "sum" and m.field == "budget" and not self.related:
+            raise _fail("a parent amount on a release without a parent")
+        return Spec(self.scope(), None, None, (), _quantity(m, rows))
+
+
+def _present(spec: Spec) -> Spec:
+    """The same spread or peak over the groups that have at least one matching row only."""
+    return Spec(spec.scope, spec.group, spec.measure, spec.keeps, (*spec.result, "present"))
+
+
+def fills(spec: Spec) -> bool:
+    """Whether a group without any matching row takes part with zero."""
+    head = spec.result
+    if head[-1] == "present":
+        return False
+    if head[0] == "peak" and spec.group == "entity" and spec.measure is not None:
+        rows = spec.measure[-1] if isinstance(spec.measure[-1], Rows) else None
+        return (("rows", rows), "ge", 1) not in spec.keeps
+    return True
+
+
+def unstated(spec: Spec) -> bool:
+    """Whether the plan gives an empty parent region a zero that only a clarification can state:
+    across regions there is no plan that leaves an empty region out."""
+    head = spec.result
+    return spec.group == "region" and head[0] in ("spread", "peak") and head != ("peak", "max")
+
+
+def lower(spec: Spec, r: Release) -> dict:
+    """The typed plan of one specification. Distinct days over all rows are stated here; every
+    other shape is lowered as the staged reader lowers it."""
+    for m in [spec.measure, spec.result, *(k[0] for k in spec.keeps)]:
+        if m is not None and m[0] in ("budget", "parents", "wait") and not isinstance(r, RelatedRelease):
+            raise ValueError("a parent quantity on a release without a parent")
+    low = span_staged_plan._Lower(spec, r)
+    head = spec.result
+    if spec.group is None and head[0] == "days":
+        test = low.test(head[1], True)
+        steps: list = [] if test is None else [["filter", test]]
+        return low.envelope(steps, ["distinct", "day"], None, False)
+    if spec.group is None and head[0] == "gap":
+        _, kind, name, rows, place, a, b = head
+        sides = []
+        for value in (a, b):
+            side = rows.merge(
+                Rows(areas=frozenset({value})) if place == "areas" else Rows(zones=frozenset({value}))
+            )
+            require(side is not None)
+            assert side is not None
+            sides.append(low._area_aggregate((kind, side) if kind != "sum" else (kind, name, side)))
+        return low.envelope(
+            [["group", [], {"v0": sides[0], "v1": sides[1]}], ["derive", {"v2": ["sub", "v0", "v1"]}]],
+            ["sum", "v2"],
+            None,
+            False,
+        )
+    if spec.group is None and head[0] == "pspan":
+        require(isinstance(r, RelatedRelease))
+        steps = []
+        if spec.scope.zones is not None:
+            steps.append(["filter", span_staged_plan._member("region", "zone", spec.scope.zones)])
+        steps += [
+            ["group", [], {"v0": ["min", "opened"], "v1": ["max", "opened"]}],
+            ["derive", {"v2": ["days", "v0", "v1"]}],
+        ]
+        return dict(steps=steps, result=["sum", "v2"], grain="parent")
+    if spec.group == "day":
+        assert spec.measure is not None
+        steps = [
+            ["group", ["day"], {"v0": low._area_aggregate(spec.measure)}],
+            ["group", [], {"v1": ["max", "v0"]}],
+        ]
+        return low.envelope(steps, ["sum", "v1"], None, False)
+    if head[-1] == "present" or (spec.group == "entity" and head[0] == "spread"):
+        assert spec.measure is not None
+        require(
+            spec.group in ("area", "entity")
+            and not (spec.group == "entity" and isinstance(r, RelatedRelease))
+        )
+        outputs = {"v0": low._area_aggregate(spec.measure)}
+        steps = [["group", [spec.group], outputs]]
+        if head[-1] == "present":
+            outputs["v1"] = span_staged_plan._aggregate("rows", "", low.test(spec.measure[-1], True))
+            steps.append(["filter", ["ge", "v1", 1]])
+        steps.append(["group", [], {"v2": ["max", "v0"], "v3": ["min", "v0"]}])
+        if head[0] == "spread":
+            steps.append(["derive", {"v4": ["sub", "v2", "v3"]}])
+            return low.envelope(steps, ["sum", "v4"], None, False)
+        return low.envelope(steps, ["sum", "v2" if head[1] == "max" else "v3"], None, False)
+    if spec.group in ("area", "region") and head[0] == "peak":
+        plan = span_staged_plan.lower(Spec(spec.scope, spec.group, spec.measure, (), ("spread",)), r)
+        name, gap = next(iter(plan["steps"][-1][1].items()))
+        side = gap[1] if head[1] == "max" else gap[2]
+        if isinstance(side, str):
+            return dict(plan, steps=plan["steps"][:-1], result=["sum", side])
+        return dict(plan, steps=[*plan["steps"][:-1], ["derive", {name: side}]])
+    if spec.group == "area" and head == ("groups",):
+        ((quantity, op, n),) = spec.keeps
+        steps = [["group", ["area"], {"v0": low._area_aggregate(quantity)}], ["filter", [op, "v0", n]]]
+        return low.envelope(steps, ["count"], None, False)
+    return span_staged_plan.lower(spec, r)
+
+
+def _all_rows(spec: Spec) -> list[Rows]:
+    out = [spec.scope]
+    for m in [spec.measure, spec.result, *(k[0] for k in spec.keeps)]:
+        out += [x for x in (m or ()) if isinstance(x, Rows)]
+    return out
+
+
+def _unit(m: tuple) -> str:
+    kind = m[0]
+    if kind == "gap":
+        return str(m[2]) if m[1] == "sum" else str(m[1])
+    if kind == "pspan":
+        return "span"
+    if kind == "sum":
+        return str(m[1])
+    if kind in ("groups", "groups_with", "parents", "entities"):
+        return "entities"
+    if kind in ("span", "wait"):
+        return "span"
+    return str(kind)
+
+
+def view(spec: Spec, r: Release) -> View:
+    """What the specification computes, for the clarifications."""
+    event = r.detail if isinstance(r, RelatedRelease) else r
+    head = spec.result
+    if head[0] == "peak":
+        shape = "peak"
+    elif head[0] == "spread":
+        shape = "spread"
+    elif head[0] == "gap":
+        shape = "gap"
+    else:
+        shape = "scalar" if spec.group is None else "keep"
+    quantity = spec.measure if head[0] in ("peak", "spread") and spec.measure is not None else head
+    unit = "places" if spec.group in ("area", "region") and head == ("groups",) else _unit(quantity)
+    pair: tuple[str, ...] = tuple(str(x) for x in head[5:7]) if head[0] == "gap" else ()
+    if head[0] == "gap" and head[1] == "sum":
+        summed_gap = {str(head[2])}
+    else:
+        summed_gap = set()
+    every = _all_rows(spec)
+    bounds: list[tuple[str, str, int]] = []
+    summed: set[str] = set()
+    additive = True
+    for m in [spec.measure, spec.result, *(k[0] for k in spec.keeps)]:
+        if m is None:
+            continue
+        if m[0] == "sum":
+            summed.add(str(m[1]))
+        elif m[0] == "budget":
+            summed.add("budget")
+        if m[0] in ("span", "wait", "entities"):
+            additive = False
+    for m, op, n in spec.keeps:
+        bounds.append((str(m[1]) if m[0] == "sum" else str(m[0]), op, n))
+    for rows in every:
+        bounds += [("row:" + f, op, n) for f, op, n in rows.bounds]
+    return View(
+        shape=shape,
+        unit=unit,
+        group=spec.group,
+        additive=additive,
+        summed=frozenset(summed | summed_gap),
+        bounds=tuple(bounds),
+        days=tuple(sorted({d for rows in every for d in rows.days})),
+        states=frozenset().union(*((rows.states or frozenset()) | rows.no_states for rows in every)),
+        areas=frozenset(pair if head[0] == "gap" and head[4] == "areas" else ()).union(
+            *(rows.areas or frozenset() for rows in every)
+        ),
+        zones=frozenset(pair if head[0] == "gap" and head[4] == "zones" else ()).union(
+            *(rows.zones or frozenset() for rows in every)
+        ),
+        flagged=any(rows.flag is not None for rows in every),
+        weekdays=frozenset().union(*(rows.weekdays or frozenset() for rows in every)),
+        places=(
+            len(event.permitted_areas),
+            len(r.permitted_zones) if isinstance(r, RelatedRelease) else 0,
+        ),
+        minus=pair[1] if pair else None,
+        fills=fills(spec),
+    )
+
+
+class _Words:
+    """The release's own names for one line of plain English."""
+
+    def __init__(self, r: Release):
+        e = r.detail if isinstance(r, RelatedRelease) else r
+        self.e = e
+        self.states = {code: name for name, code in e.states}
+        self.field = {"units": e.fields[4], "cents": e.fields[5]}
+        self.region = ""
+        if isinstance(r, RelatedRelease):
+            self.field["budget"] = r.parent_fields[2]
+            self.region = r.parent_fields[3]
+
+    def rows(self, rows: Rows, scope: Rows) -> str:
+        both = scope.merge(rows) or rows
+        e = self.e
+        parts: list[str] = []
+        if both.states is not None:
+            parts.append(f"{e.fields[3]} is " + " or ".join(self.states[s] for s in sorted(both.states)))
+        if both.no_states:
+            parts.append(
+                f"{e.fields[3]} is not " + " or ".join(self.states[s] for s in sorted(both.no_states))
+            )
+        if both.flag is not None:
+            parts.append(f"{e.fields[8]} is " + ("true" if both.flag else "false"))
+        if both.areas is not None:
+            parts.append(f"{e.fields[7]} is " + " or ".join(sorted(both.areas)))
+        if both.zones is not None:
+            parts.append(f"{self.region} is " + " or ".join(sorted(both.zones)))
+        if both.weekdays is not None:
+            parts.append(
+                f"{e.fields[2]} falls on " + " or ".join(_WEEKDAY[d - 1] for d in sorted(both.weekdays))
+            )
+        parts += [f"{e.fields[2]} {_SYMBOL[op]} {day}" for op, day in both.days]
+        parts += [f"{self.field[f]} {_SYMBOL[op]} {n}" for f, op, n in both.bounds]
+        name = f"{e.item} rows"
+        return name if not parts else f"{name} where " + " and ".join(parts)
+
+    def quantity(self, m: tuple, scope: Rows) -> str:
+        e = self.e
+        kind = m[0]
+        if kind == "rows":
+            return "the number of " + self.rows(m[1], scope)
+        if kind == "sum":
+            return f"the signed sum of {self.field[m[1]]} over " + self.rows(m[2], scope)
+        if kind == "entities":
+            return f"the number of {e.entity} values with at least one of the " + self.rows(m[1], scope)
+        if kind == "days":
+            return f"the number of different {e.fields[2]} values of the " + self.rows(m[1], scope)
+        if kind == "span":
+            return f"the days from the first to the last {e.fields[2]} of the " + self.rows(m[1], scope)
+        if kind == "budget":
+            return f"the {self.field['budget']} of the {e.entity}"
+        if kind == "parents":
+            return f"the number of {e.entity} rows"
+        raise ValueError("Unsupported quantity")
+
+
+def describe(spec: Spec, r: Release) -> str:
+    """One line of plain English that states the whole calculation."""
+    w = _Words(r)
+    e = w.e
+    scope = spec.scope
+    head = spec.result
+    if head[0] == "gap":
+        _, kind, name, rows, place, a, b = head
+        column = e.fields[7] if place == "areas" else w.region
+        quantity = w.quantity((kind, rows) if kind != "sum" else (kind, name, rows), scope)
+        text = quantity.removeprefix("the ")
+        return f"{text[:1].upper()}{text[1:]}: the value for {column} {a} minus the value for {column} {b}"
+    if head[0] == "pspan":
+        opened = r.parent_fields[1] if isinstance(r, RelatedRelease) else ""
+        where = f" where {w.region} is " + " or ".join(sorted(scope.zones)) if scope.zones is not None else ""
+        return f"Days from the first to the last {opened} of the {e.entity} rows{where}"
+    if spec.group is None:
+        text = w.quantity(head, scope).removeprefix("the ")
+        return text[:1].upper() + text[1:]
+    if spec.group == "day":
+        assert spec.measure is not None
+        return f"Largest value on one {e.fields[2]} of {w.quantity(spec.measure, scope)}"
+    if spec.group in ("area", "region") and head[0] == "peak":
+        assert spec.measure is not None
+        place = e.fields[7] if spec.group == "area" else w.region
+        size = "Largest" if head[1] == "max" else "Smallest"
+        tail = (
+            f"only {place} values with at least one such row take part"
+            if head[-1] == "present"
+            else f"a {place} without any counts 0"
+        )
+        return f"{size} value, across every permitted {place}, of {w.quantity(spec.measure, scope)}; {tail}"
+    if spec.group == "area" and head == ("groups",):
+        ((quantity, op, n),) = spec.keeps
+        bound = f"{w.quantity(quantity, scope)} {_SYMBOL[op]} {n}"
+        return f"How many {e.fields[7]} values there are for which {bound}"
+    if head[0] == "spread":
+        assert spec.measure is not None
+        if spec.group == "entity":
+            tail = "; only those with at least one such row take part" if head[-1] == "present" else ""
+            return (
+                f"Largest minus smallest, across each {e.entity}, of {w.quantity(spec.measure, scope)}{tail}"
+            )
+        place = e.fields[7] if spec.group == "area" else w.region
+        tail = (
+            f"only {place} values with at least one such row take part"
+            if head[-1] == "present"
+            else f"a {place} without any counts 0"
+        )
+        return (
+            f"Largest minus smallest, across every permitted {place}, of "
+            f"{w.quantity(spec.measure, scope)}; {tail}"
+        )
+    kept = " and ".join(f"{w.quantity(m, scope)} {_SYMBOL[op]} {n}" for m, op, n in spec.keeps)
+    region = ""
+    if scope.zones is not None:
+        region = f"{w.region} is " + " or ".join(sorted(scope.zones))
+    who = f"each {e.entity}" + (f" where {region}" if region else "")
+    among = f"Among {who}" + (f" for which {kept}" if kept else "") + ": "
+    if head[0] == "peak":
+        assert spec.measure is not None
+        size = "largest" if head[1] == "max" else "smallest"
+        return among + f"the {size} value of {w.quantity(spec.measure, scope)}"
+    if head[0] == "groups":
+        return among + f"how many {e.entity} values there are"
+    if head[0] == "budget":
+        return among + f"the sum of {w.field['budget']}, each {e.entity} once"
+    return among + w.quantity(head, scope) + " of those"

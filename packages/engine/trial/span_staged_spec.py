@@ -57,11 +57,12 @@ class Rows:
     zones: frozenset[str] | None = None
     days: tuple[tuple[str, str], ...] = ()
     bounds: tuple[tuple[str, str, int], ...] = ()
+    weekdays: frozenset[int] | None = None  # ISO weekdays of the row day, Monday is 1
 
     def merge(self, other: Rows) -> Rows | None:
         """Both conditions together, or None when they name two different values of one field."""
         out: dict[str, Any] = {}
-        for name in ("states", "flag", "areas", "zones"):
+        for name in ("states", "flag", "areas", "zones", "weekdays"):
             a, b = getattr(self, name), getattr(other, name)
             if a is not None and b is not None and a != b:
                 return None
@@ -83,6 +84,7 @@ class Rows:
             + (self.flag is not None)
             + (self.areas is not None)
             + (self.zones is not None)
+            + (self.weekdays is not None)
             + len(self.days)
             + len(self.bounds)
         )
