@@ -1973,3 +1973,24 @@ The reason is structural. The reader is a closed list of sentence patterns, and 
 QA conclusion: the primary outcome of the protocol (at least 14 of 15 with no wrong figure, on a bank written to differ from all earlier ones, with one call to a local 4B model) is not reachable by this design, and no blind run is justified. The gate is blocked and is listed for the owner in the status report. The next development round is a feasibility test of a different design, not another widening: the model fills a small closed form of slots under a grammar, and the platform accepts the form only when every name, number, bound and field in the question is used by exactly one slot and every slot is evidenced in the question.
 
 Not run in this round: the earlier "print sizes" check, any model inference, Trino, and any reference calculation for the blind-style banks, since no option was offered.
+
+## Evidence reader and the end of the widening rounds
+
+26 December 2026 in Paris. The twenty-second temporal draft is development commit 52be821, local only, span source digest a25920b9d816d9b75609d417da236e0c55eee69c377b6ec4249bea1d91e35524. It is a feasibility test of a different design. A new opt-in entry point, `trial.span_evidence_path`, reads the names, numbers, bounds, fields and clarifications of a question whatever their order, enumerates the plans of a closed family that use every one of them, and refuses on any content word it cannot account for. It is used only where the earlier readers offer no checked plan. It is kept because it is safe and separate.
+
+Checks run by QA, separately from the developer: 1,578 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 64 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-first draft, as expected for a separate entry point. No wrong figure was found.
+
+| Measure, calculations with an option | Result |
+|---|---|
+| Developer set A, studied while designing | 11/12 |
+| Developer set B, independent authors, run once after the freeze | 1/12 |
+| Developer set B after widening on it | 5/12 |
+| Developer set C, independent authors, run once after that widening | 3/12 |
+| QA first blind-style bank, never shown to development | 0/12 |
+| QA second blind-style bank, never shown to development | 0/12 |
+
+The developer reports that every plan offered on its sets agreed with a separately written SQLite reference on eight populations; QA did not repeat that check. QA ran the two hidden banks through the new entry point. All 24 calculations are refused on residual words. Eight are refused on one or two words ("reduce", "strictly", "ignore", "still, values", "every, same"); the others on four to eighteen. The refusing words are those of clarifications written in open prose ("credits are negative, so they fall under this limit and are included") and of operations outside the plan family (the longest gap between consecutive days, the area with the most rows under an alphabetical tie rule).
+
+Three designs have now been measured on wording they were not written beside: a wider phrase grammar, a sentence-by-sentence reader and an evidence reader. The results are 0 of 12, 0 of 12, 3 of 18, 1 of 12, 3 of 12 and 0 of 24. Each design reads nearly everything it was developed against and little else. The developer's own estimate for further widening of the evidence reader is a third to a half of unseen calculations, with a ceiling of 12 or 13 of 15 set by the plan family alone.
+
+QA decision: the widening rounds stop here. The primary outcome of the protocol cannot be met by a deterministic reader of free English with one call to a local 4B model, at any effort QA can justify, and no blind run was made. The trial result stands at the last blind comparison, 0 of 15, with the development evidence above. The open decision is the owner's and is listed in the status report: a stronger model for the reading step, a person who confirms the reading before it runs as the product already requires for every model draft, or a narrower stated scope for the engine claim.
