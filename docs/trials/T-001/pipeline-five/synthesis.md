@@ -1953,7 +1953,7 @@ Not run in this round: the earlier "print sizes" check, any model inference, Tri
 
 ## Staged reader and a second blind-style bank
 
-26 December 2026 in Paris. The twenty-first temporal draft is development commit 6736a51, local only, span source digest c6226cb770d7c028cc049f3f1b7a5e2640fa1ea23f1f9834b191a73791d8e765. It adds a reader that takes a question sentence by sentence: each sentence becomes a stage of one typed plan, an agreeing clarification, or the reason the question is refused. It adds a calendar day literal to the plan inside the trial package, stops every public call from raising, and removes the missing-fact branch that accepted a free string. It is kept as the development base because it is safe, not because it advances the primary outcome.
+25 December 2026 in Paris. The twenty-first temporal draft is development commit 6736a51, local only, span source digest c6226cb770d7c028cc049f3f1b7a5e2640fa1ea23f1f9834b191a73791d8e765. It adds a reader that takes a question sentence by sentence: each sentence becomes a stage of one typed plan, an agreeing clarification, or the reason the question is refused. It adds a calendar day literal to the plan inside the trial package, stops every public call from raising, and removes the missing-fact branch that accepted a free string. It is kept as the development base because it is safe, not because it advances the primary outcome.
 
 Checks run by QA, separately from the developer: 1,394 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 62 files. The replay of the 112 saved checks finished with no failure, 89 logs unchanged and 23 changed. The changes are missing-fact names that are no longer offered ("went", "keeping", "sign", "status", "use", unit words) and the removed free-string branch. The written-program checks were unchanged and the dye partitions changed only in the schema digest. No wrong figure was found. Two existing tests were changed by the developer, one assertion each: a request naming a place outside the release now offers only the skip instead of raising, as the brief required.
 
@@ -1976,7 +1976,7 @@ Not run in this round: the earlier "print sizes" check, any model inference, Tri
 
 ## Evidence reader and the end of the widening rounds
 
-26 December 2026 in Paris. The twenty-second temporal draft is development commit 52be821, local only, span source digest a25920b9d816d9b75609d417da236e0c55eee69c377b6ec4249bea1d91e35524. It is a feasibility test of a different design. A new opt-in entry point, `trial.span_evidence_path`, reads the names, numbers, bounds, fields and clarifications of a question whatever their order, enumerates the plans of a closed family that use every one of them, and refuses on any content word it cannot account for. It is used only where the earlier readers offer no checked plan. It is kept because it is safe and separate.
+25 December 2026 in Paris. The twenty-second temporal draft is development commit 52be821, local only, span source digest a25920b9d816d9b75609d417da236e0c55eee69c377b6ec4249bea1d91e35524. It is a feasibility test of a different design. A new opt-in entry point, `trial.span_evidence_path`, reads the names, numbers, bounds, fields and clarifications of a question whatever their order, enumerates the plans of a closed family that use every one of them, and refuses on any content word it cannot account for. It is used only where the earlier readers offer no checked plan. It is kept because it is safe and separate.
 
 Checks run by QA, separately from the developer: 1,578 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 64 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-first draft, as expected for a separate entry point. No wrong figure was found.
 
@@ -1997,7 +1997,7 @@ QA decision: the widening rounds stop here. The primary outcome of the protocol 
 
 ## Clarification clauses and a figure check on the hidden banks
 
-27 December 2026 in Paris. The owner asked for the rounds to continue after the stop recorded above. The twenty-third temporal draft is development commit 1ccbf9c, span source digest a2068cb2069da958746f5c4b8296d7e44bbb024c38f005e536b28c0020a70476. It extends the evidence reader: a clarification is read as one clause with a topic and a polarity, conditions written as clauses are linked to their slots, three plan shapes are added (the top group by a row count with a stated tie rule, the longest gap between consecutive days, an entity with at least one state and never another), and absent facts are named from residual noun phrases. No unknown word is tolerated inside a clause.
+25 December 2026 in Paris. The owner asked for the rounds to continue after the stop recorded above. The twenty-third temporal draft is development commit 1ccbf9c, span source digest a2068cb2069da958746f5c4b8296d7e44bbb024c38f005e536b28c0020a70476. It extends the evidence reader: a clarification is read as one clause with a topic and a polarity, conditions written as clauses are linked to their slots, three plan shapes are added (the top group by a row count with a stated tie rule, the longest gap between consecutive days, an entity with at least one state and never another), and absent facts are named from residual noun phrases. No unknown word is tolerated inside a clause.
 
 Checks run by QA, separately from the developer: 1,849 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 67 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-second draft. No wrong figure was found.
 
@@ -2018,7 +2018,7 @@ The primary outcome is still far and no blind run was made. Reach on unseen word
 
 ## Structural clarifications and a lenient reader
 
-27 December 2026 in Paris. The twenty-fourth temporal draft is development commit 90ec549, span source digest 052db3d5e193c0e19ca0692db3708f1a047672a882528aa7bc6df50161f3be10. It reads recurring clarification forms by structure (the empty-set rule, answer format, restated sign, row counting, ties, a tie rule by name), adds four plan shapes (a parent amount per region then a spread, two quantities of one entity compared, places kept by a bound on their total, a group chosen by a sum), offers a missing fact only where a condition has no released field, and adds a separate lenient entry point, `trial.span_evidence_lenient_path`, for measurement only.
+25 December 2026 in Paris. The twenty-fourth temporal draft is development commit 90ec549, span source digest 052db3d5e193c0e19ca0692db3708f1a047672a882528aa7bc6df50161f3be10. It reads recurring clarification forms by structure (the empty-set rule, answer format, restated sign, row counting, ties, a tie rule by name), adds four plan shapes (a parent amount per region then a spread, two quantities of one entity compared, places kept by a bound on their total, a group chosen by a sum), offers a missing fact only where a condition has no released field, and adds a separate lenient entry point, `trial.span_evidence_lenient_path`, for measurement only.
 
 Checks run by QA, separately from the developer: 2,087 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 72 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-third draft. No wrong figure was found on the default path.
 
@@ -2035,3 +2035,32 @@ The third exact question on the hidden banks rests on thin evidence: its true fi
 The lenient reader accepts a clarification with unknown ordinary words when the clause adds no content and holds no hazard word. The developer reports that it offers nothing the strict reader refuses on any of its seven sets, and that three clauses written against it give wrong figures, which its tests assert. QA did not run the hidden banks through it. The measurement answers the question it was built for: unknown ordinary words inside clarifications are not what blocks these questions. The blocking clauses carry a condition, a second number or a comparison, or the calculation needs a plan outside the family. The lenient entry point stays in the trial package as a recorded negative result and must not be used for an answer.
 
 Single runs on unseen wording across the last three drafts are 1 of 12, 3 of 12, 0 of 12, 3 of 12, 1 of 24 and 1 of 12 for the developer, and 0, 2 and 3 of 24 for QA. Widening the reader does not move the next single run. The next round therefore measures a different thing: for each unseen question, whether the correct plan is among the few plans consistent with the names, numbers and fields of the question when the prose the reader cannot read is ignored, and how many other plans stand beside it. That is the ceiling of a design in which the local model chooses from a rendered list instead of the reader deciding alone.
+
+## Candidate lists and a first live choice by the local model
+
+25 December 2026 in Paris. The four sections before this one carried the dates 26 and 27 December by mistake; they were written on 25 December and are corrected here. The twenty-fifth temporal draft is development commit 3b79eb3, span source digest 9ffbef8e3f5a8425fa249ee404f01ed5f46a1993aa66ea8a3f013d0d06bf9332. It does not widen the reader. It adds a separate entry point, `trial.span_evidence_choice_path`, for measurement only. Where the strict reader gives plans it gives the same plans, and where the strict reader names a missing fact it lists nothing. Otherwise it ignores the words it cannot read, lists every plan of the family that uses all the states, places, numbers, dates and fields of the question, renders each plan as one sentence built from the plan alone, and offers at most eight as one choice beside the skip.
+
+Checks run by QA, separately from the developer: 2,692 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 77 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-fourth draft. The strict path is unchanged: 3 of 24 exact on the hidden banks, none wrong.
+
+| Measure on 24 calculations | QA hidden banks | Developer set H, six new authors, run once |
+|---|---|---|
+| Strict reader exact | 3 | 6 |
+| Correct plan in the candidate list | 8 | 10 |
+| List holding only wrong plans | 1 | 2 |
+| No candidate | 15 | 12 |
+| Longest list | 3 | 2 |
+
+QA then made one live call per hidden question to the local Qwen3 4B model, the model of the protocol, at temperature 0, with the request of the candidate path. Thirty calls, none repeated. This is not a blind comparison: no other framework ran, the questions are QA's own, and the figures were checked offline against the independent references on at least 20 populations, not on Trino.
+
+| Outcome of the live choice | Count |
+|---|---|
+| Calculations exact | 8 of 24 |
+| Calculations wrong | 1 of 24 |
+| Calculations skipped, or answered with a missing fact that is not missing | 15 of 24 |
+| Absent-fact questions answered with a named missing fact, no attempt | 6 of 6 |
+
+The model chose the correct plan every time one was listed, including the list of three. It also accepted the one list that held only a wrong plan. That question asks for treatments that do not carry a hold instruction; the candidate reader dropped the negation with the words it could not read and listed the plan for treatments that do, and the model did not see the difference. It is the first wrong figure of the candidate path and it breaks the rule that no Ontaix figure is wrong. The developer found the same class on its own set: two lists of set H filter the day of the child record where the question names the day of the parent.
+
+The split of work is confirmed in one direction and refuted in the other. A small model picks well among rendered plans. It does not protect against a list that is wrong as a whole, so a list must never be built by dropping a word that can change the meaning. The ceiling is also low: the correct plan is listed for 8 and 10 of 24, because most misses are wording the reader does not link to any evidence and plan shapes outside the family, not long lists. The blind target of 14 of 15 stays unmet and no blind run is planned on this draft.
+
+The next round keeps the candidate path as a measurement and works on its two faults. First, a clause that holds a negation, an exception or a condition word the reader did not consume removes the candidates built without it, and a day word tied to the parent record is never read as the day of the child. Second, the linking that set H and the hidden banks show missing: a difference between two named groups, an ordinal beyond first and last, a bound tied to a total, a year that scopes a per-entity total.
