@@ -199,6 +199,10 @@ class View:
     minus: str | None = None  # the place whose quantity is subtracted in a difference of two
     fills: bool = True  # a group without any matching row takes part with zero
     tie: tuple[str, str] | None = None  # how the plan picks one of several top groups
+    pair: tuple[str, ...] = ()  # the two values of a difference of two
+    # Each comparison of two quantities of one entity: its operator, and whether one of the two
+    # is the amount of the parent.
+    versus: tuple[tuple[str, bool], ...] = ()
 
 
 def _words(toks: tuple[Tok, ...]) -> list[str]:
@@ -441,6 +445,7 @@ def agrees(note: Note, view: View) -> bool:
         # "the comparison is strict", "the bounds are inclusive": every bound of the plan.
         allowed = ("ge", "le", "eq") if payload[0] == "incl" else ("gt", "lt", "ne")
         ops = [op for _, op, _ in view.bounds] + [op for op, _ in view.days]
+        ops += [op for op, _ in view.versus]
         return bool(ops) and all(op in allowed for op in ops)
     if kind == "empty_out":
         subject = payload[0]
@@ -451,6 +456,11 @@ def agrees(note: Note, view: View) -> bool:
                 not what.startswith("row:") and what != "budget" and not _HOLDS[op](0, n)
                 for what, op, n in view.bounds
             )
+            # Two counts or sums over no rows are level: a strict comparison of them drops the
+            # entity. Against the amount of its parent, zero may hold.
+            dropped = dropped or any(not owned and op in ("gt", "lt", "ne") for op, owned in view.versus)
+            if view.group is None and view.shape == "scalar" and view.unit == "entities":
+                return True  # the entities of the matching rows: one without rows is not among them
             return view.group == "entity" and (dropped or not view.fills)
         return view.group == subject and not view.fills
     if kind == "aside":
@@ -462,7 +472,39 @@ def agrees(note: Note, view: View) -> bool:
         # "if no station has a total below 0": the bound is one of the plan's own.
         return any((op, n) == payload for _, op, n in view.bounds)
     if kind == "format_floor":
-        return view.shape != "gap" and view.unit in ("rows", "entities", "places", "days", "span")
+        # A count, a number of days and a largest minus a smallest are never below zero.
+        counted = view.unit in ("rows", "entities", "places", "days", "span")
+        return view.shape == "spread" or (view.shape != "gap" and counted)
+    if kind == "void":
+        return _void(note, view)
+    if kind == "level":
+        # "equal numbers do not count": the comparison of two quantities is strict, or is not.
+        allowed = ("gt", "lt") if payload[0] == "excl" else ("ge", "le")
+        ops = [op for op, _ in view.versus]
+        return bool(ops) and all(op in allowed for op in ops)
+    if kind == "fill":
+        subject, numbers = payload
+        years = {int(day[:4]) for _, day in view.days}
+        if not set(numbers) <= {n for _, _, n in view.bounds} | years:
+            return False
+        if subject == "entity":
+            return view.group == "entity" and view.additive and view.fills
+        return view.group == subject and view.fills
+    if kind == "unit":
+        # "in cents" beside a quantity: the unit of the answer, or of a total the plan sums.
+        named = {"cents", "budget"} if payload[0] == "cents" else {payload[0]}
+        return bool(named & ({view.unit} | view.summed))
+    if kind == "scope":
+        return all(_open(dim, view) for dim in payload)
+    if kind == "free":
+        numbers, fields, sums, counted = payload
+        own = {n for _, _, n in view.bounds}
+        used = view.summed | {what.removeprefix("row:") for what, _, _ in view.bounds} | {view.unit}
+        if "budget" in used:
+            used = used | {"cents"}
+        if not set(numbers) <= own or not set(fields) <= used or (sums and not view.summed):
+            return False
+        return all(agrees(Note("repeat", (unit,)), view) for unit in counted)
     if kind == "empty":
         subject, extra = payload
         if subject == "equal":
@@ -478,7 +520,7 @@ def agrees(note: Note, view: View) -> bool:
             return view.group == subject and view.fills
         if subject == "entity":
             return view.group == "entity" and view.additive and view.fills
-        return True
+        return _nothing(note, view)
     if kind == "repeat":
         unit = payload[0]
         if unit == "rows":
@@ -487,6 +529,8 @@ def agrees(note: Note, view: View) -> bool:
                 what in ("rows", "units", "cents") for what, _, _ in view.bounds
             )
             return over_rows and view.summed <= {"units", "cents"}
+        if unit == "entities" and view.unit == "budget":
+            return True  # a parent amount is added once per entity
         return unit == view.unit
     if kind == "ties":
         mode = payload[0] if payload else "use"
@@ -531,6 +575,49 @@ def agrees(note: Note, view: View) -> bool:
             return view.unit in ("days", "span")
         return unit == view.unit
     return False
+
+
+def _void(note: Note, view: View) -> bool:
+    """Whether the plan gives 0 where the condition of an empty-set rule holds. `none`: nothing
+    is there; every number of the condition is a bound of the plan, a difference of two names
+    both of its values or neither, and a plan with a bound that zero meets is spoken of without
+    any value. `single`: fewer than two are there, which only a plan over the groups that have
+    rows, or a span of days, turns into 0."""
+    mode, numbers = note.payload
+    if mode == "single":
+        return (view.shape == "spread" and not view.fills) or view.unit == "span"
+    if not set(numbers) <= {n for _, _, n in view.bounds}:
+        return False
+    return _nothing(note, view)
+
+
+def _nothing(note: Note, view: View) -> bool:
+    """Whether the plan gives 0 when nothing of what a clause names is there. A difference of two
+    gives 0 only when both are missing, so the clause names both of its values or neither. A plan
+    with a bound that zero meets keeps what has none of a value, so the clause names no value."""
+    named = {str(t.value) for t in note.values}
+    if view.pair and named & set(view.pair) and not set(view.pair) <= named:
+        return False
+    met = any(not what.startswith("row:") and _HOLDS[op](0, n) for what, op, n in view.bounds)
+    met = met or any(owned or op in ("ge", "le", "eq") for op, owned in view.versus)
+    return not (named and met)
+
+
+def _open(dim: str, view: View) -> bool:
+    """Whether the plan puts no condition on one dimension."""
+    if dim == "state":
+        return not view.states
+    if dim == "kind":
+        return not view.states and not view.flagged
+    if dim == "days":
+        return not view.days and not view.weekdays
+    if dim == "area":
+        return not view.areas and view.group != "area"
+    if dim == "zone":
+        return not view.zones and view.group != "region"
+    if dim == "sign":
+        return _signed((), "in", view)
+    return not any(what.removeprefix("row:") == dim for what, _, _ in view.bounds)
 
 
 def _signed(fields: tuple[str, ...], mode: str, view: View) -> bool:

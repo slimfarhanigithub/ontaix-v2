@@ -68,9 +68,11 @@ GENERAL = frozenset(
     given let answer result figure value data dataset set table across over among amongst during
     throughout any single individual whole entire full complete made performed carried recorded
     logged dated booked took taken place happened occurred occur occurring fell fall falls falling
-    registered covered covering involving involved carry carries carrying bear bears bearing
+    make makes making record records recording log logs logging perform performs performing happen
+    happens happening
+    registered covered covering involving involved carry carries carrying bear bears bearing values
     went go goes going found finding showed noted listed reported identified revealed
-    marked tagged labelled labeled
+    marked tagged labelled labeled end ends ended ending
     coded classed classified showing shows calendar day days date dates kept keep keeping
     qualifying remaining number count counting counted counts total up
     """.split()
@@ -264,6 +266,16 @@ _HAD = frozenset(
     """.split()
 )
 _NEXT = frozenset("consecutive successive adjacent neighbouring neighboring".split())
+# Verbs that open a stage after "first" or "then": the word before them is no cue of order.
+_STAGE_VERBS = frozenset(
+    """
+    count take find for keep work compute calculate determine add look consider identify get group
+    restrict select pick choose tally list
+    """.split()
+)
+_OWN = frozenset("their its the own respective his her that".split())
+_ROW_WORDS = frozenset("ones one results result outcomes outcome rows row".split())
+_PERIODS = frozenset("year month quarter period window".split())
 
 
 @dataclass
@@ -293,6 +305,18 @@ class Bound:
 
 
 @dataclass
+class Versus:
+    """Two quantities of one entity compared with each other. A side is ("rows", index of its
+    condition), ("sum", field), ("ref",) for the quantity defined before, or ("budget",)."""
+
+    op: str
+    left: tuple
+    right: tuple
+    sentence: int
+    conds: list[int] = field(default_factory=list)  # conditions written for both sides
+
+
+@dataclass
 class Head:
     """What is counted or summed."""
 
@@ -304,6 +328,7 @@ class Head:
     refers: bool = False
     stated: bool = True  # a sum: a word of totalling or a unit names it, not a bare field name
     at: int = -1  # the position of its first token
+    unit: bool = False  # a sum named by its unit alone: "how many cents"
 
 
 @dataclass
@@ -325,6 +350,7 @@ class Items:
     top_at: tuple[int, int] = (0, 0)  # the clause of that extreme
     residual_at: list[int] = field(default_factory=list)  # positions of the residual words
     its: bool = False  # the asked rows are those "of its", of a group chosen before
+    versus: list[Versus] = field(default_factory=list)
 
 
 def scan(toks: list[tuple[Tok, int]], r: Release) -> Items:
@@ -423,6 +449,8 @@ class _Scan:
         self.anchored()
         self.bounds()
         self.signed()
+        self.versus()
+        self.again()
         self.cues()
         self.chosen()
         self.rest()
@@ -436,7 +464,7 @@ class _Scan:
             after = self.t[i + 1] if i + 1 < self.n and self.s[i + 1] == self.s[i] else None
             if self.w(i, *_STAGE) and after is not None and after.kind == P and after.text in ",:":
                 self.take(i)
-            elif self.w(i, *_STAGE) and self.w(i + 1, *_SUMS, "count", "take", "find", "for", "keep"):
+            elif self.w(i, *_STAGE) and self.w(i + 1, *_SUMS, *_STAGE_VERBS):
                 self.take(i)  # "First total the ...": the word opens a stage
             elif self.w(i, "step") and after is not None and after.kind == NUM:
                 self.take(i, i + 1)
@@ -663,6 +691,8 @@ class _Scan:
                 if self.phrase(i - len(words), words):
                     start = i - len(words)
                     self.take(*range(start, i))
+                    if op in ("gt", "lt") and self.w(start - 1, "strictly"):
+                        self.take(start - 1)
                     one = ((op, str(t.value)),)
                     last = self.out.conds[-1] if self.out.conds else None
                     if singles and last is not None and self.joins(singles[-1], start) and last.owner is None:
@@ -686,9 +716,14 @@ class _Scan:
                 continue
             found = None
             start = i
+            before = i
+            if self.w(i - 1, "of") and self.w(i - 2, *_ANCHORS):
+                # "under a limit of 500": the noun only names the bound.
+                before = i - 3 if self.w(i - 3, "a", "the", "this", "that") else i - 2
             for words, op in _PRE:
-                if self.phrase(i - len(words), words) and not any(self.used[i - len(words) : i]):
-                    found, start = op, i - len(words)
+                first = before - len(words)
+                if self.phrase(first, words) and not any(self.used[first:i]):
+                    found, start = op, first
                     break
             end = i + 1
             unit_at = None
@@ -780,7 +815,10 @@ class _Scan:
             # What the number measures stands before the comparison: a field, or a total.
             named = None
             ref = False
-            for k in range(start - 1, a - 1, -1):
+            low = a
+            if a >= 2 and self.t[a - 1].kind == P and self.t[a - 1].text == "(" and self.s[a - 2] == s:
+                low = self.clause(a - 2)[0]  # the clause a bracketed remark was cut out of
+            for k in range(start - 1, low - 1, -1):
                 if self.number(k) is not None and self.used[k]:
                     break
                 if self.t[k].kind in _FIELDS and not self.used[k]:
@@ -791,6 +829,11 @@ class _Scan:
             if named is not None:
                 target = _FIELDS[self.t[named].kind]
                 self.take(named)
+                for k in range(named + 1, start):
+                    # A condition between a field and its comparison belongs to that bound.
+                    inside = self.cond_at.get(k)
+                    if inside is not None and self.out.conds[inside].owner is None:
+                        self.out.conds[inside].owner = index
             elif ref:
                 target = "ref"
             if target == "cents" and unit == "cents" and named is None and not ref and self.zones:
@@ -808,6 +851,81 @@ class _Scan:
             return
         self.out.bounds.append(Bound(op, n, target, unit, summed or target == "ref", refers, s))
         self.out.cued.add(s)
+
+    def versus(self) -> None:
+        """Two quantities of one entity compared: "more Abnormal results than Normal results",
+        "a total greater than their own annual fee"."""
+        out = self.out
+        for i in range(self.n):
+            if self.used[i] or not self.w(i, "more", "fewer") or self.w(i - 1, "many", "much"):
+                continue
+            first = self.state_at(i + 1)
+            if first is None:
+                continue
+            k = self.past_rows(first[1])
+            if not self.w(k, "than"):
+                continue
+            second = self.state_at(k + 1)
+            if second is None:
+                continue
+            end = self.past_rows(second[1])
+            self.take(i, k, *range(first[1], k), *range(second[1], end))
+            for index, _ in (first, second):
+                out.conds[index].owner = -1
+            op = "gt" if self.w(i, "more") else "lt"
+            out.versus.append(Versus(op, ("rows", first[0]), ("rows", second[0]), self.s[i]))
+            out.nouns.add(ITEM)
+            out.cued.add(self.s[i])
+        for k in range(self.n):
+            if self.t[k].kind != BUDGET or self.used[k]:
+                continue
+            j = k - 1
+            while self.w(j, *_OWN):
+                j -= 1
+            a, _ = self.clause(k)
+            for words, op in _PRE:
+                start = j + 1 - len(words)
+                if start < a or not self.phrase(start, words) or any(self.used[start : j + 1]):
+                    continue
+                left = None
+                named = None
+                for x in range(start - 1, a - 1, -1):
+                    if self.t[x].kind in (UNITS, CENTS) and not self.used[x]:
+                        left, named = ("sum", _FIELDS[self.t[x].kind]), x
+                        break
+                    if self.w(x, *_REFS):
+                        left = ("ref",)
+                        break
+                if left is None:
+                    break
+                self.take(*range(start, k + 1))
+                if named is not None:
+                    self.take(named)
+                if self.w(start - 1, "strictly"):
+                    self.take(start - 1)
+                out.versus.append(Versus(op, left, ("budget",), self.s[k]))
+                out.cued.add(self.s[k])
+                break
+
+    def state_at(self, k: int) -> tuple[int, int] | None:
+        """The condition of one state that starts at k, free of any bound, and where it ends."""
+        index = self.cond_at.get(k)
+        if index is None:
+            return None
+        cond = self.out.conds[index]
+        single = isinstance(cond.value, frozenset) and len(cond.value) == 1
+        if cond.kind != "states" or cond.owner is not None or not single:
+            return None
+        end = k
+        while self.cond_at.get(end) == index:
+            end += 1
+        return index, end
+
+    def past_rows(self, k: int) -> int:
+        """The position behind the words that name the rows of a state: "results", "ones"."""
+        while k < self.n and (self.t[k].kind in (ITEM, ROW, STATUS) or self.w(k, *_ROW_WORDS)):
+            k += 1
+        return k
 
     def cues(self) -> None:
         out = self.out
@@ -898,6 +1016,29 @@ class _Scan:
                 out.heads.append(Head("sum", _FIELDS[t.kind], self.s[i], True, stated=False, at=i))
                 out.cued.add(self.s[i])
                 self.take(i)
+
+    def again(self) -> None:
+        """ "that year", "the same period": the one window of days of the question, named again
+        in another sentence."""
+        windows = [c for c in self.out.conds if c.kind == "days"]
+        if len(windows) != 1:
+            return
+        for i in range(self.n - 1):
+            if self.used[i] or self.used[i + 1]:
+                continue
+            if not (self.w(i, "that", "same") and self.w(i + 1, *_PERIODS)):
+                continue
+            start = i - 1 if self.w(i - 1, "in", "during", "for", "within", "the") else i
+            if start < i and self.w(start, "the") and self.w(start - 1, "in", "during", "for", "within"):
+                start -= 1
+            self.take(*range(start, i + 2))
+            if self.s[i] != windows[0].sentence or windows[0].owner is not None:
+                index = self.add_cond(Cond("days", windows[0].value, self.s[i], open=windows[0].open), i)
+                beside = [v for v in self.out.versus if v.sentence == self.s[i]]
+                if len(beside) == 1:
+                    # Directly behind two compared quantities: the window of both.
+                    self.out.conds[index].owner = -1
+                    beside[0].conds.append(index)
 
     def anchored(self) -> None:
         """A bound stated once and pointed back to: "The limit is 500 cents." and later "under
@@ -1104,7 +1245,7 @@ class _Scan:
             self.out.heads.append(Head("entities", None, s, asked, kept=kept, at=i))
             self.out.nouns.add(ENT)
         elif t.kind == UNITW:
-            self.out.heads.append(Head("sum", str(t.value), s, asked, at=i))
+            self.out.heads.append(Head("sum", str(t.value), s, asked, at=i, unit=True))
         elif t.kind in _FIELDS:
             self.out.heads.append(Head("sum", _FIELDS[t.kind], s, asked, at=i))
         elif t.kind == DAY or (t.kind == WORD and t.text in ("days", "day")):
@@ -1235,9 +1376,11 @@ class _Scan:
         if t.kind in (ENT, ITEM, ROW, AREAN, REGIONN, STATUS, DAY, OPENED, ROWID):
             out.nouns.add(ITEM if t.kind == ROW else t.kind)
             return
-        if t.kind == UNITW and self.w(i - 1, "in"):
+        if t.kind == UNITW and (self.w(i - 1, "in") or (self.w(i - 1, "whole") and self.w(i - 2, "in"))):
             out.units.add(str(t.value))
             return
+        if t.text in ("marker", "markers", "flag") and i and self.t[i - 1].kind in (FLAG, FLAGADJ):
+            return  # the noun of the marker, behind its name
         if t.text == "'s" and i and self.t[i - 1].kind in (ENT, ITEM, ROW, AREAN, REGIONN):
             return  # a possessive: the rows or the quantity of that entity or place
         if t.kind == BAD or t.kind != WORD and t.kind != NUM:
@@ -1273,12 +1416,23 @@ class _Scan:
                 out.residual.append(low)
         elif low in ("which", "who", "when", "where"):
             opens = i == 0 or self.s[i - 1] != self.s[i] or self.t[i - 1].kind == P
-            after_noun = not opens and self.t[i - 1].kind in (ENT, ITEM, ROW) and low in ("where", "which")
-            if not before and not after_noun and not (low == "when" and self.w(i + 1, "you", "we")):
+            nouns = (ENT, ITEM, ROW, AREAN, REGIONN)
+            after_noun = not opens and self.t[i - 1].kind in nouns and low in ("where", "which", "who")
+            # ", where the diagnosis was Drift": a condition on the rows spoken of before the comma.
+            joins = low == "where" and i > 0 and self.s[i - 1] == self.s[i] and self.t[i - 1].kind == P
+            joins = joins and self.w(i + 1, "the", "its", "their") and i + 2 < self.n
+            joins = joins and self.t[i + 2].kind in (STATUS, UNITS, CENTS, DAY, AREAN, FLAG)
+            asked = low == "when" and self.w(i + 1, "you", "we")
+            if not before and not after_noun and not joins and not asked:
                 out.residual.append(low)
         elif low in ("amount", "amounts"):
             beside = [self.t[k].kind for k in (i - 1, i + 1) if 0 <= k < self.n and self.s[k] == self.s[i]]
             if CENTS not in beside and BUDGET not in beside:
+                out.residual.append(low)
+        elif low == "within":
+            after = self.t[i + 1] if i + 1 < self.n and self.s[i + 1] == self.s[i] else None
+            named = after is not None and after.kind in (AREA, AREAN, ZONE, REGIONN, WINDOW)
+            if not named and not self.w(i + 1, "that", "this", "the", "each", "its", "their", "a"):
                 out.residual.append(low)
         elif low == "through":
             after = self.t[i + 1] if i + 1 < self.n and self.s[i + 1] == self.s[i] else None

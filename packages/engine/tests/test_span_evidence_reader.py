@@ -86,7 +86,6 @@ def test_the_order_of_the_items_does_not_change_the_plan(question: str) -> None:
         (TOTAL + " Give the answer in dollars.", "residual:dollars"),
         (TOTAL + " Treat negative amounts as positive.", "residual:"),
         ("How many stations had a Drift check after a Leak check?", "residual:after"),
-        ("How many stations had more Drift checks than Leak checks?", "residual:"),
         ("How many stations have only Drift checks?", "residual:only"),
         ("How many stations have checks that are not Drift?", "no-plan:"),
         ("How many Drift checks does the busiest station have?", "residual:busiest"),
@@ -195,7 +194,9 @@ def test_two_clarifications_joined_in_one_clause_are_both_read(tail: str) -> Non
 
 def test_a_clause_with_a_condition_in_it_is_no_clarification() -> None:
     found = span_evidence.read(BASE[:-1] + " and a Leak diagnosis and 0 if none did?", WEATHER)
-    assert found.stage == "refused" and found.reason.startswith("residual:")
+    assert found.stage == "refused" and not found.options
+    # The condition stays in the question, where a second diagnosis beside Drift has no plan.
+    assert found.reason.startswith("no-plan:") and found.notes == ("empty",)
 
 
 def test_the_verb_of_the_row_noun_only_says_that_a_row_exists() -> None:

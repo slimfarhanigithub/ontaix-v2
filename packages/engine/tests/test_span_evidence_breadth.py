@@ -29,12 +29,31 @@ The questions stand here word for word.
     Set E   three further authors, on the lab tests, the service visits and a release built for
             it (parcel scans); written after that widening and run once, with no change to the
             reader for it. After that run the reader stopped tolerating unknown words in a
-            clarification, which reads Set E the same. Set E is the measure of reach on wording
-            the reader was not written beside
+            clarification, which reads Set E the same: 3 of its 12 calculations were offered,
+            exact. The reader was then widened on what Sets B to E showed (clarifications read
+            by their structure, a comparison of two quantities of one entity, a parent amount
+            per region, a group chosen by a sum, places kept by a bound on their total), which
+            gives the 10 recorded below
+    Set F   six further authors, two on each of the textile, maintenance and weather fixtures;
+            written after that widening and run once on both readers, with no change for it:
+            1 of its 24 calculations was offered, exact, by the strict reader and by the lenient
+            reader alike, 4 of its 6 absent facts were named, and 5 calculations were offered a
+            missing fact they do not lack. The reader was then widened on what Set F showed
+            (", where the diagnosis was ...", "in whole cents", a clarification with a bracketed
+            remark inside it, "never qualify", the day field named as what decides the weekday,
+            "ended with", the noun of a marker, and no missing fact from a verb form, an ordinal,
+            a superlative or a hyphenated word of the reader), which gives the 6 recorded below
+    Set G   three further authors, on two releases built for it (book loans; equipment hires
+            with a parent table of hire agreements) and the textile fixture; written after that
+            widening and run once on both readers, with no change to how a question is read.
+            Set G is the measure of reach on wording the reader was not written beside
 
-Sets A, B, C and D are development sets: the reader was changed after each was read, and the
-figures recorded for B and C are those of the reader as it stands, above the figures of their
-single runs.
+Sets A to F are development sets: the reader was changed after each was read, and the figures
+recorded for them are those of the reader as it stands, above the figures of their single runs.
+
+Every set is read by two readers. The strict reader (span_evidence) is the default. The lenient
+reader (span_evidence_lenient) also accepts a clarification clause with unknown ordinary words; it
+is measured beside the strict reader and its reach is recorded in LENIENT.
 
 The true figure of a question is never typed in. For every question with an offered plan, another
 independent author wrote a plain SQLite query from the question and the table layout alone. The
@@ -61,7 +80,7 @@ import pytest
 
 from ontaix_engine.analytics.contracts import EventRelease
 from ontaix_engine.analytics.related import RelatedRelease
-from trial import span_evidence, span_evidence_path, span_path
+from trial import span_evidence, span_evidence_lenient, span_evidence_path, span_path
 from trial.portable_fixtures import binding
 from trial.related_data import bind
 from trial.span_staged_eval import detail, execute, parent, run
@@ -217,7 +236,73 @@ PARCEL = EventRelease(
     flag="damaged",
     definition="marker",
 )
+LIBRARY = EventRelease(
+    table="memory.ops.portable_94_book_loans",
+    revision="loans-01",
+    scope="approved-branches",
+    item="book loan",
+    entity="library member",
+    fields=(
+        "loan_id",
+        "member_id",
+        "loan_day",
+        "status_code",
+        "renewal_count",
+        "fine_cents",
+        "desk_note",
+        "branch",
+        "reserved_copy",
+    ),
+    states=(
+        ("Returned", "R"),
+        ("On loan", "L"),
+        ("Overdue", "O"),
+        ("Lost", "X"),
+        ("Renewed", "N"),
+    ),
+    areas=("Central", "Harbour", "Hillside", "Station"),
+    permitted_areas=("Central", "Harbour", "Hillside", "Station"),
+    flag="reserved copy",
+    definition="marker",
+)
+RENTAL = bind(
+    EventRelease(
+        table="memory.ops.portable_95_equipment_hires",
+        revision="hires-01",
+        scope="approved-yards",
+        item="equipment hire",
+        entity="hire agreement",
+        fields=(
+            "hire_id",
+            "agreement_id",
+            "hire_day",
+            "condition_code",
+            "machine_hours",
+            "damage_cents",
+            "yard_note",
+            "yard",
+            "deposit_waived",
+        ),
+        states=(
+            ("Good", "G"),
+            ("Worn", "W"),
+            ("Damaged", "D"),
+            ("Missing", "M"),
+            ("Written off", "X"),
+        ),
+        areas=("Quarry", "Wharf", "Mill"),
+        permitted_areas=("Quarry", "Wharf", "Mill"),
+        flag="deposit waived",
+        definition="marker",
+    ),
+    "portable_95_hire_agreements",
+    ("agreement_id", "signed_day", "credit_limit_cents", "customer_segment"),
+    ("Construction", "Events", "Farming", "Municipal"),
+    "agreements-01",
+)
 RELEASES = {
+    "library": LIBRARY,
+    "rental": RENTAL,
     "textile": binding(51),
     "maintenance": binding(52),
     "weather": binding(53),
@@ -693,7 +778,11 @@ SET_C = (
         "once, whether it has many container movements or none, let negative insured amounts reduce "
         "the total, count a lane with no shipments as 0, and answer 0 if the top and bottom totals "
         "are tied.",
-        "refused",
+        "single",
+        "WITH lanes(lane) AS (VALUES ('Atlantic'), ('Pacific'), ('Baltic'), ('Coastal')), totals AS "
+        "(SELECT lanes.lane, COALESCE((SELECT SUM(s.insured_cents) FROM portable_82_shipments s WHERE"
+        " s.trade_lane = lanes.lane), 0) AS total FROM lanes) SELECT COALESCE(MAX(total) - "
+        "MIN(total), 0) FROM totals",
     ),
     Case(
         "C82-3",
@@ -747,7 +836,10 @@ SET_C = (
         "How many more checks with the diagnosis code Leak than with the diagnosis code Signal loss "
         "does the Ridge network have, over all days? Count each check row once. If Signal loss has "
         "more, the answer is a negative integer, and if there are none of either, the answer is 0.",
-        "refused",
+        "single",
+        "SELECT COALESCE(SUM(CASE WHEN diagnosis_code = 'W' THEN 1 WHEN diagnosis_code = 'L' THEN -1 "
+        "ELSE 0 END), 0) AS answer FROM portable_53_instrument_checks WHERE network_name = 'Ridge' "
+        "AND network_name IN ('Dune', 'Marsh', 'Ridge', 'Prairie', 'Estuary')",
     ),
     Case(
         "C53-3",
@@ -829,7 +921,13 @@ SET_D = (
         "more Abnormal results than Normal results that year? Count each test id once. A "
         "patient with equal numbers of Abnormal and Normal results does not count, and the "
         "answer is 0 if no patient qualifies. Answer in patients.",
-        "refused",
+        "single",
+        "WITH t AS (SELECT DISTINCT test_id, patient_id, result_code FROM portable_91_lab_tests WHERE"
+        " clinic IN ('Northside','Riverside','Hillcrest','Oldtown') AND substr(test_day,1,4) = '2025'"
+        " AND patient_id IS NOT NULL), p AS (SELECT patient_id, COUNT(DISTINCT test_id) AS n_tests, "
+        "COUNT(DISTINCT CASE WHEN result_code = 'A' THEN test_id END) AS n_a, COUNT(DISTINCT CASE "
+        "WHEN result_code = 'N' THEN test_id END) AS n_n FROM t GROUP BY patient_id) SELECT "
+        "COALESCE(COUNT(*), 0) FROM p WHERE n_tests >= 3 AND n_a > n_n",
     ),
     Case(
         "D91-5",
@@ -922,7 +1020,11 @@ SET_D = (
         "is the wing with the highest net cost than the wing with the lowest? If wings tie at "
         "the top or bottom, use the shared value; a wing with no 2025 inspections counts as 0 "
         "cents; and if every wing has the same total, the answer is 0.",
-        "refused",
+        "single",
+        "WITH w(wing) AS (VALUES ('Garden'), ('Tower'), ('Lakeside'), ('Annex')), t AS (SELECT "
+        "w.wing, COALESCE((SELECT SUM(r.repair_cost_cents) FROM portable_81_room_inspections r WHERE "
+        "r.wing = w.wing AND substr(r.inspection_day, 1, 4) = '2025'), 0) AS net FROM w) SELECT "
+        "CAST(COALESCE(MAX(net) - MIN(net), 0) AS INTEGER) FROM t",
     ),
     Case(
         "D81-3",
@@ -983,7 +1085,10 @@ SET_E = (
         "How many lab tests were done on a Saturday or Sunday in the calendar year 2024? Count "
         "every test row once, whatever its result code or fee, and give a whole number of lab "
         "tests.",
-        "refused",
+        "single",
+        "SELECT COALESCE(COUNT(*), 0) FROM portable_91_lab_tests WHERE clinic IN "
+        "('Northside','Riverside','Hillcrest','Oldtown') AND substr(test_day,1,4) = '2024' AND "
+        "strftime('%w', test_day) IN ('0','6')",
     ),
     Case(
         "E91-4",
@@ -993,7 +1098,11 @@ SET_E = (
         "ones included), how many of them had total fees for 2025 above 20,000 cents? Add the "
         "fees as signed amounts, so refunds reduce the total, and a patient whose total is "
         "exactly 20,000 does not count. Give a whole number of patients.",
-        "refused",
+        "single",
+        "WITH p AS (SELECT patient_id, COUNT(*) AS n_tests, COALESCE(SUM(fee_cents), 0) AS total_fee "
+        "FROM portable_91_lab_tests WHERE clinic IN ('Northside','Riverside','Hillcrest','Oldtown') "
+        "AND substr(test_day,1,4) = '2025' AND patient_id IS NOT NULL GROUP BY patient_id) SELECT "
+        "COALESCE(COUNT(*), 0) FROM p WHERE n_tests >= 4 AND total_fee > 20000",
     ),
     Case(
         "E91-5",
@@ -1012,7 +1121,12 @@ SET_E = (
         "2025 and strictly before 1 September 2025 with the outcome Resolved, where credit "
         "notes count as negative amounts and each visit counts once, giving 0 if there are no "
         "such visits?",
-        "refused",
+        "single",
+        "SELECT COALESCE(SUM(v.invoice_cents), 0) AS answer FROM portable_92_service_visits v JOIN "
+        "portable_92_service_contracts c ON c.contract_id = v.contract_id WHERE v.depot IN "
+        "('Kestrel', 'Osprey', 'Heron') AND c.sales_region IN ('Highlands', 'Lowlands', 'Coast', "
+        "'Islands') AND v.outcome_code = 'R' AND v.visit_day >= '2025-03-01' AND v.visit_day < "
+        "'2025-09-01'",
     ),
     Case(
         "E92-2",
@@ -1021,7 +1135,12 @@ SET_E = (
         "How many more service visits, as a whole number of visits, did the Kestrel depot make "
         "in 2025 than the Osprey depot, counting every visit once whatever its outcome, with "
         "the result negative if Osprey made more and 0 if they made the same number?",
-        "refused",
+        "single",
+        "SELECT COALESCE(SUM(CASE WHEN v.depot = 'Kestrel' THEN 1 WHEN v.depot = 'Osprey' THEN -1 "
+        "ELSE 0 END), 0) AS answer FROM portable_92_service_visits v JOIN "
+        "portable_92_service_contracts c ON c.contract_id = v.contract_id WHERE v.depot IN "
+        "('Kestrel', 'Osprey', 'Heron') AND c.sales_region IN ('Highlands', 'Lowlands', 'Coast', "
+        "'Islands') AND v.visit_day >= '2025-01-01' AND v.visit_day < '2026-01-01'",
     ),
     Case(
         "E92-3",
@@ -1044,7 +1163,11 @@ SET_E = (
         "Among the service contracts in the Coast region that have at least one visit, how many"
         " contracts have a total invoice amount over all their visits (credit notes counted as "
         "negative) that is above 50,000 cents, giving 0 if there are none?",
-        "refused",
+        "single",
+        "SELECT COUNT(*) AS answer FROM (SELECT v.contract_id FROM portable_92_service_visits v JOIN "
+        "portable_92_service_contracts c ON c.contract_id = v.contract_id WHERE v.depot IN "
+        "('Kestrel', 'Osprey', 'Heron') AND c.sales_region = 'Coast' GROUP BY v.contract_id HAVING "
+        "SUM(v.invoice_cents) > 50000) t",
     ),
     Case(
         "E92-5",
@@ -1074,7 +1197,10 @@ SET_E = (
         "Brixham hub? Count every scan row, including repeated scans of one parcel, and give a "
         "whole number; if Brixham has more, answer with a negative number, and if they are "
         "equal, answer 0.",
-        "refused",
+        "single",
+        "SELECT COALESCE(SUM(CASE WHEN hub = 'Ashford' THEN 1 WHEN hub = 'Brixham' THEN -1 ELSE 0 "
+        "END), 0) AS answer FROM portable_93_parcel_scans WHERE hub IN ('Ashford', 'Brixham', "
+        "'Corby', 'Dunmore')",
     ),
     Case(
         "E93-3",
@@ -1096,7 +1222,12 @@ SET_E = (
         "refunds and credits as negative amounts. Then, looking only at the hubs whose total is"
         " above zero, how many parcel scans in 2025 were recorded at those hubs in total? Count"
         " each scan row, and if no hub qualifies, answer 0.",
-        "refused",
+        "single",
+        "WITH scans_2025 AS (SELECT hub, surcharge_cents FROM portable_93_parcel_scans WHERE hub IN "
+        "('Ashford', 'Brixham', 'Corby', 'Dunmore') AND scan_day >= '2025-01-01' AND scan_day < "
+        "'2026-01-01'), hub_totals AS (SELECT hub, COALESCE(SUM(surcharge_cents), 0) AS total_cents, "
+        "COUNT(*) AS scan_count FROM scans_2025 GROUP BY hub) SELECT COALESCE(SUM(scan_count), 0) AS "
+        "answer FROM hub_totals WHERE total_cents > 0",
     ),
     Case(
         "E93-5",
@@ -1109,16 +1240,533 @@ SET_E = (
         "refused",
     ),
 )
-SETS = {"A": SET_A, "B": SET_B, "C": SET_C, "D": SET_D, "E": SET_E}
+SET_F = (
+    Case(
+        "F51a-1",
+        "textile",
+        "filtered",
+        "How many treatment rows were done on fabric of at least 500 metres (500 counts, 499 does "
+        "not), with a dye cost that is strictly above zero cents, and with the process Tinted or "
+        "Fixed? Count every row separately, even if the same batch appears more than once. Rows with "
+        "a zero or negative cost (credits) are left out. If no row matches, answer 0. Give one whole "
+        "number of rows.",
+        "refused",
+    ),
+    Case(
+        "F51a-2",
+        "textile",
+        "grouped",
+        "Looking only at rows with the process Tinted, which dye house has the largest total dye "
+        "cost, and how many cents is its lead over the dye house in second place? Add up the signed "
+        "dye_cost_cents of every Tinted row per dye house, so credits (negative amounts) reduce a "
+        "house's total, and count every row, even when a batch appears many times. A dye house with "
+        "no Tinted rows has a total of 0. If the top two houses tie, the lead is 0. Give one whole "
+        "number of cents.",
+        "refused",
+    ),
+    Case(
+        "F51a-3",
+        "textile",
+        "calendar",
+        "How many different calendar days between 1 March 2025 and 31 May 2025, both days included, "
+        "had no treatment at all in the data? A day counts as having a treatment if at least one row "
+        "has that treatment_day, whatever the process, the cost or the number of rows on that day. "
+        "Count every calendar day of the period, weekends too. Give one whole number of days.",
+        "refused",
+    ),
+    Case(
+        "F51a-4",
+        "textile",
+        "multistage",
+        "First, for each fabric batch, add up the signed dye cost in cents over all its rows with the"
+        " process Rinsed or Fixed (credits reduce the total). Then keep only the batches whose total "
+        "is strictly above 10,000 cents (exactly 10,000 is not kept). Finally, add up the fabric "
+        "metres of all the rows, of any process, of the batches that were kept. Every row counts "
+        "separately, even if a batch has many rows. If no batch is kept, answer 0. Give one whole "
+        "number of metres.",
+        "refused",
+    ),
+    Case(
+        "F51a-5",
+        "textile",
+        "absent",
+        "How many of the fabric batches treated in 2025 were delivered to the customer later than the"
+        " delivery date that was promised? Count each batch once, however many treatment rows it has."
+        " If there are no such batches, answer 0. Give one whole number of batches.",
+        "refused",
+    ),
+    Case(
+        "F51b-1",
+        "textile",
+        "filtered",
+        "How many metres of fabric in total went through Tinted treatments at the Madder dye house "
+        "during 2025 (1 January to 31 December 2025, both days included) where the dye cost of the "
+        "treatment was at least 5,000 cents (exactly 5,000 counts)? Take the dye cost as recorded "
+        "with its sign, so a credit (a negative cost) never reaches the 5,000-cent threshold. Count "
+        "each treatment row once by its treatment ID, even if the same treatment ID appears more than"
+        " once. If no treatment qualifies, the answer is 0 metres.",
+        "refused",
+    ),
+    Case(
+        "F51b-2",
+        "textile",
+        "grouped",
+        "For each dye house, add up the net dye cost in cents of all its treatments in 2025, letting "
+        "credits (negative costs) reduce the total. How many cents separate the dye house with the "
+        "highest net total from the one with the lowest? Count each treatment ID once, and only "
+        "include dye houses that had at least one treatment in 2025. If two houses tie for highest or"
+        " lowest, the gap is still just highest minus lowest; if fewer than two houses had "
+        "treatments, the answer is 0 cents.",
+        "refused",
+    ),
+    Case(
+        "F51b-3",
+        "textile",
+        "calendar",
+        "On how many weekend days (Saturdays and Sundays) in June 2025 (1 to 30 June, both days "
+        "included) was at least one treatment carried out with a hold instruction of yes? Count each "
+        "calendar day once, no matter how many treatments happened that day or whether rows repeat. "
+        "Dye costs, positive or negative, play no part. If there were no such days, the answer is 0.",
+        "refused",
+    ),
+    Case(
+        "F51b-4",
+        "textile",
+        "multistage",
+        "First, take the fabric batches that had at least two distinct treatments (by treatment ID) "
+        "in 2025, and for each one work out its net dye cost in cents for 2025, with credits "
+        "(negative costs) reducing the total and each treatment ID counted once. Then find the "
+        "average net cost across those batches. How many of those batches had a net cost strictly "
+        "above that average? A batch exactly at the average is not counted. If no batch had two or "
+        "more treatments in 2025, the answer is 0 batches.",
+        "refused",
+    ),
+    Case(
+        "F51b-5",
+        "textile",
+        "absent",
+        "How many different customers had at least one fabric batch go through a Fixed treatment at "
+        "the Lichen dye house in 2025? Count each customer once however many batches or treatment "
+        "rows they had, including repeated rows, and ignore dye costs and their signs. If no batch "
+        "qualifies, the answer is 0 customers.",
+        "refused",
+    ),
+    Case(
+        "F52a-1",
+        "maintenance",
+        "filtered",
+        "How many distinct work orders have at least one operation with the outcome Completed, "
+        "performed on or after 1 March 2026 and on or before 31 May 2026 (both days included), in the"
+        " Spindle workshop? Count each work order once however many qualifying operations it has. "
+        "Work orders with no operations never qualify. If nothing matches, answer 0.",
+        "single",
+        "SELECT COALESCE(COUNT(DISTINCT o.work_order_id), 0) FROM portable_52_maintenance_operations "
+        "o JOIN portable_52_work_orders w ON w.work_order_id = o.work_order_id WHERE o.workshop IN "
+        "('Spindle', 'Pulley', 'Piston') AND w.service_region IN ('Iron Valley', 'Basin', 'Orchard', "
+        "'Heath') AND o.outcome_code = 'C' AND o.operation_day >= '2026-03-01' AND o.operation_day <="
+        " '2026-05-31' AND o.workshop = 'Spindle'",
+    ),
+    Case(
+        "F52a-2",
+        "maintenance",
+        "grouped",
+        "Group the work orders by service region and add up the authorised amount for each region, in"
+        " whole cents, counting every work order once and treating negative amounts as negative (they"
+        " reduce the total). Which region has the largest total, and by how many cents does it exceed"
+        " the region with the second-largest total? Give that difference as a whole number of cents. "
+        "A region with no work orders counts as 0 cents. If two regions tie for the largest total, "
+        "answer 0.",
+        "refused",
+    ),
+    Case(
+        "F52a-3",
+        "maintenance",
+        "calendar",
+        "Among operations with the outcome Completed, how many were performed on a Saturday or "
+        "Sunday, using the calendar date in operation_day and the normal Gregorian calendar, for the "
+        "whole of calendar year 2025 (1 January to 31 December, both included)? Count every operation"
+        " row, including several rows for the same work order. If there are none, answer 0.",
+        "refused",
+    ),
+    Case(
+        "F52a-4",
+        "maintenance",
+        "multistage",
+        "First, for each work order, add up the charge_cents of all its operations whose outcome is "
+        "not Cancelled, keeping credits as negative amounts; work orders with no such operations have"
+        " a total of 0. Second, keep only the work orders whose total is strictly greater than their "
+        "authorised_cents. Third, count how many of those work orders were requested in the Orchard "
+        "or Heath region. Give the count as one whole number; if none qualify, answer 0.",
+        "refused",
+    ),
+    Case(
+        "F52a-5",
+        "maintenance",
+        "absent",
+        "What is the total number of whole hours of unplanned downtime, across all work orders "
+        "requested in 2026, that the Basin region's machines suffered while waiting for a spare part "
+        "to arrive? Give one whole number of hours; if no work orders match, answer 0.",
+        "refused",
+    ),
+    Case(
+        "F52b-1",
+        "maintenance",
+        "filtered",
+        "What was the net amount charged, in whole cents, for Completed operations of at least 60 "
+        "labour minutes (60 included) carried out between 1 March 2025 and 31 March 2025 (both days "
+        "included) on work orders from the Orchard region? Count each operation row once, let credits"
+        " (negative charges) reduce the total, and give 0 if no operation qualifies.",
+        "refused",
+    ),
+    Case(
+        "F52b-2",
+        "maintenance",
+        "grouped",
+        "Taking only Completed operations, total the net charge in cents for each workshop (Spindle, "
+        "Pulley, Piston), with credits reducing the total and each operation row counted once. A "
+        "workshop with no Completed operations counts as 0. By how many cents does the highest "
+        "workshop total exceed the lowest? If two or more workshops tie for highest or lowest, the "
+        "gap is the same whichever is taken, and if all are equal the answer is 0.",
+        "refused",
+    ),
+    Case(
+        "F52b-3",
+        "maintenance",
+        "calendar",
+        "For work orders requested between 1 April 2025 and 30 June 2025 (both days included), count "
+        "the calendar days from the request date to the date of the earliest Completed operation on "
+        "that work order, where an operation on the request day counts as 0 days. What is the largest"
+        " such number of days? Work orders with no Completed operation are left out, several "
+        "Completed operations on the same earliest day count as one date, and if no work order "
+        "qualifies the answer is 0.",
+        "refused",
+    ),
+    Case(
+        "F52b-4",
+        "maintenance",
+        "multistage",
+        "First, find the service region with the highest average authorised amount per work order, "
+        "using signed authorised cents as recorded (negative amounts lower the average); if regions "
+        "tie, take the one first in alphabetical order. Then, within that region, how many work "
+        "orders had a net charge across all their operations (any outcome, credits subtracted, each "
+        "operation row once) greater than their authorised amount? A work order with no operations "
+        "has a net charge of 0, an equal amount does not count as greater, and if the region has no "
+        "work orders the answer is 0.",
+        "refused",
+    ),
+    Case(
+        "F52b-5",
+        "maintenance",
+        "absent",
+        "For the Heath region in calendar year 2025, by how many cents did the net charge of all "
+        "operations (credits subtracted, each operation row counted once) exceed the region's "
+        "approved annual maintenance budget? Give 0 if spending stayed within the budget, and a "
+        "negative number is not wanted.",
+        "refused",
+    ),
+    Case(
+        "F53a-1",
+        "weather",
+        "filtered",
+        "How many readings were taken in total across all checks done on or after 1 March 2025 and "
+        "strictly before 1 September 2025, where the diagnosis was Drift or Leak? Count each check "
+        "row once, use the reading_count as a whole number of readings, and if no check matches, "
+        "answer 0.",
+        "single",
+        "SELECT COALESCE(SUM(reading_count), 0) FROM portable_53_instrument_checks WHERE network_name"
+        " IN ('Dune','Marsh','Ridge','Prairie','Estuary') AND check_day >= '2025-03-01' AND check_day"
+        " < '2025-09-01' AND diagnosis_code IN ('D','W')",
+    ),
+    Case(
+        "F53a-2",
+        "weather",
+        "grouped",
+        "Comparing the Dune network with the Ridge network, how many more distinct weather stations "
+        "had at least one check with a diagnosis other than Passed in Dune than in Ridge? Count each "
+        "station once per network no matter how many checks it has, give a negative whole number if "
+        "Ridge has more, and answer 0 if they are equal or if both have none.",
+        "refused",
+    ),
+    Case(
+        "F53a-3",
+        "weather",
+        "calendar",
+        "How many checks took place on a Saturday or a Sunday during the calendar year 2024? Use the "
+        "check_day date to decide the weekday, count each check row once regardless of diagnosis, and"
+        " if there are none, answer 0.",
+        "single",
+        "SELECT COUNT(*) FROM portable_53_instrument_checks WHERE network_name IN "
+        "('Dune','Marsh','Ridge','Prairie','Estuary') AND check_day >= '2024-01-01' AND check_day <= "
+        "'2024-12-31' AND strftime('%w', check_day) IN ('0','6')",
+    ),
+    Case(
+        "F53a-4",
+        "weather",
+        "multistage",
+        "First work out, for each weather station, its total adjustment in whole cents over all of "
+        "its checks, where credits (negative amounts) reduce the total. Then, among the stations "
+        "whose total is strictly greater than 10,000 cents, how many have at least one check with the"
+        " Power fault diagnosis? Count each station once, and if no station qualifies, answer 0.",
+        "single",
+        "SELECT COUNT(*) FROM (SELECT station_id FROM portable_53_instrument_checks WHERE "
+        "network_name IN ('Dune','Marsh','Ridge','Prairie','Estuary') AND station_id IS NOT NULL "
+        "GROUP BY station_id HAVING COALESCE(SUM(adjustment_cents), 0) > 10000 AND MAX(CASE WHEN "
+        "diagnosis_code = 'E' THEN 1 ELSE 0 END) = 1) AS s",
+    ),
+    Case(
+        "F53a-5",
+        "weather",
+        "absent",
+        "What is the total number of whole minutes of technician labour spent on all checks with a "
+        "Signal loss diagnosis in the Marsh network? Count each check row once and answer 0 if there "
+        "are no such checks.",
+        "refused",
+    ),
+    Case(
+        "F53b-1",
+        "weather",
+        "filtered",
+        "What is the net total of adjustments, in cents, across all Drift checks that recorded at "
+        "least 100 readings (a check with exactly 100 readings counts)? Add credits as negative "
+        "amounts so they reduce the total, count each check_id once even if its row appears more than"
+        " once, and answer 0 if no check qualifies.",
+        "single",
+        "SELECT COALESCE(SUM(adjustment_cents), 0) FROM (SELECT check_id, MAX(adjustment_cents) AS "
+        "adjustment_cents FROM portable_53_instrument_checks WHERE network_name IN "
+        "('Dune','Marsh','Ridge','Prairie','Estuary') AND diagnosis_code = 'D' AND reading_count >= "
+        "100 GROUP BY check_id) AS c",
+    ),
+    Case(
+        "F53b-2",
+        "weather",
+        "grouped",
+        "Counting Power fault checks per network, how many more did the network with the most such "
+        "checks have than the network with the fewest? Count each check_id once, treat a network with"
+        " no Power fault checks as having 0, and if the highest and lowest counts are tied the answer"
+        " is 0.",
+        "refused",
+    ),
+    Case(
+        "F53b-3",
+        "weather",
+        "calendar",
+        "On how many distinct calendar days in March 2026, from 1 March to 31 March inclusive, was at"
+        " least one Signal loss check carried out? A day with several such checks, or with a repeated"
+        " row, counts once, and the answer is 0 if there were none.",
+        "refused",
+    ),
+    Case(
+        "F53b-4",
+        "weather",
+        "multistage",
+        "First add up each station's adjustments in cents across all its checks, with credits counted"
+        " as negative and each check_id counted once; then, looking only at stations with at least 3 "
+        "distinct checks, how many stations ended with a net total below zero cents? A station whose "
+        "net is exactly zero does not count, and the answer is 0 if no station qualifies.",
+        "single",
+        "WITH c AS (SELECT check_id, MAX(station_id) AS station_id, MAX(adjustment_cents) AS "
+        "adjustment_cents FROM portable_53_instrument_checks WHERE network_name IN "
+        "('Dune','Marsh','Ridge','Prairie','Estuary') GROUP BY check_id) SELECT COUNT(*) FROM (SELECT"
+        " station_id FROM c WHERE station_id IS NOT NULL GROUP BY station_id HAVING COUNT(DISTINCT "
+        "check_id) >= 3 AND COALESCE(SUM(adjustment_cents), 0) < 0) AS s",
+    ),
+    Case(
+        "F53b-5",
+        "weather",
+        "absent",
+        "How many distinct checks were carried out at stations sited above 1,000 metres of elevation?"
+        " Count each check_id once and answer 0 if there are none.",
+        "refused",
+    ),
+)
+SET_G = (
+    Case(
+        "G51c-1",
+        "textile",
+        "filtered",
+        "How many metres of fabric did the Madder dye house tint between 1 April 2025 and 30 June "
+        "2025, both days included, counting only Tinted treatments whose dye cost was at least 5,000 "
+        "cents (50.00)? A treatment costing exactly 5,000 cents counts, and credits (negative costs) "
+        "fall below the threshold, so they are left out. Count each treatment row once by its "
+        "treatment ID, even if the same batch was tinted more than once. Answer in whole metres, and "
+        "answer 0 if no treatment qualifies.",
+        "refused",
+    ),
+    Case(
+        "G51c-2",
+        "textile",
+        "grouped",
+        "For 2025, take the net dye cost of each dye house, in cents, by adding up the dye cost of "
+        "all its treatments, with credits (negative costs) subtracting from the total. Only dye "
+        "houses with at least one treatment in 2025 take part. What is the difference in cents "
+        "between the highest and the lowest of these net totals? If two houses tie for highest or "
+        "lowest, the difference is the same whichever is used. Count each treatment row once by its "
+        "treatment ID. Answer 0 if fewer than two dye houses had treatments in 2025.",
+        "refused",
+    ),
+    Case(
+        "G51c-3",
+        "textile",
+        "calendar",
+        "On how many separate weekend days (Saturdays and Sundays) between 1 January 2025 and 31 "
+        "March 2025, both days included, was at least one Rinsed treatment carried out, at any dye "
+        "house? A day with several Rinsed treatments counts once. Answer in days, and answer 0 if "
+        "there were none.",
+        "single",
+        "SELECT COALESCE(COUNT(DISTINCT treatment_day), 0) FROM portable_51_dye_treatments WHERE "
+        "dye_house IN ('Amber', 'Madder', 'Lichen', 'Flax') AND process_code = 'R' AND treatment_day "
+        ">= '2025-01-01' AND treatment_day <= '2025-03-31' AND strftime('%w', treatment_day) IN ('0',"
+        " '6')",
+    ),
+    Case(
+        "G51c-4",
+        "textile",
+        "multistage",
+        "First work out, for each fabric batch treated in 2025, its total net dye cost in cents "
+        "across all its 2025 treatments, with credits (negative costs) reducing the total and each "
+        "treatment row counted once by its treatment ID. Then take the plain average of those batch "
+        "totals, one value per batch. How many batches have a total strictly above that average? A "
+        "batch exactly at the average does not count. Answer as a number of batches, and answer 0 if "
+        "no batch was treated in 2025.",
+        "refused",
+    ),
+    Case(
+        "G51c-5",
+        "textile",
+        "absent",
+        "How many fabric batches treated at the Lichen dye house in 2025 failed the customer's "
+        "colour-fastness inspection after their Fixed treatment? Count each batch once, however many "
+        "treatments it had, and answer 0 if none failed.",
+        "refused",
+    ),
+    Case(
+        "G94a-1",
+        "library",
+        "filtered",
+        "What is the net total of fines, in cents, on Overdue loans at the Harbour branch that were "
+        "renewed at least 2 times, for loans made from 1 March 2026 through 31 May 2026, both days "
+        "included? Count each loan_id once even if it appears on more than one row, let negative "
+        "fines (credits) reduce the total, and answer 0 if no loan matches.",
+        "refused",
+    ),
+    Case(
+        "G94a-2",
+        "library",
+        "grouped",
+        "Across the four branches (Central, Harbour, Hillside, Station), how many more Lost loans "
+        "does the branch with the most Lost loans have than the branch with the fewest? Count each "
+        "loan_id once, count a branch with no Lost loans as 0, and if several branches tie for most "
+        "or fewest the answer is still the plain difference between the highest and lowest counts (0 "
+        "if all are equal or there are no Lost loans at all).",
+        "refused",
+    ),
+    Case(
+        "G94a-3",
+        "library",
+        "calendar",
+        "On how many distinct calendar days in the first quarter of 2026 (1 January through 31 March "
+        "2026, both included) that fell on a Saturday or a Sunday was at least one book loan made, at"
+        " any branch? Several loans on the same day count as one day, repeated rows of the same "
+        "loan_id count once, and the answer is 0 if there were none.",
+        "refused",
+    ),
+    Case(
+        "G94a-4",
+        "library",
+        "multistage",
+        "Take the library members who borrowed at least one reserved copy in 2026. For each of them, "
+        "add up the fines in cents across all of their loans in 2026, letting negative fines "
+        "(credits) reduce that member's total and counting each loan_id once. How many of these "
+        "members have a net total strictly greater than 500 cents? A member whose net total is "
+        "exactly 500 cents is not counted, and the answer is 0 if no member qualifies.",
+        "refused",
+    ),
+    Case(
+        "G94a-5",
+        "library",
+        "absent",
+        "How many book loans made in 2026 were brought back after their due date? Count each loan_id "
+        "once, and answer 0 if none were late.",
+        "refused",
+    ),
+    Case(
+        "G95a-1",
+        "rental",
+        "filtered",
+        "How many equipment hires were made from the Quarry yard on or after 1 March 2025 and on or "
+        "before 31 August 2025 (both days included, judged by hire day) that came back with a "
+        "condition of Damaged, Missing or Written off and carry a damage charge of more than 50,000 "
+        "cents? Count each hire row once. A damage charge of exactly 50,000 cents does not count, and"
+        " credits (negative amounts) are below the limit so they do not count. If no hire matches, "
+        "answer 0.",
+        "refused",
+    ),
+    Case(
+        "G95a-2",
+        "rental",
+        "grouped",
+        "Comparing the Construction and Events customer segments, how many more equipment hires "
+        "(count of hire rows) belong to Construction agreements than to Events agreements? Link each "
+        "hire to its agreement by agreement number and count every hire row once, however many hires "
+        "one agreement has. Agreements with no hires add nothing to either count. Give the difference"
+        " as a whole number of hires; if Events has more hires than Construction, give a negative "
+        "number, and if they are equal, give 0.",
+        "refused",
+    ),
+    Case(
+        "G95a-3",
+        "rental",
+        "calendar",
+        "How many equipment hires took place on a Saturday or a Sunday in the calendar year 2025, "
+        "judged by the hire day? Count each hire row once, whatever its condition or amount. If there"
+        " are none, answer 0.",
+        "refused",
+    ),
+    Case(
+        "G95a-4",
+        "rental",
+        "multistage",
+        "First, for each hire agreement that has at least one equipment hire, add up the machine "
+        "hours of all its hires. Then, among those agreements only, count how many have a total above"
+        " 200 machine hours and also have a credit limit that is greater than zero cents. Agreements "
+        "with no hires are left out, an agreement with a total of exactly 200 hours does not count, "
+        "and a credit limit of zero or less does not count. Each agreement is counted once. If none "
+        "qualify, answer 0.",
+        "refused",
+    ),
+    Case(
+        "G95a-5",
+        "rental",
+        "absent",
+        "What was the total hire revenue, in whole cents, that the company earned from equipment "
+        "hires from the Wharf yard in 2025? Add up each hire once and treat amounts as whole cents; "
+        "if there are no such hires, answer 0.",
+        "refused",
+    ),
+)
+SETS = {"A": SET_A, "B": SET_B, "C": SET_C, "D": SET_D, "E": SET_E, "F": SET_F, "G": SET_G}
 CASES = [c for cases in SETS.values() for c in cases]
 # Offered as one plan, offered as a choice of several, refused, wrong; over the calculations of a
 # set (the absent-fact questions are counted apart: none may be offered a calculation).
 REACH = {
     "A": dict(single=11, several=0, refused=1, wrong=0),
     "B": dict(single=8, several=0, refused=4, wrong=0),
-    "C": dict(single=8, several=0, refused=4, wrong=0),
-    "D": dict(single=5, several=0, refused=7, wrong=0),
-    "E": dict(single=3, several=0, refused=9, wrong=0),
+    "C": dict(single=10, several=0, refused=2, wrong=0),
+    "D": dict(single=7, several=0, refused=5, wrong=0),
+    "E": dict(single=10, several=0, refused=2, wrong=0),
+    "F": dict(single=6, several=0, refused=18, wrong=0),
+    "G": dict(single=1, several=0, refused=11, wrong=0),
+}
+# The same count for the lenient reader. It reads every question the strict reader settles the
+# same way, so a difference from REACH is a question only the lenient rule offers.
+LENIENT = {
+    "A": dict(single=11, several=0, refused=1, wrong=0),
+    "B": dict(single=8, several=0, refused=4, wrong=0),
+    "C": dict(single=10, several=0, refused=2, wrong=0),
+    "D": dict(single=7, several=0, refused=5, wrong=0),
+    "E": dict(single=10, several=0, refused=2, wrong=0),
+    "F": dict(single=6, several=0, refused=18, wrong=0),
+    "G": dict(single=1, several=0, refused=11, wrong=0),
 }
 
 # The phrases the reader offers as the missing fact of each absent-fact question, and whether
@@ -1129,19 +1777,33 @@ FACTS = {
     "A52-5": (("assigned to a technician", "years of experience"), True),
     "A53-5": (("metres of elevation",), True),
     "B81-5": (("suite rooms",), True),
-    "B82-5": (("handled by a handler whose note says fragile", "declared weight"), True),
+    "B82-5": (("handler whose note says fragile", "declared weight"), True),
     "B51-5": (("litres of water",), True),
     "C81-5": (("inspector whose name starts with the letter",), True),
     "C82-5": (("delivery date promised to the customer",), True),
     "C53-5": (("repair cost",), True),
     "D91-5": (("aged",), False),  # the patient's age or date of birth
     "D92-5": (("engineers spend on site",), True),  # time spent on site per visit
-    "D81-5": (("fifth",), False),  # the floor number of each hotel room
+    "D81-5": ((), False),  # the floor number of each hotel room
     "E91-5": (("cost",), False),  # the cost to the clinic of running each lab test
     "E92-5": (("engineer", "years of experience"), True),  # engineer's years of experience
-    "E93-5": (("scanned",), False),  # public holidays calendar (which days count as working days)
+    "E93-5": ((), False),  # public holidays calendar (which days count as working days)
+    "F51a-5": (
+        ("delivered to the customer later than the delivery",),
+        True,
+    ),  # promised and actual delivery dates
+    "F51b-5": ((), False),  # the customer who owns each fabric batch
+    "F52a-5": (("hours of unplanned downtime", "waiting for a spare part to arrive"), True),  # downtime hours
+    "F52b-5": ((), False),  # approved annual budget per region
+    "F53a-5": (("minutes of technician labour spent",), True),  # technician labour minutes per check
+    "F53b-5": (("metres of elevation",), True),  # station elevation in metres
+    "G51c-5": (("failed the customer 's colour-fastness inspection",), True),  # inspection result
+    "G94a-5": (("due",), True),  # the due date and actual return date of each loan
+    "G95a-5": (("revenue", "company earned"), True),  # hire price or revenue per hire
 }
-FACTS_NAMED = {"A": 3, "B": 3, "C": 3, "D": 1, "E": 1}
+FACTS_NAMED = {"A": 3, "B": 3, "C": 3, "D": 1, "E": 1, "F": 4, "G": 3}
+# How many calculations of each set are offered a missing fact, which none of them lacks.
+FALSE_FACTS = {"A": 0, "B": 0, "C": 0, "D": 0, "E": 0, "F": 0, "G": 0}
 
 _DAYS = [date(2023, 12, 22) + timedelta(days=n) for n in range(0, 110, 3)]
 _UNITS = (0, 1, 2, 9, 10, 11, 12, 12, 25, 40, 90, 120)
@@ -1169,6 +1831,13 @@ def population(case: Case, seed: int) -> tuple[list[dict], list[dict] | None]:
         step = max(1, length // 40)
         step += step % 7 == 0
         days += [named[0] + timedelta(days=d) for d in range(0, length + 1, step)]
+    if not named:
+        # A query that names a calendar year and no day: days through that year, its first and
+        # last day, and the day on each side of it.
+        for year in sorted({int(y) for y in re.findall(r"'(20\d{2})'", case.reference)}):
+            start = date(year, 1, 1)
+            days += [start + timedelta(days=d) for d in range(4, 360, 9)]
+            days += [start - timedelta(days=1), start, date(year, 12, 31), date(year + 1, 1, 1)]
     codes = [code for _, code in event.states]
     areas = list(event.permitted_areas)
     if seed % 3 == 1:
@@ -1207,11 +1876,12 @@ def population(case: Case, seed: int) -> tuple[list[dict], list[dict] | None]:
 
 
 @cache
-def judged(case: Case) -> tuple[str, str]:
-    """(stage, verdict) of one question: the verdict is "exact", "wrong", "vacuous" (the
-    populations give one figure only) or "" when nothing is offered."""
+def judged(case: Case, lenient: bool = False) -> tuple[str, str]:
+    """(stage, verdict) of one question by the strict or the lenient reader: the verdict is
+    "exact", "wrong", "vacuous" (the populations give one figure only) or "" when nothing is
+    offered."""
     r = RELEASES[case.release]
-    found = span_evidence.read(case.question, r)
+    found = (span_evidence_lenient if lenient else span_evidence).read(case.question, r)
     if found.stage not in ("single", "several"):
         return found.stage, ""
     assert case.reference, f"{case.key} is offered and has no reference query"
@@ -1238,18 +1908,36 @@ def test_a_question_is_exact_or_offers_no_calculation(case: Case) -> None:
     assert stage == case.outcome, (case.key, span_evidence.read(case.question, RELEASES[case.release]).reason)
 
 
-@pytest.mark.parametrize("name", sorted(REACH))
-def test_the_reach_of_a_set_is_as_recorded(name: str) -> None:
+def _reach(name: str, lenient: bool) -> dict[str, int]:
     reach = dict(single=0, several=0, refused=0, wrong=0)
     for case in SETS[name]:
-        stage, verdict = judged(case)
+        stage, verdict = judged(case, lenient)
         if case.kind == "absent":
             assert stage in ("refused", "none")
         elif verdict not in ("exact", ""):
             reach["wrong"] += 1
         else:
             reach[stage if stage in ("single", "several") else "refused"] += 1
-    assert reach == REACH[name]
+    return reach
+
+
+@pytest.mark.parametrize("name", sorted(REACH))
+def test_the_reach_of_a_set_is_as_recorded(name: str) -> None:
+    assert _reach(name, False) == REACH[name]
+
+
+@pytest.mark.parametrize("name", sorted(LENIENT))
+def test_the_reach_of_the_lenient_reader_on_a_set_is_as_recorded(name: str) -> None:
+    assert _reach(name, True) == LENIENT[name]
+
+
+def test_no_calculation_is_offered_a_missing_fact_beyond_the_recorded_count() -> None:
+    offered = dict.fromkeys(SETS, 0)
+    for name, cases in SETS.items():
+        for case in cases:
+            found = span_evidence.read(case.question, RELEASES[case.release])
+            offered[name] += case.kind != "absent" and bool(found.facts)
+    assert offered == FALSE_FACTS
 
 
 @pytest.mark.parametrize("case", CASES, ids=[c.key for c in CASES])
@@ -1275,6 +1963,10 @@ def test_an_absent_fact_question_offers_the_recorded_phrases_as_the_missing_fact
     found = span_evidence.read(case.question, r)
     assert found.stage == "refused" and not found.options
     assert found.facts == FACTS[case.key][0]
+    if not found.facts:
+        # No phrase of the question names a fact: the question is what the span path makes of it.
+        assert span_evidence_path.request(case.question, r) == span_path.request(case.question, r)
+        return
     forms = span_evidence_path.request(case.question, r)["response_schema"]["oneOf"]
     assert [sorted(f["properties"]) for f in forms] == [["missing"], ["skip"]]
     assert tuple(forms[0]["properties"]["missing"]["enum"]) == found.facts

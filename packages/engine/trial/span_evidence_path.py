@@ -19,15 +19,44 @@ shared assessment. No public call raises.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from ontaix_engine.analytics.scoped_draft import Release, _checked
 from trial import compose_review, span_evidence, span_path, stage_path, synth_path
 from trial.candidate_adapter import Decision
 from trial.relation_path import _ERRORS
 from trial.span_evidence_plans import view
 
+Reader = Callable[[str, Release], span_evidence.Evidence]
 
-def _offer(question: str, r: Release) -> span_path._Plan | None:
-    """The evidence choice of a question, or None where the span path keeps its own outcome."""
+
+def kind(question: str, release: Release) -> str | None:
+    """'span' where the evidence reader offers a choice, otherwise the span path's kind."""
+    return _kind(span_evidence.read, question, release)
+
+
+def request(question: str, release: Release) -> dict:
+    """The one request of a question."""
+    return _request(span_evidence.read, question, release)
+
+
+def decide(question: str, response: object, release: Release) -> Decision:
+    return _decide(span_evidence.read, question, response, release)
+
+
+def program(question: str, response: object, release: Release) -> dict | None:
+    """For review: the exact typed plan behind an admitted reply, or None."""
+    return _program(span_evidence.read, question, response, release)
+
+
+def audit(question: str, release: Release) -> dict:
+    """The span path's audit with how far the evidence reader got and whether it is offered."""
+    return _audit(span_evidence.read, question, release)
+
+
+def _offer(read: Reader, question: str, r: Release) -> span_path._Plan | None:
+    """The evidence choice of a question by one reader, or None where the span path keeps its
+    own outcome."""
     try:
         plan = span_path._plan(question, r)
         if plan.policy in ("span", "guarded") or (plan.policy == "earlier" and plan.inherited):
@@ -36,7 +65,7 @@ def _offer(question: str, r: Release) -> span_path._Plan | None:
             return None  # never read
     except _ERRORS:
         return None
-    found = span_evidence.read(question, r)
+    found = read(question, r)
     if found.stage == "refused" and found.facts:
         try:
             body = span_path._abstain_body(question, r, found.facts)
@@ -67,25 +96,23 @@ def _offer(question: str, r: Release) -> span_path._Plan | None:
     return span_path._Plan(plan.base, "span", offer)
 
 
-def kind(question: str, release: Release) -> str | None:
-    """'span' where the evidence reader offers a choice, otherwise the span path's kind."""
+def _kind(read: Reader, question: str, release: Release) -> str | None:
     r = _checked(release)
-    plan = _offer(question, r)
+    plan = _offer(read, question, r)
     return "span" if plan is not None and plan.policy == "span" else span_path.kind(question, r)
 
 
-def request(question: str, release: Release) -> dict:
-    """The one request of a question."""
+def _request(read: Reader, question: str, release: Release) -> dict:
     r = _checked(release)
-    plan = _offer(question, r)
+    plan = _offer(read, question, r)
     if plan is not None and plan.offer is not None:
         return plan.offer.body
     return span_path.request(question, r)
 
 
-def decide(question: str, response: object, release: Release) -> Decision:
+def _decide(read: Reader, question: str, response: object, release: Release) -> Decision:
     r = _checked(release)
-    plan = _offer(question, r)
+    plan = _offer(read, question, r)
     if plan is None:
         return span_path.decide(question, response, r)
     try:
@@ -96,10 +123,9 @@ def decide(question: str, response: object, release: Release) -> Decision:
         return span_path.decide(question, response, r)
 
 
-def program(question: str, response: object, release: Release) -> dict | None:
-    """For review: the exact typed plan behind an admitted reply, or None."""
+def _program(read: Reader, question: str, response: object, release: Release) -> dict | None:
     r = _checked(release)
-    plan = _offer(question, r)
+    plan = _offer(read, question, r)
     if plan is None:
         return span_path.program(question, response, r)
     if plan.policy == "abstain":
@@ -128,12 +154,11 @@ def program(question: str, response: object, release: Release) -> dict | None:
     )
 
 
-def audit(question: str, release: Release) -> dict:
-    """The span path's audit with how far the evidence reader got and whether it is offered."""
+def _audit(read: Reader, question: str, release: Release) -> dict:
     r = _checked(release)
     out = dict(span_path.audit(question, r))
     out["evidence"] = dict(
-        span_evidence.summary(span_evidence.read(question, r)),
-        offered=_offer(question, r) is not None,
+        span_evidence.summary(read(question, r)),
+        offered=_offer(read, question, r) is not None,
     )
     return out

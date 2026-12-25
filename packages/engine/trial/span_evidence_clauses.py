@@ -74,7 +74,8 @@ _PLAIN = _set(
     limits threshold thresholds condition conditions criteria criterion use uses used using take
     takes taken taking treat treats treated treating give gives given giving report reports
     reported return returns returned say says said state stated show shows shown get gets got make
-    makes made apply applies applied come comes go goes consider considered want wanted need needs
+    makes made apply applies applied come comes go goes consider considered considering want wanted
+    need needs
     needed stand stands work works usual normal ordinary plain simple always let lets
     """
 )
@@ -189,7 +190,7 @@ _REPEAT_OK = _set(
     once twice each every per several multiple many however regardless more than one same appear appears
     appearing times
     different distinct unique separate separately individually even if when though not or all
-    how times time only whether none no again double matter
+    how times time only whether none no again double matter matching qualifying
     """
 )
 _PLURAL = _set("several multiple many repeated repeat duplicate duplicated some")
@@ -222,6 +223,7 @@ _TIES_OK = (
 )
 _TIE_USE = _set("use uses used take takes taken report reports reported keep keeps apply applies")
 _TIE_WHAT = _set("shared tied same that common value count total figure amount number")
+_TIE_RESULT = _set("gap difference spread range answer result")
 _TIE_MATTER = _set(
     """
     matter matters change changes affect affects alter alters difference issue problem needed
@@ -232,6 +234,7 @@ _TIE_FINE = _set("irrelevant harmless fine")
 _TIE_BREAK = _set(
     """
     alphabetical alphabetically order first last earliest smaller lower larger higher name names
+    whose list listed sort sorted alphabet
     break broken breaking tie-break tiebreak tie-breaker tiebreaker prefer preferred choose chosen
     choosing pick picked picking wins win
     """
@@ -360,6 +363,8 @@ class _Clause:
                     return False
             elif t.kind not in (WORD, NUM, *_NOUNS, *_MEASURES, *_VALUES):
                 return False
+            elif t.kind == WORD and t.text == "whose" and self.w(i + 1, "name", "names"):
+                continue
             elif t.kind == WORD and t.text in ("what", "who", "whom", "why", "whose"):
                 return False
             elif t.kind == WORD and t.text == "which" and not self.w(i + 1, "is", "are", "may", "can"):
@@ -479,9 +484,15 @@ class _Clause:
         """ "Include cancelled tests", "including Deferred ones": rows in the named states take
         part. Nothing else may stand in the clause."""
         states = [t for t in self.t if t.kind == STATE]
-        if not states or not self.w(0, "include", "including", "includes", "included", "count", "counting"):
+        if not states:
             return []
-        for t in self.t[1:]:
+        if self.w(self.n - 1, "included", "too") and self.t[0].kind == STATE:
+            body = self.t[: self.n - 1]  # "cancelled ones included"
+        elif self.w(0, "include", "including", "includes", "included", "count", "counting"):
+            body = self.t[1:]
+        else:
+            return []
+        for t in body:
             fine = t.kind in (STATE, ITEM, ROW) or (
                 t.kind == WORD and t.text in ("the", "all", "any", "also", "and", "ones", "too", "rows")
             )
@@ -563,6 +574,8 @@ class _Clause:
         ahead = [self.t[k].text for k in range(i + 1, min(self.n, i + 5)) if self.t[k].kind == WORD]
         if text in _FLIP:
             return "flip"
+        if text == "signed":
+            return "in"
         if text == "positive" and self.w(i - 1, "as", "made", "into"):
             return "flip"
         if (
@@ -778,6 +791,7 @@ class _Clause:
         if not marked:
             return []
         topic = _TIES_OK | _TIE_MARKS | _TIE_USE | _TIE_WHAT | _TIE_MATTER | _TIE_FINE | _TIE_BREAK | _COUNTS
+        topic |= _TIE_RESULT
         if not self.accept(topic) or self.digits() not in ([], [0]):
             return []
         self.spent = set()
@@ -853,7 +867,7 @@ class _Clause:
             if t.kind != WORD:
                 continue
             out = t.text in _LEFT_OUT or (t.text in _OUT_VERBS and self.w(i + 1, "out"))
-            keep = t.text in _COUNTS or t.text in ("included", "part")
+            keep = t.text in _COUNTS or t.text in ("included", "part", "qualify", "qualifies", "qualified")
             if out and not self.negated(i):
                 left_out = True
             elif keep and self.negated(i):

@@ -32,6 +32,7 @@ from trial.span_staged_terms import (
     ITEM,
     NUM,
     ROW,
+    STATE,
     UNITS,
     UNITW,
     WORD,
@@ -101,7 +102,7 @@ def lex(question: str, r: Release) -> list[Tok]:
                 text = pattern.sub(lambda m: f"{m[1]} {m[3]} {m[4]}{m[2]}", text)
         text = _plain(text, r)
     terms = Terms(r)
-    return _calendar(_measures(_identifiers(tokens(text, r), terms), terms))
+    return _calendar(_measures(_identifiers(_states(tokens(text, r), terms), terms), terms))
 
 
 def _plain(text: str, r: Release) -> str:
@@ -116,6 +117,21 @@ def _plain(text: str, r: Release) -> str:
             pattern = r"(?<![\w-])" + "-".join(re.escape(w) for w in words) + r"(?![\w-])"
             text = re.sub(pattern, lambda m: m[0].replace("-", " "), text, flags=re.IGNORECASE)
     return text
+
+
+def _states(toks: list[Tok], terms: Terms) -> list[Tok]:
+    """A one-word state written without its capital directly before "one" or "ones", which
+    stand for the row noun: "cancelled ones"."""
+    out: list[Tok] = []
+    for i, t in enumerate(toks):
+        nxt = toks[i + 1] if i + 1 < len(toks) else None
+        found = terms.table.get((t.text,)) if t.kind == WORD else None
+        if found is not None and found[0] == STATE and nxt is not None and nxt.kind == WORD:
+            if nxt.text in ("one", "ones"):
+                out.append(Tok(STATE, t.text, found[1], t.start, t.end))
+                continue
+        out.append(t)
+    return out
 
 
 def _identifiers(toks: list[Tok], terms: Terms) -> list[Tok]:

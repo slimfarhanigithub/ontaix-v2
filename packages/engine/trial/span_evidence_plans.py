@@ -63,6 +63,7 @@ class _Measure:
     kept: bool = False
     refers: bool = False
     stated: bool = False
+    unit: bool = True  # named by its unit alone
 
 
 @dataclass
@@ -121,6 +122,13 @@ def _measures(heads: list[Head]) -> list[_Measure]:
         m.kept = m.kept or h.kept
         m.refers = m.refers or h.refers
         m.stated = m.stated or h.stated
+        m.unit = m.unit and h.unit
+    budget, cents = out.get(("sum", "budget")), out.get(("sum", "cents"))
+    if budget is not None and cents is not None and cents.unit:
+        # "how many cents" beside the parent amount asks for that amount in its unit.
+        budget.sentences |= cents.sentences
+        budget.asked = budget.asked or cents.asked
+        del out[("sum", "cents")]
     return list(out.values())
 
 
@@ -249,6 +257,7 @@ class _Assembly:
         )
         pair = self.pair()
         plain = False
+        compared = False
         if (
             items.extremes
             and items.top is None
@@ -280,19 +289,23 @@ class _Assembly:
             plain = True
         elif places:
             found = [self.place_count()]
-        elif self.keeps:
+        elif self.keeps and "area" in items.each and not self.entity_named:
+            found = self.place_keep()
+        elif self.keeps or items.versus:
             found = self.keep()
-            plain = True
+            plain = compared = True
         else:
             found = [self.scalar()]
             plain = True
         if places and not (found and found[0].result == ("groups",) and found[0].group in ("area", "region")):
             raise _fail("a number of places beside another calculation")
+        if items.versus and not compared:
+            raise _fail("two quantities compared beside another stage")
         for spec in found:
             if joined and not (spec.group is None and spec.result[0] in ("rows", "sum")):
                 raise _fail("states joined by and beside an entity")
             if plain and not (spec.group is None and spec.result[0] == "days"):
-                _check_shape(spec, self.related)
+                _check_shape(_plain(spec), self.related)
         return found
 
     def pause(self) -> Spec:
@@ -315,8 +328,9 @@ class _Assembly:
         items = self.items
         group = items.top
         assert group is not None
-        if items.extremes != {"max"} or self.keeps or items.diff or items.first or items.last:
+        if len(items.extremes) != 1 or self.keeps or items.diff or items.first or items.last:
             raise _fail("a top group beside another stage")
+        extreme = next(iter(items.extremes))
         if items.each - {group}:
             raise _fail("a top group beside another grouping")
         a, b = items.top_at
@@ -326,8 +340,11 @@ class _Assembly:
             raise _fail("a top group without one ranking and one quantity")
         rank, result = ranked[0], asked[0]
         counts = ("rows", "entities") if group == "area" else ("rows",)
-        if rank.kind not in counts:
-            raise _fail("a top group ranked by a quantity that is no count")
+        by_sum = rank.kind == "sum" and rank.field != "budget" and rank.stated
+        if rank.kind not in counts and not by_sum:
+            raise _fail("a top group ranked by a quantity that is no count and no sum")
+        if extreme == "min" and not by_sum:
+            raise _fail("a top group ranked by the smallest count")
         if result.kind not in (*counts, "sum") or result.field == "budget":
             raise _fail("a top group with an unsupported quantity")
         edge_at = max(h.at for h in ranked)
@@ -359,13 +376,13 @@ class _Assembly:
             if sorted(names) != sorted(names, key=str.casefold) or not all(n.isascii() for n in names):
                 raise _fail("place names whose alphabetical order the plan language does not state")
         quantity = ("sum", result.field, rows) if result.kind == "sum" else (result.kind, rows)
-        return Spec(
-            self.scope(placed["scope"]), group, (rank.kind, rank_rows), (), ("top", self.tie[1], quantity)
-        )
+        ranking = ("sum", rank.field, rank_rows) if by_sum else (rank.kind, rank_rows)
+        head = ("top", self.tie[1], quantity, extreme) if by_sum else ("top", self.tie[1], quantity)
+        return Spec(self.scope(placed["scope"]), group, ranking, (), head)
 
     def pair(self) -> tuple[str, Cond, Cond] | None:
         """Two single places of one kind, named apart: the two sides of a difference."""
-        for kind, pool in (("areas", self.free), ("zones", self.zones)):
+        for kind, pool in (("areas", self.free), ("zones", self.zones), ("states", self.free)):
             found = [c for c in pool if c.kind == kind]
             if len(found) == 2 and all(isinstance(c.value, frozenset) and len(c.value) == 1 for c in found):
                 if found[0].value != found[1].value:
@@ -389,6 +406,8 @@ class _Assembly:
         rows = _rows(rest, self.edge)
         if (kind == "areas" and rows.areas is not None) or (kind == "zones" and zones):
             raise _fail("a third place beside a difference of two")
+        if kind == "states" and (rows.states is not None or rows.no_states):
+            raise _fail("a third state beside a difference of two")
         a, b = (next(iter(c.value)) for c in (first, second))  # type: ignore[call-overload]
         return Spec(_rows(zones, self.edge), None, None, (), ("gap", m.kind, m.field, rows, kind, a, b))
 
@@ -408,9 +427,11 @@ class _Assembly:
         if len(items.extremes) != 1 or self.keeps or area == region or self.entity_named:
             raise _fail("an extreme over places without one extreme and one place noun")
         m = self.one()
-        if m.kind not in ("rows", "sum", "entities") or m.field == "budget":
+        if m.kind not in ("rows", "sum", "entities") or (m.field == "budget" and not region):
             raise _fail("an extreme over places of an unsupported quantity")
         rows = _rows(self.free, self.edge)
+        if m.field == "budget" and rows != ALL:
+            raise _fail("a parent amount with row conditions")
         spec = Spec(self.scope(), "area" if area else "region", _quantity(m, rows), (), ("spread",))
         _check_shape(spec, self.related)
         extreme = next(iter(items.extremes))
@@ -447,6 +468,25 @@ class _Assembly:
             quantity = ("rows", rows) if b.target == "rows" else ("sum", b.target, rows)
         return Spec(self.scope(), "area", None, ((quantity, b.op, b.n),), ("groups",))
 
+    def place_keep(self) -> list[Spec]:
+        """The permitted areas kept by bounds on their own counts or totals, then a count or a
+        sum over the rows of the kept areas. An area without any row adds nothing to it, whether
+        its bound holds or not."""
+        if self.items.each != {"area"} or self.items.versus:
+            raise _fail("places kept by a bound beside another grouping")
+        out = []
+        for scope, keeps, rows, m in self.placed(peak=False):
+            if m.kind not in ("rows", "sum") or m.field == "budget":
+                raise _fail("places kept by a bound with an unsupported quantity")
+            if any(q[0] not in ("rows", "sum") for q, _, _ in keeps):
+                raise _fail("places kept by an unsupported bound")
+            if scope.areas is not None or any(q[-1].areas is not None for q, _, _ in keeps):
+                raise _fail("a place inside the bound that keeps places")
+            if rows.areas is not None:
+                raise _fail("a place inside the rows of kept places")
+            out.append(Spec(scope, "area", None, keeps, _quantity(m, rows)))
+        return out
+
     def spread(self) -> list[Spec]:
         items = self.items
         if items.extremes != {"max", "min"} or items.first or self.keeps:
@@ -465,9 +505,9 @@ class _Assembly:
             raise _fail("a spread without one place noun")
         if m.kind == "days":
             raise _fail("a spread of days")
-        if ENT in items.nouns and m.kind != "entities":
-            raise _fail("a spread across places beside the entity")
         quantity = _quantity(m, rows)
+        if ENT in items.nouns and m.kind != "entities" and quantity != ("budget",):
+            raise _fail("a spread across places beside the entity")
         if quantity == ("budget",) and rows != ALL:
             raise _fail("a parent amount with row conditions")
         if m.kind == "entities" and region and not self.row_evidence:
@@ -536,7 +576,7 @@ class _Assembly:
         refs = [k for k in self.keeps if k.mode == "ref"]
         measures = list(self.measures)
         defined: _Measure | None = None
-        if refs:
+        if refs or any(v.left == ("ref",) for v in self.items.versus):
             named = [m for m in measures if not m.asked] or [m for m in measures if m.kind != "entities"]
             if len(named) != 1 or named[0].kind == "entities":
                 raise _fail("a bound on a total that is not defined")
@@ -561,6 +601,9 @@ class _Assembly:
         own = [k for k in self.keeps if k.mode == "own"]
         for k in own:
             slots.append((f"keep{k.index}", {k.bound.sentence}))
+        for j, v in enumerate(self.items.versus):
+            if v.left != ("ref",):
+                slots.append((f"versus{j}", {v.sentence}))
         options: list[list[str]] = []
         for c in self.free:
             here = [name for name, where in slots if c.sentence in where]
@@ -612,6 +655,10 @@ class _Assembly:
                 else:
                     quantity = ("sum", b.target, rows)
             keeps.append((quantity, b.op, b.n))
+        for j, v in enumerate(self.items.versus):
+            extra = [*at.get(f"versus{j}", []), *(self.items.conds[k] for k in v.conds)]
+            sides = tuple(self.side(x, extra, defined, base) for x in (v.left, v.right))
+            keeps.append((("versus", *sides), v.op, 0))
         rows = base if defined is result else _rows(at.get("result", []), self.edge)
         if result.refers and defined is not None and defined is not result:
             merged = rows.merge(base)
@@ -619,6 +666,20 @@ class _Assembly:
                 raise _fail("two different values of one field")
             rows = merged
         return scope, tuple(keeps), rows, result
+
+    def side(self, what: tuple, extra: list[Cond], defined: _Measure | None, base: Rows) -> tuple:
+        """One side of two compared quantities, as a measure."""
+        if what[0] == "rows":
+            return ("rows", _rows([self.items.conds[what[1]], *extra], self.edge))
+        if what[0] == "sum":
+            return ("sum", what[1], _rows(extra, self.edge))
+        if what[0] == "budget":
+            if not self.related:
+                raise _fail("a parent amount on a release without a parent")
+            return ("budget",)
+        if defined is None or defined.kind not in ("rows", "sum") or defined.field == "budget":
+            raise _fail("a comparison with a total that is not defined")
+        return _quantity(defined, base)
 
     def scalar(self) -> Spec:
         if self.items.each:
@@ -645,6 +706,13 @@ def _event(r: Release):
     return r.detail if isinstance(r, RelatedRelease) else r
 
 
+def _plain(spec: Spec) -> Spec:
+    """The specification without its bounds that compare two quantities."""
+    return Spec(
+        spec.scope, spec.group, spec.measure, tuple(k for k in spec.keeps if k[0][0] != "versus"), spec.result
+    )
+
+
 def _present(spec: Spec) -> Spec:
     """The same spread or peak over the groups that have at least one matching row only."""
     return Spec(spec.scope, spec.group, spec.measure, spec.keeps, (*spec.result, "present"))
@@ -665,7 +733,10 @@ def unstated(spec: Spec) -> bool:
     """Whether the plan gives an empty parent region a zero that only a clarification can state:
     across regions there is no plan that leaves an empty region out."""
     head = spec.result
-    return spec.group == "region" and head[0] in ("spread", "peak") and head != ("peak", "max")
+    if spec.group != "region" or head[0] not in ("spread", "peak"):
+        return False
+    signed = spec.measure is not None and spec.measure[0] in ("sum", "budget")
+    return signed or head != ("peak", "max")
 
 
 def lower(spec: Spec, r: Release) -> dict:
@@ -695,9 +766,7 @@ def lower(spec: Spec, r: Release) -> dict:
         _, kind, name, rows, place, a, b = head
         sides = []
         for value in (a, b):
-            side = rows.merge(
-                Rows(areas=frozenset({value})) if place == "areas" else Rows(zones=frozenset({value}))
-            )
+            side = rows.merge(_only(place, value))
             require(side is not None)
             assert side is not None
             sides.append(low._area_aggregate((kind, side) if kind != "sum" else (kind, name, side)))
@@ -751,34 +820,89 @@ def lower(spec: Spec, r: Release) -> dict:
         ((quantity, op, n),) = spec.keeps
         steps = [["group", ["area"], {"v0": low._area_aggregate(quantity)}], ["filter", [op, "v0", n]]]
         return low.envelope(steps, ["count"], None, False)
+    if spec.group == "area" and head[0] in ("rows", "sum"):
+        outputs: dict[str, list] = {}
+        tests: list = []
+        for quantity, op, n in spec.keeps:
+            name = low.name()
+            outputs[name] = low._area_aggregate(quantity)
+            tests.append([op, name, n])
+        value = low.name()
+        outputs[value] = low._area_aggregate(head)
+        steps = [["group", ["area"], outputs], ["filter", span_staged_plan._conj(tests)]]
+        return low.envelope(steps, ["sum", value], None, False)
+    if spec.group == "entity" and any(k[0][0] == "versus" for k in spec.keeps):
+        return _lower_versus(spec, r)
     return span_staged_plan.lower(spec, r)
+
+
+def _only(place: str, value: str) -> Rows:
+    """The rows of one side of a difference of two."""
+    if place == "areas":
+        return Rows(areas=frozenset({value}))
+    if place == "zones":
+        return Rows(zones=frozenset({value}))
+    return Rows(states=frozenset({value}))
+
+
+def _lower_versus(spec: Spec, r: Release) -> dict:
+    """One row per entity with both compared quantities, and a filter that compares them. The
+    other bounds, the grouping and the result are lowered as for every kept entity."""
+    low = span_staged_plan._Lower(_plain(spec), r)
+    tests: list = []
+    for measure, op, _ in spec.keeps:
+        if measure[0] != "versus":
+            continue
+        sides = ["budget" if side == ("budget",) else low.plain(side, False) for side in measure[1:]]
+        require(sides[0] != sides[1])
+        tests.append([op, *sides])
+    plan = low.entity()
+    steps = list(plan["steps"])
+    at = 0 if isinstance(r, RelatedRelease) else 1
+    if at < len(steps) and steps[at][0] == "filter":
+        guard = steps[at][1]
+        steps[at] = [
+            "filter",
+            span_staged_plan._conj([*(guard[1:] if guard[0] == "and" else [guard]), *tests]),
+        ]
+    else:
+        steps.insert(at, ["filter", span_staged_plan._conj(tests)])
+    return dict(plan, steps=steps)
 
 
 def _lower_top(spec: Spec, r: Release, low: span_staged_plan._Lower) -> dict:
     """One row per group with its ranking count and its quantity; the largest count over all
     groups; among the groups that hold it, the first or last key; the quantity of that group. A
     largest count of zero selects no group."""
-    _, way, quantity = spec.result
+    way, quantity = spec.result[1], spec.result[2]
+    extreme = spec.result[3] if len(spec.result) > 3 else "max"
     group = spec.group
     assert group is not None and spec.measure is not None
+    by_sum = spec.measure[0] == "sum"
     pick = "min" if way == "asc" else "max"
     steps: list = []
+    present = ""
     if isinstance(r, RelatedRelease) and group == "entity":
         if spec.scope.zones is not None:
             steps.append(["filter", span_staged_plan._member("region", "zone", spec.scope.zones)])
         rank = low.plain(spec.measure, False)
         value = low.plain(quantity, False)
         require(rank != value)
+        if by_sum:
+            present = low.plain(("rows", spec.measure[-1]), False)
     else:
-        rank, value = "v0", "v1"
-        low.name()
-        low.name()
+        rank, value = low.name(), low.name()
         outputs = {rank: low._area_aggregate(spec.measure), value: low._area_aggregate(quantity)}
+        if by_sum:
+            present = low.name()
+            outputs[present] = low._area_aggregate(("rows", spec.measure[-1]))
         steps.append(["group", [group], outputs])
     high, chosen = low.name(), low.name()
+    # A group takes part when it has a row the ranking reads: a count of 1 or more.
+    part = ["ge", present if by_sum else rank, 1]
     steps += [
-        ["window", [], {high: ["max", rank]}],
-        ["window", [], {chosen: [pick, ["if", ["and", ["eq", rank, high], ["ge", rank, 1]], group]]}],
+        ["window", [], {high: [extreme, ["if", part, rank]] if by_sum else ["max", rank]}],
+        ["window", [], {chosen: [pick, ["if", ["and", ["eq", rank, high], part], group]]}],
         ["filter", ["eq", group, chosen]],
     ]
     parent = isinstance(r, RelatedRelease) and group == "entity"
@@ -791,8 +915,15 @@ def _all_rows(spec: Spec) -> list[Rows]:
     if spec.result[0] == "top":
         measures.append(spec.result[2])
     for m in measures:
-        out += [x for x in (m or ()) if isinstance(x, Rows)]
+        out += [x for part in _flat(m) for x in part if isinstance(x, Rows)]
     return out
+
+
+def _flat(m: tuple | None) -> list[tuple]:
+    """A measure as the measures it holds: both sides of two compared quantities, or itself."""
+    if m is None:
+        return []
+    return [m[1], m[2]] if m[0] == "versus" else [m]
 
 
 def _unit(m: tuple) -> str:
@@ -837,17 +968,20 @@ def view(spec: Spec, r: Release) -> View:
     bounds: list[tuple[str, str, int]] = []
     summed: set[str] = set()
     additive = True
-    for m in [spec.measure, spec.result, quantity, *(k[0] for k in spec.keeps)]:
-        if m is None:
-            continue
+    held = [spec.measure, spec.result, quantity, *(k[0] for k in spec.keeps)]
+    for m in [part for whole in held for part in _flat(whole)]:
         if m[0] == "sum":
             summed.add(str(m[1]))
         elif m[0] == "budget":
             summed.add("budget")
         if m[0] in ("span", "wait", "entities", "pause"):
             additive = False
+    versus: list[tuple[str, bool]] = []
     for m, op, n in spec.keeps:
-        bounds.append((str(m[1]) if m[0] == "sum" else str(m[0]), op, n))
+        if m[0] == "versus":
+            versus.append((op, ("budget",) in m[1:]))
+        else:
+            bounds.append((str(m[1]) if m[0] == "sum" else str(m[0]), op, n))
     for rows in every:
         bounds += [("row:" + f, op, n) for f, op, n in rows.bounds]
     return View(
@@ -858,7 +992,9 @@ def view(spec: Spec, r: Release) -> View:
         summed=frozenset(summed | summed_gap),
         bounds=tuple(bounds),
         days=tuple(sorted({d for rows in every for d in rows.days})),
-        states=frozenset().union(*((rows.states or frozenset()) | rows.no_states for rows in every)),
+        states=frozenset(pair if head[0] == "gap" and head[4] == "states" else ()).union(
+            *((rows.states or frozenset()) | rows.no_states for rows in every)
+        ),
         areas=frozenset(pair if head[0] == "gap" and head[4] == "areas" else ()).union(
             *(rows.areas or frozenset() for rows in every)
         ),
@@ -874,6 +1010,8 @@ def view(spec: Spec, r: Release) -> View:
         minus=pair[1] if pair else None,
         fills=fills(spec),
         tie=("name" if spec.group == "area" else "id", str(head[1])) if head[0] == "top" else None,
+        pair=pair,
+        versus=tuple(versus),
     )
 
 
@@ -935,6 +1073,8 @@ class _Words:
             )
         if kind == "budget":
             return f"the {self.field['budget']} of the {e.entity}"
+        if kind == "versus":
+            return f"{self.quantity(m[1], scope)} compared with {self.quantity(m[2], scope)}"
         if kind == "parents":
             return f"the number of {e.entity} rows"
         raise ValueError("Unsupported quantity")
@@ -948,7 +1088,9 @@ def describe(spec: Spec, r: Release) -> str:
     head = spec.result
     if head[0] == "gap":
         _, kind, name, rows, place, a, b = head
-        column = e.fields[7] if place == "areas" else w.region
+        column = e.fields[7] if place == "areas" else w.region if place == "zones" else e.fields[3]
+        if place == "states":
+            a, b = w.states[a], w.states[b]
         quantity = w.quantity((kind, rows) if kind != "sum" else (kind, name, rows), scope)
         text = quantity.removeprefix("the ")
         return f"{text[:1].upper()}{text[1:]}: the value for {column} {a} minus the value for {column} {b}"
@@ -960,8 +1102,10 @@ def describe(spec: Spec, r: Release) -> str:
             if spec.group == "area"
             else f"the {'smallest' if head[1] == 'asc' else 'largest'} {column} identifier"
         )
+        size = "smallest" if head[-1] == "min" else "largest"
+        among = ", among those with at least one such row" if spec.measure[0] == "sum" else ""
         return (
-            f"For the one {column} with the largest value of {w.quantity(spec.measure, scope)} "
+            f"For the one {column} with the {size} value of {w.quantity(spec.measure, scope)}{among} "
             f"(a tie goes to {order}; 0 when no such row exists): {w.quantity(head[2], scope)}"
         )
     if spec.measure is not None and spec.measure[0] == "pause":
@@ -1008,11 +1152,16 @@ def describe(spec: Spec, r: Release) -> str:
             f"Largest minus smallest, across every permitted {place}, of "
             f"{w.quantity(spec.measure, scope)}; {tail}"
         )
-    kept = " and ".join(f"{w.quantity(m, scope)} {_SYMBOL[op]} {n}" for m, op, n in spec.keeps)
+    kept = " and ".join(
+        f"{w.quantity(m[1], scope)} {_SYMBOL[op]} {w.quantity(m[2], scope)}"
+        if m[0] == "versus"
+        else f"{w.quantity(m, scope)} {_SYMBOL[op]} {n}"
+        for m, op, n in spec.keeps
+    )
     region = ""
     if scope.zones is not None:
         region = f"{w.region} is " + " or ".join(sorted(scope.zones))
-    who = f"each {e.entity}" + (f" where {region}" if region else "")
+    who = f"each {e.fields[7] if spec.group == 'area' else e.entity}" + (f" where {region}" if region else "")
     among = f"Among {who}" + (f" for which {kept}" if kept else "") + ": "
     if head[0] == "peak":
         assert spec.measure is not None
