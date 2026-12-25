@@ -2358,12 +2358,12 @@ The evidence reader reads a question from what it contains and not from the shap
 ```mermaid
 flowchart TD
     Q[Question] --> L[span_evidence_terms: tokens, units, bracketed remarks, comma clauses]
-    L --> N{span_evidence_notes: is the unit a clarification?}
+    L --> N{span_evidence_clauses, span_evidence_notes: is the unit a clarification?}
     N -- yes --> C[Clarifications]
     N -- no --> M[Main content]
     M --> I[span_evidence_items: conditions, bounds, heads, cues]
     I --> R{Any residual word?}
-    R -- yes --> X[Refused: residual]
+    R -- yes --> X[Refused: residual; span_evidence_facts names the phrases that may be absent data]
     R -- no --> P[span_evidence_plans: every plan of the closed family the items allow]
     P --> A{Each clarification agrees with the plan?}
     C --> A
@@ -2379,37 +2379,64 @@ flowchart TD
 
 | Module | Holds |
 |---|---|
-| `span_evidence_terms` | Tokens on top of the staged lexer: shared-year day ranges, row identifiers, field names as measures, weekdays, month, quarter and year windows; the cut of a question into sentences, bracketed remarks and comma clauses. |
-| `span_evidence_notes` | The clarification families, each a closed vocabulary, and `agrees(note, view)`. |
-| `span_evidence_items` | The scan of the main content into conditions, bounds, heads and cues; the list of general words; the residual words. |
+| `span_evidence_terms` | Tokens on top of the staged lexer: shared-year day ranges, row identifiers, field names as measures (and the verb of a field word: "invoiced"), weekdays, month, quarter and year windows; quotation marks dropped and a hyphenated term of the release written with spaces; the cut of a question into sentences, bracketed remarks and comma clauses. |
+| `span_evidence_clauses` | The clause reader: a clarification read as one unit with a topic and one polarity (see Clarifications), and the rule that breaks a tie. |
+| `span_evidence_notes` | The closed vocabularies of the clarification families, used where the clause reader reads nothing, and `agrees(note, view)`. |
+| `span_evidence_items` | The scan of the main content into conditions, bounds, heads and cues; the list of general words; the residual words and their positions. |
 | `span_evidence_plans` | The plan family, its lowering to the typed plan language, the view a clarification is checked against, and the one-line rendering. |
-| `span_evidence` | `read(question, release)`: the stages `single`, `several`, `refused`, `none`. |
+| `span_evidence_facts` | The noun phrases among the residual words of a refused question that may name absent data. |
+| `span_evidence` | `read(question, release)`: the stages `single`, `several`, `refused`, `none`; a refused question carries its `facts`. |
 | `span_evidence_path` | The opt-in public calls `kind`, `request`, `decide`, `program`, `audit`. |
 
 ### The Residual Word Rule
 
-Every word of the main content is accounted for. A word is evidence (a state, a place, a number with its comparison, a field, a noun of the release, a cue), or it stands in the closed list `GENERAL`, or it is residual. One residual word refuses the question. `GENERAL` holds only words that cannot change a calculation: articles, prepositions, forms of "be", "have" and "do", polite instruction verbs, verbs that only say that a row exists, and the verb of the row noun itself ("treat" beside "dye treatment"). Words of order, time, repetition, comparison, quantification, negation and arithmetic are never general: each is a cue a plan must use, or it is residual. "consecutive", "alternating", "median", "average", "share", "both", "only", "after", "busiest" and "or" between two fields refuse.
+Every word of the main content is accounted for. A word is evidence (a state, a place, a number with its comparison, a field, a noun of the release, a cue), or it stands in the closed list `GENERAL`, or it is residual. One residual word refuses the question. `GENERAL` holds only words that cannot change a calculation: articles, prepositions, forms of "be", "have" and "do", polite instruction verbs, verbs that only say that a row exists or was recorded, and the verb of the row noun itself ("treat" beside "dye treatment"). Words of order, time, repetition, comparison, quantification, negation and arithmetic are never general: each is a cue a plan must use, or it is residual. "alternating", "median", "average", "share", "both", "only", "after", "busiest" and "or" between two fields refuse.
 
 Three things are local and nothing else: a comparison stands beside its number, a negation word stands before what it negates, and a condition written inside a bound belongs to that bound.
 
+Conditions are read in the forms authors write them: "where X is true", "with X = true", "X set to yes", "not marked as X", "greater than or equal to N", "strictly greater than N", "N or more", "at or above N", "from D up to and including D2", "whose total is negative". A stated limit ("The limit is 500 cents") is a bound only when a later condition points to it ("under this limit"); a limit nothing points to is residual. "at least one X but never Y" and "no Y" are two bounds on one entity: a count of X of 1 or more and a count of Y of 0.
+
 ### Clarifications
 
-A sentence, a bracketed remark or a comma clause is a clarification when all its words belong to one family. Two clarifications joined by "and" in one clause are read when both halves are clarifications. A clarification never adds to a plan: it must agree with the plan, or the plan is dropped.
+A sentence, a bracketed remark or a comma clause is a clarification when the clause reader or, failing that, the closed vocabulary of one family reads it. Clarifications joined by "and" or a comma in one clause are read when every part is one. A clarification never adds to a plan: it must agree with the plan, or the question is refused.
 
-| Family | States | Agrees When |
+```mermaid
+flowchart TD
+    U[Sentence, remark or comma clause] --> C{Clause reader: no new content, one topic, one polarity}
+    C -- read --> N[Note: topic and polarity]
+    C -- not read --> V{Closed vocabulary of one family, no word that turns it round}
+    V -- read --> N
+    V -- not read --> M[Main content: its unknown words are residual]
+    N --> A{Agrees with the plan}
+    A -- yes --> K[Plan kept]
+    A -- no --> R[Question refused]
+    M --> R2[Residual word refuses the question]
+```
+
+The clause reader (`span_evidence_clauses`) reads a clause as one unit. It is a clarification when three things hold:
+
+1. It adds no content. It names no place, date or weekday of its own and no number other than the one its topic speaks of. Every word is a plain word (an article, a preposition, an auxiliary, a pronoun, a conjunction) or a word its topic reads. No unknown word is tolerated: an adverb can turn a statement into another one ("credits partly reduce the total") and a participle can restrict a noun ("credits issued recently"), and the reader cannot tell such a word from a harmless one. Tolerating up to three unknown words in fixed positions was tried and removed, because it read those two clauses as agreeing. The single run of Set E was made with that tolerance; without it Set E reads the same (the same three questions offered, the same nine refused). Four questions of Sets B and D had been read through it; what they need is read as topic words instead: "credit notes" as credits, the verb of a row noun of the clause ("inspected" beside "inspection"), "appears", "recorded", "say" and "matches" in an empty-set clause, and "because" as a plain word.
+2. It speaks of one topic: the sign of amounts, repeated rows, a value on a bound, ties, an empty set, the form of the answer, or the sign of a difference.
+3. It has one polarity. A negation word directly before a polarity word (over an auxiliary) turns it round ("not left out" takes part; "never counted twice" counts once). A negation the reader cannot attach, two polarities in one clause, or a condition inside the clause mean the clause is not read.
+
+The closed vocabularies of `span_evidence_notes` read what the clause reader does not. The vocabularies of repeats and of ties do not read a word that turns a statement round ("not", "never", "only", "both", "merged"); a clause with such a word is left to the clause reader alone.
+
+| Topic | States | Agrees When |
 |---|---|---|
-| `edge` | A value exactly on a bound counts or does not | The plan has that number with that comparison |
-| `edge_days` | Both days of a window are included | The window of the plan is closed on both ends |
-| `empty` | Nothing matches gives 0; a place without rows counts 0 | The plan gives 0 on nothing; the plan fills that place with 0 |
-| `repeat` | Each row counts once; an entity counts once | The plan counts rows, or counts each entity once |
-| `ties` | A shared largest or smallest value is used as it is | The plan takes an extreme of values |
-| `sign` | Negative amounts lower the total | The plan sums signed |
-| `sign_out` | Negative amounts are left out | The plan has a bound on each row that keeps only amounts above zero |
-| `format` | The answer is a whole number of a unit | The plan reports that unit |
-| `negative` | The result may be below zero | The plan is the difference of two named places, subtracted in the stated order |
+| `sign` | Amounts below zero take part and lower a total | The plan sums the amounts signed and has no bound on each row that shuts amounts below zero out |
+| `sign_out` | Amounts below zero are left out | The plan has a bound on each row that lets no amount below zero through |
+| `repeat` | Each row counts; or an entity counts once | The plan counts or sums rows; or the plan counts each entity once |
+| `edge`, `edge_all`, `edge_days` | A value exactly on a bound counts or does not; every comparison is strict or inclusive; both days of a window are included | The plan has that number with that comparison; every bound of the plan is of that kind; the window is closed on both ends |
+| `ties` | A tie changes nothing; a shared extreme is used as it is; a level result is 0; a tie is broken by the name in alphabetical order or by the smallest or largest identifier | The plan is no top group; the plan takes an extreme; the plan is a difference; the plan is a top group with that same rule |
+| `empty`, `empty_out` | Nothing matches gives 0, a group without rows counts 0; a group without rows is left out | The plan gives 0 on nothing and fills that group with 0; the plan leaves that group out |
+| `restates` | A bound restated inside an empty-set clause ("if no station has a total below 0") | The plan has that bound |
+| `format`, `format_floor` | The answer is a whole number of a unit; the answer is never below zero | The plan reports that unit; the plan counts |
+| `negative` | The result may be below zero; it is below zero when the named place has more | The plan can go below zero; the plan subtracts that place |
+| `state_in` | Rows in a named state take part ("include cancelled tests") | The plan names no state, or names that one too |
+| `aside` | A remark of at most three words that only names amounts below zero ("(negative fees)") | Always: it states nothing |
 | `currency` | An amount is given in major units | The bound in cents equals it |
 
-A release value named in a clarification must be a value of the plan.
+A release value named in a clarification must be a value of the plan. A statement no plan can make true ("treat negative amounts as positive", "credits count double", "round to the nearest hundred", "an empty result is an error") is not read: its words are residual and the question is refused.
 
 ### The Plan Family
 
@@ -2418,50 +2445,74 @@ The family is closed. Each plan is lowered to the typed plan language and compil
 | Shape | Computes |
 |---|---|
 | Scalar | A count of rows, entities or days, or a signed sum, under conditions |
-| Keep | Entities kept by one or two bounds on a count, a sum, a number of days or the parent amount; then their number, or a count or sum over their rows |
+| Keep | Entities kept by one or two bounds on a count, a sum, a number of days or the parent amount, a count of 0 included ("never Y"); then their number, or a count or sum over their rows |
 | Peak | The largest or smallest count or sum per entity, per place, per parent region or per day |
 | Spread | The largest minus the smallest count or sum across places, parent regions or entities |
 | Span | Days from the first to the last row, overall or the extreme per entity; for a related release also from the parent's day |
 | Gap | The quantity of one named place minus that of another |
 | Place count | The number of places with a bounded quantity |
+| Top | The one place or entity with the largest count of rows, a tie broken by the stated rule; then a count or a signed sum over its rows |
+| Pause | The longest gap in days between two consecutive days with a matching row, per entity and then the largest across entities, or over all rows |
 
 Where the words leave two plans open, both are produced: a bound on a field is a bound on each row or on the entity's total; a place or an entity without a matching row takes part with 0 or takes no part; a condition between two stages belongs to either. A clarification that settles it leaves one. An extreme of a field without a word of totalling ("the largest reading count of any station") is refused, because the largest single row is not in the family.
+
+The top group is lowered as a count per group, the largest count over all groups as a window, the smallest or largest name or identifier among the groups that hold it as a second window, a filter on that one group, and the sum of its quantity. Four limits keep it exact, and each refuses the question when it does not hold: the question states one rule for ties and the plan states the same one (a place by its name in alphabetical order, an entity by its smallest or largest identifier); the ranking is a count of rows and the largest; the rows of the quantity are rows the ranking counts too, so a ranking without any row gives 0 whichever group a tie among empty groups would choose; the names of the permitted places are ASCII and sort the same by code point and without case, because the plan language orders text by code point.
+
+The pause is lowered as the day of the previous row (`lag` over the days, per entity when one is named), the days between the two, and the largest of them. Only the longest gap is in the family: the shortest and the average are refused.
 
 Weekday conditions use the released `weekday` expression. `Rows.weekdays` of `span_staged_spec` carries them, `span_staged_plan` writes one day as an equality, a run of days as two bounds and any other set as exclusions, and `span_staged_eval` evaluates them.
 
 ### What The Family Cannot Express
 
-- The entity that holds an extreme, then a quantity of that entity ("the batch with the most treatments: its net cost"), with or without a tie-break by identifier.
+- The number of calendar days of a window without any row ("on how many days of 2024 was there no visit"): the plan language has the days that hold rows, not the days of the calendar. Two of the six calendar questions of Sets D and E ask for it.
+- A bound that compares two quantities of one entity: more rows of one state than of another, a total against the parent amount, a difference between two states of one place.
 - Anything on "the latest day of each entity" other than the span: the state on that day, an earlier row of another state.
-- A bound that compares two quantities of one entity (total against the parent amount, more of one state than of another), and a difference between two states.
+- A group chosen by a sum, by the smallest count, or by a count of other rows than its quantity; the entity with the earliest parent day and a tie-break.
+- A place kept by a bound on its total, then a quantity over the rows of the kept places.
+- The shortest or the average gap between consecutive days; a longest run of days.
 - The largest or smallest value of a single row, an average, a median, a share, a percentage, a rounding.
-- A window relative to another row or to today, consecutive rows, a longest run.
+- A window relative to another row or to today; working days.
 - The largest or smallest of a signed quantity across parent regions when no clarification gives the empty region its value.
 - A result that is not one integer.
 
+### Absent Facts
+
+A refused question may ask for data the release does not hold. `span_evidence_facts` turns the residual words into the phrases that may name it: residual words that stand together (with only small words or a number between them) are one run; words of the reader's own vocabulary, numbers and calendar words are cut from both ends, a unit staying in front of "of" ("litres of water"); a run is a fact only when one of its words is new and stands where a noun stands (after an article, a preposition or a verb of having, or directly before or after a noun of the release); one new word directly before a noun of the release is offered with that noun ("suite rooms"). Words of a clarification are never residual, so they are never facts; and a sentence that does not ask and holds a word of a clarification topic speaks of how the calculation is done, so its words are never facts either.
+
+`span_evidence_path` offers these phrases, and nothing else, through the missing branch of `span_path` (the phrases as the `missing` enum, and the skip). A reply that names one is the outcome `gap`; it computes nothing. Where the reader names no phrase, the outcome is that of `span_path`.
+
 ### Place On The Path
 
-`span_evidence_path` keeps every outcome of `span_path` where that path offers a checked plan or a checked choice, where a place is outside the release, and where the question holds an owner's context or a relative period. Elsewhere, when the reader has plans, they are one bounded choice (each option carries its one-line rendering) and the skip; a reply is decided as every staged choice is. When the reader refuses, the outcome is that of `span_path`.
+`span_evidence_path` keeps every outcome of `span_path` where that path offers a checked plan or a checked choice, where a place is outside the release, and where the question holds an owner's context or a relative period. Elsewhere, when the reader has plans, they are one bounded choice (each option carries its one-line rendering) and the skip; a reply is decided as every staged choice is. When the reader refuses and names absent facts, they are the missing branch and the skip. When it refuses and names none, the outcome is that of `span_path`.
 
 ### Tests And Measured Reach
 
-`tests/test_span_evidence_reader.py` checks the reader: figures on rows, order independence, refused mutations (a contradicting clarification, an added "consecutive", a second state, a place outside the release, a relative period), a swapped bound giving another figure, the cases with two plans. `tests/test_span_evidence_path.py` checks the public calls. `tests/test_span_evidence_breadth.py` holds three sets of five questions per release, word for word as independent authors wrote them from the released facts in plain words and one brief; no author saw the reader or another question. For every offered question another independent author wrote a plain SQLite query from the question and the table layout; the query and the offered statement run on the same generated rows (an empty population, random populations, rows outside the permitted places, rows on and beside every number and day of the query). The four calculations of each release are counted; the fifth question needs an absent fact and must offer no calculation.
+`tests/test_span_evidence_reader.py` checks the reader: figures on rows, order independence, refused mutations (a contradicting clarification, a second state, a place outside the release, a relative period), a swapped bound giving another figure, the cases with two plans. `tests/test_span_evidence_path.py` checks the public calls. `tests/test_span_evidence_clauses.py` checks the clause reader and the new plans, every figure computed from the rows: for each topic, two plans that give different figures on the same rows, with clauses that are true of one and false of the other (25 that keep the plan, 25 that offer nothing), 15 pairs of a clause and the same clause turned round (the turned clause never keeps the plan of the plain one), 15 clauses the reader does not understand and 10 clauses with one unknown word that turns the statement or restricts its noun (all refused), conditions written as clauses, the top group with both sides of a tie, the pause, the stage "one state and never another", the same plans on a release with a parent table, and absent facts.
 
-| Set | Releases | When Written | Earlier Readers Offer | One Plan | Several | Refused | Wrong | Absent Fact Offered |
+`tests/test_span_evidence_breadth.py` holds five sets of five questions per release, word for word as independent authors wrote them from the released facts in plain words and one brief; no author saw the reader or another question. For every offered question another independent author wrote a plain SQLite query from the question and the table layout; the query and the offered statement run on the same generated rows (an empty population, random populations, rows outside the permitted places, rows on and beside every number and day of the query). The four calculations of each release are counted; the fifth question needs an absent fact and must offer no calculation. The last column counts the absent-fact questions where a phrase the reader offers names the fact the question lacks, judged by reading both.
+
+| Set | Releases | When Written | One Plan | Several | Refused | Wrong | Absent Fact Named | Before Clause Reading: One Plan, Absent Fact |
 |---|---|---|---|---|---|---|---|---|
-| A (12) | Textile, maintenance, weather | Before the reader; studied while it was built | 0 | 11 | 0 | 1 | 0 | 0 of 3 |
-| B (12), first run | Room inspections, container movements with shipments, textile | After the reader was frozen; no change for the run | 0 | 1 | 0 | 11 | 0 | 0 of 3 |
-| B (12), after widening | The same | The reader was widened on what the first run showed | 0 | 5 | 0 | 7 | 0 | 0 of 3 |
-| C (12) | Room inspections, container movements with shipments, weather | After that widening; no change for the run | 0 | 3 | 0 | 9 | 0 | 0 of 3 |
+| A (12) | Textile, maintenance, weather | Before the reader; a development set | 11 | 0 | 1 | 0 | 3 of 3 | 11, 0 of 3 |
+| B (12) | Room inspections, container movements with shipments, textile | A development set (single run: 1 of 12) | 8 | 0 | 4 | 0 | 3 of 3 | 5, 0 of 3 |
+| C (12) | Room inspections, container movements with shipments, weather | A development set (single run: 3 of 12) | 8 | 0 | 4 | 0 | 3 of 3 | 3, 0 of 3 |
+| D (12), single run | Lab tests, service visits with contracts, room inspections | After the clause reader was frozen; no change for the run | 0 | 0 | 12 | 0 | 1 of 3 | Not measured |
+| D (12), after widening | The same | The reader was widened on what the single run showed | 5 | 0 | 7 | 0 | 1 of 3 | Not measured |
+| E (12), single run | Lab tests, service visits with contracts, parcel scans | After that widening; no change for the run; the same after the tolerance of unknown words was removed | 3 | 0 | 9 | 0 | 1 of 3 | Not measured |
 
-Every offered plan is exact on every population. The widening after the first run of Set B was three things: two clarifications joined by "and" in one clause, three more words in the `empty` family, and the verb of the row noun as a general word. The first run of Set B and the run of Set C are the measures on wording the reader was not written beside: 1 of 12 and 3 of 12. The tests assert the last three rows of the table; the first run of Set B was measured once and is recorded here.
+Every offered plan is exact on every population. The single runs of Sets D and E are the measures on wording the reader was not written beside: 0 of 12 and 3 of 12. The tests assert every row but the single run of Set D, which was measured once and is recorded here. In the single run of Set D the reader also named a phrase as a missing fact on four calculations that lack no fact ("leap", "started", "recheck-needed marker"); after the widening it names none on Set D, and on one calculation of Set E ("refunded tests").
 
-All sixteen calculations of Sets B and C that stay refused are refused by residual words. The words that refuse most often: "if" (10 questions), "negative" (9), "0" (8), "not" (4), then "share", "tie", "distinct", "each", "once", "or", "more", "including" (3 each). They come from clarifications written in a form no family holds ("give a negative whole number if Garden has more", "including rows with a negative repair cost", "answer 0 if the top and bottom totals are tied") and from a flag written as "marked yes" or "not marked as unverified". Read by hand, five of the sixteen are outside the plan family whatever the wording; the other eleven have a plan in the family and are refused on their wording alone.
+The widening after the single run of Set D: a `sign_out` clause agrees with any bound on each row that lets no amount below zero through; a remark that only names amounts below zero states nothing; "include" with a state; "exceed" and "how many cents higher ... than" as a difference; the verb of a field word; verbs of recording as general words; quotation marks and hyphens around a term of the release; a level result stated as 0; "that year" inside an empty-set clause; calendar words are no facts.
+
+Of the 24 calculations of Sets B to E that stay refused, 22 are refused by residual words and 2 because no plan fits. The words that refuse most often: "if" (9 questions), "0" (7), "not" (5), "negative" (5), "more" (4), "once" (4), then "distinct", "share", "year", "equal" (3 each). They come from clarifications that hold a condition or a second number ("if Hillcrest had more, give a negative number", "a refund is not more than 5,000, so it does not count", "counting every row, cancelled ones included"), from a clarification joined to a tie-break ("if two shipments share that day, use the one with the smaller shipment_id"), and from the plans the family lacks, whose own words are then residual ("more Abnormal results than Normal results", "strictly greater than their own annual fee", "a leap year with 366 days").
 
 ### Limits Of The Reader
 
-- Reach on new wording is low. The main content is read well without sentence patterns; the clarifications are not, because the brief asks authors to say how signs, repeats, ties and empty sets are treated, and they say it in open-ended prose. Each family is a closed vocabulary, so one unforeseen word in a clarification makes its clause main content, where the same word is residual.
-- A clarification is only checked against the plan. One that changes the calculation ("negative amounts are ignored" over a signed sum, "use the absolute value") refuses the question; it never changes the plan.
-- Read by hand, the plan family holds 9 of the 12 calculations of Set B and 10 of the 12 of Set C. The rest need a plan the family does not have.
-- The reader offers several plans only up to three with different renderings. In the three sets it never did; the unit tests hold the cases where it does.
-- Number words are read to twenty, dates as ISO days, "5 January 2024" and "January 5, 2024"; "calendar year 2025" is not read while "in 2025" is.
+- Reach on new wording stays low: 0 of 12 and 3 of 12 on the two single runs. Reading clarifications as clauses raised the development sets (B from 5 to 8, C from 3 to 8) and did not raise the reach on unseen wording above what the closed vocabularies had on Set C (3 of 12). Each new set shows clarification forms and plan shapes the reader has not met.
+- The clause reader tolerates no unknown word, so its reach is bounded by the words its topics read: what it adds to the closed vocabularies is structure (one polarity, a negation that turns it round, a restated bound, a tie rule), not open wording. The closed vocabularies of `span_evidence_notes` still read a clause the clause reader does not; apart from the words that turn a repeat or a tie round they do not read polarity. The clauses of `tests/test_span_evidence_clauses.py` and the five sets give no wrong figure; they do not prove there is none.
+- A clarification is only checked against the plan. One that changes the calculation refuses the question; it never changes the plan.
+- A statement about a state the plan does not restrict ("include cancelled tests") agrees; the same words with "only" are not read as this statement and stay residual.
+- Read by hand, about half of the refused calculations of Sets D and E need a plan the family does not have (days without rows, two quantities of one entity compared, the latest day of an entity, places kept by a total); the others have a plan and are refused on their wording.
+- The absent-fact phrase is a phrase of the question, not a judgement of what is missing. On Sets D and E it named the author's fact once in three; it offered "aged", "fifth", "cost" and "scanned" where the fact was an age, a floor, a running cost and a calendar of working days.
+- The reader offers several plans only up to three with different renderings. In the five sets it never did; the unit tests hold the cases where it does.
+- Number words are read to twenty, dates as ISO days, "5 January 2024" and "January 5, 2024"; "calendar year 2025" is not read in every position while "in 2025" is.

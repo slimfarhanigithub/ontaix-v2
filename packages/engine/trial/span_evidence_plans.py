@@ -130,8 +130,11 @@ def _quantity(m: _Measure, rows: Rows) -> tuple:
     return (m.kind, rows)
 
 
-def readings(items: Items, r: Release, edge: str | None) -> tuple[list[Spec], str]:
-    """Every specification the items give evidence for, and why there is none."""
+def readings(
+    items: Items, r: Release, edge: str | None, tie: tuple[str, str] | None = None
+) -> tuple[list[Spec], str]:
+    """Every specification the items give evidence for, and why there is none. `edge` is what a
+    clarification says about the ends of a day window, `tie` the rule one states for ties."""
     related = isinstance(r, RelatedRelease)
     entity_named = ENT in items.nouns or "entity" in items.each
     levels: list[list[str]] = []
@@ -153,7 +156,7 @@ def readings(items: Items, r: Release, edge: str | None) -> tuple[list[Spec], st
     seen: set[Spec] = set()
     for combo in product(*levels):
         try:
-            found = _Assembly(items, r, edge, combo).specs()
+            found = _Assembly(items, r, edge, combo, tie).specs()
         except ValueError as exc:
             why = why or str(exc)
             continue
@@ -167,10 +170,18 @@ def readings(items: Items, r: Release, edge: str | None) -> tuple[list[Spec], st
 
 
 class _Assembly:
-    def __init__(self, items: Items, r: Release, edge: str | None, combo: tuple[str, ...]):
+    def __init__(
+        self,
+        items: Items,
+        r: Release,
+        edge: str | None,
+        combo: tuple[str, ...],
+        tie: tuple[str, str] | None = None,
+    ):
         self.items = items
         self.r = r
         self.edge = edge
+        self.tie = tie
         self.related = isinstance(r, RelatedRelease)
         self.keeps: list[_Keep] = []
         self.free: list[Cond] = []
@@ -238,14 +249,22 @@ class _Assembly:
         )
         pair = self.pair()
         plain = False
-        if items.extremes and any(
-            m.kind == "sum" and m.field != "budget" and not m.stated for m in self.measures
+        if (
+            items.extremes
+            and items.top is None
+            and any(m.kind == "sum" and m.field != "budget" and not m.stated for m in self.measures)
         ):
             # "the largest reading count of any station": of one row, or of the station's total?
             raise _fail("an extreme of a field without a word of totalling")
         if by_day and not (items.extremes and not items.diff and not items.first):
             raise _fail("a quantity per day without a largest")
-        if items.diff and pair is not None and not items.extremes:
+        if items.its and items.top is None:
+            raise _fail("rows of a group that no extreme has chosen")
+        if items.next:
+            found = [self.pause()]
+        elif items.top is not None:
+            found = [self.top()]
+        elif items.diff and pair is not None and not items.extremes:
             found = [self.gap(*pair)]
         elif items.diff:
             found = self.spread()
@@ -275,6 +294,74 @@ class _Assembly:
             if plain and not (spec.group is None and spec.result[0] == "days"):
                 _check_shape(spec, self.related)
         return found
+
+    def pause(self) -> Spec:
+        """The longest run of days between two matching days that follow one another, within one
+        entity when the entity is named, otherwise over all rows."""
+        items = self.items
+        if items.extremes != {"max"} or self.keeps or items.first or items.last or items.top is not None:
+            raise _fail("days that follow one another without one longest gap")
+        if items.each - {"entity"} or any(m.kind != "days" for m in self.measures):
+            raise _fail("a gap between days beside another quantity")
+        rows = _rows(self.free, self.edge)
+        return Spec(
+            self.scope(), "entity" if self.entity_named else None, ("pause", rows), (), ("peak", "max")
+        )
+
+    def top(self) -> Spec:
+        """The quantity of the one group that holds the largest count, a tie settled by the
+        stated rule. The quantity counts or sums rows that the ranking counts too, so a ranking
+        without any row gives 0 however a tie among empty groups is read."""
+        items = self.items
+        group = items.top
+        assert group is not None
+        if items.extremes != {"max"} or self.keeps or items.diff or items.first or items.last:
+            raise _fail("a top group beside another stage")
+        if items.each - {group}:
+            raise _fail("a top group beside another grouping")
+        a, b = items.top_at
+        ranked = [h for h in items.heads if not h.asked and a <= h.at < b]
+        asked = [h for h in items.heads if h not in ranked]
+        if len(ranked) != 1 or len(asked) != 1 or len(items.heads) != 2:
+            raise _fail("a top group without one ranking and one quantity")
+        rank, result = ranked[0], asked[0]
+        counts = ("rows", "entities") if group == "area" else ("rows",)
+        if rank.kind not in counts:
+            raise _fail("a top group ranked by a quantity that is no count")
+        if result.kind not in (*counts, "sum") or result.field == "budget":
+            raise _fail("a top group with an unsupported quantity")
+        edge_at = max(h.at for h in ranked)
+        placed: dict[str, list[Cond]] = dict(rank=[], result=[], scope=[])
+        for c in self.free:
+            if a <= c.at < b:
+                inside = a <= result.at < b
+                if c.at > edge_at:
+                    placed["rank"].append(c)
+                elif inside:
+                    placed["result"].append(c)
+                else:
+                    raise _fail("a condition before a top group it may not belong to")
+            elif c.sentence == result.sentence:
+                placed["result"].append(c)
+            elif c.sentence not in items.cued:
+                placed["scope"].append(c)
+            else:
+                raise _fail("a condition beside a top group it does not belong to")
+        rank_rows = _rows(placed["rank"], self.edge)
+        rows = _rows(placed["result"], self.edge)
+        if rank_rows.merge(rows) != rows:
+            raise _fail("a top group whose quantity counts rows its ranking does not count")
+        key = "name" if group == "area" else "id"
+        if self.tie is None or self.tie[0] != key:
+            raise _fail("a top group without a rule for ties")
+        if group == "area":
+            names = _event(self.r).permitted_areas
+            if sorted(names) != sorted(names, key=str.casefold) or not all(n.isascii() for n in names):
+                raise _fail("place names whose alphabetical order the plan language does not state")
+        quantity = ("sum", result.field, rows) if result.kind == "sum" else (result.kind, rows)
+        return Spec(
+            self.scope(placed["scope"]), group, (rank.kind, rank_rows), (), ("top", self.tie[1], quantity)
+        )
 
     def pair(self) -> tuple[str, Cond, Cond] | None:
         """Two single places of one kind, named apart: the two sides of a difference."""
@@ -554,6 +641,10 @@ class _Assembly:
         return Spec(self.scope(), None, None, (), _quantity(m, rows))
 
 
+def _event(r: Release):
+    return r.detail if isinstance(r, RelatedRelease) else r
+
+
 def _present(spec: Spec) -> Spec:
     """The same spread or peak over the groups that have at least one matching row only."""
     return Spec(spec.scope, spec.group, spec.measure, spec.keeps, (*spec.result, "present"))
@@ -585,6 +676,17 @@ def lower(spec: Spec, r: Release) -> dict:
             raise ValueError("a parent quantity on a release without a parent")
     low = span_staged_plan._Lower(spec, r)
     head = spec.result
+    if head[0] == "top":
+        return _lower_top(spec, r, low)
+    if spec.measure is not None and spec.measure[0] == "pause":
+        test = low.test(spec.measure[1], True)
+        steps = [] if test is None else [["filter", test]]
+        steps += [
+            ["window", ["entity"] if spec.group == "entity" else [], {"v0": ["lag", "day", 1]}],
+            ["derive", {"v1": ["days", "v0", "day"]}],
+            ["group", [], {"v2": ["max", "v1"]}],
+        ]
+        return low.envelope(steps, ["sum", "v2"], None, False)
     if spec.group is None and head[0] == "days":
         test = low.test(head[1], True)
         steps: list = [] if test is None else [["filter", test]]
@@ -652,9 +754,43 @@ def lower(spec: Spec, r: Release) -> dict:
     return span_staged_plan.lower(spec, r)
 
 
+def _lower_top(spec: Spec, r: Release, low: span_staged_plan._Lower) -> dict:
+    """One row per group with its ranking count and its quantity; the largest count over all
+    groups; among the groups that hold it, the first or last key; the quantity of that group. A
+    largest count of zero selects no group."""
+    _, way, quantity = spec.result
+    group = spec.group
+    assert group is not None and spec.measure is not None
+    pick = "min" if way == "asc" else "max"
+    steps: list = []
+    if isinstance(r, RelatedRelease) and group == "entity":
+        if spec.scope.zones is not None:
+            steps.append(["filter", span_staged_plan._member("region", "zone", spec.scope.zones)])
+        rank = low.plain(spec.measure, False)
+        value = low.plain(quantity, False)
+        require(rank != value)
+    else:
+        rank, value = "v0", "v1"
+        low.name()
+        low.name()
+        outputs = {rank: low._area_aggregate(spec.measure), value: low._area_aggregate(quantity)}
+        steps.append(["group", [group], outputs])
+    high, chosen = low.name(), low.name()
+    steps += [
+        ["window", [], {high: ["max", rank]}],
+        ["window", [], {chosen: [pick, ["if", ["and", ["eq", rank, high], ["ge", rank, 1]], group]]}],
+        ["filter", ["eq", group, chosen]],
+    ]
+    parent = isinstance(r, RelatedRelease) and group == "entity"
+    return low.envelope(steps, ["sum", value], "parent" if parent else None, parent)
+
+
 def _all_rows(spec: Spec) -> list[Rows]:
     out = [spec.scope]
-    for m in [spec.measure, spec.result, *(k[0] for k in spec.keeps)]:
+    measures = [spec.measure, spec.result, *(k[0] for k in spec.keeps)]
+    if spec.result[0] == "top":
+        measures.append(spec.result[2])
+    for m in measures:
         out += [x for x in (m or ()) if isinstance(x, Rows)]
     return out
 
@@ -669,7 +805,7 @@ def _unit(m: tuple) -> str:
         return str(m[1])
     if kind in ("groups", "groups_with", "parents", "entities"):
         return "entities"
-    if kind in ("span", "wait"):
+    if kind in ("span", "wait", "pause"):
         return "span"
     return str(kind)
 
@@ -680,6 +816,8 @@ def view(spec: Spec, r: Release) -> View:
     head = spec.result
     if head[0] == "peak":
         shape = "peak"
+    elif head[0] == "top":
+        shape = "top"
     elif head[0] == "spread":
         shape = "spread"
     elif head[0] == "gap":
@@ -687,6 +825,8 @@ def view(spec: Spec, r: Release) -> View:
     else:
         shape = "scalar" if spec.group is None else "keep"
     quantity = spec.measure if head[0] in ("peak", "spread") and spec.measure is not None else head
+    if head[0] == "top":
+        quantity = head[2]
     unit = "places" if spec.group in ("area", "region") and head == ("groups",) else _unit(quantity)
     pair: tuple[str, ...] = tuple(str(x) for x in head[5:7]) if head[0] == "gap" else ()
     if head[0] == "gap" and head[1] == "sum":
@@ -697,14 +837,14 @@ def view(spec: Spec, r: Release) -> View:
     bounds: list[tuple[str, str, int]] = []
     summed: set[str] = set()
     additive = True
-    for m in [spec.measure, spec.result, *(k[0] for k in spec.keeps)]:
+    for m in [spec.measure, spec.result, quantity, *(k[0] for k in spec.keeps)]:
         if m is None:
             continue
         if m[0] == "sum":
             summed.add(str(m[1]))
         elif m[0] == "budget":
             summed.add("budget")
-        if m[0] in ("span", "wait", "entities"):
+        if m[0] in ("span", "wait", "entities", "pause"):
             additive = False
     for m, op, n in spec.keeps:
         bounds.append((str(m[1]) if m[0] == "sum" else str(m[0]), op, n))
@@ -733,6 +873,7 @@ def view(spec: Spec, r: Release) -> View:
         ),
         minus=pair[1] if pair else None,
         fills=fills(spec),
+        tie=("name" if spec.group == "area" else "id", str(head[1])) if head[0] == "top" else None,
     )
 
 
@@ -787,6 +928,11 @@ class _Words:
             return f"the number of different {e.fields[2]} values of the " + self.rows(m[1], scope)
         if kind == "span":
             return f"the days from the first to the last {e.fields[2]} of the " + self.rows(m[1], scope)
+        if kind == "pause":
+            return (
+                f"the days between two {e.fields[2]} values that follow one another among the "
+                + self.rows(m[1], scope)
+            )
         if kind == "budget":
             return f"the {self.field['budget']} of the {e.entity}"
         if kind == "parents":
@@ -806,6 +952,21 @@ def describe(spec: Spec, r: Release) -> str:
         quantity = w.quantity((kind, rows) if kind != "sum" else (kind, name, rows), scope)
         text = quantity.removeprefix("the ")
         return f"{text[:1].upper()}{text[1:]}: the value for {column} {a} minus the value for {column} {b}"
+    if head[0] == "top":
+        assert spec.measure is not None
+        column = e.fields[7] if spec.group == "area" else e.entity
+        order = (
+            f"the {'first' if head[1] == 'asc' else 'last'} {column} in alphabetical order"
+            if spec.group == "area"
+            else f"the {'smallest' if head[1] == 'asc' else 'largest'} {column} identifier"
+        )
+        return (
+            f"For the one {column} with the largest value of {w.quantity(spec.measure, scope)} "
+            f"(a tie goes to {order}; 0 when no such row exists): {w.quantity(head[2], scope)}"
+        )
+    if spec.measure is not None and spec.measure[0] == "pause":
+        who = f" of one {e.entity}" if spec.group == "entity" else ""
+        return f"Largest value of {w.quantity(spec.measure, scope)}{who}"
     if head[0] == "pspan":
         opened = r.parent_fields[1] if isinstance(r, RelatedRelease) else ""
         where = f" where {w.region} is " + " or ".join(sorted(scope.zones)) if scope.zones is not None else ""

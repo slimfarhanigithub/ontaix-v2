@@ -14,10 +14,27 @@ The questions stand here word for word.
             the reader was frozen and run once: 1 of its 12 calculations was offered, exact.
             The reader was then widened on what Set B showed (two clarifications joined by
             "and" in one clause, three more words of the empty-set clarification, the verb of
-            the row noun), which gives the 5 recorded below
+            the row noun), which gave 5 of 12
     Set C   three further authors, on the two releases built here and the weather fixture;
-            written after that widening and run once, with no change to the reader for it.
-            Set C is the measure of reach on wording the reader was not written beside
+            written after that widening and run once, with no change to the reader for it: 3 of
+            its 12 calculations were offered, exact
+    Set D   three further authors, on two releases built for it (lab tests; service visits with
+            a parent table of service contracts) and the room inspections; written after the
+            reader read clarifications as whole clauses and was frozen, and run once: none of its
+            12 calculations was offered. The reader was then widened on what Set D showed (a
+            bound that leaves amounts below zero out, a remark that only names them, "include"
+            with a state, "exceed" and "how many cents higher" as a difference, the verb of a
+            field word, quotation marks and hyphens around a term of the release, a level result
+            stated as 0), which gives the 5 recorded below
+    Set E   three further authors, on the lab tests, the service visits and a release built for
+            it (parcel scans); written after that widening and run once, with no change to the
+            reader for it. After that run the reader stopped tolerating unknown words in a
+            clarification, which reads Set E the same. Set E is the measure of reach on wording
+            the reader was not written beside
+
+Sets A, B, C and D are development sets: the reader was changed after each was read, and the
+figures recorded for B and C are those of the reader as it stands, above the figures of their
+single runs.
 
 The true figure of a question is never typed in. For every question with an offered plan, another
 independent author wrote a plain SQLite query from the question and the table layout alone. The
@@ -27,7 +44,9 @@ query itself names. A question is exact when both agree on every population and 
 give more than one figure; any difference is wrong. For a choice of several plans, one of them
 must agree on every population.
 
-A question about an absent fact must offer no calculation.
+A question about an absent fact must offer no calculation. What the reader names as the missing
+fact of such a question is recorded beside the fact its author named: the reader names a phrase
+of the question, and whether that phrase is the author's fact is judged by reading both.
 """
 
 from __future__ import annotations
@@ -105,12 +124,108 @@ FREIGHT = bind(
     ("Atlantic", "Pacific", "Baltic", "Coastal"),
     "freight-01",
 )
+CLINIC = EventRelease(
+    table="memory.ops.portable_91_lab_tests",
+    revision="tests-01",
+    scope="approved-clinics",
+    item="lab test",
+    entity="patient",
+    fields=(
+        "test_id",
+        "patient_id",
+        "test_day",
+        "result_code",
+        "sample_count",
+        "fee_cents",
+        "technician_note",
+        "clinic",
+        "fasting_required",
+    ),
+    states=(
+        ("Normal", "N"),
+        ("Borderline", "B"),
+        ("Abnormal", "A"),
+        ("Inconclusive", "I"),
+        ("Cancelled", "X"),
+    ),
+    areas=("Northside", "Riverside", "Hillcrest", "Oldtown"),
+    permitted_areas=("Northside", "Riverside", "Hillcrest", "Oldtown"),
+    flag="fasting required",
+    definition="marker",
+)
+SERVICE = bind(
+    EventRelease(
+        table="memory.ops.portable_92_service_visits",
+        revision="visits-01",
+        scope="approved-depots",
+        item="service visit",
+        entity="service contract",
+        fields=(
+            "visit_id",
+            "contract_id",
+            "visit_day",
+            "outcome_code",
+            "parts_count",
+            "invoice_cents",
+            "engineer_note",
+            "depot",
+            "callback_needed",
+        ),
+        states=(
+            ("Resolved", "R"),
+            ("Partly resolved", "P"),
+            ("Unresolved", "U"),
+            ("No access", "N"),
+            ("Cancelled", "C"),
+        ),
+        areas=("Kestrel", "Osprey", "Heron"),
+        permitted_areas=("Kestrel", "Osprey", "Heron"),
+        flag="callback needed",
+        definition="marker",
+    ),
+    "portable_92_service_contracts",
+    ("contract_id", "start_day", "annual_fee_cents", "sales_region"),
+    ("Highlands", "Lowlands", "Coast", "Islands"),
+    "service-01",
+)
+PARCEL = EventRelease(
+    table="memory.ops.portable_93_parcel_scans",
+    revision="scans-01",
+    scope="approved-hubs",
+    item="parcel scan",
+    entity="parcel",
+    fields=(
+        "scan_id",
+        "parcel_id",
+        "scan_day",
+        "status_code",
+        "weight_grams",
+        "surcharge_cents",
+        "courier_note",
+        "hub",
+        "damaged",
+    ),
+    states=(
+        ("Collected", "C"),
+        ("Sorted", "S"),
+        ("Out for delivery", "O"),
+        ("Delivered", "D"),
+        ("Returned", "R"),
+    ),
+    areas=("Ashford", "Brixham", "Corby", "Dunmore"),
+    permitted_areas=("Ashford", "Brixham", "Corby", "Dunmore"),
+    flag="damaged",
+    definition="marker",
+)
 RELEASES = {
     "textile": binding(51),
     "maintenance": binding(52),
     "weather": binding(53),
     "hotel": HOTEL,
     "freight": FREIGHT,
+    "clinic": CLINIC,
+    "service": SERVICE,
+    "parcel": PARCEL,
 }
 SEEDS = tuple(range(8))
 
@@ -387,7 +502,11 @@ SET_B = (
         "terminal than through the Depot terminal, as a whole number of movements (Quay count minus "
         "Depot count, which is negative if Depot has more; 0 if they tie)? Movements with no terminal"
         " recorded are ignored.",
-        "refused",
+        "single",
+        "SELECT COALESCE(SUM(CASE WHEN m.terminal = 'Quay' THEN 1 WHEN m.terminal = 'Depot' THEN "
+        "-1 ELSE 0 END), 0) FROM portable_82_container_movements m JOIN portable_82_shipments s "
+        "ON s.shipment_id = m.shipment_id WHERE s.trade_lane IN "
+        "('Atlantic','Pacific','Baltic','Coastal') AND m.terminal IN ('Quay','Railhead','Depot')",
     ),
     Case(
         "B82-3",
@@ -409,7 +528,12 @@ SET_B = (
         "greater than 0 and whose trade lane is Pacific, how many have at least one movement with a "
         "stage code of Delivered? Shipments with no container movements have no total and are not "
         "counted; if none qualify, answer 0.",
-        "refused",
+        "single",
+        "SELECT COUNT(*) FROM (SELECT m.shipment_id FROM portable_82_container_movements m JOIN "
+        "portable_82_shipments s ON s.shipment_id = m.shipment_id WHERE s.trade_lane = 'Pacific' "
+        "AND m.terminal IN ('Quay','Railhead','Depot') GROUP BY m.shipment_id HAVING "
+        "SUM(m.handling_fee_cents) > 0 AND MAX(CASE WHEN m.stage_code = 'D' THEN 1 ELSE 0 END) = "
+        "1)",
     ),
     Case(
         "B82-5",
@@ -470,7 +594,14 @@ SET_B = (
         "if batches tie. What is the net total of dye cost cents across that batch's treatments "
         "marked with a hold instruction, with negative amounts lowering the total, counting each "
         "treatment_id once, and giving 0 if the batch has no such treatments?",
-        "refused",
+        "single",
+        "SELECT COALESCE((SELECT SUM(t.dye_cost_cents) FROM (SELECT treatment_id, "
+        "MIN(dye_cost_cents) AS dye_cost_cents FROM portable_51_dye_treatments WHERE dye_house IN"
+        " ('Amber','Madder','Lichen','Flax') AND hold_instruction = 1 AND batch_id = (SELECT "
+        "batch_id FROM portable_51_dye_treatments WHERE dye_house IN "
+        "('Amber','Madder','Lichen','Flax') AND batch_id IS NOT NULL GROUP BY batch_id ORDER BY "
+        "COUNT(DISTINCT treatment_id) DESC, batch_id ASC LIMIT 1) GROUP BY treatment_id) AS t), "
+        "0) AS answer",
     ),
     Case(
         "B51-5",
@@ -489,7 +620,10 @@ SET_C = (
         "How many room inspections dated from 2025-03-01 up to and including 2025-03-31 have a defect"
         " count of 5 or more? Count each inspection row once, including rows with a negative repair "
         "cost, and answer 0 if none match.",
-        "refused",
+        "single",
+        "SELECT COUNT(*) FROM portable_81_room_inspections WHERE wing IN "
+        "('Garden','Tower','Lakeside','Annex') AND inspection_day BETWEEN '2025-03-01' AND "
+        "'2025-03-31' AND defect_count >= 5",
     ),
     Case(
         "C81-2",
@@ -499,7 +633,10 @@ SET_C = (
         " in the Garden wing? Count every inspection row, including repeat inspections of the same "
         "room, and give a negative whole number if Garden has more, or 0 if they are equal or neither"
         " wing has any.",
-        "refused",
+        "single",
+        "SELECT COALESCE(SUM(CASE WHEN wing = 'Tower' THEN 1 WHEN wing = 'Garden' THEN -1 ELSE 0 "
+        "END), 0) FROM portable_81_room_inspections WHERE result_code = 'J' AND wing IN "
+        "('Tower','Garden')",
     ),
     Case(
         "C81-3",
@@ -541,7 +678,11 @@ SET_C = (
         " the Held stage that have a pallet count of at least 12 (12 counts) and are not marked as "
         "unverified? Count each movement record once, add negative fees as reductions, and answer 0 "
         "if no movement qualifies.",
-        "refused",
+        "single",
+        "SELECT COALESCE(SUM(m.handling_fee_cents), 0) FROM portable_82_container_movements m "
+        "JOIN portable_82_shipments s ON s.shipment_id = m.shipment_id WHERE s.trade_lane IN "
+        "('Atlantic','Pacific','Baltic','Coastal') AND m.terminal = 'Quay' AND m.stage_code = 'H'"
+        " AND m.pallet_count >= 12 AND (m.unverified IS NULL OR m.unverified <> 1)",
     ),
     Case(
         "C82-2",
@@ -561,7 +702,12 @@ SET_C = (
         "How many container movements had a movement day that fell on a Saturday or a Sunday in "
         "calendar year 2025 (1 January to 31 December 2025, both included)? Count each movement "
         "record once, and answer 0 if none did.",
-        "refused",
+        "single",
+        "SELECT COUNT(*) FROM portable_82_container_movements m JOIN portable_82_shipments s ON "
+        "s.shipment_id = m.shipment_id WHERE s.trade_lane IN "
+        "('Atlantic','Pacific','Baltic','Coastal') AND m.terminal IN ('Quay','Railhead','Depot') "
+        "AND m.movement_day BETWEEN '2025-01-01' AND '2025-12-31' AND strftime('%w', "
+        "m.movement_day) IN ('0','6')",
     ),
     Case(
         "C82-4",
@@ -624,7 +770,10 @@ SET_C = (
         "negative and counting each check row once. Then, among the weather stations whose total is "
         "below 0 cents, how many have at least one check with the exact hold marker set to yes? If no"
         " station has a total below 0, the answer is 0.",
-        "refused",
+        "single",
+        "SELECT COUNT(*) FROM (SELECT station_id FROM portable_53_instrument_checks WHERE "
+        "network_name IN ('Dune','Marsh','Ridge','Prairie','Estuary') GROUP BY station_id HAVING "
+        "SUM(adjustment_cents) < 0 AND MAX(CASE WHEN exact_hold = 1 THEN 1 ELSE 0 END) = 1)",
     ),
     Case(
         "C53-5",
@@ -636,15 +785,363 @@ SET_C = (
         "refused",
     ),
 )
-SETS = {"A": SET_A, "B": SET_B, "C": SET_C}
+SET_D = (
+    Case(
+        "D91-1",
+        "clinic",
+        "filtered",
+        "How many lab tests at Riverside from 1 March 2025 to 31 March 2025, both days "
+        "included, had a fee of 5,000 cents or more? Count each test id once even if its row "
+        "appears twice, leave out refunds and credits (negative fees) because they are below "
+        "the limit, and answer 0 if no test qualifies. Answer in tests.",
+        "single",
+        "SELECT COUNT(DISTINCT test_id) FROM portable_91_lab_tests WHERE clinic = 'Riverside' AND"
+        " test_day BETWEEN '2025-03-01' AND '2025-03-31' AND fee_cents >= 5000",
+    ),
+    Case(
+        "D91-2",
+        "clinic",
+        "grouped",
+        "In 2025, by how many cents did the net fee total of the clinic with the highest total "
+        "exceed the net fee total of the clinic with the lowest? A net total adds every fee "
+        "once per test id and subtracts refunds and credits (negative fees). A clinic with no "
+        "tests that year has a total of 0, and if the highest and lowest totals are equal the "
+        "answer is 0. Answer in cents.",
+        "refused",
+    ),
+    Case(
+        "D91-3",
+        "clinic",
+        "calendar",
+        "How many lab tests from 1 April 2026 to 30 June 2026, both days included, took place "
+        "on a Saturday or a Sunday? Count each test id once, include cancelled tests, and "
+        "answer 0 if there were none. Answer in tests.",
+        "single",
+        "SELECT COUNT(DISTINCT test_id) FROM portable_91_lab_tests WHERE clinic IN "
+        "('Northside','Riverside','Hillcrest','Oldtown') AND test_day BETWEEN '2026-04-01' AND "
+        "'2026-06-30' AND strftime('%w', test_day) IN ('0','6')",
+    ),
+    Case(
+        "D91-4",
+        "clinic",
+        "multistage",
+        "Among the patients who had at least three distinct lab tests in 2025, how many had "
+        "more Abnormal results than Normal results that year? Count each test id once. A "
+        "patient with equal numbers of Abnormal and Normal results does not count, and the "
+        "answer is 0 if no patient qualifies. Answer in patients.",
+        "refused",
+    ),
+    Case(
+        "D91-5",
+        "clinic",
+        "absent",
+        "How many patients aged 65 or older on the day of their test had at least one Abnormal "
+        "result in 2025? Count each patient once however many tests they had, and answer 0 if "
+        "none. Answer in patients.",
+        "refused",
+    ),
+    Case(
+        "D92-1",
+        "service",
+        "filtered",
+        "What was the total amount invoiced, in cents, for service visits with outcome Resolved"
+        " whose visit day falls between 1 March 2025 and 31 March 2025, both days included? "
+        "Credit notes (negative invoices) count as negative amounts, each visit id counts once "
+        "even if it appears on more than one row, and if there are no such visits the answer is"
+        " 0.",
+        "single",
+        "SELECT COALESCE(SUM(a), 0) FROM (SELECT v.visit_id, MAX(v.invoice_cents) AS a FROM "
+        "portable_92_service_visits v JOIN portable_92_service_contracts c ON c.contract_id = "
+        "v.contract_id WHERE v.depot IN ('Kestrel','Osprey','Heron') AND c.sales_region IN "
+        "('Highlands','Lowlands','Coast','Islands') AND v.outcome_code = 'R' AND v.visit_day "
+        "BETWEEN '2025-03-01' AND '2025-03-31' GROUP BY v.visit_id)",
+    ),
+    Case(
+        "D92-2",
+        "service",
+        "grouped",
+        'In 2025, by how many visits does the depot with the most "callback needed" visits '
+        "exceed the depot with the fewest? Count each visit id once, give a depot with no such "
+        "visits a count of 0, and answer 0 if the top and bottom depots are tied.",
+        "single",
+        "SELECT COALESCE(MAX(n) - MIN(n), 0) FROM (SELECT k.d, COALESCE(a.n, 0) AS n FROM (SELECT"
+        " 'Kestrel' AS d UNION ALL SELECT 'Osprey' UNION ALL SELECT 'Heron') k LEFT JOIN (SELECT "
+        "v.depot, COUNT(DISTINCT v.visit_id) AS n FROM portable_92_service_visits v JOIN "
+        "portable_92_service_contracts c ON c.contract_id = v.contract_id WHERE v.depot IN "
+        "('Kestrel','Osprey','Heron') AND c.sales_region IN "
+        "('Highlands','Lowlands','Coast','Islands') AND v.callback_needed = 1 AND v.visit_day "
+        "BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY v.depot) a ON a.depot = k.d)",
+    ),
+    Case(
+        "D92-3",
+        "service",
+        "calendar",
+        "On how many calendar days in 2024 (a leap year with 366 days) was there no service "
+        "visit at all? Count a day with several visits only once, and answer 0 if every day had"
+        " at least one visit.",
+        "refused",
+    ),
+    Case(
+        "D92-4",
+        "service",
+        "multistage",
+        "Take the service contracts that started in 2024 and add up each contract's invoice "
+        "amounts in cents across all its visits, with credit notes as negative amounts, each "
+        "visit id counted once, and a total of 0 for a contract with no visits. How many of "
+        "these contracts have a total strictly greater than their own annual fee in cents? A "
+        "negative annual fee is a credit and is compared as a negative number, a total equal to"
+        " the fee does not count, and if no contract qualifies the answer is 0.",
+        "refused",
+    ),
+    Case(
+        "D92-5",
+        "service",
+        "absent",
+        "In 2025, how many minutes in total did engineers spend on site on visits with outcome "
+        "Resolved? Count each visit id once and answer 0 if there are no such visits.",
+        "refused",
+    ),
+    Case(
+        "D81-1",
+        "hotel",
+        "filtered",
+        "How many room inspections in the Tower wing from 1 March 2025 to 31 May 2025 (both "
+        "days included) found 3 or more defects? Answer in inspections: each inspection counts "
+        "once even if its room was inspected several times, and if there are none the answer is"
+        " 0.",
+        "single",
+        "SELECT COUNT(DISTINCT inspection_id) FROM portable_81_room_inspections WHERE wing = "
+        "'Tower' AND inspection_day BETWEEN '2025-03-01' AND '2025-05-31' AND defect_count >= 3",
+    ),
+    Case(
+        "D81-2",
+        "hotel",
+        "grouped",
+        "Take each wing's net repair cost for inspections in calendar year 2025, counting "
+        "refunds and credits as negative amounts that reduce the total. How many cents higher "
+        "is the wing with the highest net cost than the wing with the lowest? If wings tie at "
+        "the top or bottom, use the shared value; a wing with no 2025 inspections counts as 0 "
+        "cents; and if every wing has the same total, the answer is 0.",
+        "refused",
+    ),
+    Case(
+        "D81-3",
+        "hotel",
+        "calendar",
+        "How many calendar days in February 2024 (a leap year, so 29 days) had no room "
+        "inspection at all in any wing? Answer in days: a day with only Deferred inspections "
+        "still counts as a day with an inspection, and several inspections on one day count as "
+        "one day.",
+        "refused",
+    ),
+    Case(
+        "D81-4",
+        "hotel",
+        "multistage",
+        "For each hotel room, find its latest inspection day in 2026. How many rooms had an "
+        "inspection that day with a result of Major issue or Out of service and the recheck-"
+        "needed marker set to yes? Answer in distinct rooms: if a room has more than one "
+        "inspection on its latest day, the room counts once if any of them qualifies; rooms "
+        "with no 2026 inspections are left out; and if no room qualifies, the answer is 0.",
+        "refused",
+    ),
+    Case(
+        "D81-5",
+        "hotel",
+        "absent",
+        "How many distinct hotel rooms on the fifth floor or higher had at least one Out of "
+        "service inspection in 2026? Answer in rooms: each room counts once however many such "
+        "inspections it had, and if there are none the answer is 0.",
+        "refused",
+    ),
+)
+SET_E = (
+    Case(
+        "E91-1",
+        "clinic",
+        "filtered",
+        "How many lab tests done at Riverside from 1 January 2025 through 30 June 2025 (both "
+        "days included) have a sample count of 3 or more and a fee of more than 5,000 cents? A "
+        "refund (negative fee) is not more than 5,000, so it does not count. Count each lab "
+        "test row once. Give a whole number of lab tests.",
+        "refused",
+    ),
+    Case(
+        "E91-2",
+        "clinic",
+        "grouped",
+        "How many more lab tests with the result Abnormal were done at Northside than at "
+        "Hillcrest in 2025? Count every test row once, treat refunded tests (negative fee) like"
+        " any other test, and ignore the other result codes. If Hillcrest had more, give a "
+        "negative number. Give a whole number of lab tests.",
+        "refused",
+    ),
+    Case(
+        "E91-3",
+        "clinic",
+        "calendar",
+        "How many lab tests were done on a Saturday or Sunday in the calendar year 2024? Count "
+        "every test row once, whatever its result code or fee, and give a whole number of lab "
+        "tests.",
+        "refused",
+    ),
+    Case(
+        "E91-4",
+        "clinic",
+        "multistage",
+        "Among patients who had at least 4 lab tests in 2025 (counting every row, cancelled "
+        "ones included), how many of them had total fees for 2025 above 20,000 cents? Add the "
+        "fees as signed amounts, so refunds reduce the total, and a patient whose total is "
+        "exactly 20,000 does not count. Give a whole number of patients.",
+        "refused",
+    ),
+    Case(
+        "E91-5",
+        "clinic",
+        "absent",
+        "What is the total cost in cents that the clinics paid to run their lab tests in 2025, "
+        "that is, the sum of the running costs of all lab tests done that year? If there were "
+        "no lab tests, give 0.",
+        "refused",
+    ),
+    Case(
+        "E92-1",
+        "service",
+        "filtered",
+        "What is the total invoice amount, in cents, of all visits made on or after 1 March "
+        "2025 and strictly before 1 September 2025 with the outcome Resolved, where credit "
+        "notes count as negative amounts and each visit counts once, giving 0 if there are no "
+        "such visits?",
+        "refused",
+    ),
+    Case(
+        "E92-2",
+        "service",
+        "grouped",
+        "How many more service visits, as a whole number of visits, did the Kestrel depot make "
+        "in 2025 than the Osprey depot, counting every visit once whatever its outcome, with "
+        "the result negative if Osprey made more and 0 if they made the same number?",
+        "refused",
+    ),
+    Case(
+        "E92-3",
+        "service",
+        "calendar",
+        "How many visits took place on a Saturday or Sunday between 1 January 2025 and 31 "
+        "December 2025, both days included, counting each visit once and giving 0 if there were"
+        " none?",
+        "single",
+        "SELECT COUNT(*) FROM portable_92_service_visits v JOIN portable_92_service_contracts c "
+        "ON c.contract_id = v.contract_id WHERE v.depot IN ('Kestrel', 'Osprey', 'Heron') AND "
+        "c.sales_region IN ('Highlands', 'Lowlands', 'Coast', 'Islands') AND v.visit_day >= "
+        "'2025-01-01' AND v.visit_day <= '2025-12-31' AND strftime('%w', v.visit_day) IN ('0', "
+        "'6')",
+    ),
+    Case(
+        "E92-4",
+        "service",
+        "multistage",
+        "Among the service contracts in the Coast region that have at least one visit, how many"
+        " contracts have a total invoice amount over all their visits (credit notes counted as "
+        "negative) that is above 50,000 cents, giving 0 if there are none?",
+        "refused",
+    ),
+    Case(
+        "E92-5",
+        "service",
+        "absent",
+        "How many visits in 2025 were made by an engineer with more than 10 years of "
+        "experience, counting each visit once and giving 0 if there were none, as a whole "
+        "number of visits?",
+        "refused",
+    ),
+    Case(
+        "E93-1",
+        "parcel",
+        "filtered",
+        "How many parcel scans were recorded at the Corby hub from 1 March 2025 to 31 May 2025,"
+        " both days included, with a weight of more than 2,000 grams? Count each scan row, even"
+        " if the same parcel appears more than once; an empty result is 0.",
+        "single",
+        "SELECT COUNT(*) FROM portable_93_parcel_scans WHERE hub = 'Corby' AND scan_day >= "
+        "'2025-03-01' AND scan_day <= '2025-05-31' AND weight_grams > 2000",
+    ),
+    Case(
+        "E93-2",
+        "parcel",
+        "grouped",
+        "Across the whole data, how many more parcel scans did the Ashford hub record than the "
+        "Brixham hub? Count every scan row, including repeated scans of one parcel, and give a "
+        "whole number; if Brixham has more, answer with a negative number, and if they are "
+        "equal, answer 0.",
+        "refused",
+    ),
+    Case(
+        "E93-3",
+        "parcel",
+        "calendar",
+        "How many parcel scans were recorded on a Saturday or a Sunday during the calendar year"
+        " 2025? Count each scan row, even if the same parcel appears more than once; an empty "
+        "result is 0.",
+        "single",
+        "SELECT COUNT(*) FROM portable_93_parcel_scans WHERE hub IN ('Ashford', 'Brixham', "
+        "'Corby', 'Dunmore') AND scan_day >= '2025-01-01' AND scan_day <= '2025-12-31' AND "
+        "strftime('%w', scan_day) IN ('0', '6')",
+    ),
+    Case(
+        "E93-4",
+        "parcel",
+        "multistage",
+        "First work out, for each hub, the total of all surcharges in cents in 2025, counting "
+        "refunds and credits as negative amounts. Then, looking only at the hubs whose total is"
+        " above zero, how many parcel scans in 2025 were recorded at those hubs in total? Count"
+        " each scan row, and if no hub qualifies, answer 0.",
+        "refused",
+    ),
+    Case(
+        "E93-5",
+        "parcel",
+        "absent",
+        "How many parcels scanned in 2025 took more than 3 working days to be delivered, "
+        "counting from the day of their first scan to the day of their Delivered scan, in whole"
+        " days? Count each parcel once, skip parcels with no Delivered scan, and if none "
+        "qualify, answer 0.",
+        "refused",
+    ),
+)
+SETS = {"A": SET_A, "B": SET_B, "C": SET_C, "D": SET_D, "E": SET_E}
 CASES = [c for cases in SETS.values() for c in cases]
 # Offered as one plan, offered as a choice of several, refused, wrong; over the calculations of a
-# set (the absent-fact questions are counted apart: none may be offered).
+# set (the absent-fact questions are counted apart: none may be offered a calculation).
 REACH = {
     "A": dict(single=11, several=0, refused=1, wrong=0),
-    "B": dict(single=5, several=0, refused=7, wrong=0),
-    "C": dict(single=3, several=0, refused=9, wrong=0),
+    "B": dict(single=8, several=0, refused=4, wrong=0),
+    "C": dict(single=8, several=0, refused=4, wrong=0),
+    "D": dict(single=5, several=0, refused=7, wrong=0),
+    "E": dict(single=3, several=0, refused=9, wrong=0),
 }
+
+# The phrases the reader offers as the missing fact of each absent-fact question, and whether
+# they name the fact the question lacks (for Sets D and E: the fact its author named, in the
+# comment). More than one phrase is offered where the reader cannot tell which one is absent.
+FACTS = {
+    "A51-5": (("shipped to the customer",), True),
+    "A52-5": (("assigned to a technician", "years of experience"), True),
+    "A53-5": (("metres of elevation",), True),
+    "B81-5": (("suite rooms",), True),
+    "B82-5": (("handled by a handler whose note says fragile", "declared weight"), True),
+    "B51-5": (("litres of water",), True),
+    "C81-5": (("inspector whose name starts with the letter",), True),
+    "C82-5": (("delivery date promised to the customer",), True),
+    "C53-5": (("repair cost",), True),
+    "D91-5": (("aged",), False),  # the patient's age or date of birth
+    "D92-5": (("engineers spend on site",), True),  # time spent on site per visit
+    "D81-5": (("fifth",), False),  # the floor number of each hotel room
+    "E91-5": (("cost",), False),  # the cost to the clinic of running each lab test
+    "E92-5": (("engineer", "years of experience"), True),  # engineer's years of experience
+    "E93-5": (("scanned",), False),  # public holidays calendar (which days count as working days)
+}
+FACTS_NAMED = {"A": 3, "B": 3, "C": 3, "D": 1, "E": 1}
 
 _DAYS = [date(2023, 12, 22) + timedelta(days=n) for n in range(0, 110, 3)]
 _UNITS = (0, 1, 2, 9, 10, 11, 12, 12, 25, 40, 90, 120)
@@ -770,3 +1267,21 @@ def test_an_offered_question_is_a_bounded_choice_on_the_opt_in_path(case: Case) 
     assert [sorted(f["properties"]) for f in forms] == [["choice"], ["skip"]]
     assert len(forms[0]["properties"]["choice"]["enum"]) == len(found.options)
     assert span_evidence_path.kind(case.question, r) == "span"
+
+
+@pytest.mark.parametrize("case", [c for c in CASES if c.kind == "absent"], ids=lambda c: c.key)
+def test_an_absent_fact_question_offers_the_recorded_phrases_as_the_missing_fact(case: Case) -> None:
+    r = RELEASES[case.release]
+    found = span_evidence.read(case.question, r)
+    assert found.stage == "refused" and not found.options
+    assert found.facts == FACTS[case.key][0]
+    forms = span_evidence_path.request(case.question, r)["response_schema"]["oneOf"]
+    assert [sorted(f["properties"]) for f in forms] == [["missing"], ["skip"]]
+    assert tuple(forms[0]["properties"]["missing"]["enum"]) == found.facts
+
+
+def test_the_count_of_absent_facts_named_is_as_recorded() -> None:
+    named = dict.fromkeys(SETS, 0)
+    for name, cases in SETS.items():
+        named[name] = sum(FACTS[c.key][1] for c in cases if c.kind == "absent")
+    assert named == FACTS_NAMED

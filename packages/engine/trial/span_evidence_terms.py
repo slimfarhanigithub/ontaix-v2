@@ -19,6 +19,7 @@ import re
 from calendar import monthrange
 from dataclasses import dataclass, replace
 
+from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.analytics.scoped_draft import Release
 from trial.span_staged_terms import (
     _MONTHS,
@@ -98,8 +99,23 @@ def lex(question: str, r: Release) -> list[Tok]:
                 text = pattern.sub(lambda m: f"{m[1]} {m[3]}{m[2]}", text)
             else:
                 text = pattern.sub(lambda m: f"{m[1]} {m[3]} {m[4]}{m[2]}", text)
+        text = _plain(text, r)
     terms = Terms(r)
     return _calendar(_measures(_identifiers(tokens(text, r), terms), terms))
+
+
+def _plain(text: str, r: Release) -> str:
+    """The text without quotation marks, and with a term of the release written with hyphens
+    ("recheck-needed") written with spaces, at the same length."""
+    text = re.sub('["\u201c\u201d]', " ", text)
+    event = r.detail if isinstance(r, RelatedRelease) else r
+    names = [event.item, event.entity, event.flag, *(name for name, _ in event.states), *event.areas]
+    for name in names:
+        words = name.split()
+        if len(words) > 1:
+            pattern = r"(?<![\w-])" + "-".join(re.escape(w) for w in words) + r"(?![\w-])"
+            text = re.sub(pattern, lambda m: m[0].replace("-", " "), text, flags=re.IGNORECASE)
+    return text
 
 
 def _identifiers(toks: list[Tok], terms: Terms) -> list[Tok]:
@@ -133,7 +149,10 @@ def measure_words(terms: Terms) -> dict[str, tuple[set[str], set[str]]]:
     for name, words in terms.measure_words.items():
         others = set().union(*(w for n, w in terms.measure_words.items() if n != name))
         distinct = {w for w in words if w not in others and w not in taken and w not in _NO_UNIT}
-        out[name] = (set(words), distinct - {"cents", "cent"})
+        distinct -= {"cents", "cent"}
+        # The verb of a field word names the field too: "invoiced" beside "invoice cents".
+        verbs = {w + ("d" if w.endswith("e") else "ed") for w in distinct if len(w) >= 5}
+        out[name] = (set(words) | verbs, distinct | verbs)
     return out
 
 
@@ -247,7 +266,8 @@ def _calendar(toks: list[Tok]) -> list[Tok]:
         if low in _PERIOD_LEAD and (year := _year(at(i + 1))) is not None:
             after = at(i + 2)
             if after is None or after.kind not in (UNITW, UNITS, CENTS, BUDGET, ITEM, ROW, ENT, AREAN):
-                out.append(t)
+                if low != "year":
+                    out.append(t)
                 out.append(
                     Tok(WINDOW, "year", _period((1, 1), (12, 1), year), toks[i + 1].start, toks[i + 1].end)
                 )

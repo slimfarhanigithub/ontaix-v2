@@ -106,6 +106,7 @@ _REPEAT = frozenset(
     toward towards contributes contribute number double day days no
     """.split()
 )
+_SEVERAL = frozenset("several multiple many repeated repeat duplicate duplicated some two three four".split())
 _REPEAT_MARK = frozenset(
     """
     once separately separate individually several multiple repeated repeat repeats duplicate
@@ -159,6 +160,14 @@ _CURRENCY = frozenset(
     """.split()
 )
 _DECIMAL = re.compile(r"(\d{1,3}(?:,\d{3})+|\d+)\.(\d\d)")
+_HOLDS = {
+    "eq": lambda a, b: a == b,
+    "ne": lambda a, b: a != b,
+    "gt": lambda a, b: a > b,
+    "ge": lambda a, b: a >= b,
+    "lt": lambda a, b: a < b,
+    "le": lambda a, b: a <= b,
+}
 
 
 @dataclass(frozen=True)
@@ -174,7 +183,7 @@ class Note:
 class View:
     """What one plan computes, as far as a clarification can speak about it."""
 
-    shape: str  # scalar, keep, peak, spread or gap
+    shape: str  # scalar, keep, peak, spread, gap, top or pause
     unit: str  # rows, entities, places, days, span, units, cents or budget
     group: str | None  # entity, area, region or day
     additive: bool  # the quantity per group is a count or a sum
@@ -189,6 +198,7 @@ class View:
     places: tuple[int, int]  # permitted areas and permitted regions
     minus: str | None = None  # the place whose quantity is subtracted in a difference of two
     fills: bool = True  # a group without any matching row takes part with zero
+    tie: tuple[str, str] | None = None  # how the plan picks one of several top groups
 
 
 def _words(toks: tuple[Tok, ...]) -> list[str]:
@@ -326,6 +336,10 @@ def _repeat(toks: tuple[Tok, ...]) -> Note | None:
     unit = _first_noun(toks)
     if unit is None:
         return None
+    if "once" in words and unit == "rows" and any(t.kind == ENT for t in toks):
+        lead = next(i for i, t in enumerate(toks) if t.kind in (ITEM, ROW, ROWID))
+        if lead and toks[lead - 1].kind == WORD and toks[lead - 1].text in _SEVERAL:
+            return None  # "several checks of one station count once" counts the station
     return Note("repeat", (unit,), _values(toks))
 
 
@@ -423,6 +437,32 @@ def agrees(note: Note, view: View) -> bool:
     if kind == "edge_days":
         allowed = ("ge", "le", "eq") if payload[0] == "incl" else ("gt", "lt")
         return bool(view.days) and all(op in allowed for op, _ in view.days)
+    if kind == "edge_all":
+        # "the comparison is strict", "the bounds are inclusive": every bound of the plan.
+        allowed = ("ge", "le", "eq") if payload[0] == "incl" else ("gt", "lt", "ne")
+        ops = [op for _, op, _ in view.bounds] + [op for op, _ in view.days]
+        return bool(ops) and all(op in allowed for op in ops)
+    if kind == "empty_out":
+        subject = payload[0]
+        if subject == "rows_without_place":
+            return True  # every plan reads the rows of the permitted places only
+        if subject == "entity":
+            dropped = any(
+                not what.startswith("row:") and what != "budget" and not _HOLDS[op](0, n)
+                for what, op, n in view.bounds
+            )
+            return view.group == "entity" and (dropped or not view.fills)
+        return view.group == subject and not view.fills
+    if kind == "aside":
+        return True  # a remark that states nothing
+    if kind == "state_in":
+        # "include cancelled tests": true where the plan names no state, or names these too.
+        return not view.states or set(payload) <= set(view.states)
+    if kind == "restates":
+        # "if no station has a total below 0": the bound is one of the plan's own.
+        return any((op, n) == payload for _, op, n in view.bounds)
+    if kind == "format_floor":
+        return view.shape != "gap" and view.unit in ("rows", "entities", "places", "days", "span")
     if kind == "empty":
         subject, extra = payload
         if subject == "equal":
@@ -442,21 +482,41 @@ def agrees(note: Note, view: View) -> bool:
     if kind == "repeat":
         unit = payload[0]
         if unit == "rows":
-            return view.unit in ("rows", "units", "cents") and view.summed <= {"units", "cents"}
+            # True of a count of rows, of a sum over rows, and of an entity kept by either.
+            over_rows = view.unit in ("rows", "units", "cents") or any(
+                what in ("rows", "units", "cents") for what, _, _ in view.bounds
+            )
+            return over_rows and view.summed <= {"units", "cents"}
         return unit == view.unit
     if kind == "ties":
-        return view.shape in ("peak", "spread")
+        mode = payload[0] if payload else "use"
+        if mode == "use":
+            return view.shape in ("peak", "spread")
+        if mode == "free":
+            return view.shape != "top"
+        if mode == "zero":
+            return view.shape in ("spread", "gap")
+        return view.shape == "top" and payload[1] is not None and payload[1] == view.tie
     if kind == "sign":
         fields = payload[0]
+        if len(payload) > 1:
+            return _signed(fields, payload[1], view)
         if "units" in fields and "units" not in view.summed:
             return False
         if "money" in fields or not fields:
             return bool(view.summed & {"cents", "budget"}) or ("units" in fields and bool(view.summed))
         return True
     if kind == "sign_out":
-        wanted = [("gt", 0), ("ge", 1)] if payload[0] else [("gt", 0), ("ge", 1), ("ge", 0), ("gt", -1)]
-        return any(what == "row:cents" and (op, n) in wanted for what, op, n in view.bounds)
+        # True of a plan whose bound on each row lets no amount below zero through (and no
+        # amount of zero, when the clause leaves zero out too).
+        least = 1 if payload[0] else 0
+        return any(
+            what == "row:cents" and ((op == "gt" and n >= least - 1) or (op in ("ge", "eq") and n >= least))
+            for what, op, n in view.bounds
+        )
     if kind == "negative":
+        if payload[0] is None and view.shape in ("scalar", "keep", "top"):
+            return view.unit in ("cents", "units", "budget")
         return view.shape == "gap" and payload[0] in (None, view.minus)
     if kind == "currency":
         money = ("cents", "budget", "row:cents")
@@ -471,6 +531,22 @@ def agrees(note: Note, view: View) -> bool:
             return view.unit in ("days", "span")
         return unit == view.unit
     return False
+
+
+def _signed(fields: tuple[str, ...], mode: str, view: View) -> bool:
+    """Whether amounts below zero take part as they are. `effect`: they lower a total the plan
+    sums. `in`: they are not left out, whether the plan sums them or counts their rows."""
+    wanted = {"units"} if fields == ("units",) else {"cents", "budget"} if fields == ("money",) else set()
+    summed = view.summed & wanted if wanted else view.summed
+    meant = wanted or summed or {"cents", "units"}  # the amounts the clause speaks of
+    shut = any(
+        what in ("row:cents", "row:units") and op in ("gt", "ge", "eq") and n >= 0
+        for what, op, n in view.bounds
+        if what.removeprefix("row:") in meant
+    )
+    if shut:
+        return False  # a bound on each row leaves amounts below zero out
+    return bool(summed) or mode == "in"
 
 
 def _restated(values: tuple[Tok, ...], view: View) -> bool:

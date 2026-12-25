@@ -37,6 +37,13 @@ def _offer(question: str, r: Release) -> span_path._Plan | None:
     except _ERRORS:
         return None
     found = span_evidence.read(question, r)
+    if found.stage == "refused" and found.facts:
+        try:
+            body = span_path._abstain_body(question, r, found.facts)
+        except _ERRORS:
+            return None
+        offer = synth_path.Offer("abstain", body, names=found.facts)
+        return span_path._Plan(plan.base, "abstain", offer, names=found.facts)
     if found.stage not in ("single", "several"):
         return None
     try:
@@ -63,7 +70,8 @@ def _offer(question: str, r: Release) -> span_path._Plan | None:
 def kind(question: str, release: Release) -> str | None:
     """'span' where the evidence reader offers a choice, otherwise the span path's kind."""
     r = _checked(release)
-    return "span" if _offer(question, r) is not None else span_path.kind(question, r)
+    plan = _offer(question, r)
+    return "span" if plan is not None and plan.policy == "span" else span_path.kind(question, r)
 
 
 def request(question: str, release: Release) -> dict:
@@ -81,6 +89,8 @@ def decide(question: str, response: object, release: Release) -> Decision:
     if plan is None:
         return span_path.decide(question, response, r)
     try:
+        if plan.policy == "abstain" and plan.offer is not None:
+            return synth_path._answer(question, response, r, plan.offer)
         return span_path._staged_answer(question, response, r, plan)
     except _ERRORS:
         return span_path.decide(question, response, r)
@@ -92,6 +102,8 @@ def program(question: str, response: object, release: Release) -> dict | None:
     plan = _offer(question, r)
     if plan is None:
         return span_path.program(question, response, r)
+    if plan.policy == "abstain":
+        return None  # a missing fact computes nothing
     try:
         if span_path._staged_answer(question, response, r, plan).kind != "sql":
             return None

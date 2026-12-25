@@ -35,6 +35,8 @@ from ontaix_engine.analytics.scoped_draft import Release, _checked
 from trial.framework_compare import payload
 from trial.portable_admission import assess, screen
 from trial.relation_path import _ERRORS
+from trial.span_evidence_clauses import clarify
+from trial.span_evidence_facts import facts
 from trial.span_evidence_items import Items, scan
 from trial.span_evidence_notes import Note, agrees, notes
 from trial.span_evidence_plans import describe, lower, readings, unstated, view
@@ -45,6 +47,10 @@ from trial.span_staged_terms import WORD, Tok
 from trial.suggestion_catalog import compact
 
 MAX_OFFERED = 3
+_JOINS = 3
+_TURNS = frozenset("not never no nor neither without only double twice both either".split())
+_MERGES = frozenset("merged merge collapsed collapse treated share shares belong belongs".split())
+# A word written with a capital inside a sentence: a name, never an ordinary word.
 
 
 @dataclass(frozen=True)
@@ -67,6 +73,7 @@ class Evidence:
     options: tuple[Option, ...] = ()
     residual: tuple[str, ...] = ()
     notes: tuple[str, ...] = ()
+    facts: tuple[str, ...] = ()  # noun phrases among the residual words that may name absent data
 
 
 _CACHE: dict[tuple[str, str], Evidence] = {}
@@ -96,6 +103,7 @@ def summary(found: Evidence) -> dict:
         reason=found.reason,
         residual=list(found.residual),
         notes=list(found.notes),
+        facts=list(found.facts),
         options=[o.text for o in found.options],
     )
 
@@ -106,12 +114,12 @@ def split(question: str, r: Release) -> tuple[list[tuple[Tok, int]], list[Note]]
     found: list[Note] = []
     for sentence in units(lex(question, r)):
         for piece in pieces(sentence):
-            whole = notes(piece)
+            whole = _stated(piece, _JOINS)
             if whole:
                 found += whole
                 continue
             for clause in clauses(piece):
-                got = notes(clause) or _joined(clause)
+                got = _stated(clause, _JOINS)
                 if got:
                     found += got
                 else:
@@ -120,17 +128,40 @@ def split(question: str, r: Release) -> tuple[list[tuple[Tok, int]], list[Note]]
     return main, found
 
 
-def _joined(clause: Unit) -> list[Note]:
-    """The clarifications of a clause that states two of them joined by "and": "counted once and
-    0 if none did". Both halves must be clarifications; otherwise the clause is main content."""
-    toks = clause.tokens
+def _stated(unit: Unit, joins: int) -> list[Note]:
+    """The clarifications a unit states: by the closed vocabulary of one family, as a whole
+    clause, or as clarifications joined by "and" or a comma ("counted once and 0 if none did").
+    Every part must be a clarification; otherwise the unit is main content."""
+    got = clarify(unit)
+    if not got:
+        # The closed vocabulary of repeats and of ties holds words that turn a statement round;
+        # it reads a clause only where none of them stands.
+        got = [n for n in notes(unit) if not _turned(unit, n.kind)]
+    if got or not joins:
+        return got
+    toks = unit.tokens
     for i, t in enumerate(toks):
-        if t.kind == WORD and t.text == "and" and 0 < i < len(toks) - 1:
-            left = notes(Unit(toks[:i], clause.sentence, clause.asks, False))
-            right = notes(Unit(toks[i + 1 :], clause.sentence, clause.asks, False))
-            if left and right:
+        cut = (t.kind == WORD and t.text == "and") or (t.kind == P and t.text == ",")
+        if cut and 0 < i < len(toks) - 1:
+            left = _stated(Unit(toks[:i], unit.sentence, unit.asks, False), 0)
+            if not left:
+                continue
+            right = _stated(Unit(toks[i + 1 :], unit.sentence, unit.asks, False), joins - 1)
+            if right:
                 return left + right
     return []
+
+
+def _turned(unit: Unit, kind: str) -> bool:
+    """Whether a word that turns a statement round stands in a clause read by the closed
+    vocabulary of repeats or of ties, which does not read such a word. "Count rows, not days"
+    is the one contrast that vocabulary reads."""
+    if kind not in ("repeat", "ties"):
+        return False
+    words = [t.text for t in unit.tokens if t.kind == WORD]
+    turns = [w for w in words if w in _TURNS or (kind == "repeat" and w in _MERGES)]
+    contrast = kind == "repeat" and words[:1] in (["count"], ["counting"]) and turns == ["not"]
+    return bool(turns) and not contrast
 
 
 def _read(question: str, r: Release) -> Evidence:
@@ -144,12 +175,18 @@ def _read(question: str, r: Release) -> Evidence:
     items: Items = scan(main, r)
     if items.residual:
         words = tuple(dict.fromkeys(items.residual))
-        return Evidence("refused", "residual:" + ", ".join(words)[:120], residual=words, notes=kinds)
+        named = facts(main, items.residual_at)
+        return Evidence(
+            "refused", "residual:" + ", ".join(words)[:120], residual=words, notes=kinds, facts=named
+        )
     found += [Note("format", (unit,)) for unit in sorted(items.units)]
-    ends = {n.payload[0] for n in found if n.kind == "edge_days"}
+    ends = {n.payload[0] for n in found if n.kind in ("edge_days", "edge_all")}
     if len(ends) > 1:
         return Evidence("refused", "contradicting-note:edge_days", notes=kinds)
-    specs, why = readings(items, r, next(iter(ends), None))
+    rules = {n.payload[1] for n in found if n.kind == "ties" and n.payload[:1] == ("break",)}
+    if len(rules) > 1:
+        return Evidence("refused", "contradicting-note:ties", notes=kinds)
+    specs, why = readings(items, r, next(iter(ends), None), next(iter(rules), None))
     if not specs:
         return Evidence("refused", "no-plan:" + why[:100], notes=kinds)
     options: dict[str, Option] = {}
