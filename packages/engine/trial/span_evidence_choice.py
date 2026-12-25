@@ -9,12 +9,21 @@ could still mean, for one bounded choice:
       │                               refused with absent facts: those facts, no plan
       │ clauses of main content       the strict cut into clarifications and main content;
       │                               a worked example ("checks on 3 and 10 March make a gap of
-      │                               7") is left out of the scan
+      │                               7") is left out of the scan; a clause that only restates
+      │                               days ("from 1 March to 31 March inclusive") or only says
+      │                               of one number whether it counts ("9 does not") is read here
+      │                               as a statement about the plan and left out of the scan
       │ two readings                  every clause; and every clause but the unread ones (a word
       │                               the scan does not read and no quantity of their own)
-      │ span_evidence_items.scan      the residual words are ignored
+      │ span_evidence_guard.unread    a reading whose ignored words (residual words of its scan,
+      │                               words of the clauses it leaves out) hold a word that can
+      │                               change what is asked lists nothing
+      │ span_evidence_items.scan      the other residual words are ignored
       │ span_evidence_plans.readings  every plan of the family, with both ends of an unstated
-      │                               day window and every rule for an unstated tie
+      │                               day window, every rule for an unstated tie, and a
+      │                               difference of two with and without its sign
+      │ safe                          no impossible plan; no plan on the row day where the
+      │                               question speaks of the parent's own day
       │ hard evidence                 every state, place, parent region, weekday, marker, day,
       │                               number and released field of the main content is used,
       │                               in both readings, unread clauses included
@@ -30,12 +39,12 @@ What "used" means: a state, a place or a parent region is used when the plan res
 names it as one side of a difference, or groups by its kind (a plan per place uses every
 permitted place, and their number: "the four dye houses"); a weekday when the plan restricts rows
 to it; the marker when the plan restricts rows by it; a day when it is the day of a bound on the
-row day; a number when it is the number of a bound; a field when the plan sums it, bounds it or
-compares it. 0 and 1 are never required: they are the values of the empty-set rule and of "at
-least one", which the family folds into the condition of what it counts. The numbers of an aside
-are not required either: a clause that, read alone, holds no quantity, bound, condition or cue of
-a stage ("499 does not", "so 29 days"), or an unread clause with a word of ASIDES ("if two houses
-share the highest total"). Values inside a worked example are neither read nor required.
+row day or on the parent's own day; a number when it is the number of a bound, or 2 beside a
+difference of two ("the two totals"); a field when the plan sums it, bounds it or compares it. 0
+and 1 are never required: they are the values of the empty-set rule and of "at least one", which
+the family folds into the condition of what it counts. A number of an aside is required as every
+other number, except a day of the month written beside its month name, which must be a day of a
+bound of the plan. Values inside a worked example are neither read nor required.
 
 The outcome:
 
@@ -44,10 +53,10 @@ The outcome:
     strict      the strict reader's own plans
     candidates  one to MAX_CANDIDATES plans; their order is a stable key of each plan
     over        more plans than MAX_CANDIDATES: none is offered
-    empty       no plan fits the hard evidence
+    empty       no plan fits the hard evidence, or every reading ignores a word of meaning
 
-No model, no data. What this reader lists is not checked against the words it ignores, so a list
-can hold only wrong plans.
+No model, no data. What this reader lists is never built by ignoring a word of the classes of
+span_evidence_guard; it is not checked against the other words it ignores.
 """
 
 from __future__ import annotations
@@ -56,17 +65,18 @@ from dataclasses import dataclass, replace
 
 from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.analytics.scoped_draft import Release, _checked
-from trial import compose_review, span_evidence
+from trial import compose_review, span_evidence, span_evidence_guard
 from trial.relation_path import _ERRORS
 from trial.span_evidence import Option
 from trial.span_evidence_forms import inline, tail
 from trial.span_evidence_items import Items, scan
-from trial.span_evidence_notes import Note, View, agrees
-from trial.span_evidence_plans import lower, readings, view
+from trial.span_evidence_notes import _HOLDS, Note, View, agrees
+from trial.span_evidence_plans import lower, readings, unsigned, view
 from trial.span_evidence_render import render
 from trial.span_evidence_terms import WDAY, WINDOW, P, Unit, clauses, lex, pieces, units
 from trial.span_staged_spec import Spec
 from trial.span_staged_terms import (
+    _MONTHS,
     AREA,
     BUDGET,
     CENTS,
@@ -97,6 +107,21 @@ ASIDES = frozenset(
 # they agree with. Every other clarification must agree with a plan, or the plan goes.
 PREFERRED = frozenset({"repeat", "sign"})
 _FIELDS = {UNITS: "units", CENTS: "cents", BUDGET: "budget"}
+# The words of a clause that restates days of the question.
+_RANGE = frozenset(
+    """
+    from to through until till and between both day days date dates the of included inclusive
+    inclusively
+    """.split()
+)
+_CLOSED = frozenset("included inclusive inclusively".split())
+# The words of a clause that says of one number whether it counts.
+_EXACT = frozenset("exactly precisely".split())
+_DENIED = frozenset("not doesn't don't isn't aren't excluded".split())
+_VERDICT = frozenset(
+    "count counts counted qualify qualifies qualified included excluded not doesn't don't".split()
+)
+_COUNTS = _EXACT | _DENIED | _VERDICT | frozenset("does do is are also still one".split())
 _FREE = frozenset({0, 1})
 
 
@@ -112,6 +137,12 @@ class Hard:
     numbers: frozenset[int] = frozenset()
     fields: frozenset[str] = frozenset()
     flag: bool = False
+    closed: bool = False  # a restatement says the window includes its ends
+    # Days of a month restated inside an aside ("1 January to 31 December"): (month, day) pairs
+    # that must be days of a bound of the plan.
+    restated: frozenset[tuple[int, int]] = frozenset()
+    # Numbers said to count or not beside a bound ("9 does not"): (number, counts).
+    illustrated: frozenset[tuple[int, bool]] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -136,7 +167,18 @@ class Clause:
     mark: str
     example: bool  # a worked example: never read, nothing of it required
     unread: bool  # a word the scan does not read and no quantity: left out of the second reading
-    aside: bool  # its numbers are not required: it holds no evidence, or it is unread and marked
+    aside: bool  # it holds no evidence, or it is unread and marked: only its restated days count
+    # It only restates days of the question ("from 1 March to 31 March inclusive"): left out of
+    # both readings, its days are required, and "inclusive" closes the window on them.
+    restates: bool = False
+    # It only says of one number whether it counts ("9 does not"): (number, counts). Left out of
+    # both readings; every bound of the plan beside that number must agree with it.
+    illustrates: tuple[tuple[int, bool], ...] = ()
+
+    @property
+    def consumed(self) -> bool:
+        """Whether the clause is read here as a statement about the plan, not scanned."""
+        return self.restates or bool(self.illustrates)
 
 
 _CACHE: dict[tuple[str, str], Choice] = {}
@@ -209,7 +251,7 @@ def parts(question: str, r: Release) -> tuple[list[Clause], list[Note]]:
                 found += said + inside
                 mark = span_evidence._mark(piece, clause)
                 out.append(_clause(kept, sentence.sentence, mark, r))
-    return out, found
+    return _inclusions(out), found
 
 
 def main_content(found: list[Clause]) -> list[tuple[Tok, int]]:
@@ -233,11 +275,20 @@ def hard(found: list[Clause]) -> Hard:
     days: set[str] = set()
     numbers: set[int] = set()
     fields: set[str] = set()
+    restated: set[tuple[int, int]] = set()
+    illustrated: set[tuple[int, bool]] = set()
     flag = False
     for c in found:
         if c.example:
             continue
-        for t in c.tokens:
+        if c.illustrates:
+            illustrated.update(c.illustrates)
+            continue
+        for i, t in enumerate(c.tokens):
+            month = _month(c.tokens, i) if c.aside or c.restates else None
+            if month is not None and isinstance(t.value, int) and not isinstance(t.value, bool):
+                restated.add((month, t.value))
+                continue
             if t.kind == STATE:
                 states.add(str(t.value))
             elif t.kind == AREA:
@@ -254,9 +305,9 @@ def hard(found: list[Clause]) -> Hard:
                 flag = True
             elif t.kind in _FIELDS:
                 fields.add(_FIELDS[t.kind])
-            elif not c.aside and t.kind in (NUM, WORD) and _number(t) is not None:
+            elif t.kind in (NUM, WORD) and _number(t) is not None:
                 numbers.add(_number(t))  # type: ignore[arg-type]
-    return Hard(
+    need = Hard(
         frozenset(states),
         frozenset(areas),
         frozenset(zones),
@@ -265,7 +316,12 @@ def hard(found: list[Clause]) -> Hard:
         frozenset(numbers - _FREE),
         frozenset(fields),
         flag,
+        restated=frozenset(restated),
+        illustrated=frozenset(illustrated),
     )
+    if any(c.restates and any(t.kind == WORD and t.text in _CLOSED for t in c.tokens) for c in found):
+        need = replace(need, closed=True)
+    return need
 
 
 def uses(seen: View, need: Hard, r: Release) -> bool:
@@ -281,6 +337,8 @@ def uses(seen: View, need: Hard, r: Release) -> bool:
     if seen.group == "region" and isinstance(r, RelatedRelease):
         zones |= set(r.permitted_zones)
         numbers.add(len(zones))
+    if seen.pair:
+        numbers.add(len(seen.pair))  # "the two totals" of a difference of two
     fields = set(seen.summed) | {b.removeprefix("row:") for b, _, _ in seen.bounds}
     if any(budget for _, budget in seen.versus):
         fields.add("budget")
@@ -290,12 +348,23 @@ def uses(seen: View, need: Hard, r: Release) -> bool:
         need.states <= seen.states
         and need.areas <= areas
         and need.zones <= zones
-        and need.weekdays <= seen.weekdays
-        and need.days <= {day for _, day in seen.days}
+        and need.weekdays <= seen.every_weekday
+        and need.days <= {day for _, day in seen.every_day}
+        and need.restated <= {(int(day[5:7]), int(day[8:10])) for _, day in seen.every_day}
+        and not (need.closed and any(op in ("gt", "lt") for op, _ in seen.every_day))
+        and all(_illustrated(n, counts, seen) for n, counts in need.illustrated)
         and need.numbers <= numbers
         and need.fields <= fields
         and (seen.flagged or not need.flag)
     )
+
+
+def safe(spec: Spec, parent: bool) -> bool:
+    """Whether a plan may be listed: it is not impossible, and where the question speaks of the
+    parent's own day it bounds no row day of the detail rows."""
+    if span_evidence_guard.impossible(spec):
+        return False
+    return not (parent and span_evidence_guard.child_day(spec))
 
 
 def _read(question: str, r: Release) -> Choice:
@@ -312,9 +381,11 @@ def _read(question: str, r: Release) -> Choice:
     except ValueError as exc:
         return Choice("none", "lex:" + str(exc)[:60], strict=strict.stage)
     need = hard(found)
-    readings_of = [found]
-    if any(c.unread for c in found):
-        readings_of.append([c for c in found if not c.unread])
+    parent = span_evidence_guard.parent_day(lex(question, r), r)
+    read_all = [c for c in found if not c.consumed]
+    readings_of = [read_all]
+    if any(c.unread for c in read_all):
+        readings_of.append([c for c in read_all if not c.unread])
     fits: list[tuple[Option, bool]] = []
     why = ""
     for kept in readings_of:
@@ -323,12 +394,22 @@ def _read(question: str, r: Release) -> Choice:
             why = why or "no-main-content"
             continue
         items = scan(main, r)
+        left_out = [c.tokens for c in found if c.example or (c not in kept and not c.consumed)]
+        spoiled = span_evidence_guard.unread(items.residual, left_out) or span_evidence_guard.restricting(
+            [t for t, _ in main], items.residual_at, left_out
+        )
+        if spoiled:
+            why = why or "unread " + spoiled
+            continue
         stated = [*notes, *(Note("unit", (unit,)) for unit in sorted(items.units))]
         specs, reason = _specs(items, r, stated)
         if reason == "too many readings":
             return Choice("over", reason, found=MAX_CANDIDATES + 1, strict=strict.stage, hard=need)
         why = why or reason
         for spec in specs:
+            if not safe(spec, parent):
+                why = why or "unsafe plan"
+                continue
             got = _candidate(question, r, spec, stated, need)
             if got is not None:
                 fits.append(got)
@@ -369,7 +450,12 @@ def _specs(items: Items, r: Release, notes: list[Note]) -> tuple[list[Spec], str
             if reason == "too many readings":
                 return [], reason
             why = why or reason
-            out += [s for s in got if s not in out]
+            for s in got:
+                # A difference of two may be asked with or without its sign; a clarification
+                # chooses.
+                for twin in (s, unsigned(s)) if s.result[0] == "gap" else (s,):
+                    if twin not in out:
+                        out.append(twin)
     return out, "" if out else why
 
 
@@ -406,6 +492,17 @@ def _number(t: Tok) -> int | None:
     return t.value
 
 
+def _month(toks: tuple[Tok, ...], i: int) -> int | None:
+    """The month of a day of the month written beside its month name: "1 January", "March 31"."""
+    t = toks[i]
+    if t.kind != NUM or not isinstance(t.value, int) or not 1 <= t.value <= 31:
+        return None
+    for k in (i + 1, i - 1):
+        if 0 <= k < len(toks) and toks[k].kind == WORD and toks[k].text in _MONTHS:
+            return _MONTHS[toks[k].text]
+    return None
+
+
 def _example(toks: tuple[Tok, ...]) -> bool:
     """A worked example: a clause with a word of example, or one that ends with a verb of result
     and a number after at least one more number or day ("3 and 10 March make a gap of 7")."""
@@ -433,10 +530,78 @@ def _clause(toks: tuple[Tok, ...], sentence: int, mark: str, r: Release) -> Clau
     """One clause of main content with what kind of clause it is."""
     if not any(t.kind != P for t in toks):
         return Clause(toks, sentence, mark, False, False, True)
-    alone = scan([(t, 0) for t in toks], r)
+    alone = scan([*((t, 0) for t in toks), (Tok(P, mark), 0)], r)
     unread = bool(alone.residual) and not alone.heads
     marked = any(t.kind == WORD and t.text in ASIDES for t in toks)
-    return Clause(toks, sentence, mark, _example(toks), unread, _soft(alone) or (unread and marked))
+    soft = _soft(alone) or (unread and marked)
+    restates = unread and _restates(toks)
+    shown = _illustrates(toks) if unread and not restates else ()
+    return Clause(toks, sentence, mark, _example(toks), unread, soft, restates, shown)
+
+
+def _illustrates(toks: tuple[Tok, ...]) -> tuple[tuple[int, bool], ...]:
+    """One number said to count or not, and nothing else: "9 does not", "500 counts", "exactly
+    499 is not counted"."""
+    words = [t for t in toks if t.kind != P]
+    numbers = [
+        t for t in words if t.kind == NUM and isinstance(t.value, int) and not isinstance(t.value, bool)
+    ]
+    if (
+        len(numbers) != 1
+        or words[0] is not numbers[0]
+        and not (words[0].kind == WORD and words[0].text in _EXACT)
+    ):
+        return ()
+    rest = [t for t in words if t is not numbers[0]]
+    if not rest or any(t.kind != WORD or t.text not in _COUNTS for t in rest):
+        return ()
+    if not any(t.text in _VERDICT for t in rest):
+        return ()
+    counts = not any(t.text in _DENIED for t in rest)
+    return ((int(str(numbers[0].value)), counts),)
+
+
+def _illustrated(n: int, counts: bool, seen: View) -> bool:
+    """Whether a number said to count or not agrees with every bound of the plan beside it, and
+    the plan has one."""
+    beside = [(op, m) for _, op, m in seen.bounds if abs(m - n) <= 1]
+    return bool(beside) and all(_HOLDS[op](n, m) == counts for op, m in beside)
+
+
+def _inclusions(found: list[Clause]) -> list[Clause]:
+    """A clause of range words alone ("both included") directly behind a restatement of days in
+    its sentence says how that restatement's ends count: it is part of the restatement."""
+    out = list(found)
+    for k in range(1, len(out)):
+        before, c = out[k - 1], out[k]
+        words = [t for t in c.tokens if t.kind != P]
+        if (
+            before.restates
+            and before.sentence == c.sentence
+            and c.unread
+            and words
+            and all(t.kind == WORD and t.text in _RANGE for t in words)
+        ):
+            out[k] = replace(c, restates=True)
+    return out
+
+
+def _restates(toks: tuple[Tok, ...]) -> bool:
+    """A clause that only names days of the month, with words of a range and of their inclusion:
+    "from 1 March to 31 March inclusive", "1 January to 31 December, both included"."""
+    days = 0
+    for i, t in enumerate(toks):
+        if t.kind == P:
+            continue
+        if t.kind == DATE:
+            days += 1
+        elif t.kind == NUM and _month(toks, i) is not None:
+            days += 1
+        elif t.kind == NUM and isinstance(t.value, int) and 1900 <= t.value <= 2100:
+            continue
+        elif t.kind != WORD or (t.text not in _RANGE and t.text not in _MONTHS):
+            return False
+    return days > 0
 
 
 def _soft(alone: Items) -> bool:

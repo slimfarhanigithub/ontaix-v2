@@ -203,6 +203,19 @@ class View:
     # Each comparison of two quantities of one entity: its operator, and whether one of the two
     # is the amount of the parent.
     versus: tuple[tuple[str, bool], ...] = ()
+    absolute: bool = False  # a difference of two taken without its sign
+    # Bounds on the parent's own day and its weekdays, apart from those on the row day.
+    opened_days: tuple[tuple[str, str], ...] = ()
+    opened_weekdays: frozenset[int] = frozenset()
+
+    @property
+    def every_day(self) -> tuple[tuple[str, str], ...]:
+        """The bounds on the row day and on the parent's own day."""
+        return (*self.days, *self.opened_days)
+
+    @property
+    def every_weekday(self) -> frozenset[int]:
+        return self.weekdays | self.opened_weekdays
 
 
 def _words(toks: tuple[Tok, ...]) -> list[str]:
@@ -440,11 +453,11 @@ def agrees(note: Note, view: View) -> bool:
         return bool(ops) and all(op in allowed for op in ops)
     if kind == "edge_days":
         allowed = ("ge", "le", "eq") if payload[0] == "incl" else ("gt", "lt")
-        return bool(view.days) and all(op in allowed for op, _ in view.days)
+        return bool(view.every_day) and all(op in allowed for op, _ in view.every_day)
     if kind == "edge_all":
         # "the comparison is strict", "the bounds are inclusive": every bound of the plan.
         allowed = ("ge", "le", "eq") if payload[0] == "incl" else ("gt", "lt", "ne")
-        ops = [op for _, op, _ in view.bounds] + [op for op, _ in view.days]
+        ops = [op for _, op, _ in view.bounds] + [op for op, _ in view.every_day]
         ops += [op for op, _ in view.versus]
         return bool(ops) and all(op in allowed for op in ops)
     if kind == "empty_out":
@@ -474,7 +487,7 @@ def agrees(note: Note, view: View) -> bool:
     if kind == "format_floor":
         # A count, a number of days and a largest minus a smallest are never below zero.
         counted = view.unit in ("rows", "entities", "places", "days", "span")
-        return view.shape == "spread" or (view.shape != "gap" and counted)
+        return view.shape == "spread" or view.absolute or (view.shape != "gap" and counted)
     if kind == "void":
         return _void(note, view)
     if kind == "level":
@@ -484,12 +497,12 @@ def agrees(note: Note, view: View) -> bool:
         return bool(ops) and all(op in allowed for op in ops)
     if kind == "fill":
         subject, numbers = payload
-        years = {int(day[:4]) for _, day in view.days}
+        years = {int(day[:4]) for _, day in view.every_day}
         if not set(numbers) <= {n for _, _, n in view.bounds} | years:
             return False
         if subject == "entity":
             return view.group == "entity" and view.additive and view.fills
-        return view.group == subject and view.fills
+        return view.group == subject and view.fills or _two_places(subject, view)
     if kind == "unit":
         # "in cents" beside a quantity: the unit of the answer, or of a total the plan sums.
         named = {"cents", "budget"} if payload[0] == "cents" else {payload[0]}
@@ -517,7 +530,7 @@ def agrees(note: Note, view: View) -> bool:
         ):
             return False  # "no net credit" restates a bound below zero
         if subject in ("area", "region"):
-            return view.group == subject and view.fills
+            return view.group == subject and view.fills or _two_places(subject, view)
         if subject == "entity":
             return view.group == "entity" and view.additive and view.fills
         return _nothing(note, view)
@@ -539,7 +552,7 @@ def agrees(note: Note, view: View) -> bool:
         if mode == "free":
             return view.shape != "top"
         if mode == "zero":
-            return view.shape in ("spread", "gap")
+            return view.shape in ("spread", "gap", "lead")
         return view.shape == "top" and payload[1] is not None and payload[1] == view.tie
     if kind == "sign":
         fields = payload[0]
@@ -561,7 +574,7 @@ def agrees(note: Note, view: View) -> bool:
     if kind == "negative":
         if payload[0] is None and view.shape in ("scalar", "keep", "top"):
             return view.unit in ("cents", "units", "budget")
-        return view.shape == "gap" and payload[0] in (None, view.minus)
+        return view.shape == "gap" and not view.absolute and payload[0] in (None, view.minus)
     if kind == "currency":
         money = ("cents", "budget", "row:cents")
         return any(what in money and n == payload[0] for what, _, n in view.bounds)
@@ -575,6 +588,13 @@ def agrees(note: Note, view: View) -> bool:
             return view.unit in ("days", "span")
         return unit == view.unit
     return False
+
+
+def _two_places(subject: str, view: View) -> bool:
+    """Whether the plan is a difference of the quantities of two places of that kind: a place
+    without any row adds 0 to its side."""
+    places = view.areas if subject == "area" else view.zones
+    return view.shape == "gap" and bool(view.pair) and set(view.pair) <= places
 
 
 def _void(note: Note, view: View) -> bool:
@@ -645,12 +665,12 @@ def _restated(values: tuple[Tok, ...], view: View) -> bool:
             return False
         if t.kind in (FLAG, FLAGADJ) and not view.flagged:
             return False
-        if t.kind == WDAY and not (isinstance(t.value, frozenset) and t.value <= view.weekdays):
+        if t.kind == WDAY and not (isinstance(t.value, frozenset) and t.value <= view.every_weekday):
             return False
-        if t.kind == DATE and not any(day == t.value for _, day in view.days):
+        if t.kind == DATE and not any(day == t.value for _, day in view.every_day):
             return False
         if t.kind == WINDOW and not (
-            isinstance(t.value, tuple) and {("ge", t.value[0]), ("le", t.value[1])} <= set(view.days)
+            isinstance(t.value, tuple) and {("ge", t.value[0]), ("le", t.value[1])} <= set(view.every_day)
         ):
             return False
     if areas and not (areas <= view.areas or len(areas) == view.places[0]):

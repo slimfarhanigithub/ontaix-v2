@@ -52,6 +52,10 @@ _WEEKDAYS = {
 }
 _QUARTERS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "1st": 1, "2nd": 2, "3rd": 3, "4th": 4}
 _PERIOD_LEAD = frozenset("in during for of throughout within year".split())
+# A year written as an adjective of the rows or of a total: "its 2025 treatments", "whose 2025
+# total".
+_YEAR_OF = frozenset("its their whose the".split())
+_YEAR_NOUNS = frozenset("total totals sum net".split())
 _MONTH = "(?:" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")\.?"
 _ORD = r"(?:st|nd|rd|th)?"
 _JOIN = r"(?:to|through|until|till|and|-|–|—)"
@@ -278,6 +282,14 @@ def _calendar(toks: list[Tok]) -> list[Tok]:
                 window = _period((3 * quarter - 2, 1), (3 * quarter, 1), year)
                 out.append(Tok(WINDOW, "quarter", window, t.start, toks[k].end))
                 i = k + 1
+                continue
+        if low in _YEAR_OF and (year := _year(at(i + 1))) is not None and (after := at(i + 2)) is not None:
+            if after.kind in (ITEM, ROW) or (after.kind == WORD and after.text in _YEAR_NOUNS):
+                out.append(t)
+                out.append(
+                    Tok(WINDOW, "year-of", _period((1, 1), (12, 1), year), toks[i + 1].start, toks[i + 1].end)
+                )
+                i += 2
                 continue
         if low in _PERIOD_LEAD and (year := _year(at(i + 1))) is not None:
             after = at(i + 2)

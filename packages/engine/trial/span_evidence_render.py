@@ -85,7 +85,28 @@ class _Render:
             out.append(f"{e.fields[2]} falls on a {days}")
         out += [f"{e.fields[2]} is " + _DAY[op].format(d=day) for op, day in sorted(rows.days)]
         out += [f"{self.field[f]} is " + _BOUND[op].format(n=n) for f, op, n in sorted(rows.bounds)]
+        out += self.parent_day(rows)
         return out
+
+    def parent_day(self, rows: Rows) -> list[str]:
+        """The conditions on the parent's own day."""
+        out: list[str] = []
+        if rows.opened_weekdays is not None:
+            days = " or ".join(_WEEKDAY[d - 1] for d in sorted(rows.opened_weekdays))
+            out.append(f"the {self.e.entity} {self.opened} falls on a {days}")
+        out += [
+            f"the {self.e.entity} {self.opened} is " + _DAY[op].format(d=day)
+            for op, day in sorted(rows.opened)
+        ]
+        return out
+
+    def parents(self, scope: Rows) -> str:
+        """The conditions of the parent records: their region and their own day."""
+        parts: list[str] = []
+        if scope.zones is not None:
+            parts.append(f"{self.region} is " + " or ".join(sorted(scope.zones)))
+        parts += [p.removeprefix(f"the {self.e.entity} ") for p in self.parent_day(scope)]
+        return f" whose {' and '.join(parts)}" if parts else ""
 
     def rows(self, rows: Rows) -> str:
         parts = self.conditions(rows)
@@ -143,11 +164,16 @@ class _Render:
     def scalar(self, spec: Spec) -> str:
         head = spec.result
         if head[0] == "gap":
-            _, kind, name, rows, place, a, b = head
+            kind, name, rows, place, a, b = head[1:7]
             sides = []
             for value in (a, b):
                 side = _merge(rows, _only(place, value))
                 sides.append(self.quantity((kind, side) if kind != "sum" else (kind, name, side), spec.scope))
+            if head[7:8] == ("abs",):
+                return (
+                    f"The answer is the difference between {sides[0]} and {sides[1]}, the larger minus the "
+                    "smaller, so never below 0"
+                )
             return f"The answer is {sides[0]}, minus {sides[1]}; it is below 0 when the second is larger"
         if head[0] == "pspan":
             where = ""
@@ -192,9 +218,10 @@ class _Render:
         assert spec.measure is not None
         m = spec.measure
         if m[0] == "budget":
-            q = f"the sum of the {self.budget} of its {e.entity} records, each record once"
+            whose = self.parents(spec.scope)
+            q = f"the sum of the {self.budget} of its {e.entity} records{whose}, each record once"
         elif m[0] == "parents":
-            q = f"the number of its {e.entity} records"
+            q = f"the number of its {e.entity} records{self.parents(spec.scope)}"
         else:
             q = f"{self.quantity(m, spec.scope)}, in that {place}"
         part = (
@@ -204,22 +231,25 @@ class _Render:
         )
         if head[0] == "spread":
             return f"For {every}, take {q}; the answer is the largest minus the smallest; {part}"
+        if head[0] == "lead":
+            return (
+                f"For {every}, take {q}; the answer is the largest minus the second largest, 0 when two "
+                f"{place} values share the largest; {part}"
+            )
         size = "largest" if head[1] == "max" else "smallest"
         return f"For {every}, take {q}; the answer is the {size} of these; {part}"
 
     def domain(self, spec: Spec) -> str:
         e = self.e
         if self.related:
-            where = ""
-            if spec.scope.zones is not None:
-                where = f" whose {self.region} is " + " or ".join(sorted(spec.scope.zones))
-            return f"every {e.entity} record{where}, also one without {e.item} rows"
+            return f"every {e.entity} record{self.parents(spec.scope)}, also one without {e.item} rows"
         return f"every {e.entity} that has at least one {e.item} row of any kind"
 
     def entities(self, spec: Spec) -> str:
         e = self.e
         head = spec.result
-        inner = replace(spec.scope, zones=None)  # a parent region is a condition of the domain
+        # A parent region and the parent's own day are conditions of the domain.
+        inner = replace(spec.scope, zones=None, opened=(), opened_weekdays=None)
         kept = " and ".join(self.bound(m, op, n, inner) for m, op, n in spec.keeps)
         stage = f"For {self.domain(spec)}" + (f", keep it when {kept}" if kept else "")
         of = "the kept" if kept else "these"

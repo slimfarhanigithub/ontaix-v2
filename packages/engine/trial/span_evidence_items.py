@@ -113,7 +113,7 @@ _ASK_SKIP = frozenset(
     unique individual total more in all full complete
     """.split()
 )
-_EACH_SKIP = frozenset("of the single individual one all distinct separate".split())
+_EACH_SKIP = frozenset("of the single individual one all distinct separate those these".split())
 _PRE = sorted(
     {
         ("at", "least"): "ge",
@@ -260,6 +260,8 @@ _SAID = frozenset(
     marked flagged tagged labelled labeled set recorded listed classed coded shown noted reported
     """.split()
 )
+# Verbs of having between a negation and the marker it negates: "does not carry the marker".
+_BORNE = frozenset("carry carries carrying carried bear bears bearing have has had having".split())
 _HAD = frozenset(
     """
     had has have been got received recorded logged shown seen reached single one even ever at any time
@@ -276,13 +278,39 @@ _STAGE_VERBS = frozenset(
 _OWN = frozenset("their its the own respective his her that".split())
 _ROW_WORDS = frozenset("ones one results result outcomes outcome rows row".split())
 _PERIODS = frozenset("year month quarter period window".split())
+# The comparatives of a choice between two: "which has the higher total, A or B".
+_COMPARED = frozenset("higher larger greater bigger more lower smaller fewer less".split())
+# Words between the parent's own day and the conditions on it: "requested on a Saturday or a
+# Sunday between 1 January and 31 March", "whose request day falls in March 2025".
+_TO_DAY = frozenset(
+    """
+    on in during between from within a an the and or calendar of is was were are been being falls
+    fell fall
+    """.split()
+)
+
+
+def stem(word: str) -> str:
+    """A word without its ending of a verb or a plural: "requested" and "requests" give "request"."""
+    for ending in ("ing", "ed", "es", "s"):
+        if word.endswith(ending) and len(word) - len(ending) >= 4:
+            return word[: -len(ending)]
+    return word
+
+
+def parent_stem(r: Release) -> str:
+    """The stem of the first word of the parent's day field ("request" of request_day), or "" on
+    a release without a parent."""
+    if not isinstance(r, RelatedRelease):
+        return ""
+    return stem(r.parent_fields[1].casefold().split("_")[0])
 
 
 @dataclass
 class Cond:
     """One row condition and where it stands. `owner` is the bound it is written inside."""
 
-    kind: str  # states, no_states, areas, zones, flag, weekdays, days
+    kind: str  # states, no_states, areas, zones, flag, weekdays, days, pdays, pweekdays
     value: object
     sentence: int
     owner: int | None = None
@@ -351,6 +379,7 @@ class Items:
     residual_at: list[int] = field(default_factory=list)  # positions of the residual words
     its: bool = False  # the asked rows are those "of its", of a group chosen before
     versus: list[Versus] = field(default_factory=list)
+    lead: bool = False  # the largest over the second largest: "its lead over the second"
 
 
 def scan(toks: list[tuple[Tok, int]], r: Release) -> Items:
@@ -371,6 +400,7 @@ class _Scan:
         self.zones = len(r.permitted_zones) if isinstance(r, RelatedRelease) else 0
         self.all_areas = frozenset(self.terms.event.permitted_areas)
         self.extreme_at: list[int] = []
+        self.parent = parent_stem(r)
 
     def w(self, i: int, *texts: str) -> bool:
         return 0 <= i < self.n and self.t[i].kind == WORD and self.t[i].text in texts
@@ -446,6 +476,8 @@ class _Scan:
         self.values()
         self.flags()
         self.dates()
+        self.which()
+        self.parented()
         self.anchored()
         self.bounds()
         self.signed()
@@ -621,14 +653,15 @@ class _Scan:
                 self.absent(None, self.s[i])
 
     def said_not(self, i: int) -> int | None:
-        """A negation word before a flag over a participle: "not marked as unverified"."""
+        """A negation word before a flag over a participle or a verb of having: "not marked as
+        unverified", "does not carry the exact hold marker"."""
         k = i - 1
         steps = 0
         while k >= 0 and steps < 5 and self.s[k] == self.s[i] and self.t[k].kind == WORD:
             text = self.t[k].text
             if text in _FLAG_NOT and not self.used[k]:
                 return k
-            if text not in _BACK and text not in _SAID:
+            if text not in _BACK and text not in _SAID and text not in _BORNE:
                 return None
             k -= 1
             steps += 1
@@ -666,6 +699,11 @@ class _Scan:
                     self.out.residual.append(t.text)
                     continue
                 a, b = t.value
+                same = (("ge", a), ("le", b))
+                if t.text == "year-of" and any(c.kind == "days" and c.value == same for c in self.out.conds):
+                    # "its 2025 treatments" beside "in 2025": the year of the question, named again.
+                    self.take(i)
+                    continue
                 self.add_cond(Cond("days", (("ge", a), ("le", b)), self.s[i]), i)
                 continue
             if t.kind != DATE:
@@ -708,6 +746,73 @@ class _Scan:
             else:
                 self.out.residual.append("a day without a comparison")
                 self.take(i)
+
+    def which(self) -> None:
+        """Two places offered as the two sides of one comparison: "which dye house has the higher
+        total, Amber or Madder?". The choice of two becomes two conditions, the sides of a
+        difference; "which" and the comparative are taken. What number is asked comes from the
+        rest of the question."""
+        for i in range(self.n):
+            if self.used[i] or not self.w(i, "which"):
+                continue
+            span = [k for k in self.sentence(i) if k > i]
+            word = next((k for k in span if self.w(k, *_COMPARED) and not self.used[k]), None)
+            if word is None:
+                continue
+            index = next(
+                (
+                    self.cond_at[k]
+                    for k in span
+                    if k > word
+                    and k in self.cond_at
+                    and self.out.conds[self.cond_at[k]].kind in ("areas", "zones")
+                    and self.out.conds[self.cond_at[k]].owner is None
+                ),
+                None,
+            )
+            if index is None:
+                continue
+            cond = self.out.conds[index]
+            members = [k for k in span if self.cond_at.get(k) == index and self.t[k].kind in (AREA, ZONE)]
+            values = [str(self.t[k].value) for k in members]
+            if cond.joined or len(members) != 2 or len(set(values)) != 2:
+                continue
+            first, second = members
+            cond.value = frozenset({values[0]})
+            self.out.conds.append(Cond(cond.kind, frozenset({values[1]}), cond.sentence, at=second))
+            self.cond_at[second] = len(self.out.conds) - 1
+            self.take(i, word)
+
+    def parented(self) -> None:
+        """The conditions on a day that directly follow the parent's own day are conditions on
+        that day, not on the row day: "work orders requested on a Saturday between 1 January and
+        31 March", "with a request day in March 2025". The word of the parent's day is taken."""
+        if not self.parent or len(self.parent) < 3:
+            return
+        for i, t in enumerate(self.t):
+            if self.used[i]:
+                continue
+            if not (t.kind == OPENED or (t.kind == WORD and stem(t.text) == self.parent)):
+                continue
+            found: list[int] = []
+            k = i + 1
+            while k < self.n and self.s[k] == self.s[i]:
+                index = self.cond_at.get(k)
+                if index is not None:
+                    cond = self.out.conds[index]
+                    if cond.kind not in ("days", "weekdays") or cond.owner is not None:
+                        break
+                    if index not in found:
+                        found.append(index)
+                elif not self.w(k, *_TO_DAY):
+                    break
+                k += 1
+            if not found:
+                continue
+            for index in found:
+                cond = self.out.conds[index]
+                cond.kind = "pdays" if cond.kind == "days" else "pweekdays"
+            self.take(i)
 
     def bounds(self) -> None:
         for i in range(self.n):
@@ -955,6 +1060,16 @@ class _Scan:
                 low == "by" and i + 1 < self.n and self.t[i + 1].kind in (AREAN, REGIONN)
             ):
                 self.each(i)
+            elif low == "second" and (self.w(i + 1, *MAX, "place", "placed") or self.w(i + 1, "-")):
+                # "the network with the second most", "the dye house in second place".
+                out.lead = True
+                out.cued.add(s)
+                self.take(i)
+                if self.w(i + 1, "place", "placed"):
+                    self.take(i + 1)
+                for k in self.sentence(i):
+                    if self.w(k, "lead") and not self.used[k]:
+                        self.take(k)
             elif low == "most" and self.w(i + 1, "recent"):
                 out.last = True
                 out.cued.add(s)
@@ -1283,6 +1398,15 @@ class _Scan:
             self.out.residual.append("how many")
             self.take(i, i + 1)
             return
+        after = found[0] + 1
+        if "more" not in found[1] and self.w(after, "more", "fewer", "less") and not self.used[after]:
+            # "how many cents more is A than B": the comparative behind the unit asked for.
+            than = next(
+                (k for k in self.sentence(i) if k > after and self.w(k, "than") and not self.used[k]), None
+            )
+            if than is not None:
+                self.out.diff = True
+                self.take(after, than)
         if "more" in found[1]:
             # "how many more ... than ...": a difference between two quantities.
             than = next(

@@ -38,7 +38,7 @@ from ontaix_engine.analytics.related import RelatedRelease, checked_related
 from ontaix_engine.analytics.scoped_draft import Release
 from trial import clause_program, frame_cardinality
 from trial.role_binding import validate_filters
-from trial.span_staged_spec import ALL, Rows, Spec
+from trial.span_staged_spec import Rows, Spec
 from trial.typed_literal import materialize
 
 _ISO = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -137,13 +137,24 @@ def predicate(rows: Rows, regions: bool = True) -> object:
         parts += _weekdays(rows.weekdays)
     parts += [[op, "day", ["date", day]] for op, day in rows.days]
     parts += [[op, field, n] for field, op, n in rows.bounds]
+    if regions:
+        parts += opened(rows)
     return _conj(parts)
 
 
-def _weekdays(days: frozenset[int]) -> list:
+def opened(rows: Rows) -> list:
+    """The tests of the parent's own day: its bounds and its weekdays."""
+    parts: list = []
+    if rows.opened_weekdays is not None:
+        parts += _weekdays(rows.opened_weekdays, "opened")
+    parts += [[op, "opened", ["date", day]] for op, day in rows.opened]
+    return parts
+
+
+def _weekdays(days: frozenset[int], field: str = "day") -> list:
     """The tests of a set of ISO weekdays: one day, a run of days, or every day outside it."""
     require(bool(days) and days <= frozenset(range(1, 8)))
-    weekday = ["weekday", "day"]
+    weekday = ["weekday", field]
     low, high = min(days), max(days)
     if len(days) == 1:
         return [["eq", weekday, low]]
@@ -245,6 +256,8 @@ class _Lower:
         conds: list = []
         if parent and spec.scope.zones is not None:
             conds.append(_member("region", "zone", spec.scope.zones))
+        if parent:
+            conds += opened(spec.scope)
         derive: dict[str, list] = {}
         for m, op, n in spec.keeps:
             if m[0] == "budget":
@@ -322,14 +335,20 @@ class _Lower:
             count = len(self.r.permitted_zones)
             grain, rollup = "parent", True
             if m[0] in ("budget", "parents"):
-                # A parent amount or a parent count has no detail rows to restrict.
-                require(spec.scope == ALL)
+                # A parent amount or a parent count has no detail rows to restrict; only the
+                # parent's own day may restrict the parents.
+                require(
+                    Rows(opened=spec.scope.opened, opened_weekdays=spec.scope.opened_weekdays) == spec.scope
+                )
                 agg = ["sum", "budget"] if m[0] == "budget" else ["count"]
             elif m[0] == "entities":
                 agg = ["count_if", ["ge", self.plain(("rows", m[1]), False), 1]]
             else:
                 agg = ["sum", self.plain(m, False)]
             value = self.name()
+            parents = _conj(opened(spec.scope))
+            if parents is not None:
+                steps.append(["filter", parents])
             steps.append(["group", ["region"], {value: agg}])
         high, low, groups, gap = self.name(), self.name(), self.name(), self.name()
         steps.append(["group", [], {high: ["max", value], low: ["min", value], groups: ["count"]}])

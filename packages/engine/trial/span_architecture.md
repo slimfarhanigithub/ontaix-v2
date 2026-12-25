@@ -2511,7 +2511,8 @@ The family is closed. Each plan is lowered to the typed plan language and compil
 | Peak | The largest or smallest count or sum per entity, per place, per parent region or per day; across parent regions also of the parent amount, each parent once |
 | Spread | The largest minus the smallest count or sum across places, parent regions or entities; across parent regions also of the parent amount, each parent once |
 | Span | Days from the first to the last row, overall or the extreme per entity; for a related release also from the parent's day |
-| Gap | The quantity of one named place minus that of another; or the count of one state minus that of another |
+| Gap | The quantity of one named place minus that of another; or the count of one state minus that of another. The candidate reader also lists the same difference without its sign (the larger minus the smaller); "as a positive whole number" keeps that one, "give a negative number" the signed one |
+| Lead | The largest count of rows or entities of one place minus the second largest, 0 when two places share the largest, every permitted place taking part with 0 when it has no row ("how many more than the network with the second most", "its lead over the dye house in second place") |
 | Place count | The number of places with a bounded quantity |
 | Top | The one place or entity with the largest count of rows, or with the largest or smallest signed sum, a tie broken by the stated rule; then a count or a signed sum over its rows |
 | Pause | The longest gap in days between two consecutive days with a matching row, per entity and then the largest across entities, or over all rows |
@@ -2524,13 +2525,15 @@ The pause is lowered as the day of the previous row (`lag` over the days, per en
 
 The comparison of two quantities is lowered as one row per entity with both quantities and a filter that compares the two outputs. Two counts or sums over no rows are level, so a strict comparison drops an entity without rows; against the amount of its parent an entity without rows takes part with 0, and a clarification that leaves it out refuses the question. Places kept by a bound are lowered as the quantity per place, a filter on it, and the asked quantity over the rows of the places that pass.
 
+On a release with a parent table, a day condition directly behind the parent's own day ("work orders requested on a Saturday between 1 January and 31 March", "with a request day in March 2025") is a condition on that day: `Rows.opened` and `Rows.opened_weekdays` of `span_staged_spec` carry it, always in the scope of the plan, never inside one quantity. It is lowered as a test on `opened`, on the detail rows where the plan reads them and on the parents where it counts or keeps parents; a top group and a span of parent days with such a condition are not lowered.
+
 Weekday conditions use the released `weekday` expression. `Rows.weekdays` of `span_staged_spec` carries them, `span_staged_plan` writes one day as an equality, a run of days as two bounds and any other set as exclusions, and `span_staged_eval` evaluates them.
 
 ### What The Family Cannot Express
 
 - The number of calendar days of a window without any row ("on how many days of 2024 was there no visit"): the plan language has the days that hold rows, not the days of the calendar. Two of the six calendar questions of Sets D and E ask for it.
 - A comparison of two sums of different fields of one entity, or of a quantity against an average of the same quantity over the entities ("how many batches have a total strictly above that average").
-- The second largest group and the lead of the largest over it.
+- The second largest group of a sum, and the lead of the largest over it; any rank beyond the second.
 - Anything on "the latest day of each entity" other than the span: the state on that day, an earlier row of another state.
 - A group chosen by the smallest count, by an average, or by a count of other rows than its quantity; the entity with the earliest parent day and a tie-break.
 - A parent region chosen or kept by a quantity, then a quantity over its entities; entities kept by a bound, then a quantity grouped by place.
@@ -2587,19 +2590,25 @@ Of the 24 calculations of Sets B to E that stay refused, 22 are refused by resid
 
 The candidate reader measures a different division of labour. The platform lists the few plans of the evidence family that fit the hard evidence of a question; a small language model, in its one call, would pick one rendered plan or skip. No model is called here: this reader measures the list, not the picker. It is reached only through `span_evidence_choice_path`, which nothing calls.
 
+A small model picks well among rendered plans but does not notice a list that is wrong as a whole: measured by QA with one live call per question, it chose the correct plan every time one was listed, and it also accepted a list that held only one wrong plan (rows that "do not carry" a marker, listed as rows that carry it). So the list is safe by construction: no list is built by ignoring a word that can change what is asked.
+
 ```mermaid
 flowchart TD
     Q[Question] --> S{Strict reader}
     S -- single or several --> SAME[The same plans, rendered]
     S -- refused, absent facts named --> MISS[The missing branch, no plan]
     S -- refused, no fact --> C[Clauses of main content as the strict reader cuts them]
-    C --> X[A worked example is left out]
+    C --> X[A worked example is left out; a restatement of days and a number said to count or not are read as statements about the plan]
     X --> R1[Reading 1: every clause]
     X --> R2[Reading 2: every clause but the unread ones]
-    R1 --> P[Residual words ignored; every plan of the family, both ends of an unstated day window, every rule for an unstated tie]
-    R2 --> P
-    P --> H{Uses every hard value?}
-    H -- no --> DROP[Dropped]
+    R1 --> G{Ignored words hold a word of meaning?}
+    R2 --> G
+    G -- yes --> NONE[That reading lists nothing]
+    G -- no --> P[Every plan of the family: both ends of an unstated day window, every rule for an unstated tie, a difference of two with and without its sign]
+    P --> SAFE{Impossible, or the row day where the parent's day is spoken of?}
+    SAFE -- yes --> DROP[Dropped]
+    SAFE -- no --> H{Uses every hard value?}
+    H -- no --> DROP
     H -- yes --> N{Every clarification but repeats and signs agrees?}
     N -- no --> DROP
     N -- yes --> V[Lower, compile, screen, admit]
@@ -2615,64 +2624,121 @@ flowchart TD
 
 | Module | Holds |
 |---|---|
-| `span_evidence_choice` | `read(question, release)`: the stages `none`, `missing`, `strict`, `candidates`, `over`, `empty`; the clauses of main content with their kind (`parts`), the hard evidence (`hard`) and what a plan must use of it (`uses`); `MAX_CANDIDATES = 8`. |
+| `span_evidence_choice` | `read(question, release)`: the stages `none`, `missing`, `strict`, `candidates`, `over`, `empty`; the clauses of main content with their kind (`parts`), the hard evidence (`hard`), what a plan must use of it (`uses`) and whether it may be listed at all (`safe`); `MAX_CANDIDATES = 8`. |
+| `span_evidence_guard` | The safety of the list: `meaning(word)`, `unread(residual, left_out)`, `restricting(tokens, positions, left_out)`, `parent_day(tokens, release)`, `child_day(spec)`, `impossible(spec)`. |
 | `span_evidence_render` | `render(spec, release)`: one canonical English sentence per plan. |
 | `span_evidence_choice_path` | The public calls `kind`, `request`, `decide`, `program`, `audit` with the candidate reader behind them. Nothing calls it. |
 
-### Hard Evidence
+### Safety Of The List
 
-The hard evidence of a question is every state, place, parent region, weekday, marker, calendar day, number and released field named in its main content. A plan must use all of it, as far as the family can:
+A reading of a question ignores two kinds of words: the residual words of its scan, and every word of a clause it leaves out (the unread clauses in the second reading, a worked example in both). One of these words refuses the reading, which then lists nothing:
 
-- a state, place or parent region: the plan restricts rows to it, names it as one side of a difference, or groups by its kind (a plan per place uses every permitted place and their number, "the four dye houses");
-- a weekday or the marker: the plan restricts rows by it; a calendar day: it is the day of a bound on the row day;
-- a number: it is the number of a bound; a field: the plan sums, bounds or compares it.
+| Class | Words |
+|---|---|
+| Polarity | not, no, never, without, except, excluding, other, besides, neither, nor, none, lack, fail, omit, skip, leave, ignore, disregard, unless, apart, instead, minus, subtract, outside and their forms; a word ending in n't; a word written with un- or non- in front ("unmarked", "non-hold") |
+| Condition | least, most, more, fewer, less, greater, higher, lower, above, below, under, between, before, after, since, until, prior, only, if, when, whether, per, each, every, average, mean, median, share, percent, proportion, ratio, rate, fraction, half, double, twice, times, exceed, within, maximum, minimum, the superlatives, first, last, second to tenth, next, previous, consecutive, same, both, either, exactly, equal, than, versus, compared, difference, gap, lead, round, nearest, distinct, different, unique, separate, once, again, repeat, duplicate, many, much, inclusive, exclusive, included, including, weekday, working, business, holiday, recent, newest, oldest, positive, negative, credit, refund, gross, absolute |
+| Structure | What the scan reports where a number or a day stands with a comparison it cannot place ("1 without what it measures", "two comparisons on one number", "a day without a comparison") |
+| Restriction | An unread word directly before a noun of the release, which restricts that noun ("credit operations", "pending checks", "urgent stations"); "which" before the noun it asks about is no restriction |
 
-What is not required:
+A word the scan reads is never ignored: "not marked as X", "does not carry the X marker" and "lacking the X marker" are read as X false, "never had a Y" as no Y, "other than Z" as every place but Z, and those plans are listed. The class lists are closed and coarse on purpose: a word of them that is harmless where it stands ("both days included" written where no clarification reads it, "keeping credits as negative amounts") also refuses the reading. Where in doubt, nothing is listed.
 
-- 0 and 1, the values of the empty-set rule and of "at least one", which the family folds into the condition of what it counts;
-- the numbers of an aside: a clause that, read alone, holds no quantity, bound, condition or stage cue ("499 does not", "so 29 days"), or an unread clause with a word of `ASIDES` (if, when, unless, even, including, ignore, treat, so and a few more: "if two houses share the highest total");
-- anything inside a worked example: a clause with a word of example, or one that ends with a verb of result (make, give, equal, mean) and a number after at least one more number or day ("checks on 3 and 10 March make a gap of 7"). A worked example is also left out of the scan.
+Two checks are made on each plan before it is listed (`safe`):
 
-An unread clause holds a word the scan does not read and no quantity of its own. The second reading leaves the unread clauses out of the scan; their values stay hard evidence, so a plan of the second reading must still use them.
+- The parent's own day. On a release with a parent record, a question that names the parent's day field or a word built on its first word ("requested", "requests" beside `request_day`; a word of that stem directly before an amount, "signed amounts", names a field) never gets a plan that bounds the row day of the detail rows or picks its weekday. A plan that bounds the parent's day is built only from conditions linked to that word (see Reading Added For Reach), so the reverse cannot happen.
+- An impossible plan: an empty day window, an empty range of a field, no weekday or no state left, two bounds on one kept quantity that no value meets, or a kept count of exactly 0 beside a bound that 0 fails, or beside an answer, over rows that count is taken over (those rows are then none). Such a plan is never listed.
 
-Clarifications the strict reader reads stay binding, with one exception: a clarification of repeated rows or of signed amounts (`PREFERRED`) only chooses among plans. Where no plan agrees with one, every plan stays, because on Sets A to G those two kinds contradicted every plan only where the clause was read wrongly ("a refund is not more than 5,000, so it does not count" read as negative amounts taking part; "a day with a repeated row counts once" read as one entity counted once).
+The numbers of a clause are hard evidence wherever the clause stands. The one exception is a day of the month written beside its month name inside an aside ("1 January to 31 December"): it must be a day of a bound of the plan, so a restatement narrower than the window ("in March 2026, from 1 March to 15 March") lists nothing. Two kinds of clause are read here as statements about the plan, and left out of the scan:
+
+- A restatement of days: only days of the month, ISO days, years and the words of a range and of their inclusion ("from 1 March to 31 March inclusive", "1 January to 31 December, both included"). Its days must be days of a bound of the plan; "inclusive" or "included" closes the window on both ends, so a plan with an open end is not listed. A clause of range words alone directly behind a restatement in its sentence ("both included") is part of it.
+- A number said to count or not, and nothing else ("9 does not", "exactly 499 is not counted"). The plan must have a bound beside that number (within 1 of it), and the statement must hold of every such bound: beside "at least 10", "9 does not" agrees and "11 does not" lists nothing.
+
+Clarifications the strict reader reads stay binding, with one exception: a clarification of repeated rows or of signed amounts (`PREFERRED`) only chooses among plans. Where no plan agrees with one, every plan stays, because on Sets A to G those two kinds contradicted every plan only where the clause was read wrongly.
+
+### Reading Added For Reach
+
+Each item below is read by structure in the strict scan or is a shape of the plan family, never a phrase keyed to one question; the strict reader reads with it too, and still offers a plan only when every word is read.
+
+| What | Read As |
+|---|---|
+| The parent's own day | A day, a window or a weekday condition directly behind the parent's day word ("requested on a Saturday or a Sunday between 1 January and 31 March", "with a request day in March 2025"), over a closed list of small words, is a condition on the parent's day (`pdays`, `pweekdays`), always of the scope. It is lowered as a test on `opened`. |
+| A difference of two named places | "How many cents more is A than B": the comparative directly behind the asked unit, with its "than", is the difference. "Which dye house has the higher total, Amber or Madder": the choice of two after "which" and a comparative becomes the two sides. The candidate reader lists the difference with and without its sign; "as a positive whole number" (never below zero) keeps the unsigned one and "give a negative number" the signed one. "The two totals" uses 2. A clarification that a place without rows counts 0 agrees with a difference of two places. |
+| The lead of the top group over the second | "Second" before a superlative or "place" ("the network with the second most", "the dye house in second place"), beside one largest and a place noun: the largest count of a place minus the second largest, 0 when two share the largest, every permitted place taking part. Counts of rows or entities only. |
+| Ordinals of stages | "Second," and "Third," that open a stage are read with the comma behind them, so their clause is no unread clause. Ranks beyond the second are not read. |
+| A bound tied to a total | "Then count how many stations have a total above 500 readings": the total defined before is the one the bound points back to; a count of entities is never that total. |
+| A year that scopes a total | "Its 2025 treatments", "whose 2025 total": a year before the rows or a total, the same as the window of the question, is that window named again; another year is a window of its own. |
+| A spread across regions | Read before this draft; on Set H it failed on the words of its clarification, not on the shape. |
+| "For each of those batches" | A grouping cue over "those" and "these". |
 
 ### Rendering
 
-`render` builds the sentence from the plan alone, never from the question. It names what is counted or added ("the number (each row counted) of", "the signed sum (negative values lower it) of", "the number of distinct ... values among"), the rows with each condition in the release's own names, each bound with its edge in words ("at least", "more than", "on or before", "before"), each stage in order ("For every weather station that has at least one instrument check row of any kind, keep it when ...; the answer is ..."), what a group without matching rows contributes ("counts 0", "only a ... with at least one such row takes part", "takes no part"), and the rule that breaks a tie. The scope of a plan is merged into the rows of every quantity, as the plan language applies it, so a condition of the scope and the same condition on each quantity are one plan and one sentence. `tests/test_span_evidence_choice_reader.py` renders 76 different plans across every shape of the family on two releases and checks that no two sentences are equal; every candidate list of Sets A to H is checked the same way.
+`render` builds the sentence from the plan alone, never from the question. It names what is counted or added ("the number (each row counted) of", "the signed sum (negative values lower it) of", "the number of distinct ... values among"), the rows with each condition in the release's own names, each bound with its edge in words ("at least", "more than", "on or before", "before"), the parent's own day ("the work order request_day is on or after 2025-03-01"), each stage in order, what a group without matching rows contributes, the rule that breaks a tie, a difference without its sign ("the larger minus the smaller, so never below 0") and the lead ("the largest minus the second largest, 0 when two ... share the largest"). The scope of a plan is merged into the rows of every quantity, as the plan language applies it. `tests/test_span_evidence_choice_reader.py` renders 76 different plans across every shape of the family on two releases and checks that no two sentences are equal; `tests/test_span_evidence_choice_reach.py` does the same for the new shapes; every candidate list of Sets A to I is checked the same way.
 
 ### Offer
 
 One to eight candidates are one bounded choice and the skip, each option carrying its sentence. They are listed in the order of the identity of each plan (a hash of the question, the release and the typed plan), which is the order the request lists them; no score decides it. More than eight candidates offer the skip alone. A chosen candidate is decided as every staged choice is and admitted on its own verified statement; `program` marks it `source=candidates`, `exact=no`.
 
+### Tests
+
+| File | Holds |
+|---|---|
+| `tests/test_span_evidence_choice.py` | Sets A to H measured and recorded per calculation and per set; no list of Sets A to H holds only wrong plans; no absent-fact question is offered a calculation |
+| `tests/test_span_evidence_choice_safety.py` | The trap set: 42 questions on the textile, maintenance and weather fixtures, three authors who saw only the plain facts of one fixture, three further authors for the reference queries; every list is empty or holds an exact plan, no wrong plan stands alone, the wrong plans beside a right one are counted (0) |
+| `tests/test_span_evidence_guard.py` | The rules of the guard, each on the question that broke the list as first built: negations read or refused, the classes of words, aside numbers, restated windows, the parent's day, impossible plans, restricting words |
+| `tests/test_span_evidence_choice_reach.py` | Each added link and shape on its question, exact against a plain query on every population, and the lead on rows with ties and empty places |
+| `tests/test_span_evidence_choice_reader.py` | The renderings, the hard evidence, the offer and its order, the cap, the path |
+
 ### Measured Lists
 
-`tests/test_span_evidence_choice.py` records, for every calculation, the strict outcome, the stage of the candidate reader, the number of candidates, how many are exact against the reference on every population of the breadth test and how many are wrong. An oracle hit is a calculation with an exact candidate on populations that give more than one figure; a trap is a calculation with candidates and no exact one. The breadth test holds a reference query only for offered questions; for the 43 calculations of Sets A to G without one, two further independent authors wrote one from the question and the table layout alone. Sets A to G are development sets: the candidate reader was written beside them.
+An oracle hit is a calculation with an exact candidate on populations that give more than one figure; a trap is a calculation with candidates and no exact one. Sets A to H are development sets for this draft: the guard was written after QA's measure and Set H; the reach of Part 2 was written beside Set H.
 
-Set H is 30 new questions: six new authors, two on each of the textile, maintenance and weather fixtures, given the released facts in plain words and the brief of the breadth test only. A further independent author wrote reference queries for all 24 calculations from the question and the table layout alone. Set H was run once with no change afterwards. One rule was changed after the Set H authors had written and before anyone read or ran their questions: a plan grouped by place uses the number of the permitted places; it was found by the test that every strict plan of Sets A to G uses the hard evidence, and it changes no figure of Sets A to G.
-
-| Set | Calculations | Strict Exact | Oracle Hit | With Candidates | Mean, Maximum Candidates | Traps | Over 8 | No Candidate |
+| Set | Reader | Calculations | Strict Exact | Oracle Hit | With Candidates | Mean, Maximum Candidates | Traps | No Candidate |
 |---|---|---|---|---|---|---|---|---|
-| A to G (development, pooled) | 96 | 53 | 69 | 71 | 1.06, 5 | 2 | 0 | 25 |
-| H (single run) | 24 | 6 | 10 | 12 | 1.08, 2 | 2 | 0 | 12 |
+| A to G (pooled) | Before the guard | 96 | 53 | 69 | 71 | 1.06, 5 | 2 | 25 |
+| A to G (pooled) | With the guard | 96 | 53 | 58 | 58 | 1.07, 5 | 0 | 38 |
+| A to G (pooled) | With the guard and the added reading | 96 | 53 | 58 | 58 | 1.07, 5 | 0 | 38 |
+| H | Before the guard (its single run) | 24 | 6 | 10 | 12 | 1.08, 2 | 2 | 12 |
+| H | With the guard | 24 | 6 | 8 | 8 | 1.00, 1 | 0 | 16 |
+| H | With the guard and the added reading | 24 | 8 | 14 | 14 | 1.00, 1 | 0 | 10 |
 
-Of the 24 absent-fact questions of Sets A to G, two are offered one wrong candidate (D81-5, F52b-5); for 20 the strict reader names a phrase as the missing fact and no plan is listed, and 2 have no candidate. None of the six of Set H is offered a candidate (four named phrases, two without a candidate).
+The two absent-fact questions of Sets A to G that were offered a calculation (D81-5, "the fifth floor or higher"; F52b-5, "approved annual maintenance budget") are offered none: "fifth" and "if" are words of meaning the reading ignored. None of the 30 absent-fact questions of Sets A to H is offered a calculation.
 
-Why the 14 calculations of Set H without an exact candidate have none, read by hand:
+The guard costs reach where a harmless clarification is read by no clarification reader. Of the calculations of Sets A to H listed with an exact plan before the guard, these list nothing now, each on the word named: B81-2 ("the answer is 0 if two or more wings share ...": a comparison on 2 it cannot place), B82-1 ("a movement with a missing pallet count is not counted": missing), D91-2 ("adds every fee once per test id": every), E91-1 ("a refund is not more than 5,000": a comparison on 5000 it cannot place), E91-2 ("treat refunded tests like any other test": refunded), F51b-1 ("a credit never reaches the 5,000-cent threshold": the dye cost of an unread clause), F51b-2 ("letting credits reduce the total": credits), F52b-2 and G51c-2 ("the gap is the same whichever is taken": same), G94a-2 ("if several branches tie": if), G94a-3 ("both included" not joined to its restatement: both), H51b-4 ("a batch with no treatments in 2025 is not kept": not), H53b-3 ("plain calendar days with no time zone shift": no). Each of these words, in another question, is one a careless reading drops with a wrong figure. The four traps of Sets A to H before the guard (F51a-2, G94a-4, H52a-3, H52a-4) list nothing or, for H52a-3, the exact plan of the parent's day.
+
+The trap set, before and after:
+
+| Reader | Questions | Lists | Lists With Only Wrong Plans | Wrong Beside Right |
+|---|---|---|---|---|
+| Before the guard (draft 25, committed) | 42 | 24 | 7 | 2 |
+| With the guard and the added reading | 42 | 13 | 0 | 0 |
+
+Set I is 30 new questions (`tests/test_span_evidence_choice_set_i.py`): six new authors, two on each of the textile, maintenance and weather fixtures, given the released facts in plain words and the brief of the breadth test only, and a further author for the 24 reference queries. The authors wrote before the reader of this draft was frozen; nobody read their questions until it was. The reader files were hashed at the freeze, Set I was run once, and nothing was changed afterwards.
+
+| Set | Calculations | Strict Exact | Correct Plan Listed | Traps | With Candidates | List Lengths | No Candidate |
+|---|---|---|---|---|---|---|---|
+| I (single run) | 24 | 0 | 2 | 0 | 2 | 2 and 1 | 22 (21 no plan, 1 a false absent fact) |
+
+None of the six absent-fact questions is offered a calculation; for all six the strict reader names a phrase of the missing fact ("volume of water", "litres of water", "spare parts", "priority customer" with "handled by a technician" and "years of experience", "repair cost" twice).
+
+Why the 22 calculations without an exact candidate have none, read by hand after the run:
 
 | Reason | Calculations |
 |---|---|
-| Plan shape missing from the family | H51a-2 (an absolute difference of two places), H53a-2 (the lead of the largest group over the second) |
-| Evidence not linked: wording the scan does not read or links to another stage | H51b-2 and H52a-2 ("how many more ... than" as a spread or a difference), H52b-2 (the region spread of the parent amount), H52b-4 ("first", "second", "third" read as first and last), H53a-4 ("a total above 500 readings" not linked to the total defined before), H53b-2 (the largest count per network read as a top group) |
-| Number unplaced | H51a-4 ("its 2025 treatments"), H53b-4 ("whose 2025 total"): a year as an adjective is a number no plan places |
-| A clarification read wrongly and binding | H53a-3 ("if the Estuary network has no checks, answer 0" read as a group without rows given 0, which the correct span disagrees with) |
-| A false absent fact | H52b-1 ("belong" named as a missing fact; its populations also give one figure only) |
-| Trap: the parent's day not linked | H52a-3 and H52a-4 ("requested" is the request day of the work order; the only candidate restricts the operation day) |
+| The guard refused a harmless clarification no reader reads | I51a-1 ("ignore the sign and size of the dye cost": ignore), I51a-2 ("using every treatment row once": every), I51a-3 ("repeated rows on the same day change nothing": repeated), I51a-4 ("exactly 0 or below does not count": two comparisons on 0), I51b-1 ("a row at exactly 0 cents does not": not), I51b-4 ("rows with 0 metres add nothing": nothing), I52a-1 ("a credit never reaches the bound": credit), I52b-1 ("credits are below the bound": below), I53a-1 ("even if ... two rows look alike": if), I53a-3 ("counting both January 1 and December 31": both), I53a-4 ("since every station above the bound counts": since), I53b-3 ("so that both end dates count": both), I53b-4 ("treating credits as the negative amounts they are": credits) |
+| "Compare" opens the question | I52a-2, I52b-2, I53a-2, I53b-2 ("Compare the three workshops ...", "Compare the Dune network with the Marsh network ..."): a word of the condition class; the shapes behind them are a spread (I52a-2, I52b-2), a difference of two that is 0 when the second is larger (I53a-2, not in the family) and a difference without its sign (I53b-2) |
+| Words of a span read as conditions | I52b-3 ("the later date minus the earlier date": later) |
+| A false absent fact | I51b-3 ("without adding one for the start day": "start" named as a missing fact) |
+| Evidence not linked | I52b-4 ("for each work order, first add up ...": "first" inside the sentence read as a first day), I53b-1 ("the total number of readings ... a reading count of 40 or more": the bound read as a bound on a total without the entity) |
+| Plan shape missing | I52a-3 (the largest signed day gap from the request day to every operation of a work order) |
+
+On wording the reader was not written beside, the list is short and safe and its reach is low: 2 of 24, against 10 of 24 on the single run of Set H before the guard. The guard alone accounts for 13 of the 22 misses; each is a clarification that a reader of clarifications could read without the list growing less safe.
+
 
 ### Limits Of The Candidate Reader
 
-- The list is short and usually one plan long: in Set H twelve calculations had candidates, eleven of them exactly one. The reader does not open the list beyond what the strict scan reads, so the oracle rate is bounded by the scan, not by the cap: no question of Sets A to H reached the cap of 8.
-- A candidate is not checked against the words the reader ignores. A wrong single candidate looks like a right one: the two traps of Set H are single candidates that restrict the wrong day field.
-- A list can hold a plan that contradicts itself (H51b-4: "the number of rows in 2025 is exactly 0 and the sum in 2025 is more than 100000"), from an unread clarification read as a stage in the first reading. Its figure is always 0.
-- Two of the 24 absent-fact questions of Sets A to G are offered a calculation that answers another question.
+- The guard is a closed list of word classes. A word outside them that changes the figure and stands where the restriction rule does not look (after its noun, as a predicate: "checks that were late") is still ignored. The trap set gives no wrong list; it does not prove there is none.
+- The guard refuses harmless clarifications it cannot read; the reach of the list is bounded by the clarification readers of the strict path.
+- A plan with a condition on the parent's day is listed only where no condition stands on the row day: a question with both ("operations in March of work orders requested in 2024") lists nothing.
+- "Whatever its operation day" agrees with a plan that bounds the parent's day; a scope clause that names days without naming the day field ("over all days") agrees with it too.
+- The lead is read for counts only; a lead of a sum and any rank beyond the second are not in the family.
+- A list can still hold a wrong plan beside a right one (F52b-1: four placements of its conditions beside the exact one). The small model chose the right one in QA's measure; that is a measure of the picker, not a guarantee.
 - The preference of repeat and sign clarifications rests on what Sets A to G showed; a correct clarification of those kinds that every plan contradicts no longer removes the plans.

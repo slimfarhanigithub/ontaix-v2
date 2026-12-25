@@ -161,7 +161,7 @@ OPENERS = _set(
 _TAILS = OPENERS | {"and"}
 
 _FORM_HEADS = _set("integer number figure count value")
-_FORM_MODS = _set("single signed plain whole non-negative nonnegative simple bare")
+_FORM_MODS = _set("single signed plain whole non-negative nonnegative positive simple bare")
 _AS_STORED = _set("stored recorded entered written booked given")
 _SIGNED_NOUNS = _set("amount amounts value values")
 _SIGNED_SUMS = _set("sum sums total totals figure figures net")
@@ -250,7 +250,8 @@ def _unit_of(t: Tok) -> str | None:
 
 
 def _form_phrase(toks: list[Tok], i: int) -> tuple[int, list[Note]] | None:
-    """ "as a single integer", "as a whole number of visits", "as a non-negative integer"."""
+    """ "as a single integer", "as a whole number of visits", "as a non-negative integer", "as a
+    positive whole number" (never below zero)."""
     if not _word(toks, i, "as"):
         return None
     k = i + 1
@@ -275,7 +276,7 @@ def _form_phrase(toks: list[Tok], i: int) -> tuple[int, list[Note]] | None:
             return None
         k = after + 1
     said = [Note("format", (unit,))]
-    if mods & {"non-negative", "nonnegative"}:
+    if mods & {"non-negative", "nonnegative", "positive"}:
         said.append(Note("format_floor", ()))
     return k, said
 

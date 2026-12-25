@@ -58,11 +58,14 @@ class Rows:
     days: tuple[tuple[str, str], ...] = ()
     bounds: tuple[tuple[str, str, int], ...] = ()
     weekdays: frozenset[int] | None = None  # ISO weekdays of the row day, Monday is 1
+    # Bounds on the parent's own day and its ISO weekdays, on a release with a parent table.
+    opened: tuple[tuple[str, str], ...] = ()
+    opened_weekdays: frozenset[int] | None = None
 
     def merge(self, other: Rows) -> Rows | None:
         """Both conditions together, or None when they name two different values of one field."""
         out: dict[str, Any] = {}
-        for name in ("states", "flag", "areas", "zones", "weekdays"):
+        for name in ("states", "flag", "areas", "zones", "weekdays", "opened_weekdays"):
             a, b = getattr(self, name), getattr(other, name)
             if a is not None and b is not None and a != b:
                 return None
@@ -74,6 +77,7 @@ class Rows:
             no_states=no_states,
             days=tuple(sorted(set(self.days) | set(other.days))),
             bounds=tuple(sorted(set(self.bounds) | set(other.bounds))),
+            opened=tuple(sorted(set(self.opened) | set(other.opened))),
             **out,
         )
 
@@ -87,6 +91,8 @@ class Rows:
             + (self.weekdays is not None)
             + len(self.days)
             + len(self.bounds)
+            + len(self.opened)
+            + (self.opened_weekdays is not None)
         )
 
     def negated(self) -> Rows | None:
