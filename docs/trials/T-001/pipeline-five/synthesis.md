@@ -2064,3 +2064,26 @@ The model chose the correct plan every time one was listed, including the list o
 The split of work is confirmed in one direction and refuted in the other. A small model picks well among rendered plans. It does not protect against a list that is wrong as a whole, so a list must never be built by dropping a word that can change the meaning. The ceiling is also low: the correct plan is listed for 8 and 10 of 24, because most misses are wording the reader does not link to any evidence and plan shapes outside the family, not long lists. The blind target of 14 of 15 stays unmet and no blind run is planned on this draft.
 
 The next round keeps the candidate path as a measurement and works on its two faults. First, a clause that holds a negation, an exception or a condition word the reader did not consume removes the candidates built without it, and a day word tied to the parent record is never read as the day of the child. Second, the linking that set H and the hidden banks show missing: a difference between two named groups, an ordinal beyond first and last, a bound tied to a total, a year that scopes a per-entity total.
+
+## A guard on candidate lists and a second live choice
+
+25 December 2026 in Paris. The twenty-sixth temporal draft is development commit 98ca000, span source digest 290c5ea6a26e0f9eab0f813276393498040823cf9713b0ed1c45774a3e829875. It makes the candidate list safe before it widens it. A guard lists nothing where a reading ignores a negation, an exception, a condition or comparison word, or a day that the question ties to the parent record. A plan that can never hold is dropped. The scan then reads a negated marker, a filter on the parent's day, a difference between two places, the lead of the top place over the second, second and third stages, a bound on a total defined earlier and a year that scopes a per-entity total.
+
+Checks run by QA, separately from the developer: 2,925 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 82 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-fifth draft. The developer changed one existing test file, `test_span_evidence_choice.py`: it holds the recorded counts of the measurement path, which moved with the guard, and gained two assertions (no list of sets A to H holds only wrong plans, no absent-fact question is offered a calculation). No test of the strict path changed.
+
+| Measure on QA's 24 hidden calculations | Draft 25 | Draft 26 |
+|---|---|---|
+| Strict reader exact | 3 | 3 |
+| Correct plan in the candidate list | 8 | 6 |
+| List holding only wrong plans | 1 | 0 |
+| Live Qwen3 4B, one call per question: exact | 8 | 6 |
+| Live Qwen3 4B: wrong | 1 | 0 |
+| Live Qwen3 4B: absent-fact questions answered with a named missing fact | 6 of 6 | 6 of 6 |
+
+The live run is a new single run of thirty calls on the new draft, under the same limits as the first: QA's own questions, no other framework, figures checked offline against the independent references. The question that gave the wrong figure is now exact, because the negation is read. Three calculations that had a correct candidate lost it to the guard.
+
+The developer reports, and QA did not rerun separately: on 42 adversarial questions by three authors, each holding a word a careless reader would drop, the twenty-fifth draft built 7 lists with only wrong plans and the twenty-sixth builds none; on its fresh set I, six new authors, run once on frozen code, 0 of 24 calculations are exact on the strict path, the correct plan is listed for 2, no list is wrong, and all 6 absent-fact questions get a named missing fact and no calculation. Thirteen of the 22 misses are a harmless clarification sentence that the guard cannot tell from a condition.
+
+Where this leaves the three conditions of the protocol. No wrong figure: met on these runs, by construction of the guard, with the stated risk that the guard works from word classes. More correct answers than each of the four other frameworks: plausible, since they scored 1 or 2 of 15 in the last blind comparison and these runs give 4 to 7 of 15 per bank when a correctly named missing fact counts as correct, but it is not shown until a blind comparison runs. At least 14 of 15: not met and not near. Reach on unseen calculations is between 2 and 6 of 24.
+
+The next round reads clarification sentences under the guard: a sentence that only restates the empty-set rule, the unit, the sign, the counting of rows or the inclusion of a boundary is consumed when what it says agrees with the plan, and blocks the list when it does not.
