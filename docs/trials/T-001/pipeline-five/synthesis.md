@@ -1950,3 +1950,26 @@ Result: none of the 12 calculations offers an option. Nine stop at grounding (th
 The finding is that the eight-category development groups overstate progress toward the primary outcome. Blind-style questions differ in kind, not in wording: they are specifications of several sentences ("for each batch add up, keep only those above, then count"), they use column names as nouns, literal date ranges, bounds on a row measure, spreads between the highest and the lowest group, spans between first and last day, and clarifying sentences on sign, ties, repeats and empty sets. Twenty drafts of wording coverage have not reached any of them. From the next draft the transfer measure is a blind-style bank, written fresh each round, and development targets a clause-by-clause reader of staged questions. The 14/15 target stays unmet, no blind run has followed, and on this evidence it is not within reach of further wording coverage alone.
 
 Not run in this round: the earlier "print sizes" check, any model inference, Trino, and any reference calculation for the blind-style bank, since no option was offered.
+
+## Staged reader and a second blind-style bank
+
+26 December 2026 in Paris. The twenty-first temporal draft is development commit 6736a51, local only, span source digest c6226cb770d7c028cc049f3f1b7a5e2640fa1ea23f1f9834b191a73791d8e765. It adds a reader that takes a question sentence by sentence: each sentence becomes a stage of one typed plan, an agreeing clarification, or the reason the question is refused. It adds a calendar day literal to the plan inside the trial package, stops every public call from raising, and removes the missing-fact branch that accepted a free string. It is kept as the development base because it is safe, not because it advances the primary outcome.
+
+Checks run by QA, separately from the developer: 1,394 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 62 files. The replay of the 112 saved checks finished with no failure, 89 logs unchanged and 23 changed. The changes are missing-fact names that are no longer offered ("went", "keeping", "sign", "status", "use", unit words) and the removed free-string branch. The written-program checks were unchanged and the dye partitions changed only in the schema digest. No wrong figure was found. Two existing tests were changed by the developer, one assertion each: a request naming a place outside the release now offers only the skip instead of raising, as the brief required.
+
+| Measure | Draft 20 | Draft 21 |
+|---|---|---|
+| Development groups, exact option available | 56/98 | 56/98 |
+| First blind-style bank, calculations with an option | 0/12 | 0/12 |
+| Second blind-style bank, calculations with an option | not written | 0/12 |
+| Developer's own held-out wordings, exact | not measured | 3/18 |
+
+The second blind-style bank was written after the draft by three new authors under the same protocol brief, one per familiar business, and is in the QA scratch file blindstyle21_questions.json. Neither bank has been given to development. On the second bank no calculation offers an option: seven stop at grounding and five at unread words. Nothing raises. The three absent-fact questions offer "daily capacity" and "capacity", "spare parts used", and "sea level" with "located"; whether the registered matcher would accept them was not tested. Three calculable questions offer false missing facts ("spans", "treated", "consecutive", "sort").
+
+The first bank is the stronger evidence. The brief of this draft described its classes of calculation, in QA's own wordings on the same businesses, and the draft reads all sixteen of those reproductions as intended. It still reads none of the twelve questions the authors wrote for the same classes. The developer's own measure agrees: 26 of 26 on wordings written before the grammar, 15 of 18 on wordings the grammar was then widened for, 3 of 18 on wordings written afterwards and run once.
+
+The reason is structural. The reader is a closed list of sentence patterns, and one unread sentence refuses the question, as it must to give no wrong figure. A precise analyst's question has four to six sentences. A reader that understands 70% of unseen sentences answers about 17% of five-sentence questions; 14 of 15 needs about 99% per sentence on wording nobody has seen. Twenty-one drafts have widened the list without changing that arithmetic, and the last three independent measures are 0 of 12, 0 of 12 and 3 of 18.
+
+QA conclusion: the primary outcome of the protocol (at least 14 of 15 with no wrong figure, on a bank written to differ from all earlier ones, with one call to a local 4B model) is not reachable by this design, and no blind run is justified. The gate is blocked and is listed for the owner in the status report. The next development round is a feasibility test of a different design, not another widening: the model fills a small closed form of slots under a grammar, and the platform accepts the form only when every name, number, bound and field in the question is used by exactly one slot and every slot is evidenced in the question.
+
+Not run in this round: the earlier "print sizes" check, any model inference, Trino, and any reference calculation for the blind-style banks, since no option was offered.

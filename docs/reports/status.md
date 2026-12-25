@@ -100,7 +100,7 @@ the selected engine. Future changes require owner approval.
 | What | Branch / pull request |
 |---|---|
 | T-001 · [Multistage comparison](../trials/T-001/pipeline-five/results.md). Reject 4c3a54e. Ontaix 0/15, peers 1, 1, 2, 2. All 90 decisions and 852 events verified. | `qa/pipeline-five` · local only |
-| T-001 · [Clause coverage checks](../trials/T-001/pipeline-five/synthesis.md#question-frames-and-a-blind-style-development-bank). Keep the twentieth temporal draft as the development base. Exact options were available for 56 of 98 development calculations, but for 0 of 12 on a new bank written under the blind brief. No wrong figure was found. The blind target of 14/15 is unmet, no blind run has followed, and wording coverage alone does not approach it. | `backend-ask-apps/span-composition` b68ba2b · local only |
+| T-001 · [Clause coverage checks](../trials/T-001/pipeline-five/synthesis.md#staged-reader-and-a-second-blind-style-bank). Keep the twenty-first temporal draft as the development base. Exact options were available for 56 of 98 development calculations, and for 0 of 12 on each of two banks written under the blind brief. No wrong figure was found. The blind target of 14/15 is unmet, no blind run has followed, and QA judges it out of reach of this design; see Waits For The Owner. | `backend-ask-apps/span-composition` 6736a51 · local only |
 | T-001 · [Synthesis development](../trials/T-001/pipeline-five/synthesis.md). 4a18ae4 and c1a2d6b both scored 18/36 on wording diagnostics. The number of questions with wrong figures fell from two to zero. | `backend-ask-apps/plan-synthesis` · local only |
 | T-001 · [Operation transfer](../trials/T-001/operation-five/results.md). Reject 7aec9bc. Ontaix 1/15, peers 1, 2, 2, 2. Preserve all 90 positions. | `qa/operation-five` · local only |
 | T-001 · [Composition diagnostics](../trials/T-001/operation-five/composition.md). Known requests only. c0f0678 reached 7/12, blind replay unchanged. | `backend-ask-apps/proposal-composition` · local only |
@@ -989,6 +989,7 @@ need verification with the outside platform.
 
 | What | Why |
 |---|---|
+| T-001: a decision on the blind target of the engine trial (14/15 with no wrong figure on a fresh bank, local 4B model). QA judges it out of reach of the current design after 21 drafts | Blocked gate. Two banks written under the blind brief: 0 of 12 calculations offer an option. Options: a stronger model, a person confirming the reading before it runs, or a narrower stated scope. Evidence in `docs/trials/T-001/pipeline-five/synthesis.md` |
 | Running the Azure bootstrap and the first `terraform apply` of V2 dev (steps in `infra/scripts/README.md`) | L-006; his tenant grants role assignments only through him; unlocks V2's own environment |
 | A usable Copilot Studio environment and the signed-in user's live OAuth interaction for Part B | D-175, D-185. Trial authorization granted on 19 December. |
 | A paid GitHub plan for `slimfarhanigithub`, only if `main` must be protected by GitHub | L-005 |
