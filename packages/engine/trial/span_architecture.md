@@ -1383,7 +1383,7 @@ refused on every wire (`unsupported:two-grain-report`).
 
 - **Forms.** after across / over / throughout / among / from / for / in: "the whole" or "the entire" and one singular noun; "<noun>-wide"; and, at the end of a clause (or right before a peak or total word for "overall"), "overall", "in all", "across the board". Each names no grouping key and restricts nothing, like "across all networks".
 - **The noun.** The release's entity or place noun, or a closed collective (network, organisation, organization, company, group, estate, portfolio, system, fleet) that is not a release term. On a release whose area noun is "district", "across the whole network" is the whole population; on a release with a state "Group", "across the whole group" stays as written. A value, a qualifier, a participle, "of" or another release term after the noun keeps it as written.
-- **Hazards.** The earlier readers take "whole" in "the whole network" for a place outside the release. `span_path._whole_hazard` explains such a hazard only when the question names no foreign place once its whole-population edits are taken out, and the normalized wording names no foreign place and no other hazard. The span reading then decides; with nothing composed the request is the skip. The chart applies the same test to the restatements it parsed (`span_chart._in_whole`). A real place outside the release ("across the whole Mesa network") keeps its hazard, and `request` still raises for it, as before.
+- **Hazards.** The earlier readers take "whole" in "the whole network" for a place outside the release. `span_path._whole_hazard` explains such a hazard only when the question names no foreign place once its whole-population edits are taken out, and the normalized wording names no foreign place and no other hazard. The span reading then decides; with nothing composed the request is the skip. The chart applies the same test to the restatements it parsed (`span_chart._in_whole`). A real place outside the release ("across the whole Mesa network") keeps its hazard: `request` offers only the skip for it, any reply decides no calculation, and no public call raises.
 - **Missing facts.** The words of a whole-population edit ("wide") are never offered.
 
 **A value inside a whole-population list** (`span_invariants._quantified_positions`). In "across all Ridge networks and weather stations", a whole-population list that holds a value (the lexical front end leaves it as written), every unit noun quantified by "all" or "every" in the list ranges over every unit and names no grouping key; the value is a condition of its own. Lists without a value are restated away before the guard reads them. The earlier synthesis wire offered two plans for "the highest total reading count on a single day across all Ridge networks and weather stations", both at Ridge but grouped by station and day. On directed rows where the Ridge total of the peak day (11) differs from its largest station-day (8), from the all-network day (31) and from the all-network station-day (20), both earlier plans give 8. They break `peak-rows` (an extra entity key) on every wire, and so does every plan that ignores Ridge; the question is refused (skip only). It is not answered: the list with a value keeps no rewrite.
@@ -1441,8 +1441,9 @@ An unread run is a possible missing fact unless it is provably not one:
 
 No run is called context. This covers facts written apart from any released
 noun, such as equipment a job requires or a date an adjective implies after a
-temporal cue. Earlier names are kept unless every word is a function word, a verb of occurrence or a closed modifier, and the model may only name one
-listed run or skip.
+temporal cue.
+
+These runs are candidates. What is offered is the candidates passed through `span_staged_gaps.names` (see "Missing Facts As Noun Phrases" below). The model may only name one listed name or skip; with no name the request offers only the skip.
 
 ## The typed frame (`span_frame`)
 
@@ -2243,3 +2244,109 @@ Real limits of the bounded parser in this revision:
   existing cue, with its partial forms raising.
 - No literal, case text, domain value or benchmark item belongs in any of these
   files.
+
+## Staged Reader (`span_staged`; Implemented)
+
+A specification-style question states a calculation over several sentences: a scope, a quantity per entity or per area, a bound that keeps some entities, the number to report, and sentences that clarify how to count. The readers above read one clause frame and stop on such a question. The staged reader reads it sentence by sentence. Each sentence becomes a stage of one typed plan, a clarification that agrees with the plan and changes nothing, or the reason the whole question is refused.
+
+```mermaid
+flowchart TD
+    Q[Question] --> T["span_staged_terms.sentences<br/>sentences, stage markers, release terms, numbers, dates"]
+    T --> G["span_staged_grammar.read<br/>every reading of each sentence as typed acts"]
+    G -->|a sentence has no reading| R[Refused: no plan]
+    G --> A["span_staged_spec.assemble<br/>acts in order become one specification;<br/>each clarification must agree with it"]
+    A -->|acts do not assemble, or a clarification contradicts| R
+    A --> L["span_staged_plan.lower<br/>the specification in the released plan language"]
+    L --> C["prepare and widened<br/>released compiler, plus a checked day literal"]
+    C --> S["portable_admission.screen and assess"]
+    S -->|two readings give different plans, or a check fails| R
+    S --> P[One verified plan]
+```
+
+| Module | Role |
+|---|---|
+| `span_staged_terms` | The vocabulary of one release (entity, item, row, the two measures and their unit words, day, status, area noun, flag, parent day, parent amount, region noun, state, area and region names), numbers, written days, and the split into sentences with their stage markers ("Step 2", "2)", "first", "then", "finally"). |
+| `span_staged_match` | A small pattern language over tokens with backtracking; a rule returns every way it reads a run. |
+| `span_staged_grammar` | The closed grammar. A sentence is read only as a whole; a word outside the release terms and the closed words stops it. |
+| `span_staged_spec` | `Rows` (a conjunction of row conditions), `Spec` (scope, grouping, quantity, bounds, result), `assemble`, and `agrees` for clarifications. |
+| `span_staged_plan` | Lowers a `Spec` to the typed plan language; adds the day literal. |
+| `span_staged` | `read(question, release)`: the stages above, cached; returns `none`, `refused` with a reason, or `plan`. |
+| `span_staged_gaps` | Missing facts as noun phrases. |
+| `span_staged_eval` | For tests only: a direct Python evaluation of a `Spec`, and the admitted statement run in SQLite. |
+
+### What A Sentence Can State
+
+| Act | Examples of wording | Effect |
+|---|---|---|
+| scope | "Looking only at checks made from 5 January 2024 to 20 January 2024, both days included", "take the Customs hold scans", "drop the ones marked for manual review" | Row conditions for the whole calculation: states, the flag, areas, parent regions, a day window, bounds on a measure. |
+| define | "for each station, add up adjustment_cents over all its checks", "count, for each network, the stations with at least one Passed check there", "days from its first to its last Drift check_day", "days from its request day to its first Completed operation day" | The quantity per entity, per area or per parent region. |
+| keep | "keep the stations whose sum is strictly above 2000 cents", "discard every route with fewer than 2 such scans", "only routes with Returned scans on two or more different days qualify" | A bound on the quantity; entities that fail it leave. |
+| ask | "among the kept stations, how many Leak checks are there", "how many of the kept routes have at least one flagged scan", "what is the largest of these numbers", "the difference between the highest and the lowest of these counts" | The one number. |
+| note | "credits are negative and lower the sum", "count every check row", "count each work order once", "10 itself counts", "answer 0 if no station is kept", "include every network, with 0 when it has none", "return a single integer", "ties do not matter here" | Nothing, when it agrees with the plan; a refusal when it does not. |
+
+Stages add up in the order written. A row noun after "such" or "those" means the rows of the quantity defined last. An entity noun after "those", or with "that remain", means the kept entities. An answer about rows after a keeping stage must name the kept entities, or it is refused, because "how many Leak checks are there" after a stage may mean all of them.
+
+### Decisions On Wording
+
+- "from A to B" and "A through B" include both days. "between A and B" is read only with its ends stated ("inclusive at both ends", "both days excluded"); without that it is refused. "since" and "until" are not read.
+- A stated inclusion on a strict bound ("strictly above 2000 (2000 itself counts)"), or the reverse, is refused. So is "both days included" on "after ... before ...".
+- A spread over areas or regions always counts every permitted area or region, with zero for one that has no row. The plan compares the number of groups found with the number the release permits.
+- A one-word state, area or region name needs its capital letter, except a state written directly before the item noun or the day field.
+- A unit after a bound must be the unit of the bounded quantity ("above 2000 readings" on a sum of cents is refused).
+- A parent without a detail row has a count and a sum of 0 and is kept by a bound that 0 passes.
+
+### What Is Refused
+
+A question has no plan when any sentence has no reading, when stage markers are out of order, when the acts do not assemble (a keeping stage without a quantity, an answer before the stage it names, a second quantity or a second answer, a spread without a grouping by area or region, a parent quantity on a release without a parent), when a clarification contradicts the calculation, when two readings of the sentences give different plans, or when the plan fails the compiler, the screen or the admission. The reason is in `span_path.audit(...)["staged"]`.
+
+### Place On The Span Path
+
+`span_path._plan` asks the staged reader only where the earlier wires and the composed frame offer no checked plan. A read question is offered as one bounded choice and the skip; the choice is decided by the transport checks of every bounded choice and then by `portable_admission.assess` on the plan's own statement. A question the staged reader reads in part offers no calculation. A place outside the release, an owner's context ("for our audit") and a relative period ("last month") are never read: they keep their refusal. A sentence about ties, which the earlier wires refuse unread, is accepted only when the staged reader reads it and finds it in agreement with the plan. An earlier checked plan or choice is kept as it is.
+
+No public call raises. Where an earlier wire raises (a place outside the release, wording the shared request builder refuses), `request` offers only the skip, `decide` returns a decision without a statement, and `program` returns None.
+
+### Missing Facts As Noun Phrases
+
+The earlier readers name candidates for a missing fact: unread runs of the question (`span_gaps`) and the names of an earlier abstain wire. `span_staged_gaps.names` turns the candidates into what may be offered:
+
+- A candidate of several words that names something is offered as it is ("quality rating").
+- A candidate that is one word of a noun phrase of the question is replaced by the phrase: "older" and "years" become "instruments older than five years".
+- Any other candidate is offered unless it names nothing: words about the answer or the table ("table", "row", "integer", "answer", "sign", "corrections", "repeated"), units ("grams", "square", "hours"), months, frequent verbs ("went", "weighs"), words of degree ("far apart"), superlatives, "-ing" forms, release terms and closed grammar words ("keep", "strictly"), and one word that only opens a sentence (an instruction such as "Group ...").
+
+A noun phrase follows a preposition, a determiner or a verb of having, starts at a word that neither the release nor the closed grammar knows, and runs to the last such word, keeping the small words in between. A noun phrase is never offered on its own: with no candidate there is no name.
+
+Every missing branch of the span path is a list of these names: on its own requests, and on a reused earlier request, where a free name is replaced by the list. A list that does not change leaves the earlier request as it is. A reply that names anything else is invalid. With no name the request offers only the skip.
+
+### What The Plan Language Can And Cannot Express
+
+The released plan language already states every class the staged reader covers: a staged selection (group by entity, filter, then a second aggregate folded into the grouping), row bounds, a spread with zero for empty areas (by the count of groups), calendar spans (minimum and maximum day per entity and a day difference), and parent and detail (the parent grain with a rollup of the details, so a parent without details is present).
+
+One thing was missing and is added inside the trial package only: a calendar day as a literal. `span_staged_plan` adds the expression `["date", "YYYY-MM-DD"]`, compiled to a typed `DATE` literal, for event releases and for both grains of a related release. The statement passes `portable_admission.screen` and `assess`.
+
+Not expressible yet, and therefore refused:
+
+- A result that is not one integer: "which network has the most", a list, a ratio or an average.
+- A second level of grouping: a spread over areas of a quantity that itself needs a keeping stage per entity (the plan has six steps and one grouping key per step, and the zero for an empty area needs the group count of the last grouping).
+- A bound that compares two quantities of the same entity ("more Drift than Leak checks") in a staged question, a bound on a day ("first check before 5 January"), and a window relative to another row.
+- A disjunction of conditions on different fields ("Drift or flagged"); only a choice of states is read.
+- The largest or smallest of two values in one row (there is no greatest or least); the zero for an empty area is written with a conditional instead.
+- More than about eight outputs per step and 240 nodes per plan.
+
+### Tests And Measured Reach
+
+`tests/test_span_staged_reader.py` checks each class on the weather and maintenance fixtures: the hand-worked number, the statement run in SQLite and the direct evaluation of the specification agree; neighbouring readings give other numbers on the same rows; mutations have no plan. `tests/test_span_staged_path.py` checks the public calls. `tests/test_span_staged_breadth.py` holds three sets of wordings on two releases built there (parcel scans per courier route; review steps with a parent table of grant applications).
+
+| Set | When Written | Exact | Refused | Drafted | Wrong |
+|---|---|---|---|---|---|
+| First (26) | Before the reader, by its author | 26 | 0 | 0 | 0 |
+| Second (18) | After the reader; the reader was then widened on it | 15 | 3 | 0 | 0 |
+| Third (18) | After that widening; the reader was not changed for it | 3 | 14 | 1 | 0 |
+
+The second set reached 2 of 18 before the widening. The third set is the honest measure: the closed grammar reads little wording it was not written beside, and it refuses the rest. "Drafted" is a wording left to the earlier wire on which a model drafts a typed plan.
+
+### Limits Of The Reader
+
+- The grammar is a closed list of sentence patterns. A new verb, a new order of the parts of a sentence or a new way to state a bound is an unread sentence, so the question is refused. Reach on new wording grows only by adding patterns.
+- A sentence has at most one main act. A long sentence that states a scope, a quantity, a bound and the answer with free connectives is read only in the forms listed above.
+- The reader does not use the earlier frame reader for the parts of a sentence, so wording the frame reads inside a single clause (percent, same-day pairs, ordered events) is not available inside a stage.
+- Number words are read to twenty; dates are ISO days, "5 January 2024" and "January 5, 2024".

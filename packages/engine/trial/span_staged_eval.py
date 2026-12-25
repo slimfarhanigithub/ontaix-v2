@@ -1,0 +1,231 @@
+"""Two independent values of a staged calculation on hand-built rows, for developer tests only.
+
+`reference` computes what a specification means, directly from its definition, in plain Python
+over the rows the release permits. It never sees the typed plan or the statement.
+
+`execute` runs the admitted statement itself in an in-memory SQLite database that holds the same
+rows under the release's own table and column names, including rows the release does not permit
+(another area, another parent region), so the statement's own scope is what removes them. The
+statement is adapted mechanically for SQLite and nothing else: table names lose their catalog and
+schema, a day difference becomes a Julian day difference, a DATE cast of a text literal becomes
+that literal (days are stored as ISO text, which sorts by calendar order), and decimal casts are
+dropped.
+
+A test compares both with a number worked out by hand for the question.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from contextlib import closing
+from datetime import date
+
+import sqlglot
+from sqlglot import exp
+
+from ontaix_engine.analytics.related import RelatedRelease
+from ontaix_engine.analytics.scoped_draft import Release
+from trial.span_staged_spec import Rows, Spec
+
+_CMP = {
+    "eq": lambda a, b: a == b,
+    "ne": lambda a, b: a != b,
+    "gt": lambda a, b: a > b,
+    "ge": lambda a, b: a >= b,
+    "lt": lambda a, b: a < b,
+    "le": lambda a, b: a <= b,
+}
+
+
+def detail(
+    entity: int,
+    day: str,
+    status: str,
+    area: str,
+    units: int = 0,
+    cents: int = 0,
+    flag: bool = False,
+) -> dict:
+    """One detail row. Row identifiers are assigned when the rows are loaded."""
+    return dict(entity=entity, day=day, status=status, area=area, units=units, cents=cents, flag=flag)
+
+
+def parent(entity: int, opened: str, budget: int, region: str) -> dict:
+    return dict(entity=entity, opened=opened, budget=budget, region=region)
+
+
+def reference(spec: Spec, r: Release, details: list[dict], parents: list[dict] | None = None) -> int:
+    """The number the specification means on these rows."""
+    event = _event(r)
+    visible = [x for x in details if x["area"] in event.permitted_areas]
+    regions: dict[int, str] = {}
+    owners: dict[int, dict] = {}
+    if isinstance(r, RelatedRelease):
+        assert parents is not None
+        owners = {p["entity"]: p for p in parents if p["region"] in r.permitted_zones}
+        regions = {k: p["region"] for k, p in owners.items()}
+
+    def rows_of(cond: Rows, pool: list[dict]) -> list[dict]:
+        both = spec.scope.merge(cond)
+        assert both is not None
+        return [x for x in pool if _match(both, x, regions.get(x["entity"]))]
+
+    def measure(m: tuple, pool: list[dict], entity: int | None = None) -> int | None:
+        kind = m[0]
+        if kind == "budget":
+            assert entity is not None
+            return owners[entity]["budget"]
+        found = rows_of(m[-1], pool)
+        if kind == "rows":
+            return len(found)
+        if kind == "sum":
+            return sum(x[m[1]] for x in found)
+        if kind == "entities":
+            return len({x["entity"] for x in found})
+        if kind == "days":
+            return len({x["day"] for x in found})
+        if kind == "span":
+            return _days(min(x["day"] for x in found), max(x["day"] for x in found)) if found else None
+        assert kind == "wait" and entity is not None
+        return _days(owners[entity]["opened"], min(x["day"] for x in found)) if found else None
+
+    res = spec.result
+    if spec.group is None:
+        pool = [x for x in visible if not isinstance(r, RelatedRelease) or x["entity"] in owners]
+        return measure(res, pool) or 0
+    if spec.group == "entity":
+        if isinstance(r, RelatedRelease):
+            entities = [
+                k for k, p in owners.items() if spec.scope.zones is None or p["region"] in spec.scope.zones
+            ]
+        else:
+            entities = sorted({x["entity"] for x in visible})
+        own = {k: [x for x in visible if x["entity"] == k] for k in entities}
+        kept = []
+        for k in entities:
+            values = [measure(m, own[k], k) for m, _, _ in spec.keeps]
+            if all(
+                v is not None and _CMP[op](v, n) for v, (_, op, n) in zip(values, spec.keeps, strict=True)
+            ):
+                kept.append(k)
+        if res[0] in ("rows", "sum"):
+            return sum(measure(res, own[k], k) or 0 for k in kept)
+        if res[0] == "groups":
+            return len(kept)
+        if res[0] == "groups_with":
+            return sum(1 for k in kept if (measure(("rows", res[1]), own[k], k) or 0) >= 1)
+        if res[0] == "budget":
+            return sum(owners[k]["budget"] for k in kept)
+        assert res[0] == "peak" and spec.measure is not None
+        values = [v for k in kept if (v := measure(spec.measure, own[k], k)) is not None]
+        if not values:
+            return 0
+        return max(values) if res[1] == "max" else min(values)
+    assert res == ("spread",) and spec.measure is not None
+    m = spec.measure
+    per: list[int] = []
+    if spec.group == "area":
+        pool = [x for x in visible if not isinstance(r, RelatedRelease) or x["entity"] in owners]
+        for area in event.permitted_areas:
+            per.append(measure(m, [x for x in pool if x["area"] == area]) or 0)
+    else:
+        assert isinstance(r, RelatedRelease)
+        for zone in r.permitted_zones:
+            members = [k for k, p in owners.items() if p["region"] == zone]
+            if m[0] == "budget":
+                per.append(sum(owners[k]["budget"] for k in members))
+            elif m[0] == "parents":
+                per.append(len(members))
+            elif m[0] == "entities":
+                per.append(sum(1 for k in members if rows_of(m[1], [x for x in visible if x["entity"] == k])))
+            else:
+                per.append(measure(m, [x for x in visible if x["entity"] in members]) or 0)
+    return max(per) - min(per)
+
+
+def execute(sql: str, r: Release, details: list[dict], parents: list[dict] | None = None) -> int:
+    """The number the admitted statement returns over these rows in SQLite."""
+    event = _event(r)
+    with closing(sqlite3.connect(":memory:")) as db:
+        name = event.table.split(".")[-1]
+        i, k, d, status, units, cents, note, area, flag = event.fields
+        db.execute(
+            f"CREATE TABLE {name} ({i} INTEGER PRIMARY KEY, {k} INTEGER, {d} TEXT, {status} TEXT, "
+            f"{units} INTEGER, {cents} INTEGER, {note} TEXT, {area} TEXT, {flag} INTEGER)"
+        )
+        db.executemany(
+            f"INSERT INTO {name} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                (
+                    n,
+                    x["entity"],
+                    x["day"],
+                    x["status"],
+                    x["units"],
+                    x["cents"],
+                    None,
+                    x["area"],
+                    int(x["flag"]),
+                )
+                for n, x in enumerate(details, 1)
+            ],
+        )
+        if isinstance(r, RelatedRelease):
+            assert parents is not None
+            parent_name = r.parent_table.split(".")[-1]
+            pk, opened, budget, region = r.parent_fields
+            db.execute(
+                f"CREATE TABLE {parent_name} ({pk} INTEGER PRIMARY KEY, {opened} TEXT, {budget} INTEGER, "
+                f"{region} TEXT)"
+            )
+            db.executemany(
+                f"INSERT INTO {parent_name} VALUES (?, ?, ?, ?)",
+                [(p["entity"], p["opened"], p["budget"], p["region"]) for p in parents],
+            )
+        (value,) = db.execute(_adapt(sql)).fetchone()
+        return int(value)
+
+
+def _event(r: Release):
+    return r.detail if isinstance(r, RelatedRelease) else r
+
+
+def _match(rows: Rows, x: dict, region: str | None) -> bool:
+    if rows.states is not None and x["status"] not in rows.states:
+        return False
+    if x["status"] in rows.no_states:
+        return False
+    if rows.flag is not None and bool(x["flag"]) != rows.flag:
+        return False
+    if rows.areas is not None and x["area"] not in rows.areas:
+        return False
+    if rows.zones is not None and region not in rows.zones:
+        return False
+    if not all(_CMP[op](x["day"], day) for op, day in rows.days):
+        return False
+    return all(_CMP[op](x[field], n) for field, op, n in rows.bounds)
+
+
+def _days(a: str, b: str) -> int:
+    return (date.fromisoformat(b) - date.fromisoformat(a)).days
+
+
+def _adapt(sql: str) -> str:
+    """The statement in SQLite's dialect, changed only as the module text says."""
+    tree = sqlglot.parse_one(sql, read="trino")
+    for node in list(tree.walk()):
+        if isinstance(node, exp.Table):
+            node.set("catalog", None)
+            node.set("db", None)
+        elif isinstance(node, exp.DateDiff):
+            later, earlier = node.this.copy(), node.expression.copy()
+            gap = exp.Sub(this=exp.func("JULIANDAY", later), expression=exp.func("JULIANDAY", earlier))
+            node.replace(exp.Cast(this=exp.paren(gap), to=exp.DataType.build("INTEGER")))
+    for node in list(tree.walk()):
+        if isinstance(node, exp.Cast):
+            kind = node.to.this
+            if kind == exp.DataType.Type.DATE and isinstance(node.this, exp.Literal):
+                node.replace(node.this.copy())
+            elif kind == exp.DataType.Type.DECIMAL:
+                node.replace(node.this.copy())
+    return tree.sql(dialect="sqlite")

@@ -570,8 +570,8 @@ def test_earlier_missing_names_are_always_kept():
 def test_outside_the_release_keeps_the_previous_refusal():
     r = binding(51)
     assert span_path.route(OUTSIDE, r) == "outside"
-    with pytest.raises(ValueError):
-        span_path.request(OUTSIDE, r)
+    offered = span_path.request(OUTSIDE, r)["response_schema"]["oneOf"]
+    assert [set(b["properties"]) for b in offered] == [{"skip"}]
     reply = _reply(skip=True)
     assert span_path.decide(OUTSIDE, reply, r) == stage_path.decide(OUTSIDE, reply, r)
 

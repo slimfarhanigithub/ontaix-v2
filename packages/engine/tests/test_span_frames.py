@@ -467,8 +467,7 @@ def test_a_real_place_outside_the_release_keeps_its_hazard():
     r = binding(53)
     q = "What is the highest number of checks recorded on any one calendar day across the whole Mesa network?"
     assert span_path.route(q, r) == "outside"
-    with pytest.raises(ValueError):
-        span_path.request(q, r)
+    assert _branches(q, r) == [{"skip"}]
 
 
 def test_a_closed_collective_is_the_whole_population_on_a_release_without_that_noun():

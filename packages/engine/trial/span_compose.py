@@ -78,13 +78,17 @@ def compose(question: str, r: Release) -> Composed:
 
     Where the typed chart reads the question (span_chart: the earlier readers do not), the
     reading below runs on the chart's restatement, and its options are cross-checked with the
-    chart's own programs (`_charted`).
+    chart's own programs (`_charted`). A question no reader can read composes nothing; it never
+    raises.
     """
-    found = _compose(question, r)
-    chart = _chart(question, r)
-    if chart is None:
-        return found
-    return _charted(question, r, found, chart)
+    try:
+        found = _compose(question, r)
+        chart = _chart(question, r)
+        if chart is None:
+            return found
+        return _charted(question, r, found, chart)
+    except _ERRORS:
+        return Composed("unreadable", reason="unreadable")
 
 
 def _chart(question: str, r: Release) -> span_chart.Chart | None:

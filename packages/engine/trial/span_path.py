@@ -46,17 +46,32 @@ reused earlier request never offers an empty missing name: the skip takes its pl
 
 A hazard whose only foreign place is a word of a whole-population restatement ("across the whole
 network") is explained: the earlier wires cannot read the question, so the span reading decides,
-and with no composed plan the request offers only the skip. No public call raises for it.
+and with no composed plan the request offers only the skip.
+
+A staged question (several sentences that state a scope, a quantity per entity, a bound, the number
+to report and clarifications) is read by span_staged where no earlier wire and no composed plan
+offers a checked calculation and the question names no place outside the release, no owner's
+context and no relative period. Its one verified plan is offered as a bounded choice; a sentence
+about ties, which the earlier wires refuse unread, is accepted only when the staged reader reads it
+and finds it in agreement with the plan. When
+the staged reader reads some sentences but not the whole question, the request offers no
+calculation: a missing fact when a business noun phrase can be named (span_staged_gaps), otherwise
+only the skip.
+
+No public call raises for any question: where an earlier wire raises, the request offers only the
+skip, a reply is invalid, and there is no program.
 """
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field, replace
 
 from ontaix_engine.analytics.scoped_draft import Release, _checked
 from ontaix_engine.provider_json import decode_response
 from trial import (
+    compose_path,
     compose_review,
     compose_scope,
     frame_path,
@@ -66,6 +81,8 @@ from trial import (
     span_normal,
     span_parse,
     span_reader,
+    span_staged,
+    span_staged_gaps,
     stage_path,
     synth_build,
     synth_path,
@@ -73,7 +90,10 @@ from trial import (
 from trial.bound_path import _object
 from trial.candidate_adapter import Decision
 from trial.frame_cardinality import prepare, widened
+from trial.framework_compare import payload
 from trial.integer_policy import envelope
+from trial.portable_admission import assess
+from trial.postgres_load import _sha
 from trial.relation_path import _ERRORS
 from trial.span_compose import MAX_SHOWN, Composed, compose, programs, restated
 from trial.span_frame import render
@@ -94,6 +114,7 @@ class _Plan:
     inherited: tuple[dict, ...] = ()
     names: tuple[str, ...] = field(default_factory=tuple)
     earlier: frozenset[str] = frozenset()  # offered identities decided as the earlier wire decides them
+    staged: span_staged.Staged | None = None  # the staged reading behind a span request
 
 
 def _earlier(question: str, r: Release) -> tuple[str, synth_path.Offer | None, dict | None, bool]:
@@ -181,10 +202,12 @@ def _abstain_body(question: str, r: Release, names: tuple[str, ...]) -> dict:
 
 def _names(question: str, r: Release, offer: synth_path.Offer | None) -> tuple[str, ...]:
     """The possible missing facts: every earlier name that may name data the release lacks, and
-    every unread run of span_gaps. A verb of occurrence or a closed modifier is never one."""
+    every unread run of span_gaps, each offered as a business noun phrase (span_staged_gaps). A
+    verb of occurrence, a closed modifier, a word about the answer or a unit is never one."""
     earlier = offer.names if offer is not None else ()
     kept = {n for n in earlier if span_gaps.fact(n, question, r)}
-    return tuple(sorted(kept | set(span_gaps.missing(question, r))))
+    candidates = tuple(sorted(kept | set(span_gaps.missing(question, r))))
+    return span_staged_gaps.names(question, r, candidates)
 
 
 def _explained(question: str, r: Release) -> bool:
@@ -249,6 +272,102 @@ def _whole_hazard(question: str, r: Release) -> bool:
 
 
 def _plan(question: str, r: Release) -> _Plan:
+    """The earlier and composed outcome, or the staged reading where they offer no checked plan."""
+    found = _composed_plan(question, r)
+    hazard = found.base == "hazard"
+    if hazard and stage_path._hazard(question, r) != "tie":
+        # A place outside the release, an owner's context and a relative period are never read.
+        return found
+    if not hazard and found.policy in ("span", "guarded"):
+        return found
+    if not hazard and found.policy == "earlier" and found.inherited:
+        return found  # an earlier checked plan or choice is kept
+    staged = span_staged.read(question, r)
+    if staged.stage == "none" or (hazard and staged.stage != "plan"):
+        # A sentence about ties stays refused unless the staged reader reads it and the whole
+        # question.
+        return found
+    try:
+        if staged.stage == "plan" and staged.typed is not None:
+            identity = compose_review._identity(question, r, staged.typed)
+            option = dict(
+                typed=staged.typed,
+                report=_report(staged),
+                program="",
+                explanation=staged.explanation,
+                sql=staged.sql,
+            )
+            body = _staged_body(question, r, {identity: option})
+            offer = synth_path.Offer("options", body, None, {identity: option})
+            return _Plan(found.base, "span", offer, found.composed, found.inherited, staged=staged)
+        names = _names(question, r, found.offer if found.policy == "abstain" else None)
+        if names:
+            body = _abstain_body(question, r, names)
+            offer = synth_path.Offer("abstain", body, names=names)
+            return _Plan(found.base, "abstain", offer, found.composed, names=names, staged=staged)
+        body = _refusal_body(question, r)
+        offer = synth_path.Offer("options", body, None, {})
+        return _Plan(found.base, "refused", offer, found.composed, staged=staged)
+    except _ERRORS:
+        body = _refusal_body(question, r)
+        return _Plan(found.base, "refused", synth_path.Offer("options", body, None, {}), staged=staged)
+
+
+def _report(staged: span_staged.Staged) -> str:
+    """What the staged plan's number counts or sums."""
+    spec = staged.spec
+    if spec is None:
+        return ""
+    head = spec.result
+    if head[0] in ("peak", "spread") and spec.measure is not None:
+        head = spec.measure
+    if head[0] == "sum":
+        return str(head[1])
+    return {
+        "rows": "rows",
+        "entities": "entities",
+        "groups": "entities",
+        "groups_with": "entities",
+        "parents": "entities",
+        "budget": "budget",
+    }.get(head[0], "days")
+
+
+def _staged_body(question: str, r: Release, options: dict[str, dict]) -> dict:
+    """The bounded choice of a staged plan: the compose review request with the plan's own
+    compiler explanation."""
+    body = compose_path.base_request(question, r)
+    messages = body["messages"]
+    details, raw = messages[-1]["content"].rsplit("\n", 1)
+    metadata = json.loads(raw)
+    if metadata.pop("question") != question:
+        raise ValueError("Unexpected request metadata")
+    ids = sorted(options)
+    lines = [f"{key}: {options[key]['explanation']}" for key in ids]
+    parts = [details, compact(metadata), "Options\n" + "\n".join(lines)]
+    messages[0]["content"] = compose_review._TASK
+    messages[-1]["content"] = "\n\n".join([*parts, "Business question\n" + question])
+    body["response_schema"] = {"oneOf": [_object(["choice"], choice=dict(enum=ids)), synth_path._SKIP]}
+    return synth_path._seal(body)
+
+
+def _refusal_body(question: str, r: Release) -> dict:
+    """A request that offers only the skip. It never raises: a question the shared request
+    builder refuses gets the same instruction without the catalog."""
+    try:
+        return stage_path._skip_body(question, r)
+    except _ERRORS:
+        text = question if isinstance(question, str) else ""
+        return dict(
+            messages=[
+                dict(role="system", content=stage_path._SKIP_TASK),
+                dict(role="user", content="Business question\n" + text[:1500]),
+            ],
+            response_schema={"oneOf": [synth_path._SKIP]},
+        )
+
+
+def _composed_plan(question: str, r: Release) -> _Plan:
     base, offer, earlier, choice = _earlier(question, r)
     whole = base == "hazard" and _whole_hazard(question, r)
     if whole:
@@ -442,27 +561,71 @@ def _plain(typed: object) -> str | None:
 def route(question: str, release: Release) -> str:
     """'outside', 'refused', 'stage', 'prior', 'synth' as before, 'span', or 'guarded'."""
     r = _checked(release)
-    plan = _plan(question, r)
-    if plan.policy == "span":
-        return "span"
-    if plan.policy in ("guarded", "refused"):
-        return "guarded"
-    return synth_path.route(question, r)
+    try:
+        plan = _plan(question, r)
+        if plan.policy == "span":
+            return "span"
+        if plan.policy in ("guarded", "refused"):
+            return "guarded"
+        return synth_path.route(question, r)
+    except _ERRORS:
+        return "refused"
 
 
 def kind(question: str, release: Release) -> str | None:
     """'span', 'guarded', 'refused', 'abstain', or the earlier synthesis kind."""
     r = _checked(release)
-    plan = _plan(question, r)
-    if plan.policy in ("span", "guarded", "refused", "abstain"):
-        return plan.policy
-    return synth_path.kind(question, r)
+    try:
+        plan = _plan(question, r)
+        if plan.policy in ("span", "guarded", "refused", "abstain"):
+            return plan.policy
+        return synth_path.kind(question, r)
+    except _ERRORS:
+        return "refused"
 
 
 def request(question: str, release: Release) -> dict:
+    """The one request of a question. A question an earlier wire raises for (a place outside the
+    release, wording the shared request builder refuses) gets a request with only the skip."""
     r = _checked(release)
-    plan = _plan(question, r)
-    return _named_only(synth_path.request(question, r))[0] if plan.offer is None else plan.offer.body
+    try:
+        plan = _plan(question, r)
+        if plan.offer is not None:
+            return plan.offer.body
+        return _facts_only(_named_only(synth_path.request(question, r))[0], question, r)
+    except _ERRORS:
+        return _refusal_body(question, r)
+
+
+def _facts_only(body: dict, question: str, r: Release) -> dict:
+    """A reused earlier request whose missing fact may only be a business noun phrase of the
+    question. With no such phrase the missing branch is removed and the skip stays."""
+    out: list[dict] = []
+    changed = False
+    for b in body["response_schema"]["oneOf"]:
+        props = b.get("properties", {})
+        if set(props) != {"missing"}:
+            out.append(b)
+            continue
+        listed = props["missing"].get("enum")
+        if listed is None:
+            # A free name: only what the question itself may be missing.
+            try:
+                listed = list(span_gaps.missing(question, r))
+            except _ERRORS:
+                listed = []
+        names = span_staged_gaps.names(question, r, tuple(n for n in listed if isinstance(n, str)))
+        if list(names) == props["missing"].get("enum"):
+            out.append(b)
+            continue
+        changed = True
+        if names:
+            out.append(dict(b, properties={"missing": dict(enum=list(names))}))
+    if not changed:
+        return body
+    if not any(set(b.get("properties", {})) == {"skip"} for b in out):
+        out.append(synth_path._SKIP)
+    return dict(body, response_schema={"oneOf": out})
 
 
 # An earlier wire's instruction to reply with an empty missing name.
@@ -550,14 +713,75 @@ def _earlier_program(question: str, response: object, r: Release) -> dict | None
 
 def decide(question: str, response: object, release: Release) -> Decision:
     r = _checked(release)
+    try:
+        return _decide(question, response, r)
+    except _ERRORS:
+        # No wire can read this question: any reply is invalid, and a keyed one is an attempt.
+        wire = json.dumps(response, ensure_ascii=True, sort_keys=True, default=str)
+        return Decision("invalid", any(key in wire for key in _KEYED), _sha(wire))
+
+
+def _decide(question: str, response: object, r: Release) -> Decision:
     plan = _plan(question, r)
+    if plan.offer is not None and plan.staged is not None and plan.policy == "span":
+        return _staged_answer(question, response, r, plan)
     if plan.offer is not None:
         return synth_path._answer(question, response, r, plan.offer)
     decision = _attempt(synth_path.decide(question, response, r), response)
     if plan.base == "hazard":
         return decision
     decision = _without_empty(question, r, response, decision)
+    obj = _reply_object(response)
+    if decision.kind != "incomplete" and isinstance(obj, dict) and set(obj) == {"missing"}:
+        if obj["missing"] not in _offered_names(question, r):
+            # A missing fact outside the offered names is outside the request.
+            return Decision("invalid", False, decision.digest)
     return guarded(question, r, decision, _earlier_program(question, response, r))
+
+
+def _is_staged(question: str, r: Release, decision: Decision, chosen: dict) -> bool:
+    """Whether an admitted decision is exactly the plan the staged reader reads this question as."""
+    staged = span_staged.read(question, r)
+    return staged.stage == "plan" and chosen.get("typed") == staged.typed and decision.sql == staged.sql
+
+
+def _offered_names(question: str, r: Release) -> set[str]:
+    """Every missing fact the reused earlier request of a question offers."""
+    body = _facts_only(_named_only(synth_path.request(question, r))[0], question, r)
+    out: set[str] = set()
+    for b in body["response_schema"]["oneOf"]:
+        props = b.get("properties", {})
+        if set(props) == {"missing"}:
+            out.update(n for n in props["missing"].get("enum", ()) if isinstance(n, str))
+    return out
+
+
+def _staged_choice(response: object, plan: _Plan) -> dict | None:
+    """The offered staged option a reply names, or None."""
+    obj = _reply_object(response)
+    if not isinstance(obj, dict) or set(obj) != {"choice"} or plan.offer is None:
+        return None
+    return plan.offer.options.get(str(obj["choice"]))
+
+
+def _staged_answer(question: str, response: object, r: Release, plan: _Plan) -> Decision:
+    """One reply on a staged request. The transport, the single content channel and the offered
+    grammar are read exactly as for every bounded choice; a named option is then admitted on its
+    own verified statement by the shared assessment."""
+    assert plan.offer is not None
+    shell = synth_path.Offer("options", plan.offer.body, None, {})
+    decision = synth_path._answer(question, response, r, shell)
+    if decision.kind != "invalid":
+        return decision  # incomplete, or the skip
+    option = _staged_choice(response, plan)
+    if option is None:
+        return decision
+    try:
+        packet = dict(answerable=True, sql=option["sql"], missing=[])
+        job = dict(question=question, arm="native", skip=None)
+        return replace(assess(job, payload(compact(packet)), None, r), digest=decision.digest)
+    except _ERRORS:
+        return decision
 
 
 _KEYED = ('"plan"', '"choice"', '"compose"')
@@ -593,9 +817,15 @@ def guarded(question: str, r: Release, decision: Decision, chosen: dict | None) 
     """
     if decision.kind != "sql":
         return decision
-    if chosen is None or violations(question, r, chosen.get("typed")):
-        return Decision("blocked", True, decision.digest)
-    return decision
+    try:
+        if chosen is not None and _is_staged(question, r, decision, chosen):
+            # The staged reader read every sentence of the question into this plan; the clause
+            # obligations below are those of a one-clause question.
+            return decision
+        broken = chosen is None or bool(violations(question, r, chosen.get("typed")))
+    except _ERRORS:
+        broken = True
+    return Decision("blocked", True, decision.digest) if broken else decision
 
 
 def binding(question: str, release: Release, typed: dict) -> str:
@@ -606,7 +836,33 @@ def binding(question: str, release: Release, typed: dict) -> str:
 def program(question: str, response: object, release: Release) -> dict | None:
     """For review: the exact typed plan behind an admitted reply, or None."""
     r = _checked(release)
+    try:
+        return _program(question, response, r)
+    except _ERRORS:
+        return None
+
+
+def _program(question: str, response: object, r: Release) -> dict | None:
     plan = _plan(question, r)
+    if plan.staged is not None:
+        if plan.policy != "span" or _staged_answer(question, response, r, plan).kind != "sql":
+            return None
+        option = _staged_choice(response, plan)
+        if option is None:
+            return None
+        return dict(
+            mode="span",
+            typed=option["typed"],
+            report=option["report"],
+            roles=dict(
+                source="staged",
+                binding=binding(question, r, option["typed"]),
+                readings="1",
+                exact="yes",
+            ),
+            explanation=option["explanation"],
+            sql=option["sql"],
+        )
     if plan.offer is None:
         chosen = _earlier_program(question, response, r)
         if chosen is None or plan.base == "hazard":
@@ -663,9 +919,16 @@ def check(question: str, text: str, release: Release) -> dict:
     "ungrounded", "rejected at <stage>" of the synthesis chain, "rejected at
     guard" when an obligation of span_guard fails, "rejected at frame" when
     the clause frame does not derive the program (the span route would never
-    offer it), or "admitted".
+    offer it), or "admitted". A question no reader can read is "ungrounded".
     """
     r = _checked(release)
+    try:
+        return _check(question, text, r)
+    except _ERRORS:
+        return dict(route=route(question, r), verdict="ungrounded")
+
+
+def _check(question: str, text: str, r: Release) -> dict:
     out: dict = dict(route=route(question, r))
     found = span_reader.reading(question, r)
     g, frame = found.grounded, found.frame
@@ -780,4 +1043,6 @@ def audit(question: str, release: Release) -> dict:
             )
         ),
         evidence=span_lexicon.summary(span_lexicon.evidence(question, r)),
+        # The staged reader: its stage, why it stopped, and which sentences it read.
+        staged=span_staged.summary(span_staged.read(question, r)),
     )
