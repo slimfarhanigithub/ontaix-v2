@@ -70,6 +70,7 @@ from trial.span_normal import (
     _MULTIPLIERS,
     _TOTAL_AFTER,
     _WRITTEN,
+    COLLECTIVES,
     EXISTENTIAL_DAY,
     LIST_STOP,
     OCCURRENCE_BASE,
@@ -125,7 +126,7 @@ _TENSE_FORMS = {
     "present": OCCURRENCE_PRESENT,
 }
 _UNIVERSAL = frozenset({"each", "every", "all", "per", "daily"})
-_MAX_WORDS = frozenset("highest largest greatest maximum biggest".split())
+_MAX_WORDS = frozenset("highest largest greatest maximum biggest peak".split())
 _MIN_WORDS = frozenset("lowest smallest fewest minimum".split())
 _GROUP_DET = (("a", "single"), ("any", "one"), ("one", "single"), ("one",), ("a",), ("an",), ("any",))
 _GRAIN_PREP = frozenset({"by", "for", "in", "at", "across"})
@@ -384,7 +385,16 @@ class _Parser:
         after a separator ("and Ridge stations", "and each station") is never read."""
         keep = self.i
         before = self.at(-1) if self.i > 0 else None
+        if self._restated_whole():
+            return True
         if not self.one(_WHOLE_PREP):
+            return False
+        if self.low() == "the" and self.low(1) in ("whole", "entire"):
+            self.i += 2
+            if self._collective() and self._free():
+                self.wholes.append((keep, self.i, "whole"))
+                return True
+            self.i = keep
             return False
         self.one({"the"})
         if not self.one({"all", "every"}):
@@ -410,6 +420,48 @@ class _Parser:
             return False
         self.wholes.append((keep, self.i, "+".join(units)))
         return True
+
+    def _collective(self) -> bool:
+        """One singular noun naming the whole population, consumed: the release's entity or place
+        noun, or a closed collective that is not a release term (span_normal.COLLECTIVES)."""
+        x = self.at()
+        if x is None or not (x.kind in ("entity", "place") or (x.kind == "word" and x.text in COLLECTIVES)):
+            return False
+        self.i += 1
+        return True
+
+    def _free(self) -> bool:
+        """Whether nothing after a whole-population restatement makes it something else."""
+        nxt = self.low()
+        if nxt in _WHOLE_BLOCK or nxt == "of" or (nxt.isalpha() and len(nxt) >= 6 and nxt.endswith("ing")):
+            return False
+        return self.kind() not in ("state", "area", "event", "entity", "place")
+
+    def _restated_whole(self) -> bool:
+        """A unit noun before "wide" ("network-wide"), or "overall", "in all" or "across the board"
+        at the end of a clause. After a comma, only at the end of the question."""
+        keep = self.i
+        comma = self.punct(frozenset({","}))
+        after = keep + int(comma)
+
+        def ends() -> bool:
+            x = self.at()
+            return x is None or (x.kind == "punct" and x.text in (_END if comma else _END | {","}))
+
+        if self._collective() and self.low() == "wide":
+            self.i += 1
+            if self._free() and (not comma or ends()):
+                self.wholes.append((keep, self.i, "wide"))
+                return True
+        self.i = after
+        for words in (("overall",), ("in", "all"), ("across", "the", "board")):
+            if self.seq(words):
+                if ends():
+                    self.wholes.append((keep, self.i, " ".join(words)))
+                    return True
+                self.i = after
+        self.i = keep
+        return False
 
     def _units(self) -> list[str] | None:
         """The distinct unit nouns of a whole-population list, consumed; None when it is not one."""
@@ -1357,15 +1409,34 @@ def _read(question: str, release: Release) -> tuple[Chart | None, str]:
     return published
 
 
+def _in_whole(question: str, r: Release, lx: list[Lex], wholes: list[tuple[int, int, str]]) -> bool:
+    """Whether the question names no foreign place once the whole-population restatements the
+    parser read are taken out: the place it names is a word of one of them."""
+    out = question
+    for a, b, _ in sorted(wholes, reverse=True):
+        out = out[: lx[a].start] + " " * (lx[b - 1].end - lx[a].start) + out[lx[b - 1].end :]
+    return bool(wholes) and foreign_place(out, r) is None
+
+
 def _build(question: str, r: Release) -> Chart:
-    if foreign_place(question, r) is not None or context_hazard(question) is not None:
+    foreign = foreign_place(question, r)
+    if context_hazard(question) is not None:
         raise _Refuse("hazard")
-    lx = lexemes(question, r)
-    for x in lx:
-        if x.kind in ("other", "ambiguous"):
-            raise _Refuse(f"{x.kind}:{x.text}")
-    parser = _Parser(lx)
-    found = _parse(parser)
+    try:
+        lx = lexemes(question, r)
+        for x in lx:
+            if x.kind in ("other", "ambiguous"):
+                raise _Refuse(f"{x.kind}:{x.text}")
+        parser = _Parser(lx)
+        found = _parse(parser)
+    except _Refuse:
+        if foreign is not None:
+            raise _Refuse("hazard") from None
+        raise
+    if foreign is not None and not _in_whole(question, r, lx, parser.wholes):
+        # A place outside the release; only a word of a whole-population restatement read above
+        # ("across the whole network") is not one.
+        raise _Refuse("hazard")
     preds = found.preds
     if found.daily and any(x.lo == 0 for x in preds):
         raise _Refuse("absence-on-one-day")

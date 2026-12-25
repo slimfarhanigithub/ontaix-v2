@@ -20,6 +20,13 @@ fact:
 
 The model may still only name one listed run exactly, or skip. Naming a run
 yields a gap, never a number. Every earlier name that may name data (`fact`) is kept.
+
+A named run is a noun phrase: prepositions, adverbs, particles, ordinal suffixes ("1st") and
+participles that only say a value was given are trimmed from its edges, and a run with no word
+left is never offered. Words of a recognized restatement (span_restate) or of a whole-population
+restatement are read first and never named. The operand of an operation over a measure ("the
+average quality rating") is offered when it is a noun phrase the release does not hold; the
+operation itself never is, and neither is a generic measure noun alone ("wait time").
 """
 
 from __future__ import annotations
@@ -27,7 +34,7 @@ from __future__ import annotations
 import re
 
 from ontaix_engine.analytics.scoped_draft import Release, _checked
-from trial import compose_scope, intent_path
+from trial import compose_scope, intent_path, span_normal, span_restate
 from trial.relation_path import _ERRORS
 from trial.relation_terms import link
 from trial.role_path import _normalized
@@ -58,7 +65,31 @@ _MODIFIERS = frozenset({"including"})
 _SIGNS = frozenset({"negative", "positive", "negatives", "positives"})
 
 # Unit words of a measure or a distance: alone they name no business fact.
-_UNIT_WORDS = frozenset({"calendar", "day", "days", "date", "dates", "cent", "cents", "unit", "units"})
+_UNIT_WORDS = frozenset(
+    {"calendar", "day", "days", "daily", "date", "dates", "cent", "cents", "unit", "units"}
+)
+
+# Words that never begin or end a named fact: prepositions, adverbs and particles, ordinal
+# suffixes ("1st", "14th"), and participles that only say a value was given. A run is trimmed of
+# them at both edges; a run with no word left names nothing.
+_EDGE = frozenset(
+    """
+    as inside outside within without into onto upon via like than rather instead also only just even
+    still then there here very quite too so such both either each about around roughly approximately
+    nearly almost per from st nd rd th given assigned received reported recorded logged noted made
+    taken shown listed provided entered
+    """.split()
+)
+# Operations over a measure: the operand after one may be a fact the release does not hold
+# ("the average quality rating"), while the operation itself is never one.
+_MEASURE_OPERATIONS = frozenset({"average", "mean", "median", "typical"})
+# Generic measure nouns: alone they name what is computed, not a business fact.
+_GENERIC_MEASURES = frozenset(
+    """
+    time times duration interval gap delay wait number count amount total value values figure level
+    frequency length period
+    """.split()
+)
 
 
 def _tokens(question: str, r: Release) -> list[str]:
@@ -96,16 +127,30 @@ def fact(name: str, question: str, release: Release) -> bool:
     A noun naming an unreleased fact ("capacity", "rejection reason") and a verb that carries a
     fact of its own ("cancelled", "failed") keep the run a possible fact.
     """
-    words = [w for w in re.findall(r"[a-z]+", name.casefold())]
+    words = _trimmed(re.findall(r"[a-z]+", name.casefold()))
     if not words:
         return False
     try:
-        tokens = _tokens(question, _checked(release))
+        r = _checked(release)
+        tokens = _tokens(question, r)
+        restated = {
+            w
+            for a, b in span_restate.ranges(question, r)
+            for w in re.findall(r"[a-z]+", question[a:b].casefold())
+        }
     except _ERRORS:
-        tokens = []
+        tokens, restated = [], set()
+    if set(words) <= restated:
+        return False  # a word of a recognized restatement (span_restate) names no data
     amount = any(t in _MEASURED for t in tokens) or bool({"amount", "amounts"} & set(tokens))
     for w in words:
-        if w in OCCURRENCE or w in _MODIFIERS or w in _FUNCTION or _stems(w) & _CLOSED_FORMS:
+        if (
+            w in OCCURRENCE
+            or w in _MODIFIERS
+            or w in _FUNCTION
+            or w in _UNIT_WORDS
+            or _stems(w) & _CLOSED_FORMS
+        ):
             continue
         if amount and w in _SIGNS:
             continue
@@ -117,16 +162,20 @@ def missing(question: str, release: Release) -> tuple[str, ...]:
     """Every unread run that may name a missing business fact, sorted. Empty when none or unreadable."""
     r = _checked(release)
     try:
-        spans = unknown_spans(question, r)
-        t = _tokens(question, r)
+        read = _without_restatements(question, r)
+        spans = unknown_spans(read, r)
+        t = _tokens(read, r)
     except _ERRORS:
         return ()
     out: set[str] = set()
     ranged = any(w in DAY_WORDS for w in t) and any(w in LATER | EARLIER for w in t)
-    for text, qualifies in spans:
-        words = text.split()
+    for text, qualifies in _operands(spans):
+        words = _trimmed(text.split())
+        text = " ".join(words)
         if not words or compose_scope.framing(question, text):
             continue
+        if set(words) <= _GENERIC_MEASURES:
+            continue  # a generic measure noun alone names what is computed
         if ranged and set(words) <= ENDPOINT_WORDS:
             # "inclusive", "both endpoints included" beside a day range: it restates which
             # endpoints the range includes. The opt-in grounding reads it; it is no business fact.
@@ -147,3 +196,51 @@ def missing(question: str, release: Release) -> tuple[str, ...]:
             continue
         out.add(text)
     return tuple(sorted(out))
+
+
+def _trimmed(words: list[str]) -> list[str]:
+    """The words of a run without edge words (span `_EDGE`, closed function words, articles), or
+    no word when none of them is a content word."""
+    a, b = 0, len(words)
+    while a < b and (words[a] in _EDGE or words[a] in _FUNCTION):
+        a += 1
+    while b > a and (words[b - 1] in _EDGE or words[b - 1] in _FUNCTION):
+        b -= 1
+    return words[a:b]
+
+
+def _operands(spans: list[tuple[str, bool]]) -> list[tuple[str, bool]]:
+    """The unread runs, with each run that holds an operation over a measure ("average quality
+    rating given") replaced by the operand after it ("quality rating given"). The operation is an
+    unsupported calculation and never a fact; its operand may still name data the release lacks.
+    """
+    out: list[tuple[str, bool]] = []
+    for text, qualifies in spans:
+        words = text.split()
+        cuts = [i for i, w in enumerate(words) if w in _MEASURE_OPERATIONS]
+        if not cuts:
+            out.append((text, qualifies))
+            continue
+        for i, k in enumerate(cuts):
+            stop = cuts[i + 1] if i + 1 < len(cuts) else len(words)
+            operand = words[k + 1 : stop]
+            if operand and not set(operand) & _NOT_LABELS:
+                out.append((" ".join(operand), False))
+    return out
+
+
+def _without_restatements(question: str, r: Release) -> str:
+    """The question with every recognized restatement (span_restate) and every whole-population
+    restatement of the lexical front end ("network-wide", "across the whole network") blanked in
+    place: their words restate the reading and name no data."""
+    found = list(span_restate.ranges(question, r))
+    try:
+        found += [
+            (e.start, e.end) for e in span_normal.lexical(question, r).edits if e.role == "whole-population"
+        ]
+    except _ERRORS:
+        pass
+    out = question
+    for a, b in found:
+        out = out[:a] + " " * (b - a) + out[b:]
+    return out

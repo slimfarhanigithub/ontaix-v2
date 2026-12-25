@@ -40,8 +40,13 @@ as an attempt, and program() returns None for it.
 
 Before any of this, a question with a plan-independent refusal (span_guard.refusals) gets a
 request with only the skip, and a missing fact only when one may be named. A checked frame plan
-that is exactly the span path's one composed plan is offered as that bounded choice. A reused
-earlier request never offers an empty missing name: the skip takes its place.
+that is exactly the span path's one composed plan (the same identity, or the same plan once its
+leading row definitions are written into its aggregates) is offered as that bounded choice. A
+reused earlier request never offers an empty missing name: the skip takes its place.
+
+A hazard whose only foreign place is a word of a whole-population restatement ("across the whole
+network") is explained: the earlier wires cannot read the question, so the span reading decides,
+and with no composed plan the request offers only the skip. No public call raises for it.
 """
 
 from __future__ import annotations
@@ -53,6 +58,7 @@ from ontaix_engine.analytics.scoped_draft import Release, _checked
 from ontaix_engine.provider_json import decode_response
 from trial import (
     compose_review,
+    compose_scope,
     frame_path,
     span_chart,
     span_gaps,
@@ -124,13 +130,24 @@ def _earlier(question: str, r: Release) -> tuple[str, synth_path.Offer | None, d
 
 
 def _span_offer(question: str, r: Release, composed: Composed) -> synth_path.Offer | None:
+    """The span request of the composed options that a reply can be decided on.
+
+    A choice is decided by rechecking the stage obligations of the question's own wording
+    (synth_path._selected). An option that fails that recheck could never be admitted, so it is
+    never offered; with none left there is no span request.
+    """
     if composed.stage != "composed" or composed.grounded is None:
         return None
     try:
-        body = compose_review._body(question, r, composed.options)
+        options = {
+            k: v for k, v in composed.options.items() if not stage_path._violates(question, v["typed"], r)
+        }
+        if not options:
+            return None
+        body = compose_review._body(question, r, options)
     except _ERRORS:
         return None
-    return synth_path.Offer("options", body, composed.grounded, composed.options)
+    return synth_path.Offer("options", body, composed.grounded, options)
 
 
 def _built(question: str, r: Release) -> dict[str, dict]:
@@ -204,12 +221,59 @@ def _explained(question: str, r: Release) -> bool:
     return not rest and covered
 
 
+def _whole_hazard(question: str, r: Release) -> bool:
+    """Whether the only hazard of a question is a word of a whole-population restatement.
+
+    "across the whole network" names the place noun after "whole", which the earlier readers take
+    for a place outside the release. The lexical front end proves the phrase quantifies over the
+    whole population (span_normal, role "whole-population"). The hazard is explained only when the
+    question names no foreign place once those edits are taken out, and the normalized wording
+    names no foreign place and no other hazard. A real place outside the release never is.
+    """
+    try:
+        if compose_scope.foreign_place(question, r) is None:
+            return False
+        norm = span_normal.lexical(question, r)
+        if (
+            compose_scope.foreign_place(norm.text, r) is not None
+            or stage_path._hazard(norm.text, r) is not None
+        ):
+            return False
+        out = question
+        wholes = [e for e in norm.edits if e.role == "whole-population"]
+        for e in sorted(wholes, key=lambda e: e.start, reverse=True):
+            out = out[: e.start] + " " * (e.end - e.start) + out[e.end :]
+        return bool(wholes) and compose_scope.foreign_place(out, r) is None
+    except _ERRORS:
+        return False
+
+
 def _plan(question: str, r: Release) -> _Plan:
     base, offer, earlier, choice = _earlier(question, r)
+    whole = base == "hazard" and _whole_hazard(question, r)
+    if whole:
+        # The earlier wires cannot read the question (they stop at the place they take for
+        # foreign); the span reading decides, and nothing else is offered.
+        base, offer, earlier, choice = "open", None, None, False
     if base == "held" and _explained(question, r):
         base, offer, earlier, choice = "open", None, None, False
     if base in ("hazard", "held"):
         return _Plan(base, "earlier")
+    found = _decided(question, r, base, offer, earlier, choice)
+    if whole and found.offer is None:
+        body = stage_path._skip_body(question, r)
+        return _Plan(base, "refused", synth_path.Offer("options", body, None, {}), found.composed)
+    return found
+
+
+def _decided(
+    question: str,
+    r: Release,
+    base: str,
+    offer: synth_path.Offer | None,
+    earlier: dict | None,
+    choice: bool,
+) -> _Plan:
     if refusals(question, r):
         # No plan of any wire meets a plan-independent refusal: the request offers no plan,
         # choice or report, only the skip, and a missing fact only when one may be named.
@@ -237,7 +301,7 @@ def _plan(question: str, r: Release) -> _Plan:
         if choice and len(safe) == len(earlier):
             return _Plan(base, "earlier", None, composed, inherited)
         if not choice:
-            if safe and span is not None and set(span.options) == set(safe):
+            if safe and span is not None and _same_plans(span.options, safe):
                 # The frame's one checked plan is exactly the plan the span path composes: the
                 # same exact plan is offered as a bounded choice instead of a review of fields.
                 return _Plan(base, "span", span, composed, inherited)
@@ -307,6 +371,72 @@ def _plan(question: str, r: Release) -> _Plan:
                 pass
         return _Plan(base, "earlier", None, composed, names=tuple(offer.names))
     return _Plan(base, "earlier", None, composed)
+
+
+def _same_plans(span: dict[str, dict], safe: dict[str, dict]) -> bool:
+    """Whether the span path's options state exactly the earlier checked plans.
+
+    The same identity, or the same plans once leading row definitions are written into the
+    aggregates that use them and aggregate names are numbered in order: a derived row value
+    (`derive v1 = if(Leak, units, 0)` then `sum(v1)`) is the same row expression summed
+    (`sum(if(Leak, units, 0))`). Nothing else is taken as equal.
+    """
+    if set(span) == set(safe):
+        return True
+    ours = {_plain(v.get("typed")) for v in span.values()}
+    theirs = {_plain(v.get("typed")) for v in safe.values()}
+    return len(ours) == len(span) and None not in ours and ours == theirs
+
+
+def _plain(typed: object) -> str | None:
+    """The typed plan with leading row definitions written in place and aggregate names numbered
+    in order of definition, or None when a definition is used outside an aggregate."""
+    if not isinstance(typed, dict) or not isinstance(typed.get("steps"), list):
+        return None
+    steps = list(typed["steps"])
+    defined: dict[str, object] = {}
+    while (
+        steps and isinstance(steps[0], list) and steps[0][:1] == ["derive"] and isinstance(steps[0][1], dict)
+    ):
+        defined.update(steps[0][1])
+        steps = steps[1:]
+
+    def put(term: object) -> object:
+        if isinstance(term, str) and term in defined:
+            return defined[term]
+        if isinstance(term, list):
+            return [put(x) for x in term]
+        return term
+
+    def mentions(term: object) -> bool:
+        if isinstance(term, str):
+            return term in defined
+        return isinstance(term, list) and any(mentions(x) for x in term)
+
+    out: list[object] = []
+    for s in steps:
+        if isinstance(s, list) and len(s) == 3 and s[0] in ("group", "window") and isinstance(s[2], dict):
+            out.append([s[0], s[1], {k: put(v) for k, v in s[2].items()}])
+        elif mentions(s):
+            return None
+        else:
+            out.append(s)
+    names: dict[str, str] = {}
+    for s in out:
+        if isinstance(s, list) and len(s) == 3 and s[0] in ("group", "window") and isinstance(s[2], dict):
+            for k in s[2]:
+                names.setdefault(k, f"a{len(names)}")
+
+    def rename(term: object) -> object:
+        if isinstance(term, str):
+            return names.get(term, term)
+        if isinstance(term, list):
+            return [rename(x) for x in term]
+        if isinstance(term, dict):
+            return {names.get(k, k): rename(v) for k, v in term.items()}
+        return term
+
+    return compact(dict(typed, steps=rename(out), result=rename(typed.get("result"))))
 
 
 def route(question: str, release: Release) -> str:

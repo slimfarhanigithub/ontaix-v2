@@ -51,6 +51,17 @@ Roles:
   is its one-day grain, and "summed", "added up" or "in total" after it restates the total
   ("the highest single-day reading count summed" -> "the highest total reading count on a
   single day").
+- "count" after a one-day phrase: "recorded a Drift check on a single day more than once" is
+  "recorded more than 1 Drift check on a single day", only for one event phrase at the end of its
+  clause, with no negation in the clause and no peak word (`day-count-scope` otherwise).
+- "whole-population" without "all": "across the whole network", "across the entire fleet",
+  "network-wide", and a clause-final "overall", "in all" or "across the board", over the
+  release's entity or place noun or a closed collective that is not a release term.
+
+The first pass (before every role above) reads the frame of the question and its restatements:
+"question-frame", "detached-population" and "total-phrase" (span_fronted), and "restatement"
+(span_restate: sign, unit, endpoint and emphatic restatements that agree with the reading; one
+that contradicts it is named `contradicting-restatement` and refused on every wire).
 
 Left unchanged, each with a named reason in `Normal.refused`: a bare multiplier ("recorded a
 Drift check twice": exact or at least?), two comparators for one count, a multiplier of an
@@ -185,6 +196,7 @@ _PEAK_WORDS = frozenset(
 _MAX_PEAK = frozenset("highest largest greatest maximum biggest".split())
 _TOTAL_AFTER: tuple[tuple[str, ...], ...] = (("summed",), ("added", "up"), ("in", "total"))
 _AUX_BE_HAVE = frozenset("were was been be being is are have has had".split())
+_NEGATIONS = frozenset({"no", "not", "never", "without", "none", "neither", "nor"})
 _TERM = re.compile(r"@(?:entity|event|[sar][0-9]+)")
 _VALUE_TERM = re.compile(r"@(?:event|[sar][0-9]+)")
 
@@ -425,6 +437,15 @@ def _counts(
         op = written[0]
         stop = before[1] if before else found.start
         finish = end + (2 if after else 0)
+        day = _day_before(lows, stop)
+        if day is not None:
+            dated = _day_count(question, ws, lows, r, day, stop, finish, op, found.value)
+            if isinstance(dated, str):
+                refused.append(dated)
+            else:
+                edits.append(dated)
+            k = finish
+            continue
         reason, first, _, counted = _phrase(question, ws, lows, stop, r)
         if reason or first is None:
             refused.append(reason or "no-event-phrase")
@@ -446,6 +467,63 @@ def _counts(
         )
         k = finish
     return edits
+
+
+def _day_before(lows: tuple[str, ...], stop: int) -> int | None:
+    """The first word of an existential one-day phrase that ends right before word `stop`."""
+    for d in range(stop - 1, max(-1, stop - 8), -1):
+        if one_day_end(lows, d) == stop:
+            return d
+    return None
+
+
+def _day_count(
+    question: str,
+    ws: list[_Word],
+    lows: tuple[str, ...],
+    r: Release,
+    day: int,
+    stop: int,
+    finish: int,
+    op: str,
+    value: int,
+) -> Edit | str:
+    """A count written after the one-day phrase of its event ("recorded a Drift check on a single
+    day more than once"): the count of that event on that day, or the reason its scope is not
+    clear.
+
+    The scope is clear only for one linked event phrase right before the day phrase, at the end
+    of its clause, in a question about entities, with no negation in the clause and no peak word
+    before. "at least once" there restates the existential day (lexical role
+    "restated-existential") and is never a count.
+    """
+    if op == "ge" and value == 1:
+        return "day-count-existential"
+    if finish < len(ws) and lows[finish] not in (".", "?", ",", ";", "!"):
+        return "day-count-scope"
+    reason, first, _, counted = _phrase(question, ws, lows, day, r)
+    if reason or first is None:
+        return "day-count-scope"
+    clause = first
+    while clause > 0 and lows[clause - 1] not in (",", ";", ".", "?"):
+        clause -= 1
+    if set(lows[clause:first]) & _NEGATIONS:
+        return "day-count-scope"
+    if any(w in _PEAK_WORDS and not (i > 0 and lows[i - 1] == "at") for i, w in enumerate(lows[:first])):
+        return "day-count-scope"
+    if "@entity" not in (_linked(question[: ws[first].start], r) or []):
+        return "day-count-scope"
+    phrase = question[ws[day].start : ws[stop - 1].end]
+    return Edit(
+        ws[first].start,
+        ws[finish - 1].end,
+        question[ws[first].start : ws[finish - 1].end],
+        f"{_WRITTEN[op]} {value} {counted} {phrase}",
+        "count",
+        f"{op} {value} over '{counted}' per day",
+        "a count written after the one-day phrase of one event phrase bounds the events of that phrase on "
+        "that day; the number and its comparator are written before the phrase",
+    )
 
 
 def _quantifiers(
@@ -556,6 +634,12 @@ _SCOPE_WORDS = frozenset({"visible", "permitted"})
 # Words after a list separator that make a whole-population list something else: a grouping, a
 # key or another determiner.
 LIST_STOP = frozenset("each per by every any one a an the all some its their single".split())
+# Closed collectives: on a release that does not hold the word, "the whole network" or
+# "company-wide" is the whole population.
+COLLECTIVES = frozenset(
+    "network organisation organization company group estate portfolio system fleet".split()
+)
+PUNCT_END = frozenset({",", ";", ".", "?", "!"})
 
 
 def _whole_unit(question: str, ws: list[_Word], j: int, r: Release) -> tuple[int, str] | None:
@@ -631,10 +715,10 @@ def _whole_population(question: str, ws: list[_Word], lows: tuple[str, ...], r: 
     - a value inside the phrase ("across all Ridge networks");
     - the day ("every day" is a universal condition, span_invariants.universal_days).
     """
-    edits: list[Edit] = []
+    edits: list[Edit] = _collective_wholes(question, ws, lows, r)
     k = 0
     while k < len(ws):
-        if lows[k] not in _WHOLE_PREP:
+        if lows[k] not in _WHOLE_PREP or any(e.start <= ws[k].start < e.end for e in edits):
             k += 1
             continue
         j = k + 1
@@ -684,6 +768,89 @@ def _whole_population(question: str, ws: list[_Word], lows: tuple[str, ...], r: 
             )
         )
         k = end
+    return edits
+
+
+def _collective(question: str, ws: list[_Word], j: int, r: Release) -> tuple[int, str] | None:
+    """(words, kind) of a singular noun at j that names the whole population: the release's own
+    entity or place noun, or a closed collective ("network", "company", "fleet") that is not a
+    release term."""
+    unit = _whole_unit(question, ws, j, r)
+    if unit is not None and unit[1] in ("@entity", "@area"):
+        return unit[0], unit[1]
+    if j >= len(ws) or ws[j].low not in COLLECTIVES:
+        return None
+    if any(t.startswith("@") for t in _linked(ws[j].text, r) or ["@"]):
+        return None  # a release term keeps its released meaning
+    return 1, "collective"
+
+
+def _collective_wholes(question: str, ws: list[_Word], lows: tuple[str, ...], r: Release) -> list[Edit]:
+    """Whole-population restatements with no "all": "across the whole network", "across the
+    entire fleet", "network-wide", and a clause-final "overall", "in all" or "across the board".
+
+    Each names no grouping key and restricts nothing, like "across all networks". The noun is
+    the release's entity or place noun, or a closed collective that is not a release term. A
+    value, a qualifier, "of" or another release term after the noun keeps it as written; so does
+    "overall" anywhere but at the end of its clause or right before a peak or total word.
+    """
+    why = (
+        "the release's scope is the whole population every calculation ranges over: a "
+        "restatement of the whole names no key and restricts nothing"
+    )
+    edits: list[Edit] = []
+
+    def put(start: int, stop: int, binding: str) -> None:
+        if not any(start < e.end and e.start < stop for e in edits):
+            edits.append(Edit(start, stop, question[start:stop], "", "whole-population", binding, why))
+
+    def free(end: int) -> bool:
+        if end >= len(ws):
+            return True
+        nxt = lows[end]
+        if nxt in _WHOLE_BLOCK or nxt == "of":
+            return False
+        if nxt.isalpha() and (
+            (len(nxt) >= 6 and nxt.endswith("ing"))
+            or any(t.startswith("@") for t in _linked(ws[end].text, r) or [])
+        ):
+            return False
+        return True
+
+    def begin(i: int, end: int) -> int:
+        """Where a restatement after word i starts: with the comma before it when it ends its
+        clause ("..., fleet-wide?"), so no empty clause is left."""
+        final = end >= len(ws) or lows[end] in PUNCT_END
+        return ws[i].start if lows[i] == "," and final else ws[i].end
+
+    for k in range(1, len(ws)):
+        w = lows[k]
+        if (
+            w in _WHOLE_PREP
+            and lows[k + 1 : k + 2] == ("the",)
+            and lows[k + 2 : k + 3] in (("whole",), ("entire",))
+        ):
+            found = _collective(question, ws, k + 3, r)
+            if found is not None and free(k + 3 + found[0]):
+                put(begin(k - 1, k + 3 + found[0]), ws[k + 2 + found[0]].end, found[1])
+            continue
+        if w == "-" and lows[k + 1 : k + 2] == ("wide",) and k >= 1:
+            found = _collective(question, ws, k - 1, r)
+            if found is not None and found[0] == 1 and k >= 2:
+                put(begin(k - 2, k + 2), ws[k + 1].end, found[1])
+            continue
+        final = k + 1 >= len(ws) or lows[k + 1] in PUNCT_END
+        if w == "overall" and (final or lows[k + 1] in _PEAK_WORDS or lows[k + 1] in ("total", "number")):
+            if final:
+                put(begin(k - 1, k + 1), ws[k].end, "overall")
+            else:
+                put(ws[k].start, ws[k + 1].start, "overall")
+            continue
+        if lows[k : k + 2] == ("in", "all") and (k + 2 >= len(ws) or lows[k + 2] in PUNCT_END):
+            put(begin(k - 1, k + 2), ws[k + 1].end, "in all")
+            continue
+        if lows[k : k + 3] == ("across", "the", "board") and (k + 3 >= len(ws) or lows[k + 3] in PUNCT_END):
+            put(begin(k - 1, k + 3), ws[k + 2].end, "across the board")
     return edits
 
 
@@ -903,11 +1070,144 @@ def normalize(question: str, release: Release) -> Normal:
 
 
 def lexical(question: str, release: Release) -> Normal:
-    """The question with every proven lexical normal form rewritten, and every refusal named."""
+    """The question with every proven lexical normal form rewritten, and every refusal named.
+
+    Two passes. The first restates the frame of the question (span_fronted: fronted and
+    existential frames, detached population clauses, total phrases) and removes the
+    restatements that agree with the reading (span_restate); the second reads the closed
+    constructions below on that text. Every edit of the second pass that overlaps one of the
+    first is merged with it into one edit of the question, so each edit is still a source range of
+    the question itself. With nothing to restate in the first pass, the second reads the question;
+    so it does, with `passes-not-composed` named, when the merged edits do not splice into the
+    text of both passes.
+    """
+    from trial import span_fronted, span_restate  # both build on this module's tables
+
     r = _checked(release)
     ws = _words(question)
     lows = tuple(w.low for w in ws)
     refused: list[str] = []
+    restated = span_restate.restatements(question, ws, lows, r)
+    if restated.contradicts:
+        refused.append(span_restate.REFUSED)
+    first = _disjoint(
+        [
+            *span_fronted.frames(question, ws, lows, r),
+            *span_fronted.detached(question, ws, lows, r),
+            *span_fronted.totals(question, ws, lows, r),
+            *restated.edits,
+        ],
+        refused,
+    )
+    middle = _splice(question, first)
+    second = _second(middle, r, refused)
+    edits = _merged(question, first, middle, second)
+    out = _splice(question, edits)
+    if out != _splice(middle, second):
+        # The passes do not compose into edits of the question: the first pass is not used.
+        refused = [span_restate.REFUSED] if restated.contradicts else []
+        refused.append("passes-not-composed")
+        edits = _second(question, r, refused)
+        out = _splice(question, edits)
+    return Normal(question, out, tuple(edits), tuple(refused))
+
+
+def _disjoint(found: list[Edit], refused: list[str]) -> list[Edit]:
+    """Earlier roles win; a later rewrite over the same characters is refused, never merged."""
+    edits: list[Edit] = []
+    for e in found:
+        if any(e.start < x.end and x.start < e.end for x in edits):
+            refused.append("overlapping-rewrite")
+            continue
+        edits.append(e)
+    edits.sort(key=lambda e: e.start)
+    return edits
+
+
+def _splice(text: str, edits: list[Edit]) -> str:
+    out = text
+    for e in sorted(edits, key=lambda e: e.start, reverse=True):
+        out = out[: e.start] + e.text + out[e.end :]
+    return out
+
+
+def _merged(question: str, first: list[Edit], middle: str, second: list[Edit]) -> list[Edit]:
+    """The edits of both passes as edits of the question.
+
+    `second` holds ranges of `middle` (the question with `first` applied). A second-pass edit
+    that overlaps a first-pass replacement is merged with it: the merged edit covers both source
+    ranges of the question, and its text is the final text of that range.
+    """
+    if not first:
+        return second
+    spans = []  # (middle start, middle end) of every first-pass edit
+    shift = 0
+    for e in first:
+        a = e.start + shift
+        spans.append((a, a + len(e.text)))
+        shift += len(e.text) - (e.end - e.start)
+
+    def touches(i: int, a: int, b: int) -> bool:
+        s, t = spans[i]
+        return a < t and s < b if t > s else a < s < b
+
+    def to_question(pos: int, end: bool) -> int:
+        delta = 0
+        for (_, t), e in zip(spans, first, strict=True):
+            if (t < pos) if end else (t <= pos):
+                delta += len(e.text) - (e.end - e.start)
+        return pos - delta
+
+    groups: list[tuple[set[int], set[int]]] = []  # (first indices, second indices)
+    for j, x in enumerate(second):
+        hit = {i for i in range(len(first)) if touches(i, x.start, x.end)}
+        joined = [g for g in groups if g[0] & hit]
+        group = (set(hit), {j})
+        for g in joined:
+            group[0].update(g[0])
+            group[1].update(g[1])
+            groups.remove(g)
+        groups.append(group)
+    final = _splice(middle, second)
+    out: list[Edit] = []
+    used = set()
+    for firsts, seconds in groups:
+        used |= firsts
+        if not firsts:
+            (j,) = seconds
+            x = second[j]
+            start, end = to_question(x.start, False), to_question(x.end, True)
+            out.append(Edit(start, end, question[start:end], x.text, x.role, x.binding, x.justification))
+            continue
+        members = [first[i] for i in sorted(firsts)] + [second[j] for j in sorted(seconds)]
+        a = min([spans[i][0] for i in firsts] + [second[j].start for j in seconds])
+        b = max([spans[i][1] for i in firsts] + [second[j].end for j in seconds])
+        start = min(first[i].start for i in firsts)
+        end = max(first[i].end for i in firsts)
+        start = min(start, *(to_question(second[j].start, False) for j in seconds))
+        end = max(end, *(to_question(second[j].end, True) for j in seconds))
+        lead = sum(len(x.text) - (x.end - x.start) for x in second if x.end <= a)
+        tail = sum(len(x.text) - (x.end - x.start) for x in second if x.end <= b)
+        roles = list(dict.fromkeys(m.role for m in members))
+        out.append(
+            Edit(
+                start,
+                end,
+                question[start:end],
+                final[a + lead : b + tail],
+                "+".join(roles),
+                "; ".join(m.binding for m in members if m.binding),
+                "; ".join(dict.fromkeys(m.justification for m in members)),
+            )
+        )
+    out += [e for i, e in enumerate(first) if i not in used]
+    return sorted(out, key=lambda e: e.start)
+
+
+def _second(question: str, r: Release, refused: list[str]) -> list[Edit]:
+    """The closed constructions of the second pass, read on the text of the first."""
+    ws = _words(question)
+    lows = tuple(w.low for w in ws)
     found = [
         *_restated_existential(question, ws, lows, r),
         *_measure_totals(question, ws, lows, r),
@@ -919,18 +1219,7 @@ def lexical(question: str, release: Release) -> Normal:
         *_whole_population(question, ws, lows, r),
         *_possessives(question),
     ]
-    # Earlier roles win; a later rewrite over the same characters is refused, never merged.
-    edits: list[Edit] = []
-    for e in found:
-        if any(e.start < x.end and x.start < e.end for x in edits):
-            refused.append("overlapping-rewrite")
-            continue
-        edits.append(e)
-    edits.sort(key=lambda e: e.start)
-    out = question
-    for e in reversed(edits):
-        out = out[: e.start] + e.text + out[e.end :]
-    return Normal(question, out, tuple(edits), tuple(refused))
+    return _disjoint(found, refused)
 
 
 def wording(question: str, release: Release) -> str:

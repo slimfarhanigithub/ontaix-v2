@@ -485,7 +485,7 @@ def report_units(tokens: Sequence[str]) -> list[tuple[int, str]]:
     units inside its qualifier belong to the qualification.
     """
     t = [str(w) for w in tokens]
-    inside = _qualifier_positions(t)
+    inside = _qualifier_positions(t) | _quantified_positions(t)
     out: list[tuple[int, str]] = []
     for k in range(len(t)):
         if k in inside or _population_at(t, k):
@@ -493,6 +493,36 @@ def report_units(tokens: Sequence[str]) -> list[tuple[int, str]]:
         unit = _unit_at(t, k)
         if unit:
             out.append((k, unit))
+    return out
+
+
+_WHOLE_PREPS = frozenset({"across", "over", "throughout", "among", "from", "for", "in"})
+_WHOLE_LIST = re.compile(r"@(?:[sar][0-9]+|area|entity|event|region)|and|,|all|every")
+_VALUE_TOKEN = re.compile(r"@[sar][0-9]+")
+
+
+def _quantified_positions(t: Sequence[str]) -> set[int]:
+    """Unit nouns quantified by "all" or "every" in a whole-population list that holds a value
+    ("across all Ridge networks and weather stations"). The lexical front end leaves such a list
+    as written (span_normal.whole_list); its nouns still range over every unit and name no
+    grouping key, and the value is a condition of its own."""
+    out: set[int] = set()
+    for k in range(len(t) - 1):
+        if t[k] not in _WHOLE_PREPS:
+            continue
+        j = k + 1 + (t[k + 1] == "the")
+        if j >= len(t) or t[j] not in ("all", "every"):
+            continue
+        j += 1
+        units: list[int] = []
+        valued = False
+        while j < len(t) and _WHOLE_LIST.fullmatch(t[j]):
+            if _UNIT.get(t[j]):
+                units.append(j)
+            valued = valued or _VALUE_TOKEN.fullmatch(t[j]) is not None
+            j += 1
+        if valued:
+            out.update(units)
     return out
 
 

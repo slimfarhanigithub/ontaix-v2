@@ -25,6 +25,10 @@ that breaks one is never offered or admitted. Each obligation is named:
                  (`unsupported:universal-days`); no plan proves a whole day domain
 - separate grain a qualified peak reported per another unit than the entity
                  ("recorded by a network"): refused on every plan
+- restatement    a restatement that contradicts the reading ("excluding refunds"
+                 on a signed total, "in dollars" on a field in cents, an exclusive
+                 endpoint or other bounds than the window's): refused on every
+                 plan (`unsupported:restatement`, span_restate)
 - daily          the wording qualifies entities on one calendar day ("on the
                  same day", "on any one day") but the plan does
                  not group by entity and day together, groups by day without
@@ -49,7 +53,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from ontaix_engine.analytics.scoped_draft import Release
-from trial import span_invariants, span_normal, span_reader, span_scope, stage_path
+from trial import span_invariants, span_normal, span_reader, span_restate, span_scope, stage_path
 from trial.compose_mentions import _daily
 from trial.relation_path import _ERRORS
 from trial.span_canon import _COMPARATIVE
@@ -868,6 +872,16 @@ def _scope_refusals(found: span_reader.Reading, v: span_scope.Verdict, t: list[s
     return []
 
 
+def _restated_refusal(question: str, r: Release) -> list[str]:
+    """`unsupported:restatement` when a restatement contradicts the reading (span_restate): it is
+    never dropped, and no plan of any wire states it."""
+    try:
+        refused = span_normal.lexical(question, r).refused
+    except _ERRORS:
+        return []
+    return ["unsupported:restatement"] if span_restate.REFUSED in refused else []
+
+
 def _lexical_tokens(question: str, r: Release, t: list[str]) -> list[str]:
     """The tokens of the question's own lexical normal form (the reading's tokens when unreadable)."""
     try:
@@ -909,6 +923,7 @@ def refusals(question: str, r: Release) -> tuple[str, ...]:
     except _ERRORS:
         return ()
     out = _wording_refusals(t, _lexical_tokens(question, r, t))
+    out += _restated_refusal(question, r)
     try:
         found = span_reader.reading(question, r)
         out += _scope_refusals(found, span_scope.verdict(question, r, found), t)
@@ -931,6 +946,7 @@ def violations(question: str, r: Release, typed: object) -> tuple[str, ...]:
     # Plan-independent refusals first: no plan of any wire states these, so none is let through.
     lexical = _lexical_tokens(question, r, t)
     out: list[str] = _wording_refusals(t, lexical)
+    out += _restated_refusal(question, r)
     if stage_path._violates(said, typed, r):
         out.append("wording")
     try:
