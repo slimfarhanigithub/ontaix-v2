@@ -1925,3 +1925,28 @@ One developer wording raised an error instead of a refusal: a daily maximum "acr
 These were offline development checks through the public request, decision and program interfaces. There was no benchmark inference, Trino execution or new five-engine run. The previous [blind comparison](results.md) stands.
 
 The local span source digest is `e7bc7d7d2aa67119350c9fdc94c9c14560d9dc842e534b0508b043da7fa3e7f0`. The veterinary fixture, specification and reference digests are `6ef330acc39e9684308038ea17bc8ec7cbb0664c18d53ab0643b94019b38eabc`, `c42133fe3c8e26456bc763048a72201ad98a71543478b94085ac7ce717bc896f` and `c3fb76eae1f6717798d16f608de0760580828baa2811c4eed949c1ae75deb0f7`. Their agreement digest is `af8f456aacc3b2af589a7544b6d4c843c03ddb48c36f655d680469c23f060cda`.
+
+## Question frames and a blind-style development bank
+
+25 December 2026 in Paris. The twentieth temporal draft is development commit b68ba2b, local only, span source digest c1231fd224cf502fd2dde063192791fef8b64e611b185cc053f932142102e943. It reads fronted and existential question frames, detached qualifying clauses, restatements of sign, unit and endpoints, and whole-population words, and it limits missing facts to noun phrases. It is kept as the development base.
+
+Checks run by QA, separately from the developer: 1,161 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 51 files. The replay of the 112 saved checks finished with no failure, 98 logs unchanged from the nineteenth draft and 14 changed. The written-program checks and the six dye partitions were unchanged. No wrong figure was found.
+
+| Measure | Draft 19 | Draft 20 |
+|---|---|---|
+| Eleven earliest groups | 45/82 | 46/82 |
+| Library events | 4/8 | 4/8 |
+| Veterinary visits | 3/8 | 6/8 |
+| Total | 52/98 | 56/98 |
+| Blind-style bank, calculations with an exact option | not measured | 0/12 |
+| Blind-style bank, absent facts named acceptably | not measured | 0/3 |
+
+The veterinary gain is not independent evidence: the brief of this draft was written from reproductions of its failures. The parcel group gained one exact answer ("across the whole network"). One fleet question now offers the verb "went" as a missing fact, which the brief had excluded.
+
+The blind-style bank is new. Three separate authors each received only the released facts of one familiar business (51, 52, 53) and the common brief of the protocol: a filtered calculation with a boundary, a grouped comparison, a calendar calculation, a multistage question and one request for an absent fact. They saw no code, data, earlier question or result. The 15 questions are in the QA scratch file blindstyle20_questions.json and are never given to development. Only the route was checked, with no model and no data: a question that offers no finite option cannot score.
+
+Result: none of the 12 calculations offers an option. Nine stop at grounding (the reader cannot link the words), two at unread words, one at a partial reading. One request on business 52 raises "A named location is outside the release" instead of refusing. Eight requests offer a missing-fact branch with an empty list of names. The three absent-fact questions offer fragments ("grams", "square", "table", "weighs", "integer", "sign", "hours") beside or instead of a business name.
+
+The finding is that the eight-category development groups overstate progress toward the primary outcome. Blind-style questions differ in kind, not in wording: they are specifications of several sentences ("for each batch add up, keep only those above, then count"), they use column names as nouns, literal date ranges, bounds on a row measure, spreads between the highest and the lowest group, spans between first and last day, and clarifying sentences on sign, ties, repeats and empty sets. Twenty drafts of wording coverage have not reached any of them. From the next draft the transfer measure is a blind-style bank, written fresh each round, and development targets a clause-by-clause reader of staged questions. The 14/15 target stays unmet, no blind run has followed, and on this evidence it is not within reach of further wording coverage alone.
+
+Not run in this round: the earlier "print sizes" check, any model inference, Trino, and any reference calculation for the blind-style bank, since no option was offered.
