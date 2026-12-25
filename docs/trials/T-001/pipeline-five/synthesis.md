@@ -2007,8 +2007,8 @@ QA added a figure check for its two hidden banks. A separate author wrote one SQ
 |---|---|---|
 | QA hidden banks, calculations exact on every population | 0/24 | 2/24 |
 | QA hidden banks, wrong figures | 0 | 0 |
-| QA hidden banks, absent-fact questions offering a name | 4/6 | 6/6 |
-| QA hidden banks, calculations offering a false missing fact | 6 | 5 |
+| QA hidden banks, absent-fact questions offering a name | 6/6 | 6/6 |
+| QA hidden banks, calculations offering a false missing fact | 4 | 6 |
 | Developer set D, independent authors, run once | not written | 0/12 |
 | Developer set E, independent authors, run once after widening on D | not written | 3/12 |
 
