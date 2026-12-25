@@ -2582,3 +2582,97 @@ Of the 24 calculations of Sets B to E that stay refused, 22 are refused by resid
 - The absent-fact phrase is a phrase of the question, not a judgement of what is missing. On Sets D and E it named the author's fact once in three; it offered "aged", "fifth", "cost" and "scanned" where the fact was an age, a floor, a running cost and a calendar of working days.
 - The reader offers several plans only up to three with different renderings. In the five sets it never did; the unit tests hold the cases where it does.
 - Number words are read to twenty, dates as ISO days, "5 January 2024" and "January 5, 2024"; "calendar year 2025" is not read in every position while "in 2025" is.
+
+## Candidate Reader (`span_evidence_choice`; For Measurement Only)
+
+The candidate reader measures a different division of labour. The platform lists the few plans of the evidence family that fit the hard evidence of a question; a small language model, in its one call, would pick one rendered plan or skip. No model is called here: this reader measures the list, not the picker. It is reached only through `span_evidence_choice_path`, which nothing calls.
+
+```mermaid
+flowchart TD
+    Q[Question] --> S{Strict reader}
+    S -- single or several --> SAME[The same plans, rendered]
+    S -- refused, absent facts named --> MISS[The missing branch, no plan]
+    S -- refused, no fact --> C[Clauses of main content as the strict reader cuts them]
+    C --> X[A worked example is left out]
+    X --> R1[Reading 1: every clause]
+    X --> R2[Reading 2: every clause but the unread ones]
+    R1 --> P[Residual words ignored; every plan of the family, both ends of an unstated day window, every rule for an unstated tie]
+    R2 --> P
+    P --> H{Uses every hard value?}
+    H -- no --> DROP[Dropped]
+    H -- yes --> N{Every clarification but repeats and signs agrees?}
+    N -- no --> DROP
+    N -- yes --> V[Lower, compile, screen, admit]
+    V --> PR[Prefer the plans that the repeat and sign clarifications also agree with]
+    PR --> M[Merge plans with the same typed plan or statement]
+    M --> K{How many?}
+    K -- none --> E[No candidate: what the evidence path makes of the question]
+    K -- one to eight --> O[One bounded choice and the skip]
+    K -- more than eight --> SK[The skip alone]
+```
+
+### Modules
+
+| Module | Holds |
+|---|---|
+| `span_evidence_choice` | `read(question, release)`: the stages `none`, `missing`, `strict`, `candidates`, `over`, `empty`; the clauses of main content with their kind (`parts`), the hard evidence (`hard`) and what a plan must use of it (`uses`); `MAX_CANDIDATES = 8`. |
+| `span_evidence_render` | `render(spec, release)`: one canonical English sentence per plan. |
+| `span_evidence_choice_path` | The public calls `kind`, `request`, `decide`, `program`, `audit` with the candidate reader behind them. Nothing calls it. |
+
+### Hard Evidence
+
+The hard evidence of a question is every state, place, parent region, weekday, marker, calendar day, number and released field named in its main content. A plan must use all of it, as far as the family can:
+
+- a state, place or parent region: the plan restricts rows to it, names it as one side of a difference, or groups by its kind (a plan per place uses every permitted place and their number, "the four dye houses");
+- a weekday or the marker: the plan restricts rows by it; a calendar day: it is the day of a bound on the row day;
+- a number: it is the number of a bound; a field: the plan sums, bounds or compares it.
+
+What is not required:
+
+- 0 and 1, the values of the empty-set rule and of "at least one", which the family folds into the condition of what it counts;
+- the numbers of an aside: a clause that, read alone, holds no quantity, bound, condition or stage cue ("499 does not", "so 29 days"), or an unread clause with a word of `ASIDES` (if, when, unless, even, including, ignore, treat, so and a few more: "if two houses share the highest total");
+- anything inside a worked example: a clause with a word of example, or one that ends with a verb of result (make, give, equal, mean) and a number after at least one more number or day ("checks on 3 and 10 March make a gap of 7"). A worked example is also left out of the scan.
+
+An unread clause holds a word the scan does not read and no quantity of its own. The second reading leaves the unread clauses out of the scan; their values stay hard evidence, so a plan of the second reading must still use them.
+
+Clarifications the strict reader reads stay binding, with one exception: a clarification of repeated rows or of signed amounts (`PREFERRED`) only chooses among plans. Where no plan agrees with one, every plan stays, because on Sets A to G those two kinds contradicted every plan only where the clause was read wrongly ("a refund is not more than 5,000, so it does not count" read as negative amounts taking part; "a day with a repeated row counts once" read as one entity counted once).
+
+### Rendering
+
+`render` builds the sentence from the plan alone, never from the question. It names what is counted or added ("the number (each row counted) of", "the signed sum (negative values lower it) of", "the number of distinct ... values among"), the rows with each condition in the release's own names, each bound with its edge in words ("at least", "more than", "on or before", "before"), each stage in order ("For every weather station that has at least one instrument check row of any kind, keep it when ...; the answer is ..."), what a group without matching rows contributes ("counts 0", "only a ... with at least one such row takes part", "takes no part"), and the rule that breaks a tie. The scope of a plan is merged into the rows of every quantity, as the plan language applies it, so a condition of the scope and the same condition on each quantity are one plan and one sentence. `tests/test_span_evidence_choice_reader.py` renders 76 different plans across every shape of the family on two releases and checks that no two sentences are equal; every candidate list of Sets A to H is checked the same way.
+
+### Offer
+
+One to eight candidates are one bounded choice and the skip, each option carrying its sentence. They are listed in the order of the identity of each plan (a hash of the question, the release and the typed plan), which is the order the request lists them; no score decides it. More than eight candidates offer the skip alone. A chosen candidate is decided as every staged choice is and admitted on its own verified statement; `program` marks it `source=candidates`, `exact=no`.
+
+### Measured Lists
+
+`tests/test_span_evidence_choice.py` records, for every calculation, the strict outcome, the stage of the candidate reader, the number of candidates, how many are exact against the reference on every population of the breadth test and how many are wrong. An oracle hit is a calculation with an exact candidate on populations that give more than one figure; a trap is a calculation with candidates and no exact one. The breadth test holds a reference query only for offered questions; for the 43 calculations of Sets A to G without one, two further independent authors wrote one from the question and the table layout alone. Sets A to G are development sets: the candidate reader was written beside them.
+
+Set H is 30 new questions: six new authors, two on each of the textile, maintenance and weather fixtures, given the released facts in plain words and the brief of the breadth test only. A further independent author wrote reference queries for all 24 calculations from the question and the table layout alone. Set H was run once with no change afterwards. One rule was changed after the Set H authors had written and before anyone read or ran their questions: a plan grouped by place uses the number of the permitted places; it was found by the test that every strict plan of Sets A to G uses the hard evidence, and it changes no figure of Sets A to G.
+
+| Set | Calculations | Strict Exact | Oracle Hit | With Candidates | Mean, Maximum Candidates | Traps | Over 8 | No Candidate |
+|---|---|---|---|---|---|---|---|---|
+| A to G (development, pooled) | 96 | 53 | 69 | 71 | 1.06, 5 | 2 | 0 | 25 |
+| H (single run) | 24 | 6 | 10 | 12 | 1.08, 2 | 2 | 0 | 12 |
+
+Of the 24 absent-fact questions of Sets A to G, two are offered one wrong candidate (D81-5, F52b-5); for 20 the strict reader names a phrase as the missing fact and no plan is listed, and 2 have no candidate. None of the six of Set H is offered a candidate (four named phrases, two without a candidate).
+
+Why the 14 calculations of Set H without an exact candidate have none, read by hand:
+
+| Reason | Calculations |
+|---|---|
+| Plan shape missing from the family | H51a-2 (an absolute difference of two places), H53a-2 (the lead of the largest group over the second) |
+| Evidence not linked: wording the scan does not read or links to another stage | H51b-2 and H52a-2 ("how many more ... than" as a spread or a difference), H52b-2 (the region spread of the parent amount), H52b-4 ("first", "second", "third" read as first and last), H53a-4 ("a total above 500 readings" not linked to the total defined before), H53b-2 (the largest count per network read as a top group) |
+| Number unplaced | H51a-4 ("its 2025 treatments"), H53b-4 ("whose 2025 total"): a year as an adjective is a number no plan places |
+| A clarification read wrongly and binding | H53a-3 ("if the Estuary network has no checks, answer 0" read as a group without rows given 0, which the correct span disagrees with) |
+| A false absent fact | H52b-1 ("belong" named as a missing fact; its populations also give one figure only) |
+| Trap: the parent's day not linked | H52a-3 and H52a-4 ("requested" is the request day of the work order; the only candidate restricts the operation day) |
+
+### Limits Of The Candidate Reader
+
+- The list is short and usually one plan long: in Set H twelve calculations had candidates, eleven of them exactly one. The reader does not open the list beyond what the strict scan reads, so the oracle rate is bounded by the scan, not by the cap: no question of Sets A to H reached the cap of 8.
+- A candidate is not checked against the words the reader ignores. A wrong single candidate looks like a right one: the two traps of Set H are single candidates that restrict the wrong day field.
+- A list can hold a plan that contradicts itself (H51b-4: "the number of rows in 2025 is exactly 0 and the sum in 2025 is more than 100000"), from an unread clarification read as a stage in the first reading. Its figure is always 0.
+- Two of the 24 absent-fact questions of Sets A to G are offered a calculation that answers another question.
+- The preference of repeat and sign clarifications rests on what Sets A to G showed; a correct clarification of those kinds that every plan contradicts no longer removes the plans.
