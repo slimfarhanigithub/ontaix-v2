@@ -1994,3 +1994,24 @@ The developer reports that every plan offered on its sets agreed with a separate
 Three designs have now been measured on wording they were not written beside: a wider phrase grammar, a sentence-by-sentence reader and an evidence reader. The results are 0 of 12, 0 of 12, 3 of 18, 1 of 12, 3 of 12 and 0 of 24. Each design reads nearly everything it was developed against and little else. The developer's own estimate for further widening of the evidence reader is a third to a half of unseen calculations, with a ceiling of 12 or 13 of 15 set by the plan family alone.
 
 QA decision: the widening rounds stop here. The primary outcome of the protocol cannot be met by a deterministic reader of free English with one call to a local 4B model, at any effort QA can justify, and no blind run was made. The trial result stands at the last blind comparison, 0 of 15, with the development evidence above. The open decision is the owner's and is listed in the status report: a stronger model for the reading step, a person who confirms the reading before it runs as the product already requires for every model draft, or a narrower stated scope for the engine claim.
+
+## Clarification clauses and a figure check on the hidden banks
+
+27 December 2026 in Paris. The owner asked for the rounds to continue after the stop recorded above. The twenty-third temporal draft is development commit 1ccbf9c, span source digest a2068cb2069da958746f5c4b8296d7e44bbb024c38f005e536b28c0020a70476. It extends the evidence reader: a clarification is read as one clause with a topic and a polarity, conditions written as clauses are linked to their slots, three plan shapes are added (the top group by a row count with a stated tie rule, the longest gap between consecutive days, an entity with at least one state and never another), and absent facts are named from residual noun phrases. No unknown word is tolerated inside a clause.
+
+Checks run by QA, separately from the developer: 1,849 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 67 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-second draft. No wrong figure was found.
+
+QA added a figure check for its two hidden banks. A separate author wrote one SQLite query per calculation from the question and the table layout alone. Every option the reader offers is run beside that query on 20 generated populations per question, and a question counts only when all agree and the true figure varies. For 23 of the 24 calculations the true figure varies; for one it is 0 on every population, so an offer there would prove nothing.
+
+| Measure | Draft 22 | Draft 23 |
+|---|---|---|
+| QA hidden banks, calculations exact on every population | 0/24 | 2/24 |
+| QA hidden banks, wrong figures | 0 | 0 |
+| QA hidden banks, absent-fact questions offering a name | 4/6 | 6/6 |
+| QA hidden banks, calculations offering a false missing fact | 6 | 5 |
+| Developer set D, independent authors, run once | not written | 0/12 |
+| Developer set E, independent authors, run once after widening on D | not written | 3/12 |
+
+The two exact questions are a staged selection on work orders and a filtered signed total with a row bound. Of the 22 refused, 21 stop on residual words and one on a missing plan shape; nine stop on one or two words ("ignore", "strictly", "where", "every", "kind", "still, values", "considering, not"). The names offered on absent-fact questions are of mixed quality ("daily capacity" and "cost of spare parts" beside "located" and "repaired"); whether the registered matcher would accept them was not tested.
+
+The primary outcome is still far and no blind run was made. Reach on unseen wording moved from none to about one question in twelve on QA's banks and one in four on the developer's last set, with no wrong figure.
