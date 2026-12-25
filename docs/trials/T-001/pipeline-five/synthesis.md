@@ -2015,3 +2015,23 @@ QA added a figure check for its two hidden banks. A separate author wrote one SQ
 The two exact questions are a staged selection on work orders and a filtered signed total with a row bound. Of the 22 refused, 21 stop on residual words and one on a missing plan shape; nine stop on one or two words ("ignore", "strictly", "where", "every", "kind", "still, values", "considering, not"). The names offered on absent-fact questions are of mixed quality ("daily capacity" and "cost of spare parts" beside "located" and "repaired"); whether the registered matcher would accept them was not tested.
 
 The primary outcome is still far and no blind run was made. Reach on unseen wording moved from none to about one question in twelve on QA's banks and one in four on the developer's last set, with no wrong figure.
+
+## Structural clarifications and a lenient reader
+
+27 December 2026 in Paris. The twenty-fourth temporal draft is development commit 90ec549, span source digest 052db3d5e193c0e19ca0692db3708f1a047672a882528aa7bc6df50161f3be10. It reads recurring clarification forms by structure (the empty-set rule, answer format, restated sign, row counting, ties, a tie rule by name), adds four plan shapes (a parent amount per region then a spread, two quantities of one entity compared, places kept by a bound on their total, a group chosen by a sum), offers a missing fact only where a condition has no released field, and adds a separate lenient entry point, `trial.span_evidence_lenient_path`, for measurement only.
+
+Checks run by QA, separately from the developer: 2,087 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 72 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-third draft. No wrong figure was found on the default path.
+
+| Measure | Draft 23 | Draft 24 |
+|---|---|---|
+| QA hidden banks, calculations exact on every population | 2/24 | 3/24 |
+| QA hidden banks, wrong figures | 0 | 0 |
+| QA hidden banks, calculations offering a false missing fact | 6 | 4 |
+| Developer set F, independent authors, run once | not written | 1/24 |
+| Developer set G, independent authors, run once after widening on F | not written | 1/12 |
+
+The third exact question on the hidden banks rests on thin evidence: its true figure differs from 0 on one population in 28. Of the 21 refused, 18 stop on residual words and three on a missing plan shape.
+
+The lenient reader accepts a clarification with unknown ordinary words when the clause adds no content and holds no hazard word. The developer reports that it offers nothing the strict reader refuses on any of its seven sets, and that three clauses written against it give wrong figures, which its tests assert. QA did not run the hidden banks through it. The measurement answers the question it was built for: unknown ordinary words inside clarifications are not what blocks these questions. The blocking clauses carry a condition, a second number or a comparison, or the calculation needs a plan outside the family. The lenient entry point stays in the trial package as a recorded negative result and must not be used for an answer.
+
+Single runs on unseen wording across the last three drafts are 1 of 12, 3 of 12, 0 of 12, 3 of 12, 1 of 24 and 1 of 12 for the developer, and 0, 2 and 3 of 24 for QA. Widening the reader does not move the next single run. The next round therefore measures a different thing: for each unseen question, whether the correct plan is among the few plans consistent with the names, numbers and fields of the question when the prose the reader cannot read is ignored, and how many other plans stand beside it. That is the ceiling of a design in which the local model chooses from a rendered list instead of the reader deciding alone.
