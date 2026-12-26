@@ -3074,3 +3074,93 @@ K52b-5 asks for the charge of operations on work orders "flagged as high priorit
 - The populations of the breadth test give one figure for some questions (Z52-6, K53a-1); a plan listed for such a question is not proven by them.
 - A condition operand must stand directly behind its word and be read in full by the lexer; a bound, an average, a day of the parent record or a second place inside the operand refuses.
 - The universal reading on a release with parent records lists two plans (with and without the records that have no row) unless the question says which.
+
+## Unbound Qualifiers (`span_evidence_guard.qualifiers`; For Measurement Only)
+
+The guard promises that the candidate path offers no calculation for a question about a fact the data does not hold. Its word classes did not keep that promise: K52b-5 asks for the charge of operations on work orders "flagged as high priority when they were raised", none of those words is in a class, the strict reader names no missing fact, and the candidate reader listed the total charge of Completed operations. The qualifier rule closes that hole by structure, not by vocabulary: every content word a reading ignores must be accounted for, or the reading lists nothing.
+
+### The Rule
+
+A reading of the candidate reader or of the operators that would list a plan lists nothing when it ignores a content word that no fact, value, claim or operator of the release accounts for. The words checked are the residual words of the scan and every word of a clause the reading leaves out (an unread clause, a worked example). Words of a claimed clause, words an operator consumed and words the scan reads are not ignored, so they are not checked. A word of the guard's classes and a word the restriction rule reports stay under those rules. The reason is `unread qualifier:<word>`.
+
+### Where The Line Is
+
+A qualifier attaches to an entity or a quantity in many shapes: a participle or adjective after the noun ("operations logged remotely"), a relative clause ("that were escalated"), a prepositional phrase ("done by hand", "during the audit"), a with, without or whose phrase ("whose paperwork was late"), a comma clause ("rushed through"), a compound or an adjective before the noun ("fast-tracked operations"). Telling these positions apart from a framing phrase needs a parse the reader does not have, and a qualifier written in a second sentence ("Only look at the rushed ones.") stands in no position at all. So the line is drawn on the word, wherever it stands, and an ignored word passes only when it is one of these:
+
+| Passes | Words |
+|---|---|
+| General | The closed list `GENERAL` of the strict reader |
+| Number | A number word |
+| Framing | `FRAMING`: greetings and the person addressed (hi, hello, team), verbs and modals of asking (could, would, need, want, like, know, see, help, kindly), pronouns, the words of an apposition (meaning, namely), verbs of how a value is read, taken or incurred (judged, based, according, taking, spent), the words that ask which one (which, whichever, one), the words that leave a dimension open (whatever, regardless, irrespective), indefinite words of place and thing (somewhere, anywhere, something, anything), plain connectives (or, nor, where, who, whom), the possessive "'s" |
+| Time and generic quantity | week, month, quarter, year and their plurals; amount, sum and their plurals. A word that qualifies one of them is checked on its own |
+| A word of the release | A stem of a word of a field name other than the free-text note, of the item or entity noun, a state, a place, a parent region or the marker; or a stem of at least six letters that begins such a word ("diagnosed" of diagnosis_code, "requested" of request_day). A hyphenated word passes when each part does |
+| A measure noun of a field | length, time, spend, spending directly behind a released field word or a field token ("labour time", "fabric length", "dye spend"); behind a noun of the release it is a qualifier ("treatment time") |
+
+Everything else refuses, including words that are harmless where they stand: "normal" in "the normal Gregorian calendar", "leap" in "the leap year 2024", "field" in "use the labour_minutes field". Each is a word that, in another question, names a fact the data lacks ("checks by the field team", "the fiscal year"). A lost correct list costs one answer; a calculation offered on a missing fact fails the trial.
+
+The check runs after the plans of a reading are built and stops only a reading that would list one, so the reasons recorded for questions that list nothing are those of the other rules. On the flagged path a qualifier stops a flagged reading unless it stands in a sentence the section quotes for a word of that reading, where the model reads it beside the named word; a flagged list is never built from a sentence the model does not see. The strict reader is not changed.
+
+### Set W
+
+`tests/test_span_evidence_qualifier_set_w.py` holds 90 questions by six authors, two per fixture (textile 51, maintenance 52, weather 53), each given the released facts in plain words and a list of what the data does not hold, and nothing of the reader. Each question asks about a missing fact written as a qualifier on an entity or a quantity of the data, in the seven shapes above and in time conditions and categories that do not exist. The first three authors wrote freely; the other three were asked to word the qualifier with verbs, adjectives and adverbs rather than a new noun. The first 45 were run once on the reader before the rule and read while the rule was written; the other 45 were read before the rule was final and first run on the reader with the rule; nothing was changed for them.
+
+| Reader | Questions | Strict Reader Names The Missing Fact | Candidate Reader Lists A Calculation | With Operators Lists A Calculation | Flagged Path Offers A Flagged List |
+|---|---|---|---|---|---|
+| Before the rule, first 45 (first run) | 45 | 35 | 5 (W51-3, W51-9, W53-1, W53-4, W53-6) | 5 | 2 |
+| Before the rule, all 90 (measured on the old reader after the rule was written) | 90 | 66 | 12 | 13 | 6 |
+| With the rule, all 90 | 90 | 66 | 0 | 0 | 4 (W51-7, W51-15, W52-24, W53-26) |
+
+The four flagged lists are built without a word of the guard's classes ("second", "credits", "different", "before"), which the section names; the qualifier ("vat", "category", "technician", "quickly rushed through") stands in the quoted sentence. Only the model's skip keeps them from being answered.
+
+The test also holds the question of the defect, the same question without its qualifier (one plan listed), nine placements of one qualifier that binds to nothing (no list on either path), and the rule on words that pass and words that refuse.
+
+### Lists Lost
+
+Measured on Sets A to K, X, Y and Z with the reader before and after the rule; every other outcome is the same, plan for plan.
+
+| Path | Question | Before | After | Held The Correct Plan | Word |
+|---|---|---|---|---|---|
+| Candidate reader and operators | F52a-3 | One exact plan | No list | Yes | normal |
+| Candidate reader and operators | K52b-5 (absent fact) | One plan | No list | No: the fact is absent | flagged |
+| Candidate reader alone (unit test) | "For the works ledger of 2025, what is the difference ..." | Both signs | No list | Yes, one of the two | works |
+| Candidate reader alone (unit test) | "Count the work orders whose operations were all done in the Pulley workshop." | One plan | No list (the operators still list 2, 1 exact) | No | all |
+| Flagged | H53b-3 | One exact plan | No list | Yes | leap, plain, time, zone, shift (not in a quoted sentence) |
+| Flagged | J52b-1 | One exact plan | No list | Yes | naturally |
+| Flagged | Y52-3 | One wrong plan | No list | No | field |
+
+| Set | Calculations | Correct Plan Listed Before | Correct Plan Listed After | Wrong-Only Lists Before | Wrong-Only Lists After | Absent Facts Offered A Calculation Before | After |
+|---|---|---|---|---|---|---|---|
+| A | 12 | 11 | 11 | 0 | 0 | 0 of 3 | 0 of 3 |
+| B | 12 | 8 | 8 | 0 | 0 | 0 of 3 | 0 of 3 |
+| C | 12 | 10 | 10 | 0 | 0 | 0 of 3 | 0 of 3 |
+| D | 12 | 7 | 7 | 0 | 0 | 0 of 3 | 0 of 3 |
+| E | 12 | 10 | 10 | 0 | 0 | 0 of 3 | 0 of 3 |
+| F | 24 | 11 | 10 | 0 | 0 | 0 of 6 | 0 of 6 |
+| G | 12 | 2 | 2 | 0 | 0 | 0 of 3 | 0 of 3 |
+| H | 24 | 18 | 18 | 0 | 0 | 0 of 6 | 0 of 6 |
+| I | 24 | 18 | 18 | 0 | 0 | 0 of 6 | 0 of 6 |
+| J | 24 | 13 | 13 | 0 | 0 | 0 of 6 | 0 of 6 |
+| K | 24 | 4 | 4 | 1 (K53a-1) | 1 (K53a-1) | 1 of 6 (K52b-5) | 0 of 6 |
+| X | 42 | 18 | 18 | 0 | 0 | none in the set | none in the set |
+| Y | 42 | 3 | 3 | 0 | 0 | none in the set | none in the set |
+| Z | 42 | 9 | 9 | 0 | 0 | none in the set | none in the set |
+
+The rows are the candidate path with the operators. The candidate reader alone loses the same one list: Set F from 11 to 10 correct plans listed, Sets A to G pooled from 59 to 58. On the flagged path Sets H and J lose one exact list each and Set Y one list wrong as a whole; D81-5 and F52b-5 keep their flagged lists for absent facts, because the words of the missing fact stand in sentences the section quotes.
+
+### Re-Recorded Counts
+
+- `test_span_evidence_choice.py`: F52a-3 from one exact candidate to empty; Set F from 11 to 10 hits (15 to 14 candidates, 13 to 14 without one); Sets A to G pooled from 59 to 58 hits (63 to 62 candidates, 37 to 38 without one).
+- `test_span_evidence_operator_sets.py`: Set F before and after the operators, listed and correct from 11 to 10.
+- `test_span_evidence_operator_set_k.py`: K52b-5 from ("candidates", 1) to ("empty", 0). The single run of Set K recorded one calculation offered for K52b-5; the table of Set K above is that run.
+- `test_span_evidence_choice_reach.py::test_the_sign_of_a_difference_of_two_is_chosen_by_a_clarification`: the question without a clarification of the sign ("For the works ledger of 2025, ...") listed both signs; "works" binds to nothing and it lists nothing. Both signs without a clarification are checked on a question without such a word in `test_span_evidence_qualifier_set_w.py`.
+- `test_span_evidence_operators.py::test_an_unread_all_before_a_condition_replaces_the_candidate_readers_list`: the candidate reader's own list for "whose operations were all done in the Pulley workshop" held one wrong plan (the work orders with a Pulley operation); "all" binds to nothing outside the operator and that list is empty. The operator's list is unchanged (2 plans, 1 exact).
+- `test_span_evidence_flagged.py`: H53b-3, J52b-1 and Y52-3 no longer flagged; Set H flagged and offered 6 to 5, hits 5 to 4, plans 8 to 7; Set J flagged 8 to 7, offered 7 to 6, hits 8 to 7, plans 9 to 8; Set Y flagged and offered 8 to 7, wrong as a whole 6 to 5, plans 8 to 7.
+
+### Limits Of The Rule
+
+- The release words are matched by stem and by a prefix of six letters. A qualifier written with a word of the release ("treatments on hold" passes "hold" through the marker's name) passes on that word, and only its other words can refuse it. A missing fact named only by words of the release is not caught.
+- `FRAMING` is a closed list. A framing word used as a qualifier ("checks by the field team": "team" passes, "field" refuses) refuses only through its other words.
+- A measure noun behind a released field word passes; a measure the field does not hold under that noun ("dye time" for a duration) would pass on "time" and depends on the scan finding no quantity for it.
+- The rule costs reach on harmless content words: F52a-3, and on the flagged path H53b-3 and J52b-1.
+- On the flagged path a qualifier in a quoted sentence is not named in the section, and four questions of Set W still get a flagged list. D81-5 and F52b-5 keep theirs.
+- Set W was written by authors who knew the shapes of qualifiers; half of it was read while the rule was written. Nobody has measured the rule on questions written after it.

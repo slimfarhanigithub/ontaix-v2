@@ -332,10 +332,12 @@ def test_an_unread_all_before_a_condition_replaces_the_candidate_readers_list() 
     case = BY_KEY["universal-all"]
     r = RELEASES[case.release]
     base = span_evidence_choice.read(case.question, r)
-    assert base.stage == "candidates" and len(base.options) == 1
+    # The candidate reader's own list ignored "all" and held one wrong plan; the qualifier rule of
+    # the guard lists nothing for it.
+    assert (base.stage, base.options, base.reason) == ("empty", (), "unread qualifier:all")
     found = span_evidence_operator_choice.read(case.question, r)
     assert found.operators == ("universal",) and found.words == ("all", "pulley")
-    assert base.options[0].sql not in {o.sql for o in found.choice.options}
+    assert found.choice.stage == "candidates" and found.choice.options
 
 
 def test_two_operators_each_transform_the_plan() -> None:

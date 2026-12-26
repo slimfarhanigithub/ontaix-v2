@@ -17,10 +17,13 @@ operators, and judged as the development sets are: the query and each listed sta
 same generated populations, and a plan is exact when it agrees on every one and the populations
 give more than one figure.
 
-Two outcomes of the run are recorded as they are and are not good ones. K53a-1 lists the strict
-reader's one plan, and the query gives 0 on every population, so the plan is not proven exact and
-the list counts as holding only wrong plans. K52b-5 asks for a fact the data does not hold (a
-priority flag of the work order) and the candidate reader lists one calculation for it.
+Two outcomes of the run were not good ones. K53a-1 lists the strict reader's one plan, and the
+query gives 0 on every population, so the plan is not proven exact and the list counts as holding
+only wrong plans; it is recorded as the run produced it. K52b-5 asks for a fact the data does not
+hold (a priority flag of the work order), and in the single run the candidate reader listed one
+calculation for it ("candidates", 1). The qualifier rule of span_evidence_guard ("flagged as high
+priority" binds to nothing of the release) lists nothing for it since; that one outcome is
+recorded as it stands now, every other as the run produced it.
 """
 
 from __future__ import annotations
@@ -473,7 +476,7 @@ RECORDED_ABSENT: dict[str, tuple[str, int]] = {
     "K51a-5": ("missing", 0),
     "K51b-5": ("missing", 0),
     "K52a-5": ("empty", 0),
-    "K52b-5": ("candidates", 1),
+    "K52b-5": ("empty", 0),
     "K53a-5": ("missing", 0),
     "K53b-5": ("missing", 0),
 }

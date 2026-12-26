@@ -49,6 +49,7 @@ from trial.span_evidence_choice import (
     hard,
     main_content,
     parts,
+    qualified,
     safe,
 )
 from trial.span_evidence_items import Items, scan
@@ -157,13 +158,18 @@ def _read(question: str, r: Release, base: Choice, listed: bool) -> Operated:
         left_out = [
             c.tokens for c in found if (c.example and not c.claimed) or (c not in kept and not c.consumed)
         ]
-        spoiled = guarded([t for t, _ in main], items, left_out)
+        tokens = [t for t, _ in main]
+        spoiled = guarded(tokens, items, left_out)
         if spoiled:
             why = why or "unread " + spoiled
             continue
+        loose = qualified(tokens, items, left_out, r)
         stated = [*notes, *(Note("unit", (unit,)) for unit in sorted(items.units))]
         specs, reason = span_evidence_choice._specs(items, r, stated)
         if reason == "too many readings":
+            if loose:
+                why = why or "unread " + loose
+                continue
             over = Choice(
                 "over", reason, found=span_evidence_choice.MAX_CANDIDATES + 1, strict=base.strict, hard=need
             )
@@ -186,7 +192,9 @@ def _read(question: str, r: Release, base: Choice, listed: bool) -> Operated:
                     got = span_evidence_choice._candidate(question, r, plan, stated, eased, claims)
                 except _ERRORS:
                     got = None
-                if got is not None:
+                if got is not None and loose:
+                    why = why or "unread " + loose
+                elif got is not None:
                     fits.append((*got, texts))
     agreed = [(o, t) for o, ok, t in fits if ok] or [(o, t) for o, _, t in fits]
     options: dict[str, tuple[Option, tuple[str, ...]]] = {}

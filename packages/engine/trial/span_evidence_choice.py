@@ -132,6 +132,8 @@ _FREE = frozenset({0, 1})
 # What a reading is checked by before it lists a plan: its main tokens, its scan and the clauses it
 # leaves out give the reason it may not ("" when it may).
 Guard = Callable[[list[Tok], Items, list[tuple[Tok, ...]]], str]
+# What a reading that would list a plan is checked by, with the release: the reason it may not.
+Qualify = Callable[[list[Tok], Items, list[tuple[Tok, ...]], Release], str]
 
 
 @dataclass(frozen=True)
@@ -421,9 +423,17 @@ def guarded(main: list[Tok], items: Items, left_out: list[tuple[Tok, ...]]) -> s
     )
 
 
-def _read(question: str, r: Release, guard: Guard = guarded) -> Choice:
+def qualified(main: list[Tok], items: Items, left_out: list[tuple[Tok, ...]], r: Release) -> str:
+    """Why a reading may not list a plan for an unread content word that may qualify what is
+    counted (span_evidence_guard.unbound), or "" when it may."""
+    return span_evidence_guard.unbound(main, items.residual_at, left_out, r)
+
+
+def _read(question: str, r: Release, guard: Guard = guarded, qualify: Qualify = qualified) -> Choice:
     """The candidates of one question; `guard` says of each reading, from its main tokens, its scan
-    and the clauses it leaves out, why it may not list a plan ("" when it may)."""
+    and the clauses it leaves out, why it may not list a plan ("" when it may); `qualify` says,
+    with the release, why a reading that would list a plan may not, from a word no plan element
+    accounts for."""
     strict = span_evidence.read(question, r)
     if strict.stage == "none":
         return Choice("none", strict.reason, strict=strict.stage)
@@ -458,13 +468,18 @@ def _read(question: str, r: Release, guard: Guard = guarded) -> Choice:
         left_out = [
             c.tokens for c in found if (c.example and not c.claimed) or (c not in kept and not c.consumed)
         ]
-        spoiled = guard([t for t, _ in main], items, left_out)
+        tokens = [t for t, _ in main]
+        spoiled = guard(tokens, items, left_out)
         if spoiled:
             why = why or "unread " + spoiled
             continue
+        loose = qualify(tokens, items, left_out, r)
         stated = [*notes, *(Note("unit", (unit,)) for unit in sorted(items.units))]
         specs, reason = _specs(items, r, stated)
         if reason == "too many readings":
+            if loose:
+                why = why or "unread " + loose
+                continue
             return Choice("over", reason, found=MAX_CANDIDATES + 1, strict=strict.stage, hard=need)
         why = why or reason
         for spec in specs:
@@ -472,7 +487,9 @@ def _read(question: str, r: Release, guard: Guard = guarded) -> Choice:
                 why = why or "unsafe plan"
                 continue
             got = _candidate(question, r, spec, stated, need, said.claims)
-            if got is not None:
+            if got is not None and loose:
+                why = why or "unread " + loose
+            elif got is not None:
                 fits.append(got)
     # A clarification of how rows add up chooses among the plans; where every plan contradicts
     # one, that reading of it is in doubt and every plan stays.

@@ -14,7 +14,9 @@ change the calculation:
                                            no plan a read claim contradicts, no impossible plan,
                                            no row day where the question speaks of the parent's
                                            day; a report of the scan that is no word of the
-                                           question still stops a reading
+                                           question still stops a reading, and so does an
+                                           unread content word that may qualify what is
+                                           counted, unless it stands in a quoted sentence
       one to eight such plans              a flagged list: the choice of them and the skip, with
                                            each unread word and the sentence it stands in quoted
                                            before the options
@@ -49,7 +51,7 @@ from trial import (
 from trial.bound_path import _object
 from trial.candidate_adapter import Decision
 from trial.relation_path import _ERRORS
-from trial.span_evidence_choice import Choice, Guard
+from trial.span_evidence_choice import Choice, Guard, Qualify
 from trial.span_evidence_items import Items
 from trial.span_evidence_plans import view
 from trial.span_evidence_terms import lex
@@ -218,8 +220,8 @@ def _read(question: str, r: Release) -> Flagged | None:
         return None
     seen: dict[tuple[str, int], Unread] = {}
     every = lex(question, r)
-    guard = _relaxed(question, every, seen)
-    found = span_evidence_choice._read(question, r, guard)
+    guard, qualify = _relaxed(question, every, seen)
+    found = span_evidence_choice._read(question, r, guard, qualify)
     if found.stage not in ("candidates", "over", "empty"):
         return None
     # The candidate reader's stage was empty, so every plan listed here comes from a reading
@@ -228,12 +230,17 @@ def _read(question: str, r: Release) -> Flagged | None:
     return Flagged(found, words)
 
 
-def _relaxed(question: str, every: list[Tok], seen: dict[tuple[str, int], Unread]) -> Guard:
+def _relaxed(question: str, every: list[Tok], seen: dict[tuple[str, int], Unread]) -> tuple[Guard, Qualify]:
     """The guard of a flagged reading: a report of the scan that is no word of the question, or a
     word that cannot be quoted, still stops the reading; every other unread word of meaning is
-    recorded in `seen` and lets it through."""
+    recorded in `seen` and lets it through. With it, the check of a reading that would list a
+    plan: an unread content word that may qualify what is counted (span_evidence_guard.qualifiers)
+    stops the reading unless it stands in a sentence the section quotes for a word of that
+    reading, where the model reads it."""
+    quoted: set[str] = set()
 
     def guard(main: list[Tok], items: Items, left_out: list[tuple[Tok, ...]]) -> str:
+        quoted.clear()
         found: list[tuple[str, Tok | None]] = []
         used: set[int] = set()
         for text in items.residual:
@@ -257,9 +264,17 @@ def _relaxed(question: str, every: list[Tok], seen: dict[tuple[str, int], Unread
             words.append(got)
         for w in words:
             seen.setdefault((w.word, w.at), w)
+        quoted.update(w.quote for w in words)
         return ""
 
-    return guard
+    def qualify(main: list[Tok], items: Items, left_out: list[tuple[Tok, ...]], r: Release) -> str:
+        for t in span_evidence_guard.qualifiers(main, items.residual_at, left_out, r):
+            got = _unread(question, every, t, "qualifier")
+            if got is None or got.quote not in quoted:
+                return f"qualifier:{t.text}"
+        return ""
+
+    return guard, qualify
 
 
 def _token(text: str, main: list[Tok], every: list[Tok], used: set[int]) -> Tok | None:

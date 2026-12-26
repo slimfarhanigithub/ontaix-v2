@@ -190,7 +190,10 @@ def test_the_sign_of_a_difference_of_two_is_chosen_by_a_clarification() -> None:
     )
     neither = span_evidence_choice.read(neither_question, TEXTILE)
     assert span_evidence.read(neither_question, TEXTILE).stage == "refused"
-    assert sorted(absolute(o.spec) for o in neither.options) == [False, True]
+    # "works ledger" binds to nothing of the release: the qualifier rule of the guard lists
+    # nothing. Both signs listed without a clarification are checked in
+    # test_span_evidence_qualifier_set_w.
+    assert (neither.stage, neither.options, neither.reason) == ("empty", (), "unread qualifier:works")
 
 
 @pytest.mark.parametrize(

@@ -486,7 +486,9 @@ RECORDED: dict[str, tuple[str, str, int, int, int, bool]] = {
     "F51b-4": ("refused", "empty", 0, 0, 0, False),
     "F52a-1": ("single", "strict", 1, 1, 0, False),
     "F52a-2": ("refused", "empty", 0, 0, 0, False),
-    "F52a-3": ("refused", "candidates", 1, 1, 0, False),
+    # No list: "normal" in "the normal Gregorian calendar" binds to nothing of the release, and the
+    # qualifier rule of the guard refuses the reading that held the exact plan.
+    "F52a-3": ("refused", "empty", 0, 0, 0, False),
     "F52a-4": ("refused", "candidates", 1, 1, 0, False),
     "F52b-1": ("refused", "candidates", 5, 1, 4, False),
     "F52b-2": ("refused", "empty", 0, 0, 0, False),
@@ -598,13 +600,13 @@ TABLES: dict[str, dict[str, int]] = {
     "F": {
         "calculations": 24,
         "strict_exact": 6,
-        "hit": 11,
-        "listed": 11,
-        "candidates": 15,
+        "hit": 10,
+        "listed": 10,
+        "candidates": 14,
         "longest": 5,
         "traps": 0,
         "over": 0,
-        "no_candidate": 13,
+        "no_candidate": 14,
     },
     "G": {
         "calculations": 12,
@@ -620,13 +622,13 @@ TABLES: dict[str, dict[str, int]] = {
     "A-G": {
         "calculations": 96,
         "strict_exact": 53,
-        "hit": 59,
-        "listed": 59,
-        "candidates": 63,
+        "hit": 58,
+        "listed": 58,
+        "candidates": 62,
         "longest": 5,
         "traps": 0,
         "over": 0,
-        "no_candidate": 37,
+        "no_candidate": 38,
     },
 }
 

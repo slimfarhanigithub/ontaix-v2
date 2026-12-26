@@ -17,6 +17,9 @@ and one of these refuses the reading:
                 place ("1 without what it measures", "two comparisons on one number")
     restriction an unread word directly before a noun of the release, which it restricts
                 ("credit operations", "pending checks")
+    qualifier   any other unread content word (`unbound`): a word that no plan element
+                accounts for may restrict or define what is counted or summed ("work orders
+                flagged as high priority"), whatever its class
 
 A word the scan reads is never ignored: "not marked as X" is read as X false, "never had a Y" as
 no Y, and those plans are listed. Only the words left unread are checked here.
@@ -38,6 +41,7 @@ from __future__ import annotations
 
 from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.analytics.scoped_draft import Release
+from trial.span_evidence_facts import released_words, stems
 from trial.span_evidence_items import GENERAL
 from trial.span_evidence_plans import _all_rows
 from trial.span_staged_spec import ALL, Rows, Spec
@@ -73,6 +77,28 @@ CONDITION = frozenset(
     positive negative credit credits refund refunds refunded gross absolute
     """.split()
 )
+# Words that only frame a request and cannot restrict what is counted: greetings and the person
+# addressed, verbs and modals of asking, pronouns, the words of an apposition, verbs that say how
+# a value is read or taken or that it was incurred, the words that ask which one, the words that
+# leave a dimension open, indefinite words of place and thing, and plain connectives.
+FRAMING = frozenset(
+    """
+    hi hello hey dear team folks thanks thank cheers could would can will may might shall need needs
+    needed want wants wanted like i'd i'm i've we'd we're we've you'd let's know see get help
+    kindly mind my mine i me we us our you your he she him her his they them it its meaning namely
+    judged judging based according taking spent which whichever whatever regardless irrespective
+    somewhere anywhere something anything one or nor where who whom
+    """.split()
+)
+# Nouns of time and of a generic quantity: no condition of their own; a word that qualifies one is
+# checked on its own.
+_TIME_NOUNS = frozenset("week weeks month months year years quarter quarters".split())
+_GENERIC = frozenset("amount amounts sum sums".split())
+# The noun of a quantity directly behind a word of a released field ("labour time", "fabric
+# length", "dye spend"): it names that field.
+_MEASURES = frozenset("length time spend spending".split())
+_PREFIX = 6
+_POSSESSIVE = frozenset({"'s", "s'"})
 # Reports of the scan that are no word of the question but stand for one it could not place.
 _HARMLESS_REPORTS = frozenset({"and"})
 _AMOUNTS = frozenset({CENTS, UNITS, BUDGET})
@@ -144,6 +170,42 @@ def restrictions(toks: list[Tok], residual_at: list[int], left_out: list[tuple[T
     return out
 
 
+def unbound(toks: list[Tok], residual_at: list[int], left_out: list[tuple[Tok, ...]], r: Release) -> str:
+    """Why a reading may not list a plan: the first word of `qualifiers`, "qualifier:<word>"; ""
+    when there is none."""
+    found = qualifiers(toks, residual_at, left_out, r)
+    return f"qualifier:{found[0].text}" if found else ""
+
+
+def qualifiers(
+    toks: list[Tok], residual_at: list[int], left_out: list[tuple[Tok, ...]], r: Release
+) -> list[Tok]:
+    """Every unread content word that no fact, value, claim or operator of the release accounts
+    for, in the order `unbound` checks them: the residual words of the scan, then the clauses
+    left out.
+
+    A word passes when it is a general word, a number word, a word of FRAMING, a noun of time or
+    of a generic quantity, a word of the release in any of its forms (a word of a field name other
+    than the free-text note, of a noun, a state, a place or the marker; a stem of at least six
+    letters that begins such a word: "diagnosed" of diagnosis_code), or the noun of a quantity
+    directly behind a word of the release ("labour time"). A hyphenated word passes when each of
+    its parts does. A word of the classes of `meaning` and a word `restrictions` reports are left
+    to those rules. Every other word may restrict or define what is counted or summed ("flagged as
+    high priority", "rush-order treatments", "checks done remotely"), wherever it stands."""
+    released = released_words(r)
+    named = {id(t) for t in restrictions(toks, residual_at, left_out)}
+    out: list[Tok] = []
+    for k in residual_at:
+        if 0 <= k < len(toks) and id(toks[k]) not in named:
+            if _qualifier(toks[k], toks[k - 1] if k else None, released):
+                out.append(toks[k])
+    for part in left_out:
+        for i, t in enumerate(part):
+            if id(t) not in named and _qualifier(t, part[i - 1] if i else None, released):
+                out.append(t)
+    return out
+
+
 def parent_day(toks: list[Tok], r: Release) -> bool:
     """Whether the words of a question speak of the parent record's own day: the name of its day
     field, or a verb or noun built on its first word ("requested", "requests" beside
@@ -195,6 +257,34 @@ def impossible(spec: Spec) -> bool:
         if spec.group == "entity" and spec.result[0] in ("rows", "sum") and _within(_rows(spec.result), none):
             return True
     return False
+
+
+def _qualifier(t: Tok, before: Tok | None, released: set[str]) -> bool:
+    """Whether an unread word may qualify what is counted."""
+    if t.kind != WORD or (isinstance(t.value, int) and not isinstance(t.value, bool)):
+        return False
+    if t.text in _POSSESSIVE:
+        return False
+    low = t.text.casefold().strip("'\".,;:()")
+    if not low or low in GENERAL or low in FRAMING or low in _TIME_NOUNS or low in _GENERIC:
+        return False
+    if meaning(low) is not None:
+        return False
+    if all(_released(part, released) for part in low.split("-") if part):
+        return False
+    if low in _MEASURES and before is not None:
+        return not (
+            before.kind in _AMOUNTS or (before.kind == WORD and _released(before.text.casefold(), released))
+        )
+    return True
+
+
+def _released(word: str, released: set[str]) -> bool:
+    """Whether a word is a word of the release in one of its forms."""
+    own = stems(word)
+    if own & released:
+        return True
+    return any(len(s) >= _PREFIX and any(w.startswith(s) for w in released) for s in own)
 
 
 def _stem(word: str) -> str:
