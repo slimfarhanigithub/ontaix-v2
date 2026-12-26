@@ -5,6 +5,7 @@ export const auth = {
   'auth.account.signOut': 'Sign out',
   'auth.account.endSupport': 'End support',
   'auth.notice.signedOut': 'You are signed out.',
+  'auth.error.signOutUnconfirmed': 'We could not confirm sign-out. You may still be signed in. Reload the page and try again.',
   'auth.notice.sessionEnded': 'Your session has ended. Sign in again.',
   'auth.error.incorrect': 'Email or password is incorrect.',
   'auth.error.unavailable': 'Sign-in is unavailable. Try again in a moment.',

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 from ontaix_engine.models.catalog import Catalog, CatalogTable, TableRef
 
 type ColumnKey = tuple[TableRef, str]
@@ -27,14 +29,26 @@ def with_current_types(catalog: Catalog, tables: dict[TableRef, CatalogTable]) -
     return catalog.model_copy(update={"tables": tuple(by_table.values())})
 
 
-def text_joins(catalog: Catalog) -> set[tuple[ColumnKey, ColumnKey]]:
-    """Return pairs in text, integer order regardless of relationship direction."""
-    types = {(t.ref, c.name.lower()): c.type for t in catalog.tables for c in t.columns}
-    pairs = set()
+def _endpoints(catalog: Catalog) -> Iterator[tuple[ColumnKey, ColumnKey, str, str]]:
+    types = {(t.ref, c.name.lower()): c.type.strip().lower() for t in catalog.tables for c in t.columns}
     for rel in catalog.relationships:
         a = (rel.from_table, rel.from_column.lower())
         b = (rel.to_table, rel.to_column.lower())
         for left, right in ((a, b), (b, a)):
-            if text_to_integer(types.get(left, ""), types.get(right, "")):
-                pairs.add((left, right))
-    return pairs
+            yield left, right, types.get(left, ""), types.get(right, "")
+
+
+def integer_keys(catalog: Catalog) -> set[ColumnKey]:
+    """Only these keys may be widened before converting them to text."""
+    return {a for a, _, kind, _ in _endpoints(catalog) if kind in _INTEGERS}
+
+
+def text_joins(catalog: Catalog) -> set[tuple[ColumnKey, ColumnKey]]:
+    """Return pairs in text, integer order regardless of relationship direction."""
+    return {(a, b) for a, b, x, y in _endpoints(catalog) if text_to_integer(x, y)}
+
+
+def bigint_casts(catalog: Catalog) -> set[tuple[ColumnKey, ColumnKey]]:
+    """Allow widening a known integer, retaining legacy behavior only for two unknown types."""
+    unknown = {"", "unknown"}
+    return {(a, b) for a, b, x, y in _endpoints(catalog) if x in _INTEGERS or (x in unknown and y in unknown)}

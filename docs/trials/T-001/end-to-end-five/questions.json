@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 38,
+    "index": 0,
+    "question": "At Violet and Snow combined, how many tiles were recorded on steps that had a blank log and a status of either Fired or Glazed?"
+  },
+  {
+    "domain": 38,
+    "index": 1,
+    "question": "How many distinct lots had work recorded at two or more different kilns?"
+  },
+  {
+    "domain": 38,
+    "index": 2,
+    "question": "Looking only at Alto and Indigo, find each lot's last day of work at either kiln, regardless of status. Include every rejected or reworked step for that lot at either kiln on that day. What is the grand total of tiles on those steps across all lots?"
+  },
+  {
+    "domain": 38,
+    "index": 3,
+    "question": "Across all kilns, what is the total variance in cents for fired steps minus the total variance in cents for dried steps? Keep the sign of the difference."
+  },
+  {
+    "domain": 38,
+    "index": 4,
+    "question": "How many kiln steps reached a peak temperature above 900 degrees Celsius?"
+  },
+  {
+    "domain": 39,
+    "index": 0,
+    "question": "What were the total tolls in cents at Spruce for manifest entries belonging to consignments from the Canal or North Shore districts?"
+  },
+  {
+    "domain": 39,
+    "index": 1,
+    "question": "Across all districts, how many consignments have no manifest entries at any quay?"
+  },
+  {
+    "domain": 39,
+    "index": 2,
+    "question": "What is the combined retainer in cents for consignments with more crates loaded than released? For each consignment, compare the total crate counts on its Loaded and Released entries across all quays, using zero for an action with no entries. Count each qualifying consignment's retainer once."
+  },
+  {
+    "domain": 39,
+    "index": 3,
+    "question": "How many different consignments had a hold line on at least one manifest entry dated strictly after the consignment's booking day?"
+  },
+  {
+    "domain": 39,
+    "index": 4,
+    "question": "How many consignments had a gross weight of more than 500 kilograms?"
+  },
+  {
+    "domain": 40,
+    "index": 0,
+    "question": "At Old Mill, how many minutes of hire time were recorded in Hired sessions without a hold marker?"
+  },
+  {
+    "domain": 40,
+    "index": 1,
+    "question": "How many bikes were both serviced and tested on the same day? The two sessions can be at different stations. Count a bike only once even if this happened on several days."
+  },
+  {
+    "domain": 40,
+    "index": 2,
+    "question": "Take each bike's longest Hired session across all stations. If several tie, choose the earliest day among them, then the smallest session ID on that day among the tied sessions. What is the total balance in cents for the selected sessions?"
+  },
+  {
+    "domain": 40,
+    "index": 3,
+    "question": "What was the highest total number of session minutes recorded by a single station in a single day? Include all session categories and use zero if there were no sessions."
+  },
+  {
+    "domain": 40,
+    "index": 4,
+    "question": "How many distinct riders hired a bike at Market, counting each rider only once even if they used several bikes?"
+  }
+]

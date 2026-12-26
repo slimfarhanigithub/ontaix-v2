@@ -1,0 +1,18 @@
+[
+  {
+    "domain": 38,
+    "question": "What is the sum in cents of the negative variances at Alto? Keep the minus sign and return 0 if there are no negative variances there."
+  },
+  {
+    "domain": 39,
+    "question": "What is the sum of signed retainers in cents for consignments with no Released entry on or after their booking day? Count each consignment once, including those with no entries. Return 0 if none qualify."
+  },
+  {
+    "domain": 40,
+    "question": "At how many stations did the longest Tested session last strictly longer than the longest Hired session? Consider only stations with both categories. Return 0 if none qualify."
+  },
+  {
+    "domain": 38,
+    "question": "How many litres of fuel were consumed in total during Fired steps across all kilns?"
+  }
+]

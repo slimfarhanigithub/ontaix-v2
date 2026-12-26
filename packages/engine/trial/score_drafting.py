@@ -6,17 +6,21 @@ import json
 import re
 import time
 from decimal import Decimal, DecimalException
-from typing import Any, Protocol, TypeGuard
+from typing import Any, Protocol
 
 import httpx
 import sqlglot
 from sqlglot import exp
+from sqlglot.errors import SqlglotError
 
 from ontaix_engine.engine import Engine, EngineUnavailableError
 from ontaix_engine.models.catalog import Catalog
 from ontaix_engine.models.draft import DraftedQuery, DraftRefused
-from ontaix_engine.validation import validate_drafted_sql
+from ontaix_engine.release import names_visible_binding
+from ontaix_engine.validation import ValidationResult, resolve_drafted_sql
 from trial import questions, truth
+from trial.draft_evidence import confirmed_refusal, has_gap, usable_sql
+from trial.source_evidence import contributing_sources
 
 _CATALOG_OF_SCHEMA = {schema: catalog for catalog, schemas in truth.SCHEMAS.items() for schema in schemas}
 
@@ -61,66 +65,116 @@ def score_question(
     return {**row, **score_draft(question, draft, catalog, checker)}
 
 
-def _has_gap(missing: object) -> TypeGuard[list[str] | tuple[str, ...]]:
-    return (
-        isinstance(missing, (list, tuple))
-        and bool(missing)
-        and all(isinstance(item, str) and item.strip() for item in missing)
-    )
+# Trial-only descriptions reviewed for the two reference gaps. Do not send these
+# to a provider, use them to select a draft, or search for substrings in free text.
+_GAP_DESCRIPTIONS = {
+    "payment": {
+        "invoice payment date",
+        "invoice payment date or payment record indicating when an invoice was paid",
+    },
+    "penalty claim": {
+        "penalty claims by supplier",
+        "penalty claim concept with a claim amount and claim date",
+    },
+}
+
+
+def _label(text: str) -> str:
+    """Keep the complete label. Reject punctuation that could alter its meaning."""
+    text = text.strip().casefold()
+    if not re.fullmatch(r"[^\W_]+(?:[ _-]+[^\W_]+)*", text):
+        return ""
+    return re.sub(r"[ _-]+", " ", text)
+
+
+def _plural(label: str) -> str:
+    if re.search(r"[^aeiou]y$", label):
+        return label[:-1] + "ies"
+    if label.endswith(("s", "x", "z", "ch", "sh")):
+        return label + "es"
+    return label + "s"
 
 
 def _names_expected_gap(question: questions.Question, missing: object) -> bool:
-    """Require the reference concept in a named gap, never just in the free-text reason."""
-    if not _has_gap(missing):
+    """Each T-001 refusal question refers to exactly one absent concept."""
+    if not has_gap(missing) or len(missing) != 1:
         return False
-    # T-001 origins use "gaps.<concept>" with an optional explanation following a colon.
-    label = question.origin.partition(":")[0]
-    if not label.startswith("gaps."):
+    origin = question.origin.partition(":")[0]
+    if not origin.startswith("gaps."):
         return False
-    words = re.findall(r"[^\W_]+", label.removeprefix("gaps.").casefold())
-    if not words:
+    label = _label(origin.removeprefix("gaps."))
+    if not label:
         return False
-    # Match the entire phrase across separators such as spaces and underscores.
-    label = " ".join(words)
-    for item in missing:
-        tokens = re.findall(r"[^\W_]+", item.casefold())
-        text = " " + " ".join(tokens) + " "
-        if f" {label} " in text or f" {label}s " in text:
+    # Accept the reviewed parent and property only. Do not ignore punctuation in general.
+    if label == "payment" and missing[0].strip().casefold() == "invoice.payment date":
+        return True
+    value = _label(missing[0])
+    return value in {label, _plural(label), f"{label} id", f"{label} key"} or value in _GAP_DESCRIPTIONS.get(
+        label, set()
+    )
+
+
+def conflicting_gap(
+    question: questions.Question, catalog: Catalog, missing: list[str] | tuple[str, ...]
+) -> bool:
+    """A trial alias for the expected gap cannot hide a concept that is now present."""
+    if names_visible_binding(catalog, missing):
+        return True
+    if question.kind != "refuse" or not _names_expected_gap(question, missing):
+        return False
+    expected = _label(question.origin.partition(":")[0].removeprefix("gaps."))
+    if any(_label(binding.concept) == expected for binding in catalog.concepts):
+        return True
+    if expected == "payment":
+        qualified = missing[0].strip().casefold() == "invoice.payment date"
+        if qualified and not any(c.concept.strip().casefold() == "invoice" for c in catalog.concepts):
             return True
+        if qualified or _label(missing[0]) in _GAP_DESCRIPTIONS["payment"]:
+            return names_visible_binding(catalog, ["Invoice.Payment date"])
     return False
 
 
 def correct_answer(question: questions.Question, row: dict[str, Any]) -> bool:
-    """Compare a stored answer or a fresh result with the expected figure or refusal."""
-    if row.get("in_release_catalog") is not True or row.get("catalog_errors") or row.get("run_error"):
-        return False
+    """Compare only the observed figure or refusal. Use verified_answer for the trial score."""
     if question.kind == "refuse":
-        reason = row.get("refused")
-        return (
-            "sql" in row
-            and row["sql"] is None
-            and row.get("figure") is None
-            and row.get("executed_by_engine") is False
-            and row.get("plan_validated") is None
-            and isinstance(reason, str)
-            and bool(reason.strip())
-            and _names_expected_gap(question, row.get("missing"))
-        )
-    # Historical rows predate the separate checker plan field.
-    if "plan_validated" in row and row["plan_validated"] is not True:
-        return False
-    sql = row.get("sql")
-    if not isinstance(sql, str) or not sql.strip() or row.get("figure") is None:
-        return False
-    # Trial reports serialize decimals as strings. Decimal would silently remove underscores.
-    raw = str(row["figure"])
-    if not re.fullmatch(r"-?[0-9]+(?:[.][0-9]+)?(?:[eE][+-]?[0-9]+)?", raw):
+        return confirmed_refusal(row) and _names_expected_gap(question, row.get("missing"))
+    if not usable_sql(row) or row.get("figure") is None:
         return False
     try:
-        figure = Decimal(raw)
-        return figure.is_finite() and questions.is_correct(question, figure)
-    except DecimalException:
+        return questions.is_correct(question, questions.number(row["figure"]))
+    except (ValueError, DecimalException):
         return False
+
+
+def verified_answer(question: questions.Question, row: dict[str, Any], query: exp.Query | None) -> bool:
+    """A matching figure needs evidence from each required source. A refusal needs a named gap."""
+    if not correct_answer(question, row):
+        return False
+    if question.kind == "refuse":
+        return True
+    return query is not None and set(question.sources) <= contributing_sources(query)
+
+
+def checked_sql(sql: str, catalog: Catalog) -> tuple[str, ValidationResult, exp.Query | None]:
+    """Check the submitted text and the exact statement the trial would send to Trino."""
+    result, query = resolve_drafted_sql(sql, catalog)
+    if not result.ok:
+        return sql, result, None
+    try:
+        qualified = _qualified(sql)
+    except SqlglotError:
+        qualified = None
+    if qualified is None:
+        return sql, ValidationResult(ok=False, errors=("cannot locate a catalog prefix safely",)), None
+    if qualified != sql:
+        result, query = resolve_drafted_sql(qualified, catalog)
+    # A supplied binding cannot add a source or schema to this four-catalog trial.
+    # Restrict resolved physical tables so an unqualified name gets the same check.
+    if result.ok and any(
+        b.table.qualified in result.tables and not truth.in_scope(b.table) for b in catalog.concepts
+    ):
+        result = ValidationResult(ok=False, errors=("table outside the trial schemas",))
+    return qualified, result, query if result.ok else None
 
 
 def score_draft(
@@ -128,12 +182,10 @@ def score_draft(
 ) -> dict[str, Any]:
     """Collect the catalog check, observed value or refusal and score for one draft."""
     row: dict[str, Any] = {"attempts": draft.attempts, "executed_by_engine": draft.executed_by_engine}
+    query = None
     if isinstance(draft, DraftedQuery):
-        check = validate_drafted_sql(draft.sql, catalog)
         # The vendor may already have executed its draft. The trial controls its own read.
-        sql = _qualified(draft.sql) if check.ok else draft.sql
-        if sql != draft.sql:
-            check = validate_drafted_sql(sql, catalog)
+        sql, check, query = checked_sql(draft.sql, catalog)
         validated = None
         value = None
         if check.ok:
@@ -156,7 +208,11 @@ def score_draft(
         error = None
         if draft.failed:
             error = "The engine failed to draft a query."
-        elif not draft.reason.strip() or not _has_gap(draft.missing):
+        elif (
+            not draft.reason.strip()
+            or not has_gap(draft.missing)
+            or conflicting_gap(question, catalog, draft.missing)
+        ):
             error = "No SQL or confirmed catalog gap was returned."
         row |= {
             "sql": None,
@@ -165,7 +221,7 @@ def score_draft(
             "missing": list(draft.missing),
             "in_release_catalog": None if error else True,
         }
-    row["correct"] = correct_answer(question, row)
+    row["correct"] = verified_answer(question, row, query)
     return row
 
 
@@ -201,10 +257,31 @@ def _figure(checker: Checker, sql: str) -> tuple[Decimal | None, str | None]:
     return None, "expected a finite number"
 
 
-def _qualified(sql: str) -> str:
-    """Give each table its Trino catalog when the draft names only schema and table."""
+def _qualified(sql: str) -> str | None:
+    """Insert only catalog prefixes. Re-rendering a typed decimal can change its scale."""
     tree = sqlglot.parse_one(sql, read="trino")
+    prefixes: dict[int, str] = {}
     for table in tree.find_all(exp.Table):
-        if table.db and not table.catalog and table.db.lower() in _CATALOG_OF_SCHEMA:
-            table.set("catalog", exp.to_identifier(_CATALOG_OF_SCHEMA[table.db.lower()]))
-    return tree.sql(dialect="trino")
+        if table.catalog or not table.db:
+            continue
+        catalog = _CATALOG_OF_SCHEMA.get(table.db.lower())
+        if not catalog:
+            continue
+        schema = table.args.get("db")
+        if not isinstance(schema, exp.Identifier):
+            return None
+        start, end = schema.meta.get("start"), schema.meta.get("end")
+        if type(start) is not int or type(end) is not int or not 0 <= start <= end < len(sql):
+            return None
+        token = f'"{table.db}"' if schema.quoted else table.db
+        if sql[start : end + 1] != token or start in prefixes:
+            return None
+        prefixes[start] = catalog
+        table.set("catalog", exp.to_identifier(catalog))
+    if not prefixes:
+        return sql
+    for start in sorted(prefixes, reverse=True):
+        sql = sql[:start] + prefixes[start] + "." + sql[start:]
+    # A matching word can also appear inside a string, comment or another identifier.
+    # Require exactly the expected table change before the final release check.
+    return sql if sqlglot.parse_one(sql, read="trino") == tree else None

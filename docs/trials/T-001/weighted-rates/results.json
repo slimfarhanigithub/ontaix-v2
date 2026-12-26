@@ -1,0 +1,256 @@
+{
+  "baseline": {
+    "by_arm": {
+      "langchain": {
+        "correct": 24
+      },
+      "llamaindex": {
+        "correct": 24
+      },
+      "native": {
+        "correct": 24
+      }
+    },
+    "events": 505,
+    "misses": [],
+    "read_ms": {
+      "count": 72,
+      "median": 148.43727,
+      "p95": 271.012839,
+      "total": 11052.274159
+    },
+    "summary": {
+      "correct": 72
+    }
+  },
+  "difference": {
+    "by_arm": {
+      "langchain": {
+        "correct": 16
+      },
+      "llamaindex": {
+        "correct": 16
+      },
+      "native": {
+        "correct": 16
+      }
+    },
+    "events": 432,
+    "misses": [],
+    "read_ms": {
+      "count": 48,
+      "median": 75.1655625,
+      "p95": 136.658511,
+      "total": 4202.8086
+    },
+    "summary": {
+      "correct": 48
+    }
+  },
+  "stress": {
+    "by_arm": {
+      "langchain": {
+        "correct": 9,
+        "wrong_number": 7
+      },
+      "llamaindex": {
+        "correct": 9,
+        "wrong_number": 7
+      },
+      "native": {
+        "correct": 13,
+        "wrong_number": 3
+      }
+    },
+    "events": 336,
+    "misses": [
+      {
+        "actual": 1,
+        "arm": "langchain",
+        "domain": 38,
+        "expected": 0,
+        "previous": false,
+        "q": 1,
+        "seed": 6
+      },
+      {
+        "actual": 1,
+        "arm": "llamaindex",
+        "domain": 38,
+        "expected": 0,
+        "previous": false,
+        "q": 1,
+        "seed": 6
+      },
+      {
+        "actual": 1,
+        "arm": "native",
+        "domain": 38,
+        "expected": 0,
+        "previous": false,
+        "q": 1,
+        "seed": 6
+      },
+      {
+        "actual": 1.0,
+        "arm": "native",
+        "domain": 39,
+        "expected": 0,
+        "previous": false,
+        "q": 1,
+        "seed": 6
+      },
+      {
+        "actual": 1,
+        "arm": "langchain",
+        "domain": 39,
+        "expected": 0,
+        "previous": false,
+        "q": 1,
+        "seed": 6
+      },
+      {
+        "actual": 1,
+        "arm": "llamaindex",
+        "domain": 39,
+        "expected": 0,
+        "previous": false,
+        "q": 1,
+        "seed": 6
+      },
+      {
+        "actual": -187.0,
+        "arm": "llamaindex",
+        "domain": 39,
+        "expected": -188,
+        "previous": false,
+        "q": 6,
+        "seed": 6
+      },
+      {
+        "actual": -187.0,
+        "arm": "langchain",
+        "domain": 39,
+        "expected": -188,
+        "previous": false,
+        "q": 6,
+        "seed": 6
+      },
+      {
+        "actual": 187.0,
+        "arm": "llamaindex",
+        "domain": 39,
+        "expected": 188,
+        "previous": false,
+        "q": 6,
+        "seed": 7
+      },
+      {
+        "actual": 187.0,
+        "arm": "langchain",
+        "domain": 39,
+        "expected": 188,
+        "previous": false,
+        "q": 6,
+        "seed": 7
+      },
+      {
+        "actual": -187.0,
+        "arm": "llamaindex",
+        "domain": 39,
+        "expected": -188,
+        "previous": false,
+        "q": 6,
+        "seed": 8
+      },
+      {
+        "actual": -187.0,
+        "arm": "langchain",
+        "domain": 39,
+        "expected": -188,
+        "previous": false,
+        "q": 6,
+        "seed": 8
+      },
+      {
+        "actual": 187.0,
+        "arm": "llamaindex",
+        "domain": 39,
+        "expected": 188,
+        "previous": false,
+        "q": 6,
+        "seed": 9
+      },
+      {
+        "actual": 187.0,
+        "arm": "langchain",
+        "domain": 39,
+        "expected": 188,
+        "previous": false,
+        "q": 6,
+        "seed": 9
+      },
+      {
+        "actual": 1,
+        "arm": "langchain",
+        "domain": 40,
+        "expected": 0,
+        "previous": false,
+        "q": 5,
+        "seed": 6
+      },
+      {
+        "actual": 1,
+        "arm": "llamaindex",
+        "domain": 40,
+        "expected": 0,
+        "previous": false,
+        "q": 5,
+        "seed": 6
+      },
+      {
+        "actual": 1,
+        "arm": "native",
+        "domain": 40,
+        "expected": 0,
+        "previous": false,
+        "q": 5,
+        "seed": 6
+      }
+    ],
+    "read_ms": {
+      "count": 48,
+      "median": 75.6592115,
+      "p95": 165.703183,
+      "total": 3832.993453
+    },
+    "summary": {
+      "correct": 31,
+      "wrong_number": 17
+    }
+  },
+  "weighted": {
+    "by_arm": {
+      "langchain": {
+        "correct": 48
+      },
+      "llamaindex": {
+        "correct": 48
+      },
+      "native": {
+        "correct": 48
+      }
+    },
+    "events": 1080,
+    "misses": [],
+    "read_ms": {
+      "count": 144,
+      "median": 69.62086500000001,
+      "p95": 160.331185,
+      "total": 11106.620089
+    },
+    "summary": {
+      "correct": 144
+    }
+  }
+}

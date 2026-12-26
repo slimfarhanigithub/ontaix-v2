@@ -142,10 +142,27 @@ PlatformSessionDependency = Annotated[
 ]
 
 
+def session_cookie(request: Request, *, csrf_detail: str | None = None) -> str | None:
+    """Reject ambiguous session cookies before choosing an identity or changing a session."""
+    # HTTP/2 may split cookies across fields. The parsed cookie dictionary loses repeats.
+    seen = False
+    for header in request.headers.getlist("cookie"):
+        for pair in header.split(";"):
+            name, separator, _ = pair.partition("=")
+            if not separator or name.strip() != SESSION_COOKIE:
+                continue
+            if seen:
+                if csrf_detail is not None:
+                    raise ProblemError(403, "csrf_failed", csrf_detail)
+                raise unauthorized(SIGN_IN_REQUIRED)
+            seen = True
+    return request.cookies.get(SESSION_COOKIE)
+
+
 async def get_caller(request: Request, session: SessionDependency) -> Caller:
     """FastAPI dependency: the caller, with its organization bound to the request session;
     401 when no accepted credential identifies one."""
-    token = request.cookies.get(SESSION_COOKIE)
+    token = session_cookie(request)
     if is_well_formed(token):
         assert token is not None
         resolved = await _resolve(token)
@@ -159,7 +176,7 @@ async def get_caller(request: Request, session: SessionDependency) -> Caller:
 
 async def get_platform_admin(request: Request, session: PlatformSessionDependency) -> PlatformAdmin:
     """FastAPI dependency for `/admin`: a live session of an account holding `super_admin`."""
-    live = await session_service.find_live(session, request.cookies.get(SESSION_COOKIE))
+    live = await session_service.find_live(session, session_cookie(request))
     if live is None:
         raise unauthorized(SIGN_IN_REQUIRED)
     if request.method not in SAFE_METHODS:
@@ -180,13 +197,14 @@ def platform_user_subject(account_id: uuid.UUID, tenant_id: uuid.UUID) -> str:
 
 def require_csrf(request: Request, expected: str) -> None:
     """403 `csrf_failed` unless the `Origin` is allowed and `X-CSRF-Token` matches."""
-    if not origin_allowed(request) or not tokens_equal(request.headers.get(CSRF_HEADER), expected):
+    tokens = request.headers.getlist(CSRF_HEADER)
+    if len(tokens) != 1 or not origin_allowed(request) or not tokens_equal(tokens[0], expected):
         raise ProblemError(403, "csrf_failed", CSRF_DETAIL)
 
 
 def origin_allowed(request: Request) -> bool:
-    origin = request.headers.get("origin")
-    return origin is not None and origin in get_settings().allowed_origins
+    origins = request.headers.getlist("origin")
+    return len(origins) == 1 and origins[0] in get_settings().allowed_origins
 
 
 def request_client_ip(request: Request) -> str | None:

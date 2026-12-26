@@ -1,0 +1,337 @@
+{
+  "cases": [
+    {
+      "id": "A06",
+      "original": "1a569b971dccf77d77866885bfe75c93edfdadd5054affb0ea0133146f9119b6",
+      "sql": "SELECT COUNT(*) AS unusable_dockets FROM memory.ops.print_jobs AS j WHERE j.docket IS NULL OR regexp_like(j.docket, '^[ -]*\\z')",
+      "observations": [
+        [
+          85,
+          34909600,
+          84290700
+        ],
+        [
+          68,
+          93819300,
+          58038600
+        ],
+        [
+          98,
+          32756400,
+          59321300
+        ],
+        [
+          108,
+          36777000,
+          62464900
+        ],
+        [
+          110,
+          35611500,
+          59126500
+        ],
+        [
+          88,
+          46008900,
+          95886700
+        ]
+      ]
+    },
+    {
+      "id": "A06",
+      "original": "513a2f70adb2dc06425255b6df656f36b41051e67dc2e10c166800e5c1f1b134",
+      "sql": "SELECT COUNT(*) AS unusable_dockets FROM memory.ops.print_jobs WHERE docket IS NULL OR regexp_like(docket, '^[ -]*\\z')",
+      "observations": [
+        [
+          85,
+          49949800,
+          69729600
+        ],
+        [
+          68,
+          90621300,
+          57967700
+        ],
+        [
+          98,
+          45574800,
+          77609800
+        ],
+        [
+          108,
+          33349400,
+          58000900
+        ],
+        [
+          110,
+          48323900,
+          56948100
+        ],
+        [
+          88,
+          39914500,
+          121900200
+        ]
+      ]
+    },
+    {
+      "id": "A06",
+      "original": "e224d7af5bb8924b9f8c071713fd27fa206d31fe3ae8fd90db2049df709821dd",
+      "sql": "SELECT COUNT(*) AS unusable_dockets\nFROM memory.ops.print_jobs\nWHERE docket IS NULL\n   OR regexp_like(docket, '^[ -]*\\z')",
+      "observations": [
+        [
+          85,
+          29182500,
+          97873800
+        ],
+        [
+          68,
+          35079500,
+          61558200
+        ],
+        [
+          98,
+          61322500,
+          74350800
+        ],
+        [
+          108,
+          31270000,
+          67146300
+        ],
+        [
+          110,
+          33890500,
+          64342300
+        ],
+        [
+          88,
+          45734400,
+          81495400
+        ]
+      ]
+    },
+    {
+      "id": "A08",
+      "original": "83c0cb2ee5084252227a339934f93b1f71a59a9133c15129485236dde07b3bdc",
+      "sql": "SELECT COUNT(*) AS unusable_dockets FROM memory.ops.print_jobs AS j WHERE j.press = 'Amber' AND j.submitted_on >= DATE '2025-07-01' AND j.submitted_on < DATE '2025-10-01' AND (j.docket IS NULL OR regexp_like(j.docket, '^[ -]*\\z'))",
+      "observations": [
+        [
+          6,
+          49028400,
+          95716400
+        ],
+        [
+          10,
+          34049600,
+          82122700
+        ],
+        [
+          20,
+          58249800,
+          143702300
+        ],
+        [
+          16,
+          33266900,
+          85524800
+        ],
+        [
+          12,
+          59969500,
+          70057800
+        ],
+        [
+          12,
+          42022600,
+          82720500
+        ]
+      ]
+    },
+    {
+      "id": "A08",
+      "original": "41af07d9d1831a6386d3a120abd95728660217d9b34bb0662b27d70ef01127a2",
+      "sql": "SELECT COUNT(*) AS unusable_docket_count\nFROM memory.ops.print_jobs\nWHERE press = 'Amber'\n  AND submitted_on >= DATE '2025-07-01'\n  AND submitted_on < DATE '2025-10-01'\n  AND (docket IS NULL OR regexp_like(docket, '^[ -]*\\z'))",
+      "observations": [
+        [
+          6,
+          50531000,
+          120246900
+        ],
+        [
+          10,
+          32011200,
+          63714700
+        ],
+        [
+          20,
+          115117600,
+          100042700
+        ],
+        [
+          16,
+          42411800,
+          113329700
+        ],
+        [
+          12,
+          29929800,
+          74637000
+        ],
+        [
+          12,
+          35646600,
+          81767400
+        ]
+      ]
+    },
+    {
+      "id": "A08",
+      "original": "244a0896723417027b760c406d889ebe46e2005c7d56b322ee6d14361f571106",
+      "sql": "SELECT COUNT(*) AS unusable_dockets FROM memory.ops.print_jobs WHERE press = 'Amber' AND submitted_on >= DATE '2025-07-01' AND submitted_on < DATE '2025-10-01' AND (docket IS NULL OR regexp_like(docket, '^[ -]*\\z'))",
+      "observations": [
+        [
+          6,
+          48716300,
+          92452000
+        ],
+        [
+          10,
+          36869800,
+          61889000
+        ],
+        [
+          20,
+          66319700,
+          114070000
+        ],
+        [
+          16,
+          52127700,
+          108774200
+        ],
+        [
+          12,
+          31038500,
+          67469100
+        ],
+        [
+          12,
+          45943400,
+          81806300
+        ]
+      ]
+    },
+    {
+      "id": "I04",
+      "original": "0151c2174f45a462dad5d80c3ca1066b7265f56130202dd0182b9a82c68c61d0",
+      "sql": "SELECT COUNT(*) AS unusable_dockets FROM memory.ops.print_jobs AS j WHERE j.account_code = 'K17' AND (j.docket IS NULL OR regexp_like(j.docket, '^[ -]*\\z'))",
+      "observations": [
+        [
+          19,
+          54106800,
+          96485000
+        ],
+        [
+          26,
+          42916600,
+          109651700
+        ],
+        [
+          39,
+          33920800,
+          94625500
+        ],
+        [
+          37,
+          33742400,
+          67441300
+        ],
+        [
+          40,
+          30933600,
+          79741300
+        ],
+        [
+          31,
+          41118700,
+          65755900
+        ]
+      ]
+    },
+    {
+      "id": "A08",
+      "original": "94280e4b3e7d921ef7ca56b99fbd2b28daee9d91188188d6cfb3f75bb458a876",
+      "sql": "SELECT COUNT(*) AS unusable_dockets\nFROM memory.ops.print_jobs\nWHERE press = 'Amber'\n  AND submitted_on >= DATE '2025-07-01'\n  AND submitted_on < DATE '2025-10-01'\n  AND (docket IS NULL OR regexp_like(docket, '^[ -]*\\z'))",
+      "observations": [
+        [
+          6,
+          63540400,
+          93543200
+        ],
+        [
+          10,
+          51901900,
+          116520400
+        ],
+        [
+          20,
+          40307800,
+          160124600
+        ],
+        [
+          16,
+          47607500,
+          74804400
+        ],
+        [
+          12,
+          41981800,
+          130677900
+        ],
+        [
+          12,
+          39381100,
+          66892600
+        ]
+      ]
+    },
+    {
+      "id": "A06",
+      "original": "bd85821bb40ff157f2fe33302b303ae65a1ab2c0a1b6e0c95de49f80b0afc871",
+      "sql": "SELECT count(*) AS unusable_dockets FROM memory.ops.print_jobs AS j WHERE j.docket IS NULL OR regexp_like(j.docket, '^[ -]*\\z')",
+      "observations": [
+        [
+          85,
+          29302400,
+          72487900
+        ],
+        [
+          68,
+          69561800,
+          56037100
+        ],
+        [
+          98,
+          68457000,
+          125368200
+        ],
+        [
+          108,
+          52479500,
+          55941900
+        ],
+        [
+          110,
+          87295700,
+          60217800
+        ],
+        [
+          88,
+          31743300,
+          94605500
+        ]
+      ]
+    }
+  ]
+}

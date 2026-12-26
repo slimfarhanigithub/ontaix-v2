@@ -1,0 +1,128 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "variant": 0,
+    "question": "What’s the net dye cost in cents for Tinted or Fixed treatments at Amber or Flax that each covered at least 40 metres and had no full line reading exactly HOLD? Include credits and treatments with missing colour notes."
+  },
+  {
+    "domain": 51,
+    "index": 0,
+    "variant": 1,
+    "question": "For Amber and Flax combined, add up the signed dye costs in cents for treatments recorded as Tinted or Fixed. Apply the 40-metre minimum to each treatment individually and exclude any treatment with HOLD on a line by itself. Keep negative costs and rows without a colour note."
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "variant": 0,
+    "question": "How many distinct fabric batches had more dye houses perform Rinsed treatments than perform Bleached treatments? Count each house once per process per batch and use zero for a process with no treatments."
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "variant": 1,
+    "question": "For each fabric batch, compare the number of different houses that bleached it with the number of different houses that rinsed it, treating an absent process as zero houses. Count each batch once if the rinsing count is strictly higher."
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "variant": 0,
+    "question": "How many distinct fabric batches had at least one Fixed treatment 1 to 7 calendar days inclusive after their first Tinted day across all dye houses, with no Rinsed treatment at any house on a day strictly between those two dates?"
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "variant": 1,
+    "question": "Find each batch’s earliest Tinted date across all dye houses. Count the batch once if it was Fixed at any house on any of the next seven calendar days and there was no rinse anywhere on the dates strictly between that first tint and the qualifying fix. A rinse on either endpoint is allowed."
+  },
+  {
+    "domain": 51,
+    "index": 4,
+    "variant": 0,
+    "question": "How many distinct customers received fabric from batches that had at least one treatment at Madder with a line reading exactly HOLD?"
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "variant": 0,
+    "question": "How many labour minutes in total did Spindle and Pulley log on Completed operations with a positive charge? Include only work orders in Basin or Heath with a positive authorised amount, and only operations dated on or after the order’s request day."
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "variant": 1,
+    "question": "Start with Basin and Heath work orders authorised for more than zero. Sum the labour minutes for operations that Spindle or Pulley recorded as Completed on or after the request day, excluding operations with zero or negative charges."
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "variant": 0,
+    "question": "Across the full history of each Iron Valley or Orchard work order, how many orders had more distinct workshops log Completed than log Cancelled? Count a workshop once on each side if it logged both outcomes, and use zero for an outcome with no workshops."
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "variant": 1,
+    "question": "Count the work orders in Iron Valley or Orchard where the number of workshops that ever logged Completed strictly exceeds the number that ever logged Cancelled. For each order, count each workshop once per outcome, even if it appears in both groups. An empty group counts as zero."
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "variant": 0,
+    "question": "How many distinct work orders had a Started or Paused operation on or after the request day but before the first day a Completed operation was logged on or after that request day? Exclude orders without a qualifying completion."
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "variant": 1,
+    "question": "Ignore operations dated before the work order’s request day. For each order with at least one remaining Completed operation, find the earliest completion day. Count the order once if any remaining Started or Paused operation occurred on an earlier day."
+  },
+  {
+    "domain": 52,
+    "index": 4,
+    "variant": 0,
+    "question": "How many Basin work orders did a regional manager approve before the first technician was dispatched?"
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "variant": 0,
+    "question": "How many readings were recorded in total across Marsh and Estuary for Drift or Signal loss checks with an adjustment below zero? Exclude a check only if its entire observer note is exactly “HOLD”. Keep checks with no note."
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "variant": 1,
+    "question": "Add up the reading counts for checks in either the Estuary or Marsh network where the adjustment was negative and the diagnosis was Signal loss or Drift. Include missing observer notes and notes containing “HOLD” as part of a longer entry. Skip only notes equal to “HOLD” in full."
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "variant": 0,
+    "question": "How many stations had at least one Power fault and recorded Drift on more distinct days than Power fault? Count a day with both diagnoses toward both totals."
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "variant": 1,
+    "question": "For each station that reported a Power fault at least once, compare the number of calendar days with Drift against the number with Power fault. Count each date once per diagnosis, even when both occurred that day. Give me the number of stations where the Drift total was higher."
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "variant": 0,
+    "question": "How many individual Leak checks were followed by a day of exclusively Passed checks at the same station on its very next day of checking, one to seven calendar days later inclusive? Leave out Leak checks with no later visit."
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "variant": 1,
+    "question": "Find the next date after each Leak check when that station had any checks. Count the Leak check if that date was 1–7 calendar days later, including both endpoints, and every check at the station that day was Passed. Count multiple Leak checks on the same day separately and skip any with no subsequent check date."
+  },
+  {
+    "domain": 53,
+    "index": 4,
+    "variant": 0,
+    "question": "How many distinct field technicians performed at least one check that found a Power fault in the Prairie network?"
+  }
+]

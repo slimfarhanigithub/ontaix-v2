@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "question": "How many metres of fabric in total were treated in bleaching runs at Amber or Lichen that carried a hold instruction and had a positive dye cost? Count the metres on every qualifying treatment and return zero if there were none."
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "question": "How many distinct batches had more rinsing treatments at Lichen than at Flax? Count a batch’s rinses at either house as zero if it had none there."
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "question": "For each batch, how many calendar days elapsed from its first scouring at Amber to its first tinting at Amber on a strictly later date? Report the sum of those day counts, skipping batches without both dates and returning zero if none qualify."
+  },
+  {
+    "domain": 51,
+    "index": 3,
+    "question": "Looking only at treatments at Madder and Flax, find each batch’s last tinting date with a hold instruction and its first fixing date strictly after that date. Skip batches missing either date. Over that interval, including both dates, add up the signed dye costs of all treatments at those two houses for each batch. What is the combined interval cost in cents for batches that had a positive interval cost and at least one rinse at each house during the interval? Return zero if none qualify."
+  },
+  {
+    "domain": 51,
+    "index": 4,
+    "question": "How many litres of water did Lichen use in total for the rinsing treatments in this release?"
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "question": "What was the net charge in cents for completed operations at Pulley on Basin or Heath work orders that took at least 45 labour minutes per operation and had no documented technician note? Return zero if none qualify."
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "question": "How many Iron Valley work orders had more workshops record a completed operation than record a cancelled operation? Count each workshop once per outcome on each order, with zero workshops for an outcome that never occurred."
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "question": "Across Orchard work orders with a Spindle operation, what is the sum of the calendar-day differences between each order’s first Spindle operation date and its request date? Subtract the request date from the operation date once per order, counting same-day service as zero and earlier service as negative. Return zero if no orders qualify."
+  },
+  {
+    "domain": 52,
+    "index": 3,
+    "question": "For Basin and Orchard work orders, consider only operations at Pulley and Piston. Keep orders with activity at those workshops on at least two distinct dates whose latest such date included at least one completed operation and no paused or cancelled operations. What is the combined balance in cents after subtracting all charges at those two workshops on each qualifying order’s latest date from that order’s authorised amount? Count each authorisation once and return zero if no orders qualify."
+  },
+  {
+    "domain": 52,
+    "index": 4,
+    "question": "How many distinct technicians were on Spindle’s payroll on 1 January 2025, including those who recorded no maintenance operations that day?"
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "question": "Across Dune and Estuary, how many readings in total came from drift or signal loss checks with at least 12 readings and a negative adjustment? Return 0 if none qualify."
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "question": "How many distinct stations recorded both a passed check and a power fault check in Marsh on the same calendar day? Count each station once across all dates."
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "question": "How many calendar days elapsed between the earliest and latest leak checks anywhere in Ridge? Return 0 if there were fewer than two distinct leak dates."
+  },
+  {
+    "domain": 53,
+    "index": 3,
+    "question": "Pool the Prairie and Dune checks and ignore all other networks. For each station, find the first day a check had exactly HOLD as its entire note, then find the station’s first subsequent day with a passed check. Add the signed adjustments for all of that station’s checks on that subsequent day, regardless of diagnosis. What is the sum in cents of the strictly negative station totals? Skip stations missing either day and return 0 if none qualify."
+  },
+  {
+    "domain": 53,
+    "index": 4,
+    "question": "What was the Dune network’s approved instrument maintenance budget in cents for calendar year 2025?"
+  }
+]

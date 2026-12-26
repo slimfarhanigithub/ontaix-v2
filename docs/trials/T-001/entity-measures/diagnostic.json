@@ -1,0 +1,52 @@
+[
+  {
+    "domain": 38,
+    "question": "For each lot that was glazed, take the glazing step with the fewest tiles. Break ties by choosing the earliest day, then the lowest step ID. What is the net variance in cents across those steps, counting negative amounts as deductions?",
+    "expected": "min:G"
+  },
+  {
+    "domain": 38,
+    "question": "What is the total variance in cents, including both gains and losses, if we count just the firing step with the most tiles for each lot? If several firings tie, use the earliest day and then the smallest step ID.",
+    "expected": "max:F"
+  },
+  {
+    "domain": 40,
+    "question": "What do the balances on each bike's shortest service session add up to in cents, keeping negative balances negative? For equal durations, take the earlier day, then the lower session ID if the dates match.",
+    "expected": "min:S"
+  },
+  {
+    "domain": 40,
+    "question": "For every bike that was tested, pick its longest test session. If two or more lasted equally long, choose the earliest day and then the smallest session ID. What is the combined balance in cents after offsetting positive and negative amounts?",
+    "expected": "max:T"
+  },
+  {
+    "domain": 39,
+    "question": "How many consignments had a hold line in at least one manifest entry dated before the day they were booked? Count each consignment once and exclude entries made on the booking day.",
+    "expected": "before"
+  },
+  {
+    "domain": 40,
+    "question": "How many bikes have had sessions at two or more different stations?",
+    "expected": "places"
+  },
+  {
+    "domain": 38,
+    "question": "What was the highest daily tile total for any one kiln, adding up the tiles from all its steps that day?",
+    "expected": "peak"
+  },
+  {
+    "domain": 39,
+    "question": "How many consignments have no manifest entries at all?",
+    "expected": "empty"
+  },
+  {
+    "domain": 39,
+    "question": "What are the full names of the inspectors who inspected consignments at Sable quay?",
+    "expected": "missing"
+  },
+  {
+    "domain": 40,
+    "question": "For each bike, choose its longest relocation session across all stations, breaking ties by earliest day and then lowest session ID. Of those chosen sessions, keep only the ones at Old Mill. What is their net balance in cents?",
+    "expected": "unsupported"
+  }
+]

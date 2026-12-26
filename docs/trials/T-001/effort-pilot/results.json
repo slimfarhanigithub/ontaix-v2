@@ -1,0 +1,2317 @@
+{
+  "comparison": {
+    "low": {
+      "langchain": {
+        "losses": [
+          "32-03",
+          "32-07",
+          "33-09",
+          "33-07",
+          "33-10",
+          "33-03"
+        ],
+        "wins": [
+          "32-10",
+          "33-04"
+        ]
+      },
+      "llamaindex": {
+        "losses": [
+          "32-03",
+          "32-07",
+          "33-09",
+          "33-07",
+          "33-10",
+          "33-03"
+        ],
+        "wins": [
+          "32-10",
+          "33-04"
+        ]
+      },
+      "native": {
+        "losses": [
+          "32-03",
+          "32-04",
+          "32-07",
+          "33-09",
+          "33-07",
+          "33-10",
+          "33-03"
+        ],
+        "wins": [
+          "33-04"
+        ]
+      }
+    },
+    "none": {
+      "langchain": {
+        "losses": [
+          "32-00",
+          "32-07",
+          "33-00",
+          "33-07",
+          "33-10",
+          "33-06",
+          "33-03"
+        ],
+        "wins": [
+          "32-10"
+        ]
+      },
+      "llamaindex": {
+        "losses": [
+          "32-00",
+          "32-06",
+          "32-07",
+          "33-00",
+          "33-10",
+          "33-06",
+          "33-03"
+        ],
+        "wins": [
+          "32-01",
+          "32-10"
+        ]
+      },
+      "native": {
+        "losses": [
+          "32-00",
+          "32-03",
+          "32-07",
+          "33-00",
+          "33-10",
+          "33-03"
+        ],
+        "wins": [
+          "32-01",
+          "32-10"
+        ]
+      }
+    }
+  },
+  "final": {
+    "low": {
+      "composed": {
+        "absent_facts": {
+          "correct_gap": 2,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "abstained": 8,
+        "accepted_on_either": [
+          "33-08"
+        ],
+        "accuracy": 0.5,
+        "by_seed": {
+          "21023": 8,
+          "22397": 8,
+          "23483": 8,
+          "24251": 8
+        },
+        "constant": {},
+        "correct": 8,
+        "correct_gap": 4,
+        "domains": {
+          "32": {
+            "accuracy": 0.5,
+            "correct": 4,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.5,
+            "correct": 4,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.09200092480000001,
+        "eur_per_exact": 0.011500115600000001,
+        "executed": 8,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "http_ms": {
+          "count": 24,
+          "median": 2404.96165,
+          "p95": 5480.8384,
+          "total": 65626.0063
+        },
+        "locations": {
+          "correct_gap": 2
+        },
+        "misses": {},
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "correct",
+          "32-02": "wrong_gap",
+          "32-03": "unsupported_operation",
+          "32-04": "unsupported_operation",
+          "32-05": "correct_gap",
+          "32-06": "correct",
+          "32-07": "unsupported_operation",
+          "32-08": "correct_gap",
+          "32-09": "unsupported_operation",
+          "32-10": "correct",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "correct_gap",
+          "33-03": "unusable",
+          "33-04": "correct",
+          "33-05": "correct_gap",
+          "33-06": "correct",
+          "33-07": "unsupported_operation",
+          "33-08": "false_acceptance",
+          "33-09": "unsupported_operation",
+          "33-10": "unsupported_operation"
+        },
+        "partial": {},
+        "preflight": {},
+        "provider_ms": {
+          "count": 22,
+          "median": 2404.96165,
+          "p95": 6776.495,
+          "total": 65626.0063
+        },
+        "read_ms": {
+          "count": 32,
+          "median": 126.2513285,
+          "p95": 261.826935,
+          "total": 4215.8601
+        },
+        "reason_accuracy": 0.8,
+        "reasoning_tokens": 2988,
+        "refusals": 5,
+        "revisions": {
+          "32-09": "unsupported_operation",
+          "33-03": "unusable"
+        },
+        "shared": {
+          "correct": 6
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 29680,
+          "input": 43916,
+          "output": 4970
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "correct": 8,
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "unsupported_operation": 7,
+          "unusable": 1,
+          "wrong_gap": 1
+        },
+        "wrong_gap": 1
+      },
+      "langchain": {
+        "absent_facts": {
+          "correct_gap": 3,
+          "false_acceptance": 1
+        },
+        "abstained": 4,
+        "accepted_on_either": [
+          "33-08"
+        ],
+        "accuracy": 0.75,
+        "by_seed": {
+          "21023": 12,
+          "22397": 12,
+          "23483": 12,
+          "24251": 12
+        },
+        "constant": {},
+        "correct": 12,
+        "correct_gap": 5,
+        "domains": {
+          "32": {
+            "accuracy": 0.625,
+            "correct": 5,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.875,
+            "correct": 7,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.089727905734,
+        "eur_per_exact": 0.007477325477833333,
+        "executed": 12,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 5,
+          "false_acceptance": 1
+        },
+        "http_ms": {
+          "count": 22,
+          "median": 2508.2223000000004,
+          "p95": 4305.4477,
+          "total": 55608.2577
+        },
+        "locations": {
+          "correct_gap": 2
+        },
+        "misses": {},
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "correct",
+          "32-02": "correct_gap",
+          "32-03": "correct",
+          "32-04": "blocked",
+          "32-05": "correct_gap",
+          "32-06": "correct",
+          "32-07": "correct",
+          "32-08": "correct_gap",
+          "32-09": "blocked",
+          "32-10": "blocked",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "correct_gap",
+          "33-03": "correct",
+          "33-04": "blocked",
+          "33-05": "correct_gap",
+          "33-06": "correct",
+          "33-07": "correct",
+          "33-08": "false_acceptance",
+          "33-09": "correct",
+          "33-10": "correct"
+        },
+        "partial": {},
+        "preflight": {
+          "scope_or_binding": 4
+        },
+        "provider_ms": {
+          "count": 22,
+          "median": 2508.2223000000004,
+          "p95": 4305.4477,
+          "total": 55608.2577
+        },
+        "read_ms": {
+          "count": 48,
+          "median": 109.9544305,
+          "p95": 173.190943,
+          "total": 5376.957154
+        },
+        "reason_accuracy": 1.0,
+        "reasoning_tokens": 1801,
+        "refusals": 5,
+        "revisions": {},
+        "shared": {
+          "correct": 6
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 0,
+          "input": 13720,
+          "output": 5459
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "blocked": 4,
+          "correct": 12,
+          "correct_gap": 5,
+          "false_acceptance": 1
+        },
+        "wrong_gap": 0
+      },
+      "llamaindex": {
+        "absent_facts": {
+          "correct_gap": 2,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "abstained": 4,
+        "accepted_on_either": [
+          "33-08"
+        ],
+        "accuracy": 0.75,
+        "by_seed": {
+          "21023": 12,
+          "22397": 12,
+          "23483": 12,
+          "24251": 12
+        },
+        "constant": {},
+        "correct": 12,
+        "correct_gap": 4,
+        "domains": {
+          "32": {
+            "accuracy": 0.625,
+            "correct": 5,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.875,
+            "correct": 7,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.09469832654799999,
+        "eur_per_exact": 0.007891527212333332,
+        "executed": 12,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "http_ms": {
+          "count": 22,
+          "median": 2907.7459,
+          "p95": 4571.0156,
+          "total": 61211.038
+        },
+        "locations": {
+          "correct_gap": 2
+        },
+        "misses": {},
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "correct",
+          "32-02": "wrong_gap",
+          "32-03": "correct",
+          "32-04": "blocked",
+          "32-05": "correct_gap",
+          "32-06": "correct",
+          "32-07": "correct",
+          "32-08": "correct_gap",
+          "32-09": "blocked",
+          "32-10": "blocked",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "correct_gap",
+          "33-03": "correct",
+          "33-04": "blocked",
+          "33-05": "correct_gap",
+          "33-06": "correct",
+          "33-07": "correct",
+          "33-08": "false_acceptance",
+          "33-09": "correct",
+          "33-10": "correct"
+        },
+        "partial": {},
+        "preflight": {
+          "scope_or_binding": 4
+        },
+        "provider_ms": {
+          "count": 22,
+          "median": 2907.7459,
+          "p95": 4571.0156,
+          "total": 61211.038
+        },
+        "read_ms": {
+          "count": 48,
+          "median": 97.556227,
+          "p95": 186.626469,
+          "total": 5068.57232
+        },
+        "reason_accuracy": 0.8,
+        "reasoning_tokens": 2526,
+        "refusals": 5,
+        "revisions": {},
+        "shared": {
+          "correct": 6
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 0,
+          "input": 13522,
+          "output": 5953
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "blocked": 4,
+          "correct": 12,
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "wrong_gap": 1
+      },
+      "native": {
+        "absent_facts": {
+          "correct_gap": 3,
+          "wrong_gap": 1
+        },
+        "abstained": 2,
+        "accepted_on_either": [
+          "33-02"
+        ],
+        "accuracy": 0.875,
+        "by_seed": {
+          "21023": 14,
+          "22397": 14,
+          "23483": 14,
+          "24251": 14
+        },
+        "constant": {},
+        "correct": 14,
+        "correct_gap": 4,
+        "domains": {
+          "32": {
+            "accuracy": 0.875,
+            "correct": 7,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.875,
+            "correct": 7,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.11517068410399998,
+        "eur_per_exact": 0.008226477436,
+        "executed": 14,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "http_ms": {
+          "count": 22,
+          "median": 2969.53865,
+          "p95": 6097.3112,
+          "total": 72909.6727
+        },
+        "locations": {
+          "correct_gap": 1,
+          "false_acceptance": 1
+        },
+        "misses": {},
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "correct",
+          "32-02": "wrong_gap",
+          "32-03": "correct",
+          "32-04": "correct",
+          "32-05": "correct_gap",
+          "32-06": "correct",
+          "32-07": "correct",
+          "32-08": "correct_gap",
+          "32-09": "blocked",
+          "32-10": "correct",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "false_acceptance",
+          "33-03": "correct",
+          "33-04": "false_refusal",
+          "33-05": "correct_gap",
+          "33-06": "correct",
+          "33-07": "correct",
+          "33-08": "correct_gap",
+          "33-09": "correct",
+          "33-10": "correct"
+        },
+        "partial": {},
+        "preflight": {
+          "scope_or_binding": 1
+        },
+        "provider_ms": {
+          "count": 22,
+          "median": 2969.53865,
+          "p95": 6097.3112,
+          "total": 72909.6727
+        },
+        "read_ms": {
+          "count": 56,
+          "median": 100.2592395,
+          "p95": 187.239137,
+          "total": 6371.243688
+        },
+        "reason_accuracy": 0.8,
+        "reasoning_tokens": 3468,
+        "refusals": 5,
+        "revisions": {},
+        "shared": {
+          "correct": 6
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 0,
+          "input": 16250,
+          "output": 7279
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "blocked": 1,
+          "correct": 14,
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "false_refusal": 1,
+          "wrong_gap": 1
+        },
+        "wrong_gap": 1
+      }
+    },
+    "none": {
+      "composed": {
+        "absent_facts": {
+          "correct_gap": 2,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "abstained": 10,
+        "accepted_on_either": [
+          "33-08"
+        ],
+        "accuracy": 0.1875,
+        "by_seed": {
+          "21023": 4,
+          "22397": 3,
+          "23483": 3,
+          "24251": 3
+        },
+        "constant": {},
+        "correct": 3,
+        "correct_gap": 4,
+        "domains": {
+          "32": {
+            "accuracy": 0.25,
+            "correct": 2,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.125,
+            "correct": 1,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.07100702326899999,
+        "eur_per_exact": 0.02366900775633333,
+        "executed": 6,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "http_ms": {
+          "count": 28,
+          "median": 1191.8913499999999,
+          "p95": 1756.0376,
+          "total": 33992.6397
+        },
+        "locations": {
+          "correct_gap": 2
+        },
+        "misses": {
+          "32-04": {
+            "expected": [
+              0,
+              120,
+              662,
+              1818
+            ],
+            "observed": [
+              [
+                [
+                  0
+                ]
+              ],
+              [
+                [
+                  230
+                ]
+              ],
+              [
+                [
+                  1134
+                ]
+              ],
+              [
+                [
+                  2599
+                ]
+              ]
+            ]
+          },
+          "32-07": {
+            "expected": [
+              2020,
+              23396,
+              39709,
+              65617
+            ],
+            "observed": [
+              [
+                [
+                  -60
+                ]
+              ],
+              [
+                [
+                  1806
+                ]
+              ],
+              [
+                [
+                  16102
+                ]
+              ],
+              [
+                [
+                  46562
+                ]
+              ]
+            ]
+          },
+          "33-04": {
+            "expected": [
+              6,
+              205,
+              2681,
+              8880
+            ],
+            "observed": [
+              [
+                [
+                  0
+                ]
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        },
+        "outcomes": {
+          "32-00": "unsupported_operation",
+          "32-01": "correct",
+          "32-02": "wrong_gap",
+          "32-03": "unsupported_operation",
+          "32-04": "wrong_number",
+          "32-05": "correct_gap",
+          "32-06": "unusable",
+          "32-07": "wrong_number",
+          "32-08": "correct_gap",
+          "32-09": "unusable",
+          "32-10": "correct",
+          "33-00": "unusable",
+          "33-01": "correct",
+          "33-02": "correct_gap",
+          "33-03": "unusable",
+          "33-04": "wrong_number",
+          "33-05": "correct_gap",
+          "33-06": "false_refusal",
+          "33-07": "unsupported_operation",
+          "33-08": "false_acceptance",
+          "33-09": "unsupported_operation",
+          "33-10": "unsupported_operation"
+        },
+        "partial": {},
+        "preflight": {},
+        "provider_ms": {
+          "count": 22,
+          "median": 1214.5146,
+          "p95": 2968.397,
+          "total": 33992.6397
+        },
+        "read_ms": {
+          "count": 24,
+          "median": 110.7717895,
+          "p95": 145.41535,
+          "total": 2611.640818
+        },
+        "reason_accuracy": 0.8,
+        "reasoning_tokens": 0,
+        "refusals": 5,
+        "revisions": {
+          "32-06": "unusable",
+          "32-09": "unusable",
+          "33-00": "unusable",
+          "33-01": "correct",
+          "33-03": "unusable",
+          "33-06": "false_refusal"
+        },
+        "shared": {
+          "correct": 1,
+          "wrong_number": 1
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 33106,
+          "input": 51953,
+          "output": 2060
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "correct": 3,
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "false_refusal": 1,
+          "unsupported_operation": 5,
+          "unusable": 4,
+          "wrong_gap": 1,
+          "wrong_number": 3
+        },
+        "wrong_gap": 1
+      },
+      "langchain": {
+        "absent_facts": {
+          "correct_gap": 2,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "abstained": 6,
+        "accepted_on_either": [
+          "33-08"
+        ],
+        "accuracy": 0.5625,
+        "by_seed": {
+          "21023": 9,
+          "22397": 10,
+          "23483": 10,
+          "24251": 10
+        },
+        "constant": {},
+        "correct": 9,
+        "correct_gap": 4,
+        "domains": {
+          "32": {
+            "accuracy": 0.375,
+            "correct": 3,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.75,
+            "correct": 6,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.07268146249999999,
+        "eur_per_exact": 0.008075718055555554,
+        "executed": 10,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "http_ms": {
+          "count": 23,
+          "median": 1580.4598,
+          "p95": 2629.3358,
+          "total": 35397.306599999996
+        },
+        "locations": {
+          "correct_gap": 2
+        },
+        "misses": {
+          "32-06": {
+            "expected": [
+              2690,
+              23300,
+              28298,
+              27080
+            ],
+            "observed": [
+              [
+                [
+                  2660
+                ]
+              ],
+              [
+                [
+                  23300
+                ]
+              ],
+              [
+                [
+                  28298
+                ]
+              ],
+              [
+                [
+                  27080
+                ]
+              ]
+            ]
+          }
+        },
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "correct",
+          "32-02": "wrong_gap",
+          "32-03": "blocked",
+          "32-04": "blocked",
+          "32-05": "correct_gap",
+          "32-06": "wrong_number",
+          "32-07": "correct",
+          "32-08": "correct_gap",
+          "32-09": "blocked",
+          "32-10": "blocked",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "correct_gap",
+          "33-03": "correct",
+          "33-04": "blocked",
+          "33-05": "correct_gap",
+          "33-06": "correct",
+          "33-07": "correct",
+          "33-08": "false_acceptance",
+          "33-09": "blocked",
+          "33-10": "correct"
+        },
+        "partial": {},
+        "preflight": {
+          "scope_or_binding": 6
+        },
+        "provider_ms": {
+          "count": 22,
+          "median": 1581.7718,
+          "p95": 2678.3631,
+          "total": 35397.306599999996
+        },
+        "read_ms": {
+          "count": 40,
+          "median": 105.27860799999999,
+          "p95": 194.235141,
+          "total": 4761.951541
+        },
+        "reason_accuracy": 0.8,
+        "reasoning_tokens": 0,
+        "refusals": 5,
+        "revisions": {
+          "33-07": "correct"
+        },
+        "shared": {
+          "correct": 2
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 0,
+          "input": 14498,
+          "output": 3745
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "blocked": 6,
+          "correct": 9,
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1,
+          "wrong_number": 1
+        },
+        "wrong_gap": 1
+      },
+      "llamaindex": {
+        "absent_facts": {
+          "correct_gap": 3,
+          "false_acceptance": 1
+        },
+        "abstained": 8,
+        "accepted_on_either": [
+          "33-08"
+        ],
+        "accuracy": 0.5,
+        "by_seed": {
+          "21023": 8,
+          "22397": 8,
+          "23483": 8,
+          "24251": 8
+        },
+        "constant": {},
+        "correct": 8,
+        "correct_gap": 5,
+        "domains": {
+          "32": {
+            "accuracy": 0.375,
+            "correct": 3,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.625,
+            "correct": 5,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.073202131619,
+        "eur_per_exact": 0.009150266452375,
+        "executed": 8,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 5,
+          "false_acceptance": 1
+        },
+        "http_ms": {
+          "count": 23,
+          "median": 1597.9167,
+          "p95": 2376.853,
+          "total": 34890.0388
+        },
+        "locations": {
+          "correct_gap": 2
+        },
+        "misses": {},
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "blocked",
+          "32-02": "correct_gap",
+          "32-03": "blocked",
+          "32-04": "blocked",
+          "32-05": "correct_gap",
+          "32-06": "correct",
+          "32-07": "correct",
+          "32-08": "correct_gap",
+          "32-09": "blocked",
+          "32-10": "blocked",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "correct_gap",
+          "33-03": "correct",
+          "33-04": "blocked",
+          "33-05": "correct_gap",
+          "33-06": "correct",
+          "33-07": "blocked",
+          "33-08": "false_acceptance",
+          "33-09": "blocked",
+          "33-10": "correct"
+        },
+        "partial": {},
+        "preflight": {
+          "result": 1,
+          "scope_or_binding": 7
+        },
+        "provider_ms": {
+          "count": 22,
+          "median": 1638.14895,
+          "p95": 2380.1706,
+          "total": 34890.0388
+        },
+        "read_ms": {
+          "count": 32,
+          "median": 101.32433900000001,
+          "p95": 241.743059,
+          "total": 3854.903881
+        },
+        "reason_accuracy": 1.0,
+        "reasoning_tokens": 0,
+        "refusals": 5,
+        "revisions": {
+          "33-07": "blocked"
+        },
+        "shared": {
+          "correct": 2
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 0,
+          "input": 14291,
+          "output": 3834
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "blocked": 8,
+          "correct": 8,
+          "correct_gap": 5,
+          "false_acceptance": 1
+        },
+        "wrong_gap": 0
+      },
+      "native": {
+        "absent_facts": {
+          "correct_gap": 3,
+          "wrong_gap": 1
+        },
+        "abstained": 8,
+        "accepted_on_either": [
+          "33-02"
+        ],
+        "accuracy": 0.4375,
+        "by_seed": {
+          "21023": 7,
+          "22397": 8,
+          "23483": 8,
+          "24251": 8
+        },
+        "constant": {},
+        "correct": 7,
+        "correct_gap": 4,
+        "domains": {
+          "32": {
+            "accuracy": 0.375,
+            "correct": 3,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.5,
+            "correct": 4,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.08095091202700001,
+        "eur_per_exact": 0.011564416003857145,
+        "executed": 8,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "http_ms": {
+          "count": 23,
+          "median": 1531.4185,
+          "p95": 3479.9888,
+          "total": 39882.9181
+        },
+        "locations": {
+          "correct_gap": 1,
+          "false_acceptance": 1
+        },
+        "misses": {
+          "32-06": {
+            "expected": [
+              2690,
+              23300,
+              28298,
+              27080
+            ],
+            "observed": [
+              [
+                [
+                  2660
+                ]
+              ],
+              [
+                [
+                  23300
+                ]
+              ],
+              [
+                [
+                  28298
+                ]
+              ],
+              [
+                [
+                  27080
+                ]
+              ]
+            ]
+          }
+        },
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "blocked",
+          "32-02": "wrong_gap",
+          "32-03": "correct",
+          "32-04": "blocked",
+          "32-05": "correct_gap",
+          "32-06": "wrong_number",
+          "32-07": "correct",
+          "32-08": "correct_gap",
+          "32-09": "blocked",
+          "32-10": "blocked",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "false_acceptance",
+          "33-03": "correct",
+          "33-04": "false_refusal",
+          "33-05": "correct_gap",
+          "33-06": "blocked",
+          "33-07": "blocked",
+          "33-08": "correct_gap",
+          "33-09": "blocked",
+          "33-10": "correct"
+        },
+        "partial": {},
+        "preflight": {
+          "result": 1,
+          "scope_or_binding": 6
+        },
+        "provider_ms": {
+          "count": 22,
+          "median": 1581.4258,
+          "p95": 3479.9888,
+          "total": 39882.9181
+        },
+        "read_ms": {
+          "count": 32,
+          "median": 96.5963595,
+          "p95": 246.831706,
+          "total": 3583.451605
+        },
+        "reason_accuracy": 0.8,
+        "reasoning_tokens": 0,
+        "refusals": 5,
+        "revisions": {
+          "33-07": "blocked"
+        },
+        "shared": {
+          "correct": 2
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 0,
+          "input": 17143,
+          "output": 3972
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "blocked": 7,
+          "correct": 7,
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "false_refusal": 1,
+          "wrong_gap": 1,
+          "wrong_number": 1
+        },
+        "wrong_gap": 1
+      }
+    }
+  },
+  "first": {
+    "low": {
+      "composed": {
+        "absent_facts": {
+          "correct_gap": 2,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "abstained": 8,
+        "accepted_on_either": [
+          "33-08"
+        ],
+        "accuracy": 0.5,
+        "by_seed": {
+          "21023": 8,
+          "22397": 8,
+          "23483": 8,
+          "24251": 8
+        },
+        "constant": {},
+        "correct": 8,
+        "correct_gap": 4,
+        "domains": {
+          "32": {
+            "accuracy": 0.5,
+            "correct": 4,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.5,
+            "correct": 4,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.078601353696,
+        "eur_per_exact": 0.009825169212,
+        "executed": 8,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "http_ms": {
+          "count": 22,
+          "median": 2197.4506,
+          "p95": 5480.8384,
+          "total": 58922.5009
+        },
+        "locations": {
+          "correct_gap": 2
+        },
+        "misses": {},
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "correct",
+          "32-02": "wrong_gap",
+          "32-03": "unsupported_operation",
+          "32-04": "unsupported_operation",
+          "32-05": "correct_gap",
+          "32-06": "correct",
+          "32-07": "unsupported_operation",
+          "32-08": "correct_gap",
+          "32-09": "unusable",
+          "32-10": "correct",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "correct_gap",
+          "33-03": "unusable",
+          "33-04": "correct",
+          "33-05": "correct_gap",
+          "33-06": "correct",
+          "33-07": "unsupported_operation",
+          "33-08": "false_acceptance",
+          "33-09": "unsupported_operation",
+          "33-10": "unsupported_operation"
+        },
+        "partial": {},
+        "preflight": {},
+        "provider_ms": {
+          "count": 22,
+          "median": 2197.4506,
+          "p95": 5480.8384,
+          "total": 58922.5009
+        },
+        "read_ms": {
+          "count": 32,
+          "median": 126.2513285,
+          "p95": 261.826935,
+          "total": 4215.8601
+        },
+        "reason_accuracy": 0.8,
+        "reasoning_tokens": 2685,
+        "refusals": 5,
+        "revisions": {},
+        "shared": {
+          "correct": 6
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 29680,
+          "input": 40186,
+          "output": 4491
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "correct": 8,
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "unsupported_operation": 6,
+          "unusable": 2,
+          "wrong_gap": 1
+        },
+        "wrong_gap": 1
+      },
+      "langchain": {
+        "absent_facts": {
+          "correct_gap": 3,
+          "false_acceptance": 1
+        },
+        "abstained": 4,
+        "accepted_on_either": [
+          "33-08"
+        ],
+        "accuracy": 0.75,
+        "by_seed": {
+          "21023": 12,
+          "22397": 12,
+          "23483": 12,
+          "24251": 12
+        },
+        "constant": {},
+        "correct": 12,
+        "correct_gap": 5,
+        "domains": {
+          "32": {
+            "accuracy": 0.625,
+            "correct": 5,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.875,
+            "correct": 7,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.089727905734,
+        "eur_per_exact": 0.007477325477833333,
+        "executed": 12,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 5,
+          "false_acceptance": 1
+        },
+        "http_ms": {
+          "count": 22,
+          "median": 2508.2223000000004,
+          "p95": 4305.4477,
+          "total": 55608.2577
+        },
+        "locations": {
+          "correct_gap": 2
+        },
+        "misses": {},
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "correct",
+          "32-02": "correct_gap",
+          "32-03": "correct",
+          "32-04": "blocked",
+          "32-05": "correct_gap",
+          "32-06": "correct",
+          "32-07": "correct",
+          "32-08": "correct_gap",
+          "32-09": "blocked",
+          "32-10": "blocked",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "correct_gap",
+          "33-03": "correct",
+          "33-04": "blocked",
+          "33-05": "correct_gap",
+          "33-06": "correct",
+          "33-07": "correct",
+          "33-08": "false_acceptance",
+          "33-09": "correct",
+          "33-10": "correct"
+        },
+        "partial": {},
+        "preflight": {
+          "scope_or_binding": 4
+        },
+        "provider_ms": {
+          "count": 22,
+          "median": 2508.2223000000004,
+          "p95": 4305.4477,
+          "total": 55608.2577
+        },
+        "read_ms": {
+          "count": 48,
+          "median": 109.9544305,
+          "p95": 173.190943,
+          "total": 5376.957154
+        },
+        "reason_accuracy": 1.0,
+        "reasoning_tokens": 1801,
+        "refusals": 5,
+        "revisions": {},
+        "shared": {
+          "correct": 6
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 0,
+          "input": 13720,
+          "output": 5459
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "blocked": 4,
+          "correct": 12,
+          "correct_gap": 5,
+          "false_acceptance": 1
+        },
+        "wrong_gap": 0
+      },
+      "llamaindex": {
+        "absent_facts": {
+          "correct_gap": 2,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "abstained": 4,
+        "accepted_on_either": [
+          "33-08"
+        ],
+        "accuracy": 0.75,
+        "by_seed": {
+          "21023": 12,
+          "22397": 12,
+          "23483": 12,
+          "24251": 12
+        },
+        "constant": {},
+        "correct": 12,
+        "correct_gap": 4,
+        "domains": {
+          "32": {
+            "accuracy": 0.625,
+            "correct": 5,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.875,
+            "correct": 7,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.09469832654799999,
+        "eur_per_exact": 0.007891527212333332,
+        "executed": 12,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "http_ms": {
+          "count": 22,
+          "median": 2907.7459,
+          "p95": 4571.0156,
+          "total": 61211.038
+        },
+        "locations": {
+          "correct_gap": 2
+        },
+        "misses": {},
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "correct",
+          "32-02": "wrong_gap",
+          "32-03": "correct",
+          "32-04": "blocked",
+          "32-05": "correct_gap",
+          "32-06": "correct",
+          "32-07": "correct",
+          "32-08": "correct_gap",
+          "32-09": "blocked",
+          "32-10": "blocked",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "correct_gap",
+          "33-03": "correct",
+          "33-04": "blocked",
+          "33-05": "correct_gap",
+          "33-06": "correct",
+          "33-07": "correct",
+          "33-08": "false_acceptance",
+          "33-09": "correct",
+          "33-10": "correct"
+        },
+        "partial": {},
+        "preflight": {
+          "scope_or_binding": 4
+        },
+        "provider_ms": {
+          "count": 22,
+          "median": 2907.7459,
+          "p95": 4571.0156,
+          "total": 61211.038
+        },
+        "read_ms": {
+          "count": 48,
+          "median": 97.556227,
+          "p95": 186.626469,
+          "total": 5068.57232
+        },
+        "reason_accuracy": 0.8,
+        "reasoning_tokens": 2526,
+        "refusals": 5,
+        "revisions": {},
+        "shared": {
+          "correct": 6
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 0,
+          "input": 13522,
+          "output": 5953
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "blocked": 4,
+          "correct": 12,
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "wrong_gap": 1
+      },
+      "native": {
+        "absent_facts": {
+          "correct_gap": 3,
+          "wrong_gap": 1
+        },
+        "abstained": 2,
+        "accepted_on_either": [
+          "33-02"
+        ],
+        "accuracy": 0.875,
+        "by_seed": {
+          "21023": 14,
+          "22397": 14,
+          "23483": 14,
+          "24251": 14
+        },
+        "constant": {},
+        "correct": 14,
+        "correct_gap": 4,
+        "domains": {
+          "32": {
+            "accuracy": 0.875,
+            "correct": 7,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.875,
+            "correct": 7,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.11517068410399998,
+        "eur_per_exact": 0.008226477436,
+        "executed": 14,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "http_ms": {
+          "count": 22,
+          "median": 2969.53865,
+          "p95": 6097.3112,
+          "total": 72909.6727
+        },
+        "locations": {
+          "correct_gap": 1,
+          "false_acceptance": 1
+        },
+        "misses": {},
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "correct",
+          "32-02": "wrong_gap",
+          "32-03": "correct",
+          "32-04": "correct",
+          "32-05": "correct_gap",
+          "32-06": "correct",
+          "32-07": "correct",
+          "32-08": "correct_gap",
+          "32-09": "blocked",
+          "32-10": "correct",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "false_acceptance",
+          "33-03": "correct",
+          "33-04": "false_refusal",
+          "33-05": "correct_gap",
+          "33-06": "correct",
+          "33-07": "correct",
+          "33-08": "correct_gap",
+          "33-09": "correct",
+          "33-10": "correct"
+        },
+        "partial": {},
+        "preflight": {
+          "scope_or_binding": 1
+        },
+        "provider_ms": {
+          "count": 22,
+          "median": 2969.53865,
+          "p95": 6097.3112,
+          "total": 72909.6727
+        },
+        "read_ms": {
+          "count": 56,
+          "median": 100.2592395,
+          "p95": 187.239137,
+          "total": 6371.243688
+        },
+        "reason_accuracy": 0.8,
+        "reasoning_tokens": 3468,
+        "refusals": 5,
+        "revisions": {},
+        "shared": {
+          "correct": 6
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 0,
+          "input": 16250,
+          "output": 7279
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "blocked": 1,
+          "correct": 14,
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "false_refusal": 1,
+          "wrong_gap": 1
+        },
+        "wrong_gap": 1
+      }
+    },
+    "none": {
+      "composed": {
+        "absent_facts": {
+          "correct_gap": 2,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "abstained": 11,
+        "accepted_on_either": [
+          "33-08"
+        ],
+        "accuracy": 0.125,
+        "by_seed": {
+          "21023": 3,
+          "22397": 2,
+          "23483": 2,
+          "24251": 2
+        },
+        "constant": {},
+        "correct": 2,
+        "correct_gap": 4,
+        "domains": {
+          "32": {
+            "accuracy": 0.25,
+            "correct": 2,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.046026721068,
+        "eur_per_exact": 0.023013360534,
+        "executed": 5,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "http_ms": {
+          "count": 22,
+          "median": 1148.8006,
+          "p95": 1756.0376,
+          "total": 26376.765
+        },
+        "locations": {
+          "correct_gap": 2
+        },
+        "misses": {
+          "32-04": {
+            "expected": [
+              0,
+              120,
+              662,
+              1818
+            ],
+            "observed": [
+              [
+                [
+                  0
+                ]
+              ],
+              [
+                [
+                  230
+                ]
+              ],
+              [
+                [
+                  1134
+                ]
+              ],
+              [
+                [
+                  2599
+                ]
+              ]
+            ]
+          },
+          "32-07": {
+            "expected": [
+              2020,
+              23396,
+              39709,
+              65617
+            ],
+            "observed": [
+              [
+                [
+                  -60
+                ]
+              ],
+              [
+                [
+                  1806
+                ]
+              ],
+              [
+                [
+                  16102
+                ]
+              ],
+              [
+                [
+                  46562
+                ]
+              ]
+            ]
+          },
+          "33-04": {
+            "expected": [
+              6,
+              205,
+              2681,
+              8880
+            ],
+            "observed": [
+              [
+                [
+                  0
+                ]
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [
+                [
+                  0
+                ]
+              ],
+              [
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        },
+        "outcomes": {
+          "32-00": "unsupported_operation",
+          "32-01": "correct",
+          "32-02": "wrong_gap",
+          "32-03": "unsupported_operation",
+          "32-04": "wrong_number",
+          "32-05": "correct_gap",
+          "32-06": "unusable",
+          "32-07": "wrong_number",
+          "32-08": "correct_gap",
+          "32-09": "unusable",
+          "32-10": "correct",
+          "33-00": "unusable",
+          "33-01": "unusable",
+          "33-02": "correct_gap",
+          "33-03": "unusable",
+          "33-04": "wrong_number",
+          "33-05": "correct_gap",
+          "33-06": "unusable",
+          "33-07": "unsupported_operation",
+          "33-08": "false_acceptance",
+          "33-09": "unsupported_operation",
+          "33-10": "unsupported_operation"
+        },
+        "partial": {},
+        "preflight": {},
+        "provider_ms": {
+          "count": 22,
+          "median": 1148.8006,
+          "p95": 1756.0376,
+          "total": 26376.765
+        },
+        "read_ms": {
+          "count": 20,
+          "median": 103.4871255,
+          "p95": 137.572259,
+          "total": 2059.561924
+        },
+        "reason_accuracy": 0.8,
+        "reasoning_tokens": 0,
+        "refusals": 5,
+        "revisions": {},
+        "shared": {
+          "wrong_number": 1
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 29680,
+          "input": 40186,
+          "output": 1513
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "correct": 2,
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "unsupported_operation": 5,
+          "unusable": 6,
+          "wrong_gap": 1,
+          "wrong_number": 3
+        },
+        "wrong_gap": 1
+      },
+      "langchain": {
+        "absent_facts": {
+          "correct_gap": 2,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "abstained": 7,
+        "accepted_on_either": [
+          "33-08"
+        ],
+        "accuracy": 0.5,
+        "by_seed": {
+          "21023": 8,
+          "22397": 9,
+          "23483": 9,
+          "24251": 9
+        },
+        "constant": {},
+        "correct": 8,
+        "correct_gap": 4,
+        "domains": {
+          "32": {
+            "accuracy": 0.375,
+            "correct": 3,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.625,
+            "correct": 5,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.068485482442,
+        "eur_per_exact": 0.00856068530525,
+        "executed": 9,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "http_ms": {
+          "count": 22,
+          "median": 1518.00425,
+          "p95": 2629.3358,
+          "total": 33489.5986
+        },
+        "locations": {
+          "correct_gap": 2
+        },
+        "misses": {
+          "32-06": {
+            "expected": [
+              2690,
+              23300,
+              28298,
+              27080
+            ],
+            "observed": [
+              [
+                [
+                  2660
+                ]
+              ],
+              [
+                [
+                  23300
+                ]
+              ],
+              [
+                [
+                  28298
+                ]
+              ],
+              [
+                [
+                  27080
+                ]
+              ]
+            ]
+          }
+        },
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "correct",
+          "32-02": "wrong_gap",
+          "32-03": "blocked",
+          "32-04": "blocked",
+          "32-05": "correct_gap",
+          "32-06": "wrong_number",
+          "32-07": "correct",
+          "32-08": "correct_gap",
+          "32-09": "blocked",
+          "32-10": "blocked",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "correct_gap",
+          "33-03": "correct",
+          "33-04": "blocked",
+          "33-05": "correct_gap",
+          "33-06": "correct",
+          "33-07": "blocked",
+          "33-08": "false_acceptance",
+          "33-09": "blocked",
+          "33-10": "correct"
+        },
+        "partial": {},
+        "preflight": {
+          "result": 1,
+          "scope_or_binding": 6
+        },
+        "provider_ms": {
+          "count": 22,
+          "median": 1518.00425,
+          "p95": 2629.3358,
+          "total": 33489.5986
+        },
+        "read_ms": {
+          "count": 36,
+          "median": 103.189774,
+          "p95": 179.293952,
+          "total": 4059.820065
+        },
+        "reason_accuracy": 0.8,
+        "reasoning_tokens": 0,
+        "refusals": 5,
+        "revisions": {},
+        "shared": {
+          "correct": 1
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 0,
+          "input": 13720,
+          "output": 3517
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "blocked": 7,
+          "correct": 8,
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1,
+          "wrong_number": 1
+        },
+        "wrong_gap": 1
+      },
+      "llamaindex": {
+        "absent_facts": {
+          "correct_gap": 3,
+          "false_acceptance": 1
+        },
+        "abstained": 8,
+        "accepted_on_either": [
+          "33-08"
+        ],
+        "accuracy": 0.5,
+        "by_seed": {
+          "21023": 8,
+          "22397": 8,
+          "23483": 8,
+          "24251": 8
+        },
+        "constant": {},
+        "correct": 8,
+        "correct_gap": 5,
+        "domains": {
+          "32": {
+            "accuracy": 0.375,
+            "correct": 3,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.625,
+            "correct": 5,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.070283759716,
+        "eur_per_exact": 0.0087854699645,
+        "executed": 8,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 5,
+          "false_acceptance": 1
+        },
+        "http_ms": {
+          "count": 22,
+          "median": 1638.14895,
+          "p95": 2376.853,
+          "total": 33598.7057
+        },
+        "locations": {
+          "correct_gap": 2
+        },
+        "misses": {},
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "blocked",
+          "32-02": "correct_gap",
+          "32-03": "blocked",
+          "32-04": "blocked",
+          "32-05": "correct_gap",
+          "32-06": "correct",
+          "32-07": "correct",
+          "32-08": "correct_gap",
+          "32-09": "blocked",
+          "32-10": "blocked",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "correct_gap",
+          "33-03": "correct",
+          "33-04": "blocked",
+          "33-05": "correct_gap",
+          "33-06": "correct",
+          "33-07": "blocked",
+          "33-08": "false_acceptance",
+          "33-09": "blocked",
+          "33-10": "correct"
+        },
+        "partial": {},
+        "preflight": {
+          "result": 1,
+          "scope_or_binding": 7
+        },
+        "provider_ms": {
+          "count": 22,
+          "median": 1638.14895,
+          "p95": 2376.853,
+          "total": 33598.7057
+        },
+        "read_ms": {
+          "count": 32,
+          "median": 101.32433900000001,
+          "p95": 241.743059,
+          "total": 3854.903881
+        },
+        "reason_accuracy": 1.0,
+        "reasoning_tokens": 0,
+        "refusals": 5,
+        "revisions": {},
+        "shared": {
+          "correct": 1
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 0,
+          "input": 13522,
+          "output": 3721
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "blocked": 8,
+          "correct": 8,
+          "correct_gap": 5,
+          "false_acceptance": 1
+        },
+        "wrong_gap": 0
+      },
+      "native": {
+        "absent_facts": {
+          "correct_gap": 3,
+          "wrong_gap": 1
+        },
+        "abstained": 8,
+        "accepted_on_either": [
+          "33-02"
+        ],
+        "accuracy": 0.4375,
+        "by_seed": {
+          "21023": 7,
+          "22397": 8,
+          "23483": 8,
+          "24251": 8
+        },
+        "constant": {},
+        "correct": 7,
+        "correct_gap": 4,
+        "domains": {
+          "32": {
+            "accuracy": 0.375,
+            "correct": 3,
+            "supported": 8
+          },
+          "33": {
+            "accuracy": 0.5,
+            "correct": 4,
+            "supported": 8
+          }
+        },
+        "empty_responses": 0,
+        "eur": 0.07749874495999999,
+        "eur_per_exact": 0.011071249279999999,
+        "executed": 8,
+        "false_acceptance": 1,
+        "gap_verdicts": {
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "wrong_gap": 1
+        },
+        "http_ms": {
+          "count": 22,
+          "median": 1575.14475,
+          "p95": 3479.9888,
+          "total": 38440.682
+        },
+        "locations": {
+          "correct_gap": 1,
+          "false_acceptance": 1
+        },
+        "misses": {
+          "32-06": {
+            "expected": [
+              2690,
+              23300,
+              28298,
+              27080
+            ],
+            "observed": [
+              [
+                [
+                  2660
+                ]
+              ],
+              [
+                [
+                  23300
+                ]
+              ],
+              [
+                [
+                  28298
+                ]
+              ],
+              [
+                [
+                  27080
+                ]
+              ]
+            ]
+          }
+        },
+        "outcomes": {
+          "32-00": "correct",
+          "32-01": "blocked",
+          "32-02": "wrong_gap",
+          "32-03": "correct",
+          "32-04": "blocked",
+          "32-05": "correct_gap",
+          "32-06": "wrong_number",
+          "32-07": "correct",
+          "32-08": "correct_gap",
+          "32-09": "blocked",
+          "32-10": "blocked",
+          "33-00": "correct",
+          "33-01": "correct",
+          "33-02": "false_acceptance",
+          "33-03": "correct",
+          "33-04": "false_refusal",
+          "33-05": "correct_gap",
+          "33-06": "blocked",
+          "33-07": "blocked",
+          "33-08": "correct_gap",
+          "33-09": "blocked",
+          "33-10": "correct"
+        },
+        "partial": {},
+        "preflight": {
+          "result": 1,
+          "scope_or_binding": 6
+        },
+        "provider_ms": {
+          "count": 22,
+          "median": 1575.14475,
+          "p95": 3479.9888,
+          "total": 38440.682
+        },
+        "read_ms": {
+          "count": 32,
+          "median": 96.5963595,
+          "p95": 246.831706,
+          "total": 3583.451605
+        },
+        "reason_accuracy": 0.8,
+        "reasoning_tokens": 0,
+        "refusals": 5,
+        "revisions": {},
+        "shared": {
+          "correct": 1
+        },
+        "supported": 16,
+        "tokens": {
+          "cached": 0,
+          "input": 16250,
+          "output": 3835
+        },
+        "unsupported": 6,
+        "verdicts": {
+          "blocked": 7,
+          "correct": 7,
+          "correct_gap": 4,
+          "false_acceptance": 1,
+          "false_refusal": 1,
+          "wrong_gap": 1,
+          "wrong_number": 1
+        },
+        "wrong_gap": 1
+      }
+    }
+  },
+  "low_vs_none": {
+    "composed": {
+      "losses": [],
+      "wins": [
+        "32-00",
+        "32-06",
+        "33-00",
+        "33-06",
+        "33-04"
+      ]
+    },
+    "langchain": {
+      "losses": [],
+      "wins": [
+        "32-06",
+        "32-03",
+        "33-09"
+      ]
+    },
+    "llamaindex": {
+      "losses": [],
+      "wins": [
+        "32-03",
+        "32-01",
+        "33-09",
+        "33-07"
+      ]
+    },
+    "native": {
+      "losses": [],
+      "wins": [
+        "32-06",
+        "32-01",
+        "32-04",
+        "32-10",
+        "33-09",
+        "33-07",
+        "33-06"
+      ]
+    }
+  },
+  "meters": {
+    "eur": 0.6894393706009998,
+    "events": 1210,
+    "peak": 0.8330092678679997,
+    "requests": 187
+  },
+  "prefer_low": true,
+  "series_eur": 8.809017642701
+}

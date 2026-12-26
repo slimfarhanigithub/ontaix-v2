@@ -1,0 +1,74 @@
+[
+  [
+    "A01",
+    "For each kiln, take its latest firing, choosing the highest firing ID on that date. How many of those firings cracked?"
+  ],
+  [
+    "A02",
+    "For each kiln, take its first firing, breaking date ties with the lowest firing ID. How many pieces in total were in the selected firings that passed?"
+  ],
+  [
+    "A03",
+    "Choose one firing per kiln from its earliest firing date, using the highest firing ID that day. What was the total batch cost in cents of the chosen firings that were rejected?"
+  ],
+  [
+    "A04",
+    "For each kiln, select the firing with the lowest firing ID on its latest firing date. How many pieces in total were in the selected firings that cracked?"
+  ],
+  [
+    "A05",
+    "For each kiln with a passed firing, find its most recent passed firing, taking the highest firing ID if several passed that day. What was their combined batch cost in cents?"
+  ],
+  [
+    "A06",
+    "For each kiln with a cracked firing, take its earliest cracked firing, using the lowest firing ID to break date ties. How many pieces did those firings contain in total?"
+  ],
+  [
+    "A07",
+    "How many pieces in total were in the two most recent firings of each kiln? On the same date, higher firing IDs come first. Include the sole firing of any kiln used just once."
+  ],
+  [
+    "A08",
+    "Take the first two firings of each kiln, or its only firing if it had just one. On the same date, take lower firing IDs first. How many of the selected firings were rejected?"
+  ],
+  [
+    "A09",
+    "How many firings in total took place on each kiln's most recent firing date, counting every firing that day?"
+  ],
+  [
+    "A10",
+    "What was the combined batch cost in cents of all firings on each kiln's first firing date? Include every firing on that kiln's first day."
+  ],
+  [
+    "A11",
+    "How many passed firings contained at least 10 pieces?"
+  ],
+  [
+    "A12",
+    "What was the total batch cost in cents of all cracked or rejected firings?"
+  ],
+  [
+    "A13",
+    "How many kilns had at least two different firing outcomes?"
+  ],
+  [
+    "A14",
+    "How many pieces in total were in all firings of kilns that had at least two passed firings? Include every outcome for those kilns."
+  ],
+  [
+    "U01",
+    "How many firings reached a temperature of at least 1200 degrees Celsius?"
+  ],
+  [
+    "U02",
+    "How many firings had a duration of less than eight hours?"
+  ],
+  [
+    "U03",
+    "How many distinct operators were in charge of at least one firing?"
+  ],
+  [
+    "U04",
+    "How many different kiln models were used for passed firings?"
+  ]
+]

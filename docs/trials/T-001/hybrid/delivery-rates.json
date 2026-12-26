@@ -1,0 +1,194 @@
+{
+  "run": "delivery-rates",
+  "at": "2026-12-19T14:19:22+00:00",
+  "commit": "e9af2e653002702fa5316c51e76c89957e9fed2a",
+  "database": "trino",
+  "questions": {
+    "Q04": [
+      {
+        "case": "control",
+        "deliveries": 2,
+        "on_time": 1,
+        "eligible": 2,
+        "excluded": 0,
+        "expected": "50.0",
+        "observed": {
+          "native": "50.0",
+          "nvidia": "50.0",
+          "diagnostic": "50.0"
+        }
+      },
+      {
+        "case": "missing",
+        "deliveries": 3,
+        "on_time": 1,
+        "eligible": 2,
+        "excluded": 1,
+        "expected": "50.0",
+        "observed": {
+          "native": "33.3",
+          "nvidia": "33.3",
+          "diagnostic": "50.0"
+        }
+      },
+      {
+        "case": "all_missing",
+        "deliveries": 3,
+        "on_time": 0,
+        "eligible": 0,
+        "excluded": 3,
+        "expected": null,
+        "observed": {
+          "native": "0.0",
+          "nvidia": "0.0",
+          "diagnostic": null
+        }
+      },
+      {
+        "case": "boundaries",
+        "deliveries": 7,
+        "on_time": 2,
+        "eligible": 4,
+        "excluded": 0,
+        "expected": "50.0",
+        "observed": {
+          "native": "50.0",
+          "nvidia": "50.0",
+          "diagnostic": "50.0"
+        }
+      },
+      {
+        "case": "mixed_17",
+        "deliveries": 360,
+        "on_time": 201,
+        "eligible": 308,
+        "excluded": 12,
+        "expected": "65.3",
+        "observed": {
+          "native": "62.8",
+          "nvidia": "62.8",
+          "diagnostic": "65.3"
+        }
+      },
+      {
+        "case": "mixed_41",
+        "deliveries": 540,
+        "on_time": 234,
+        "eligible": 365,
+        "excluded": 108,
+        "expected": "64.1",
+        "observed": {
+          "native": "49.5",
+          "nvidia": "49.5",
+          "diagnostic": "64.1"
+        }
+      },
+      {
+        "case": "mixed_89",
+        "deliveries": 720,
+        "on_time": 126,
+        "eligible": 226,
+        "excluded": 419,
+        "expected": "55.8",
+        "observed": {
+          "native": "19.5",
+          "nvidia": "19.5",
+          "diagnostic": "55.8"
+        }
+      }
+    ],
+    "Q05": [
+      {
+        "case": "control",
+        "deliveries": 2,
+        "on_time": 1,
+        "eligible": 2,
+        "excluded": 0,
+        "expected": "50.0",
+        "observed": {
+          "native": "50.0",
+          "nvidia": "50.0",
+          "diagnostic": "50.0"
+        }
+      },
+      {
+        "case": "missing",
+        "deliveries": 3,
+        "on_time": 1,
+        "eligible": 2,
+        "excluded": 1,
+        "expected": "50.0",
+        "observed": {
+          "native": "33.3",
+          "nvidia": "33.3",
+          "diagnostic": "50.0"
+        }
+      },
+      {
+        "case": "all_missing",
+        "deliveries": 3,
+        "on_time": 0,
+        "eligible": 0,
+        "excluded": 3,
+        "expected": null,
+        "observed": {
+          "native": "0.0",
+          "nvidia": "0.0",
+          "diagnostic": null
+        }
+      },
+      {
+        "case": "boundaries",
+        "deliveries": 7,
+        "on_time": 2,
+        "eligible": 3,
+        "excluded": 0,
+        "expected": "66.7",
+        "observed": {
+          "native": "66.7",
+          "nvidia": "66.7",
+          "diagnostic": "66.7"
+        }
+      },
+      {
+        "case": "mixed_17",
+        "deliveries": 360,
+        "on_time": 83,
+        "eligible": 144,
+        "excluded": 5,
+        "expected": "57.6",
+        "observed": {
+          "native": "55.7",
+          "nvidia": "55.7",
+          "diagnostic": "57.6"
+        }
+      },
+      {
+        "case": "mixed_41",
+        "deliveries": 540,
+        "on_time": 137,
+        "eligible": 197,
+        "excluded": 50,
+        "expected": "69.5",
+        "observed": {
+          "native": "55.5",
+          "nvidia": "55.5",
+          "diagnostic": "69.5"
+        }
+      },
+      {
+        "case": "mixed_89",
+        "deliveries": 720,
+        "on_time": 67,
+        "eligible": 123,
+        "excluded": 228,
+        "expected": "54.5",
+        "observed": {
+          "native": "19.1",
+          "nvidia": "19.1",
+          "diagnostic": "54.5"
+        }
+      }
+    ]
+  }
+}

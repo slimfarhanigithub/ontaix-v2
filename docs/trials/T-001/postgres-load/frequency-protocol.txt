@@ -1,0 +1,17 @@
+Separate frequency profiling diagnostic. The first grouped and split study
+is closed. Retain all its observations. Before running any profile query,
+add a derived view of the same delayed source with seven columns. Include
+a 12-value date field, a nullable text field with an empty value, a nullable
+Boolean with a reserved name and an integer band. Exclude an all-null
+field, a high-cardinality identifier and a 13-value field.
+
+Measure the real T-001 native discovery profile aggregate and its next
+frequency statement. Compare the latter with a separate GROUPING SETS
+candidate that groups each typed field before converting values to text.
+Require the same count and distinct-value checks. Run each once alone
+and together with three readers, then reverse both orders. Validate
+each plan and check every aggregate and frequency against the generated
+values in Python. Repeat with deliberately stale cardinality and filled
+counts and require complete suppression of the affected fields only.
+Preserve timings, source execution counts, failures and sampled peaks.
+Keep the candidate separate from ordinary discovery, even if it helps.

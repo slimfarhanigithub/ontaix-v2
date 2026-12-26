@@ -1,0 +1,100 @@
+[
+  {
+    "catalog": "erp",
+    "plan": true,
+    "group": [
+      "trial"
+    ],
+    "user": "ds-erp",
+    "state": "FINISHED",
+    "query_sha256": "f3aad58a7adaec818ec26db3bddb562edabf3ab4403fae5c6047b33df3c8682c",
+    "result": [
+      [
+        true
+      ]
+    ],
+    "input_rows": 0,
+    "start": "2026-12-20T08:30:40.781291948Z",
+    "end": "2026-12-20T08:30:41.635533253Z"
+  },
+  {
+    "catalog": "erp",
+    "plan": false,
+    "group": [
+      "trial"
+    ],
+    "user": "ds-erp",
+    "state": "FINISHED",
+    "query_sha256": "068d8d7c613c790bd6c933c2f39c1b26c7fa86fa436b79df6049ecf816da1c83",
+    "result": [
+      [
+        0,
+        3750
+      ],
+      [
+        1,
+        3750
+      ],
+      [
+        2,
+        3750
+      ],
+      [
+        3,
+        3750
+      ]
+    ],
+    "input_rows": 15000,
+    "start": "2026-12-20T08:30:41.988561843Z",
+    "end": "2026-12-20T08:30:44.504345796Z"
+  },
+  {
+    "catalog": "fin",
+    "plan": true,
+    "group": [
+      "trial"
+    ],
+    "user": "ds-fin",
+    "state": "FINISHED",
+    "query_sha256": "55bf539ad58948559ab3f91f099b69609cc610d251c2fa09d0dc5747bf9ad143",
+    "result": [
+      [
+        true
+      ]
+    ],
+    "input_rows": 0,
+    "start": "2026-12-20T08:30:44.656619336Z",
+    "end": "2026-12-20T08:30:44.690243240Z"
+  },
+  {
+    "catalog": "fin",
+    "plan": false,
+    "group": [
+      "trial"
+    ],
+    "user": "ds-fin",
+    "state": "FINISHED",
+    "query_sha256": "e53377a48ad09bed146ad30c91cd1d1833b9798f6e167ef59b02b916adc038a1",
+    "result": [
+      [
+        0,
+        3750
+      ],
+      [
+        1,
+        3750
+      ],
+      [
+        2,
+        3750
+      ],
+      [
+        3,
+        3750
+      ]
+    ],
+    "input_rows": 15000,
+    "start": "2026-12-20T08:30:44.717568475Z",
+    "end": "2026-12-20T08:30:44.969610945Z"
+  }
+]

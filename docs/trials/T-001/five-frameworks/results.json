@@ -1,0 +1,151 @@
+{
+  "arms": {
+    "haystack": {
+      "forward": {
+        "assessment_ns": {
+          "count": 382,
+          "median": 45526200.0,
+          "p95": 471847700,
+          "total": 34793988900
+        },
+        "exchange_ns": 3670037600
+      },
+      "max_request_bytes": 7074,
+      "non_timing_sha256": "f60705c0db4ee21826a4ddc18b8a0d3adac6bb3d797b0b2d7ea2c0617941063c",
+      "reverse": {
+        "assessment_ns": {
+          "count": 382,
+          "median": 47871500.0,
+          "p95": 572180000,
+          "total": 41327060900
+        },
+        "exchange_ns": 4261096800
+      }
+    },
+    "langchain": {
+      "forward": {
+        "assessment_ns": {
+          "count": 382,
+          "median": 39400350.0,
+          "p95": 443676900,
+          "total": 30688766300
+        },
+        "exchange_ns": 6788688600
+      },
+      "max_request_bytes": 7842,
+      "non_timing_sha256": "79e6eabbad0484e18af1909e5cc4a88d5c95b749c39f8733b4551046323ca2ab",
+      "reverse": {
+        "assessment_ns": {
+          "count": 382,
+          "median": 54754750.0,
+          "p95": 560068500,
+          "total": 39725664000
+        },
+        "exchange_ns": 7793957400
+      }
+    },
+    "llamaindex": {
+      "forward": {
+        "assessment_ns": {
+          "count": 382,
+          "median": 41320100.0,
+          "p95": 441945600,
+          "total": 30829697000
+        },
+        "exchange_ns": 7387075200
+      },
+      "max_request_bytes": 7795,
+      "non_timing_sha256": "a7a60dd435430709e3bc79b2012b6c7476d9156b1ac80add4696367d7c35e0b8",
+      "reverse": {
+        "assessment_ns": {
+          "count": 382,
+          "median": 47061200.0,
+          "p95": 513677100,
+          "total": 46719995200
+        },
+        "exchange_ns": 10065940000
+      }
+    },
+    "native": {
+      "forward": {
+        "assessment_ns": {
+          "count": 382,
+          "median": 39075500.0,
+          "p95": 444740600,
+          "total": 30236067300
+        },
+        "exchange_ns": 504251900
+      },
+      "max_request_bytes": 8402,
+      "non_timing_sha256": "52ed4f2f338b478d6d0cb44af8bd51fef39d7f3337cf67138f11a42fb0631f4c",
+      "reverse": {
+        "assessment_ns": {
+          "count": 382,
+          "median": 74965900.0,
+          "p95": 883987300,
+          "total": 60810823300
+        },
+        "exchange_ns": 644447000
+      }
+    },
+    "pydantic_ai": {
+      "forward": {
+        "assessment_ns": {
+          "count": 382,
+          "median": 42013600.0,
+          "p95": 559777100,
+          "total": 39127931100
+        },
+        "exchange_ns": 5632936700
+      },
+      "max_request_bytes": 7074,
+      "non_timing_sha256": "f60705c0db4ee21826a4ddc18b8a0d3adac6bb3d797b0b2d7ea2c0617941063c",
+      "reverse": {
+        "assessment_ns": {
+          "count": 382,
+          "median": 43862050.0,
+          "p95": 463433600,
+          "total": 34258744900
+        },
+        "exchange_ns": 4522405400
+      }
+    }
+  },
+  "bank_sha256": "cda53737834666ce5a376e1e69ed230cac2e948f663a7e9632a54e834cffbd4b",
+  "batches": 10,
+  "controls_sha256": "862840ca95018f5dbb7bb2a9af3306b34f90998ca247f53e474df2b9a222f6f4",
+  "matching_groups": 382,
+  "matching_repeats": 1910,
+  "observations": 3820,
+  "per_path": {
+    "all": {
+      "attempted": 367,
+      "cases": 382,
+      "kinds": {
+        "blocked": 97,
+        "gap": 15,
+        "invalid": 36,
+        "sql": 234
+      }
+    },
+    "retained": {
+      "attempted": 84,
+      "cases": 96,
+      "kinds": {
+        "gap": 12,
+        "sql": 84
+      }
+    },
+    "scripted": {
+      "attempted": 283,
+      "cases": 286,
+      "kinds": {
+        "blocked": 97,
+        "gap": 3,
+        "invalid": 36,
+        "sql": 150
+      }
+    }
+  },
+  "wrongful_admissions": 0
+}

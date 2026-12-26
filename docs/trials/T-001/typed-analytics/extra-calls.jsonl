@@ -1,0 +1,640 @@
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:01.892930+00:00","id":"20-06","index":0,"prompt_sha256":"1814045b044fa1e6c12e2daafbda0bfea41ad7d215ed9576d06e968d94aeda49"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:01.892930+00:00","id":"20-06","index":1,"prompt_sha256":"dc43c786e799cb6360f342eff94772650aa825bfd3437bda37484cb089919390"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:01.892930+00:00","id":"20-10","index":2,"prompt_sha256":"243157315c01a5bdf943beb26d43deb9d0cdd93c8174aa9a7938c7fdacff96fd"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:01.894938+00:00","id":"20-10","index":3,"prompt_sha256":"b254d2a42a9228581a3ef6a1f54ae334f294dccf014d47562dabb03800418e94"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:01.894938+00:00","id":"20-17","index":4,"prompt_sha256":"b884f6462662ea4f5c5b1074bfd1c48e33d042f588a3d173fa5f7c4749217e91"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:01.894938+00:00","id":"20-17","index":5,"prompt_sha256":"96ccc9f6182558e42c97beb166418a0ac8b5a7af407e7c5b7bb98d9d5d87e41b"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:01.896944+00:00","id":"20-37","index":6,"prompt_sha256":"309bca8606b7890b24222defa07518df29ed87b4cc540fffc3646c915bf1575e"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:01.896944+00:00","id":"20-37","index":7,"prompt_sha256":"85ef1bedbdd9c24c301c772a99e4ede3e4379264ba51d16903f88ebf1a1f2b95"}
+{"action":"end","cached":0,"index":0,"input":578,"model":"gpt-6-sol-2026-09-22","ns":972195600,"output":31,"reply":{"selection":{"condition":"C","measure":"units","mode":"groups","other":"M","qualify":"same_day"}},"status":200}
+{"action":"end","cached":0,"index":1,"input":714,"model":"gpt-6-sol-2026-09-22","ns":872922500,"output":31,"reply":{"selection":{"condition":"C","measure":"units","mode":"groups","other":"M","qualify":"same_day"}},"status":200}
+{"action":"end","cached":0,"index":2,"input":699,"model":"gpt-6-sol-2026-09-22","ns":985257000,"output":11,"reply":{"gap":["program"]},"status":200}
+{"action":"end","cached":0,"index":3,"input":563,"model":"gpt-6-sol-2026-09-22","ns":975117800,"output":21,"reply":{"gap":["definition of program and how to identify it for each pickup"]},"status":200}
+{"action":"end","cached":0,"index":4,"input":583,"model":"gpt-6-sol-2026-09-22","ns":996186900,"output":33,"reply":{"selection":{"area":"Alder","condition":"unflagged","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":5,"input":719,"model":"gpt-6-sol-2026-09-22","ns":977158800,"output":33,"reply":{"selection":{"area":"Alder","condition":"unflagged","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":6,"input":701,"model":"gpt-6-sol-2026-09-22","ns":1636425500,"output":13,"reply":{"gap":["enrollment date"]},"status":200}
+{"action":"end","cached":0,"index":7,"input":565,"model":"gpt-6-sol-2026-09-22","ns":894542400,"output":16,"reply":{"gap":["enrollment date for each household"]},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:03.569407+00:00","id":"20-35","index":8,"prompt_sha256":"da5202b16fe91a52d9eaa89ab22e111699c0ca4cd9062376023b11007b2f34c4"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:03.569407+00:00","id":"20-35","index":9,"prompt_sha256":"a59d7486b8784e9c20c617f9beb7063a2fd7e5ee94b480add29bdf9bbd403155"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:03.569407+00:00","id":"20-23","index":10,"prompt_sha256":"13911f0ee60768d4249426e0896588449e282dfe0ed9f494b7a3db5d6b86f6e8"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:03.569407+00:00","id":"20-23","index":11,"prompt_sha256":"fe848909e0232db6d70753983bd876e157bdc5abe03fa6ba3d5f4cf2c5b67004"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:03.569407+00:00","id":"20-38","index":12,"prompt_sha256":"3061c9358ce74147697db45fdd74cb9b1d7bd309105978cfbc4ff54884ba3097"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:03.569407+00:00","id":"20-38","index":13,"prompt_sha256":"6b16c437848f25a3cab8b764e3b7bbf215bb6f3d5776353d0c8a51b1c28f50b8"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:03.569407+00:00","id":"20-08","index":14,"prompt_sha256":"d1a8754ebf28ad464c2fcb0b2aebbfb632795b41adff0d7d0b698b463e2f6839"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:03.569407+00:00","id":"20-08","index":15,"prompt_sha256":"493ede53ffdf9acfeeb62925232eea883d20d925e9e02a37b6239dabad04db8e"}
+{"action":"end","cached":0,"index":8,"input":570,"model":"gpt-6-sol-2026-09-22","ns":874073900,"output":28,"reply":{"selection":{"area":"Alder","condition":"unflagged","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":9,"input":706,"model":"gpt-6-sol-2026-09-22","ns":945527400,"output":28,"reply":{"selection":{"area":"Alder","condition":"unflagged","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":10,"input":721,"model":"gpt-6-sol-2026-09-22","ns":1170225000,"output":27,"reply":{"selection":{"area":"Alder","condition":"R","measure":"events","mode":"first_day"}},"status":200}
+{"action":"end","cached":0,"index":11,"input":585,"model":"gpt-6-sol-2026-09-22","ns":816176400,"output":27,"reply":{"selection":{"area":"Alder","condition":"R","measure":"events","mode":"first_day"}},"status":200}
+{"action":"end","cached":0,"index":12,"input":581,"model":"gpt-6-sol-2026-09-22","ns":850108800,"output":35,"reply":{"selection":{"area":"Alder","condition":"M","measure":"entities","mode":"groups","other":"R","qualify":"both"}},"status":200}
+{"action":"end","cached":0,"index":13,"input":717,"model":"gpt-6-sol-2026-09-22","ns":937718700,"output":35,"reply":{"selection":{"area":"Alder","condition":"M","measure":"entities","mode":"groups","other":"R","qualify":"both"}},"status":200}
+{"action":"end","cached":0,"index":14,"input":706,"model":"gpt-6-sol-2026-09-22","ns":858523000,"output":13,"reply":{"gap":["household district"]},"status":200}
+{"action":"end","cached":0,"index":15,"input":570,"model":"gpt-6-sol-2026-09-22","ns":907478500,"output":18,"reply":{"gap":["household district and its relationship to depot"]},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:04.801446+00:00","id":"20-09","index":16,"prompt_sha256":"01346ca55e6662c18979fec8aa502f2f6e43ffcd1e58d693366d6b007c1cb1c2"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:04.801446+00:00","id":"20-09","index":17,"prompt_sha256":"89061c45744283980bc0c5a54a0330d98f6da67e66d95474f700215caf758cc7"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:04.801446+00:00","id":"20-24","index":18,"prompt_sha256":"c6f43e29b43912c338d86632fb7250ed225b5bb2ee04b66e88acd88114d33f3f"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:04.801446+00:00","id":"20-24","index":19,"prompt_sha256":"b81d9babb7103bbaae6269792eec0597fe1bb8aa220f781a0ee18ea81b65df4a"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:04.801446+00:00","id":"20-39","index":20,"prompt_sha256":"2698178e7698940724c1fbf1b87c08300db2a7803b5513839267e07cac7219c0"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:04.801446+00:00","id":"20-39","index":21,"prompt_sha256":"db75fa249e04d4a8a76300adb71812549e0a9acd6e98110bec0cb9d28ddbfab8"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:04.801446+00:00","id":"20-02","index":22,"prompt_sha256":"797384bccb9f3dc869e7b6a54f1db202723344a77e02acdbdad5cb89a800db37"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:04.801446+00:00","id":"20-02","index":23,"prompt_sha256":"dfb8c826bc211b6967f0e48dccd5be4ca9217c328f5c26bb1c65d00197825467"}
+{"action":"end","cached":0,"index":16,"input":578,"model":"gpt-6-sol-2026-09-22","ns":1059777500,"output":30,"reply":{"selection":{"area":"Brook","condition":"C","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":17,"input":714,"model":"gpt-6-sol-2026-09-22","ns":805399900,"output":30,"reply":{"selection":{"area":"Brook","condition":"C","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":18,"input":697,"model":"gpt-6-sol-2026-09-22","ns":702670800,"output":13,"reply":{"gap":["proxy pickup attribute"]},"status":200}
+{"action":"end","cached":0,"index":19,"input":561,"model":"gpt-6-sol-2026-09-22","ns":698767300,"output":18,"reply":{"gap":["how to identify pickups made by a proxy"]},"status":200}
+{"action":"end","cached":0,"index":20,"input":580,"model":"gpt-6-sol-2026-09-22","ns":953882600,"output":28,"reply":{"selection":{"condition":"flag","measure":"cents","mode":"groups","qualify":"twice"}},"status":200}
+{"action":"end","cached":0,"index":21,"input":716,"model":"gpt-6-sol-2026-09-22","ns":826636300,"output":28,"reply":{"selection":{"condition":"flag","measure":"cents","mode":"groups","qualify":"twice"}},"status":200}
+{"action":"end","cached":0,"index":22,"input":724,"model":"gpt-6-sol-2026-09-22","ns":826206700,"output":25,"reply":{"selection":{"area":"Brook","condition":"M","measure":"units","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":23,"input":588,"model":"gpt-6-sol-2026-09-22","ns":866846600,"output":25,"reply":{"selection":{"area":"Brook","condition":"M","measure":"units","mode":"first"}},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:05.884698+00:00","id":"20-00","index":24,"prompt_sha256":"35f329fe71dc308e4d30fdcb514aafebdec51427bb75443dd778af772f818fd3"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:05.884698+00:00","id":"20-00","index":25,"prompt_sha256":"7f6e9eb56f1a4fd43f5fa63a4c9cc5b50559fe1b2a127b05a2c80cc410bde9b5"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:05.884698+00:00","id":"20-26","index":26,"prompt_sha256":"ff3324507845a48b6fb943a154d9218662f3c241b6adc2752667a3166cf4cd78"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:05.884698+00:00","id":"20-26","index":27,"prompt_sha256":"9d7b0857e3216c90782b9320aede24778cb9473f71ffd01a9e479d1bc9d66519"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:05.884698+00:00","id":"20-29","index":29,"prompt_sha256":"0226819843d69ca71361192952217439a3a032fef9d6eb8888c53093533c0ee1"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:05.884698+00:00","id":"20-29","index":28,"prompt_sha256":"720ec2319997a90c1d56057d86a338e5507f90db46a992a5f297fe6c7f063aec"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:05.884698+00:00","id":"20-21","index":30,"prompt_sha256":"48e262b37bdcc927b627e6efac943646c300cdee3e29d6a590bfb1f0e4665c19"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:05.884698+00:00","id":"20-21","index":31,"prompt_sha256":"157012ccba7956bd792cd49829ad5cc426b5b1dc33d24c9fc0e7756b3d3f13bd"}
+{"action":"end","cached":0,"index":24,"input":566,"model":"gpt-6-sol-2026-09-22","ns":688832300,"output":17,"reply":{"gap":["which pickups are covered by a grant"]},"status":200}
+{"action":"end","cached":0,"index":25,"input":702,"model":"gpt-6-sol-2026-09-22","ns":753134000,"output":12,"reply":{"gap":["grant coverage"]},"status":200}
+{"action":"end","cached":0,"index":26,"input":723,"model":"gpt-6-sol-2026-09-22","ns":885205800,"output":31,"reply":{"selection":{"area":"Willow","condition":"R","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":27,"input":587,"model":"gpt-6-sol-2026-09-22","ns":817215200,"output":31,"reply":{"selection":{"area":"Willow","condition":"R","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":28,"input":563,"model":"gpt-6-sol-2026-09-22","ns":634452500,"output":13,"reply":{"gap":["definition of voucher"]},"status":200}
+{"action":"end","cached":0,"index":29,"input":699,"model":"gpt-6-sol-2026-09-22","ns":648345800,"output":12,"reply":{"gap":["voucher attribute"]},"status":200}
+{"action":"end","cached":0,"index":30,"input":700,"model":"gpt-6-sol-2026-09-22","ns":696786400,"output":14,"reply":{"gap":["household child count"]},"status":200}
+{"action":"end","cached":0,"index":31,"input":564,"model":"gpt-6-sol-2026-09-22","ns":702591000,"output":18,"reply":{"gap":["whether a household has at least one child"]},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:06.817944+00:00","id":"20-01","index":32,"prompt_sha256":"c535a0b7ed4147be379778f8567e7fcae0e6ce8323d543e499587dab2de8aac4"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:06.817944+00:00","id":"20-01","index":33,"prompt_sha256":"45b385b30e961535a2cdf7bdd0cc3a1ea9fa98eab13dec8f6105681d3447775a"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:06.817944+00:00","id":"20-36","index":34,"prompt_sha256":"9ac2a45e9c812678112d99443509119745a24b902f3ab92a6703fb127e902320"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:06.817944+00:00","id":"20-36","index":35,"prompt_sha256":"e3dae45b326206c7d94ab3b099470578f4fbdfb8565a09aa23052ebb41878ee7"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:06.817944+00:00","id":"20-15","index":36,"prompt_sha256":"eb2385b8289f9a17013609b27c89a8a799ed498a5663e8745f4a8ba9ed0117de"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:06.817944+00:00","id":"20-15","index":37,"prompt_sha256":"6993a82d312e3c62c1807a703f0cd5e8e6ef1be669df74fee53cb8a4c4bed932"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:06.817944+00:00","id":"20-31","index":38,"prompt_sha256":"4325fb64ab2e120079827e03b63c7773ce720cff2ff7a4504a22190894b48a84"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:06.817944+00:00","id":"20-31","index":39,"prompt_sha256":"2025d215391fe43f6e67edc1cce08ef777c7ed4668c5ab771b27042a9706543b"}
+{"action":"end","cached":0,"index":32,"input":564,"model":"gpt-6-sol-2026-09-22","ns":1110951600,"output":16,"reply":{"gap":["donation event or status definition"]},"status":200}
+{"action":"end","cached":0,"index":33,"input":700,"model":"gpt-6-sol-2026-09-22","ns":779782200,"output":13,"reply":{"gap":["donation event"]},"status":200}
+{"action":"end","cached":0,"index":34,"input":705,"model":"gpt-6-sol-2026-09-22","ns":789117000,"output":26,"reply":{"selection":{"area":"Willow","condition":"flag","measure":"units","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":35,"input":569,"model":"gpt-6-sol-2026-09-22","ns":1091230100,"output":26,"reply":{"selection":{"area":"Willow","condition":"flag","measure":"units","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":36,"input":565,"model":"gpt-6-sol-2026-09-22","ns":723940800,"output":14,"reply":{"gap":["postcode for each household"]},"status":200}
+{"action":"end","cached":0,"index":37,"input":701,"model":"gpt-6-sol-2026-09-22","ns":760736000,"output":13,"reply":{"gap":["household postcode"]},"status":200}
+{"action":"end","cached":0,"index":38,"input":721,"model":"gpt-6-sol-2026-09-22","ns":847969600,"output":26,"reply":{"selection":{"condition":"flag","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":39,"input":585,"model":"gpt-6-sol-2026-09-22","ns":1009825500,"output":26,"reply":{"selection":{"condition":"flag","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:08.006833+00:00","id":"20-11","index":40,"prompt_sha256":"7dc6c31a6e51175820f97d439ef976f27b1d9782f19d8ef19ab30bd5751944cf"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:08.006833+00:00","id":"20-11","index":41,"prompt_sha256":"7ab56be2fbf225b78e55d9ae27e253c3a37dd07270946a5075266e2bd5071cee"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:08.006833+00:00","id":"20-16","index":42,"prompt_sha256":"ffc0908d65f8b714d0d1619d093f012055fbdc1eefe647691c5f9b92f5dcfc7e"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:08.006833+00:00","id":"20-07","index":44,"prompt_sha256":"2d2efff0eeca01d3f0462046481873a4b4911f724f6bbb5dd4d9e9a53d4a56f8"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:08.006833+00:00","id":"20-07","index":45,"prompt_sha256":"c3930c341c33d5e2a73ff76c2e6f92edf6ee9a9c9b18c617298221c92593143b"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:08.006833+00:00","id":"20-16","index":43,"prompt_sha256":"45a21e4b91ae3ca2c31789e20a3f182c388b150f71126e18a9e1673ac2662027"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:08.006833+00:00","id":"20-32","index":46,"prompt_sha256":"312be7f41759b1be896ec8fdebc743af9c6f367e938264c2f7f699011face1e7"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:08.006833+00:00","id":"20-32","index":47,"prompt_sha256":"fce4876eb50af64874591757b5119c5ee73619de67f67caed88a4a83d9a49a88"}
+{"action":"end","cached":0,"index":40,"input":564,"model":"gpt-6-sol-2026-09-22","ns":836754400,"output":18,"reply":{"gap":["whether a pickup was handled by a volunteer"]},"status":200}
+{"action":"end","cached":0,"index":41,"input":700,"model":"gpt-6-sol-2026-09-22","ns":793018900,"output":15,"reply":{"gap":["volunteer-handled attribute"]},"status":200}
+{"action":"end","cached":0,"index":42,"input":724,"model":"gpt-6-sol-2026-09-22","ns":873146100,"output":28,"reply":{"selection":{"condition":"unflagged","filter_first":true,"measure":"units","mode":"last"}},"status":200}
+{"action":"end","cached":0,"index":43,"input":588,"model":"gpt-6-sol-2026-09-22","ns":1005627100,"output":28,"reply":{"selection":{"condition":"unflagged","filter_first":true,"measure":"units","mode":"last"}},"status":200}
+{"action":"end","cached":0,"index":44,"input":560,"model":"gpt-6-sol-2026-09-22","ns":874100000,"output":26,"reply":{"selection":{"area":"Alder","condition":"M","measure":"events","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":45,"input":696,"model":"gpt-6-sol-2026-09-22","ns":793462600,"output":26,"reply":{"selection":{"area":"Alder","condition":"M","measure":"events","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":46,"input":713,"model":"gpt-6-sol-2026-09-22","ns":862457400,"output":30,"reply":{"selection":{"area":"Brook","condition":"C","measure":"events","mode":"groups","qualify":"once"}},"status":200}
+{"action":"end","cached":0,"index":47,"input":577,"model":"gpt-6-sol-2026-09-22","ns":862558400,"output":30,"reply":{"selection":{"area":"Brook","condition":"C","measure":"events","mode":"groups","qualify":"once"}},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:09.051305+00:00","id":"20-34","index":48,"prompt_sha256":"131a4233a4b150b9fde99187a128cd8f41c4e326532fc8c08d1eaf82a9efff82"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:09.051305+00:00","id":"20-34","index":49,"prompt_sha256":"3a9f0b8057650430e320b1e3bac6408294bfd6b66a5513fe092817b57c25c619"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:09.051305+00:00","id":"20-04","index":50,"prompt_sha256":"9442175b861c024a2cc37a21e50721a14d51610008dc467fe7d3e8406a4a1f00"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:09.051305+00:00","id":"20-04","index":51,"prompt_sha256":"587694158b952e9a4e37901e44055e3282080572e7e516e98369d8fc110513f1"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:09.051305+00:00","id":"20-30","index":52,"prompt_sha256":"9a7035d2193d8653381f277204f0655fb53500a32c79e1af53f5fc58053566a2"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:09.051305+00:00","id":"20-30","index":53,"prompt_sha256":"ade61af2bfae819ee9ba15b3fdf644122607ae44e6434f619c20765fc43d998e"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:09.051305+00:00","id":"20-20","index":55,"prompt_sha256":"ef1b269d95951c2e726e42127248e8d45590594b2f7d6a8704c64b3831f36211"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:09.051305+00:00","id":"20-20","index":54,"prompt_sha256":"587eabd8dc2c92c409b637b2e99d2272be6f0fe83624348498b46097e5006395"}
+{"action":"end","cached":0,"index":48,"input":578,"model":"gpt-6-sol-2026-09-22","ns":855394500,"output":33,"reply":{"selection":{"below_cents":5000,"condition":"C","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":49,"input":714,"model":"gpt-6-sol-2026-09-22","ns":690905500,"output":33,"reply":{"selection":{"below_cents":5000,"condition":"C","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":50,"input":729,"model":"gpt-6-sol-2026-09-22","ns":879764900,"output":37,"reply":{"selection":{"area":"Brook","below_cents":5000,"condition":"flag","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":51,"input":593,"model":"gpt-6-sol-2026-09-22","ns":876451600,"output":28,"reply":{"gap":["whether the at-least-one condition applies to the same pickup as the quantity and subsidy thresholds"]},"status":200}
+{"action":"end","cached":0,"index":52,"input":563,"model":"gpt-6-sol-2026-09-22","ns":818651900,"output":25,"reply":{"selection":{"condition":"C","measure":"entities","mode":"rate","scale":1}},"status":200}
+{"action":"end","cached":0,"index":53,"input":699,"model":"gpt-6-sol-2026-09-22","ns":835493500,"output":21,"reply":{"selection":{"condition":"C","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":54,"input":704,"model":"gpt-6-sol-2026-09-22","ns":773622600,"output":24,"reply":{"selection":{"condition":"unflagged","measure":"cents","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":55,"input":568,"model":"gpt-6-sol-2026-09-22","ns":801752800,"output":24,"reply":{"selection":{"condition":"unflagged","measure":"cents","mode":"rows"}},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:09.979876+00:00","id":"20-28","index":56,"prompt_sha256":"5ec415b2cc3613bcba85bf6a7ddedaf9a60e7e6df1fc9ed3a0368aac1475abcd"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:09.979876+00:00","id":"20-28","index":57,"prompt_sha256":"92c8874bf0bba7d19444f000145563d11bad21db00294e593e4c753634440344"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:09.979876+00:00","id":"20-33","index":58,"prompt_sha256":"1b132e31e7bc253847ca229bd8a975e7b88ab58f0e7b98c5c3a94ace876f3319"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:09.979876+00:00","id":"20-33","index":59,"prompt_sha256":"c7e464cabe62879272f39659fa579927bc3db99754a7aa7fe0853075d9016d0f"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:09.979876+00:00","id":"20-14","index":60,"prompt_sha256":"c822e972d7a7a0a57ff93e779841f87cd3961ce84a35b19f6cf984fc8d5cee80"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:09.979876+00:00","id":"20-14","index":61,"prompt_sha256":"33689b898a0348706d406d8fd8b0acec21c67c8a676857abf233d2948cedf82a"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:09.980804+00:00","id":"20-25","index":62,"prompt_sha256":"b6e002b7b46ca8cd91f7abb97dab553523e672327e710af5484f96e671c5a67e"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:09.980804+00:00","id":"20-25","index":63,"prompt_sha256":"2c7931ce742f49dc94f07c7cd7ed75b873874b6642d42cfce211366b3bdb9a6b"}
+{"action":"end","cached":0,"index":56,"input":565,"model":"gpt-6-sol-2026-09-22","ns":886945100,"output":27,"reply":{"selection":{"condition":"M","measure":"entities","mode":"groups","qualify":"two_days"}},"status":200}
+{"action":"end","cached":0,"index":57,"input":701,"model":"gpt-6-sol-2026-09-22","ns":932329800,"output":27,"reply":{"selection":{"condition":"M","measure":"entities","mode":"groups","qualify":"two_days"}},"status":200}
+{"action":"end","cached":0,"index":58,"input":722,"model":"gpt-6-sol-2026-09-22","ns":1003350300,"output":32,"reply":{"selection":{"area":"Willow","condition":"C","filter_first":true,"measure":"cents","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":59,"input":586,"model":"gpt-6-sol-2026-09-22","ns":831351500,"output":32,"reply":{"selection":{"area":"Willow","condition":"C","filter_first":true,"measure":"cents","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":60,"input":568,"model":"gpt-6-sol-2026-09-22","ns":785931400,"output":17,"reply":{"gap":["how to identify a pickup after renewal"]},"status":200}
+{"action":"end","cached":0,"index":61,"input":704,"model":"gpt-6-sol-2026-09-22","ns":828169200,"output":15,"reply":{"gap":["renewal event or date"]},"status":200}
+{"action":"end","cached":0,"index":62,"input":702,"model":"gpt-6-sol-2026-09-22","ns":871870100,"output":21,"reply":{"selection":{"condition":"R","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":63,"input":566,"model":"gpt-6-sol-2026-09-22","ns":987071700,"output":25,"reply":{"selection":{"condition":"R","measure":"entities","mode":"rate","scale":1}},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:11.019460+00:00","id":"20-05","index":64,"prompt_sha256":"b58e37dca33d6bf82f6234f92671c85c0535471f10654470f81d14e6205b552e"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:11.019460+00:00","id":"20-05","index":65,"prompt_sha256":"f2d633e77435ed6695a58d3315d6d95a0a078534ec9bc36d22d8ffac4e356e6a"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:11.019460+00:00","id":"20-12","index":66,"prompt_sha256":"c31414c831c486fcbb1ac8e90f1e0cd846a251a03090368daa06bc5bf5065c87"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:11.019460+00:00","id":"20-12","index":67,"prompt_sha256":"4a28664cca7c10a9a24887f68dade826ec31bdca9637b03693a2a37a8a9e6064"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:11.019460+00:00","id":"20-27","index":68,"prompt_sha256":"6cde6124e4590f601575d7c2a5a1ab8ffe5fa9a40fcd88613de43f4e486e37a5"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:11.019460+00:00","id":"20-18","index":70,"prompt_sha256":"ad41c581b20862bbd6d433ad8ddc4cce24507db17fa4acca49081b5407004024"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:11.019460+00:00","id":"20-27","index":69,"prompt_sha256":"f6f5d7f9d88777fd41c568ae92b05de8b7f1d05072dc8f0eb25f7800a07a91cf"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:11.019460+00:00","id":"20-18","index":71,"prompt_sha256":"01bd5e52e157cbcd2a1831ad846c2ac3f981e20f180d9b9605a28c8c427f1762"}
+{"action":"end","cached":0,"index":64,"input":561,"model":"gpt-6-sol-2026-09-22","ns":796942200,"output":18,"reply":{"gap":["whether the pickup data identifies parcels containing fruit"]},"status":200}
+{"action":"end","cached":0,"index":65,"input":697,"model":"gpt-6-sol-2026-09-22","ns":714040800,"output":14,"reply":{"gap":["fruit content of parcels"]},"status":200}
+{"action":"end","cached":0,"index":66,"input":707,"model":"gpt-6-sol-2026-09-22","ns":835517500,"output":33,"reply":{"selection":{"area":"Willow","condition":"unflagged","measure":"entities","mode":"groups","qualify":"all"}},"status":200}
+{"action":"end","cached":0,"index":67,"input":571,"model":"gpt-6-sol-2026-09-22","ns":895035400,"output":33,"reply":{"selection":{"area":"Willow","condition":"unflagged","measure":"entities","mode":"groups","qualify":"all"}},"status":200}
+{"action":"end","cached":0,"index":68,"input":589,"model":"gpt-6-sol-2026-09-22","ns":848313300,"output":32,"reply":{"failed":"unusable"},"status":200}
+{"action":"end","cached":0,"index":69,"input":725,"model":"gpt-6-sol-2026-09-22","ns":822727500,"output":30,"reply":{"selection":{"area":"Willow","condition":"unflagged","measure":"cents","mode":"last_day"}},"status":200}
+{"action":"end","cached":0,"index":70,"input":702,"model":"gpt-6-sol-2026-09-22","ns":716775100,"output":14,"reply":{"gap":["household application month"]},"status":200}
+{"action":"end","cached":0,"index":71,"input":566,"model":"gpt-6-sol-2026-09-22","ns":794428300,"output":16,"reply":{"gap":["household application date or month"]},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:11.960311+00:00","id":"20-19","index":72,"prompt_sha256":"637f84e0ccedc7d82191b0e3bfde97dc354a80d846d5a5ae4bb555b536fd1da2"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:11.960311+00:00","id":"20-19","index":73,"prompt_sha256":"be20e5ca557c072b9e6c97f478525d92b9a066bc3ed2afed42cc580dd1a33fb1"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:11.960311+00:00","id":"20-22","index":74,"prompt_sha256":"b980db2156acb1e54619f3ce659d5e74b118ce1016bfcfae51e6eb74ce741cef"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:11.960311+00:00","id":"20-22","index":75,"prompt_sha256":"7740b4c179aaf2544e30068e154ef2ead3ca543aca1436acbf4895f2cbfd7463"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:11.960311+00:00","id":"20-13","index":76,"prompt_sha256":"77aac99a10e8c25e59bff8618e573f332d9aa99dd5431312491f6b42dde9b139"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:11.960311+00:00","id":"20-13","index":77,"prompt_sha256":"eeeef4bc53d906f0e94634efd654b547703c52176f042c66947c72d179923683"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:11.960311+00:00","id":"20-03","index":78,"prompt_sha256":"b99e103ddd3cbacec731c21dbf81b22a7d55145fd426bf68d442cf3ee5a35337"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:11.960311+00:00","id":"20-03","index":79,"prompt_sha256":"645efc5c09fee12e206bdef64d3661740e8f14d8b3d674c905ad14920f35d24d"}
+{"action":"end","cached":0,"index":72,"input":571,"model":"gpt-6-sol-2026-09-22","ns":803512300,"output":29,"reply":{"selection":{"area":"Brook","condition":"flag","measure":"entities","mode":"rate","scale":100}},"status":200}
+{"action":"end","cached":0,"index":73,"input":707,"model":"gpt-6-sol-2026-09-22","ns":1256274700,"output":25,"reply":{"selection":{"area":"Brook","condition":"flag","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":74,"input":699,"model":"gpt-6-sol-2026-09-22","ns":813318400,"output":12,"reply":{"gap":["referral"]},"status":200}
+{"action":"end","cached":0,"index":75,"input":563,"model":"gpt-6-sol-2026-09-22","ns":790461000,"output":20,"reply":{"gap":["referral field or status identifying pickups with a referral"]},"status":200}
+{"action":"end","cached":0,"index":76,"input":562,"model":"gpt-6-sol-2026-09-22","ns":772251800,"output":12,"reply":{"gap":["deadline date"]},"status":200}
+{"action":"end","cached":0,"index":77,"input":698,"model":"gpt-6-sol-2026-09-22","ns":772276500,"output":11,"reply":{"gap":["deadline"]},"status":200}
+{"action":"end","cached":0,"index":78,"input":720,"model":"gpt-6-sol-2026-09-22","ns":866770600,"output":21,"reply":{"selection":{"condition":"flag","measure":"events","mode":"last"}},"status":200}
+{"action":"end","cached":0,"index":79,"input":584,"model":"gpt-6-sol-2026-09-22","ns":820386800,"output":21,"reply":{"selection":{"condition":"flag","measure":"events","mode":"last"}},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:13.249660+00:00","id":"21-18","index":80,"prompt_sha256":"876ee832bb97affd44d72d8a77a103f63efa8a0d71e5cf07aa47c2ee467856ef"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:13.249660+00:00","id":"21-19","index":82,"prompt_sha256":"1d85a046c18f1af8ee2d85b92762b353cce35e0c857c9251aa2e19dd1df3b69c"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:13.249660+00:00","id":"21-19","index":83,"prompt_sha256":"ebca3c12e6662acfa5aa1aad44d291a7637c51abc28af71051c760a7bb146c8f"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:13.252251+00:00","id":"21-33","index":84,"prompt_sha256":"6f207a32132f5793596b45d20804294916a7e45b6ca112a3cf645f83ca0e1894"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:13.252251+00:00","id":"21-33","index":85,"prompt_sha256":"c661fcc0f16bae114504909251f5915d6108638c303ff0ebdf2cf3b2a809c519"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:13.252251+00:00","id":"21-18","index":81,"prompt_sha256":"600fae21bf41735a1cac032b629c132281c14e3a038ec95dffdba752b77f9626"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:13.252251+00:00","id":"21-39","index":87,"prompt_sha256":"1aee027a1187d41f973f9c012348cd6b6aefe8e2aafe5fa63269d32cb2ca954c"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:13.252251+00:00","id":"21-39","index":86,"prompt_sha256":"ec809574375a4697ef07c04c23df29fc9012c25ef9de3167a0a962f647fef66f"}
+{"action":"end","cached":0,"index":80,"input":706,"model":"gpt-6-sol-2026-09-22","ns":890596700,"output":28,"reply":{"selection":{"area":"Orchid","condition":"unflagged","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":81,"input":570,"model":"gpt-6-sol-2026-09-22","ns":868384200,"output":28,"reply":{"failed":"unusable"},"status":200}
+{"action":"end","cached":0,"index":82,"input":565,"model":"gpt-6-sol-2026-09-22","ns":785109200,"output":21,"reply":{"selection":{"condition":"P","measure":"units","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":83,"input":701,"model":"gpt-6-sol-2026-09-22","ns":814639200,"output":21,"reply":{"selection":{"condition":"P","measure":"units","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":84,"input":702,"model":"gpt-6-sol-2026-09-22","ns":788279400,"output":21,"reply":{"selection":{"condition":"flag","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":85,"input":566,"model":"gpt-6-sol-2026-09-22","ns":798997900,"output":25,"reply":{"selection":{"condition":"flag","measure":"entities","mode":"rate","scale":100}},"status":200}
+{"action":"end","cached":0,"index":86,"input":569,"model":"gpt-6-sol-2026-09-22","ns":809561800,"output":16,"reply":{"gap":["how to identify an unpaid invoice"]},"status":200}
+{"action":"end","cached":0,"index":87,"input":705,"model":"gpt-6-sol-2026-09-22","ns":725563900,"output":13,"reply":{"gap":["invoice unpaid status"]},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:14.211124+00:00","id":"21-30","index":88,"prompt_sha256":"127cb7a8ac5b55b1c24dcf36400eab0c751ad634c4789ea16be3d931a9aa9514"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:14.211783+00:00","id":"21-30","index":89,"prompt_sha256":"08841116d7bb60513865db64f8e651f594c5d72306759184d82070c3efd0d0cf"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:14.211783+00:00","id":"21-16","index":90,"prompt_sha256":"bb026da5618fffc45866aeeecfb8e90ac2280a2edc50923b57484ae8a94df7e8"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:14.211783+00:00","id":"21-16","index":91,"prompt_sha256":"cb07a96887df7759e0597643678b84bb9aeb5982778fa6c3f6978f1b86556666"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:14.211783+00:00","id":"21-32","index":92,"prompt_sha256":"33d8a612b3e4d210d1f1e5baf9aff73d893f135bd3a0e47a3bb743e284cc01de"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:14.211783+00:00","id":"21-32","index":93,"prompt_sha256":"adcb44387824ca7dc5e4db59a81d6fa0f140a08b0f0148856d1fe614114d9264"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:14.211783+00:00","id":"21-26","index":94,"prompt_sha256":"3c0451334949afaeb5c95200af949de6c0ecda461c8ccbbd7759dbe207ea1926"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:14.211783+00:00","id":"21-26","index":95,"prompt_sha256":"97b45bacab5a67c608352d119c45eec760583b7a6f47c8f95b07ca098cffc588"}
+{"action":"end","cached":0,"index":88,"input":721,"model":"gpt-6-sol-2026-09-22","ns":1086871300,"output":27,"reply":{"selection":{"area":"Lily","condition":"P","measure":"cents","mode":"last"}},"status":200}
+{"action":"end","cached":0,"index":89,"input":585,"model":"gpt-6-sol-2026-09-22","ns":760253400,"output":27,"reply":{"selection":{"area":"Lily","condition":"P","measure":"cents","mode":"last"}},"status":200}
+{"action":"end","cached":0,"index":90,"input":567,"model":"gpt-6-sol-2026-09-22","ns":1181361600,"output":17,"reply":{"gap":["how to identify researchers from a university"]},"status":200}
+{"action":"end","cached":0,"index":91,"input":703,"model":"gpt-6-sol-2026-09-22","ns":737019200,"output":15,"reply":{"gap":["researchers from a university"]},"status":200}
+{"action":"end","cached":0,"index":92,"input":706,"model":"gpt-6-sol-2026-09-22","ns":908090900,"output":27,"reply":{"selection":{"area":"Lily","condition":"flag","measure":"cents","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":93,"input":570,"model":"gpt-6-sol-2026-09-22","ns":747540300,"output":27,"reply":{"selection":{"area":"Lily","condition":"flag","measure":"cents","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":94,"input":566,"model":"gpt-6-sol-2026-09-22","ns":840918100,"output":22,"reply":{"selection":{"condition":"D","measure":"events","mode":"first_day"}},"status":200}
+{"action":"end","cached":0,"index":95,"input":702,"model":"gpt-6-sol-2026-09-22","ns":713923600,"output":15,"reply":{"gap":["date of the original request"]},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:15.445359+00:00","id":"21-08","index":96,"prompt_sha256":"f6f0442dbb0e47ab3db217f33ebaebbf132fbb4f6ef3482b9c6ea16a97a1122a"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:15.445359+00:00","id":"21-08","index":97,"prompt_sha256":"17bbe38fb8fcc153c21663716356d737846dfe56fa0952c6386b64a0b9138c73"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:15.445359+00:00","id":"21-13","index":98,"prompt_sha256":"85a07f0b80c54839fe0853ad93896a7bcee59bc17b29ae5d6e7413c6add8b5cb"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:15.446359+00:00","id":"21-13","index":99,"prompt_sha256":"e40fa671b27b6bcbb7594af0a62a421e195ef1dd3e826e985be72075bdbfe555"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:15.446359+00:00","id":"21-37","index":100,"prompt_sha256":"1ea6479cd9c93608a9d495a1d652a80c8fbf6417842b41f813d72c3154a42fb2"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:15.446359+00:00","id":"21-37","index":101,"prompt_sha256":"c371e50ae06531cbb42a4cefeda40f5b81ad214b09c24817178d749ca5d10fec"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:15.446359+00:00","id":"21-29","index":102,"prompt_sha256":"d21edb878e94a404a2875d80c658eabf8e04fd4de79f4188b023fd591da1d80b"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:15.446359+00:00","id":"21-29","index":103,"prompt_sha256":"4df239d399585aa6d5e270744d3bc0a497507d297b3a3f09fa2a9d0eb84e42a3"}
+{"action":"end","cached":0,"index":96,"input":703,"model":"gpt-6-sol-2026-09-22","ns":663905000,"output":12,"reply":{"gap":["reading room"]},"status":200}
+{"action":"end","cached":0,"index":97,"input":567,"model":"gpt-6-sol-2026-09-22","ns":1145236300,"output":22,"reply":{"gap":["a reading-room identifier or definition of 'same reading room'"]},"status":200}
+{"action":"end","cached":0,"index":98,"input":588,"model":"gpt-6-sol-2026-09-22","ns":820864500,"output":32,"reply":{"selection":{"area":"Iris","condition":"S","filter_first":true,"measure":"cents","mode":"last"}},"status":200}
+{"action":"end","cached":0,"index":99,"input":724,"model":"gpt-6-sol-2026-09-22","ns":764432100,"output":32,"reply":{"selection":{"area":"Iris","condition":"S","filter_first":true,"measure":"cents","mode":"last"}},"status":200}
+{"action":"end","cached":0,"index":100,"input":716,"model":"gpt-6-sol-2026-09-22","ns":862886700,"output":31,"reply":{"selection":{"area":"Iris","condition":"P","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":101,"input":580,"model":"gpt-6-sol-2026-09-22","ns":774026800,"output":31,"reply":{"selection":{"area":"Iris","condition":"P","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":102,"input":561,"model":"gpt-6-sol-2026-09-22","ns":718392800,"output":21,"reply":{"selection":{"condition":"flag","measure":"events","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":103,"input":697,"model":"gpt-6-sol-2026-09-22","ns":899171500,"output":21,"reply":{"selection":{"condition":"flag","measure":"events","mode":"rows"}},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:16.624319+00:00","id":"21-27","index":104,"prompt_sha256":"861a97fe4e843eb64913f07a97c1ea430a1abc720a596e916427458bca6d6fa3"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:16.624319+00:00","id":"21-27","index":105,"prompt_sha256":"c6300f3634d2e573f3e03b9facb452872b8adb3159a5b52d54b0d95260ccbb55"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:16.624319+00:00","id":"21-11","index":106,"prompt_sha256":"79bd2a82c0132c8027e05cc54675c020c07c6d1fb44793535618fbb59317ba22"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:16.624319+00:00","id":"21-06","index":108,"prompt_sha256":"88701eb35fa1a098d1233f9a95d15a26d9f22f4a5dba944dbbfa06d92c76facd"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:16.624319+00:00","id":"21-06","index":109,"prompt_sha256":"5cc04775863f771c8190edbcc6dfc512841d30e6d0e3d0ebf488fed1f6e2c87f"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:16.624319+00:00","id":"21-11","index":107,"prompt_sha256":"09a9e8a695374cebf6bf140bc636b4e6eaa76043eed10c85b5c48c5e9aea5a0a"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:16.633465+00:00","id":"21-00","index":111,"prompt_sha256":"817decdb7690f9883e1fd2b257f53a01370db87f1a57f8123ff2c7849c4272b5"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:16.633465+00:00","id":"21-00","index":110,"prompt_sha256":"8ada510037c1400ea639db5357205047d6952f39c1789923e688eb54b1554dd0"}
+{"action":"end","cached":0,"index":104,"input":702,"model":"gpt-6-sol-2026-09-22","ns":750313900,"output":13,"reply":{"gap":["sealed box attribute"]},"status":200}
+{"action":"end","cached":0,"index":105,"input":566,"model":"gpt-6-sol-2026-09-22","ns":817128100,"output":14,"reply":{"gap":["definition of sealed box"]},"status":200}
+{"action":"end","cached":0,"index":106,"input":563,"model":"gpt-6-sol-2026-09-22","ns":1132204400,"output":22,"reply":{"gap":["the accession identifier or how retrievals are associated with an accession"]},"status":200}
+{"action":"end","cached":0,"index":107,"input":699,"model":"gpt-6-sol-2026-09-22","ns":740465400,"output":12,"reply":{"gap":["accession"]},"status":200}
+{"action":"end","cached":0,"index":108,"input":719,"model":"gpt-6-sol-2026-09-22","ns":736208100,"output":33,"reply":{"selection":{"area":"Orchid","condition":"unflagged","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":109,"input":583,"model":"gpt-6-sol-2026-09-22","ns":928888900,"output":33,"reply":{"selection":{"area":"Orchid","condition":"unflagged","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":110,"input":566,"model":"gpt-6-sol-2026-09-22","ns":811518300,"output":30,"reply":{"selection":{"area":"Iris","condition":"D","measure":"entities","mode":"rate","scale":1}},"status":200}
+{"action":"end","cached":0,"index":111,"input":702,"model":"gpt-6-sol-2026-09-22","ns":779894800,"output":26,"reply":{"selection":{"area":"Iris","condition":"D","measure":"entities","mode":"rows"}},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:17.807759+00:00","id":"21-22","index":112,"prompt_sha256":"49d427bd8774adc6e3826e14fdabf4fb0aa0757f4bef68572a30722d7e801dd3"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:17.807759+00:00","id":"21-22","index":113,"prompt_sha256":"73630acd50860c918b3689177766a66ef2349cb2496ae678fb84ce8b2374df29"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:17.807759+00:00","id":"21-23","index":114,"prompt_sha256":"2e7774b7ea074017c21b203e64845040b45be3b1836102f8b02898c890b5de50"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:17.807759+00:00","id":"21-10","index":116,"prompt_sha256":"9bf3763324fa76105a855578344b9a65ff507f74f5edc1100177bfc828f4145e"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:17.807759+00:00","id":"21-10","index":117,"prompt_sha256":"fa09692f40c0a99dba26e61a7d4f51fc82eadc4aaa9b824dc54f53f463ec95b7"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:17.807759+00:00","id":"21-23","index":115,"prompt_sha256":"9bf7a0b2a642d30466a0f9d560838d5b5d1a5a756b6d74dc90da581cdcac8375"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:17.807759+00:00","id":"21-05","index":118,"prompt_sha256":"db8dd56af04a0f6548db6bd616c6ac52825a6d7ec43095d02bdb92eb82738fd9"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:17.807759+00:00","id":"21-05","index":119,"prompt_sha256":"0784aed917c328027be888aeeb8784a539345d21a761616af7e4f801a4274a89"}
+{"action":"end","cached":0,"index":112,"input":726,"model":"gpt-6-sol-2026-09-22","ns":735921900,"output":27,"reply":{"selection":{"area":"Orchid","condition":"D","measure":"events","mode":"last_day"}},"status":200}
+{"action":"end","cached":0,"index":113,"input":590,"model":"gpt-6-sol-2026-09-22","ns":926613900,"output":27,"reply":{"selection":{"area":"Orchid","condition":"D","measure":"events","mode":"last_day"}},"status":200}
+{"action":"end","cached":0,"index":114,"input":564,"model":"gpt-6-sol-2026-09-22","ns":925823300,"output":21,"reply":{"gap":["whether the first appointment is represented by the earliest retrieval_date"]},"status":200}
+{"action":"end","cached":0,"index":115,"input":700,"model":"gpt-6-sol-2026-09-22","ns":916597000,"output":14,"reply":{"gap":["appointment event or date"]},"status":200}
+{"action":"end","cached":0,"index":116,"input":709,"model":"gpt-6-sol-2026-09-22","ns":923238900,"output":31,"reply":{"selection":{"area":"Iris","condition":"P","measure":"units","mode":"groups","qualify":"all"}},"status":200}
+{"action":"end","cached":0,"index":117,"input":573,"model":"gpt-6-sol-2026-09-22","ns":833668000,"output":31,"reply":{"selection":{"area":"Iris","condition":"P","measure":"units","mode":"groups","qualify":"all"}},"status":200}
+{"action":"end","cached":0,"index":118,"input":565,"model":"gpt-6-sol-2026-09-22","ns":769779900,"output":18,"reply":{"gap":["which two collections correspond to the listed data"]},"status":200}
+{"action":"end","cached":0,"index":119,"input":701,"model":"gpt-6-sol-2026-09-22","ns":910255900,"output":12,"reply":{"gap":["collection attribute"]},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:18.766690+00:00","id":"21-31","index":120,"prompt_sha256":"5eec2c685b51320959167f4c6fe9fb8c39af312255dea2bb8e8f7c17d6d3084f"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:18.766690+00:00","id":"21-31","index":121,"prompt_sha256":"e607aa43a4bd257a118803e65de02de3db9540811fc189a4d4dce62753ea9b01"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:18.766690+00:00","id":"21-09","index":122,"prompt_sha256":"a592a8ffdf6ba9c4cc50025b1b8aeb9d88238a0d883f369dc71d53d306dc09b1"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:18.767486+00:00","id":"21-09","index":123,"prompt_sha256":"10751fca4c1723c1ffab8d8ee1b4062341e7c53f0eea74eb518dfadf5de8393f"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:18.767486+00:00","id":"21-20","index":125,"prompt_sha256":"da43267138a49ae4c80f631e44c6f9c7b94800dab56f7ef884e3f6d8c86cb501"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:18.767486+00:00","id":"21-20","index":124,"prompt_sha256":"960d8038cfb2f8f678c78f9eaa23c3fa2338aa136ea03ea8b4ddc8fc480c55c4"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:18.767486+00:00","id":"21-12","index":126,"prompt_sha256":"dd78c2dfd5189f1dd001f8660e87509db4a5c4206882d38a0b92cc2867d1c66c"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:18.767486+00:00","id":"21-12","index":127,"prompt_sha256":"abdfabe5e15ab1ba8bc96793608bb38bccd4df764385db7abb7870bdff2dff3d"}
+{"action":"end","cached":0,"index":120,"input":708,"model":"gpt-6-sol-2026-09-22","ns":832968900,"output":26,"reply":{"selection":{"condition":"flag","measure":"entities","mode":"groups","qualify":"once"}},"status":200}
+{"action":"end","cached":0,"index":121,"input":572,"model":"gpt-6-sol-2026-09-22","ns":870361700,"output":26,"reply":{"selection":{"condition":"flag","measure":"entities","mode":"groups","qualify":"once"}},"status":200}
+{"action":"end","cached":0,"index":122,"input":585,"model":"gpt-6-sol-2026-09-22","ns":821909300,"output":40,"reply":{"selection":{"area":"Lily","below_cents":5000,"condition":"unflagged","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":123,"input":721,"model":"gpt-6-sol-2026-09-22","ns":814136400,"output":40,"reply":{"selection":{"area":"Lily","below_cents":5000,"condition":"unflagged","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":124,"input":722,"model":"gpt-6-sol-2026-09-22","ns":797253500,"output":23,"reply":{"selection":{"condition":"unflagged","measure":"entities","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":125,"input":586,"model":"gpt-6-sol-2026-09-22","ns":876186700,"output":23,"reply":{"selection":{"condition":"unflagged","measure":"entities","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":126,"input":563,"model":"gpt-6-sol-2026-09-22","ns":699916300,"output":14,"reply":{"gap":["embargo end date"]},"status":200}
+{"action":"end","cached":0,"index":127,"input":699,"model":"gpt-6-sol-2026-09-22","ns":704854900,"output":14,"reply":{"gap":["embargo end date"]},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:19.690660+00:00","id":"21-28","index":128,"prompt_sha256":"77f3f6070aa1c785d23a5c3481fcac033030b6734ccf35fdd0e824c919105ea2"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:19.690660+00:00","id":"21-28","index":129,"prompt_sha256":"ab637df68580c6b53dfeeee1140df7c3d8a9c785deae1fa366f23e0c85a7c96e"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:19.690660+00:00","id":"21-25","index":130,"prompt_sha256":"023ab9bcd8059be81f5b32c2f35aa2735d1aca17eb5dfe6b40f029a1a0efbde8"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:19.690660+00:00","id":"21-25","index":131,"prompt_sha256":"027f827774f89752f1ee6ffce6fa6947b5ca36476758e90389f72c6cbd7c293f"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:19.690660+00:00","id":"21-38","index":132,"prompt_sha256":"e40acc56c58a1390409ead8ed488ed5267742fadf73523a88282f61145a29cad"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:19.690660+00:00","id":"21-38","index":133,"prompt_sha256":"5eb6c5dc20f73720555b1bc278931bd164093e7b6e73c710059791569358af29"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:19.690660+00:00","id":"21-14","index":134,"prompt_sha256":"2555881167b7c7a6fabd648c9725a9029c2c3b5780991862206d9bb4807dd96d"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:19.690660+00:00","id":"21-14","index":135,"prompt_sha256":"48491c2e9b046d04cfa27d0fcc9f32d5a88f08947e28052c235bbd41818a7d82"}
+{"action":"end","cached":0,"index":128,"input":724,"model":"gpt-6-sol-2026-09-22","ns":862988100,"output":33,"reply":{"selection":{"area":"Iris","condition":"S","measure":"cents","mode":"groups","qualify":"two_days"}},"status":200}
+{"action":"end","cached":0,"index":129,"input":588,"model":"gpt-6-sol-2026-09-22","ns":789340000,"output":33,"reply":{"selection":{"area":"Iris","condition":"S","measure":"cents","mode":"groups","qualify":"two_days"}},"status":200}
+{"action":"end","cached":0,"index":130,"input":566,"model":"gpt-6-sol-2026-09-22","ns":809385400,"output":17,"reply":{"gap":["status code or definition for unresolved complaint"]},"status":200}
+{"action":"end","cached":0,"index":131,"input":702,"model":"gpt-6-sol-2026-09-22","ns":872861800,"output":13,"reply":{"gap":["unresolved complaint"]},"status":200}
+{"action":"end","cached":0,"index":132,"input":720,"model":"gpt-6-sol-2026-09-22","ns":888606400,"output":31,"reply":{"selection":{"area":"Lily","condition":"D","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":133,"input":584,"model":"gpt-6-sol-2026-09-22","ns":1158496100,"output":31,"reply":{"selection":{"area":"Lily","condition":"D","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":134,"input":566,"model":"gpt-6-sol-2026-09-22","ns":842280500,"output":16,"reply":{"gap":["permit expiration date for each researcher"]},"status":200}
+{"action":"end","cached":0,"index":135,"input":702,"model":"gpt-6-sol-2026-09-22","ns":1009546500,"output":13,"reply":{"gap":["permit expiration date"]},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:20.907965+00:00","id":"21-04","index":136,"prompt_sha256":"3e3edae959d8e98b9ce58510679714569de9cd47f78fed0710238547ac48d0ca"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:20.907965+00:00","id":"21-04","index":137,"prompt_sha256":"31812bba9ba2fd6370835f9866180b6a788432732e747e225e6d3d04e6afc00f"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:20.907965+00:00","id":"21-21","index":138,"prompt_sha256":"5824415b62e0f8220df33788cfbe92e449f07773bbdff27ebcd07f7c99fdbe35"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:20.907965+00:00","id":"21-21","index":139,"prompt_sha256":"c07dec1474dd3f3490f2e13ef10f41d9b7fd986f5986e54277c8b48d77fa85f8"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:20.907965+00:00","id":"21-15","index":141,"prompt_sha256":"90a17e9e5bdebb3a3f1e4d94aed2f8d49cbdb7846dbd3a3783ec7fdab9719841"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:20.907965+00:00","id":"21-07","index":142,"prompt_sha256":"a20f46d361cd3b8452896e1c58bd0cc53b83ae0510926fa37807d4253fa11725"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:20.908928+00:00","id":"21-07","index":143,"prompt_sha256":"1cf8508ce444c7da9020238f22b86c0eb78acac66d2ec8324fb11134bbbef6ba"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:20.908928+00:00","id":"21-15","index":140,"prompt_sha256":"88aa34a743f1ce56270823ca52de3bd6454c18543aae2f5e7bf75879367ce969"}
+{"action":"end","cached":0,"index":136,"input":722,"model":"gpt-6-sol-2026-09-22","ns":921732400,"output":22,"reply":{"selection":{"condition":"flag","measure":"units","mode":"first_day"}},"status":200}
+{"action":"end","cached":0,"index":137,"input":586,"model":"gpt-6-sol-2026-09-22","ns":764306900,"output":22,"reply":{"selection":{"condition":"flag","measure":"units","mode":"first_day"}},"status":200}
+{"action":"end","cached":0,"index":138,"input":566,"model":"gpt-6-sol-2026-09-22","ns":718527000,"output":15,"reply":{"gap":["definition of during an exhibition"]},"status":200}
+{"action":"end","cached":0,"index":139,"input":702,"model":"gpt-6-sol-2026-09-22","ns":752852500,"output":12,"reply":{"gap":["exhibition"]},"status":200}
+{"action":"end","cached":0,"index":140,"input":720,"model":"gpt-6-sol-2026-09-22","ns":827656600,"output":35,"reply":{"selection":{"area":"Orchid","condition":"D","measure":"events","mode":"groups","other":"P","qualify":"both"}},"status":200}
+{"action":"end","cached":0,"index":141,"input":584,"model":"gpt-6-sol-2026-09-22","ns":872460900,"output":35,"reply":{"selection":{"area":"Orchid","condition":"D","measure":"events","mode":"groups","other":"P","qualify":"both"}},"status":200}
+{"action":"end","cached":0,"index":142,"input":568,"model":"gpt-6-sol-2026-09-22","ns":787818200,"output":17,"reply":{"gap":["how sponsor-paid retrievals are identified"]},"status":200}
+{"action":"end","cached":0,"index":143,"input":704,"model":"gpt-6-sol-2026-09-22","ns":713052300,"output":14,"reply":{"gap":["sponsor payment attribute"]},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:21.858885+00:00","id":"21-02","index":144,"prompt_sha256":"d68017313b6ffb6d323dc4b443189797b259799282b4de8c465bf37f06916019"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:21.859661+00:00","id":"21-02","index":145,"prompt_sha256":"c27196d5afede74c05edcea9b42fdb2a8767f4d676e804d9e56b1eb7b9629d09"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:21.859661+00:00","id":"21-17","index":146,"prompt_sha256":"3d8432ca2760ecee2101673803550559f1a263b0668ab74f19c6db481e920f92"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:21.859661+00:00","id":"21-17","index":147,"prompt_sha256":"0b9ac219e4186ba2488cdb2ac04d411532d8689c2dd9a645af9cfb29d3c7ae3b"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:21.859661+00:00","id":"21-36","index":148,"prompt_sha256":"b2f665a5a17cd2e158e1dc7e53a223a787f0e9a3c39eacd3603bf2eb800fb490"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:21.860251+00:00","id":"21-36","index":149,"prompt_sha256":"af228ccfe4792de7ba1b31ce02292453a744cf8f4829e3dad62d854cdf3ded9a"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:21.860251+00:00","id":"21-24","index":150,"prompt_sha256":"b38b5526909f3f337157bc2f597df103bbf0ca5c382b29dc80ecf6cecc539f44"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:21.860251+00:00","id":"21-24","index":151,"prompt_sha256":"fad7f578578bf91e780162cce0d94fed4a8cc4a577285fabe059e78085828f98"}
+{"action":"end","cached":0,"index":144,"input":714,"model":"gpt-6-sol-2026-09-22","ns":729964100,"output":26,"reply":{"selection":{"condition":"flag","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":145,"input":578,"model":"gpt-6-sol-2026-09-22","ns":833731600,"output":26,"reply":{"selection":{"condition":"flag","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":146,"input":567,"model":"gpt-6-sol-2026-09-22","ns":663977100,"output":25,"reply":{"selection":{"condition":"S","measure":"entities","mode":"rate","scale":1}},"status":200}
+{"action":"end","cached":0,"index":147,"input":703,"model":"gpt-6-sol-2026-09-22","ns":790969700,"output":21,"reply":{"selection":{"condition":"S","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":148,"input":723,"model":"gpt-6-sol-2026-09-22","ns":990230400,"output":37,"reply":{"selection":{"area":"Lily","condition":"S","measure":"cents","mode":"groups","other":"P","qualify":"same_day"}},"status":200}
+{"action":"end","cached":0,"index":149,"input":587,"model":"gpt-6-sol-2026-09-22","ns":833813600,"output":37,"reply":{"selection":{"area":"Lily","condition":"S","measure":"cents","mode":"groups","other":"P","qualify":"same_day"}},"status":200}
+{"action":"end","cached":0,"index":150,"input":567,"model":"gpt-6-sol-2026-09-22","ns":894114600,"output":29,"reply":{"selection":{"condition":"unflagged","measure":"entities","mode":"groups","qualify":"twice"}},"status":200}
+{"action":"end","cached":0,"index":151,"input":703,"model":"gpt-6-sol-2026-09-22","ns":1033631700,"output":29,"reply":{"selection":{"condition":"unflagged","measure":"entities","mode":"groups","qualify":"twice"}},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:22.959309+00:00","id":"21-01","index":152,"prompt_sha256":"621eb029e4562470932ef92d2ce32749ef121e7ac9dee882652acf83af9c7e97"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:22.959309+00:00","id":"21-01","index":153,"prompt_sha256":"c2e62bd4058b40d91cb8dd6ff05c0d571da394ece209d1f84474d78f7fe34d2b"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:22.959309+00:00","id":"21-03","index":154,"prompt_sha256":"d201b7feab066a7c71fdbe6d22335521fbbec26d6350f0cda297e56d778f3032"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:22.959309+00:00","id":"21-03","index":155,"prompt_sha256":"7d0d8002fc697378e8d13228471e7fe17e7fa56585fcd6ff61b73730f0df6a44"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:22.959309+00:00","id":"21-34","index":156,"prompt_sha256":"2ac2d80125bb6229acbd5d2a97d7f0603521f6abb3f3d51992642ee19da77609"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:22.959309+00:00","id":"21-34","index":157,"prompt_sha256":"c65a7c77d4550a633aaa6017a105b8300845a9f7a9ed752e99c118ade652ef4b"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:22.959309+00:00","id":"21-35","index":158,"prompt_sha256":"6e1129c577e77a03c500fd32e91c9a02c97201458711acf6075123a64ae57455"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:22.959309+00:00","id":"21-35","index":159,"prompt_sha256":"3ba53ceb8e1de7de1c10ebfd78e9c454ec3e95f17bd99583e018e149e05b249b"}
+{"action":"end","cached":0,"index":152,"input":697,"model":"gpt-6-sol-2026-09-22","ns":724460700,"output":14,"reply":{"gap":["manuscript attribute"]},"status":200}
+{"action":"end","cached":0,"index":153,"input":561,"model":"gpt-6-sol-2026-09-22","ns":698131100,"output":14,"reply":{"gap":["definition of manuscript involvement"]},"status":200}
+{"action":"end","cached":0,"index":154,"input":586,"model":"gpt-6-sol-2026-09-22","ns":727357400,"output":26,"reply":{"selection":{"condition":"flag","filter_first":true,"measure":"units","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":155,"input":722,"model":"gpt-6-sol-2026-09-22","ns":817642200,"output":26,"reply":{"selection":{"condition":"flag","filter_first":true,"measure":"units","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":156,"input":720,"model":"gpt-6-sol-2026-09-22","ns":765450400,"output":33,"reply":{"selection":{"below_cents":5000,"condition":"P","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":157,"input":584,"model":"gpt-6-sol-2026-09-22","ns":703547100,"output":33,"reply":{"selection":{"below_cents":5000,"condition":"P","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":158,"input":566,"model":"gpt-6-sol-2026-09-22","ns":803392600,"output":19,"reply":{"gap":["meaning of 'reviewed by a curator'"]},"status":200}
+{"action":"end","cached":0,"index":159,"input":702,"model":"gpt-6-sol-2026-09-22","ns":731667200,"output":13,"reply":{"gap":["curator review"]},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:23.824962+00:00","id":"22-10","index":160,"prompt_sha256":"86fe47aa16b336e3d0d8cb7f6501877e88dcdfb8b17900e499b1414931508c1f"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:23.824962+00:00","id":"22-10","index":161,"prompt_sha256":"8d9cb01ddd9dbde762c5b4c670daab4d16afc2698cb965bf420f158f6f42f3a5"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:23.824962+00:00","id":"22-17","index":162,"prompt_sha256":"def9188499f32f66d81359b1c3e2b5971b2bc55e60ea1185ba700ec8a87af77b"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:23.824962+00:00","id":"22-17","index":163,"prompt_sha256":"22d04b4bca2d4a4a3109c3adbe6428ed52ae2b0fdb9c40a119657f831b1be486"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:23.824962+00:00","id":"22-21","index":164,"prompt_sha256":"312b5ad1c958f7b181979b9af24a2d69e8518bbb0f8ace91bab504f9c2c42856"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:23.824962+00:00","id":"22-21","index":165,"prompt_sha256":"ff5bb81eaf3e818606a0e0779437c5192c02b6eea4580fe6e5697c2fc6ab0102"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:23.824962+00:00","id":"22-30","index":166,"prompt_sha256":"c4b69c6a44e28a3173f5061f1f79f18bfe357e7b0eeaf8302314e08a1960f2d7"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:23.824962+00:00","id":"22-30","index":167,"prompt_sha256":"da3f314fe53c988fbb5e866f4aa2ca55a477de84d65f02372cb8bb31aa48e420"}
+{"action":"end","cached":0,"index":160,"input":577,"model":"gpt-6-sol-2026-09-22","ns":754871500,"output":26,"reply":{"selection":{"condition":"X","filter_first":true,"measure":"units","mode":"last"}},"status":200}
+{"action":"end","cached":0,"index":161,"input":713,"model":"gpt-6-sol-2026-09-22","ns":757606600,"output":26,"reply":{"selection":{"condition":"X","filter_first":true,"measure":"units","mode":"last"}},"status":200}
+{"action":"end","cached":0,"index":162,"input":692,"model":"gpt-6-sol-2026-09-22","ns":728737300,"output":26,"reply":{"selection":{"area":"Linen","condition":"K","measure":"units","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":163,"input":556,"model":"gpt-6-sol-2026-09-22","ns":823833500,"output":26,"reply":{"selection":{"area":"Linen","condition":"K","measure":"units","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":164,"input":553,"model":"gpt-6-sol-2026-09-22","ns":817365000,"output":23,"reply":{"gap":["how 'booked by phone' is identified in the event data"]},"status":200}
+{"action":"end","cached":0,"index":165,"input":689,"model":"gpt-6-sol-2026-09-22","ns":738885600,"output":13,"reply":{"gap":["phone booking attribute"]},"status":200}
+{"action":"end","cached":0,"index":166,"input":707,"model":"gpt-6-sol-2026-09-22","ns":804779200,"output":31,"reply":{"selection":{"area":"Twill","condition":"flag","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":167,"input":571,"model":"gpt-6-sol-2026-09-22","ns":715367600,"output":31,"reply":{"selection":{"area":"Twill","condition":"flag","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:24.684580+00:00","id":"22-36","index":168,"prompt_sha256":"8594ce934b46f0db85ee446698c0ccc7c5f70e0b5d05bd9f60d8f38f933dc006"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:24.684580+00:00","id":"22-36","index":169,"prompt_sha256":"99dce49ba6a8dc44f30f2c8aa79c20f7b6fd24024cba158becf3bdd06fb65584"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:24.684580+00:00","id":"22-33","index":170,"prompt_sha256":"54842796e5fe86c1e64a3014003ba165df021d10707d6b8aed50ea5dbd9c5b32"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:24.684580+00:00","id":"22-33","index":171,"prompt_sha256":"d0c7d85b7f2db3fc34739a0b87cd5685d12f00c67694fb63c83a275e1be2b451"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:24.684580+00:00","id":"22-14","index":172,"prompt_sha256":"a37beb2877c7e05d3a2f43157766aa6a8d8b0801de1f5840c781608c10717f8d"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:24.684580+00:00","id":"22-14","index":173,"prompt_sha256":"2468c1cafe63c1fcff66bb075605e926ca6cadcab342d1fc90616d810d2e3033"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:24.684580+00:00","id":"22-35","index":174,"prompt_sha256":"7b8588041d6d3c77f1967a220fcdad727c369bbd3c237fcdb3cc4b300ced6cf4"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:24.684580+00:00","id":"22-35","index":175,"prompt_sha256":"500bb30b6667095881c6a6cdc3164c90090b39558f14d19caef6eb99852fab44"}
+{"action":"end","cached":0,"index":168,"input":556,"model":"gpt-6-sol-2026-09-22","ns":765752300,"output":24,"reply":{"gap":["definition of an alteration or how to identify one from the listed fitting data"]},"status":200}
+{"action":"end","cached":0,"index":169,"input":692,"model":"gpt-6-sol-2026-09-22","ns":803560000,"output":15,"reply":{"gap":["alteration event or attribute"]},"status":200}
+{"action":"end","cached":0,"index":170,"input":694,"model":"gpt-6-sol-2026-09-22","ns":731505300,"output":13,"reply":{"gap":["wedding date"]},"status":200}
+{"action":"end","cached":0,"index":171,"input":558,"model":"gpt-6-sol-2026-09-22","ns":780894400,"output":16,"reply":{"gap":["wedding date for each client"]},"status":200}
+{"action":"end","cached":0,"index":172,"input":557,"model":"gpt-6-sol-2026-09-22","ns":823860400,"output":19,"reply":{"gap":["whether a signed waiver was recorded for each fitting"]},"status":200}
+{"action":"end","cached":0,"index":173,"input":693,"model":"gpt-6-sol-2026-09-22","ns":789398900,"output":12,"reply":{"gap":["signed waiver"]},"status":200}
+{"action":"end","cached":0,"index":174,"input":692,"model":"gpt-6-sol-2026-09-22","ns":758059500,"output":12,"reply":{"gap":["preferred location"]},"status":200}
+{"action":"end","cached":0,"index":175,"input":556,"model":"gpt-6-sol-2026-09-22","ns":825982300,"output":26,"reply":{"gap":["preferred location for each client or a definition of 'away from their preferred location'"]},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:25.569255+00:00","id":"22-11","index":176,"prompt_sha256":"0ce6180f01a4d558f59ddf2812d343bcb6a9d0c0f1ad1ea3fdd549d05d3db802"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:25.569255+00:00","id":"22-20","index":178,"prompt_sha256":"5afc52b6ab456a37a6a5198073fbba11537bf64f4136811627b7f41a84730465"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:25.569255+00:00","id":"22-11","index":177,"prompt_sha256":"211e821c0c550814fc74f1d8620bb0861158c810d319a609ad25a6728729b463"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:25.569255+00:00","id":"22-20","index":179,"prompt_sha256":"d5c918855f9822a3c6bbfff4ed4b4347e154243af10cbff32965f19968eb3884"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:25.570259+00:00","id":"22-15","index":181,"prompt_sha256":"9164dd0e76c603c887173a66c45f80f8b58534388e5455e72ca2ecb4139bd69b"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:25.570259+00:00","id":"22-12","index":182,"prompt_sha256":"a3f80f60f3a07964766c216ef7c8af7b757ddce08f5c1c1ec7e3fd2f4f05aeb4"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:25.570259+00:00","id":"22-12","index":183,"prompt_sha256":"a846698fff432b90255fffa42acee48d5b349b7ed70950b16a28347995189011"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:25.570259+00:00","id":"22-15","index":180,"prompt_sha256":"102168c04ece04b9c0444001fd228226d0c93b8131970734c7aa671cc7775aa1"}
+{"action":"end","cached":0,"index":176,"input":573,"model":"gpt-6-sol-2026-09-22","ns":870166700,"output":22,"reply":{"selection":{"condition":"X","measure":"units","mode":"last_day"}},"status":200}
+{"action":"end","cached":0,"index":177,"input":709,"model":"gpt-6-sol-2026-09-22","ns":763766200,"output":22,"reply":{"selection":{"condition":"X","measure":"units","mode":"last_day"}},"status":200}
+{"action":"end","cached":0,"index":178,"input":695,"model":"gpt-6-sol-2026-09-22","ns":809442400,"output":23,"reply":{"selection":{"condition":"unflagged","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":179,"input":559,"model":"gpt-6-sol-2026-09-22","ns":776528000,"output":23,"reply":{"selection":{"condition":"unflagged","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":180,"input":557,"model":"gpt-6-sol-2026-09-22","ns":810303600,"output":30,"reply":{"selection":{"area":"Twill","condition":"B","measure":"entities","mode":"rate","scale":100}},"status":200}
+{"action":"end","cached":0,"index":181,"input":693,"model":"gpt-6-sol-2026-09-22","ns":809414500,"output":26,"reply":{"selection":{"area":"Twill","condition":"B","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":182,"input":713,"model":"gpt-6-sol-2026-09-22","ns":721778300,"output":19,"reply":{"gap":["total number of clients in Satin's fitting book"]},"status":200}
+{"action":"end","cached":0,"index":183,"input":577,"model":"gpt-6-sol-2026-09-22","ns":1103456900,"output":29,"reply":{"gap":["number of Satin clients with at least one kept fitting, or the fitting rows needed to calculate it"]},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:26.710308+00:00","id":"22-09","index":184,"prompt_sha256":"eb0848e29e9787961d8181e3d986d915f9ea39a8db8230fc571eaf68721581f1"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:26.710308+00:00","id":"22-09","index":185,"prompt_sha256":"1d835e998cf661ee1ef9a8fe9ab9c949e24043c791db2075575a908b83bd59fa"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:26.710308+00:00","id":"22-26","index":186,"prompt_sha256":"065ad2a0b1793966f40ba7712db7fb8dede1630ab8c815f56cc5cde5ce24e2d2"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:26.710308+00:00","id":"22-26","index":187,"prompt_sha256":"f00bf67782bce093caafadfed29fd92b377d917332528cda9b35cbc9b609ae41"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:26.710308+00:00","id":"22-25","index":188,"prompt_sha256":"cc9b3dd49afa05abb1c0abd917edad2d6341d94ad0f1e3bbff0cf7ace063b3b5"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:26.710308+00:00","id":"22-25","index":189,"prompt_sha256":"49727c622f230115960aceb0458dcc587b7141adcfd2b12249585b0fe112aaa5"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:26.710308+00:00","id":"22-13","index":190,"prompt_sha256":"51764fff59ba58e1370daea86c3f78d2095935365578073847a4fc8813248a2a"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:26.710308+00:00","id":"22-13","index":191,"prompt_sha256":"a4141472a3e812427054858c289e783a88caf01a5ac4171fdf4a180b005823f0"}
+{"action":"end","cached":0,"index":184,"input":556,"model":"gpt-6-sol-2026-09-22","ns":916725200,"output":17,"reply":{"gap":["invitation sent date for each client"]},"status":200}
+{"action":"end","cached":0,"index":185,"input":692,"model":"gpt-6-sol-2026-09-22","ns":868622000,"output":14,"reply":{"gap":["invitation sent date"]},"status":200}
+{"action":"end","cached":0,"index":186,"input":694,"model":"gpt-6-sol-2026-09-22","ns":734123200,"output":14,"reply":{"gap":["recorded waist measurement"]},"status":200}
+{"action":"end","cached":0,"index":187,"input":558,"model":"gpt-6-sol-2026-09-22","ns":859855700,"output":20,"reply":{"gap":["whether a recorded waist measurement is represented in the catalog"]},"status":200}
+{"action":"end","cached":0,"index":188,"input":568,"model":"gpt-6-sol-2026-09-22","ns":969169000,"output":26,"reply":{"selection":{"condition":"X","measure":"units","mode":"groups","qualify":"once"}},"status":200}
+{"action":"end","cached":0,"index":189,"input":704,"model":"gpt-6-sol-2026-09-22","ns":871129700,"output":26,"reply":{"selection":{"condition":"X","measure":"units","mode":"groups","qualify":"once"}},"status":200}
+{"action":"end","cached":0,"index":190,"input":693,"model":"gpt-6-sol-2026-09-22","ns":834192600,"output":13,"reply":{"gap":["jacket attribute"]},"status":200}
+{"action":"end","cached":0,"index":191,"input":557,"model":"gpt-6-sol-2026-09-22","ns":766396700,"output":18,"reply":{"gap":["how to identify fittings that included a jacket"]},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:27.726192+00:00","id":"22-34","index":192,"prompt_sha256":"742f1ff9ac15dab3b7f3311ab83bfc2565bb2edad4251726893d1dddc368968e"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:27.726192+00:00","id":"22-05","index":194,"prompt_sha256":"4174dc0507c8bfc747762073337d52caaac276a9dc0e2e1cf8d8e39739bc6214"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:27.726192+00:00","id":"22-34","index":193,"prompt_sha256":"afa9f49750a30f68e0712aeaa0b3f72c218d40951852539951819e6e762a4306"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:27.726192+00:00","id":"22-05","index":195,"prompt_sha256":"f160315e81e9d54309d03b68304d029f8437cdd2cc8572a74ce2b78557ce791a"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:27.726192+00:00","id":"22-16","index":196,"prompt_sha256":"ffc8e90baa63d530080f07d4ea26a90e014e2050e90a4018d8c5269f01e41b5b"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:27.726192+00:00","id":"22-16","index":197,"prompt_sha256":"5a883ad93fdb953bab524dfa14d84dde1880b0777731865bb56c5fe5faba82db"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:27.726192+00:00","id":"22-37","index":199,"prompt_sha256":"1a523ffc50a8f2254ffa55af6506d2de36d1a6209dc71954463ba3743f4ef439"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:27.726192+00:00","id":"22-37","index":198,"prompt_sha256":"3ab8e45623e62f95c9a201048ac91cd8c2c299dc5e538025b9ac21e7e95f1e0c"}
+{"action":"end","cached":0,"index":192,"input":559,"model":"gpt-6-sol-2026-09-22","ns":740928500,"output":16,"reply":{"gap":["deposit payment day for each client"]},"status":200}
+{"action":"end","cached":0,"index":193,"input":695,"model":"gpt-6-sol-2026-09-22","ns":836391800,"output":13,"reply":{"gap":["deposit payment day"]},"status":200}
+{"action":"end","cached":0,"index":194,"input":712,"model":"gpt-6-sol-2026-09-22","ns":788836300,"output":22,"reply":{"selection":{"condition":"flag","measure":"cents","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":195,"input":576,"model":"gpt-6-sol-2026-09-22","ns":736023900,"output":22,"reply":{"selection":{"condition":"flag","measure":"cents","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":196,"input":569,"model":"gpt-6-sol-2026-09-22","ns":749673200,"output":28,"reply":{"selection":{"condition":"unflagged","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":197,"input":705,"model":"gpt-6-sol-2026-09-22","ns":828722800,"output":28,"reply":{"selection":{"condition":"unflagged","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":198,"input":709,"model":"gpt-6-sol-2026-09-22","ns":718330300,"output":26,"reply":{"selection":{"condition":"X","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":199,"input":573,"model":"gpt-6-sol-2026-09-22","ns":746027800,"output":26,"reply":{"selection":{"condition":"X","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:28.634117+00:00","id":"22-28","index":201,"prompt_sha256":"17289cc7f8bb4e16262d044bdc2a7c2886e4e0fa1bc96785dc62a802eb53624a"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:28.634617+00:00","id":"22-28","index":200,"prompt_sha256":"c6cee50420a3a41322773d31563070d736a95fa33a5a13c504ec29e9e187b8cb"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:28.634617+00:00","id":"22-01","index":203,"prompt_sha256":"1c29d31c5ae05618272c8700e77f40b6cf93261de1de6e99154def7d52a9a05a"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:28.634617+00:00","id":"22-04","index":204,"prompt_sha256":"0df8224cac2aafcb78607ee630845097bfeaea99c5424f778d3a03a1ff4b3c1f"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:28.634617+00:00","id":"22-01","index":202,"prompt_sha256":"d1a4624fc9ea87276da57e0945c0ca4b19dae9edf4e9e92ab8f8d87ca6be3eee"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:28.634617+00:00","id":"22-04","index":205,"prompt_sha256":"a8de0ada9514025c32131e464833132b40b117b41f241ab1f31bea820f99db5b"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:28.634617+00:00","id":"22-23","index":206,"prompt_sha256":"f73f4daf3867dc865f46389ac2fc0e1752fed40420eac426928e3ea2d2a1ed77"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:28.634617+00:00","id":"22-23","index":207,"prompt_sha256":"9bbd2022bf47f58544ae1639c96b7b0fac2533fbbd6e04671b613507ba24cf50"}
+{"action":"end","cached":0,"index":200,"input":557,"model":"gpt-6-sol-2026-09-22","ns":780069200,"output":22,"reply":{"selection":{"measure":"events","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":201,"input":693,"model":"gpt-6-sol-2026-09-22","ns":742937300,"output":13,"reply":{"gap":["single order relationship"]},"status":200}
+{"action":"end","cached":0,"index":202,"input":714,"model":"gpt-6-sol-2026-09-22","ns":855266300,"output":32,"reply":{"selection":{"area":"Twill","condition":"flag","measure":"events","mode":"groups","qualify":"two_days"}},"status":200}
+{"action":"end","cached":0,"index":203,"input":578,"model":"gpt-6-sol-2026-09-22","ns":880933600,"output":32,"reply":{"selection":{"area":"Twill","condition":"flag","measure":"events","mode":"groups","qualify":"two_days"}},"status":200}
+{"action":"end","cached":0,"index":204,"input":558,"model":"gpt-6-sol-2026-09-22","ns":778050100,"output":17,"reply":{"gap":["definition of clients who received a discount"]},"status":200}
+{"action":"end","cached":0,"index":205,"input":694,"model":"gpt-6-sol-2026-09-22","ns":706532100,"output":11,"reply":{"gap":["discount"]},"status":200}
+{"action":"end","cached":0,"index":206,"input":690,"model":"gpt-6-sol-2026-09-22","ns":772637000,"output":12,"reply":{"gap":["tailor"]},"status":200}
+{"action":"end","cached":0,"index":207,"input":554,"model":"gpt-6-sol-2026-09-22","ns":685791700,"output":20,"reply":{"gap":["tailor identifier or mapping from fittings to tailors"]},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:29.540740+00:00","id":"22-31","index":208,"prompt_sha256":"b44a94bba7e234f4f9a28ef98ae294b194616abadc596f496a846e00761584ae"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:29.540740+00:00","id":"22-31","index":209,"prompt_sha256":"858b60a4787472e6216f6521acd6bfc57211482d43e78f27f306fca54f69cefa"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:29.540740+00:00","id":"22-00","index":210,"prompt_sha256":"41e9f12cef73089e6991728366cf08a9395a265fc804dbdb0a805b1bf8abd525"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:29.540740+00:00","id":"22-00","index":211,"prompt_sha256":"52af07249c72e777feed83840ed3fd888d55b3750c0c8a98db89ba12d983b4e4"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:29.540740+00:00","id":"22-07","index":212,"prompt_sha256":"45106c3b4c29ef36e1744f6fa97f72427d1f92588d6e0ea4f863485884aac021"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:29.540740+00:00","id":"22-07","index":213,"prompt_sha256":"5eb657ff3362ffc7a657e646e135ded2e81dff9e6be3434265963ea04cdb55f6"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:29.540740+00:00","id":"22-38","index":214,"prompt_sha256":"77422150816c29f52c30fa7f35503e8fd995e3eb852cedbe100358697ffefce9"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:29.540740+00:00","id":"22-38","index":215,"prompt_sha256":"cbb03676943fe1dc6523409b53b9409c39310f4217523d2df5f5f56751fb0b92"}
+{"action":"end","cached":0,"index":208,"input":556,"model":"gpt-6-sol-2026-09-22","ns":782669500,"output":15,"reply":{"gap":["account charged for each fitting"]},"status":200}
+{"action":"end","cached":0,"index":209,"input":692,"model":"gpt-6-sol-2026-09-22","ns":713261500,"output":15,"reply":{"gap":["account charged for each fitting"]},"status":200}
+{"action":"end","cached":0,"index":210,"input":698,"model":"gpt-6-sol-2026-09-22","ns":850989600,"output":30,"reply":{"selection":{"condition":"K","measure":"entities","mode":"groups","other":"X","qualify":"both"}},"status":200}
+{"action":"end","cached":0,"index":211,"input":562,"model":"gpt-6-sol-2026-09-22","ns":837296300,"output":30,"reply":{"selection":{"condition":"K","measure":"entities","mode":"groups","other":"X","qualify":"both"}},"status":200}
+{"action":"end","cached":0,"index":212,"input":554,"model":"gpt-6-sol-2026-09-22","ns":848093000,"output":17,"reply":{"gap":["promised delivery date for each fitting"]},"status":200}
+{"action":"end","cached":0,"index":213,"input":690,"model":"gpt-6-sol-2026-09-22","ns":701459400,"output":14,"reply":{"gap":["promised delivery date"]},"status":200}
+{"action":"end","cached":0,"index":214,"input":716,"model":"gpt-6-sol-2026-09-22","ns":812248500,"output":28,"reply":{"selection":{"area":"Linen","condition":"K","measure":"cents","mode":"first_day"}},"status":200}
+{"action":"end","cached":0,"index":215,"input":580,"model":"gpt-6-sol-2026-09-22","ns":796055800,"output":28,"reply":{"selection":{"area":"Linen","condition":"K","measure":"cents","mode":"first_day"}},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:30.436335+00:00","id":"22-39","index":216,"prompt_sha256":"f7ea2160595ab297a548da52829e1a5c944ba7f604796b242839ed4bcd598d5c"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:30.436335+00:00","id":"22-39","index":217,"prompt_sha256":"30895438c33610ae5995733ba70a5c619db35aa0b593acc8e422483a6da56700"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:30.436335+00:00","id":"22-06","index":218,"prompt_sha256":"9b1102833b59696dee3f216b88112e960f34607f8f9e29dfccc24ae8e30f58a2"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:30.436335+00:00","id":"22-06","index":219,"prompt_sha256":"c8e0eb3f52cd6088ac668e80f7a0fe7b32ede959b2e00c0f1b1a770a17f9b0a8"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:30.436335+00:00","id":"22-27","index":220,"prompt_sha256":"1dcd9bd6611991c6a1cbf836e2eb29b7ef643cfc4d775fe57c44ba8c1d34b509"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:30.437320+00:00","id":"22-27","index":221,"prompt_sha256":"7bc7a60d0a583b85ed8090db9e552f35f5b7f22ccd3c45873947e84b7c23f179"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:30.437320+00:00","id":"22-08","index":222,"prompt_sha256":"4c616845b885c913d203ce20d04721f6173849e37b7bf3e2853cf613c6ae5cb5"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:30.437320+00:00","id":"22-08","index":223,"prompt_sha256":"78a258feae9eac43edc92a3a025e74ea1259b5101e4d5ea16d5105759b2576b0"}
+{"action":"end","cached":0,"index":216,"input":556,"model":"gpt-6-sol-2026-09-22","ns":890590400,"output":19,"reply":{"gap":["whether imported fabric is recorded in the event data"]},"status":200}
+{"action":"end","cached":0,"index":217,"input":692,"model":"gpt-6-sol-2026-09-22","ns":722769500,"output":14,"reply":{"gap":["imported fabric attribute"]},"status":200}
+{"action":"end","cached":0,"index":218,"input":721,"model":"gpt-6-sol-2026-09-22","ns":781280200,"output":34,"reply":{"selection":{"area":"Satin","condition":"unflagged","filter_first":true,"measure":"cents","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":219,"input":585,"model":"gpt-6-sol-2026-09-22","ns":837734000,"output":34,"reply":{"selection":{"area":"Satin","condition":"unflagged","filter_first":true,"measure":"cents","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":220,"input":575,"model":"gpt-6-sol-2026-09-22","ns":868339900,"output":33,"reply":{"selection":{"below_cents":5000,"condition":"flag","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":221,"input":711,"model":"gpt-6-sol-2026-09-22","ns":1028375600,"output":33,"reply":{"selection":{"below_cents":5000,"condition":"flag","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":222,"input":715,"model":"gpt-6-sol-2026-09-22","ns":973312500,"output":26,"reply":{"selection":{"area":"Twill","condition":"B","measure":"events","mode":"last"}},"status":200}
+{"action":"end","cached":0,"index":223,"input":579,"model":"gpt-6-sol-2026-09-22","ns":772257900,"output":26,"reply":{"selection":{"area":"Twill","condition":"B","measure":"events","mode":"last"}},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:31.510143+00:00","id":"22-22","index":224,"prompt_sha256":"4b007e846efa639606031ef0dcf83f293160b55c9f7bed70b4fd1e928db1187e"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:31.510143+00:00","id":"22-22","index":225,"prompt_sha256":"d4f808e7ea2c123ba74938b0487ecaa05170a81e85159db77c025ffff71098e1"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:31.510143+00:00","id":"22-18","index":226,"prompt_sha256":"d7e223ca3e52bff99784c152c202b46f1c7360f04ab060bf23bb14d24637d8c0"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:31.510143+00:00","id":"22-02","index":228,"prompt_sha256":"f3f77f9be46a181a511e094174efe05e12c9604fe13cbc9cdac1098bc35e9040"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:31.510143+00:00","id":"22-02","index":229,"prompt_sha256":"96a31490a1e8c773fb6b164059dfc3e5814f9a9da26874dc5dba84693538a2f5"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:31.510143+00:00","id":"22-18","index":227,"prompt_sha256":"c962e800bbba2f6decfd6548a26e15bf6d3a3bb23588ad518ef08afb1ac39301"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:31.510143+00:00","id":"22-03","index":230,"prompt_sha256":"518f2fd99a9bcbc5f6117864b534ca54168acd1e0d69ce5660d5d5c9a5545c90"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:31.510143+00:00","id":"22-03","index":231,"prompt_sha256":"09aec7210bcfbf48b606c219b2524d33094b769b4fe747343a91f5242db4b1ea"}
+{"action":"end","cached":0,"index":224,"input":567,"model":"gpt-6-sol-2026-09-22","ns":734841300,"output":33,"reply":{"selection":{"area":"Satin","condition":"K","measure":"cents","mode":"groups","qualify":"twice"}},"status":200}
+{"action":"end","cached":0,"index":225,"input":703,"model":"gpt-6-sol-2026-09-22","ns":983316100,"output":33,"reply":{"selection":{"area":"Satin","condition":"K","measure":"cents","mode":"groups","qualify":"twice"}},"status":200}
+{"action":"end","cached":0,"index":226,"input":712,"model":"gpt-6-sol-2026-09-22","ns":884820200,"output":38,"reply":{"selection":{"area":"Linen","below_cents":5000,"condition":"K","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":227,"input":576,"model":"gpt-6-sol-2026-09-22","ns":998057000,"output":38,"reply":{"selection":{"area":"Linen","below_cents":5000,"condition":"K","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":228,"input":569,"model":"gpt-6-sol-2026-09-22","ns":815697800,"output":36,"reply":{"selection":{"area":"Linen","condition":"B","measure":"entities","mode":"groups","other":"X","qualify":"same_day"}},"status":200}
+{"action":"end","cached":0,"index":229,"input":705,"model":"gpt-6-sol-2026-09-22","ns":816453400,"output":36,"reply":{"selection":{"area":"Linen","condition":"B","measure":"entities","mode":"groups","other":"X","qualify":"same_day"}},"status":200}
+{"action":"end","cached":0,"index":230,"input":700,"model":"gpt-6-sol-2026-09-22","ns":840559800,"output":26,"reply":{"selection":{"area":"Satin","condition":"flag","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":231,"input":564,"model":"gpt-6-sol-2026-09-22","ns":790097600,"output":26,"reply":{"failed":"unusable"},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:32.553108+00:00","id":"22-24","index":232,"prompt_sha256":"c36d027baff35cfa9aa6cd4f38ff34da6e57223eb1735d7774723497e4d9fc36"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:32.553108+00:00","id":"22-24","index":233,"prompt_sha256":"d1d76d55121f92b4f1c1794a6fe3f1775ab4624e3695c5cb525d70430ad457db"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:32.553108+00:00","id":"22-32","index":234,"prompt_sha256":"12fe0b5ea36cf3e107fff9aed4062ca8a22589ec77e84ac90714df164e03c35d"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:32.553651+00:00","id":"22-32","index":235,"prompt_sha256":"ad732aafb2d41ab978599cb77552c5d01195db7bcfafb9048bc51ceb2ce7950b"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:32.553651+00:00","id":"22-29","index":236,"prompt_sha256":"591ca23d92f0181e9571630834c1700e96d0a2a86464379c639b7dd3e4ac9292"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:32.553651+00:00","id":"22-29","index":237,"prompt_sha256":"d6757e69c06b412086b26450147bce46fdd19b00af4cce87d8f4bb0e8b29a8a6"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:32.553651+00:00","id":"22-19","index":238,"prompt_sha256":"82f02cc42bd4ffc9cd7105ed0180c85cfeec18de81c70e733aaf92a642652225"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:32.553651+00:00","id":"22-19","index":239,"prompt_sha256":"229e2a8b89310e2bb53b8d0ae9431659ce122e0b3b632a86b1c3bde5b18ce51c"}
+{"action":"end","cached":0,"index":232,"input":562,"model":"gpt-6-sol-2026-09-22","ns":826647400,"output":29,"reply":{"selection":{"area":"Twill","condition":"unflagged","measure":"cents","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":233,"input":698,"model":"gpt-6-sol-2026-09-22","ns":949203600,"output":29,"reply":{"selection":{"area":"Twill","condition":"unflagged","measure":"cents","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":234,"input":692,"model":"gpt-6-sol-2026-09-22","ns":806000400,"output":21,"reply":{"selection":{"condition":"flag","measure":"events","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":235,"input":556,"model":"gpt-6-sol-2026-09-22","ns":821522400,"output":21,"reply":{"selection":{"condition":"flag","measure":"events","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":236,"input":565,"model":"gpt-6-sol-2026-09-22","ns":837715600,"output":33,"reply":{"selection":{"area":"Linen","condition":"unflagged","measure":"entities","mode":"groups","qualify":"all"}},"status":200}
+{"action":"end","cached":0,"index":237,"input":701,"model":"gpt-6-sol-2026-09-22","ns":903503400,"output":33,"reply":{"selection":{"area":"Linen","condition":"unflagged","measure":"entities","mode":"groups","qualify":"all"}},"status":200}
+{"action":"end","cached":0,"index":238,"input":691,"model":"gpt-6-sol-2026-09-22","ns":807868700,"output":21,"reply":{"selection":{"condition":"X","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":239,"input":555,"model":"gpt-6-sol-2026-09-22","ns":873835700,"output":25,"reply":{"selection":{"condition":"X","measure":"entities","mode":"rate","scale":100}},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:33.519374+00:00","id":"23-35","index":240,"prompt_sha256":"b83a98e06f535849462a69c0e79ba1ed48a282dbefec292cbcbc61fc7f3c5c4d"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:33.519374+00:00","id":"23-35","index":241,"prompt_sha256":"8b2458d364a1ab9409e13f2f634b0edbc21f6c72fc0564ed9d63a9daa5e959f3"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:33.519374+00:00","id":"23-19","index":242,"prompt_sha256":"b0f904d3b6134d6b19aa721e1e8202a38068f76f2f9204c4c326672d96567f01"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:33.519374+00:00","id":"23-19","index":243,"prompt_sha256":"81b0882905320dda5b4f4055390c243393c29aca809e009d15fa6230f84473de"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:33.519374+00:00","id":"23-01","index":244,"prompt_sha256":"11a4edaa9e9d4806df0bb1d87688823f7f149c79cab84925a5ae6cd0cdf33403"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:33.519374+00:00","id":"23-23","index":246,"prompt_sha256":"04f594d46eaba1e6c3475347a2b898e0bca836e3ff11a9c28caca6745177d45f"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:33.519374+00:00","id":"23-23","index":247,"prompt_sha256":"99429f2baf79898f140b8720b84b9438cba9d409f585efa25a5c412ee22120bc"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:33.519374+00:00","id":"23-01","index":245,"prompt_sha256":"0d6d6a4197c7923540c528a4f1fc6afcc22f6f5d41957f3647ad85f5871cc24e"}
+{"action":"end","cached":0,"index":240,"input":707,"model":"gpt-6-sol-2026-09-22","ns":858638200,"output":21,"reply":{"selection":{"condition":"J","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":241,"input":571,"model":"gpt-6-sol-2026-09-22","ns":665846600,"output":25,"reply":{"selection":{"condition":"J","measure":"entities","mode":"rate","scale":1}},"status":200}
+{"action":"end","cached":0,"index":242,"input":567,"model":"gpt-6-sol-2026-09-22","ns":871760800,"output":19,"reply":{"gap":["whether a session_date is the speaker's birthday"]},"status":200}
+{"action":"end","cached":0,"index":243,"input":703,"model":"gpt-6-sol-2026-09-22","ns":904825600,"output":12,"reply":{"gap":["speaker birthday"]},"status":200}
+{"action":"end","cached":0,"index":244,"input":706,"model":"gpt-6-sol-2026-09-22","ns":710486900,"output":13,"reply":{"gap":["speaker's village"]},"status":200}
+{"action":"end","cached":0,"index":245,"input":570,"model":"gpt-6-sol-2026-09-22","ns":926222300,"output":28,"reply":{"gap":["whether 'the speaker's village' refers to a specific field_site or to all listed areas"]},"status":200}
+{"action":"end","cached":0,"index":246,"input":595,"model":"gpt-6-sol-2026-09-22","ns":848263800,"output":27,"reply":{"selection":{"area":"Ash","condition":"flag","measure":"cents","mode":"last_day"}},"status":200}
+{"action":"end","cached":0,"index":247,"input":731,"model":"gpt-6-sol-2026-09-22","ns":823271600,"output":27,"reply":{"selection":{"area":"Ash","condition":"flag","measure":"cents","mode":"last_day"}},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:34.501882+00:00","id":"23-39","index":249,"prompt_sha256":"381f8115494a76492c03dc7de731f0a765e5edb7b10f0a1aaf2c2d6b49681902"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:34.501882+00:00","id":"23-39","index":248,"prompt_sha256":"deb794e5b23244f06918a24c40380abed566fd5a101933cbdfbb2d5c6d36d9c4"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:34.501882+00:00","id":"23-29","index":250,"prompt_sha256":"f37bf6c1b05100dd61533e92d6c29712f5c4e78f87a4e6c9b67cd07200798df5"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:34.501882+00:00","id":"23-29","index":251,"prompt_sha256":"61e2539410539ecdda13b9d03ad0636d8ad92dc757ee75e6fe17bbcda69bcbd5"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:34.501882+00:00","id":"23-30","index":252,"prompt_sha256":"586945e1a89a5d5761bd223bcd57731585e5ec556a9f8070ce856006484d89ec"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:34.501882+00:00","id":"23-30","index":253,"prompt_sha256":"5693994fead247b878dcdf128efaeaec2355fc64356f768c17a56a4cb8992516"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:34.501882+00:00","id":"23-21","index":254,"prompt_sha256":"c15a0be73a6ac936971fcdcb0e9fe2419cfdc6c6d04d66755983bce98c1732f2"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:34.501882+00:00","id":"23-21","index":255,"prompt_sha256":"17dc8abb6e7f552eb0526f654070369ce680976b859bc3c61ad2b27705cab7d8"}
+{"action":"end","cached":0,"index":248,"input":727,"model":"gpt-6-sol-2026-09-22","ns":821725300,"output":31,"reply":{"selection":{"condition":"T","measure":"cents","mode":"groups","other":"U","qualify":"both"}},"status":200}
+{"action":"end","cached":0,"index":249,"input":591,"model":"gpt-6-sol-2026-09-22","ns":1019386700,"output":31,"reply":{"selection":{"condition":"T","measure":"cents","mode":"groups","other":"U","qualify":"both"}},"status":200}
+{"action":"end","cached":0,"index":250,"input":588,"model":"gpt-6-sol-2026-09-22","ns":811114700,"output":33,"reply":{"selection":{"area":"Cedar","condition":"unflagged","measure":"units","mode":"groups","qualify":"once"}},"status":200}
+{"action":"end","cached":0,"index":251,"input":724,"model":"gpt-6-sol-2026-09-22","ns":826760600,"output":33,"reply":{"selection":{"area":"Cedar","condition":"unflagged","measure":"units","mode":"groups","qualify":"once"}},"status":200}
+{"action":"end","cached":0,"index":252,"input":731,"model":"gpt-6-sol-2026-09-22","ns":786003600,"output":26,"reply":{"selection":{"area":"Birch","condition":"T","measure":"entities","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":253,"input":595,"model":"gpt-6-sol-2026-09-22","ns":834320000,"output":26,"reply":{"selection":{"area":"Birch","condition":"T","measure":"entities","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":254,"input":570,"model":"gpt-6-sol-2026-09-22","ns":865079000,"output":18,"reply":{"gap":["language spoken for each elicitation or speaker"]},"status":200}
+{"action":"end","cached":0,"index":255,"input":706,"model":"gpt-6-sol-2026-09-22","ns":738852400,"output":12,"reply":{"gap":["language attribute"]},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:35.542069+00:00","id":"23-02","index":256,"prompt_sha256":"7015600c359f44045233171d1e09e670c9790af38761a834d9470a7f638a22ca"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:35.542069+00:00","id":"23-02","index":257,"prompt_sha256":"94aab70bb8a5df1175e983a01708618775017a8df4a48f306ddbbdc6d530e9ea"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:35.542069+00:00","id":"23-09","index":258,"prompt_sha256":"eed4f66a207da0e50b804166ab93c936609059790536e4d500ce9ac7668d4e7c"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:35.542069+00:00","id":"23-09","index":259,"prompt_sha256":"94f9201c5a817eae23613d59001163c6065b91e8156ebcf3ecbc6825d6e4a1b4"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:35.542069+00:00","id":"23-06","index":261,"prompt_sha256":"674817432c917269f2ecbd021813d2333184a3de5e96de0a19316113231a7f10"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:35.542069+00:00","id":"23-08","index":262,"prompt_sha256":"5b7df1ae040088377695179eae3818f4d26decdf7bf53c7e6f925a460d351341"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:35.542069+00:00","id":"23-08","index":263,"prompt_sha256":"c210d204c2687f89d1504d3df2d9e99468d8ef4a7adddfc315c0fee2a262e160"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:35.542069+00:00","id":"23-06","index":260,"prompt_sha256":"1cc920d6e929beacddac2e32731a7c3a5c8cc80e82df5564295e4fd68c9b3095"}
+{"action":"end","cached":0,"index":256,"input":707,"model":"gpt-6-sol-2026-09-22","ns":792651000,"output":14,"reply":{"gap":["family relationship between speakers"]},"status":200}
+{"action":"end","cached":0,"index":257,"input":571,"model":"gpt-6-sol-2026-09-22","ns":760934900,"output":14,"reply":{"gap":["family relationship between speakers"]},"status":200}
+{"action":"end","cached":0,"index":258,"input":567,"model":"gpt-6-sol-2026-09-22","ns":789361700,"output":17,"reply":{"gap":["how to identify a signed consent form"]},"status":200}
+{"action":"end","cached":0,"index":259,"input":703,"model":"gpt-6-sol-2026-09-22","ns":792999000,"output":13,"reply":{"gap":["signed consent form"]},"status":200}
+{"action":"end","cached":0,"index":260,"input":709,"model":"gpt-6-sol-2026-09-22","ns":829889500,"output":13,"reply":{"gap":["loanword attribute"]},"status":200}
+{"action":"end","cached":0,"index":261,"input":573,"model":"gpt-6-sol-2026-09-22","ns":876675700,"output":23,"reply":{"gap":["which field or value identifies elicitations that contained a loanword"]},"status":200}
+{"action":"end","cached":0,"index":262,"input":567,"model":"gpt-6-sol-2026-09-22","ns":1095216600,"output":19,"reply":{"gap":["how bank transfer is identified in the event data"]},"status":200}
+{"action":"end","cached":0,"index":263,"input":703,"model":"gpt-6-sol-2026-09-22","ns":878121900,"output":14,"reply":{"gap":["bank transfer stipend attribute"]},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:36.685682+00:00","id":"23-36","index":264,"prompt_sha256":"b0c814fe68b4845bc1627f11fdaad25dead3b93825d17b507c71472b3f92833b"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:36.685682+00:00","id":"23-36","index":265,"prompt_sha256":"e9152a74b0662583456de9607b0663ff8d01061d2fd59e5795483a71b98a7de2"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:36.685682+00:00","id":"23-22","index":266,"prompt_sha256":"6e9e7a58654205c3cea59b694849f430177339dec1e8df3d34ece8ea205c3edb"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:36.685682+00:00","id":"23-22","index":267,"prompt_sha256":"74743690ef839ad919ea58bf4b70ab3b1d8d1fc5cd1598bab45fe92f57659d45"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:36.685682+00:00","id":"23-38","index":268,"prompt_sha256":"d77cc8417cb8ab0cbbd3ca3255c5ceccef6f837d9e6287f68a29fca573ab1f41"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:36.685682+00:00","id":"23-38","index":269,"prompt_sha256":"35be6f3fbf0ab79e3859f197e4906e4baf0e6652669f5aaf891c1b8f2d56cc49"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:36.685682+00:00","id":"23-32","index":270,"prompt_sha256":"d7503c2156388bd2e001f4219e90738106d2ea36cda4004383a5adff7a232186"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:36.685682+00:00","id":"23-32","index":271,"prompt_sha256":"a507ee86e514653ecdc2690131de66bb9a2d499936fa38c31e324375648301f1"}
+{"action":"end","cached":0,"index":264,"input":713,"model":"gpt-6-sol-2026-09-22","ns":736922300,"output":28,"reply":{"selection":{"area":"Ash","condition":"unflagged","measure":"cents","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":265,"input":577,"model":"gpt-6-sol-2026-09-22","ns":904644000,"output":28,"reply":{"selection":{"area":"Ash","condition":"unflagged","measure":"cents","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":266,"input":570,"model":"gpt-6-sol-2026-09-22","ns":759412500,"output":17,"reply":{"gap":["microphone identifier for each elicitation"]},"status":200}
+{"action":"end","cached":0,"index":267,"input":706,"model":"gpt-6-sol-2026-09-22","ns":967673300,"output":12,"reply":{"gap":["microphone"]},"status":200}
+{"action":"end","cached":0,"index":268,"input":705,"model":"gpt-6-sol-2026-09-22","ns":1127638900,"output":13,"reply":{"gap":["transcriber check"]},"status":200}
+{"action":"end","cached":0,"index":269,"input":569,"model":"gpt-6-sol-2026-09-22","ns":739344500,"output":19,"reply":{"gap":["definition of 'checked by a transcriber'"]},"status":200}
+{"action":"end","cached":0,"index":270,"input":569,"model":"gpt-6-sol-2026-09-22","ns":861936500,"output":17,"reply":{"gap":["definition of 'affected by wind'"]},"status":200}
+{"action":"end","cached":0,"index":271,"input":705,"model":"gpt-6-sol-2026-09-22","ns":773313100,"output":14,"reply":{"gap":["wind attribute or condition"]},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:37.874484+00:00","id":"23-13","index":272,"prompt_sha256":"bed5450777f3b8a634b5f62cf3d75b365813c77d5ab1a6a19915f49bacb123d8"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:37.874484+00:00","id":"23-13","index":273,"prompt_sha256":"6e08d238a0297799b010d963133e459ae1246b787d852ca1a66eb9fa59b9ef90"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:37.874484+00:00","id":"23-10","index":274,"prompt_sha256":"15467b6cfcb37e6cd10108c143720cd8082ca2265f0484edcfb433f715e86fc8"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:37.874484+00:00","id":"23-10","index":275,"prompt_sha256":"e2c68e50f7609d05ab46c1a5ce762028293ff0340a80ee5708561078dec7623e"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:37.874484+00:00","id":"23-12","index":276,"prompt_sha256":"1d12d866fb64766afc7ec57b800e38d2c1f20abf7e14bc0b69185f42ff40115b"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:37.874484+00:00","id":"23-12","index":277,"prompt_sha256":"94753109564c6869d3f8388a36c059f6409fc5018114805c909c0129ad8f8ba0"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:37.874484+00:00","id":"23-14","index":278,"prompt_sha256":"6457dd92e36e5a4344d52e7fa7331223312d8e601217436cf8994b001236a48f"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:37.874484+00:00","id":"23-14","index":279,"prompt_sha256":"055c9981a7ea01a6dc57a0830a938c8b5f803aa41dc07303e34ba7d43d30a3d0"}
+{"action":"end","cached":0,"index":272,"input":729,"model":"gpt-6-sol-2026-09-22","ns":834393600,"output":27,"reply":{"selection":{"condition":"flag","filter_first":true,"measure":"cents","mode":"last"}},"status":200}
+{"action":"end","cached":0,"index":273,"input":593,"model":"gpt-6-sol-2026-09-22","ns":849760600,"output":27,"reply":{"selection":{"condition":"flag","filter_first":true,"measure":"cents","mode":"last"}},"status":200}
+{"action":"end","cached":0,"index":274,"input":572,"model":"gpt-6-sol-2026-09-22","ns":756969400,"output":21,"reply":{"gap":["which audio_rating status or other condition indicates a published transcript"]},"status":200}
+{"action":"end","cached":0,"index":275,"input":708,"model":"gpt-6-sol-2026-09-22","ns":861229200,"output":12,"reply":{"gap":["published transcript"]},"status":200}
+{"action":"end","cached":0,"index":276,"input":720,"model":"gpt-6-sol-2026-09-22","ns":853046000,"output":32,"reply":{"selection":{"area":"Ash","condition":"unflagged","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":277,"input":584,"model":"gpt-6-sol-2026-09-22","ns":763922900,"output":32,"reply":{"selection":{"area":"Ash","condition":"unflagged","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":278,"input":572,"model":"gpt-6-sol-2026-09-22","ns":799819100,"output":22,"reply":{"gap":["a field or rule identifying speakers whose dialect was classified as urban"]},"status":200}
+{"action":"end","cached":0,"index":279,"input":708,"model":"gpt-6-sol-2026-09-22","ns":746882900,"output":15,"reply":{"gap":["dialect classification as urban"]},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:38.785820+00:00","id":"23-18","index":280,"prompt_sha256":"665aaf676de9816060662af436ac3611d69732d58c948905a09859edf853163a"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:38.785820+00:00","id":"23-18","index":281,"prompt_sha256":"45ea240c4c173766a8d308243198429c7c6fe653e50585c53a1d8708a2387b72"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:38.785820+00:00","id":"23-11","index":282,"prompt_sha256":"bfc2eff61a73a1886e49f5e9936b0dc45fc63ed9c607d9aa8aa68812d35690c3"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:38.785820+00:00","id":"23-11","index":283,"prompt_sha256":"c852c24605b6ef6d102b15afeef03e05a5992290f4ce4d4642d45d5c13f5a429"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:38.785820+00:00","id":"23-24","index":284,"prompt_sha256":"7e13b6a8545fa5c306db62bdfc90afdf2e848576834dc3844f315b8b6fc2e8f4"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:38.785820+00:00","id":"23-24","index":285,"prompt_sha256":"348824e32a5fb9feee966db781728cd6757efe5ee8a2981e24e0149df6067abf"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:38.785820+00:00","id":"23-28","index":286,"prompt_sha256":"bbb6d05bc0b623267df0726e28b220fbb5f493c1d7fdfffef02481f6b1203199"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:38.785820+00:00","id":"23-28","index":287,"prompt_sha256":"34e87b65e18e723c26e2c8cc690cf3c4626b03db018891b4b369d92a124db265"}
+{"action":"end","cached":0,"index":280,"input":713,"model":"gpt-6-sol-2026-09-22","ns":874237000,"output":31,"reply":{"selection":{"condition":"U","measure":"entities","mode":"groups","other":"J","qualify":"same_day"}},"status":200}
+{"action":"end","cached":0,"index":281,"input":577,"model":"gpt-6-sol-2026-09-22","ns":1437280400,"output":31,"reply":{"selection":{"condition":"U","measure":"entities","mode":"groups","other":"J","qualify":"same_day"}},"status":200}
+{"action":"end","cached":0,"index":282,"input":582,"model":"gpt-6-sol-2026-09-22","ns":1418421700,"output":27,"reply":{"selection":{"condition":"flag","measure":"events","mode":"groups","qualify":"twice"}},"status":200}
+{"action":"end","cached":0,"index":283,"input":718,"model":"gpt-6-sol-2026-09-22","ns":774476900,"output":27,"reply":{"selection":{"condition":"flag","measure":"events","mode":"groups","qualify":"twice"}},"status":200}
+{"action":"end","cached":0,"index":284,"input":708,"model":"gpt-6-sol-2026-09-22","ns":855195900,"output":12,"reply":{"gap":["review date"]},"status":200}
+{"action":"end","cached":0,"index":285,"input":572,"model":"gpt-6-sol-2026-09-22","ns":765775600,"output":12,"reply":{"gap":["review date"]},"status":200}
+{"action":"end","cached":0,"index":286,"input":583,"model":"gpt-6-sol-2026-09-22","ns":765515300,"output":26,"reply":{"selection":{"condition":"U","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":287,"input":719,"model":"gpt-6-sol-2026-09-22","ns":1299442000,"output":26,"reply":{"selection":{"condition":"U","measure":"events","mode":"rate","scale":10000}},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:40.284366+00:00","id":"23-05","index":289,"prompt_sha256":"2cf4cedba17aca0ae1a1694f5326d08017434ce5261708d0813ebd6f86db0a02"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:40.284366+00:00","id":"23-25","index":290,"prompt_sha256":"263e791233b7a4599d118dc04ce3e0a8d28b643b27576cecca62a46905a1dc10"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:40.284366+00:00","id":"23-05","index":288,"prompt_sha256":"7a89f348847e1e9852d4c9aede6efd64df329d2d203461bd78726dd111cddbc7"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:40.284366+00:00","id":"23-00","index":292,"prompt_sha256":"cde0c0e8f2a50798838777917098c0e7cc7755515926900064c815ff2ef324a1"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:40.284366+00:00","id":"23-00","index":293,"prompt_sha256":"dcfa7be2c71506f9d7388473f2aab1714bc36d3815a1c008b3f18507db98a9eb"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:40.284366+00:00","id":"23-37","index":294,"prompt_sha256":"eac337e2f4ae81d1f78c98207e2eae235d8e0da3a8588e27fb1c44dd7856245a"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:40.284366+00:00","id":"23-25","index":291,"prompt_sha256":"334d1ee04a6b7821206b3cec905dfbef1cc36df2d6cf808e4248af8ee3cc334a"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:40.284366+00:00","id":"23-37","index":295,"prompt_sha256":"3387ae8df565297077cd255f91f26fc7238cc7abf157203e5d7326af128fc6eb"}
+{"action":"end","cached":0,"index":288,"input":712,"model":"gpt-6-sol-2026-09-22","ns":820451000,"output":23,"reply":{"gap":["interview identifier or relationship linking elicitations to the same interview"]},"status":200}
+{"action":"end","cached":0,"index":289,"input":576,"model":"gpt-6-sol-2026-09-22","ns":963027300,"output":31,"reply":{"failed":"unusable"},"status":200}
+{"action":"end","cached":0,"index":290,"input":573,"model":"gpt-6-sol-2026-09-22","ns":986271600,"output":21,"reply":{"selection":{"condition":"flag","measure":"units","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":291,"input":709,"model":"gpt-6-sol-2026-09-22","ns":1013156700,"output":21,"reply":{"selection":{"condition":"flag","measure":"units","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":292,"input":728,"model":"gpt-6-sol-2026-09-22","ns":752372600,"output":35,"reply":{"selection":{"below_cents":5000,"condition":"unflagged","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":293,"input":592,"model":"gpt-6-sol-2026-09-22","ns":963503600,"output":41,"reply":{"gap":["whether the at-least-10-utterance and under-5,000-cent thresholds apply to the same elicitation as the no-replay-request condition"]},"status":200}
+{"action":"end","cached":0,"index":294,"input":586,"model":"gpt-6-sol-2026-09-22","ns":769084300,"output":26,"reply":{"selection":{"condition":"T","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":295,"input":722,"model":"gpt-6-sol-2026-09-22","ns":915036200,"output":26,"reply":{"selection":{"condition":"T","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:41.360433+00:00","id":"23-07","index":296,"prompt_sha256":"c9d536b91813a071e9a7addd06447e6b71652fb1f6f2dbd17b4d2ab816b3d14a"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:41.360433+00:00","id":"23-07","index":297,"prompt_sha256":"527f0d77091736438ab02b254121b17a06f9fae9f2a19279f662879eb2ea0a52"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:41.360433+00:00","id":"23-16","index":298,"prompt_sha256":"4f24c82592e5c2ac387ea786d98a586adf8e7e6724bc582c3295ebf8731a4abe"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:41.360433+00:00","id":"23-26","index":300,"prompt_sha256":"35937c9095b3dd50586176d51a0916e16c03194991b1ed190a5e549a4003fef1"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:41.360433+00:00","id":"23-16","index":299,"prompt_sha256":"4c0b496cb13b6705e0ff5913428c515a8451ccebec2cd43ac990daaa82a8f7f6"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:41.360433+00:00","id":"23-33","index":302,"prompt_sha256":"82edd5729cafb7453f9a9fcb477afa43fbe154576a51c33ab3cbf2c52fbe69e9"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:41.360433+00:00","id":"23-26","index":301,"prompt_sha256":"3319a343c4646ee01b4bc607931b85d0b3f9e52e50fbd3ccd98b2b6ee1cdc4f9"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:41.360433+00:00","id":"23-33","index":303,"prompt_sha256":"f54e26f5e641aea5affd36c332f6b75a724f8d1d40785ed05b336c42e5e7ef68"}
+{"action":"end","cached":0,"index":296,"input":701,"model":"gpt-6-sol-2026-09-22","ns":791181700,"output":26,"reply":{"selection":{"area":"Birch","condition":"T","measure":"events","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":297,"input":565,"model":"gpt-6-sol-2026-09-22","ns":863681000,"output":26,"reply":{"selection":{"area":"Birch","condition":"T","measure":"events","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":298,"input":596,"model":"gpt-6-sol-2026-09-22","ns":778444600,"output":26,"reply":{"selection":{"condition":"U","filter_first":true,"measure":"units","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":299,"input":732,"model":"gpt-6-sol-2026-09-22","ns":808739500,"output":26,"reply":{"selection":{"condition":"U","filter_first":true,"measure":"units","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":300,"input":711,"model":"gpt-6-sol-2026-09-22","ns":827254600,"output":25,"reply":{"selection":{"area":"Ash","condition":"U","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":301,"input":575,"model":"gpt-6-sol-2026-09-22","ns":871582100,"output":29,"reply":{"selection":{"area":"Ash","condition":"U","measure":"entities","mode":"rate","scale":1}},"status":200}
+{"action":"end","cached":0,"index":302,"input":576,"model":"gpt-6-sol-2026-09-22","ns":829350600,"output":32,"reply":{"selection":{"area":"Birch","condition":"J","measure":"entities","mode":"groups","qualify":"two_days"}},"status":200}
+{"action":"end","cached":0,"index":303,"input":712,"model":"gpt-6-sol-2026-09-22","ns":919786300,"output":32,"reply":{"selection":{"area":"Birch","condition":"J","measure":"entities","mode":"groups","qualify":"two_days"}},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:42.330538+00:00","id":"23-04","index":305,"prompt_sha256":"1f13a193dd761b68371c1cf3f6396f8fcfd1b41a24e1e861beb0dbf744841d70"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:42.330538+00:00","id":"23-27","index":306,"prompt_sha256":"5a90245514891ce8cba3c2027ed58d9bd47aace37a683d10a028a618759a40e4"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:42.330538+00:00","id":"23-04","index":304,"prompt_sha256":"c8aa7bdf202bea3402433f65a244105ec1cdbc044ba572139b18999e7681fb09"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:42.330538+00:00","id":"23-17","index":308,"prompt_sha256":"33c6b169c60378be510c69c0f9dfdb3e8add4693daa765b84d591d2cad5072d8"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:42.330538+00:00","id":"23-27","index":307,"prompt_sha256":"5411845bdbdb765c248548902637a2c5fa0227f8373ecaf2fa0dc577aa0bff1c"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:42.330538+00:00","id":"23-17","index":309,"prompt_sha256":"2c3adf1b0ed51359637b7d30b04c85921f8cc53e10324cbd33f2fdf06392f135"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:42.330538+00:00","id":"23-15","index":311,"prompt_sha256":"3dcd6b7a408c2c4657e7b39be1273645b7e2d8cc44baa64411aa0ee6b8ec685a"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:42.330538+00:00","id":"23-15","index":310,"prompt_sha256":"70948db182a27187ebe25cbbe116c32227833c280741f455804cbf15a5ba5156"}
+{"action":"end","cached":0,"index":304,"input":706,"model":"gpt-6-sol-2026-09-22","ns":724133800,"output":26,"reply":{"selection":{"area":"Cedar","condition":"flag","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":305,"input":570,"model":"gpt-6-sol-2026-09-22","ns":937617700,"output":30,"reply":{"selection":{"area":"Cedar","condition":"flag","measure":"entities","mode":"rate","scale":1}},"status":200}
+{"action":"end","cached":0,"index":306,"input":586,"model":"gpt-6-sol-2026-09-22","ns":880924800,"output":38,"reply":{"selection":{"area":"Birch","below_cents":5000,"condition":"J","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":307,"input":722,"model":"gpt-6-sol-2026-09-22","ns":797735300,"output":38,"reply":{"selection":{"area":"Birch","below_cents":5000,"condition":"J","measure":"entities","min_units":10,"mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":308,"input":728,"model":"gpt-6-sol-2026-09-22","ns":862699800,"output":31,"reply":{"selection":{"area":"Cedar","condition":"flag","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":309,"input":592,"model":"gpt-6-sol-2026-09-22","ns":834054300,"output":31,"reply":{"selection":{"area":"Cedar","condition":"flag","measure":"entities","mode":"rate","scale":10000}},"status":200}
+{"action":"end","cached":0,"index":310,"input":596,"model":"gpt-6-sol-2026-09-22","ns":830744900,"output":28,"reply":{"selection":{"area":"Cedar","condition":"unflagged","measure":"units","mode":"last"}},"status":200}
+{"action":"end","cached":0,"index":311,"input":732,"model":"gpt-6-sol-2026-09-22","ns":853120000,"output":28,"reply":{"selection":{"area":"Cedar","condition":"unflagged","measure":"units","mode":"last"}},"status":200}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:43.303565+00:00","id":"23-34","index":313,"prompt_sha256":"9acb5c242ef141b1d99eaa2ef5514d3ec05314a48b5aae1411f18cc0701d6b02"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:43.303565+00:00","id":"23-03","index":314,"prompt_sha256":"e26b471b98af6af745d7d82501d8adeb4d6606666abaaa946a7f8c474baba094"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:43.303565+00:00","id":"23-03","index":315,"prompt_sha256":"a783960b88f7f3a58abef6166c02b3eeaf8a5ebcc2bd33f5ba0f243fd559791f"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:43.303565+00:00","id":"23-20","index":316,"prompt_sha256":"e44a8f3d1344ec1f100367e702d63e7bf9f416d888dc74bde7a89fe75fb3e9e3"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:43.303565+00:00","id":"23-34","index":312,"prompt_sha256":"2ad8a5225dc301bdf131b96a4291e2857d9ba7c4bcc3a4041d5e473d53aacf90"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:43.304115+00:00","id":"23-20","index":317,"prompt_sha256":"58a0ef12895a6d2c9d08758ccfb3957c63676fc77d6c7425382fd737c4fac233"}
+{"action":"start","arm":"guided","at":"2026-12-20T19:16:43.304115+00:00","id":"23-31","index":319,"prompt_sha256":"83793fbeacfdefa7d9fad41b3a969380e3d611feec37cce29ac823ef1c679dca"}
+{"action":"start","arm":"typed","at":"2026-12-20T19:16:43.304115+00:00","id":"23-31","index":318,"prompt_sha256":"c81eae1541059a48df3a93a8737cbbee9c6b3c2c57454dc145d7087b97328e0d"}
+{"action":"end","cached":0,"index":312,"input":730,"model":"gpt-6-sol-2026-09-22","ns":1132867700,"output":22,"reply":{"selection":{"condition":"J","measure":"events","mode":"first_day"}},"status":200}
+{"action":"end","cached":0,"index":313,"input":594,"model":"gpt-6-sol-2026-09-22","ns":1101421500,"output":22,"reply":{"selection":{"condition":"J","measure":"events","mode":"first_day"}},"status":200}
+{"action":"end","cached":0,"index":314,"input":576,"model":"gpt-6-sol-2026-09-22","ns":793798900,"output":28,"reply":{"failed":"unusable"},"status":200}
+{"action":"end","cached":0,"index":315,"input":712,"model":"gpt-6-sol-2026-09-22","ns":772332600,"output":28,"reply":{"selection":{"area":"Birch","condition":"unflagged","measure":"entities","mode":"rows"}},"status":200}
+{"action":"end","cached":0,"index":316,"input":705,"model":"gpt-6-sol-2026-09-22","ns":653772500,"output":12,"reply":{"gap":["pilot period"]},"status":200}
+{"action":"end","cached":0,"index":317,"input":569,"model":"gpt-6-sol-2026-09-22","ns":779587800,"output":26,"reply":{"selection":{"condition":"U","filter_first":true,"measure":"entities","mode":"first"}},"status":200}
+{"action":"end","cached":0,"index":318,"input":576,"model":"gpt-6-sol-2026-09-22","ns":1141633800,"output":30,"reply":{"selection":{"area":"Ash","condition":"flag","measure":"entities","mode":"groups","qualify":"all"}},"status":200}
+{"action":"end","cached":0,"index":319,"input":712,"model":"gpt-6-sol-2026-09-22","ns":826982300,"output":30,"reply":{"selection":{"area":"Ash","condition":"flag","measure":"entities","mode":"groups","qualify":"all"}},"status":200}

@@ -1,0 +1,94 @@
+{
+  "cases": [
+    {
+      "index": 0,
+      "reads": 0,
+      "status": "invalid",
+      "wrong": []
+    },
+    {
+      "index": 1,
+      "reads": 0,
+      "status": "invalid",
+      "wrong": []
+    },
+    {
+      "index": 2,
+      "reads": 0,
+      "status": "invalid",
+      "wrong": []
+    },
+    {
+      "index": 3,
+      "reads": 0,
+      "status": "invalid",
+      "wrong": []
+    },
+    {
+      "index": 4,
+      "reads": 0,
+      "status": "invalid",
+      "wrong": []
+    },
+    {
+      "index": 5,
+      "reads": 0,
+      "status": "invalid",
+      "wrong": []
+    },
+    {
+      "index": 6,
+      "reads": 0,
+      "status": "invalid",
+      "wrong": []
+    },
+    {
+      "index": 7,
+      "reads": 0,
+      "status": "invalid",
+      "wrong": []
+    },
+    {
+      "index": 8,
+      "reads": 0,
+      "status": "invalid",
+      "wrong": []
+    },
+    {
+      "index": 9,
+      "reads": 0,
+      "status": "invalid",
+      "wrong": []
+    },
+    {
+      "index": 10,
+      "reads": 0,
+      "status": "invalid",
+      "wrong": []
+    },
+    {
+      "index": 11,
+      "reads": 0,
+      "status": "invalid",
+      "wrong": []
+    }
+  ],
+  "correct": 0,
+  "live_dax": 0,
+  "max_ms": 22947.1867,
+  "median_ms": 10306.92025,
+  "mismatches": 0,
+  "outcomes": {
+    "invalid": 12
+  },
+  "questions": 12,
+  "reads": 0,
+  "structural_dax": 0,
+  "terminations": {
+    "stop": 12
+  },
+  "tokens": [
+    1906,
+    2725
+  ]
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "table": "service_entries",
+    "item": "service entry",
+    "entity": "asset",
+    "flag": "manual review",
+    "definition": "marker",
+    "columns": [
+      "entry_id",
+      "asset_id",
+      "work_day",
+      "outcome",
+      "labor_minutes",
+      "net_cents",
+      "note",
+      "branch"
+    ],
+    "states": [
+      [
+        "Restored",
+        "R"
+      ],
+      [
+        "Deferred",
+        "D"
+      ],
+      [
+        "Cancelled",
+        "C"
+      ]
+    ],
+    "areas": [
+      "Cedar",
+      "Delta",
+      "Vale"
+    ],
+    "questions": [
+      "How many service entries are on file?",
+      "How many distinct assets have a deferred entry at Cedar?",
+      "What is the total labor in minutes for restored entries at Delta?",
+      "How many service entries involved a rental?",
+      "At Vale, what is the combined net amount in cents for all entries except cancelled ones?",
+      "How many deferred entries have a missing note? Treat an empty string as a recorded note.",
+      "How many assets have both a restored entry and a deferred entry, in either order?",
+      "How many service entries were recorded at Harbor?",
+      "How many restored entries require manual review?",
+      "What is the total net amount in cents for entries with 30 to 90 labor minutes inclusive that do not require manual review?",
+      "On how many distinct work days did at least two branches record restored entries?",
+      "How many entries had a technician assigned?",
+      "How many assets have at least three entries, counting cancellations too?",
+      "How many assets have at least one deferred entry but no restored entries?",
+      "How many entries have a negative net amount and at least one minute of labor?",
+      "What is the most labor in minutes logged for one asset on one work day, adding up all its entries that day? Return zero if there are no entries.",
+      "How many distinct assets in the service records are still under warranty?",
+      "How many assets had a deferred entry and a restored entry on a strictly later work day?",
+      "For each asset, take its latest entry by work day, breaking ties in favor of the largest entry ID. How many of those entries are deferred?",
+      "How many distinct pairs of asset and work day have both a cancelled entry and a non-cancelled entry?",
+      "How many service entries required a replacement battery?",
+      "How many entries have a nonempty note and do not require manual review? Count spaces as text.",
+      "On how many work days was the combined net amount across all branches negative, including cancellations?",
+      "How many entries logged more labor minutes than the average for all entries at their own branch, including the entry itself?",
+      "How many service entries had a signed waiver?",
+      "For assets with at least two restored entries, what is the total net amount in cents across all their restored entries?",
+      "How many entries fall in the seven calendar days ending on and including the latest work day on file? Return zero if there are no entries.",
+      "How many assets recorded positive labor minutes on at least two distinct work days?",
+      "How many service entries came through a referral?",
+      "Order each asset's entries by increasing work day, then increasing entry ID. How many times does a deferred entry immediately precede a restored entry for that asset, summed across assets?",
+      "How many assets have at least one entry requiring manual review and a combined net amount of zero or less across all their entries?",
+      "How many assets with entries at Cedar require manual review on every one of their entries?"
+    ]
+  },
+  {
+    "table": "ticket_transactions",
+    "item": "ticket transaction",
+    "entity": "booking",
+    "flag": "absent note",
+    "definition": "absent",
+    "columns": [
+      "transaction_id",
+      "booking_id",
+      "posted_day",
+      "action_code",
+      "ticket_count",
+      "net_cents",
+      "note",
+      "venue"
+    ],
+    "states": [
+      [
+        "Sale",
+        "S"
+      ],
+      [
+        "Refund",
+        "R"
+      ],
+      [
+        "Exchange",
+        "E"
+      ]
+    ],
+    "areas": [
+      "Pavilion",
+      "Meadow",
+      "Loft"
+    ],
+    "questions": [
+      "How many tickets were sold at the Pavilion? Count tickets on sale transactions only.",
+      "How many refund transactions have a positive net amount?",
+      "How many distinct bookings have transactions at both the Meadow and the Loft?",
+      "How many bookings used a coupon?",
+      "What is the combined net amount in cents for exchanges with an absent note?",
+      "How many transactions have a note that is exactly the empty string? Exclude absent notes.",
+      "How many bookings have at least one sale and no refunds at any venue?",
+      "How many bookings have a negative total after adding up all their signed net amounts?",
+      "How much tax in cents was collected on Pavilion sales?",
+      "On how many distinct posting days did all three venues record at least one sale each?",
+      "What is the sum in cents of the absolute values of the individual refund transactions' net amounts?",
+      "How many tickets were on sale transactions posted on a Saturday or Sunday?",
+      "How many bookings have a refund posted on a strictly later day than at least one sale in the same booking?",
+      "How many transactions did a cashier named Elena handle?",
+      "How many transactions have a zero net amount and a ticket count greater than zero?",
+      "How many bookings have more tickets on refunds than on sales? Ignore exchanges and treat missing totals as zero.",
+      "What is the highest number of transactions posted at a single venue on any one day? Return zero if there were none.",
+      "How many tickets were sold at the Grove?",
+      "How many transactions have a note containing at least one literal percent sign (%)?",
+      "What is the combined net amount in cents of all transactions in bookings that include at least one exchange?",
+      "How many bookings have transactions on at least two consecutive calendar days?",
+      "What is the seating capacity of the Loft?",
+      "How many bookings have at least two sale transactions and a unique largest sale by ticket count?",
+      "How many bookings have a transaction with a positive net amount and one with a negative net amount at the same venue?",
+      "How many bookings have both an absent note on one transaction and a note at least one character long on another?",
+      "How many bookings required a deposit?",
+      "How many pairs of a sale and a refund in the same booking have the same posting day and ticket count? Count every matching combination of transactions.",
+      "What is the total ticket count on exchanges in bookings where all transactions are at a single venue?",
+      "On how many distinct posting days was there at least one sale and a negative total net amount across all transactions that day?",
+      "How much commission in cents did the ticket office pay on sales?",
+      "Within each booking, order transactions by posting day from earliest to latest, then by ascending transaction ID for ties. How many exchanges immediately follow a sale in that order?",
+      "What is the combined net amount in cents of all transactions posted on their own booking's latest posting day? Include all transactions tied for that day."
+    ]
+  }
+]

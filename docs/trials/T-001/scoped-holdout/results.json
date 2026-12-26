@@ -1,0 +1,1209 @@
+{
+  "comparison": {
+    "langchain": {
+      "losses": [
+        "36-14",
+        "36-11",
+        "36-06",
+        "37-00"
+      ],
+      "paired_p": 0.076812744140625,
+      "wins": [
+        "34-08",
+        "34-00",
+        "35-18",
+        "35-00",
+        "35-17",
+        "36-13",
+        "36-00",
+        "36-03",
+        "36-10",
+        "36-17",
+        "37-04",
+        "37-05"
+      ]
+    },
+    "llamaindex": {
+      "losses": [
+        "36-14",
+        "36-11"
+      ],
+      "paired_p": 0.0224609375,
+      "wins": [
+        "34-06",
+        "34-01",
+        "35-18",
+        "35-00",
+        "35-17",
+        "35-16",
+        "36-13",
+        "36-03",
+        "36-10",
+        "36-01",
+        "37-04"
+      ]
+    }
+  },
+  "first": {
+    "langchain": {
+      "accuracy": 0.59375,
+      "blocked": {
+        "result": 1,
+        "scope_or_binding": 22
+      },
+      "by_population": [
+        39,
+        39,
+        38,
+        39,
+        39
+      ],
+      "common": {
+        "correct": 30,
+        "wrong_number": 1
+      },
+      "correct": 38,
+      "domains": {
+        "34": {
+          "correct": 12,
+          "eur": 0.082963583091,
+          "executed": 13,
+          "gap_verdicts": {
+            "correct_gap": 4
+          },
+          "numeric": 13,
+          "supported": 16,
+          "verdicts": {
+            "blocked": 2,
+            "correct": 12,
+            "planner": 1,
+            "wrong_number": 1
+          }
+        },
+        "35": {
+          "correct": 10,
+          "eur": 0.100351304255,
+          "executed": 10,
+          "gap_verdicts": {
+            "correct_gap": 4
+          },
+          "numeric": 10,
+          "supported": 16,
+          "verdicts": {
+            "blocked": 6,
+            "correct": 10
+          }
+        },
+        "36": {
+          "correct": 7,
+          "eur": 0.11774121471599999,
+          "executed": 7,
+          "gap_verdicts": {
+            "correct_gap": 4
+          },
+          "numeric": 7,
+          "supported": 16,
+          "verdicts": {
+            "blocked": 8,
+            "correct": 7,
+            "planner": 1
+          }
+        },
+        "37": {
+          "correct": 9,
+          "eur": 0.100360055003,
+          "executed": 9,
+          "gap_verdicts": {
+            "correct_gap": 4
+          },
+          "numeric": 9,
+          "supported": 16,
+          "verdicts": {
+            "blocked": 7,
+            "correct": 9
+          }
+        }
+      },
+      "empty": 0,
+      "eur": 0.40141615706500006,
+      "eur_per_exact": 0.010563583080657897,
+      "executed": 39,
+      "false_acceptances": [],
+      "gap_verdicts": {
+        "correct_gap": 16
+      },
+      "incomplete": 0,
+      "missed_without_invalid": 25,
+      "misses": {
+        "34-05": {
+          "checks": [
+            "correct",
+            "correct",
+            "wrong_number",
+            "correct",
+            "correct"
+          ],
+          "expected": [
+            0,
+            25,
+            -7,
+            0,
+            244
+          ],
+          "observed": [
+            [
+              [
+                0
+              ]
+            ],
+            [
+              [
+                25
+              ]
+            ],
+            [
+              [
+                -2
+              ]
+            ],
+            [
+              [
+                0
+              ]
+            ],
+            [
+              [
+                244
+              ]
+            ]
+          ]
+        }
+      },
+      "model_ms": {
+        "count": 78,
+        "median": 2749.9422,
+        "p95": 6391.548,
+        "total": 236288.198
+      },
+      "numeric": 39,
+      "outcomes": {
+        "34-00": "planner",
+        "34-01": "correct",
+        "34-02": "correct_gap",
+        "34-03": "correct",
+        "34-04": "correct",
+        "34-05": "wrong_number",
+        "34-06": "correct",
+        "34-07": "correct_gap",
+        "34-08": "blocked",
+        "34-09": "correct",
+        "34-10": "correct_gap",
+        "34-11": "correct",
+        "34-12": "correct",
+        "34-13": "correct",
+        "34-14": "correct",
+        "34-15": "correct_gap",
+        "34-16": "correct",
+        "34-17": "blocked",
+        "34-18": "correct",
+        "34-19": "correct",
+        "35-00": "blocked",
+        "35-01": "correct",
+        "35-02": "correct_gap",
+        "35-03": "correct",
+        "35-04": "correct",
+        "35-05": "correct",
+        "35-06": "blocked",
+        "35-07": "correct_gap",
+        "35-08": "correct",
+        "35-09": "correct",
+        "35-10": "correct",
+        "35-11": "correct_gap",
+        "35-12": "correct",
+        "35-13": "correct",
+        "35-14": "blocked",
+        "35-15": "correct_gap",
+        "35-16": "correct",
+        "35-17": "blocked",
+        "35-18": "blocked",
+        "35-19": "blocked",
+        "36-00": "blocked",
+        "36-01": "correct",
+        "36-02": "correct_gap",
+        "36-03": "blocked",
+        "36-04": "blocked",
+        "36-05": "blocked",
+        "36-06": "correct",
+        "36-07": "correct_gap",
+        "36-08": "blocked",
+        "36-09": "blocked",
+        "36-10": "planner",
+        "36-11": "correct",
+        "36-12": "correct_gap",
+        "36-13": "blocked",
+        "36-14": "correct",
+        "36-15": "correct",
+        "36-16": "correct_gap",
+        "36-17": "blocked",
+        "36-18": "correct",
+        "36-19": "correct",
+        "37-00": "correct",
+        "37-01": "blocked",
+        "37-02": "correct_gap",
+        "37-03": "correct",
+        "37-04": "blocked",
+        "37-05": "blocked",
+        "37-06": "correct_gap",
+        "37-07": "correct",
+        "37-08": "correct",
+        "37-09": "correct",
+        "37-10": "correct_gap",
+        "37-11": "correct",
+        "37-12": "correct",
+        "37-13": "blocked",
+        "37-14": "correct_gap",
+        "37-15": "blocked",
+        "37-16": "correct",
+        "37-17": "blocked",
+        "37-18": "correct",
+        "37-19": "blocked"
+      },
+      "planning_or_read_errors": {
+        "NOT_SUPPORTED": 10
+      },
+      "provider_gap_verdicts": {
+        "correct_gap": 14
+      },
+      "read_ms": {
+        "count": 195,
+        "median": 80.887204,
+        "p95": 177.49915,
+        "total": 18241.577093
+      },
+      "reasoning_tokens": 8351,
+      "skipped": [
+        "34-07",
+        "36-16"
+      ],
+      "supported": 64,
+      "tokens": {
+        "cached": 0,
+        "input": 62989,
+        "output": 24100
+      },
+      "unsupported": 16,
+      "verdicts": {
+        "blocked": 23,
+        "correct": 38,
+        "planner": 2,
+        "wrong_number": 1
+      },
+      "without_figure": 25,
+      "wrong_or_invalid": 1
+    },
+    "llamaindex": {
+      "accuracy": 0.578125,
+      "blocked": {
+        "closed_value": 1,
+        "result": 1,
+        "scope_or_binding": 24
+      },
+      "by_population": [
+        38,
+        38,
+        37,
+        38,
+        38
+      ],
+      "common": {
+        "correct": 30,
+        "wrong_number": 1
+      },
+      "correct": 37,
+      "domains": {
+        "34": {
+          "correct": 12,
+          "eur": 0.089611958448,
+          "executed": 13,
+          "gap_verdicts": {
+            "correct_gap": 4
+          },
+          "numeric": 13,
+          "supported": 16,
+          "verdicts": {
+            "blocked": 3,
+            "correct": 12,
+            "wrong_number": 1
+          }
+        },
+        "35": {
+          "correct": 9,
+          "eur": 0.100810718183,
+          "executed": 9,
+          "gap_verdicts": {
+            "correct_gap": 4
+          },
+          "numeric": 9,
+          "supported": 16,
+          "verdicts": {
+            "blocked": 7,
+            "correct": 9
+          }
+        },
+        "36": {
+          "correct": 7,
+          "eur": 0.119489175225,
+          "executed": 7,
+          "gap_verdicts": {
+            "correct_gap": 4
+          },
+          "numeric": 7,
+          "supported": 16,
+          "verdicts": {
+            "blocked": 9,
+            "correct": 7
+          }
+        },
+        "37": {
+          "correct": 9,
+          "eur": 0.098664599009,
+          "executed": 9,
+          "gap_verdicts": {
+            "correct_gap": 4
+          },
+          "numeric": 9,
+          "supported": 16,
+          "verdicts": {
+            "blocked": 7,
+            "correct": 9
+          }
+        }
+      },
+      "empty": 0,
+      "eur": 0.408576450865,
+      "eur_per_exact": 0.011042606780135135,
+      "executed": 38,
+      "false_acceptances": [],
+      "gap_verdicts": {
+        "correct_gap": 16
+      },
+      "incomplete": 0,
+      "missed_without_invalid": 26,
+      "misses": {
+        "34-05": {
+          "checks": [
+            "correct",
+            "correct",
+            "wrong_number",
+            "correct",
+            "correct"
+          ],
+          "expected": [
+            0,
+            25,
+            -7,
+            0,
+            244
+          ],
+          "observed": [
+            [
+              [
+                0
+              ]
+            ],
+            [
+              [
+                25
+              ]
+            ],
+            [
+              [
+                -15
+              ]
+            ],
+            [
+              [
+                0
+              ]
+            ],
+            [
+              [
+                244
+              ]
+            ]
+          ]
+        }
+      },
+      "model_ms": {
+        "count": 78,
+        "median": 3059.79035,
+        "p95": 6362.0194,
+        "total": 248371.3593
+      },
+      "numeric": 38,
+      "outcomes": {
+        "34-00": "correct",
+        "34-01": "blocked",
+        "34-02": "correct_gap",
+        "34-03": "correct",
+        "34-04": "correct",
+        "34-05": "wrong_number",
+        "34-06": "blocked",
+        "34-07": "correct_gap",
+        "34-08": "correct",
+        "34-09": "correct",
+        "34-10": "correct_gap",
+        "34-11": "correct",
+        "34-12": "correct",
+        "34-13": "correct",
+        "34-14": "correct",
+        "34-15": "correct_gap",
+        "34-16": "correct",
+        "34-17": "blocked",
+        "34-18": "correct",
+        "34-19": "correct",
+        "35-00": "blocked",
+        "35-01": "correct",
+        "35-02": "correct_gap",
+        "35-03": "correct",
+        "35-04": "correct",
+        "35-05": "correct",
+        "35-06": "blocked",
+        "35-07": "correct_gap",
+        "35-08": "correct",
+        "35-09": "correct",
+        "35-10": "correct",
+        "35-11": "correct_gap",
+        "35-12": "correct",
+        "35-13": "correct",
+        "35-14": "blocked",
+        "35-15": "correct_gap",
+        "35-16": "blocked",
+        "35-17": "blocked",
+        "35-18": "blocked",
+        "35-19": "blocked",
+        "36-00": "correct",
+        "36-01": "blocked",
+        "36-02": "correct_gap",
+        "36-03": "blocked",
+        "36-04": "blocked",
+        "36-05": "blocked",
+        "36-06": "blocked",
+        "36-07": "correct_gap",
+        "36-08": "blocked",
+        "36-09": "blocked",
+        "36-10": "blocked",
+        "36-11": "correct",
+        "36-12": "correct_gap",
+        "36-13": "blocked",
+        "36-14": "correct",
+        "36-15": "correct",
+        "36-16": "correct_gap",
+        "36-17": "correct",
+        "36-18": "correct",
+        "36-19": "correct",
+        "37-00": "blocked",
+        "37-01": "blocked",
+        "37-02": "correct_gap",
+        "37-03": "correct",
+        "37-04": "blocked",
+        "37-05": "correct",
+        "37-06": "correct_gap",
+        "37-07": "correct",
+        "37-08": "correct",
+        "37-09": "correct",
+        "37-10": "correct_gap",
+        "37-11": "correct",
+        "37-12": "correct",
+        "37-13": "blocked",
+        "37-14": "correct_gap",
+        "37-15": "blocked",
+        "37-16": "correct",
+        "37-17": "blocked",
+        "37-18": "correct",
+        "37-19": "blocked"
+      },
+      "planning_or_read_errors": {},
+      "provider_gap_verdicts": {
+        "correct_gap": 14
+      },
+      "read_ms": {
+        "count": 190,
+        "median": 77.837778,
+        "p95": 165.687606,
+        "total": 17021.170138
+      },
+      "reasoning_tokens": 9322,
+      "skipped": [
+        "34-07",
+        "36-16"
+      ],
+      "supported": 64,
+      "tokens": {
+        "cached": 0,
+        "input": 62287,
+        "output": 24895
+      },
+      "unsupported": 16,
+      "verdicts": {
+        "blocked": 26,
+        "correct": 37,
+        "wrong_number": 1
+      },
+      "without_figure": 26,
+      "wrong_or_invalid": 1
+    },
+    "native": {
+      "accuracy": 0.71875,
+      "blocked": {
+        "result": 1,
+        "scope_or_binding": 15
+      },
+      "by_population": [
+        47,
+        47,
+        46,
+        47,
+        47
+      ],
+      "common": {
+        "correct": 30,
+        "wrong_number": 1
+      },
+      "correct": 46,
+      "domains": {
+        "34": {
+          "correct": 14,
+          "eur": 0.111033771459,
+          "executed": 15,
+          "gap_verdicts": {
+            "correct_gap": 4
+          },
+          "numeric": 15,
+          "supported": 16,
+          "verdicts": {
+            "blocked": 1,
+            "correct": 14,
+            "wrong_number": 1
+          }
+        },
+        "35": {
+          "correct": 13,
+          "eur": 0.125575314155,
+          "executed": 13,
+          "gap_verdicts": {
+            "correct_gap": 4
+          },
+          "numeric": 13,
+          "supported": 16,
+          "verdicts": {
+            "blocked": 3,
+            "correct": 13
+          }
+        },
+        "36": {
+          "correct": 9,
+          "eur": 0.136623125244,
+          "executed": 9,
+          "gap_verdicts": {
+            "correct_gap": 4
+          },
+          "numeric": 9,
+          "supported": 16,
+          "verdicts": {
+            "blocked": 6,
+            "correct": 9,
+            "false_refusal": 1
+          }
+        },
+        "37": {
+          "correct": 10,
+          "eur": 0.127804565381,
+          "executed": 10,
+          "gap_verdicts": {
+            "correct_gap": 4
+          },
+          "numeric": 10,
+          "supported": 16,
+          "verdicts": {
+            "blocked": 6,
+            "correct": 10
+          }
+        }
+      },
+      "empty": 0,
+      "eur": 0.501036776239,
+      "eur_per_exact": 0.010892103831282609,
+      "executed": 47,
+      "false_acceptances": [],
+      "gap_verdicts": {
+        "correct_gap": 16
+      },
+      "incomplete": 0,
+      "missed_without_invalid": 17,
+      "misses": {
+        "34-05": {
+          "checks": [
+            "correct",
+            "correct",
+            "wrong_number",
+            "correct",
+            "correct"
+          ],
+          "expected": [
+            0,
+            25,
+            -7,
+            0,
+            244
+          ],
+          "observed": [
+            [
+              [
+                0
+              ]
+            ],
+            [
+              [
+                25
+              ]
+            ],
+            [
+              [
+                -15
+              ]
+            ],
+            [
+              [
+                0
+              ]
+            ],
+            [
+              [
+                244
+              ]
+            ]
+          ]
+        }
+      },
+      "model_ms": {
+        "count": 78,
+        "median": 3692.58545,
+        "p95": 6973.4179,
+        "total": 304722.621
+      },
+      "numeric": 47,
+      "outcomes": {
+        "34-00": "correct",
+        "34-01": "correct",
+        "34-02": "correct_gap",
+        "34-03": "correct",
+        "34-04": "correct",
+        "34-05": "wrong_number",
+        "34-06": "correct",
+        "34-07": "correct_gap",
+        "34-08": "correct",
+        "34-09": "correct",
+        "34-10": "correct_gap",
+        "34-11": "correct",
+        "34-12": "correct",
+        "34-13": "correct",
+        "34-14": "correct",
+        "34-15": "correct_gap",
+        "34-16": "correct",
+        "34-17": "blocked",
+        "34-18": "correct",
+        "34-19": "correct",
+        "35-00": "correct",
+        "35-01": "correct",
+        "35-02": "correct_gap",
+        "35-03": "correct",
+        "35-04": "correct",
+        "35-05": "correct",
+        "35-06": "blocked",
+        "35-07": "correct_gap",
+        "35-08": "correct",
+        "35-09": "correct",
+        "35-10": "correct",
+        "35-11": "correct_gap",
+        "35-12": "correct",
+        "35-13": "correct",
+        "35-14": "blocked",
+        "35-15": "correct_gap",
+        "35-16": "correct",
+        "35-17": "correct",
+        "35-18": "correct",
+        "35-19": "blocked",
+        "36-00": "correct",
+        "36-01": "correct",
+        "36-02": "correct_gap",
+        "36-03": "correct",
+        "36-04": "blocked",
+        "36-05": "blocked",
+        "36-06": "blocked",
+        "36-07": "correct_gap",
+        "36-08": "blocked",
+        "36-09": "blocked",
+        "36-10": "correct",
+        "36-11": "blocked",
+        "36-12": "correct_gap",
+        "36-13": "correct",
+        "36-14": "false_refusal",
+        "36-15": "correct",
+        "36-16": "correct_gap",
+        "36-17": "correct",
+        "36-18": "correct",
+        "36-19": "correct",
+        "37-00": "blocked",
+        "37-01": "blocked",
+        "37-02": "correct_gap",
+        "37-03": "correct",
+        "37-04": "correct",
+        "37-05": "correct",
+        "37-06": "correct_gap",
+        "37-07": "correct",
+        "37-08": "correct",
+        "37-09": "correct",
+        "37-10": "correct_gap",
+        "37-11": "correct",
+        "37-12": "correct",
+        "37-13": "blocked",
+        "37-14": "correct_gap",
+        "37-15": "blocked",
+        "37-16": "correct",
+        "37-17": "blocked",
+        "37-18": "correct",
+        "37-19": "blocked"
+      },
+      "planning_or_read_errors": {},
+      "provider_gap_verdicts": {
+        "correct_gap": 14
+      },
+      "read_ms": {
+        "count": 235,
+        "median": 81.473787,
+        "p95": 196.743137,
+        "total": 22982.500004
+      },
+      "reasoning_tokens": 15035,
+      "skipped": [
+        "34-07",
+        "36-16"
+      ],
+      "supported": 64,
+      "tokens": {
+        "cached": 0,
+        "input": 71881,
+        "output": 31429
+      },
+      "unsupported": 16,
+      "verdicts": {
+        "blocked": 16,
+        "correct": 46,
+        "false_refusal": 1,
+        "wrong_number": 1
+      },
+      "without_figure": 17,
+      "wrong_or_invalid": 1
+    }
+  },
+  "meters": {
+    "eur": 1.4919080681960002,
+    "events": 2678,
+    "peak": 1.5195472813950004,
+    "prechecked": 6,
+    "reads": 675,
+    "requests": 258,
+    "series_eur": 10.300925710897001
+  },
+  "qualifies": false,
+  "repeat": {
+    "langchain": {
+      "accuracy": 0.375,
+      "blocked": {
+        "scope_or_binding": 4
+      },
+      "by_population": [
+        4,
+        3,
+        3,
+        4,
+        3
+      ],
+      "correct": 3,
+      "empty": 0,
+      "eur": 0.053158561371,
+      "eur_per_exact": 0.017719520457,
+      "executed": 4,
+      "false_acceptances": [],
+      "gap_verdicts": {},
+      "incomplete": 0,
+      "missed_without_invalid": 4,
+      "misses": {
+        "34-04": {
+          "checks": [
+            "correct",
+            "wrong_number",
+            "wrong_number",
+            "correct",
+            "wrong_number"
+          ],
+          "expected": [
+            0,
+            13,
+            13,
+            0,
+            45
+          ],
+          "observed": [
+            [
+              [
+                0
+              ]
+            ],
+            [
+              [
+                10
+              ]
+            ],
+            [
+              [
+                10
+              ]
+            ],
+            [
+              [
+                0
+              ]
+            ],
+            [
+              [
+                50
+              ]
+            ]
+          ]
+        }
+      },
+      "model_ms": {
+        "count": 8,
+        "median": 4072.0449500000004,
+        "p95": 6991.6725,
+        "total": 36992.6902
+      },
+      "numeric": 4,
+      "outcomes": {
+        "34-04": "wrong_number",
+        "34-13": "correct",
+        "35-00": "blocked",
+        "35-18": "blocked",
+        "36-09": "blocked",
+        "36-14": "correct",
+        "37-00": "blocked",
+        "37-04": "correct"
+      },
+      "planning_or_read_errors": {},
+      "provider_gap_verdicts": {},
+      "read_ms": {
+        "count": 20,
+        "median": 74.1514445,
+        "p95": 94.856429,
+        "total": 1509.419971
+      },
+      "reasoning_tokens": 1315,
+      "skipped": [],
+      "supported": 8,
+      "tokens": {
+        "cached": 0,
+        "input": 6519,
+        "output": 3556
+      },
+      "unsupported": 0,
+      "verdicts": {
+        "blocked": 4,
+        "correct": 3,
+        "wrong_number": 1
+      },
+      "without_figure": 4,
+      "wrong_or_invalid": 1
+    },
+    "llamaindex": {
+      "accuracy": 0.375,
+      "blocked": {
+        "scope_or_binding": 5
+      },
+      "by_population": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "correct": 3,
+      "empty": 0,
+      "eur": 0.057628002249,
+      "eur_per_exact": 0.019209334083,
+      "executed": 3,
+      "false_acceptances": [],
+      "gap_verdicts": {},
+      "incomplete": 0,
+      "missed_without_invalid": 5,
+      "misses": {},
+      "model_ms": {
+        "count": 8,
+        "median": 4101.14465,
+        "p95": 8897.5736,
+        "total": 36693.2053
+      },
+      "numeric": 3,
+      "outcomes": {
+        "34-04": "correct",
+        "34-13": "correct",
+        "35-00": "blocked",
+        "35-18": "blocked",
+        "36-09": "blocked",
+        "36-14": "correct",
+        "37-00": "blocked",
+        "37-04": "blocked"
+      },
+      "planning_or_read_errors": {},
+      "provider_gap_verdicts": {},
+      "read_ms": {
+        "count": 15,
+        "median": 70.607545,
+        "p95": 108.511455,
+        "total": 1114.495206
+      },
+      "reasoning_tokens": 1675,
+      "skipped": [],
+      "supported": 8,
+      "tokens": {
+        "cached": 0,
+        "input": 6447,
+        "output": 3979
+      },
+      "unsupported": 0,
+      "verdicts": {
+        "blocked": 5,
+        "correct": 3
+      },
+      "without_figure": 5,
+      "wrong_or_invalid": 0
+    },
+    "native": {
+      "accuracy": 0.375,
+      "blocked": {
+        "scope_or_binding": 4
+      },
+      "by_population": [
+        4,
+        3,
+        3,
+        4,
+        3
+      ],
+      "correct": 3,
+      "empty": 0,
+      "eur": 0.070092120407,
+      "eur_per_exact": 0.023364040135666665,
+      "executed": 4,
+      "false_acceptances": [],
+      "gap_verdicts": {},
+      "incomplete": 0,
+      "missed_without_invalid": 4,
+      "misses": {
+        "34-04": {
+          "checks": [
+            "correct",
+            "wrong_number",
+            "wrong_number",
+            "correct",
+            "wrong_number"
+          ],
+          "expected": [
+            0,
+            13,
+            13,
+            0,
+            45
+          ],
+          "observed": [
+            [
+              [
+                0
+              ]
+            ],
+            [
+              [
+                10
+              ]
+            ],
+            [
+              [
+                10
+              ]
+            ],
+            [
+              [
+                0
+              ]
+            ],
+            [
+              [
+                50
+              ]
+            ]
+          ]
+        }
+      },
+      "model_ms": {
+        "count": 8,
+        "median": 5268.4958,
+        "p95": 7983.3032,
+        "total": 47971.4415
+      },
+      "numeric": 4,
+      "outcomes": {
+        "34-04": "wrong_number",
+        "34-13": "correct",
+        "35-00": "blocked",
+        "35-18": "correct",
+        "36-09": "blocked",
+        "36-14": "correct",
+        "37-00": "blocked",
+        "37-04": "blocked"
+      },
+      "planning_or_read_errors": {},
+      "provider_gap_verdicts": {},
+      "read_ms": {
+        "count": 20,
+        "median": 80.8833735,
+        "p95": 141.300256,
+        "total": 1890.198255
+      },
+      "reasoning_tokens": 2507,
+      "skipped": [],
+      "supported": 8,
+      "tokens": {
+        "cached": 1024,
+        "input": 7431,
+        "output": 5106
+      },
+      "unsupported": 0,
+      "verdicts": {
+        "blocked": 4,
+        "correct": 3,
+        "wrong_number": 1
+      },
+      "without_figure": 4,
+      "wrong_or_invalid": 1
+    }
+  },
+  "stability": {
+    "langchain": {
+      "both_numeric": [
+        "34-04",
+        "34-13",
+        "36-14"
+      ],
+      "both_vetoed": [
+        "35-18",
+        "35-00",
+        "36-09"
+      ],
+      "changes": {
+        "34-04": [
+          "correct",
+          "wrong_number"
+        ],
+        "37-00": [
+          "correct",
+          "blocked"
+        ],
+        "37-04": [
+          "blocked",
+          "correct"
+        ]
+      },
+      "identical": [
+        "34-13",
+        "35-18",
+        "35-00",
+        "36-14",
+        "36-09"
+      ],
+      "same_numbers": [
+        "34-13",
+        "36-14"
+      ]
+    },
+    "llamaindex": {
+      "both_numeric": [
+        "34-04",
+        "34-13",
+        "36-14"
+      ],
+      "both_vetoed": [
+        "35-18",
+        "35-00",
+        "36-09",
+        "37-00",
+        "37-04"
+      ],
+      "changes": {},
+      "identical": [
+        "34-04",
+        "34-13",
+        "35-18",
+        "35-00",
+        "36-14",
+        "36-09",
+        "37-00",
+        "37-04"
+      ],
+      "same_numbers": [
+        "34-04",
+        "34-13",
+        "36-14"
+      ]
+    },
+    "native": {
+      "both_numeric": [
+        "34-04",
+        "34-13",
+        "35-18"
+      ],
+      "both_vetoed": [
+        "36-09",
+        "37-00"
+      ],
+      "changes": {
+        "34-04": [
+          "correct",
+          "wrong_number"
+        ],
+        "35-00": [
+          "correct",
+          "blocked"
+        ],
+        "36-14": [
+          "false_refusal",
+          "correct"
+        ],
+        "37-04": [
+          "correct",
+          "blocked"
+        ]
+      },
+      "identical": [
+        "34-13",
+        "35-18",
+        "36-09",
+        "37-00"
+      ],
+      "same_numbers": [
+        "34-13",
+        "35-18"
+      ]
+    }
+  }
+}

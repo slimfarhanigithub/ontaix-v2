@@ -1,0 +1,207 @@
+{
+  "concepts": [
+    {
+      "concept": "Member",
+      "table": {
+        "source": "memory",
+        "schema_name": "ops",
+        "table": "members"
+      },
+      "key": [
+        "member_id"
+      ],
+      "description": ""
+    },
+    {
+      "concept": "Loan",
+      "table": {
+        "source": "memory",
+        "schema_name": "ops",
+        "table": "loans"
+      },
+      "key": [
+        "loan_id"
+      ],
+      "description": ""
+    }
+  ],
+  "properties": [
+    {
+      "concept": "Member",
+      "property": "Member number",
+      "column": "member_id",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Member",
+      "property": "Joined on",
+      "column": "joined_on",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Member",
+      "property": "District",
+      "column": "district",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Member",
+      "property": "Tier",
+      "column": "tier",
+      "description": "",
+      "states": [
+        [
+          "Regular",
+          "R"
+        ],
+        [
+          "Student",
+          "S"
+        ],
+        [
+          "Patron",
+          "P"
+        ]
+      ]
+    },
+    {
+      "concept": "Member",
+      "property": "Fee in cents",
+      "column": "fee_cents",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Member",
+      "property": "Expired on",
+      "column": "expired_on",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Loan",
+      "property": "Loan number",
+      "column": "loan_id",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Loan",
+      "property": "Member number",
+      "column": "member_id",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Loan",
+      "property": "Borrowed on",
+      "column": "borrowed_on",
+      "description": "",
+      "states": []
+    },
+    {
+      "concept": "Loan",
+      "property": "Status",
+      "column": "status",
+      "description": "",
+      "states": [
+        [
+          "Active",
+          "A"
+        ],
+        [
+          "Returned",
+          "R"
+        ],
+        [
+          "Lost",
+          "L"
+        ]
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "name": "Loan refers to member",
+      "from_concept": "Loan",
+      "to_concept": "Member",
+      "from_table": {
+        "source": "memory",
+        "schema_name": "ops",
+        "table": "loans"
+      },
+      "from_column": "member_id",
+      "to_table": {
+        "source": "memory",
+        "schema_name": "ops",
+        "table": "members"
+      },
+      "to_column": "member_id"
+    }
+  ],
+  "tables": [
+    {
+      "ref": {
+        "source": "memory",
+        "schema_name": "ops",
+        "table": "members"
+      },
+      "columns": [
+        {
+          "name": "member_id",
+          "type": "bigint"
+        },
+        {
+          "name": "joined_on",
+          "type": "date"
+        },
+        {
+          "name": "district",
+          "type": "varchar(6)"
+        },
+        {
+          "name": "tier",
+          "type": "varchar(1)"
+        },
+        {
+          "name": "fee_cents",
+          "type": "bigint"
+        },
+        {
+          "name": "expired_on",
+          "type": "date"
+        }
+      ],
+      "key": []
+    },
+    {
+      "ref": {
+        "source": "memory",
+        "schema_name": "ops",
+        "table": "loans"
+      },
+      "columns": [
+        {
+          "name": "loan_id",
+          "type": "bigint"
+        },
+        {
+          "name": "member_id",
+          "type": "bigint"
+        },
+        {
+          "name": "borrowed_on",
+          "type": "date"
+        },
+        {
+          "name": "status",
+          "type": "varchar(1)"
+        }
+      ],
+      "key": []
+    }
+  ]
+}

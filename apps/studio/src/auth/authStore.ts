@@ -10,7 +10,7 @@ import { useSyncExternalStore } from 'react';
 
 import { resetDirectory } from '../admin/adminData';
 import { api, hasDevIdentity } from '../api/client';
-import { authSignals, forgetSession } from '../api/session';
+import { authSignals } from '../api/session';
 import { ApiError, type Session } from '../api/types';
 import { t } from '../i18n/i18n';
 import { meStore } from '../frame/meStore';
@@ -39,7 +39,7 @@ export interface AuthState {
   session: Session | null;
   /** What the sign-in page's `.msg` says instead of its note: after sign-out or an ended session. */
   notice: string;
-  /** What the sign-in page's `.msg` says when the session read itself failed. */
+  /** An error reading the session or confirming sign-out. */
   error: string;
 }
 
@@ -72,6 +72,8 @@ class AuthStore {
   private version = 0;
   private listeners = new Set<Listener>();
   private started = false;
+  private starting: Promise<void> | null = null;
+  private signingOut: Promise<void> | null = null;
 
   subscribe = (fn: Listener): (() => void) => {
     this.listeners.add(fn);
@@ -88,10 +90,18 @@ class AuthStore {
   }
 
   /** Reads the session once at start-up and listens for the signals a later call may raise. */
-  async boot(): Promise<void> {
+  boot(): Promise<void> {
+    this.starting ??= this.readSession().finally(() => {
+      this.starting = null;
+    });
+    return this.starting;
+  }
+
+  private async readSession(): Promise<void> {
     if (!this.started) {
       this.started = true;
       authSignals.subscribe((signal) => {
+        if (this.signingOut) return;
         if (signal === 'ended') this.ended();
         else this.requirePasswordChange();
       });
@@ -119,14 +129,24 @@ class AuthStore {
     }
   }
 
-  /** Ends the session and returns to the sign-in page, whatever the API answered. */
-  async signOut(): Promise<void> {
+  signOut(): Promise<void> {
+    this.signingOut ??= this.finishSignOut().finally(() => {
+      this.signingOut = null;
+    });
+    return this.signingOut;
+  }
+
+  /** Clear local account data even when the server could not confirm sign-out. */
+  private async finishSignOut(): Promise<void> {
+    this.state.error = '';
+    this.state.notice = '';
     try {
       await api.signOut();
-    } catch {
-      forgetSession();
+      this.state.notice = signedOut();
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) this.state.notice = sessionEnded();
+      else this.state.error = t('auth.error.signOutUnconfirmed');
     }
-    this.state.notice = signedOut();
     this.show('signIn', null);
   }
 
@@ -171,10 +191,13 @@ class AuthStore {
 
   /** Reads the session again, after the hour of an entered organization ended on its own. */
   async refresh(): Promise<void> {
+    if (this.signingOut) return;
+    const previous = this.state.session;
     try {
-      this.enter(await api.getSession());
+      const session = await api.getSession();
+      if (!this.signingOut && this.state.session === previous) this.enter(session);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) this.ended();
+      if (!this.signingOut && this.state.session === previous && err instanceof ApiError && err.status === 401) this.ended();
     }
   }
 

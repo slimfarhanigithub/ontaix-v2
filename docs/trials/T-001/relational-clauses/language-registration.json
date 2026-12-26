@@ -1,0 +1,49 @@
+{
+  "base": "7075377",
+  "source": {
+    "relation_groups.py": "4c09c9688ef42728e4d3bba1eb0fe05aac4c21741a3976298ef8e86e7f8a28ab",
+    "relation_terms.py": "a2670721a410e96a37467408e992eb89521740a1845258d63bfde400053a6865",
+    "relation_rows.py": "06764514e79ac36cb81b3f1351a93b35d2e75457347ec5f476b7ec2da431daf4",
+    "relation_time.py": "343aa57ff024ec162aef61199ecc912784c0c75b3551fdc763bc1b57e1552d77",
+    "relation_program.py": "28f7118b9bcfbe8cd2c28500c2e1cfa01294a49b1f7adc1c1aaa36eba88aad74",
+    "relation_path.py": "3bd229247fb07e0c717baca658660f4ec4a0986628f7927c4f3fe6e587e9ca94",
+    "relation_controls.py": "dd2d40133211fec177e00f5dc1f49def9195dc866eae882b19b20b15411873bb"
+  },
+  "domains": [
+    51,
+    52,
+    53
+  ],
+  "baseline": "semantic-five",
+  "ordered": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      4,
+      0
+    ]
+  ],
+  "acceptance": "6 of 18 or better with at least one per domain, no wrong values on any admitted case, no gap plans. Diagnostic only. No credit for the 3 missing facts. No output to model."
+}

@@ -240,6 +240,8 @@ def _record_trino_event(event: dict) -> None:
         "catalogs": sorted({i.get("catalogName") for i in io.get("inputs") or [] if i.get("catalogName")}),
         "query": metadata.get("query"),
         "create_time": event.get("createTime"),
+        "execution_start_time": event.get("executionStartTime"),
+        "resource_group": context.get("resourceGroupId"),
         "end_time": event.get("endTime"),
         "wall_time": statistics.get("wallTime"),
         "queued_time": statistics.get("queuedTime"),

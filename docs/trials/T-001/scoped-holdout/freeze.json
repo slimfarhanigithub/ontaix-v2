@@ -1,0 +1,15 @@
+{
+  "registered_revision": "119a2df",
+  "setup_sha256": "528f08024287d4d8cf0fe7de205be931f69503454a1aac48b164ed7c48500a38",
+  "time": "2026-12-21T01:16:50.449319+00:00",
+  "trial/holdout_agreements.py": "00c845fe739f50809f71e5f53a41e8c7e279cca165422a68d26ef132c88da6d9",
+  "trial/holdout_budget.py": "ec90b998850a972b6acc9f91fccb827dd429661816f576d2ee0c555fa75d2839",
+  "trial/holdout_data.py": "694d813f3629ec2d8ea7da32547101370640084a13893baaf6141fbc6aa9f5b6",
+  "trial/holdout_meters.py": "a3531aa4b7ec40d3b10c70c1cae28640a6221ac4f0e0620a68d0dc76f8648d4b",
+  "trial/holdout_parcels.py": "35f1db7ee7dd92bf6772f3cccc9248a487dba897ac738865325813109383d541",
+  "trial/holdout_policy.py": "ad29015dea4d002675821822ddf1b88e95d9d151f970fee88fb855c00a806631",
+  "trial/holdout_population.py": "b655aaecdf8c3b5ce2c5e577a9ff4d02a13bd69dba1e646b2707addb5cef8626",
+  "trial/holdout_productions.py": "374635ad5bc1ef70ab9aac53f4b293c303332848a758472b4a1b6df4596f6289",
+  "trial/holdout_requests.py": "347a995a5ea78b224ca3372257b59a9d2da1811ef6514c9bdd2edde37eafc9a8",
+  "trial/holdout_truth.py": "93d39b4d1ee3ba81bdce5fdbea05ebe19f80077a3d9c3e3b827860e469aa668a"
+}

@@ -65,3 +65,34 @@ test('a member signs in and sees only their own organization', async ({ browser 
   await otherPage.waitForFunction(() => document.documentElement.dataset.ontaixReady === 'ready');
   expect(await ontologyNames(otherPage)).toEqual([OTHER]);
 });
+
+/** The refusal is local to this page. The two session reads and the retry use the running API. */
+test('a refused sign-out warns the operator until the server confirms the retry', async ({ browser }) => {
+  const page = await superAdminPage(browser);
+  const signOut = async () => {
+    await page.getByTestId('shell-person').click();
+    await page.getByRole('menuitem', { name: 'Sign out', exact: true }).click();
+  };
+  await page.route('**/api/v1/auth/sign-out', (route) =>
+    route.fulfill({
+      status: 403,
+      json: { title: 'Forbidden', code: 'csrf_failed', detail: 'Internal refusal detail', status: 403 },
+    }),
+    { times: 1 },
+  );
+  await signOut();
+  await expect(page.getByRole('alert')).toHaveText('We could not confirm sign-out. You may still be signed in. Reload the page and try again.');
+  await expect(page.getByTestId('shell-person')).toHaveCount(0);
+  await expect(page.getByText('You are signed out.')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('shell-person')).toBeVisible();
+  const reply = page.waitForResponse((response) =>
+    response.request().method() === 'POST' && response.url().endsWith('/api/v1/auth/sign-out'),
+  );
+  await signOut();
+  expect((await reply).status()).toBe(204);
+  await expect(page.getByText('You are signed out.', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.getByTestId('shell-person')).toHaveCount(0);
+});

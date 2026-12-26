@@ -108,7 +108,8 @@ owner wants none in the app); a portal forked for each client.
 ## 3. NVIDIA Auto Ontology
 
 Data source: https://github.com/NVIDIA/auto-ontology — Apache License 2.0. Facts below are from its
-README as read on 2026-11-25 and again on 2026-11-26; trial T-001 verifies them by running it.
+README as read on 2026-11-25 and again on 2026-11-26. [T-001](trials/T-001-engine.md)
+records the capabilities tested on the pinned version.
 
 - It reads eleven SQL engines: PostgreSQL, MySQL, Databricks, Snowflake, ClickHouse, Trino, Apache
   Kyuubi, HeavyDB, DuckDB, SQLite and Google BigQuery. SQL Server is not among them, which is one
@@ -134,12 +135,12 @@ README as read on 2026-11-25 and again on 2026-11-26; trial T-001 verifies them 
 - Its README now mentions role-based access, single sign-on and API tokens, but still no release
   versions and no row-level security: both are ours (releases, row filters).
 
-How V2 uses it: one instance per organization inside the data plane zone, reading data sources
-through Trino; called only through `packages/engine`; its snapshot stored with each release; its
-own execution path never exposed to users or agents.
+[ADR 0008](adr/0008-engine-adapter-and-trial.md) selects native for V2. The NVIDIA
+adapter remains available for explicit trials on isolated reference data. The tested
+version executed queries before returning the final result.
 
-What V2 takes from it as ideas, whatever the trial decides: the draft of bindings from the catalog
-and the data; the checks around a drafted query and the honest "cannot answer"; certification
-with real questions (target questions, FR-ASK-11); model roles (tiers, architecture section 12);
-the index of terms in PostgreSQL (the retrieval index); the open format for interchange
-(FR-MET-09). Not taken: its web application, its sign-in, its chat and its own execution path.
+V2 retains the ideas of proposing bindings from the catalog and data, checking draft
+queries and saying when a question cannot be answered. The design also keeps certification
+with real questions (FR-ASK-11), model roles (architecture section 12), the term index in
+PostgreSQL and the open interchange format (FR-MET-09). V2 excludes the vendor's web
+application, sign-in, chat and execution path.
