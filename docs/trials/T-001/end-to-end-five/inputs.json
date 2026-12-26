@@ -1,0 +1,11 @@
+{
+  "candidate": "54761de",
+  "jobs": "4cecfb4526b2b4ca4bb69be11dcc2a12a7c88b2a71264197c58b6b56b703dfbc",
+  "requests": "9d6651c2a3a6db813a28104a0fe61d38b80dd56b30bc9b914c60fa3e89c8e0b4",
+  "inputs": {
+    "packages/engine/trial/five_python_ref.py": "fd00912d2f7b3bca3618a512b40a352b0138da6ef9e1de4d97debfd51f72a6cb",
+    "packages/engine/trial/five_sqlite_ref.py": "b8e1819b6e50ca6d681e33e89e05baade26070d5c026c1f7effa46a41c57ee93",
+    "docs/trials/T-001/end-to-end-five/gaps.json": "e513e188a5c59ff7cdb1e33fa0223f3b2a91cd34b7a0ffc4b246fda35bf22e6a",
+    "docs/trials/T-001/end-to-end-five/questions.json": "432d91cc4d49de7353a33228cf3dcf4c6bedf68ac5009ceebdaada944f8dc451"
+  }
+}

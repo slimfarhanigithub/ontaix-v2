@@ -37,7 +37,14 @@ export function ChooseOrganization() {
       sub={t('auth.chooseOrganization.sub')}
       onSubmit={() => undefined}
       footer={
-        <button className="btn left" type="button" onClick={() => void auth.signOut()}>
+        <button
+          className="btn left"
+          type="button"
+          disabled={shown}
+          aria-busy={shown && chosen === null ? 'true' : undefined}
+          onClick={() => void run(() => auth.signOut())}
+        >
+          {shown && chosen === null ? <span className="spin"></span> : null}
           {t('auth.account.signOut')}
         </button>
       }

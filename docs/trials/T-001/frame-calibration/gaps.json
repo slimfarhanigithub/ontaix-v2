@@ -1,0 +1,38 @@
+{
+  "51": [
+    "litres of water",
+    "water use",
+    "litres of water used",
+    "water volume",
+    "water consumption",
+    "water consumed",
+    "water usage",
+    "water usage in litres",
+    "water consumption in litres",
+    "liters of water"
+  ],
+  "52": [
+    "emergency priority",
+    "emergency priority at opening",
+    "initial priority",
+    "priority at opening",
+    "original priority",
+    "priority at creation",
+    "assigned emergency priority",
+    "emergency priority when opened",
+    "work order priority",
+    "priority"
+  ],
+  "53": [
+    "elevation",
+    "elevation of stations",
+    "station elevation",
+    "station elevation in metres",
+    "elevation above sea level",
+    "height above sea level",
+    "altitude",
+    "station altitude",
+    "installation elevation",
+    "elevation in metres"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "38": ["operator", "operator ID", "operator identity", "operator name", "kiln operator"],
+  "39": ["pallet count", "declared pallet count", "number of pallets", "pallets"],
+  "40": ["parts cost", "cost of parts", "replacement parts cost", "cost of replacement parts", "parts expense"]
+}

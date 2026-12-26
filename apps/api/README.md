@@ -50,6 +50,10 @@ uv run python -m app.admin set-password <email>         # the super admin's own 
 
 The super admin then creates organizations and their accounts from the platform portal. Only with `ONTAIX_ENVIRONMENT` `dev` or `test` and `ONTAIX_DEV_IDENTITY_HEADER=true` does the header `X-Ontaix-User: <email>` identify a user of issuer `dev` instead, which only a test creates (it has no password); `pnpm dev:stack` and the tests turn it on. On Windows the async driver needs a selector event loop: run uvicorn with `--loop asyncio` after setting `asyncio.WindowsSelectorEventLoopPolicy`, as `scripts/dev-stack.mjs` does.
 
+Browser requests must identify a single session. Under [L-123](../../docs/07-decisions-and-assumptions.md), a second `__Host-ontaix_session` cookie causes a 401 on a protected route or a 403 at sign-in and sign-out, even if the tokens match. The API checks every [ASGI Cookie field](https://asgi.readthedocs.io/en/latest/specs/www.html) before resolving the user. [RFC 6265](https://datatracker.ietf.org/doc/html/rfc6265#section-4.2.2) advises against relying on cookie order.
+
+Sign-in requires exactly one allowed `Origin`. Writes authenticated by a session also require exactly one matching `X-CSRF-Token`. Sign-out without a live session still clears the cookie with a 204.
+
 ## Tests
 
 Tests use a real PostgreSQL. With `ONTAIX_TEST_DATABASE_URL` set (CI: the `postgres:16` service) they run there; otherwise the `pgserver` package starts an embedded PostgreSQL 16 in a temporary directory for the session. Each test module works in its own tenant.
