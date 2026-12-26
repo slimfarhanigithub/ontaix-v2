@@ -2237,3 +2237,23 @@ The developer reports, and QA did not rerun separately: on a new set of 36 short
 The lesson of the round is about the earlier claim of safety, not about reach. "No wrong figure since the twenty-sixth draft" was measured on long questions that rarely reach the fallbacks and on lists with one reading. It did not hold on short questions and on lists with two readings until this draft. The candidate path is frozen at this commit for the blind comparison, with that history stated.
 
 The harness of the second study is on branch `qa/pipeline-six`: the native arm calls the candidate path, the other arms, the scoring and the controls are those of the first study, and an independent review found one blocker and five corrections, all applied before any author was briefed.
+
+## A second blind comparison
+
+26 December 2026 in Paris. The candidate path of the thirty-second draft went through a complete blind run under the protocol, as a [second study](../pipeline-six/results.md): a fresh bank of 15 questions by three independent authors, two independent reference implementations that agree on 108 values, hand-computed witnesses, every input registered before the first call, 90 live positions with Qwen3 4B, and isolated Trino 484.
+
+| Configuration | Correct of 15 | Wrong figures | Attempts on a missing fact |
+|---|---|---|---|
+| Ontaix | 2 | 0 | 0 |
+| LangChain | 0 | 2 | 3 |
+| LlamaIndex | 1 | 3 | 3 |
+| Haystack | 1 | 4 | 2 |
+| Pydantic AI | 1 | 4 | 2 |
+
+Four of the five criteria are met: more correct answers than each of the four frameworks, no wrong Ontaix figure, no attempt on a missing fact, and the witness rule, which is met emptily because nothing was admitted. The accuracy criterion fails: 2 of 15 against a target of 14. The candidate is rejected and no confirmation run follows.
+
+The lead rests on refusals only. Ontaix named two of the three missing facts and answered none of the twelve calculations; the reader offered no calculation on any of them. Three frameworks answered one calculation that Ontaix skipped.
+
+The run also showed a defect that the development sets had counted and not weighed: on seven answerable calculations the reader offered words of the question as missing facts and the model named one ("real", "thin", "side by side"). The reply earns zero and is not a wrong figure, but it tells the person that a fact is missing when the data holds it. It has to be corrected before any further run: a word is offered as a missing fact only when it can name a fact, and the request says "cannot answer" otherwise.
+
+What the first study and this one establish together: the first candidate scored 0 of 15 behind every framework; this candidate scores 2 of 15 ahead of every framework, with the safety conditions met. The distance to 14 of 15 is unchanged in kind: the reader does not reach the calculations that independent authors write. Thirty-two drafts of a hand-written reader moved the unseen calculations from none to about one in five on QA's banks and to none on this bank. The target cannot be reached by continuing this route, and the decision on the target and on the model stays with the owner.
