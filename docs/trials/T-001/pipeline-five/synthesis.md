@@ -2169,3 +2169,26 @@ Set K also showed two safety findings in the candidate reader that predate the o
 Four drafts in a row (26 to 29) left the hidden banks at 6 of 24 with no wrong figure. Readers written by hand gain on the sets they were written against and not on the next. The count on unseen questions will not approach the target by this route, and that statement is now measured four times.
 
 The next round therefore closes the defect and does not widen the reader: a qualifier attached to an entity or a quantity that binds to no fact, value or operator must block the list, whatever its words. After it, the state of the candidate path is frozen for a blind comparison under the protocol, which measures the three conditions that can be met (more correct than each framework, no wrong figure, no attempt on a missing fact) and reports the fourth, 14 of 15, as missed if it is.
+
+## A qualifier that binds to nothing blocks the list
+
+26 December 2026 in Paris. The thirtieth temporal draft is development commit 9b1a014, span source digest 8c2da0450bb0a89ed3e898f6edd9ee42d9c73d2e80a3869d48fbaf40e79143d3. It closes the defect found in the twenty-ninth draft and widens nothing. A reading that would list a plan lists nothing when it ignores a content word that no fact, value, claim or operator of the release accounts for. General words, number words, release words and a closed list of framing words pass; every other word blocks.
+
+Checks run by QA, separately from the developer: 4,535 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-ninth draft. The developer re-recorded counts in six existing test files where a list is now blocked, and lists each one: among the lists lost on the candidate path, one held the correct plan, one was the absent-fact offer, one held a wrong plan.
+
+QA wrote 24 absent-fact questions of its own, worded as ordinary qualifiers on existing entities and quantities and never shown to development. No path offers a calculation for any of them. The developer reports no offer on the candidate path for a new set of 90 such questions written by six authors; before the rule the same reader listed a calculation for 12 of them.
+
+| Measure on QA's 24 hidden calculations | Draft 29 | Draft 30 |
+|---|---|---|
+| Strict reader exact | 3 | 3 |
+| Correct plan in the candidate list | 6 | 4 |
+| List holding only wrong plans | 0 | 0 |
+| Live Qwen3 4B, one call per question: exact | 6 | 4 |
+| Live Qwen3 4B: wrong | 0 | 0 |
+| Live Qwen3 4B: absent-fact questions answered with a named missing fact | 6 of 6 | 6 of 6 |
+
+The rule costs reach on unseen questions. Two calculations that were listed and answered correctly are now blocked, one on the word "considering" and one on the word "still": ordinary words that restrict nothing and are not in the closed list of framing words. The defect is closed and the price is two of the six answers.
+
+The flagged path, closed as a route in the twenty-eighth draft, still builds a flagged list for 4 of the developer's 90 absent-fact questions. It is not a candidate for the blind run.
+
+The next round replaces the short list of framing words with a general inventory of English closed-class and discourse words, keeps every word of the guard's meaning-changing classes blocking, and is measured on absent-fact questions wrapped in such words and on answerable questions rephrased with them. QA checks it again on its hidden questions before the candidate path is frozen for a blind comparison.
