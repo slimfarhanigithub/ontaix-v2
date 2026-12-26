@@ -2147,7 +2147,7 @@ Two consequences. The choice of model is a question of safety, not of reach, and
 
 ## Word-level operators in the candidate plans
 
-27 December 2026 in Paris. The twenty-ninth temporal draft is development commit 70cd394, span source digest 26783e7620c2ea2f5be61618453ef44d2c1903c50b5dbfe8dbcea6f5d71e164d. Operators tied to small classes of English words (each and every, never and not, distinct, once and repeated, subtracted, thresholds, if and unless, ignore, sign wording, boundary inclusion) build one plan per reading. Each plan records the words it consumed, and the guard lists a plan only when every meaning-changing word of the question is consumed.
+26 December 2026 in Paris. The twenty-ninth temporal draft is development commit 70cd394, span source digest 26783e7620c2ea2f5be61618453ef44d2c1903c50b5dbfe8dbcea6f5d71e164d. Operators tied to small classes of English words (each and every, never and not, distinct, once and repeated, subtracted, thresholds, if and unless, ignore, sign wording, boundary inclusion) build one plan per reading. Each plan records the words it consumed, and the guard lists a plan only when every meaning-changing word of the question is consumed.
 
 Checks run by QA, separately from the developer: 4,329 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-eighth draft. One existing test changed the question it uses as its example of a refused list, because the former example is now listed; its assertions are unchanged.
 
