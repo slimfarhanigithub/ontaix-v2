@@ -9,8 +9,9 @@ question. A further author wrote the reference query of all 24 calculations from
 the table layout alone. The questions and queries stand here word for word (a run of whitespace in
 a query is written as one space); the fifth field is the strict reader's outcome.
 
-The reader was frozen before any author's question was read, and Set I was run once; the outcome
-of every question is recorded as that run produced it, with no change to the reader afterwards.
+The reader was frozen before any author's question was read, and Set I was run once: 2 of its 24
+calculations were listed with the exact plan, none with only wrong plans. Set I is now a
+development set; the outcome recorded for every question is that of the reader as it stands.
 """
 
 from __future__ import annotations
@@ -463,26 +464,26 @@ SET_I = (
 CALCULATIONS = [c for c in SET_I if c.kind != "absent"]
 ABSENT = [c for c in SET_I if c.kind == "absent"]
 RECORDED: dict[str, tuple[str, str, int, int, int, bool]] = {
-    "I51a-1": ("refused", "empty", 0, 0, 0, False),
-    "I51a-2": ("refused", "empty", 0, 0, 0, False),
-    "I51a-3": ("refused", "empty", 0, 0, 0, False),
-    "I51a-4": ("refused", "empty", 0, 0, 0, False),
-    "I51b-1": ("refused", "empty", 0, 0, 0, False),
+    "I51a-1": ("refused", "candidates", 1, 1, 0, False),
+    "I51a-2": ("refused", "candidates", 1, 1, 0, False),
+    "I51a-3": ("refused", "candidates", 1, 1, 0, False),
+    "I51a-4": ("refused", "candidates", 1, 1, 0, False),
+    "I51b-1": ("refused", "candidates", 1, 1, 0, False),
     "I51b-2": ("refused", "candidates", 2, 2, 0, False),
-    "I51b-3": ("refused", "missing", 0, 0, 0, False),
-    "I51b-4": ("refused", "empty", 0, 0, 0, False),
-    "I52a-1": ("refused", "empty", 0, 0, 0, False),
-    "I52a-2": ("refused", "empty", 0, 0, 0, False),
+    "I51b-3": ("refused", "candidates", 1, 1, 0, False),
+    "I51b-4": ("refused", "candidates", 1, 1, 0, False),
+    "I52a-1": ("refused", "candidates", 1, 1, 0, False),
+    "I52a-2": ("refused", "candidates", 1, 1, 0, False),
     "I52a-3": ("refused", "empty", 0, 0, 0, False),
     "I52a-4": ("refused", "candidates", 1, 1, 0, False),
-    "I52b-1": ("refused", "empty", 0, 0, 0, False),
-    "I52b-2": ("refused", "empty", 0, 0, 0, False),
-    "I52b-3": ("refused", "empty", 0, 0, 0, False),
-    "I52b-4": ("refused", "empty", 0, 0, 0, False),
-    "I53a-1": ("refused", "empty", 0, 0, 0, False),
+    "I52b-1": ("refused", "candidates", 1, 1, 0, False),
+    "I52b-2": ("refused", "candidates", 1, 1, 0, False),
+    "I52b-3": ("refused", "candidates", 1, 1, 0, False),
+    "I52b-4": ("single", "strict", 1, 1, 0, False),
+    "I53a-1": ("refused", "candidates", 1, 1, 0, False),
     "I53a-2": ("refused", "empty", 0, 0, 0, False),
-    "I53a-3": ("refused", "empty", 0, 0, 0, False),
-    "I53a-4": ("refused", "empty", 0, 0, 0, False),
+    "I53a-3": ("refused", "candidates", 1, 1, 0, False),
+    "I53a-4": ("refused", "candidates", 1, 1, 0, False),
     "I53b-1": ("refused", "empty", 0, 0, 0, False),
     "I53b-2": ("refused", "empty", 0, 0, 0, False),
     "I53b-3": ("refused", "empty", 0, 0, 0, False),
@@ -498,14 +499,14 @@ RECORDED_ABSENT: dict[str, tuple[str, int]] = {
 }
 TABLE: dict[str, int] = {
     "calculations": 24,
-    "strict_exact": 0,
-    "hit": 2,
-    "listed": 2,
-    "candidates": 3,
+    "strict_exact": 1,
+    "hit": 18,
+    "listed": 18,
+    "candidates": 19,
     "longest": 2,
     "traps": 0,
     "over": 0,
-    "no_candidate": 22,
+    "no_candidate": 6,
 }
 
 

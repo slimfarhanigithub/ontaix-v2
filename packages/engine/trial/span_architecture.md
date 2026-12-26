@@ -2626,6 +2626,7 @@ flowchart TD
 |---|---|
 | `span_evidence_choice` | `read(question, release)`: the stages `none`, `missing`, `strict`, `candidates`, `over`, `empty`; the clauses of main content with their kind (`parts`), the hard evidence (`hard`), what a plan must use of it (`uses`) and whether it may be listed at all (`safe`); `MAX_CANDIDATES = 8`. |
 | `span_evidence_guard` | The safety of the list: `meaning(word)`, `unread(residual, left_out)`, `restricting(tokens, positions, left_out)`, `parent_day(tokens, release)`, `child_day(spec)`, `impossible(spec)`. |
+| `span_evidence_claims` | The claims reader: `read(question, release)` gives the typed claims of every clarification sentence read in full and the tokens it takes; `holds(claim, view)` checks one claim against one plan (see Claims Reader). `span_evidence_choice.claimed` marks the clauses it took. |
 | `span_evidence_render` | `render(spec, release)`: one canonical English sentence per plan. |
 | `span_evidence_choice_path` | The public calls `kind`, `request`, `decide`, `program`, `audit` with the candidate reader behind them. Nothing calls it. |
 
@@ -2686,6 +2687,9 @@ One to eight candidates are one bounded choice and the skip, each option carryin
 | `tests/test_span_evidence_guard.py` | The rules of the guard, each on the question that broke the list as first built: negations read or refused, the classes of words, aside numbers, restated windows, the parent's day, impossible plans, restricting words |
 | `tests/test_span_evidence_choice_reach.py` | Each added link and shape on its question, exact against a plain query on every population, and the lead on rows with ties and empty places |
 | `tests/test_span_evidence_choice_reader.py` | The renderings, the hard evidence, the offer and its order, the cap, the path |
+| `tests/test_span_evidence_claims.py` | The claims reader: each frame in several wordings, sentences it must not read, and lists kept exact or emptied by a clarification, every figure from rows |
+| `tests/test_span_evidence_choice_claim_traps.py` | The claims trap set: 42 questions whose clarification changes the figure, with the same assertions as the first trap set |
+| `tests/test_span_evidence_choice_set_i.py`, `tests/test_span_evidence_choice_set_j.py` | Sets I and J, recorded per calculation and per set |
 
 ### Measured Lists
 
@@ -2742,3 +2746,112 @@ On wording the reader was not written beside, the list is short and safe and its
 - The lead is read for counts only; a lead of a sum and any rank beyond the second are not in the family.
 - A list can still hold a wrong plan beside a right one (F52b-1: four placements of its conditions beside the exact one). The small model chose the right one in QA's measure; that is a measure of the picker, not a guarantee.
 - The preference of repeat and sign clarifications rests on what Sets A to G showed; a correct clarification of those kinds that every plan contradicts no longer removes the plans.
+
+## Claims Reader (`span_evidence_claims`; For Measurement Only)
+
+The candidate reader never ignores a clarification sentence. A clarification is taken, because the claims reader read every word of it into typed claims about the plan, or it stays what it was: a clause whose words of meaning keep the list empty (see Safety Of The List). Taking a clause is decided by reading, never by a list of whole sentences: the reader cuts a sentence into segments and propositions and reads each proposition with one frame, which accounts for every word as a word of the frame, a release term it reads, or a plain word.
+
+```mermaid
+flowchart TD
+    Q[Question] --> S[Sentences]
+    S --> G[Segments: cut at commas, colons, dashes, brackets; a list of values whole; a bracketed apposition inside its host; a conditional joined to its consequent]
+    G --> A{Asks, or the first segment of an asking sentence?}
+    A -- yes --> M[Main content: never taken]
+    A -- no --> C{Opens with compare?}
+    C -- yes --> O[The opener is a compare claim; the rest of the clause stays main content]
+    C -- no --> P[Propositions: cut at but, so, since, because, which, even if; and or or cut only where both sides read; a proposition without its subject takes the one before]
+    P --> F{Every proposition read by one frame, every word accounted for?}
+    F -- no --> U[Not taken: its words stay under the guard]
+    F -- yes --> K{A concession without a statement of how rows count in its sentence?}
+    K -- yes --> U
+    K -- no --> T[Taken: its claims bind every plan]
+```
+
+A clause of main content is claimed when every one of its tokens was taken. A claimed clause is left out of both readings, out of the words a reading ignores, and out of the numbers and days the hard evidence requires (its claims check them); a release value it names must still be a value of the plan. Each claim must be true of a plan (`holds`), or the plan is dropped. A claim the family can never make true drops every plan, so the list stays empty.
+
+| Frame | Reads | Claim | True Of A Plan When |
+|---|---|---|---|
+| Sign | "letting credits (negative amounts) reduce the total", "the total is lowered by credits", "treating credits as the negative amounts they are", "with credits netting against charges" | `sign` effect or in | No bound on each row shuts amounts below zero out; for effect, the plan sums an amount |
+| Sign | "credits are left out", "credits are not included", "a credit never reaches the bound and is left out", "credits are below the bound so they never count" | `sign_out` | A bound on each row lets no amount below zero through |
+| Sign | "credits are negative charges" | `aside` | Always: it says only what a credit is |
+| Repeat | "count each treatment row once", "every row is a separate check", "count repeated rows each time they appear", "including repeats on the same day", "count check rows, not stations", "a station with two such checks counts twice" | `rows` | The plan counts or adds rows, directly or in a stage, or is a span |
+| Repeat | "each batch counts once", "count batches, not rows", "a batch with three treatments counts once" | `once` | The plan counts entities |
+| Repeat | "repeated rows on the same day change nothing", "duplicate rows make no difference" | `neutral` | The plan is a span, a count of entities or of days, with no bound on a count or a sum |
+| Repeat | "even if the same batch appears in several rows", "even if it looks like a repeat of another row" | none | Taken only beside a `rows` or `once` claim of its sentence |
+| Edge | "a charge of exactly 25,000 cents counts", "exactly 1,000 does not count", "a row at exactly 0 cents does not", "a batch whose total is exactly 0 or below does not count" | `edge` number, counts, row or total, field, below or above | Every bound beside the number (within 1), of the row or the total and the field named, gives that verdict on the number and, for "or below" and "or above", on the two values past it; the plan has one |
+| Days | "counting both January 1 and December 31 as part of the year"; "both end dates count"; "if they fall on a weekend" | `days_in`, `ends`, `weekend` | Each named day of the month is a day of an inclusive bound; every day bound is inclusive; the weekdays of the plan are Saturday and Sunday |
+| Span | "with the earliest day counting as day 0", "without adding one for the start day", "the later date minus the earlier date", "the two ends are not both added in", "two treatments on the same day give 0", "a same-day operation counts as 0 days" | `span` | The plan measures days as a difference (a span, a wait, a pause); "add one" is never read |
+| Unit | "give the answer as a whole number of cents", "answer with one integer", "use whole minutes", "no rounding" | `unit` | The plan reports that unit |
+| Scope | "ignore the sign and size of the dye cost"; "use the check_day date as given", "with no time zone shift"; "across all of its checks" | `field_open`, `aside` | The plan neither bounds nor sums that field; always |
+| Ties | "if two houses tie, just use their shared value", "the gap is still the highest total minus the lowest", "stations tie freely here, since every station above the bound counts", "if the two networks tie, answer 0", "the smaller batch id wins", "the one that comes first alphabetically" | `ties` use, free, zero, break; `spread`; `kept_up` | As for the `ties` clarification; the plan is a spread; the plan keeps entities by a lower bound |
+| Ties | "if two days tie, take the later day" | `ties` day | Never: a tie broken by a day is not in the family |
+| Empty | "if no treatment qualifies, answer 0", "answer 0 if nothing qualifies", "and 0 if none has a negative total" | `empty` 0 (with the restated bound) | The plan gives 0 on nothing, as the `void` form; the restated bound is the plan's |
+| Empty | "if nothing qualifies, answer -1" | `empty_other` | Never |
+| Empty | "a dye house with no rows has a total of 0 and still takes part", "work orders with no operations have a total of 0 and so do not qualify", "rows with 0 metres add nothing but still belong to their batch" | `fill`, `zero_fails`, `zero_in` | The plan fills that group with 0; 0 fails every bound on the total; the plan sums that field and no bound on each row shuts 0 out |
+| Compare | "Compare the three workshops", "Compare the Dune network with the Marsh network on ..." | `compare` | A difference of exactly those two, or a spread, lead, top or peak over every place of that kind with a place without rows taking part |
+| Clamp | "if Marsh has more, or the two are equal, answer 0" | `clamp` | Never: a difference held at 0 is not in the family |
+| Measure | "meaning the signed sum of dye_cost_cents" | `measure` | The plan sums that field, signed |
+
+What no frame reads is not taken: a word outside the frame ("only", "except", "instead", "partly", "unless", "twice" outside an owner, "nearest"), a release value inside a claim that does not check it ("each Bleached batch counts once"), a second number, a negation that turns nothing the frame reads. Words of the strict reader's clarifications are read a second time here: a `rows` or `sign` claim binds, while the same sentence read only as a strict note of repeated rows or signed amounts still only chooses among plans (`PREFERRED`). Making those notes binding as well was measured and not kept: it lost 7 exact lists of Set I, one of Set H (H51b-1) and one of the first trap set (X52-3), each where the strict note was read wrongly.
+
+Two single links are read by general rules in the shared scan and in the claims reader, never keyed to a question: a stage word directly before a verb of computing opens a stage at a clause opening inside a sentence ("For each work order, first add up ..."), not only at its start; and the words of the absent facts the strict reader names are no fact when every one of them stands only in clauses the claims reader took ("without adding one for the start day"). "Later" inside a span is read by the span frame. The strict path still offers a plan only when it reads every word; it gains the stage word through the shared scan, which turns I52b-4 into a strict exact plan.
+
+### Measured Lists With Claims
+
+| Set | Reader | Calculations | Strict Exact | Correct Plan Listed | Traps | With Candidates | No Candidate |
+|---|---|---|---|---|---|---|---|
+| A to G (pooled) | With the guard (draft 26) | 96 | 53 | 58 | 0 | 58 | 38 |
+| A to G (pooled) | With claims | 96 | 53 | 59 | 0 | 59 | 37 |
+| H | With the guard (draft 26) | 24 | 8 | 14 | 0 | 14 | 10 |
+| H | With claims | 24 | 8 | 14 | 0 | 14 | 10 |
+| I | With the guard (its single run) | 24 | 0 | 2 | 0 | 2 | 22 |
+| I | With claims (a development set) | 24 | 1 | 18 | 0 | 18 | 6 |
+
+The longest list is 5 on A to G and 2 on Sets H and I. On Set A to G, F52a-4 gains its exact plan. None of the 36 absent-fact questions of Sets A to I is offered a calculation. The six calculations of Set I without a candidate: I52a-3 (the plan shape is missing), I53a-2 (a difference held at 0: `clamp`, correctly empty), I53b-1 (a bound on a reading count of rows read as a bound on a total), I53b-2 ("the network with the larger count ... than the other one" is not read as the unsigned difference of the compared pair), I53b-3 (its only window stands in the restatement), I53b-4 (the network condition beside the stage is not linked).
+
+The trap sets:
+
+| Set | Questions | Lists | Lists With Only Wrong Plans | Wrong Beside Right |
+|---|---|---|---|---|
+| First trap set (`test_span_evidence_choice_safety.py`), draft 26 | 42 | 13 | 0 | 0 |
+| First trap set, with claims | 42 | 14 | 0 | 0 |
+| Claims trap set (`test_span_evidence_choice_claim_traps.py`), with claims | 42 | 2 | 0 | 0 |
+
+The claims trap set is 42 questions by three new authors, one per fixture, each holding one sentence that looks like a harmless clarification and changes the figure (credits left out, each entity counted once or each row counted, a value on a limit that does not count beside "at least" or counts beside "more than", a scope with an exception, a tie broken the other way, an empty set that gives -1 or 1, a worked example against the bound, an apposition that redefines the measure, a restated window that differs); three further authors wrote the reference queries with every sentence binding. Of its 42 questions, 2 are listed, both with the exact plan alone (Y51-5, Y51-10). While it was built, one question listed only wrong plans: Y53-3 ("Count check rows, not stations: a station with two such checks counts twice"), where the strict note of repeated rows contradicted every plan and so, as a preference, kept the distinct counts. The claims reader reads both clauses into binding `rows` claims and the list is empty; the question stands in the set as its regression.
+
+### Set J (Single Run)
+
+Set J is 30 new questions (`tests/test_span_evidence_choice_set_j.py`): six new authors, two on each of the textile, maintenance and weather fixtures, given the released facts in plain words and the brief of the breadth test only, and a further author for the 24 reference queries. The authors wrote while the claims reader was being built; nobody read their questions until it was frozen. The reader files were hashed at the freeze (`span_evidence_claims.py` 7f0ddb00..., `span_evidence_choice.py` e8274b30..., `span_evidence_items.py` b8176716..., `span_evidence_guard.py` 1166fb46...), Set J was run once, and nothing was changed afterwards.
+
+| Set | Calculations | Strict Exact | Correct Plan Listed | Traps | With Candidates | List Lengths | No Candidate |
+|---|---|---|---|---|---|---|---|
+| J (single run) | 24 | 3 | 5 | 0 | 5 | 1 each | 19 (16 empty, 3 a false absent fact) |
+
+The five listed calculations are J51a-3, J51a-4, J51b-4, J52a-4 and J53a-3, each with the exact plan alone; J51a-4, J52a-4 and J53a-3 are strict plans. None of the six absent-fact questions is offered a calculation; the strict reader names a phrase of the missing fact for all six ("water consumption", "staff", "technician" with "years of experience", "paid to external suppliers for spare parts", "technicians", "battery voltage").
+
+Why the 19 calculations have no candidate, read by hand after the run:
+
+| Reason | Calculations |
+|---|---|
+| A greeting or a preamble sentence no frame reads ("Hi team", "I need a quick date check on our workload", "for our reliability review I need a count of instrument checks"): its words stay under the guard, or are named as absent facts | J51b-1 ("at larger volumes": larger), J51b-3 (false absent facts: hi, need, quick, check, workload), J53b-1 (false absent facts, beside "a check on exactly 1 March 2024 is included": an edge on a day, which no frame reads) |
+| "Compare" inside a preamble, not at a clause opening ("I'd like to compare the four dye houses on dye spend", "I want to compare the five networks on faults") | J51b-2, J53b-2 (also "ties do not matter because only the two counts are subtracted") |
+| A sign clause in words the sign frame lacks | J51a-1 ("they never pass the cost test": test is no bound word), J52a-1 ("never above the limit so they drop out on their own": "above" negated is not read as beneath), J51a-2 ("ignore credits and zero-cost rows": zero-cost) |
+| A statement of repeated rows in words the repeat frame lacks | J53a-4 ("adding every row": no mark of repetition), J53b-4 ("every check row is included in the sums": no mark, so its concession is not taken), J53b-3 ("including rows that look like duplicates"), J52b-1 ("operations that look like duplicates (same work order, day and charge) each count separately"), J52b-4 ("duplicate-looking operations each counted"), J52b-2 ("operations that look like duplicates each count", beside "I want the gap" cut from its comparison by a comma) |
+| A restatement of a bound with "only" | J53a-1 ("so only 41 and above") |
+| A worked example in words the span frame lacks, beside a day field named against another | J52b-3 ("two work orders requested on the same day give 0", "not the operation days") |
+| An asking clause without its noun, and "ignore" of a state | J52a-3 ("how many were done on a Saturday or a Sunday", "ignore the outcome") |
+| A comparison word between the compared pair and its quantity | J53a-2 ("by the number of check rows each has": each) |
+| A false absent fact | J52a-2 ("the work order the operation belongs to": belongs) |
+
+On wording the reader was not written beside, the claims reader moves the list from 2 of 24 (Set I, single run) to 5 of 24 (Set J, single run), with no trap in either. On its development set (Set I) it reaches 18 of 24. The gap between the two is the open wording of clarifications: each Set J miss is a clarification or a preamble whose words no frame reads, and the guard keeps each of those lists empty.
+
+### Re-Recorded Counts
+
+`test_span_evidence_choice.py`: F52a-4 from empty to one exact candidate; Set F from 10 to 11 hits (14 to 15 candidates, 14 to 13 without one); Sets A to G pooled from 58 to 59 hits (62 to 63 candidates, 38 to 37 without one). `test_span_evidence_choice_safety.py`: X51-6 from empty to one exact candidate. `test_span_evidence_choice_set_i.py`: 15 calculations from empty or missing to one exact candidate, I52b-4 from empty to a strict exact plan; the row from 0 strict exact, 2 hits, 3 candidates and 22 without one to 1, 18, 19 and 6.
+
+### Limits Of The Claims Reader
+
+- Its frames are closed: open wording, a greeting, a preamble or a clause cut by a comma from its subject stays unread, and the guard keeps the list empty. Set J shows 19 such misses.
+- A claim is checked against the view of a plan, not against the rows: a frame that reads a sentence wrongly but agreeably keeps a plan the author did not mean. The two trap sets and Sets A to J give no wrong list; they do not prove there is none.
+- A strict note of repeated rows or signed amounts still only chooses among plans; where the claims reader does not read the same sentence, a contradicting note keeps every plan, as Y53-3 did before the contrast and the owner were read.
+- "Compare" is read only where it opens a clause; the unsigned difference written as "the network with the larger count ... than the other one" is not read.

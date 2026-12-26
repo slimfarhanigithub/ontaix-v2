@@ -491,10 +491,12 @@ class _Scan:
     def stages(self) -> None:
         for i in range(self.n):
             opens = i == 0 or self.s[i - 1] != self.s[i]
-            if not opens:
+            # A clause opening inside a sentence: "For each work order, first add up ...".
+            inside = not opens and self.t[i - 1].kind == P and self.t[i - 1].text in ",:;"
+            if not opens and not inside:
                 continue
             after = self.t[i + 1] if i + 1 < self.n and self.s[i + 1] == self.s[i] else None
-            if self.w(i, *_STAGE) and after is not None and after.kind == P and after.text in ",:":
+            if opens and self.w(i, *_STAGE) and after is not None and after.kind == P and after.text in ",:":
                 self.take(i)
             elif self.w(i, *_STAGE) and self.w(i + 1, *_SUMS, *_STAGE_VERBS):
                 self.take(i)  # "First total the ...": the word opens a stage

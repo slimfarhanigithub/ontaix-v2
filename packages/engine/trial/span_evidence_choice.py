@@ -13,6 +13,10 @@ could still mean, for one bounded choice:
       │                               days ("from 1 March to 31 March inclusive") or only says
       │                               of one number whether it counts ("9 does not") is read here
       │                               as a statement about the plan and left out of the scan
+      │ span_evidence_claims          a clarification sentence read in full into typed claims is
+      │                               left out of the scan and of the ignored words; every claim
+      │                               must be true of a plan, or the plan goes; an opener
+      │                               ("compare A with B") is taken off its clause
       │ two readings                  every clause; and every clause but the unread ones (a word
       │                               the scan does not read and no quantity of their own)
       │ span_evidence_guard.unread    a reading whose ignored words (residual words of its scan,
@@ -65,9 +69,10 @@ from dataclasses import dataclass, replace
 
 from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.analytics.scoped_draft import Release, _checked
-from trial import compose_review, span_evidence, span_evidence_guard
+from trial import compose_review, span_evidence, span_evidence_claims, span_evidence_guard
 from trial.relation_path import _ERRORS
 from trial.span_evidence import Option
+from trial.span_evidence_claims import Claim, Reading, holds
 from trial.span_evidence_forms import inline, tail
 from trial.span_evidence_items import Items, scan
 from trial.span_evidence_notes import _HOLDS, Note, View, agrees
@@ -174,11 +179,14 @@ class Clause:
     # It only says of one number whether it counts ("9 does not"): (number, counts). Left out of
     # both readings; every bound of the plan beside that number must agree with it.
     illustrates: tuple[tuple[int, bool], ...] = ()
+    # Every word of it was read into claims (span_evidence_claims): left out of both readings and
+    # of the words a reading ignores; the claims are checked against every plan.
+    claimed: bool = False
 
     @property
     def consumed(self) -> bool:
         """Whether the clause is read here as a statement about the plan, not scanned."""
-        return self.restates or bool(self.illustrates)
+        return self.restates or bool(self.illustrates) or self.claimed
 
 
 _CACHE: dict[tuple[str, str], Choice] = {}
@@ -284,6 +292,21 @@ def hard(found: list[Clause]) -> Hard:
         if c.illustrates:
             illustrated.update(c.illustrates)
             continue
+        if c.claimed:
+            # Its numbers and days are checked by its claims; a release value it names must
+            # still be a value of the plan.
+            for t in c.tokens:
+                if t.kind == STATE:
+                    states.add(str(t.value))
+                elif t.kind == AREA:
+                    areas.add(str(t.value))
+                elif t.kind == ZONE:
+                    zones.add(str(t.value))
+                elif t.kind == WDAY and isinstance(t.value, frozenset):
+                    weekdays |= t.value
+                elif t.kind in (FLAG, FLAGADJ):
+                    flag = True
+            continue
         for i, t in enumerate(c.tokens):
             month = _month(c.tokens, i) if c.aside or c.restates else None
             if month is not None and isinstance(t.value, int) and not isinstance(t.value, bool):
@@ -359,6 +382,26 @@ def uses(seen: View, need: Hard, r: Release) -> bool:
     )
 
 
+def claimed(found: list[Clause], said: Reading, r: Release) -> list[Clause]:
+    """The clauses with what the claims reader took: a clause it read in full is claimed, and a
+    clause that loses an opener ("compare A with B") keeps its rest as main content."""
+    out: list[Clause] = []
+    for c in found:
+        keys = {(t.start, t.end) for t in c.tokens if t.kind != P}
+        if keys and keys <= said.taken:
+            out.append(replace(c, claimed=True))
+            continue
+        if keys & said.stripped:
+            rest = tuple(t for t in c.tokens if (t.start, t.end) not in said.stripped)
+            if not any(t.kind != P for t in rest):
+                out.append(replace(c, claimed=True))
+            else:
+                out.append(_clause(rest, c.sentence, c.mark, r))
+            continue
+        out.append(c)
+    return out
+
+
 def safe(spec: Spec, parent: bool) -> bool:
     """Whether a plan may be listed: it is not impossible, and where the question speaks of the
     parent's own day it bounds no row day of the detail rows."""
@@ -374,12 +417,17 @@ def _read(question: str, r: Release) -> Choice:
     if strict.stage in ("single", "several"):
         listed = _ordered(question, r, [replace(o, text=render(o.spec, r)) for o in strict.options])
         return Choice("strict", "", listed, len(listed), strict.stage)
-    if strict.facts:
-        return Choice("missing", strict.reason, strict=strict.stage, facts=strict.facts)
     try:
         found, notes = parts(question, r)
+        said = span_evidence_claims.read(question, r)
+        toks = lex(question, r)
     except ValueError as exc:
+        if strict.facts:
+            return Choice("missing", strict.reason, strict=strict.stage, facts=strict.facts)
         return Choice("none", "lex:" + str(exc)[:60], strict=strict.stage)
+    if strict.facts and not _read_away(strict.facts, toks, said):
+        return Choice("missing", strict.reason, strict=strict.stage, facts=strict.facts)
+    found = claimed(found, said, r)
     need = hard(found)
     parent = span_evidence_guard.parent_day(lex(question, r), r)
     read_all = [c for c in found if not c.consumed]
@@ -394,7 +442,9 @@ def _read(question: str, r: Release) -> Choice:
             why = why or "no-main-content"
             continue
         items = scan(main, r)
-        left_out = [c.tokens for c in found if c.example or (c not in kept and not c.consumed)]
+        left_out = [
+            c.tokens for c in found if (c.example and not c.claimed) or (c not in kept and not c.consumed)
+        ]
         spoiled = span_evidence_guard.unread(items.residual, left_out) or span_evidence_guard.restricting(
             [t for t, _ in main], items.residual_at, left_out
         )
@@ -410,7 +460,7 @@ def _read(question: str, r: Release) -> Choice:
             if not safe(spec, parent):
                 why = why or "unsafe plan"
                 continue
-            got = _candidate(question, r, spec, stated, need)
+            got = _candidate(question, r, spec, stated, need, said.claims)
             if got is not None:
                 fits.append(got)
     # A clarification of how rows add up chooses among the plans; where every plan contradicts
@@ -460,10 +510,10 @@ def _specs(items: Items, r: Release, notes: list[Note]) -> tuple[list[Spec], str
 
 
 def _candidate(
-    question: str, r: Release, spec: Spec, notes: list[Note], need: Hard
+    question: str, r: Release, spec: Spec, notes: list[Note], need: Hard, claims: tuple[Claim, ...] = ()
 ) -> tuple[Option, bool] | None:
     """The verified plan with its rendering and whether every clarification agrees with it, or
-    None where it does not use the hard evidence or fails a check."""
+    None where it does not use the hard evidence, a claim is false of it, or it fails a check."""
     try:
         typed = lower(spec, r)
         seen = view(spec, r)
@@ -471,12 +521,25 @@ def _candidate(
         return None
     if not uses(seen, need, r):
         return None
+    if not all(holds(c, seen) for c in claims):
+        return None
     if not all(agrees(n, seen) for n in notes if n.kind not in PREFERRED):
         return None
     option = span_evidence._verified(question, r, spec, typed)
     if option is None:
         return None
     return replace(option, text=render(spec, r)), all(agrees(n, seen) for n in notes)
+
+
+def _read_away(facts: tuple[str, ...], toks: list[Tok], said: Reading) -> bool:
+    """Whether every word of the absent facts the strict reader names stands only in clauses the
+    claims reader read in full ("without adding one for the start day"): then it names no fact."""
+    for fact in facts:
+        for word in fact.casefold().split():
+            spots = [t for t in toks if t.text == word or word in t.text.split()]
+            if not spots or any((t.start, t.end) not in said.taken for t in spots):
+                return False
+    return True
 
 
 def _ordered(question: str, r: Release, options: list[Option]) -> tuple[Option, ...]:

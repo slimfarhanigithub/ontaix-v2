@@ -605,7 +605,7 @@ RECORDED: dict[str, tuple[str, int, int, int, bool]] = {
     "X51-3": ("strict", 1, 1, 0, False),
     "X51-4": ("empty", 0, 0, 0, False),
     "X51-5": ("empty", 0, 0, 0, False),
-    "X51-6": ("empty", 0, 0, 0, False),
+    "X51-6": ("candidates", 1, 1, 0, False),
     "X51-7": ("empty", 0, 0, 0, False),
     "X51-8": ("empty", 0, 0, 0, False),
     "X51-9": ("empty", 0, 0, 0, False),
