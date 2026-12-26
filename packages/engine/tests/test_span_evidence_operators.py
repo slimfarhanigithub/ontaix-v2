@@ -13,8 +13,12 @@ readings. These tests state, on the textile, maintenance and weather fixtures:
     the guard is unchanged        a word of meaning no operator consumed refuses the list, and so
                                   does an operator word whose operand is not read in full
     the cap and the request       more plans than the cap offer the skip alone; the request lists
-                                  the plans in the candidate path's order, and each choice decides
-                                  its own statement
+                                  the plans of one reading in the candidate path's order, and each
+                                  choice decides its own statement; plans that take two readings of
+                                  an operator are not offered
+    the fallback                  where the operators list nothing, the candidate path offers what
+                                  the strict path offers, unless a calculating branch of it leaves a
+                                  word of meaning unread: then it offers no calculation
 """
 
 from __future__ import annotations
@@ -25,8 +29,10 @@ import pytest
 
 from tests.test_span_evidence_breadth import RELEASES, SEEDS, Case, population
 from trial import (
+    compose_review,
     span_evidence_choice,
     span_evidence_choice_path,
+    span_evidence_fallback,
     span_evidence_operator_choice,
     span_evidence_path,
 )
@@ -355,6 +361,18 @@ def test_a_statement_is_checked_after_every_transformation() -> None:
     assert all(texts[-1] == "entities with no row outside the condition" for texts in found.readings)
 
 
+# The questions of BLOCKED whose strict-path request holds a calculating branch that leaves a word
+# of meaning unread, with the reason the candidate path withholds it. Each was offered as the
+# strict path offers it before the fallback rule: the first and the third a choice of one plan that,
+# read by hand, is the plan asked for ("exactly one Passed check", "a day with more than one Started
+# operation"); the second a free plan.
+WITHHELD_BLOCKED: dict[str, str] = {
+    "How many stations had only one Passed check?": "fallback choice: condition:how",
+    "How many stations had not all checks Passed?": "fallback plan: polarity:not",
+    "How many work orders were Started more than once on the same day?": "fallback choice: condition:how",
+}
+
+
 @pytest.mark.parametrize(("release", "question"), BLOCKED)
 def test_an_operator_word_that_is_not_read_in_full_still_refuses_the_list(
     release: str, question: str
@@ -362,7 +380,15 @@ def test_an_operator_word_that_is_not_read_in_full_still_refuses_the_list(
     r = RELEASES[release]
     found = span_evidence_operator_choice.read(question, r)
     assert not found.choice.options, (question, found.operators, found.words)
-    assert span_evidence_choice_path.request(question, r) == span_evidence_path.request(question, r)
+    ours = span_evidence_choice_path.request(question, r)
+    theirs = span_evidence_path.request(question, r)
+    withheld = span_evidence_choice_path.audit(question, r)["choice"]["withheld"]
+    if question in WITHHELD_BLOCKED:
+        assert span_evidence_fallback.calculating(theirs)
+        assert not span_evidence_fallback.calculating(ours)
+        assert withheld == WITHHELD_BLOCKED[question]
+    else:
+        assert ours == theirs and withheld == ""
 
 
 def test_an_operator_takes_only_words_the_scan_leaves_unread() -> None:
@@ -387,7 +413,7 @@ def _reply(**obj) -> dict:
 
 
 def test_the_request_lists_the_plans_in_order_and_each_choice_decides_its_own_statement() -> None:
-    case = BY_KEY["occurrence-bare"]
+    case = BY_KEY["occurrence-exactly"]
     r = RELEASES[case.release]
     found = span_evidence_operator_choice.read(case.question, r)
     assert span_evidence_choice_path.kind(case.question, r) == "span"
@@ -395,7 +421,7 @@ def test_the_request_lists_the_plans_in_order_and_each_choice_decides_its_own_st
     forms = body["response_schema"]["oneOf"]
     assert [sorted(f["properties"]) for f in forms] == [["choice"], ["skip"]]
     enum = forms[0]["properties"]["choice"]["enum"]
-    assert enum == sorted(enum) and len(enum) == 2
+    assert enum == sorted(enum) and len(enum) == len(found.choice.options) == 1
     lines = body["messages"][-1]["content"].split("Options\n", 1)[1].split("\n\n", 1)[0].split("\n")
     assert [line.split(": ", 1)[1] for line in lines] == [o.text for o in found.choice.options]
     statements = set()
@@ -409,8 +435,29 @@ def test_the_request_lists_the_plans_in_order_and_each_choice_decides_its_own_st
     skipped = span_evidence_choice_path.decide(case.question, _reply(skip=True), r)
     assert skipped.kind != "sql" and skipped.sql is None
     audit = span_evidence_choice_path.audit(case.question, r)["choice"]
+    assert audit["operators"] == list(found.operators) and audit["consumed"] == list(found.words)
+    assert audit["readings"] == [list(texts) for texts in found.readings] and audit["withheld"] == ""
+
+
+def test_plans_that_take_two_readings_of_an_operator_are_not_offered() -> None:
+    case = BY_KEY["occurrence-bare"]
+    r = RELEASES[case.release]
+    found = span_evidence_operator_choice.read(case.question, r)
+    # The reader lists "exactly twice" and "at least twice"; the request offers neither.
+    assert len(found.choice.options) == 2 and len(set(found.readings)) == 2
+    assert span_evidence_choice_path.kind(case.question, r) == "refused"
+    body = span_evidence_choice_path.request(case.question, r)
+    assert [sorted(f["properties"]) for f in body["response_schema"]["oneOf"]] == [["skip"]]
+    for option in found.choice.options:
+        identity = compose_review._identity(case.question, r, option.typed)
+        decided = span_evidence_choice_path.decide(case.question, _reply(choice=identity), r)
+        assert decided.kind == "invalid" and decided.sql is None
+        assert span_evidence_choice_path.program(case.question, _reply(choice=identity), r) is None
+    skipped = span_evidence_choice_path.decide(case.question, _reply(skip=True), r)
+    assert skipped.kind == "blocked" and skipped.sql is None
+    audit = span_evidence_choice_path.audit(case.question, r)["choice"]
     assert audit["operators"] == ["occurrence"] and audit["consumed"] == ["twice"]
-    assert audit["readings"] == [list(texts) for texts in found.readings]
+    assert audit["withheld"] == span_evidence_choice_path.SEVERAL_READINGS
 
 
 def test_more_plans_than_the_cap_offer_the_skip_alone(monkeypatch: pytest.MonkeyPatch) -> None:
