@@ -2213,3 +2213,27 @@ One of the two answers lost to the qualifier rule is back. The other stays block
 The developer reports, and QA did not rerun separately: no offer on the 90 absent-fact questions of the thirtieth draft nor on 36 new ones wrapped in framing words (first run 0; one author wrote them, not several as asked); on 36 answerable questions rephrased with framing words the correct plan is listed for 26, against 12 before; no outcome changed on any earlier set.
 
 The candidate path is frozen here for a blind comparison. On unseen questions it answers about one calculation in five, names every absent fact QA has put to it, and has given no wrong figure since the twenty-sixth draft. A blind run under the protocol can establish whether it is more correct than each of the four frameworks with no wrong figure and no attempt on a missing fact. On this evidence it will not reach 14 of 15; the run will be reported as it falls.
+
+## Offers the small model cannot arbitrate are withheld
+
+26 December 2026 in Paris. The thirty-second temporal draft is development commit 7443783, span source digest ab80a060dd64ac60374995bbc6f902faa4a6f8269f9f63c421c49b3635eebf9e. It corrects the previous section: the candidate path was not safe to freeze at the thirty-first draft.
+
+Two findings came from preparing the blind comparison. QA ran the live Qwen3 4B on every request of developer sets H, J, X and Y that offers a calculation on the candidate path, 52 requests: 50 exact, one unanswered, one wrong. The wrong figure is on a list where the operators of the twenty-ninth draft give two readings of "never", one exact and one wrong, and the model chose the wrong one. And an independent reviewer of the comparison harness showed by hand that, where the span and candidate readers decline, the path falls back to an older request whose free plan branch is not under the guard: for "which is larger, A or B" a written plan that adds both sides was admitted.
+
+The thirty-second draft withholds and adds nothing. A list whose plans take different readings of an operator offers the skip alone. A fallback branch that lets the model write or pick a calculation is offered only when the guard finds no unread meaning word and no unbound qualifier, and a reply outside the offered request is never admitted.
+
+Checks run by QA, separately from the developer: 4,682 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean. The replay of the 112 saved checks and every extra check gave the same logs as the thirty-first draft. Two existing tests of the operators were re-recorded where an offer is now withheld; the developer lists both. The saved live replies of the 52 requests, decided again against the new requests, give 49 answered, 49 exact and none wrong; the list that gave the wrong figure is no longer offered. No path offers a calculation on QA's 24 hidden absent-fact questions.
+
+| Measure on QA's 24 hidden calculations | Draft 31 | Draft 32 |
+|---|---|---|
+| Strict reader exact | 3 | 3 |
+| Correct plan in the candidate list | 5 | 5 |
+| Live Qwen3 4B, one call per question: exact | 5 | 5 |
+| Live Qwen3 4B: wrong | 0 | 0 |
+| Live Qwen3 4B: absent-fact questions answered with a named missing fact | 6 of 6 | 6 of 6 |
+
+The developer reports, and QA did not rerun separately: on a new set of 36 short questions aimed at the fallbacks, choice lists go from 17 to 10, all 10 correct; six withheld lists held the correct plan and one held only a wrong plan; no free plan branch is offered for any question of any set after the change, and no wrong plan tried by hand is admitted. Limits it names: a question worded "which is it, A or B" passes the guard and its free plan admits the count of both sides; two lists of the candidate reader hold a plan whose reference does not vary, so they are proven neither right nor wrong.
+
+The lesson of the round is about the earlier claim of safety, not about reach. "No wrong figure since the twenty-sixth draft" was measured on long questions that rarely reach the fallbacks and on lists with one reading. It did not hold on short questions and on lists with two readings until this draft. The candidate path is frozen at this commit for the blind comparison, with that history stated.
+
+The harness of the second study is on branch `qa/pipeline-six`: the native arm calls the candidate path, the other arms, the scoring and the controls are those of the first study, and an independent review found one blocker and five corrections, all applied before any author was briefed.
