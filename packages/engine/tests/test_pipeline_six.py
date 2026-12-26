@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from trial import compose_scope, pipeline_inputs
+from trial import compose_scope, pipeline_inputs, span_path
 from trial import grounded_five as peers
 from trial import pipeline_six as run
 from trial import pipeline_six_inputs as inputs
@@ -16,10 +16,7 @@ from trial.postgres_load import _sha
 from trial.span_staged_plan import widened
 from trial.suggestion_catalog import compact
 
-COMPOSED = (
-    "For fabric batches that logged at least 2 Tinted treatments, "
-    "sum the dye cost across all their treatments."
-)
+COMPOSED = "Give the number of fabric batches that had a Tinted treatment."
 PLAIN = "How many dye treatments were Fixed?"
 MISSING = "How many managers signed work orders?"
 OUTSIDE = "How many instrument checks in the Mesa network were Passed?"
@@ -211,12 +208,23 @@ def test_preflight_binds_every_listed_reply_without_a_model():
 
 
 def test_preflight_lists_every_finite_branch_and_counts_the_open_ones():
-    body = run.native(_job(OPEN, 53))
+    # The request of the path behind the candidate path holds a branch of two listed keys, one of
+    # them an object. The candidate path withholds that branch and offers the skip alone.
+    body = span_path.request(OPEN, binding(53))
     replies, unbounded, oversized = run._bounded(body)
     assert (unbounded, oversized) == (0, 0) and dict(skip=True) in replies
     nested = [r for r in replies if set(r) == {"report", "roles"}]
     assert len(nested) == 8 and all(type(r["roles"]) is dict for r in nested)
-    assert run.preflight([_job(OPEN, 53)])["replies"] == len(replies) == 9
+    assert len(replies) == 9
+    job = _job(OPEN, 53)
+    assert run._bounded(run.native(job)) == ([dict(skip=True)], 0, 0)
+    assert run.preflight([job]) == dict(positions=1, replies=1, open=0, oversized=0, failures=0)
+    for reply in nested:
+        row = _parsed(job, reply)
+        verdict = path.decide(OPEN, payload(compact(reply)), binding(53))
+        assert (verdict.kind, verdict.sql, verdict.attempted) == ("invalid", None, True)
+        assert (row["kind"], row["sql"], row["attempted"]) == ("invalid", None, True)
+        assert path.program(OPEN, payload(compact(reply)), binding(53)) is None
     text = dict(type="object", additionalProperties=False, required=["missing"])
     free = dict(text, properties=dict(missing=dict(type="string")))
     schema = dict(oneOf=[free, body["response_schema"]["oneOf"][-1]])
