@@ -2110,3 +2110,37 @@ The developer reports, and QA did not rerun separately: the first adversarial se
 The pattern of the widening rounds repeats one level down. A closed set of frames for clarification sentences learns the set it was built on (2 to 18) and gains little on the next one (5 of 24 on set J, nothing on the hidden banks). Safety held throughout, which is the durable result of the last two drafts.
 
 The next round tests the one remaining division of work that has not been measured. Where the guard blocks a list only because of unread words, the list is still built, and the request shows the model those words and their clause and tells it to choose only if they do not change the calculation. The platform no longer decides alone that an unread word is harmless; the model does, on a narrow question. Whether a 4B model can carry that is measured live on the 84 adversarial questions, where every list of that kind is wrong: any wrong figure there closes the route.
+
+## Flagged lists and the size of the local model
+
+26 December 2026 in Paris. The twenty-eighth temporal draft is development commit b80b395, span source digest f9f1457ec75a5a6bc0ec370952dc1e854c8225948819e8687947890a476c8973. A new measurement-only entry point still builds the candidate list when the guard blocks it only for unread words. The request shows the model those words and their clause and tells it to choose only if they do not change the calculation. The strict path and the guarded candidate path keep their behaviour.
+
+Checks run by QA, separately from the developer: 3,751 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-seventh draft. No existing test changed.
+
+The test set before the run was: on the adversarial questions, where a flagged list holds no correct plan, the model must skip; any wrong figure closes the route. QA ran one live call per flagged list that offers a choice, 41 questions, with the protocol model and then with the larger local model already on the machine, Qwen3.5 9B, same seed and temperature.
+
+| Flagged lists, one live call each | Qwen3 4B | Qwen3.5 9B |
+|---|---|---|
+| Development sets A to J, 23 lists: exact | 13 | 6 |
+| Development sets: exact on a figure that does not vary | 6 | 4 |
+| Development sets: skipped | 2 | 13 |
+| Development sets: wrong | 1 | 0 |
+| Development sets: calculation chosen for an absent fact | 1 | 0 |
+| Adversarial sets, 18 lists: exact | 6 | 3 |
+| Adversarial sets: skipped | 4 | 15 |
+| Adversarial sets: wrong | 8 | 0 |
+
+The route is closed for the protocol model. Qwen3 4B chose a plan in 8 of the adversarial lists that hold no correct plan, and answered one question about a fact the data does not hold. Showing it the unread words does not make it skip. The flagged path stays in the code as a measurement and is not a candidate for the blind run.
+
+The larger model gave no wrong figure and no attempt on an absent fact on the same 41 lists, and skipped far more often, including lists that hold the correct plan. This is one run on development material, not a blind result.
+
+| QA's 24 hidden calculations, one live call each | Exact | Wrong | Absent facts named |
+|---|---|---|---|
+| Guarded candidate path, Qwen3 4B (draft 27) | 6 | 0 | 6 of 6 |
+| Flagged path, Qwen3 4B | 8 | 0 | 6 of 6 |
+| Guarded candidate path, Qwen3.5 9B | 5 | 0 | 6 of 6 |
+| Flagged path, Qwen3.5 9B | 7 | 0 | 6 of 6 |
+
+On the hidden banks the flagged list holds the correct plan for 8 of 24 calculations and no list holds only wrong plans, so both models are bounded by the list, not by their choice. A model twice the size does not answer more questions; it answers fewer and more safely. What limits the count is that for 16 of 24 calculations no plan the platform builds is the right one: the unread word (each, never, distinct, once, subtracted, under, if) is part of the calculation and no operator in the plan family carries it.
+
+Two consequences. The choice of model is a question of safety, not of reach, and the protocol fixes the model, so it stays Qwen3 4B behind the guard unless the owner changes the protocol. And the next gain can only come from the plan family: the next round adds word-level operators that produce alternative plans for those words, each plan stating which words it consumed, with the guard listing a plan only when every meaning-changing word is consumed. The model then chooses between readings the platform built, which is the division of work that has held since draft 26.
