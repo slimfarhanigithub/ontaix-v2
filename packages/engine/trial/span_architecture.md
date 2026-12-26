@@ -3091,12 +3091,28 @@ A qualifier attaches to an entity or a quantity in many shapes: a participle or 
 |---|---|
 | General | The closed list `GENERAL` of the strict reader |
 | Number | A number word |
-| Framing | `FRAMING`: greetings and the person addressed (hi, hello, team), verbs and modals of asking (could, would, need, want, like, know, see, help, kindly), pronouns, the words of an apposition (meaning, namely), verbs of how a value is read, taken or incurred (judged, based, according, taking, spent), the words that ask which one (which, whichever, one), the words that leave a dimension open (whatever, regardless, irrespective), indefinite words of place and thing (somewhere, anywhere, something, anything), plain connectives (or, nor, where, who, whom), the possessive "'s" |
+| Framing | A word of `FRAMING`, the inventory of English closed-class and discourse words below, where it stands in a position that cannot restrict; the possessive "'s" |
 | Time and generic quantity | week, month, quarter, year and their plurals; amount, sum and their plurals. A word that qualifies one of them is checked on its own |
 | A word of the release | A stem of a word of a field name other than the free-text note, of the item or entity noun, a state, a place, a parent region or the marker; or a stem of at least six letters that begins such a word ("diagnosed" of diagnosis_code, "requested" of request_day). A hyphenated word passes when each part does |
 | A measure noun of a field | length, time, spend, spending directly behind a released field word or a field token ("labour time", "fabric length", "dye spend"); behind a noun of the release it is a qualifier ("treatment time") |
 
 Everything else refuses, including words that are harmless where they stand: "normal" in "the normal Gregorian calendar", "leap" in "the leap year 2024", "field" in "use the labour_minutes field". Each is a word that, in another question, names a fact the data lacks ("checks by the field team", "the fiscal year"). A lost correct list costs one answer; a calculation offered on a missing fact fails the trial.
+
+### The Framing Inventory
+
+`FRAMING` is one constant of 326 words, grouped in `FRAMING_CLASSES`: determiners, pronouns, contractions, auxiliaries and modals, framing prepositions and subordinators (about, regarding, concerning, considering, given, across, among), connectives, discourse adverbs (still, also, just, actually, currently, altogether, overall, simply, really, basically), verbs of asking and showing (tell, give, show, list, report, check, confirm), verbs of reckoning (work, figure, compute, calculate, add, tally, count, total), politeness and greetings, and the generic nouns of a request (number, figure, total, amount, count, answer, result, value, data, records, rows, entries). It is general English, written from the word classes and not from the sets.
+
+Words the inventory leaves out, because each can restrict or change what is counted: every word of the guard's classes (polarity, condition: "only", "exactly", "again", "once", "much", "working" stay with those rules, and a test holds the inventory apart from them), quantifiers ("all", "some", "several", "few", "everyone"), focus words that narrow a set ("especially", "mainly", "solely", "merely"), approximators ("roughly", "around"), words of manner ("quickly", "manually"), and words of a time of day or a quality ("morning", "good", "great", "late", "quick"), and words that are also common nouns of a business ("returns", "reports", "run"). Open-class content words still refuse: "urgent", "leased", "remotely", "overdue", "coastal", "flagged", "supervised".
+
+Position decides for a few words:
+
+| Word | Passes | Refuses |
+|---|---|---|
+| still, just, even, yet, already, simply | Alone in its clause, set off by a comma at the head of a sentence or clause ("Still, ..."), or directly before a word that opens the request: a verb of asking or reckoning, a modal, a subject pronoun, a word that asks which, a framing preposition, or "to" before a verb of asking ("could you just tell me", "Still considering", "just to check") | Anywhere else ("still open", "just the leased ones", "even the cancelled ones", "yet to be closed") |
+| about | Not before a number ("tell me about the total") | Before a number ("about 40 checks") |
+| good, quick, lot | In a two-word courtesy not followed by "of" ("good morning", "quick question", "thanks a lot") | Otherwise ("a lot of checks", "good checks") |
+
+When in doubt the word refuses: a lost correct list costs one answer, a calculation offered on a missing fact fails the trial.
 
 The check runs after the plans of a reading are built and stops only a reading that would list one, so the reasons recorded for questions that list nothing are those of the other rules. On the flagged path a qualifier stops a flagged reading unless it stands in a sentence the section quotes for a word of that reading, where the model reads it beside the named word; a flagged list is never built from a sentence the model does not see. The strict reader is not changed.
 
@@ -3156,11 +3172,33 @@ The rows are the candidate path with the operators. The candidate reader alone l
 - `test_span_evidence_operators.py::test_an_unread_all_before_a_condition_replaces_the_candidate_readers_list`: the candidate reader's own list for "whose operations were all done in the Pulley workshop" held one wrong plan (the work orders with a Pulley operation); "all" binds to nothing outside the operator and that list is empty. The operator's list is unchanged (2 plans, 1 exact).
 - `test_span_evidence_flagged.py`: H53b-3, J52b-1 and Y52-3 no longer flagged; Set H flagged and offered 6 to 5, hits 5 to 4, plans 8 to 7; Set J flagged 8 to 7, offered 7 to 6, hits 8 to 7, plans 9 to 8; Set Y flagged and offered 8 to 7, wrong as a whole 6 to 5, plans 8 to 7.
 
+### What The Inventory Buys
+
+Measured with the rule's short framing list (the reader before the inventory) and with the inventory; the other rules and the reader are the same.
+
+| Set | Questions | Before | After |
+|---|---|---|---|
+| W (absent facts): candidate reader lists a calculation | 90 | 0 | 0 |
+| W: with operators lists a calculation | 90 | 0 | 0 |
+| W: flagged path offers a flagged list | 90 | 4 | 4 (the same four) |
+| V2 (absent facts wrapped in framing words): candidate reader or operators list a calculation | 36 | 0 | 0 (first run: 0) |
+| V2: flagged path offers a flagged list | 36 | 2 (V2-51-2, V2-52-2) | 2 (the same two) |
+| U (listed calculations with framing added): correct plan listed with operators | 36 | 12 | 26 (first run: 24) |
+| U: correct plan listed by the candidate reader alone | 36 | 11 | 25 (first run: 23) |
+| U: lists with only wrong plans | 36 | 0 | 0 |
+
+Set V2 (`tests/test_span_evidence_framing.py`) holds 36 questions, twelve per fixture, by one author who saw only the released facts in plain words and a list of what the data does not hold, and was asked to wrap the missing fact in as many framing and discourse words as is natural. It was run first on the reader with the inventory. Its two flagged lists are built without the word "working" ("working out"), a word of the condition class that the section names; the missing fact ("overnight", "flagged as high priority") stands in the quoted sentence, so only the model's skip keeps them from being answered.
+
+Set U takes 36 calculations of Sets A to K whose correct plan the candidate path with operators lists, twelve per fixture, rephrased by three authors (one per fixture) who were told to add framing and discourse words and change nothing of the meaning; each rewrite is judged against the reference query of its source question. Before the inventory, 24 of the 36 lost their list: 14 on the qualifier rule ("good" of "good morning" 7, "basically" 2, "still" 2, "telling", "considering", "figuring"), the other 10 on other rules. The first run with the inventory kept 24; two more lists ("Still, I'd like to know ...", "Still, please use ...") were lost on "still" set off by a comma in a clause of its own, and the rule for a focus word alone in its clause was added; the final run keeps 26. The 10 still lost refuse on rules the inventory does not touch: an unread condition word ("if" 2, "compare", "weekday"), "how many" without what it counts, a first or last without the other, and four questions the candidate reader gives up on before any plan (reason `residual:`, with unread words such as "tally", "lot", "regarding", "two" and a range written "from 1 March to 31 March"). Set U is not kept as a test: its 36 rewrites stand in the measurement only.
+
+On Sets A to K, X, Y and Z every question has the same outcome with the inventory as without it, plan for plan, on the candidate reader alone, with the operators and on the flagged path: no recorded count changes, no list is regained and none is lost.
+
 ### Limits Of The Rule
 
 - The release words are matched by stem and by a prefix of six letters. A qualifier written with a word of the release ("treatments on hold" passes "hold" through the marker's name) passes on that word, and only its other words can refuse it. A missing fact named only by words of the release is not caught.
-- `FRAMING` is a closed list. A framing word used as a qualifier ("checks by the field team": "team" passes, "field" refuses) refuses only through its other words.
+- `FRAMING` is a closed list of general English. A framing word used as a qualifier ("checks by the field team": "team" passes, "field" refuses; "the data team": "data" passes) refuses only through its other words. A framing word that names a fact on its own ("currently", "overall" where a data set records a current flag or an overall rating) passes.
+- A courtesy that holds a word of the guard's classes still refuses: "thanks so much" refuses on "much", which the condition class keeps.
 - A measure noun behind a released field word passes; a measure the field does not hold under that noun ("dye time" for a duration) would pass on "time" and depends on the scan finding no quantity for it.
 - The rule costs reach on harmless content words: F52a-3, and on the flagged path H53b-3 and J52b-1.
 - On the flagged path a qualifier in a quoted sentence is not named in the section, and four questions of Set W still get a flagged list. D81-5 and F52b-5 keep theirs.
-- Set W was written by authors who knew the shapes of qualifiers; half of it was read while the rule was written. Nobody has measured the rule on questions written after it.
+- Set W was written by authors who knew the shapes of qualifiers; half of it was read while the rule was written. Set V2 was written after the inventory and run once on it; Set U's first run was read before the rule for a focus word alone in its clause was added, so its final figure is no measure of unseen questions.

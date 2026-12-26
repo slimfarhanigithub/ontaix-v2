@@ -39,13 +39,30 @@ No model, no data.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.analytics.scoped_draft import Release
 from trial.span_evidence_facts import released_words, stems
 from trial.span_evidence_items import GENERAL
 from trial.span_evidence_plans import _all_rows
+from trial.span_evidence_terms import P
 from trial.span_staged_spec import ALL, Rows, Spec
-from trial.span_staged_terms import AREAN, BUDGET, CENTS, ENT, ITEM, OPENED, REGIONN, ROW, UNITS, WORD, Tok
+from trial.span_staged_terms import (
+    AREAN,
+    BUDGET,
+    CENTS,
+    DATE,
+    ENT,
+    ITEM,
+    NUM,
+    OPENED,
+    REGIONN,
+    ROW,
+    UNITS,
+    WORD,
+    Tok,
+)
 
 POLARITY = frozenset(
     """
@@ -77,18 +94,120 @@ CONDITION = frozenset(
     positive negative credit credits refund refunds refunded gross absolute
     """.split()
 )
-# Words that only frame a request and cannot restrict what is counted: greetings and the person
-# addressed, verbs and modals of asking, pronouns, the words of an apposition, verbs that say how
-# a value is read or taken or that it was incurred, the words that ask which one, the words that
-# leave a dimension open, indefinite words of place and thing, and plain connectives.
-FRAMING = frozenset(
-    """
-    hi hello hey dear team folks thanks thank cheers could would can will may might shall need needs
-    needed want wants wanted like i'd i'm i've we'd we're we've you'd let's know see get help
-    kindly mind my mine i me we us our you your he she him her his they them it its meaning namely
-    judged judging based according taking spent which whichever whatever regardless irrespective
-    somewhere anywhere something anything one or nor where who whom
-    """.split()
+# English closed-class and discourse words that cannot name a fact of a data set, by class. They
+# frame a request: who asks, how politely, what to do with the figure, how the sentence hangs
+# together. No word of POLARITY or CONDITION stands here, and no quantifier ("all", "some",
+# "several", "few"), no focus word that narrows a set ("especially", "mainly", "solely"), no
+# approximator ("roughly", "around"), no word of manner ("quickly", "manually") and no word of a
+# time of day or a quality ("morning", "good", "great", "late"), and no word that is also a common
+# noun of a business ("returns", "reports", "run"): each of those can restrict or change what is
+# counted.
+FRAMING_CLASSES: dict[str, frozenset[str]] = {
+    "determiner": frozenset("the a an this that these those what which whichever whatever whose".split()),
+    "pronoun": frozenset(
+        """
+        i me my mine myself we us our ours ourselves you your yours yourself yourselves he him his
+        himself she her hers herself it its itself they them their theirs themselves one ones
+        someone somebody anyone anybody something anything somewhere anywhere who whom whoever
+        there here
+        """.split()
+    ),
+    "contraction": frozenset(
+        """
+        i'd i'm i've i'll we'd we're we've we'll you'd you're you've you'll they'd they're they've
+        it's that's there's here's what's who's where's let's
+        """.split()
+    ),
+    "auxiliary": frozenset(
+        """
+        be am is are was were been being do does did doing done have has had having get gets got
+        getting can could will would shall should may might must ought need needs needed want wants
+        wanted like mind
+        """.split()
+    ),
+    "framing preposition": frozenset(
+        """
+        about regarding concerning considering considered given re respecting across among amongst
+        throughout during as for of with by from to
+        """.split()
+    ),
+    "connective": frozenset(
+        """
+        and or but so then too also as well because although though whereas while where however
+        anyway anyhow moreover furthermore additionally likewise meanwhile therefore thus hence
+        indeed meaning namely
+        """.split()
+    ),
+    "discourse adverb": frozenset(
+        """
+        still just even yet already simply actually currently now altogether overall really
+        basically essentially honestly frankly perhaps maybe possibly probably presumably very
+        quite certainly definitely obviously
+        """.split()
+    ),
+    "verb of asking": frozenset(
+        """
+        tell tells telling told give gives giving gave show shows showing showed shown list lists
+        listing report reporting provide provides providing send display return
+        fetch pull grab find know see help ask asking asked wonder wondering curious interested
+        check checking confirm confirming clarify explain let appreciate appreciated
+        """.split()
+    ),
+    "verb of reckoning": frozenset(
+        """
+        compute computes computing computed calculate calculates calculating calculated work
+        figure figures figuring figured tally tallies tallying tallied add adding count
+        counting total totalling totaling sum summing determine reckon quantify crunch judged
+        judging based according taking spent regardless irrespective
+        """.split()
+    ),
+    "politeness": frozenset(
+        """
+        hi hello hey dear team folks guys thanks thank cheers please kindly sorry ok okay alright
+        yes yeah sure regards greetings
+        """.split()
+    ),
+    "noun of a request": frozenset(
+        """
+        number numbers figure figures total totals amount amounts count counts answer answers result
+        results value values data records rows entries entry information info details summary
+        overview tally question questions request query
+        """.split()
+    ),
+}
+FRAMING = frozenset().union(*FRAMING_CLASSES.values())
+# Words of FRAMING that, in one reading, narrow a set or change a state ("still open", "just the
+# leased ones", "even the cancelled ones", "yet to be closed", "already paid", "simply the urgent
+# ones"): each passes only where it cannot restrict anything: alone in its clause, set off by a
+# comma at the head of a sentence or of a clause ("Still, ..."), or directly before a word that
+# opens the request itself (a verb of asking or reckoning, a modal, a subject pronoun, a word that
+# asks which, a framing preposition, or "to" before a verb of asking).
+_FOCUS = frozenset("still just even yet already simply".split())
+_LEADS = (
+    FRAMING_CLASSES["verb of asking"]
+    | FRAMING_CLASSES["verb of reckoning"]
+    | frozenset(
+        """
+        could would can will may might shall should i we you what which who how where please kindly
+        considering regarding concerning given wanted
+        """.split()
+    )
+)
+# A framing word before a number may make the number approximate ("about 40 checks").
+_APPROXIMATE = frozenset({"about"})
+# Two-word greetings and courtesies whose words stand for nothing alone: "good morning", "quick
+# question", "thanks a lot".
+_COURTESIES = frozenset(
+    {
+        ("good", "morning"),
+        ("good", "afternoon"),
+        ("good", "evening"),
+        ("good", "day"),
+        ("quick", "question"),
+        ("quick", "one"),
+        ("quick", "query"),
+        ("a", "lot"),
+    }
 )
 # Nouns of time and of a generic quantity: no condition of their own; a word that qualifies one is
 # checked on its own.
@@ -197,11 +316,11 @@ def qualifiers(
     out: list[Tok] = []
     for k in residual_at:
         if 0 <= k < len(toks) and id(toks[k]) not in named:
-            if _qualifier(toks[k], toks[k - 1] if k else None, released):
+            if _qualifier(toks, k, released):
                 out.append(toks[k])
     for part in left_out:
         for i, t in enumerate(part):
-            if id(t) not in named and _qualifier(t, part[i - 1] if i else None, released):
+            if id(t) not in named and _qualifier(part, i, released):
                 out.append(t)
     return out
 
@@ -259,16 +378,56 @@ def impossible(spec: Spec) -> bool:
     return False
 
 
-def _qualifier(t: Tok, before: Tok | None, released: set[str]) -> bool:
-    """Whether an unread word may qualify what is counted."""
+def framing(seq: Sequence[Tok], i: int) -> bool:
+    """Whether the word at `i` of a run of tokens only frames the request where it stands: a word
+    of FRAMING, a focus word alone in its clause, set off by a comma or directly before a word
+    that opens the request, a framing word of
+    approximation not before a number, or a word of a two-word courtesy not followed by "of"."""
+    low = _low(seq[i])
+    before = _low(seq[i - 1]) if i > 0 else ""
+    after = seq[i + 1] if i + 1 < len(seq) else None
+    # After "to" a verb is read by its text, whatever term it also names: "just to check" of a
+    # release whose item noun is "check".
+    later = seq[i + 2].text.casefold() if i + 2 < len(seq) else ""
+    if low in _FOCUS:
+        lead = _low(after) if after is not None else ""
+        alone = all(j == i or seq[j].kind == P for j in range(len(seq)))
+        aside = (i == 0 or _mark(seq[i - 1], ".?!;:,")) and after is not None and _mark(after, ",")
+        return alone or aside or lead in _LEADS or (lead == "to" and later in _LEADS)
+    if low in _APPROXIMATE:
+        return after is None or not _number(after)
+    if low in FRAMING:
+        return True
+    nxt = _low(after) if after is not None else ""
+    return ((before, low) in _COURTESIES and nxt != "of") or ((low, nxt) in _COURTESIES and later != "of")
+
+
+def _low(t: Tok) -> str:
+    return t.text.casefold().strip("'\".,;:()") if t.kind == WORD else ""
+
+
+def _mark(t: Tok, marks: str) -> bool:
+    return t.kind == P and len(t.text) == 1 and t.text in marks
+
+
+def _number(t: Tok) -> bool:
+    return t.kind in (NUM, DATE) or (isinstance(t.value, int) and not isinstance(t.value, bool))
+
+
+def _qualifier(seq: Sequence[Tok], i: int, released: set[str]) -> bool:
+    """Whether the unread word at `i` of a run of tokens may qualify what is counted."""
+    t = seq[i]
+    before = seq[i - 1] if i > 0 else None
     if t.kind != WORD or (isinstance(t.value, int) and not isinstance(t.value, bool)):
         return False
     if t.text in _POSSESSIVE:
         return False
     low = t.text.casefold().strip("'\".,;:()")
-    if not low or low in GENERAL or low in FRAMING or low in _TIME_NOUNS or low in _GENERIC:
+    if not low or low in _TIME_NOUNS or low in _GENERIC:
         return False
     if meaning(low) is not None:
+        return False
+    if low in GENERAL or framing(seq, i):
         return False
     if all(_released(part, released) for part in low.split("-") if part):
         return False
