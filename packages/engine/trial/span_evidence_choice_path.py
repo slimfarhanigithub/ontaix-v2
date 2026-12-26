@@ -2,7 +2,8 @@
 module, and `span_evidence_path` with the strict reader stays the opt-in path.
 
 Every call is the call of `span_evidence_path`, with the question read by
-`span_evidence_choice.read` in place of the strict reader:
+`span_evidence_operator_choice.read` in place of the strict reader: the candidate reader, and
+where it lists nothing the plans its word-level operators give:
 
     strict reader offers plans                   the same plans, as `span_evidence_path` offers them
     strict reader names absent facts             the missing branch and the skip, unchanged
@@ -18,7 +19,7 @@ staged choice is and admitted on its own verified statement. No public call rais
 from __future__ import annotations
 
 from ontaix_engine.analytics.scoped_draft import Release, _checked
-from trial import span_evidence_choice, span_evidence_path, span_path, stage_path, synth_path
+from trial import span_evidence_operator_choice, span_evidence_path, span_path, stage_path, synth_path
 from trial.candidate_adapter import Decision
 from trial.relation_path import _ERRORS
 from trial.span_evidence import Evidence
@@ -59,7 +60,7 @@ def program(question: str, response: object, release: Release) -> dict | None:
         return None
     out = span_evidence_path._program(_evidence, question, response, r)
     if out is not None and out.get("mode") == "span":
-        found = span_evidence_choice.read(question, r)
+        found = span_evidence_operator_choice.read(question, r).choice
         if found.stage == "candidates":
             roles = dict(out["roles"], source="candidates", exact="no")
             out = dict(out, roles=roles)
@@ -67,11 +68,12 @@ def program(question: str, response: object, release: Release) -> dict | None:
 
 
 def audit(question: str, release: Release) -> dict:
-    """The evidence path's audit with the candidates of the question."""
+    """The evidence path's audit with the candidates of the question, the words its operators
+    consumed and the reading each candidate took of them."""
     r = _checked(release)
     out = dict(span_evidence_path._audit(_evidence, question, r))
     out["choice"] = dict(
-        span_evidence_choice.summary(span_evidence_choice.read(question, r)),
+        span_evidence_operator_choice.summary(span_evidence_operator_choice.read(question, r)),
         over=_over(question, r) is not None,
     )
     return out
@@ -79,7 +81,7 @@ def audit(question: str, release: Release) -> dict:
 
 def _evidence(question: str, r: Release) -> Evidence:
     """The candidates of a question in the form the evidence path offers."""
-    found = span_evidence_choice.read(question, r)
+    found = span_evidence_operator_choice.read(question, r).choice
     if found.stage in ("strict", "candidates") and found.options:
         stage = "single" if len(found.options) == 1 else "several"
         return Evidence(stage, "", found.options)
@@ -89,7 +91,7 @@ def _evidence(question: str, r: Release) -> Evidence:
 def _over(question: str, r: Release) -> span_path._Plan | None:
     """The plan that offers the skip alone where the candidates are over the cap and the span path
     keeps no outcome of its own; otherwise None."""
-    if span_evidence_choice.read(question, r).stage != "over":
+    if span_evidence_operator_choice.read(question, r).choice.stage != "over":
         return None
     try:
         plan = span_path._plan(question, r)

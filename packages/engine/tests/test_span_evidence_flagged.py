@@ -522,7 +522,7 @@ def test_a_flagged_option_decides_its_own_statement_and_says_it_is_flagged() -> 
 
 
 def test_the_choice_path_is_unchanged_on_a_flagged_question() -> None:
-    case, r, _ = _offered("H52a-4")
+    case, r, _ = _offered("H51a-4")
     q = case.question
     assert span_evidence_choice_path.request(q, r) == span_evidence_path.request(q, r)
     assert span_evidence_choice_path.kind(q, r) == span_evidence_path.kind(q, r)

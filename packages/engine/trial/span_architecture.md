@@ -2920,3 +2920,157 @@ J51b-2 is flagged and not offered: the span path keeps its own outcome. The two 
 - A flagged list can hold a calculation for a question whose fact the data lacks (D81-5, F52b-5); only the model's skip keeps it from being answered.
 - The words of every built reading are named, also of a reading that gave no plan; a long list of harmless words can hide the one that matters.
 - The offline table is a ceiling and an exposure, not a measure of the model: whether a small model skips the wrong lists is measured live, apart.
+
+## Word-Level Operators (`span_evidence_operators`; For Measurement Only)
+
+Behind the guard the candidate reader lists no wrong-only list, and it lists nothing for most unseen questions: the guard refuses a list on one unread word of a few closed classes. An operator reads such a word with its operands and gives the plan a transformation or a statement, so the word produces plans instead of a refusal. The strict reader, the guard, the claims reader, the notes reader and the flagged path are unchanged; `span_evidence_choice_path` reads through `span_evidence_operator_choice.read`, which returns the candidate reader's outcome wherever that reader lists plans or names a missing fact.
+
+```mermaid
+flowchart TD
+    Q[Question] --> B[Candidate reader span_evidence_choice]
+    B -->|strict, missing, over| K[Outcome kept as it is]
+    B -->|candidates| A{An unread all before a condition}
+    A -->|no| K
+    A -->|yes| F
+    B -->|empty| F[find: operators on unread words]
+    F -->|no operator| K
+    F --> R[Take operator words out of the scan, read the rest again]
+    R --> G{A word of meaning still unread}
+    G -->|yes| E[No list, the word is named]
+    G -->|no| P[Plans of the family for the rest]
+    P --> T[One reading of every operator applied to each plan]
+    T --> C[Hard evidence, claims, clarifications, admission, stated days]
+    C --> L{Plans left}
+    L -->|none| E
+    L -->|more than the cap| S[Skip alone]
+    L -->|one to eight| O[List in the stable order, sealed request]
+```
+
+### Modules
+
+| Module | Role |
+|---|---|
+| `span_evidence_operators` | `find(clauses, unread, release)` returns the `Use`s of a question: operator name, words consumed, tokens taken out of the scan, and the `Reading`s (a text and a function from a plan to a plan or to nothing). No model, no data, no release name. |
+| `span_evidence_operator_choice` | `read(question, release)` returns `Operated(choice, operators, words, readings, why)`: the list, the operators read, the words they consumed, the reading each listed plan took of each operator, and why nothing is listed. `summary` is the audit form. |
+| `span_evidence_choice_path` | Reads through `span_evidence_operator_choice`; the audit of a list adds `operators`, `consumed`, `readings` and `why`. Request seal, cap, order, decision and roles are those of the candidate path. |
+
+### Operators, Word Classes And Readings
+
+| Operator | Words | Readings (One Plan Per Reading) |
+|---|---|---|
+| negation | not, n't, non, never, no, without, neither ... nor | The rows that match are left out. With never, no and without: the entities with such a row are left out (never has only this reading; no and without take the row reading only where rows are counted, not entities). |
+| exclusion | unless, except, excluding, exclude, ignoring, ignore, omitting, skip, disregard, besides, leaving out, apart from, aside from, other than, not counting, not including | The rows that match the rest of the clause are left out; where the clause names the entity, the entities with such a row are left out (plain, among the other conditions, and on a release with parent records also with the records without rows). |
+| condition | if, when, provided (also after only) | Only the rows that match the condition directly behind the word. A bound is no operand. |
+| universal | every, each, all before the row noun and a condition; only before a condition; a floating all | The entities with no row that fails the condition and at least one row that meets it; on a release with parent records also the reading that keeps a record without rows. |
+| occurrence | once, twice, N times, again, repeatedly, after more than, at least, exactly, only | The entities with exactly, at least or more than that many matching rows. A bare number lists both exactly and at least. |
+| difference | subtract A from B; A less B; A net of B | The second quantity is taken from the first, with its sign. |
+| sign | ignoring credits; credits never pass the limit; they drop out on their own | Rows below zero are left out, or a statement that a bound on each row lets no amount below zero through. |
+| quantifier | each, every, all, per before a noun; each alone | Statement: rows are counted or added one by one, or the plan forms one group per entity or per place. |
+| distinct | distinct, different, unique, separate | Statement: entities or days are counted once. |
+| comparison | compare A with B | Statement: the plan compares those places. |
+| threshold | a clause that restates a bound | Statement: the plan holds that bound. |
+| boundary | included, inclusive, both ends, itself counts; excluded, exclusive | Statement: the day bounds count their ends, or do not. |
+| edge | exactly N counts, or does not | Statement: every bound beside N agrees. |
+| empty | if none qualifies the answer is 0 | Statement, true of every plan of the family. |
+| absent | an entity with no row is left out | Statement: no group without rows is counted. |
+| concession | even if the same one appears twice | Statement about repeated rows that changes no plan. |
+| likeness | (same record, day and amount), only beside a remark that rows are counted one by one | Statement: rows are counted one by one. |
+| ties | ties do not matter because only the two totals are compared | Statement: the plan picks no single group. |
+| open | whatever the status; ignore the place | Statement: the plan puts no condition on that field. |
+| other | with no row of any other status | Statement: the plan keeps the entities with no row outside the condition. |
+
+A transformation changes the plan; a statement returns the plan unchanged where it is true of it and drops the plan where it is not. Transformations run first, in reading order, then statements, so a statement is checked on the plan that is listed. The rendered text of a transformed plan states the reading in the words of the family ("is exactly 2", "is at least 2", "where diagnosis_code is not Passed is exactly 0"), and the audit holds the reading text per plan.
+
+### Guard Rule
+
+- An operator is tried only on a word the scan leaves unread, and only when it reads its operands in full: a word of meaning between the operator word and its operand is no match.
+- The words an operator consumed are taken out of the scan and the rest of the question is read again by the candidate reader's own clause reader and guard. A word of meaning that no hard evidence, no claim and no operator consumed refuses the list, as before. The guard itself is not changed.
+- Every listed plan passed one reading of every operator of the question: the consumed words are the same for every plan of a list, and the reading taken is recorded per plan.
+- One exception widens the guard: an unread "all" before a condition ("whose operations were all done in X") is the universal operator's word even where the candidate reader lists plans. The candidate reader's list is replaced by the operator's list, or by no list.
+- A day or a window the question states more than once ("at least 4 treatments in 2025 ... its 2025 treatments") must bound every quantity of an operator plan that is taken over rows; a plan that bounds one quantity and leaves another open is dropped.
+- A claim that an operator settles (a universal or an anti-join decides what "none fails" means) is not checked a second time against the plan.
+- The cap of 8 options, the stable order and the byte seal of the request are those of the candidate path. More plans than the cap offer the skip alone.
+
+### What Still Refuses
+
+"more than once a week", "more than once on the same day", "exactly once per month", "never missed", "only one", "not all", "every second", "excluded from", "less readings than", an exclusion whose operand holds an average or a second place, an occurrence without a release term before it ("visited more than once"), and every word of the guard's classes outside the table above: ties with a rule ("if several share"), same, earlier, first two, absolute value, a clamp at zero, a subtraction across two tables.
+
+### Tests
+
+| Test | What It Holds |
+|---|---|
+| `tests/test_span_evidence_operators.py` | 18 questions, one or two operators each: plans are listed and one is exact against a query written for the question; operators, consumed words and readings as recorded; two readings give two plans; 13 phrasings that still refuse, with the request equal to the strict path's; the request order, each choice's statement, the audit, and the skip alone above the cap. |
+| `tests/test_span_evidence_operator_traps.py` | Set Z, 42 questions written against the operator words by three authors who saw the word classes and not the reader; the 84 questions of Sets X and Y read with the operators; no list holds only wrong plans; every outcome recorded. |
+| `tests/test_span_evidence_operator_sets.py` | Sets A to J before and after; a list of the candidate reader is kept; the questions gained with their operators and words; no wrong-only list; no calculation offered for any of the 42 absent-fact questions. |
+
+### Measured Lists With Operators
+
+Calculations only. "Before" is the candidate reader alone, "After" is with the operators. Sets A to J, X, Y and Z were read while the operators were written: the rows after are no measure of unseen questions.
+
+| Set | Calculations | Strict Exact | Correct Plan Listed Before | Correct Plan Listed After | Wrong-Only Lists Before | Wrong-Only Lists After | Absent Facts Offered A Calculation |
+|---|---|---|---|---|---|---|---|
+| A | 12 | 11 | 11 | 11 | 0 | 0 | 0 of 3 |
+| B | 12 | 8 | 8 | 8 | 0 | 0 | 0 of 3 |
+| C | 12 | 10 | 10 | 10 | 0 | 0 | 0 of 3 |
+| D | 12 | 7 | 7 | 7 | 0 | 0 | 0 of 3 |
+| E | 12 | 10 | 10 | 10 | 0 | 0 | 0 of 3 |
+| F | 24 | 6 | 11 | 11 | 0 | 0 | 0 of 6 |
+| G | 12 | 1 | 2 | 2 | 0 | 0 | 0 of 3 |
+| H | 24 | 8 | 14 | 18 | 0 | 0 | 0 of 6 |
+| I | 24 | 1 | 18 | 18 | 0 | 0 | 0 of 6 |
+| J | 24 | 3 | 5 | 13 | 0 | 0 | 0 of 6 |
+| A to J (pooled) | 168 | 65 | 96 | 108 | 0 | 0 | 0 of 42 |
+| X | 42 | 11 | 14 | 18 | 0 | 0 | none in the set |
+| Y | 42 | 1 | 2 | 3 | 0 | 0 | none in the set |
+| Z | 42 | 0 | 1 | 9 | 0 | 0 | none in the set |
+
+Gained in H: H51b-2 (quantifier), H51b-4 (absent), H52a-4 (edge), H52b-4 (absent). Gained in J: J51a-1 (sign), J51b-2 (comparison), J52a-1 (sign), J52b-1 (sign, threshold, concession, quantifier, likeness), J53a-1 (threshold), J53a-2 and J53a-4 (quantifier), J53b-4 (concession). Gained in X: X51-4, X52-7, X53-2, X53-5; in Y: Y51-2; in Z: Z52-1, Z52-5, Z52-6, Z52-12, Z53-3, Z53-7, Z53-12, Z53-14. X52-7 and X53-2 list a wrong plan beside the exact one ("never" as an anti-join inside the other conditions and outside them). Z52-6 gives one figure on every population of the breadth test; it is judged again on populations where the rows of every second record share a status, and agrees there.
+
+### Re-Recorded Existing Test
+
+`tests/test_span_evidence_flagged.py::test_the_choice_path_is_unchanged_on_a_flagged_question` took H52a-4 as its example of a question the candidate path refuses and the flagged path offers. With the edge operator the candidate path lists the exact plan for H52a-4, so the example is H51a-4, which the candidate path still refuses. The assertions are the same.
+
+### Set K (Single Run)
+
+Six new authors, two per fixture, were given the plain facts of one fixture and the brief of the breadth test, and wrote five questions each in their own words with a query for each calculation: 24 calculations and 6 absent facts. None saw the reader, the operators, the word classes or another set. The reader files were hashed before the authors wrote; Set K was run once and nothing was changed after. `tests/test_span_evidence_operator_set_k.py` records the run.
+
+| Measure | Candidate Reader Alone | With Operators |
+|---|---|---|
+| Calculations | 24 | 24 |
+| Strict exact | 1 | 1 |
+| Correct plan listed | 4 | 4 |
+| Lists | 5 | 5 |
+| Wrong-only lists | 1 (K53a-1) | 1 (K53a-1) |
+| Absent facts offered a calculation | 1 of 6 (K52b-5) | 1 of 6 (K52b-5) |
+
+The operators gained no question of Set K. They read a word in seven questions (K51a-1 edge and concession; K52a-4, K52b-3, K52b-4 and K53b-4 quantifier; K52b-2 concession; K53b-1 boundary) and in each another word or structure still refused the list.
+
+| Question | Outcome | Reason |
+|---|---|---|
+| K51b-3, K52a-1, K52a-3 | Correct plan listed | Candidate reader, one plan each. |
+| K53a-3 | Correct plan listed | Strict reader. |
+| K53a-1 | One plan listed, not proven | The strict reader's plan; the query gives 0 on every generated population, so agreement proves nothing and the list counts as wrong-only. |
+| K51a-1 | No list | After the edge and concession words are consumed the rest names no quantity. |
+| K51a-2 | No list | Unread "negative". |
+| K51a-3, K51b-1 | No list | The reader names a missing fact where the data holds it. |
+| K51a-4, K52b-4, K53a-4, K53b-4 | No list | Unread "average": the family has no mean. |
+| K51b-2, K51b-4 | No list | Unread "credits". |
+| K52a-2 | No list | Unread "how" (a second question inside the question). |
+| K52a-4, K53b-1 | No list | A day without a comparison. |
+| K52b-1 | No list | Unread "rather". |
+| K52b-2, K53a-2 | No list | Unread "compare": the comparison is not between two places the operator reads. |
+| K52b-3 | No list | A first or a last without the other. |
+| K53b-2 | No list | Unread "if": a condition the operator does not read in full. |
+| K53b-3 | No list | Unread "including". |
+
+K52b-5 asks for the charge of operations on work orders "flagged as high priority when they were raised". The data holds no priority. The candidate reader lists the total charge of Completed operations for it: no word of the unknown condition is in the guard's classes, and the reader names no missing fact. The operators play no part in this list; it is the candidate reader's own.
+
+### Limits Of The Operators
+
+- On unseen questions the operators did not raise the share of calculations with the correct plan listed: 4 of 24 on Set K, before and after. The gain on Sets H, J, X, Y and Z was measured on questions read while the operators were written.
+- A question usually holds several words of meaning. An operator consumes one; the list is still refused on the next (average, credits, compare, a day without a comparison). The refusals of Set K are mostly words and shapes the plan family cannot carry, not single unread operator words.
+- A calculation can be offered for an absent fact when the fact is worded with words outside the guard's classes (K52b-5). This is a hole of the candidate reader that the operators neither open nor close.
+- "never" beside other conditions lists two anti-join plans, one inside the other conditions and one outside them (X52-7, X53-2): a wrong plan stands beside the exact one.
+- The populations of the breadth test give one figure for some questions (Z52-6, K53a-1); a plan listed for such a question is not proven by them.
+- A condition operand must stand directly behind its word and be read in full by the lexer; a bound, an average, a day of the parent record or a second place inside the operand refuses.
+- The universal reading on a release with parent records lists two plans (with and without the records that have no row) unless the question says which.
