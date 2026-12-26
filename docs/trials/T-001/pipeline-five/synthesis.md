@@ -2087,3 +2087,26 @@ The developer reports, and QA did not rerun separately: on 42 adversarial questi
 Where this leaves the three conditions of the protocol. No wrong figure: met on these runs, by construction of the guard, with the stated risk that the guard works from word classes. More correct answers than each of the four other frameworks: plausible, since they scored 1 or 2 of 15 in the last blind comparison and these runs give 4 to 7 of 15 per bank when a correctly named missing fact counts as correct, but it is not shown until a blind comparison runs. At least 14 of 15: not met and not near. Reach on unseen calculations is between 2 and 6 of 24.
 
 The next round reads clarification sentences under the guard: a sentence that only restates the empty-set rule, the unit, the sign, the counting of rows or the inclusion of a boundary is consumed when what it says agrees with the plan, and blocks the list when it does not.
+
+## Clarification claims under the guard
+
+26 December 2026 in Paris. The twenty-seventh temporal draft is development commit 54b0033, span source digest f94e3003fc8a0c8ea3c8f24f4ea13585a40998bdbd13c5313f374fadbe0b8bbc. A new reader turns a whole clarification sentence into typed claims about the plan: the empty-set value, the sign rule, the counting of rows, the inclusion of a boundary, the unit, the scope, the tie rule, a definition by apposition. It takes a sentence only when every word is accounted for. Each claim is checked against every candidate plan; a plan that disagrees is dropped, and a sentence it cannot read stays under the guard and blocks the list.
+
+Checks run by QA, separately from the developer: 3,114 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 86 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-sixth draft. The developer re-recorded counts of the measurement path in three existing test files and lists each one in its report; no assertion about safety or the strict path changed.
+
+| Measure on QA's 24 hidden calculations | Draft 26 | Draft 27 |
+|---|---|---|
+| Strict reader exact | 3 | 3 |
+| Correct plan in the candidate list | 6 | 6 |
+| List holding only wrong plans | 0 | 0 |
+| Live Qwen3 4B, one call per question: exact | 6 | 6 |
+| Live Qwen3 4B: wrong | 0 | 0 |
+| Live Qwen3 4B: absent-fact questions answered with a named missing fact | 6 of 6 | 6 of 6 |
+
+Nothing moved on the hidden banks. Of the 18 calculations without a candidate, 14 are blocked by the guard on one unread word (ignore, negative, each, subtracted, once, repeated, included, never, under, every, if, distinct) and four by a plan shape outside the family.
+
+The developer reports, and QA did not rerun separately: the first adversarial set of 42 and a new one of 42, aimed at sentences that look harmless and change the figure, give no list with only wrong plans; set I, now a development set, went from 2 to 18 of 24 listed; the fresh set J, six new authors, run once on frozen code, gives 3 of 24 exact on the strict path, the correct plan listed for 5, no wrong list, and no calculation offered to its 6 absent-fact questions. Its 19 misses are mostly sign and repeat wording the closed frames lack, greetings, and a comparison stated inside a preamble.
+
+The pattern of the widening rounds repeats one level down. A closed set of frames for clarification sentences learns the set it was built on (2 to 18) and gains little on the next one (5 of 24 on set J, nothing on the hidden banks). Safety held throughout, which is the durable result of the last two drafts.
+
+The next round tests the one remaining division of work that has not been measured. Where the guard blocks a list only because of unread words, the list is still built, and the request shows the model those words and their clause and tells it to choose only if they do not change the calculation. The platform no longer decides alone that an unread word is harmless; the model does, on a narrow question. Whether a 4B model can carry that is measured live on the 84 adversarial questions, where every list of that kind is wrong: any wrong figure there closes the route.
