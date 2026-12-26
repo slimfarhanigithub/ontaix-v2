@@ -2192,3 +2192,24 @@ The rule costs reach on unseen questions. Two calculations that were listed and 
 The flagged path, closed as a route in the twenty-eighth draft, still builds a flagged list for 4 of the developer's 90 absent-fact questions. It is not a candidate for the blind run.
 
 The next round replaces the short list of framing words with a general inventory of English closed-class and discourse words, keeps every word of the guard's meaning-changing classes blocking, and is measured on absent-fact questions wrapped in such words and on answerable questions rephrased with them. QA checks it again on its hidden questions before the candidate path is frozen for a blind comparison.
+
+## Function words pass the qualifier rule
+
+26 December 2026 in Paris. The thirty-first temporal draft is development commit dcf2d9c, span source digest c8c3e7f6428e9cd38f1ad376fbb84758267503b5ade471643a5e06dea8cdccb1. A general inventory of 326 English closed-class and discourse words replaces the short list of framing words of the qualifier rule. No word of the inventory belongs to a meaning-changing class of the guard; content words keep blocking; focus words such as "still" and "just" pass only where they cannot restrict.
+
+Checks run by QA, separately from the developer: 4,599 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean. The replay of the 112 saved checks and every extra check gave the same logs as the thirtieth draft. No recorded count in an existing test changed. No path offers a calculation for any of QA's 24 hidden absent-fact questions.
+
+| Measure on QA's 24 hidden calculations | Draft 29 | Draft 30 | Draft 31 |
+|---|---|---|---|
+| Strict reader exact | 3 | 3 | 3 |
+| Correct plan in the candidate list | 6 | 4 | 5 |
+| List holding only wrong plans | 0 | 0 | 0 |
+| Live Qwen3 4B, one call per question: exact | 6 | 4 | 5 |
+| Live Qwen3 4B: wrong | 0 | 0 | 0 |
+| Live Qwen3 4B: absent-fact questions answered with a named missing fact | 6 of 6 | 6 of 6 | 6 of 6 |
+
+One of the two answers lost to the qualifier rule is back. The other stays blocked on "still" in a position where it could restrict; that is the rule working as written.
+
+The developer reports, and QA did not rerun separately: no offer on the 90 absent-fact questions of the thirtieth draft nor on 36 new ones wrapped in framing words (first run 0; one author wrote them, not several as asked); on 36 answerable questions rephrased with framing words the correct plan is listed for 26, against 12 before; no outcome changed on any earlier set.
+
+The candidate path is frozen here for a blind comparison. On unseen questions it answers about one calculation in five, names every absent fact QA has put to it, and has given no wrong figure since the twenty-sixth draft. A blind run under the protocol can establish whether it is more correct than each of the four frameworks with no wrong figure and no attempt on a missing fact. On this evidence it will not reach 14 of 15; the run will be reported as it falls.
