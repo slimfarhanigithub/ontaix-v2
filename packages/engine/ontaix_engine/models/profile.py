@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from ontaix_engine.models.catalog import CatalogColumn, TableRef
 
@@ -13,8 +13,8 @@ class ColumnProfile(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     column: CatalogColumn
-    filled: int
-    distinct: int
+    filled: int = Field(strict=True)
+    distinct: int = Field(strict=True)
     values: tuple[str, ...] = ()
     latest: str | None = None
 
@@ -25,7 +25,7 @@ class TableProfile(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     table: TableRef
-    rows: int
+    rows: int = Field(strict=True)
     columns: tuple[ColumnProfile, ...]
 
     def column(self, name: str) -> ColumnProfile | None:
@@ -40,9 +40,9 @@ class JoinProfile(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    rows: int
-    unmatched: int
-    missing_targets: int
+    rows: int = Field(strict=True, ge=0)
+    unmatched: int = Field(strict=True, ge=0)
+    missing_targets: int = Field(strict=True, ge=0)
     from_type: str
     to_type: str
 
@@ -52,10 +52,13 @@ class JoinProfile(BaseModel):
 
 
 def _family(sql_type: str) -> str:
+    """Group validated type names for warnings only. This never approves a conversion."""
     lowered = sql_type.lower()
+    if lowered == "bool":
+        return "boolean"
     if any(t in lowered for t in ("char", "text", "string")):
         return "text"
-    if any(t in lowered for t in ("int", "decimal", "numeric", "double", "real")):
+    if lowered == "float" or any(t in lowered for t in ("int", "decimal", "numeric", "double", "real")):
         return "number"
     if any(t in lowered for t in ("date", "time")):
         return "time"

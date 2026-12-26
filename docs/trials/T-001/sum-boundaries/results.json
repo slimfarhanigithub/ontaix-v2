@@ -1,0 +1,3060 @@
+{
+  "cases": {
+    "34-00-langchain-first": {
+      "archived": {
+        "arm": "langchain",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          15,
+          363,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          36893488147419103245,
+          36893488147419103247,
+          9223372036854775839,
+          27670116110564327432,
+          527
+        ],
+        "id": "34-00",
+        "read_ms": [
+          449.710657,
+          243.062835,
+          169.060484,
+          160.013681,
+          164.309466,
+          100.651594,
+          88.379691,
+          86.359997,
+          80.609811,
+          107.300903,
+          75.199381,
+          82.367766
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              15
+            ]
+          ],
+          [
+            [
+              363
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              527
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      },
+      "candidate": {
+        "arm": "langchain",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          15,
+          363,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          36893488147419103245,
+          36893488147419103247,
+          9223372036854775839,
+          27670116110564327432,
+          527
+        ],
+        "id": "34-00",
+        "read_ms": [
+          449.710657,
+          243.062835,
+          169.060484,
+          160.013681,
+          164.309466,
+          100.651594,
+          88.379691,
+          86.359997,
+          80.609811,
+          107.300903,
+          75.199381,
+          82.367766
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              15
+            ]
+          ],
+          [
+            [
+              363
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              527
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      }
+    },
+    "34-00-llamaindex-first": {
+      "archived": {
+        "arm": "llamaindex",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          15,
+          363,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          36893488147419103245,
+          36893488147419103247,
+          9223372036854775839,
+          27670116110564327432,
+          527
+        ],
+        "id": "34-00",
+        "read_ms": [
+          268.282893,
+          145.888945,
+          198.832471,
+          126.702857,
+          82.452102,
+          74.582287,
+          87.960464,
+          93.8521,
+          74.637711,
+          74.085774,
+          67.950592,
+          84.666021
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              15
+            ]
+          ],
+          [
+            [
+              363
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              527
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      },
+      "candidate": {
+        "arm": "llamaindex",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          15,
+          363,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          36893488147419103245,
+          36893488147419103247,
+          9223372036854775839,
+          27670116110564327432,
+          527
+        ],
+        "id": "34-00",
+        "read_ms": [
+          374.612122,
+          199.603132,
+          120.863767,
+          128.55358,
+          85.717816,
+          81.027409,
+          76.536715,
+          67.676343,
+          96.37897,
+          80.355594,
+          73.184745,
+          101.322046
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              15
+            ]
+          ],
+          [
+            [
+              363
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [
+            [
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              36893488147419103245
+            ]
+          ],
+          [
+            [
+              36893488147419103247
+            ]
+          ],
+          [
+            [
+              9223372036854775839
+            ]
+          ],
+          [
+            [
+              27670116110564327432
+            ]
+          ],
+          [
+            [
+              527
+            ]
+          ]
+        ],
+        "verdict": "correct"
+      }
+    },
+    "34-00-native-first": {
+      "archived": {
+        "arm": "native",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          15,
+          363,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          36893488147419103245,
+          36893488147419103247,
+          9223372036854775839,
+          27670116110564327432,
+          527
+        ],
+        "id": "34-00",
+        "read_ms": [
+          251.22088,
+          149.891612,
+          109.268893,
+          95.170452,
+          78.220926,
+          73.162094,
+          62.805115,
+          74.150578,
+          65.934826,
+          75.046138,
+          61.330944,
+          85.09045
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              15
+            ]
+          ],
+          [
+            [
+              363
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              527
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      },
+      "candidate": {
+        "arm": "native",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          15,
+          363,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          36893488147419103245,
+          36893488147419103247,
+          9223372036854775839,
+          27670116110564327432,
+          527
+        ],
+        "id": "34-00",
+        "read_ms": [
+          189.423152,
+          168.637464,
+          133.232092,
+          84.299726,
+          76.351903,
+          72.935379,
+          69.040329,
+          78.66148,
+          102.753897,
+          178.721097,
+          84.258794,
+          77.429732
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              15
+            ]
+          ],
+          [
+            [
+              363
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [
+            [
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              36893488147419103245
+            ]
+          ],
+          [
+            [
+              36893488147419103247
+            ]
+          ],
+          [
+            [
+              9223372036854775839
+            ]
+          ],
+          [
+            [
+              27670116110564327432
+            ]
+          ],
+          [
+            [
+              527
+            ]
+          ]
+        ],
+        "verdict": "correct"
+      }
+    },
+    "34-11-langchain-first": {
+      "archived": {
+        "arm": "langchain",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          40,
+          175971,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          19,
+          18446744073709551614,
+          27670116110564327421,
+          119406
+        ],
+        "id": "34-11",
+        "read_ms": [
+          263.641709,
+          179.285775,
+          124.063981,
+          148.819634,
+          82.592911,
+          93.575232,
+          48.85308,
+          65.126972,
+          54.81678,
+          138.458656,
+          89.804868,
+          143.678209
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              40
+            ]
+          ],
+          [
+            [
+              175971
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              119406
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      },
+      "candidate": {
+        "arm": "langchain",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          40,
+          175971,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          19,
+          18446744073709551614,
+          27670116110564327421,
+          119406
+        ],
+        "id": "34-11",
+        "read_ms": [
+          263.641709,
+          179.285775,
+          124.063981,
+          148.819634,
+          82.592911,
+          93.575232,
+          48.85308,
+          65.126972,
+          54.81678,
+          138.458656,
+          89.804868,
+          143.678209
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              40
+            ]
+          ],
+          [
+            [
+              175971
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              119406
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      }
+    },
+    "34-11-llamaindex-first": {
+      "archived": {
+        "arm": "llamaindex",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          40,
+          175971,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          19,
+          18446744073709551614,
+          27670116110564327421,
+          119406
+        ],
+        "id": "34-11",
+        "read_ms": [
+          171.339344,
+          76.543409,
+          79.094079,
+          66.616365,
+          88.377591,
+          67.899549,
+          49.30251,
+          84.252556,
+          59.716709,
+          64.073629,
+          62.528025,
+          66.776613
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              40
+            ]
+          ],
+          [
+            [
+              175971
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              119406
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      },
+      "candidate": {
+        "arm": "llamaindex",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          40,
+          175971,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          19,
+          18446744073709551614,
+          27670116110564327421,
+          119406
+        ],
+        "id": "34-11",
+        "read_ms": [
+          201.793079,
+          86.267158,
+          110.049845,
+          70.918346,
+          77.401172,
+          84.597243,
+          59.288379,
+          70.256816,
+          93.868601,
+          71.92216,
+          80.773558,
+          82.56998
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              40
+            ]
+          ],
+          [
+            [
+              175971
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [
+            [
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              17
+            ]
+          ],
+          [
+            [
+              19
+            ]
+          ],
+          [
+            [
+              18446744073709551614
+            ]
+          ],
+          [
+            [
+              27670116110564327421
+            ]
+          ],
+          [
+            [
+              119406
+            ]
+          ]
+        ],
+        "verdict": "correct"
+      }
+    },
+    "34-11-native-first": {
+      "archived": {
+        "arm": "native",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          40,
+          175971,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          19,
+          18446744073709551614,
+          27670116110564327421,
+          119406
+        ],
+        "id": "34-11",
+        "read_ms": [
+          228.360053,
+          134.252168,
+          92.945403,
+          75.071511,
+          69.712767,
+          62.42729,
+          48.780974,
+          50.412384,
+          77.889829,
+          66.254677,
+          52.318435,
+          88.981813
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              40
+            ]
+          ],
+          [
+            [
+              175971
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              119406
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      },
+      "candidate": {
+        "arm": "native",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          40,
+          175971,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          19,
+          18446744073709551614,
+          27670116110564327421,
+          119406
+        ],
+        "id": "34-11",
+        "read_ms": [
+          281.208883,
+          105.475845,
+          153.740061,
+          80.799093,
+          63.268446,
+          94.009259,
+          69.063336,
+          86.651217,
+          81.78129,
+          93.37141,
+          64.926188,
+          58.893279
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              40
+            ]
+          ],
+          [
+            [
+              175971
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [
+            [
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              17
+            ]
+          ],
+          [
+            [
+              19
+            ]
+          ],
+          [
+            [
+              18446744073709551614
+            ]
+          ],
+          [
+            [
+              27670116110564327421
+            ]
+          ],
+          [
+            [
+              119406
+            ]
+          ]
+        ],
+        "verdict": "correct"
+      }
+    },
+    "35-17-langchain-first": {
+      "archived": {
+        "arm": "langchain",
+        "checks": [
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked"
+        ],
+        "errors": [],
+        "expected": [
+          0,
+          0,
+          -1,
+          8961000,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          -19,
+          -9223372036854775839,
+          27670116110564327410,
+          9136450
+        ],
+        "id": "35-17",
+        "read_ms": [],
+        "repeat": false,
+        "supported": true,
+        "values": [],
+        "verdict": "blocked"
+      },
+      "candidate": {
+        "arm": "langchain",
+        "checks": [
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked"
+        ],
+        "errors": [],
+        "expected": [
+          0,
+          0,
+          -1,
+          8961000,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          -19,
+          -9223372036854775839,
+          27670116110564327410,
+          9136450
+        ],
+        "id": "35-17",
+        "read_ms": [],
+        "repeat": false,
+        "supported": true,
+        "values": [],
+        "verdict": "blocked"
+      }
+    },
+    "35-17-llamaindex-first": {
+      "archived": {
+        "arm": "llamaindex",
+        "checks": [
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked"
+        ],
+        "errors": [],
+        "expected": [
+          0,
+          0,
+          -1,
+          8961000,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          -19,
+          -9223372036854775839,
+          27670116110564327410,
+          9136450
+        ],
+        "id": "35-17",
+        "read_ms": [],
+        "repeat": false,
+        "supported": true,
+        "values": [],
+        "verdict": "blocked"
+      },
+      "candidate": {
+        "arm": "llamaindex",
+        "checks": [
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked"
+        ],
+        "errors": [],
+        "expected": [
+          0,
+          0,
+          -1,
+          8961000,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          -19,
+          -9223372036854775839,
+          27670116110564327410,
+          9136450
+        ],
+        "id": "35-17",
+        "read_ms": [],
+        "repeat": false,
+        "supported": true,
+        "values": [],
+        "verdict": "blocked"
+      }
+    },
+    "35-17-native-first": {
+      "archived": {
+        "arm": "native",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          -1,
+          8961000,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          -19,
+          -9223372036854775839,
+          27670116110564327410,
+          9136450
+        ],
+        "id": "35-17",
+        "read_ms": [
+          127.274085,
+          177.329628,
+          124.352865,
+          123.652617,
+          123.863332,
+          94.205463,
+          105.765821,
+          107.74775,
+          115.606064,
+          157.646015,
+          88.770277,
+          209.313744
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              -1
+            ]
+          ],
+          [
+            [
+              8961000
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              9136450
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      },
+      "candidate": {
+        "arm": "native",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          -1,
+          8961000,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          -19,
+          -9223372036854775839,
+          27670116110564327410,
+          9136450
+        ],
+        "id": "35-17",
+        "read_ms": [
+          139.970915,
+          159.692942,
+          201.066425,
+          145.066258,
+          124.13445,
+          98.370537,
+          150.230629,
+          95.348738,
+          98.719259,
+          163.156375,
+          130.120387,
+          170.424019
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              -1
+            ]
+          ],
+          [
+            [
+              8961000
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [
+            [
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              17
+            ]
+          ],
+          [
+            [
+              -19
+            ]
+          ],
+          [
+            [
+              -9223372036854775839
+            ]
+          ],
+          [
+            [
+              27670116110564327410
+            ]
+          ],
+          [
+            [
+              9136450
+            ]
+          ]
+        ],
+        "verdict": "correct"
+      }
+    },
+    "36-00-langchain-first": {
+      "archived": {
+        "arm": "langchain",
+        "checks": [
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked"
+        ],
+        "errors": [],
+        "expected": [
+          0,
+          0,
+          15,
+          49566,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          -19,
+          -9223372036854775839,
+          27670116110564327410,
+          56803
+        ],
+        "id": "36-00",
+        "read_ms": [],
+        "repeat": false,
+        "supported": true,
+        "values": [],
+        "verdict": "blocked"
+      },
+      "candidate": {
+        "arm": "langchain",
+        "checks": [
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked",
+          "blocked"
+        ],
+        "errors": [],
+        "expected": [
+          0,
+          0,
+          15,
+          49566,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          -19,
+          -9223372036854775839,
+          27670116110564327410,
+          56803
+        ],
+        "id": "36-00",
+        "read_ms": [],
+        "repeat": false,
+        "supported": true,
+        "values": [],
+        "verdict": "blocked"
+      }
+    },
+    "36-00-llamaindex-first": {
+      "archived": {
+        "arm": "llamaindex",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          15,
+          49566,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          -19,
+          -9223372036854775839,
+          27670116110564327410,
+          56803
+        ],
+        "id": "36-00",
+        "read_ms": [
+          261.933203,
+          108.069529,
+          97.291818,
+          216.556082,
+          111.774314,
+          89.032541,
+          56.220983,
+          60.056682,
+          56.654817,
+          62.742691,
+          66.770121,
+          119.115065
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              15
+            ]
+          ],
+          [
+            [
+              49566
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              56803
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      },
+      "candidate": {
+        "arm": "llamaindex",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          15,
+          49566,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          -19,
+          -9223372036854775839,
+          27670116110564327410,
+          56803
+        ],
+        "id": "36-00",
+        "read_ms": [
+          124.009628,
+          76.563059,
+          152.541774,
+          273.418216,
+          163.892077,
+          97.618411,
+          79.329684,
+          103.38686,
+          72.237232,
+          86.378127,
+          117.722471,
+          82.756803
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              15
+            ]
+          ],
+          [
+            [
+              49566
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [
+            [
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              17
+            ]
+          ],
+          [
+            [
+              -19
+            ]
+          ],
+          [
+            [
+              -9223372036854775839
+            ]
+          ],
+          [
+            [
+              27670116110564327410
+            ]
+          ],
+          [
+            [
+              56803
+            ]
+          ]
+        ],
+        "verdict": "correct"
+      }
+    },
+    "36-00-native-first": {
+      "archived": {
+        "arm": "native",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          15,
+          49566,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          -19,
+          -9223372036854775839,
+          27670116110564327410,
+          56803
+        ],
+        "id": "36-00",
+        "read_ms": [
+          132.582373,
+          68.387444,
+          149.395138,
+          142.068175,
+          92.935145,
+          78.871249,
+          73.663242,
+          58.200737,
+          74.180083,
+          73.747294,
+          77.863872,
+          113.849408
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              15
+            ]
+          ],
+          [
+            [
+              49566
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              56803
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      },
+      "candidate": {
+        "arm": "native",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          15,
+          49566,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          -19,
+          -9223372036854775839,
+          27670116110564327410,
+          56803
+        ],
+        "id": "36-00",
+        "read_ms": [
+          132.582373,
+          68.387444,
+          149.395138,
+          142.068175,
+          92.935145,
+          78.871249,
+          73.663242,
+          58.200737,
+          74.180083,
+          73.747294,
+          77.863872,
+          113.849408
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              15
+            ]
+          ],
+          [
+            [
+              49566
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              56803
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      }
+    },
+    "37-08-langchain-first": {
+      "archived": {
+        "arm": "langchain",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          13,
+          1947,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          19,
+          9223372036854775839,
+          27670116110564327432,
+          1610
+        ],
+        "id": "37-08",
+        "read_ms": [
+          285.860855,
+          137.900137,
+          160.018852,
+          142.202555,
+          145.372268,
+          264.794784,
+          137.867367,
+          145.056261,
+          101.06244,
+          91.061286,
+          121.096292,
+          203.248554
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              13
+            ]
+          ],
+          [
+            [
+              1947
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [
+            [
+              17
+            ]
+          ],
+          [],
+          [],
+          [],
+          [
+            [
+              1610
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      },
+      "candidate": {
+        "arm": "langchain",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          13,
+          1947,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          19,
+          9223372036854775839,
+          27670116110564327432,
+          1610
+        ],
+        "id": "37-08",
+        "read_ms": [
+          285.860855,
+          137.900137,
+          160.018852,
+          142.202555,
+          145.372268,
+          264.794784,
+          137.867367,
+          145.056261,
+          101.06244,
+          91.061286,
+          121.096292,
+          203.248554
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              13
+            ]
+          ],
+          [
+            [
+              1947
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [
+            [
+              17
+            ]
+          ],
+          [],
+          [],
+          [],
+          [
+            [
+              1610
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      }
+    },
+    "37-08-llamaindex-first": {
+      "archived": {
+        "arm": "llamaindex",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          13,
+          1947,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          19,
+          9223372036854775839,
+          27670116110564327432,
+          1610
+        ],
+        "id": "37-08",
+        "read_ms": [
+          237.560585,
+          133.694652,
+          152.218428,
+          128.345924,
+          170.25784,
+          132.120672,
+          93.392513,
+          114.823085,
+          85.427867,
+          74.318812,
+          94.340916,
+          100.537051
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              13
+            ]
+          ],
+          [
+            [
+              1947
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [
+            [
+              17
+            ]
+          ],
+          [],
+          [],
+          [],
+          [
+            [
+              1610
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      },
+      "candidate": {
+        "arm": "llamaindex",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          13,
+          1947,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          19,
+          9223372036854775839,
+          27670116110564327432,
+          1610
+        ],
+        "id": "37-08",
+        "read_ms": [
+          237.560585,
+          133.694652,
+          152.218428,
+          128.345924,
+          170.25784,
+          132.120672,
+          93.392513,
+          114.823085,
+          85.427867,
+          74.318812,
+          94.340916,
+          100.537051
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              13
+            ]
+          ],
+          [
+            [
+              1947
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [
+            [
+              17
+            ]
+          ],
+          [],
+          [],
+          [],
+          [
+            [
+              1610
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      }
+    },
+    "37-08-native-first": {
+      "archived": {
+        "arm": "native",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "read_error",
+          "correct",
+          "read_error",
+          "read_error",
+          "read_error",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null,
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          "NUMERIC_VALUE_OUT_OF_RANGE",
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          13,
+          1947,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          19,
+          9223372036854775839,
+          27670116110564327432,
+          1610
+        ],
+        "id": "37-08",
+        "read_ms": [
+          131.950234,
+          139.613353,
+          197.627479,
+          193.696515,
+          142.72179,
+          143.714969,
+          89.10922,
+          92.960584,
+          83.811656,
+          73.129828,
+          76.964498,
+          130.481551
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              13
+            ]
+          ],
+          [
+            [
+              1947
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [],
+          [
+            [
+              17
+            ]
+          ],
+          [],
+          [],
+          [],
+          [
+            [
+              1610
+            ]
+          ]
+        ],
+        "verdict": "read_error"
+      },
+      "candidate": {
+        "arm": "native",
+        "checks": [
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct",
+          "correct"
+        ],
+        "errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "expected": [
+          0,
+          0,
+          13,
+          1947,
+          9007199254740993,
+          9223372036854775807,
+          9223372036854775808,
+          17,
+          19,
+          9223372036854775839,
+          27670116110564327432,
+          1610
+        ],
+        "id": "37-08",
+        "read_ms": [
+          173.823169,
+          168.057878,
+          204.392734,
+          104.826443,
+          132.719317,
+          160.963453,
+          117.043637,
+          124.491849,
+          110.068158,
+          95.161274,
+          92.644197,
+          99.534581
+        ],
+        "repeat": false,
+        "supported": true,
+        "values": [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ]
+          ],
+          [
+            [
+              13
+            ]
+          ],
+          [
+            [
+              1947
+            ]
+          ],
+          [
+            [
+              9007199254740993
+            ]
+          ],
+          [
+            [
+              9223372036854775807
+            ]
+          ],
+          [
+            [
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              17
+            ]
+          ],
+          [
+            [
+              19
+            ]
+          ],
+          [
+            [
+              9223372036854775839
+            ]
+          ],
+          [
+            [
+              27670116110564327432
+            ]
+          ],
+          [
+            [
+              1610
+            ]
+          ]
+        ],
+        "verdict": "correct"
+      }
+    }
+  },
+  "controls": 228,
+  "events": 1549,
+  "observed": {
+    "correct": 171,
+    "read_error": 57
+  },
+  "read_ms": {
+    "count": 228,
+    "median": 95.25959499999999,
+    "p95": 237.560585,
+    "total": 26545.064115
+  },
+  "summary": {
+    "archived": {
+      "langchain": {
+        "cells": {
+          "blocked": 24,
+          "correct": 22,
+          "read_error": 14
+        },
+        "read_ms": {
+          "count": 36,
+          "median": 137.88375200000002,
+          "p95": 285.860855,
+          "total": 5175.285724
+        },
+        "verdicts": {
+          "blocked": 2,
+          "read_error": 3
+        }
+      },
+      "llamaindex": {
+        "cells": {
+          "blocked": 12,
+          "correct": 29,
+          "read_error": 19
+        },
+        "read_ms": {
+          "count": 48,
+          "median": 88.1690275,
+          "p95": 237.560585,
+          "total": 5139.670787
+        },
+        "verdicts": {
+          "blocked": 1,
+          "read_error": 4
+        }
+      },
+      "native": {
+        "cells": {
+          "correct": 36,
+          "read_error": 24
+        },
+        "read_ms": {
+          "count": 60,
+          "median": 92.940274,
+          "p95": 197.627479,
+          "total": 6415.75371
+        },
+        "verdicts": {
+          "read_error": 5
+        }
+      }
+    },
+    "candidate": {
+      "langchain": {
+        "cells": {
+          "blocked": 24,
+          "correct": 22,
+          "read_error": 14
+        },
+        "read_ms": {
+          "count": 36,
+          "median": 137.88375200000002,
+          "p95": 285.860855,
+          "total": 5175.285724
+        },
+        "verdicts": {
+          "blocked": 2,
+          "read_error": 3
+        }
+      },
+      "llamaindex": {
+        "cells": {
+          "blocked": 12,
+          "correct": 44,
+          "read_error": 4
+        },
+        "read_ms": {
+          "count": 48,
+          "median": 94.1047585,
+          "p95": 237.560585,
+          "total": 5522.431263
+        },
+        "verdicts": {
+          "blocked": 1,
+          "correct": 3,
+          "read_error": 1
+        }
+      },
+      "native": {
+        "cells": {
+          "correct": 55,
+          "read_error": 5
+        },
+        "read_ms": {
+          "count": 60,
+          "median": 101.144239,
+          "p95": 189.423152,
+          "total": 6944.705136
+        },
+        "verdicts": {
+          "correct": 4,
+          "read_error": 1
+        }
+      }
+    }
+  }
+}

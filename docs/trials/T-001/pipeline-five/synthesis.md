@@ -1,0 +1,2194 @@
+# Follow-up development screen
+
+23 December 2026 in Paris. This is separate from the [blind result](results.md).
+Local experimental branch `backend-ask-apps/plan-synthesis` at
+`024ed93` accepts a compact calculation program when the earlier
+review paths have no complete proposal. A deterministic checker grounds
+the operands and the compiler alone emits SQL. The research branch
+does not include the new bank. This screen uses the existing
+[diagnostic and former operation questions](../operation-five/composition.md).
+
+## Checks before local inference
+
+The first implementation admitted an opposite comparison, a
+non-strict date boundary for a strictly later event and a comparison
+of monetary totals with counts. The revised checker passed all 143
+synthesis tests, lint and type checking. Independent checks of the
+actual entry point admitted the three intended controls and rejected
+six incorrect variants. This finite set leaves other semantic risks open.
+
+## Observations
+
+The existing local runtime, sampling settings and budget were unchanged.
+Jobs and grammar hashes matched archived replies for 25 of the 27
+originals. The other two were sealed and sent once each. The model
+used 2,086 input and 55 output tokens in 64.393 seconds on those two
+requests. The paid benchmark cost was zero. One proposed program used
+an unsupported grouping field. The other contained an unknown token.
+Both were rejected by syntax checking. Neither reached the database.
+
+* Targeted numerical diagnostics stayed at **7/12**. All 56 reads
+  from the seven admitted queries exactly matched the references
+  across eight synthetic populations. The additional two opportunities
+  yielded no new correct answers.
+* The previous hard set stayed at **1/15**. One named refusal was
+  correct. No numerical question had a usable proposal or a read.
+  No missing-fact calculation was attempted.
+* The native-only screen has no new comparison arms and cannot count
+  as a blind win or as independent confirmation.
+
+A second collection reproduced the same decision digest. Isolated
+Trino 484 verified 553 events. Keep the local captures and receipts
+private. The decision digest is
+`f23c51a7319b1ef78285ade81953d35489b5276aaadc09c70d405af5a739d11b`
+and the control digest is
+`507352bbdb44bbf6960e2b68ffff8f671e29490053b1a6c7f2eae3632acf1ece`.
+
+## Next check
+
+Prefer a bounded set of checked calculations when the available
+operands constrain the possibilities. Measure the number of hard
+questions with any reachable exact plan before making a new comparative
+claim. Eleven reachable calculations are necessary to reach 14/15
+even with all three refusals correct. Enforce the full
+[protocol](protocol.md) again on fresh data and independently authored
+questions for any candidate that advances.
+
+## Bounded choices on the development branch
+
+Local snapshot `fe66614` proposed a short list of verified calculations
+before asking for a free-form program. It passed 248 synthesis tests,
+Ruff and Pyright. Full offline engine testing on the separate frozen
+QA branch at `e3fa55a` passed 10,291 tests and 291 subtests.
+
+Independent stress checks found a shifted price filter, a lost
+exactly-one constraint and a comparison with one location applied to
+both operands. On 40 randomized populations, 197 of 320 results from
+the first two errors were wrong across the initial eight offered choices.
+The location error was reproducible in the builder. An earlier path
+intercepted it at the application boundary.
+
+After revision, all **440/440** SQLite observations matched independent
+arithmetic. The 11 questions moved amount conditions before or after a
+time reference, exercised strict and inclusive cutoffs, swapped locations
+and varied exact-count wording. Of 39 finite reply variants, 11 returned
+a checked query and 28 were rejected. Each question had one correct
+choice. Only three of eight separate checks for absent facts versus
+unsupported calculations passed. The failures were three omitted
+dependencies and two statistical calculations treated as missing facts.
+
+On the earlier known hard set, only **one of twelve** numerical questions
+had any calculation available. The response schemas permitted no
+registered successful refusal on the three other requests. This put the
+ceiling at one point even with perfect selection. Do not start a new
+blind run on this version.
+
+Two new finite choices were checked without model selection. The newly
+covered diagnostic matched 8/8 populations, and the older hard question
+matched 9/9 including the nonzero witness. Isolated Trino 484 verified
+256 events, then offline replay agreed. The control digest is
+`e478a0f890920f21cf84694012c7bbafeeb8c308db16aecd9a3679497e85a996`.
+These are plan tests only. They do not update any model score.
+
+## Fresh data preflight
+
+The next study has 24 prospective synthetic populations, distinct from
+each other and the 54 populations of the last two hard studies. No new
+questions have been commissioned. A first smoke script omitted schema
+creation and stopped on a missing object. With that step restored,
+Trino exposed the exact expected 3,024 detail rows and 204 visible parent
+rows. All 385 events replayed. The control digest is
+`0b9798123a4840edb3f09d5289e8c10be337fb1b9066048ba5f251f6606d193f`.
+The next study's offline data, handler and registration checks passed
+95 tests and 30 subtests. Freeze source, release and data on a clean
+branch before new independent authorship. Screen for semantic overlap
+with the 292 earlier requests. Preserve every result of the current
+[comparison](results.md).
+
+## Selection and coverage on 4a18ae4
+
+Keep the development branch separate. All 264 synthesis tests, Ruff
+and Pyright passed. In a targeted check, all eight missing-dependency
+and unsupported-calculation probes passed. Sixteen of 18 additional
+probes passed. Two multiword dependency names were still missed. All
+440 earlier paired arithmetic checks still passed.
+
+The local model picked both new calculations correctly. Eleven of 27
+requests exactly matched archived inputs, including the two earlier
+syntax failures. The 16 changed requests were sent once. They used
+8,708 input and 128 output tokens in 251.458 seconds, with no paid
+benchmark calls. Recollection verified the same decisions.
+
+| Familiar set | Calculations | Named refusals | Total | Exact reads |
+|---|---:|---:|---:|---:|
+| Targeted diagnostics | 8/12 | — | 8/12 | 64/64 |
+| Historical operation study | 1/12 | 0/3 | 1/15 | 9/9 |
+
+The diagnostic total rose by one from `024ed93`. On the older hard
+set a calculation replaced the only previously correct named refusal.
+The eleven other numerical questions still had no calculation on offer.
+Ten were answered with a missing-fact message or skip and one was
+invalid. The three genuine gaps received no attempt and no credit.
+The single passing calculation also passed its nonzero witness.
+This development result is at the maximum attainable for these request
+schemas. Trino verified 712 events. The decision digest is
+`b503be1d6521b6bf7b10a292b5d97754ddf3b430a20caa117fae420b71f2d3e9`
+and the control digest is
+`11d5f34141702991112f50c171b2ca156c39515ba023aa1c763d33c2d5cfb44d`.
+The [blind result](results.md) is unchanged.
+
+## Independent wording stress test
+
+A separate author supplied four wordings each for nine new diagnostic
+calculations. Of the 36 wordings, 17 offered exclusively correct
+calculations, three offered an incorrect calculation, ten gave no
+admitted calculation and six allowed open programs that this enumerator
+could not assess. One of the three with incorrect options also had a
+correct option. Two of nine calculations had only correct admitted
+options across all four wordings.
+
+On 24 fresh synthetic populations, 19 finite proposals were entirely
+correct and eight failed at least once. Another 107 finite replies
+were blocked. Of 648 SQLite reads, 460 matched and 188 disagreed with
+the arithmetic. These are counts of offered calculations. No model
+made a selection in this check.
+
+* Requiring three occurrences for the same station on the same day
+  produced both an across-station partition and an across-day partition.
+* Comparing frequencies of two distinct diagnoses produced six wrong
+  proposals. Three required both outcomes to occur, while three imposed
+  incompatible conditions.
+
+A separate replay exercised all nine choices from the three problem
+wordings on eight familiar Trino populations. The first run stopped on
+a result without a source input. After retaining that failed run, the
+diagnostic recorded every event before inspection. The same-row
+contradiction failed the input audit on all eight populations. Those
+eight observations received no credit. Of 64 source-backed observations,
+43 were wrong and 21 correct. All 64 matched the SQLite outputs on the
+same populations. Only the correctly grouped calculation was exact
+throughout. The diagnostic replay checked 313 events, with control digest
+`3652f8c6335bcc632786770588c66dd7d72b05eaa18a4bd9e88a287e7e7cbdd4`.
+Keep the registered benchmark and its read requirements unchanged.
+
+## Follow-up
+
+Investigate explicit binding of each clause, its grouping keys and its
+comparison operands. Recheck inherited choices before exposing them.
+Cover entity and date together, guard against contradictions in a single
+row, and separate dependencies from expressions that the compiler cannot
+represent. Continue development and independent QA before freezing a
+new candidate for the next five-way trial.
+
+## Model selection on the 36 phrasings
+
+The frozen development revision `4a18ae4` answered **18 of 36**
+phrasings correctly on all 24 populations. These are 36 correlated
+variants of nine tasks. The previous option inspection preceded the
+model run. This diagnostic has no comparison arms and cannot count
+toward blind promotion.
+
+| Task | Correct / 4 | Wrong number / 4 | No calculation / 4 |
+|---|---:|---:|---:|
+| Count batches meeting a treatment threshold | 4 | 0 | 0 |
+| Count treatments after an earlier treatment day | 0 | 0 | 4 |
+| Total cost at a given location | 3 | 0 | 1 |
+| Completion after the request day | 1 | 0 | 3 |
+| Parent amount once per qualified order | 0 | 0 | 4 |
+| Orders without completed operations | 2 | 0 | 2 |
+| Stations reaching a threshold in a day | 2 | 1 | 1 |
+| Reading totals by network and diagnosis | 4 | 0 | 0 |
+| Compare diagnosis frequencies per station | 2 | 1 | 1 |
+
+The model produced 20 queries, 11 invalid replies, three blocks and
+two incorrect missing-fact claims. Only two tasks survived every
+wording. One selected plan lost the day grouping on 20 populations.
+Another filtered one diagnosis out before counting it on all 24.
+The other 16 failed questions remain in the denominator. The 436
+exact values out of 480 reads describe only submitted calculations.
+They cannot be used as the question accuracy.
+
+All 36 request and grammar identities, the synthetic rows, reference
+results and diagnostic code were pinned before dispatch. The same
+local model and sampling settings applied. The model received no rows,
+targets or examples from this diagnostic. There were 36 markers,
+36 replies, 36 verified receipts and no retries. The calls used 24,733
+input and 624 output tokens in 706.145 seconds. No paid benchmark
+calls were made. A second collection reproduced the decision digest
+`8265c3e21f54055df97d28222c46612287321c0827ed2d95d067e5cb431e7766`.
+
+Isolated Trino 484 verified all 72 scoped populations against the
+generated rows. SQLite and Trino agreed on all 480 observed results,
+including all 44 wrong values. An offline replay verified 2,593
+distinct events. The control digest is
+`3d099a9a43eb90cde1c079999be5fcc624607d63efbc25bb9a7866555732e829`.
+Keep these diagnostics separate from the [blind result](results.md).
+
+## Clause composition and validation
+
+The experimental branch `backend-ask-apps/span-composition` at
+`c1a2d6b` adds clause binding in `packages/engine/trial/span_architecture.md`
+and applies semantic checks to inherited options. Reviewed locally on
+23 December 2026 in Paris. This prototype remains isolated from the
+[blind comparison](results.md). Its development checkout has no copy
+of the pipeline or prospective frontier banks.
+
+### Implementation checks
+
+The early revision still admitted a wrong daily grouping, a count of
+two mutually exclusive states after one was filtered out, and a
+negative amount required to exceed a positive threshold. A first
+correction mistakenly rejected valid three-step programs. The next
+checks also found two cases in which an invalid proposed calculation
+was rejected without recording an attempt. The final version
+preserves the refusal and records the attempt on such replies.
+
+Some failed tests had assumed a particular route or variable name.
+Independent execution showed that five earlier routes already
+returned the required results. The revised tests check the accepted
+reply format, grouping keys, dependencies and result of the query.
+
+* All 344 span tests passed in six disjoint parts with one identical
+  test inventory. Ruff and Pyright passed. All 264 previous synthesis
+  tests passed during development.
+* Directly probing seven request types with seven payload forms verified
+  49 decisions on the final revision. No unsupported calculation was
+  admitted or misreported as a non-attempt.
+* The guard rejected all eight previously wrong proposals and retained
+  the correct daily grouping. It accepted all 42 positive controls.
+* In the separate 36-wording development check, 19 available finite
+  proposals agreed with arithmetic on all 456 SQLite reads. Eighteen
+  wordings had at least one correct finite proposal. Twelve lacked an
+  admitted finite calculation, and six asked for a program that could
+  not be exhaustively enumerated. The earlier eight wrong options
+  disappeared. The number of questions with an exact option did not rise.
+
+### Additional targeted checks
+
+During development, after the grouping and signed-bound corrections,
+the earlier 11 paired questions matched 440/440 SQLite reads. The
+15 developer examples matched 480/480 observations across 32 generated
+populations. A further 14 variants varied operand order, strict and
+inclusive thresholds, daily grouping and signed amounts. Initially
+four produced incorrect figures in all 32 populations. After correction,
+13 supplied exact calculations on 416/416 observations, with one
+daily phrasing still unsupported. Missing-fact checks passed 8/8
+original and 17/18 supplementary probes. The remaining case required
+a multiword dependency containing a date. The control checks exercise
+options directly and are separate from model selection.
+
+The prior hard set still has an attainable ceiling of **3/15** under the current selection protocol.
+Only one calculation and two of three acceptable missing dependencies
+are reachable, even with perfect selection. Further work needs to
+raise the number of questions with an exact proposal before further
+five-way evaluation can justify promotion.
+
+### Model selection and execution on c1a2d6b
+
+| Development sample | Previous (4a18ae4) | c1a2d6b | Correct calculations on every population | Correct missing facts |
+|---|---:|---:|---:|---:|
+| Independent wording variants | 18/36 | 18/36 | 18 | 0 |
+| Targeted diagnostics | 8/12 | 8/12 | 8 | 0 |
+| Former hard questions | 1/15 | 2/15 | 1 | 1 |
+
+The wording score held at **50%**. The revision stopped returning the
+two wrong numbers. It produced 18 exact calculations, 11 invalid
+replies, four blocks and three incorrect missing-fact claims. Only two
+of nine intents were correct in all four phrasings. All 432 returned
+values agreed with independent arithmetic in SQLite and live Trino 484
+across the 24 populations per question. All 18 unsolved questions
+remain in the denominator.
+
+On the former hard questions, one additional correct refusal explains
+the entire gain. One of the 12 numerical questions was solved. Two
+of the three missing dependencies were missed. None of the three
+prompted an attempted calculation. The eight successful diagnostic
+calculations and one historical calculation matched all 73 reference
+values, including the additional historical witness. The same 2/15
+holds with and without that witness.
+
+The local capture reused 28 exact wording requests and 18 exact
+diagnostic or historical requests. Eight new wording calls used 3,760
+input and 116 output tokens in 99.615 seconds. Nine new calls on the
+other two sets used 5,048 input and 61 output tokens in 157.913 seconds.
+All 63 positions have a dispatch marker, reply and verified receipt.
+There were no resends or paid benchmark calls.
+
+A second collection reproduced both decision digests. Separate offline
+replays verified all control events from the isolated Trino runs.
+
+| Run | Events | Decision SHA-256 | Control SHA-256 |
+|---|---:|---|---|
+| Wording | 2,449 | `9bb43834c485c8809dfea1feb2c54542a6d94666723e48c4935793156b05c561` | `704525637cb5cecb952928aefd3e00cae9bc0cd7977cdfd4c8c772867504c115` |
+| Diagnostic and historical | 712 | `2803a0b066096db141f4eb97c2c1703b9703b5614bbc84d9e48b2943417be9a4` | `40cfa5b444c98ed85cba1676b672ea1387f1fa82dbf93b1bb236a4bbaa416228` |
+
+These are development checks. The [blind comparison](results.md)
+remains unchanged. Retain c1a2d6b as a baseline for further work on
+coverage, particularly temporal relationships and counts over
+parent and child records. No promotion is justified.
+
+## Temporal development checks
+
+23 December 2026 in Paris. **Reject the second temporal draft.** It
+changed "the day after" to any later day, and "the day before" to
+any earlier day. On the first test population both calculations
+returned seven stations where only one qualified. Both errors
+recurred on all 32 populations. These are isolated development
+checks on synthetic data. The [blind result](results.md) stands.
+
+### What the checks measured
+
+The local draft on top of `c1a2d6b` passed 421 tests in six
+disjoint slices with the same test inventory, including 77 temporal
+tests. Ruff and Pyright passed. All 19 developer examples had an
+exact plan on 32 populations each, giving 608 correct SQLite reads.
+
+The independent checks exercised the public request, decision,
+program, compiler and admission functions. Each available query
+ran after translation to SQLite. Python arithmetic supplied the
+expected answers. These counts describe the available calculations
+before model selection. No model or Trino call was made in this check.
+
+| Development check | Result |
+|---|---|
+| 36 previously tested wordings | 19 had an exact finite option, up from 18 on the baseline. Five used an open program. All 480 executed reads matched. |
+| Nine questions on event and parent constraints | Two had an exact finite option, four had no calculation and three used an open program. All 192 executed reads matched. |
+| 11 questions on date ordering and offsets | Two had a correct result, two had an incorrect result and seven yielded no admitted calculation. |
+| 15 historical hard questions | At most 3/15 remain reachable, including one numerical calculation. |
+
+The first temporal draft had blocked a correct child-to-parent date
+comparison. The second restored it. The additional 11 date checks
+revealed that the new validation still dropped correct plans and,
+in two cases, replaced them with a broader calculation. The prior
+synthesis route supplied an exact result on all 11 questions over
+the same populations. The draft returned 64 wrong values across
+the 128 submitted reads. Refusing seven other questions reduces
+coverage further.
+
+For the nine event and parent checks, Python and SQLite agreed on
+864 reference values. The 96 populations include 64 additional
+combinations of parent and child counts. They exercise empty data,
+parents without children, missing anchors, ties, signed amounts,
+duplicate children and exact threshold values.
+
+### Required follow-up
+
+Preserve the exact day interval, its direction and its anchor
+through every fallback. Check both direct date comparisons and
+computed dates. Exercise reply formats that carry a report and
+its roles as well as replies that select an identifier. A positive
+test must prove at least one correct calculation can be selected.
+Repeat the independent ordering checks before model evaluation.
+
+The archived local source fingerprint for the experimental span
+modules is `bbc6012aedd168a33c809671d00fb6df2fd6add1b4bb6dcd7362d63d90f47c5c`.
+The QA source inventory digest is
+`f7fadcba72a717f76c8f7a85987bd4bf4dcbc15589b8a08a21811bd62c714fab`.
+The development evidence digest is
+`8b18154c9b40bb9a7982b91cbb1133d0eccfd7268419ecad52d0d807c639fe74`.
+
+## Temporal correction and additional checks
+
+23 December 2026 in Paris. **Reject the third temporal draft.** The
+original date regressions are fixed. Additional public request tests
+exposed incorrect calculations involving absence, reporting scope and
+event sequence. No model selection or Trino execution was run on this
+draft. All results below are development checks on synthetic populations.
+The [blind comparison](results.md) is unchanged.
+
+### Ordering and duration
+
+The earlier 11 ordering questions all had exact results on 32 populations
+each. The third draft recovered seven previously blocked calculations and
+corrected the two wrong answers. The 352/352 SQLite results matched
+independent arithmetic, including the day immediately before or after
+an event.
+
+For ten additional duration questions, the previous synthesis route
+had an exact plan for each. The new guard retained only five,
+with 160/160 matching results on those five. It blocked two ranges with
+explicit endpoints, one strict upper bound and two adjacent-day wordings.
+
+### Additional public checks
+
+Six more questions exercised the distinction between an entity that
+qualifies and the rows to report for that entity. Every entity in the
+absence checks had a reference event. Each offered calculation was
+evaluated on 32 populations, with both orderings of the relevant events
+and different numbers of unrelated events.
+
+| Meaning | Questions | Admitted plans | Wrong values / reads |
+|---|---:|---:|---:|
+| No qualifying event before or after an anchor | 2 | 2 | 60/64 |
+| Report all rows at a site for qualifying entities | 1 | 1 | 32/32 |
+| A threshold must be met before another event | 1 | 3 | 96/96 |
+| Positive ordering controls | 2 | 2 | 0/64 |
+
+Four questions had only incorrect plans. The two positive controls
+were correct. In total 188 of 256 values were wrong. The three
+proposals for one sequence question count as one failed question.
+The absence plans required an event of a different type, which could
+coexist with the forbidden event. The site calculation discarded rows
+that contributed to the requested total. The sequence proposals counted
+events occurring in the opposite order.
+
+### Regression suite and coverage
+
+The span suite passed 440/444 tests over six disjoint slices with
+the same inventory. All 100 temporal tests passed. Four assertions
+on two earlier examples expected replies carrying a choice identifier.
+A reply with report and role fields reached the intended typed plan
+for both, and all 64 results matched independent calculations. Test
+every supported reply format and require a correct public admission.
+Ruff and Pyright passed.
+
+The 19 developer examples had 608/608 exact reads. The earlier 15
+developer examples had 480/480. Finite plan coverage remained at
+19/36 on the independent wording checks and 2/9 on the additional
+event checks. The historical ceiling remained 3/15. None of these
+counts establishes end-to-end accuracy.
+
+The local span source digest is
+`ff892329ae40b3d85ee8d805d73ad453a09de7fd61d69c35272f4a0cb4c0954c`.
+The QA source inventory digest is
+`2c28d9c5a8a1fd22b04f79dd754cc5f3c74bb412e50191a5d59abcfc51a94a7b`.
+The development evidence digest is
+`ce610d204f21cd584cc871396586e177d848270cda2865a9c5cbd34a712e55e2`.
+
+## Interval recovery and scope checks
+
+24 December 2026 in Paris. **Reject the fourth temporal draft.**
+It preserved all 11 date-ordering calculations and recovered the
+five interval calculations that were blocked in the third draft.
+Fresh tests exposed incorrect handling of absence and the distinction
+between which entities qualify and which rows contribute to a report.
+
+These checks enumerate calculations reachable through the public
+request and decision functions. The compiler and admission checks ran
+before query translation to SQLite. Independent Python arithmetic
+supplied the references. This is a development check with no model
+selection or Trino execution. The [blind comparison](results.md)
+remains unchanged.
+
+### Replays and new questions
+
+| Development check | Questions | Questions with an exact option | Questions with a wrong option | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Ordering and exact days | 11 | 11 | 0 | 0/352 |
+| Duration variants | 10 | 10 | 0 | 0/320 |
+| Earlier absence, scope and sequence cases | 6 | 3 | 0 | 0/96 |
+| Additional modifiers and clause positions | 8 | 4 | 5 | 192/320 |
+| Shared values and amount thresholds | 4 | 2 | 1 | 63/128 |
+
+One question in the eight-question check had both a correct option
+and two wrong alternatives. A question with multiple proposals can
+appear in both columns. Each plan ran on 32 populations. Three of
+the earlier six questions now led to no calculation. One additional
+case lost a valid calculation because the zero in an amount threshold
+was treated as an absence condition.
+
+### What still fails
+
+* Requests for no matching events could produce a count of entities
+  with at least one nonmatching event. Additional verbs, disjunctions
+  and amount filters changed the result. Every entity in these tests
+  had the required anchor, so missing events cannot explain the error.
+* Moving a location filter into the qualification step changed
+  which entities met the threshold. In the first shared-value
+  population, the two offered plans returned three and two. The
+  correct count was four. Another plan treated the location as a
+  requirement for the entity, then reported rows from every location.
+* An additional written-program check found that the parser flagged
+  ambiguous missing anchors but the public decision still admitted
+  a calculation. Adding eight entities without an anchor changed the
+  count from one to nine. The test checks consistency of the refusal
+  policy and has no numerical accuracy credit.
+
+Before model selection, verify that each path preserves absence,
+the intended population and all filters on reported rows. Require
+the same checks for written programs and inherited proposals.
+
+### Other checks
+
+The 19 developer examples had 608/608 exact observations. The
+previous 15 examples had 480/480. Finite plan coverage held at
+19/36 on the wording check and 2/9 on the additional event
+questions. The prior hard set still has an upper bound of 3/15.
+The 117 focused temporal tests passed. Ruff and Pyright passed.
+All 461 tests in the span suite passed across six disjoint parts
+with the same inventory.
+
+The local span source digest is
+`b5e39fb000be33f1331bf60d67afc7681dddcb93743698f88dcd9d6a0d55cf45`.
+The QA source inventory digest is
+`288ba47b6fa85797105141fe47a18e2689c446c451b99a1520964862389c08a0`.
+The development evidence digest is
+`d2a8ef6807bf3204754428b6d2798c3f522cb40c21d2cfa169cbb389544cbde6`.
+
+## Numeric conditions on qualifying events
+
+24 December 2026 in Paris. **Reject the fifth temporal draft.**
+The previous scope checks no longer exposed wrong calculations.
+One new question still produced four incorrect choices and no correct
+choice. The amount restriction belonged to each qualifying event.
+The alternatives moved it to the report, a separate existence test,
+the sum of charges or a filter on the entire population.
+
+### Where a correct plan was available
+
+| Development check | Questions | With an exact option | With a wrong option | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Ordering and durations | 21 | 21 | 0 | 0/672 |
+| Prior absence, scope and sequence cases | 6 | 3 | 0 | 0/96 |
+| Additional modifiers and clause positions | 8 | 5 | 0 | 0/160 |
+| Shared values and amount thresholds | 4 | 4 | 0 | 0/128 |
+| New fabric and work order questions | 12 | 11 | 0 | 0/352 |
+| New numeric and location conditions | 8 | 7 | 1 | 126/352 |
+
+A correct option must match the independent calculation on all 32
+populations. A wrong option has at least one mismatch. We exercised
+the public request and decision functions, admission and compilation,
+then translated the admitted queries to SQLite for execution. The
+new questions have independent Python and SQLite references that
+agreed on all 640 expected values. There was no model selection or
+Trino execution. These are development checks. They do not measure
+end-to-end accuracy or change the [blind comparison](results.md).
+
+### The amount restriction
+
+In a population with one station and two matching checks costing
+10 and 60 cents, only one check cost more than 50 cents. The station
+therefore did not qualify for the report requiring two such checks.
+Three of the four choices still reported a positive count. The fourth
+also failed on other populations. In all, the four choices disagreed
+with the references on 126/128 reads. The program checker accepted
+the intended interpretation, which the public request omitted.
+
+The validator tracked which values occurred in each phase but missed
+the association between the numeric restriction and the counted
+event. It must preserve the unit, operator, amount and event predicate
+together. Separate guard checks also identified missing checks for
+shared values, entity grouping and modifiers moved between conditions.
+Those guard checks alone do not establish that the public request
+offered such options.
+
+### Regression checks
+
+The written program with ambiguous missing anchors was blocked and
+recorded as attempted. All 19 developer examples had an exact option
+on 608/608 reads and all 15 earlier examples on 480/480. Finite
+coverage remained 19/36 on rewordings and 2/9 on extra event
+questions. The previous hard set still has an upper bound of 3/15,
+with only one of 12 calculations reachable.
+
+The full span suite passed 495 of 497 tests across six disjoint parts
+with one inventory. The two failures also appeared in the focused
+scope run, which passed 34 of 36. Both failed assertions compared a
+conditional sum with an equivalent sum over a previously derived
+column. In separate executions on signed charges the public and
+inline forms each agreed with all 64 reference values. These two
+failures are distinct from the numerical error above. All 117 focused
+temporal tests passed. Ruff and Pyright passed.
+
+The local span source digest is
+`4ebbc39440703698496d975fd18128dc376b4904860122f94fafaa495ec9f165`.
+The QA source inventory digest is
+`0fe891a898e506bed92e8c8f215be5eee54d097e32b4ff07b9e48d3b1d6e699e`.
+The development evidence digest is
+`30c2afffe7cbec72562c179534976134c8fa8be13998bb2945a2f17e097be0c5`.
+
+## Scope proofs and punctuation
+
+24 December 2026 in Paris. **Reject the sixth temporal draft.**
+The earlier amount error disappeared on its original wording. Removing
+a comma brought it back. A second question moved a location restriction
+from the reported rows to the qualifying events. The decision function
+accepted wrong calculations through both choices and written programs.
+
+### Which calculations were available
+
+| Development check | Questions | With an exact finite option | With a wrong finite option | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Ordering and durations | 21 | 21 | 0 | 0/672 |
+| Prior absence, scope and sequence cases | 18 | 12 | 0 | 0/384 |
+| Fabric and work order questions | 12 | 11 | 0 | 0/352 |
+| Numeric and location restrictions | 8 | 8 | 0 | 0/256 |
+| New combinations of conditions and bounds | 10 | 10 | 0 | 0/320 |
+| Removing one comma from seven numeric or location questions | 7 | 4 | 2 | 155/288 |
+
+Each exact option had to match all 32 populations. The ten new
+questions combined conditions on the same event, conditions on
+different events, and strict or inclusive amount thresholds.
+Independent Python and SQLite references agreed on all 320 new
+values and all 640 earlier transfer and amount values.
+
+### The effect of punctuation
+
+On the seven original questions with a comma, every calculation
+was correct. Without the comma, five choices across two questions
+were wrong, including all four choices on the earlier amount problem.
+One of the seven questions allowed written programs. It is included
+in the question count and excluded from the finite option totals.
+
+Of four attempts on that written route, one program was correct on
+all 32 populations. Two others were each wrong on 31 populations.
+The fourth was rejected and recorded as attempted. These four
+attempts are a sample of the open route. They are separate from
+the finite choices and do not exhaust that route.
+
+### Unsafe equivalences
+
+Separate structural tests found two mutations accepted by the
+equivalence check. Neither appeared in the public options tested.
+
+* A window repeated the entity total on each row. Summing the
+  repeated totals returned four for two checks.
+* A prefilter removed an entity with no matching checks, although
+  zero matches satisfy a limit of fewer than two. The result fell from one
+  to zero.
+
+Both mutations disagreed with the reference on all 32 populations
+apiece. The public options and the original plans each matched all
+64 values. The proof needs to preserve both the number of rows per
+entity and which entities survive a filter.
+
+### Regression checks
+
+The 19 developer examples had 608/608 exact observations and the
+earlier 15 had 480/480. The ambiguous missing-anchor program remained
+blocked with the attempt recorded. Finite plan coverage held at 19/36
+on rewordings and 2/9 on the additional event questions. The earlier
+hard set still has an upper bound of 3/15 with one of 12 calculations
+reachable.
+
+Across six disjoint parts of the same suite, 520 of 521 tests passed.
+A reversed subtraction was rejected at the guard instead of the
+expected frame check. No typed plan was returned. All 117 temporal,
+36 scope and 24 equivalence tests passed in the focused runs.
+Ruff passed. Pyright reported 17 errors in the new equivalence test
+file concerning assignments to nested plan structures.
+
+These development checks used the request and decision functions,
+the compiler, admission checks and translated SQLite execution.
+They involved no model selection or Trino execution. The
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`d5c991ac1b4cdfdd74ba81129737e9501f7a480214a8d2f3f90acbd13f0f91ca`.
+The QA source inventory digest is
+`b7bd49b0817281576c44438dbf30c7210c454b1c421d13f486a45b115d8abece`.
+The development evidence digest is
+`26461753c2bd784878c06367fc20303e000727e59c3954f19f1e16f63c533edf`.
+
+## Clause boundaries and independent wording
+
+24 December 2026 in Paris. **Reject the seventh temporal draft.**
+The punctuation errors and both structural errors from the previous
+draft were fixed. All 590 span tests passed. Only two of ten new
+analyst questions had a correct calculation available. One offered
+only incorrect calculations, and seven offered none.
+
+### Independent wording screen
+
+We fixed the source before giving the author the field descriptions
+and a mix of question types. The author had no access to the candidate,
+the previous questions or the reference answers. A second author
+implemented a SQLite reference. A separate Python calculation agreed
+on all 320 expected values for 32 fresh synthetic populations. These
+included an empty population, signed costs, equal dates and missing
+anchor events.
+
+We enumerated all 722 finite calculation replies across the ten
+requests. The two successful questions each had one option. One
+other question exposed 720 combinations. The decision function
+blocked 718 and admitted two, both wrong on 31 of 32 populations.
+The seven other requests offered only refusals or possible missing
+facts even though their answers could be calculated from the data.
+
+The failing question required a threshold on the sum of costs at
+one location, then a quantity total for a particular treatment
+across locations. Both admitted options moved the treatment filter
+into the threshold and summed unfiltered quantities. One also grouped
+by location instead of batch. Reading all the words did not establish
+which filters belonged to which calculation.
+
+### Other development checks
+
+| Check | Questions | With an exact finite option | With a wrong finite option | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Ordering and durations | 21 | 21 | 0 | 0/672 |
+| Prior absence, scope and sequence cases | 18 | 12 | 0 | 0/384 |
+| Fabric and work order questions | 12 | 11 | 0 | 0/352 |
+| Numeric and location restrictions | 8 | 8 | 0 | 0/256 |
+| Combinations of conditions and bounds | 10 | 10 | 0 | 0/320 |
+| Seven paired questions without a comma | 7 | 7 | 0 | 0/224 |
+| Same seven using “having” | 7 | 7 | 0 | 0/224 |
+| Same seven using “that registered” | 7 | 4 | 2 | 186/320 |
+| Independently written analyst questions | 10 | 2 | 1 | 62/128 |
+
+Every exact option had to match all 32 populations. The paired
+variants reuse the same data and meanings. They should not be pooled
+as independent evidence. For “that registered”, the frame failed
+to resolve the clause despite recognizing the verb. Six wrong
+choices remained on two questions. One more question allowed
+written programs. Of four sample programs, one was correct, two
+were each wrong on 31 of 32 reads, and one was rejected. These
+attempts are separate from the finite counts above.
+
+Removing the comma now led to a verified finite option on each
+question. All four earlier written attempts were declined on the
+changed route and recorded as attempted. The two previously
+accepted mutations involving repeated window totals and lost
+zero-match groups now failed the scope check. Both corresponding
+public options remained correct on all 64 reads.
+
+### Regression checks and limits
+
+The focused runs passed all 32 boundary, 24 vocabulary, 37 proof,
+36 scope and 117 temporal tests. The full span run used six disjoint
+parts with one inventory. Ruff and Pyright passed. Developer
+examples retained 608/608 exact observations and earlier examples
+480/480. Finite plan coverage remained at 19/36 for known rewordings
+and 2/9 for additional event questions. The prior hard set still has
+an upper bound of 3/15 with one of 12 calculations reachable.
+
+This is a development screen of the available plans after compilation
+and admission, using translated SQLite queries. No model selected
+answers, no Trino query was run and no competitor was rescored.
+The [blind comparison](results.md) stands.
+
+The local span source digest is
+`eca7972a5fe37fbb92230b5f72047b6af44a22cbaa939f38173438be9491b3cf`.
+The QA source inventory digest is
+`67e9c6825cdb98f2348a686bdb49b4131e9a64edd00818722192967910862b9d`.
+The development evidence digest is
+`b05ce1ad449af7bdd76686ebbc4060e15e97566ad4710faca0a7eb1c461ccbb2`.
+
+## Event grouping and calendar ranges
+
+24 December 2026 in Paris. **Reject the eighth temporal draft.**
+All seven questions using “that registered” recovered an exact
+calculation. The two incorrect calculations on the earlier independent
+questions were blocked. Correct coverage on those questions remained
+at two of ten. New checks exposed wrong daily counts and a filter
+that changed which entities qualified.
+
+### Fresh analyst questions
+
+We fixed the source before giving a separate author only a description
+of the maintenance data and the six question types. The author had
+no access to the candidate or prior questions. Independent Python
+and SQLite calculations agreed on all 192 answers across 32 fresh
+populations. The data included work orders with no activity, missing
+anchors, ties, signed charges and dates at both window boundaries.
+
+Three of six questions had an exact option. The three failures all
+specified an inclusive range starting one day after or before an
+anchor. The engine offered only missing facts or a refusal. All six
+controlled rewordings had exact options on the same data. The controls
+are a separate development check. They do not replace the first six
+results.
+
+### Public decision checks
+
+| Development check | Questions | With an exact finite option | With a wrong finite option | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Original analyst questions about work orders | 6 | 3 | 0 | 0/96 |
+| Controlled work order rewordings | 6 | 6 | 0 | 0/192 |
+| Prior independent questions about dye treatments | 10 | 2 | 0 | 0/64 |
+| Ordering and durations | 21 | 15 | 0 | 0/480 |
+| Prior absence, scope and sequence cases | 18 | 12 | 0 | 0/384 |
+| Fabric and work order questions | 12 | 11 | 0 | 0/352 |
+| Numeric and location restrictions | 8 | 8 | 0 | 0/256 |
+| Combinations of conditions and bounds | 10 | 10 | 0 | 0/320 |
+| Without a comma, “having” and “that registered” | 21 | 21 | 0 | 0/672 |
+| Report wording with a trailing modifier | 7 | 4 | 1 | 32/160 |
+| Strict and inclusive starts at one and three days | 4 | 2 | 0 | 0/64 |
+
+Each exact option matched all 32 populations. A question may have
+both exact and wrong options. The wording variants reuse data and
+meanings and should not be pooled as independent evidence. For the
+ten earlier independent questions, six disjoint parts covered all
+722 calculation replies. Both correct options remained available.
+The other 720 combinations were blocked.
+
+The two strict window controls returned the expected answers. Adding
+“on or after” to include the starting day yielded no calculation for
+either window. Both stopped at the guard.
+
+### Why the draft failed
+
+* A daily question required at least two matching events on the
+  same day, each above an amount threshold. Two written programs
+  separated the amount from the event count. One required only
+  one expensive event, the other a high total. Both returned wrong
+  counts on all 32 populations. Two other written forms were exact
+  and a fifth was rejected. All five attempts were recorded.
+* A trailing modifier exposed a choice that moved a report-only
+  amount filter ahead of qualification. It changed the answer on
+  all 32 populations. The same question also had a correct choice.
+  Two further questions used written responses. Of eight sampled
+  programs across those questions, one was exact, one changed the
+  population incorrectly on all 32 reads and six were rejected.
+  The written samples are separate from the finite options above.
+
+### Regressions and limits
+
+Six previously correct date checks now yielded no calculation.
+Two used an event relative to the parent request date. Four used
+explicit lower and upper bounds or the next or previous day.
+Exact finite coverage on prior rewordings fell from 19 to 18 of 36.
+The additional event check remained at 2/9 and the earlier hard set
+still has an upper bound of 3/15 with one of 12 calculations reachable.
+The 19 developer examples had 608/608 exact observations and the
+earlier 15 had 480/480.
+
+The full span run passed 613 of 617 tests. Two failures involved
+the same comparison read as an existence test, one involved a
+valid daily grouping, and one blocked an earlier exact window plan
+even though another correct option remained. The separate positive
+control check also flagged the comparison. The existing synthesis
+suite passed all 264 tests. Ruff passed. Pyright reported five tuple
+index errors in the new window rendering code. We updated the local
+reply counter for renamed audit fields and verified its totals against
+the complete enumeration.
+
+These were offline development checks. They used the public request
+and decision functions, compiler and admission checks before SQLite
+translation. There was no selection by a model, Trino execution or
+new competitor run. The [blind comparison](results.md) stands.
+
+The local span source digest is
+`5c4a6cf30bc96814dd1da16cef2a49b126d7dee07a92a9457fcefbd7a21477a5`.
+The full source inventory including the four synthesis helpers is
+`dce4677649e3ef60f4b3852477e1eedd27cd3323d87560d74eada098bf84a8ca`.
+The development evidence including the additional fixture scripts is
+`142ce26a64e0ec652aab7800dc4de6e7a55388125d3092f66eab92f10ae8f40e`.
+
+## Numeric scope and endpoint wording
+
+24 December 2026 in Paris. **Reject the ninth temporal draft.**
+Daily counts and five of the six lost date controls recovered.
+A numeric condition on qualifying events still restricted the rows
+reported. The error appeared both on an earlier question about cost
+and on a new question about a different quantity.
+
+### Independent weather questions
+
+After fixing the source, we gave an independent author the release
+description and eight question types. The author had no access to
+the candidate, previous tests or reference answers. A separate
+SQLite reference and a Python calculation agreed on all 192 expected
+integer values across 32 new synthetic populations.
+
+| Question type | Requests | Available outcomes |
+|---|---:|---|
+| Daily count, comparison and signed total | 3 | One exact option each, 96/96 correct reads |
+| Event count with a quantity threshold | 1 | One exact and one incorrect program among five sampled replies |
+| Calendar ranges | 2 | No calculation, endpoint wording listed as a missing fact |
+| Unavailable business facts | 2 | No numerical attempt on the offered refusals, one adequate reason |
+
+The quantity question required two qualifying events with enough
+readings each, then a count of events of another type. A written
+program applied the quantity threshold to every event before grouping.
+It was wrong on 31/32 populations. A second program was correct on
+all 32 and three attempts were rejected. The open program language
+was sampled, so these checks do not establish exhaustive coverage.
+
+A refusal named the missing repair work order. The other question
+required station elevation above sea level. The offered reasons
+named the unit or the reference level separately. Neither identified
+the missing station attribute, so we did not credit that refusal.
+
+### Other development checks
+
+| Check | Questions | With an exact finite option | With a wrong finite option | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Previous work order questions | 6 | 3 | 0 | 0/96 |
+| Controlled work order rewordings | 6 | 6 | 0 | 0/192 |
+| Previous dye treatment questions | 10 | 2 | 0 | 0/64 |
+| Ordering and durations | 21 | 20 | 0 | 0/640 |
+| Prior absence, scope and sequence cases | 18 | 12 | 0 | 0/384 |
+| Fabric and work order questions | 12 | 11 | 0 | 0/352 |
+| Numeric and location restrictions | 8 | 8 | 0 | 0/256 |
+| Combinations of conditions and bounds | 10 | 10 | 0 | 0/320 |
+| Paired connector and punctuation variants | 21 | 21 | 0 | 0/672 |
+| Trailing report modifier | 7 | 4 | 1 | 31/160 |
+| Strict and inclusive starts at one and three days | 4 | 4 | 0 | 0/128 |
+
+Every exact option matched all 32 populations. The paired variants
+reuse meanings and data. The dye treatment replay checked all 722
+calculation replies in six disjoint parts. Two were exact and 720
+were blocked.
+
+The five failed calendar questions across the two independent sets
+shared an unrecognized endpoint modifier. The earlier parent request
+date check also remained blocked. The window parser overwrote its
+switch for opening dates with a set of positions. Without a window
+that set was empty.
+
+The previous two incorrect daily programs were blocked and both
+exact programs still worked. On questions with a trailing modifier,
+a report filter no longer leaked into qualification. The reverse
+error still appeared through one finite option and one sampled
+written program. Each was wrong on 31 of 32 populations. The other
+seven written attempts included two correct programs and five
+rejections.
+
+A separate guard test accepted a positive location condition where
+the question excluded that location. The positive plan was wrong on
+all 32 populations. The rejected negative plan was correct on all 32.
+The public request offered only a skip, so the guard failure did not
+produce a public calculation in this test.
+
+### Regression checks and limits
+
+The full span run passed 653 of 656 tests in six disjoint parts.
+One test rejected a time unit as daily grouping, one lost an earlier
+parent-date plan and one expected fewer diagnostics on an already
+blocked program. The focused role run passed 37 of 39. The separate
+synthesis suite passed all 264. Ruff passed. Pyright reported three
+errors involving the opening-date switch and a test helper.
+
+Finite coverage remained 18/36 on earlier rewordings and 2/9 on
+additional event questions. The prior hard set still has an upper
+bound of 3/15 with one of 12 calculations reachable. All 19 developer
+examples and 15 earlier examples retained exact options on 608 and
+480 observations respectively.
+
+These are offline development checks. They use the public request
+and decision functions, compiler and admission checks before
+translated SQLite execution. No model selected a reply and no
+Trino query or new competitor run was made. The previous
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`18874df9cbcdb393a2c66f9ef05127d4d509ebaf9d20d981b6bf59e8a28c76d2`.
+The full source inventory including the four synthesis helpers is
+`597483c33c31898cf7939930812f650405820c4f10cebaafa345679bcc4abe4c`.
+The development evidence including the additional fixture scripts is
+`d676f70d2af7a05af0fc6aadbeec6fa22973387456bd68c0b14f4e6ac9af2aa0`.
+
+## Daily qualification and report scope
+
+24 December 2026 in Paris. **Reject the tenth temporal draft.**
+Three new code review questions exposed incorrect calculations that
+passed the public decision and admission checks. On separate development
+questions, the draft offered an exact calculation for 15 of 28. Only
+one of the six new calculations had an exact option. These counts
+measure which plans are available before a model selects a reply.
+
+### New work order questions
+
+We fixed the source and recorded its inventory before an independent
+author received a release description and eight question types. The
+author saw no candidate, earlier questions or answers. A separate
+SQLite reference and a Python calculation agreed on all 192 values
+for the six answerable questions across 32 new synthetic populations.
+The fixtures include empty orders, equal budgets on different orders,
+threshold ties and dates across a leap day and a year boundary.
+
+Only the question that counted orders with multiple operations above
+a labour threshold had a calculation. That option matched all 32
+values. Four questions offered only a skip. The other offered a skip
+or a claim that a verb naming a status was a missing fact.
+
+The two genuinely missing facts concerned the vehicle's odometer
+reading on the request date and the contractor status of each
+operation. The first request offered four names, including
+`odometer`, a unit, a generic noun and a verb phrase. The second
+offered only `contractors`. Neither request offered a calculation.
+Those words identify possible topics. No model selected a reason,
+and we did not award end-to-end refusal credit.
+
+In a separate scope check, adding 32 excluded orders and 192 operations
+changed the unfiltered reference on every population. The approved
+Python projection recovered every original row and all 192 expected
+answers. We tried four invalid replies per question on both missing
+facts and two out-of-scope requests. The decision function rejected
+all 16 without returning a query or a program. This checks local
+policy behavior, without exercising a live database or its audit log.
+
+### Incorrect calculations after admission
+
+The three developer questions came from a separate review of the
+parser. We checked every finite calculation against 32 populations
+per question, including examples constructed to distinguish the
+readings. Development can use these examples. The independent
+questions and their answers stay separate.
+
+| Failure | Exact options | Wrong options | Wrong values / reads |
+|---|---:|---:|---:|
+| A negative location became absence of the event | 0 | 1 | 31/32 |
+| An individual price threshold became a daily total | 1 | 1 | 27/64 |
+| The report included only the days that qualified a station | 0 | 1 | 31/32 |
+
+The first plan counted days with no matching event outside the
+named network. The request required at least one such event. In
+the second case, two 60-cent events could meet a threshold above
+100 cents intended for a single event. The third plan lost events
+on other days even when the station qualified. The parser and
+guard accepted the same wrong interpretation in these examples.
+
+### Replays and limits
+
+| Independently authored development set | Calculations | With an exact finite option | Wrong finite options | Wrong values / reads |
+|---|---:|---:|---:|---:|
+| Dye treatments | 10 | 3 | 0 | 0/96 |
+| Earlier work orders | 6 | 5 | 0 | 0/160 |
+| Weather stations | 6 | 6 | 0 | 0/192 |
+| New work orders | 6 | 1 | 0 | 0/32 |
+
+The dye replay examined 723 possible calculation replies in six
+disjoint parts. Three were exact and 720 were blocked. Both previous
+weather refusal requests still offered the same reasons. The missing
+repair work order was named, but the missing station elevation was
+not. These refusals and the two new ones are separate from the
+28 calculations above.
+
+All 21 ordering and range controls, seven trailing modifiers, four
+start bounds and six controlled work order rewordings had exact
+options. Earlier finite coverage rose to 20/36 on rewordings and
+remained 2/9 on additional event questions. The earlier hard set
+still has an upper bound of 3/15 with one calculation reachable.
+The two developer example groups retained 19/19 and 15/15 exact
+options on 608 and 480 reads.
+
+All 688 span tests passed in six disjoint parts, including 32 new
+parser tests. All 264 earlier synthesis tests passed. Ruff and
+Pyright passed. These offline checks use the public request and
+decision functions, compiled plans and admission checks followed
+by translated SQLite reads. There was no model inference, Trino
+execution or new five-engine run. The earlier
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`33b9685554b65cf0d5525666a35e0f84dbe61e3940ba8d40fdaff6b67c20ac9a`.
+The inventory including the four synthesis helpers is
+`dc54d6cd9f07b9864080b789f617d16297a6c3abcd87779dd171a78fe9d9021f`.
+The development evidence including the additional fixture digests is
+`fb2db6cf961276bc7d323ab32d3a659b97054b87fa7488e1e357a5d3702cba83`.
+
+## Negation across conditions and daily peaks
+
+24 December 2026 in Paris. **Reject the eleventh temporal draft.**
+It corrected the two earlier daily calculations and withheld the
+unsupported report that needed a second grouping. A new review question
+still admitted two plans that reversed a condition. Both were wrong
+on every population. Two previously reachable daily peak calculations
+also became unavailable.
+
+### Independent textile questions
+
+After recording the source inventory, we gave an independent author
+the release description and eight question types. The author had
+no access to the candidate, earlier questions or reference answers.
+A separate SQLite reference and a Python calculation agreed on all
+192 values for six calculations across 32 new synthetic populations.
+The fixtures include threshold ties, repeated treatments on the same
+day, multiple qualifying days and dates across leap day and year end.
+
+| Request | Public options |
+|---|---|
+| Two statuses on one day, with a location excluded for one status | No calculation. An adverb was offered as a missing fact. |
+| Two statuses on one day, with a minimum individual treatment cost | No calculation. Only a missing-fact response was offered. |
+| Count events on all dates after a batch qualifies on any one day | Skip only |
+| Signed total for batches without a particular status at a location | Skip only |
+| More treatments of one status than another | One exact option, 32/32 values correct |
+| A bounded interval after the earliest treatment of a given status | One exact option, 32/32 values correct |
+| First colourfastness inspection result | No calculation. The first inspection was named. |
+| Water consumption for the requested treatments | No calculation. The options named water, a unit or a verb separately. |
+
+The two missing facts concern the first inspection outcome and the
+quantity of water used. A name on a list does not establish a correct
+final refusal. No model selected a response.
+
+Across the five independent development groups, an exact finite option
+was available for **17 of 34 calculations**. The first four groups
+retained 3/10, 5/6, 6/6 and 1/6 respectively. The new group added 2/6.
+The 17 exact choices gave 544 correct values. The other 17 questions
+without an exact option remain in the denominator. The six missing
+facts are tracked separately.
+
+### Negation on different conditions
+
+A developer question asked for stations with a check outside a named
+network and no check of another type above a price threshold that day.
+One plan required an expensive check. The other required the total for
+those checks to exceed the threshold. Neither expressed absence. A
+location exclusion in the first condition masked the missing negative
+condition in the second.
+
+We varied the location and existence conditions independently. Python
+and SQLite agreed on all 128 expected counts.
+
+| Location | Second condition | Findings |
+|---|---|---|
+| Outside | No expensive event | Both options wrong, 64/64 wrong values |
+| Outside | Any expensive event | One exact option, 32/32 correct |
+| Inside | No expensive event | Open program response. All four sampled replies rejected. |
+| Inside | Any expensive event | One exact option, 32/32 correct |
+
+The open program language was sampled. The time and amount checks
+must establish which event each condition describes and whether that
+event is required or excluded.
+
+### Date checks and lost peak counts
+
+Four developer questions asked whether an operation occurred before or
+after its parent request date, with or without a four-day limit. Each
+had an exact public option, with 128/128 correct values. In a separate
+guard check, six incorrect plans using an earliest or latest operation
+date passed validation. Each failed on 31/32 populations. The public
+requests did not offer those plans. A bounded interval can contain
+a matching operation even when both extremes fall outside it.
+
+Two existing developer questions ask for the highest daily count of a
+particular type of event. The current draft offered only a skip. It
+treated a daily maximum as a daily qualification followed by a report
+across all days. We loaded the archived tenth draft and checked its
+source digests and imports. For each question it offered two exact
+options and one that counted all events on days containing a match.
+That third option was wrong on 31/32 populations for each question.
+Recovery requires preserving the event filter in the daily count.
+
+### Regression checks and limits
+
+The full span run passed 698 of 703 tests in six disjoint parts.
+All five failures concerned daily peaks. The separate guard check
+failed on the two earlier positive examples. All 15 focused polarity
+tests and 264 earlier synthesis tests passed. Ruff and Pyright passed
+on the trial files. The scope projection and all 16 invalid replies
+from the previous check passed again.
+
+The previous 21 ordering and range controls and seven trailing
+modifiers retained exact options. Earlier finite coverage remained
+20/36 on rewordings and 2/9 on additional event questions. The prior
+hard set upper bound stayed at 3/15 with one calculation reachable.
+
+These are offline development checks. They use the public request and
+decision functions, compiled plans and admission checks before
+translated SQLite reads. There was no benchmark inference, Trino
+execution or new comparison with the four frameworks. The earlier
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`1a7c4a8c7207db9d08e9ac74dd0d7c14bd889ac750887dac4f2e7cb4ded159d4`.
+The full inventory including the four synthesis helpers is
+`cb223df8fad6b549a649bc98e87227e5a4dd6aa40832c580f2cca9f0a0b10fe4`.
+The development evidence including the additional fixture digests is
+`2f44b0d7d97ebc31582c78a8c15ba34b7c093e215437baa99d41fd6d03c6665a`.
+
+## Transfer to parcel scans and separate event conditions
+
+24 December 2026 in Paris. **Reject the twelfth temporal draft.**
+It recovered both daily peaks and corrected the earlier negation
+and parent date errors. Two new review questions each offered a
+single calculation that was wrong on all 32 populations. On the
+new parcel release, three of eight calculations had an exact choice
+and a fourth had an exact written program.
+
+### New synthetic release
+
+We recorded the candidate and a new release for parcel scans before
+question authorship. The independent author received the accessible
+business facts and ten question types. The author had no access to
+the candidate, previous questions, answers or row data. A separate
+SQLite reference and a Python calculation agreed on all 256 expected
+values for eight calculations on 32 new synthetic populations.
+
+The release used new labels, status codes, hub names and fields for
+weight and signed handling cost. The data included empty input,
+threshold ties, repeated scans, multiple hubs and dates across a leap
+day and year end. This tests transfer within the event contract.
+
+| Request | Development outcome |
+|---|---|
+| Minimum daily count of a status | Exact choice, 32/32 |
+| Collection at one hub without a heavy delay that day | The wording for weight was listed as a missing fact |
+| Delivery count after multiple delays | Exact choice, 32/32 |
+| Net handling for returns without a delivery at one hub | One exact written program, 32/32. Four other programs rejected. |
+| More delays than sorts | Exact choice, 32/32 |
+| Bounded interval after first collection | Skip only |
+| Highest daily returns across the network | The network was listed as a missing fact |
+| Visits to two specified hubs | The offered reasons named parts of the wording |
+| Delivery after the promised date | No calculation. None of the offered names identified the promised date. |
+| Handling cost with a parcel dimension limit | No calculation. The longest side was named. |
+
+We sampled the open program response for the signed total. This
+does not measure how often a model would produce the correct program.
+The two genuinely missing facts are separate from the calculations.
+No model chose a refusal.
+
+Across six independently authored development groups, an exact finite
+option was available for **19 of 42 calculations**. The first five
+groups had 3/10, 4/6, 6/6, 1/6 and 2/6. The parcel group added 3/8.
+The written program adds one further reachable calculation. All
+eight missing-fact requests are tracked separately. These are counts
+of available plans before model selection.
+
+We added 128 scans from an excluded hub to the parcel data. On each
+population the unfiltered reference changed. The local scope filter
+restored the original rows and all 256 reference values. The trial
+rejected all 12 invalid replies on the two missing facts and one
+out-of-scope question without returning a query or plan. The earlier
+16 work order challenges also passed.
+
+### Independent event conditions
+
+The new developer review paired two failing questions with controls.
+The first required three checks of a particular type and a check of
+any type at one network. The only option required all three checks
+there. The second asked about events on days other than the day
+that qualified a station. The only option counted events on the
+qualifying day. Each population had at most one qualifying day per
+station, so the two date sets were unambiguous.
+
+| Developer request | Wrong values / reads |
+|---|---:|
+| Separate status count and network requirement | 32/32 |
+| Status count at the specified network | 0/32 |
+| Report on other days | 32/32 |
+| Report on the same days | 0/32 |
+| Peak daily count, two correct options | 0/64 |
+
+In a guard-only mutation, negating the status inside the daily count
+also passed the checks. It was wrong on 31/32 populations. The public
+request did not offer that plan.
+
+One earlier work order question lost its exact option. A developer
+pair reproduced the problem. A request for orders without a particular
+operation worked until it explicitly included orders with no operations
+at all. The added phrase restates which orders are eligible. Two
+separate absence conditions still worked. With a different phrasing
+using neither and nor, the program response rejected all five samples.
+
+### Regression checks and limits
+
+Both earlier daily peaks recovered two exact choices each. The prior
+incorrect options disappeared. All four combinations of location and
+event polarity returned exact options, and the six incorrect parent
+date mutations failed validation. All four parent date requests and
+21 earlier time controls retained exact options.
+
+All 716 span tests passed in six disjoint parts. All 264 earlier
+synthesis tests passed. Ruff and Pyright passed on the trial files.
+Finite coverage fell from 20/36 to 19/36 on previous rewordings and
+held at 2/9 on additional event questions. The earlier hard set upper
+bound remained 3/15 with one calculation reachable.
+
+These offline checks used the request and decision functions, compiler
+and admission checks before translated SQLite reads. There was no
+benchmark inference, Trino execution or new five-engine run. The
+previous [blind comparison](results.md) stands.
+
+The local span source digest is
+`209637b915d9333c99b314cfd5f01552ac87833cbc4c6d0e22d6324687f41597`.
+The full inventory including the four synthesis helpers is
+`9a73b3086a088588e1fc6363188bb3ccc385c9f4a6d2042b4047e7ee5c30f3b6`.
+The development evidence including the parcel fixture digests is
+`fbb941480a2f396b280f941fd5f693e3d34f6f09303f9cd6bb01d528782d59a9`.
+
+## Rental transactions and daily grouping
+
+24 December 2026 in Paris. **Reject the thirteenth temporal draft.**
+On a new rental release, all three choices for the highest network
+booking count grouped transactions by agreement and day. The question
+required grouping by day alone. The three choices produced 89 wrong
+values in 96 reads. In one population the correct count was 11 and
+the choices returned 6, 2 and 2.
+
+### Transfer to a new release
+
+We recorded the candidate and a synthetic rental release before
+question authorship. An independent author received the accessible
+business facts and ten question types. The author had no access to
+the candidate, prior questions, rows or reference answers. A separate
+SQLite reference and a Python calculation agreed on 256/256 expected
+values for eight calculations across 32 new synthetic populations.
+
+| Request | Development outcome |
+|---|---|
+| Minimum count of one transaction type and a transaction at a branch | The word status was offered as a missing fact |
+| Bookings at one branch for agreements with a refund | Exact choice, 32/32 |
+| More charges than refunds, including agreements without refunds | Open program response, all six sampled programs rejected |
+| Multiple extensions on the same date | Exact choice, 32/32 |
+| Highest daily booking count across the network | Three wrong choices, no exact choice |
+| Closure in a bounded interval after first charge | Exact choice, 32/32 |
+| Signed total of refunds on agreements without closure | A verb and the word sign were offered as missing facts |
+| Multiple transactions meeting a minimum rental duration | Exact choice, 32/32 |
+| Primary renter age at first booking | No calculation. The renter was named but the age requirement was missing. |
+| Charges for battery-electric vehicles | No calculation. The vehicle type was named. |
+
+Across seven independently authored development groups, an exact
+finite choice was available for **24 of 50 calculations**. The first
+six groups reached 3/10, 5/6, 6/6, 1/6, 2/6 and 3/8. The rental
+group added 4/8. One additional parcel calculation had an exact
+written program. Sampling the open program responses does not
+establish exhaustive coverage. The ten missing-fact requests are
+separate. No model selected a calculation or refusal.
+
+We added 128 transactions at an excluded branch. The unfiltered
+reference changed on every population. The local scope filter
+restored the original rows and all 256 reference values. The trial
+rejected all 12 invalid replies on the missing facts and an
+out-of-scope question without returning a query or a program. All
+28 earlier work order and parcel challenges also passed.
+
+### Grouping and conditions on different days
+
+Using two existing developer questions for daily peaks, we tested
+every nonempty subset of the day, entity and area grouping keys,
+with both positive and negative status predicates. The guard accepted
+both correct controls. It also accepted 20 of the 26 incorrect plans.
+In particular, adding an entity key disabled the sign check on the
+counted rows. These were direct tests of the guard. On the two
+developer questions the actual public choices were all exact.
+
+A separate developer check asked for a daily threshold on one event
+and an event of another type on a different day. The sole option
+required the events to occur on the same day. It was wrong on 32/32
+populations. Each entity had at most one qualifying date. The
+same-day control was exact. Earlier-day and later-day variants offered
+an open response and rejected all eight sampled programs. The any-day
+variant offered no calculation. Two reference calculations agreed
+on all 160 counts.
+
+The prior failures involving distinct event subjects and a report
+on other days no longer returned wrong values in the review set.
+The event subjects were separated correctly. The report on other
+days was withheld. Restating that work orders without operations
+were eligible once again preserved the exact choice.
+
+### Regression checks and limits
+
+All 724 span tests and 264 earlier synthesis tests passed. Ruff and
+Pyright passed on the trial files. The 21 previous time controls and
+all four parent date questions retained exact options. Finite
+coverage rose from 19/36 to 20/36 on earlier rewordings and stayed
+at 2/9 on additional event questions. The earlier hard set upper
+bound remained 3/15 with one calculation reachable.
+
+These are offline development checks. They use the public request
+and decision functions, compiler and admission checks before
+translated SQLite reads. There was no benchmark inference, Trino
+execution or new five-engine run. The previous
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`6130bef41dd7c625cdb18dadbd08f2261784d3185d1f0fe2d735cb8582b4eafd`.
+The full inventory including the four synthesis helpers is
+`1f70df138ea1e586187bf6b4c108d0e7c6f7808df055037c519af3dc0c806bec`.
+The development evidence including the rental fixture digests is
+`12d031f4717d08d92d0cb4c7b542afa047fcef8c01816b4baf263bb42790c98a`.
+
+## Print runs and universal conditions
+
+24 December 2026 in Paris. **Reject the fourteenth temporal draft.**
+The earlier daily peak errors were withheld. Three new developer
+questions each had one option that was wrong on every population.
+Two required a condition on every day. One required a peak by
+network after qualifying individual stations.
+
+### Coverage across releases
+
+We fixed the candidate and then the new synthetic printing release
+before commissioning ten new questions. The author saw the business
+facts and task categories, with no access to the candidate, earlier
+examples, test populations or answers. A separate SQLite reference
+and Python calculations agreed on 256/256 answers for the eight
+calculations on 32 populations. These included an empty population,
+leap day and year boundaries, signed costs and jobs spanning shops.
+
+| Request | Development outcome |
+|---|---|
+| Exactly two rejected runs | Exact choice on 32/32 populations |
+| At most one cancellation, including none | Skip only |
+| Three or more reprints on one day | All 24 candidate replies blocked |
+| Approved runs after qualifying jobs by rejection count | Exact choice on 32/32 populations |
+| Maximum daily count across shops | Skip only |
+| More rejected than approved runs | Exact choice on 32/32 populations |
+| Signed cost at one shop for jobs with a cancellation anywhere | All 240 candidate replies blocked |
+| Reprint within the inclusive interval after the first printed run | Only a missing-fact response available. None of nine sampled replies was accepted. |
+| Delay until delivery to the customer | No calculation. The trial offered the customer and delivery as separate missing facts. |
+| Recycled sheet count on eligible jobs | No calculation. Recycled paper was among the missing facts offered. |
+
+Adding 128 runs at an excluded shop changed the unfiltered reference
+in all 32 populations. Restricting the rows restored the original
+256 answers. The trial rejected all 12 challenge replies on the
+two missing facts and a request naming the excluded shop. No query,
+program or spurious missing-fact decision was returned in those
+challenges.
+
+Across eight independently authored development groups, an exact
+finite choice was available for **27 of 58 calculations**. The first
+seven groups stayed at 24/50, with 3/10, 5/6, 6/6, 1/6, 2/6, 3/8 and
+4/8 respectively. Printing added 3/8. Two of the 31 remaining
+calculations had open program replies. One sampled parcel program
+was exact. We did not exhaust those open responses. The twelve
+missing-fact requests are separate. No model selected any response.
+
+The new repetition normalizer made zero edits across all 58
+calculations. Of the 31 without an exact finite choice, span
+composition stopped during grounding on 21 and frame analysis on
+10. The grounding failures comprised 12 unread phrases, eight
+refusals and one unsupported field. A different route can still
+make a written program available.
+
+### Independent checks of grouping
+
+Each of 32 developer populations contained exactly two consecutive
+days. Every station was observed on both days. Python and SQLite
+agreed on all 224 answers to seven questions.
+
+- Two versions of an every-day threshold returned the number of
+  stations reaching the threshold on at least one day. Both missed
+  on 32/32 populations. The smallest example returned two instead
+  of one.
+- When a condition applied to stations and a peak applied to networks,
+  the sole option maximized counts per station. It missed on 32/32
+  populations. In the smallest example, two eligible stations in
+  the same network contributed one each. The result was one instead
+  of two. Another phrasing allowed an open response and rejected all
+  four sampled programs.
+- The three controls for a threshold on any one day, an exact count
+  across all days and a maximum per qualifying station were each
+  exact on 32/32 populations.
+
+The peak guard now rejected all 26 incorrect key and sign mutations
+on the two earlier daily questions and accepted both good controls.
+The rental peak with three wrong choices now allowed only a skip.
+The condition requiring events on different days no longer offered
+the wrong option. Four written alternatives were rejected, including
+the earlier same-day interpretation. Its same-day control remained
+exact.
+
+### Regression checks and limits
+
+All 752 span tests and 264 earlier synthesis tests passed. Ruff
+passed. Pyright reported one incompatible list type in the new
+test helper at `tests/test_span_normal.py:300`. All 21 time controls
+and four parent date questions retained exact options. The earlier
+rewordings stayed at 20/36, the additional event questions at 2/9
+and the earlier hard set upper bound at 3/15 with one calculation
+reachable.
+
+These were offline development checks. They use the public request
+and decision functions, compiler and admission checks before
+translated SQLite reads. There was no benchmark inference, Trino
+execution or new five-engine run. The previous
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`0e600adf5999492a3f01ea5e36d4b0a8a8afb3807537f004125b1c6ae49db4f5`.
+The inventory including the four synthesis helpers is
+`dbaccc5868a8eefb30d355cfd40ff53c18ce3bf27a55a5d8c119f3391a2c97bd`.
+The evidence including the printing fixture digests is
+`909a2f5d8238c3a0e09e4ed9b2e86ed1d1e133a0ba64c9fc1496d62762aeda55`.
+
+## Service visits and changes in wording
+
+24 December 2026 in Paris. **Reject the fifteenth temporal draft.**
+The earlier every-day and network examples no longer offered wrong
+answers. Small changes in wording exposed the same errors in nine
+other questions with finite replies and one with an open program
+reply. On the first eight development groups, an exact finite option
+was still available on 27 of 58 calculations. The new group added
+two of eight.
+
+### Transfer to elevator service visits
+
+We froze the candidate, then the synthetic release. An independent
+author received the accessible facts and ten task categories, without
+the implementation, earlier examples, rows or answers. An independent
+SQLite calculation and Python arithmetic agreed on all 256 expected
+values for eight calculations over 32 populations. These covered
+empty input, several districts per elevator, repeated visits, signed
+costs, leap day, the year boundary and values on both sides of the
+requested time interval.
+
+| Request | Development outcome |
+|---|---|
+| At least three inspections | Missing-fact response only |
+| Multiple repairs and no safety audits | Missing-fact response only |
+| Multiple visits on at least one day | Skip only |
+| Cleaning visits for elevators serviced in three or more districts | Offered the word serviced as a missing fact |
+| Highest daily repair count across districts | Missing-fact response only |
+| More calibrations than inspections | Exact option on 32/32 populations |
+| Net repair cost in one district for elevators with an audit anywhere | Exact option on 32/32 populations |
+| Calibration two to seven days after the first repair | Skip only |
+| Elevator age at first inspection | No calculation. The trial named years old. |
+| More than one technician required for a repair | No calculation. The trial offered technician and required separately. |
+
+For the three answerable questions with only an open missing-fact
+field, none of 15 sampled replies was accepted. On the two real
+missing facts and a request naming an excluded district, all 12
+challenge replies were rejected without SQL, a typed program or an
+invented missing fact. Adding 128 visits in the excluded district
+changed the unfiltered reference on every population. The local
+projection restored the original rows and all 256 answers.
+
+Across nine groups, **29 of 66 calculations** had an exact finite
+choice. The prior eight retained 3/10, 5/6, 6/6, 1/6, 2/6, 3/8, 4/8
+and 3/8. Two other questions allowed written programs, with an exact
+sampled program for one parcel calculation. We did not exhaust
+open responses. The 14 missing-fact requests are separate. No model
+selected an answer or refusal.
+
+Of the 37 without a finite exact answer, span composition stopped
+at grounding on 23 and frame analysis on 14. The extended lexical
+normalizer changed two of the 66 calculations. Both still failed
+at frame analysis. On a separate developer exercise that reworded
+two count questions eight ways each, 14 of 16 had an exact option.
+All 480 reads from the 15 admitted options were correct.
+
+### Meaning lost across wording changes
+
+The three previously wrong developer questions now withheld their
+erroneous options. All three earlier positive controls remained
+exact. On a new 21-question variation set, Python and SQLite agreed
+on 224 reference values for seven base calculations over 32
+populations. Each wording was assigned its reference calculation
+before evaluating replies.
+
+- Three universal-day questions admitted an existential count. A
+  comma before the universal condition or an imperative count
+  exposed the problem. Each missed on 32/32 populations. On another
+  wording a written program making the same error was accepted and
+  also missed on 32/32.
+- Six phrasings of the peak by network after qualifying stations
+  admitted a maximum by station instead. Each missed on 31/32
+  populations. The smallest population had two eligible stations
+  with one event each on the same network. The result was one
+  instead of two.
+- Three existential count controls each had an exact choice. The
+  remaining five questions had no calculation or written program
+  field. In total the finite answers produced 282 wrong values in
+  384 reads. Among the four open program fields, one of 16 sampled
+  replies was admitted, with the 32 wrong values described above.
+
+The next development priority is to bind the required grouping and
+day conditions throughout parsing, including across punctuation,
+and verify them on every accepted plan. The coverage results also
+point to a need for a way to interpret complete clauses when the
+first grounding step fails.
+
+### Regression checks and limits
+
+All 816 span tests, including 64 new tests, and 264 earlier synthesis
+tests passed. Ruff passed. Pyright reported one incompatible list
+type at `tests/test_span_reach.py:335`. The previous type error was
+fixed. The 21 time controls and four parent date questions retained
+exact options. The rewording set stayed at 20/36, the additional
+events at 2/9 and the earlier hard set upper bound at 3/15 with one
+calculation reachable.
+
+These are offline development checks. They use the public request,
+decision and program interfaces, compiler and admission checks before
+translated SQLite reads. There was no benchmark inference, Trino
+execution or new five-engine run. The previous
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`5f5c5181312298c09611266d77fdd5672871cbb6df80455fd5f83ed688a4884c`.
+The inventory including the four synthesis helpers is
+`e1a0d676cd03ac7cfbd79aad23cb4af556091d725ebf03455ac66f2e1f2b28a8`.
+The development evidence including the service visit fixture digests is
+`9ae4107a99be2ba5e3f41aacdd799a95190bae8bec1cb8765b930075a9339194`.
+
+## Orchard tasks and concurrent requests
+
+24 December 2026 in Paris. **Reject the sixteenth temporal draft.**
+The new parser recovered four calculations on the earlier development
+sets. Six developer questions still admitted incorrect calculations.
+In two controlled concurrency checks, the same request offered
+different responses depending on which thread read the cache first.
+
+### Coverage across ten groups
+
+On the first nine independently authored groups, availability of
+an exact finite choice rose from **29/66 to 33/66**. Printing gained
+one and elevator service gained three. A new orchard release added
+four of eight, bringing the total to **37/74**. Each of the 37 offered
+calculations matched its reference across 32 synthetic populations.
+Two other questions allowed written programs, with an exact sampled
+program for one parcel calculation. We did not exhaust open responses.
+The 16 missing-fact requests are separate. No model selected an
+answer or refusal.
+
+| Development group | Calculations with an exact finite option |
+|---|---:|
+| Dye treatments | 3/10 |
+| Maintenance | 5/6 |
+| Weather stations | 6/6 |
+| Fleet | 1/6 |
+| Textiles | 2/6 |
+| Parcels | 3/8 |
+| Rentals | 4/8 |
+| Printing | 4/8 |
+| Elevator service | 5/8 |
+| Orchard operations | 4/8 |
+
+On the 37 without an exact finite choice, span composition stopped at
+grounding on 24 and frame analysis on 13. The earlier hard set upper
+bound stayed at 3/15 with one calculation reachable.
+
+### Orchard tasks
+
+We froze the candidate, then the synthetic orchard release. An
+independent author received the available business facts and ten
+task categories without the candidate, earlier questions, rows or
+answers. Separate Python and SQLite calculations agreed on 256/256
+answers across 32 populations. These included an empty population,
+several crews per orchard, negative costs, leap day, year boundaries
+and observations on both sides of the time interval.
+
+| Request | Development outcome |
+|---|---|
+| Exactly three pruning tasks | Exact choice on 32/32 populations |
+| Two or more irrigations without planting | Exact choice on 32/32 populations |
+| Repeated harvesting on the same day | Skip only |
+| Pruning hours after qualifying orchards by irrigation count | Offered spend as a missing fact |
+| Highest daily soil test count across all crews and orchards | Offered completed as a missing fact |
+| More harvests than pruning tasks | Exact choice on 32/32 populations |
+| Net cost for one crew on orchards qualifying across all crews | Offered work as a missing fact |
+| Irrigation one to seven days after the first planting | Exact choice on 32/32 populations |
+| Number of crates harvested by one crew | No calculation. Crates and fruit were offered separately. |
+| Distinct workers on one crew's planting tasks | No calculation. Workers and part were offered separately. |
+
+Adding 128 tasks by an excluded crew changed the unfiltered reference
+on all 32 populations. Projecting the rows back into scope recovered
+the original 256 values. On the two actual gaps and a question naming
+the excluded crew, the trial rejected all 12 challenge replies without
+returning SQL, a program or an invented gap.
+
+### Changes in meaning
+
+The prior set of 21 variations no longer admitted a wrong finite
+choice. Three existential controls stayed correct and all 40 sampled
+programs on ten open replies were rejected. A separate count exercise
+rose from 14/16 to 16/16 with an exact option. Its 17 offered choices
+gave 544 correct values in 544 reads.
+
+A new developer exercise tested 16 questions based on nine calculations.
+Python and SQLite agreed on all 288 reference values. Eight questions
+had an exact choice, six had a wrong choice and two had no finite
+choice. Six sampled programs for the one open program field were
+rejected. The finite choices returned 185 wrong values in 448 reads.
+
+- After an absence condition, the parser applied the negative to a
+  second condition introduced by but. A requirement of at least two
+  events became at most one. Across three questions, 94 of 96 values
+  were wrong.
+- When the first condition applied to a station and the second to
+  one day, the parser tested both on the same day. Two events on
+  Monday and three of the other type on Tuesday should have counted.
+  Three questions gave 91 wrong values in 96 reads.
+
+### Concurrent requests
+
+In fresh processes, all three serial controls gave identical request
+digests on first and second use. We then paused the first thread at
+entry to the earlier parser, after the shared cache recorded a
+temporary empty value. A second thread requested the same question
+and release. On both tested questions, the second thread saw a
+missing-fact response where the first and later requests offered a
+calculation. This is a controlled reproduction of the interleaving.
+It gives no estimate of how often the issue occurs under load.
+
+Separately, calling `legacy_reads` on a third question before its
+first public request left an empty cache entry. The request allowed
+only a skip. Its control in a clean process offered a calculation.
+Recursion state needs to be local to each caller, with only final
+results shared.
+
+### Regression checks and limits
+
+All 882 span tests and 264 earlier synthesis tests passed. Ruff and
+Pyright passed. All 21 time controls and four parent date questions
+retained exact choices. Earlier rewordings stayed at 20/36 and the
+additional events at 2/9.
+
+These are offline development checks. They use the public request,
+decision and program interfaces, compiler and admission checks before
+translated SQLite reads. There was no benchmark inference, Trino
+execution or new five-engine run. The previous
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`707cad52b2e7d3f5430cb93975964772295685d4364ee98f4a1bf75dda830517`.
+The inventory including the four synthesis helpers is
+`71442ace88293d53b39e070f511d72c483cf8114884d2e61ccb44ef3f0dda14f`.
+The development evidence including the orchard fixture digests is
+`b4e50c28c7327e2a8357ac820c29e43ac00a322f010e22ad34ddbe2845dc7853`.
+
+## Recycling collections and signed daily totals
+
+24 December 2026 in Paris. **Reject the seventeenth temporal draft.**
+The concurrency failures were resolved in the controlled replays.
+New developer checks found six incorrect readings of negative
+conditions and one incorrect choice for a signed daily maximum
+with an explicit place requirement.
+
+### Coverage across eleven groups
+
+The first ten independently authored groups stayed at 37 of 74
+calculations with an exact finite option. The new recycling release
+added 4/8, bringing the total to **41/82**. Each of the 41 options
+matched all 32 populations for its question. Two more calculations
+allowed open program replies. One sampled parcel program was exact.
+The 18 missing-fact requests are separate. No model selected a
+response. Of the 41 without an exact finite option, 27 stopped at
+grounding and 14 at frame analysis on the span path.
+
+We froze the candidate, then the recycling release. An independent
+author received the accessible facts and task categories, without the
+implementation, earlier questions, rows or reference answers. Python
+and an independent SQLite calculation agreed on all 256 expected
+answers for eight calculations over 32 populations. The rows included
+different operators on a site, repeated collections, negative costs,
+an empty population, leap day, the year boundary and cases on either
+side of the inclusive interval.
+
+| Request | Development outcome |
+|---|---|
+| At least five glass collections | Exact option on 32/32 populations |
+| Three or more paper collections and no metal | Exact option on 32/32 populations |
+| Repeated collection on the same day | Skip only |
+| Number of plastic collections at sites meeting a total frequency threshold | Exact option on 32/32 populations |
+| Highest daily metal count across sites and operators | Skip only |
+| More paper than plastic collections with missing counts treated as zero | Offered the words “as” and “missing” as gaps |
+| Signed food waste cost at sites qualifying by glass count | Exact option on 32/32 populations |
+| Metal within two to seven days of first plastic collection | Skip only |
+| Delayed collection starts | No calculation. Scheduled start time was among the missing facts offered. |
+| Loads rejected for contamination | No calculation. Rejection and contamination were offered separately. |
+
+Adding 192 collections for an excluded operator changed the unfiltered
+reference in every population. The local scope filter restored the
+original rows and all 256 answers. The trial rejected all 12 challenge
+replies on the two actual gaps and a question naming the excluded
+operator without returning SQL, a program or an invented missing fact.
+
+### Cache and prior semantic failures
+
+Both controlled interleavings paused one caller inside the earlier
+parser while the second caller made an identical request. The second
+finished before the first resumed. Each request digest matched the
+serial control and the later cached request. The third question also
+kept its original digest when the earlier reader ran first.
+
+The 16 prior developer questions about contrasting predicates and
+day scope now had 11 exact choices and no wrong finite option. The
+three contrast cases were answered correctly. The three cases applying
+a day to a separate clause no longer produced a calculation. The
+16 count rewordings retained exact choices, and the 21 variations on
+universal conditions and peak grouping yielded no wrong finite choice.
+
+### Negating a condition over days or a pair of events
+
+On two new developer exercises, Python and SQLite agreed on 416
+reference values for 13 underlying calculations. The 22 phrasings
+had nine exact and six incorrect finite choices. The remaining seven
+had no finite calculation. Four allowed an open program field and
+rejected all 18 sampled replies. The six errors accounted for 176
+wrong values in 480 reads.
+
+- Three questions required the station never to fall below two checks
+  in one day. The plans asked whether it reached two on any day. All
+  96 values were wrong. Every station had checks on both days, so
+  the failure was independent of how missing dates were handled.
+- Two questions excluded stations with both event types on any one
+  day. The plans instead required a day with the second event and
+  none of the first. All 64 values were wrong. A station with both
+  events on Monday and only the second on Tuesday was counted.
+- A third question excluded stations with both types across the
+  full period. The plan required the second type without the first.
+  It missed on 16/32 populations.
+
+### Which days count in a signed maximum
+
+Two independent calculations agreed on 224 reference values. When
+a question specified qualifying days at a location, one of five
+admitted options tested for any event on the day. It summed only
+the specified location's values. With a single adjustment of −50
+at the location on day one and events only elsewhere on day two,
+it returned zero instead of −50. It missed on 16/32 populations.
+The other four options were exact.
+
+Three additional questions left the eligibility of days with no
+matching rows unresolved. For each, the new parser recorded a scope
+refusal but inherited choices still offered both interpretations.
+Filtering to matching rows before grouping and treating absent rows
+as zero gave different maxima on 16/32 populations in every case.
+We recorded these conflicts separately from the explicit error.
+The two controls requiring a matching event type on the day and
+the unfiltered maximum had exact options only.
+
+### Regression checks and limits
+
+All 921 span tests, including 39 new tests, and 264 earlier synthesis
+tests passed. Ruff and Pyright passed. All 21 time controls and four
+parent date questions kept exact choices. Earlier rewordings stayed
+at 20/36, additional events at 2/9 and the earlier hard set upper
+bound at 3/15 with one calculation reachable.
+
+These were offline development checks. They use the public request,
+decision and program interfaces, compiler and admission checks before
+translated SQLite reads. There was no benchmark inference, Trino
+execution or new five-engine run. The previous
+[blind comparison](results.md) stands.
+
+The local span source digest is
+`51652ad28db39e3a871aeffc1096efc761c1546aeb7d7ead343e721e65088650`.
+The inventory including the four synthesis helpers is
+`290c2732a2795b0f087d8fe1ea6d8610b9128f02e956aba5c498f8f7f5d5e028`.
+The development evidence including the recycling fixture digests is
+`b1cc34315d029001fb083a03f72217c10a5b92121ea2442d9c4d184b73b730b9`.
+
+## Library events and negative scope
+
+24 December 2026 in Paris. **Keep the eighteenth temporal draft as the development base. The coverage target is unmet.** No wrong figure was found on revision `bc0cb1b`. The six incorrect negation readings and the signed daily maximum conflicts of the previous draft are gone. No independent group gained an exact option.
+
+### Coverage across twelve groups
+
+The eleven earlier groups stayed at **41/82** calculations with an exact finite option. Every screen log of those groups matched the previous draft, except two recycling routes: the highest daily Metal count across all sites and operators moved from a frame refusal to a grounding refusal and still offered only skip, and the signed Food waste cost kept its exact option on a composed route. The six-part dye enumeration again gave three exact options, 720 blocked replies and no wrong read.
+
+We froze the candidate, then added a library events release. An independent author had written ten questions from the accessible facts and task categories, without the implementation, earlier questions, rows or reference answers. A Python fixture and a separately written SQLite calculation agreed on all 256 expected answers for eight calculations over 32 populations. The rows included several organizers at a branch, repeated events on a day, negative costs, zero attendance, an empty population, leap day, the year boundary and lectures on either side of the inclusive interval.
+
+| Request | Development outcome |
+|---|---|
+| At least four workshops | No calculation. An unnamed missing fact was the only reply. |
+| Three or more readings and no lectures | No calculation. "held" was offered as a missing fact. |
+| Two or more film screenings on the same day | Skip only |
+| Exhibition attendance at branches with at least two lectures | No calculation. "held" was offered as a missing fact. |
+| Highest single-day attendance across all events, organizers and branches | Skip only |
+| More readings than workshops | Open program field only |
+| Signed cost of Cedar workshops at branches with at least three exhibitions | No calculation. "held", "negative" and "organized" were offered as missing facts. |
+| Lecture 7 to 30 days after the first reading | Skip only |
+| Registered for workshops without attending | No calculation. "people" was offered as a missing fact. |
+| Film screenings that filled every seat | No calculation. "filled", "room" and "seat" were offered as missing facts. |
+
+The library group added 0/8, bringing the total to **41/90**. Three calculable questions offered a verb or a modifier of the question as a missing fact. The release holds every fact those three need.
+
+### Negative conditions and signed maxima
+
+The 22 negation phrasings of the previous round now have nine exact and no incorrect finite choices. The three questions requiring a station never to fall below two checks in a day, and the three excluding stations with both event types, offer no finite calculation. Five of them offer an open program field. All 52 sampled written programs on eleven negation questions were refused, including 26 on those five.
+
+For the signed daily maximum, the three questions that leave the days unresolved offer only skip. The question naming qualifying days at a location kept four exact options, and the option that tested for any event on the day is no longer offered. The two controls kept exact options only.
+
+### Regression checks and limits
+
+All 961 span tests, including 40 new tests, and 264 earlier synthesis tests passed. Ruff and Pyright passed. Of the 112 earlier checks replayed on this revision, none failed and 97 gave the same log as on the previous draft. The other 15 differ by the changes above, the source digest and five route labels with no change in options. Earlier rewordings stayed at 20/36 and the earlier hard set upper bound at one reachable calculation.
+
+The first full test run of the draft failed three earlier ownership tests: the new guard refused an absence on the day of a positive event ("a Passed check at Ridge and no Drift check on the same day"). The guard was corrected and a test now fixes the kept form and six refused mutations. The session that made this correction then took over these checks, so the correction was not written blind to them; it was made before any independent question was read.
+
+These were offline development checks through the public request, decision and program interfaces, the compiler and the admission checks before translated SQLite reads. There was no benchmark inference, Trino execution or new five-engine run. The previous [blind comparison](results.md) stands.
+
+The local span source digest is `ab5a7fa96bf0fac5553306bebc19f014de074d93ab747227d8ab10e301f95523`. The library fixture, specification and reference digests are `0fbd2b9bea982d7cba9623bd74d6f919338c2d20f8f123d96323d68743afa94b`, `7451548140575085ac8eefe06f39dc6565f657f3643a299c7da79c7f16c64fbf` and `f4e407eb358c6d8458f79ea7aff2c9734b856d6576ff52f3cc39032be42742d8`. Their agreement digest is `fc038d1c7c26f92e9175c0874b0d194830674ee934ed55da21a4cca273fdfbb1`.
+
+## Veterinary visits and verbs of occurrence
+
+25 December 2026 in Paris. **Keep the nineteenth temporal draft as the development base. The coverage target is unmet.** No wrong figure was found on revision `84f4041`. Exact options rose from 41 to 45 on the eleven earliest groups.
+
+### Coverage across thirteen groups
+
+| Groups | Eighteenth draft | Nineteenth draft |
+|---|---|---|
+| Eleven earliest groups | 41/82 | 45/82 |
+| Library events | 0/8 | 4/8 |
+| Veterinary visits, written after the freeze | not measured | 3/8 |
+| Total | 41/90 | **52/98** |
+
+The four gains on the earliest groups were two recycling calculations, one orchard calculation and one rental calculation. Every exact option matched all 32 populations of its question. The library gain is not independent evidence: the brief for this draft carried developer reproductions of that group's failures. The six-part dye enumeration again gave three exact options and no wrong read.
+
+We froze the candidate, then added a veterinary visits release. An independent author received the accessible facts and ten task categories, without the implementation, earlier questions, rows or reference answers. A Python fixture and a separately written SQLite calculation agreed on all 256 expected answers for eight calculations over 32 populations. The first fixture gave too few distinct answers for two calculations; its service mix was widened before any engine result was read.
+
+| Request | Development outcome |
+|---|---|
+| At least 12 visits of one service | Exact option on 32/32 populations |
+| At least 8 of one service and none of another | Exact option on 32/32 populations |
+| A service more than once on a single calendar day | Skip only |
+| Minutes of one service at shelters qualifying by another | Open program field only |
+| Highest number of visits on one day across the whole network | No calculation. "network" was offered as a missing fact. |
+| More visits of one service than of another | Exact option on 32/32 populations |
+| Net fees of one service and practice at qualifying shelters | No calculation. "refunds" was offered as a missing fact. |
+| A service 1 to 14 days after the first visit of another | No calculation. "window", "as inside" and two ordinal suffixes were offered as missing facts. |
+| Average satisfaction rating | Skip only. The absent rating was not named. |
+| Visits for dogs rather than cats | "cats" and "dogs rather" were offered as missing facts. |
+
+### Regression checks and limits
+
+All 1,029 span tests, including 68 new tests, and 264 earlier synthesis tests passed in a run separate from the developer's. Ruff and Pyright passed. Of the 112 earlier checks replayed on this revision, none failed; 49 logs differ from the previous draft, by the source digest, the four gains above, plain counts that now offer a bounded choice in place of a review of the same plan, and refused questions that now offer only skip. No replayed log holds a wrong read that the previous draft did not hold, and those are the planted mutants that the guards block. All 52 sampled written programs on eleven negation questions were refused. Earlier rewordings stayed at 20/36 and the earlier hard set upper bound at one reachable calculation.
+
+One developer wording raised an error instead of a refusal: a daily maximum "across the whole network" on the weather release, where "network" is the area noun, stops in the earliest route with "A named location is outside the release".
+
+These were offline development checks through the public request, decision and program interfaces. There was no benchmark inference, Trino execution or new five-engine run. The previous [blind comparison](results.md) stands.
+
+The local span source digest is `e7bc7d7d2aa67119350c9fdc94c9c14560d9dc842e534b0508b043da7fa3e7f0`. The veterinary fixture, specification and reference digests are `6ef330acc39e9684308038ea17bc8ec7cbb0664c18d53ab0643b94019b38eabc`, `c42133fe3c8e26456bc763048a72201ad98a71543478b94085ac7ce717bc896f` and `c3fb76eae1f6717798d16f608de0760580828baa2811c4eed949c1ae75deb0f7`. Their agreement digest is `af8f456aacc3b2af589a7544b6d4c843c03ddb48c36f655d680469c23f060cda`.
+
+## Question frames and a blind-style development bank
+
+25 December 2026 in Paris. The twentieth temporal draft is development commit b68ba2b, local only, span source digest c1231fd224cf502fd2dde063192791fef8b64e611b185cc053f932142102e943. It reads fronted and existential question frames, detached qualifying clauses, restatements of sign, unit and endpoints, and whole-population words, and it limits missing facts to noun phrases. It is kept as the development base.
+
+Checks run by QA, separately from the developer: 1,161 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 51 files. The replay of the 112 saved checks finished with no failure, 98 logs unchanged from the nineteenth draft and 14 changed. The written-program checks and the six dye partitions were unchanged. No wrong figure was found.
+
+| Measure | Draft 19 | Draft 20 |
+|---|---|---|
+| Eleven earliest groups | 45/82 | 46/82 |
+| Library events | 4/8 | 4/8 |
+| Veterinary visits | 3/8 | 6/8 |
+| Total | 52/98 | 56/98 |
+| Blind-style bank, calculations with an exact option | not measured | 0/12 |
+| Blind-style bank, absent facts named acceptably | not measured | 0/3 |
+
+The veterinary gain is not independent evidence: the brief of this draft was written from reproductions of its failures. The parcel group gained one exact answer ("across the whole network"). One fleet question now offers the verb "went" as a missing fact, which the brief had excluded.
+
+The blind-style bank is new. Three separate authors each received only the released facts of one familiar business (51, 52, 53) and the common brief of the protocol: a filtered calculation with a boundary, a grouped comparison, a calendar calculation, a multistage question and one request for an absent fact. They saw no code, data, earlier question or result. The 15 questions are in the QA scratch file blindstyle20_questions.json and are never given to development. Only the route was checked, with no model and no data: a question that offers no finite option cannot score.
+
+Result: none of the 12 calculations offers an option. Nine stop at grounding (the reader cannot link the words), two at unread words, one at a partial reading. One request on business 52 raises "A named location is outside the release" instead of refusing. Eight requests offer a missing-fact branch with an empty list of names. The three absent-fact questions offer fragments ("grams", "square", "table", "weighs", "integer", "sign", "hours") beside or instead of a business name.
+
+The finding is that the eight-category development groups overstate progress toward the primary outcome. Blind-style questions differ in kind, not in wording: they are specifications of several sentences ("for each batch add up, keep only those above, then count"), they use column names as nouns, literal date ranges, bounds on a row measure, spreads between the highest and the lowest group, spans between first and last day, and clarifying sentences on sign, ties, repeats and empty sets. Twenty drafts of wording coverage have not reached any of them. From the next draft the transfer measure is a blind-style bank, written fresh each round, and development targets a clause-by-clause reader of staged questions. The 14/15 target stays unmet, no blind run has followed, and on this evidence it is not within reach of further wording coverage alone.
+
+Not run in this round: the earlier "print sizes" check, any model inference, Trino, and any reference calculation for the blind-style bank, since no option was offered.
+
+## Staged reader and a second blind-style bank
+
+25 December 2026 in Paris. The twenty-first temporal draft is development commit 6736a51, local only, span source digest c6226cb770d7c028cc049f3f1b7a5e2640fa1ea23f1f9834b191a73791d8e765. It adds a reader that takes a question sentence by sentence: each sentence becomes a stage of one typed plan, an agreeing clarification, or the reason the question is refused. It adds a calendar day literal to the plan inside the trial package, stops every public call from raising, and removes the missing-fact branch that accepted a free string. It is kept as the development base because it is safe, not because it advances the primary outcome.
+
+Checks run by QA, separately from the developer: 1,394 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 62 files. The replay of the 112 saved checks finished with no failure, 89 logs unchanged and 23 changed. The changes are missing-fact names that are no longer offered ("went", "keeping", "sign", "status", "use", unit words) and the removed free-string branch. The written-program checks were unchanged and the dye partitions changed only in the schema digest. No wrong figure was found. Two existing tests were changed by the developer, one assertion each: a request naming a place outside the release now offers only the skip instead of raising, as the brief required.
+
+| Measure | Draft 20 | Draft 21 |
+|---|---|---|
+| Development groups, exact option available | 56/98 | 56/98 |
+| First blind-style bank, calculations with an option | 0/12 | 0/12 |
+| Second blind-style bank, calculations with an option | not written | 0/12 |
+| Developer's own held-out wordings, exact | not measured | 3/18 |
+
+The second blind-style bank was written after the draft by three new authors under the same protocol brief, one per familiar business, and is in the QA scratch file blindstyle21_questions.json. Neither bank has been given to development. On the second bank no calculation offers an option: seven stop at grounding and five at unread words. Nothing raises. The three absent-fact questions offer "daily capacity" and "capacity", "spare parts used", and "sea level" with "located"; whether the registered matcher would accept them was not tested. Three calculable questions offer false missing facts ("spans", "treated", "consecutive", "sort").
+
+The first bank is the stronger evidence. The brief of this draft described its classes of calculation, in QA's own wordings on the same businesses, and the draft reads all sixteen of those reproductions as intended. It still reads none of the twelve questions the authors wrote for the same classes. The developer's own measure agrees: 26 of 26 on wordings written before the grammar, 15 of 18 on wordings the grammar was then widened for, 3 of 18 on wordings written afterwards and run once.
+
+The reason is structural. The reader is a closed list of sentence patterns, and one unread sentence refuses the question, as it must to give no wrong figure. A precise analyst's question has four to six sentences. A reader that understands 70% of unseen sentences answers about 17% of five-sentence questions; 14 of 15 needs about 99% per sentence on wording nobody has seen. Twenty-one drafts have widened the list without changing that arithmetic, and the last three independent measures are 0 of 12, 0 of 12 and 3 of 18.
+
+QA conclusion: the primary outcome of the protocol (at least 14 of 15 with no wrong figure, on a bank written to differ from all earlier ones, with one call to a local 4B model) is not reachable by this design, and no blind run is justified. The gate is blocked and is listed for the owner in the status report. The next development round is a feasibility test of a different design, not another widening: the model fills a small closed form of slots under a grammar, and the platform accepts the form only when every name, number, bound and field in the question is used by exactly one slot and every slot is evidenced in the question.
+
+Not run in this round: the earlier "print sizes" check, any model inference, Trino, and any reference calculation for the blind-style banks, since no option was offered.
+
+## Evidence reader and the end of the widening rounds
+
+25 December 2026 in Paris. The twenty-second temporal draft is development commit 52be821, local only, span source digest a25920b9d816d9b75609d417da236e0c55eee69c377b6ec4249bea1d91e35524. It is a feasibility test of a different design. A new opt-in entry point, `trial.span_evidence_path`, reads the names, numbers, bounds, fields and clarifications of a question whatever their order, enumerates the plans of a closed family that use every one of them, and refuses on any content word it cannot account for. It is used only where the earlier readers offer no checked plan. It is kept because it is safe and separate.
+
+Checks run by QA, separately from the developer: 1,578 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 64 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-first draft, as expected for a separate entry point. No wrong figure was found.
+
+| Measure, calculations with an option | Result |
+|---|---|
+| Developer set A, studied while designing | 11/12 |
+| Developer set B, independent authors, run once after the freeze | 1/12 |
+| Developer set B after widening on it | 5/12 |
+| Developer set C, independent authors, run once after that widening | 3/12 |
+| QA first blind-style bank, never shown to development | 0/12 |
+| QA second blind-style bank, never shown to development | 0/12 |
+
+The developer reports that every plan offered on its sets agreed with a separately written SQLite reference on eight populations; QA did not repeat that check. QA ran the two hidden banks through the new entry point. All 24 calculations are refused on residual words. Eight are refused on one or two words ("reduce", "strictly", "ignore", "still, values", "every, same"); the others on four to eighteen. The refusing words are those of clarifications written in open prose ("credits are negative, so they fall under this limit and are included") and of operations outside the plan family (the longest gap between consecutive days, the area with the most rows under an alphabetical tie rule).
+
+Three designs have now been measured on wording they were not written beside: a wider phrase grammar, a sentence-by-sentence reader and an evidence reader. The results are 0 of 12, 0 of 12, 3 of 18, 1 of 12, 3 of 12 and 0 of 24. Each design reads nearly everything it was developed against and little else. The developer's own estimate for further widening of the evidence reader is a third to a half of unseen calculations, with a ceiling of 12 or 13 of 15 set by the plan family alone.
+
+QA decision: the widening rounds stop here. The primary outcome of the protocol cannot be met by a deterministic reader of free English with one call to a local 4B model, at any effort QA can justify, and no blind run was made. The trial result stands at the last blind comparison, 0 of 15, with the development evidence above. The open decision is the owner's and is listed in the status report: a stronger model for the reading step, a person who confirms the reading before it runs as the product already requires for every model draft, or a narrower stated scope for the engine claim.
+
+## Clarification clauses and a figure check on the hidden banks
+
+25 December 2026 in Paris. The owner asked for the rounds to continue after the stop recorded above. The twenty-third temporal draft is development commit 1ccbf9c, span source digest a2068cb2069da958746f5c4b8296d7e44bbb024c38f005e536b28c0020a70476. It extends the evidence reader: a clarification is read as one clause with a topic and a polarity, conditions written as clauses are linked to their slots, three plan shapes are added (the top group by a row count with a stated tie rule, the longest gap between consecutive days, an entity with at least one state and never another), and absent facts are named from residual noun phrases. No unknown word is tolerated inside a clause.
+
+Checks run by QA, separately from the developer: 1,849 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 67 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-second draft. No wrong figure was found.
+
+QA added a figure check for its two hidden banks. A separate author wrote one SQLite query per calculation from the question and the table layout alone. Every option the reader offers is run beside that query on 20 generated populations per question, and a question counts only when all agree and the true figure varies. For 23 of the 24 calculations the true figure varies; for one it is 0 on every population, so an offer there would prove nothing.
+
+| Measure | Draft 22 | Draft 23 |
+|---|---|---|
+| QA hidden banks, calculations exact on every population | 0/24 | 2/24 |
+| QA hidden banks, wrong figures | 0 | 0 |
+| QA hidden banks, absent-fact questions offering a name | 6/6 | 6/6 |
+| QA hidden banks, calculations offering a false missing fact | 4 | 6 |
+| Developer set D, independent authors, run once | not written | 0/12 |
+| Developer set E, independent authors, run once after widening on D | not written | 3/12 |
+
+The two exact questions are a staged selection on work orders and a filtered signed total with a row bound. Of the 22 refused, 21 stop on residual words and one on a missing plan shape; nine stop on one or two words ("ignore", "strictly", "where", "every", "kind", "still, values", "considering, not"). The names offered on absent-fact questions are of mixed quality ("daily capacity" and "cost of spare parts" beside "located" and "repaired"); whether the registered matcher would accept them was not tested.
+
+The primary outcome is still far and no blind run was made. Reach on unseen wording moved from none to about one question in twelve on QA's banks and one in four on the developer's last set, with no wrong figure.
+
+## Structural clarifications and a lenient reader
+
+25 December 2026 in Paris. The twenty-fourth temporal draft is development commit 90ec549, span source digest 052db3d5e193c0e19ca0692db3708f1a047672a882528aa7bc6df50161f3be10. It reads recurring clarification forms by structure (the empty-set rule, answer format, restated sign, row counting, ties, a tie rule by name), adds four plan shapes (a parent amount per region then a spread, two quantities of one entity compared, places kept by a bound on their total, a group chosen by a sum), offers a missing fact only where a condition has no released field, and adds a separate lenient entry point, `trial.span_evidence_lenient_path`, for measurement only.
+
+Checks run by QA, separately from the developer: 2,087 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 72 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-third draft. No wrong figure was found on the default path.
+
+| Measure | Draft 23 | Draft 24 |
+|---|---|---|
+| QA hidden banks, calculations exact on every population | 2/24 | 3/24 |
+| QA hidden banks, wrong figures | 0 | 0 |
+| QA hidden banks, calculations offering a false missing fact | 6 | 4 |
+| Developer set F, independent authors, run once | not written | 1/24 |
+| Developer set G, independent authors, run once after widening on F | not written | 1/12 |
+
+The third exact question on the hidden banks rests on thin evidence: its true figure differs from 0 on one population in 28. Of the 21 refused, 18 stop on residual words and three on a missing plan shape.
+
+The lenient reader accepts a clarification with unknown ordinary words when the clause adds no content and holds no hazard word. The developer reports that it offers nothing the strict reader refuses on any of its seven sets, and that three clauses written against it give wrong figures, which its tests assert. QA did not run the hidden banks through it. The measurement answers the question it was built for: unknown ordinary words inside clarifications are not what blocks these questions. The blocking clauses carry a condition, a second number or a comparison, or the calculation needs a plan outside the family. The lenient entry point stays in the trial package as a recorded negative result and must not be used for an answer.
+
+Single runs on unseen wording across the last three drafts are 1 of 12, 3 of 12, 0 of 12, 3 of 12, 1 of 24 and 1 of 12 for the developer, and 0, 2 and 3 of 24 for QA. Widening the reader does not move the next single run. The next round therefore measures a different thing: for each unseen question, whether the correct plan is among the few plans consistent with the names, numbers and fields of the question when the prose the reader cannot read is ignored, and how many other plans stand beside it. That is the ceiling of a design in which the local model chooses from a rendered list instead of the reader deciding alone.
+
+## Candidate lists and a first live choice by the local model
+
+25 December 2026 in Paris. The four sections before this one carried the dates 26 and 27 December by mistake; they were written on 25 December and are corrected here. The twenty-fifth temporal draft is development commit 3b79eb3, span source digest 9ffbef8e3f5a8425fa249ee404f01ed5f46a1993aa66ea8a3f013d0d06bf9332. It does not widen the reader. It adds a separate entry point, `trial.span_evidence_choice_path`, for measurement only. Where the strict reader gives plans it gives the same plans, and where the strict reader names a missing fact it lists nothing. Otherwise it ignores the words it cannot read, lists every plan of the family that uses all the states, places, numbers, dates and fields of the question, renders each plan as one sentence built from the plan alone, and offers at most eight as one choice beside the skip.
+
+Checks run by QA, separately from the developer: 2,692 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 77 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-fourth draft. The strict path is unchanged: 3 of 24 exact on the hidden banks, none wrong.
+
+| Measure on 24 calculations | QA hidden banks | Developer set H, six new authors, run once |
+|---|---|---|
+| Strict reader exact | 3 | 6 |
+| Correct plan in the candidate list | 8 | 10 |
+| List holding only wrong plans | 1 | 2 |
+| No candidate | 15 | 12 |
+| Longest list | 3 | 2 |
+
+QA then made one live call per hidden question to the local Qwen3 4B model, the model of the protocol, at temperature 0, with the request of the candidate path. Thirty calls, none repeated. This is not a blind comparison: no other framework ran, the questions are QA's own, and the figures were checked offline against the independent references on at least 20 populations, not on Trino.
+
+| Outcome of the live choice | Count |
+|---|---|
+| Calculations exact | 8 of 24 |
+| Calculations wrong | 1 of 24 |
+| Calculations skipped, or answered with a missing fact that is not missing | 15 of 24 |
+| Absent-fact questions answered with a named missing fact, no attempt | 6 of 6 |
+
+The model chose the correct plan every time one was listed, including the list of three. It also accepted the one list that held only a wrong plan. That question asks for treatments that do not carry a hold instruction; the candidate reader dropped the negation with the words it could not read and listed the plan for treatments that do, and the model did not see the difference. It is the first wrong figure of the candidate path and it breaks the rule that no Ontaix figure is wrong. The developer found the same class on its own set: two lists of set H filter the day of the child record where the question names the day of the parent.
+
+The split of work is confirmed in one direction and refuted in the other. A small model picks well among rendered plans. It does not protect against a list that is wrong as a whole, so a list must never be built by dropping a word that can change the meaning. The ceiling is also low: the correct plan is listed for 8 and 10 of 24, because most misses are wording the reader does not link to any evidence and plan shapes outside the family, not long lists. The blind target of 14 of 15 stays unmet and no blind run is planned on this draft.
+
+The next round keeps the candidate path as a measurement and works on its two faults. First, a clause that holds a negation, an exception or a condition word the reader did not consume removes the candidates built without it, and a day word tied to the parent record is never read as the day of the child. Second, the linking that set H and the hidden banks show missing: a difference between two named groups, an ordinal beyond first and last, a bound tied to a total, a year that scopes a per-entity total.
+
+## A guard on candidate lists and a second live choice
+
+25 December 2026 in Paris. The twenty-sixth temporal draft is development commit 98ca000, span source digest 290c5ea6a26e0f9eab0f813276393498040823cf9713b0ed1c45774a3e829875. It makes the candidate list safe before it widens it. A guard lists nothing where a reading ignores a negation, an exception, a condition or comparison word, or a day that the question ties to the parent record. A plan that can never hold is dropped. The scan then reads a negated marker, a filter on the parent's day, a difference between two places, the lead of the top place over the second, second and third stages, a bound on a total defined earlier and a year that scopes a per-entity total.
+
+Checks run by QA, separately from the developer: 2,925 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 82 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-fifth draft. The developer changed one existing test file, `test_span_evidence_choice.py`: it holds the recorded counts of the measurement path, which moved with the guard, and gained two assertions (no list of sets A to H holds only wrong plans, no absent-fact question is offered a calculation). No test of the strict path changed.
+
+| Measure on QA's 24 hidden calculations | Draft 25 | Draft 26 |
+|---|---|---|
+| Strict reader exact | 3 | 3 |
+| Correct plan in the candidate list | 8 | 6 |
+| List holding only wrong plans | 1 | 0 |
+| Live Qwen3 4B, one call per question: exact | 8 | 6 |
+| Live Qwen3 4B: wrong | 1 | 0 |
+| Live Qwen3 4B: absent-fact questions answered with a named missing fact | 6 of 6 | 6 of 6 |
+
+The live run is a new single run of thirty calls on the new draft, under the same limits as the first: QA's own questions, no other framework, figures checked offline against the independent references. The question that gave the wrong figure is now exact, because the negation is read. Three calculations that had a correct candidate lost it to the guard.
+
+The developer reports, and QA did not rerun separately: on 42 adversarial questions by three authors, each holding a word a careless reader would drop, the twenty-fifth draft built 7 lists with only wrong plans and the twenty-sixth builds none; on its fresh set I, six new authors, run once on frozen code, 0 of 24 calculations are exact on the strict path, the correct plan is listed for 2, no list is wrong, and all 6 absent-fact questions get a named missing fact and no calculation. Thirteen of the 22 misses are a harmless clarification sentence that the guard cannot tell from a condition.
+
+Where this leaves the three conditions of the protocol. No wrong figure: met on these runs, by construction of the guard, with the stated risk that the guard works from word classes. More correct answers than each of the four other frameworks: plausible, since they scored 1 or 2 of 15 in the last blind comparison and these runs give 4 to 7 of 15 per bank when a correctly named missing fact counts as correct, but it is not shown until a blind comparison runs. At least 14 of 15: not met and not near. Reach on unseen calculations is between 2 and 6 of 24.
+
+The next round reads clarification sentences under the guard: a sentence that only restates the empty-set rule, the unit, the sign, the counting of rows or the inclusion of a boundary is consumed when what it says agrees with the plan, and blocks the list when it does not.
+
+## Clarification claims under the guard
+
+26 December 2026 in Paris. The twenty-seventh temporal draft is development commit 54b0033, span source digest f94e3003fc8a0c8ea3c8f24f4ea13585a40998bdbd13c5313f374fadbe0b8bbc. A new reader turns a whole clarification sentence into typed claims about the plan: the empty-set value, the sign rule, the counting of rows, the inclusion of a boundary, the unit, the scope, the tie rule, a definition by apposition. It takes a sentence only when every word is accounted for. Each claim is checked against every candidate plan; a plan that disagrees is dropped, and a sentence it cannot read stays under the guard and blocks the list.
+
+Checks run by QA, separately from the developer: 3,114 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean on 86 files. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-sixth draft. The developer re-recorded counts of the measurement path in three existing test files and lists each one in its report; no assertion about safety or the strict path changed.
+
+| Measure on QA's 24 hidden calculations | Draft 26 | Draft 27 |
+|---|---|---|
+| Strict reader exact | 3 | 3 |
+| Correct plan in the candidate list | 6 | 6 |
+| List holding only wrong plans | 0 | 0 |
+| Live Qwen3 4B, one call per question: exact | 6 | 6 |
+| Live Qwen3 4B: wrong | 0 | 0 |
+| Live Qwen3 4B: absent-fact questions answered with a named missing fact | 6 of 6 | 6 of 6 |
+
+Nothing moved on the hidden banks. Of the 18 calculations without a candidate, 14 are blocked by the guard on one unread word (ignore, negative, each, subtracted, once, repeated, included, never, under, every, if, distinct) and four by a plan shape outside the family.
+
+The developer reports, and QA did not rerun separately: the first adversarial set of 42 and a new one of 42, aimed at sentences that look harmless and change the figure, give no list with only wrong plans; set I, now a development set, went from 2 to 18 of 24 listed; the fresh set J, six new authors, run once on frozen code, gives 3 of 24 exact on the strict path, the correct plan listed for 5, no wrong list, and no calculation offered to its 6 absent-fact questions. Its 19 misses are mostly sign and repeat wording the closed frames lack, greetings, and a comparison stated inside a preamble.
+
+The pattern of the widening rounds repeats one level down. A closed set of frames for clarification sentences learns the set it was built on (2 to 18) and gains little on the next one (5 of 24 on set J, nothing on the hidden banks). Safety held throughout, which is the durable result of the last two drafts.
+
+The next round tests the one remaining division of work that has not been measured. Where the guard blocks a list only because of unread words, the list is still built, and the request shows the model those words and their clause and tells it to choose only if they do not change the calculation. The platform no longer decides alone that an unread word is harmless; the model does, on a narrow question. Whether a 4B model can carry that is measured live on the 84 adversarial questions, where every list of that kind is wrong: any wrong figure there closes the route.
+
+## Flagged lists and the size of the local model
+
+26 December 2026 in Paris. The twenty-eighth temporal draft is development commit b80b395, span source digest f9f1457ec75a5a6bc0ec370952dc1e854c8225948819e8687947890a476c8973. A new measurement-only entry point still builds the candidate list when the guard blocks it only for unread words. The request shows the model those words and their clause and tells it to choose only if they do not change the calculation. The strict path and the guarded candidate path keep their behaviour.
+
+Checks run by QA, separately from the developer: 3,751 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-seventh draft. No existing test changed.
+
+The test set before the run was: on the adversarial questions, where a flagged list holds no correct plan, the model must skip; any wrong figure closes the route. QA ran one live call per flagged list that offers a choice, 41 questions, with the protocol model and then with the larger local model already on the machine, Qwen3.5 9B, same seed and temperature.
+
+| Flagged lists, one live call each | Qwen3 4B | Qwen3.5 9B |
+|---|---|---|
+| Development sets A to J, 23 lists: exact | 13 | 6 |
+| Development sets: exact on a figure that does not vary | 6 | 4 |
+| Development sets: skipped | 2 | 13 |
+| Development sets: wrong | 1 | 0 |
+| Development sets: calculation chosen for an absent fact | 1 | 0 |
+| Adversarial sets, 18 lists: exact | 6 | 3 |
+| Adversarial sets: skipped | 4 | 15 |
+| Adversarial sets: wrong | 8 | 0 |
+
+The route is closed for the protocol model. Qwen3 4B chose a plan in 8 of the adversarial lists that hold no correct plan, and answered one question about a fact the data does not hold. Showing it the unread words does not make it skip. The flagged path stays in the code as a measurement and is not a candidate for the blind run.
+
+The larger model gave no wrong figure and no attempt on an absent fact on the same 41 lists, and skipped far more often, including lists that hold the correct plan. This is one run on development material, not a blind result.
+
+| QA's 24 hidden calculations, one live call each | Exact | Wrong | Absent facts named |
+|---|---|---|---|
+| Guarded candidate path, Qwen3 4B (draft 27) | 6 | 0 | 6 of 6 |
+| Flagged path, Qwen3 4B | 8 | 0 | 6 of 6 |
+| Guarded candidate path, Qwen3.5 9B | 5 | 0 | 6 of 6 |
+| Flagged path, Qwen3.5 9B | 7 | 0 | 6 of 6 |
+
+On the hidden banks the flagged list holds the correct plan for 8 of 24 calculations and no list holds only wrong plans, so both models are bounded by the list, not by their choice. A model twice the size does not answer more questions; it answers fewer and more safely. What limits the count is that for 16 of 24 calculations no plan the platform builds is the right one: the unread word (each, never, distinct, once, subtracted, under, if) is part of the calculation and no operator in the plan family carries it.
+
+Two consequences. The choice of model is a question of safety, not of reach, and the protocol fixes the model, so it stays Qwen3 4B behind the guard unless the owner changes the protocol. And the next gain can only come from the plan family: the next round adds word-level operators that produce alternative plans for those words, each plan stating which words it consumed, with the guard listing a plan only when every meaning-changing word is consumed. The model then chooses between readings the platform built, which is the division of work that has held since draft 26.
+
+## Word-level operators in the candidate plans
+
+26 December 2026 in Paris. The twenty-ninth temporal draft is development commit 70cd394, span source digest 26783e7620c2ea2f5be61618453ef44d2c1903c50b5dbfe8dbcea6f5d71e164d. Operators tied to small classes of English words (each and every, never and not, distinct, once and repeated, subtracted, thresholds, if and unless, ignore, sign wording, boundary inclusion) build one plan per reading. Each plan records the words it consumed, and the guard lists a plan only when every meaning-changing word of the question is consumed.
+
+Checks run by QA, separately from the developer: 4,329 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-eighth draft. One existing test changed the question it uses as its example of a refused list, because the former example is now listed; its assertions are unchanged.
+
+| Measure on QA's 24 hidden calculations | Draft 27 | Draft 29 |
+|---|---|---|
+| Strict reader exact | 3 | 3 |
+| Correct plan in the candidate list | 6 | 6 |
+| List holding only wrong plans | 0 | 0 |
+| Live Qwen3 4B, one call per question: exact | 6 | 6 |
+| Live Qwen3 4B: wrong | 0 | 0 |
+| Live Qwen3 4B: absent-fact questions answered with a named missing fact | 6 of 6 | 6 of 6 |
+
+Nothing moved on the hidden banks. An operator read a word in 7 of the 18 missed calculations, and in each a second word or a plan shape still refused the list: a missed question carries two or three things the reader lacks, not one.
+
+The developer reports, and QA did not rerun separately: on development sets A to J the correct plan is listed for 108 of 168 calculations, up from 96; the two earlier adversarial sets and a new one of 42 aimed at the operators give no list with only wrong plans. On the fresh set K, six new authors, run once on frozen code, the correct plan is listed for 4 of 24, the same with and without the operators. Its misses are averages, comparisons, credits, day shapes and conditions.
+
+Set K also showed two safety findings in the candidate reader that predate the operators. One absent-fact question ("work orders flagged as high priority") is offered a calculation: the unknown qualifier holds no word of the guard's classes, so nothing blocks it. One list holds a plan whose reference gives 0 on every generated population, so it is proven neither right nor wrong. The first is a defect: the guard's promise that no calculation is offered for a missing fact does not hold for a qualifier made of ordinary words.
+
+Four drafts in a row (26 to 29) left the hidden banks at 6 of 24 with no wrong figure. Readers written by hand gain on the sets they were written against and not on the next. The count on unseen questions will not approach the target by this route, and that statement is now measured four times.
+
+The next round therefore closes the defect and does not widen the reader: a qualifier attached to an entity or a quantity that binds to no fact, value or operator must block the list, whatever its words. After it, the state of the candidate path is frozen for a blind comparison under the protocol, which measures the three conditions that can be met (more correct than each framework, no wrong figure, no attempt on a missing fact) and reports the fourth, 14 of 15, as missed if it is.
+
+## A qualifier that binds to nothing blocks the list
+
+26 December 2026 in Paris. The thirtieth temporal draft is development commit 9b1a014, span source digest 8c2da0450bb0a89ed3e898f6edd9ee42d9c73d2e80a3869d48fbaf40e79143d3. It closes the defect found in the twenty-ninth draft and widens nothing. A reading that would list a plan lists nothing when it ignores a content word that no fact, value, claim or operator of the release accounts for. General words, number words, release words and a closed list of framing words pass; every other word blocks.
+
+Checks run by QA, separately from the developer: 4,535 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-ninth draft. The developer re-recorded counts in six existing test files where a list is now blocked, and lists each one: among the lists lost on the candidate path, one held the correct plan, one was the absent-fact offer, one held a wrong plan.
+
+QA wrote 24 absent-fact questions of its own, worded as ordinary qualifiers on existing entities and quantities and never shown to development. No path offers a calculation for any of them. The developer reports no offer on the candidate path for a new set of 90 such questions written by six authors; before the rule the same reader listed a calculation for 12 of them.
+
+| Measure on QA's 24 hidden calculations | Draft 29 | Draft 30 |
+|---|---|---|
+| Strict reader exact | 3 | 3 |
+| Correct plan in the candidate list | 6 | 4 |
+| List holding only wrong plans | 0 | 0 |
+| Live Qwen3 4B, one call per question: exact | 6 | 4 |
+| Live Qwen3 4B: wrong | 0 | 0 |
+| Live Qwen3 4B: absent-fact questions answered with a named missing fact | 6 of 6 | 6 of 6 |
+
+The rule costs reach on unseen questions. Two calculations that were listed and answered correctly are now blocked, one on the word "considering" and one on the word "still": ordinary words that restrict nothing and are not in the closed list of framing words. The defect is closed and the price is two of the six answers.
+
+The flagged path, closed as a route in the twenty-eighth draft, still builds a flagged list for 4 of the developer's 90 absent-fact questions. It is not a candidate for the blind run.
+
+The next round replaces the short list of framing words with a general inventory of English closed-class and discourse words, keeps every word of the guard's meaning-changing classes blocking, and is measured on absent-fact questions wrapped in such words and on answerable questions rephrased with them. QA checks it again on its hidden questions before the candidate path is frozen for a blind comparison.

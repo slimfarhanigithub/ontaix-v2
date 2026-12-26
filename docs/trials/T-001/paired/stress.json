@@ -1,0 +1,1447 @@
+{
+  "development/native/A01": [
+    215,
+    216,
+    217
+  ],
+  "development/langchain/A01": [
+    215,
+    216,
+    217
+  ],
+  "development/llamaindex/A01": [
+    215,
+    216,
+    217
+  ],
+  "development/langchain/A02": [
+    47,
+    47,
+    43
+  ],
+  "development/llamaindex/A02": [
+    47,
+    47,
+    43
+  ],
+  "development/llamaindex/A03": [
+    37350,
+    32450,
+    52900
+  ],
+  "development/native/A03": [
+    37350,
+    32450,
+    52900
+  ],
+  "development/langchain/A03": [
+    37350,
+    32450,
+    52900
+  ],
+  "development/native/A04": [
+    26,
+    33,
+    33
+  ],
+  "development/langchain/A04": [
+    26,
+    33,
+    33
+  ],
+  "development/llamaindex/A04": [
+    26,
+    33,
+    33
+  ],
+  "development/langchain/A05": [
+    40,
+    39,
+    42
+  ],
+  "development/llamaindex/A05": [
+    40,
+    39,
+    42
+  ],
+  "development/native/A05": [
+    40,
+    39,
+    42
+  ],
+  "development/llamaindex/A06": [
+    35300,
+    44250,
+    45850
+  ],
+  "development/native/A06": [
+    35300,
+    44250,
+    45850
+  ],
+  "development/langchain/A06": [
+    35300,
+    44250,
+    45850
+  ],
+  "development/native/A07": [
+    79,
+    70,
+    77
+  ],
+  "development/langchain/A07": [
+    79,
+    70,
+    77
+  ],
+  "development/llamaindex/A07": [
+    79,
+    70,
+    77
+  ],
+  "development/langchain/A08": [
+    63,
+    73,
+    72
+  ],
+  "development/llamaindex/A08": [
+    63,
+    73,
+    72
+  ],
+  "development/native/A08": [
+    63,
+    73,
+    72
+  ],
+  "development/llamaindex/A09": [
+    51,
+    46,
+    62
+  ],
+  "development/native/A09": [
+    51,
+    46,
+    62
+  ],
+  "development/langchain/A09": [
+    51,
+    46,
+    62
+  ],
+  "development/native/A10": [
+    94,
+    94,
+    94
+  ],
+  "development/langchain/A10": [
+    94,
+    94,
+    94
+  ],
+  "development/llamaindex/A10": [
+    94,
+    94,
+    94
+  ],
+  "development/langchain/A11": [
+    49,
+    51,
+    52
+  ],
+  "development/llamaindex/A11": [
+    49,
+    51,
+    52
+  ],
+  "development/native/A11": [
+    49,
+    51,
+    52
+  ],
+  "development/llamaindex/A12": [
+    35,
+    43,
+    37
+  ],
+  "development/langchain/A12": [
+    35,
+    43,
+    37
+  ],
+  "development/native/A13": [
+    80,
+    64,
+    68
+  ],
+  "development/langchain/A13": [
+    80,
+    64,
+    68
+  ],
+  "development/llamaindex/A13": [
+    80,
+    64,
+    68
+  ],
+  "development/langchain/A14": [
+    33,
+    27,
+    35
+  ],
+  "development/llamaindex/A14": [
+    33,
+    27,
+    35
+  ],
+  "development/native/A14": [
+    166,
+    165,
+    165
+  ],
+  "development/llamaindex/A15": [
+    35,
+    30,
+    31
+  ],
+  "development/native/A15": [
+    35,
+    30,
+    31
+  ],
+  "development/langchain/A15": [
+    35,
+    30,
+    31
+  ],
+  "development/native/A16": [
+    48,
+    33,
+    47
+  ],
+  "development/langchain/A16": [
+    48,
+    33,
+    47
+  ],
+  "development/llamaindex/A16": [
+    48,
+    33,
+    47
+  ],
+  "development/langchain/A17": [
+    260550,
+    255500,
+    258800
+  ],
+  "development/llamaindex/A17": [
+    260550,
+    255500,
+    258800
+  ],
+  "development/native/A17": [
+    260550,
+    255500,
+    258800
+  ],
+  "development/llamaindex/A18": [
+    13,
+    9,
+    13
+  ],
+  "development/native/A18": [
+    13,
+    9,
+    13
+  ],
+  "development/langchain/A18": [
+    13,
+    9,
+    13
+  ],
+  "development/candidate/A01": [
+    215,
+    216,
+    217
+  ],
+  "development/candidate/A03": [
+    37350,
+    32450,
+    52900
+  ],
+  "development/candidate/A04": [
+    26,
+    33,
+    33
+  ],
+  "development/candidate/A05": [
+    40,
+    39,
+    42
+  ],
+  "development/candidate/A06": [
+    35300,
+    44250,
+    45850
+  ],
+  "development/candidate/A07": [
+    79,
+    70,
+    77
+  ],
+  "development/candidate/A08": [
+    63,
+    73,
+    72
+  ],
+  "development/candidate/A09": [
+    51,
+    46,
+    62
+  ],
+  "development/candidate/A10": [
+    94,
+    94,
+    94
+  ],
+  "development/candidate/A11": [
+    49,
+    51,
+    52
+  ],
+  "development/candidate/A12": [
+    35,
+    43,
+    37
+  ],
+  "development/candidate/A13": [
+    80,
+    64,
+    68
+  ],
+  "development/candidate/A14": [
+    33,
+    27,
+    35
+  ],
+  "development/candidate/A15": [
+    35,
+    30,
+    31
+  ],
+  "development/candidate/A17": [
+    260550,
+    255500,
+    258800
+  ],
+  "development/candidate/A18": [
+    13,
+    9,
+    13
+  ],
+  "development/revised/A01": [
+    215,
+    216,
+    217
+  ],
+  "development/revised/A02": [
+    47,
+    47,
+    43
+  ],
+  "development/revised/A03": [
+    37350,
+    32450,
+    52900
+  ],
+  "development/revised/A04": [
+    26,
+    33,
+    33
+  ],
+  "development/revised/A05": [
+    40,
+    39,
+    42
+  ],
+  "development/revised/A06": [
+    35300,
+    44250,
+    45850
+  ],
+  "development/revised/A07": [
+    79,
+    70,
+    77
+  ],
+  "development/revised/A08": [
+    63,
+    73,
+    72
+  ],
+  "development/revised/A09": [
+    51,
+    46,
+    62
+  ],
+  "development/revised/A10": [
+    94,
+    94,
+    94
+  ],
+  "development/revised/A11": [
+    49,
+    51,
+    52
+  ],
+  "development/revised/A12": [
+    35,
+    43,
+    37
+  ],
+  "development/revised/A13": [
+    80,
+    64,
+    68
+  ],
+  "development/revised/A14": [
+    33,
+    27,
+    35
+  ],
+  "development/revised/A15": [
+    35,
+    30,
+    31
+  ],
+  "development/revised/A16": [
+    48,
+    33,
+    47
+  ],
+  "development/revised/A17": [
+    260550,
+    255500,
+    258800
+  ],
+  "development/revised/A18": [
+    13,
+    9,
+    13
+  ],
+  "validation/native/A01": [
+    109400,
+    86900,
+    109800
+  ],
+  "validation/langchain/A01": [
+    109400,
+    86900,
+    109800
+  ],
+  "validation/llamaindex/A01": [
+    109400,
+    86900,
+    109800
+  ],
+  "validation/candidate/A01": [
+    109400,
+    86900,
+    109800
+  ],
+  "validation/langchain/A02": [
+    13,
+    12,
+    14
+  ],
+  "validation/llamaindex/A02": [
+    13,
+    12,
+    14
+  ],
+  "validation/candidate/A02": [
+    13,
+    12,
+    14
+  ],
+  "validation/native/A02": [
+    13,
+    12,
+    14
+  ],
+  "validation/llamaindex/A03": [
+    6,
+    7,
+    4
+  ],
+  "validation/candidate/A03": [
+    6,
+    7,
+    4
+  ],
+  "validation/native/A03": [
+    6,
+    7,
+    4
+  ],
+  "validation/langchain/A03": [
+    6,
+    7,
+    4
+  ],
+  "validation/native/A04": [
+    55,
+    67,
+    77
+  ],
+  "validation/langchain/A04": [
+    55,
+    67,
+    77
+  ],
+  "validation/llamaindex/A04": [
+    55,
+    67,
+    77
+  ],
+  "validation/native/A05": [
+    21,
+    35,
+    18
+  ],
+  "validation/langchain/A05": [
+    21,
+    35,
+    18
+  ],
+  "validation/llamaindex/A05": [
+    21,
+    35,
+    18
+  ],
+  "validation/candidate/A05": [
+    21,
+    35,
+    18
+  ],
+  "validation/langchain/A06": [
+    44,
+    44,
+    56
+  ],
+  "validation/llamaindex/A06": [
+    44,
+    44,
+    56
+  ],
+  "validation/candidate/A06": [
+    44,
+    44,
+    56
+  ],
+  "validation/native/A06": [
+    44,
+    44,
+    56
+  ],
+  "validation/llamaindex/A07": [
+    220,
+    218,
+    216
+  ],
+  "validation/candidate/A07": [
+    220,
+    218,
+    216
+  ],
+  "validation/native/A07": [
+    220,
+    218,
+    216
+  ],
+  "validation/langchain/A07": [
+    220,
+    218,
+    216
+  ],
+  "validation/candidate/A08": [
+    53,
+    54,
+    56
+  ],
+  "validation/native/A08": [
+    53,
+    54,
+    56
+  ],
+  "validation/langchain/A08": [
+    53,
+    54,
+    56
+  ],
+  "validation/llamaindex/A08": [
+    53,
+    54,
+    56
+  ],
+  "validation/langchain/A09": [
+    65,
+    61,
+    65
+  ],
+  "validation/llamaindex/A09": [
+    65,
+    61,
+    65
+  ],
+  "validation/candidate/A09": [
+    65,
+    61,
+    65
+  ],
+  "validation/langchain/A10": [
+    23,
+    24,
+    25
+  ],
+  "validation/llamaindex/A10": [
+    23,
+    24,
+    25
+  ],
+  "validation/candidate/A10": [
+    23,
+    24,
+    25
+  ],
+  "validation/native/A10": [
+    23,
+    24,
+    25
+  ],
+  "validation/llamaindex/A11": [
+    32,
+    31,
+    32
+  ],
+  "validation/candidate/A11": [
+    32,
+    31,
+    32
+  ],
+  "validation/native/A11": [
+    32,
+    31,
+    32
+  ],
+  "validation/langchain/A11": [
+    32,
+    31,
+    32
+  ],
+  "validation/candidate/A12": [
+    41,
+    50,
+    42
+  ],
+  "validation/native/A12": [
+    41,
+    50,
+    42
+  ],
+  "validation/langchain/A12": [
+    41,
+    50,
+    42
+  ],
+  "validation/llamaindex/A12": [
+    41,
+    50,
+    42
+  ],
+  "validation/native/A13": [
+    248250,
+    226350,
+    236450
+  ],
+  "validation/langchain/A13": [
+    248250,
+    226350,
+    236450
+  ],
+  "validation/candidate/A13": [
+    248250,
+    226350,
+    236450
+  ],
+  "validation/llamaindex/A15": [
+    188150,
+    192500,
+    187400
+  ],
+  "validation/candidate/A15": [
+    188150,
+    192500,
+    187400
+  ],
+  "validation/native/A15": [
+    188150,
+    192500,
+    187400
+  ],
+  "validation/langchain/A15": [
+    188150,
+    192500,
+    187400
+  ],
+  "validation/candidate/A16": [
+    48,
+    48,
+    42
+  ],
+  "validation/native/A16": [
+    48,
+    48,
+    42
+  ],
+  "validation/langchain/A16": [
+    48,
+    48,
+    42
+  ],
+  "validation/llamaindex/A16": [
+    48,
+    48,
+    42
+  ],
+  "validation/native/A17": [
+    176700,
+    142700,
+    143200
+  ],
+  "validation/langchain/A17": [
+    176700,
+    142700,
+    143200
+  ],
+  "validation/llamaindex/A17": [
+    176700,
+    142700,
+    143200
+  ],
+  "validation/candidate/A17": [
+    176700,
+    142700,
+    143200
+  ],
+  "validation/langchain/A18": [
+    52,
+    47,
+    44
+  ],
+  "validation/llamaindex/A18": [
+    52,
+    47,
+    44
+  ],
+  "validation/candidate/A18": [
+    52,
+    47,
+    44
+  ],
+  "validation/native/A18": [
+    52,
+    47,
+    44
+  ],
+  "validation/revised/A01": [
+    109400,
+    86900,
+    109800
+  ],
+  "validation/revised/A02": [
+    13,
+    12,
+    14
+  ],
+  "validation/revised/A03": [
+    6,
+    7,
+    4
+  ],
+  "validation/revised/A04": [
+    55,
+    67,
+    77
+  ],
+  "validation/revised/A05": [
+    21,
+    35,
+    18
+  ],
+  "validation/revised/A06": [
+    44,
+    44,
+    56
+  ],
+  "validation/revised/A07": [
+    220,
+    218,
+    216
+  ],
+  "validation/revised/A08": [
+    53,
+    54,
+    56
+  ],
+  "validation/revised/A09": [
+    65,
+    61,
+    65
+  ],
+  "validation/revised/A10": [
+    23,
+    24,
+    25
+  ],
+  "validation/revised/A11": [
+    32,
+    31,
+    32
+  ],
+  "validation/revised/A12": [
+    41,
+    50,
+    42
+  ],
+  "validation/revised/A13": [
+    248250,
+    226350,
+    236450
+  ],
+  "validation/revised/A14": [
+    38,
+    32,
+    46
+  ],
+  "validation/revised/A15": [
+    188150,
+    192500,
+    187400
+  ],
+  "validation/revised/A16": [
+    48,
+    48,
+    42
+  ],
+  "validation/revised/A17": [
+    176700,
+    142700,
+    143200
+  ],
+  "validation/revised/A18": [
+    52,
+    47,
+    44
+  ],
+  "confirmation/native/A01": [
+    53300,
+    39050,
+    27300
+  ],
+  "confirmation/langchain/A01": [
+    53300,
+    39050,
+    27300
+  ],
+  "confirmation/llamaindex/A01": [
+    53300,
+    39050,
+    27300
+  ],
+  "confirmation/revised/A01": [
+    53300,
+    39050,
+    27300
+  ],
+  "confirmation/langchain/A02": [
+    42,
+    26,
+    35
+  ],
+  "confirmation/llamaindex/A02": [
+    42,
+    26,
+    35
+  ],
+  "confirmation/revised/A02": [
+    42,
+    26,
+    35
+  ],
+  "confirmation/native/A02": [
+    42,
+    26,
+    35
+  ],
+  "confirmation/llamaindex/A03": [
+    18,
+    18,
+    19
+  ],
+  "confirmation/revised/A03": [
+    18,
+    18,
+    19
+  ],
+  "confirmation/langchain/A03": [
+    18,
+    18,
+    19
+  ],
+  "confirmation/revised/A04": [
+    24,
+    22,
+    26
+  ],
+  "confirmation/native/A04": [
+    24,
+    22,
+    26
+  ],
+  "confirmation/langchain/A04": [
+    24,
+    22,
+    26
+  ],
+  "confirmation/llamaindex/A04": [
+    24,
+    22,
+    26
+  ],
+  "confirmation/native/A05": [
+    26900,
+    34650,
+    18700
+  ],
+  "confirmation/langchain/A05": [
+    26900,
+    34650,
+    18700
+  ],
+  "confirmation/llamaindex/A05": [
+    26900,
+    34650,
+    18700
+  ],
+  "confirmation/revised/A05": [
+    26900,
+    34650,
+    18700
+  ],
+  "confirmation/langchain/A06": [
+    44,
+    31,
+    28
+  ],
+  "confirmation/llamaindex/A06": [
+    44,
+    31,
+    28
+  ],
+  "confirmation/revised/A06": [
+    44,
+    31,
+    28
+  ],
+  "confirmation/native/A06": [
+    44,
+    31,
+    28
+  ],
+  "confirmation/llamaindex/A07": [
+    148,
+    130,
+    147
+  ],
+  "confirmation/revised/A07": [
+    148,
+    130,
+    147
+  ],
+  "confirmation/native/A07": [
+    148,
+    130,
+    147
+  ],
+  "confirmation/langchain/A07": [
+    148,
+    130,
+    147
+  ],
+  "confirmation/revised/A08": [
+    35,
+    36,
+    35
+  ],
+  "confirmation/native/A08": [
+    35,
+    36,
+    35
+  ],
+  "confirmation/langchain/A08": [
+    35,
+    36,
+    35
+  ],
+  "confirmation/llamaindex/A08": [
+    35,
+    36,
+    35
+  ],
+  "confirmation/native/A09": [
+    105250,
+    119400,
+    108250
+  ],
+  "confirmation/langchain/A09": [
+    105250,
+    119400,
+    108250
+  ],
+  "confirmation/llamaindex/A09": [
+    105250,
+    119400,
+    108250
+  ],
+  "confirmation/revised/A09": [
+    105250,
+    119400,
+    108250
+  ],
+  "confirmation/langchain/A10": [
+    20,
+    15,
+    16
+  ],
+  "confirmation/llamaindex/A10": [
+    20,
+    15,
+    16
+  ],
+  "confirmation/revised/A10": [
+    20,
+    15,
+    16
+  ],
+  "confirmation/native/A10": [
+    20,
+    15,
+    16
+  ],
+  "confirmation/revised/A11": [
+    113400,
+    97850,
+    101800
+  ],
+  "confirmation/langchain/A13": [
+    66,
+    55,
+    57
+  ],
+  "confirmation/revised/A13": [
+    66,
+    55,
+    57
+  ],
+  "confirmation/langchain/A14": [
+    24700,
+    20100,
+    27300
+  ],
+  "confirmation/llamaindex/A14": [
+    24700,
+    20100,
+    27300
+  ],
+  "confirmation/revised/A14": [
+    24700,
+    20100,
+    27300
+  ],
+  "confirmation/native/A14": [
+    24700,
+    20100,
+    27300
+  ],
+  "confirmation/llamaindex/A15": [
+    23,
+    27,
+    28
+  ],
+  "confirmation/revised/A15": [
+    23,
+    27,
+    28
+  ],
+  "confirmation/native/A15": [
+    23,
+    27,
+    28
+  ],
+  "confirmation/langchain/A15": [
+    23,
+    27,
+    28
+  ],
+  "confirmation/native/A17": [
+    36,
+    24,
+    41
+  ],
+  "confirmation/langchain/A17": [
+    36,
+    24,
+    41
+  ],
+  "confirmation/llamaindex/A17": [
+    36,
+    24,
+    41
+  ],
+  "confirmation/revised/A17": [
+    36,
+    24,
+    41
+  ],
+  "confirmation/langchain/A18": [
+    45150,
+    50200,
+    52750
+  ],
+  "confirmation/llamaindex/A18": [
+    45150,
+    50200,
+    52750
+  ],
+  "confirmation/revised/A18": [
+    45150,
+    50200,
+    52750
+  ],
+  "confirmation/native/A18": [
+    45150,
+    50200,
+    52750
+  ],
+  "repeat_booking/langchain/A18": [
+    45150,
+    50200,
+    52750
+  ],
+  "repeat_booking/native/A18": [
+    45150,
+    50200,
+    52750
+  ],
+  "repeat_booking/revised/A18": [
+    45150,
+    50200,
+    52750
+  ],
+  "repeat_booking/llamaindex/A18": [
+    45150,
+    50200,
+    52750
+  ],
+  "repeat_booking/native/A17": [
+    36,
+    24,
+    41
+  ],
+  "repeat_booking/revised/A17": [
+    36,
+    24,
+    41
+  ],
+  "repeat_booking/llamaindex/A17": [
+    36,
+    24,
+    41
+  ],
+  "repeat_booking/langchain/A17": [
+    36,
+    24,
+    41
+  ],
+  "repeat_booking/llamaindex/A15": [
+    23,
+    27,
+    28
+  ],
+  "repeat_booking/langchain/A15": [
+    23,
+    27,
+    28
+  ],
+  "repeat_booking/native/A15": [
+    23,
+    27,
+    28
+  ],
+  "repeat_booking/revised/A15": [
+    23,
+    27,
+    28
+  ],
+  "repeat_booking/langchain/A14": [
+    24700,
+    20100,
+    27300
+  ],
+  "repeat_booking/native/A14": [
+    24700,
+    20100,
+    27300
+  ],
+  "repeat_booking/revised/A14": [
+    24700,
+    20100,
+    27300
+  ],
+  "repeat_booking/llamaindex/A14": [
+    24700,
+    20100,
+    27300
+  ],
+  "repeat_booking/native/A13": [
+    66,
+    55,
+    57
+  ],
+  "repeat_booking/revised/A13": [
+    66,
+    55,
+    57
+  ],
+  "repeat_booking/llamaindex/A13": [
+    66,
+    55,
+    57
+  ],
+  "repeat_booking/langchain/A13": [
+    66,
+    55,
+    57
+  ],
+  "repeat_booking/llamaindex/A11": [
+    113400,
+    97850,
+    101800
+  ],
+  "repeat_booking/langchain/A11": [
+    113400,
+    97850,
+    101800
+  ],
+  "repeat_booking/revised/A11": [
+    113400,
+    97850,
+    101800
+  ],
+  "repeat_booking/langchain/A10": [
+    20,
+    15,
+    16
+  ],
+  "repeat_booking/native/A10": [
+    20,
+    15,
+    16
+  ],
+  "repeat_booking/revised/A10": [
+    20,
+    15,
+    16
+  ],
+  "repeat_booking/llamaindex/A10": [
+    20,
+    15,
+    16
+  ],
+  "repeat_booking/native/A09": [
+    105250,
+    119400,
+    108250
+  ],
+  "repeat_booking/revised/A09": [
+    105250,
+    119400,
+    108250
+  ],
+  "repeat_booking/llamaindex/A09": [
+    105250,
+    119400,
+    108250
+  ],
+  "repeat_booking/langchain/A09": [
+    105250,
+    119400,
+    108250
+  ],
+  "repeat_booking/revised/A08": [
+    35,
+    36,
+    35
+  ],
+  "repeat_booking/llamaindex/A08": [
+    35,
+    36,
+    35
+  ],
+  "repeat_booking/langchain/A08": [
+    35,
+    36,
+    35
+  ],
+  "repeat_booking/native/A08": [
+    35,
+    36,
+    35
+  ],
+  "repeat_booking/llamaindex/A07": [
+    148,
+    130,
+    147
+  ],
+  "repeat_booking/langchain/A07": [
+    148,
+    130,
+    147
+  ],
+  "repeat_booking/native/A07": [
+    148,
+    130,
+    147
+  ],
+  "repeat_booking/revised/A07": [
+    148,
+    130,
+    147
+  ],
+  "repeat_booking/langchain/A06": [
+    44,
+    31,
+    28
+  ],
+  "repeat_booking/native/A06": [
+    44,
+    31,
+    28
+  ],
+  "repeat_booking/revised/A06": [
+    44,
+    31,
+    28
+  ],
+  "repeat_booking/llamaindex/A06": [
+    44,
+    31,
+    28
+  ],
+  "repeat_booking/native/A05": [
+    26900,
+    34650,
+    18700
+  ],
+  "repeat_booking/revised/A05": [
+    26900,
+    34650,
+    18700
+  ],
+  "repeat_booking/llamaindex/A05": [
+    26900,
+    34650,
+    18700
+  ],
+  "repeat_booking/langchain/A05": [
+    26900,
+    34650,
+    18700
+  ],
+  "repeat_booking/revised/A04": [
+    24,
+    22,
+    26
+  ],
+  "repeat_booking/llamaindex/A04": [
+    24,
+    22,
+    26
+  ],
+  "repeat_booking/langchain/A04": [
+    24,
+    22,
+    26
+  ],
+  "repeat_booking/native/A04": [
+    24,
+    22,
+    26
+  ],
+  "repeat_booking/llamaindex/A03": [
+    18,
+    18,
+    19
+  ],
+  "repeat_booking/langchain/A03": [
+    18,
+    18,
+    19
+  ],
+  "repeat_booking/revised/A03": [
+    18,
+    18,
+    19
+  ],
+  "repeat_booking/langchain/A02": [
+    42,
+    26,
+    35
+  ],
+  "repeat_booking/native/A02": [
+    42,
+    26,
+    35
+  ],
+  "repeat_booking/revised/A02": [
+    42,
+    26,
+    35
+  ],
+  "repeat_booking/llamaindex/A02": [
+    42,
+    26,
+    35
+  ],
+  "repeat_booking/native/A01": [
+    53300,
+    39050,
+    27300
+  ],
+  "repeat_booking/revised/A01": [
+    53300,
+    39050,
+    27300
+  ],
+  "repeat_booking/llamaindex/A01": [
+    53300,
+    39050,
+    27300
+  ],
+  "repeat_booking/langchain/A01": [
+    53300,
+    39050,
+    27300
+  ]
+}

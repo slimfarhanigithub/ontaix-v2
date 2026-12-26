@@ -1,0 +1,298 @@
+{
+  "run": "q13-source-evidence",
+  "at": "2026-12-19T19:29:23+00:00",
+  "base": "c4324d453f594135a88d6865aa9c60e2d0667b01",
+  "branch": "qa/required-draft-sources",
+  "trino": 484,
+  "inputs": "Generated CTEs with amounts in integer cents. Append a query from invoice-checks.json.",
+  "queries": "invoice-checks.json",
+  "orders": 3072,
+  "invoices": 49152,
+  "lines": 98304,
+  "variants": [
+    {
+      "name": "split",
+      "input_sql": [
+        "WITH seed AS (",
+        "  SELECT k,BIGINT '9007199254740993'+7*k AS pid,",
+        "         5000+50*((193*k)%1201) AS cents",
+        "  FROM UNNEST(sequence(1,3072)) AS seed_table(k)",
+        " ), po_header AS (",
+        "  SELECT pid AS po_id, cents+0 AS net_val FROM seed",
+        " ), population AS (",
+        "  SELECT k*16+slot AS invoice_id, slot, CAST(pid AS varchar) AS ref,",
+        "         CAST(cents*102/100 AS integer)+d AS amount_net",
+        "  FROM seed CROSS JOIN UNNEST(ARRAY[1,5,400,7000,0,-1,-250,10,10,10,10,10,10,10,0,-1000]) WITH ORDINALITY AS slots(d,slot)",
+        " ), invoice AS (",
+        "  SELECT invoice_id,amount_net,slot,",
+        "    CASE slot WHEN 8 THEN '0'||ref WHEN 9 THEN '+'||ref WHEN 10 THEN ' '||ref||' '",
+        "     WHEN 11 THEN NULL WHEN 12 THEN '8888' WHEN 13 THEN 'X'||ref WHEN 14 THEN '000'||ref",
+        "     ELSE ref END AS purchase_order_number",
+        "  FROM population",
+        " ), invoice_line AS (",
+        "  SELECT invoice_id,adjusted AS line_amount FROM invoice",
+        "  CROSS JOIN UNNEST(ARRAY[1,CASE WHEN slot IN (0) THEN 99 ELSE amount_net-1 END]) AS split(adjusted)",
+        " )"
+      ],
+      "reference_count": 12288,
+      "reference_ids_sha256": "857e2f6042d1b88e19269511c31064b248d7f50597e7f54de5ce9b8e002d410a",
+      "results": {
+        "native": {
+          "typed": {
+            "catalog": false,
+            "planned": null,
+            "figure": null,
+            "correct": false
+          },
+          "membership_release": "original",
+          "count": 24576,
+          "matched": 12288,
+          "extra": 12288,
+          "missed": 0,
+          "selected_ids_sha256": "64a644c9447f0663ebc7cd57d7aa1f8510ecb0bac54e4a6831fe5c552cfa98c7"
+        },
+        "nvidia": {
+          "typed": {
+            "catalog": true,
+            "planned": true,
+            "figure": "0",
+            "correct": false
+          },
+          "membership_release": "typed",
+          "count": 0,
+          "matched": 0,
+          "extra": 0,
+          "missed": 12288,
+          "selected_ids_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "text comparison": {
+          "typed": {
+            "catalog": true,
+            "planned": true,
+            "figure": "12288",
+            "correct": true
+          },
+          "membership_release": "typed",
+          "count": 12288,
+          "matched": 12288,
+          "extra": 0,
+          "missed": 0,
+          "selected_ids_sha256": "857e2f6042d1b88e19269511c31064b248d7f50597e7f54de5ce9b8e002d410a"
+        }
+      }
+    },
+    {
+      "name": "disjoint",
+      "input_sql": [
+        "WITH seed AS (",
+        "  SELECT k,BIGINT '9007199254740993'+7*k AS pid,",
+        "         5000+50*((193*k)%1201) AS cents",
+        "  FROM UNNEST(sequence(1,3072)) AS seed_table(k)",
+        " ), po_header AS (",
+        "  SELECT pid AS po_id, cents+0 AS net_val FROM seed",
+        " ), population AS (",
+        "  SELECT k*16+slot AS invoice_id, slot, CAST(pid AS varchar) AS ref,",
+        "         CAST(cents*102/100 AS integer)+d AS amount_net",
+        "  FROM seed CROSS JOIN UNNEST(ARRAY[1,5,400,7000,0,-1,-250,10,10,10,10,10,10,10,0,-1000]) WITH ORDINALITY AS slots(d,slot)",
+        " ), invoice AS (",
+        "  SELECT invoice_id,amount_net,slot,",
+        "    CASE slot WHEN 8 THEN '0'||ref WHEN 9 THEN '+'||ref WHEN 10 THEN ' '||ref||' '",
+        "     WHEN 11 THEN NULL WHEN 12 THEN '8888' WHEN 13 THEN 'X'||ref WHEN 14 THEN '000'||ref",
+        "     ELSE ref END AS purchase_order_number",
+        "  FROM population",
+        " ), invoice_line AS (",
+        "  SELECT invoice_id,adjusted AS line_amount FROM invoice",
+        "  CROSS JOIN UNNEST(ARRAY[1,CASE WHEN slot IN (8,9,10,11) THEN 99 ELSE amount_net-1 END]) AS split(adjusted)",
+        " )"
+      ],
+      "reference_count": 12288,
+      "reference_ids_sha256": "857e2f6042d1b88e19269511c31064b248d7f50597e7f54de5ce9b8e002d410a",
+      "results": {
+        "native": {
+          "typed": {
+            "catalog": false,
+            "planned": null,
+            "figure": null,
+            "correct": false
+          },
+          "membership_release": "original",
+          "count": 24576,
+          "matched": 12288,
+          "extra": 12288,
+          "missed": 0,
+          "selected_ids_sha256": "64a644c9447f0663ebc7cd57d7aa1f8510ecb0bac54e4a6831fe5c552cfa98c7"
+        },
+        "nvidia": {
+          "typed": {
+            "catalog": true,
+            "planned": true,
+            "figure": "12288",
+            "correct": false
+          },
+          "membership_release": "typed",
+          "count": 12288,
+          "matched": 0,
+          "extra": 12288,
+          "missed": 12288,
+          "selected_ids_sha256": "66d93a511734d0ef36b09fd8b5ce1cbb526f60c10d09ba18549f939999ac2f38"
+        },
+        "text comparison": {
+          "typed": {
+            "catalog": true,
+            "planned": true,
+            "figure": "12288",
+            "correct": true
+          },
+          "membership_release": "typed",
+          "count": 12288,
+          "matched": 12288,
+          "extra": 0,
+          "missed": 0,
+          "selected_ids_sha256": "857e2f6042d1b88e19269511c31064b248d7f50597e7f54de5ce9b8e002d410a"
+        }
+      }
+    },
+    {
+      "name": "mixed",
+      "input_sql": [
+        "WITH seed AS (",
+        "  SELECT k,BIGINT '9007199254740993'+7*k AS pid,",
+        "         5000+50*((193*k)%1201) AS cents",
+        "  FROM UNNEST(sequence(1,3072)) AS seed_table(k)",
+        " ), po_header AS (",
+        "  SELECT pid AS po_id, cents+0 AS net_val FROM seed",
+        " ), population AS (",
+        "  SELECT k*16+slot AS invoice_id, slot, CAST(pid AS varchar) AS ref,",
+        "         CAST(cents*102/100 AS integer)+d AS amount_net",
+        "  FROM seed CROSS JOIN UNNEST(ARRAY[1,5,400,7000,0,-1,-250,10,10,10,10,10,10,10,0,-1000]) WITH ORDINALITY AS slots(d,slot)",
+        " ), invoice AS (",
+        "  SELECT invoice_id,amount_net,slot,",
+        "    CASE slot WHEN 8 THEN '0'||ref WHEN 9 THEN '+'||ref WHEN 10 THEN ' '||ref||' '",
+        "     WHEN 11 THEN NULL WHEN 12 THEN '8888' WHEN 13 THEN 'X'||ref WHEN 14 THEN '000'||ref",
+        "     ELSE ref END AS purchase_order_number",
+        "  FROM population",
+        " ), invoice_line AS (",
+        "  SELECT invoice_id,adjusted AS line_amount FROM invoice",
+        "  CROSS JOIN UNNEST(ARRAY[1,CASE WHEN slot IN (1,3,7,12) THEN 99 ELSE amount_net-1 END]) AS split(adjusted)",
+        " )"
+      ],
+      "reference_count": 12288,
+      "reference_ids_sha256": "857e2f6042d1b88e19269511c31064b248d7f50597e7f54de5ce9b8e002d410a",
+      "results": {
+        "native": {
+          "typed": {
+            "catalog": false,
+            "planned": null,
+            "figure": null,
+            "correct": false
+          },
+          "membership_release": "original",
+          "count": 24576,
+          "matched": 12288,
+          "extra": 12288,
+          "missed": 0,
+          "selected_ids_sha256": "64a644c9447f0663ebc7cd57d7aa1f8510ecb0bac54e4a6831fe5c552cfa98c7"
+        },
+        "nvidia": {
+          "typed": {
+            "catalog": true,
+            "planned": true,
+            "figure": "12288",
+            "correct": false
+          },
+          "membership_release": "typed",
+          "count": 12288,
+          "matched": 6144,
+          "extra": 6144,
+          "missed": 6144,
+          "selected_ids_sha256": "d5ca3a58343085b86ae3c6f23153618e857ce241c097ad5eec225ba9213f7bcd"
+        },
+        "text comparison": {
+          "typed": {
+            "catalog": true,
+            "planned": true,
+            "figure": "12288",
+            "correct": true
+          },
+          "membership_release": "typed",
+          "count": 12288,
+          "matched": 12288,
+          "extra": 0,
+          "missed": 0,
+          "selected_ids_sha256": "857e2f6042d1b88e19269511c31064b248d7f50597e7f54de5ce9b8e002d410a"
+        }
+      }
+    },
+    {
+      "name": "repriced",
+      "input_sql": [
+        "WITH seed AS (",
+        "  SELECT k,BIGINT '9007199254740993'+7*k AS pid,",
+        "         5000+50*((193*k)%1201) AS cents",
+        "  FROM UNNEST(sequence(1,3072)) AS seed_table(k)",
+        " ), po_header AS (",
+        "  SELECT pid AS po_id, cents+CASE k % 3 WHEN 0 THEN 500 WHEN 1 THEN -100 ELSE 0 END AS net_val FROM seed",
+        " ), population AS (",
+        "  SELECT k*16+slot AS invoice_id, slot, CAST(pid AS varchar) AS ref,",
+        "         CAST(cents*102/100 AS integer)+d AS amount_net",
+        "  FROM seed CROSS JOIN UNNEST(ARRAY[1,5,400,7000,0,-1,-250,10,10,10,10,10,10,10,0,-1000]) WITH ORDINALITY AS slots(d,slot)",
+        " ), invoice AS (",
+        "  SELECT invoice_id,amount_net,slot,",
+        "    CASE slot WHEN 8 THEN '0'||ref WHEN 9 THEN '+'||ref WHEN 10 THEN ' '||ref||' '",
+        "     WHEN 11 THEN NULL WHEN 12 THEN '8888' WHEN 13 THEN 'X'||ref WHEN 14 THEN '000'||ref",
+        "     ELSE ref END AS purchase_order_number",
+        "  FROM population",
+        " ), invoice_line AS (",
+        "  SELECT invoice_id,adjusted AS line_amount FROM invoice",
+        "  CROSS JOIN UNNEST(ARRAY[1,CASE WHEN slot IN (1,3,7,12) THEN 99 ELSE amount_net-1 END]) AS split(adjusted)",
+        " )"
+      ],
+      "reference_count": 12288,
+      "reference_ids_sha256": "d42fe7918f8def2f062c60eeed2a5900d9d02914737b9e43bb90d52f7ca799ae",
+      "results": {
+        "native": {
+          "typed": {
+            "catalog": false,
+            "planned": null,
+            "figure": null,
+            "correct": false
+          },
+          "membership_release": "original",
+          "count": 20480,
+          "matched": 12288,
+          "extra": 8192,
+          "missed": 0,
+          "selected_ids_sha256": "311caada6582ab585294fec9970286985b8445132fb8915d5a25a0404d1348ea"
+        },
+        "nvidia": {
+          "typed": {
+            "catalog": true,
+            "planned": true,
+            "figure": "12288",
+            "correct": false
+          },
+          "membership_release": "typed",
+          "count": 12288,
+          "matched": 4096,
+          "extra": 8192,
+          "missed": 8192,
+          "selected_ids_sha256": "d5ca3a58343085b86ae3c6f23153618e857ce241c097ad5eec225ba9213f7bcd"
+        },
+        "text comparison": {
+          "typed": {
+            "catalog": true,
+            "planned": true,
+            "figure": "12288",
+            "correct": true
+          },
+          "membership_release": "typed",
+          "count": 12288,
+          "matched": 12288,
+          "extra": 0,
+          "missed": 0,
+          "selected_ids_sha256": "d42fe7918f8def2f062c60eeed2a5900d9d02914737b9e43bb90d52f7ca799ae"
+        }
+      }
+    }
+  ]
+}

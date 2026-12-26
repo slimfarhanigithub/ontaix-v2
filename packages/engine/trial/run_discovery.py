@@ -3,8 +3,8 @@
     uv run python -m trial.run_discovery native
     uv run python -m trial.run_discovery nvidia [--no-compile]
 
-Writes docs/trials/T-001/discovery-<engine>.json. The NVIDIA engine is scored on the model its last
-compilation produced (``--no-compile`` reads it as it is; otherwise a pass is asked for first).
+The first report goes to docs/trials/T-001/. Repeats go to separate folders in .engine/runs/.
+The NVIDIA run requests compilation first unless ``--no-compile`` selects its latest model.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import argparse
 import time
 from datetime import datetime
 
+from ontaix_engine.discovery_scope import require_scope
 from trial import common, truth
 from trial.score_discovery import score, score_defects
 from trial.trino_source import TrinoMetadataSource
@@ -29,6 +30,7 @@ def main() -> None:
     truth_doc = truth.load()
     source = TrinoMetadataSource()
     scope = common.scope(source, truth_doc)
+    require_scope(scope)
     started = time.monotonic()
     if args.engine == "native":
         as_of = datetime.fromisoformat(truth_doc["generator"]["as_of"])
@@ -42,7 +44,7 @@ def main() -> None:
 
     scores = score(result, truth_doc)
     defects = score_defects(result, truth_doc)
-    path = common.write_result(
+    path = common.write_provider_run(
         f"discovery-{args.engine}",
         {
             **common.run_info(label),

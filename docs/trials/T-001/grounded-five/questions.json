@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "question": "What was the net dye cost in cents of Tinted treatments at Amber or Lichen that covered at least 120 metres each and had no hold instruction? Include negative costs and return 0 if none qualify."
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "question": "How many batches had both Scoured and Bleached treatments and had more metres in total across Bleached treatments than across Scoured treatments? Exclude ties and return 0 if no batches qualify."
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "question": "How many batches had at least one Rinsed treatment on a calendar day strictly after their last Fixed treatment? Count each batch once, exclude batches with no Fixed treatment, and return 0 if none qualify."
+  },
+  {
+    "domain": 51,
+    "index": 3,
+    "question": "For each dye house and calendar month, which batches tied for or held the lead in total metres across Tinted treatments there that month? Across all such leaders, what was the combined net dye cost in cents of Fixed treatments at the same house in the same month on days strictly after that batch’s last Tinted treatment there that month? Include every tied leader, count each qualifying Fixed treatment once, and return 0 if none qualify."
+  },
+  {
+    "domain": 51,
+    "index": 4,
+    "question": "How many distinct batches in this release had at least one customer return attributed to uneven dye coverage? Count each batch once regardless of the number of returns and report 0 if there were none."
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "question": "Across Iron Valley and Orchard work orders, how many labour minutes in total were logged on undocumented completed operations at Piston with a positive charge? Return 0 if none qualify."
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "question": "How many Basin work orders had more labour minutes on paused operations at Pulley than on completed operations at Spindle? Treat a missing total as 0, exclude ties and return 0 if no orders qualify."
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "question": "How many Heath work orders had a Started operation strictly after the day of their first Cancelled operation and strictly before the day of their first Completed operation? Require both milestones, count each order once and return 0 if none qualify."
+  },
+  {
+    "domain": 52,
+    "index": 3,
+    "question": "Consider work orders with completed operations at two or more distinct workshops. For each order, add the signed charges from all its operations, regardless of outcome, and subtract its authorised amount. In each service region, select every eligible order tied for the largest positive excess. How many labour minutes in total were logged on completed operations for the selected orders? Regions with no positive excess contribute 0."
+  },
+  {
+    "domain": 52,
+    "index": 4,
+    "question": "How many distinct technicians worked on completed Spindle operations for Basin work orders? Count each technician once across all qualifying orders and return 0 if nobody did."
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "question": "What was the net adjustment in cents for Marsh and Estuary checks combined where a leak was diagnosed, at least 10 readings were taken, and the entire observer note was exactly HOLD? Return 0 if no checks qualify."
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "question": "How many distinct stations had at least one drift check and more signal loss checks than drift checks across all networks?"
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "question": "How many distinct stations had a passing check 1 to 7 calendar days inclusive after their first recorded power fault? Count each station only once."
+  },
+  {
+    "domain": 53,
+    "index": 3,
+    "question": "Within each network, consider only stations checked on at least two distinct days in that network. Which of those stations recorded the most readings in total across all their checks there? Include all stations tied for first. What is the combined net adjustment in cents across all checks each winning station had on its own last check day in that network? Count each network separately and use 0 for networks with no eligible stations."
+  },
+  {
+    "domain": 53,
+    "index": 4,
+    "question": "How much did the operator actually pay in parts and labor, in cents, to repair the power faults detected during these checks?"
+  }
+]

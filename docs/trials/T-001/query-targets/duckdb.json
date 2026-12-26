@@ -1,0 +1,10 @@
+{
+  "duckdb": "2.0.1",
+  "live_dax": 0,
+  "mismatches": [],
+  "observations": 7680,
+  "plans": 120,
+  "populations": 32,
+  "rows": 10578,
+  "trace_sha256": "2cbdfa3d1d5e2278250533b63422c116ae313d6711f8260590f46a0d0efdbe74"
+}

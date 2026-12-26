@@ -1,0 +1,55 @@
+{
+  "added": 54,
+  "baseline": {
+    "current_bank": {
+      "max_bytes": 8093,
+      "template_sha256": "57677dac0dd1f8ebc3327e89599883e1303484535789a0f1f092823bad36282d",
+      "templates": 102
+    },
+    "matched": 196,
+    "messages": 684,
+    "older_bank": {
+      "max_bytes": 7924,
+      "template_sha256": "10e7d3beda9dd5fef74bf7fc8b5f5d6c6b92fed4afd65770324b25482819f64f",
+      "templates": 258
+    },
+    "outcomes": {
+      "langchain": {
+        "blocked": 79,
+        "changed": 5,
+        "gap": 7,
+        "invalid": 21,
+        "sql": 93,
+        "unchanged": 23
+      },
+      "llamaindex": {
+        "blocked": 79,
+        "changed": 5,
+        "gap": 7,
+        "invalid": 21,
+        "sql": 93,
+        "unchanged": 23
+      },
+      "native": {
+        "blocked": 79,
+        "changed": 4,
+        "gap": 7,
+        "invalid": 21,
+        "sql": 93,
+        "unchanged": 24
+      }
+    },
+    "trace_sha256": "c7ef2e0cc0888c727dc1618af47276a627651be5abfb65e5a16996f7e5790971"
+  },
+  "digest": "160e6c4f18e97479384c8dfa3e2f2dc2debf72a9f28ae47ce4e53c6f83e2eef0",
+  "earlier": {
+    "accepted": 137,
+    "changed": [
+      "34-04-langchain-first",
+      "34-00-langchain-first",
+      "34-04-langchain-repeat",
+      "34-04-llamaindex-repeat"
+    ]
+  },
+  "matched": 18
+}

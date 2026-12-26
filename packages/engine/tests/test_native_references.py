@@ -37,9 +37,11 @@ class Source(FakeSource):
         super().__init__([t for t, _ in entries], {p.table: p for _, p in entries})
         self.probes: list[tuple[TableRef, str, TableRef, str]] = []
 
-    def join_profile(self, a: TableRef, ac: str, b: TableRef, bc: str) -> JoinProfile:
-        self.probes.append((a, ac, b, bc))
-        return super().join_profile(a, ac, b, bc)
+    def join_profile(
+        self, from_table: TableRef, from_column: str, to_table: TableRef, to_column: str
+    ) -> JoinProfile:
+        self.probes.append((from_table, from_column, to_table, to_column))
+        return super().join_profile(from_table, from_column, to_table, to_column)
 
 
 def _match(**changes: object) -> JoinProfile:
@@ -65,8 +67,10 @@ class LocalSource(Source):
             columns=(ColumnProfile(column=field, filled=filled, distinct=distinct),),
         )
 
-    def join_profile(self, a: TableRef, ac: str, b: TableRef, bc: str) -> JoinProfile:
-        assert (a, ac, b, bc) == PAIR
+    def join_profile(
+        self, from_table: TableRef, from_column: str, to_table: TableRef, to_column: str
+    ) -> JoinProfile:
+        assert (from_table, from_column, to_table, to_column) == PAIR
         self.probes.append(PAIR)
         rows, unmatched, missing = self.database.execute(
             """
@@ -155,6 +159,15 @@ def test_unqualified_candidates_trigger_no_join_read(case: str) -> None:
         target = target.model_copy(update={"schema_name": "odd'name"})
     distinct = 1 if case == "repeated" else 2
     table = _entry(target, KEY, "bigint", 2, distinct, key=key)
+    if case == "composite":
+        # Even with a unique first component, discovery must not shorten a composite key.
+        catalog, profile = table
+        edition = CatalogColumn(name="edition", type="integer")
+        field = ColumnProfile(column=edition, filled=2, distinct=1)
+        table = (
+            catalog.model_copy(update={"columns": (*catalog.columns, edition)}),
+            profile.model_copy(update={"columns": (*profile.columns, field)}),
+        )
     activity = _entry(SOURCE, ref, "bigint" if case == "same_type" else "text", 3, 2)
     if case == "empty":
         activity = _entry(SOURCE, ref, "text", 0, 0)

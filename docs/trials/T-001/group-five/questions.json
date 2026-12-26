@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 38,
+    "index": 0,
+    "question": "How many tiles in total were recorded on Fired or Glazed steps at Indigo that had a blank log and a negative variance?"
+  },
+  {
+    "domain": 38,
+    "index": 1,
+    "question": "How many lots had Glazed steps at two or more distinct kilns on the same day? Count each lot only once."
+  },
+  {
+    "domain": 38,
+    "index": 2,
+    "question": "For each kiln and day, compare the total tile count on Fired steps with the total on Dried steps. How many kiln-days had more tiles fired than dried? Treat a missing stage as zero tiles."
+  },
+  {
+    "domain": 38,
+    "index": 3,
+    "question": "For each lot, find its first rejection day and then the first strictly later day on which it had a Reworked step. What was the combined signed variance in cents of all Reworked steps on those selected days for their respective lots? Include all kilns and skip lots without both dates."
+  },
+  {
+    "domain": 38,
+    "index": 4,
+    "question": "How many kilowatt-hours of electricity did the Alto kiln consume over the recorded period?"
+  },
+  {
+    "domain": 39,
+    "index": 0,
+    "question": "What was the net toll in cents on Loaded entries at Sable or Thistle that had no hold flag and were recorded on the consignment’s booking day?"
+  },
+  {
+    "domain": 39,
+    "index": 1,
+    "question": "How many consignments had Inspected entries at both Spruce and Sable, with more crates inspected in total at Spruce than at Sable?"
+  },
+  {
+    "domain": 39,
+    "index": 2,
+    "question": "On how many distinct days did at least two quays each record both an Admitted entry and a Released entry? Count each day once, even if all three quays qualified."
+  },
+  {
+    "domain": 39,
+    "index": 3,
+    "question": "For each Delta or North Shore consignment, find the first day it had a hold flag on any entry, then the first strictly later day it had a Released entry. If the Released entries on that later day totaled at least 10 crates across all quays, include the consignment’s signed retainer once. What is the sum of those retainers in cents, using zero if none qualify?"
+  },
+  {
+    "domain": 39,
+    "index": 4,
+    "question": "What was the total insured value in cents of the cargo across all consignments?"
+  },
+  {
+    "domain": 40,
+    "index": 0,
+    "question": "What is the total duration in minutes of Hired sessions at Old Mill or Park that lasted at least 20 minutes, had a positive balance, and had no hold marker?"
+  },
+  {
+    "domain": 40,
+    "index": 1,
+    "question": "How many bikes had both a Serviced session and a Hired session on the same day at least once, regardless of station?"
+  },
+  {
+    "domain": 40,
+    "index": 2,
+    "question": "How many station and day combinations had a negative net balance across all sessions even though at least one Hired session there that day had a positive balance?"
+  },
+  {
+    "domain": 40,
+    "index": 3,
+    "question": "For each bike with at least one Hired session, total its Hired minutes separately for each station where it was hired. Keep only bikes with a single station in first place by those minutes. How many of those bikes had at least one Relocated session at their first-place station on a day when they also had a Hired session at a different station?"
+  },
+  {
+    "domain": 40,
+    "index": 4,
+    "question": "How many distinct riders hired a bike at both Atrium and Forum, counting each rider only once across all days?"
+  }
+]

@@ -1,0 +1,59 @@
+{
+  "cases": 513,
+  "duckdb": {
+    "first": {
+      "read_ms": {
+        "count": 513,
+        "median": 5.7409,
+        "p95": 10.0723,
+        "total": 3214.9753
+      },
+      "verdicts": {
+        "correct": 513
+      }
+    },
+    "incomplete": {},
+    "reverse": {
+      "read_ms": {
+        "count": 513,
+        "median": 5.8669,
+        "p95": 10.5653,
+        "total": 3285.7091
+      },
+      "verdicts": {
+        "correct": 513
+      }
+    },
+    "stable_correct": 513,
+    "version": "2.0.1"
+  },
+  "postgres": {
+    "first": {
+      "read_ms": {
+        "count": 513,
+        "median": 2.1893,
+        "p95": 3.2256,
+        "total": 1214.0692
+      },
+      "verdicts": {
+        "correct": 513
+      }
+    },
+    "incomplete": {},
+    "reverse": {
+      "read_ms": {
+        "count": 513,
+        "median": 2.1809,
+        "p95": 3.5323,
+        "total": 1190.0783
+      },
+      "verdicts": {
+        "correct": 513
+      }
+    },
+    "stable_correct": 513,
+    "version": "16.10"
+  },
+  "rows": 4722,
+  "statements": 36
+}

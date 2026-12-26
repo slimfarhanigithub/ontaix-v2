@@ -1,0 +1,5668 @@
+{
+  "checks": {
+    "34-0-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 374.734297,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-0-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 478.872981,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-0-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 368.878026,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-1-volume-events": {
+      "error": null,
+      "expected": 25,
+      "read_ms": 312.765117,
+      "rows": [
+        [
+          25
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-1-volume-observed": {
+      "error": null,
+      "expected": 25,
+      "read_ms": 357.08058,
+      "rows": [
+        [
+          25
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-1-volume-positive": {
+      "error": null,
+      "expected": 25,
+      "read_ms": 296.346166,
+      "rows": [
+        [
+          25
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-190-balance-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 145.003587,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-190-balance-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 109.458884,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-190-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 82.557817,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-190-count-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 102.781471,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-190-count-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 213.815653,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-190-count-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 107.176143,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-190-minimum-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 109.7158,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-190-minimum-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 98.520906,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-190-minimum-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 161.676121,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-190-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 83.608082,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-190-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 103.670526,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-190-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 107.866386,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-191-balance-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 110.538352,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-191-balance-observed": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 102.246137,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-191-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 99.363959,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-191-count-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 94.573061,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-191-count-observed": {
+      "error": null,
+      "expected": -1,
+      "read_ms": 111.794029,
+      "rows": [
+        [
+          -1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-191-count-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 99.22355,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-191-minimum-events": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 113.485734,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-191-minimum-observed": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 80.141867,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-191-minimum-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 76.63295,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-191-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 111.463008,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-191-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 134.422832,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-191-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 114.701909,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-192-balance-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 105.014342,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-192-balance-observed": {
+      "error": null,
+      "expected": 2,
+      "read_ms": 80.370313,
+      "rows": [
+        [
+          2
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-192-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 97.41644,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-192-count-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 87.033354,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-192-count-observed": {
+      "error": null,
+      "expected": -2,
+      "read_ms": 80.600028,
+      "rows": [
+        [
+          -2
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-192-count-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 98.200092,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-192-minimum-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 123.996298,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-192-minimum-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 106.725755,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-192-minimum-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 85.626561,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-192-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 99.168355,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-192-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 88.455283,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-192-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 77.255408,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-193-balance-events": {
+      "error": null,
+      "expected": 9,
+      "read_ms": 90.590889,
+      "rows": [
+        [
+          9
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-193-balance-observed": {
+      "error": null,
+      "expected": 9,
+      "read_ms": 76.817479,
+      "rows": [
+        [
+          9
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-193-balance-positive": {
+      "error": null,
+      "expected": 9,
+      "read_ms": 105.618282,
+      "rows": [
+        [
+          9
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-193-count-events": {
+      "error": null,
+      "expected": 985,
+      "read_ms": 90.130159,
+      "rows": [
+        [
+          985
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-193-count-observed": {
+      "error": null,
+      "expected": 985,
+      "read_ms": 87.680196,
+      "rows": [
+        [
+          985
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-193-count-positive": {
+      "error": null,
+      "expected": 985,
+      "read_ms": 86.088991,
+      "rows": [
+        [
+          985
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-193-minimum-events": {
+      "error": null,
+      "expected": 111,
+      "read_ms": 92.462313,
+      "rows": [
+        [
+          111
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-193-minimum-observed": {
+      "error": null,
+      "expected": 111,
+      "read_ms": 74.815646,
+      "rows": [
+        [
+          111
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-193-minimum-positive": {
+      "error": null,
+      "expected": 111,
+      "read_ms": 81.919715,
+      "rows": [
+        [
+          111
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-193-volume-events": {
+      "error": null,
+      "expected": 1004,
+      "read_ms": 120.759783,
+      "rows": [
+        [
+          1004
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-193-volume-observed": {
+      "error": null,
+      "expected": 1004,
+      "read_ms": 69.608902,
+      "rows": [
+        [
+          1004
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-193-volume-positive": {
+      "error": null,
+      "expected": 1004,
+      "read_ms": 114.443465,
+      "rows": [
+        [
+          1004
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-194-balance-events": {
+      "error": null,
+      "expected": 14,
+      "read_ms": 102.097496,
+      "rows": [
+        [
+          14
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-194-balance-observed": {
+      "error": null,
+      "expected": 14,
+      "read_ms": 74.314137,
+      "rows": [
+        [
+          14
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-194-balance-positive": {
+      "error": null,
+      "expected": 14,
+      "read_ms": 86.629405,
+      "rows": [
+        [
+          14
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-194-count-events": {
+      "error": null,
+      "expected": 880,
+      "read_ms": 78.3246,
+      "rows": [
+        [
+          880
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-194-count-observed": {
+      "error": null,
+      "expected": 880,
+      "read_ms": 93.363372,
+      "rows": [
+        [
+          880
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-194-count-positive": {
+      "error": null,
+      "expected": 880,
+      "read_ms": 73.382472,
+      "rows": [
+        [
+          880
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-194-minimum-events": {
+      "error": null,
+      "expected": 128,
+      "read_ms": 79.880481,
+      "rows": [
+        [
+          128
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-194-minimum-observed": {
+      "error": null,
+      "expected": 128,
+      "read_ms": 78.400483,
+      "rows": [
+        [
+          128
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-194-minimum-positive": {
+      "error": null,
+      "expected": 128,
+      "read_ms": 81.597994,
+      "rows": [
+        [
+          128
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-194-volume-events": {
+      "error": null,
+      "expected": 894,
+      "read_ms": 77.211904,
+      "rows": [
+        [
+          894
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-194-volume-observed": {
+      "error": null,
+      "expected": 894,
+      "read_ms": 126.414857,
+      "rows": [
+        [
+          894
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-194-volume-positive": {
+      "error": null,
+      "expected": 894,
+      "read_ms": 75.009759,
+      "rows": [
+        [
+          894
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-195-balance-events": {
+      "error": null,
+      "expected": 6,
+      "read_ms": 105.727852,
+      "rows": [
+        [
+          6
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-195-balance-observed": {
+      "error": null,
+      "expected": 4,
+      "read_ms": 87.930097,
+      "rows": [
+        [
+          4
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-195-balance-positive": {
+      "error": null,
+      "expected": 6,
+      "read_ms": 82.404508,
+      "rows": [
+        [
+          6
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-195-count-events": {
+      "error": null,
+      "expected": 25410,
+      "read_ms": 109.352407,
+      "rows": [
+        [
+          25410
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-195-count-observed": {
+      "error": null,
+      "expected": 25410,
+      "read_ms": 86.775216,
+      "rows": [
+        [
+          25410
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-195-count-positive": {
+      "error": null,
+      "expected": 25410,
+      "read_ms": 129.641237,
+      "rows": [
+        [
+          25410
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-195-minimum-events": {
+      "error": null,
+      "expected": 172,
+      "read_ms": 71.753157,
+      "rows": [
+        [
+          172
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-195-minimum-observed": {
+      "error": null,
+      "expected": 186,
+      "read_ms": 82.411909,
+      "rows": [
+        [
+          186
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-195-minimum-positive": {
+      "error": null,
+      "expected": 172,
+      "read_ms": 86.919926,
+      "rows": [
+        [
+          172
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-195-volume-events": {
+      "error": null,
+      "expected": 25048,
+      "read_ms": 84.338744,
+      "rows": [
+        [
+          25048
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-195-volume-observed": {
+      "error": null,
+      "expected": 25048,
+      "read_ms": 87.281151,
+      "rows": [
+        [
+          25048
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-195-volume-positive": {
+      "error": null,
+      "expected": 25048,
+      "read_ms": 139.154908,
+      "rows": [
+        [
+          25048
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-196-balance-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 112.289314,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-196-balance-observed": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 67.555262,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-196-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 154.279074,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-196-count-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 70.08254,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-196-count-observed": {
+      "error": null,
+      "expected": -1,
+      "read_ms": 71.623748,
+      "rows": [
+        [
+          -1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-196-count-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 66.669799,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-196-minimum-events": {
+      "error": null,
+      "expected": 3,
+      "read_ms": 90.052547,
+      "rows": [
+        [
+          3
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-196-minimum-observed": {
+      "error": null,
+      "expected": 14,
+      "read_ms": 61.853459,
+      "rows": [
+        [
+          14
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-196-minimum-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 65.2736,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-196-volume-events": {
+      "error": null,
+      "expected": -101,
+      "read_ms": 70.911898,
+      "rows": [
+        [
+          -101
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-196-volume-observed": {
+      "error": null,
+      "expected": -202,
+      "read_ms": 72.184588,
+      "rows": [
+        [
+          -202
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-196-volume-positive": {
+      "error": null,
+      "expected": -101,
+      "read_ms": 65.721632,
+      "rows": [
+        [
+          -101
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-197-balance-events": {
+      "error": null,
+      "expected": 2,
+      "read_ms": 83.965567,
+      "rows": [
+        [
+          2
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-197-balance-observed": {
+      "error": null,
+      "expected": 8,
+      "read_ms": 69.643534,
+      "rows": [
+        [
+          8
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-197-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 79.39447,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-197-count-events": {
+      "error": null,
+      "expected": 1657,
+      "read_ms": 74.107725,
+      "rows": [
+        [
+          1657
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-197-count-observed": {
+      "error": null,
+      "expected": 66980,
+      "read_ms": 88.435359,
+      "rows": [
+        [
+          66980
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-197-count-positive": {
+      "error": null,
+      "expected": 1657,
+      "read_ms": 70.971822,
+      "rows": [
+        [
+          1657
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-197-minimum-events": {
+      "error": null,
+      "expected": 112,
+      "read_ms": 84.501403,
+      "rows": [
+        [
+          112
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-197-minimum-observed": {
+      "error": null,
+      "expected": 81,
+      "read_ms": 74.693563,
+      "rows": [
+        [
+          81
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-197-minimum-positive": {
+      "error": null,
+      "expected": 44,
+      "read_ms": 83.732052,
+      "rows": [
+        [
+          44
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-197-volume-events": {
+      "error": null,
+      "expected": -1,
+      "read_ms": 112.653873,
+      "rows": [
+        [
+          -1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-197-volume-observed": {
+      "error": null,
+      "expected": -1,
+      "read_ms": 100.847708,
+      "rows": [
+        [
+          -1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-197-volume-positive": {
+      "error": null,
+      "expected": -1,
+      "read_ms": 64.890025,
+      "rows": [
+        [
+          -1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-198-balance-events": {
+      "error": null,
+      "expected": 4,
+      "read_ms": 99.766597,
+      "rows": [
+        [
+          4
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-198-balance-observed": {
+      "error": null,
+      "expected": 9,
+      "read_ms": 71.469653,
+      "rows": [
+        [
+          9
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-198-balance-positive": {
+      "error": null,
+      "expected": 4,
+      "read_ms": 82.333361,
+      "rows": [
+        [
+          4
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-198-count-events": {
+      "error": null,
+      "expected": -44842,
+      "read_ms": 67.284981,
+      "rows": [
+        [
+          -44842
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-198-count-observed": {
+      "error": null,
+      "expected": -11165,
+      "read_ms": 68.063132,
+      "rows": [
+        [
+          -11165
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-198-count-positive": {
+      "error": null,
+      "expected": -44842,
+      "read_ms": 83.424533,
+      "rows": [
+        [
+          -44842
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-198-minimum-events": {
+      "error": null,
+      "expected": 88,
+      "read_ms": 123.893667,
+      "rows": [
+        [
+          88
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-198-minimum-observed": {
+      "error": null,
+      "expected": 87,
+      "read_ms": 66.104605,
+      "rows": [
+        [
+          87
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-198-minimum-positive": {
+      "error": null,
+      "expected": 112,
+      "read_ms": 56.67189,
+      "rows": [
+        [
+          112
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-198-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 79.036947,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-198-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 81.922434,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-198-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 85.315255,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-199-balance-events": {
+      "error": null,
+      "expected": 5,
+      "read_ms": 63.795354,
+      "rows": [
+        [
+          5
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-199-balance-observed": {
+      "error": null,
+      "expected": 9,
+      "read_ms": 59.233757,
+      "rows": [
+        [
+          9
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-199-balance-positive": {
+      "error": null,
+      "expected": 6,
+      "read_ms": 62.112344,
+      "rows": [
+        [
+          6
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-199-count-events": {
+      "error": null,
+      "expected": 64524,
+      "read_ms": 88.543165,
+      "rows": [
+        [
+          64524
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-199-count-observed": {
+      "error": null,
+      "expected": 17543,
+      "read_ms": 63.082408,
+      "rows": [
+        [
+          17543
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-199-count-positive": {
+      "error": null,
+      "expected": 64524,
+      "read_ms": 72.250604,
+      "rows": [
+        [
+          64524
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-199-minimum-events": {
+      "error": null,
+      "expected": 184,
+      "read_ms": 63.039404,
+      "rows": [
+        [
+          184
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-199-minimum-observed": {
+      "error": null,
+      "expected": 184,
+      "read_ms": 87.505098,
+      "rows": [
+        [
+          184
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-199-minimum-positive": {
+      "error": null,
+      "expected": 11,
+      "read_ms": 61.336794,
+      "rows": [
+        [
+          11
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-199-volume-events": {
+      "error": null,
+      "expected": -12567,
+      "read_ms": 64.925128,
+      "rows": [
+        [
+          -12567
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-199-volume-observed": {
+      "error": null,
+      "expected": -12567,
+      "read_ms": 90.350883,
+      "rows": [
+        [
+          -12567
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-199-volume-positive": {
+      "error": null,
+      "expected": -12567,
+      "read_ms": 69.050096,
+      "rows": [
+        [
+          -12567
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-2-volume-events": {
+      "error": null,
+      "expected": -15,
+      "read_ms": 188.207445,
+      "rows": [
+        [
+          -15
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-2-volume-observed": {
+      "error": null,
+      "expected": -7,
+      "read_ms": 196.903301,
+      "rows": [
+        [
+          -7
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-2-volume-positive": {
+      "error": null,
+      "expected": -2,
+      "read_ms": 208.954173,
+      "rows": [
+        [
+          -2
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-200-balance-events": {
+      "error": null,
+      "expected": 9,
+      "read_ms": 69.631687,
+      "rows": [
+        [
+          9
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-200-balance-observed": {
+      "error": null,
+      "expected": 9,
+      "read_ms": 56.389033,
+      "rows": [
+        [
+          9
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-200-balance-positive": {
+      "error": null,
+      "expected": 8,
+      "read_ms": 59.421729,
+      "rows": [
+        [
+          8
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-200-count-events": {
+      "error": null,
+      "expected": -17881,
+      "read_ms": 74.65811,
+      "rows": [
+        [
+          -17881
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-200-count-observed": {
+      "error": null,
+      "expected": -17881,
+      "read_ms": 59.312322,
+      "rows": [
+        [
+          -17881
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-200-count-positive": {
+      "error": null,
+      "expected": -17881,
+      "read_ms": 67.071222,
+      "rows": [
+        [
+          -17881
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-200-minimum-events": {
+      "error": null,
+      "expected": 171,
+      "read_ms": 61.423957,
+      "rows": [
+        [
+          171
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-200-minimum-observed": {
+      "error": null,
+      "expected": 171,
+      "read_ms": 59.473432,
+      "rows": [
+        [
+          171
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-200-minimum-positive": {
+      "error": null,
+      "expected": 465,
+      "read_ms": 66.025554,
+      "rows": [
+        [
+          465
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-200-volume-events": {
+      "error": null,
+      "expected": -572,
+      "read_ms": 81.102625,
+      "rows": [
+        [
+          -572
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-200-volume-observed": {
+      "error": null,
+      "expected": -572,
+      "read_ms": 87.908418,
+      "rows": [
+        [
+          -572
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-200-volume-positive": {
+      "error": null,
+      "expected": -572,
+      "read_ms": 60.568602,
+      "rows": [
+        [
+          -572
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-201-balance-events": {
+      "error": null,
+      "expected": 18,
+      "read_ms": 74.424395,
+      "rows": [
+        [
+          18
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-201-balance-observed": {
+      "error": null,
+      "expected": 18,
+      "read_ms": 67.801569,
+      "rows": [
+        [
+          18
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-201-balance-positive": {
+      "error": null,
+      "expected": 14,
+      "read_ms": 73.71935,
+      "rows": [
+        [
+          14
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-201-count-events": {
+      "error": null,
+      "expected": 84017,
+      "read_ms": 63.509792,
+      "rows": [
+        [
+          84017
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-201-count-observed": {
+      "error": null,
+      "expected": 84017,
+      "read_ms": 65.399314,
+      "rows": [
+        [
+          84017
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-201-count-positive": {
+      "error": null,
+      "expected": 84017,
+      "read_ms": 61.162341,
+      "rows": [
+        [
+          84017
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-201-minimum-events": {
+      "error": null,
+      "expected": 292,
+      "read_ms": 70.879967,
+      "rows": [
+        [
+          292
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-201-minimum-observed": {
+      "error": null,
+      "expected": 292,
+      "read_ms": 63.94312,
+      "rows": [
+        [
+          292
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-201-minimum-positive": {
+      "error": null,
+      "expected": 266,
+      "read_ms": 123.360249,
+      "rows": [
+        [
+          266
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-201-volume-events": {
+      "error": null,
+      "expected": -20971,
+      "read_ms": 142.591688,
+      "rows": [
+        [
+          -20971
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-201-volume-observed": {
+      "error": null,
+      "expected": -20971,
+      "read_ms": 79.995055,
+      "rows": [
+        [
+          -20971
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-201-volume-positive": {
+      "error": null,
+      "expected": -20971,
+      "read_ms": 74.882625,
+      "rows": [
+        [
+          -20971
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-3-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 258.147221,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-3-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 233.470142,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-3-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 274.779385,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-4-volume-events": {
+      "error": null,
+      "expected": 244,
+      "read_ms": 213.944009,
+      "rows": [
+        [
+          244
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-4-volume-observed": {
+      "error": null,
+      "expected": 244,
+      "read_ms": 238.386376,
+      "rows": [
+        [
+          244
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-4-volume-positive": {
+      "error": null,
+      "expected": 244,
+      "read_ms": 291.540182,
+      "rows": [
+        [
+          244
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-50-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 166.813931,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-50-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 228.241525,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-50-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 147.903709,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-51-volume-events": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 116.783193,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-51-volume-observed": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 117.318019,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-51-volume-positive": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 167.719575,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-52-volume-events": {
+      "error": null,
+      "expected": -7,
+      "read_ms": 180.409293,
+      "rows": [
+        [
+          -7
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-52-volume-observed": {
+      "error": null,
+      "expected": -7,
+      "read_ms": 148.490638,
+      "rows": [
+        [
+          -7
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-52-volume-positive": {
+      "error": null,
+      "expected": -7,
+      "read_ms": 151.543287,
+      "rows": [
+        [
+          -7
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-53-volume-events": {
+      "error": null,
+      "expected": 9007199254740992,
+      "read_ms": 176.183987,
+      "rows": [
+        [
+          9007199254740992
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-53-volume-observed": {
+      "error": null,
+      "expected": 9007199254740992,
+      "read_ms": 181.699256,
+      "rows": [
+        [
+          9007199254740992
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-53-volume-positive": {
+      "error": null,
+      "expected": 9007199254740992,
+      "read_ms": 302.073224,
+      "rows": [
+        [
+          9007199254740992
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-54-volume-events": {
+      "error": null,
+      "expected": 1100000000000000000,
+      "read_ms": 167.466614,
+      "rows": [
+        [
+          1100000000000000000
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-54-volume-observed": {
+      "error": null,
+      "expected": 1100000000000000000,
+      "read_ms": 146.737012,
+      "rows": [
+        [
+          1100000000000000000
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-54-volume-positive": {
+      "error": null,
+      "expected": 1100000000000000000,
+      "read_ms": 113.181105,
+      "rows": [
+        [
+          1100000000000000000
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-55-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 208.891614,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-55-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 144.9605,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-55-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 244.009119,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-56-volume-events": {
+      "error": null,
+      "expected": 122,
+      "read_ms": 175.044889,
+      "rows": [
+        [
+          122
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-56-volume-observed": {
+      "error": null,
+      "expected": 122,
+      "read_ms": 135.502106,
+      "rows": [
+        [
+          122
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-56-volume-positive": {
+      "error": null,
+      "expected": 122,
+      "read_ms": 206.786482,
+      "rows": [
+        [
+          122
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-6-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 178.097012,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-6-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 190.520008,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-6-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 177.966804,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-60-volume-events": {
+      "error": null,
+      "expected": 9007199254740993,
+      "read_ms": 186.281495,
+      "rows": [
+        [
+          9007199254740993
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-60-volume-observed": {
+      "error": null,
+      "expected": 9007199254740993,
+      "read_ms": 114.548991,
+      "rows": [
+        [
+          9007199254740993
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-60-volume-positive": {
+      "error": null,
+      "expected": 9007199254740993,
+      "read_ms": 122.056163,
+      "rows": [
+        [
+          9007199254740993
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-61-volume-events": {
+      "error": null,
+      "expected": 576460752303423489,
+      "read_ms": 171.25924,
+      "rows": [
+        [
+          576460752303423489
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-61-volume-observed": {
+      "error": null,
+      "expected": 576460752303423489,
+      "read_ms": 101.995956,
+      "rows": [
+        [
+          576460752303423489
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-61-volume-positive": {
+      "error": null,
+      "expected": 576460752303423489,
+      "read_ms": 166.071912,
+      "rows": [
+        [
+          576460752303423489
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-62-volume-events": {
+      "error": null,
+      "expected": -9007199254740992,
+      "read_ms": 110.064867,
+      "rows": [
+        [
+          -9007199254740992
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-62-volume-observed": {
+      "error": null,
+      "expected": -9007199254740992,
+      "read_ms": 115.445908,
+      "rows": [
+        [
+          -9007199254740992
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-62-volume-positive": {
+      "error": null,
+      "expected": -9007199254740992,
+      "read_ms": 125.869167,
+      "rows": [
+        [
+          -9007199254740992
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-63-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 186.393598,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-63-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 196.21742,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-63-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 113.685896,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-64-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 113.929411,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-64-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 104.029485,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-64-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 118.367693,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-65-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 112.755438,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-65-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 117.603344,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-65-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 135.07885,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-66-volume-events": {
+      "error": null,
+      "expected": -9007199254740992,
+      "read_ms": 106.289728,
+      "rows": [
+        [
+          -9007199254740992
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-66-volume-observed": {
+      "error": null,
+      "expected": -9007199254740992,
+      "read_ms": 163.02542,
+      "rows": [
+        [
+          -9007199254740992
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-66-volume-positive": {
+      "error": null,
+      "expected": -9007199254740992,
+      "read_ms": 157.013692,
+      "rows": [
+        [
+          -9007199254740992
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-67-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 97.497942,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-67-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 127.442228,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-67-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 110.550464,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-68-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 160.587616,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-68-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 169.877402,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-68-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 90.449698,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-69-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 104.203265,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-69-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 85.415781,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-69-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 144.215085,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-7-volume-events": {
+      "error": null,
+      "expected": -73,
+      "read_ms": 242.012608,
+      "rows": [
+        [
+          -73
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-7-volume-observed": {
+      "error": null,
+      "expected": -73,
+      "read_ms": 140.663213,
+      "rows": [
+        [
+          -73
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-7-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 129.046369,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-70-volume-events": {
+      "error": null,
+      "expected": 6,
+      "read_ms": 161.44287,
+      "rows": [
+        [
+          6
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-70-volume-observed": {
+      "error": null,
+      "expected": 6,
+      "read_ms": 129.907284,
+      "rows": [
+        [
+          6
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-70-volume-positive": {
+      "error": null,
+      "expected": 6,
+      "read_ms": 142.8668,
+      "rows": [
+        [
+          6
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-71-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 190.16818,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-71-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 109.924725,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-71-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 200.915557,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-8-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 277.680224,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-8-volume-observed": {
+      "error": null,
+      "expected": -36,
+      "read_ms": 280.13465,
+      "rows": [
+        [
+          -36
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "34-8-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 148.445335,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-190-balance-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 61.193043,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-190-balance-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 81.419546,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-190-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 56.792159,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-190-count-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 61.76828,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-190-count-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 67.551852,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-190-count-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 62.38632,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-190-minimum-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 96.055189,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-190-minimum-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 56.752057,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-190-minimum-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 85.335898,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-190-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 63.360383,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-190-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 74.090873,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-190-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 63.887616,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-191-balance-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 61.265274,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-191-balance-observed": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 60.391717,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-191-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 73.364959,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-191-count-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 62.109329,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-191-count-observed": {
+      "error": null,
+      "expected": -1,
+      "read_ms": 58.670406,
+      "rows": [
+        [
+          -1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-191-count-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 81.067459,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-191-minimum-events": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 61.909115,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-191-minimum-observed": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 58.338084,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-191-minimum-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 57.908156,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-191-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 75.747313,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-191-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 62.59386,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-191-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 102.186928,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-192-balance-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 151.966556,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-192-balance-observed": {
+      "error": null,
+      "expected": 2,
+      "read_ms": 88.271725,
+      "rows": [
+        [
+          2
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-192-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 78.865715,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-192-count-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 74.76935,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-192-count-observed": {
+      "error": null,
+      "expected": -2,
+      "read_ms": 66.113388,
+      "rows": [
+        [
+          -2
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-192-count-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 93.963695,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-192-minimum-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 63.884544,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-192-minimum-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 55.723414,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-192-minimum-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 62.016222,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-192-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 94.587935,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-192-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 60.831846,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-192-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 62.476152,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-193-balance-events": {
+      "error": null,
+      "expected": 7,
+      "read_ms": 60.495923,
+      "rows": [
+        [
+          7
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-193-balance-observed": {
+      "error": null,
+      "expected": 7,
+      "read_ms": 73.593073,
+      "rows": [
+        [
+          7
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-193-balance-positive": {
+      "error": null,
+      "expected": 7,
+      "read_ms": 77.200807,
+      "rows": [
+        [
+          7
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-193-count-events": {
+      "error": null,
+      "expected": 766,
+      "read_ms": 155.741402,
+      "rows": [
+        [
+          766
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-193-count-observed": {
+      "error": null,
+      "expected": 766,
+      "read_ms": 88.073113,
+      "rows": [
+        [
+          766
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-193-count-positive": {
+      "error": null,
+      "expected": 766,
+      "read_ms": 67.501878,
+      "rows": [
+        [
+          766
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-193-minimum-events": {
+      "error": null,
+      "expected": 61,
+      "read_ms": 63.382211,
+      "rows": [
+        [
+          61
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-193-minimum-observed": {
+      "error": null,
+      "expected": 61,
+      "read_ms": 60.778242,
+      "rows": [
+        [
+          61
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-193-minimum-positive": {
+      "error": null,
+      "expected": 61,
+      "read_ms": 69.245391,
+      "rows": [
+        [
+          61
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-193-volume-events": {
+      "error": null,
+      "expected": 333,
+      "read_ms": 58.317882,
+      "rows": [
+        [
+          333
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-193-volume-observed": {
+      "error": null,
+      "expected": 333,
+      "read_ms": 58.763411,
+      "rows": [
+        [
+          333
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-193-volume-positive": {
+      "error": null,
+      "expected": 333,
+      "read_ms": 71.052909,
+      "rows": [
+        [
+          333
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-194-balance-events": {
+      "error": null,
+      "expected": 10,
+      "read_ms": 61.41233,
+      "rows": [
+        [
+          10
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-194-balance-observed": {
+      "error": null,
+      "expected": 10,
+      "read_ms": 57.342569,
+      "rows": [
+        [
+          10
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-194-balance-positive": {
+      "error": null,
+      "expected": 10,
+      "read_ms": 55.449248,
+      "rows": [
+        [
+          10
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-194-count-events": {
+      "error": null,
+      "expected": 659,
+      "read_ms": 103.818743,
+      "rows": [
+        [
+          659
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-194-count-observed": {
+      "error": null,
+      "expected": 659,
+      "read_ms": 53.236107,
+      "rows": [
+        [
+          659
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-194-count-positive": {
+      "error": null,
+      "expected": 659,
+      "read_ms": 56.073887,
+      "rows": [
+        [
+          659
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-194-minimum-events": {
+      "error": null,
+      "expected": 69,
+      "read_ms": 100.927357,
+      "rows": [
+        [
+          69
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-194-minimum-observed": {
+      "error": null,
+      "expected": 69,
+      "read_ms": 57.600786,
+      "rows": [
+        [
+          69
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-194-minimum-positive": {
+      "error": null,
+      "expected": 69,
+      "read_ms": 66.634164,
+      "rows": [
+        [
+          69
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-194-volume-events": {
+      "error": null,
+      "expected": 333,
+      "read_ms": 56.812035,
+      "rows": [
+        [
+          333
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-194-volume-observed": {
+      "error": null,
+      "expected": 333,
+      "read_ms": 55.741667,
+      "rows": [
+        [
+          333
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-194-volume-positive": {
+      "error": null,
+      "expected": 333,
+      "read_ms": 57.702492,
+      "rows": [
+        [
+          333
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-195-balance-events": {
+      "error": null,
+      "expected": 8,
+      "read_ms": 57.963309,
+      "rows": [
+        [
+          8
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-195-balance-observed": {
+      "error": null,
+      "expected": 6,
+      "read_ms": 62.681411,
+      "rows": [
+        [
+          6
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-195-balance-positive": {
+      "error": null,
+      "expected": 8,
+      "read_ms": 55.247735,
+      "rows": [
+        [
+          8
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-195-count-events": {
+      "error": null,
+      "expected": 18340,
+      "read_ms": 100.258515,
+      "rows": [
+        [
+          18340
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-195-count-observed": {
+      "error": null,
+      "expected": 18340,
+      "read_ms": 85.293557,
+      "rows": [
+        [
+          18340
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-195-count-positive": {
+      "error": null,
+      "expected": 18340,
+      "read_ms": 67.725733,
+      "rows": [
+        [
+          18340
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-195-minimum-events": {
+      "error": null,
+      "expected": 81,
+      "read_ms": 89.680838,
+      "rows": [
+        [
+          81
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-195-minimum-observed": {
+      "error": null,
+      "expected": 124,
+      "read_ms": 61.462533,
+      "rows": [
+        [
+          124
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-195-minimum-positive": {
+      "error": null,
+      "expected": 81,
+      "read_ms": 93.189263,
+      "rows": [
+        [
+          81
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-195-volume-events": {
+      "error": null,
+      "expected": 7070,
+      "read_ms": 94.328235,
+      "rows": [
+        [
+          7070
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-195-volume-observed": {
+      "error": null,
+      "expected": 7070,
+      "read_ms": 82.188258,
+      "rows": [
+        [
+          7070
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-195-volume-positive": {
+      "error": null,
+      "expected": 7070,
+      "read_ms": 75.354222,
+      "rows": [
+        [
+          7070
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-196-balance-events": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 58.345633,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-196-balance-observed": {
+      "error": null,
+      "expected": 5,
+      "read_ms": 54.927115,
+      "rows": [
+        [
+          5
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-196-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 58.933471,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-196-count-events": {
+      "error": null,
+      "expected": 36697,
+      "read_ms": 57.643088,
+      "rows": [
+        [
+          36697
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-196-count-observed": {
+      "error": null,
+      "expected": 35245,
+      "read_ms": 62.814319,
+      "rows": [
+        [
+          35245
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-196-count-positive": {
+      "error": null,
+      "expected": 36697,
+      "read_ms": 53.673534,
+      "rows": [
+        [
+          36697
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-196-minimum-events": {
+      "error": null,
+      "expected": 104,
+      "read_ms": 55.716465,
+      "rows": [
+        [
+          104
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-196-minimum-observed": {
+      "error": null,
+      "expected": 104,
+      "read_ms": 50.765248,
+      "rows": [
+        [
+          104
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-196-minimum-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 60.827292,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-196-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 74.533769,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-196-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 66.741271,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-196-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 57.170158,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-197-balance-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 146.918508,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-197-balance-observed": {
+      "error": null,
+      "expected": 6,
+      "read_ms": 78.201194,
+      "rows": [
+        [
+          6
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-197-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 86.285091,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-197-count-events": {
+      "error": null,
+      "expected": 3,
+      "read_ms": 58.081361,
+      "rows": [
+        [
+          3
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-197-count-observed": {
+      "error": null,
+      "expected": -44379,
+      "read_ms": 56.200946,
+      "rows": [
+        [
+          -44379
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-197-count-positive": {
+      "error": null,
+      "expected": 3,
+      "read_ms": 101.870446,
+      "rows": [
+        [
+          3
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-197-minimum-events": {
+      "error": null,
+      "expected": 10,
+      "read_ms": 62.603939,
+      "rows": [
+        [
+          10
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-197-minimum-observed": {
+      "error": null,
+      "expected": 10,
+      "read_ms": 57.88945,
+      "rows": [
+        [
+          10
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-197-minimum-positive": {
+      "error": null,
+      "expected": 26,
+      "read_ms": 50.72211,
+      "rows": [
+        [
+          26
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-197-volume-events": {
+      "error": null,
+      "expected": -102,
+      "read_ms": 82.291365,
+      "rows": [
+        [
+          -102
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-197-volume-observed": {
+      "error": null,
+      "expected": -102,
+      "read_ms": 53.401917,
+      "rows": [
+        [
+          -102
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-197-volume-positive": {
+      "error": null,
+      "expected": -102,
+      "read_ms": 55.637917,
+      "rows": [
+        [
+          -102
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-198-balance-events": {
+      "error": null,
+      "expected": 3,
+      "read_ms": 67.650848,
+      "rows": [
+        [
+          3
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-198-balance-observed": {
+      "error": null,
+      "expected": 11,
+      "read_ms": 107.101267,
+      "rows": [
+        [
+          11
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-198-balance-positive": {
+      "error": null,
+      "expected": 4,
+      "read_ms": 69.067635,
+      "rows": [
+        [
+          4
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-198-count-events": {
+      "error": null,
+      "expected": -12762,
+      "read_ms": 67.946666,
+      "rows": [
+        [
+          -12762
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-198-count-observed": {
+      "error": null,
+      "expected": -12660,
+      "read_ms": 59.52345,
+      "rows": [
+        [
+          -12660
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-198-count-positive": {
+      "error": null,
+      "expected": -12762,
+      "read_ms": 64.804574,
+      "rows": [
+        [
+          -12762
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-198-minimum-events": {
+      "error": null,
+      "expected": 119,
+      "read_ms": 89.885011,
+      "rows": [
+        [
+          119
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-198-minimum-observed": {
+      "error": null,
+      "expected": 91,
+      "read_ms": 64.219538,
+      "rows": [
+        [
+          91
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-198-minimum-positive": {
+      "error": null,
+      "expected": 222,
+      "read_ms": 78.44001,
+      "rows": [
+        [
+          222
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-198-volume-events": {
+      "error": null,
+      "expected": 102,
+      "read_ms": 123.913498,
+      "rows": [
+        [
+          102
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-198-volume-observed": {
+      "error": null,
+      "expected": 102,
+      "read_ms": 50.659806,
+      "rows": [
+        [
+          102
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-198-volume-positive": {
+      "error": null,
+      "expected": 102,
+      "read_ms": 84.958709,
+      "rows": [
+        [
+          102
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-199-balance-events": {
+      "error": null,
+      "expected": 3,
+      "read_ms": 58.54579,
+      "rows": [
+        [
+          3
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-199-balance-observed": {
+      "error": null,
+      "expected": 8,
+      "read_ms": 53.082455,
+      "rows": [
+        [
+          8
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-199-balance-positive": {
+      "error": null,
+      "expected": 8,
+      "read_ms": 55.571608,
+      "rows": [
+        [
+          8
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-199-count-events": {
+      "error": null,
+      "expected": 24960,
+      "read_ms": 58.244971,
+      "rows": [
+        [
+          24960
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-199-count-observed": {
+      "error": null,
+      "expected": 25061,
+      "read_ms": 55.254688,
+      "rows": [
+        [
+          25061
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-199-count-positive": {
+      "error": null,
+      "expected": 24960,
+      "read_ms": 85.099818,
+      "rows": [
+        [
+          24960
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-199-minimum-events": {
+      "error": null,
+      "expected": 137,
+      "read_ms": 58.646396,
+      "rows": [
+        [
+          137
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-199-minimum-observed": {
+      "error": null,
+      "expected": 137,
+      "read_ms": 58.435883,
+      "rows": [
+        [
+          137
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-199-minimum-positive": {
+      "error": null,
+      "expected": 74,
+      "read_ms": 77.295139,
+      "rows": [
+        [
+          74
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-199-volume-events": {
+      "error": null,
+      "expected": -33390,
+      "read_ms": 91.838631,
+      "rows": [
+        [
+          -33390
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-199-volume-observed": {
+      "error": null,
+      "expected": -33390,
+      "read_ms": 60.414004,
+      "rows": [
+        [
+          -33390
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-199-volume-positive": {
+      "error": null,
+      "expected": -33390,
+      "read_ms": 57.867548,
+      "rows": [
+        [
+          -33390
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-200-balance-events": {
+      "error": null,
+      "expected": 15,
+      "read_ms": 84.382656,
+      "rows": [
+        [
+          15
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-200-balance-observed": {
+      "error": null,
+      "expected": 16,
+      "read_ms": 62.09522,
+      "rows": [
+        [
+          16
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-200-balance-positive": {
+      "error": null,
+      "expected": 13,
+      "read_ms": 62.263431,
+      "rows": [
+        [
+          13
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-200-count-events": {
+      "error": null,
+      "expected": -73572,
+      "read_ms": 66.7612,
+      "rows": [
+        [
+          -73572
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-200-count-observed": {
+      "error": null,
+      "expected": -73572,
+      "read_ms": 62.208128,
+      "rows": [
+        [
+          -73572
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-200-count-positive": {
+      "error": null,
+      "expected": -73572,
+      "read_ms": 71.010755,
+      "rows": [
+        [
+          -73572
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-200-minimum-events": {
+      "error": null,
+      "expected": 244,
+      "read_ms": 62.442941,
+      "rows": [
+        [
+          244
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-200-minimum-observed": {
+      "error": null,
+      "expected": 244,
+      "read_ms": 67.070018,
+      "rows": [
+        [
+          244
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-200-minimum-positive": {
+      "error": null,
+      "expected": 70,
+      "read_ms": 58.451302,
+      "rows": [
+        [
+          70
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-200-volume-events": {
+      "error": null,
+      "expected": 20387,
+      "read_ms": 62.351523,
+      "rows": [
+        [
+          20387
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-200-volume-observed": {
+      "error": null,
+      "expected": 20387,
+      "read_ms": 62.483031,
+      "rows": [
+        [
+          20387
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-200-volume-positive": {
+      "error": null,
+      "expected": 20387,
+      "read_ms": 59.878588,
+      "rows": [
+        [
+          20387
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-201-balance-events": {
+      "error": null,
+      "expected": 23,
+      "read_ms": 64.724778,
+      "rows": [
+        [
+          23
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-201-balance-observed": {
+      "error": null,
+      "expected": 22,
+      "read_ms": 68.855026,
+      "rows": [
+        [
+          22
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-201-balance-positive": {
+      "error": null,
+      "expected": 25,
+      "read_ms": 60.226409,
+      "rows": [
+        [
+          25
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-201-count-events": {
+      "error": null,
+      "expected": 76932,
+      "read_ms": 69.891788,
+      "rows": [
+        [
+          76932
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-201-count-observed": {
+      "error": null,
+      "expected": 76932,
+      "read_ms": 59.663075,
+      "rows": [
+        [
+          76932
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-201-count-positive": {
+      "error": null,
+      "expected": 76932,
+      "read_ms": 70.545127,
+      "rows": [
+        [
+          76932
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-201-minimum-events": {
+      "error": null,
+      "expected": 512,
+      "read_ms": 60.821945,
+      "rows": [
+        [
+          512
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-201-minimum-observed": {
+      "error": null,
+      "expected": 512,
+      "read_ms": 55.642134,
+      "rows": [
+        [
+          512
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-201-minimum-positive": {
+      "error": null,
+      "expected": 237,
+      "read_ms": 58.24989,
+      "rows": [
+        [
+          237
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-201-volume-events": {
+      "error": null,
+      "expected": 70,
+      "read_ms": 69.821883,
+      "rows": [
+        [
+          70
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-201-volume-observed": {
+      "error": null,
+      "expected": 70,
+      "read_ms": 56.840706,
+      "rows": [
+        [
+          70
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "36-201-volume-positive": {
+      "error": null,
+      "expected": 70,
+      "read_ms": 57.623953,
+      "rows": [
+        [
+          70
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-190-balance-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 57.965773,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-190-balance-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 55.24061,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-190-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 54.147844,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-190-count-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 65.532426,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-190-count-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 77.76516,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-190-count-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 90.584528,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-190-minimum-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 60.200807,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-190-minimum-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 83.441299,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-190-minimum-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 59.049738,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-190-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 64.138643,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-190-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 69.684075,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-190-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 67.715657,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-191-balance-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 116.963383,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-191-balance-observed": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 53.184903,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-191-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 69.460644,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-191-count-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 69.105021,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-191-count-observed": {
+      "error": null,
+      "expected": -1,
+      "read_ms": 57.656289,
+      "rows": [
+        [
+          -1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-191-count-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 55.205732,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-191-minimum-events": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 57.572583,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-191-minimum-observed": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 54.353148,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-191-minimum-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 60.895697,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-191-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 55.855046,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-191-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 58.991134,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-191-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 66.040657,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-192-balance-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 64.167206,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-192-balance-observed": {
+      "error": null,
+      "expected": 3,
+      "read_ms": 61.183914,
+      "rows": [
+        [
+          3
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-192-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 112.977428,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-192-count-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 95.486109,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-192-count-observed": {
+      "error": null,
+      "expected": -3,
+      "read_ms": 109.613013,
+      "rows": [
+        [
+          -3
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-192-count-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 69.893472,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-192-minimum-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 95.019779,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-192-minimum-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 59.891332,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-192-minimum-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 56.403909,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-192-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 69.017016,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-192-volume-observed": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 63.361353,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-192-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 80.735565,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-193-balance-events": {
+      "error": null,
+      "expected": 11,
+      "read_ms": 108.15842,
+      "rows": [
+        [
+          11
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-193-balance-observed": {
+      "error": null,
+      "expected": 11,
+      "read_ms": 54.023157,
+      "rows": [
+        [
+          11
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-193-balance-positive": {
+      "error": null,
+      "expected": 11,
+      "read_ms": 93.952511,
+      "rows": [
+        [
+          11
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-193-count-events": {
+      "error": null,
+      "expected": 1313,
+      "read_ms": 61.468332,
+      "rows": [
+        [
+          1313
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-193-count-observed": {
+      "error": null,
+      "expected": 1313,
+      "read_ms": 90.767107,
+      "rows": [
+        [
+          1313
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-193-count-positive": {
+      "error": null,
+      "expected": 1313,
+      "read_ms": 69.012616,
+      "rows": [
+        [
+          1313
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-193-minimum-events": {
+      "error": null,
+      "expected": 137,
+      "read_ms": 76.783913,
+      "rows": [
+        [
+          137
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-193-minimum-observed": {
+      "error": null,
+      "expected": 137,
+      "read_ms": 70.029081,
+      "rows": [
+        [
+          137
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-193-minimum-positive": {
+      "error": null,
+      "expected": 137,
+      "read_ms": 98.417297,
+      "rows": [
+        [
+          137
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-193-volume-events": {
+      "error": null,
+      "expected": 1227,
+      "read_ms": 72.230822,
+      "rows": [
+        [
+          1227
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-193-volume-observed": {
+      "error": null,
+      "expected": 1227,
+      "read_ms": 100.250514,
+      "rows": [
+        [
+          1227
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-193-volume-positive": {
+      "error": null,
+      "expected": 1227,
+      "read_ms": 63.218144,
+      "rows": [
+        [
+          1227
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-194-balance-events": {
+      "error": null,
+      "expected": 17,
+      "read_ms": 84.5794,
+      "rows": [
+        [
+          17
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-194-balance-observed": {
+      "error": null,
+      "expected": 17,
+      "read_ms": 120.198416,
+      "rows": [
+        [
+          17
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-194-balance-positive": {
+      "error": null,
+      "expected": 17,
+      "read_ms": 102.484765,
+      "rows": [
+        [
+          17
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-194-count-events": {
+      "error": null,
+      "expected": 1100,
+      "read_ms": 65.249043,
+      "rows": [
+        [
+          1100
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-194-count-observed": {
+      "error": null,
+      "expected": 1100,
+      "read_ms": 53.464677,
+      "rows": [
+        [
+          1100
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-194-count-positive": {
+      "error": null,
+      "expected": 1100,
+      "read_ms": 80.979466,
+      "rows": [
+        [
+          1100
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-194-minimum-events": {
+      "error": null,
+      "expected": 157,
+      "read_ms": 66.472923,
+      "rows": [
+        [
+          157
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-194-minimum-observed": {
+      "error": null,
+      "expected": 157,
+      "read_ms": 59.81659,
+      "rows": [
+        [
+          157
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-194-minimum-positive": {
+      "error": null,
+      "expected": 157,
+      "read_ms": 66.868849,
+      "rows": [
+        [
+          157
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-194-volume-events": {
+      "error": null,
+      "expected": 1117,
+      "read_ms": 66.1296,
+      "rows": [
+        [
+          1117
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-194-volume-observed": {
+      "error": null,
+      "expected": 1117,
+      "read_ms": 129.32102,
+      "rows": [
+        [
+          1117
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-194-volume-positive": {
+      "error": null,
+      "expected": 1117,
+      "read_ms": 68.750671,
+      "rows": [
+        [
+          1117
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-195-balance-events": {
+      "error": null,
+      "expected": 9,
+      "read_ms": 70.096058,
+      "rows": [
+        [
+          9
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-195-balance-observed": {
+      "error": null,
+      "expected": 6,
+      "read_ms": 50.762602,
+      "rows": [
+        [
+          6
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-195-balance-positive": {
+      "error": null,
+      "expected": 9,
+      "read_ms": 52.242997,
+      "rows": [
+        [
+          9
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-195-count-events": {
+      "error": null,
+      "expected": 31045,
+      "read_ms": 53.8211,
+      "rows": [
+        [
+          31045
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-195-count-observed": {
+      "error": null,
+      "expected": 31045,
+      "read_ms": 58.978436,
+      "rows": [
+        [
+          31045
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-195-count-positive": {
+      "error": null,
+      "expected": 31045,
+      "read_ms": 50.114759,
+      "rows": [
+        [
+          31045
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-195-minimum-events": {
+      "error": null,
+      "expected": 173,
+      "read_ms": 54.092018,
+      "rows": [
+        [
+          173
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-195-minimum-observed": {
+      "error": null,
+      "expected": 348,
+      "read_ms": 49.907245,
+      "rows": [
+        [
+          348
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-195-minimum-positive": {
+      "error": null,
+      "expected": 173,
+      "read_ms": 51.161027,
+      "rows": [
+        [
+          173
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-195-volume-events": {
+      "error": null,
+      "expected": 32118,
+      "read_ms": 50.181963,
+      "rows": [
+        [
+          32118
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-195-volume-observed": {
+      "error": null,
+      "expected": 32118,
+      "read_ms": 46.992556,
+      "rows": [
+        [
+          32118
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-195-volume-positive": {
+      "error": null,
+      "expected": 32118,
+      "read_ms": 55.248293,
+      "rows": [
+        [
+          32118
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-196-balance-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 55.427604,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-196-balance-observed": {
+      "error": null,
+      "expected": 3,
+      "read_ms": 49.51012,
+      "rows": [
+        [
+          3
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-196-balance-positive": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 63.533231,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-196-count-events": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 56.73459,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-196-count-observed": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 60.134511,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-196-count-positive": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 51.734765,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-196-minimum-events": {
+      "error": null,
+      "expected": 2,
+      "read_ms": 53.591085,
+      "rows": [
+        [
+          2
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-196-minimum-observed": {
+      "error": null,
+      "expected": 22,
+      "read_ms": 53.286765,
+      "rows": [
+        [
+          22
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-196-minimum-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 98.479505,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-196-volume-events": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 54.095818,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-196-volume-observed": {
+      "error": null,
+      "expected": 776,
+      "read_ms": 51.072622,
+      "rows": [
+        [
+          776
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-196-volume-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 48.799674,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-197-balance-events": {
+      "error": null,
+      "expected": 3,
+      "read_ms": 81.065062,
+      "rows": [
+        [
+          3
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-197-balance-observed": {
+      "error": null,
+      "expected": 7,
+      "read_ms": 74.920779,
+      "rows": [
+        [
+          7
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-197-balance-positive": {
+      "error": null,
+      "expected": 0,
+      "read_ms": 59.276801,
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-197-count-events": {
+      "error": null,
+      "expected": 2429,
+      "read_ms": 69.704753,
+      "rows": [
+        [
+          2429
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-197-count-observed": {
+      "error": null,
+      "expected": 1954,
+      "read_ms": 57.16367,
+      "rows": [
+        [
+          1954
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-197-count-positive": {
+      "error": null,
+      "expected": 2429,
+      "read_ms": 98.098726,
+      "rows": [
+        [
+          2429
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-197-minimum-events": {
+      "error": null,
+      "expected": 160,
+      "read_ms": 52.316902,
+      "rows": [
+        [
+          160
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-197-minimum-observed": {
+      "error": null,
+      "expected": 148,
+      "read_ms": 49.593225,
+      "rows": [
+        [
+          148
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-197-minimum-positive": {
+      "error": null,
+      "expected": 153,
+      "read_ms": 52.35407,
+      "rows": [
+        [
+          153
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-197-volume-events": {
+      "error": null,
+      "expected": -29433,
+      "read_ms": 52.881039,
+      "rows": [
+        [
+          -29433
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-197-volume-observed": {
+      "error": null,
+      "expected": -29533,
+      "read_ms": 87.732605,
+      "rows": [
+        [
+          -29533
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-197-volume-positive": {
+      "error": null,
+      "expected": -29433,
+      "read_ms": 51.317338,
+      "rows": [
+        [
+          -29433
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-198-balance-events": {
+      "error": null,
+      "expected": 4,
+      "read_ms": 59.709029,
+      "rows": [
+        [
+          4
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-198-balance-observed": {
+      "error": null,
+      "expected": 10,
+      "read_ms": 51.680727,
+      "rows": [
+        [
+          10
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-198-balance-positive": {
+      "error": null,
+      "expected": 1,
+      "read_ms": 54.529705,
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-198-count-events": {
+      "error": null,
+      "expected": 1743,
+      "read_ms": 54.234487,
+      "rows": [
+        [
+          1743
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-198-count-observed": {
+      "error": null,
+      "expected": 784,
+      "read_ms": 49.96402,
+      "rows": [
+        [
+          784
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-198-count-positive": {
+      "error": null,
+      "expected": 1743,
+      "read_ms": 52.010647,
+      "rows": [
+        [
+          1743
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-198-minimum-events": {
+      "error": null,
+      "expected": 137,
+      "read_ms": 53.597446,
+      "rows": [
+        [
+          137
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-198-minimum-observed": {
+      "error": null,
+      "expected": 133,
+      "read_ms": 50.050926,
+      "rows": [
+        [
+          133
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-198-minimum-positive": {
+      "error": null,
+      "expected": 17,
+      "read_ms": 48.582534,
+      "rows": [
+        [
+          17
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-198-volume-events": {
+      "error": null,
+      "expected": -676,
+      "read_ms": 70.420797,
+      "rows": [
+        [
+          -676
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-198-volume-observed": {
+      "error": null,
+      "expected": -676,
+      "read_ms": 49.31228,
+      "rows": [
+        [
+          -676
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-198-volume-positive": {
+      "error": null,
+      "expected": -676,
+      "read_ms": 53.033412,
+      "rows": [
+        [
+          -676
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-199-balance-events": {
+      "error": null,
+      "expected": 5,
+      "read_ms": 72.628335,
+      "rows": [
+        [
+          5
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-199-balance-observed": {
+      "error": null,
+      "expected": 7,
+      "read_ms": 49.856213,
+      "rows": [
+        [
+          7
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-199-balance-positive": {
+      "error": null,
+      "expected": 10,
+      "read_ms": 80.529028,
+      "rows": [
+        [
+          10
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-199-count-events": {
+      "error": null,
+      "expected": -24490,
+      "read_ms": 49.477889,
+      "rows": [
+        [
+          -24490
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-199-count-observed": {
+      "error": null,
+      "expected": -24490,
+      "read_ms": 48.51723,
+      "rows": [
+        [
+          -24490
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-199-count-positive": {
+      "error": null,
+      "expected": -24490,
+      "read_ms": 51.612323,
+      "rows": [
+        [
+          -24490
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-199-minimum-events": {
+      "error": null,
+      "expected": 77,
+      "read_ms": 87.876687,
+      "rows": [
+        [
+          77
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-199-minimum-observed": {
+      "error": null,
+      "expected": 77,
+      "read_ms": 55.10194,
+      "rows": [
+        [
+          77
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-199-minimum-positive": {
+      "error": null,
+      "expected": 65,
+      "read_ms": 49.570896,
+      "rows": [
+        [
+          65
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-199-volume-events": {
+      "error": null,
+      "expected": -36033,
+      "read_ms": 68.888402,
+      "rows": [
+        [
+          -36033
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-199-volume-observed": {
+      "error": null,
+      "expected": -36033,
+      "read_ms": 47.264251,
+      "rows": [
+        [
+          -36033
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-199-volume-positive": {
+      "error": null,
+      "expected": -36033,
+      "read_ms": 56.823248,
+      "rows": [
+        [
+          -36033
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-200-balance-events": {
+      "error": null,
+      "expected": 14,
+      "read_ms": 51.490815,
+      "rows": [
+        [
+          14
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-200-balance-observed": {
+      "error": null,
+      "expected": 14,
+      "read_ms": 54.266888,
+      "rows": [
+        [
+          14
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-200-balance-positive": {
+      "error": null,
+      "expected": 12,
+      "read_ms": 48.983659,
+      "rows": [
+        [
+          12
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-200-count-events": {
+      "error": null,
+      "expected": -52147,
+      "read_ms": 53.136118,
+      "rows": [
+        [
+          -52147
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-200-count-observed": {
+      "error": null,
+      "expected": -52147,
+      "read_ms": 52.459475,
+      "rows": [
+        [
+          -52147
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-200-count-positive": {
+      "error": null,
+      "expected": -52147,
+      "read_ms": 56.583934,
+      "rows": [
+        [
+          -52147
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-200-minimum-events": {
+      "error": null,
+      "expected": 351,
+      "read_ms": 59.634224,
+      "rows": [
+        [
+          351
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-200-minimum-observed": {
+      "error": null,
+      "expected": 351,
+      "read_ms": 55.985896,
+      "rows": [
+        [
+          351
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-200-minimum-positive": {
+      "error": null,
+      "expected": 17,
+      "read_ms": 104.161704,
+      "rows": [
+        [
+          17
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-200-volume-events": {
+      "error": null,
+      "expected": -28117,
+      "read_ms": 59.381408,
+      "rows": [
+        [
+          -28117
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-200-volume-observed": {
+      "error": null,
+      "expected": -28117,
+      "read_ms": 50.158333,
+      "rows": [
+        [
+          -28117
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-200-volume-positive": {
+      "error": null,
+      "expected": -28117,
+      "read_ms": 53.617648,
+      "rows": [
+        [
+          -28117
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-201-balance-events": {
+      "error": null,
+      "expected": 15,
+      "read_ms": 56.079936,
+      "rows": [
+        [
+          15
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-201-balance-observed": {
+      "error": null,
+      "expected": 17,
+      "read_ms": 50.608091,
+      "rows": [
+        [
+          17
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-201-balance-positive": {
+      "error": null,
+      "expected": 21,
+      "read_ms": 50.191564,
+      "rows": [
+        [
+          21
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-201-count-events": {
+      "error": null,
+      "expected": -52946,
+      "read_ms": 49.277407,
+      "rows": [
+        [
+          -52946
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-201-count-observed": {
+      "error": null,
+      "expected": -52946,
+      "read_ms": 52.111485,
+      "rows": [
+        [
+          -52946
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-201-count-positive": {
+      "error": null,
+      "expected": -52946,
+      "read_ms": 48.017127,
+      "rows": [
+        [
+          -52946
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-201-minimum-events": {
+      "error": null,
+      "expected": 278,
+      "read_ms": 47.296782,
+      "rows": [
+        [
+          278
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-201-minimum-observed": {
+      "error": null,
+      "expected": 278,
+      "read_ms": 44.444802,
+      "rows": [
+        [
+          278
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-201-minimum-positive": {
+      "error": null,
+      "expected": 542,
+      "read_ms": 77.470584,
+      "rows": [
+        [
+          542
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-201-volume-events": {
+      "error": null,
+      "expected": -10022,
+      "read_ms": 46.333721,
+      "rows": [
+        [
+          -10022
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-201-volume-observed": {
+      "error": null,
+      "expected": -10022,
+      "read_ms": 43.582348,
+      "rows": [
+        [
+          -10022
+        ]
+      ],
+      "verdict": "correct"
+    },
+    "40-201-volume-positive": {
+      "error": null,
+      "expected": -10022,
+      "read_ms": 47.776712,
+      "rows": [
+        [
+          -10022
+        ]
+      ],
+      "verdict": "correct"
+    }
+  },
+  "contrasts": {
+    "events": 53,
+    "events_vs_positive": 36,
+    "positive": 69
+  },
+  "earlier_figures": 81,
+  "events": 2299,
+  "observed": {
+    "correct": 513
+  },
+  "prior_misses": {
+    "langchain": 3,
+    "llamaindex": 2,
+    "native": 2
+  },
+  "read_ms": {
+    "count": 513,
+    "median": 72.184588,
+    "p95": 190.520008,
+    "total": 46448.573271
+  }
+}

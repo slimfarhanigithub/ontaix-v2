@@ -1,0 +1,5995 @@
+{
+  "cases": {
+    "34": {
+      "any_code": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -6
+            ]
+          ],
+          "error": null,
+          "expected": -6,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -10
+            ]
+          ],
+          "error": null,
+          "expected": -10,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -29
+            ]
+          ],
+          "error": null,
+          "expected": -29,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              506
+            ]
+          ],
+          "error": null,
+          "expected": 506,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              690
+            ]
+          ],
+          "error": null,
+          "expected": 690,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -133
+            ]
+          ],
+          "error": null,
+          "expected": -133,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "broad": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              57
+            ]
+          ],
+          "error": null,
+          "expected": 57,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -13
+            ]
+          ],
+          "error": null,
+          "expected": -13,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -34
+            ]
+          ],
+          "error": null,
+          "expected": -34,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3183
+            ]
+          ],
+          "error": null,
+          "expected": 3183,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              755
+            ]
+          ],
+          "error": null,
+          "expected": 755,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -167
+            ]
+          ],
+          "error": null,
+          "expected": -167,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -24
+            ]
+          ],
+          "error": null,
+          "expected": -24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "distinct_scores": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "exact_slots": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "minimum_amount": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              52
+            ]
+          ],
+          "error": null,
+          "expected": 52,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              13
+            ]
+          ],
+          "error": null,
+          "expected": 13,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              50
+            ]
+          ],
+          "error": null,
+          "expected": 50,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              125
+            ]
+          ],
+          "error": null,
+          "expected": 125,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              26
+            ]
+          ],
+          "error": null,
+          "expected": 26,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              10
+            ]
+          ],
+          "error": null,
+          "expected": 10,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "other_group": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "qualified": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -6
+            ]
+          ],
+          "error": null,
+          "expected": -6,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              462
+            ]
+          ],
+          "error": null,
+          "expected": 462,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              18
+            ]
+          ],
+          "error": null,
+          "expected": 18,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              11
+            ]
+          ],
+          "error": null,
+          "expected": 11,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "repeated": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              74
+            ]
+          ],
+          "error": null,
+          "expected": 74,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              162129586585338039
+            ]
+          ],
+          "error": null,
+          "expected": 162129586585338039,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "unranked": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              8
+            ]
+          ],
+          "error": null,
+          "expected": 8,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              23
+            ]
+          ],
+          "error": null,
+          "expected": 23,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              6
+            ]
+          ],
+          "error": null,
+          "expected": 6,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              24
+            ]
+          ],
+          "error": null,
+          "expected": 24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ]
+    },
+    "35": {
+      "any_code": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              29
+            ]
+          ],
+          "error": null,
+          "expected": 29,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -14
+            ]
+          ],
+          "error": null,
+          "expected": -14,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              116
+            ]
+          ],
+          "error": null,
+          "expected": 116,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              144
+            ]
+          ],
+          "error": null,
+          "expected": 144,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              690
+            ]
+          ],
+          "error": null,
+          "expected": 690,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -133
+            ]
+          ],
+          "error": null,
+          "expected": -133,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "broad": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -27
+            ]
+          ],
+          "error": null,
+          "expected": -27,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -14
+            ]
+          ],
+          "error": null,
+          "expected": -14,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              78
+            ]
+          ],
+          "error": null,
+          "expected": 78,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -1294
+            ]
+          ],
+          "error": null,
+          "expected": -1294,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              755
+            ]
+          ],
+          "error": null,
+          "expected": 755,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -167
+            ]
+          ],
+          "error": null,
+          "expected": -167,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -24
+            ]
+          ],
+          "error": null,
+          "expected": -24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "distinct_scores": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "exact_slots": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "minimum_amount": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              40
+            ]
+          ],
+          "error": null,
+          "expected": 40,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              8
+            ]
+          ],
+          "error": null,
+          "expected": 8,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              47
+            ]
+          ],
+          "error": null,
+          "expected": 47,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              68
+            ]
+          ],
+          "error": null,
+          "expected": 68,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              26
+            ]
+          ],
+          "error": null,
+          "expected": 26,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              10
+            ]
+          ],
+          "error": null,
+          "expected": 10,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "other_group": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "qualified": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -17
+            ]
+          ],
+          "error": null,
+          "expected": -17,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -14
+            ]
+          ],
+          "error": null,
+          "expected": -14,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              45
+            ]
+          ],
+          "error": null,
+          "expected": 45,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              40
+            ]
+          ],
+          "error": null,
+          "expected": 40,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              18
+            ]
+          ],
+          "error": null,
+          "expected": 18,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              11
+            ]
+          ],
+          "error": null,
+          "expected": 11,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "repeated": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              69
+            ]
+          ],
+          "error": null,
+          "expected": 69,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              92
+            ]
+          ],
+          "error": null,
+          "expected": 92,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              74
+            ]
+          ],
+          "error": null,
+          "expected": 74,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              162129586585338039
+            ]
+          ],
+          "error": null,
+          "expected": 162129586585338039,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "unranked": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              12
+            ]
+          ],
+          "error": null,
+          "expected": 12,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              6
+            ]
+          ],
+          "error": null,
+          "expected": 6,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              24
+            ]
+          ],
+          "error": null,
+          "expected": 24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ]
+    },
+    "36": {
+      "any_code": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              201
+            ]
+          ],
+          "error": null,
+          "expected": 201,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -9
+            ]
+          ],
+          "error": null,
+          "expected": -9,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              155
+            ]
+          ],
+          "error": null,
+          "expected": 155,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -908
+            ]
+          ],
+          "error": null,
+          "expected": -908,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              690
+            ]
+          ],
+          "error": null,
+          "expected": 690,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -133
+            ]
+          ],
+          "error": null,
+          "expected": -133,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "broad": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              291
+            ]
+          ],
+          "error": null,
+          "expected": 291,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -9
+            ]
+          ],
+          "error": null,
+          "expected": -9,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              76
+            ]
+          ],
+          "error": null,
+          "expected": 76,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -1466
+            ]
+          ],
+          "error": null,
+          "expected": -1466,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              755
+            ]
+          ],
+          "error": null,
+          "expected": 755,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -167
+            ]
+          ],
+          "error": null,
+          "expected": -167,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -24
+            ]
+          ],
+          "error": null,
+          "expected": -24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "distinct_scores": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "exact_slots": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "minimum_amount": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              28
+            ]
+          ],
+          "error": null,
+          "expected": 28,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              10
+            ]
+          ],
+          "error": null,
+          "expected": 10,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              40
+            ]
+          ],
+          "error": null,
+          "expected": 40,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              69
+            ]
+          ],
+          "error": null,
+          "expected": 69,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              26
+            ]
+          ],
+          "error": null,
+          "expected": 26,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              10
+            ]
+          ],
+          "error": null,
+          "expected": 10,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "other_group": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "qualified": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              334
+            ]
+          ],
+          "error": null,
+          "expected": 334,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              217
+            ]
+          ],
+          "error": null,
+          "expected": 217,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              18
+            ]
+          ],
+          "error": null,
+          "expected": 18,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              11
+            ]
+          ],
+          "error": null,
+          "expected": 11,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "repeated": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              79
+            ]
+          ],
+          "error": null,
+          "expected": 79,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              16
+            ]
+          ],
+          "error": null,
+          "expected": 16,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              49
+            ]
+          ],
+          "error": null,
+          "expected": 49,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              74
+            ]
+          ],
+          "error": null,
+          "expected": 74,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              162129586585338039
+            ]
+          ],
+          "error": null,
+          "expected": 162129586585338039,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "unranked": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              10
+            ]
+          ],
+          "error": null,
+          "expected": 10,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              6
+            ]
+          ],
+          "error": null,
+          "expected": 6,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              24
+            ]
+          ],
+          "error": null,
+          "expected": 24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ]
+    },
+    "37": {
+      "any_code": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -30
+            ]
+          ],
+          "error": null,
+          "expected": -30,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              116
+            ]
+          ],
+          "error": null,
+          "expected": 116,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              461
+            ]
+          ],
+          "error": null,
+          "expected": 461,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              690
+            ]
+          ],
+          "error": null,
+          "expected": 690,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -133
+            ]
+          ],
+          "error": null,
+          "expected": -133,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "broad": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              103
+            ]
+          ],
+          "error": null,
+          "expected": 103,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -30
+            ]
+          ],
+          "error": null,
+          "expected": -30,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              12
+            ]
+          ],
+          "error": null,
+          "expected": 12,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2151
+            ]
+          ],
+          "error": null,
+          "expected": 2151,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              755
+            ]
+          ],
+          "error": null,
+          "expected": 755,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -167
+            ]
+          ],
+          "error": null,
+          "expected": -167,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -24
+            ]
+          ],
+          "error": null,
+          "expected": -24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "distinct_scores": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "exact_slots": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "minimum_amount": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              49
+            ]
+          ],
+          "error": null,
+          "expected": 49,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              49
+            ]
+          ],
+          "error": null,
+          "expected": 49,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              95
+            ]
+          ],
+          "error": null,
+          "expected": 95,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              26
+            ]
+          ],
+          "error": null,
+          "expected": 26,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              10
+            ]
+          ],
+          "error": null,
+          "expected": 10,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "other_group": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "qualified": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              114
+            ]
+          ],
+          "error": null,
+          "expected": 114,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -12
+            ]
+          ],
+          "error": null,
+          "expected": -12,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              34
+            ]
+          ],
+          "error": null,
+          "expected": 34,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              336
+            ]
+          ],
+          "error": null,
+          "expected": 336,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              18
+            ]
+          ],
+          "error": null,
+          "expected": 18,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              11
+            ]
+          ],
+          "error": null,
+          "expected": 11,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "repeated": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              122
+            ]
+          ],
+          "error": null,
+          "expected": 122,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              125
+            ]
+          ],
+          "error": null,
+          "expected": 125,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              74
+            ]
+          ],
+          "error": null,
+          "expected": 74,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              162129586585338039
+            ]
+          ],
+          "error": null,
+          "expected": 162129586585338039,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "unranked": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              23
+            ]
+          ],
+          "error": null,
+          "expected": 23,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              6
+            ]
+          ],
+          "error": null,
+          "expected": 6,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              24
+            ]
+          ],
+          "error": null,
+          "expected": 24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ]
+    },
+    "38": {
+      "any_code": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -6
+            ]
+          ],
+          "error": null,
+          "expected": -6,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              30
+            ]
+          ],
+          "error": null,
+          "expected": 30,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -2361
+            ]
+          ],
+          "error": null,
+          "expected": -2361,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              32847
+            ]
+          ],
+          "error": null,
+          "expected": 32847,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -1379980
+            ]
+          ],
+          "error": null,
+          "expected": -1379980,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              690
+            ]
+          ],
+          "error": null,
+          "expected": 690,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -133
+            ]
+          ],
+          "error": null,
+          "expected": -133,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "broad": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -6
+            ]
+          ],
+          "error": null,
+          "expected": -6,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              30
+            ]
+          ],
+          "error": null,
+          "expected": 30,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1518
+            ]
+          ],
+          "error": null,
+          "expected": 1518,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -35796
+            ]
+          ],
+          "error": null,
+          "expected": -35796,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -1349983
+            ]
+          ],
+          "error": null,
+          "expected": -1349983,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              755
+            ]
+          ],
+          "error": null,
+          "expected": 755,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -167
+            ]
+          ],
+          "error": null,
+          "expected": -167,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -24
+            ]
+          ],
+          "error": null,
+          "expected": -24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "distinct_scores": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "exact_slots": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "minimum_amount": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              6
+            ]
+          ],
+          "error": null,
+          "expected": 6,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              40
+            ]
+          ],
+          "error": null,
+          "expected": 40,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              59
+            ]
+          ],
+          "error": null,
+          "expected": 59,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              88
+            ]
+          ],
+          "error": null,
+          "expected": 88,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              124
+            ]
+          ],
+          "error": null,
+          "expected": 124,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              26
+            ]
+          ],
+          "error": null,
+          "expected": 26,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              10
+            ]
+          ],
+          "error": null,
+          "expected": 10,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "other_group": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "qualified": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              15
+            ]
+          ],
+          "error": null,
+          "expected": 15,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              815
+            ]
+          ],
+          "error": null,
+          "expected": 815,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              20888
+            ]
+          ],
+          "error": null,
+          "expected": 20888,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -569990
+            ]
+          ],
+          "error": null,
+          "expected": -569990,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              18
+            ]
+          ],
+          "error": null,
+          "expected": 18,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              11
+            ]
+          ],
+          "error": null,
+          "expected": 11,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "repeated": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              40
+            ]
+          ],
+          "error": null,
+          "expected": 40,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              448
+            ]
+          ],
+          "error": null,
+          "expected": 448,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2198
+            ]
+          ],
+          "error": null,
+          "expected": 2198,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2654
+            ]
+          ],
+          "error": null,
+          "expected": 2654,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              38157
+            ]
+          ],
+          "error": null,
+          "expected": 38157,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              74
+            ]
+          ],
+          "error": null,
+          "expected": 74,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              162129586585338039
+            ]
+          ],
+          "error": null,
+          "expected": 162129586585338039,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "unranked": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              12
+            ]
+          ],
+          "error": null,
+          "expected": 12,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              17
+            ]
+          ],
+          "error": null,
+          "expected": 17,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              6
+            ]
+          ],
+          "error": null,
+          "expected": 6,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              24
+            ]
+          ],
+          "error": null,
+          "expected": 24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ]
+    },
+    "39": {
+      "any_code": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -6
+            ]
+          ],
+          "error": null,
+          "expected": -6,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              12
+            ]
+          ],
+          "error": null,
+          "expected": 12,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4918
+            ]
+          ],
+          "error": null,
+          "expected": 4918,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              52931
+            ]
+          ],
+          "error": null,
+          "expected": 52931,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1799997
+            ]
+          ],
+          "error": null,
+          "expected": 1799997,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              690
+            ]
+          ],
+          "error": null,
+          "expected": 690,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -133
+            ]
+          ],
+          "error": null,
+          "expected": -133,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "broad": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -6
+            ]
+          ],
+          "error": null,
+          "expected": -6,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              12
+            ]
+          ],
+          "error": null,
+          "expected": 12,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -3064
+            ]
+          ],
+          "error": null,
+          "expected": -3064,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -111969
+            ]
+          ],
+          "error": null,
+          "expected": -111969,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1649991
+            ]
+          ],
+          "error": null,
+          "expected": 1649991,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              755
+            ]
+          ],
+          "error": null,
+          "expected": 755,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -167
+            ]
+          ],
+          "error": null,
+          "expected": -167,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -24
+            ]
+          ],
+          "error": null,
+          "expected": -24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "distinct_scores": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "exact_slots": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "minimum_amount": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              24
+            ]
+          ],
+          "error": null,
+          "expected": 24,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              47
+            ]
+          ],
+          "error": null,
+          "expected": 47,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              65
+            ]
+          ],
+          "error": null,
+          "expected": 65,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              24
+            ]
+          ],
+          "error": null,
+          "expected": 24,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              26
+            ]
+          ],
+          "error": null,
+          "expected": 26,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              10
+            ]
+          ],
+          "error": null,
+          "expected": 10,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "other_group": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "qualified": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -17
+            ]
+          ],
+          "error": null,
+          "expected": -17,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              12
+            ]
+          ],
+          "error": null,
+          "expected": 12,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -1943
+            ]
+          ],
+          "error": null,
+          "expected": -1943,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              46524
+            ]
+          ],
+          "error": null,
+          "expected": 46524,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              250003
+            ]
+          ],
+          "error": null,
+          "expected": 250003,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              18
+            ]
+          ],
+          "error": null,
+          "expected": 18,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              11
+            ]
+          ],
+          "error": null,
+          "expected": 11,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "repeated": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              40
+            ]
+          ],
+          "error": null,
+          "expected": 40,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              210
+            ]
+          ],
+          "error": null,
+          "expected": 210,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1487
+            ]
+          ],
+          "error": null,
+          "expected": 1487,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3775
+            ]
+          ],
+          "error": null,
+          "expected": 3775,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              48068
+            ]
+          ],
+          "error": null,
+          "expected": 48068,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              74
+            ]
+          ],
+          "error": null,
+          "expected": 74,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              162129586585338039
+            ]
+          ],
+          "error": null,
+          "expected": 162129586585338039,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "unranked": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              9
+            ]
+          ],
+          "error": null,
+          "expected": 9,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              6
+            ]
+          ],
+          "error": null,
+          "expected": 6,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              24
+            ]
+          ],
+          "error": null,
+          "expected": 24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ]
+    },
+    "40": {
+      "any_code": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -6
+            ]
+          ],
+          "error": null,
+          "expected": -6,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              40
+            ]
+          ],
+          "error": null,
+          "expected": 40,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -5016
+            ]
+          ],
+          "error": null,
+          "expected": -5016,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -56727
+            ]
+          ],
+          "error": null,
+          "expected": -56727,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1009988
+            ]
+          ],
+          "error": null,
+          "expected": 1009988,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              690
+            ]
+          ],
+          "error": null,
+          "expected": 690,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -133
+            ]
+          ],
+          "error": null,
+          "expected": -133,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "broad": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -17
+            ]
+          ],
+          "error": null,
+          "expected": -17,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              40
+            ]
+          ],
+          "error": null,
+          "expected": 40,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -2355
+            ]
+          ],
+          "error": null,
+          "expected": -2355,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              50644
+            ]
+          ],
+          "error": null,
+          "expected": 50644,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              679995
+            ]
+          ],
+          "error": null,
+          "expected": 679995,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              755
+            ]
+          ],
+          "error": null,
+          "expected": 755,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -167
+            ]
+          ],
+          "error": null,
+          "expected": -167,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -24
+            ]
+          ],
+          "error": null,
+          "expected": -24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "distinct_scores": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "exact_slots": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              3
+            ]
+          ],
+          "error": null,
+          "expected": 3,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "minimum_amount": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              40
+            ]
+          ],
+          "error": null,
+          "expected": 40,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              70
+            ]
+          ],
+          "error": null,
+          "expected": 70,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              129
+            ]
+          ],
+          "error": null,
+          "expected": 129,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              114
+            ]
+          ],
+          "error": null,
+          "expected": 114,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              7
+            ]
+          ],
+          "error": null,
+          "expected": 7,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              26
+            ]
+          ],
+          "error": null,
+          "expected": 26,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              10
+            ]
+          ],
+          "error": null,
+          "expected": 10,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "other_group": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4
+            ]
+          ],
+          "error": null,
+          "expected": 4,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "qualified": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -17
+            ]
+          ],
+          "error": null,
+          "expected": -17,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              16
+            ]
+          ],
+          "error": null,
+          "expected": 16,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              -1434
+            ]
+          ],
+          "error": null,
+          "expected": -1434,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              39087
+            ]
+          ],
+          "error": null,
+          "expected": 39087,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              679993
+            ]
+          ],
+          "error": null,
+          "expected": 679993,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              18
+            ]
+          ],
+          "error": null,
+          "expected": 18,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              11
+            ]
+          ],
+          "error": null,
+          "expected": 11,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "repeated": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              40
+            ]
+          ],
+          "error": null,
+          "expected": 40,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              350
+            ]
+          ],
+          "error": null,
+          "expected": 350,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4271
+            ]
+          ],
+          "error": null,
+          "expected": 4271,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              4674
+            ]
+          ],
+          "error": null,
+          "expected": 4674,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              60132
+            ]
+          ],
+          "error": null,
+          "expected": 60132,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              36
+            ]
+          ],
+          "error": null,
+          "expected": 36,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              74
+            ]
+          ],
+          "error": null,
+          "expected": 74,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              162129586585338039
+            ]
+          ],
+          "error": null,
+          "expected": 162129586585338039,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ],
+      "unranked": [
+        {
+          "actual": [
+            [
+              0
+            ]
+          ],
+          "error": null,
+          "expected": 0,
+          "seed": 0,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              1
+            ]
+          ],
+          "error": null,
+          "expected": 1,
+          "seed": 1,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              5
+            ]
+          ],
+          "error": null,
+          "expected": 5,
+          "seed": 2,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 3,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              12
+            ]
+          ],
+          "error": null,
+          "expected": 12,
+          "seed": 4,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 5,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              6
+            ]
+          ],
+          "error": null,
+          "expected": 6,
+          "seed": 6,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              2
+            ]
+          ],
+          "error": null,
+          "expected": 2,
+          "seed": 7,
+          "verdict": "correct"
+        },
+        {
+          "actual": [
+            [
+              24
+            ]
+          ],
+          "error": null,
+          "expected": 24,
+          "seed": 8,
+          "verdict": "correct"
+        }
+      ]
+    }
+  },
+  "events": 2614,
+  "read_ms": {
+    "count": 531,
+    "median": 93.406129,
+    "p95": 248.713831,
+    "total": 62694.077816
+  },
+  "summary": {
+    "correct": 531
+  }
+}

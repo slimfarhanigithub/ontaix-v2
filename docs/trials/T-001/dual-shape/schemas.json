@@ -1,0 +1,96 @@
+[
+  {
+    "table": "page_runs",
+    "item": "scan",
+    "entity": "volume",
+    "columns": [
+      "scan_id",
+      "volume_id",
+      "scan_day",
+      "operation",
+      "pages",
+      "adjustment_cents",
+      "annotation",
+      "room",
+      "quality_hold"
+    ],
+    "states": [
+      [
+        "Captured",
+        "C"
+      ],
+      [
+        "Checked",
+        "K"
+      ],
+      [
+        "Reworked",
+        "R"
+      ]
+    ],
+    "areas": [
+      "Maple",
+      "Juniper",
+      "Slate"
+    ],
+    "flag": "quality hold",
+    "definition": "line",
+    "excluded": [
+      "Quartz",
+      "Onyx"
+    ]
+  },
+  {
+    "table": "tasks",
+    "item": "task",
+    "entity": "restoration",
+    "columns": [
+      "task_id",
+      "repair_id",
+      "task_day",
+      "task_kind",
+      "pieces",
+      "charge_cents",
+      "memo",
+      "bay",
+      "missing_memo"
+    ],
+    "states": [
+      [
+        "Fitting",
+        "F"
+      ],
+      [
+        "Testing",
+        "T"
+      ],
+      [
+        "Return",
+        "R"
+      ]
+    ],
+    "areas": [
+      "Copper",
+      "Steel",
+      "Zinc"
+    ],
+    "flag": "missing memo",
+    "definition": "blank",
+    "excluded": [
+      "Coast",
+      "Tin"
+    ],
+    "parent_table": "restorations",
+    "parent_fields": [
+      "repair_id",
+      "intake_day",
+      "allowance_cents",
+      "district"
+    ],
+    "zones": [
+      "Central",
+      "Heights",
+      "Valley"
+    ]
+  }
+]

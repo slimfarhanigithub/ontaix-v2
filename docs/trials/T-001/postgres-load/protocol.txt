@@ -1,0 +1,24 @@
+PostgreSQL source observation, T-001 criterion 4. 20 December 2026.
+Freeze before queries. Use one disposable PostgreSQL 16.10 source with
+no external interface or published port. Use the existing Trino 484
+coordinator limits, file policy, event listener and the PostgreSQL JDBC
+connector. Use the dedicated ERP reader, native and the checker. The
+database reader has SELECT only on the generated views, a read-only
+session default and a 1,500 ms statement limit for this test.
+
+Use 12,000 generated entries. Each entry has a band from zero to three
+and an integer amount in cents. Compare totals per band with a direct
+sum generated separately in Python. Use one grouped read or UNION ALL
+of four filtered totals on the same view. The view includes one
+deliberate 350 ms delay per evaluation to make overlap observable.
+After warmup, compare single statements and simultaneous submissions
+from three readers in forward and reversed order. Validate each plan
+before reading. Preserve success and failure events separately.
+
+Measure source activity independently of Trino. Sample active PostgreSQL
+backends serving the trial views, attribute them using coordinator query
+IDs, and retain counts of completed source statements. Sample peaks are
+lower bounds. Verify timeout propagation separately on a view delayed
+for three seconds. Verify a normal read after the timeout. The experiment
+cannot establish production timing, default limits or other connectors.
+No business data, external models, TPC data or live reference databases.

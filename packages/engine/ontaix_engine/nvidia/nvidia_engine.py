@@ -13,14 +13,16 @@ timeout, a resource group per data source).
 
 from __future__ import annotations
 
-import json
 import logging
 import time
+from collections import defaultdict
 from collections.abc import Iterator
 from typing import Any
 
 import httpx
+import yaml
 
+from ontaix_engine.discovery_scope import require_scope
 from ontaix_engine.engine import EngineUnavailableError
 from ontaix_engine.models.answerability import Answerability
 from ontaix_engine.models.candidates import (
@@ -35,7 +37,9 @@ from ontaix_engine.models.draft import DraftedQuery, DraftRefused
 from ontaix_engine.models.health import EngineHealth
 from ontaix_engine.models.scope import DiscoveryScope
 from ontaix_engine.models.snapshot import EngineSnapshot
-from ontaix_engine.nvidia.export_model import ExportedModel, ExportedTerm, parse_export
+from ontaix_engine.nvidia.export_model import ExportedAttribute, ExportedModel, ExportedTerm, parse_export
+from ontaix_engine.provider_json import complete_response, decode_response, failed_response, unit_score
+from ontaix_engine.release import require_bindings
 from ontaix_engine.validation import validate_drafted_sql
 
 logger = logging.getLogger(__name__)
@@ -59,15 +63,21 @@ class NvidiaEngine:
         request_timeout_s: float = 900.0,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
+        threshold = unit_score(answerable_coverage)
+        if threshold is None:
+            raise ValueError("answerable_coverage must be a number between zero and one")
         self._backend = httpx.Client(
             base_url=backend_url.rstrip("/"), timeout=request_timeout_s, transport=transport
         )
         self._ingestion = httpx.Client(base_url=ingestion_url.rstrip("/"), timeout=60.0, transport=transport)
-        self._answerable_coverage = answerable_coverage
+        self._answerable_coverage = threshold
         self._compile_timeout_s = compile_timeout_s
 
     def discover(self, scope: DiscoveryScope) -> DiscoveryResult:
         """Compile the engine's model, then read its candidates for the tables of the scope."""
+        require_scope(scope)
+        if not scope.tables:
+            return DiscoveryResult(engine=ENGINE_NAME)
         self.compile_and_wait()
         return self.candidates(scope, self.export())
 
@@ -87,20 +97,33 @@ class NvidiaEngine:
 
     def export(self) -> ExportedModel:
         """The engine's catalog and semantic layer, as one parsed export."""
-        return parse_export(self.snapshot().content)
+        try:
+            model = parse_export(self.snapshot().content)
+            if not model.tables:
+                raise EngineUnavailableError("the engine returned no catalog tables")
+            return model
+        except (yaml.YAMLError, KeyError, TypeError, AttributeError, ValueError):
+            raise EngineUnavailableError("the engine returned an unreadable model export") from None
 
     def candidates(self, scope: DiscoveryScope, model: ExportedModel) -> DiscoveryResult:
         """Our candidates from the engine's model, grounded by the engine's own retrieval."""
+        require_scope(scope)
         in_scope = set(scope.tables)
-        terms_by_name = {t.name.lower(): t for t in model.terms}
-        attributes = model.attributes
+        # A single parent must support the concept, its attributes and the evidence we expose.
+        terms = {t.id: t for t in model.terms if len(t.tables) == 1 and t.tables[0] in in_scope}
+        if not terms:
+            return DiscoveryResult(engine=ENGINE_NAME)
+        names: dict[str, list[ExportedTerm]] = defaultdict(list)
+        for t in terms.values():
+            names[t.name.casefold()].append(t)
+        attributes = {key: pair for key, pair in model.attributes.items() if pair[0].id in terms}
 
         concepts: list[ConceptCandidate] = []
         properties: list[PropertyCandidate] = []
         bound_terms: set[str] = set()
         for spec in scope.concepts:
-            term = self._ground_term(spec.name, terms_by_name, attributes)
-            if term is None or not term.tables or term.tables[0] not in in_scope:
+            term = self._ground_term(spec.name, terms, names, attributes)
+            if term is None:
                 continue
             bound_terms.add(term.id)
             table = term.tables[0]
@@ -113,20 +136,17 @@ class NvidiaEngine:
                 )
             )
             for prop in spec.properties:
-                found = self._ground_attribute(f"{prop} of {spec.name}", attributes)
-                if found is None:
+                attribute = self._ground_attribute(f"{prop} of {spec.name}", term, attributes)
+                if attribute is None:
                     continue
-                attr_term, attribute = found
-                column = model.columns.get(attribute.column_id)
-                if column is None or column.table not in in_scope:
-                    continue
+                column = model.columns[attribute.column_id]
                 properties.append(
                     PropertyCandidate(
                         concept=spec.name,
                         property=prop,
                         table=column.table,
                         column=column.name,
-                        evidence=f"attribute {attribute.name!r} of term {attr_term.name!r}",
+                        evidence=f"attribute {attribute.name!r} of term {term.name!r}",
                     )
                 )
 
@@ -153,8 +173,8 @@ class NvidiaEngine:
 
         new_concepts = tuple(
             NewConceptCandidate(name=t.name, table=t.tables[0], description=t.description)
-            for t in model.terms
-            if t.id not in bound_terms and t.tables and t.tables[0] in in_scope
+            for t in terms.values()
+            if t.id not in bound_terms
         )
         return DiscoveryResult(
             engine=ENGINE_NAME,
@@ -166,6 +186,7 @@ class NvidiaEngine:
 
     def draft_query(self, question: str, catalog: Catalog) -> DraftedQuery | DraftRefused:
         """Ask the engine's agent. It drafts from its own model and runs its query before it answers."""
+        require_bindings(catalog)
         preview_seen = False
         for event in self._stream("/api/chat/completions", {"question": question}):
             kind = event.get("type")
@@ -176,7 +197,7 @@ class NvidiaEngine:
                 answer = event.get("answer")
                 if answer is None:
                     answer = {}
-                if not isinstance(answer, dict):
+                if not isinstance(answer, dict) or failed_response(answer):
                     raise EngineUnavailableError("invalid drafting result")
                 sql = _text_field(answer, "sql_code").strip()
                 response = _text_field(answer, "response").strip()
@@ -213,13 +234,24 @@ class NvidiaEngine:
 
     def check_answerable(self, question: str, catalog: Catalog) -> Answerability:
         """The engine's coverage grade of the question over its own model."""
+        require_bindings(catalog)
         data = self._coverage(question)
-        coverage = float(data.get("coverage") or 0.0)
+        coverage = unit_score(data.get("coverage"))
+        gaps = data.get("uncovered_entities", [])
+        if (
+            coverage is None
+            or not isinstance(gaps, list)
+            or not all(isinstance(item, str) and item.strip() for item in gaps)
+            or (coverage == 1 and gaps)
+            or (coverage < self._answerable_coverage and not gaps)
+        ):
+            raise EngineUnavailableError("invalid answerability evidence")
         return Answerability(
             engine=ENGINE_NAME,
-            answerable=coverage >= self._answerable_coverage,
-            missing=tuple(data.get("uncovered_entities") or ()),
-            coverage=coverage,
+            answerable=not gaps,
+            missing=tuple(item.strip() for item in gaps),
+            # A rounded display must not claim full coverage alongside a gap.
+            coverage=float(coverage) if unit_score(float(coverage)) == coverage else None,
         )
 
     def snapshot(self) -> EngineSnapshot:
@@ -240,45 +272,90 @@ class NvidiaEngine:
     def health(self) -> EngineHealth:
         try:
             response = self._backend.get("/api/health")
-        except httpx.HTTPError as error:
-            return EngineHealth(engine=ENGINE_NAME, available=False, detail=str(error))
+        except httpx.HTTPError:
+            return EngineHealth(engine=ENGINE_NAME, available=False, detail="health check unavailable")
         return EngineHealth(
             engine=ENGINE_NAME,
             available=response.status_code == 200,
             detail=f"GET /api/health answered {response.status_code}",
         )
 
+    def _ranked(self, phrase: str) -> list[dict[str, Any]]:
+        rows = self._coverage(phrase).get("candidates")
+        if not isinstance(rows, list):
+            raise EngineUnavailableError("invalid entity candidates")
+        candidates = []
+        for row in rows:
+            if not isinstance(row, dict):
+                raise EngineUnavailableError("invalid entity candidates")
+            if not complete_response(row):
+                continue
+            if any(
+                row.get(k) is not None and not isinstance(row[k], str) for k in ("id", "term", "attribute")
+            ) or not any((row.get(k) or "").strip() for k in ("id", "term")):
+                raise EngineUnavailableError("invalid entity candidates")
+            candidates.append(row)
+        if rows and not candidates:
+            raise EngineUnavailableError("entity retrieval returned only failed candidates")
+        return candidates
+
     def _ground_term(
         self,
         concept: str,
-        terms_by_name: dict[str, ExportedTerm],
-        attributes: dict[str, tuple[ExportedTerm, Any]],
+        terms: dict[str, ExportedTerm],
+        names: dict[str, list[ExportedTerm]],
+        attributes: dict[str, tuple[ExportedTerm, ExportedAttribute]],
     ) -> ExportedTerm | None:
-        for candidate in self._coverage(concept).get("candidates") or []:
-            name = str(candidate.get("term") or "").lower()
-            if name in terms_by_name:
-                return terms_by_name[name]
-            if candidate.get("id") in attributes:
-                return attributes[candidate["id"]][0]
+        for candidate in self._ranked(concept):
+            key = candidate.get("id")
+            label = (candidate.get("term") or "").casefold()
+            if key:
+                if key in attributes:
+                    term, attr = attributes[key]
+                    if not _label_matches(candidate.get("attribute"), attr.name):
+                        continue
+                elif key in terms and not candidate.get("attribute"):
+                    term = terms[key]
+                else:
+                    continue
+                if label and label != term.name.casefold():
+                    continue
+                return term
+            matches = names.get(label, [])
+            if len(matches) == 1 and not candidate.get("attribute"):
+                return matches[0]
         return None
 
     def _ground_attribute(
-        self, phrase: str, attributes: dict[str, tuple[ExportedTerm, Any]]
-    ) -> tuple[ExportedTerm, Any] | None:
-        for candidate in self._coverage(phrase).get("candidates") or []:
-            if candidate.get("id") in attributes:
-                return attributes[candidate["id"]]
+        self, phrase: str, parent: ExportedTerm, attributes: dict[str, tuple[ExportedTerm, ExportedAttribute]]
+    ) -> ExportedAttribute | None:
+        for candidate in self._ranked(phrase):
+            entry = attributes.get(candidate.get("id") or "")
+            if entry is None or entry[0] is not parent:
+                continue
+            if _label_matches(candidate.get("term"), parent.name) and _label_matches(
+                candidate.get("attribute"), entry[1].name
+            ):
+                return entry[1]
         return None
 
     def _coverage(self, question: str) -> dict[str, Any]:
-        """The engine's grade of a question. A 422 means its model step failed: that is the engine
-        being unavailable, never an answer of "nothing found"."""
-        response = self._backend.post("/api/question-entity-coverage", json={"question": question})
-        if response.status_code != 200:
-            raise EngineUnavailableError(
-                f"entity coverage answered {response.status_code}: {response.text[:200]}"
-            )
-        return response.json().get("data") or {}
+        """Failure to grade is an availability error. Keep source content out of exceptions."""
+        try:
+            response = self._backend.post("/api/question-entity-coverage", json={"question": question})
+            if response.status_code != 200:
+                raise EngineUnavailableError(f"entity coverage answered {response.status_code}")
+            payload = decode_response(response.content)
+        except (httpx.HTTPError, ValueError):
+            raise EngineUnavailableError("entity coverage unavailable") from None
+        if (
+            not isinstance(payload, dict)
+            or not complete_response(payload)
+            or not isinstance(payload.get("data"), dict)
+            or not complete_response(payload["data"])
+        ):
+            raise EngineUnavailableError("invalid entity coverage response")
+        return payload["data"]
 
     def _status(self) -> dict[str, Any]:
         return self._call(self._ingestion.get, "/semantic/status").json()
@@ -294,22 +371,28 @@ class NvidiaEngine:
                     payload = line.removeprefix("data:").strip()
                     if payload == "[DONE]":
                         return
-                    event = json.loads(payload)
-                    if not isinstance(event, dict):
+                    event = decode_response(payload)
+                    if not isinstance(event, dict) or (
+                        event.get("type") != "error" and failed_response(event)
+                    ):
                         raise EngineUnavailableError("invalid drafting event")
                     yield event
-        except httpx.HTTPError as error:
-            raise EngineUnavailableError(str(error)) from error
+        except (httpx.HTTPError, ValueError):
+            raise EngineUnavailableError("drafting stream unavailable") from None
 
     @staticmethod
     def _call(method: Any, path: str, **kwargs: Any) -> httpx.Response:
         try:
             response = method(path, **kwargs)
-        except httpx.HTTPError as error:
-            raise EngineUnavailableError(str(error)) from error
+        except httpx.HTTPError:
+            raise EngineUnavailableError(f"{path} unavailable") from None
         if response.status_code >= 400:
-            raise EngineUnavailableError(f"{path} answered {response.status_code}: {response.text[:300]}")
+            raise EngineUnavailableError(f"{path} answered {response.status_code}")
         return response
+
+
+def _label_matches(label: str | None, expected: str) -> bool:
+    return not label or label.casefold() == expected.casefold()
 
 
 def _text_field(event: dict[str, Any], key: str) -> str:

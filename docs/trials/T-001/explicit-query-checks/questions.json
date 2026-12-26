@@ -1,0 +1,327 @@
+[
+  {
+    "question": "Show count of nonblank unit entries where region is EAST or shop is C.",
+    "selection": null
+  },
+  {
+    "question": "show Total Net Sales In Cents by shop top 1",
+    "selection": {
+      "metric": "net",
+      "group_by": [
+        "shop"
+      ],
+      "top": 1
+    }
+  },
+  {
+    "question": "Show COUNT OF NONBLANK UNIT ENTRIES.",
+    "selection": {
+      "metric": "units"
+    }
+  },
+  {
+    "question": "Show total net sales in cents by day top 0.",
+    "selection": null
+  },
+  {
+    "question": "count of nonblank unit entries by day and region where shop is A and region is WEST from 2024-02-01 to 2024-03-31 top 500?",
+    "selection": {
+      "metric": "units",
+      "group_by": [
+        "day",
+        "region"
+      ],
+      "filters": [
+        {
+          "key": "shop",
+          "members": [
+            "A"
+          ]
+        },
+        {
+          "key": "region",
+          "members": [
+            "WEST"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-02-01",
+        "end": "2024-03-31"
+      },
+      "top": 500
+    }
+  },
+  {
+    "question": "Show average net sales in cents by region.",
+    "selection": null
+  },
+  {
+    "question": "count of nonblank unit entries by region from 2024-03-09 to 2024-02-14",
+    "selection": null
+  },
+  {
+    "question": "Show total net sales in cents from 2024-02-17.",
+    "selection": null
+  },
+  {
+    "question": "total net sales in cents where shop is B from 2024-02-01 to 2024-02-29",
+    "selection": {
+      "metric": "net",
+      "filters": [
+        {
+          "key": "shop",
+          "members": [
+            "B"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-02-01",
+        "end": "2024-02-29"
+      }
+    }
+  },
+  {
+    "question": "Show total net sales in cents where shop is b.",
+    "selection": null
+  },
+  {
+    "question": "Show total net sales in cents where region is NORTH.",
+    "selection": null
+  },
+  {
+    "question": "Show count of nonblank unit entries by shop top 501?",
+    "selection": null
+  },
+  {
+    "question": "show COUNT OF NONBLANK UNIT ENTRIES by SHOP where SHOP is A or B or C from 2024-03-10 to 2024-03-21.",
+    "selection": {
+      "metric": "units",
+      "group_by": [
+        "shop"
+      ],
+      "filters": [
+        {
+          "key": "shop",
+          "members": [
+            "A",
+            "B",
+            "C"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-03-10",
+        "end": "2024-03-21"
+      }
+    }
+  },
+  {
+    "question": "total net sales in cents by shop and region where region is WEST and shop is B top 2?",
+    "selection": {
+      "metric": "net",
+      "group_by": [
+        "shop",
+        "region"
+      ],
+      "filters": [
+        {
+          "key": "region",
+          "members": [
+            "WEST"
+          ]
+        },
+        {
+          "key": "shop",
+          "members": [
+            "B"
+          ]
+        }
+      ],
+      "top": 2
+    }
+  },
+  {
+    "question": "SHOW TOTAL NET SALES IN CENTS WHERE REGION IS EAST OR WEST AND SHOP IS A OR C.",
+    "selection": {
+      "metric": "net",
+      "filters": [
+        {
+          "key": "region",
+          "members": [
+            "EAST",
+            "WEST"
+          ]
+        },
+        {
+          "key": "shop",
+          "members": [
+            "A",
+            "C"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "question": "Show total net sales in cents by day where region is EAST from 2024-02-28 to 2024-03-01 top 3.",
+    "selection": {
+      "metric": "net",
+      "group_by": [
+        "day"
+      ],
+      "filters": [
+        {
+          "key": "region",
+          "members": [
+            "EAST"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-02-28",
+        "end": "2024-03-01"
+      },
+      "top": 3
+    }
+  },
+  {
+    "question": "Show count of nonblank unit entries by product?",
+    "selection": null
+  },
+  {
+    "question": "Count of nonblank unit entries from 2024-02-29 to 2024-02-29?",
+    "selection": {
+      "metric": "units",
+      "period": {
+        "key": "day",
+        "start": "2024-02-29",
+        "end": "2024-02-29"
+      }
+    }
+  },
+  {
+    "question": "Show count of nonblank unit entries by shop top two.",
+    "selection": null
+  },
+  {
+    "question": "Total net sales in cents by region and shop and day where shop is C from 2024-03-01 to 2024-03-31.",
+    "selection": {
+      "metric": "net",
+      "group_by": [
+        "region",
+        "shop",
+        "day"
+      ],
+      "filters": [
+        {
+          "key": "shop",
+          "members": [
+            "C"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-03-01",
+        "end": "2024-03-31"
+      }
+    }
+  },
+  {
+    "question": "Show total net sales in cents by region?",
+    "selection": {
+      "metric": "net",
+      "group_by": [
+        "region"
+      ]
+    }
+  },
+  {
+    "question": "count of nonblank unit entries by shop and day WHERE region IS WEST AND shop IS B OR C.",
+    "selection": {
+      "metric": "units",
+      "group_by": [
+        "shop",
+        "day"
+      ],
+      "filters": [
+        {
+          "key": "region",
+          "members": [
+            "WEST"
+          ]
+        },
+        {
+          "key": "shop",
+          "members": [
+            "B",
+            "C"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "question": "count of nonblank unit entries top 2",
+    "selection": null
+  },
+  {
+    "question": "SHOW count of nonblank unit entries BY region and shop WHERE shop is B or C?",
+    "selection": {
+      "metric": "units",
+      "group_by": [
+        "region",
+        "shop"
+      ],
+      "filters": [
+        {
+          "key": "shop",
+          "members": [
+            "B",
+            "C"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "question": "Show total net sales in cents where shop is A by day.",
+    "selection": null
+  },
+  {
+    "question": "Show count of nonblank unit entries where region is EAST?",
+    "selection": {
+      "metric": "units",
+      "filters": [
+        {
+          "key": "region",
+          "members": [
+            "EAST"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "question": "total net sales in cents",
+    "selection": {
+      "metric": "net"
+    }
+  },
+  {
+    "question": "Show count of nonblank unit entries by day top 10?",
+    "selection": {
+      "metric": "units",
+      "group_by": [
+        "day"
+      ],
+      "top": 10
+    }
+  }
+]

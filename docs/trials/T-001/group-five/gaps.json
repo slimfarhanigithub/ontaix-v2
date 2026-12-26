@@ -1,0 +1,21 @@
+{
+  "38": [
+    "electricity consumption",
+    "electrical energy use",
+    "kilowatt-hours consumed",
+    "kWh usage"
+  ],
+  "39": [
+    "insured value",
+    "insured cargo value",
+    "cargo insurance amount",
+    "sum insured"
+  ],
+  "40": [
+    "rider ID",
+    "rider identifier",
+    "unique rider ID",
+    "customer ID",
+    "rider identity across sessions"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "candidate": "bd6c00a",
+  "preparation": "f973f67",
+  "scorer_with_TBD_pins": "569d233bd6ccf1d3443c1f2633f12c85f15bd51af6ec475862f8968696105912",
+  "setup": "93e2940693a63c2cec3714392c2cafb120dfe151e4c88df966b61abdfc32e252",
+  "source": {
+    "ontaix_engine/analytics/precise_draft.py": "f79a4c5758e7c852fecc416c92e3672bf20fd2463d545ccaa46ef5a0b87f18a8",
+    "ontaix_engine/analytics/ranked_window.py": "1bd49c40f5f3d149d2c8caeb90d15cfd8c752d906da0987c05f6335378f0637f",
+    "ontaix_engine/provider_json.py": "466972a248cd003f28769e641e4c126346f1da7b2a4363d86e4b04b9e176acb6",
+    "trial/admission_run.py": "8e339295d94b55ef7d280078b003509f7c1fc34a54e34f1e45e170b826935c1f",
+    "trial/holdout_policy.py": "ad29015dea4d002675821822ddf1b88e95d9d151f970fee88fb855c00a806631",
+    "trial/holdout_requests.py": "347a995a5ea78b224ca3372257b59a9d2da1811ef6514c9bdd2edde37eafc9a8",
+    "trial/holdout_score.py": "676a64304fe2c85af84bf921b06417f654f59d69e14a2a5df254fd8969f9c390",
+    "trial/integer_budget.py": "368756e605b654a361211661176ef11f51e5987fdf539967e3ec9b3ba2d9951a",
+    "trial/integer_policy.py": "b37b13dac5e6a8b4debb1d2f2a1d4500c31dd6e3de8b4525524959f6bfc7bc6a",
+    "trial/integer_population.py": "1a5a97f6ef416de1652a77920f6912f337c939b5a4f393f7a3172593b012d8a0",
+    "trial/integer_preflight.py": "285c6c06b48f4c121ff6a595a093b7a53bea6fcb5e1e18bfd23d8e552a94595d",
+    "trial/integer_reference.py": "8120499b8be6dc44c98e0545c3858de055712670beaaf67375eed6e0bc05558b",
+    "trial/integer_requests.py": "f8ba99e500e631faf6fdaa60bb3ec1a8caea9b13cbc2c38e018a42c85e776360",
+    "trial/integer_truth.py": "ce57bdb3b3704d456f5d807f753d5857e59e105fcf3667ff9a309d7c1530a0b5",
+    "trial/ledger_score.py": "e61d20a8bd69f4192e1dd3350a52313a12c43ef8338a267612a09fa7d148348b",
+    "trial/meter_reader.py": "abb5d2a96660ce6c632e43745f62457e6d5ff95113551ea4f207e8918dc1faf5",
+    "trial/meter_requests.py": "c4e5d991c9446036069d6c772d4df0317f0e89d9fe4f04198ce5e036d249e69f",
+    "trial/meter_score.py": "b6b05c93923107c742bc5dad360112e2a28036164aeda0ab84a24096b28c14aa",
+    "trial/shape_policy.py": "d346e0d71f011c55959eed8490a6f4d0b82cdae68e990be8383fb92bb7e93a6b",
+    "trial/shape_score.py": "9712744b4b2dcdc32ecb3b3e8eabc50d7f5ef69b227626c66f0c1d7b8653e591",
+    "trial/trino_source.py": "e603ff22df2aa80ddc8f0816dc6aa0e81245adf61577ca8cf7b1857b09ffa5e9",
+    "trial/typed_audit.py": "50d609a39c9f873c48953e8eeb32be8ef95719c4505bf34fa55b88a4f8d32b5b"
+  }
+}

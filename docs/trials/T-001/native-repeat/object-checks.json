@@ -1,0 +1,2919 @@
+{
+  "as_of": "2026-11-25 06:00:00",
+  "controls": {
+    "active_without_expiry": 99,
+    "arrived_incomplete": 0,
+    "blank_notes": 0,
+    "confirmation_null_disagreement": 0,
+    "missing_notes": 768,
+    "missing_quantities": 144,
+    "missing_receipt_by_state": {
+      "AN": 720,
+      "SH": 480
+    },
+    "missing_ship_by_state": {
+      "AN": 720
+    },
+    "null_block_flag": 1252,
+    "zero_quantities": 428
+  },
+  "decoded_sha256": "9a38981d6f4faeb2f43d8b906f869bbe03ead2255264a71eeeeb23fc6e4f6516",
+  "files_sha256": "7117ca23a65b295f49125da5a6952710d48762915a7cc4346ad3a72fc98230dd",
+  "links": [
+    {
+      "column": "vendor_id",
+      "key": "vendor_id",
+      "matched": 48210,
+      "missing_targets": 0,
+      "rows": 48210,
+      "source": "erp.purchasing.po_header",
+      "target": "erp.masterdata.vendor",
+      "types": [
+        "bigint",
+        "bigint"
+      ]
+    },
+    {
+      "column": "pgrp_cd",
+      "key": "pgrp_cd",
+      "matched": 48210,
+      "missing_targets": 0,
+      "rows": 48210,
+      "source": "erp.purchasing.po_header",
+      "target": "erp.masterdata.purchasing_group",
+      "types": [
+        "varchar(3)",
+        "varchar(3)"
+      ]
+    },
+    {
+      "column": "po_id",
+      "key": "po_id",
+      "matched": 127288,
+      "missing_targets": 0,
+      "rows": 127288,
+      "source": "erp.purchasing.po_item",
+      "target": "erp.purchasing.po_header",
+      "types": [
+        "bigint",
+        "bigint"
+      ]
+    },
+    {
+      "column": "mat_id",
+      "key": "mat_id",
+      "matched": 127288,
+      "missing_targets": 0,
+      "rows": 127288,
+      "source": "erp.purchasing.po_item",
+      "target": "erp.masterdata.material",
+      "types": [
+        "bigint",
+        "bigint"
+      ]
+    },
+    {
+      "column": "po_id",
+      "key": "po_id",
+      "matched": 44870,
+      "missing_targets": 0,
+      "rows": 44870,
+      "source": "erp.purchasing.po_confirmation",
+      "target": "erp.purchasing.po_header",
+      "types": [
+        "bigint",
+        "bigint"
+      ]
+    },
+    {
+      "column": "po_id",
+      "key": "po_id",
+      "matched": 61930,
+      "missing_targets": 0,
+      "rows": 61930,
+      "source": "erp.logistics.inbound_delivery",
+      "target": "erp.purchasing.po_header",
+      "types": [
+        "bigint",
+        "bigint"
+      ]
+    },
+    {
+      "column": "plant_id",
+      "key": "plant_id",
+      "matched": 61930,
+      "missing_targets": 0,
+      "rows": 61930,
+      "source": "erp.logistics.inbound_delivery",
+      "target": "erp.masterdata.plant",
+      "types": [
+        "varchar(4)",
+        "varchar(4)"
+      ]
+    },
+    {
+      "column": "vendor_id",
+      "key": "vendor_id",
+      "matched": 1729,
+      "missing_targets": 0,
+      "rows": 1729,
+      "source": "erp.masterdata.vendor_contact",
+      "target": "erp.masterdata.vendor",
+      "types": [
+        "bigint",
+        "bigint"
+      ]
+    },
+    {
+      "column": "bestellnummer",
+      "key": "po_id",
+      "matched": 60480,
+      "missing_targets": 0,
+      "rows": 60480,
+      "source": "wms.wms.wareneingang",
+      "target": "erp.purchasing.po_header",
+      "types": [
+        "varchar(10)",
+        "bigint"
+      ]
+    },
+    {
+      "column": "we_id",
+      "key": "we_id",
+      "matched": 159351,
+      "missing_targets": 0,
+      "rows": 159351,
+      "source": "wms.wms.wareneingang_position",
+      "target": "wms.wms.wareneingang",
+      "types": [
+        "int",
+        "int"
+      ]
+    },
+    {
+      "column": "lager_id",
+      "key": "lager_id",
+      "matched": 15555,
+      "missing_targets": 0,
+      "rows": 15555,
+      "source": "wms.wms.lagerbestand",
+      "target": "wms.wms.lager",
+      "types": [
+        "smallint",
+        "smallint"
+      ]
+    },
+    {
+      "column": "vendor_id",
+      "key": "vendor_id",
+      "matched": 1182,
+      "missing_targets": 0,
+      "rows": 1182,
+      "source": "contracts.files.supplier_contracts",
+      "target": "erp.masterdata.vendor",
+      "types": [
+        "bigint",
+        "bigint"
+      ]
+    },
+    {
+      "column": "purchase_order_number",
+      "key": "po_id",
+      "matched": 45638,
+      "missing_targets": 0,
+      "rows": 45638,
+      "source": "fin.dbo.invoice",
+      "target": "erp.purchasing.po_header",
+      "types": [
+        "varchar(10)",
+        "bigint"
+      ]
+    },
+    {
+      "column": "invoice_id",
+      "key": "invoice_id",
+      "matched": 121083,
+      "missing_targets": 110,
+      "rows": 121400,
+      "source": "fin.dbo.invoice_line",
+      "target": "fin.dbo.invoice",
+      "types": [
+        "int",
+        "int"
+      ]
+    },
+    {
+      "column": "invoice_id",
+      "key": "invoice_id",
+      "matched": 1850,
+      "missing_targets": 24,
+      "rows": 1874,
+      "source": "fin.dbo.credit_note",
+      "target": "fin.dbo.invoice",
+      "types": [
+        "int",
+        "int"
+      ]
+    },
+    {
+      "column": "cost_centre_id",
+      "key": "cost_centre_id",
+      "matched": 46278,
+      "missing_targets": 0,
+      "rows": 46278,
+      "source": "fin.dbo.invoice",
+      "target": "fin.dbo.cost_centre",
+      "types": [
+        "int",
+        "int"
+      ]
+    },
+    {
+      "column": "cost_centre_id",
+      "key": "cost_centre_id",
+      "matched": 864,
+      "missing_targets": 0,
+      "rows": 864,
+      "source": "fin.dbo.budget",
+      "target": "fin.dbo.cost_centre",
+      "types": [
+        "int",
+        "int"
+      ]
+    },
+    {
+      "column": "po_ref",
+      "key": "po_id",
+      "matched": 60480,
+      "missing_targets": 0,
+      "rows": 60480,
+      "source": "erp.logistics.goods_receipt",
+      "target": "erp.purchasing.po_header",
+      "types": [
+        "varchar(10)",
+        "bigint"
+      ]
+    }
+  ],
+  "objects": {
+    "contracts.files.price_lists": {
+      "columns": {
+        "mat_no": {
+          "bound": true,
+          "distinct": 2292,
+          "filled": 47651,
+          "key": false,
+          "type": "varchar(18)"
+        },
+        "unit_price_eur": {
+          "bound": true,
+          "distinct": 2122,
+          "filled": 47651,
+          "key": false,
+          "type": "numeric(11,2)"
+        },
+        "valid_month": {
+          "bound": true,
+          "distinct": 23,
+          "filled": 47651,
+          "key": false,
+          "type": "date"
+        },
+        "vendor_id": {
+          "bound": true,
+          "distinct": 490,
+          "filled": 47651,
+          "key": false,
+          "type": "bigint"
+        }
+      },
+      "latest": [
+        "valid_month",
+        "2026-11-01 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_month",
+        "2026-11-01 00:00:00"
+      ],
+      "role": "named",
+      "rows": 47651
+    },
+    "contracts.files.price_lists_raw": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "staging",
+      "rows": 47651
+    },
+    "contracts.files.supplier_contracts": {
+      "columns": {
+        "contract_id": {
+          "bound": true,
+          "distinct": 1182,
+          "filled": 1182,
+          "key": true,
+          "type": "varchar(12)"
+        },
+        "currency_code": {
+          "bound": false,
+          "distinct": 1,
+          "filled": 1182,
+          "key": false,
+          "type": "char(3)"
+        },
+        "negotiated_discount_pct": {
+          "bound": true,
+          "distinct": 121,
+          "filled": 1182,
+          "key": false,
+          "type": "numeric(5,2)"
+        },
+        "penalty_cap_pct": {
+          "bound": true,
+          "distinct": 2,
+          "filled": 1182,
+          "key": false,
+          "type": "numeric(5,2)"
+        },
+        "penalty_rate_pct_per_week": {
+          "bound": true,
+          "distinct": 4,
+          "filled": 1182,
+          "key": false,
+          "type": "numeric(5,2)"
+        },
+        "signed_on": {
+          "bound": false,
+          "distinct": 590,
+          "filled": 1182,
+          "key": false,
+          "type": "date"
+        },
+        "valid_from": {
+          "bound": true,
+          "distinct": 571,
+          "filled": 1182,
+          "key": false,
+          "type": "date"
+        },
+        "valid_to": {
+          "bound": true,
+          "distinct": 711,
+          "filled": 1182,
+          "key": false,
+          "type": "date"
+        },
+        "vendor_id": {
+          "bound": false,
+          "distinct": 900,
+          "filled": 1182,
+          "key": false,
+          "type": "bigint"
+        }
+      },
+      "latest": null,
+      "mixed": [
+        "valid_from",
+        "valid_to",
+        "signed_on"
+      ],
+      "past": [
+        "valid_from",
+        "2026-11-25 00:00:00"
+      ],
+      "role": "named",
+      "rows": 1182
+    },
+    "erp.logistics.bin_cfg": {
+      "latest": [
+        "ts_chg",
+        "2025-10-31 13:42:45"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-10-31 13:42:45"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.logistics.bin_tmp": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.logistics.carr_stat": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.logistics.carr_tmp": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.logistics.dlv_arch": {
+      "latest": [
+        "valid_fr",
+        "2025-10-16 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_fr",
+        "2025-10-16 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.logistics.dlv_hdr": {
+      "latest": [
+        "ts_chg",
+        "2025-05-24 11:41:21"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-05-24 11:41:21"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.logistics.dlv_itm": {
+      "latest": [
+        "ts_chg",
+        "2025-08-18 00:26:54"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-08-18 00:26:54"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.logistics.dlv_map": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.logistics.dlv_x02": {
+      "latest": [
+        "ts_chg",
+        "2024-11-18 09:47:01"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2024-11-18 09:47:01"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.logistics.goods_receipt": {
+      "latest": [
+        "gr_ts",
+        "2026-11-24 21:19:38"
+      ],
+      "mixed": [],
+      "past": [
+        "gr_ts",
+        "2026-11-24 21:19:38"
+      ],
+      "role": "other",
+      "rows": 60480
+    },
+    "erp.logistics.hu_cfg": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.logistics.hu_itm": {
+      "latest": [
+        "erdat",
+        "2025-07-19 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "erdat",
+        "2025-07-19 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.logistics.hu_tmp": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.logistics.inbound_delivery": {
+      "columns": {
+        "anncd_ts": {
+          "bound": true,
+          "distinct": 61266,
+          "filled": 61930,
+          "key": false,
+          "type": "timestamp"
+        },
+        "delivery_id": {
+          "bound": true,
+          "distinct": 61930,
+          "filled": 61930,
+          "key": true,
+          "type": "bigint"
+        },
+        "plant_id": {
+          "bound": false,
+          "distinct": 6,
+          "filled": 61930,
+          "key": false,
+          "type": "varchar(4)"
+        },
+        "po_id": {
+          "bound": false,
+          "distinct": 47449,
+          "filled": 61930,
+          "key": false,
+          "type": "bigint"
+        },
+        "quantity": {
+          "bound": true,
+          "distinct": 1874,
+          "filled": 61930,
+          "key": false,
+          "type": "numeric(13,3)"
+        },
+        "received_date": {
+          "bound": true,
+          "distinct": 689,
+          "filled": 60730,
+          "key": false,
+          "type": "date"
+        },
+        "shipped_ts": {
+          "bound": true,
+          "distinct": 61140,
+          "filled": 61210,
+          "key": false,
+          "type": "timestamp"
+        },
+        "status": {
+          "bound": true,
+          "distinct": 3,
+          "filled": 61930,
+          "key": false,
+          "type": "char(2)"
+        }
+      },
+      "latest": [
+        "shipped_ts",
+        "2026-11-25 05:52:06"
+      ],
+      "mixed": [],
+      "past": [
+        "shipped_ts",
+        "2026-11-25 05:52:06"
+      ],
+      "role": "named",
+      "rows": 61930
+    },
+    "erp.logistics.insp_arch": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.logistics.insp_x02": {
+      "latest": [
+        "erdat",
+        "2024-07-27 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "erdat",
+        "2024-07-27 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.logistics.pack_arch": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.logistics.pack_cfg": {
+      "latest": [
+        "ts_chg",
+        "2025-11-08 19:22:53"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-11-08 19:22:53"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.logistics.pack_hdr": {
+      "latest": [
+        "ts_chg",
+        "2025-10-26 10:02:01"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-10-26 10:02:01"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.logistics.pack_itm": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.logistics.pack_map": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.logistics.pack_ref": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.logistics.rcpt_log": {
+      "latest": [
+        "valid_to",
+        "2025-11-05 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2025-11-05 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "erp.logistics.rcpt_stat": {
+      "latest": [
+        "valid_to",
+        "2024-05-24 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2024-05-24 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.logistics.rcpt_x02": {
+      "latest": [
+        "valid_fr",
+        "2024-11-22 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_fr",
+        "2024-11-22 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.logistics.ret_ext": {
+      "latest": [
+        "ts_crt",
+        "2025-11-01 19:52:44"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_crt",
+        "2025-11-01 19:52:44"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "erp.logistics.ret_itm": {
+      "latest": [
+        "aedat",
+        "2025-10-25 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "aedat",
+        "2025-10-25 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.logistics.ret_map": {
+      "latest": [
+        "valid_to",
+        "2025-10-15 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2025-10-15 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.logistics.route_cfg": {
+      "latest": [
+        "ts_chg",
+        "2025-11-04 20:34:43"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-11-04 20:34:43"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.logistics.route_ext": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.logistics.route_log": {
+      "latest": [
+        "valid_to",
+        "2025-11-06 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2025-11-06 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.logistics.route_ref": {
+      "latest": [
+        "ts_crt",
+        "2024-08-03 23:56:19"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_crt",
+        "2024-08-03 23:56:19"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.logistics.route_stat": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.logistics.shp_cfg": {
+      "latest": [
+        "ts_chg",
+        "2025-09-06 02:06:59"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-09-06 02:06:59"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.logistics.shp_log": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.logistics.shp_tmp": {
+      "latest": [
+        "ts_chg",
+        "2025-10-01 08:33:53"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-10-01 08:33:53"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.logistics.stk_itm": {
+      "latest": [
+        "valid_fr",
+        "2025-04-02 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_fr",
+        "2025-04-02 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.logistics.stk_log": {
+      "latest": [
+        "aedat",
+        "2025-11-08 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "aedat",
+        "2025-11-08 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.logistics.trf_log": {
+      "latest": [
+        "ts_crt",
+        "2024-11-28 15:55:08"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_crt",
+        "2024-11-28 15:55:08"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.logistics.trf_map": {
+      "latest": [
+        "ts_crt",
+        "2025-10-06 09:10:50"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_crt",
+        "2025-10-06 09:10:50"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.logistics.trf_stat": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.masterdata.addr_hdr": {
+      "latest": [
+        "erdat",
+        "2025-09-29 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "erdat",
+        "2025-09-29 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.masterdata.addr_map": {
+      "latest": [
+        "valid_to",
+        "2024-12-18 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2024-12-18 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.masterdata.addr_ref": {
+      "latest": [
+        "valid_fr",
+        "2025-11-08 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_fr",
+        "2025-11-08 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.masterdata.addr_stat": {
+      "latest": [
+        "aedat",
+        "2025-10-26 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "aedat",
+        "2025-10-26 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.masterdata.cal_ext": {
+      "latest": [
+        "valid_to",
+        "2025-11-06 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2025-11-06 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "erp.masterdata.cal_stat": {
+      "latest": [
+        "ts_chg",
+        "2025-11-06 14:54:40"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-11-06 14:54:40"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "erp.masterdata.char_cfg": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.masterdata.curr_cfg": {
+      "latest": [
+        "aedat",
+        "2025-11-05 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "aedat",
+        "2025-11-05 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 150
+    },
+    "erp.masterdata.curr_map": {
+      "latest": [
+        "erdat",
+        "2025-10-11 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "erdat",
+        "2025-10-11 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.masterdata.mat_arch": {
+      "latest": [
+        "ts_chg",
+        "2025-09-01 22:28:20"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-09-01 22:28:20"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.masterdata.mat_price_hist": {
+      "latest": [
+        "chg_ts",
+        "2023-06-20 14:13:30"
+      ],
+      "mixed": [],
+      "past": [
+        "chg_ts",
+        "2023-06-20 14:13:30"
+      ],
+      "role": "other",
+      "rows": 11997
+    },
+    "erp.masterdata.mat_ref": {
+      "latest": [
+        "valid_to",
+        "2025-10-12 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2025-10-12 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.masterdata.material": {
+      "columns": {
+        "base_uom": {
+          "bound": false,
+          "distinct": 3,
+          "filled": 8940,
+          "key": false,
+          "type": "varchar(3)"
+        },
+        "crt_dt": {
+          "bound": false,
+          "distinct": 3600,
+          "filled": 8940,
+          "key": false,
+          "type": "date"
+        },
+        "mat_desc": {
+          "bound": true,
+          "distinct": 8748,
+          "filled": 8940,
+          "key": false,
+          "type": "varchar(60)"
+        },
+        "mat_grp": {
+          "bound": true,
+          "distinct": 10,
+          "filled": 8940,
+          "key": false,
+          "type": "varchar(4)"
+        },
+        "mat_id": {
+          "bound": true,
+          "distinct": 8940,
+          "filled": 8940,
+          "key": true,
+          "type": "bigint"
+        },
+        "mat_no": {
+          "bound": true,
+          "distinct": 8940,
+          "filled": 8940,
+          "key": false,
+          "type": "varchar(18)"
+        },
+        "std_price": {
+          "bound": true,
+          "distinct": 4201,
+          "filled": 8940,
+          "key": false,
+          "type": "numeric(12,2)"
+        }
+      },
+      "latest": [
+        "crt_dt",
+        "2023-11-09 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "crt_dt",
+        "2023-11-09 00:00:00"
+      ],
+      "role": "named",
+      "rows": 8940
+    },
+    "erp.masterdata.org_cfg": {
+      "latest": [
+        "ts_chg",
+        "2025-10-12 08:23:51"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-10-12 08:23:51"
+      ],
+      "role": "filler",
+      "rows": 150
+    },
+    "erp.masterdata.plant": {
+      "columns": {
+        "city_nm": {
+          "bound": false,
+          "distinct": 6,
+          "filled": 6,
+          "key": false,
+          "type": "varchar(30)"
+        },
+        "crt_dt": {
+          "bound": false,
+          "distinct": 1,
+          "filled": 6,
+          "key": false,
+          "type": "date"
+        },
+        "ctry_cd": {
+          "bound": true,
+          "distinct": 6,
+          "filled": 6,
+          "key": false,
+          "type": "char(2)"
+        },
+        "plant_id": {
+          "bound": true,
+          "distinct": 6,
+          "filled": 6,
+          "key": true,
+          "type": "varchar(4)"
+        },
+        "plnt_nm": {
+          "bound": true,
+          "distinct": 6,
+          "filled": 6,
+          "key": false,
+          "type": "varchar(30)"
+        },
+        "tz_cd": {
+          "bound": false,
+          "distinct": 6,
+          "filled": 6,
+          "key": false,
+          "type": "varchar(20)"
+        }
+      },
+      "latest": [
+        "crt_dt",
+        "2011-04-01 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "crt_dt",
+        "2011-04-01 00:00:00"
+      ],
+      "role": "named",
+      "rows": 6
+    },
+    "erp.masterdata.plnt_itm": {
+      "latest": [
+        "erdat",
+        "2025-11-09 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "erdat",
+        "2025-11-09 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "erp.masterdata.plnt_log": {
+      "latest": [
+        "valid_to",
+        "2025-10-15 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2025-10-15 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.masterdata.plnt_map": {
+      "latest": [
+        "aedat",
+        "2025-05-08 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "aedat",
+        "2025-05-08 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.masterdata.purchasing_group": {
+      "columns": {
+        "pgrp_cd": {
+          "bound": true,
+          "distinct": 23,
+          "filled": 23,
+          "key": true,
+          "type": "varchar(3)"
+        },
+        "pgrp_nm": {
+          "bound": true,
+          "distinct": 22,
+          "filled": 23,
+          "key": false,
+          "type": "varchar(40)"
+        },
+        "plant_id": {
+          "bound": false,
+          "distinct": 6,
+          "filled": 23,
+          "key": false,
+          "type": "varchar(4)"
+        }
+      },
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "named",
+      "rows": 23
+    },
+    "erp.masterdata.txt_map": {
+      "latest": [
+        "valid_fr",
+        "2025-11-08 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_fr",
+        "2025-11-08 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "erp.masterdata.txt_stat": {
+      "latest": [
+        "ts_crt",
+        "2023-11-02 12:52:07"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_crt",
+        "2023-11-02 12:52:07"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.masterdata.uom_ref": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.masterdata.uom_tmp": {
+      "latest": [
+        "ts_crt",
+        "2025-10-18 00:00:19"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_crt",
+        "2025-10-18 00:00:19"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.masterdata.usr_buyer": {
+      "latest": [
+        "valid_to",
+        "2026-02-19 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2026-02-19 00:00:00"
+      ],
+      "role": "other",
+      "rows": 41
+    },
+    "erp.masterdata.vendor": {
+      "columns": {
+        "act_flg": {
+          "bound": true,
+          "distinct": 2,
+          "filled": 1284,
+          "key": false,
+          "type": "char(1)"
+        },
+        "blk_flg": {
+          "bound": true,
+          "distinct": 1,
+          "filled": 32,
+          "key": false,
+          "type": "char(1)"
+        },
+        "cert_exp_dt": {
+          "bound": true,
+          "distinct": 633,
+          "filled": 1173,
+          "key": false,
+          "type": "date"
+        },
+        "chg_ts": {
+          "bound": false,
+          "distinct": 1137,
+          "filled": 1284,
+          "key": false,
+          "type": "timestamp"
+        },
+        "crt_dt": {
+          "bound": false,
+          "distinct": 1128,
+          "filled": 1284,
+          "key": false,
+          "type": "date"
+        },
+        "ctry_cd": {
+          "bound": true,
+          "distinct": 8,
+          "filled": 1284,
+          "key": false,
+          "type": "char(2)"
+        },
+        "pay_terms_cd": {
+          "bound": true,
+          "distinct": 4,
+          "filled": 1284,
+          "key": false,
+          "type": "varchar(4)"
+        },
+        "vat_no": {
+          "bound": true,
+          "distinct": 1262,
+          "filled": 1284,
+          "key": false,
+          "type": "varchar(20)"
+        },
+        "vendor_id": {
+          "bound": true,
+          "distinct": 1284,
+          "filled": 1284,
+          "key": true,
+          "type": "bigint"
+        },
+        "vnd_nm": {
+          "bound": true,
+          "distinct": 1284,
+          "filled": 1284,
+          "key": false,
+          "type": "varchar(80)"
+        }
+      },
+      "latest": [
+        "chg_ts",
+        "2026-10-26 06:00:00"
+      ],
+      "mixed": [
+        "cert_exp_dt"
+      ],
+      "past": [
+        "cert_exp_dt",
+        "2026-11-25 00:00:00"
+      ],
+      "role": "named",
+      "rows": 1284
+    },
+    "erp.masterdata.vendor_contact": {
+      "columns": {
+        "cntct_id": {
+          "bound": true,
+          "distinct": 1729,
+          "filled": 1729,
+          "key": true,
+          "type": "bigint"
+        },
+        "cntct_nm": {
+          "bound": true,
+          "distinct": 409,
+          "filled": 1729,
+          "key": false,
+          "type": "varchar(60)"
+        },
+        "email_addr": {
+          "bound": true,
+          "distinct": 1678,
+          "filled": 1680,
+          "key": false,
+          "type": "varchar(120)"
+        },
+        "phone_no": {
+          "bound": true,
+          "distinct": 1728,
+          "filled": 1729,
+          "key": false,
+          "type": "varchar(30)"
+        },
+        "role_cd": {
+          "bound": true,
+          "distinct": 2,
+          "filled": 1729,
+          "key": false,
+          "type": "varchar(4)"
+        },
+        "vendor_id": {
+          "bound": false,
+          "distinct": 1284,
+          "filled": 1729,
+          "key": false,
+          "type": "bigint"
+        }
+      },
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "named",
+      "rows": 1729
+    },
+    "erp.masterdata.vnd_x02": {
+      "latest": [
+        "aedat",
+        "2025-04-20 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "aedat",
+        "2025-04-20 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.purchasing.acct_cfg": {
+      "latest": [
+        "ts_chg",
+        "2025-10-12 03:34:56"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-10-12 03:34:56"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.purchasing.acct_hdr": {
+      "latest": [
+        "ts_crt",
+        "2025-10-20 01:40:24"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_crt",
+        "2025-10-20 01:40:24"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.purchasing.acct_itm": {
+      "latest": [
+        "erdat",
+        "2025-11-05 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "erdat",
+        "2025-11-05 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "erp.purchasing.acct_tmp": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.acct_x02": {
+      "latest": [
+        "valid_fr",
+        "2025-11-07 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_fr",
+        "2025-11-07 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 150
+    },
+    "erp.purchasing.cond_arch": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.cond_hdr": {
+      "latest": [
+        "ts_crt",
+        "2024-06-05 06:47:18"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_crt",
+        "2024-06-05 06:47:18"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.purchasing.cond_tmp": {
+      "latest": [
+        "ts_crt",
+        "2025-10-10 04:05:45"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_crt",
+        "2025-10-10 04:05:45"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.purchasing.cond_x01": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.ctr_cfg": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.ctr_hdr": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.ctr_log": {
+      "latest": [
+        "aedat",
+        "2025-09-04 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "aedat",
+        "2025-09-04 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.purchasing.ctr_ref": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.purchasing.ctr_tmp": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.doc_cfg": {
+      "latest": [
+        "erdat",
+        "2025-10-16 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "erdat",
+        "2025-10-16 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 150
+    },
+    "erp.purchasing.doc_ext": {
+      "latest": [
+        "valid_to",
+        "2024-06-26 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2024-06-26 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.purchasing.doc_hdr": {
+      "latest": [
+        "ts_chg",
+        "2025-10-11 06:17:46"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-10-11 06:17:46"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.purchasing.doc_itm": {
+      "latest": [
+        "valid_fr",
+        "2025-08-16 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_fr",
+        "2025-08-16 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.purchasing.doc_log": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.doc_tmp": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.doc_x01": {
+      "latest": [
+        "erdat",
+        "2025-01-20 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "erdat",
+        "2025-01-20 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.purchasing.inf_arch": {
+      "latest": [
+        "ts_crt",
+        "2025-10-30 13:27:47"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_crt",
+        "2025-10-30 13:27:47"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.purchasing.inf_ext": {
+      "latest": [
+        "ts_chg",
+        "2023-08-18 15:09:27"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2023-08-18 15:09:27"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.purchasing.inf_ref": {
+      "latest": [
+        "ts_chg",
+        "2025-09-21 17:25:40"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-09-21 17:25:40"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.purchasing.inf_stat": {
+      "latest": [
+        "ts_crt",
+        "2024-07-14 14:55:13"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_crt",
+        "2024-07-14 14:55:13"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.purchasing.msg_itm": {
+      "latest": [
+        "ts_chg",
+        "2025-07-07 06:10:04"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-07-07 06:10:04"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.purchasing.msg_log": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.msg_x02": {
+      "latest": [
+        "valid_to",
+        "2025-10-25 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2025-10-25 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.purchasing.po_approval": {
+      "latest": [
+        "appr_ts",
+        "2026-11-25 04:50:59"
+      ],
+      "mixed": [],
+      "past": [
+        "appr_ts",
+        "2026-11-25 04:50:59"
+      ],
+      "role": "other",
+      "rows": 51369
+    },
+    "erp.purchasing.po_arch": {
+      "latest": [
+        "aedat",
+        "2025-02-13 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "aedat",
+        "2025-02-13 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.purchasing.po_cfg": {
+      "latest": [
+        "erdat",
+        "2025-10-25 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "erdat",
+        "2025-10-25 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "erp.purchasing.po_confirmation": {
+      "columns": {
+        "chnl_cd": {
+          "bound": true,
+          "distinct": 2,
+          "filled": 44870,
+          "key": false,
+          "type": "varchar(4)"
+        },
+        "conf_dlv_dt": {
+          "bound": true,
+          "distinct": 716,
+          "filled": 43523,
+          "key": false,
+          "type": "date"
+        },
+        "conf_id": {
+          "bound": true,
+          "distinct": 44870,
+          "filled": 44870,
+          "key": true,
+          "type": "bigint"
+        },
+        "conf_ts": {
+          "bound": true,
+          "distinct": 44852,
+          "filled": 44870,
+          "key": false,
+          "type": "timestamp"
+        },
+        "po_id": {
+          "bound": false,
+          "distinct": 44870,
+          "filled": 44870,
+          "key": false,
+          "type": "bigint"
+        }
+      },
+      "latest": [
+        "conf_ts",
+        "2026-11-21 14:22:45"
+      ],
+      "mixed": [
+        "conf_dlv_dt"
+      ],
+      "past": [
+        "conf_dlv_dt",
+        "2026-11-25 00:00:00"
+      ],
+      "role": "named",
+      "rows": 44870
+    },
+    "erp.purchasing.po_ext": {
+      "latest": [
+        "valid_to",
+        "2025-10-25 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2025-10-25 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "erp.purchasing.po_hdr": {
+      "latest": [
+        "ts_crt",
+        "2024-07-12 04:10:53"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_crt",
+        "2024-07-12 04:10:53"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.purchasing.po_header": {
+      "columns": {
+        "chg_ts": {
+          "bound": false,
+          "distinct": 48187,
+          "filled": 48210,
+          "key": false,
+          "type": "timestamp"
+        },
+        "crt_ts": {
+          "bound": true,
+          "distinct": 48140,
+          "filled": 48210,
+          "key": false,
+          "type": "timestamp"
+        },
+        "crt_usr": {
+          "bound": false,
+          "distinct": 36,
+          "filled": 48210,
+          "key": false,
+          "type": "varchar(8)"
+        },
+        "doc_curr": {
+          "bound": true,
+          "distinct": 1,
+          "filled": 48210,
+          "key": false,
+          "type": "char(3)"
+        },
+        "net_val": {
+          "bound": true,
+          "distinct": 46827,
+          "filled": 48210,
+          "key": false,
+          "type": "numeric(14,2)"
+        },
+        "pgrp_cd": {
+          "bound": false,
+          "distinct": 23,
+          "filled": 48210,
+          "key": false,
+          "type": "varchar(3)"
+        },
+        "plant_id": {
+          "bound": false,
+          "distinct": 6,
+          "filled": 48210,
+          "key": false,
+          "type": "varchar(4)"
+        },
+        "po_id": {
+          "bound": true,
+          "distinct": 48210,
+          "filled": 48210,
+          "key": true,
+          "type": "bigint"
+        },
+        "promised_date": {
+          "bound": true,
+          "distinct": 721,
+          "filled": 46764,
+          "key": false,
+          "type": "date"
+        },
+        "status": {
+          "bound": true,
+          "distinct": 6,
+          "filled": 48210,
+          "key": false,
+          "type": "char(2)"
+        },
+        "vendor_id": {
+          "bound": false,
+          "distinct": 1203,
+          "filled": 48210,
+          "key": false,
+          "type": "bigint"
+        }
+      },
+      "latest": [
+        "crt_ts",
+        "2026-11-25 04:09:30"
+      ],
+      "mixed": [
+        "promised_date"
+      ],
+      "past": [
+        "crt_ts",
+        "2026-11-25 04:09:30"
+      ],
+      "role": "named",
+      "rows": 48210
+    },
+    "erp.purchasing.po_item": {
+      "columns": {
+        "item_no": {
+          "bound": true,
+          "distinct": 6,
+          "filled": 127288,
+          "key": false,
+          "type": "smallint"
+        },
+        "mat_id": {
+          "bound": false,
+          "distinct": 8908,
+          "filled": 127288,
+          "key": false,
+          "type": "bigint"
+        },
+        "net_price": {
+          "bound": true,
+          "distinct": 12437,
+          "filled": 127288,
+          "key": false,
+          "type": "numeric(11,2)"
+        },
+        "net_val": {
+          "bound": true,
+          "distinct": 90001,
+          "filled": 127288,
+          "key": false,
+          "type": "numeric(13,2)"
+        },
+        "po_id": {
+          "bound": true,
+          "distinct": 48210,
+          "filled": 127288,
+          "key": false,
+          "type": "bigint"
+        },
+        "qty": {
+          "bound": true,
+          "distinct": 1429,
+          "filled": 127288,
+          "key": false,
+          "type": "numeric(13,3)"
+        }
+      },
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "named",
+      "rows": 127288
+    },
+    "erp.purchasing.po_itm": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.po_log": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.po_status_hist": {
+      "latest": [
+        "chg_ts",
+        "2026-11-25 04:09:30"
+      ],
+      "mixed": [],
+      "past": [
+        "chg_ts",
+        "2026-11-25 04:09:30"
+      ],
+      "role": "other",
+      "rows": 284306
+    },
+    "erp.purchasing.po_x01": {
+      "latest": [
+        "ts_chg",
+        "2025-11-01 14:58:21"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-11-01 14:58:21"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "erp.purchasing.pr_ext": {
+      "latest": [
+        "ts_chg",
+        "2019-11-08 17:49:57"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2019-11-08 17:49:57"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.purchasing.pr_hdr": {
+      "latest": [
+        "ts_chg",
+        "2025-11-04 07:13:03"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-11-04 07:13:03"
+      ],
+      "role": "filler",
+      "rows": 150
+    },
+    "erp.purchasing.pr_itm": {
+      "latest": [
+        "ts_chg",
+        "2025-11-06 10:09:06"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-11-06 10:09:06"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "erp.purchasing.pr_log": {
+      "latest": [
+        "erdat",
+        "2025-10-31 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "erdat",
+        "2025-10-31 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.purchasing.rel_arch": {
+      "latest": [
+        "ts_chg",
+        "2025-08-04 17:01:00"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-08-04 17:01:00"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.purchasing.rel_cfg": {
+      "latest": [
+        "ts_chg",
+        "2025-10-30 11:05:34"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-10-30 11:05:34"
+      ],
+      "role": "filler",
+      "rows": 150
+    },
+    "erp.purchasing.rel_log": {
+      "latest": [
+        "aedat",
+        "2024-09-25 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "aedat",
+        "2024-09-25 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.purchasing.rel_ref": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.purchasing.rel_stat": {
+      "latest": [
+        "valid_to",
+        "2025-03-06 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2025-03-06 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.purchasing.rel_x01": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.rfq_arch": {
+      "latest": [
+        "valid_fr",
+        "2025-11-01 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_fr",
+        "2025-11-01 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "erp.purchasing.rfq_ext": {
+      "latest": [
+        "ts_chg",
+        "2025-11-01 06:45:04"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_chg",
+        "2025-11-01 06:45:04"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.purchasing.rfq_itm": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.purchasing.rfq_log": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.rfq_tmp": {
+      "latest": [
+        "valid_to",
+        "2025-10-26 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2025-10-26 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "erp.purchasing.rfq_x02": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 0
+    },
+    "erp.purchasing.src_cfg": {
+      "latest": [
+        "aedat",
+        "2025-10-15 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "aedat",
+        "2025-10-15 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 90
+    },
+    "erp.purchasing.src_itm": {
+      "latest": [
+        "valid_to",
+        "2025-10-29 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2025-10-29 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 150
+    },
+    "erp.purchasing.src_log": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.purchasing.src_tmp": {
+      "latest": [
+        "valid_to",
+        "2025-07-20 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_to",
+        "2025-07-20 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.purchasing.txt_arch": {
+      "latest": [
+        "ts_crt",
+        "2024-08-10 12:44:59"
+      ],
+      "mixed": [],
+      "past": [
+        "ts_crt",
+        "2024-08-10 12:44:59"
+      ],
+      "role": "filler",
+      "rows": 3
+    },
+    "erp.purchasing.txt_log": {
+      "latest": [
+        "valid_fr",
+        "2025-10-13 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "valid_fr",
+        "2025-10-13 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 40
+    },
+    "erp.purchasing.txt_map": {
+      "latest": [
+        "erdat",
+        "2025-08-27 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "erdat",
+        "2025-08-27 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 12
+    },
+    "erp.purchasing.txt_tmp": {
+      "latest": [
+        "aedat",
+        "2025-11-08 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "aedat",
+        "2025-11-08 00:00:00"
+      ],
+      "role": "filler",
+      "rows": 300
+    },
+    "fin.dbo.budget": {
+      "columns": {
+        "amount_eur": {
+          "bound": true,
+          "distinct": 642,
+          "filled": 864,
+          "key": false,
+          "type": "numeric(14,2)"
+        },
+        "budget_id": {
+          "bound": true,
+          "distinct": 864,
+          "filled": 864,
+          "key": true,
+          "type": "int"
+        },
+        "budget_month": {
+          "bound": true,
+          "distinct": 24,
+          "filled": 864,
+          "key": false,
+          "type": "date"
+        },
+        "cost_centre_id": {
+          "bound": false,
+          "distinct": 36,
+          "filled": 864,
+          "key": false,
+          "type": "int"
+        }
+      },
+      "latest": null,
+      "mixed": [
+        "budget_month"
+      ],
+      "past": [
+        "budget_month",
+        "2026-11-01 00:00:00"
+      ],
+      "role": "named",
+      "rows": 864
+    },
+    "fin.dbo.cost_centre": {
+      "columns": {
+        "cost_centre_code": {
+          "bound": true,
+          "distinct": 36,
+          "filled": 36,
+          "key": false,
+          "type": "varchar(10)"
+        },
+        "cost_centre_id": {
+          "bound": true,
+          "distinct": 36,
+          "filled": 36,
+          "key": true,
+          "type": "int"
+        },
+        "cost_centre_name": {
+          "bound": true,
+          "distinct": 36,
+          "filled": 36,
+          "key": false,
+          "type": "varchar(60)"
+        },
+        "plant_code": {
+          "bound": true,
+          "distinct": 6,
+          "filled": 36,
+          "key": false,
+          "type": "varchar(4)"
+        }
+      },
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "named",
+      "rows": 36
+    },
+    "fin.dbo.credit_note": {
+      "columns": {
+        "amount_net": {
+          "bound": true,
+          "distinct": 1864,
+          "filled": 1874,
+          "key": false,
+          "type": "numeric(14,2)"
+        },
+        "credit_note_date": {
+          "bound": true,
+          "distinct": 619,
+          "filled": 1874,
+          "key": false,
+          "type": "date"
+        },
+        "credit_note_id": {
+          "bound": true,
+          "distinct": 1874,
+          "filled": 1874,
+          "key": true,
+          "type": "int"
+        },
+        "invoice_id": {
+          "bound": false,
+          "distinct": 1874,
+          "filled": 1874,
+          "key": false,
+          "type": "int"
+        },
+        "reason_code": {
+          "bound": true,
+          "distinct": 4,
+          "filled": 1874,
+          "key": false,
+          "type": "varchar(12)"
+        }
+      },
+      "latest": [
+        "credit_note_date",
+        "2026-11-25 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "credit_note_date",
+        "2026-11-25 00:00:00"
+      ],
+      "role": "named",
+      "rows": 1874
+    },
+    "fin.dbo.invoice": {
+      "columns": {
+        "amount_net": {
+          "bound": true,
+          "distinct": 44978,
+          "filled": 46278,
+          "key": false,
+          "type": "numeric(14,2)"
+        },
+        "cost_centre_id": {
+          "bound": false,
+          "distinct": 18,
+          "filled": 46278,
+          "key": false,
+          "type": "int"
+        },
+        "currency_code": {
+          "bound": false,
+          "distinct": 1,
+          "filled": 46278,
+          "key": false,
+          "type": "char(3)"
+        },
+        "due_date": {
+          "bound": true,
+          "distinct": 725,
+          "filled": 46278,
+          "key": false,
+          "type": "date"
+        },
+        "invoice_date": {
+          "bound": true,
+          "distinct": 684,
+          "filled": 46278,
+          "key": false,
+          "type": "date"
+        },
+        "invoice_id": {
+          "bound": true,
+          "distinct": 46278,
+          "filled": 46278,
+          "key": true,
+          "type": "int"
+        },
+        "invoice_number": {
+          "bound": true,
+          "distinct": 46278,
+          "filled": 46278,
+          "key": false,
+          "type": "varchar(20)"
+        },
+        "invoice_status": {
+          "bound": true,
+          "distinct": 2,
+          "filled": 46278,
+          "key": false,
+          "type": "varchar(10)"
+        },
+        "purchase_order_number": {
+          "bound": false,
+          "distinct": 45638,
+          "filled": 45638,
+          "key": false,
+          "type": "varchar(10)"
+        },
+        "supplier_account_id": {
+          "bound": false,
+          "distinct": 1231,
+          "filled": 46278,
+          "key": false,
+          "type": "int"
+        },
+        "tax_amount": {
+          "bound": true,
+          "distinct": 42893,
+          "filled": 46278,
+          "key": false,
+          "type": "numeric(14,2)"
+        }
+      },
+      "latest": [
+        "invoice_date",
+        "2026-11-25 00:00:00"
+      ],
+      "mixed": [
+        "due_date"
+      ],
+      "past": [
+        "invoice_date",
+        "2026-11-25 00:00:00"
+      ],
+      "role": "named",
+      "rows": 46278
+    },
+    "fin.dbo.invoice_line": {
+      "columns": {
+        "invoice_id": {
+          "bound": false,
+          "distinct": 46388,
+          "filled": 121400,
+          "key": false,
+          "type": "int"
+        },
+        "invoice_line_id": {
+          "bound": true,
+          "distinct": 121400,
+          "filled": 121400,
+          "key": true,
+          "type": "int"
+        },
+        "line_amount": {
+          "bound": true,
+          "distinct": 87026,
+          "filled": 121400,
+          "key": false,
+          "type": "numeric(14,2)"
+        },
+        "line_number": {
+          "bound": false,
+          "distinct": 6,
+          "filled": 121400,
+          "key": false,
+          "type": "int"
+        },
+        "material_number": {
+          "bound": false,
+          "distinct": 8902,
+          "filled": 120760,
+          "key": false,
+          "type": "varchar(18)"
+        },
+        "quantity": {
+          "bound": true,
+          "distinct": 1408,
+          "filled": 121400,
+          "key": false,
+          "type": "numeric(13,3)"
+        },
+        "unit_price": {
+          "bound": true,
+          "distinct": 12841,
+          "filled": 121400,
+          "key": false,
+          "type": "numeric(11,2)"
+        }
+      },
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "named",
+      "rows": 121400
+    },
+    "fin.dbo.supplier_account": {
+      "latest": [
+        "created_on",
+        "2024-11-03 00:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "created_on",
+        "2024-11-03 00:00:00"
+      ],
+      "role": "other",
+      "rows": 1284
+    },
+    "wms.wms.artikel": {
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "other",
+      "rows": 8940
+    },
+    "wms.wms.lager": {
+      "columns": {
+        "lager_bez": {
+          "bound": true,
+          "distinct": 12,
+          "filled": 12,
+          "key": false,
+          "type": "varchar(40)"
+        },
+        "lager_id": {
+          "bound": true,
+          "distinct": 12,
+          "filled": 12,
+          "key": true,
+          "type": "smallint"
+        },
+        "lagerort": {
+          "bound": false,
+          "distinct": 6,
+          "filled": 12,
+          "key": false,
+          "type": "varchar(30)"
+        },
+        "werk": {
+          "bound": true,
+          "distinct": 6,
+          "filled": 12,
+          "key": false,
+          "type": "varchar(4)"
+        }
+      },
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "named",
+      "rows": 12
+    },
+    "wms.wms.lagerbestand": {
+      "columns": {
+        "artikel_nr": {
+          "bound": true,
+          "distinct": 8940,
+          "filled": 15555,
+          "key": false,
+          "type": "varchar(18)"
+        },
+        "lager_id": {
+          "bound": true,
+          "distinct": 12,
+          "filled": 15555,
+          "key": false,
+          "type": "smallint"
+        },
+        "menge": {
+          "bound": true,
+          "distinct": 1843,
+          "filled": 15555,
+          "key": false,
+          "type": "numeric(13,3)"
+        },
+        "mindestbestand": {
+          "bound": true,
+          "distinct": 7,
+          "filled": 14919,
+          "key": false,
+          "type": "numeric(13,3)"
+        },
+        "stand_datum": {
+          "bound": true,
+          "distinct": 1,
+          "filled": 15555,
+          "key": false,
+          "type": "timestamp"
+        }
+      },
+      "latest": [
+        "stand_datum",
+        "2026-11-25 05:00:00"
+      ],
+      "mixed": [],
+      "past": [
+        "stand_datum",
+        "2026-11-25 05:00:00"
+      ],
+      "role": "named",
+      "rows": 15555
+    },
+    "wms.wms.warenausgang": {
+      "columns": {
+        "artikel_nr": {
+          "bound": false,
+          "distinct": 8908,
+          "filled": 52000,
+          "key": false,
+          "type": "varchar(18)"
+        },
+        "ausgangsdatum": {
+          "bound": true,
+          "distinct": 51982,
+          "filled": 52000,
+          "key": false,
+          "type": "timestamp"
+        },
+        "empfaenger_kst": {
+          "bound": false,
+          "distinct": 36,
+          "filled": 52000,
+          "key": false,
+          "type": "varchar(10)"
+        },
+        "lager_id": {
+          "bound": false,
+          "distinct": 12,
+          "filled": 52000,
+          "key": false,
+          "type": "smallint"
+        },
+        "menge": {
+          "bound": true,
+          "distinct": 400,
+          "filled": 52000,
+          "key": false,
+          "type": "numeric(13,3)"
+        },
+        "wa_id": {
+          "bound": true,
+          "distinct": 52000,
+          "filled": 52000,
+          "key": true,
+          "type": "int"
+        },
+        "wa_nr": {
+          "bound": true,
+          "distinct": 52000,
+          "filled": 52000,
+          "key": false,
+          "type": "varchar(14)"
+        }
+      },
+      "latest": [
+        "ausgangsdatum",
+        "2026-11-25 04:31:59"
+      ],
+      "mixed": [],
+      "past": [
+        "ausgangsdatum",
+        "2026-11-25 04:31:59"
+      ],
+      "role": "named",
+      "rows": 52000
+    },
+    "wms.wms.wareneingang": {
+      "columns": {
+        "bestellnummer": {
+          "bound": false,
+          "distinct": 46299,
+          "filled": 60480,
+          "key": false,
+          "type": "varchar(10)"
+        },
+        "eingangsdatum": {
+          "bound": true,
+          "distinct": 60417,
+          "filled": 60480,
+          "key": false,
+          "type": "timestamp"
+        },
+        "lager_id": {
+          "bound": false,
+          "distinct": 12,
+          "filled": 60480,
+          "key": false,
+          "type": "smallint"
+        },
+        "lieferant_nr": {
+          "bound": false,
+          "distinct": 1202,
+          "filled": 60480,
+          "key": false,
+          "type": "varchar(10)"
+        },
+        "lieferschein_nr": {
+          "bound": true,
+          "distinct": 59692,
+          "filled": 59712,
+          "key": false,
+          "type": "varchar(20)"
+        },
+        "we_id": {
+          "bound": true,
+          "distinct": 60480,
+          "filled": 60480,
+          "key": true,
+          "type": "int"
+        },
+        "we_nr": {
+          "bound": true,
+          "distinct": 60463,
+          "filled": 60480,
+          "key": false,
+          "type": "int"
+        },
+        "werk": {
+          "bound": false,
+          "distinct": 6,
+          "filled": 60480,
+          "key": false,
+          "type": "varchar(4)"
+        }
+      },
+      "latest": [
+        "eingangsdatum",
+        "2026-11-24 22:33:12"
+      ],
+      "mixed": [],
+      "past": [
+        "eingangsdatum",
+        "2026-11-24 22:33:12"
+      ],
+      "role": "named",
+      "rows": 60480
+    },
+    "wms.wms.wareneingang_position": {
+      "columns": {
+        "artikel_nr": {
+          "bound": false,
+          "distinct": 8902,
+          "filled": 159351,
+          "key": false,
+          "type": "varchar(18)"
+        },
+        "menge_abgelehnt": {
+          "bound": true,
+          "distinct": 75,
+          "filled": 159351,
+          "key": false,
+          "type": "numeric(13,3)"
+        },
+        "menge_bestellt": {
+          "bound": true,
+          "distinct": 1415,
+          "filled": 159351,
+          "key": false,
+          "type": "numeric(13,3)"
+        },
+        "menge_geliefert": {
+          "bound": true,
+          "distinct": 1362,
+          "filled": 159207,
+          "key": false,
+          "type": "numeric(13,3)"
+        },
+        "pos_nr": {
+          "bound": false,
+          "distinct": 6,
+          "filled": 159351,
+          "key": false,
+          "type": "smallint"
+        },
+        "we_id": {
+          "bound": false,
+          "distinct": 60480,
+          "filled": 159351,
+          "key": false,
+          "type": "int"
+        },
+        "we_pos_id": {
+          "bound": true,
+          "distinct": 159351,
+          "filled": 159351,
+          "key": true,
+          "type": "int"
+        }
+      },
+      "latest": null,
+      "mixed": [],
+      "past": null,
+      "role": "named",
+      "rows": 159351
+    }
+  },
+  "regenerated_sha256": "6084e53a925ddedb26a6a3d85535bc40b446a315d897bcf4cc8463e09e1cae0e",
+  "seed": 20261125,
+  "volume_sha256": "65b02ca7cfd52fda7e090f3ceddd421ae30b9622f83d43778e9a43a71438c9d8"
+}

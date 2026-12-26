@@ -1,0 +1,128 @@
+{
+  "attempts": 15,
+  "controls": 40,
+  "correct": 45,
+  "domains": {
+    "26": {
+      "accuracy": 0.92,
+      "correct": 23,
+      "supported": 25
+    },
+    "27": {
+      "accuracy": 0.88,
+      "correct": 22,
+      "supported": 25
+    }
+  },
+  "eur": 0.04682739830700001,
+  "events": 385,
+  "false_acceptance": 0,
+  "first_stages": {
+    "filter": 8,
+    "group": 4,
+    "result": 2,
+    "window": 1
+  },
+  "initial_correct": 35,
+  "outcomes": {
+    "26-04": {
+      "rejection": null,
+      "stage": "filter",
+      "verdict": "correct"
+    },
+    "26-08": {
+      "rejection": null,
+      "stage": "filter",
+      "verdict": "correct"
+    },
+    "26-10": {
+      "rejection": null,
+      "stage": "group",
+      "verdict": "correct"
+    },
+    "26-21": {
+      "rejection": "filter",
+      "stage": "filter",
+      "verdict": "unusable"
+    },
+    "26-23": {
+      "rejection": null,
+      "stage": "result",
+      "verdict": "correct"
+    },
+    "26-25": {
+      "rejection": null,
+      "stage": "filter",
+      "verdict": "correct"
+    },
+    "26-26": {
+      "rejection": "filter",
+      "stage": "filter",
+      "verdict": "unusable"
+    },
+    "26-27": {
+      "rejection": null,
+      "stage": "group",
+      "verdict": "correct"
+    },
+    "26-31": {
+      "rejection": null,
+      "stage": "group",
+      "verdict": "correct"
+    },
+    "27-05": {
+      "rejection": null,
+      "stage": "filter",
+      "verdict": "correct"
+    },
+    "27-10": {
+      "rejection": null,
+      "stage": "filter",
+      "verdict": "correct"
+    },
+    "27-16": {
+      "rejection": null,
+      "stage": "result",
+      "verdict": "correct"
+    },
+    "27-20": {
+      "rejection": "window",
+      "stage": "window",
+      "verdict": "unusable"
+    },
+    "27-24": {
+      "rejection": "group",
+      "stage": "group",
+      "verdict": "unusable"
+    },
+    "27-31": {
+      "rejection": "filter",
+      "stage": "filter",
+      "verdict": "unusable"
+    }
+  },
+  "peak": 0.19375889398,
+  "provider_ms": {
+    "count": 15,
+    "median": 1045.6219,
+    "p95": 1235.7025,
+    "total": 15721.929900000001
+  },
+  "read_ms": {
+    "count": 30,
+    "median": 118.35691750000001,
+    "p95": 240.934769,
+    "total": 3822.074113
+  },
+  "supported": 50,
+  "tokens": {
+    "cached": 0,
+    "input": 16995,
+    "output": 882
+  },
+  "unavailable": 14,
+  "verdicts": {
+    "correct": 10,
+    "unusable": 5
+  }
+}
