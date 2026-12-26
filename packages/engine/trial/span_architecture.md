@@ -2615,7 +2615,7 @@ flowchart TD
     V --> PR[Prefer the plans that the repeat and sign clarifications also agree with]
     PR --> M[Merge plans with the same typed plan or statement]
     M --> K{How many?}
-    K -- none --> E[No candidate: what the evidence path makes of the question]
+    K -- none --> E[No candidate: what the evidence path makes of the question, each calculating branch under the guard, see Withheld Offers]
     K -- one to eight --> O[One bounded choice and the skip]
     K -- more than eight --> SK[The skip alone]
 ```
@@ -2628,7 +2628,8 @@ flowchart TD
 | `span_evidence_guard` | The safety of the list: `meaning(word)`, `unread(residual, left_out)`, `restricting(tokens, positions, left_out)`, `parent_day(tokens, release)`, `child_day(spec)`, `impossible(spec)`. |
 | `span_evidence_claims` | The claims reader: `read(question, release)` gives the typed claims of every clarification sentence read in full and the tokens it takes; `holds(claim, view)` checks one claim against one plan (see Claims Reader). `span_evidence_choice.claimed` marks the clauses it took. |
 | `span_evidence_render` | `render(spec, release)`: one canonical English sentence per plan. |
-| `span_evidence_choice_path` | The public calls `kind`, `request`, `decide`, `program`, `audit` with the candidate reader behind them. Nothing calls it. |
+| `span_evidence_choice_path` | The public calls `kind`, `request`, `decide`, `program`, `audit` with the candidate reader behind them; a list of several operator readings and a fallback that leaves a word unread are withheld (see Withheld Offers). Nothing calls it. |
+| `span_evidence_fallback` | The guard of the fallback request: `calculating(body)`, `unread(question, release, body, listed)`, `withheld(question, release, body)`. |
 | `span_evidence_flagged_path` | The same public calls with flagged lists where the guard alone emptied the list (see Flagged Lists). Nothing calls it. |
 
 ### Safety Of The List
@@ -2943,7 +2944,9 @@ flowchart TD
     C --> L{Plans left}
     L -->|none| E
     L -->|more than the cap| S[Skip alone]
-    L -->|one to eight| O[List in the stable order, sealed request]
+    L -->|one to eight| R2{One reading of every operator}
+    R2 -->|no| S
+    R2 -->|yes| O[List in the stable order, sealed request]
 ```
 
 ### Modules
@@ -3070,7 +3073,7 @@ K52b-5 asks for the charge of operations on work orders "flagged as high priorit
 - On unseen questions the operators did not raise the share of calculations with the correct plan listed: 4 of 24 on Set K, before and after. The gain on Sets H, J, X, Y and Z was measured on questions read while the operators were written.
 - A question usually holds several words of meaning. An operator consumes one; the list is still refused on the next (average, credits, compare, a day without a comparison). The refusals of Set K are mostly words and shapes the plan family cannot carry, not single unread operator words.
 - A calculation can be offered for an absent fact when the fact is worded with words outside the guard's classes (K52b-5). This is a hole of the candidate reader that the operators neither open nor close.
-- "never" beside other conditions lists two anti-join plans, one inside the other conditions and one outside them (X52-7, X53-2): a wrong plan stands beside the exact one.
+- "never" beside other conditions lists two anti-join plans, one inside the other conditions and one outside them (X52-7, X53-2): the reader lists a wrong plan beside the exact one, and the candidate path offers neither (see Withheld Offers).
 - The populations of the breadth test give one figure for some questions (Z52-6, K53a-1); a plan listed for such a question is not proven by them.
 - A condition operand must stand directly behind its word and be read in full by the lexer; a bound, an average, a day of the parent record or a second place inside the operand refuses.
 - The universal reading on a release with parent records lists two plans (with and without the records that have no row) unless the question says which.
@@ -3202,3 +3205,131 @@ On Sets A to K, X, Y and Z every question has the same outcome with the inventor
 - The rule costs reach on harmless content words: F52a-3, and on the flagged path H53b-3 and J52b-1.
 - On the flagged path a qualifier in a quoted sentence is not named in the section, and four questions of Set W still get a flagged list. D81-5 and F52b-5 keep theirs.
 - Set W was written by authors who knew the shapes of qualifiers; half of it was read while the rule was written. Set V2 was written after the inventory and run once on it; Set U's first run was read before the rule for a focus word alone in its clause was added, so its final figure is no measure of unseen questions.
+
+## Withheld Offers (`span_evidence_fallback`; For Measurement Only)
+
+Two holes of the candidate path let a small model compute a figure that leaves part of the question out. Both are closed by withholding: no reading and no plan is added, and the strict path (`span_evidence_path`) is unchanged.
+
+```mermaid
+flowchart TD
+    Q[Question] --> O{Over the cap?}
+    O -- yes --> SK[The skip alone]
+    O -- no --> M{The operators list plans that take different readings of one operator?}
+    M -- yes --> SK
+    M -- no --> C{The candidate path's own request: strict plans, candidates, missing facts?}
+    C -- yes --> OWN[That request, unchanged]
+    C -- no --> F[The span path's request: the fallback]
+    F --> B{A calculating branch whose own reading leaves a word of meaning, a restricting word or an unbound qualifier unread?}
+    B -- no --> KEEP[The fallback, unchanged]
+    B -- yes --> W[Its missing facts and the skip, or the skip alone]
+```
+
+### Several Operator Readings
+
+Measured live by QA with the 4B local model: on X53-2 the operators listed two readings of "never" (the anti-join inside the other conditions and outside them), one exact and one wrong, and the model chose the wrong one; on X52-7, the same shape, it chose the right one. Where a list held one reading, or the candidate reader's own lists of several plans (both signs of a difference), it was exact 50 times of 52. A small model does not arbitrate the scope of one word between two plans. So where the plans of a list take different readings of an operator (`several`: more than one distinct tuple of readings among the listed plans), the request offers the skip alone, with the reason `several operator readings`. A list whose plans take one reading of every operator, and every list of the candidate reader itself, is offered as before.
+
+### Fallback Branches
+
+Where the candidate reader and its operators list no plan and name no missing fact, or where the span path keeps an outcome of its own ahead of them, the candidate path offers the span path's request. A reviewer showed by hand that this request can hold a branch built under no guard. Release 51: "Which is larger, the number of Fixed dye treatments at the Amber dye house or at the Flax dye house? Report the larger number." The candidate reader lists nothing ("larger" is unread); the span path offers a free `plan`, and the reply `{"plan":"keep p1; report rows(p2 or p3)"}` was admitted as SQL (mode `synth`): the sum of both sides, not the larger.
+
+A branch that lets a model write, confirm or pick a calculation (every branch but the skip and a missing fact: `plan`, `report` with `roles`, `report`, `choice`, `compose`) is offered only when the guard of the candidate list, with its rules and inventories (`span_evidence_guard.unread`, `restricting`, `unbound`), finds nothing among the words that branch's own verified reading leaves unread. A word counts as read only where that reading consumes it:
+
+| Branch | Words Its Reading Consumes |
+|---|---|
+| `plan` (synthesis) | The words of every value and of every number with its comparator in the synthesis grounding (the checker requires every value used and every number used once), and the words of the head cue whose unit the checker binds ("how many", "the number of", "the total"). A number written as a word counts as its digits. Every other word, including the operator cues the checker is said to tie to the program, is unread: the reviewer's example shows a cue ("larger") that no operator of the admitted plan accounts for. |
+| `choice` | Every word, where the statements its options admit are exactly the statements of the candidate reader's own guarded list of the question (the strict reader's plans or the candidates); that list read every word under the guard. Otherwise none. |
+| `report` with `roles`, `report`, `compose` and any other | None: what their reading consumes cannot be told, so every word of the question is unread. |
+
+Otherwise the request offers the missing facts the fallback listed and the skip, or the skip alone, with the reason `fallback <branch>: <guard reason>`. `decide` reads every reply against the withheld request: a `plan`, `choice` or `report` reply is outside its grammar and is invalid, never SQL, and `program` returns None. `audit` gives the reason under `choice.withheld`.
+
+### Measured Requests
+
+The candidate path before and after this rule, every question of every set; no model is called. (a) a choice list, (b) a free `plan`, (c) `report` with `roles` (no other calculating branch occurred); "correct" is a choice list with one option that agrees with the query of its question on every population; a wrong-only list holds options and none agrees. Every choice option was decided through the path and its admitted statement judged.
+
+| Set | Questions | (a) Before | (a) After | (b) Before | (b) After | (c) Before | (c) After | Correct Before | Correct After | Wrong-Only Before | Wrong-Only After | Wrong Beside Right Before | Wrong Beside Right After |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | 15 | 11 | 11 | 0 | 0 | 0 | 0 | 11 | 11 | 0 | 0 | none | none |
+| B | 15 | 8 | 8 | 0 | 0 | 0 | 0 | 8 | 8 | 0 | 0 | none | none |
+| C | 15 | 10 | 10 | 0 | 0 | 0 | 0 | 10 | 10 | 0 | 0 | none | none |
+| D | 15 | 7 | 7 | 0 | 0 | 0 | 0 | 7 | 7 | 0 | 0 | none | none |
+| E | 15 | 10 | 10 | 0 | 0 | 0 | 0 | 10 | 10 | 0 | 0 | none | none |
+| F | 30 | 10 | 10 | 0 | 0 | 0 | 0 | 10 | 10 | 0 | 0 | F52b-1 | F52b-1 |
+| G | 15 | 2 | 2 | 0 | 0 | 0 | 0 | 2 | 2 | 0 | 0 | none | none |
+| H | 30 | 18 | 18 | 0 | 0 | 0 | 0 | 18 | 18 | 0 | 0 | none | none |
+| I | 30 | 18 | 18 | 0 | 0 | 0 | 0 | 18 | 18 | 0 | 0 | none | none |
+| J | 30 | 12 | 12 | 0 | 0 | 0 | 0 | 12 | 12 | 0 | 0 | none | none |
+| K | 30 | 5 | 5 | 0 | 0 | 0 | 0 | 4 | 4 | 1 (K53a-1) | 1 (K53a-1) | none | none |
+| X | 42 | 18 | 16 | 0 | 0 | 0 | 0 | 18 | 16 | 0 | 0 | X52-7, X53-2 | none |
+| Y | 42 | 3 | 3 | 1 (Y52-12) | 0 | 0 | 0 | 3 | 3 | 0 | 0 | none | none |
+| Z | 42 | 9 | 8 | 0 | 0 | 0 | 0 | 8 | 7 | 1 (Z52-6) | 1 (Z52-6) | none | none |
+| W | 90 | 0 | 0 | 0 | 0 | 0 | 0 | none in the set | none in the set | 0 | 0 | none | none |
+| V2 | 36 | 0 | 0 | 0 | 0 | 0 | 0 | none in the set | none in the set | 0 | 0 | none | none |
+| F2 | 36 | 17 | 10 | 0 | 0 | 1 (F2b-6) | 0 | 16 | 10 | 1 (F2c-9) | 0 | none | none |
+
+Absent facts: none of the 48 absent-fact questions of Sets A to K, none of the 90 of Set W and none of the 36 of Set V2 is offered (a), (b) or (c), before or after. The wrong plans beside a right one that the operators made (X52-7, X53-2) are 0 after; F52b-1 is a list of the candidate reader itself (four placements of its conditions beside the exact one) and is unchanged. K53a-1 and Z52-6 are lists whose query gives one figure on every population, as recorded before.
+
+What was withheld outside F2, read against the query of each question:
+
+| Question | Before | After | Reason | Held The Correct Plan |
+|---|---|---|---|---|
+| X52-7 | Two operator plans | The skip | several operator readings | Yes, beside a wrong one |
+| X53-2 | Two operator plans | The skip | several operator readings | Yes, beside a wrong one (the model chose the wrong one) |
+| Y52-12 | A free plan | The skip | fallback plan: condition:included | Not measurable: a free plan lists nothing |
+| Z52-12 | A choice of one plan of the span path | The skip | fallback choice: polarity:leave | Yes |
+
+### Set F2
+
+Set F2 (`tests/test_span_evidence_fallback.py`) is 36 one-sentence questions aimed at the fallbacks, twelve by each of three authors, four on each of the textile, maintenance and weather fixtures. Each author saw only the plain facts of the fixtures and a list of shapes: comparisons between two places or two states and superlatives (F2a); ratios and shares, "per", conditions and negations (F2b); time shapes with a comparison or a superlative (F2c). Each wrote a SQLite query for each question. The brief gave the maintenance operations without their parent's permitted regions; the ten maintenance queries that read operations were scoped to the work orders of a permitted region, as the release scopes them, before the set was judged. Its first run was on the rule as first written, which withheld every fallback choice; the rule for a choice equal to the guarded list was added after that run.
+
+| Measure | Before | After, First Run | After |
+|---|---|---|---|
+| Choice lists | 17 | 7 | 10 |
+| With the correct plan | 16 | 7 | 10 |
+| Wrong-only | 1 (F2c-9) | 0 | 0 |
+| Free plans | 0 | 0 | 0 |
+| Report with roles | 1 (F2b-6) | 0 | 0 |
+| Missing facts offered for a calculation | 6 | 6 | 6 |
+
+The first run judged the maintenance queries before they were scoped: F2a-5 then counted as wrong-only before, and the first rule withheld it; with the scoped query its plan is exact, and it is offered after.
+
+The questions whose request changed:
+
+| Question | Before | After | Reason | Held The Correct Plan |
+|---|---|---|---|---|
+| F2a-2 | A choice of two equivalent plans | The skip | fallback choice: condition:how | Yes |
+| F2a-10 | A choice of one plan | The skip | fallback choice: condition:how | Yes |
+| F2b-3 | A choice of one plan | The skip | fallback choice: condition:how | Yes |
+| F2b-6 | Report with roles | The skip | fallback report+roles: condition:how | Not proven: its query gives 0 on every population |
+| F2b-10 | A choice of two equivalent plans | The skip | fallback choice: condition:how | Yes |
+| F2b-11 | A choice of one plan | The skip | fallback choice: condition:how | Yes |
+| F2c-3 | A choice of one plan | The skip | fallback choice: condition:how | Yes |
+| F2c-9 | A choice of two plans | The skip | fallback choice: condition:how | No: both wrong |
+
+No request of F2 offers a free plan, before or after: one-sentence questions are read by the earlier wires of the span path, which offer choices. The six calculations offered a missing fact (F2b-1, F2b-2, F2b-5, F2b-9, F2c-1, F2c-5) are offered no calculation, before and after.
+
+### Wrong Plans Tried By Hand
+
+No question of any set, F2 included, is offered a free plan after the rule, so no wrong plan of a set can be admitted. The plans a small model might write were tried on the requests that offer or offered one:
+
+| Question | Request After | Plans Tried | Admitted |
+|---|---|---|---|
+| The reviewer's example ("Which is larger ...") | The skip | the simplest count, a count without the state, a count without the places, the sum of both sides (the reviewer's reply), every value in one test, one side only, the two sides added, the largest side | None |
+| Y52-12 | The skip | the simplest count, the budget alone, the count of work orders above the bound | None |
+| "How many Fixed dye treatments were at the Amber dye house or the Flax dye house? Report that number." (every word read) | The free plan, unchanged | the same eight plans and the plan asked for | The plan asked for, in two writings, each exact against a query on every population; no other |
+
+`tests/test_span_evidence_fallback.py` holds each of these, the outcome of every question of F2, the two questions of several readings, two lists of one operator reading still offered (X51-4, X53-5), the rule for each branch on its own words ("more than two" and "how many" read by a free plan, not by a choice; "without", "most" and an ungrounded word refusing a free plan), and a withheld fallback keeping its missing facts.
+
+### Re-Recorded Tests
+
+- `test_span_evidence_operators.py::test_an_operator_word_that_is_not_read_in_full_still_refuses_the_list`: the candidate path's request equalled the strict path's for all thirteen phrasings. Three of them are now withheld (`WITHHELD_BLOCKED`): "How many stations had only one Passed check?" (a choice of one plan, read by hand the plan asked for: stations with exactly one Passed check), "How many stations had not all checks Passed?" (a free plan) and "How many work orders were Started more than once on the same day?" (a choice of one plan, read by hand the plan asked for). The other ten are equal as before.
+- `test_span_evidence_operators.py::test_the_request_lists_the_plans_in_order_and_each_choice_decides_its_own_statement`: its question ("occurrence-bare", "twice" read as exactly and as at least) listed two plans of two readings, which are now withheld; the test takes "occurrence-exactly" (one plan of one reading) with the same assertions, and `test_plans_that_take_two_readings_of_an_operator_are_not_offered` holds "occurrence-bare": the skip alone, no choice of its two plans admitted. The reader's list for it is unchanged. The order of a list of several plans stays tested on the candidate reader's own lists (`test_span_evidence_choice_reader.py`).
+- No count recorded for a reader changes: the rules act on the path, and `span_evidence_operator_choice.read` lists what it listed. The universal plans with and without records that have no row ("universal-only", "universal-all") are listed by the reader and withheld by the path.
+
+### Limits Of The Withheld Offers
+
+- The rule costs reach where a fallback is right: on F2 six correct choice lists and one report with roles not proven either way; outside F2 Z52-12 and two lists of the operator tests read by hand as right. In most of these the strict reader or the candidates hold a plan too, but the span path keeps its own outcome first; offering the candidate path's list in its place would add an offer, which this rule does not do.
+- A choice fallback is offered only when its statements equal the candidate reader's list exactly, by the text of the compiled statement; an equivalent plan compiled to a different statement is withheld.
+- The reading of a free plan is the synthesis grounding matched to the words of the question by their text and count; a word the grounding rewrites ("isn't") stays unread and refuses.
+- A free plan offered with every word read can still be written wrong in a way its checker admits; on the probes above none was, which is no proof there is none.
+- "Which is it, A or B? Report the number." passes the guard ("which" is a framing word, no comparative stands in it), and its free plan admits the count of both sides.
+- The live measure behind the rule of several readings is one run of one small model on two questions; the rule rests on that and on the shape, not on a rate.
