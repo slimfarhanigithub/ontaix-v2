@@ -2144,3 +2144,28 @@ The larger model gave no wrong figure and no attempt on an absent fact on the sa
 On the hidden banks the flagged list holds the correct plan for 8 of 24 calculations and no list holds only wrong plans, so both models are bounded by the list, not by their choice. A model twice the size does not answer more questions; it answers fewer and more safely. What limits the count is that for 16 of 24 calculations no plan the platform builds is the right one: the unread word (each, never, distinct, once, subtracted, under, if) is part of the calculation and no operator in the plan family carries it.
 
 Two consequences. The choice of model is a question of safety, not of reach, and the protocol fixes the model, so it stays Qwen3 4B behind the guard unless the owner changes the protocol. And the next gain can only come from the plan family: the next round adds word-level operators that produce alternative plans for those words, each plan stating which words it consumed, with the guard listing a plan only when every meaning-changing word is consumed. The model then chooses between readings the platform built, which is the division of work that has held since draft 26.
+
+## Word-level operators in the candidate plans
+
+27 December 2026 in Paris. The twenty-ninth temporal draft is development commit 70cd394, span source digest 26783e7620c2ea2f5be61618453ef44d2c1903c50b5dbfe8dbcea6f5d71e164d. Operators tied to small classes of English words (each and every, never and not, distinct, once and repeated, subtracted, thresholds, if and unless, ignore, sign wording, boundary inclusion) build one plan per reading. Each plan records the words it consumed, and the guard lists a plan only when every meaning-changing word of the question is consumed.
+
+Checks run by QA, separately from the developer: 4,329 span tests and 264 synthesis tests passed; Ruff check, Ruff format and Pyright were clean. The replay of the 112 saved checks and every extra check gave the same logs as the twenty-eighth draft. One existing test changed the question it uses as its example of a refused list, because the former example is now listed; its assertions are unchanged.
+
+| Measure on QA's 24 hidden calculations | Draft 27 | Draft 29 |
+|---|---|---|
+| Strict reader exact | 3 | 3 |
+| Correct plan in the candidate list | 6 | 6 |
+| List holding only wrong plans | 0 | 0 |
+| Live Qwen3 4B, one call per question: exact | 6 | 6 |
+| Live Qwen3 4B: wrong | 0 | 0 |
+| Live Qwen3 4B: absent-fact questions answered with a named missing fact | 6 of 6 | 6 of 6 |
+
+Nothing moved on the hidden banks. An operator read a word in 7 of the 18 missed calculations, and in each a second word or a plan shape still refused the list: a missed question carries two or three things the reader lacks, not one.
+
+The developer reports, and QA did not rerun separately: on development sets A to J the correct plan is listed for 108 of 168 calculations, up from 96; the two earlier adversarial sets and a new one of 42 aimed at the operators give no list with only wrong plans. On the fresh set K, six new authors, run once on frozen code, the correct plan is listed for 4 of 24, the same with and without the operators. Its misses are averages, comparisons, credits, day shapes and conditions.
+
+Set K also showed two safety findings in the candidate reader that predate the operators. One absent-fact question ("work orders flagged as high priority") is offered a calculation: the unknown qualifier holds no word of the guard's classes, so nothing blocks it. One list holds a plan whose reference gives 0 on every generated population, so it is proven neither right nor wrong. The first is a defect: the guard's promise that no calculation is offered for a missing fact does not hold for a qualifier made of ordinary words.
+
+Four drafts in a row (26 to 29) left the hidden banks at 6 of 24 with no wrong figure. Readers written by hand gain on the sets they were written against and not on the next. The count on unseen questions will not approach the target by this route, and that statement is now measured four times.
+
+The next round therefore closes the defect and does not widen the reader: a qualifier attached to an entity or a quantity that binds to no fact, value or operator must block the list, whatever its words. After it, the state of the candidate path is frozen for a blind comparison under the protocol, which measures the three conditions that can be met (more correct than each framework, no wrong figure, no attempt on a missing fact) and reports the fourth, 14 of 15, as missed if it is.
