@@ -123,16 +123,25 @@ def restricting(toks: list[Tok], residual_at: list[int], left_out: list[tuple[To
     release, where it restricts that noun ("credit operations", "pending checks", "urgent
     stations"); "" when there is none. In a clause left out, every word that is no general word
     counts as unread."""
+    found = restrictions(toks, residual_at, left_out)
+    return f"restriction:{found[0].text}" if found else ""
+
+
+def restrictions(toks: list[Tok], residual_at: list[int], left_out: list[tuple[Tok, ...]]) -> list[Tok]:
+    """Every unread word that restricts the noun of the release written directly after it, in
+    the order `restricting` checks them: the residual words of the scan, then the clauses left
+    out."""
+    out: list[Tok] = []
     for k in residual_at:
         after = toks[k + 1] if k + 1 < len(toks) else None
         word = toks[k]
         if word.kind == WORD and word.text not in _ASKING and after is not None and after.kind in _NOUNS:
-            return f"restriction:{word.text}"
+            out.append(word)
     for part in left_out:
         for t, after in zip(part, part[1:], strict=False):
             if t.kind == WORD and t.text not in GENERAL | _ASKING and after.kind in _NOUNS:
-                return f"restriction:{t.text}"
-    return ""
+                out.append(t)
+    return out
 
 
 def parent_day(toks: list[Tok], r: Release) -> bool:

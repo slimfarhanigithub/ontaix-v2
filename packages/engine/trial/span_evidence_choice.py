@@ -65,6 +65,7 @@ span_evidence_guard; it is not checked against the other words it ignores.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from ontaix_engine.analytics.related import RelatedRelease
@@ -128,6 +129,9 @@ _VERDICT = frozenset(
 )
 _COUNTS = _EXACT | _DENIED | _VERDICT | frozenset("does do is are also still one".split())
 _FREE = frozenset({0, 1})
+# What a reading is checked by before it lists a plan: its main tokens, its scan and the clauses it
+# leaves out give the reason it may not ("" when it may).
+Guard = Callable[[list[Tok], Items, list[tuple[Tok, ...]]], str]
 
 
 @dataclass(frozen=True)
@@ -410,7 +414,16 @@ def safe(spec: Spec, parent: bool) -> bool:
     return not (parent and span_evidence_guard.child_day(spec))
 
 
-def _read(question: str, r: Release) -> Choice:
+def guarded(main: list[Tok], items: Items, left_out: list[tuple[Tok, ...]]) -> str:
+    """Why a reading may not list a plan (span_evidence_guard), or "" when it may."""
+    return span_evidence_guard.unread(items.residual, left_out) or span_evidence_guard.restricting(
+        main, items.residual_at, left_out
+    )
+
+
+def _read(question: str, r: Release, guard: Guard = guarded) -> Choice:
+    """The candidates of one question; `guard` says of each reading, from its main tokens, its scan
+    and the clauses it leaves out, why it may not list a plan ("" when it may)."""
     strict = span_evidence.read(question, r)
     if strict.stage == "none":
         return Choice("none", strict.reason, strict=strict.stage)
@@ -445,9 +458,7 @@ def _read(question: str, r: Release) -> Choice:
         left_out = [
             c.tokens for c in found if (c.example and not c.claimed) or (c not in kept and not c.consumed)
         ]
-        spoiled = span_evidence_guard.unread(items.residual, left_out) or span_evidence_guard.restricting(
-            [t for t, _ in main], items.residual_at, left_out
-        )
+        spoiled = guard([t for t, _ in main], items, left_out)
         if spoiled:
             why = why or "unread " + spoiled
             continue

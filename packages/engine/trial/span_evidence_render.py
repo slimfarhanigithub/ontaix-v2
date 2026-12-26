@@ -3,8 +3,9 @@
 The sentence never quotes the question. It states, in the release's own names, everything that
 changes the figure: what is counted or added, over which rows, each bound with its edge in words
 ("at least", "more than", "on or before"), each stage in order, that sums are signed, whether
-values are counted once each, what a group without matching rows contributes, and the rule that
-breaks a tie.
+values are counted once each, that a number of days between two days is their difference, what a
+group or a side without matching rows contributes, the answer when nothing qualifies, and the
+rule that breaks a tie.
 
 Row conditions are stated where they act. The plan language applies the scope of a plan inside
 every aggregate, so the sentence merges the scope into the rows of each quantity it names. A
@@ -44,6 +45,8 @@ _VERSUS = {
     "eq": "equals",
     "ne": "differs from",
 }
+# How a number of days between two days is counted.
+_DIFFERENCE = "a difference of days, 0 when both are one day"
 _WEEKDAY = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
@@ -130,10 +133,14 @@ class _Render:
         if kind == "days":
             return f"the number of distinct {e.fields[2]} values among {self.rows(rows)}"
         if kind == "span":
-            return f"the days from the earliest to the latest {e.fields[2]} among {self.rows(rows)}"
+            return (
+                f"the days from the earliest to the latest {e.fields[2]} among {self.rows(rows)} "
+                f"({_DIFFERENCE})"
+            )
         if kind == "wait":
             opened = f"the {e.entity} {self.opened}"
-            return f"the days from {opened} to the earliest {e.fields[2]} among {self.rows(rows)}"
+            among = self.rows(rows)
+            return f"the days from {opened} to the earliest {e.fields[2]} among {among} ({_DIFFERENCE})"
         raise ValueError("Unsupported quantity")
 
     def bound(self, m: tuple, op: str, n: int, scope: Rows) -> str:
@@ -169,12 +176,14 @@ class _Render:
             for value in (a, b):
                 side = _merge(rows, _only(place, value))
                 sides.append(self.quantity((kind, side) if kind != "sum" else (kind, name, side), spec.scope))
+            empty = "a side without such rows counts 0"
             if head[7:8] == ("abs",):
                 return (
                     f"The answer is the difference between {sides[0]} and {sides[1]}, the larger minus the "
-                    "smaller, so never below 0"
+                    f"smaller, so never below 0; {empty}"
                 )
-            return f"The answer is {sides[0]}, minus {sides[1]}; it is below 0 when the second is larger"
+            below = "it is below 0 when the second is larger"
+            return f"The answer is {sides[0]}, minus {sides[1]}; {below}; {empty}"
         if head[0] == "pspan":
             where = ""
             if spec.scope.zones is not None:
@@ -207,7 +216,7 @@ class _Render:
             ((m, op, n),) = spec.keeps
             return (
                 f"The answer is how many permitted {place} values ({self.areas if area else self.zones}) "
-                f"have, in that {place}, {self.bound(m, op, n, spec.scope)}; {zero}"
+                f"have, in that {place}, {self.bound(m, op, n, spec.scope)}, or 0 when none does; {zero}"
             )
         if head[0] in ("rows", "sum") and spec.keeps:
             kept = " and ".join(self.bound(m, op, n, spec.scope) for m, op, n in spec.keeps)
@@ -255,26 +264,30 @@ class _Render:
         of = "the kept" if kept else "these"
         zero = f"a {e.entity} without such rows has 0"
         if head[0] == "groups":
-            return f"{stage}; the answer is the number of kept {e.entity} values"
+            return f"{stage}; the answer is the number of kept {e.entity} values, or 0 when none is kept"
         if head[0] == "groups_with":
             rows = self.rows(_merge(inner, head[1]))
             return (
                 f"{stage}; the answer is the number of kept {e.entity} values with at least one of the {rows}"
+                ", or 0 when there is none"
             )
         if head[0] == "budget":
             return (
-                f"{stage}; the answer is the sum of the {self.budget} of {of} {e.entity} records, each once"
+                f"{stage}; the answer is the sum of the {self.budget} of {of} {e.entity} records, each once, "
+                "or 0 when there is none"
             )
         if head[0] in ("rows", "sum"):
             q = self.quantity(head, inner)
-            return f"{stage}; the answer is {q}, over the rows of {of} {e.entity} values only"
+            only = f"over the rows of {of} {e.entity} values only"
+            return f"{stage}; the answer is {q}, {only}, or 0 when there is none"
         assert spec.measure is not None
         q = self.quantity(spec.measure, inner)
         if head[0] == "spread":
             part = (
                 f"only a {e.entity} with at least one such row takes part" if head[-1] == "present" else zero
             )
-            return f"{stage}, take {q}; the answer is the largest minus the smallest; {part}"
+            spread = "the largest minus the smallest, or 0 when there is none"
+            return f"{stage}, take {q}; the answer is {spread}; {part}"
         size = "largest" if head[1] == "max" else "smallest"
         if spec.measure[0] in ("span", "wait"):
             tail = f"; a {e.entity} without such rows takes no part"

@@ -2629,6 +2629,7 @@ flowchart TD
 | `span_evidence_claims` | The claims reader: `read(question, release)` gives the typed claims of every clarification sentence read in full and the tokens it takes; `holds(claim, view)` checks one claim against one plan (see Claims Reader). `span_evidence_choice.claimed` marks the clauses it took. |
 | `span_evidence_render` | `render(spec, release)`: one canonical English sentence per plan. |
 | `span_evidence_choice_path` | The public calls `kind`, `request`, `decide`, `program`, `audit` with the candidate reader behind them. Nothing calls it. |
+| `span_evidence_flagged_path` | The same public calls with flagged lists where the guard alone emptied the list (see Flagged Lists). Nothing calls it. |
 
 ### Safety Of The List
 
@@ -2855,3 +2856,67 @@ On wording the reader was not written beside, the claims reader moves the list f
 - A claim is checked against the view of a plan, not against the rows: a frame that reads a sentence wrongly but agreeably keeps a plan the author did not mean. The two trap sets and Sets A to J give no wrong list; they do not prove there is none.
 - A strict note of repeated rows or signed amounts still only chooses among plans; where the claims reader does not read the same sentence, a contradicting note keeps every plan, as Y53-3 did before the contrast and the owner were read.
 - "Compare" is read only where it opens a clause; the unsigned difference written as "the network with the larger count ... than the other one" is not read.
+
+## Flagged Lists (`span_evidence_flagged_path`; For Measurement Only)
+
+The guard keeps a list empty when a reading ignores one word of meaning. The flagged path measures the other division of work: the list is built anyway, and the request names each word it was built without, so the model decides, on a narrow question, whether those words change the calculation. Nothing calls this module; `span_evidence_choice_path` and `span_evidence_path` are unchanged by it.
+
+```mermaid
+flowchart TD
+    Q[Question] --> C{Candidate reader}
+    C -- strict or candidates or over --> SAME[The request of span_evidence_choice_path]
+    C -- missing --> MISS[The missing branch and the skip]
+    C -- empty --> R[Read again: the guard records each unread word of polarity, condition or restriction and lets the reading through]
+    R --> S{A report of the scan, or a word that cannot be quoted?}
+    S -- yes --> NO[That reading lists nothing]
+    S -- no --> P[Every plan of the family that uses the hard evidence; no plan a read claim contradicts; no impossible plan; no row day beside the parent's day]
+    P --> K{How many plans}
+    K -- none --> SAME
+    K -- one to eight --> F[Flagged list: the section of unread words, the options, the skip]
+    K -- more than eight --> SK[The skip alone]
+    F -- request over the byte limit --> SK
+```
+
+The section stands between the catalog and the options; the request is otherwise the staged choice of the span path, with the same system text and the same choice-or-skip schema, one call per question:
+
+```text
+Words not read
+The options were built without reading these words of the question:
+- "never" in: "Credits are negative amounts, so they never pass the cost test."
+Choose an option only if its text states the whole calculation, including what these words require. Otherwise reply {"skip":true}.
+```
+
+Each word is quoted with the sentence it stands in, as written in the question; words of one sentence share a line. The words listed are those of every reading that is built, so a word of a reading that gave no plan can be listed too. A request is held to the shared seal of 8,400 bytes; above it the skip alone is offered. A chosen flagged option is decided as every staged choice is; `program` marks it `source=flagged`, `exact=no`, `unread=<the words>`. `audit` gives under `flagged` whether a flagged list is offered, its stage and reason, the words with their kind and sentence, and the number of plans.
+
+### Rendering For Comparison
+
+A flagged option is compared by the model with a clarification sentence, so every rendering states its filters, its sign rule, how rows or entities are counted, its edges, how days between two days are counted and its value when nothing qualifies. Added for that: a span or a wait says "(a difference of days, 0 when both are one day)"; a difference of two says "a side without such rows counts 0"; a count of kept entities, a count of entities with a row, a sum or count over kept entities, a budget over kept records, a spread over entities and a count of places that meet a bound say "or 0 when ..." where they did not. No recorded expectation changed; `tests/test_span_evidence_flagged.py` checks that every listed plan of every set states its empty value and gives 0 on the empty population, that a span of one day is 0 and of three days apart is 3, and that a difference with an empty side counts that side 0.
+
+### Offline Measure
+
+`tests/test_span_evidence_flagged.py` records, per question of Sets A to J, X and Y: whether a flagged list is built and offered, the unread words, the plans, and how many agree with the reference on every population. No model is called: this is the ceiling a perfect picker reaches and the exposure a careless one meets.
+
+| Set | Questions | Flagged | Offered | Oracle Hit | Wrong As A Whole | Exact Beside Wrong | Plans | Longest | Over Cap | Over Bytes | Absent Facts Flagged |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| B | 15 | 1 | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 0 | 0 |
+| C | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| D | 15 | 2 | 2 | 1 | 0 | 0 | 2 | 1 | 0 | 0 | 1 |
+| E | 15 | 2 | 2 | 2 | 0 | 0 | 2 | 1 | 0 | 0 | 0 |
+| F | 30 | 3 | 3 | 2 | 0 | 0 | 3 | 1 | 0 | 0 | 1 |
+| G | 15 | 2 | 2 | 2 | 0 | 0 | 2 | 1 | 0 | 0 | 0 |
+| H | 30 | 6 | 6 | 5 | 1 | 1 | 8 | 2 | 0 | 0 | 0 |
+| I | 30 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| J | 30 | 8 | 7 | 8 | 0 | 1 | 9 | 2 | 0 | 0 | 0 |
+| A to J (pooled) | 210 | 24 | 23 | 21 | 1 | 2 | 27 | 2 | 0 | 0 | 2 |
+| X | 42 | 10 | 10 | 6 | 4 | 1 | 11 | 2 | 0 | 0 | 0 |
+| Y | 42 | 8 | 8 | 2 | 6 | 0 | 8 | 1 | 0 | 0 | 0 |
+
+J51b-2 is flagged and not offered: the span path keeps its own outcome. The two absent-fact questions flagged are D81-5 ("the fifth floor or higher": fifth, higher) and F52b-5 ("approved annual maintenance budget": exceed, if, within, negative, not); for both the strict reader names no fact, and the flagged list offers a calculation the model must skip. On the adversarial sets the lists wrong as a whole are X51-10 (an average), X52-7 and X53-2 ("never"), X53-5 ("excluding"), Y51-1, Y51-8, Y52-3, Y52-10, Y52-13 and Y53-13; X52-5 holds the exact plan beside a wrong one. Y52-13 names only "each": the word that changes its figure ("all regions but Heath") is in no class of the guard, so the section does not name it.
+
+### Limits Of The Flagged Path
+
+- The section names only words of the guard's classes. A word outside them that changes the figure is neither read nor named (Y52-13).
+- A flagged list can hold a calculation for a question whose fact the data lacks (D81-5, F52b-5); only the model's skip keeps it from being answered.
+- The words of every built reading are named, also of a reading that gave no plan; a long list of harmless words can hide the one that matters.
+- The offline table is a ceiling and an exposure, not a measure of the model: whether a small model skips the wrong lists is measured live, apart.
