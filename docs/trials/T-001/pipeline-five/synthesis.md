@@ -2347,3 +2347,23 @@ The 30 hosted calls cost EUR 0.06 at the recorded prices. Local and hosted times
 What it changes: on these questions the limit was the model. With this deployment, a single unguarded call answers all fifteen. Two consequences for the trial. First, the native path has to let the model draft the structure of the calculation, which the platform checks and compiles, in place of a reader that must consume every word; the guard becomes a check on the draft. Second, the four frameworks will rise too when they run on the same deployment, so the criterion of more correct answers than each of them can end in a tie on a bank of this difficulty; what then separates the configurations is wrong figures, calculations on missing facts, and harder banks.
 
 Limits as before: one prompt, one call per question, a spent bank, SQLite in place of Trino. This is free SQL, which the product does not allow for a figure it shows (rule S2); it measures the model, not a design.
+
+## The model drafts a typed plan, the platform compiles it
+
+27 December 2026 in Paris. Thirty-fifth draft, development commit 43ea52a. The reasoning deployment `gpt-6-sol` fills a typed plan: the measure, the filters, the grouping, the period, the ranking. The platform validates the plan against the catalog, compiles the statement and checks it. The model writes no statement (rule S2). The replies of the model are saved, so the route replays offline in the tests.
+
+The figures below are the developer's, on questions the developer wrote. QA has not yet run its hidden banks through this route.
+
+| Questions | Calculations | Exact | Wrong | Not answered | Missing fact named | Calculated on a missing fact |
+|---|---|---|---|---|---|---|
+| Development sets, no check | 418 | 406 | 7 | 5 | | |
+| Development sets, with the chosen checks | 418 | 405 | 4 | 9 | 200 of 203 | 2 |
+| Fresh set P, first run | 44 | 41 | 0 | 3 | 8 of 8 | 0 |
+
+The chosen check is a second call to the same model, which compares the question with a plain-English rendering of the plan, plus a rule that rejects a field the question does not support. It stops 3 of 7 wrong figures and loses one exact answer. The reader of the earlier drafts offered about one calculation in three on the same sets.
+
+What still fails. Four wrong figures pass the checks: a tie at zero over no rows read differently from the reference (twice), a signed difference where an absolute one was meant, and one question whose reference is disputable. Two missing facts are calculated from a nearby field. Three plans of set P are invalid and give no answer. The route is not safe yet: the target allows no wrong figure.
+
+What blocks a blind run. The admission guard the comparison shares with the frameworks rejects all 452 compiled statements, because they use common table expressions and window functions it does not accept; the route needs an admission the protocol accepts. The check is a second model call and the draft uses a higher token cap than the protocol gives one configuration; the protocol has to state both for all five configurations or the route has to fit the existing ones. The check uses the same model as the draft. Set P was written by the same developer. The plan language has no day of month, no week or quarter number, no text function, no median and no nested correlated aggregate.
+
+QA on the draft: 4,974 span tests and 264 synthesis tests pass, the offline replay of the route among them; lint and types are clean on its files. The earlier paths did not move: the 112 saved checks and 13 extras are identical to draft 34, the 30 questions on missing facts give no offer, and the live check of the candidate path on Qwen3 4B gives the same 5 exact answers, no wrong figure. The developer's hosted calls cost EUR 6.81 of a budget of EUR 8; one draft call takes about 1.25 seconds and EUR 0.005.
