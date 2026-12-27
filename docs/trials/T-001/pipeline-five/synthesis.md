@@ -2330,3 +2330,20 @@ The two models are not right on the same questions: nine of the twelve calculati
 What it shows, within its limits: with a prompt written for these releases, the protocol model answers half of these calculations, against 1 of 12 for the frameworks with their generic prompt on Trino and 0 of 12 for the guarded native path. Unguarded, it also gives three wrong figures and two calculations on missing facts, which the product must never show. Even a perfect guard over this single call would yield 6 calculations and the 3 missing facts at best, 9 of 15. The target of 14 of 15 is not reachable with either local model in one call on this bank, by any route measured so far.
 
 Limits: one prompt, one seed, one call per question, a spent bank, SQLite in place of Trino, and outcomes on the missing facts judged by reading. The files stay with QA and are not in the repository.
+
+## The project's reasoning model on the spent bank
+
+27 December 2026 in Paris. The owner decided to continue with a stronger model. QA repeated the free-SQL measurement of the previous section, same prompts byte for byte, same scorer, with the project's reasoning deployment `gpt-6-sol` (version 2026-09-22, Data Zone Standard, France Central), the deployment trial T-006 passed, through Entra ID with no key.
+
+| Model | Calculations correct, of 12 | Wrong figures | Errors | Missing fact named, of 3 | Attempts on a missing fact | Median seconds per call |
+|---|---|---|---|---|---|---|
+| Qwen3 4B, local | 6 | 3 | 3 | 1 | 2 | 24.7 |
+| Qwen3.5 9B, local | 6 | 3 | 3 | 1 | 2 | 48.7 |
+| `gpt-6-sol`, reasoning effort none | 12 | 0 | 0 | 3 | 0 | 1.07 |
+| `gpt-6-sol`, reasoning effort medium | 12 | 0 | 0 | 3 | 0 | 1.25 |
+
+The 30 hosted calls cost EUR 0.06 at the recorded prices. Local and hosted times do not compare: one is a laptop processor, the other a network round trip.
+
+What it changes: on these questions the limit was the model. With this deployment, a single unguarded call answers all fifteen. Two consequences for the trial. First, the native path has to let the model draft the structure of the calculation, which the platform checks and compiles, in place of a reader that must consume every word; the guard becomes a check on the draft. Second, the four frameworks will rise too when they run on the same deployment, so the criterion of more correct answers than each of them can end in a tie on a bank of this difficulty; what then separates the configurations is wrong figures, calculations on missing facts, and harder banks.
+
+Limits as before: one prompt, one call per question, a spent bank, SQLite in place of Trino. This is free SQL, which the product does not allow for a figure it shows (rule S2); it measures the model, not a design.
