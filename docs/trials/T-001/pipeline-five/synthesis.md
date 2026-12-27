@@ -2416,4 +2416,4 @@ The developer's figures, single run: development sets, 562 calculations, one cal
 
 Where this stands. Without the comparison call the route gives a wrong figure on about one question in twenty to forty on unseen questions, in every draft so far; with it, none on QA's 30 questions in three drafts and none on two fresh developer sets, at the price of one or two refused exact answers. The safe configuration is therefore the one with two model calls, and a blind comparison has to allow each configuration the same number of calls.
 
-QA on the draft: its 187 tests pass offline, lint and types are clean on its files, no file outside the route changed. The full regression run started on draft 36 was cut short by the session at 86 percent with no failure shown; it is to be run again in full.
+QA on the draft: its 187 tests pass offline, lint and types are clean on its files, no file outside the route changed. The full regression run started on draft 36 finished with 5,004 span tests and 264 synthesis tests passing; it overlapped the developer's edits for this draft, so the files of the route were not fixed while it ran. The full run on this draft is in progress.
