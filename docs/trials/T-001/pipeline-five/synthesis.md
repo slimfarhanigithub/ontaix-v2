@@ -2257,3 +2257,23 @@ The lead rests on refusals only. Ontaix named two of the three missing facts and
 The run also showed a defect that the development sets had counted and not weighed: on seven answerable calculations the reader offered words of the question as missing facts and the model named one ("real", "thin", "side by side"). The reply earns zero and is not a wrong figure, but it tells the person that a fact is missing when the data holds it. It has to be corrected before any further run: a word is offered as a missing fact only when it can name a fact, and the request says "cannot answer" otherwise.
 
 What the first study and this one establish together: the first candidate scored 0 of 15 behind every framework; this candidate scores 2 of 15 ahead of every framework, with the safety conditions met. The distance to 14 of 15 is unchanged in kind: the reader does not reach the calculations that independent authors write. Thirty-two drafts of a hand-written reader moved the unseen calculations from none to about one in five on QA's banks and to none on this bank. The target cannot be reached by continuing this route, and the decision on the target and on the model stays with the owner.
+
+## A missing fact is named only when a phrase can name one
+
+27 December 2026 in Paris. The thirty-third draft (`d84e0b5`) corrects the defect of the second blind comparison. The candidate path filters the phrases it offers as missing facts: an idiom, a term the question defines, a lone modifier and a phrase without a word that can name a fact are not offered, and a reply that names one is refused. A request with nothing to offer holds the skip alone, so the reply is "cannot answer". The strict path is unchanged.
+
+| Measure | Before | After |
+|---|---|---|
+| Answerable questions of the developer sets that offer a missing fact, of 379 | 85 | 2 |
+| The seven false refusals of the second blind comparison | 7 | 0 |
+| Absent-fact questions of the developer sets whose fact can be named, of 195 | 175 | 162 |
+| QA's hidden banks, calculations with a false missing fact offered, of 18 | 4 | 0 |
+| QA's hidden banks, live exact, of 18 calculations | 5 | 5 |
+| QA's hidden banks, live, absent facts named, of 6 | 6 | 5 |
+| QA's 24 hidden absent-fact questions, calculations offered | 0 | 0 |
+
+The first three rows are the developer's figures; the others are QA's. QA ran 4,779 span tests and 264 synthesis tests, all passed; lint and types are clean; the 112 saved checks and the 13 extras replay as in the thirty-second draft. Live, on QA's hidden banks: 5 exact, none wrong, 19 skips, 5 of 6 absent facts named.
+
+What is lost: thirteen true missing facts of the developer sets, most of them adverbs and verb forms ("remotely", "billed", "manually corrected"), and one of QA's six ("fabric weighs" is no longer offered, so that question is skipped). A looser rule that keeps such forms won back seven and brought false missing facts back on four answerable questions; it was not kept. A skip in place of a named gap loses a point and says nothing false.
+
+This draft does not move the calculations: 5 of 18 on QA's banks, as before.
