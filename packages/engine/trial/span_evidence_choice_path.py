@@ -15,7 +15,9 @@ where it lists nothing the plans its word-level operators give:
     no candidate, or an outcome the span path    what `span_evidence_path` makes of the question,
     keeps                                        where `span_evidence_fallback` finds no word its
                                                  calculating branches leave unread; otherwise
-                                                 its missing facts and the skip, or the skip alone
+                                                 the reader's own guarded list where it has one,
+                                                 else its missing facts and the skip, or the
+                                                 skip alone
 
 The outcomes the span path keeps (a checked plan or choice, a place outside the release, an
 owner's context, a relative period) are kept here too, under the same check of their calculating
@@ -39,6 +41,7 @@ import json
 
 from ontaix_engine.analytics.scoped_draft import Release, _checked
 from trial import (
+    compose_review,
     span_evidence_fallback,
     span_evidence_missing,
     span_evidence_operator_choice,
@@ -51,10 +54,15 @@ from trial.candidate_adapter import Decision
 from trial.postgres_load import _sha
 from trial.relation_path import _ERRORS
 from trial.span_evidence import Evidence
+from trial.span_evidence_plans import view
 
 SEVERAL_READINGS = "several operator readings"
 # The kind of a request whose calculating branches stay and whose missing branch lost names.
 FILTERED = "filtered"
+# The kind of a request that offers the reader's own list in place of a withheld fallback.
+OWN = "own"
+# What the audit says before the reason the fallback is withheld, where that list is offered.
+OWN_LIST = "own list in place of the fallback "
 
 
 def kind(question: str, release: Release) -> str | None:
@@ -64,6 +72,8 @@ def kind(question: str, release: Release) -> str | None:
     if _over(question, r) is not None:
         return "refused"
     held = _held(question, r)[0]
+    if held is not None and held.kind == OWN:
+        return "span"
     if held is not None and held.kind != FILTERED:
         return "abstain" if held.kind == "abstain" else "refused"
     return span_evidence_path._kind(_evidence, question, r)
@@ -97,6 +107,12 @@ def decide(question: str, response: object, release: Release) -> Decision:
             wire = json.dumps(response, ensure_ascii=True, sort_keys=True, default=str)
             return Decision("invalid", False, _sha(wire))
         return span_evidence_path._decide(_evidence, question, response, r)
+    if held is not None and held.kind == OWN:
+        try:
+            return span_path._staged_answer(question, response, r, _staged(held))
+        except _ERRORS:
+            wire = json.dumps(response, ensure_ascii=True, sort_keys=True, default=str)
+            return Decision("invalid", False, _sha(wire))
     if held is not None:
         try:
             return synth_path._answer(question, response, r, held)
@@ -110,6 +126,8 @@ def program(question: str, response: object, release: Release) -> dict | None:
     """For review: the exact typed plan behind an admitted reply, or None."""
     r = _checked(release)
     held = _held(question, r)[0]
+    if _over(question, r) is None and held is not None and held.kind == OWN:
+        return _own_program(question, response, r, held)
     if _over(question, r) is not None or (held is not None and held.kind != FILTERED):
         return None
     out = span_evidence_path._program(_evidence, question, response, r)
@@ -193,8 +211,71 @@ def _withheld(question: str, r: Release) -> _Held:
     reason = span_evidence_fallback.unread(question, r, body, listed)
     if not reason:
         return _named(question, r, body, None, "")
+    own = _own(question, r, found)
+    if own is not None:
+        # The reader's own list read every word under the guard: it takes the fallback's place.
+        return own, OWN_LIST + reason, ""
     held = span_evidence_fallback.withheld(question, r, body)
     return _named(question, r, held.body, held, "fallback " + reason)
+
+
+def _own(question: str, r: Release, found: span_evidence_operator_choice.Operated) -> synth_path.Offer | None:
+    """The reader's own guarded list as one bounded choice and the skip, or None where it lists
+    nothing. It is offered where the span path keeps an outcome whose calculating branch the
+    guard withholds: the strict reader's plans or the candidates of the question."""
+    if found.choice.stage not in ("strict", "candidates") or not found.choice.options:
+        return None
+    try:
+        options: dict[str, dict] = {}
+        for o in found.choice.options:
+            identity = compose_review._identity(question, r, o.typed)
+            options[identity] = dict(
+                typed=o.typed,
+                report=view(o.spec, r).unit,
+                program="",
+                explanation=o.text,
+                compiled=o.explanation,
+                sql=o.sql,
+            )
+        if len(options) != len(found.choice.options):
+            return None
+        body = span_path._staged_body(question, r, options)
+    except _ERRORS:
+        return None
+    return synth_path.Offer(OWN, body, None, options)
+
+
+def _staged(held: synth_path.Offer) -> span_path._Plan:
+    """The reader's own list as the staged choice the span path decides."""
+    return span_path._Plan("own", "span", synth_path.Offer("options", held.body, None, held.options))
+
+
+def _own_program(question: str, response: object, r: Release, held: synth_path.Offer) -> dict | None:
+    """For review: the typed plan behind an admitted choice of the reader's own list, or None."""
+    plan = _staged(held)
+    try:
+        if span_path._staged_answer(question, response, r, plan).kind != "sql":
+            return None
+        option = span_path._staged_choice(response, plan)
+    except _ERRORS:
+        return None
+    if option is None:
+        return None
+    count = len(held.options)
+    strict = span_evidence_operator_choice.read(question, r).choice.stage == "strict"
+    return dict(
+        mode="span",
+        typed=option["typed"],
+        report=option["report"],
+        roles=dict(
+            source="evidence" if strict else "candidates",
+            binding=span_path.binding(question, r, option["typed"]),
+            readings=str(count),
+            exact="yes" if strict and count == 1 else "no",
+        ),
+        explanation=option["compiled"],
+        sql=option["sql"],
+    )
 
 
 def _named(question: str, r: Release, body: dict, held: synth_path.Offer | None, reason: str) -> _Held:

@@ -388,6 +388,20 @@ def uses(seen: View, need: Hard, r: Release) -> bool:
     )
 
 
+def with_named(need: Hard, named: span_evidence_guard.Named) -> Hard:
+    """The hard evidence with the values that unread words of a reading name: a plan must use
+    them as it uses the values the lexer linked."""
+    if not named:
+        return need
+    return replace(
+        need,
+        states=need.states | named.states,
+        areas=need.areas | named.areas,
+        zones=need.zones | named.zones,
+        flag=need.flag or named.flag,
+    )
+
+
 def claimed(found: list[Clause], said: Reading, r: Release) -> list[Clause]:
     """The clauses with what the claims reader took: a clause it read in full is claimed, and a
     clause that loses an opener ("compare A with B") keeps its rest as main content."""
@@ -429,11 +443,14 @@ def qualified(main: list[Tok], items: Items, left_out: list[tuple[Tok, ...]], r:
     return span_evidence_guard.unbound(main, items.residual_at, left_out, r)
 
 
-def _read(question: str, r: Release, guard: Guard = guarded, qualify: Qualify = qualified) -> Choice:
+def _read(
+    question: str, r: Release, guard: Guard = guarded, qualify: Qualify = qualified, gated: bool = True
+) -> Choice:
     """The candidates of one question; `guard` says of each reading, from its main tokens, its scan
     and the clauses it leaves out, why it may not list a plan ("" when it may); `qualify` says,
     with the release, why a reading that would list a plan may not, from a word no plan element
-    accounts for."""
+    accounts for. With `gated` false the phrases the strict reader names as absent facts do not
+    end the reading: their words are unread words like every other, under the same guard."""
     strict = span_evidence.read(question, r)
     if strict.stage == "none":
         return Choice("none", strict.reason, strict=strict.stage)
@@ -448,7 +465,7 @@ def _read(question: str, r: Release, guard: Guard = guarded, qualify: Qualify = 
         if strict.facts:
             return Choice("missing", strict.reason, strict=strict.stage, facts=strict.facts)
         return Choice("none", "lex:" + str(exc)[:60], strict=strict.stage)
-    if strict.facts and not _read_away(strict.facts, toks, said):
+    if gated and strict.facts and not _read_away(strict.facts, toks, said):
         return Choice("missing", strict.reason, strict=strict.stage, facts=strict.facts)
     found = claimed(found, said, r)
     need = hard(found)
@@ -482,11 +499,12 @@ def _read(question: str, r: Release, guard: Guard = guarded, qualify: Qualify = 
                 continue
             return Choice("over", reason, found=MAX_CANDIDATES + 1, strict=strict.stage, hard=need)
         why = why or reason
+        valued = with_named(need, span_evidence_guard.named(tokens, items.residual_at, left_out, r))
         for spec in specs:
             if not safe(spec, parent):
                 why = why or "unsafe plan"
                 continue
-            got = _candidate(question, r, spec, stated, need, said.claims)
+            got = _candidate(question, r, spec, stated, valued, said.claims)
             if got is not None and loose:
                 why = why or "unread " + loose
             elif got is not None:

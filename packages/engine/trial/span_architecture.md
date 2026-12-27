@@ -3459,3 +3459,165 @@ The five absent-fact questions of M without their name: M1-4 ("bulk"), M1-11 ("f
 - A sentence that asks is not read further: "I need a quick date check on our workload" keeps its phrases.
 - The duration name is built from a closed list of units; a duration asked without a number ("how long did the checks take") is not named, and a unit of days is never one, because a span of days is computed from the day fields.
 - The rule filters what earlier readers name; a fact they do not name is not found here (M3-11, D81-5).
+
+## Reach On Independently Written Calculations (`span_evidence_choice_path`; For Measurement Only)
+
+A blind live run gave the candidate path twelve calculations written by people who had not seen the reader: the seven of Set L and five more (L2: L51-5, L52-4, L52-5, L53-4, L53-5). It offered a calculation for none. This section holds the diagnosis of those twelve and of every unanswered calculation of the other sets, a set written fresh for the purpose (Set N), a safety defect that Set N's first run found, the three changes made, and what stays out of reach. The strict path `span_evidence_path` imports none of the changed modules and is unchanged.
+
+### Where The Twelve Stop
+
+| Question | Stage | Reason The Reader Gives | In The Plan Family |
+|---|---|---|---|
+| L51-1 | empty | an extreme without the entity it is taken over | no: the largest value of one row |
+| L51-2 | missing gate ("side by side"), then empty | unread polarity: nothing | yes: spread of a sum over places |
+| L51-3 | empty | unread structure: a number without what it measures; then unread condition: once | yes |
+| L52-1 | missing gate ("real"), then empty | unread polarity: no | yes: difference of two places |
+| L52-2 | missing gate ("real"), then empty | unread condition: once | no: top region by a parent amount, then a count |
+| L53-1 | missing gate ("thin"), then empty | unread polarity: not | yes |
+| L53-2 | missing gate ("failed checks"), then empty | unread condition: how | yes |
+| L51-5 | empty | unread structure: how many | yes |
+| L52-4 | empty | no plan carries a reading of every operator ("opened" unread) | yes |
+| L52-5 | empty | unread condition: after | no: a row's day against its parent's day |
+| L53-4 | empty | unread condition: mean | no: a streak of consecutive days |
+| L53-5 | empty | unread condition: if | no: the top day, then a sum over the other rows |
+
+No question of the twelve is withheld by the path and none is found by the strict reader. Seven ask for a plan the family holds and stop on wording; five ask for a shape the family lacks. "Then" gives the reason the reader gives when it reads on past the gate (see below): each of the five gated questions stops again on another word.
+
+### Causes Across All Sets
+
+The first word or rule that stops each of the 271 unanswered calculations of Sets A to K, X, Y, Z, F2, L, L2, M and N (first run):
+
+| Cause | Questions |
+|---|---|
+| No plan of the family fits what was read | 42 |
+| The missing gate: the strict reader names a phrase and the question is read no further | 37 |
+| A number or a day the scan cannot place | 36 |
+| A word of negation or exclusion | 23 |
+| if, when, whether, unless | 22 |
+| each, every, both, same, once, distinct | 22 |
+| average, share, percent, ratio, round | 18 |
+| A word of sign (negative, credits, net) | 17 |
+| A comparison word | 12 |
+| A word of order or time (before, after, later) | 12 |
+| Withheld by the path | 12 |
+| An unbound qualifier | 7 |
+| included, inclusive | 4 |
+| A restricting word | 4 |
+| weekday, working | 2 |
+| how | 1 |
+
+Unanswered calculations per set: A 1, B 4, C 2, D 5, E 2, F 14, G 10, H 6, I 6, J 12, K 19, X 26, Y 39, Z 34, F2 26, L 7, L2 5, M 18, N 35.
+
+The first cause is not the only one. Counting every unread word of meaning, every unbound qualifier and every restricting word of a question (words an operator consumed left out):
+
+| Blockers In One Question | Questions |
+|---|---|
+| 0 (the words are read; no plan fits, or the path withholds) | 41 |
+| 1 | 42 |
+| 2 | 51 |
+| 3 | 31 |
+| 4 | 26 |
+| 5 | 30 |
+| 6 or more | 50 |
+
+The median is 3 and the mean 3.25. By set the median is K 6, L 5, L2 5, M 5, N 4, G 4, J 3, Z 2.5, X 2, Y 2, F2 0. The most frequent blocker, "not", stands in 44 questions and is the only blocker in 3; "if" in 31 and 1; "negative" in 18 and 0; "than" in 15 and 0; "once" in 12 and 0. A new reading of one word family therefore frees few questions: an independently written calculation needs three or more readings that do not exist, all at once, and each must be exact.
+
+### Set N
+
+Set N (`tests/test_span_evidence_set_n.py`) is forty-eight questions by four authors, written and frozen before any change to the reader. Each author saw only the plain description of the textile, maintenance and weather fixtures and one instruction (write as a business person would, two or three stated conditions, a boundary statement, a tie rule or a default where natural, copy no example); none saw a question of another set. Each wrote ten calculations with a reference query and two questions on a fact the data does not hold. The references run on eight generated populations; N3-9 gives one figure on all of them.
+
+| Measure | First Run | Final |
+|---|---|---|
+| Calculations with a correct plan listed | 1 of 40 | 6 of 40 |
+| Calculations with only a wrong plan listed | 4 of 40 | 0 of 40 |
+| Calculations with nothing offered | 35 of 40 | 34 of 40 |
+| Calculations offered a missing fact | 1 (N4-7) | 1 (N4-7) |
+| Absent facts offered a calculation | 0 of 8 | 0 of 8 |
+| Absent facts with a missing fact to name | 4 of 8 | 4 of 8 |
+
+Six questions of Set N were read in full while coding: the four wrong-only lists (N1-2, N1-10, N2-1, N2-3) to find the defect, N4-10 to check that the one correct list stays, and N4-7 to see its missing phrase. Of the others only the stage and the reason were looked at.
+
+### The Defect Set N Found: A Value Written In Another Form
+
+The four wrong-only lists share one cause. A state written as a noun, as a verb or in lower case ("the bleaching done at", "did Madder tint", "a leak") is a plain word for the lexer. It is a word of the release, so the qualifier rule let it pass, and the listed plan computed over every state. The same holds on other fixtures: six own-worded questions on five releases listed only such a plan before the change (`tests/test_span_evidence_value.py`).
+
+The value rule (`span_evidence_guard.named`) closes it. Of the words the qualifier rule checks, a word that is a stem or a prefix form of a word of a state, a place, a parent region or the marker, and not a word of a noun or a field name of the release, names that value. The candidate reader adds the named values to the hard evidence of the reading, so only a plan that uses every one of them is listed; the fallback guard refuses a calculating branch of the span path on the same words (reason `value:` and the word, checked last). The rule only removes plans.
+
+### Changes To Reach
+
+```mermaid
+flowchart TD
+    Q[Question] --> S[Strict reader]
+    S -->|names a phrase| G{Can a phrase name a fact?}
+    G -->|yes| M[Missing branch, as before]
+    G -->|no| U[Read on without the gate]
+    S -->|no phrase| C[Candidate reader and operators]
+    U --> C
+    C --> V{Unread word is a form of a value?}
+    V -->|read by the value operator| P[Plan must restrict rows to that state]
+    V -->|not read| H[Value joins the hard evidence]
+    P --> L[Guarded list]
+    H --> L
+    L -->|span path keeps an outcome whose branch is withheld| O[The reader's own list is offered]
+    L -->|otherwise| R[Request as before]
+```
+
+Each reading is exact or absent:
+
+- **Value operator** (`span_evidence_operators._value`). A one-word state written in another form is read as that state where the form can only name its rows: a noun behind a determiner, a number or "of"; the verb of a place or of the row noun; what was done to the quantity; the predicate of the row noun behind "that", "which" or "who"; or the word directly before the row noun. Exactness: the word is a form of exactly one state, of no place, region or marker, and of no noun or field name; the plan is listed only if its rows are restricted to that state (a statement checked on the plan's view); a state named like a verb of beginning, ending or passing ("started", "completed", "passed") is never read this way, because such a verb may say when and not which; a form behind a determiner that qualifies a following noun the release does not hold ("a fixed fee") is not read. Where the operator does not read the word, the value rule withholds every plan without the state.
+- **Missing gate lifted where no phrase can name a fact** (`span_evidence_operator_choice._ungated`). The candidate reader stops at once when the strict reader names a phrase. Where `span_evidence_missing` refuses every such phrase, the question is read on; the words of the phrases are then unread words under the guard, the qualifier rule and the value rule like every other word. Exactness: nothing is relaxed; a list still needs every word read. The outcome of that reading counts only where it lists a plan; otherwise the gated outcome and its request stay as they were. A phrase that can name a fact keeps the gate.
+- **The reader's own list in place of a withheld fallback** (`span_evidence_choice_path._own`). Where the span path keeps an outcome of its own and `span_evidence_fallback` withholds its calculating branch for an unread word, the path offered the skip alone even when the candidate reader listed plans that read every word. That list is offered as one bounded choice and the skip, decided and admitted as every staged choice is. Exactness: the list is the guarded list of the reader, unchanged; the withholding of several operator readings comes first and is kept. The audit reads "own list in place of the fallback" and the reason the fallback is withheld.
+
+### Measured Requests Before And After
+
+Calculations, as correct plan listed / only wrong plans listed / nothing offered:
+
+| Set | Before | After |
+|---|---|---|
+| A | 11 / 0 / 1 | 11 / 0 / 1 |
+| B | 8 / 0 / 4 | 8 / 0 / 4 |
+| C | 10 / 0 / 2 | 10 / 0 / 2 |
+| D | 7 / 0 / 5 | 7 / 0 / 5 |
+| E | 10 / 0 / 2 | 10 / 0 / 2 |
+| F | 10 / 0 / 14 | 10 / 0 / 14 |
+| G | 2 / 0 / 10 | 2 / 0 / 10 |
+| H | 18 / 0 / 6 | 18 / 0 / 6 |
+| I | 18 / 0 / 6 | 18 / 0 / 6 |
+| J | 12 / 0 / 12 | 12 / 0 / 12 |
+| K | 4 / 0 / 19, and K53a-1 | 4 / 0 / 19, and K53a-1 |
+| X | 16 / 0 / 26 | 16 / 0 / 26 |
+| Y | 3 / 0 / 39 | 3 / 0 / 39 |
+| Z | 7 / 0 / 34, and Z52-6 | 10 / 0 / 31, and Z52-6 |
+| F2 | 10 / 0 / 26 | 16 / 0 / 19, and F2b-6 |
+| L | 0 / 0 / 7 | 0 / 0 / 7 |
+| L2 | 0 / 0 / 5 | 0 / 0 / 5 |
+| M | 0 / 0 / 18 | 0 / 0 / 18 |
+| N | 1 / 4 / 35 | 6 / 0 / 34 |
+
+K53a-1, Z52-6 and F2b-6 list a plan that agrees with a reference that gives one figure on every population: they prove nothing and are counted apart. L, L2 and M carry no reference query; none of their calculations is offered a plan, so none was needed.
+
+Questions that gained a correct list: N1-2, N1-10, N2-1, N2-3 (wrong-only before), N4-1, Z51-1, Z51-8, Z52-12, F2a-2, F2a-10 (two plans, both exact), F2b-3, F2b-10, F2b-11, F2c-3, and F2b-6 (vacuous). No question lost a list.
+
+Absent facts: no calculation is offered in any set before or after (A to K, L, M, N, and the 126 questions of W and V2). Questions with a missing fact to name, unchanged in every set where both runs exist: A 3 of 3, B 3 of 3, C 3 of 3, D 2 of 3, E 2 of 3, F 5 of 6, G 3 of 3, H 5 of 6, I 6 of 6, J 5 of 6, K 6 of 6, L 3 of 3, M 14 of 18, N 4 of 8; after the changes W 77 of 90 and V2 29 of 36. Calculations offered a missing fact: J51b-1 and J51b-3 as before, and N4-7 ("shortfall").
+
+### Re-Recorded Counts
+
+- `tests/test_span_evidence_fallback.py`, `RECORDED`: F2a-2, F2b-3, F2b-10, F2b-11 and F2c-3 from (("skip",), 0, 0, "fallback choice: condition:how") to (("choice", "skip"), 1, 1, "own list in place of the fallback choice: condition:how"); F2a-10 the same with 2 plans, 2 exact; F2b-6 from (("skip",), 0, 0, "fallback report+roles: condition:how") to (("choice", "skip"), 1, 1, "own list in place of the fallback report+roles: condition:how"). The reader's own list is offered where the fallback is withheld.
+- `tests/test_span_evidence_operator_traps.py`, `RECORDED`: Z51-1 from ("empty", 0, 0, 0, False) to ("candidates", 1, 1, 0, False), by the value operator; Z51-8 from ("missing", 0, 0, 0, False) to ("candidates", 1, 1, 0, False), by the lifted gate. `OPERATORS` gains both: Z51-1 (boundary, value) and Z51-8 (universal, other).
+
+No other recorded figure changed. Z52-12 gains its list on the path only; the reader's record of it is unchanged.
+
+### What Stays Out Of Reach
+
+- The twelve: none is offered. Seven are in the plan family and still stop on two to five words each that no operator reads exactly (a default "counts as 0" joined to "nothing", "once" over days, "no real note", a defined term, "how" inside a condition, "both included", a parent's own day named by a verb). Five need a shape outside the family: the largest value of one row (L51-1), a top group chosen by a parent amount and then counted (L52-2), a row's day compared with its parent's day (L52-5), the top day and then a sum over the other rows (L53-5), and a streak of consecutive days (L53-4), which needs a running group over a window; no plan of the family states one, and whether the compiler could carry it was not tried.
+- Sets L, L2 and M: 0 of 30 before and after. Set N: 34 of 40 still get nothing.
+- The finding of the diagnosis: reach on independently written calculations is not bounded mainly by the plan language. It is bounded by open wording under a rule that every stated word must be read exactly. The median unanswered question holds three unread words of meaning, and in Sets K, L, L2 and M five or six. The three changes here free 11 of the 271 (one of them the vacuous F2b-6): eight by offering lists the reader already had, two by the value operator (N4-1, Z51-1) and one by the lifted gate (Z51-8). The four wrong-only lists of Set N became correct lists by the value operator.
+
+### Limits
+
+- The value rule is a rule over word forms: a state whose word shares a stem with an everyday word ("fixed", "held", "passed") withholds a list wherever that word stands unread, also where it does not mean the state. That costs reach, never a wrong list.
+- The value operator reads one-word states only. A place, a region or the marker in another form is never read, only withheld on.
+- A form of a state is matched by stem or by a six-letter prefix, as the qualifier rule matches: an irregular form ("lost" and "lose") is not seen, and such a word is then an unbound qualifier.
+- N4-7 offers "shortfall" as a missing fact on an answerable question: the word stands in a sentence that asks, so the missing rule keeps it.
+- Set N's authors wrote for the same three fixtures the reader was built on. The figures say nothing about other schemas.
+- All figures are offline: requests, lists and references. No model was called.

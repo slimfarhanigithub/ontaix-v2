@@ -20,6 +20,10 @@ and one of these refuses the reading:
     qualifier   any other unread content word (`unbound`): a word that no plan element
                 accounts for may restrict or define what is counted or summed ("work orders
                 flagged as high priority"), whatever its class
+    value       an unread word that is a form of a value of the release (`named`): a state, a
+                place, a parent region or the marker written as a verb, a noun or without its
+                capital ("the repainting done at Northgate", "found a crack"). Such a word is
+                accounted for only by a plan that uses that value
 
 A word the scan reads is never ignored: "not marked as X" is read as X false, "never had a Y" as
 no Y, and those plans are listed. Only the words left unread are checked here.
@@ -40,6 +44,7 @@ No model, no data.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.analytics.scoped_draft import Release
@@ -323,6 +328,104 @@ def qualifiers(
             if id(t) not in named and _qualifier(part, i, released):
                 out.append(t)
     return out
+
+
+@dataclass(frozen=True)
+class Named:
+    """The values of the release that unread words of a reading name."""
+
+    states: frozenset[str] = frozenset()  # the codes of the states
+    areas: frozenset[str] = frozenset()
+    zones: frozenset[str] = frozenset()
+    flag: bool = False
+    words: tuple[str, ...] = ()  # the unread words that name them, in reading order
+
+    def __bool__(self) -> bool:
+        return bool(self.words)
+
+
+def named(toks: list[Tok], residual_at: list[int], left_out: list[tuple[Tok, ...]], r: Release) -> Named:
+    """The values of the release that the unread words of a reading name: a state, a place, a
+    parent region or the marker written in another form than the lexer links ("repainting" of
+    Repainted, "crack" of Crack, "hold" of a hold marker). The words checked are
+    those `qualifiers` checks, and a word names a value where `qualifiers` lets it pass as a word
+    of that value. A word that is also a word of a noun or of a field name of the release names no
+    value: it is that noun or that field.
+
+    A plan that does not use a named value has dropped a condition of the question, so a reading
+    lists only the plans that use every one of them."""
+    states, areas, zones, marker = _value_words(r)
+    plain = _noun_words(r)
+    found: dict[str, set[str]] = dict(states=set(), areas=set(), zones=set())
+    flag = False
+    words: list[str] = []
+    runs = [(toks, list(residual_at)), *((list(part), list(range(len(part)))) for part in left_out)]
+    for seq, at in runs:
+        for k in at:
+            if not 0 <= k < len(seq) or seq[k].kind != WORD:
+                continue
+            low = _low(seq[k])
+            if not low or low in GENERAL or framing(seq, k) or meaning(low) is not None:
+                continue
+            if _released(low, plain):
+                continue
+            hit = False
+            for kind, table in (("states", states), ("areas", areas), ("zones", zones)):
+                for value, forms in table.items():
+                    if _released(low, forms):
+                        found[kind].add(value)
+                        hit = True
+            if _released(low, marker):
+                flag = hit = True
+            if hit:
+                words.append(low)
+    return Named(
+        frozenset(found["states"]), frozenset(found["areas"]), frozenset(found["zones"]), flag, tuple(words)
+    )
+
+
+def state_named(word: str, r: Release) -> tuple[str, str] | None:
+    """The one state of the release, as (name, code), that a word is a form of ("repainting" of
+    Repainted, "polish" of Polished), or None: the word is a form of no state or of several, of a
+    state written in several words, of a place or of the marker as well, or it is a word of a
+    noun or of a field name of the release."""
+    low = word.casefold().strip("'\".,;:()")
+    if not low or _released(low, _noun_words(r)):
+        return None
+    states, areas, zones, marker = _value_words(r)
+    event = r.detail if isinstance(r, RelatedRelease) else r
+    hits = [(name, code) for name, code in event.states if _released(low, states[code])]
+    others = any(_released(low, forms) for table in (areas, zones) for forms in table.values())
+    if len(hits) != 1 or others or _released(low, marker) or len(hits[0][0].split()) != 1:
+        return None
+    return hits[0]
+
+
+def _value_words(
+    r: Release,
+) -> tuple[dict[str, set[str]], dict[str, set[str]], dict[str, set[str]], set[str]]:
+    """The stems of the words of each state (by its code), each place and each parent region of
+    the release, and those of the marker's name."""
+    event = r.detail if isinstance(r, RelatedRelease) else r
+
+    def forms(name: str) -> set[str]:
+        return {s for w in name.casefold().split() for s in stems(w)}
+
+    states = {code: forms(name) for name, code in event.states}
+    areas = {name: forms(name) for name in event.areas}
+    zones = {name: forms(name) for name in r.permitted_zones} if isinstance(r, RelatedRelease) else {}
+    return states, areas, zones, forms(event.flag)
+
+
+def _noun_words(r: Release) -> set[str]:
+    """The stems of the words of the nouns and of the field names of the release, the free-text
+    note and the marker's own column left out."""
+    event = r.detail if isinstance(r, RelatedRelease) else r
+    names = [event.item, event.entity]
+    names += [f.replace("_", " ") for i, f in enumerate(event.fields) if i not in (6, 8)]
+    if isinstance(r, RelatedRelease):
+        names += [f.replace("_", " ") for f in r.parent_fields]
+    return {s for name in names for w in name.casefold().split() for s in stems(w)}
 
 
 def parent_day(toks: list[Tok], r: Release) -> bool:

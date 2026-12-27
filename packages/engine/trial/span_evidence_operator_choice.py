@@ -37,7 +37,7 @@ from dataclasses import dataclass, replace
 
 from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.analytics.scoped_draft import Release, _checked
-from trial import span_evidence_choice, span_evidence_claims, span_evidence_guard
+from trial import span_evidence_choice, span_evidence_claims, span_evidence_guard, span_evidence_missing
 from trial.relation_path import _ERRORS
 from trial.span_evidence import Option
 from trial.span_evidence_choice import (
@@ -51,6 +51,7 @@ from trial.span_evidence_choice import (
     parts,
     qualified,
     safe,
+    with_named,
 )
 from trial.span_evidence_items import Items, scan
 from trial.span_evidence_notes import Note
@@ -75,6 +76,8 @@ class Operated:
 # What the operators made of a question, kept beside the candidate reader's outcome it was made from.
 _CACHE: dict[tuple[str, str], tuple[Choice, Operated]] = {}
 _CACHE_SIZE = 512
+# The ungated outcome of a question, kept beside the gated outcome it was made from.
+_UNGATED: dict[tuple[str, str], tuple[Choice, Choice]] = {}
 
 
 def read(question: str, release: Release) -> Operated:
@@ -83,9 +86,15 @@ def read(question: str, release: Release) -> Operated:
     if not isinstance(question, str):
         return Operated(span_evidence_choice.read(question, r))
     base = span_evidence_choice.read(question, r)
-    if base.stage not in ("empty", "candidates"):
-        return Operated(base)
     key = (question, r.model_dump_json())
+    gated = base
+    if base.stage == "missing" and not span_evidence_missing.offered(question, r, base.facts):
+        # No phrase the strict reader names can name a fact of a business: the question is read
+        # on, and the words of those phrases are unread words under the guard. The outcome of
+        # that reading counts only where it lists a plan.
+        base = _ungated(question, r, base)
+    if base.stage not in ("empty", "candidates"):
+        return Operated(base if base.options else gated)
     kept = _CACHE.get(key)
     if kept is not None and kept[0] is base:
         return kept[1]
@@ -95,7 +104,26 @@ def read(question: str, release: Release) -> Operated:
         made = _read(question, r, base, base.stage == "candidates")
     except _ERRORS:
         made = Operated(base)
+    if gated is not base and not made.choice.options:
+        made = Operated(gated)
     _CACHE[key] = (base, made)
+    return made
+
+
+def _ungated(question: str, r: Release, base: Choice) -> Choice:
+    """The candidate reader's outcome of a question whose named absent facts name no fact, read
+    without that gate; the gated outcome where the reading fails."""
+    key = (question, r.model_dump_json())
+    kept = _UNGATED.get(key)
+    if kept is not None and kept[0] is base:
+        return kept[1]
+    if len(_UNGATED) >= _CACHE_SIZE:
+        _UNGATED.clear()
+    try:
+        made = span_evidence_choice._read(question, r, gated=False)
+    except _ERRORS:
+        made = base
+    _UNGATED[key] = (base, made)
     return made
 
 
@@ -175,7 +203,8 @@ def _read(question: str, r: Release, base: Choice, listed: bool) -> Operated:
             )
             return Operated(over, names, consumed(uses))
         why = why or reason
-        eased = _eased(need, items, r)
+        valued = span_evidence_guard.named(tokens, items.residual_at, left_out, r)
+        eased = with_named(_eased(need, items, r), valued)
         for spec in specs:
             plans = _variants(spec, uses, r)
             if not plans:
@@ -241,6 +270,7 @@ def _rewritten(found: list[Clause], uses: list[Use], r: Release) -> list[Clause]
     taken = frozenset(key for use in uses for key in use.taken)
     whole = frozenset(key for use in uses if use.whole for key in use.taken)
     swaps = {key: text for use in uses for key, text in use.swaps}
+    links = {key: terms for use in uses for key, terms in use.links}
     out: list[Clause] = []
     for c in found:
         keys = [(t.start, t.end) for t in c.tokens if t.kind != P]
@@ -255,6 +285,8 @@ def _rewritten(found: list[Clause], uses: list[Use], r: Release) -> list[Clause]
             key = (t.start, t.end)
             if t.kind == P:
                 rest.append(t)
+            elif key in links:
+                rest += links[key]
             elif key in swaps:
                 rest.append(Tok(WORD, swaps[key], None, t.start, t.end))
             elif key not in taken:
