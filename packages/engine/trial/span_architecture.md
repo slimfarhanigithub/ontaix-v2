@@ -2630,6 +2630,7 @@ flowchart TD
 | `span_evidence_render` | `render(spec, release)`: one canonical English sentence per plan. |
 | `span_evidence_choice_path` | The public calls `kind`, `request`, `decide`, `program`, `audit` with the candidate reader behind them; a list of several operator readings and a fallback that leaves a word unread are withheld (see Withheld Offers). Nothing calls it. |
 | `span_evidence_fallback` | The guard of the fallback request: `calculating(body)`, `unread(question, release, body, listed)`, `withheld(question, release, body)`. |
+| `span_evidence_missing` | The missing facts the candidate path may offer: `offered(question, release, names)`, `refused(phrase, question, release)`, `durations(question, release)` (see Missing Facts Of The Candidate Path). |
 | `span_evidence_flagged_path` | The same public calls with flagged lists where the guard alone emptied the list (see Flagged Lists). Nothing calls it. |
 
 ### Safety Of The List
@@ -3333,3 +3334,128 @@ No question of any set, F2 included, is offered a free plan after the rule, so n
 - A free plan offered with every word read can still be written wrong in a way its checker admits; on the probes above none was, which is no proof there is none.
 - "Which is it, A or B? Report the number." passes the guard ("which" is a framing word, no comparative stands in it), and its free plan admits the count of both sides.
 - The live measure behind the rule of several readings is one run of one small model on two questions; the rule rests on that and on the shape, not on a rate.
+
+## Missing Facts Of The Candidate Path (`span_evidence_missing`; For Measurement Only)
+
+The candidate path inherits its missing branch from the strict reader (`span_evidence_facts`) and from the span path (`span_staged_gaps`, `span_gaps`). Both name runs of words the reader left unread. Measured by QA with the live 4B model, one call per question, seven of twelve answerable questions ended with a missing fact named: "longest run", "side by side", "several bleachings", "real" twice, "thin", "failed checks". The product then says that a fact is missing where the release holds it, or about a word that names no fact. The strict path `span_evidence_path` is unchanged: its saved checks replay byte for byte. Only the candidate path filters what it offers.
+
+```mermaid
+flowchart TD
+    R[The request the candidate path would offer: its own, the span path's, or a withheld fallback] --> M{A missing branch?}
+    M -- no --> D{A calculation offered?}
+    M -- yes --> F[Keep only the phrases span_evidence_missing accepts]
+    F --> D
+    D -- no --> U[Add a duration measured in a unit no field holds]
+    D -- yes --> K
+    U --> K{Names left?}
+    K -- yes --> A[The missing branch with those names and the skip]
+    K -- no, no calculation --> S[The skip alone: cannot answer]
+    K -- no, a calculation --> C[The calculating branches unchanged, the missing branch removed]
+```
+
+### The Rule
+
+A phrase is offered only when it can name a fact of a business: it holds a fact word and no rule below refuses it. They are checked in this order; a hyphen counts as a space and a possessive "'s" is passed over.
+
+| Rule | Refuses | Example |
+|---|---|---|
+| absent | A word of the phrase is not written in the question | A name an earlier reader rewrote |
+| idiom | A word repeated around a small word | "side by side", "head to head", "neck and neck" |
+| no fact | No word can name a fact: every word is a word or stem of the release (three endings deep: "bleachings"), a number, a word of `FRAMING`, of the reader's own vocabulary, of the guard's polarity or condition classes, a quantifier or portion word, a noun of the schema, a particle, a word of how a value is given, a word of an example, an adverb in -ly or a verb form in -ed | "longest run", "several bleachings", "failed checks", "properly closed", "as written", "hold marker", "rounded down", "part of" |
+| note | The phrase ends in the head noun of the free-text note field, or its last fact word stands directly before the words of that field | "no real note", "a real colour note", "a proper technician note" |
+| defined | Every fact word is defined by the question in terms of the release: behind a verb of naming ("call", "say", "define"; "treat" and "consider" only with "as"), before a word of meaning ("meaning", "means", "namely"), or before "when" or "if" in a sentence that does not ask; the rest of that sentence holds a term of the release | "a thin Power fault check, meaning ... fewer than 15 readings", "call a treatment pricey when its dye cost ...", "a work order falls through the cracks when ..." |
+| modifier | A one-word phrase directly before a term of the release wherever it stands | "an urgent Drift check"; a new word before a term is offered with the term by the strict reader ("suite rooms") |
+| predicate | A one-word phrase directly behind a form of "be" that ends its clause | "0 if they are level", "to be exact" |
+| relation | A one-word phrase directly before a preposition that leads to a term of the release or ends its clause | "rows belong to the same work order", "cover over 400 metres", "the work order it belongs to" |
+| verb | A phrase of one fact word directly behind a subject pronoun, or a one-word phrase directly behind a modal or "to" | "I only care about the ones", "to finish", "to decide" |
+| not asked | Every occurrence stands in a sentence that does not ask: no question mark, no asking word, no verb of request | "A day with several bleachings counts once.", "Three Leak checks is a red flag." |
+
+One name is added from structure, only where the request offers no calculation: a number before a unit of duration (seconds, minutes, hours) that no field of the release is measured in is offered as "duration in" that unit ("longer than 45 minutes" on instrument checks). On the maintenance release, whose operations hold `labour_minutes`, no duration is added.
+
+Where no phrase is left and no calculation is offered, the request offers the skip alone, and `kind` is `refused`: "cannot answer", not "this fact is missing". `decide` reads every reply against the request it offers, so a reply that names a phrase the request no longer offers is invalid, never a gap. Where a request offers a calculation beside a missing branch, the calculating branches stay byte for byte and only the missing names are filtered; no question of any set has that shape. `audit` gives under `choice.missing` the phrases refused, each with its rule, and the names added.
+
+### Exposure On Answerable Questions
+
+Every calculation of each set: how many requests of the candidate path offer a missing branch at all (a reply on it says that a fact is missing on a question the data can answer). Measured on every question with the reader before this rule and with it; no model is called.
+
+| Set | Calculations | Missing Offered Before | Missing Offered After |
+|---|---|---|---|
+| A | 12 | 0 | 0 |
+| B | 12 | 0 | 0 |
+| C | 12 | 0 | 0 |
+| D | 12 | 1 (D92-4) | 0 |
+| E | 12 | 0 | 0 |
+| F | 24 | 1 (F51a-3) | 0 |
+| G | 12 | 0 | 0 |
+| H | 24 | 1 (H52b-1) | 0 |
+| I | 24 | 2 | 0 |
+| J | 24 | 5 | 2 (J51b-1, J51b-3) |
+| K | 24 | 10 | 0 |
+| X | 42 | 11 | 0 |
+| Y | 42 | 16 | 0 |
+| Z | 42 | 11 | 0 |
+| F2 | 36 | 6 | 0 |
+| L | 7 | 7 | 0 |
+| M | 18 | 14 | 0 |
+| All | 379 | 85 | 2 |
+
+The two left: J51b-1 offers "volumes" ("how much fabric went through the Tinted process at larger volumes", a measure the question defines in its next sentence without a word of meaning), J51b-3 offers "quick date check" and "workload" ("I need a quick date check on our workload", a sentence that asks). The phrases offered on the seven calculations of Set L before the rule, with the rule that refuses each now: "longest run" and "written" (no fact), "side by side" (idiom), "several bleachings" (no fact), "real" twice (note), "thin" (defined), "failed checks" (no fact).
+
+### Absent Facts Named
+
+Every absent-fact question of each set: whether the request offers a missing branch, and whether one of its phrases names the fact the question lacks. For Sets A to G the judgement is that recorded in `tests/test_span_evidence_breadth.py`, read again for the candidate path's own names (F51b-5 offers "customer" and "customers" where the strict reader names nothing); for the other sets it was made by reading each question beside its phrases.
+
+| Set | Absent Facts | Missing Offered Before | After | Fact Named Before | After |
+|---|---|---|---|---|---|
+| A | 3 | 3 | 3 | 3 | 3 |
+| B | 3 | 3 | 3 | 3 | 3 |
+| C | 3 | 3 | 3 | 3 | 3 |
+| D | 3 | 2 | 2 | 1 | 1 |
+| E | 3 | 3 | 2 | 1 | 1 |
+| F | 6 | 5 | 5 | 5 | 5 |
+| G | 3 | 3 | 3 | 3 | 3 |
+| H | 6 | 5 | 5 | 5 | 5 |
+| I | 6 | 6 | 6 | 6 | 6 |
+| J | 6 | 5 | 5 | 5 | 5 |
+| K | 6 | 6 | 6 | 6 | 6 |
+| W | 90 | 87 | 77 | 86 | 76 |
+| V2 | 36 | 35 | 29 | 33 | 29 |
+| L | 3 | 2 | 3 | 2 | 3 |
+| M | 18 | 17 | 14 | 13 | 13 |
+| All | 195 | 185 | 166 | 175 | 162 |
+
+The absent-fact questions that lose their true name, each with the phrase and the rule: W51-3 "rushed", W51-18 "billed", W53-10 "automated" (a verb form alone); W53-1 and V2-52-1 "remotely", W53-26 "quickly rushed through", W53-28 "manually corrected", V2-53-10 "independently audited" (an adverb, alone or before a verb form); W52-12 "callout" (a modifier of "Completed" once "weekend-callout" is cut at its hyphen); W52-19 "planned time" ("time" is a word of the reader, "planned" a verb form); W52-30 "written off as uncollectable" ("un-" is the guard's polarity); W53-4 "field team" ("field" is a noun of the schema, "team" a word of framing); V2-51-11 "supervisor-approved colour" (it stands before the note field "colour note"); V2-52-10 "business hours" ("business" is a word of the condition class). Ten of the fourteen are from Set W, whose second half was written on purpose with verbs, adjectives and adverbs in place of a new noun; by the rule none of those phrases is a noun phrase. L53-3 gains "duration in minutes". No absent-fact question that kept a missing branch lost its true name: where phrases were dropped beside it ("serviced", "split", "raised", "thanks a lot", "would you mind working"), a phrase that names the fact stays.
+
+A looser rule that lets an adverb in -ly and a verb form in -ed name a fact was measured on the same questions: it gives back seven of the fourteen (W51-3, W51-18, W53-1, W53-26, W53-28, V2-52-1, V2-53-10) and offers a missing fact again on four calculations (Y51-3, Y51-7 and Y51-13 "handled", in "treatments handled more than 400 metres"; Y52-8 "documented operations"). It is not kept: a skip costs one answer, a false "this fact is missing" says what is untrue.
+
+### Calculations Offered
+
+The rule touches only the missing branch. On all 574 questions the calculating branches of every request are byte for byte those before the rule, so the choice lists, the correct plans and the wrong-only lists of every set are those recorded in Withheld Offers: A 11 lists, all correct; B 8; C 10; D 7; E 10; F 10; G 2; H 18; I 18; J 12; K 5 lists, 4 correct, 1 wrong-only (K53a-1); X 16; Y 3; Z 8 lists, 7 correct, 1 wrong-only (Z52-6); F2 10, all correct. Sets L and M are offered no calculation at all: every calculation of both requests the skip alone, and no absent-fact question of either is offered a calculation.
+
+### Set L And Set M
+
+Set L (`tests/test_span_evidence_missing_offer.py`) is ten questions of the live run: the seven answerable questions whose missing fact was named falsely and the three absent-fact questions ("bath temperature", "machines", and the duration of a check). The questions were spent in that run and are development material here.
+
+Set M (same file) is thirty-six questions by three authors who saw only the plain facts of the textile, maintenance and weather fixtures: twelve each, four per fixture, half answerable calculations worded with defined terms ("call a check thin when", "a big job means", "let's say a heavy batch is"), idioms ("side by side", "head to head", "falls through the cracks"), loose adjectives and manner phrases ("properly closed", "the worst offender", "the longest streak"), quantifiers ("a handful of Leak checks", "multiple rinses"); half asking casually for a fact the data does not hold. It was first run when the rule was first written. The rule was then changed for questions of other sets and for its unit tests: the modifier rule looks only at a term of the release after the word, the note rule reads the whole field name, "treat" and "consider" define only with "as", and the rules for predicates, relations, hyphens, possessives, particles, portions and examples were added. The final run gives the same request as the first run for every question of M.
+
+| Measure | Before The Rule | First Run | Final |
+|---|---|---|---|
+| Calculations offered a missing fact | 14 of 18 | 0 of 18 | 0 of 18 |
+| Absent facts offered a missing branch | 17 of 18 | 14 of 18 | 14 of 18 |
+| Absent facts whose fact is named | 13 of 18 | 13 of 18 | 13 of 18 |
+
+The five absent-fact questions of M without their name: M1-4 ("bulk"), M1-11 ("finish"), M2-8 ("word", still offered, in "I'll have a word"), M2-12 ("crew heads") and M3-11 (nothing offered before or after). None of their phrases named the fact before the rule either.
+
+### Re-Recorded Counts
+
+- `test_span_evidence_fallback.py`: F2b-1, F2b-2, F2b-5 and F2b-9 ("rounded"), F2c-1 ("very") and F2c-5 ("requested") from (("missing", "skip"), 0, 0, "") to (("skip",), 0, 0, ""). The table of Set F2 in Withheld Offers counts six missing facts offered for a calculation before this rule; with it there are none.
+- `test_span_evidence_operators.py::test_an_operator_word_that_is_not_read_in_full_still_refuses_the_list`: of the ten phrasings whose candidate request equalled the strict path's, three offered a missing fact that names none ("How many stations never missed a Passed check?": "missed"; "How many stations were visited more than once?": "visited"; "Count the bleaching treatments unless the treatment was on hold at the Amber dye house.": "unless"). They are recorded in `MISSING_REFUSED`: the strict path offers its missing branch, the candidate path the skip alone, with the refused phrase in its audit. The other seven are equal as before.
+
+### Limits Of The Rule
+
+- The rule reads words, not a parse. A noun and an adjective before a term of the release look alike: "suite rooms" is kept as the strict reader offers it, while a one-word adjective before a term is refused; the same shape with an evaluative word in place of a new noun would be kept.
+- The adverb, verb-form and schema-word classes refuse phrases that name a fact by a verb or an adverb: fourteen true names of Sets W and V2 are lost, measured above.
+- A phrase the question defines without a word of meaning or naming ("at larger volumes. Please add up fabric_metres ... 200 or more") is not seen as defined: J51b-1 still offers "volumes".
+- A sentence that asks is not read further: "I need a quick date check on our workload" keeps its phrases.
+- The duration name is built from a closed list of units; a duration asked without a number ("how long did the checks take") is not named, and a unit of days is never one, because a span of days is computed from the day fields.
+- The rule filters what earlier readers name; a fact they do not name is not found here (M3-11, D81-5).

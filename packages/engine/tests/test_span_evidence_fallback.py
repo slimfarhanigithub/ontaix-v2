@@ -454,7 +454,8 @@ F2 = (
 )
 
 # Each question of F2: the branches its request offers, the options of its choice, how many agree
-# with its query on every population, and why a list or a fallback is withheld.
+# with its query on every population, and why a list or a fallback is withheld. Six calculations
+# whose missing branch offered only "rounded", "very" or "requested" offer the skip alone.
 RECORDED: dict[str, tuple[tuple[str, ...], int, int, str]] = {
     "F2a-1": (("choice", "skip"), 1, 1, ""),
     "F2a-2": (("skip",), 0, 0, "fallback choice: condition:how"),
@@ -468,23 +469,23 @@ RECORDED: dict[str, tuple[tuple[str, ...], int, int, str]] = {
     "F2a-10": (("skip",), 0, 0, "fallback choice: condition:how"),
     "F2a-11": (("skip",), 0, 0, ""),
     "F2a-12": (("choice", "skip"), 1, 1, ""),
-    "F2b-1": (("missing", "skip"), 0, 0, ""),
-    "F2b-2": (("missing", "skip"), 0, 0, ""),
+    "F2b-1": (("skip",), 0, 0, ""),
+    "F2b-2": (("skip",), 0, 0, ""),
     "F2b-3": (("skip",), 0, 0, "fallback choice: condition:how"),
     "F2b-4": (("choice", "skip"), 1, 1, ""),
-    "F2b-5": (("missing", "skip"), 0, 0, ""),
+    "F2b-5": (("skip",), 0, 0, ""),
     "F2b-6": (("skip",), 0, 0, "fallback report+roles: condition:how"),
     "F2b-7": (("choice", "skip"), 1, 1, ""),
     "F2b-8": (("skip",), 0, 0, ""),
-    "F2b-9": (("missing", "skip"), 0, 0, ""),
+    "F2b-9": (("skip",), 0, 0, ""),
     "F2b-10": (("skip",), 0, 0, "fallback choice: condition:how"),
     "F2b-11": (("skip",), 0, 0, "fallback choice: condition:how"),
     "F2b-12": (("choice", "skip"), 1, 1, ""),
-    "F2c-1": (("missing", "skip"), 0, 0, ""),
+    "F2c-1": (("skip",), 0, 0, ""),
     "F2c-2": (("skip",), 0, 0, ""),
     "F2c-3": (("skip",), 0, 0, "fallback choice: condition:how"),
     "F2c-4": (("choice", "skip"), 1, 1, ""),
-    "F2c-5": (("missing", "skip"), 0, 0, ""),
+    "F2c-5": (("skip",), 0, 0, ""),
     "F2c-6": (("skip",), 0, 0, ""),
     "F2c-7": (("skip",), 0, 0, ""),
     "F2c-8": (("skip",), 0, 0, ""),
