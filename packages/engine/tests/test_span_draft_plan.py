@@ -191,3 +191,122 @@ def test_the_statement_names_only_the_release_and_the_rendering_says_every_step(
         "Answer: over the rows of step s: the number of rows. When that is undefined, the answer is 0.",
     ]
     assert compiled.features.states == {"B"} and compiled.features.flag
+
+
+def test_an_aggregate_may_take_the_name_of_a_field_that_is_not_grouped_on() -> None:
+    per_batch = [
+        {
+            "group": ["batch_id"],
+            "agg": {"treatment_day": ["min", "treatment_day"], "last_day": ["max", "treatment_day"]},
+        },
+        {"calc": {"span": ["days", "treatment_day", "last_day"]}},
+    ]
+    assert textile(one(per_batch, ["from", "s", ["max", "span"]])) == 2
+    renamed = one(
+        [
+            {"calc": {"m": ["rows", ["sum", "fabric_metres"]]}},
+            {"calc": {"fabric_metres": "m"}},
+        ],
+        ["from", "s", ["max", "fabric_metres"]],
+        source="places",
+    )
+    assert textile(renamed) == 115
+
+
+@pytest.mark.parametrize(
+    "do",
+    [
+        [{"group": ["batch_id"], "agg": {"batch_id": ["count"]}}],
+        [{"group": ["batch_id"], "agg": {"rows": ["count"]}}],
+        [{"calc": {"fabric_metres": ["add", "fabric_metres", 1]}}],
+        [{"calc": {"a": 1, "a2": 2}}, {"calc": {"a": 3}}],
+        [{"window": {"treatment_day": {"fn": "row_number", "order": [["treatment_id", "asc"]]}}}],
+    ],
+)
+def test_a_name_is_never_given_to_two_columns_of_one_step(do: list) -> None:
+    with pytest.raises(PlanError, match="used twice|taken"):
+        compile_plan(one(do, COUNT), catalog(TEXTILE))
+
+
+def test_a_step_name_holds_up_to_forty_eight_characters() -> None:
+    long = "a" * 48
+    plan = {"steps": [{"name": long, "from": "rows"}], "answer": ["from", long, ["count"]]}
+    assert textile(plan) == 5
+    plan["steps"][0]["name"] = "a" * 49
+    with pytest.raises(PlanError, match="step name"):
+        compile_plan(plan, catalog(TEXTILE))
+
+
+def test_the_day_of_the_month_is_its_own_expression_and_a_day_number_is_no_figure() -> None:
+    third = one([{"filter": ["eq", ["day", "treatment_day"], 3]}], COUNT)
+    assert textile(third) == 1
+    month_end = one(
+        [{"filter": ["ne", ["month", "treatment_day"], ["month", ["add", "treatment_day", 22]]]}], COUNT
+    )
+    assert textile(month_end) == 2
+    for wrong in (
+        one([{"filter": ["eq", ["daynum", "treatment_day"], 3]}], COUNT),
+        one([{"filter": ["in", ["daynum", "treatment_day"], [3, 4]]}], COUNT),
+        one([{"filter": ["between", ["daynum", "treatment_day"], 1, 31]}], COUNT),
+        one([], ["daynum", ["from", "rows", ["max", "treatment_day"]]]),
+    ):
+        with pytest.raises(PlanError, match="day number"):
+            compile_plan(wrong, catalog(TEXTILE))
+    apart = one([{"filter": ["eq", ["daynum", "treatment_day"], ["daynum", ["date", "2025-05-04"]]]}], COUNT)
+    assert textile(apart) == 1
+
+
+def test_calendar_days_between_two_days_of_a_row_count_both_ends_and_the_listed_weekdays() -> None:
+    # Operation 1: requested Wednesday 30 April, done Friday 2 May: 3 days, 3 working days.
+    # Operation 2: requested 30 April, done Thursday 8 May: 9 days, 7 working days.
+    # Operation 3: requested Thursday 1 May, done Saturday 3 May: 3 days, 2 working days.
+    every = [{"calc": {"n": ["calendar_days", "request_day", "operation_day"]}}]
+    assert maintenance(one(every, ["from", "s", ["sum", "n"]])) == 15
+    working = [{"calc": {"n": ["calendar_days", "request_day", "operation_day", [1, 2, 3, 4, 5]]}}]
+    assert maintenance(one(working, ["from", "s", ["sum", "n"]])) == 12
+    weekend = [{"calc": {"n": ["calendar_days", "request_day", "operation_day", [6, 7]]}}]
+    assert maintenance(one(weekend, ["from", "s", ["sum", "n"]])) == 3
+    backwards = [{"calc": {"n": ["calendar_days", "operation_day", "request_day", [1, 2, 3, 4, 5]]}}]
+    assert maintenance(one(backwards, ["from", "s", ["sum", "n"]])) == 0
+    from_a_written_day = [{"calc": {"n": ["calendar_days", "2025-05-01", "operation_day"]}}]
+    assert maintenance(one(from_a_written_day, ["from", "s", ["sum", "n"]])) == 2 + 8 + 3
+    written = ["calendar_days", "2025-04-01", "2025-04-30", [1, 2, 3, 4, 5]]
+    assert textile(one([], ["sub", written, ["from", "rows", ["count"]]])) == 22 - 5
+
+
+@pytest.mark.parametrize(
+    ("first", "last"),
+    [("2025-05-02", "2025-05-02"), ("2025-05-03", "2025-05-04"), ("2024-12-25", "2025-03-09")],
+)
+def test_calendar_days_of_columns_agree_with_calendar_days_of_written_days(first: str, last: str) -> None:
+    for days in ([1, 2, 3, 4, 5], [6, 7], [3], [1, 2, 3, 4, 5, 6, 7]):
+        written = one([], ["add", ["calendar_days", first, last, days], ["from", "rows", ["count"]]])
+        per_row = one(
+            [
+                {"calc": {"a": ["date", first], "b": ["date", last]}},
+                {"calc": {"n": ["calendar_days", "a", "b", days]}},
+            ],
+            ["add", ["from", "s", ["max", "n"]], ["from", "rows", ["count"]]],
+        )
+        assert textile(written) == textile(per_row)
+
+
+def test_the_last_line_reads_one_figure_through_one_aggregate() -> None:
+    counted = compile_plan(one([{"filter": ["eq", "process_code", "Bleached"]}], COUNT), catalog(TEXTILE))
+    assert counted.sql.endswith("SELECT COALESCE(COUNT(*), 0) AS answer FROM s_s AS x")
+    share = one([], ["percent", ["from", "rows", ["count", WEEKEND]], ["from", "rows", ["count"]], "floor"])
+    assert " AS answer FROM src_rows AS x" in compile_plan(share, catalog(TEXTILE)).sql
+    spread = one(
+        [{"calc": {"m": ["rows", ["sum", "fabric_metres"]]}}],
+        ["sub", ["from", "s", ["max", "m"]], ["from", "s", ["min", "m"]]],
+        source="places",
+    )
+    assert compile_plan(spread, catalog(TEXTILE)).sql.endswith(
+        "SELECT COALESCE(SUM(a.c_answer), 0) AS answer FROM s_answer AS a"
+    )
+    two = {
+        "steps": [{"name": "s", "from": "rows"}],
+        "answer": ["sub", ["from", "s", ["count"]], ["from", "rows", ["count", "hold_instruction"]]],
+    }
+    assert compile_plan(two, catalog(TEXTILE)).sql.endswith("FROM s_answer AS a")
+    assert textile(two) == 4

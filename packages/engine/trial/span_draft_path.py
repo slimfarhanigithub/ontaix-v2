@@ -7,8 +7,12 @@ on the draft. The model writes no statement and no figure.
     reply                                        outcome
     a plan that checks, every check passes       the compiled statement ("sql")
     a plan that checks, a check refuses          refused ("blocked", attempted)
-    a plan that does not check, or a reply       invalid: cannot answer, never repaired
-    that is not exactly one of the three forms
+    a plan that does not check, or a reply       invalid: cannot answer. The platform never
+    that is not exactly one of the three forms   repairs or guesses
+
+With `repair`, a reply that is invalid, or whose plan a coverage rule refuses, goes back to the
+model once with what the platform found, and the model replies again. That reply is read and
+checked exactly as strictly as a first one, and there is no second turn.
     {"missing": name}                            the named missing fact ("gap"); with the
                                                  missing-fact filter, a name that cannot name a
                                                  fact is cannot answer
@@ -23,9 +27,12 @@ The checks, each off unless chosen (`Checks`):
                every generated population of `span_draft_rows`
     missing    `span_evidence_missing` on the phrase a reply names as the missing fact
 
-`Path(model, checks)` holds the model call that the checks use, so a harness injects a live call
-or the saved replies. The module's own `request`, `decide`, `program`, `kind` and `audit` run on
-the saved replies with the chosen checks; a check whose reply is not saved refuses.
+`Path(model, checks, repair=...)` holds the model call that the checks and the repair turn use,
+so a harness injects a live call or the saved replies. `ONE_CALL` is the route with the one
+model call of a question: the draft, and the checks the platform computes itself. `CHOSEN` adds
+the comparison call. The module's own `request`, `decide`, `program`, `kind` and `audit` run on
+the saved replies with the chosen checks and the repair turn; a check whose reply is not saved
+refuses, and a repair whose reply is not saved leaves the reply invalid.
 """
 
 from __future__ import annotations
@@ -64,21 +71,24 @@ class Outcome:
     reasons: tuple[str, ...] = field(default=())
 
 
-# The checks a path runs unless told otherwise: the comparison of the question with the rendering
-# of the plan by a second call, and the one coverage rule that refuses no exact plan of the
-# measured sets: no state, place or region in the plan that the question does not name. The
-# missing-fact filter stays off: it accepts only phrases written in the question, and a drafted
-# fact is worded freely.
-CHOSEN = Checks(cover=("invented",), same=True)
+# The checks the platform computes itself, with no model call: no state, place or region in the
+# plan that the question does not name; no written day that the question does not give; no
+# signed answer to a difference stated without a direction.
+ONE_CALL = Checks(cover=("invented", "dated", "direction"))
+# The checks a path runs unless told otherwise: those, and the comparison of the question with
+# the rendering of the plan by a second call. The missing-fact filter stays off: it accepts only
+# phrases written in the question, and a drafted fact is worded freely.
+CHOSEN = Checks(cover=ONE_CALL.cover, same=True)
 
 
 class Path:
     """The five calls of a path, with the model call its checks use."""
 
-    def __init__(self, model: Model, checks: Checks = CHOSEN, effort: str = "none"):
+    def __init__(self, model: Model, checks: Checks = CHOSEN, effort: str = "none", repair: bool = False):
         self.model = model
         self.checks = checks
         self.effort = effort
+        self.repair = repair
 
     def kind(self, question: str, release: Release) -> str | None:
         """Always 'draft': what a question becomes is known only from the reply."""
@@ -136,6 +146,13 @@ class Path:
             return Outcome("incomplete", _sha(wire))
         digest = _sha(raw)
         found = read(raw, r)
+        reason = unusable(found, question, r, self.checks.cover) if self.repair else ""
+        if reason:
+            again = self.model(span_draft_prompt.repair(question, r, raw, reason, self.effort))
+            second = text(again) if isinstance(again, dict) and _complete(again) else None
+            if second is not None:
+                digest = _sha(second)
+                found = read(second, r)
         if found.kind == "gap":
             if self.checks.missing and not span_evidence_missing.offered(question, r, (found.missing,)):
                 why = span_evidence_missing.refused(found.missing, question, r)
@@ -149,12 +166,7 @@ class Path:
 
     def refusals(self, question: str, r: Release, compiled: Compiled) -> tuple[str, ...]:
         """Why the chosen checks refuse a compiled plan; () where none does."""
-        out: list[str] = []
-        if self.checks.cover:
-            rules = tuple(rule + ":" for rule in (*self.checks.cover, "lexer"))
-            out += [
-                w for w in span_draft_cover.uncovered(question, r, compiled.features) if w.startswith(rules)
-            ]
+        out = list(covered(question, r, compiled, self.checks.cover))
         if self.checks.same:
             verdict = same(self.model(span_draft_prompt.same(question, r, compiled.text, self.effort)))
             if verdict is None:
@@ -202,7 +214,15 @@ def read(raw: str, release: Release, conditions: bool = False) -> Outcome:
             return Outcome("invalid", "", reasons=("cannot gives a text",))
         return Outcome("cannot", "", reasons=(obj["cannot"][:300],))
     if keys != {"plan"}:
-        return Outcome("invalid", "", reasons=("not one of the three forms",))
+        named = ", ".join(sorted(str(k)[:20] for k in obj)[:6]) or "none"
+        return Outcome(
+            "invalid",
+            "",
+            reasons=(
+                'not one of the three forms: the object holds exactly one key, "plan", "missing" or '
+                f'"cannot", and "steps", "answer" and "empty" stand inside "plan" (found: {named})',
+            ),
+        )
     try:
         compiled = compile_plan(obj["plan"], catalog(release))
     except PlanError as error:
@@ -210,6 +230,24 @@ def read(raw: str, release: Release, conditions: bool = False) -> Outcome:
             "invalid", "", plan=obj["plan"] if isinstance(obj["plan"], dict) else None, reasons=(str(error),)
         )
     return Outcome("sql", "", obj["plan"], compiled)
+
+
+def covered(question: str, r: Release, compiled: Compiled, cover: tuple[str, ...]) -> tuple[str, ...]:
+    """Why the chosen coverage rules refuse a compiled plan; () where none does."""
+    if not cover:
+        return ()
+    rules = tuple(rule + ":" for rule in (*cover, "lexer"))
+    return tuple(w for w in span_draft_cover.uncovered(question, r, compiled.features) if w.startswith(rules))
+
+
+def unusable(found: Outcome, question: str, r: Release, cover: tuple[str, ...]) -> str:
+    """What the platform found in a reply it cannot use, as the repair turn states it: why the
+    reply is invalid, or why a coverage rule refuses its plan. "" for a reply it can use."""
+    if found.kind == "invalid":
+        return "; ".join(found.reasons) or "the reply is not one JSON object of the three forms"
+    if found.kind == "sql" and found.compiled is not None:
+        return "; ".join(covered(question, r, found.compiled, cover))
+    return ""
 
 
 def same(reply: dict | None) -> str | None:
@@ -230,7 +268,7 @@ def same(reply: dict | None) -> str | None:
     return difference[:300] if isinstance(difference, str) and difference.strip() else "not the same"
 
 
-_SAVED = Path(Saved())
+_SAVED = Path(Saved(), repair=True)
 
 
 def kind(question: str, release: Release) -> str | None:

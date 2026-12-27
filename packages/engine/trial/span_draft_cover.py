@@ -10,7 +10,11 @@ gives a reason where they disagree. No model, no data.
     invented   a state, a place or a region of the plan is named by the question
     day        a day or a period of the question is met by a day of the plan, within one day
                (a bound written the other way round moves by one day), or by a year or month
-               test; a day of the plan lies in or beside a day or period of the question
+               test
+    dated      a day of the plan lies in or beside a day or period of the question: the plan
+               writes no day the question does not give, so no day stands in for today
+    direction  a question that asks for a difference or a gap and says nothing of which side is
+               taken from which has a plan whose answer is not a bare subtraction
     weekday    the question names a weekday or a weekend if and only if the plan tests weekdays
     number     a number of the plan other than 0, 1 and 100 is written in the question, also as
                a hundredth (an amount given in major units) or one beside it (a bound written
@@ -25,6 +29,7 @@ gives a reason where they disagree. No model, no data.
 
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 
 from ontaix_engine.analytics.related import RelatedRelease
@@ -34,7 +39,25 @@ from trial.span_draft_plan import Features
 from trial.span_evidence_terms import WDAY, WINDOW, lex
 from trial.span_staged_terms import AREA, DATE, FLAG, FLAGADJ, NUM, STATE, WORD, ZONE
 
-RULES = ("value", "invented", "day", "weekday", "number", "unused", "marker", "negation")
+RULES = (
+    "value",
+    "invented",
+    "day",
+    "dated",
+    "direction",
+    "weekday",
+    "number",
+    "unused",
+    "marker",
+    "negation",
+)
+# Words that say which side of a difference is taken from which, or that only one sign can occur.
+_DIRECTION = re.compile(
+    r"(?i)\b(?:more|less|fewer|than|exceeds?|exceeded|minus|subtract\w*|negative|positive|ahead|behind|"
+    r"beats?|above|below|over|under|highest|lowest|largest|smallest|biggest|most|fewest|least|"
+    r"earliest|latest|first|last|longest|shortest|before|after|later|earlier|from)\b"
+)
+_DIFFERENCE = re.compile(r"(?i)\b(?:difference|gap)\b")
 _COUNT_WORDS = {"once": 1, "twice": 2, "double": 2, "pair": 2, "second": 2, "half": 2, "third": 3}
 _CALENDAR = frozenset({7, 12, 24, 28, 29, 30, 31, 52, 60, 365, 366})
 _FREE = frozenset({0, 1, 100})
@@ -102,7 +125,12 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
             out.append(f"day: the period {first} to {last} is named and not used")
     for d in plan_days:
         if not any(_near(d, day) for day in days) and not any(_inside(d, a, b) for a, b in windows):
-            out.append(f"day: {d} is used and not named")
+            out.append(
+                f"dated: the plan writes the day {d}, which the question does not give; a day counted "
+                'from a given day is ["add", day, n] or ["sub", day, n]'
+            )
+    if features.signed and _DIFFERENCE.search(question) and not _DIRECTION.search(question):
+        out.append("direction: a difference without a direction is answered with a sign")
     if weekdays != features.weekdays:
         out.append("weekday: " + ("named and not tested" if weekdays else "tested and not named"))
     written = numbers | {n * 100 for n in numbers} | {n + d for n in numbers for d in (-1, 1)}

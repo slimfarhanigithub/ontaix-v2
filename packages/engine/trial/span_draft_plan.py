@@ -45,15 +45,18 @@ Expressions. A whole number, a column, a quoted value of the column it is compar
     ["days", d1, d2]            whole days from d1 to d2
     ["weekday", d]              1 Monday to 7 Sunday
     ["year", d], ["month", d]   whole numbers
-    ["daynum", d]               whole days since 2000-01-01
+    ["day", d]                  the day of the month, 1 to 31
+    ["daynum", d]               whole days since 2000-01-01; compared only with another day
+                                number, never with a written number
     ["abs", x], ["least", a, b], ["greatest", a, b]
     ["if", condition, a, b], ["coalesce", a, b]
     ["from", source, aggregate] one value over all rows of a source or an earlier step
     ["rows", aggregate]         in a step over parents, places or regions: over the rows of
                                 that parent, place or region
     ["parents", aggregate]      in a step over regions: over the parents of that region
-    ["calendar_days", d1, d2]   the number of calendar days from d1 to d2, both included; a
-                                third item lists the weekdays that count
+    ["calendar_days", d1, d2]   the number of calendar days from d1 to d2, both included, 0
+                                when d2 is before d1; a third item lists the weekdays that
+                                count; d1 and d2 are written days or any expressions of days
 
 Conditions. ["and" | "or", ...], ["not", c], ["eq" | "ne" | "lt" | "le" | "gt" | "ge", a, b],
 ["in", x, [values]], ["between", x, low, high] (both ends included), ["null", x],
@@ -61,6 +64,15 @@ Conditions. ["and" | "or", ...], ["not", c], ["eq" | "ne" | "lt" | "le" | "gt" |
 true-or-false column, true, false. A comparison with an undefined value is not true.
 
 The answer is one whole number. An undefined answer is reported as `empty`, 0 when not given.
+
+Names. A step is named once. A calculated, windowed or joined column takes a name no column of
+the step carries at that point. After a group the columns are the group columns and the
+aggregates, so an aggregate may take the name of a column that is not grouped on.
+
+The statement. Every step is a common table expression. The last line reads one figure through
+one aggregate, as the shared screen of the trial asks: where the answer is built from counts,
+sums and averages over one source or step, that line is the aggregate itself over that step;
+otherwise the answer is formed in a one-row relation and the last line sums that row.
 
 Text is ordered by code point. An undefined value stands last in every order.
 """
@@ -93,7 +105,7 @@ MAX_OPS = 10
 MAX_NODES = 600
 MAX_DEPTH = 14
 MAX_NUMBER = 10**12
-_NAME = re.compile(r"[a-z][a-z0-9_]{0,30}")
+_NAME = re.compile(r"[a-z][a-z0-9_]{0,47}")
 _ISO = re.compile(r"\d{4}-\d{2}-\d{2}")
 _CMP = {"eq": "=", "ne": "<>", "lt": "<", "le": "<=", "gt": ">", "ge": ">="}
 _CMP_TEXT = {
@@ -114,6 +126,15 @@ _MODE_TEXT = {
 }
 _WINDOWS = ("lag", "lead", "row_number", "rank", "dense_rank", "sum", "count", "min", "max")
 _WEEKDAYS = ("", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+_EPOCH = "CAST('2000-01-01' AS DATE)"  # a Saturday
+_BAD_AGG = (
+    'an aggregate is a list such as ["count"], ["count", COND], ["sum", EXPR] or ["max", EXPR, COND]; '
+    'arithmetic stands around ["from", ...] values, never inside one'
+)
+# What the last line of a statement may hold beside its aggregates.
+_FLAT_AGGS = ("count", "sum", "avg", "distinct")
+_FLAT_OPS = ("add", "sub", "mul", "div", "percent", "round", "abs", "coalesce")
+_FLAT_MODES = ("exact", "floor", "ceil", "nearest")
 
 
 class PlanError(ValueError):
@@ -140,6 +161,7 @@ class Features:
     dates: set[str] = field(default_factory=set)
     weekdays: bool = False
     flag: bool = False
+    signed: bool = False  # the answer is a subtraction that is not made unsigned
     ops: set[str] = field(default_factory=set)
     sources: set[str] = field(default_factory=set)
     columns: set[str] = field(default_factory=set)
@@ -221,6 +243,8 @@ class _Walk:
         self.tables: dict[str, _Table] = {}
         self.ctes: list[tuple[str, str]] = []
         self.used: set[str] = set()
+        self.flat: str | None = None  # the one source the last line of the statement reads
+        self.tables_sql: dict[str, str] = {}
         self.nodes = 0
         self.depth = 0
         self.physical = {c.name for c in (*cat.detail, *cat.parent)}
@@ -238,19 +262,32 @@ class _Walk:
         empty = plan.get("empty", 0)
         _need(type(empty) is int and abs(empty) <= MAX_NUMBER, "empty is a whole number")
         self.features.numbers.append(empty)
+        node = plan["answer"]
+        _need(
+            not (isinstance(node, list) and node[:1] == ["daynum"]),
+            'a day number is no answer; the day of the month is ["day", d]',
+        )
+        self.flat = _flat_source(node)
+        self.features.signed = _signed(node)
         answer = self.expr(plan["answer"], _Scope({}, ""))
-        _need(answer.kind == INT, "the answer is a whole number")
+        _need(
+            answer.kind == INT,
+            "the answer must be a whole number: round a division or an average with a mode",
+        )
         lines.append(f"Answer: {answer.text}. When that is undefined, the answer is {empty}.")
         heads = [
             (f"src_{name}", self._base(name))
             for name in (ROWS, PARENTS, PLACES, REGIONS)
             if name in self.used
         ]
-        ctes = [f"{name} AS ({sql})" for name, sql in (*heads, *self.ctes)]
-        head = "WITH " + ", ".join(ctes) + " " if ctes else ""
-        return Compiled(
-            f"{head}SELECT COALESCE({answer.sql}, {empty}) AS answer", "\n".join(lines), self.features
-        )
+        if self.flat is not None:
+            last = f"SELECT COALESCE({answer.sql}, {empty}) AS answer FROM {self.tables_sql[self.flat]} AS x"
+            tail: list[tuple[str, str]] = []
+        else:
+            last = f"SELECT COALESCE(SUM(a.c_answer), {empty}) AS answer FROM s_answer AS a"
+            tail = [("s_answer", f"SELECT {answer.sql} AS c_answer")]
+        ctes = [f"{name} AS ({sql})" for name, sql in (*heads, *self.ctes, *tail)]
+        return Compiled(f"WITH {', '.join(ctes)} {last}", "\n".join(lines), self.features)
 
     def _base(self, source: str) -> str:
         """The statement of a base source: only what the release permits."""
@@ -285,7 +322,11 @@ class _Walk:
         assert isinstance(name, str)
         if name in self.tables:
             return self.tables[name]
-        _need(name in self.cat.sources(), f"unknown source {name}")
+        _need(
+            name in self.cat.sources(),
+            f"unknown source {name}: a source is rows, parents, places, regions or a step written "
+            "before this one",
+        )
         self.used.add(name)
         self.features.sources.add(name)
         cat = self.cat
@@ -296,6 +337,7 @@ class _Walk:
             PLACES: f"the listed {cat.role('area').name} values, each once, also one without any row",
             REGIONS: "the listed regions, each once, also one without any row",
         }[name]
+        self.tables_sql[name] = f"src_{name}"
         return _Table(f"src_{name}", columns, cat.key(name), None if name == ROWS else name, None, text)
 
     # --- one step -----------------------------------------------------------------------------
@@ -304,8 +346,9 @@ class _Walk:
         assert isinstance(step, dict)
         _need({"name", "from"} <= set(step) <= {"name", "from", "do"}, "unknown key in a step")
         name = step["name"]
-        _need(isinstance(name, str) and _NAME.fullmatch(name) is not None, "a bad step name")
-        _need("__" not in name, "a bad step name")
+        bad = "a step name is lower-case letters, digits and single underscores, at most 48"
+        _need(isinstance(name, str) and _NAME.fullmatch(name) is not None, bad)
+        _need("__" not in name, bad)
         _need(name not in self.tables and name not in self.cat.sources(), "a step name is used twice")
         _need(name not in self.physical, "a step is named like a column")
         source = self.table(step["from"])
@@ -354,6 +397,7 @@ class _Walk:
             state.sql = f"s_{name}__{layer}"
             self.ctes.append((state.sql, sql))
         final = f"s_{name}"
+        self.tables_sql[name] = final
         self.ctes.append((final, f"SELECT {_listed(state.columns)} FROM {state.sql} AS t"))
         self.tables[name] = _Table(
             final, state.columns, state.key, state.unit, state.grouped, f"the rows of step {name}"
@@ -374,7 +418,11 @@ class _Walk:
         _need(other is not None and other.grouped is not None, "a join needs an earlier grouped step")
         assert other is not None and other.grouped is not None
         on = join["on"]
-        _need(isinstance(on, list) and bool(on) and all(isinstance(c, str) for c in on), "join columns")
+        _need(
+            isinstance(on, list) and bool(on) and all(isinstance(c, str) for c in on),
+            'a join names the group columns of its step in "on", at least one; a value of a one-row '
+            'step is ["from", step, ["max", column]]',
+        )
         _need(sorted(on) == sorted(other.grouped), "a join is on the group columns of its step")
         tests = []
         columns = state.columns
@@ -414,8 +462,9 @@ class _Walk:
         partition = [f"t.{columns[c].sql}" for c in group]
         scope = _Scope(columns, "t", state.unit)
         aggs: dict[str, Term] = {}
+        grouped = {c: columns[c] for c in group}
         for agg_name, node in raw.items():
-            self._new_name(agg_name, columns, aggs)
+            self._new_name(agg_name, grouped, aggs)
             aggs[agg_name] = self.agg(node, scope, state.key, partition, ranks)
         current = state.sql
         if ranks:
@@ -462,12 +511,20 @@ class _Walk:
     def _new_name(self, name: object, columns: dict[str, _Col], added: dict[str, Term]) -> None:
         _need(isinstance(name, str) and _NAME.fullmatch(name) is not None, "a bad column name")
         assert isinstance(name, str)
-        _need(name not in columns and name not in added, f"the name {name} is used twice")
-        _need(name not in self.physical and name not in self.cat.sources(), f"the name {name} is taken")
+        _need(
+            name not in columns and name not in added,
+            f"the name {name} is used twice: give the new column a name of its own",
+        )
+        _need(name not in self.cat.sources(), f"the name {name} is taken by a source")
+        _need(f"c_{name}" not in self.physical, f"the name {name} is taken")
 
     # --- orders, windows, aggregates ----------------------------------------------------------
     def order(self, node: object, scope: _Scope, key: tuple[str, ...]) -> tuple[str, str]:
-        _need(isinstance(node, list) and 0 < len(node) <= 6, "an order is a list")
+        _need(
+            isinstance(node, list) and 0 < len(node) <= 6,
+            'an order is a list of [column, "asc" or "desc"], at least one; a value of a one-row step '
+            'is ["from", step, ["max", column]]',
+        )
         assert isinstance(node, list)
         sql, text, named = [], [], set()
         for item in node:
@@ -542,7 +599,7 @@ class _Walk:
     ) -> Term:
         """One aggregate over the rows of `scope`. `partition` and `ranks` are given where the
         rows are grouped next; without them a first or last value is not available."""
-        _need(isinstance(node, list) and bool(node) and isinstance(node[0], str), "a bad aggregate")
+        _need(isinstance(node, list) and bool(node) and isinstance(node[0], str), _BAD_AGG)
         assert isinstance(node, list)
         fn = node[0]
         self.features.ops.add("agg:" + fn)
@@ -581,7 +638,7 @@ class _Walk:
                 e.kind,
                 f"{e.text} of the first row{among} in the order {order_text} (undefined when there is none)",
             )
-        _need(fn in ("sum", "min", "max", "avg", "distinct") and len(node) in (2, 3), "a bad aggregate")
+        _need(fn in ("sum", "min", "max", "avg", "distinct") and len(node) in (2, 3), _BAD_AGG)
         e = self.expr(node[1], scope)
         c = self.cond(node[2], scope) if len(node) == 3 else None
         inner = f"CASE WHEN {c.sql} THEN {e.sql} END" if c is not None else e.sql
@@ -630,7 +687,11 @@ class _Walk:
             return Term(str(node) if node >= 0 else f"({node})", INT, str(node))
         if isinstance(node, str):
             return self._word(node, scope, want)
-        _need(isinstance(node, list) and bool(node) and isinstance(node[0], str), "a bad expression")
+        _need(
+            isinstance(node, list) and bool(node) and isinstance(node[0], str),
+            "an expression is a whole number, a name or a list that starts with the name of an "
+            'operation, such as ["add", a, b]',
+        )
         assert isinstance(node, list)
         op, args = node[0], node[1:]
         if op in ("and", "or", "not", "in", "between", "null", "exists") or op in _CMP:
@@ -671,7 +732,7 @@ class _Walk:
             return Term(
                 f"DATE_DIFF('day', {a.sql}, {b.sql})", INT, f"the whole days from {a.text} to {b.text}"
             )
-        if op in ("weekday", "year", "month", "daynum"):
+        if op in ("weekday", "year", "month", "day", "daynum"):
             _need(len(args) == 1, f"{op} takes one day")
             d = self.expr(args[0], scope, DATE)
             _need(d.kind == DATE, f"{op} takes a day")
@@ -684,11 +745,11 @@ class _Walk:
                     INT,
                     f"the day number of {d.text} (whole days since 2000-01-01)",
                 )
-            start, length = (1, 4) if op == "year" else (6, 2)
+            start, length = {"year": (1, 4), "month": (6, 2), "day": (9, 2)}[op]
             return Term(
                 f"CAST(SUBSTR(CAST({d.sql} AS VARCHAR), {start}, {length}) AS BIGINT)",
                 INT,
-                f"the {op} of {d.text}",
+                f"the day of the month of {d.text}" if op == "day" else f"the {op} of {d.text}",
             )
         if op == "abs":
             _need(len(args) == 1, "abs takes one")
@@ -726,7 +787,11 @@ class _Walk:
                 f"COALESCE({a.sql}, {b.sql})", kind, f"({a.text}, or {b.text} when that is undefined)"
             )
         if op == "date":
-            _need(len(args) == 1 and isinstance(args[0], str), "a day is written YYYY-MM-DD")
+            _need(
+                len(args) == 1 and isinstance(args[0], str),
+                'a written day is "YYYY-MM-DD"; a day counted from another is ["add", day, n] or '
+                '["sub", day, n]',
+            )
             return self._day(args[0])
         if op == "from":
             _need(len(args) == 2, "from takes a source and an aggregate")
@@ -736,6 +801,8 @@ class _Walk:
             if isinstance(node_agg, list) and node_agg[:1] in (["first"], ["last"]):
                 return self._picked(node_agg, table, inner)
             term = self.agg(node_agg, inner, table.key)
+            if self.flat is not None and scope.alias == "":
+                return Term(term.sql, term.kind, f"over {table.text}: {term.text}")
             return Term(
                 f"(SELECT {term.sql} FROM {table.sql} AS x)", term.kind, f"over {table.text}: {term.text}"
             )
@@ -757,6 +824,9 @@ class _Walk:
             )
         if op == "calendar_days":
             _need(len(args) in (2, 3), "calendar_days takes two days")
+            written = (isinstance(a, str) and _ISO.fullmatch(a) and self._literal(a, scope) for a in args[:2])
+            if not all(written):
+                return self._span(args, scope)
             first, last = self._iso(args[0]), self._iso(args[1])
             days = list(range(1, 8))
             if len(args) == 3:
@@ -783,6 +853,42 @@ class _Walk:
                 f"the number of calendar days from {first} to {last}, both included{only} ({count})",
             )
         raise PlanError(f"unknown operation {op}")
+
+    def _span(self, args: list, scope: _Scope) -> Term:
+        """The calendar days from one day expression to another, both included, per row."""
+        a, b = self.expr(args[0], scope, DATE), self.expr(args[1], scope, DATE)
+        _need(a.kind == b.kind == DATE, "calendar_days takes two days")
+        first = f"(DATE_DIFF('day', {_EPOCH}, {a.sql}) - 1)"
+        last = f"DATE_DIFF('day', {_EPOCH}, {b.sql})"
+        only = ""
+        if len(args) == 2:
+            count = f"({last} - {first})"
+        else:
+            days = args[2]
+            _need(
+                isinstance(days, list) and bool(days) and all(type(n) is int and 1 <= n <= 7 for n in days),
+                "weekdays are numbers 1 to 7",
+            )
+            self.features.weekdays = True
+            # Day number n falls on weekday w when n - (w + 1) is a multiple of 7; the days up to
+            # n that do number FLOOR((n - (w + 1)) / 7) + 1, and the difference of two such
+            # numbers counts the days between.
+            terms = []
+            for w in sorted(set(days)):
+                shift = (w + 1) % 7
+                terms.append(
+                    f"(FLOOR(CAST(({last} - {shift}) AS DOUBLE) / 7) - "
+                    f"FLOOR(CAST(({first} - {shift}) AS DOUBLE) / 7))"
+                )
+            count = "CAST((" + " + ".join(terms) + ") AS BIGINT)"
+            only = " that fall on " + ", ".join(_WEEKDAYS[n] for n in sorted(set(days)))
+        self.features.ops.add("calendar_days")
+        return Term(
+            f"GREATEST({count}, 0)",
+            INT,
+            f"the number of calendar days from {a.text} to {b.text}, both included{only} "
+            "(0 when the second day is before the first)",
+        )
 
     def _picked(self, node: list, table: _Table, scope: _Scope) -> Term:
         """A first or last value over all rows of a source: one ordered pick."""
@@ -822,7 +928,10 @@ class _Walk:
         return Term(f"CAST({inner} AS BIGINT)", INT, text)
 
     def _iso(self, value: object) -> date:
-        _need(isinstance(value, str) and _ISO.fullmatch(value) is not None, "a day is written YYYY-MM-DD")
+        _need(
+            isinstance(value, str) and _ISO.fullmatch(value) is not None,
+            'a written day is "YYYY-MM-DD"',
+        )
         assert isinstance(value, str)
         try:
             return date.fromisoformat(value)
@@ -909,7 +1018,10 @@ class _Walk:
             return Term(f"(NOT {c.sql})", BOOL, f"{c.text} is false" if plain else f"not ({c.text})")
         if op in _CMP:
             _need(len(args) == 2, "a comparison takes two")
-            quiet = any(isinstance(a, list) and a[:1] in (["weekday"], ["month"], ["year"]) for a in args)
+            quiet = any(
+                isinstance(a, list) and a[:1] in (["weekday"], ["month"], ["year"], ["day"]) for a in args
+            )
+            self._day_numbers(args)
             a, b = self._pair(args[0], args[1], scope, quiet)
             self._comparable(a, b, op in ("eq", "ne"))
             if (op in ("eq", "le", "lt") and b.sql == "0") or (op == "lt" and b.sql == "1"):
@@ -919,7 +1031,8 @@ class _Walk:
             _need(len(args) == 2 and isinstance(args[1], list) and 0 < len(args[1]) <= 12, "in takes a list")
             x = self.expr(args[0], scope)
             weekday = isinstance(args[0], list) and args[0][:1] == ["weekday"]
-            quiet = weekday or (isinstance(args[0], list) and args[0][:1] in (["month"], ["year"]))
+            quiet = weekday or (isinstance(args[0], list) and args[0][:1] in (["month"], ["year"], ["day"]))
+            self._day_numbers([args[0], *args[1]])
             values = [self.expr(v, scope, x.kind, quiet) for v in args[1]]
             for v in values:
                 self._comparable(x, v, True)
@@ -936,6 +1049,7 @@ class _Walk:
             )
         if op == "between":
             _need(len(args) == 3, "between takes a value and two ends")
+            self._day_numbers(args)
             x = self.expr(args[0], scope)
             low, high = self.expr(args[1], scope, x.kind), self.expr(args[2], scope, x.kind)
             self._comparable(x, low, False)
@@ -971,8 +1085,56 @@ class _Walk:
             )
         return self._expr(node, scope, None, False)
 
+    def _day_numbers(self, args: list) -> None:
+        """A day number says something only against another day number."""
+        if any(isinstance(a, list) and a[:1] == ["daynum"] for a in args):
+            _need(
+                not any(type(a) is int for a in args),
+                'a day number is compared only with another day number; the day of the month is ["day", d]',
+            )
+
     def _comparable(self, a: Term, b: Term, equality: bool) -> None:
         if _numeric(a.kind) and _numeric(b.kind):
             return
         _need(a.kind == b.kind, "two different types are compared")
         _need(equality or a.kind == DATE, "this type has no order")
+
+
+def _flat_source(answer: object) -> str | None:
+    """The one source or step an answer reads through counts, sums and averages only, with
+    nothing but arithmetic around them; None for any other answer."""
+    found: set[str] = set()
+
+    def walk(node: object) -> bool:
+        if type(node) is int:
+            return True
+        if not isinstance(node, list) or not node or not isinstance(node[0], str):
+            return False
+        op, args = node[0], node[1:]
+        if op == "from":
+            agg = args[1] if len(args) == 2 else None
+            if (
+                not isinstance(args[0], str)
+                or not isinstance(agg, list)
+                or agg[:1] not in ([name] for name in _FLAT_AGGS)
+            ):
+                return False
+            found.add(args[0])
+            return True
+        if op not in _FLAT_OPS:
+            return False
+        if op in ("div", "percent", "round"):
+            if not args or args[-1] not in _FLAT_MODES:
+                return False
+            args = args[:-1]
+        return all(walk(a) for a in args)
+
+    return next(iter(found)) if walk(answer) and len(found) == 1 else None
+
+
+def _signed(answer: object) -> bool:
+    """Whether an answer is a bare subtraction: one whose sign shows in the figure."""
+    node = answer
+    while isinstance(node, list) and node[:1] in (["coalesce"], ["round"]) and len(node) > 1:
+        node = node[1]
+    return isinstance(node, list) and node[:1] == ["sub"]

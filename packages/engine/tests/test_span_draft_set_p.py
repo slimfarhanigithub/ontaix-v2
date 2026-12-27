@@ -8,8 +8,8 @@ thirteen questions: eleven calculations with a reference query of their own, and
 casually for a fact the data does not hold. The text is kept word for word.
 
 `FROZEN` is a digest of every key, question and reference in order; it was recorded before the
-first run. The route ran once on the set with its chosen checks; `FIRST_RUN` holds that run as it
-was, and nothing was changed for the set afterwards. `test_span_draft_path` replays it.
+route first ran on the set. The set is one of the development sets: `test_span_draft_path` holds
+the figures of the route on it.
 
 A reference is run on the eight generated populations of the breadth sets and on four dense ones
 (`span_draft_sets.dense`). A plan is exact when it gives the reference's figure on every one.
@@ -952,21 +952,6 @@ FACTS: dict[str, str] = {
 }
 
 FROZEN = "9987425d7df16784577d339f10dd4722e7d84625f72affc39f940e8e4efcc527"
-
-# The first run: 44 calculations and 8 absent facts. The three calculations not answered are
-# replies whose plan did not check (P3-6, P3-7, P4-4).
-FIRST_RUN = {
-    "calc": 44,
-    "exact": 41,
-    "wrong": 0,
-    "unanswered": 3,
-    "false_missing": 0,
-    "absent": 8,
-    "named": 8,
-    "skipped": 0,
-    "calculated": 0,
-}
-NOT_ANSWERED = ("P3-6", "P3-7", "P4-4")
 
 
 def frozen() -> str:

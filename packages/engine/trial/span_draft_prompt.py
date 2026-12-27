@@ -5,6 +5,8 @@ the rest describes the plan language and the reply.
               fact, or cannot answer
     second    the same task under a prompt built another way: the question first, the conditions
               listed before the plan
+    repair    the draft request, the reply the platform could not use and what it found; the
+              reply is again one JSON object of the three forms
     same      the question, what holds for the data of the release whatever the question, and
               the plain rendering of a compiled plan; the reply says whether question and plan
               mean the same and what differs
@@ -19,6 +21,8 @@ from trial.span_draft_model import DEPLOYMENT
 MAX_QUESTION = 4000
 DRAFT_TOKENS = 1600
 SAME_TOKENS = 400
+MAX_REPLY = 6000
+MAX_REASON = 300
 
 _REPLY = (
     "Reply with exactly one JSON object, one of:\n"
@@ -28,8 +32,10 @@ _REPLY = (
     '{"cannot": "why no plan of this language answers the question"}\n'
     "\n"
     'Reply "missing" when the question depends on something the catalog does not record: a person, '
-    "a time of day, a reason, a measure, a category, a place, region or state that is not listed. "
-    'Never stand in another column for such a fact and never drop the condition. Reply "cannot" '
+    "a time of day, a reason, a measure, a category, a place, region or state that is not listed, a "
+    "currency the catalog does not name. Today's date is not recorded either: a period counted from "
+    'today ("the last 30 days", "this year", "recently") is missing unless the question states the '
+    'day. Never stand in another column for such a fact and never drop the condition. Reply "cannot" '
     "when the data is there and this language cannot state the calculation, or the question is not "
     "one calculation with one whole-number answer."
 )
@@ -42,14 +48,16 @@ _LANGUAGE = (
     '"the approved", "our" or "all" places mean exactly the list, so do not test for the whole '
     "list and do not ask which are approved.\n"
     "\n"
-    'STEP is {"name": NAME, "from": SOURCE, "do": [OPERATION, ...]}. The operations run in the '
-    "order you write them, each on the rows the one before left; use any of them as often as you "
-    "need:\n"
+    'STEP is {"name": NAME, "from": SOURCE, "do": [OPERATION, ...]}. "steps" is a flat list: a step '
+    'never holds another step, and "answer" and "empty" stand beside "steps" inside "plan". A step '
+    "reads a source or a step written before it, never itself. The operations run in the order you "
+    "write them, each on the rows the one before left; use any of them as often as you need:\n"
     '- {"filter": COND} keeps the rows for which COND is true.\n'
     '- {"group": [columns], "agg": {name: AGG}} makes one row per combination that occurs among '
     "the rows; [] gives exactly one row. Afterwards the columns are the group columns and the "
     "aggregates only.\n"
-    '- {"calc": {name: EXPR}} adds columns; a later entry may use an earlier one.\n'
+    '- {"calc": {name: EXPR}} adds columns; a later entry may use an earlier one. A column added '
+    "by calc, window or join takes a name the step does not have yet.\n"
     '- {"window": {name: {"fn": F, "of": EXPR, "per": [columns], "order": ORDER}}} adds columns '
     'from other rows. F is lag or lead (with "of" and "order"), row_number, rank or dense_rank '
     '(with "order", never "of"), or sum, min, max (with "of") and count (no "of") over all rows of '
@@ -73,14 +81,16 @@ _LANGUAGE = (
     'column (a state by its listed name); a day "YYYY-MM-DD"; ["add", a, b]; ["sub", a, b]; '
     '["mul", a, b] (add and sub also move a day by a whole number of days); ["div", a, b, MODE]; '
     '["percent", a, b, MODE] (100 * a / b); ["round", x, MODE]; ["days", d1, d2] (whole days from '
-    'd1 to d2); ["weekday", d] (1 Monday to 7 Sunday); ["year", d]; ["month", d]; ["daynum", d] (a '
-    'day as a running number); ["abs", x]; ["least", a, b]; ["greatest", a, b]; ["if", COND, a, '
+    'd1 to d2); ["weekday", d] (1 Monday to 7 Sunday); ["year", d]; ["month", d]; ["day", d] (the '
+    'day of the month, 1 to 31); ["daynum", d] (a day as a running number, only to subtract from '
+    "another or to tell runs apart: never an answer, never compared with a written number); "
+    '["abs", x]; ["least", a, b]; ["greatest", a, b]; ["if", COND, a, '
     'b]; ["coalesce", a, b]; ["from", SOURCE, AGG] (one value over a whole source or earlier step, '
     'usable anywhere); ["rows", AGG] (only in a step over parents, places or regions, before any '
     '"group": over the rows of that parent, place or region); ["parents", AGG] (only in a step '
     'over regions: over the parents of that region); ["calendar_days", d1, d2] or '
-    '["calendar_days", d1, d2, [weekdays]] (the number of calendar days of the range, both ends '
-    "included).\n"
+    '["calendar_days", d1, d2, [weekdays]] (the number of calendar days from d1 to d2, both ends '
+    "included, or only those on the listed weekdays; d1 and d2 are written days or day columns).\n"
     'MODE: "exact" (a decimal, for comparing only), "floor", "ceil", "trunc", "nearest" (a half '
     "goes away from zero). Division by 0 is undefined.\n"
     "\n"
@@ -91,8 +101,8 @@ _LANGUAGE = (
     "not true.\n"
     "\n"
     '"answer" is an EXPR without columns, built from ["from", ...] values; it must be a whole '
-    'number, so round a division as the question states. "empty" is the number reported when the '
-    "answer is undefined; 0 when left out.\n"
+    'number, so round a division or an average as the question states. "empty" is the number '
+    "reported when the answer is undefined; 0 when left out.\n"
     "\n"
     "HOW TO CHOOSE\n"
     "- What must take part even without a matching row (a place with nothing, a parent without "
@@ -112,6 +122,12 @@ _LANGUAGE = (
     "position is the same within one run.\n"
     "- A streak of matching rows in a row: the position among all rows minus the position among "
     "the matching rows is the same within one streak.\n"
+    '- "The difference between" two things, with no direction stated, is the size of the gap: '
+    '["abs", ["sub", a, b]]. Keep the sign only where the question says which is taken from which '
+    '("how many more A than B", "by how much A exceeds B") or allows a negative result.\n'
+    '- "Which one has the most" or "the highest" picks one that has a matching row. When no row '
+    'matches at all nothing is picked and the answer is "empty": keep the picked row only if it '
+    "has a matching row. One with nothing takes part only where the question says so.\n"
     "- State every condition of the question and none of your own."
 )
 
@@ -145,7 +161,8 @@ _SAME = (
     "These are not differences: column names in place of everyday words; anything that follows "
     "from what holds for the data; a default of 0 when the question states none; another order of "
     "the same steps; a tie rule added where the question states none; whole days above N for more "
-    "than N days.\n"
+    "than N days; the size of the gap for a difference stated without a direction; no pick, and so "
+    "the default, where the question asks which one has the most and not one row matches.\n"
     "\n"
     'Reply with exactly one JSON object: {"same": true} or {"same": false, "difference": "what '
     'differs, in one sentence"}.'
@@ -174,6 +191,24 @@ def same(question: str, release: Release, rendering: str, effort: str = "none") 
     data = facts(catalog(release))
     user = "QUESTION\n" + _cut(question) + "\n\nTHE DATA\n" + data + "\n\nCALCULATION\n" + rendering
     return _body(_SAME, user, SAME_TOKENS, effort)
+
+
+def repair(question: str, release: Release, reply: str, reason: str, effort: str = "none") -> dict:
+    """The request after a reply the platform could not use: the draft request, the reply as it
+    was given, and what the platform found. It asks for the whole reply again."""
+    body = draft(question, release, effort)
+    found = (
+        "The platform could not use this reply: "
+        + " ".join(reason.split())[:MAX_REASON]
+        + ". Reply again with exactly one JSON object as described, complete. Keep what the "
+        "question asks; correct what the platform found."
+    )
+    body["messages"] = [
+        *body["messages"],
+        dict(role="assistant", content=reply[:MAX_REPLY]),
+        dict(role="user", content=found),
+    ]
+    return body
 
 
 def _cut(question: str) -> str:

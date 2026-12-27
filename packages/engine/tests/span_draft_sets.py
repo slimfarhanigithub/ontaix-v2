@@ -5,7 +5,7 @@ with the reference queries recorded for them, the absent-fact sets W and V2, and
 and M were recorded without reference queries; `OWN_REFERENCES` holds one for each of their
 calculations, written for this measurement from the question and the table layout before any
 draft was looked at. M1-2 has none: it asks for "a real colour note", which the textile release
-does not define. Set P is added from its own file.
+does not define. Sets P, Q and R are added from their own files.
 
 The truth of a calculation is its reference on the eight generated populations of the breadth
 sets and on four dense ones (`dense`): larger populations whose days fall mostly inside the
@@ -16,6 +16,7 @@ gives one figure only, "wrong" otherwise.
 Run as a module to call the deployment for what is not saved yet and to print the tables:
 
     python -m tests.span_draft_sets draft A B ...     the drafts of these sets
+    python -m tests.span_draft_sets repair A B ...    the repair turn for every reply that is invalid
     python -m tests.span_draft_sets same A B ...      the comparison call for every compiled plan
     python -m tests.span_draft_sets second N ...      the second drafts
     python -m tests.span_draft_sets table A B ...     the tables, from saved replies only
@@ -36,6 +37,8 @@ from random import Random
 
 from ontaix_engine.analytics.related import RelatedRelease
 from tests.test_span_draft_set_p import SET_P
+from tests.test_span_draft_set_q import SET_Q
+from tests.test_span_draft_set_r import SET_R
 from tests.test_span_evidence_breadth import RELEASES, SEEDS, SETS, Case, population
 from tests.test_span_evidence_choice import SET_H, reference
 from tests.test_span_evidence_choice_claim_traps import TRAPS as SET_Y
@@ -51,7 +54,7 @@ from tests.test_span_evidence_qualifier_set_w import SET_W
 from tests.test_span_evidence_set_n import SET_N
 from trial import span_draft_cover, span_draft_prompt, span_draft_rows, span_evidence_missing
 from trial.span_draft_model import BudgetReached, Live, Model, Saved, cost, text
-from trial.span_draft_path import CHOSEN, Checks, Outcome, Path, read, same
+from trial.span_draft_path import CHOSEN, ONE_CALL, Checks, Outcome, Path, read, same, unusable
 from trial.span_staged_eval import detail, execute, parent, run
 
 _T = "(SELECT * FROM portable_51_dye_treatments WHERE dye_house IN ('Amber','Madder','Lichen','Flax'))"
@@ -146,7 +149,16 @@ def sets() -> dict[str, list[Case]]:
     found: dict[str, list[Case]] = {}
     for name, cases in (*SETS.items(), ("H", SET_H), ("I", SET_I), ("J", SET_J), ("K", SET_K)):
         found[name] = [c if c.kind == "absent" else reference(c) for c in cases]
-    for name, cases in (("X", SET_X), ("Y", SET_Y), ("Z", SET_Z), ("F2", F2), ("N", SET_N), ("P", SET_P)):
+    for name, cases in (
+        ("X", SET_X),
+        ("Y", SET_Y),
+        ("Z", SET_Z),
+        ("F2", F2),
+        ("N", SET_N),
+        ("P", SET_P),
+        ("Q", SET_Q),
+        ("R", SET_R),
+    ):
         found[name] = list(cases)
     found["L"] = _tuples(SET_L)
     found["M"] = [c for c in _tuples(SET_M) if c.key not in NO_TRUTH]
@@ -255,10 +267,35 @@ class Row:
     ungrounded: bool = False  # the filter refuses every single word of the named phrase
     seconds: float = 0.0
     reason: str = ""
+    repaired: bool = False  # the row is that of the reply to the repair turn
 
 
-def measure(case: Case, model: Saved | Live, effort: str = "none") -> Row:
-    """The row of one question from the replies the model call holds."""
+def reading(case: Case, saved: Saved, effort: str = "none", repair: bool = False) -> tuple[Outcome, bool]:
+    """What the saved replies of a question read as, and whether that is the reply to a repair
+    turn. The repair turn follows a reply that is invalid or whose plan a coverage rule of the
+    one-call checks refuses. Without a saved draft the outcome is of kind "none"."""
+    r = RELEASES[case.release]
+    reply = saved(span_draft_prompt.draft(case.question, r, effort))
+    if reply is None:
+        return Outcome("none", ""), False
+    raw = text(reply)
+    found = read(raw, r) if raw is not None else Outcome("invalid", "")
+    reason = unusable(found, case.question, r, ONE_CALL.cover) if repair and raw is not None else ""
+    if not reason or raw is None:
+        return found, False
+    again = saved(span_draft_prompt.repair(case.question, r, raw, reason, effort))
+    second = text(again) if again is not None and _finished(again) else None
+    return (read(second, r), True) if second is not None else (found, False)
+
+
+def _finished(reply: dict) -> bool:
+    choices = reply.get("choices")
+    return isinstance(choices, list) and len(choices) == 1 and choices[0].get("finish_reason") == "stop"
+
+
+def measure(case: Case, model: Saved | Live, effort: str = "none", repair: bool = False) -> Row:
+    """The row of one question from the replies the model call holds; with `repair`, from the
+    reply to the repair turn where the draft is invalid and that reply is saved."""
     r = RELEASES[case.release]
     kind = "absent" if case.kind == "absent" else "calc"
     body = span_draft_prompt.draft(case.question, r, effort)
@@ -267,17 +304,25 @@ def measure(case: Case, model: Saved | Live, effort: str = "none") -> Row:
         return Row(case.key, kind, "none")
     saved = model if isinstance(model, Saved) else model.saved
     seconds = saved.seconds(body) or 0.0
-    raw = text(reply)
-    found = read(raw, r) if raw is not None else Outcome("invalid", "")
+    found, again = reading(case, saved, effort, repair)
     if found.kind == "gap":
         filtered = not span_evidence_missing.offered(case.question, r, (found.missing,))
         words = re.findall(r"[A-Za-z]{3,}", found.missing)
         loose = not any(span_evidence_missing.refused(w, case.question, r) == "" for w in words)
         return Row(
-            case.key, kind, "missing", found.missing, filtered=filtered, ungrounded=loose, seconds=seconds
+            case.key,
+            kind,
+            "missing",
+            found.missing,
+            filtered=filtered,
+            ungrounded=loose,
+            seconds=seconds,
+            repaired=again,
         )
     if found.kind != "sql" or found.compiled is None:
-        return Row(case.key, kind, found.kind, seconds=seconds, reason="; ".join(found.reasons)[:200])
+        return Row(
+            case.key, kind, found.kind, seconds=seconds, reason="; ".join(found.reasons)[:200], repaired=again
+        )
     compiled = found.compiled
     outcome = judge(compiled.sql, case) if kind == "calc" else "plan"
     cover = span_draft_cover.uncovered(case.question, r, compiled.features)
@@ -297,7 +342,9 @@ def measure(case: Case, model: Saved | Live, effort: str = "none") -> Row:
                 (other.compiled.sql, other.compiled.features),
             )
             second = "agree" if agree else "differ"
-    return Row(case.key, kind, outcome, cover=cover, same=verdict, second=second, seconds=seconds)
+    return Row(
+        case.key, kind, outcome, cover=cover, same=verdict, second=second, seconds=seconds, repaired=again
+    )
 
 
 def refused(row: Row, checks: Checks) -> bool:
@@ -362,6 +409,7 @@ CONFIGS: dict[str, Checks] = {
     "same": Checks(same=True),
     "second": Checks(second=True),
     "missing": Checks(missing=True),
+    "one call": ONE_CALL,
     "chosen": CHOSEN,
     "chosen+second": Checks(cover=CHOSEN.cover, same=True, second=True),
 }
@@ -388,11 +436,18 @@ def _live(mode: str, names: list[str], effort: str) -> None:
             if mode == "second":
                 bodies.append(span_draft_prompt.second(case.question, r, effort))
                 continue
-            reply = live.saved(span_draft_prompt.draft(case.question, r, effort))
-            raw = text(reply) if reply is not None else None
-            found = read(raw, r) if raw is not None else None
-            if found is not None and found.kind == "sql" and found.compiled is not None:
-                bodies.append(span_draft_prompt.same(case.question, r, found.compiled.text, effort))
+            if mode == "repair":
+                reply = live.saved(span_draft_prompt.draft(case.question, r, effort))
+                raw = text(reply) if reply is not None else None
+                found = read(raw, r) if raw is not None else None
+                reason = unusable(found, case.question, r, ONE_CALL.cover) if found is not None else ""
+                if raw is not None and reason:
+                    bodies.append(span_draft_prompt.repair(case.question, r, raw, reason, effort))
+                continue
+            for turn in (False, True):
+                found, _ = reading(case, live.saved, effort, repair=turn)
+                if found.kind == "sql" and found.compiled is not None:
+                    bodies.append(span_draft_prompt.same(case.question, r, found.compiled.text, effort))
     todo = [b for b in bodies if live.saved(b) is None]
     print(f"{mode}: {len(bodies)} requests, {len(todo)} to send, {live.saved.spent():.3f} euros spent so far")
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -403,15 +458,17 @@ def _live(mode: str, names: list[str], effort: str) -> None:
 def _table(names: list[str], effort: str) -> None:
     saved = Saved()
     rows = {name: [measure(case, saved, effort) for case in sets()[name]] for name in names}
+    mended = {name: [measure(case, saved, effort, repair=True) for case in sets()[name]] for name in names}
     for label, checks in CONFIGS.items():
-        print(f"\n== {label}")
-        total: dict[str, int] = {}
-        for name in names:
-            counts = tally(rows[name], checks)
-            for k, v in counts.items():
-                total[k] = total.get(k, 0) + v
-            print(name.ljust(4), json.dumps(counts))
-        print("All ", json.dumps(total))
+        for turn, found in (("", rows), (" + repair", mended)):
+            print(f"\n== {label}{turn}")
+            total: dict[str, int] = {}
+            for name in names:
+                counts = tally(found[name], checks)
+                for k, v in counts.items():
+                    total[k] = total.get(k, 0) + v
+                print(name.ljust(4), json.dumps(counts))
+            print("All ", json.dumps(total))
     print("\n== missing, by word")
     for name in names:
         print(name.ljust(4), json.dumps(tally(rows[name], Checks(), by_word=True)))
@@ -419,6 +476,11 @@ def _table(names: list[str], effort: str) -> None:
     for name in names:
         for row in rows[name]:
             print(json.dumps(dict(set=name, **row.__dict__), default=list))
+    print("\n== rows of the repair turn")
+    for name in names:
+        for row in mended[name]:
+            if row.repaired:
+                print(json.dumps(dict(set=name, **row.__dict__), default=list))
     times = [row.seconds for name in names for row in rows[name] if row.seconds]
     if times:
         print(f"\nmedian seconds per draft call: {statistics.median(times):.2f}")
