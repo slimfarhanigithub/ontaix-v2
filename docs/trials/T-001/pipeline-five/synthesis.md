@@ -2367,3 +2367,11 @@ What still fails. Four wrong figures pass the checks: a tie at zero over no rows
 What blocks a blind run. The admission guard the comparison shares with the frameworks rejects all 452 compiled statements, because they use common table expressions and window functions it does not accept; the route needs an admission the protocol accepts. The check is a second model call and the draft uses a higher token cap than the protocol gives one configuration; the protocol has to state both for all five configurations or the route has to fit the existing ones. The check uses the same model as the draft. Set P was written by the same developer. The plan language has no day of month, no week or quarter number, no text function, no median and no nested correlated aggregate.
 
 QA on the draft: 4,974 span tests and 264 synthesis tests pass, the offline replay of the route among them; lint and types are clean on its files. The earlier paths did not move: the 112 saved checks and 13 extras are identical to draft 34, the 30 questions on missing facts give no offer, and the live check of the candidate path on Qwen3 4B gives the same 5 exact answers, no wrong figure. The developer's hosted calls cost EUR 6.81 of a budget of EUR 8; one draft call takes about 1.25 seconds and EUR 0.005.
+
+QA's hidden questions through the route, the same day, development commit 43ea52a, chosen checks, replies kept with QA. These 30 questions were never shown to a developer; the earlier paths answer 5 of their 24 calculations.
+
+| Questions | Exact | Wrong | Not answered | Missing fact named | Calculated on a missing fact |
+|---|---|---|---|---|---|
+| 24 calculations, 6 missing facts | 20 | 0 | 4 | 6 of 6 | 0 |
+
+The four unanswered calculations are plans the platform rejects as invalid: a name used twice (two questions), a day not written as a date, and a reply in none of the three forms. None is refused by a check. So 26 of 30 positions are right and none is wrong, 87 percent against a target of 93. The 60 calls cost EUR 0.19. Limits: one run, SQLite in place of Trino, and these two banks are no longer unseen by this route once its developer is told the four rejection messages.
