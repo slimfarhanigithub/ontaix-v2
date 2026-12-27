@@ -2277,3 +2277,37 @@ The first three rows are the developer's figures; the others are QA's. QA ran 4,
 What is lost: thirteen true missing facts of the developer sets, most of them adverbs and verb forms ("remotely", "billed", "manually corrected"), and one of QA's six ("fabric weighs" is no longer offered, so that question is skipped). A looser rule that keeps such forms won back seven and brought false missing facts back on four answerable questions; it was not kept. A skip in place of a named gap loses a point and says nothing false.
 
 This draft does not move the calculations: 5 of 18 on QA's banks, as before.
+
+## Why the reader does not reach independent calculations
+
+27 December 2026 in Paris. The thirty-fourth draft (`856ae61`) took the twelve calculations of the second blind comparison as development material and measured, before any change, where the candidate path stops on every unanswered calculation of the developer sets.
+
+| First blocker of an unanswered calculation | Questions, of 271 |
+|---|---|
+| No plan of the family fits | 42 |
+| A phrase offered as a missing fact | 37 |
+| A number or a day the scan cannot place | 36 |
+| A negation or an exclusion | 23 |
+| if, when, unless | 22 |
+| each, every, both, same, once | 22 |
+| average, share, ratio | 18 |
+| Sign words | 17 |
+| Other words (comparison, order, time, qualifier, inclusion) | 42 |
+| Withheld by the path | 12 |
+
+The first blocker is not the only one. Counting all of them, a question is stopped by a median of three separate words; 50 of the 271 by six or more, and 42 by one. Of the twelve blind calculations, seven lie inside the plan family and each stops on two to five words that no operator reads exactly; five need a shape the family lacks (the largest single row, a streak of days, a group chosen by an aggregate and then measured).
+
+The draft made three changes of reach and one of safety. Together the reach changes free 11 of the 271. The twelve stay at none offered.
+
+| Measure | Before | After |
+|---|---|---|
+| The twelve blind calculations with a correct plan listed | 0 | 0 |
+| A fresh set of 40 calculations by four authors, frozen before any change: correct plan listed | 1 | 6 |
+| The same set: only wrong plans listed | 4 | 0 |
+| Two older trap sets: correct plan listed, of 78 | 17 | 26 |
+| QA's hidden banks, live exact, of 18 calculations | 5 | 5 |
+| QA's hidden banks, live wrong | 0 | 0 |
+
+The four wrong-only lists were a defect that the fresh set found on its first run: an unread form of a state or a place word was dropped, and a plan computed over every state. Every listed plan is now held to such a word, with a regression test. The developer's figures are offline; QA ran 4,899 span tests and 264 synthesis tests, all passed, lint and types clean, the 112 saved checks and 13 extras replay as before, and QA's 24 hidden absent-fact questions get no calculation.
+
+The finding: the limit is the rule that makes the path safe. A plan is offered only when every word that can change the meaning is read exactly, and independent authors use several such words in each question. Reading one more family of words frees a few questions, because the others in the same question still block. Thirty-four drafts confirm the shape of the curve. The target of 14 of 15 is out of reach of this route with this model; a different way to reach calculations is a change of engine design, which stays with the owner.
