@@ -989,7 +989,7 @@ need verification with the outside platform.
 
 | What | Why |
 |---|---|
-| T-001: a decision on the blind target of the engine trial (14/15 with no wrong figure on a fresh bank, local 4B model). QA judges it out of reach of the current design after 21 drafts | Blocked gate. Two banks written under the blind brief: 0 of 12 calculations offer an option. Options: a stronger model, a person confirming the reading before it runs, or a narrower stated scope. Evidence in `docs/trials/T-001/pipeline-five/synthesis.md` |
+| T-001: a decision on the blind target of the engine trial (14/15 with no wrong figure on a fresh bank, local 4B model). QA judges it out of reach of the current design after 34 drafts | Blocked gate. Second blind comparison on 26 December: Ontaix 2 of 15, ahead of each framework (0, 1, 1, 1), no wrong figure, no calculation answered. Ceiling of the local models writing SQL freely on that bank: 6 of 12 calculations, with 3 wrong figures, for the 4B and for the 9B. Options: a stronger model, a person confirming the reading before it runs, or a narrower stated scope. Evidence in `docs/trials/T-001/pipeline-five/synthesis.md` |
 | Running the Azure bootstrap and the first `terraform apply` of V2 dev (steps in `infra/scripts/README.md`) | L-006; his tenant grants role assignments only through him; unlocks V2's own environment |
 | A usable Copilot Studio environment and the signed-in user's live OAuth interaction for Part B | D-175, D-185. Trial authorization granted on 19 December. |
 | A paid GitHub plan for `slimfarhanigithub`, only if `main` must be protected by GitHub | L-005 |
