@@ -2375,3 +2375,24 @@ QA's hidden questions through the route, the same day, development commit 43ea52
 | 24 calculations, 6 missing facts | 20 | 0 | 4 | 6 of 6 | 0 |
 
 The four unanswered calculations are plans the platform rejects as invalid: a name used twice (two questions), a day not written as a date, and a reply in none of the three forms. None is refused by a check. So 26 of 30 positions are right and none is wrong, 87 percent against a target of 93. The 60 calls cost EUR 0.19. Limits: one run, SQLite in place of Trino, and these two banks are no longer unseen by this route once its developer is told the four rejection messages.
+
+## A repair turn, and statements the shared screen admits
+
+27 December 2026 in Paris. Thirty-sixth draft, development commit 3f27317. Three changes. A plan the validator rejects goes back to the model once with the validator's message, and the corrected plan is read as strictly. The plan language takes the cases that made valid questions invalid: a field used twice, the day of the month, working days per row. Each statement ends in one numeric aggregate, which is what the admission screen shared with the frameworks asks for.
+
+QA's 30 hidden questions, one run each, replies kept with QA:
+
+| Configuration | Model calls per question | Exact, of 24 | Wrong | Not answered | Missing fact named, of 6 | Statements the shared screen refuses |
+|---|---|---|---|---|---|---|
+| Draft 35, comparison check | 2 | 20 | 0 | 4 | 6 | all |
+| Rules only | 1 | 22 | 1 | 1 | 6 | 6 |
+| Rules and repair turn | 1, or 2 on a rejected plan | 23 | 1 | 0 | 6 | 6 |
+| Rules, comparison check and repair turn | 2 or 3 | 23 | 0 | 1 | 6 | 6 |
+
+The last configuration gives 29 of 30 positions right and none wrong, 97 percent, above the target of 93 percent, for the first time on questions no developer saw. Two reservations decide what it is worth. The one wrong figure of the single-call configurations counts both the first and the last day of a span, one day too many; only the comparison call stops it, and the protocol gives a configuration one call. And the shared screen still refuses six exact statements, those that match a release column across two steps, which it reads as a join of a table with itself; through that screen the count is 17 exact and 6 missing facts, 23 of 30.
+
+The developer's figures agree in kind. On a fresh set of 42 calculations and 8 missing facts, first run: 41 exact, none wrong, 1 not answered with all checks and the repair turn; 40 exact and 1 wrong with one call. On the development sets, 492 calculations: 478 exact, 4 wrong, 10 not answered, 214 of 215 missing facts named and 1 calculated. The platform rules stop none of the 5 wrong figures there; the comparison call stops 2 and costs 7 exact answers. One prompt rule added in this draft breaks two questions and fixes one; it stays in the prompt until the next draft because rewording it meant redrafting past the budget. 519 of 539 compiled statements pass the shared screen, and all 539 parse in the Trino dialect; none was executed on Trino. EUR 12.43 spent by the developer in total; QA's three runs cost EUR 0.23.
+
+What this leaves for a blind run: an admission for the match across two steps that the protocol accepts for all five configurations, a decision on how many model calls a configuration may make, the execution of the statements on Trino 484, and a wrong figure on the development sets that is still not zero. The two hidden banks have now guided two drafts by their rejection messages and are development material from here on.
+
+QA on the draft: its 105 tests pass offline, lint and types are clean on its files, and no file outside the route changed. The full regression run is in progress.
