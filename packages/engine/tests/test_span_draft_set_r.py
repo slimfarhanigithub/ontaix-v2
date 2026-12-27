@@ -11,7 +11,8 @@ four different kinds. The text is kept word for word.
 `FROZEN` is a digest of every key, question and reference in order; it was recorded before the
 first run. The route ran once on the set; `FIRST_RUN` holds that run as it was, without a check,
 with the checks the platform computes itself, and with the chosen checks, each also with the
-repair turn. Nothing was changed for the set afterwards. `test_span_draft_path` replays it.
+repair turn. That run is spent: the set is a development set, measured with the others under
+the present request.
 
 A reference is run on the eight generated populations of the breadth sets and on four dense ones
 (`span_draft_sets.dense`). A plan is exact when it gives the reference's figure on every one.

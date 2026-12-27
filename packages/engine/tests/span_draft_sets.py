@@ -39,6 +39,8 @@ from ontaix_engine.analytics.related import RelatedRelease
 from tests.test_span_draft_set_p import SET_P
 from tests.test_span_draft_set_q import SET_Q
 from tests.test_span_draft_set_r import SET_R
+from tests.test_span_draft_set_s import SET_S
+from tests.test_span_draft_set_t import SET_T
 from tests.test_span_evidence_breadth import RELEASES, SEEDS, SETS, Case, population
 from tests.test_span_evidence_choice import SET_H, reference
 from tests.test_span_evidence_choice_claim_traps import TRAPS as SET_Y
@@ -54,7 +56,7 @@ from tests.test_span_evidence_qualifier_set_w import SET_W
 from tests.test_span_evidence_set_n import SET_N
 from trial import span_draft_cover, span_draft_prompt, span_draft_rows, span_evidence_missing
 from trial.span_draft_model import BudgetReached, Live, Model, Saved, cost, text
-from trial.span_draft_path import CHOSEN, ONE_CALL, Checks, Outcome, Path, read, same, unusable
+from trial.span_draft_path import CHOSEN, ONE_CALL, Checks, Outcome, Path, findings, read, same, unusable
 from trial.span_staged_eval import detail, execute, parent, run
 
 _T = "(SELECT * FROM portable_51_dye_treatments WHERE dye_house IN ('Amber','Madder','Lichen','Flax'))"
@@ -131,7 +133,7 @@ OWN_REFERENCES: dict[str, str] = {
 }
 NO_TRUTH = ("M1-2",)
 DENSE = (40, 60, 80, 120)
-COVER_RULES = span_draft_cover.RULES
+COVER_RULES = (*span_draft_cover.RULES, "nothing")
 
 
 def _tuples(rows: tuple, kind: str | None = None) -> list[Case]:
@@ -158,6 +160,8 @@ def sets() -> dict[str, list[Case]]:
         ("P", SET_P),
         ("Q", SET_Q),
         ("R", SET_R),
+        ("S", SET_S),
+        ("T", SET_T),
     ):
         found[name] = list(cases)
     found["L"] = _tuples(SET_L)
@@ -325,7 +329,7 @@ def measure(case: Case, model: Saved | Live, effort: str = "none", repair: bool 
         )
     compiled = found.compiled
     outcome = judge(compiled.sql, case) if kind == "calc" else "plan"
-    cover = span_draft_cover.uncovered(case.question, r, compiled.features)
+    cover = findings(case.question, r, compiled)
     verdict = same(saved(span_draft_prompt.same(case.question, r, compiled.text, effort)))
     other_reply = saved(span_draft_prompt.second(case.question, r, effort))
     second = "none"

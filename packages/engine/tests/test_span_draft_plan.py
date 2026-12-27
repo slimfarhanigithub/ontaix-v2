@@ -68,7 +68,7 @@ QUIET_BATCHES = [
 ]
 SPAN = [
     {"group": ["batch_id"], "agg": {"a": ["min", "treatment_day"], "b": ["max", "treatment_day"]}},
-    {"calc": {"d": ["days", "a", "b"]}},
+    {"calc": {"d": ["days", "a", "b", "gap"]}},
 ]
 OVERRUN = [
     {"calc": {"net": ["rows", ["sum", "charge_cents"]]}},
@@ -199,7 +199,7 @@ def test_an_aggregate_may_take_the_name_of_a_field_that_is_not_grouped_on() -> N
             "group": ["batch_id"],
             "agg": {"treatment_day": ["min", "treatment_day"], "last_day": ["max", "treatment_day"]},
         },
-        {"calc": {"span": ["days", "treatment_day", "last_day"]}},
+        {"calc": {"span": ["days", "treatment_day", "last_day", "gap"]}},
     ]
     assert textile(one(per_batch, ["from", "s", ["max", "span"]])) == 2
     renamed = one(

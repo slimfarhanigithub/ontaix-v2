@@ -6,7 +6,8 @@ each side. They hold rows outside the permitted places and regions too. The seed
 question, so the same question always meets the same rows.
 
 `agree` runs both statements on every population in an in-memory database and says whether they
-give the same figure each time. It reads no client data.
+give the same figure each time. `on_nothing` runs one statement on tables without any row. Neither
+reads client data.
 """
 
 from __future__ import annotations
@@ -84,6 +85,15 @@ def populations(
         rng.shuffle(details)
         out.append((details, parents))
     return out
+
+
+def on_nothing(sql: str, release: Release) -> int | None:
+    """The figure a statement gives when the tables of the release hold no row at all; None where
+    it fails."""
+    try:
+        return execute(sql, release, [], [] if isinstance(release, RelatedRelease) else None)
+    except (sqlite3.Error, ValueError, TypeError):
+        return None
 
 
 def agree(question: str, release: Release, first: tuple[str, Features], second: tuple[str, Features]) -> bool:

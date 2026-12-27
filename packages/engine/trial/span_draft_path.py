@@ -20,7 +20,10 @@ checked exactly as strictly as a first one, and there is no second turn.
 
 The checks, each off unless chosen (`Checks`):
 
-    cover      rules of `span_draft_cover` that refuse a plan
+    cover      rules of `span_draft_cover` that refuse a plan, and the rule `nothing`: run on
+               tables without any row, the statement gives the same figure when every "if" is
+               undefined where its condition is undefined, so no undefined comparison stands in
+               for the default
     same       a second model call that sees only the question, what holds for the data of the
                release and the plain rendering of the plan, and says whether they mean the same
     second     a second draft under another prompt; both must check and give the same figure on
@@ -73,8 +76,14 @@ class Outcome:
 
 # The checks the platform computes itself, with no model call: no state, place or region in the
 # plan that the question does not name; no written day that the question does not give; no
-# signed answer to a difference stated without a direction.
-ONE_CALL = Checks(cover=("invented", "dated", "direction"))
+# signed answer to a difference stated without a direction; no end day of a number of days
+# counted without the question's word for it; no smallest value over places that leaves out one
+# with nothing; no entity counted once per place; no value of a parent record summed or averaged
+# over its detail rows; no count of a step that keeps one row; no undefined comparison that
+# decides the answer on no rows.
+ONE_CALL = Checks(
+    cover=("invented", "dated", "direction", "ends", "left_out", "pairs", "repeated", "one_row", "nothing")
+)
 # The checks a path runs unless told otherwise: those, and the comparison of the question with
 # the rendering of the plan by a second call. The missing-fact filter stays off: it accepts only
 # phrases written in the question, and a drafted fact is worded freely.
@@ -237,7 +246,23 @@ def covered(question: str, r: Release, compiled: Compiled, cover: tuple[str, ...
     if not cover:
         return ()
     rules = tuple(rule + ":" for rule in (*cover, "lexer"))
-    return tuple(w for w in span_draft_cover.uncovered(question, r, compiled.features) if w.startswith(rules))
+    return tuple(w for w in findings(question, r, compiled) if w.startswith(rules))
+
+
+def findings(question: str, r: Release, compiled: Compiled) -> tuple[str, ...]:
+    """What every rule the platform computes finds in a compiled plan, each as "rule: detail"."""
+    out = list(span_draft_cover.uncovered(question, r, compiled.features))
+    figure = span_draft_rows.on_nothing(compiled.sql, r)
+    strict = span_draft_rows.on_nothing(compiled.strict, r)
+    if figure is None or strict is None:
+        out.append("nothing: the statement does not run on tables without rows")
+    elif figure != strict:
+        out.append(
+            f'nothing: with no row at all an "if" whose condition is undefined decides the answer '
+            f'({figure}, and {strict} without it); test the value with ["null", x] or let the answer '
+            'be undefined so that "empty" is reported'
+        )
+    return tuple(out)
 
 
 def unusable(found: Outcome, question: str, r: Release, cover: tuple[str, ...]) -> str:

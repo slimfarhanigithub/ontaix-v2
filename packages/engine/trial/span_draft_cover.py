@@ -15,6 +15,19 @@ gives a reason where they disagree. No model, no data.
                writes no day the question does not give, so no day stands in for today
     direction  a question that asks for a difference or a gap and says nothing of which side is
                taken from which has a plan whose answer is not a bare subtraction
+    ends       a number of days counts both its end days only where the question says so in
+               words, or asks for the length of a run of days, or the days are those of a
+               written period; a question that says both end days count has no plan that only
+               takes gaps. The convention is the gap: the same day is 0, the next day 1
+    left_out   no smallest value, average or pick of the smallest is taken over the listed
+               places or regions that occur among the rows, where one with nothing has no row,
+               unless the plan itself counts how many occur
+    pairs      no count of rows that hold an entity once per place it has rows at, unless the
+               question asks for pairs or combinations
+    repeated   no sum and no average of a value of the parent record over detail rows, where a
+               record with several rows counts several times
+    one_row    no count of the rows of a step that keeps the first row of an order: such a
+               count is 0 or 1
     weekday    the question names a weekday or a weekend if and only if the plan tests weekdays
     number     a number of the plan other than 0, 1 and 100 is written in the question, also as
                a hundredth (an amount given in major units) or one beside it (a bound written
@@ -45,6 +58,11 @@ RULES = (
     "day",
     "dated",
     "direction",
+    "ends",
+    "left_out",
+    "pairs",
+    "repeated",
+    "one_row",
     "weekday",
     "number",
     "unused",
@@ -58,6 +76,21 @@ _DIRECTION = re.compile(
     r"earliest|latest|first|last|longest|shortest|before|after|later|earlier|from)\b"
 )
 _DIFFERENCE = re.compile(r"(?i)\b(?:difference|gap)\b")
+# Words that say both end days of a number of days count.
+_BOTH_ENDS = re.compile(
+    r"(?i)\binclusive(?:ly)?\b"
+    r"|\bboth(?:\s+of)?(?:\s+(?:the|these|those))?\s+(?:end\s+)?(?:days?|dates?|ends?|endpoints?)\b"
+    r"[^.?!;]{0,30}\b(?:included|counted|count|counts|counting)\b"
+    r"|\b(?:counting|including|count|include)\s+both\b"
+    r"|\b(?:days?|dates?)\b[^.?!;,]{0,40}\bboth\s+(?:included|counted|count)\b"
+    r"|\bcount\w*\s+the\s+(?:first|start\w*|earliest)\b[^.?!;,]{0,25}\band\b[^.?!;,]{0,25}"
+    r"\b(?:last|end\w*|latest|final)\b"
+    r"|\b(?:is|as)\s+day\s+(?:1|one)\b"
+    r"|\bsame\s+day\b[^.?!;,()]{0,25}\b(?:is|as|gives?|counts?)\s+(?:as\s+)?(?:1|one)\b"
+)
+# Words that ask for the length of a run of days: every day of a run counts.
+_RUN = re.compile(r"(?i)\b(?:runs?|streaks?|in a row|consecutive|unbroken|back[- ]to[- ]back)\b")
+_PAIRS = re.compile(r"(?i)\b(?:pairs?|combinations?|separately|once (?:per|for each|in each))\b")
 _COUNT_WORDS = {"once": 1, "twice": 2, "double": 2, "pair": 2, "second": 2, "half": 2, "third": 3}
 _CALENDAR = frozenset({7, 12, 24, 28, 29, 30, 31, 52, 60, 365, 366})
 _FREE = frozenset({0, 1, 100})
@@ -131,6 +164,28 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
             )
     if features.signed and _DIFFERENCE.search(question) and not _DIRECTION.search(question):
         out.append("direction: a difference without a direction is answered with a sign")
+    both = _BOTH_ENDS.search(question) is not None
+    if "both" in features.ends and not both and not _RUN.search(question):
+        out.append(
+            "ends: the plan counts both end days of a number of days and the question does not say that "
+            'both count; a number of days from one day to another is the gap, ["days", d1, d2, "gap"], '
+            "unless the question says otherwise"
+        )
+    closed = "between" in features.ops or {"ge", "le"} <= features.ops
+    if both and features.ends == {"gap"} and not closed:
+        out.append("ends: the question says that both end days count and the plan takes only gaps")
+    out += [f"left_out: {what}; start from the listed places or regions" for what in features.left_out]
+    if features.pairs and not _PAIRS.search(question):
+        out += [f"pairs: {what}" for what in features.pairs[:1]]
+    out += [
+        f"repeated: {what}; a value of a record is read over the records, each once"
+        for what in features.repeated[:1]
+    ]
+    out += [
+        f"one_row: {what}; a count of things reads every one of them, and the first of each is a "
+        'first value within a group or a window with "per"'
+        for what in features.one_row[:1]
+    ]
     if weekdays != features.weekdays:
         out.append("weekday: " + ("named and not tested" if weekdays else "tested and not named"))
     written = numbers | {n * 100 for n in numbers} | {n + d for n in numbers for d in (-1, 1)}

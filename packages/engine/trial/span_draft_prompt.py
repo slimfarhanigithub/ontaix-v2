@@ -22,7 +22,7 @@ MAX_QUESTION = 4000
 DRAFT_TOKENS = 1600
 SAME_TOKENS = 400
 MAX_REPLY = 6000
-MAX_REASON = 300
+MAX_REASON = 500
 
 _REPLY = (
     "Reply with exactly one JSON object, one of:\n"
@@ -59,11 +59,16 @@ _LANGUAGE = (
     '- {"calc": {name: EXPR}} adds columns; a later entry may use an earlier one. A column added '
     "by calc, window or join takes a name the step does not have yet.\n"
     '- {"window": {name: {"fn": F, "of": EXPR, "per": [columns], "order": ORDER}}} adds columns '
-    'from other rows. F is lag or lead (with "of" and "order"), row_number, rank or dense_rank '
-    '(with "order", never "of"), or sum, min, max (with "of") and count (no "of") over all rows of '
-    'the same "per"; with an "order" these four run from the first row up to the current one. '
-    '"per" restarts the window for every combination of its columns (per station, per batch); '
-    "leave it out for one window over all rows.\n"
+    'from other rows. F is lag or lead (with "of" and "order"; "offset": N reaches N rows back or '
+    'ahead instead of 1), first or last (with "of" and "order": the value of the first or last row '
+    'of the same "per"), row_number, rank or dense_rank (with "order", never "of"), or sum, min, '
+    'max, avg (with "of") and count (no "of") over all rows of the same "per"; with an "order" '
+    'these five run from the first row up to the current one, with "frame": "before" over the '
+    'earlier rows only, without the current one, and with "frame": N over the current row and the '
+    'N-1 rows before it. "per" restarts the window for every combination of its columns (per '
+    "station, per batch); leave it out for one window over all rows. A window holds no other key. "
+    "A later entry may use an earlier one. A rank orders by the ranked value only, so rows with "
+    "the same value share a rank; a position with a tie rule is row_number.\n"
     '- {"join": {"step": S, "on": [columns]}} adds the other columns of the earlier step S, whose '
     "last group columns are exactly these; they are undefined where S has no such row.\n"
     '- {"top": {"order": ORDER, "n": 1, "skip": 0}} keeps the rows skip+1 to skip+n in that order.\n'
@@ -80,17 +85,20 @@ _LANGUAGE = (
     "EXPR: a whole number; a column name; a listed value in quotes where it is compared with its "
     'column (a state by its listed name); a day "YYYY-MM-DD"; ["add", a, b]; ["sub", a, b]; '
     '["mul", a, b] (add and sub also move a day by a whole number of days); ["div", a, b, MODE]; '
-    '["percent", a, b, MODE] (100 * a / b); ["round", x, MODE]; ["days", d1, d2] (whole days from '
-    'd1 to d2); ["weekday", d] (1 Monday to 7 Sunday); ["year", d]; ["month", d]; ["day", d] (the '
+    '["percent", a, b, MODE] (100 * a / b); ["round", x, MODE]; ["days", d1, d2, ENDS] (the '
+    'number of days from d1 to d2; ENDS is required: "gap" is d2 minus d1, so the same day is 0 '
+    'and the next day 1; "both" counts both end days, so the same day is 1, and gives 0 when d2 '
+    'is before d1); ["weekday", d] (1 Monday to 7 Sunday); ["year", d]; ["month", d]; ["day", d] (the '
     'day of the month, 1 to 31); ["daynum", d] (a day as a running number, only to subtract from '
     "another or to tell runs apart: never an answer, never compared with a written number); "
     '["abs", x]; ["least", a, b]; ["greatest", a, b]; ["if", COND, a, '
     'b]; ["coalesce", a, b]; ["from", SOURCE, AGG] (one value over a whole source or earlier step, '
-    'usable anywhere); ["rows", AGG] (only in a step over parents, places or regions, before any '
+    "usable anywhere; it never sees the current row, so a row is compared with other rows through "
+    'a window or a join); ["rows", AGG] (only in a step over parents, places or regions, before any '
     '"group": over the rows of that parent, place or region); ["parents", AGG] (only in a step '
-    'over regions: over the parents of that region); ["calendar_days", d1, d2] or '
-    '["calendar_days", d1, d2, [weekdays]] (the number of calendar days from d1 to d2, both ends '
-    "included, or only those on the listed weekdays; d1 and d2 are written days or day columns).\n"
+    'over regions: over the parents of that region); ["calendar_days", d1, d2, [weekdays]] (as '
+    '["days", d1, d2, "both"], counting only the days that fall on the listed weekdays; d1 and '
+    "d2 are written days or day columns).\n"
     'MODE: "exact" (a decimal, for comparing only), "floor", "ceil", "trunc", "nearest" (a half '
     "goes away from zero). Division by 0 is undefined.\n"
     "\n"
@@ -127,7 +135,18 @@ _LANGUAGE = (
     '("how many more A than B", "by how much A exceeds B") or allows a negative result.\n'
     '- "Which one has the most" or "the highest" picks one that has a matching row. When no row '
     'matches at all nothing is picked and the answer is "empty": keep the picked row only if it '
-    "has a matching row. One with nothing takes part only where the question says so.\n"
+    "has a matching row.\n"
+    "- The smallest, the fewest, the lowest or an average across places or regions counts one "
+    "with nothing as 0: start from places or regions. Leave those with nothing out only where "
+    "the question says so.\n"
+    '- A number of days between two days is the "gap" unless the question says in words that '
+    'both end days count ("inclusive", "both days included", "the first day is day 1"), asks how '
+    "long a run of consecutive days is, or asks for the number of days of a written period: then "
+    'it is "both". Never add 1 to a gap. "Strictly between" is the gap minus 1.\n'
+    "- To count the things the rows belong to, group by their identifier alone: grouped together "
+    "with the place, one with rows at two places is counted twice.\n"
+    '- With no row at all the answer must come out as "empty": an ["if", ...] never turns an '
+    "undefined value into another figure.\n"
     "- State every condition of the question and none of your own."
 )
 

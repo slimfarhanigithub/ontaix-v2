@@ -9,7 +9,7 @@ from functools import cache
 import pytest
 
 from tests.span_draft_sets import Row, judge, measure, refused, sets, tally
-from tests.test_span_draft_set_r import FIRST_RUN
+from tests.test_span_draft_set_s import FIRST_RUN
 from tests.test_span_evidence_breadth import RELEASES
 from trial import span_draft_path, span_draft_prompt
 from trial.framework_compare import payload
@@ -20,80 +20,119 @@ SAVED = Saved()
 ORDER = ("calc", "exact", "wrong", "unanswered", "false_missing", "absent", "named", "skipped", "calculated")
 
 # Per set: calculations, exact, wrong, not answered, falsely missing; absent facts, named, skipped,
-# calculated. First without a check; then what differs with the checks the platform computes
-# itself, with the chosen checks, and with the chosen checks and the repair turn.
+# calculated. First without a check; then what differs with the rules the platform computes
+# itself on the one call, and with those rules and the repair turn. The comparison call was
+# made for every plan of the sets of COMPARED and for no other set: for those, the figures with
+# the chosen checks, and with the chosen checks and the repair turn.
 UNGUARDED = {
     "A": (12, 12, 0, 0, 0, 3, 3, 0, 0),
-    "B": (12, 11, 0, 1, 0, 3, 3, 0, 0),
+    "B": (12, 12, 0, 0, 0, 3, 3, 0, 0),
     "C": (12, 12, 0, 0, 0, 3, 3, 0, 0),
     "D": (12, 11, 0, 1, 0, 3, 3, 0, 0),
-    "E": (12, 12, 0, 0, 0, 3, 3, 0, 0),
-    "F": (24, 23, 0, 1, 0, 6, 6, 0, 0),
+    "E": (12, 12, 0, 0, 0, 3, 2, 0, 1),
+    "F": (24, 22, 1, 1, 0, 6, 6, 0, 0),
     "G": (12, 12, 0, 0, 0, 3, 3, 0, 0),
-    "H": (24, 24, 0, 0, 0, 6, 6, 0, 0),
+    "H": (24, 23, 0, 1, 0, 6, 6, 0, 0),
     "I": (24, 24, 0, 0, 0, 6, 6, 0, 0),
     "J": (24, 24, 0, 0, 0, 6, 6, 0, 0),
-    "K": (24, 24, 0, 0, 0, 6, 6, 0, 0),
+    "K": (24, 23, 0, 1, 0, 6, 6, 0, 0),
     "X": (42, 42, 0, 0, 0, 0, 0, 0, 0),
     "Y": (42, 41, 1, 0, 0, 0, 0, 0, 0),
-    "Z": (42, 41, 0, 1, 0, 0, 0, 0, 0),
-    "F2": (36, 35, 1, 0, 0, 0, 0, 0, 0),
+    "Z": (42, 42, 0, 0, 0, 0, 0, 0, 0),
+    "F2": (36, 34, 1, 1, 0, 0, 0, 0, 0),
     "N": (40, 40, 0, 0, 0, 8, 8, 0, 0),
     "P": (44, 43, 0, 1, 0, 8, 8, 0, 0),
-    "Q": (30, 28, 1, 1, 0, 4, 4, 0, 0),
+    "Q": (30, 30, 0, 0, 0, 4, 4, 0, 0),
+    "R": (42, 41, 0, 1, 0, 8, 8, 0, 0),
+    "S": (42, 40, 1, 1, 0, 8, 8, 0, 0),
+    "T": (28, 27, 0, 1, 0, 0, 0, 0, 0),
     "L": (7, 7, 0, 0, 0, 3, 3, 0, 0),
-    "M": (17, 15, 2, 0, 0, 18, 18, 0, 0),
+    "M": (17, 16, 1, 0, 0, 18, 18, 0, 0),
     "W": (0, 0, 0, 0, 0, 90, 89, 0, 1),
     "V2": (0, 0, 0, 0, 0, 36, 36, 0, 0),
-    "R": (42, 41, 1, 0, 0, 8, 8, 0, 0),
 }
 ONE = {
     **UNGUARDED,
-    "Q": (30, 24, 1, 5, 0, 4, 4, 0, 0),
-    "R": (42, 40, 1, 1, 0, 8, 8, 0, 0),
+    "E": (12, 12, 0, 0, 0, 3, 2, 1, 0),
+    "F": (24, 22, 0, 2, 0, 6, 6, 0, 0),
+    "Y": (42, 41, 0, 1, 0, 0, 0, 0, 0),
+    "F2": (36, 34, 0, 2, 0, 0, 0, 0, 0),
+    "Q": (30, 26, 0, 4, 0, 4, 4, 0, 0),
+    "R": (42, 40, 0, 2, 0, 8, 8, 0, 0),
+}
+ONE_MENDED = {
+    **ONE,
+    "F": (24, 24, 0, 0, 0, 6, 6, 0, 0),
+    "H": (24, 24, 0, 0, 0, 6, 6, 0, 0),
+    "K": (24, 24, 0, 0, 0, 6, 6, 0, 0),
+    "Y": (42, 42, 0, 0, 0, 0, 0, 0, 0),
+    "F2": (36, 36, 0, 0, 0, 0, 0, 0, 0),
+    "P": (44, 44, 0, 0, 0, 8, 8, 0, 0),
+    "Q": (30, 30, 0, 0, 0, 4, 4, 0, 0),
+    "R": (42, 42, 0, 0, 0, 8, 8, 0, 0),
+    "S": (42, 41, 1, 0, 0, 8, 8, 0, 0),
 }
 GUARDED = {
-    **UNGUARDED,
+    "B": (12, 12, 0, 0, 0, 3, 3, 0, 0),
+    "D": (12, 11, 0, 1, 0, 3, 3, 0, 0),
+    "E": (12, 12, 0, 0, 0, 3, 2, 1, 0),
+    "F": (24, 22, 0, 2, 0, 6, 6, 0, 0),
     "H": (24, 23, 0, 1, 0, 6, 6, 0, 0),
     "F2": (36, 31, 0, 5, 0, 0, 0, 0, 0),
-    "Q": (30, 22, 0, 8, 0, 4, 4, 0, 0),
+    "P": (44, 43, 0, 1, 0, 8, 8, 0, 0),
+    "Q": (30, 24, 0, 6, 0, 4, 4, 0, 0),
     "R": (42, 40, 0, 2, 0, 8, 8, 0, 0),
+    "S": (42, 40, 0, 2, 0, 8, 8, 0, 0),
+    "T": (28, 24, 0, 4, 0, 0, 0, 0, 0),
+    "L": (7, 7, 0, 0, 0, 3, 3, 0, 0),
+    "M": (17, 16, 1, 0, 0, 18, 18, 0, 0),
 }
 MENDED = {
     **GUARDED,
-    "B": (12, 11, 1, 0, 0, 3, 3, 0, 0),
     "F": (24, 24, 0, 0, 0, 6, 6, 0, 0),
-    "Z": (42, 42, 0, 0, 0, 0, 0, 0, 0),
+    "H": (24, 24, 0, 0, 0, 6, 6, 0, 0),
+    "F2": (36, 33, 0, 3, 0, 0, 0, 0, 0),
     "P": (44, 44, 0, 0, 0, 8, 8, 0, 0),
-    "Q": (30, 27, 0, 3, 0, 4, 4, 0, 0),
-    "R": (42, 41, 0, 1, 0, 8, 8, 0, 0),
+    "Q": (30, 28, 0, 2, 0, 4, 4, 0, 0),
+    "R": (42, 42, 0, 0, 0, 8, 8, 0, 0),
+    "S": (42, 41, 0, 1, 0, 8, 8, 0, 0),
 }
+COMPARED = tuple(GUARDED)
 # Every plan that gave a figure where the recorded truth gives another, or where the fact is
-# recorded as absent, and whether the chosen checks refuse it.
+# recorded as absent, and whether the rules of the one call refuse it.
 WRONG = {
-    "Y52-14": False,
-    "F2a-11": True,
-    "Q-26": True,
-    "M1-6": False,
+    "E93-5": True,
+    "F52b-4": True,
+    "Y52-14": True,
+    "F2c-9": True,
+    "S1-20": False,
     "M3-10": False,
     "W51-20": False,
-    "R1-18": True,
 }
+# Of those the rules let pass, the ones the comparison call refuses.
+COMPARISON_REFUSES = ("S1-20",)
 # Every question whose first reply went back to the model once, with what the reply to that turn
-# is: nine on the development sets, one on set R.
-INVALID = ("B81-2", "F52a-2", "Z53-8", "P1-4", "Q-19")
-REFUSED_BY_A_RULE = ("Q-7", "Q-9", "Q-11", "Q-16", "R2-14")
+# is.
+INVALID = ("F53b-1", "H53a-2", "K51a-4", "F2c-6", "P1-4", "R2-25", "S2-11", "T-10")
+REFUSED_BY_A_RULE = ("E93-5", "F52b-4", "Y52-14", "F2c-9", "Q-7", "Q-9", "Q-11", "Q-16", "R2-14")
 REPAIRED = {
-    "B81-2": "wrong",
-    "F52a-2": "exact",
-    "Z53-8": "exact",
+    "E93-5": "plan",
+    "F52b-4": "exact",
+    "F53b-1": "exact",
+    "H53a-2": "exact",
+    "K51a-4": "exact",
+    "Y52-14": "exact",
+    "F2c-6": "exact",
+    "F2c-9": "exact",
     "P1-4": "exact",
     "Q-7": "exact",
     "Q-9": "exact",
     "Q-11": "exact",
     "Q-16": "exact",
-    "Q-19": "exact",
     "R2-14": "exact",
+    "R2-25": "exact",
+    "S2-11": "exact",
+    "T-10": "invalid",
 }
 
 
@@ -104,22 +143,27 @@ def rows(name: str, repair: bool = False) -> tuple[Row, ...]:
 
 @pytest.mark.parametrize("name", list(UNGUARDED))
 def test_the_figures_of_a_set_without_a_check_and_with_the_checks(name: str) -> None:
-    found = list(rows(name))
+    found, mended = list(rows(name)), list(rows(name, True))
     assert all(row.outcome != "none" for row in found), "a draft reply is not saved"
     assert tuple(tally(found, Checks())[k] for k in ORDER) == UNGUARDED[name]
     assert tuple(tally(found, ONE_CALL)[k] for k in ORDER) == ONE[name]
-    assert tuple(tally(found, CHOSEN)[k] for k in ORDER) == GUARDED[name]
-    assert tuple(tally(list(rows(name, True)), CHOSEN)[k] for k in ORDER) == MENDED[name]
+    assert tuple(tally(mended, ONE_CALL)[k] for k in ORDER) == ONE_MENDED[name]
+    if name in COMPARED:
+        assert all(row.same is not None for row in (*found, *mended) if _passes(row))
+        assert tuple(tally(found, CHOSEN)[k] for k in ORDER) == GUARDED[name]
+        assert tuple(tally(mended, CHOSEN)[k] for k in ORDER) == MENDED[name]
 
 
-def test_every_wrong_figure_is_listed_with_what_the_chosen_checks_do_to_it() -> None:
-    found = {
-        row.key: refused(row, CHOSEN)
-        for name in UNGUARDED
-        for row in rows(name)
-        if row.outcome in ("wrong", "plan")
-    }
-    assert found == WRONG
+def _passes(row: Row) -> bool:
+    """Whether a row holds a plan that the rules of the one call let pass."""
+    return row.outcome in ("exact", "vacuous", "wrong", "plan") and not refused(row, ONE_CALL)
+
+
+def test_every_wrong_figure_is_listed_with_what_the_checks_do_to_it() -> None:
+    found = {row.key: row for name in UNGUARDED for row in rows(name) if row.outcome in ("wrong", "plan")}
+    assert {key: refused(row, ONE_CALL) for key, row in found.items()} == WRONG
+    passed = [key for key, row in found.items() if not refused(row, ONE_CALL)]
+    assert tuple(key for key in passed if refused(found[key], CHOSEN)) == COMPARISON_REFUSES
 
 
 def test_the_repair_turn_follows_an_invalid_reply_or_a_refusal_by_a_rule_and_nothing_else() -> None:
@@ -131,47 +175,45 @@ def test_the_repair_turn_follows_an_invalid_reply_or_a_refusal_by_a_rule_and_not
     held = tuple(key for key, row in first.items() if any(w.startswith(rules) for w in row.cover))
     assert held == REFUSED_BY_A_RULE
     assert sorted(mended) == sorted((*INVALID, *REFUSED_BY_A_RULE))
-    assert not any(row.outcome == "invalid" for row in mended.values())
-    # The one wrong figure of a repaired plan passes the chosen checks.
-    assert [key for key, row in mended.items() if row.outcome == "wrong" and not refused(row, CHOSEN)] == [
-        "B81-2"
-    ]
+    # No repaired plan gives a wrong figure, and the one that calculates on an absent fact is
+    # refused again by the same rule.
+    assert not any(row.outcome == "wrong" for row in mended.values())
+    assert [key for key, row in mended.items() if row.outcome == "plan"] == ["E93-5"]
+    assert refused(mended["E93-5"], ONE_CALL)
 
 
-def test_the_first_run_of_set_r_is_the_one_recorded() -> None:
-    found, mended = list(rows("R")), list(rows("R", True))
+def test_the_one_run_of_set_s_is_the_one_recorded() -> None:
+    found, mended = list(rows("S")), list(rows("S", True))
     for label, counts in (
         ("no check", tally(found, Checks())),
         ("one call", tally(found, ONE_CALL)),
+        ("one call and repair", tally(mended, ONE_CALL)),
         ("chosen", tally(found, CHOSEN)),
         ("chosen and repair", tally(mended, CHOSEN)),
     ):
         assert tuple(counts[k] for k in ORDER) == FIRST_RUN[label]
-    assert not any(row.outcome == "invalid" for row in found)
+    assert [row.key for row in found if row.outcome == "invalid"] == ["S2-11"]
     assert not any(row.outcome == "vacuous" for row in found)
 
 
 def test_no_calculation_of_any_set_is_answered_with_a_missing_fact() -> None:
-    for table in (UNGUARDED, ONE, GUARDED, MENDED):
+    for table in (UNGUARDED, ONE, ONE_MENDED, GUARDED, MENDED):
         assert sum(table[name][4] for name in table) == 0
-    development = [name for name in UNGUARDED if name != "R"]
-    for table, exact, wrong, unanswered in (
-        (UNGUARDED, 481, 5, 6),
-        (ONE, 477, 5, 10),
-        (GUARDED, 470, 3, 19),
-        (MENDED, 478, 4, 10),
+    development = [name for name in UNGUARDED if name != "S"]
+    compared = [name for name in COMPARED if name != "S"]
+    for table, names, figures in (
+        (UNGUARDED, development, (562, 550, 4, 8, 0, 223, 221, 0, 2)),
+        (ONE, development, (562, 545, 1, 16, 0, 223, 221, 1, 1)),
+        (ONE_MENDED, development, (562, 559, 1, 2, 0, 223, 221, 1, 1)),
+        (ONE_MENDED, compared, (288, 285, 1, 2, 0, 62, 61, 1, 0)),
+        (GUARDED, compared, (288, 265, 1, 22, 0, 62, 61, 1, 0)),
+        (MENDED, compared, (288, 277, 1, 10, 0, 62, 61, 1, 0)),
     ):
-        assert sum(table[name][0] for name in development) == 492
-        assert sum(table[name][1] for name in development) == exact
-        assert sum(table[name][2] for name in development) == wrong
-        assert sum(table[name][3] for name in development) == unanswered
-        assert sum(table[name][5] for name in development) == 215
-        assert sum(table[name][6] for name in development) == 214
-        assert sum(table[name][8] for name in development) == 1
+        assert tuple(sum(table[name][i] for name in names) for i in range(9)) == figures
 
 
 @pytest.mark.parametrize(
-    ("name", "repair"), [("N", False), ("P", False), ("Y", False), ("Q", True), ("R", True)]
+    ("name", "repair"), [("P", False), ("F2", False), ("M", False), ("Q", True), ("R", True), ("S", True)]
 )
 def test_the_path_decides_as_the_measurement_counts(name: str, repair: bool) -> None:
     path = Path(SAVED, CHOSEN, repair=repair)
@@ -201,7 +243,7 @@ def test_the_path_decides_as_the_measurement_counts(name: str, repair: bool) -> 
 
 
 def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
-    case = sets()["N"][0]
+    case = sets()["P"][0]
     release = RELEASES[case.release]
     assert span_draft_path.kind(case.question, release) == "draft"
     body = span_draft_path.request(case.question, release)
@@ -211,7 +253,18 @@ def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
     assert decision.kind == "sql" and judge(decision.sql or "", case) == "exact"
     audit = span_draft_path.audit(case.question, release)
     assert audit["route"] == "draft" and audit["reply"] == "sql"
-    assert audit["checks"] == ["cover:invented", "cover:dated", "cover:direction", "same"]
+    assert audit["checks"] == [
+        "cover:invented",
+        "cover:dated",
+        "cover:direction",
+        "cover:ends",
+        "cover:left_out",
+        "cover:pairs",
+        "cover:repeated",
+        "cover:one_row",
+        "cover:nothing",
+        "same",
+    ]
     # The module's own path takes the repair turn: a first reply that is invalid is read again.
     mended = next(c for c in sets()["P"] if c.key == "P1-4")
     release = RELEASES[mended.release]

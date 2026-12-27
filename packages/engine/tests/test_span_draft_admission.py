@@ -52,21 +52,21 @@ def test_the_screen_admits_every_statement_that_matches_no_step_with_another() -
         matches = bool(compiled.features.ops & {"join", "exists"})
         assert why in (None, "join")
         assert why is None or matches
-        where = "repair" if repair else ("fresh" if name == "R" else "development")
+        where = "repair" if repair else ("fresh" if name == "S" else "development")
         counts[(where, "refused" if why else "admitted")] += 1
         if why is None and not repair:
             counts[("form", "one row" if compiled.sql.endswith(ONE_ROW) else "aggregate")] += 1
             counts[("admitted", "matches" if matches else "plain")] += 1
     assert counts == {
-        ("development", "admitted"): 470,
-        ("development", "refused"): 17,
-        ("fresh", "admitted"): 39,
-        ("fresh", "refused"): 3,
-        ("repair", "admitted"): 10,
-        ("form", "aggregate"): 402,
-        ("form", "one row"): 107,
-        ("admitted", "plain"): 500,
-        ("admitted", "matches"): 9,
+        ("development", "admitted"): 535,
+        ("development", "refused"): 21,
+        ("fresh", "admitted"): 41,
+        ("repair", "admitted"): 15,
+        ("repair", "refused"): 1,
+        ("form", "aggregate"): 443,
+        ("form", "one row"): 133,
+        ("admitted", "plain"): 561,
+        ("admitted", "matches"): 15,
     }
 
 
@@ -76,7 +76,7 @@ def test_a_refused_statement_matches_a_column_of_the_release_with_itself() -> No
         if screen(compiled.sql, RELEASES[release]) is not None:
             ops = compiled.features.ops
             kinds["join" if "join" in ops else "exists"] += 1
-    assert kinds == {"join": 8, "exists": 12}
+    assert kinds == {"join": 11, "exists": 11}
 
 
 def test_every_statement_reads_and_writes_unchanged_in_the_trino_dialect() -> None:
@@ -98,6 +98,8 @@ def test_every_statement_reads_and_writes_unchanged_in_the_trino_dialect() -> No
         "DateDiff",
         "DayOfWeekIso",
         "Exists",
+        "FirstValue",
+        "LastValue",
         "Floor",
         "Ceil",
         "Greatest",

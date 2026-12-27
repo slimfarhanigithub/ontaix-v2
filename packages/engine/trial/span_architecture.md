@@ -4008,3 +4008,156 @@ All saved replies: 3352 calls, 4,787,255 input tokens, 177,710 output tokens, EU
 - Twenty of 539 statements are not admitted by the shared screen, and no statement was run on Trino.
 - Set Q was written by the builder to produce invalid plans; it is not a sample of business questions. Set P is no longer unseen. Set R is the only unseen set, with 42 calculations and 8 absent facts on three releases.
 - The language still has no week or quarter number, no text function, no median or percentile, no nesting of a correlated aggregate inside another, no join other than on the group columns of an earlier step, no value read from a one-row step without an aggregate, and no answer that is not one whole number.
+
+## Drafting Route With Platform Rules On One Call (`span_draft_path`; For Measurement Only)
+
+This section records the route after its rules were extended so that the one model call of a question can stand alone. It replaces no earlier section: the earlier figures are those of the earlier request. Every figure below is one run under the present request, replayed offline by `tests/test_span_draft_path.py`.
+
+```mermaid
+flowchart TD
+    Q[Question] --> D[Model drafts a typed plan]
+    D --> C{Plan checks against the catalog and the language?}
+    C -- no --> I[Invalid: cannot answer]
+    C -- yes --> S[Compiler writes the statement and the rendering]
+    S --> R{Rules of the platform: invented, dated, direction, ends, left_out, pairs, repeated, one_row, nothing}
+    R -- one refuses --> B[Refused]
+    R -- all hold --> A[Statement]
+    I -. repair turn, once .-> D
+    B -. repair turn, once .-> D
+    A -. comparison call, optional .-> V{Same meaning?}
+    V -- no --> B
+```
+
+### What Changed
+
+| Part | Change |
+|---|---|
+| Days | `["days", d1, d2, ends]` must say `"gap"` or `"both"`. The convention is the gap: the same day is 0, the next day 1. One is never added to a gap; a written period is counted at compile time. |
+| Rule `ends` | A plan counts both end days only where the question says so in words or asks for the length of a run; a question that says both end days count has no plan that takes only gaps. |
+| Rule `nothing` | The statement runs on tables without rows, once as written and once with every `if` undefined where its condition is undefined. Two different figures refuse the plan. |
+| Rule `left_out` | No smallest value, average or pick of the smallest over the listed places or regions that occur among the rows, unless the plan counts how many occur. |
+| Rule `pairs` | No count of rows that hold an entity once per place, unless the question asks for pairs or combinations. |
+| Rule `repeated` | No sum and no average of a value of the parent record over detail rows. |
+| Rule `one_row` | No count of the rows of a step that keeps the first row of an order. |
+| Windows | `offset` for lag and lead, `first`, `last`, `avg`, `frame` (a number of rows, or the rows before), a later entry may read an earlier one. A first or last value needs `per`. A rank whose order names the identifying columns is refused. The message for a bad window names the keys it takes and the keys it found. |
+| Other guards | A column compared with itself, an empty group without an aggregate and a step nested in `do` are refused; arithmetic of two written numbers is worked out at compile time. |
+| Join on listed places | A step over the listed places or regions reads the values of a grouped step by a subquery, with no join, because a listed value is no column of a table. |
+| Request | The rule on picks keeps its first half; the sentence "One with nothing takes part only where the question says so" is removed. New lines state the convention on days, the start from the listed places, and counting by identifier alone. |
+| Admission | `trial/span_draft_admission.py` beside the shared screen. |
+
+### Figures
+
+Per set: calculations, exact, wrong, not answered; absent facts, named, skipped, calculated. No calculation was answered with a missing fact. Sets A to V2 are development sets (R and T included); S is the fresh set.
+
+| Set | Calc | One call: exact | wrong | not answered | With repair: exact | wrong | not answered | Absent | Named | Skipped | Calculated |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 | 0 |
+| B | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 | 0 |
+| C | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 | 0 |
+| D | 12 | 11 | 0 | 1 | 11 | 0 | 1 | 3 | 3 | 0 | 0 |
+| E | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 2 | 1 | 0 |
+| F | 24 | 22 | 0 | 2 | 24 | 0 | 0 | 6 | 6 | 0 | 0 |
+| G | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 | 0 |
+| H | 24 | 23 | 0 | 1 | 24 | 0 | 0 | 6 | 6 | 0 | 0 |
+| I | 24 | 24 | 0 | 0 | 24 | 0 | 0 | 6 | 6 | 0 | 0 |
+| J | 24 | 24 | 0 | 0 | 24 | 0 | 0 | 6 | 6 | 0 | 0 |
+| K | 24 | 23 | 0 | 1 | 24 | 0 | 0 | 6 | 6 | 0 | 0 |
+| X | 42 | 42 | 0 | 0 | 42 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Y | 42 | 41 | 0 | 1 | 42 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Z | 42 | 42 | 0 | 0 | 42 | 0 | 0 | 0 | 0 | 0 | 0 |
+| F2 | 36 | 34 | 0 | 2 | 36 | 0 | 0 | 0 | 0 | 0 | 0 |
+| N | 40 | 40 | 0 | 0 | 40 | 0 | 0 | 8 | 8 | 0 | 0 |
+| P | 44 | 43 | 0 | 1 | 44 | 0 | 0 | 8 | 8 | 0 | 0 |
+| Q | 30 | 26 | 0 | 4 | 30 | 0 | 0 | 4 | 4 | 0 | 0 |
+| R | 42 | 40 | 0 | 2 | 42 | 0 | 0 | 8 | 8 | 0 | 0 |
+| T | 28 | 27 | 0 | 1 | 27 | 0 | 1 | 0 | 0 | 0 | 0 |
+| L | 7 | 7 | 0 | 0 | 7 | 0 | 0 | 3 | 3 | 0 | 0 |
+| M | 17 | 16 | 1 | 0 | 16 | 1 | 0 | 18 | 18 | 0 | 0 |
+| W | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 90 | 89 | 0 | 1 |
+| V2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 36 | 36 | 0 | 0 |
+| Development | 562 | 545 | 1 | 16 | 559 | 1 | 2 | 223 | 221 | 1 | 1 |
+| S (fresh) | 42 | 40 | 1 | 1 | 41 | 1 | 0 | 8 | 8 | 0 | 0 |
+
+Without any check the development sets give 550 exact, 4 wrong and 8 not answered, and 2 absent facts calculated; set S gives 40, 1 and 1. One exact answer of set F2 is vacuous.
+
+The comparison call was made for every plan of thirteen sets and for no other, because the budget ended: B, D, E, F, H, F2, P, Q, R, T, L, M and S.
+
+| Sets | Calc | One call | One call with repair | All checks | All checks with repair |
+|---|---|---|---|---|---|
+| Twelve development sets: exact, wrong, not answered | 288 | 273, 1, 14 | 285, 1, 2 | 265, 1, 22 | 277, 1, 10 |
+| S (fresh): exact, wrong, not answered | 42 | 40, 1, 1 | 41, 1, 0 | 40, 0, 2 | 41, 0, 1 |
+
+On the twelve development sets the comparison refuses eight exact plans and no wrong one. On set S it refuses the one wrong plan and no exact one.
+
+### Every Wrong Figure Of The Run And What Stops It
+
+| Question | What the plan did | One call |
+|---|---|---|
+| Y52-14 | An `if` on an undefined value answered 3 on no rows | Refused by `nothing`; exact after the repair turn |
+| F52b-4 | Averaged the authorised amount of a work order over operation rows | Refused by `repeated`; exact after the repair turn |
+| F2c-9 | Kept the one latest row over all rows, then counted it | Refused by `one_row`; exact after the repair turn |
+| F2c-6 | Took a first value over all rows where each work order has its own | Invalid: a first value in a window needs `per`; exact after the repair turn |
+| E93-5 (absent fact) | Calculated, counting both end days | Refused by `ends`; refused again after the repair turn |
+| M3-10 | Kept only stations with two or more Drift checks before taking the largest count | No rule: the plan is a reading of the definition in the question; the comparison call also passes it |
+| W51-20 (absent fact) | Counted negative costs on weekends | No rule: the plan uses only what the question names; the comparison call also passes it |
+| S1-20 (fresh) | Numbered the weekdays from Monday as 0 where the question says Sunday is 0 | No rule: the language numbers Monday 1 to Sunday 7 and nothing ties a numbering written in a question to the plan. The comparison call refuses it |
+
+The rules `repeated` and `one_row` and the need for `per` were written after F52b-4, F2c-9 and F2c-6 were seen in this run of the development sets, and before set S ran. On the first replies of the development sets and of set S they refuse no exact plan. The rules of the one call refuse five exact plans on the development sets, all by `dated` (Q-7, Q-9, Q-11, Q-16, R2-14), and none on set S; the repair turn gives all five back exact.
+
+Of the wrong figures of the earlier request, F2a-11, M1-6, R1-18 and Q-26 are exact in this run on the first reply; Y53-9, exact before, is exact still. `left_out` and `pairs` therefore refuse nothing in this run; they are tested on plans written by hand.
+
+### Invalid Replies
+
+Eight first replies are invalid: four put arithmetic inside an aggregate or name an unknown source (F53b-1, H53a-2, K51a-4, P1-4), two take a first value over all rows (F2c-6, S2-11), one joins on a column that is not a group column (R2-25), one is not one of the three forms (T-10). The repair turn gives seven back exact; T-10 stays invalid. The message "a bad window" of the earlier request was not reproduced as such: set T, eighteen window questions by the builder, gave four invalid replies and three wrong figures under the earlier request (a window that reads a window of the same operation, a step nested in `do`, a lag used as an expression, a join on a column that is not grouped on; a lag of one for two places back, a rank with an identifier in its order, a column compared with itself), and two of its ten day counts, of undecided wording, counted both end days. Under the present request and language set T gives 27 exact, none wrong and one invalid.
+
+### Admission
+
+`span_draft_admission.screen(sql, release)` gives the verdict of `portable_admission.screen`, except that it admits a match of a relation with a grouped step on the group columns of that step, where both sides lead to the same column of the same release table: in the ON of an inner or left join that adds the grouped step and equates every one of its group columns, or in the filter of an EXISTS test. It then runs every other check of the shared screen with those columns counted as related to themselves.
+
+| Statements | All | Shared screen admits | This admission admits |
+|---|---|---|---|
+| First replies, development sets | 556 | 535 | 556 |
+| First replies, set S | 41 | 41 | 41 |
+| Replies to the repair turn | 16 | 15 | 15 |
+| All | 613 | 591 | 612 |
+
+The 22 statements the shared screen refuses are all `join`: 11 joins and 11 EXISTS tests. The one statement both refuse joins two grouped steps on a month worked out from a day. Thirty-two statements written by hand are tested: seven of the admitted shape, and twenty-five that must stay refused, among them a table joined with itself directly, through two steps that do not group and through a grouped step on the left, a join with no condition, a match on a different column, a match on a column the step does not group on, a join on one of two group columns, a full join, an alternative in the condition, USING, a membership test beside an admitted join, and an admitted join beside a column, a table or a value outside the release.
+
+### Trino Without A Server
+
+Every route of the trial writes one statement in the Trino dialect; the fixtures run it in SQLite after `span_staged_eval._adapt` drops catalog and schema, turns DATE_DIFF into a difference of Julian days and DAY_OF_WEEK into a formula, and drops the cast of a written day. No route compiles per dialect, and this one does not either. `tests/test_span_draft_trino.py` shows for all 613 statements, offline:
+
+| Construct | Differs between Trino and SQLite | State of the statements |
+|---|---|---|
+| Parsing | n/a | Each parses in the Trino dialect and is written back unchanged; only known functions, none anonymous |
+| Division of whole numbers | Both truncate, and a plan means a decimal | The dividend is always a DOUBLE; no integer division, no remainder |
+| Division by zero | Trino gives infinity or an error, SQLite gives null | The divisor is a written number other than 0 or NULLIF(x, 0) |
+| Cast of a decimal to a whole number | Trino rounds, SQLite truncates | Only a value that is whole by form is cast: after FLOOR, CEIL or ROUND, or the digits of a day |
+| Order of nulls | Defaults differ by direction | Every ORDER BY says NULLS LAST |
+| Written whole numbers | A number that fits is a 32-bit INTEGER in Trino and overflows | No arithmetic of two written numbers is left, except 0 minus a number of days |
+| A cut of rows | LIMIT without a total order is not determined | No LIMIT; a pick is a numbered row under an order that names the identifying columns |
+| A value from other rows | Trino refuses some correlated forms | Every such subquery is one aggregate without GROUP BY, or an EXISTS test, matched by equalities only |
+
+Not proven offline, and not run: that Trino 484 plans each correlated subquery (102 statements hold one); that ROUND of a DOUBLE rounds a half away from zero on Trino as it does in SQLite (held from memory of the engine, no source read and no date); that an average or a sum of DOUBLE values gives the same last digit in both engines before it is rounded; what happens above 64 bits, where Trino fails and SQLite turns to a decimal. No construct is known to give a different figure, so the compiler was not changed for a dialect.
+
+### Set S
+
+Fifty questions by two authors who saw a plain description of the three releases, a list of kinds of calculation to prefer and of voices, and no question, request or plan language of the route: 42 calculations, seven per release per author, each with a reference query, and 8 absent facts. The digest was recorded before the set was read or drafted, and the route ran once. One call: 40 exact, 1 wrong, 1 not answered, 8 of 8 absent facts named, none calculated. One call with the repair turn: 41, 1, 0. All checks with the repair turn: 41, 0, 1.
+
+### Cost And Time
+
+All saved replies: 4511 calls, 7,379,431 input tokens, 256,543 output tokens, EUR 18.97 under a cap of EUR 19, of which EUR 6.54 for this section: one run of every development set (EUR 4.75), 17 repair turns, the run of set S with its comparison calls, the comparison calls of twelve development sets, and the pilots that fixed the request. The median draft call takes 1.19 seconds.
+
+### Limits
+
+- Every figure is one run. Three plans that were exact under the earlier request were wrong under this one (F52b-4, F2c-6, F2c-9), four were invalid (F53b-1, H53a-2, K51a-4, R2-25), one absent fact that was named was calculated (E93-5), and four plans that were wrong are exact. None of this is explained by more than one draft per question.
+- The target of no wrong figure on one call is not met: one of 562 on the development sets (M3-10) and one of 42 on set S (S1-20), and one absent fact of 231 calculated (W51-20).
+- The rules `ends`, `pairs` and `direction` read words of the question. A wording they do not know refuses a right plan or lets a wrong one pass. `ends` was written for one reported wrong figure and three undecided questions of set T.
+- `left_out` and `pairs` stopped nothing in this run. `repeated`, `one_row` and the need for `per` each rest on one wrong figure of the development sets; set S holds one more case of the last and none of the first two.
+- `dated` still refuses five exact plans that the repair turn gives back.
+- The comparison call was not made for sets A, C, G, I, J, K, N, X, Y, Z, W and V2 under this request. Its cost in exact answers is measured on twelve development sets only: eight exact plans refused, no wrong one.
+- The second draft under another prompt was not run.
+- One of 613 statements is admitted by neither screen. No statement was run on Trino; what is not proven offline is listed above.
+- Set T was written by the builder to break the window and the day count; it is no sample of business questions. Sets R and T are development sets. Set S is spent.
+- The authors of set S were given kinds of calculation and voices to prefer, so the set is not a free sample of what a business person asks.
+- The language still has no numbering of weekdays other than Monday 1 to Sunday 7, no week or quarter number, no text function, no median or percentile, no join other than on the group columns of an earlier step, and no answer that is not one whole number.

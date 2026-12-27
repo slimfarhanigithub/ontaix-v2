@@ -20,9 +20,13 @@ order written, each to the rows the one before left:
                                one row per combination that occurs; an empty list gives exactly
                                one row, also when there is no row; the columns are then the group
                                columns and the aggregates
-    {"window": {name: {"fn", "of", "per", "order"}}}
-                               a value from other rows; a sum, count, min or max with an order
-                               runs from the first row up to the current one
+    {"window": {name: {"fn", "of", "per", "order", "offset", "frame"}}}
+                               a value from other rows; a sum, count, min, max or avg with an
+                               order runs from the first row up to the current one, with the
+                               frame "before" over the earlier rows only, with a frame N over
+                               the current row and the N - 1 before it; lag and lead reach
+                               "offset" rows back or ahead, 1 when not given; a later entry
+                               may name an earlier one
     {"calc": {name: expression}}
                                values per row, in the order written; a later one may name an
                                earlier
@@ -42,7 +46,9 @@ Expressions. A whole number, a column, a quoted value of the column it is compar
                                 (a half goes away from zero); undefined when b is 0
     ["percent", a, b, mode]     100 * a / b, as div
     ["round", x, mode]          a decimal to a whole number
-    ["days", d1, d2]            whole days from d1 to d2
+    ["days", d1, d2, ends]      the number of days from d1 to d2; ends is "gap" (d2 minus d1:
+                                the same day is 0, the next day 1) or "both" (both end days
+                                counted: the same day is 1; 0 when d2 is before d1)
     ["weekday", d]              1 Monday to 7 Sunday
     ["year", d], ["month", d]   whole numbers
     ["day", d]                  the day of the month, 1 to 31
@@ -54,9 +60,9 @@ Expressions. A whole number, a column, a quoted value of the column it is compar
     ["rows", aggregate]         in a step over parents, places or regions: over the rows of
                                 that parent, place or region
     ["parents", aggregate]      in a step over regions: over the parents of that region
-    ["calendar_days", d1, d2]   the number of calendar days from d1 to d2, both included, 0
-                                when d2 is before d1; a third item lists the weekdays that
-                                count; d1 and d2 are written days or any expressions of days
+    ["calendar_days", d1, d2]   as ["days", d1, d2, "both"]; a third item lists the weekdays
+                                that count; d1 and d2 are written days or any expressions of
+                                days
 
 Conditions. ["and" | "or", ...], ["not", c], ["eq" | "ne" | "lt" | "le" | "gt" | "ge", a, b],
 ["in", x, [values]], ["between", x, low, high] (both ends included), ["null", x],
@@ -64,6 +70,12 @@ Conditions. ["and" | "or", ...], ["not", c], ["eq" | "ne" | "lt" | "le" | "gt" |
 true-or-false column, true, false. A comparison with an undefined value is not true.
 
 The answer is one whole number. An undefined answer is reported as `empty`, 0 when not given.
+
+End days. A plan says of every number of days how its end days count, and nothing else adds
+the second end day: 1 added to a gap is refused. A rank orders by the ranked value only: an
+order that names every column that identifies a row never ties. A comparison has two different
+sides. A group has a column or an aggregate. Arithmetic of written numbers is done here, and
+the statement holds its result.
 
 Names. A step is named once. A calculated, windowed or joined column takes a name no column of
 the step carries at that point. After a group the columns are the group columns and the
@@ -80,7 +92,7 @@ Text is ordered by code point. An undefined value stands last in every order.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 
 from ontaix_engine.analytics.related import RelatedRelease
@@ -124,7 +136,36 @@ _MODE_TEXT = {
     "trunc": "cut towards zero",
     "nearest": "rounded to the nearest whole number, a half away from zero",
 }
-_WINDOWS = ("lag", "lead", "row_number", "rank", "dense_rank", "sum", "count", "min", "max")
+_WINDOWS = (
+    "lag",
+    "lead",
+    "first",
+    "last",
+    "row_number",
+    "rank",
+    "dense_rank",
+    "sum",
+    "count",
+    "min",
+    "max",
+    "avg",
+)
+_FRAMED = ("sum", "count", "min", "max", "avg")
+_WINDOW_KEYS = ("fn", "of", "per", "order", "offset", "frame")
+_BAD_WINDOW = (
+    'a window is {"fn": F, "of": EXPR, "per": [columns], "order": ORDER} and may hold "offset" '
+    '(lag and lead: how many rows back or ahead) or "frame" (sum, count, min, max, avg with an '
+    'order: "before" or a number of rows); it holds no other key'
+)
+_BAD_DAYS = (
+    'days takes two days and how the end days count: ["days", d1, d2, "gap"] is d2 minus d1 (the '
+    'same day is 0, the next day 1); ["days", d1, d2, "both"] counts both end days (the same day '
+    "is 1)"
+)
+_PLUS_ONE = (
+    'a number of days with both end days counted is ["days", d1, d2, "both"]: 1 is never added to a gap'
+)
+_CARRIED = ("min", "max", "avg", "sum", "first", "last")  # aggregates that hand a gap on
 _WEEKDAYS = ("", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 _EPOCH = "CAST('2000-01-01' AS DATE)"  # a Saturday
 _BAD_AGG = (
@@ -148,6 +189,7 @@ class Term:
     sql: str
     kind: str
     text: str
+    value: int | None = None  # the number itself, where the expression is a written number
 
 
 @dataclass
@@ -165,6 +207,18 @@ class Features:
     ops: set[str] = field(default_factory=set)
     sources: set[str] = field(default_factory=set)
     columns: set[str] = field(default_factory=set)
+    empty: int = 0  # the figure reported when the answer is undefined
+    # How the numbers of days of the plan count their end days: gap, both, or period for the
+    # days of a written period.
+    ends: set[str] = field(default_factory=set)
+    # Aggregates that a listed place or region without any row would change, each as text.
+    left_out: list[str] = field(default_factory=list)
+    # Counts that count something once per place it has rows at, each as text.
+    pairs: list[str] = field(default_factory=list)
+    # Sums and averages of a value of the parent record taken over detail rows, each as text.
+    repeated: list[str] = field(default_factory=list)
+    # Counts of the rows of a step that keeps one row, each as text.
+    one_row: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -172,12 +226,18 @@ class Compiled:
     sql: str
     text: str
     features: Features
+    # The same statement with every "if" undefined where its condition is undefined: where the
+    # two give different figures, an undefined comparison decided the answer.
+    strict: str = ""
 
 
 @dataclass(frozen=True)
 class _Col:
     sql: str  # the column name in the statement
     kind: str
+    gap: bool = False  # a number of days taken as a gap
+    listed: bool = False  # a value of the list of places or regions, not a column of a table
+    record: bool = False  # a value of the parent record, the same on each of its detail rows
 
 
 @dataclass(frozen=True)
@@ -190,6 +250,11 @@ class _Table:
     unit: str | None  # parents, places or regions where a row is still one of those
     grouped: tuple[str, ...] | None
     text: str
+    # Set where the rows are the listed places or regions that occur among rows or parents, so
+    # one with nothing has no row: the tag of that grouping.
+    partial: str | None = None
+    whole: bool = False  # the rows are every listed place or region, each once
+    single: bool = False  # the step keeps the first row of an order: one row at most
 
 
 @dataclass
@@ -201,6 +266,9 @@ class _State:
     key: tuple[str, ...]
     unit: str | None
     grouped: tuple[str, ...] | None
+    partial: str | None = None
+    whole: bool = False
+    single: bool = False
 
 
 @dataclass
@@ -209,12 +277,16 @@ class _Scope:
     alias: str
     unit: str | None = None
     inline: dict[str, Term] = field(default_factory=dict)
+    gaps: set[str] = field(default_factory=set)  # names added by this operation that are gaps
+    partial: str | None = None
+    grouped: tuple[str, ...] | None = None
 
 
 def compile_plan(plan: object, cat: Catalog) -> Compiled:
     """The statement and the wording of a plan. Raises PlanError for anything that does not check."""
     try:
-        return _Walk(cat).plan(plan)
+        found = _Walk(cat).plan(plan)
+        return Compiled(found.sql, found.text, found.features, _Walk(cat, strict=True).plan(plan).sql)
     except RecursionError as error:
         raise PlanError("too deep") from error
 
@@ -232,13 +304,31 @@ def _listed(columns: dict[str, _Col], alias: str = "t") -> str:
     return ", ".join(f"{alias}.{c.sql}" for c in columns.values())
 
 
+_ARITHMETIC = ("add", "sub", "mul", "div", "percent", "round", "abs", "coalesce", "least", "greatest")
+
+
+def _values(node: object) -> list[str]:
+    """The names an expression takes its value from: through arithmetic and the two values of
+    an "if", not through a condition."""
+    if isinstance(node, str):
+        return [node]
+    if not isinstance(node, list) or not node or not isinstance(node[0], str):
+        return []
+    if node[0] == "if":
+        return [name for arg in node[2:] for name in _values(arg)]
+    if node[0] in _ARITHMETIC:
+        return [name for arg in node[1:] for name in _values(arg)]
+    return []
+
+
 def _numeric(kind: str) -> bool:
     return kind in (INT, REAL)
 
 
 class _Walk:
-    def __init__(self, cat: Catalog):
+    def __init__(self, cat: Catalog, strict: bool = False):
         self.cat = cat
+        self.strict = strict
         self.features = Features()
         self.tables: dict[str, _Table] = {}
         self.ctes: list[tuple[str, str]] = []
@@ -247,6 +337,9 @@ class _Walk:
         self.tables_sql: dict[str, str] = {}
         self.nodes = 0
         self.depth = 0
+        self.partials = 0
+        self.counted: set[str] = set()  # the partial groupings whose rows the plan counts
+        self.sensitive: list[tuple[str, str]] = []  # (partial grouping, what it would change)
         self.physical = {c.name for c in (*cat.detail, *cat.parent)}
 
     # --- the plan -----------------------------------------------------------------------------
@@ -262,6 +355,7 @@ class _Walk:
         empty = plan.get("empty", 0)
         _need(type(empty) is int and abs(empty) <= MAX_NUMBER, "empty is a whole number")
         self.features.numbers.append(empty)
+        self.features.empty = empty
         node = plan["answer"]
         _need(
             not (isinstance(node, list) and node[:1] == ["daynum"]),
@@ -275,6 +369,7 @@ class _Walk:
             "the answer must be a whole number: round a division or an average with a mode",
         )
         lines.append(f"Answer: {answer.text}. When that is undefined, the answer is {empty}.")
+        self.features.left_out = [text for tag, text in self.sensitive if tag not in self.counted]
         heads = [
             (f"src_{name}", self._base(name))
             for name in (ROWS, PARENTS, PLACES, REGIONS)
@@ -330,7 +425,12 @@ class _Walk:
         self.used.add(name)
         self.features.sources.add(name)
         cat = self.cat
-        columns = {c.name: _Col(c.name, c.kind) for c in cat.columns(name).values()}
+        listed = name in (PLACES, REGIONS)
+        own = {c.name for c in cat.parent if c.role != "key"} if name == ROWS else set()
+        columns = {
+            c.name: _Col(c.name, c.kind, listed=listed, record=c.name in own)
+            for c in cat.columns(name).values()
+        }
         text = {
             ROWS: f"the {cat.item} rows",
             PARENTS: f"the {cat.entity} records, each once, also one without any {cat.item}",
@@ -354,15 +454,29 @@ class _Walk:
         source = self.table(step["from"])
         ops = step.get("do", [])
         _need(isinstance(ops, list) and len(ops) <= MAX_OPS, "the operations of a step are a list")
-        state = _State(source.sql, dict(source.columns), source.key, source.unit, source.grouped)
+        state = _State(
+            source.sql,
+            dict(source.columns),
+            source.key,
+            source.unit,
+            source.grouped,
+            source.partial,
+            source.whole,
+            source.single,
+        )
         parts = [f"Step {name}: take {source.text}"]
         for layer, op in enumerate(ops, 1):
             _need(isinstance(op, dict) and bool(op), "an operation is an object")
             assert isinstance(op, dict)
             keys = set(op)
+            _need(
+                not {"name", "from"} <= keys,
+                'a step stands inside another: "steps" is a flat list, and a later step reads an '
+                'earlier one by its name in "from"',
+            )
             sql: str
             if keys == {"filter"}:
-                cond = self.cond(op["filter"], _Scope(state.columns, "t", state.unit))
+                cond = self.cond(op["filter"], self._scope(state))
                 sql = f"SELECT {_listed(state.columns)} FROM {state.sql} AS t WHERE {cond.sql}"
                 parts.append(f"keep only the rows where {cond.text}")
             elif keys == {"join"}:
@@ -372,24 +486,42 @@ class _Walk:
             elif keys == {"window"}:
                 raw = op["window"]
                 _need(isinstance(raw, dict) and 0 < len(raw) <= 6, "windows are an object")
-                scope = _Scope(state.columns, "t", state.unit)
                 added: dict[str, Term] = {}
+                gaps: set[str] = set()
+                part = 0
                 for win_name, node in raw.items():
+                    if _strings(node) & set(added):
+                        # A window that reads an earlier one of this operation stands a layer later.
+                        part += 1
+                        self.ctes.append(
+                            (f"s_{name}__{layer}w{part}", self._added(state, added, parts, gaps))
+                        )
+                        state.sql = f"s_{name}__{layer}w{part}"
+                        added, gaps = {}, set()
                     self._new_name(win_name, state.columns, added)
+                    scope = self._scope(state)
                     added[win_name] = self.window(node, scope, state.key)
-                sql = self._added(state, added, parts)
+                    if self._gap_window(node, scope):
+                        gaps.add(win_name)
+                sql = self._added(state, added, parts, gaps)
             elif keys == {"calc"}:
                 raw = op["calc"]
                 _need(isinstance(raw, dict) and 0 < len(raw) <= 12, "calculated columns are an object")
-                scope = _Scope(state.columns, "t", state.unit)
+                scope = self._scope(state)
                 added = {}
                 for calc_name, node in raw.items():
                     self._new_name(calc_name, state.columns, added)
                     term = self.expr(node, scope)
-                    _need(term.kind != BOOL, "a calculated column is a value")
+                    _need(
+                        term.kind != BOOL,
+                        'a calculated column is a value, not a condition: write ["if", COND, 1, 0], or '
+                        "the condition where it is used",
+                    )
                     added[calc_name] = term
                     scope.inline[calc_name] = Term(f"({term.sql})", term.kind, calc_name)
-                sql = self._added(state, added, parts)
+                    if self._gap(node, scope):
+                        scope.gaps.add(calc_name)
+                sql = self._added(state, added, parts, scope.gaps)
             elif keys == {"top"}:
                 sql = self._top(op["top"], state, parts)
             else:
@@ -400,14 +532,28 @@ class _Walk:
         self.tables_sql[name] = final
         self.ctes.append((final, f"SELECT {_listed(state.columns)} FROM {state.sql} AS t"))
         self.tables[name] = _Table(
-            final, state.columns, state.key, state.unit, state.grouped, f"the rows of step {name}"
+            final,
+            state.columns,
+            state.key,
+            state.unit,
+            state.grouped,
+            f"the rows of step {name}",
+            state.partial,
+            state.whole,
+            state.single,
         )
         return "; then ".join(parts) + "."
 
-    def _added(self, state: _State, added: dict[str, Term], parts: list[str]) -> str:
+    def _scope(self, state: _State) -> _Scope:
+        return _Scope(state.columns, "t", state.unit, partial=state.partial, grouped=state.grouped)
+
+    def _added(
+        self, state: _State, added: dict[str, Term], parts: list[str], gaps: set[str] | None = None
+    ) -> str:
         select = [_listed(state.columns), *(f"{t.sql} AS c_{n}" for n, t in added.items())]
         sql = f"SELECT {', '.join(select)} FROM {state.sql} AS t"
-        state.columns = dict(state.columns, **{n: _Col(f"c_{n}", t.kind) for n, t in added.items()})
+        new = {n: _Col(f"c_{n}", t.kind, n in (gaps or ())) for n, t in added.items()}
+        state.columns = dict(state.columns, **new)
         parts.append("add " + "; ".join(f"{n} = {t.text}" for n, t in added.items()))
         return sql
 
@@ -441,6 +587,15 @@ class _Walk:
             f"that has the same {', '.join(on)} (undefined where there is none)"
         )
         self.features.ops.add("join")
+        if all(columns[c].listed for c in on):
+            # A listed place or region is no column of a table, so there is no relationship to
+            # name in a join: each value is read from the one row of the step that has it.
+            where = " AND ".join(f"j.{other.columns[c].sql} = t.{columns[c].sql}" for c in on)
+            read = [
+                f"(SELECT MAX(j.{c.sql}) FROM {other.sql} AS j WHERE {where}) AS {c.sql}"
+                for c in joined.values()
+            ]
+            return f"SELECT {', '.join([_listed(columns), *read])} FROM {state.sql} AS t"
         return (
             f"SELECT {', '.join(select)} FROM {state.sql} AS t LEFT JOIN {other.sql} AS j ON "
             + " AND ".join(tests)
@@ -457,29 +612,48 @@ class _Walk:
         self.features.columns.update(group)
         raw = op.get("agg", {})
         _need(isinstance(raw, dict) and len(raw) <= 12, "aggregates are an object")
+        _need(bool(group) or bool(raw), "a group has a column or an aggregate")
         # A first or last value needs a row number inside each group before the rows are grouped.
         ranks: list[str] = []
         partition = [f"t.{columns[c].sql}" for c in group]
-        scope = _Scope(columns, "t", state.unit)
+        # An aggregate inside a group that keeps the listed column, or the entity, is taken per
+        # place or per entity: nothing is left out of it and nothing is counted twice.
+        scope = _Scope(
+            columns,
+            "t",
+            state.unit,
+            partial=None if group else state.partial,
+            grouped=None if self.cat.role("entity").name in group else state.grouped,
+        )
         aggs: dict[str, Term] = {}
+        handed: set[str] = set()
         grouped = {c: columns[c] for c in group}
         for agg_name, node in raw.items():
             self._new_name(agg_name, grouped, aggs)
             aggs[agg_name] = self.agg(node, scope, state.key, partition, ranks)
+            if self._gap_agg(node, scope):
+                handed.add(agg_name)
         current = state.sql
         if ranks:
             self.ctes.append((before, f"SELECT {', '.join([_listed(columns), *ranks])} FROM {current} AS t"))
             current = before
-        out = {c: columns[c] for c in group}
+        out = {c: replace(columns[c], record=False) for c in group}
         select = [f"t.{columns[c].sql}" for c in group]
         for agg_name, term in aggs.items():
-            out[agg_name] = _Col(f"c_{agg_name}", term.kind)
+            out[agg_name] = _Col(f"c_{agg_name}", term.kind, agg_name in handed)
             select.append(f"{term.sql} AS c_{agg_name}")
         sql = f"SELECT {', '.join(select) or '1 AS one_row'} FROM {current} AS t"
         if group:
             sql += " GROUP BY " + ", ".join(f"t.{columns[c].sql}" for c in group)
         if not select:
             out = {"one_row": _Col("one_row", INT)}
+        listed = bool(group) and all(columns[c].kind in (PLACE, REGION) for c in group)
+        full = state.whole or state.unit in (PLACES, REGIONS)
+        state.whole = listed and full
+        state.partial = None
+        if listed and not full:
+            self.partials += 1
+            state.partial = f"{', '.join(group)} #{self.partials}"
         state.columns = out
         state.key = tuple(group)
         state.unit = None
@@ -495,18 +669,75 @@ class _Walk:
         n, skip = top.get("n", 1), top.get("skip", 0)
         _need(type(n) is int and 1 <= n <= 1000 and type(skip) is int and 0 <= skip <= 1000, "a bad top")
         columns = state.columns
-        order_sql, order_text = self.order(top["order"], _Scope(columns, "t", state.unit), state.key)
+        scope = self._scope(state)
+        order_sql, order_text = self.order(top["order"], scope, state.key)
+        self._fewest(top["order"], scope)
         number = f"ROW_NUMBER() OVER (ORDER BY {order_sql}) AS rn_top"
         ranked = f"SELECT {_listed(columns)}, {number} FROM {state.sql} AS t"
         which = f"the first {n} row{'s' if n > 1 else ''}" if not skip else f"rows {skip + 1} to {skip + n}"
         parts.append(f"keep only {which} in the order {order_text}")
         self.features.ops.add("top")
+        state.single = state.single or n == 1
         if skip:
             self.features.numbers.append(skip + 1)
         if n > 1:
             self.features.numbers.append(n)
         kept = f"t.rn_top > {skip} AND t.rn_top <= {skip + n}"
         return f"SELECT {_listed(columns)} FROM ({ranked}) AS t WHERE {kept}"
+
+    def _fewest(self, order: object, scope: _Scope) -> None:
+        """Notes a pick of the smallest among the listed places or regions that occur."""
+        if not scope.partial or not isinstance(order, list) or not order:
+            return
+        lead = order[0]
+        if isinstance(lead, list) and len(lead) == 2 and lead[1] == "asc":
+            if lead[0] not in (scope.grouped or ()):
+                self._left_out(scope, f"a pick of the smallest {lead[0]}")
+
+    def _left_out(self, scope: _Scope, what: str) -> None:
+        assert scope.partial is not None
+        listed = scope.partial.split(" #")[0]
+        self.sensitive.append(
+            (
+                scope.partial,
+                f"{what} is taken over the {listed} values that have a row: one with none is left out",
+            )
+        )
+
+    def _gap(self, node: object, scope: _Scope) -> bool:
+        """Whether an expression is a number of days taken as a gap, or hands one on."""
+        if isinstance(node, str):
+            if node in scope.inline:
+                return node in scope.gaps
+            col = scope.columns.get(node)
+            return col is not None and col.gap
+        if not isinstance(node, list) or not node or not isinstance(node[0], str):
+            return False
+        op, args = node[0], node[1:]
+        if op == "days":
+            return len(args) == 3 and args[2] == "gap"
+        if op == "sub":
+            return len(args) == 2 and all(isinstance(a, list) and a[:1] == ["daynum"] for a in args)
+        if op in ("abs", "round", "coalesce", "least", "greatest"):
+            return any(self._gap(a, scope) for a in args)
+        if op == "if":
+            return len(args) == 3 and (self._gap(args[1], scope) or self._gap(args[2], scope))
+        if op == "from" and len(args) == 2:
+            table = self.tables.get(args[0]) if isinstance(args[0], str) else None
+            return self._gap_agg(args[1], _Scope(table.columns if table else {}, "x"))
+        if op in ("rows", "parents") and len(args) == 1:
+            return self._gap_agg(args[0], _Scope({}, "r"))
+        return False
+
+    def _gap_agg(self, node: object, scope: _Scope) -> bool:
+        return isinstance(node, list) and len(node) >= 2 and node[0] in _CARRIED and self._gap(node[1], scope)
+
+    def _gap_window(self, node: object, scope: _Scope) -> bool:
+        return (
+            isinstance(node, dict)
+            and node.get("fn") in ("lag", "lead", "first", "last", "min", "max", "sum", "avg")
+            and self._gap(node.get("of"), scope)
+        )
 
     def _new_name(self, name: object, columns: dict[str, _Col], added: dict[str, Term]) -> None:
         _need(isinstance(name, str) and _NAME.fullmatch(name) is not None, "a bad column name")
@@ -539,10 +770,21 @@ class _Walk:
         return ", ".join(sql), ", then ".join(text)
 
     def window(self, node: object, scope: _Scope, key: tuple[str, ...]) -> Term:
-        _need(isinstance(node, dict) and {"fn"} <= set(node) <= {"fn", "of", "per", "order"}, "a bad window")
+        _need(isinstance(node, dict) and "fn" in node, _BAD_WINDOW)
         assert isinstance(node, dict)
+        extra = sorted(str(k)[:20] for k in node if k not in _WINDOW_KEYS)
+        _need(not extra, f"{_BAD_WINDOW} (found: {', '.join(extra[:4])})")
         fn = node["fn"]
-        _need(fn in _WINDOWS, "an unknown window function")
+        _need(
+            fn in _WINDOWS,
+            "an unknown window function: F is lag, lead, first, last, row_number, rank, dense_rank, sum, "
+            "count, min, max or avg",
+        )
+        _need("offset" not in node or fn in ("lag", "lead"), 'only lag and lead take "offset"')
+        _need(
+            "frame" not in node or (fn in _FRAMED and "order" in node),
+            '"frame" stands with sum, count, min, max or avg and an "order"',
+        )
         per = node.get("per", [])
         _need(isinstance(per, list) and all(isinstance(c, str) and c in scope.columns for c in per), "per")
         over = []
@@ -550,35 +792,96 @@ class _Walk:
             over.append("PARTITION BY " + ", ".join(f"{scope.alias}.{scope.columns[c].sql}" for c in per))
         where = f"within the same {', '.join(per)}" if per else "over all rows"
         self.features.ops.add("window:" + fn)
-        if fn in ("sum", "count", "min", "max"):
+        if fn in _FRAMED:
             if "order" in node:
                 rest = tuple(c for c in key if c not in per)
                 order_sql, order_text = self.order(node["order"], scope, rest)
-                over.append(f"ORDER BY {order_sql} ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW")
-                where = f"over the rows {where} from the first up to this one in the order {order_text}"
-                where = where.replace("over the rows over all rows", "over the rows")
+                frame = node.get("frame")
+                among = "" if not per else " " + where
+                if frame is None:
+                    rows = "UNBOUNDED PRECEDING AND CURRENT ROW"
+                    where = f"over the rows{among} from the first up to this one in the order {order_text}"
+                elif frame == "before":
+                    rows = "UNBOUNDED PRECEDING AND 1 PRECEDING"
+                    where = (
+                        f"over the rows{among} before this one in the order {order_text}, without this one"
+                    )
+                else:
+                    _need(
+                        type(frame) is int and 1 <= frame <= 1000,
+                        'a frame is "before" or a number of rows from 1 to 1000',
+                    )
+                    rows = f"{frame - 1} PRECEDING AND CURRENT ROW"
+                    self.features.numbers.append(frame)
+                    where = (
+                        f"over this row and the {frame - 1} rows before it{among} in the order {order_text} "
+                        "(fewer at the start)"
+                    )
+                over.append(f"ORDER BY {order_sql} ROWS BETWEEN {rows}")
             if fn == "count":
-                _need("of" not in node, "count has no argument")
+                _need(
+                    "of" not in node,
+                    'count has no "of": a count of the matching rows is {"fn": "sum", "of": ["if", COND, 1, '
+                    "0], ...}",
+                )
                 return Term(f"COUNT(*) OVER ({' '.join(over)})", INT, f"the number of rows {where}")
             of = self.expr(node.get("of"), scope)
-            _need(_numeric(of.kind) or (fn != "sum" and of.kind == DATE), "a bad window argument")
+            _need(_numeric(of.kind) or (fn in ("min", "max") and of.kind == DATE), "a bad window argument")
+            if fn == "avg":
+                return Term(
+                    f"AVG(CAST({of.sql} AS DOUBLE)) OVER ({' '.join(over)})",
+                    REAL,
+                    f"the average of {of.text} {where} (undefined on no row)",
+                )
             word = {"sum": "the sum", "min": "the smallest", "max": "the largest"}[fn]
             return Term(
                 f"{fn.upper()}({of.sql}) OVER ({' '.join(over)})", of.kind, f"{word} of {of.text} {where}"
             )
         _need("order" in node, "this window needs an order")
-        total = fn in ("lag", "lead", "row_number")
+        total = fn in ("lag", "lead", "first", "last", "row_number")
         rest = tuple(c for c in key if c not in per)
         order_sql, order_text = self.order(node["order"], scope, rest if total else ())
+        if not total:
+            named = {item[0] for item in node["order"]}
+            _need(
+                not rest or not set(rest) <= named,
+                "a rank orders by the ranked value only: an order that names the columns that identify a "
+                "row never gives two rows the same rank; a position with a tie rule is row_number",
+            )
         over.append("ORDER BY " + order_sql)
+        if fn in ("first", "last"):
+            _need(
+                per,
+                f'a {fn} value in a window is within a group: name the group in "per"; one value over '
+                f'all rows of a step is ["from", step, ["{fn}", EXPR, ORDER]]',
+            )
+            of = self.expr(node.get("of"), scope)
+            _need(of.kind != BOOL, "a bad window argument")
+            over.append("ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING")
+            return Term(
+                f"{fn.upper()}_VALUE({of.sql}) OVER ({' '.join(over)})",
+                of.kind,
+                f"{of.text} of the {fn} row {where} in the order {order_text}",
+            )
         if fn in ("lag", "lead"):
             of = self.expr(node.get("of"), scope)
             _need(of.kind != BOOL, "a bad window argument")
+            offset = node.get("offset", 1)
+            _need(type(offset) is int and 1 <= offset <= 1000, "an offset is a number of rows from 1 to 1000")
             word = "previous" if fn == "lag" else "next"
             text = f"{of.text} of the {word} row {where} in the order {order_text} (undefined for the first)"
             if fn == "lead":
                 text = text.replace("for the first", "for the last")
-            return Term(f"{fn.upper()}({of.sql}) OVER ({' '.join(over)})", of.kind, text)
+            if offset == 1:
+                return Term(f"{fn.upper()}({of.sql}) OVER ({' '.join(over)})", of.kind, text)
+            self.features.numbers.append(offset)
+            side = "before" if fn == "lag" else "after"
+            return Term(
+                f"{fn.upper()}({of.sql}, {offset}) OVER ({' '.join(over)})",
+                of.kind,
+                f"{of.text} of the row {offset} places {side} this one {where} in the order {order_text} "
+                "(undefined where there is none)",
+            )
         _need("of" not in node, "a rank has no argument")
         word = {
             "row_number": "the position of the row",
@@ -603,8 +906,16 @@ class _Walk:
         assert isinstance(node, list)
         fn = node[0]
         self.features.ops.add("agg:" + fn)
+        if scope.partial and fn in ("min", "avg"):
+            self._left_out(scope, "the smallest value" if fn == "min" else "an average")
         if fn == "count":
             _need(len(node) <= 2, "a bad count")
+            entity, place = self.cat.role("entity").name, self.cat.role("area").name
+            if scope.grouped and entity in scope.grouped and place in scope.grouped:
+                self.features.pairs.append(
+                    f"the plan counts rows that hold each {entity} once per {place}, so one with rows at "
+                    f"two {place} values is counted twice"
+                )
             if len(node) == 1:
                 return Term("COUNT(*)", INT, "the number of rows")
             c = self.cond(node[1], scope)
@@ -624,6 +935,7 @@ class _Walk:
                     for o in order
                 ]
             order_sql, order_text = self.order(order, scope, key)
+            self._fewest(order, scope)
             c = self.cond(node[3], scope) if len(node) == 4 else None
             test = f"CASE WHEN {c.sql} THEN 1 ELSE 0 END" if c is not None else "1"
             rank = f"rn_{len(ranks) + 1}"
@@ -640,6 +952,14 @@ class _Walk:
             )
         _need(fn in ("sum", "min", "max", "avg", "distinct") and len(node) in (2, 3), _BAD_AGG)
         e = self.expr(node[1], scope)
+        if fn in ("sum", "avg"):
+            for name in _values(node[1]):
+                if name in scope.columns and scope.columns[name].record:
+                    word = "adds up" if fn == "sum" else "averages"
+                    self.features.repeated.append(
+                        f"the plan {word} {name}, a value of the {self.cat.entity} record, over "
+                        f"{self.cat.item} rows, so a record with several rows counts several times"
+                    )
         c = self.cond(node[2], scope) if len(node) == 3 else None
         inner = f"CASE WHEN {c.sql} THEN {e.sql} END" if c is not None else e.sql
         where = f" over the rows where {c.text}" if c is not None else ""
@@ -684,7 +1004,7 @@ class _Walk:
             _need(abs(node) <= MAX_NUMBER, "a number is too large")
             if not quiet:
                 self.features.numbers.append(node)
-            return Term(str(node) if node >= 0 else f"({node})", INT, str(node))
+            return Term(str(node) if node >= 0 else f"({node})", INT, str(node), node)
         if isinstance(node, str):
             return self._word(node, scope, want)
         _need(
@@ -700,6 +1020,12 @@ class _Walk:
         if op in ("add", "sub", "mul"):
             _need(len(args) == 2, f"{op} takes two")
             a, b = self.expr(args[0], scope), self.expr(args[1], scope)
+            one = type(args[1]) is int and args[1] == (1 if op == "add" else -1)
+            _need(not (op != "mul" and one and self._gap(args[0], scope)), _PLUS_ONE)
+            _need(
+                not (op == "add" and type(args[0]) is int and args[0] == 1 and self._gap(args[1], scope)),
+                _PLUS_ONE,
+            )
             if op != "mul" and a.kind == DATE and b.kind == INT:
                 shift = b.sql if op == "add" else f"(0 - {b.sql})"
                 word = "after" if op == "add" else "before"
@@ -709,6 +1035,12 @@ class _Walk:
             _need(_numeric(a.kind) and _numeric(b.kind), f"{op} is of numbers")
             sign, word = {"add": ("+", "plus"), "sub": ("-", "minus"), "mul": ("*", "times")}[op]
             kind = INT if a.kind == b.kind == INT else REAL
+            if a.value is not None and b.value is not None:
+                # Written numbers are combined here, so the statement holds one number.
+                value = {"add": a.value + b.value, "sub": a.value - b.value, "mul": a.value * b.value}[op]
+                _need(abs(value) <= MAX_NUMBER, "a number is too large")
+                written = str(value) if value >= 0 else f"({value})"
+                return Term(written, INT, f"({a.text} {word} {b.text})", value)
             return Term(f"({a.sql} {sign} {b.sql})", kind, f"({a.text} {word} {b.text})")
         if op in ("div", "percent"):
             _need(len(args) == 3 and args[2] in _MODES, f"{op} takes two numbers and a mode")
@@ -726,11 +1058,16 @@ class _Walk:
             _need(_numeric(x.kind), "round is of a number")
             return self._rounded(f"CAST({x.sql} AS DOUBLE)", args[1], f"({x.text}, {_MODE_TEXT[args[1]]})")
         if op == "days":
-            _need(len(args) == 2, "days takes two days")
+            _need(len(args) == 3 and args[2] in ("gap", "both"), _BAD_DAYS)
+            if args[2] == "both":
+                return self._both(args[:2], scope)
             a, b = self.expr(args[0], scope, DATE), self.expr(args[1], scope, DATE)
             _need(a.kind == b.kind == DATE, "days takes two days")
+            self.features.ends.add("gap")
             return Term(
-                f"DATE_DIFF('day', {a.sql}, {b.sql})", INT, f"the whole days from {a.text} to {b.text}"
+                f"DATE_DIFF('day', {a.sql}, {b.sql})",
+                INT,
+                f"the whole days from {a.text} to {b.text} (the same day is 0, the next day 1)",
             )
         if op in ("weekday", "year", "month", "day", "daynum"):
             _need(len(args) == 1, f"{op} takes one day")
@@ -773,8 +1110,9 @@ class _Walk:
             _need(a.kind == b.kind or (_numeric(a.kind) and _numeric(b.kind)), "if gives one type")
             _need(a.kind != BOOL, "if gives a value")
             kind = a.kind if a.kind == b.kind else REAL
+            other = f"WHEN NOT {c.sql} THEN {b.sql}" if self.strict else f"ELSE {b.sql}"
             return Term(
-                f"CASE WHEN {c.sql} THEN {a.sql} ELSE {b.sql} END",
+                f"CASE WHEN {c.sql} THEN {a.sql} {other} END",
                 kind,
                 f"({a.text} if {c.text}, otherwise {b.text})",
             )
@@ -796,8 +1134,14 @@ class _Walk:
         if op == "from":
             _need(len(args) == 2, "from takes a source and an aggregate")
             table = self.table(args[0])
-            inner = _Scope(table.columns, "x", None)
+            inner = _Scope(table.columns, "x", None, partial=table.partial, grouped=table.grouped)
             node_agg = args[1]
+            if node_agg == ["count"] and table.partial:
+                self.counted.add(table.partial)
+            if table.single and isinstance(node_agg, list) and node_agg[:1] == ["count"]:
+                self.features.one_row.append(
+                    f"the plan counts {table.text}, which keeps one row only, so the count is 0 or 1"
+                )
             if isinstance(node_agg, list) and node_agg[:1] in (["first"], ["last"]):
                 return self._picked(node_agg, table, inner)
             term = self.agg(node_agg, inner, table.key)
@@ -823,36 +1167,36 @@ class _Walk:
                 + term.text.replace("the number of rows", f"the number of these {what}"),
             )
         if op == "calendar_days":
-            _need(len(args) in (2, 3), "calendar_days takes two days")
-            written = (isinstance(a, str) and _ISO.fullmatch(a) and self._literal(a, scope) for a in args[:2])
-            if not all(written):
-                return self._span(args, scope)
-            first, last = self._iso(args[0]), self._iso(args[1])
-            days = list(range(1, 8))
-            if len(args) == 3:
-                days = args[2]
-                _need(
-                    isinstance(days, list)
-                    and bool(days)
-                    and all(type(n) is int and 1 <= n <= 7 for n in days),
-                    "weekdays are numbers 1 to 7",
-                )
-                self.features.weekdays = True
-            count = sum(
-                1 for n in range((last - first).days + 1) if (first + timedelta(days=n)).isoweekday() in days
-            )
-            self.features.dates.update({first.isoformat(), last.isoformat()})
-            only = (
-                ""
-                if len(args) == 2
-                else " that fall on " + ", ".join(_WEEKDAYS[n] for n in sorted(set(days)))
-            )
-            return Term(
-                str(count),
-                INT,
-                f"the number of calendar days from {first} to {last}, both included{only} ({count})",
-            )
+            return self._both(args, scope)
         raise PlanError(f"unknown operation {op}")
+
+    def _both(self, args: list, scope: _Scope) -> Term:
+        """The calendar days from one day to another, both end days counted; a third item lists
+        the weekdays that count."""
+        _need(len(args) in (2, 3), "calendar_days takes two days")
+        written = (isinstance(a, str) and _ISO.fullmatch(a) and self._literal(a, scope) for a in args[:2])
+        if not all(written):
+            return self._span(args, scope)
+        first, last = self._iso(args[0]), self._iso(args[1])
+        days = list(range(1, 8))
+        if len(args) == 3:
+            days = args[2]
+            _need(
+                isinstance(days, list) and bool(days) and all(type(n) is int and 1 <= n <= 7 for n in days),
+                "weekdays are numbers 1 to 7",
+            )
+            self.features.weekdays = True
+        count = sum(
+            1 for n in range((last - first).days + 1) if (first + timedelta(days=n)).isoweekday() in days
+        )
+        self.features.dates.update({first.isoformat(), last.isoformat()})
+        self.features.ends.add("period")
+        only = "" if len(args) == 2 else " that fall on " + ", ".join(_WEEKDAYS[n] for n in sorted(set(days)))
+        return Term(
+            str(count),
+            INT,
+            f"the number of calendar days from {first} to {last}, both included{only} ({count})",
+        )
 
     def _span(self, args: list, scope: _Scope) -> Term:
         """The calendar days from one day expression to another, both included, per row."""
@@ -883,6 +1227,7 @@ class _Walk:
             count = "CAST((" + " + ".join(terms) + ") AS BIGINT)"
             only = " that fall on " + ", ".join(_WEEKDAYS[n] for n in sorted(set(days)))
         self.features.ops.add("calendar_days")
+        self.features.ends.add("both")
         return Term(
             f"GREATEST({count}, 0)",
             INT,
@@ -903,6 +1248,7 @@ class _Walk:
                 for o in order
             ]
         order_sql, order_text = self.order(order, scope, table.key)
+        self._fewest(order, scope)
         c = self.cond(node[3], scope) if len(node) == 4 else None
         where = f" WHERE {c.sql}" if c is not None else ""
         among = f" among the rows where {c.text}" if c is not None else ""
@@ -1023,6 +1369,9 @@ class _Walk:
             )
             self._day_numbers(args)
             a, b = self._pair(args[0], args[1], scope, quiet)
+            _need(
+                a.sql != b.sql, "a comparison has two different sides: this one compares a value with itself"
+            )
             self._comparable(a, b, op in ("eq", "ne"))
             if (op in ("eq", "le", "lt") and b.sql == "0") or (op == "lt" and b.sql == "1"):
                 self.features.ops.add("zero")
@@ -1098,6 +1447,17 @@ class _Walk:
             return
         _need(a.kind == b.kind, "two different types are compared")
         _need(equality or a.kind == DATE, "this type has no order")
+
+
+def _strings(node: object) -> set[str]:
+    """Every text inside a part of a plan."""
+    if isinstance(node, str):
+        return {node}
+    if isinstance(node, dict):
+        node = list(node.values())
+    if isinstance(node, list):
+        return set().union(*(_strings(x) for x in node)) if node else set()
+    return set()
 
 
 def _flat_source(answer: object) -> str | None:
