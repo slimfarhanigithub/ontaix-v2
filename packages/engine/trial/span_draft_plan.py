@@ -1,0 +1,978 @@
+"""The typed plan of the drafting route: checked against the release catalog, compiled to one
+statement and rendered in plain English, all in one walk.
+
+A plan is a JSON object `{"steps": [...], "answer": expression, "empty": whole number}`. A model
+drafts it; nothing of it reaches the statement as written. Every name is looked up in the catalog
+or in an earlier step, every value in the values the release lists, every number and day is
+parsed and written again, and every expression is typed. One thing that does not check raises
+`PlanError` and no statement exists.
+
+Sources. `rows`, `parents`, `places`, `regions` (see `span_draft_catalog`) and every earlier step.
+
+A step is `{"name": n, "from": source, "do": [operation, ...]}`. The operations are applied in the
+order written, each to the rows the one before left:
+
+    {"filter": condition}      keeps the rows for which the condition is true
+    {"join": {"step": s, "on": [columns]}}
+                               adds the columns of the one row of a grouped step whose group
+                               columns equal these columns; undefined where no row matches
+    {"group": [columns], "agg": {name: aggregate}}
+                               one row per combination that occurs; an empty list gives exactly
+                               one row, also when there is no row; the columns are then the group
+                               columns and the aggregates
+    {"window": {name: {"fn", "of", "per", "order"}}}
+                               a value from other rows; a sum, count, min or max with an order
+                               runs from the first row up to the current one
+    {"calc": {name: expression}}
+                               values per row, in the order written; a later one may name an
+                               earlier
+    {"top": {"order": [[column, "asc" or "desc"], ...], "n": N, "skip": K}}
+                               the rows K+1 to K+N in that order; the order must name every
+                               column that identifies a row
+
+Aggregates. ["count"] and ["count", condition] are 0 on nothing; ["sum", e] and ["sum", e,
+condition] are 0 on nothing; ["min" | "max" | "avg", e, condition?] and ["first" | "last", e,
+order, condition?] are undefined on nothing; ["distinct", e, condition?] counts different values.
+
+Expressions. A whole number, a column, a quoted value of the column it is compared with, a day
+"YYYY-MM-DD", and:
+
+    ["add" | "sub" | "mul", a, b]   of numbers; add and sub also move a day by whole days
+    ["div", a, b, mode]         a / b; mode exact (a decimal), floor, ceil, trunc or nearest
+                                (a half goes away from zero); undefined when b is 0
+    ["percent", a, b, mode]     100 * a / b, as div
+    ["round", x, mode]          a decimal to a whole number
+    ["days", d1, d2]            whole days from d1 to d2
+    ["weekday", d]              1 Monday to 7 Sunday
+    ["year", d], ["month", d]   whole numbers
+    ["daynum", d]               whole days since 2000-01-01
+    ["abs", x], ["least", a, b], ["greatest", a, b]
+    ["if", condition, a, b], ["coalesce", a, b]
+    ["from", source, aggregate] one value over all rows of a source or an earlier step
+    ["rows", aggregate]         in a step over parents, places or regions: over the rows of
+                                that parent, place or region
+    ["parents", aggregate]      in a step over regions: over the parents of that region
+    ["calendar_days", d1, d2]   the number of calendar days from d1 to d2, both included; a
+                                third item lists the weekdays that count
+
+Conditions. ["and" | "or", ...], ["not", c], ["eq" | "ne" | "lt" | "le" | "gt" | "ge", a, b],
+["in", x, [values]], ["between", x, low, high] (both ends included), ["null", x],
+["exists", step, [columns]] (a row of that step has the same values in these columns), a
+true-or-false column, true, false. A comparison with an undefined value is not true.
+
+The answer is one whole number. An undefined answer is reported as `empty`, 0 when not given.
+
+Text is ordered by code point. An undefined value stands last in every order.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+
+from ontaix_engine.analytics.related import RelatedRelease
+from trial.span_draft_catalog import (
+    BOOL,
+    CATEGORIES,
+    DATE,
+    INT,
+    PARENTS,
+    PLACE,
+    PLACES,
+    REAL,
+    REGION,
+    REGIONS,
+    ROWS,
+    STATE,
+    Catalog,
+)
+
+MAX_STEPS = 8
+MAX_OPS = 10
+MAX_NODES = 600
+MAX_DEPTH = 14
+MAX_NUMBER = 10**12
+_NAME = re.compile(r"[a-z][a-z0-9_]{0,30}")
+_ISO = re.compile(r"\d{4}-\d{2}-\d{2}")
+_CMP = {"eq": "=", "ne": "<>", "lt": "<", "le": "<=", "gt": ">", "ge": ">="}
+_CMP_TEXT = {
+    "eq": "is",
+    "ne": "is not",
+    "lt": "is below",
+    "le": "is at most",
+    "gt": "is above",
+    "ge": "is at least",
+}
+_MODES = ("exact", "floor", "ceil", "trunc", "nearest")
+_MODE_TEXT = {
+    "exact": "as a decimal",
+    "floor": "rounded down",
+    "ceil": "rounded up",
+    "trunc": "cut towards zero",
+    "nearest": "rounded to the nearest whole number, a half away from zero",
+}
+_WINDOWS = ("lag", "lead", "row_number", "rank", "dense_rank", "sum", "count", "min", "max")
+_WEEKDAYS = ("", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+
+class PlanError(ValueError):
+    """A plan that does not check against the catalog or the language."""
+
+
+@dataclass(frozen=True)
+class Term:
+    """One checked expression: its statement text, its type and its plain wording."""
+
+    sql: str
+    kind: str
+    text: str
+
+
+@dataclass
+class Features:
+    """What a plan names and does, for the checks on a draft."""
+
+    states: set[str] = field(default_factory=set)  # stored codes
+    places: set[str] = field(default_factory=set)
+    regions: set[str] = field(default_factory=set)
+    numbers: list[int] = field(default_factory=list)
+    dates: set[str] = field(default_factory=set)
+    weekdays: bool = False
+    flag: bool = False
+    ops: set[str] = field(default_factory=set)
+    sources: set[str] = field(default_factory=set)
+    columns: set[str] = field(default_factory=set)
+
+
+@dataclass(frozen=True)
+class Compiled:
+    sql: str
+    text: str
+    features: Features
+
+
+@dataclass(frozen=True)
+class _Col:
+    sql: str  # the column name in the statement
+    kind: str
+
+
+@dataclass(frozen=True)
+class _Table:
+    """A source or a finished step as later steps see it."""
+
+    sql: str  # the name in the statement
+    columns: dict[str, _Col]
+    key: tuple[str, ...]  # the columns that identify a row; () for exactly one row
+    unit: str | None  # parents, places or regions where a row is still one of those
+    grouped: tuple[str, ...] | None
+    text: str
+
+
+@dataclass
+class _State:
+    """A step while its operations are applied."""
+
+    sql: str
+    columns: dict[str, _Col]
+    key: tuple[str, ...]
+    unit: str | None
+    grouped: tuple[str, ...] | None
+
+
+@dataclass
+class _Scope:
+    columns: dict[str, _Col]
+    alias: str
+    unit: str | None = None
+    inline: dict[str, Term] = field(default_factory=dict)
+
+
+def compile_plan(plan: object, cat: Catalog) -> Compiled:
+    """The statement and the wording of a plan. Raises PlanError for anything that does not check."""
+    try:
+        return _Walk(cat).plan(plan)
+    except RecursionError as error:
+        raise PlanError("too deep") from error
+
+
+def _need(ok: object, why: str) -> None:
+    if not ok:
+        raise PlanError(why)
+
+
+def _quote(value: str) -> str:
+    return "'" + value.replace("'", "''") + "'"
+
+
+def _listed(columns: dict[str, _Col], alias: str = "t") -> str:
+    return ", ".join(f"{alias}.{c.sql}" for c in columns.values())
+
+
+def _numeric(kind: str) -> bool:
+    return kind in (INT, REAL)
+
+
+class _Walk:
+    def __init__(self, cat: Catalog):
+        self.cat = cat
+        self.features = Features()
+        self.tables: dict[str, _Table] = {}
+        self.ctes: list[tuple[str, str]] = []
+        self.used: set[str] = set()
+        self.nodes = 0
+        self.depth = 0
+        self.physical = {c.name for c in (*cat.detail, *cat.parent)}
+
+    # --- the plan -----------------------------------------------------------------------------
+    def plan(self, plan: object) -> Compiled:
+        _need(isinstance(plan, dict), "a plan is an object")
+        assert isinstance(plan, dict)
+        _need({"answer"} <= set(plan) <= {"steps", "answer", "empty"}, "unknown key in the plan")
+        steps = plan.get("steps", [])
+        _need(isinstance(steps, list) and len(steps) <= MAX_STEPS, "too many steps")
+        lines: list[str] = []
+        for step in steps:
+            lines.append(self.step(step))
+        empty = plan.get("empty", 0)
+        _need(type(empty) is int and abs(empty) <= MAX_NUMBER, "empty is a whole number")
+        self.features.numbers.append(empty)
+        answer = self.expr(plan["answer"], _Scope({}, ""))
+        _need(answer.kind == INT, "the answer is a whole number")
+        lines.append(f"Answer: {answer.text}. When that is undefined, the answer is {empty}.")
+        heads = [
+            (f"src_{name}", self._base(name))
+            for name in (ROWS, PARENTS, PLACES, REGIONS)
+            if name in self.used
+        ]
+        ctes = [f"{name} AS ({sql})" for name, sql in (*heads, *self.ctes)]
+        head = "WITH " + ", ".join(ctes) + " " if ctes else ""
+        return Compiled(
+            f"{head}SELECT COALESCE({answer.sql}, {empty}) AS answer", "\n".join(lines), self.features
+        )
+
+    def _base(self, source: str) -> str:
+        """The statement of a base source: only what the release permits."""
+        cat = self.cat
+        release = cat.release
+        event = release.detail if isinstance(release, RelatedRelease) else release
+        places = ", ".join(_quote(p) for p in cat.places)
+        area = cat.role("area").name
+        if source == PLACES:
+            return " UNION ALL ".join(f"SELECT {_quote(p)} AS {area}" for p in cat.places)
+        if not isinstance(release, RelatedRelease):
+            cols = ", ".join(c.name for c in cat.detail)
+            return f"SELECT {cols} FROM {event.table} WHERE {area} IN ({places})"
+        parent_table = release.parent_table
+        key, region = cat.role("key").name, cat.role("region").name
+        regions = ", ".join(_quote(z) for z in cat.regions)
+        own = [c.name for c in cat.parent if c.role != "key"]
+        entity = cat.role("entity").name
+        if source == REGIONS:
+            return " UNION ALL ".join(f"SELECT {_quote(z)} AS {region}" for z in cat.regions)
+        if source == PARENTS:
+            cols = ", ".join([f"{key} AS {entity}", *own])
+            return f"SELECT {cols} FROM {parent_table} WHERE {region} IN ({regions})"
+        cols = ", ".join([*(f"d.{c.name}" for c in cat.detail), *(f"p.{name}" for name in own)])
+        return (
+            f"SELECT {cols} FROM {event.table} AS d JOIN {parent_table} AS p ON d.{entity} = p.{key} "
+            f"WHERE d.{area} IN ({places}) AND p.{region} IN ({regions})"
+        )
+
+    def table(self, name: object) -> _Table:
+        _need(isinstance(name, str), "a source is a name")
+        assert isinstance(name, str)
+        if name in self.tables:
+            return self.tables[name]
+        _need(name in self.cat.sources(), f"unknown source {name}")
+        self.used.add(name)
+        self.features.sources.add(name)
+        cat = self.cat
+        columns = {c.name: _Col(c.name, c.kind) for c in cat.columns(name).values()}
+        text = {
+            ROWS: f"the {cat.item} rows",
+            PARENTS: f"the {cat.entity} records, each once, also one without any {cat.item}",
+            PLACES: f"the listed {cat.role('area').name} values, each once, also one without any row",
+            REGIONS: "the listed regions, each once, also one without any row",
+        }[name]
+        return _Table(f"src_{name}", columns, cat.key(name), None if name == ROWS else name, None, text)
+
+    # --- one step -----------------------------------------------------------------------------
+    def step(self, step: object) -> str:
+        _need(isinstance(step, dict), "a step is an object")
+        assert isinstance(step, dict)
+        _need({"name", "from"} <= set(step) <= {"name", "from", "do"}, "unknown key in a step")
+        name = step["name"]
+        _need(isinstance(name, str) and _NAME.fullmatch(name) is not None, "a bad step name")
+        _need("__" not in name, "a bad step name")
+        _need(name not in self.tables and name not in self.cat.sources(), "a step name is used twice")
+        _need(name not in self.physical, "a step is named like a column")
+        source = self.table(step["from"])
+        ops = step.get("do", [])
+        _need(isinstance(ops, list) and len(ops) <= MAX_OPS, "the operations of a step are a list")
+        state = _State(source.sql, dict(source.columns), source.key, source.unit, source.grouped)
+        parts = [f"Step {name}: take {source.text}"]
+        for layer, op in enumerate(ops, 1):
+            _need(isinstance(op, dict) and bool(op), "an operation is an object")
+            assert isinstance(op, dict)
+            keys = set(op)
+            sql: str
+            if keys == {"filter"}:
+                cond = self.cond(op["filter"], _Scope(state.columns, "t", state.unit))
+                sql = f"SELECT {_listed(state.columns)} FROM {state.sql} AS t WHERE {cond.sql}"
+                parts.append(f"keep only the rows where {cond.text}")
+            elif keys == {"join"}:
+                sql = self._join(op["join"], state, parts)
+            elif "group" in keys and keys <= {"group", "agg"}:
+                sql = self._group(op, state, parts, f"s_{name}__{layer}a")
+            elif keys == {"window"}:
+                raw = op["window"]
+                _need(isinstance(raw, dict) and 0 < len(raw) <= 6, "windows are an object")
+                scope = _Scope(state.columns, "t", state.unit)
+                added: dict[str, Term] = {}
+                for win_name, node in raw.items():
+                    self._new_name(win_name, state.columns, added)
+                    added[win_name] = self.window(node, scope, state.key)
+                sql = self._added(state, added, parts)
+            elif keys == {"calc"}:
+                raw = op["calc"]
+                _need(isinstance(raw, dict) and 0 < len(raw) <= 12, "calculated columns are an object")
+                scope = _Scope(state.columns, "t", state.unit)
+                added = {}
+                for calc_name, node in raw.items():
+                    self._new_name(calc_name, state.columns, added)
+                    term = self.expr(node, scope)
+                    _need(term.kind != BOOL, "a calculated column is a value")
+                    added[calc_name] = term
+                    scope.inline[calc_name] = Term(f"({term.sql})", term.kind, calc_name)
+                sql = self._added(state, added, parts)
+            elif keys == {"top"}:
+                sql = self._top(op["top"], state, parts)
+            else:
+                raise PlanError("an unknown operation in a step")
+            state.sql = f"s_{name}__{layer}"
+            self.ctes.append((state.sql, sql))
+        final = f"s_{name}"
+        self.ctes.append((final, f"SELECT {_listed(state.columns)} FROM {state.sql} AS t"))
+        self.tables[name] = _Table(
+            final, state.columns, state.key, state.unit, state.grouped, f"the rows of step {name}"
+        )
+        return "; then ".join(parts) + "."
+
+    def _added(self, state: _State, added: dict[str, Term], parts: list[str]) -> str:
+        select = [_listed(state.columns), *(f"{t.sql} AS c_{n}" for n, t in added.items())]
+        sql = f"SELECT {', '.join(select)} FROM {state.sql} AS t"
+        state.columns = dict(state.columns, **{n: _Col(f"c_{n}", t.kind) for n, t in added.items()})
+        parts.append("add " + "; ".join(f"{n} = {t.text}" for n, t in added.items()))
+        return sql
+
+    def _join(self, join: object, state: _State, parts: list[str]) -> str:
+        _need(isinstance(join, dict) and set(join) == {"step", "on"}, "a join names a step and columns")
+        assert isinstance(join, dict)
+        other = self.tables.get(join["step"]) if isinstance(join["step"], str) else None
+        _need(other is not None and other.grouped is not None, "a join needs an earlier grouped step")
+        assert other is not None and other.grouped is not None
+        on = join["on"]
+        _need(isinstance(on, list) and bool(on) and all(isinstance(c, str) for c in on), "join columns")
+        _need(sorted(on) == sorted(other.grouped), "a join is on the group columns of its step")
+        tests = []
+        columns = state.columns
+        joined: dict[str, _Col] = {}
+        for c in on:
+            _need(c in columns and columns[c].kind == other.columns[c].kind, f"no join column {c}")
+            tests.append(f"t.{columns[c].sql} = j.{other.columns[c].sql}")
+        for c, col in other.columns.items():
+            if c not in on:
+                _need(c not in columns, f"a joined column is named like another: {c}")
+                joined[c] = col
+        select = [_listed(columns), *(f"j.{c.sql} AS {c.sql}" for c in joined.values())]
+        state.columns = dict(columns, **joined)
+        parts.append(
+            f"give each row the columns {', '.join(joined) or 'none'} of the row of step {join['step']} "
+            f"that has the same {', '.join(on)} (undefined where there is none)"
+        )
+        self.features.ops.add("join")
+        return (
+            f"SELECT {', '.join(select)} FROM {state.sql} AS t LEFT JOIN {other.sql} AS j ON "
+            + " AND ".join(tests)
+        )
+
+    def _group(self, op: dict, state: _State, parts: list[str], before: str) -> str:
+        group = op["group"]
+        _need(isinstance(group, list) and all(isinstance(c, str) for c in group), "group columns")
+        _need(len(set(group)) == len(group) <= 6, "group columns")
+        columns = state.columns
+        for c in group:
+            _need(c in columns, f"no group column {c}")
+            _need(columns[c].kind not in (REAL, BOOL), "a group column is not a decimal or true or false")
+        self.features.columns.update(group)
+        raw = op.get("agg", {})
+        _need(isinstance(raw, dict) and len(raw) <= 12, "aggregates are an object")
+        # A first or last value needs a row number inside each group before the rows are grouped.
+        ranks: list[str] = []
+        partition = [f"t.{columns[c].sql}" for c in group]
+        scope = _Scope(columns, "t", state.unit)
+        aggs: dict[str, Term] = {}
+        for agg_name, node in raw.items():
+            self._new_name(agg_name, columns, aggs)
+            aggs[agg_name] = self.agg(node, scope, state.key, partition, ranks)
+        current = state.sql
+        if ranks:
+            self.ctes.append((before, f"SELECT {', '.join([_listed(columns), *ranks])} FROM {current} AS t"))
+            current = before
+        out = {c: columns[c] for c in group}
+        select = [f"t.{columns[c].sql}" for c in group]
+        for agg_name, term in aggs.items():
+            out[agg_name] = _Col(f"c_{agg_name}", term.kind)
+            select.append(f"{term.sql} AS c_{agg_name}")
+        sql = f"SELECT {', '.join(select) or '1 AS one_row'} FROM {current} AS t"
+        if group:
+            sql += " GROUP BY " + ", ".join(f"t.{columns[c].sql}" for c in group)
+        if not select:
+            out = {"one_row": _Col("one_row", INT)}
+        state.columns = out
+        state.key = tuple(group)
+        state.unit = None
+        state.grouped = tuple(group)
+        made = f"make one row per {', '.join(group)}" if group else "make exactly one row in all"
+        parts.append(made + "".join(f"; {n} = {t.text}" for n, t in aggs.items()))
+        self.features.ops.add("group")
+        return sql
+
+    def _top(self, top: object, state: _State, parts: list[str]) -> str:
+        _need(isinstance(top, dict) and {"order"} <= set(top) <= {"order", "n", "skip"}, "a bad top")
+        assert isinstance(top, dict)
+        n, skip = top.get("n", 1), top.get("skip", 0)
+        _need(type(n) is int and 1 <= n <= 1000 and type(skip) is int and 0 <= skip <= 1000, "a bad top")
+        columns = state.columns
+        order_sql, order_text = self.order(top["order"], _Scope(columns, "t", state.unit), state.key)
+        number = f"ROW_NUMBER() OVER (ORDER BY {order_sql}) AS rn_top"
+        ranked = f"SELECT {_listed(columns)}, {number} FROM {state.sql} AS t"
+        which = f"the first {n} row{'s' if n > 1 else ''}" if not skip else f"rows {skip + 1} to {skip + n}"
+        parts.append(f"keep only {which} in the order {order_text}")
+        self.features.ops.add("top")
+        if skip:
+            self.features.numbers.append(skip + 1)
+        if n > 1:
+            self.features.numbers.append(n)
+        kept = f"t.rn_top > {skip} AND t.rn_top <= {skip + n}"
+        return f"SELECT {_listed(columns)} FROM ({ranked}) AS t WHERE {kept}"
+
+    def _new_name(self, name: object, columns: dict[str, _Col], added: dict[str, Term]) -> None:
+        _need(isinstance(name, str) and _NAME.fullmatch(name) is not None, "a bad column name")
+        assert isinstance(name, str)
+        _need(name not in columns and name not in added, f"the name {name} is used twice")
+        _need(name not in self.physical and name not in self.cat.sources(), f"the name {name} is taken")
+
+    # --- orders, windows, aggregates ----------------------------------------------------------
+    def order(self, node: object, scope: _Scope, key: tuple[str, ...]) -> tuple[str, str]:
+        _need(isinstance(node, list) and 0 < len(node) <= 6, "an order is a list")
+        assert isinstance(node, list)
+        sql, text, named = [], [], set()
+        for item in node:
+            _need(isinstance(item, list) and len(item) == 2 and item[1] in ("asc", "desc"), "a bad order")
+            _need(isinstance(item[0], str) and item[0] in scope.columns, "an order names a column")
+            col = scope.columns[item[0]]
+            _need(col.kind != BOOL, "an order is not on true or false")
+            named.add(item[0])
+            sql.append(f"{scope.alias}.{col.sql} {item[1].upper()} NULLS LAST")
+            text.append(f"{item[0]} {'ascending' if item[1] == 'asc' else 'descending'}")
+        _need(set(key) <= named, "the order does not decide between two rows: name " + ", ".join(key))
+        return ", ".join(sql), ", then ".join(text)
+
+    def window(self, node: object, scope: _Scope, key: tuple[str, ...]) -> Term:
+        _need(isinstance(node, dict) and {"fn"} <= set(node) <= {"fn", "of", "per", "order"}, "a bad window")
+        assert isinstance(node, dict)
+        fn = node["fn"]
+        _need(fn in _WINDOWS, "an unknown window function")
+        per = node.get("per", [])
+        _need(isinstance(per, list) and all(isinstance(c, str) and c in scope.columns for c in per), "per")
+        over = []
+        if per:
+            over.append("PARTITION BY " + ", ".join(f"{scope.alias}.{scope.columns[c].sql}" for c in per))
+        where = f"within the same {', '.join(per)}" if per else "over all rows"
+        self.features.ops.add("window:" + fn)
+        if fn in ("sum", "count", "min", "max"):
+            if "order" in node:
+                rest = tuple(c for c in key if c not in per)
+                order_sql, order_text = self.order(node["order"], scope, rest)
+                over.append(f"ORDER BY {order_sql} ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW")
+                where = f"over the rows {where} from the first up to this one in the order {order_text}"
+                where = where.replace("over the rows over all rows", "over the rows")
+            if fn == "count":
+                _need("of" not in node, "count has no argument")
+                return Term(f"COUNT(*) OVER ({' '.join(over)})", INT, f"the number of rows {where}")
+            of = self.expr(node.get("of"), scope)
+            _need(_numeric(of.kind) or (fn != "sum" and of.kind == DATE), "a bad window argument")
+            word = {"sum": "the sum", "min": "the smallest", "max": "the largest"}[fn]
+            return Term(
+                f"{fn.upper()}({of.sql}) OVER ({' '.join(over)})", of.kind, f"{word} of {of.text} {where}"
+            )
+        _need("order" in node, "this window needs an order")
+        total = fn in ("lag", "lead", "row_number")
+        rest = tuple(c for c in key if c not in per)
+        order_sql, order_text = self.order(node["order"], scope, rest if total else ())
+        over.append("ORDER BY " + order_sql)
+        if fn in ("lag", "lead"):
+            of = self.expr(node.get("of"), scope)
+            _need(of.kind != BOOL, "a bad window argument")
+            word = "previous" if fn == "lag" else "next"
+            text = f"{of.text} of the {word} row {where} in the order {order_text} (undefined for the first)"
+            if fn == "lead":
+                text = text.replace("for the first", "for the last")
+            return Term(f"{fn.upper()}({of.sql}) OVER ({' '.join(over)})", of.kind, text)
+        _need("of" not in node, "a rank has no argument")
+        word = {
+            "row_number": "the position of the row",
+            "rank": "the rank of the row (equal rows share a rank, the next rank is skipped)",
+            "dense_rank": "the rank of the row (equal rows share a rank, no rank is skipped)",
+        }[fn]
+        return Term(
+            f"{fn.upper()}() OVER ({' '.join(over)})", INT, f"{word} {where} in the order {order_text}"
+        )
+
+    def agg(
+        self,
+        node: object,
+        scope: _Scope,
+        key: tuple[str, ...],
+        partition: list[str] | None = None,
+        ranks: list[str] | None = None,
+    ) -> Term:
+        """One aggregate over the rows of `scope`. `partition` and `ranks` are given where the
+        rows are grouped next; without them a first or last value is not available."""
+        _need(isinstance(node, list) and bool(node) and isinstance(node[0], str), "a bad aggregate")
+        assert isinstance(node, list)
+        fn = node[0]
+        self.features.ops.add("agg:" + fn)
+        if fn == "count":
+            _need(len(node) <= 2, "a bad count")
+            if len(node) == 1:
+                return Term("COUNT(*)", INT, "the number of rows")
+            c = self.cond(node[1], scope)
+            return Term(f"COUNT(CASE WHEN {c.sql} THEN 1 END)", INT, f"the number of rows where {c.text}")
+        if fn in ("first", "last"):
+            _need(
+                len(node) in (3, 4) and partition is not None and ranks is not None,
+                f"{fn} is not available here",
+            )
+            assert partition is not None and ranks is not None
+            e = self.expr(node[1], scope)
+            _need(e.kind != BOOL, "a bad aggregate argument")
+            order = node[2]
+            if fn == "last" and isinstance(order, list):
+                order = [
+                    [o[0], "desc" if o[1] == "asc" else "asc"] if isinstance(o, list) and len(o) == 2 else o
+                    for o in order
+                ]
+            order_sql, order_text = self.order(order, scope, key)
+            c = self.cond(node[3], scope) if len(node) == 4 else None
+            test = f"CASE WHEN {c.sql} THEN 1 ELSE 0 END" if c is not None else "1"
+            rank = f"rn_{len(ranks) + 1}"
+            ranks.append(
+                f"ROW_NUMBER() OVER (PARTITION BY {', '.join([*partition, test])} "
+                f"ORDER BY {order_sql}) AS {rank}"
+            )
+            hit = f"t.{rank} = 1" + (f" AND {c.sql}" if c is not None else "")
+            among = f" among the rows where {c.text}" if c is not None else ""
+            return Term(
+                f"MAX(CASE WHEN {hit} THEN {e.sql} END)",
+                e.kind,
+                f"{e.text} of the first row{among} in the order {order_text} (undefined when there is none)",
+            )
+        _need(fn in ("sum", "min", "max", "avg", "distinct") and len(node) in (2, 3), "a bad aggregate")
+        e = self.expr(node[1], scope)
+        c = self.cond(node[2], scope) if len(node) == 3 else None
+        inner = f"CASE WHEN {c.sql} THEN {e.sql} END" if c is not None else e.sql
+        where = f" over the rows where {c.text}" if c is not None else ""
+        if fn == "sum":
+            _need(_numeric(e.kind), "a sum is of a number")
+            return Term(
+                f"COALESCE(SUM({inner}), 0)", e.kind, f"the sum of {e.text}{where} (0 when there is none)"
+            )
+        if fn == "avg":
+            _need(_numeric(e.kind), "an average is of a number")
+            return Term(
+                f"AVG(CAST({inner} AS DOUBLE))",
+                REAL,
+                f"the average of {e.text}{where} (undefined when there is none)",
+            )
+        if fn == "distinct":
+            _need(e.kind != REAL and e.kind != BOOL, "a bad aggregate argument")
+            return Term(f"COUNT(DISTINCT {inner})", INT, f"the number of different values of {e.text}{where}")
+        _need(e.kind != BOOL, "a bad aggregate argument")
+        word = "smallest" if fn == "min" else "largest"
+        if e.kind == DATE:
+            word = "earliest" if fn == "min" else "latest"
+        return Term(
+            f"{fn.upper()}({inner})", e.kind, f"the {word} {e.text}{where} (undefined when there is none)"
+        )
+
+    # --- expressions --------------------------------------------------------------------------
+    def expr(self, node: object, scope: _Scope, want: str | None = None, quiet: bool = False) -> Term:
+        self.nodes += 1
+        _need(self.nodes <= MAX_NODES, "the plan is too large")
+        self.depth += 1
+        _need(self.depth <= MAX_DEPTH, "the plan is too deep")
+        try:
+            return self._expr(node, scope, want, quiet)
+        finally:
+            self.depth -= 1
+
+    def _expr(self, node: object, scope: _Scope, want: str | None, quiet: bool) -> Term:
+        if isinstance(node, bool):
+            return Term("TRUE" if node else "FALSE", BOOL, "true" if node else "false")
+        if type(node) is int:
+            _need(abs(node) <= MAX_NUMBER, "a number is too large")
+            if not quiet:
+                self.features.numbers.append(node)
+            return Term(str(node) if node >= 0 else f"({node})", INT, str(node))
+        if isinstance(node, str):
+            return self._word(node, scope, want)
+        _need(isinstance(node, list) and bool(node) and isinstance(node[0], str), "a bad expression")
+        assert isinstance(node, list)
+        op, args = node[0], node[1:]
+        if op in ("and", "or", "not", "in", "between", "null", "exists") or op in _CMP:
+            return self.cond(node, scope)
+        self.features.ops.add(op)
+        if op in ("add", "sub", "mul"):
+            _need(len(args) == 2, f"{op} takes two")
+            a, b = self.expr(args[0], scope), self.expr(args[1], scope)
+            if op != "mul" and a.kind == DATE and b.kind == INT:
+                shift = b.sql if op == "add" else f"(0 - {b.sql})"
+                word = "after" if op == "add" else "before"
+                return Term(
+                    f"DATE_ADD('day', {shift}, {a.sql})", DATE, f"the day {b.text} days {word} {a.text}"
+                )
+            _need(_numeric(a.kind) and _numeric(b.kind), f"{op} is of numbers")
+            sign, word = {"add": ("+", "plus"), "sub": ("-", "minus"), "mul": ("*", "times")}[op]
+            kind = INT if a.kind == b.kind == INT else REAL
+            return Term(f"({a.sql} {sign} {b.sql})", kind, f"({a.text} {word} {b.text})")
+        if op in ("div", "percent"):
+            _need(len(args) == 3 and args[2] in _MODES, f"{op} takes two numbers and a mode")
+            a, b = self.expr(args[0], scope), self.expr(args[1], scope)
+            _need(_numeric(a.kind) and _numeric(b.kind), f"{op} is of numbers")
+            times = " * 100" if op == "percent" else ""
+            raw = f"(CAST({a.sql} AS DOUBLE){times} / NULLIF({b.sql}, 0))"
+            lead = "100 times " if op == "percent" else ""
+            mode = _MODE_TEXT[args[2]]
+            text = f"({lead}{a.text} divided by {b.text}, {mode}; undefined when the divisor is 0)"
+            return self._rounded(raw, args[2], text)
+        if op == "round":
+            _need(len(args) == 2 and args[1] in _MODES[1:], "round takes a number and a mode")
+            x = self.expr(args[0], scope)
+            _need(_numeric(x.kind), "round is of a number")
+            return self._rounded(f"CAST({x.sql} AS DOUBLE)", args[1], f"({x.text}, {_MODE_TEXT[args[1]]})")
+        if op == "days":
+            _need(len(args) == 2, "days takes two days")
+            a, b = self.expr(args[0], scope, DATE), self.expr(args[1], scope, DATE)
+            _need(a.kind == b.kind == DATE, "days takes two days")
+            return Term(
+                f"DATE_DIFF('day', {a.sql}, {b.sql})", INT, f"the whole days from {a.text} to {b.text}"
+            )
+        if op in ("weekday", "year", "month", "daynum"):
+            _need(len(args) == 1, f"{op} takes one day")
+            d = self.expr(args[0], scope, DATE)
+            _need(d.kind == DATE, f"{op} takes a day")
+            if op == "weekday":
+                self.features.weekdays = True
+                return Term(f"DAY_OF_WEEK({d.sql})", INT, f"the weekday of {d.text} (1 Monday to 7 Sunday)")
+            if op == "daynum":
+                return Term(
+                    f"DATE_DIFF('day', CAST('2000-01-01' AS DATE), {d.sql})",
+                    INT,
+                    f"the day number of {d.text} (whole days since 2000-01-01)",
+                )
+            start, length = (1, 4) if op == "year" else (6, 2)
+            return Term(
+                f"CAST(SUBSTR(CAST({d.sql} AS VARCHAR), {start}, {length}) AS BIGINT)",
+                INT,
+                f"the {op} of {d.text}",
+            )
+        if op == "abs":
+            _need(len(args) == 1, "abs takes one")
+            x = self.expr(args[0], scope)
+            _need(_numeric(x.kind), "abs is of a number")
+            return Term(f"ABS({x.sql})", x.kind, f"the size of {x.text} without its sign")
+        if op in ("least", "greatest"):
+            _need(len(args) == 2, f"{op} takes two")
+            a, b = self._pair(args[0], args[1], scope)
+            _need(
+                (_numeric(a.kind) and _numeric(b.kind)) or a.kind == b.kind == DATE,
+                f"{op} is of numbers or days",
+            )
+            kind = a.kind if a.kind == b.kind else REAL
+            word = "smaller" if op == "least" else "larger"
+            return Term(f"{op.upper()}({a.sql}, {b.sql})", kind, f"the {word} of {a.text} and {b.text}")
+        if op == "if":
+            _need(len(args) == 3, "if takes a condition and two values")
+            c = self.cond(args[0], scope)
+            a, b = self._pair(args[1], args[2], scope)
+            _need(a.kind == b.kind or (_numeric(a.kind) and _numeric(b.kind)), "if gives one type")
+            _need(a.kind != BOOL, "if gives a value")
+            kind = a.kind if a.kind == b.kind else REAL
+            return Term(
+                f"CASE WHEN {c.sql} THEN {a.sql} ELSE {b.sql} END",
+                kind,
+                f"({a.text} if {c.text}, otherwise {b.text})",
+            )
+        if op == "coalesce":
+            _need(len(args) == 2, "coalesce takes two")
+            a, b = self._pair(args[0], args[1], scope)
+            _need(a.kind == b.kind or (_numeric(a.kind) and _numeric(b.kind)), "coalesce gives one type")
+            kind = a.kind if a.kind == b.kind else REAL
+            return Term(
+                f"COALESCE({a.sql}, {b.sql})", kind, f"({a.text}, or {b.text} when that is undefined)"
+            )
+        if op == "date":
+            _need(len(args) == 1 and isinstance(args[0], str), "a day is written YYYY-MM-DD")
+            return self._day(args[0])
+        if op == "from":
+            _need(len(args) == 2, "from takes a source and an aggregate")
+            table = self.table(args[0])
+            inner = _Scope(table.columns, "x", None)
+            node_agg = args[1]
+            if isinstance(node_agg, list) and node_agg[:1] in (["first"], ["last"]):
+                return self._picked(node_agg, table, inner)
+            term = self.agg(node_agg, inner, table.key)
+            return Term(
+                f"(SELECT {term.sql} FROM {table.sql} AS x)", term.kind, f"over {table.text}: {term.text}"
+            )
+        if op in ("rows", "parents"):
+            _need(len(args) == 1, f"{op} takes an aggregate")
+            _need(scope.unit is not None and scope.alias == "t", f"{op} is not available in this step")
+            _need(op == ROWS or scope.unit == REGIONS, "parents is available over regions only")
+            table = self.table(op)
+            link = self.cat.key(scope.unit or "")[0]
+            _need(link in scope.columns and link in table.columns, f"{op} is not available in this step")
+            term = self.agg(args[0], _Scope(table.columns, "r", None), table.key)
+            noun = {PARENTS: self.cat.entity, PLACES: link, REGIONS: "region"}[scope.unit or ""]
+            what = f"{self.cat.item} rows" if op == ROWS else f"{self.cat.entity} records"
+            return Term(
+                f"(SELECT {term.sql} FROM {table.sql} AS r WHERE r.{link} = t.{scope.columns[link].sql})",
+                term.kind,
+                f"over the {what} of this {noun}: "
+                + term.text.replace("the number of rows", f"the number of these {what}"),
+            )
+        if op == "calendar_days":
+            _need(len(args) in (2, 3), "calendar_days takes two days")
+            first, last = self._iso(args[0]), self._iso(args[1])
+            days = list(range(1, 8))
+            if len(args) == 3:
+                days = args[2]
+                _need(
+                    isinstance(days, list)
+                    and bool(days)
+                    and all(type(n) is int and 1 <= n <= 7 for n in days),
+                    "weekdays are numbers 1 to 7",
+                )
+                self.features.weekdays = True
+            count = sum(
+                1 for n in range((last - first).days + 1) if (first + timedelta(days=n)).isoweekday() in days
+            )
+            self.features.dates.update({first.isoformat(), last.isoformat()})
+            only = (
+                ""
+                if len(args) == 2
+                else " that fall on " + ", ".join(_WEEKDAYS[n] for n in sorted(set(days)))
+            )
+            return Term(
+                str(count),
+                INT,
+                f"the number of calendar days from {first} to {last}, both included{only} ({count})",
+            )
+        raise PlanError(f"unknown operation {op}")
+
+    def _picked(self, node: list, table: _Table, scope: _Scope) -> Term:
+        """A first or last value over all rows of a source: one ordered pick."""
+        _need(len(node) in (3, 4), "a bad aggregate")
+        self.features.ops.add("agg:" + node[0])
+        e = self.expr(node[1], scope)
+        _need(e.kind != BOOL, "a bad aggregate argument")
+        order = node[2]
+        if node[0] == "last" and isinstance(order, list):
+            order = [
+                [o[0], "desc" if o[1] == "asc" else "asc"] if isinstance(o, list) and len(o) == 2 else o
+                for o in order
+            ]
+        order_sql, order_text = self.order(order, scope, table.key)
+        c = self.cond(node[3], scope) if len(node) == 4 else None
+        where = f" WHERE {c.sql}" if c is not None else ""
+        among = f" among the rows where {c.text}" if c is not None else ""
+        number = f"ROW_NUMBER() OVER (ORDER BY {order_sql}) AS rn_pick"
+        ranked = f"SELECT {e.sql} AS picked, {number} FROM {table.sql} AS x{where}"
+        return Term(
+            f"(SELECT p.picked FROM ({ranked}) AS p WHERE p.rn_pick = 1)",
+            e.kind,
+            f"over {table.text}: {e.text} of the first row{among} in the order {order_text} "
+            "(undefined when there is none)",
+        )
+
+    def _rounded(self, raw: str, mode: str, text: str) -> Term:
+        if mode == "exact":
+            return Term(raw, REAL, text)
+        inner = {
+            "floor": f"FLOOR({raw})",
+            "ceil": f"CEIL({raw})",
+            "trunc": f"CASE WHEN {raw} >= 0 THEN FLOOR({raw}) ELSE CEIL({raw}) END",
+            "nearest": f"ROUND({raw})",
+        }[mode]
+        self.features.ops.add("round:" + mode)
+        return Term(f"CAST({inner} AS BIGINT)", INT, text)
+
+    def _iso(self, value: object) -> date:
+        _need(isinstance(value, str) and _ISO.fullmatch(value) is not None, "a day is written YYYY-MM-DD")
+        assert isinstance(value, str)
+        try:
+            return date.fromisoformat(value)
+        except ValueError as error:
+            raise PlanError("no such calendar day") from error
+
+    def _day(self, value: str) -> Term:
+        day = self._iso(value).isoformat()
+        self.features.dates.add(day)
+        return Term(f"CAST('{day}' AS DATE)", DATE, day)
+
+    def _word(self, word: str, scope: _Scope, want: str | None) -> Term:
+        if word in scope.inline:
+            return scope.inline[word]
+        if word in scope.columns:
+            col = scope.columns[word]
+            if col.kind == BOOL:
+                self.features.flag = True
+            self.features.columns.add(word)
+            return Term(f"{scope.alias}.{col.sql}", col.kind, word)
+        if want in CATEGORIES:
+            domain = self.cat.domain(want)
+            _need(word in domain, f"{word} is no listed value")
+            stored = domain[word]
+            {STATE: self.features.states, PLACE: self.features.places, REGION: self.features.regions}[
+                want
+            ].add(stored)
+            label = (
+                next((name for name, code in self.cat.states if code == stored), stored)
+                if want == STATE
+                else stored
+            )
+            return Term(_quote(stored), want, label)
+        if _ISO.fullmatch(word) and want in (None, DATE):
+            return self._day(word)
+        raise PlanError(f"{word} is no column and no value here")
+
+    def _literal(self, node: object, scope: _Scope) -> bool:
+        return isinstance(node, str) and node not in scope.columns and node not in scope.inline
+
+    def _pair(self, a: object, b: object, scope: _Scope, quiet: bool = False) -> tuple[Term, Term]:
+        """Two expressions that are compared or combined: a quoted value takes the type of the
+        other side."""
+        if self._literal(a, scope) and not self._literal(b, scope):
+            right = self.expr(b, scope, quiet=quiet)
+            return self.expr(a, scope, right.kind, quiet), right
+        left = self.expr(a, scope, quiet=quiet)
+        return left, self.expr(b, scope, left.kind, quiet)
+
+    # --- conditions ---------------------------------------------------------------------------
+    def cond(self, node: object, scope: _Scope) -> Term:
+        self.nodes += 1
+        _need(self.nodes <= MAX_NODES, "the plan is too large")
+        self.depth += 1
+        _need(self.depth <= MAX_DEPTH, "the plan is too deep")
+        try:
+            term = self._cond(node, scope)
+        finally:
+            self.depth -= 1
+        _need(term.kind == BOOL, "a condition is true or false")
+        return term
+
+    def _cond(self, node: object, scope: _Scope) -> Term:
+        if isinstance(node, (bool, str)):
+            return self._expr(node, scope, None, False)
+        _need(isinstance(node, list) and bool(node) and isinstance(node[0], str), "a bad condition")
+        assert isinstance(node, list)
+        op, args = node[0], node[1:]
+        self.features.ops.add(op)
+        if op in ("and", "or"):
+            _need(1 <= len(args) <= 12, f"{op} takes conditions")
+            parts = [self.cond(a, scope) for a in args]
+            if len(parts) == 1:
+                return parts[0]
+            return Term(
+                "(" + f" {op.upper()} ".join(p.sql for p in parts) + ")",
+                BOOL,
+                "(" + f" {op} ".join(p.text for p in parts) + ")",
+            )
+        if op == "not":
+            _need(len(args) == 1, "not takes one condition")
+            c = self.cond(args[0], scope)
+            plain = isinstance(args[0], str)
+            return Term(f"(NOT {c.sql})", BOOL, f"{c.text} is false" if plain else f"not ({c.text})")
+        if op in _CMP:
+            _need(len(args) == 2, "a comparison takes two")
+            quiet = any(isinstance(a, list) and a[:1] in (["weekday"], ["month"], ["year"]) for a in args)
+            a, b = self._pair(args[0], args[1], scope, quiet)
+            self._comparable(a, b, op in ("eq", "ne"))
+            if (op in ("eq", "le", "lt") and b.sql == "0") or (op == "lt" and b.sql == "1"):
+                self.features.ops.add("zero")
+            return Term(f"({a.sql} {_CMP[op]} {b.sql})", BOOL, f"{a.text} {_CMP_TEXT[op]} {b.text}")
+        if op == "in":
+            _need(len(args) == 2 and isinstance(args[1], list) and 0 < len(args[1]) <= 12, "in takes a list")
+            x = self.expr(args[0], scope)
+            weekday = isinstance(args[0], list) and args[0][:1] == ["weekday"]
+            quiet = weekday or (isinstance(args[0], list) and args[0][:1] in (["month"], ["year"]))
+            values = [self.expr(v, scope, x.kind, quiet) for v in args[1]]
+            for v in values:
+                self._comparable(x, v, True)
+            if weekday:
+                _need(all(type(v) is int and 1 <= v <= 7 for v in args[1]), "weekdays are numbers 1 to 7")
+                names = ", ".join(_WEEKDAYS[v] for v in args[1])
+                return Term(
+                    f"({x.sql} IN ({', '.join(v.sql for v in values)}))", BOOL, f"{x.text} is one of {names}"
+                )
+            return Term(
+                f"({x.sql} IN ({', '.join(v.sql for v in values)}))",
+                BOOL,
+                f"{x.text} is one of {', '.join(v.text for v in values)}",
+            )
+        if op == "between":
+            _need(len(args) == 3, "between takes a value and two ends")
+            x = self.expr(args[0], scope)
+            low, high = self.expr(args[1], scope, x.kind), self.expr(args[2], scope, x.kind)
+            self._comparable(x, low, False)
+            self._comparable(x, high, False)
+            return Term(
+                f"({x.sql} >= {low.sql} AND {x.sql} <= {high.sql})",
+                BOOL,
+                f"{x.text} is from {low.text} to {high.text}, both ends included",
+            )
+        if op == "null":
+            _need(len(args) == 1, "null takes one")
+            x = self.expr(args[0], scope)
+            return Term(f"({x.sql} IS NULL)", BOOL, f"{x.text} is undefined")
+        if op == "exists":
+            _need(
+                len(args) == 2 and isinstance(args[0], str) and args[0] in self.tables, "exists names a step"
+            )
+            other = self.tables[args[0]]
+            cols = args[1]
+            _need(
+                isinstance(cols, list) and bool(cols) and all(isinstance(c, str) for c in cols),
+                "exists columns",
+            )
+            tests = []
+            for c in cols:
+                _need(c in scope.columns and c in other.columns, f"no column {c} on both sides")
+                _need(scope.columns[c].kind == other.columns[c].kind, f"column {c} differs in type")
+                tests.append(f"e.{other.columns[c].sql} = {scope.alias}.{scope.columns[c].sql}")
+            return Term(
+                f"EXISTS (SELECT 1 FROM {other.sql} AS e WHERE {' AND '.join(tests)})",
+                BOOL,
+                f"step {args[0]} has a row with the same {', '.join(cols)}",
+            )
+        return self._expr(node, scope, None, False)
+
+    def _comparable(self, a: Term, b: Term, equality: bool) -> None:
+        if _numeric(a.kind) and _numeric(b.kind):
+            return
+        _need(a.kind == b.kind, "two different types are compared")
+        _need(equality or a.kind == DATE, "this type has no order")

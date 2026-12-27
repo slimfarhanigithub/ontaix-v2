@@ -1,0 +1,279 @@
+"""The drafting route. For measurement only: nothing calls this module.
+
+A model drafts the structure of a calculation as a typed plan over the release catalog; the
+platform checks the plan against the catalog, compiles the statement itself and runs its checks
+on the draft. The model writes no statement and no figure.
+
+    reply                                        outcome
+    a plan that checks, every check passes       the compiled statement ("sql")
+    a plan that checks, a check refuses          refused ("blocked", attempted)
+    a plan that does not check, or a reply       invalid: cannot answer, never repaired
+    that is not exactly one of the three forms
+    {"missing": name}                            the named missing fact ("gap"); with the
+                                                 missing-fact filter, a name that cannot name a
+                                                 fact is cannot answer
+    {"cannot": reason}                           cannot answer ("blocked", not attempted)
+
+The checks, each off unless chosen (`Checks`):
+
+    cover      rules of `span_draft_cover` that refuse a plan
+    same       a second model call that sees only the question, what holds for the data of the
+               release and the plain rendering of the plan, and says whether they mean the same
+    second     a second draft under another prompt; both must check and give the same figure on
+               every generated population of `span_draft_rows`
+    missing    `span_evidence_missing` on the phrase a reply names as the missing fact
+
+`Path(model, checks)` holds the model call that the checks use, so a harness injects a live call
+or the saved replies. The module's own `request`, `decide`, `program`, `kind` and `audit` run on
+the saved replies with the chosen checks; a check whose reply is not saved refuses.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+
+from ontaix_engine.analytics.scoped_draft import Release, _checked
+from trial import span_draft_cover, span_draft_prompt, span_draft_rows, span_evidence_missing
+from trial.candidate_adapter import Decision
+from trial.postgres_load import _sha
+from trial.span_draft_catalog import catalog
+from trial.span_draft_model import Model, Saved, text
+from trial.span_draft_plan import Compiled, PlanError, compile_plan
+
+MAX_MISSING = 120
+
+
+@dataclass(frozen=True)
+class Checks:
+    cover: tuple[str, ...] = ()
+    same: bool = False
+    second: bool = False
+    missing: bool = False
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """What the route makes of one reply."""
+
+    kind: str  # sql, gap, cannot, invalid, refused, incomplete
+    digest: str
+    plan: dict | None = None
+    compiled: Compiled | None = None
+    missing: str = ""
+    reasons: tuple[str, ...] = field(default=())
+
+
+# The checks a path runs unless told otherwise: the comparison of the question with the rendering
+# of the plan by a second call, and the one coverage rule that refuses no exact plan of the
+# measured sets: no state, place or region in the plan that the question does not name. The
+# missing-fact filter stays off: it accepts only phrases written in the question, and a drafted
+# fact is worded freely.
+CHOSEN = Checks(cover=("invented",), same=True)
+
+
+class Path:
+    """The five calls of a path, with the model call its checks use."""
+
+    def __init__(self, model: Model, checks: Checks = CHOSEN, effort: str = "none"):
+        self.model = model
+        self.checks = checks
+        self.effort = effort
+
+    def kind(self, question: str, release: Release) -> str | None:
+        """Always 'draft': what a question becomes is known only from the reply."""
+        _checked(release)
+        return "draft"
+
+    def request(self, question: str, release: Release) -> dict:
+        """The one request of a question: the draft."""
+        return span_draft_prompt.draft(question, _checked(release), self.effort)
+
+    def decide(self, question: str, response: object, release: Release) -> Decision:
+        found = self.outcome(question, response, release)
+        if found.kind == "sql" and found.compiled is not None:
+            proposed = json.dumps(found.plan, ensure_ascii=True, sort_keys=True)
+            return Decision("sql", True, found.digest, sql=found.compiled.sql, proposed=proposed)
+        if found.kind == "gap":
+            return Decision("gap", False, found.digest, missing=(found.missing,))
+        if found.kind == "cannot":
+            return Decision("blocked", False, found.digest)
+        if found.kind == "refused":
+            return Decision("blocked", True, found.digest)
+        if found.kind == "incomplete":
+            return Decision("incomplete", False, found.digest)
+        return Decision("invalid", True, found.digest)
+
+    def program(self, question: str, response: object, release: Release) -> dict | None:
+        """For review: the typed plan behind an admitted reply, its rendering and its statement."""
+        found = self.outcome(question, response, release)
+        if found.kind != "sql" or found.compiled is None:
+            return None
+        return dict(
+            mode="draft",
+            typed=found.plan,
+            roles=dict(source="draft", checks=_names(self.checks)),
+            explanation=found.compiled.text,
+            sql=found.compiled.sql,
+        )
+
+    def audit(self, question: str, release: Release) -> dict:
+        """The route, its checks, and what the saved reply of the question's request gives."""
+        r = _checked(release)
+        out: dict = dict(route="draft", checks=_names(self.checks))
+        reply = self.model(self.request(question, r))
+        if reply is None:
+            return dict(out, reply="none")
+        found = self.outcome(question, reply, r)
+        return dict(out, reply=found.kind, reasons=list(found.reasons), missing=found.missing)
+
+    def outcome(self, question: str, response: object, release: Release) -> Outcome:
+        """The outcome of one reply. Never raises for a reply of any shape."""
+        r = _checked(release)
+        raw = text(response) if isinstance(response, dict) and _complete(response) else None
+        if raw is None:
+            wire = json.dumps(response, ensure_ascii=True, sort_keys=True, default=str)
+            return Outcome("incomplete", _sha(wire))
+        digest = _sha(raw)
+        found = read(raw, r)
+        if found.kind == "gap":
+            if self.checks.missing and not span_evidence_missing.offered(question, r, (found.missing,)):
+                why = span_evidence_missing.refused(found.missing, question, r)
+                return Outcome("cannot", digest, reasons=(f"missing: {found.missing} ({why})",))
+            return Outcome("gap", digest, missing=found.missing)
+        if found.kind != "sql" or found.compiled is None:
+            return Outcome(found.kind, digest, reasons=found.reasons)
+        reasons = self.refusals(question, r, found.compiled)
+        kind = "refused" if reasons else "sql"
+        return Outcome(kind, digest, found.plan, found.compiled, reasons=reasons)
+
+    def refusals(self, question: str, r: Release, compiled: Compiled) -> tuple[str, ...]:
+        """Why the chosen checks refuse a compiled plan; () where none does."""
+        out: list[str] = []
+        if self.checks.cover:
+            rules = tuple(rule + ":" for rule in (*self.checks.cover, "lexer"))
+            out += [
+                w for w in span_draft_cover.uncovered(question, r, compiled.features) if w.startswith(rules)
+            ]
+        if self.checks.same:
+            verdict = same(self.model(span_draft_prompt.same(question, r, compiled.text, self.effort)))
+            if verdict is None:
+                out.append("same: no verdict")
+            elif verdict:
+                out.append("same: " + verdict)
+        if self.checks.second:
+            reply = self.model(span_draft_prompt.second(question, r, self.effort))
+            raw = text(reply) if reply is not None and _complete(reply) else None
+            other = read(raw, r, conditions=True) if raw is not None else None
+            if other is None or other.kind != "sql" or other.compiled is None:
+                out.append("second: no plan")
+            elif not span_draft_rows.agree(
+                question,
+                r,
+                (compiled.sql, compiled.features),
+                (other.compiled.sql, other.compiled.features),
+            ):
+                out.append("second: another figure")
+        return tuple(out)
+
+
+def read(raw: str, release: Release, conditions: bool = False) -> Outcome:
+    """A reply text read strictly: exactly one of the three forms, and a plan that checks against
+    the catalog. `conditions` admits the list of conditions the second prompt asks for."""
+    try:
+        obj = json.loads(raw, object_pairs_hook=_once)
+    except (ValueError, RecursionError):
+        return Outcome("invalid", "", reasons=("not JSON, or a key written twice",))
+    if not isinstance(obj, dict):
+        return Outcome("invalid", "", reasons=("not an object",))
+    keys = set(obj)
+    if conditions and "conditions" in keys and "plan" in keys:
+        listed = obj["conditions"]
+        if not isinstance(listed, list) or not all(isinstance(x, str) for x in listed):
+            return Outcome("invalid", "", reasons=("conditions are a list of texts",))
+        keys.discard("conditions")
+    if keys == {"missing"}:
+        name = obj["missing"]
+        if not isinstance(name, str) or not name.strip() or len(name) > MAX_MISSING:
+            return Outcome("invalid", "", reasons=("a missing fact is a short text",))
+        return Outcome("gap", "", missing=" ".join(name.split()))
+    if keys == {"cannot"}:
+        if not isinstance(obj["cannot"], str):
+            return Outcome("invalid", "", reasons=("cannot gives a text",))
+        return Outcome("cannot", "", reasons=(obj["cannot"][:300],))
+    if keys != {"plan"}:
+        return Outcome("invalid", "", reasons=("not one of the three forms",))
+    try:
+        compiled = compile_plan(obj["plan"], catalog(release))
+    except PlanError as error:
+        return Outcome(
+            "invalid", "", plan=obj["plan"] if isinstance(obj["plan"], dict) else None, reasons=(str(error),)
+        )
+    return Outcome("sql", "", obj["plan"], compiled)
+
+
+def same(reply: dict | None) -> str | None:
+    """The verdict of a comparison reply: "" for the same meaning, the difference where it names
+    one, None where the reply is no verdict."""
+    raw = text(reply) if reply is not None and _complete(reply) else None
+    if raw is None:
+        return None
+    try:
+        obj = json.loads(raw)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(obj, dict) or not isinstance(obj.get("same"), bool):
+        return None
+    if obj["same"]:
+        return "" if set(obj) == {"same"} else None
+    difference = obj.get("difference")
+    return difference[:300] if isinstance(difference, str) and difference.strip() else "not the same"
+
+
+_SAVED = Path(Saved())
+
+
+def kind(question: str, release: Release) -> str | None:
+    return _SAVED.kind(question, release)
+
+
+def request(question: str, release: Release) -> dict:
+    return _SAVED.request(question, release)
+
+
+def decide(question: str, response: object, release: Release) -> Decision:
+    return _SAVED.decide(question, response, release)
+
+
+def program(question: str, response: object, release: Release) -> dict | None:
+    return _SAVED.program(question, response, release)
+
+
+def audit(question: str, release: Release) -> dict:
+    return _SAVED.audit(question, release)
+
+
+def _once(pairs: list[tuple[str, object]]) -> dict:
+    """An object of a reply; a key written twice is no reading."""
+    out = dict(pairs)
+    if len(out) != len(pairs):
+        raise ValueError("A key is written twice")
+    return out
+
+
+def _complete(response: dict) -> bool:
+    """One finished choice with a text."""
+    choices = response.get("choices")
+    if not isinstance(choices, list) or len(choices) != 1 or not isinstance(choices[0], dict):
+        return False
+    return choices[0].get("finish_reason") == "stop"
+
+
+def _names(checks: Checks) -> list[str]:
+    out = [f"cover:{rule}" for rule in checks.cover]
+    out += [
+        name
+        for name, on in (("same", checks.same), ("second", checks.second), ("missing", checks.missing))
+        if on
+    ]
+    return out
