@@ -2396,3 +2396,24 @@ The developer's figures agree in kind. On a fresh set of 42 calculations and 8 m
 What this leaves for a blind run: an admission for the match across two steps that the protocol accepts for all five configurations, a decision on how many model calls a configuration may make, the execution of the statements on Trino 484, and a wrong figure on the development sets that is still not zero. The two hidden banks have now guided two drafts by their rejection messages and are development material from here on.
 
 QA on the draft: its 105 tests pass offline, lint and types are clean on its files, and no file outside the route changed. The full regression run is in progress.
+
+## Counting days, and an admission of the route's own
+
+28 December 2026 in Paris. Thirty-seventh draft, development commit 23a7591. The plan must say whether the end days of a span count, and a rule ties that choice to the words of the question. New platform rules refuse a value repeated over finer rows and a single kept row that is then counted. A separate admission, which leaves the shared screen untouched, admits one more shape: an equality on a release column where one side is the group column of a grouped step.
+
+QA's 30 hidden questions, one run each:
+
+| Configuration | Exact, of 24 | Wrong | Not answered | Missing fact named, of 6 | Refused by the shared screen | Refused by the route's admission |
+|---|---|---|---|---|---|---|
+| Draft 36, rules, comparison check and repair turn | 23 | 0 | 1 | 6 | 6 | |
+| Rules only, one call | 21 | 1 | 2 | 6 | 5 | 0 |
+| Rules and repair turn | 22 | 2 | 0 | 6 | 5 | 0 |
+| Rules, comparison check and repair turn | 22 | 0 | 2 | 6 | 5 | 0 |
+
+The draft is a step back on these questions. The rule on end days does not hold outside the developer's sets: one span is still counted with both end days and passes, and on another question the rule reads the wording as counting both ends, refuses a plan that takes gaps, and the repair turn then returns a plan one day too large. A rule that reads the wording of a question fails on wording it has not met, the same limit the reader of the earlier drafts had. The comparison call refuses both wrong plans. The route's own admission admits every statement, 24 of 24 after repair.
+
+The developer's figures, single run: development sets, 562 calculations, one call with repair 559 exact, 1 wrong, 2 not answered; 221 of 223 missing facts named, 1 calculated. Fresh set S, 42 calculations, first run: 41 exact and 1 wrong with one call and repair; 41 exact, 0 wrong, 1 not answered with the comparison call. 612 of 613 compiled statements pass the route's admission, 591 the shared screen. Offline checks on all statements for the Trino dialect pass; nothing ran on Trino. The developer notes that the shared screen admits an intersection of a column of a table with itself, which is outside the route and is for the comparison's guard to settle. EUR 18.97 spent by the developer in total.
+
+Where this stands. Without the comparison call the route gives a wrong figure on about one question in twenty to forty on unseen questions, in every draft so far; with it, none on QA's 30 questions in three drafts and none on two fresh developer sets, at the price of one or two refused exact answers. The safe configuration is therefore the one with two model calls, and a blind comparison has to allow each configuration the same number of calls.
+
+QA on the draft: its 187 tests pass offline, lint and types are clean on its files, no file outside the route changed. The full regression run started on draft 36 was cut short by the session at 86 percent with no failure shown; it is to be run again in full.
