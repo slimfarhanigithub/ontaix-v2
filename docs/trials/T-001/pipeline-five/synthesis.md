@@ -2311,3 +2311,22 @@ The draft made three changes of reach and one of safety. Together the reach chan
 The four wrong-only lists were a defect that the fresh set found on its first run: an unread form of a state or a place word was dropped, and a plan computed over every state. Every listed plan is now held to such a word, with a regression test. The developer's figures are offline; QA ran 4,899 span tests and 264 synthesis tests, all passed, lint and types clean, the 112 saved checks and 13 extras replay as before, and QA's 24 hidden absent-fact questions get no calculation.
 
 The finding: the limit is the rule that makes the path safe. A plan is offered only when every word that can change the meaning is read exactly, and independent authors use several such words in each question. Reading one more family of words frees a few questions, because the others in the same question still block. Thirty-four drafts confirm the shape of the curve. The target of 14 of 15 is out of reach of this route with this model; a different way to reach calculations is a change of engine design, which stays with the owner.
+
+## What the local models can do on the spent bank when they write SQL freely
+
+27 December 2026 in Paris. A measurement by QA, outside the protocol, to inform the decision on the target and on the model. On the 15 questions of the second blind comparison, now spent, each local model wrote one SQLite statement per question from a careful prompt: the release catalogue and glossary that the frameworks received, the unit and correction conventions, and the instruction to reply "MISSING" with the fact when it is not recorded. Nothing guarded the statement. It ran on the registered SQLite reference populations, 8 primary and the witness, against the registered values; the reference statements were first checked on all 108 points through the same path.
+
+| Outcome | Qwen3 4B, the protocol model | Qwen3.5 9B |
+|---|---|---|
+| Calculations correct, of 12 | 6 | 6 |
+| Wrong figures | 3 | 3 |
+| Statements that fail or return no single number | 3 | 3 |
+| Missing fact named, of 3 | 1 | 1 |
+| Calculation attempted on a missing fact, of 3 | 2 | 2 |
+| Median seconds per call | 24.7 | 48.7 |
+
+The two models are not right on the same questions: nine of the twelve calculations are answered correctly by at least one of them. They return the same values on four questions; three of those are correct and one is the same wrong figure (51/1, a house that fixed nothing is left out). Agreement between the two is therefore not a sufficient guard.
+
+What it shows, within its limits: with a prompt written for these releases, the protocol model answers half of these calculations, against 1 of 12 for the frameworks with their generic prompt on Trino and 0 of 12 for the guarded native path. Unguarded, it also gives three wrong figures and two calculations on missing facts, which the product must never show. Even a perfect guard over this single call would yield 6 calculations and the 3 missing facts at best, 9 of 15. The target of 14 of 15 is not reachable with either local model in one call on this bank, by any route measured so far.
+
+Limits: one prompt, one seed, one call per question, a spent bank, SQLite in place of Trino, and outcomes on the missing facts judged by reading. The files stay with QA and are not in the repository.
