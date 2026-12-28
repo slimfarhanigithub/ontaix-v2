@@ -2702,3 +2702,26 @@ The forty-fourth draft adds a day window to the plan language and sees the pick 
 
 Decision: the forty-fifth draft goes to the open safety faults before any further coverage, because safety is the claim the trial supports. No blind run judges the forty-fourth draft yet.
 
+
+## The forty-fifth draft and an eighth blind comparison
+
+The forty-fifth draft (`e309e55`) closes two of the open safety faults with two rules. `spread` refuses an average or a count across groups unless the question states which groups take part. `negative` refuses the rounding of a value that can be negative unless the question says how negatives round. Measured by its developer on development material: the five spent banks stay at 67 correct of 75 with no wrong figure; two new frozen sets go from 8 correct and 3 wrong to 8 and 0, and from 6 and 3 to 6 and 0; on the developer's own questions the route admits 690 right and 0 wrong, where it admitted 703 right and 6 wrong.
+
+Decisions taken here, by the orchestrator, under the owner's delegation:
+
+| Decision | Reason |
+|---|---|
+| The second look after a refused comparison stays, and is blocked only for an average or a count across groups | Removing it loses 8 right answers of 763 and one bank point; keeping it everywhere admits one known wrong plan; the narrow block keeps all 8 and admits none of the known wrong ones |
+| Thirteen right developer answers are given up to close six wrong ones | A wrong figure is the fault the owner's criteria forbid; a refusal is not |
+| The developer question where a missing fact is calculated gets no rule | The fact is declared in the registry of that question's business by mistake; it is an error of the development material, not of the route |
+| The eighth bank keeps question 66/2 although it is 0 on all eight primary populations | The generator was frozen before authorship and is not changed after; the weakness is recorded in the registration and in the results |
+
+Residual risks, not closed: the second look can still admit a wrong plan outside averages and counts across groups; of 103 known wrong plans the rules refuse 42 and the route still admits 2; pairs of groups are not built; the text of the request depends on the wording of the question.
+
+The full regression on the draft passed before the blind run: 5,307 span and 264 synth tests.
+
+[Eighth blind comparison](../pipeline-twelve/results.md), candidate `e309e55`, registration `2eb805d`, on three new businesses: Ontaix 13 of 15, LangChain 13, LlamaIndex 15, Haystack 14, Pydantic AI 14. Questions with a wrong figure: 0, 0, 0, 1, 1. All five of the owner's criteria hold. Ontaix refused two calculations: a count of whole months, which the plan language cannot express, and a running total with a break-even row. The one question where two frameworks showed a wrong figure is a rounded average that can be negative, the family the rule `negative` covers; Ontaix answered it correctly because the question says how negatives round.
+
+Six blind runs under the hosted model now read, for Ontaix: 14, 12, 13, 12, 13, 13 of 15. Questions with a wrong figure, of 90: Ontaix 0, LangChain 4, LlamaIndex 5, Haystack 2, Pydantic AI 4. Ontaix tied the best framework in three runs of six and was behind it in three. The picture did not change with the forty-fifth draft: the route shows no wrong figure and answers one or two questions fewer than the best framework. The criteria of the first protocol, 14 of 15 and more than every framework, were never met.
+
+What the drafts 44 and 45 did not show: a gain of coverage on a blind bank. The two points lost here are new constructs, as in every earlier run; each blind bank finds calculations the typed plan cannot express. That is a property of a closed plan language against free SQL, and adding constructs one bank at a time has not closed it.
