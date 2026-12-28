@@ -1,6 +1,10 @@
 """The drafting route on the saved replies: its interface, its strict reading, its repair turn and
 the figures it gave on every measured set. Nothing here calls a model; a reply that is not saved
-is no reply."""
+is no reply.
+
+The figures are those of the request that names a missing fact in the model's own words
+(`naming="own"`), under which every set was drafted; `tests/test_span_draft_names.py` holds the
+sets drafted again under the request that names it by the words of the question."""
 
 from __future__ import annotations
 
@@ -138,7 +142,7 @@ REPAIRED = {
 
 @cache
 def rows(name: str, repair: bool = False) -> tuple[Row, ...]:
-    return tuple(measure(case, SAVED, repair=repair) for case in sets()[name])
+    return tuple(measure(case, SAVED, repair=repair, naming="own") for case in sets()[name])
 
 
 @pytest.mark.parametrize("name", list(UNGUARDED))
@@ -216,7 +220,7 @@ def test_no_calculation_of_any_set_is_answered_with_a_missing_fact() -> None:
     ("name", "repair"), [("P", False), ("F2", False), ("M", False), ("Q", True), ("R", True), ("S", True)]
 )
 def test_the_path_decides_as_the_measurement_counts(name: str, repair: bool) -> None:
-    path = Path(SAVED, CHOSEN, repair=repair)
+    path = Path(SAVED, CHOSEN, repair=repair, naming="own")
     for case, row in zip(sets()[name], rows(name, repair), strict=True):
         release = RELEASES[case.release]
         assert path.kind(case.question, release) == "draft"
@@ -243,7 +247,7 @@ def test_the_path_decides_as_the_measurement_counts(name: str, repair: bool) -> 
 
 
 def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
-    case = sets()["P"][0]
+    case = sets()["R"][0]
     release = RELEASES[case.release]
     assert span_draft_path.kind(case.question, release) == "draft"
     body = span_draft_path.request(case.question, release)
@@ -266,7 +270,7 @@ def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
         "same",
     ]
     # The module's own path takes the repair turn: a first reply that is invalid is read again.
-    mended = next(c for c in sets()["P"] if c.key == "P1-4")
+    mended = next(c for c in sets()["S"] if c.key == "S1-22")
     release = RELEASES[mended.release]
     first = SAVED(span_draft_path.request(mended.question, release))
     assert Path(SAVED, CHOSEN).decide(mended.question, first, release).kind == "invalid"
