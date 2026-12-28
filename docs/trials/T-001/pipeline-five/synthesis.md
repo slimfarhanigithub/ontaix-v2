@@ -2498,7 +2498,7 @@ QA's 30 hidden questions with the corrected draft, one run:
 
 No configuration gives a wrong figure, the single call included, for the first time. This is a defect closed, not a measure on new questions: these two banks have guided four drafts, and QA read two of their questions for this one. The comparison call refuses one exact plan.
 
-The developer's figures, one run: development sets, 562 calculations, one call with repair 558 exact, none wrong, 4 not answered. The fresh set of this draft, 30 calculations and 6 missing facts, at its first run before the correction: 29 exact and 1 wrong with one call and repair; 29 exact, none wrong with all checks; 6 of 6 named. The draft's 300 tests pass offline; lint and types are clean. EUR 27.23 spent by the developer in total.
+The developer's figures, one run: development sets, 562 calculations, one call with repair 558 exact, none wrong, 4 not answered. The fresh set of this draft, 30 calculations and 6 missing facts, at its first run before the correction: 29 exact and 1 wrong with one call and repair; 29 exact, none wrong with all checks; 6 of 6 named. The draft's 300 tests pass offline; lint and types are clean. The full regression run at commit 4269c32 passes: 5,199 span tests and 264 synthesis tests. EUR 27.23 spent by the developer in total.
 
 ## A third blind comparison
 
