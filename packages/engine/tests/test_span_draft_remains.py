@@ -96,9 +96,9 @@ def test_a_step_that_keeps_every_row_and_a_pick_read_as_before_or_without_a_filt
     assert "over the rows that remain at the end of step top: the sum of fabric_metres" in shown
 
 
-def test_the_request_remains_drafts_as_facts_and_groups_is_the_default() -> None:
+def test_the_request_remains_drafts_as_facts_and_near_is_the_default() -> None:
     for draft in (span_draft_prompt.draft, span_draft_prompt.second):
         assert draft("q", TEXTILE, naming="remains") == draft("q", TEXTILE, naming="facts")
     repair = span_draft_prompt.repair("q", TEXTILE, "{}", "why", naming="remains")
     assert repair == span_draft_prompt.repair("q", TEXTILE, "{}", "why", naming="facts")
-    assert Path(Saved()).naming == "groups"
+    assert Path(Saved()).naming == "near"

@@ -212,8 +212,12 @@ def test_which_groups_take_part_follows_the_rows_and_the_condition_of_the_total(
     assert picks(one([flagged, top], count)) == [("mixed", "place")]
     # The listed houses kept by a test on their own records take part only with such a record.
     counted = {"calc": {"m": ["rows", ["sum", "dye_cost_cents"]], "k": ["rows", ["count"]]}}
-    kept = {"filter": ["gt", "k", 0]}
+    kept = {"filter": ["ge", "k", 0]}
     assert picks(one([counted, kept, top], count, source="places")) == [("matched", "place")]
+    # Kept by a test that a house without a record fails, they are the same houses in both
+    # readings: the listed houses with a row.
+    with_a_row = {"filter": ["gt", "k", 0]}
+    assert picks(one([counted, with_a_row, top], count, source="places")) == []
     # The listed houses kept by their name only still take part without a record.
     named = {"filter": ["in", "dye_house", ["Amber", "Lichen"]]}
     assert picks(one([counted, named, top], count, source="places")) == [("every", "place")]
@@ -413,7 +417,7 @@ def test_under_the_request_groups_a_stated_reading_is_admitted_or_sent_back_once
     )
 
 
-def test_the_request_groups_drafts_and_compares_as_remains_and_is_the_default() -> None:
+def test_the_request_groups_drafts_and_compares_as_remains() -> None:
     draft = span_draft_prompt.draft
     assert draft("q", TEXTILE, naming="groups") == draft("q", TEXTILE, naming="remains")
     assert span_draft_prompt.second("q", TEXTILE, naming="groups") == span_draft_prompt.second(
@@ -421,7 +425,7 @@ def test_the_request_groups_drafts_and_compares_as_remains_and_is_the_default() 
     )
     compiled = compile_plan(MATCHED, catalog(TEXTILE))
     assert span_draft_prompt.rendering(compiled, "groups") == span_draft_prompt.rendering(compiled, "remains")
-    assert Path(Calls(MATCHED)).naming == "groups"
+    assert Path(Calls(MATCHED)).naming == "near"
     # The checks themselves are those of every earlier request: the request adds the rule.
     assert "groups" not in ONE_CALL.cover and "groups" not in CHOSEN.cover
 
@@ -446,10 +450,12 @@ def test_the_request_groups_admits_no_wrong_plan_that_remains_refuses() -> None:
         if not reasons:
             admitted.append(plan["key"])
     # The two the chosen checks admit under "remains", and no other; of the plans the other rules
-    # pass, the rule holds six wrong picks besides, a tie rule or a direction reversed on a
-    # question that does not say which groups take part.
+    # pass, the rule holds five wrong picks besides, a tie rule or a direction reversed on a
+    # question that does not say which groups take part. The wrong tie rule of P1-12 picks among
+    # the networks with a matching check, kept by a count above 0, the same networks in both
+    # readings: the comparison refuses it.
     assert admitted == ["O-36", "T-13"]
-    assert sorted(held) == ["B82-3", "P1-12", "U-5", "V-1", "Y52-14", "Y53-9"]
+    assert sorted(held) == ["B82-3", "U-5", "V-1", "Y52-14", "Y53-9"]
 
 
 @pytest.mark.parametrize("over", ["place", "region", "entity"])

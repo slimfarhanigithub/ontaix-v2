@@ -16,6 +16,7 @@ the rest describes the plan language and the reply.
 
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from ontaix_engine.analytics.scoped_draft import Release
@@ -23,7 +24,10 @@ from trial.span_draft_catalog import catalog, facts, text
 from trial.span_draft_model import DEPLOYMENT
 from trial.span_draft_plan import Compiled
 
-# The request a reply is drafted under. "groups" is "remains" word for word, the draft, the second
+# The request a reply is drafted under. "near" is "groups" word for word, except that a question
+# that relates a row to another a number of days before or after it (`_DAY_WINDOW`) is drafted
+# with one more sentence of the plan language: the day window of "exists". "groups" is "remains"
+# word for word, the draft, the second
 # draft, the repair turn and the comparison; under it the route adds the rule of the platform on
 # which groups take part in a pick (`span_draft_path.GROUPED`). "remains" is "facts" for the draft,
 # the second draft and
@@ -45,7 +49,7 @@ from trial.span_draft_plan import Compiled
 # draft and the repair turn, and the comparison sees the rendering in which an aggregate over the
 # parent records of a region names those records, each once (`rendering`); under the other four
 # it sees `Compiled.rows_text`. The replies drafted under each replay under it.
-Naming = Literal["groups", "remains", "facts", "records", "days", "ends", "words", "own"]
+Naming = Literal["near", "groups", "remains", "facts", "records", "days", "ends", "words", "own"]
 
 MAX_QUESTION = 4000
 DRAFT_TOKENS = 1600
@@ -257,6 +261,20 @@ _DAYS_ONE_DAY = _DAYS[:-1] + (
 _LANGUAGE_ENDS = _LANGUAGE.replace(_PLACES_EARLIER, _PLACES).replace(_DAYS_EARLIER, _DAYS)
 _LANGUAGE_DAYS = _LANGUAGE.replace(_PLACES_EARLIER, _PLACES).replace(_DAYS_EARLIER, _DAYS_ONE_DAY)
 
+# Words that relate one row to another a number of days before or after it.
+_DAY_WINDOW = re.compile(
+    r"(?i)\b(?:days?|weeks?)\s+(?:after|before|earlier|later|prior\s+to|apart)\b"
+    r"|\bwithin\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|a)\s+(?:calendar\s+)?days?\b"
+)
+_EXISTS = "these columns); a true-or-false column by its name."
+_EXISTS_WITHIN = (
+    'these columns); ["exists", S, [columns], [day, low, high]] (step S has a row with the same values '
+    "in these columns whose day lies from low to high days after this row's day, both ends included, "
+    "and a negative number counts days before: [day, -7, -1] is from 7 days before to 1 day before this "
+    "row's day, [day, 0, 30] from the same day to 30 days after it; the day column has the same name on "
+    "both sides); a true-or-false column by its name."
+)
+
 _DRAFT_HEAD = (
     "You turn a business question into a typed plan over the catalog you are given. The platform "
     "checks the plan against the catalog, compiles it and computes the figure. You never compute "
@@ -269,6 +287,7 @@ _SECOND_HEAD = (
 )
 _CONDITIONS = ('{"plan": {', '{"conditions": ["...", ...], "plan": {')
 _DRAFT = {
+    "near": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "groups": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "remains": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "facts": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
@@ -279,6 +298,7 @@ _DRAFT = {
     "own": _DRAFT_HEAD + _REPLY_OWN + "\n\n" + _LANGUAGE,
 }
 _SECOND = {
+    "near": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "groups": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "remains": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "facts": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
@@ -322,7 +342,7 @@ _RECHECK = (
 def draft(question: str, release: Release, effort: str = "none", naming: Naming = "days") -> dict:
     """The request that drafts a plan."""
     return _body(
-        _DRAFT[naming],
+        _language(_DRAFT[naming], question, naming),
         "CATALOG\n" + text(catalog(release)) + "\n\nQUESTION\n" + _cut(question),
         DRAFT_TOKENS,
         effort,
@@ -332,7 +352,7 @@ def draft(question: str, release: Release, effort: str = "none", naming: Naming 
 def second(question: str, release: Release, effort: str = "none", naming: Naming = "days") -> dict:
     """The request that drafts a plan under the second prompt."""
     return _body(
-        _SECOND[naming],
+        _language(_SECOND[naming], question, naming),
         "QUESTION\n" + _cut(question) + "\n\nCATALOG\n" + text(catalog(release)),
         DRAFT_TOKENS,
         effort,
@@ -341,11 +361,11 @@ def second(question: str, release: Release, effort: str = "none", naming: Naming
 
 def rendering(compiled: Compiled, naming: Naming) -> str:
     """The plain rendering of a compiled plan that the comparison sees under a request."""
-    if naming in ("groups", "remains") and compiled.remains_text:
+    if naming in ("near", "groups", "remains") and compiled.remains_text:
         return compiled.remains_text
-    if naming in ("groups", "remains", "facts") and compiled.part_text:
+    if naming in ("near", "groups", "remains", "facts") and compiled.part_text:
         return compiled.part_text
-    if naming in ("groups", "remains", "facts", "records") or not compiled.rows_text:
+    if naming in ("near", "groups", "remains", "facts", "records") or not compiled.rows_text:
         return compiled.text
     return compiled.rows_text
 
@@ -388,6 +408,15 @@ def repair(
         dict(role="user", content=found),
     ]
     return body
+
+
+def _language(system: str, question: str, naming: Naming) -> str:
+    """The system text of a draft: under "near" with the day window of "exists" where the
+    question relates a row to another a number of days before or after it."""
+    if naming == "near" and isinstance(question, str) and _DAY_WINDOW.search(question):
+        assert system.count(_EXISTS) == 1
+        return system.replace(_EXISTS, _EXISTS_WITHIN)
+    return system
 
 
 def _cut(question: str) -> str:

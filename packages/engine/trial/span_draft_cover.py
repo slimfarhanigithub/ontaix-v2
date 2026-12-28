@@ -350,13 +350,18 @@ def taking_part(question: str, release: Release, over: str) -> str:
         for p in (
             rf"\bonly\s+(?:(?:consider|count|include|take|rank|compare|use|keep|look\s+at)\s+)?"
             rf"(?:the\s+|those\s+)?{_FEW}{g}\s+(?:that|which|with|having|where)\b",
-            rf"\b(?:among|of|from)\s+(?:the\s+|those\s+)?{_FEW}{g}\s+(?:that|which|with|having)\s+"
+            rf"\b(?:among|of|from)\s+(?:the\s+|those\s+)?{_FEW}{g}\s+(?:that|which|with|having|where)\s+"
             rf"{_FEW}(?:at\s+least\s+(?:one|1)|one\s+or\s+more|any|some|a|an)\b",
             rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:do(?:es)?\s+not|don't|doesn't|is\s+not|are\s+not|isn't|aren't|never|"
             rf"cannot|can't)\s+(?:\w+\s+){{0,2}}?(?:count|take|compete|qualify|considered|included|ranked|part|"
             rf"eligible)",
             rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:is|are)\s+(?:left\s+out|excluded|ignored|skipped|dropped|"
             rf"not\s+considered|not\s+counted)\b",
+            rf"\b(?:each|every)\s+{_FEW}{g}\s+(?:with|that\s+has|that\s+have|having)\s+"
+            rf"(?:at\s+least\s+(?:one|1)|one\s+or\s+more)\b",
+            rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:has|have|gets?|receives?)\s+no\b",
+            rf"\b(?:each|every|any|an?|the)\s+{g}\s+(?:where|at\s+which|in\s+which)\s+(?:it|they|the\s+\w+)\s+"
+            rf"(?:has|have|had)\s+(?:at\s+least\s+(?:one|1)|one\s+or\s+more)\b",
             rf"\b(?:ignore|exclude|leave\s+out|skip|disregard|drop)\s+(?:any\s+|the\s+|those\s+|all\s+)?"
             rf"{_FEW}{g}\s+{_WITHOUT}",
         )
