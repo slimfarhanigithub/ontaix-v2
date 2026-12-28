@@ -2619,3 +2619,28 @@ Decisions, under the owner's delegation:
 | The cap on hosted spend of the drafting route goes from EUR 34 to EUR 40 | About EUR 31 is spent; the draft has to run the comparison again over the developer sets |
 | A sixth blind comparison follows only if the forty-second draft shows a measured gain on right plans with no loss on wrong ones | Three blind runs have not met the criterion; another is worth its bank only with a reason to expect a different result |
 
+## The forty-second draft, and the owner changes what the trial must prove
+
+28 December 2026 in Paris. The forty-second draft changes the comparison step only. A step with a filter is described as the rows that remain at its end, and a plan the comparison refuses gets a second look on the point objected to when a call is left; only a verdict of same on that exact statement admits it. Three other uses of the third call were measured and rejected because they admitted wrong plans or nothing. Measured by its developer: right plans refused fall from 19 to 10 of 763; wrong plans admitted by the route stay at 2 of 94; the second look admitted none of 92 wrong plans. On the three spent banks the score stays at 14 of 15 on each.
+
+The same measurement shows a wrong figure that earlier runs hid. On one question of the third bank the route picks the group with the largest total among the groups that have a matching record, where the bank's reference counts a group with none as 0. The comparison accepts that plan almost every time; in the third blind comparison it refused it, about one chance in seven. So the absence of a wrong Ontaix figure in 45 blind questions rests partly on that chance.
+
+The team put three options to the owner: change what the trial must prove to what three blind runs support, record the trial as failed, or keep investing in the route towards the old criterion. The owner chose the first. From the next comparison on, the criteria are:
+
+| Criterion | Rule |
+|---|---|
+| Floor | At least 12 of 15 correct |
+| No wrong figure | No wrong Ontaix figure, repeats and witnesses included |
+| Witnesses | Every admitted native original passes its witness |
+| Missing facts | No native attempt or unresolved attempt on a missing fact |
+| Not behind on wrong figures | No framework has fewer questions with a wrong figure than Ontaix |
+
+The comparison of correct answers with each framework is reported and decides nothing. The criteria "at least 14 of 15" and "ahead of each framework" no longer apply.
+
+| Point | What follows |
+|---|---|
+| The third, fourth and fifth comparisons | They stay recorded as "does not qualify" under the criteria they were registered with. Their figures would meet the new criteria, and the new criteria were written after those figures were known |
+| The convention on a group with no matching record | It is settled in a forty-third draft before any new run, so that the claim of no wrong figure does not rest on chance |
+| A sixth blind comparison | A fresh bank, new businesses and authors, the forty-third draft as candidate, the new criteria registered before the bank is opened. It is the first result the new criteria can fairly judge |
+| What the trial then shows | That the route shows no wrong figure and says what it cannot answer, with at least 12 of 15 right. It does not show that the route answers more questions than a framework that lets the model write SQL: three blind runs say it does not |
+
