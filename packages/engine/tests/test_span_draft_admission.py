@@ -33,13 +33,13 @@ ONE_ROW = "FROM s_answer AS a"
 
 @cache
 def statements() -> tuple[tuple[str, str, bool, Compiled], ...]:
-    """Every compiled plan of the measured sets: set, release, whether it is the reply to a
-    repair turn, and the plan."""
+    """Every compiled plan of the measured sets under the request they were drafted under: set,
+    release, whether it is the reply to a repair turn, and the plan."""
     found = []
     for name, cases in sets().items():
         for case in cases:
             for repair in (False, True):
-                outcome, again = reading(case, SAVED, repair=repair)
+                outcome, again = reading(case, SAVED, repair=repair, naming="own")
                 if again == repair and outcome.kind == "sql" and outcome.compiled is not None:
                     found.append((name, case.release, repair, outcome.compiled))
     return tuple(found)

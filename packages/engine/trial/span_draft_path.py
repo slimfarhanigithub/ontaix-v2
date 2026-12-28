@@ -10,13 +10,21 @@ on the draft. The model writes no statement and no figure.
     a plan that does not check, or a reply       invalid: cannot answer. The platform never
     that is not exactly one of the three forms   repairs or guesses
 
-With `repair`, a reply that is invalid, or whose plan a coverage rule refuses, goes back to the
-model once with what the platform found, and the model replies again. That reply is read and
-checked exactly as strictly as a first one, and there is no second turn.
     {"missing": name}                            the named missing fact ("gap"); with the
                                                  missing-fact filter, a name that cannot name a
                                                  fact is cannot answer
     {"cannot": reason}                           cannot answer ("blocked", not attempted)
+
+With `repair`, a reply that is invalid, or whose plan a coverage rule refuses, goes back to the
+model once with what the platform found, and the model replies again. That reply is read and
+checked exactly as strictly as a first one, and there is no second turn.
+
+The name of a missing fact is taken as words of the question (`span_draft_name.phrase`): the
+platform finds the run of the question the name stands for and trims its qualifiers. A name with
+no such run stays as drafted: the request asks for plain words where the question has none for
+the fact (today's date behind "the last 30 days"), and a repair turn on such a name brings back
+the words of the condition instead of the fact. A name never goes back to the model, so a named
+missing fact never becomes a calculation.
 
 The checks, each off unless chosen (`Checks`):
 
@@ -41,15 +49,16 @@ refuses, and a repair whose reply is not saved leaves the reply invalid.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from ontaix_engine.analytics.scoped_draft import Release, _checked
-from trial import span_draft_cover, span_draft_prompt, span_draft_rows, span_evidence_missing
+from trial import span_draft_cover, span_draft_name, span_draft_prompt, span_draft_rows, span_evidence_missing
 from trial.candidate_adapter import Decision
 from trial.postgres_load import _sha
 from trial.span_draft_catalog import catalog
 from trial.span_draft_model import Model, Saved, text
 from trial.span_draft_plan import Compiled, PlanError, compile_plan
+from trial.span_draft_prompt import Naming
 
 MAX_MISSING = 120
 
@@ -72,6 +81,8 @@ class Outcome:
     compiled: Compiled | None = None
     missing: str = ""
     reasons: tuple[str, ...] = field(default=())
+    drafted: str = ""  # a missing fact as the reply names it, before it is taken as words of the question
+    turned: bool = False  # the reply read is the reply to the repair turn
 
 
 # The checks the platform computes itself, with no model call: no state, place or region in the
@@ -93,11 +104,19 @@ CHOSEN = Checks(cover=ONE_CALL.cover, same=True)
 class Path:
     """The five calls of a path, with the model call its checks use."""
 
-    def __init__(self, model: Model, checks: Checks = CHOSEN, effort: str = "none", repair: bool = False):
+    def __init__(
+        self,
+        model: Model,
+        checks: Checks = CHOSEN,
+        effort: str = "none",
+        repair: bool = False,
+        naming: Naming = "words",
+    ):
         self.model = model
         self.checks = checks
         self.effort = effort
         self.repair = repair
+        self.naming: Naming = naming
 
     def kind(self, question: str, release: Release) -> str | None:
         """Always 'draft': what a question becomes is known only from the reply."""
@@ -106,7 +125,7 @@ class Path:
 
     def request(self, question: str, release: Release) -> dict:
         """The one request of a question: the draft."""
-        return span_draft_prompt.draft(question, _checked(release), self.effort)
+        return span_draft_prompt.draft(question, _checked(release), self.effort, self.naming)
 
     def decide(self, question: str, response: object, release: Release) -> Decision:
         found = self.outcome(question, response, release)
@@ -153,25 +172,38 @@ class Path:
         if raw is None:
             wire = json.dumps(response, ensure_ascii=True, sort_keys=True, default=str)
             return Outcome("incomplete", _sha(wire))
-        digest = _sha(raw)
-        found = read(raw, r)
-        reason = unusable(found, question, r, self.checks.cover) if self.repair else ""
-        if reason:
-            again = self.model(span_draft_prompt.repair(question, r, raw, reason, self.effort))
-            second = text(again) if isinstance(again, dict) and _complete(again) else None
-            if second is not None:
-                digest = _sha(second)
-                found = read(second, r)
+        found = self.reading(question, raw, r)
+        digest = found.digest
         if found.kind == "gap":
             if self.checks.missing and not span_evidence_missing.offered(question, r, (found.missing,)):
                 why = span_evidence_missing.refused(found.missing, question, r)
                 return Outcome("cannot", digest, reasons=(f"missing: {found.missing} ({why})",))
-            return Outcome("gap", digest, missing=found.missing)
+            return Outcome("gap", digest, missing=found.missing, drafted=found.drafted, turned=found.turned)
         if found.kind != "sql" or found.compiled is None:
             return Outcome(found.kind, digest, reasons=found.reasons)
         reasons = self.refusals(question, r, found.compiled)
         kind = "refused" if reasons else "sql"
         return Outcome(kind, digest, found.plan, found.compiled, reasons=reasons)
+
+    def reading(self, question: str, raw: str, r: Release) -> Outcome:
+        """A reply text read with the repair turn where it is chosen, and a missing fact taken as
+        words of the question. The digest of the outcome is the text that was read last."""
+        found = replace(read(raw, r), digest=_sha(raw))
+        reason = unusable(found, question, r, self.checks.cover) if self.repair else ""
+        if reason:
+            second = self._again(question, r, raw, reason)
+            if second is not None:
+                found = replace(read(second, r), digest=_sha(second), turned=True)
+        if found.kind != "gap":
+            return found
+        named = span_draft_name.phrase(found.missing, question, r)
+        return replace(found, missing=named or found.missing, drafted=found.missing)
+
+    def _again(self, question: str, r: Release, raw: str, reason: str) -> str | None:
+        """The text of the reply to the repair turn, or None."""
+        body = span_draft_prompt.repair(question, r, raw, reason, self.effort, self.naming)
+        again = self.model(body)
+        return text(again) if isinstance(again, dict) and _complete(again) else None
 
     def refusals(self, question: str, r: Release, compiled: Compiled) -> tuple[str, ...]:
         """Why the chosen checks refuse a compiled plan; () where none does."""
@@ -183,7 +215,7 @@ class Path:
             elif verdict:
                 out.append("same: " + verdict)
         if self.checks.second:
-            reply = self.model(span_draft_prompt.second(question, r, self.effort))
+            reply = self.model(span_draft_prompt.second(question, r, self.effort, self.naming))
             raw = text(reply) if reply is not None and _complete(reply) else None
             other = read(raw, r, conditions=True) if raw is not None else None
             if other is None or other.kind != "sql" or other.compiled is None:

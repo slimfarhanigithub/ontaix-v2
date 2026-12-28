@@ -4161,3 +4161,115 @@ All saved replies: 4511 calls, 7,379,431 input tokens, 256,543 output tokens, EU
 - Set T was written by the builder to break the window and the day count; it is no sample of business questions. Sets R and T are development sets. Set S is spent.
 - The authors of set S were given kinds of calculation and voices to prefer, so the set is not a free sample of what a business person asks.
 - The language still has no numbering of weekdays other than Monday 1 to Sunday 7, no week or quarter number, no text function, no median or percentile, no join other than on the group columns of an earlier step, and no answer that is not one whole number.
+
+## Drafting Route: The Name Of A Missing Fact (`span_draft_name`; For Measurement Only)
+
+A refusal is credited by the comparison only when the name of the missing fact is exactly one of the names registered for that fact from the question alone (`trial.end_score.correct_gap`: case, hyphens, underscores, quotes and full stops ignored; a leading "the" and a trailing "field", "column" or "data" tolerated; nothing else). Under the request of the sections above the route named the absent fact of 229 of 231 development questions, and the comparison would have credited 14 of those names: the model worded the fact freely ("technician assignment and years of experience", "customer identity for each fabric batch"). This section makes the name the words of the question. Nothing calls this route.
+
+```mermaid
+flowchart TD
+    Q[Question] --> D[Model drafts one JSON object]
+    D -->|missing: words of the question for the thing itself| N{A run of the name's words stands in the question?}
+    N -->|yes| T[Trim: leading determiners; a trailing qualifier that names no fact: per, of each, at the station, in a unit, a clause; a trailing schema word]
+    T --> G[Named missing fact, in the question's own words and number]
+    N -->|no| K[The name as drafted: plain words for a fact the question only conditions on]
+    K --> G
+    D -->|plan| P[Plan path of the sections above, unchanged]
+```
+
+### What Changed
+
+| Part | Change |
+|---|---|
+| Request | `{"missing": "the words of the question that name the fact the catalog does not hold"}`, and one paragraph: the words the question uses for the thing itself, copied as written, singular or plural as written, with nothing around them (no "for each", "of each", "per", unit or "status"); plain words only where the question states a condition and has no word for the thing ("before noon": "time of day"); a period counted from today needs today's date; with several missing facts, the first the question writes |
+| `span_draft_name.phrase` | The platform takes the name as a run of the question: the name up to a word that opens a clause or a distribution ("who", "per"); the run of its words that stands in the question, word for word or by a shared stem, preferring a run that holds a word that can name a fact, then a longer run, then a later one; the question's own words with their possessive; then the trim. The words, stems and fact words are those of `span_evidence_missing` (`_units`, `_stems`, `_fact`) |
+| Route | `Path(..., naming="words")` is the present request; `naming="own"` replays the request of the sections above, under which every recorded run was drafted. A name is never sent back to the model: a named missing fact cannot become a calculation, and a calculation is not touched |
+| Harness | `python -m tests.span_draft_sets names ...` prints per set the absent facts under three ways of naming, against the registry |
+
+### The Registry
+
+The sets held no expected name. For each of the 231 absent facts of the development sets and the 20 of set U, a registrar who read only the question (no reply of either request, no catalog, no other set) wrote the names a business reader would use, usually words of the question with close variants (singular and plural, with and without an adjective of the fact itself, a plain synonym): 4.22 names per question on the development sets, 4.35 on set U (`tests/test_span_draft_registry.py`, `REGISTERED` in `tests/test_span_draft_set_u.py`). The registry was written before any reply of the new request was drafted.
+
+### Options Measured
+
+Three ways of naming, each on the replies of a request. "Drafted" is the name as the reply wrote it; "phrase" is the route (`span_draft_name.phrase`, the drafted name where no run is found); "phrase and repair" sends a name that is no run of the question back once with what the platform found (`span_draft_name.reason`) and keeps the reply's name only where it is a run (measured, not taken by the route). Columns per way: names written word for word in the question, names the registry holds. Of 231 development questions; calculated and skipped are the same in every way (1 and 1: W51-20 calculated, E93-5 refused by `ends`).
+
+| Request | Way | Written in the question | Registry holds | Named, not held |
+|---|---|---|---|---|
+| Own words (before) | Drafted | 20 | 14 | 215 |
+| Own words (before) | Phrase | 217 | 144 | 85 |
+| Words of the question | Drafted | 217 | 142 | 87 |
+| Words of the question | Phrase (the route) | 222 | 160 | 69 |
+| Words of the question | Phrase and repair | 227 | 157 | 72 |
+
+The repair turn on a name was taken for eight names, six of the development sets and two of set U, all of them plain words the request asks for where the question has none ("today's date" for "the last 30 days", "time of day" for "started after 6 pm"). Seven of the eight came back as the words of the condition ("last 30 days", "night", "9 in the morning"): a run of the question that is not the fact. On the development sets it gains no name and loses three, on set U it loses two, so the route does not take it.
+
+Per set, under the words of the question: absent facts; registry holds, as drafted, by the route, with the repair turn; and the route under the earlier request.
+
+| Set | Absent | Drafted | Route | Repair | Earlier request, route |
+|---|---|---|---|---|---|
+| A | 3 | 1 | 1 | 1 | 2 |
+| B | 3 | 2 | 3 | 3 | 3 |
+| C | 3 | 1 | 2 | 2 | 2 |
+| D | 3 | 0 | 0 | 0 | 1 |
+| E | 3 | 1 | 1 | 1 | 2 |
+| F | 6 | 5 | 5 | 5 | 6 |
+| G | 3 | 2 | 2 | 2 | 2 |
+| H | 6 | 3 | 4 | 4 | 4 |
+| I | 6 | 6 | 6 | 6 | 4 |
+| J | 6 | 4 | 4 | 4 | 5 |
+| K | 6 | 5 | 5 | 5 | 5 |
+| N | 8 | 7 | 7 | 7 | 6 |
+| P | 8 | 7 | 7 | 7 | 8 |
+| Q | 4 | 2 | 2 | 0 | 0 |
+| R | 8 | 5 | 5 | 4 | 4 |
+| S | 8 | 3 | 5 | 5 | 7 |
+| L | 3 | 2 | 2 | 2 | 2 |
+| M | 18 | 15 | 16 | 16 | 14 |
+| W | 90 | 45 | 55 | 55 | 47 |
+| V2 | 36 | 26 | 28 | 28 | 20 |
+| Development | 231 | 142 | 160 | 157 | 144 |
+
+Every one of the 69 names the registry does not hold under the route is a run of the question. They name the wrong part of it: the condition rather than the fact ("client disputed", "shipped to the customer", "aged 65 or older"), the holder rather than its attribute ("technician" where the fact is the years of experience), a period instead of today's date ("last month", "yesterday"), or a clause the trim does not reach ("long did each one sit in the bath").
+
+### Calculations
+
+The new request was drafted for every calculation of sets F to K, R, S, L and M (240), and for set U. Rules of the one call; first reply, then with the repair turn; calculations, exact, wrong, not answered, answered with a missing fact.
+
+| Sets F to K, R, S, L, M | Exact | Wrong | Not answered | Named missing |
+|---|---|---|---|---|
+| Earlier request, first reply | 231 | 2 | 7 | 0 |
+| Earlier request, repair turn | 238 | 2 | 0 | 0 |
+| Words of the question, first reply | 233 | 1 | 6 | 0 |
+| Words of the question, repair turn | 237 | 1 | 2 | 0 |
+
+No calculation was named missing under either request, and no absent fact moved between named and calculated. What moved is draft variance on plans: exact now and not before F52b-4, H53a-2 (after the turn), K51a-4, R2-14, R2-25, S2-11, M3-10; not exact now and exact before G95a-4, S1-22, S2-4 (invalid first replies, exact after the turn) and F53b-1, H53a-1 (a reply of "cannot" on the identifier of a check). The one wrong figure left is S1-20 (weekday numbering), as before.
+
+### Set U
+
+Forty questions by one author who saw a plain description of the textile, maintenance and weather tables and what none of them records, and no question, request or plan language of the route: twenty calculations with a reference query each (seven, seven, six per release, several worded as if they needed something the data does not hold: "per batch", "the busiest workshop", "the duration in days between the first and the last") and twenty questions on a fact the data does not hold (seven, seven, six), the fact worded in varied ways (one noun, a plural, a phrase of several words, an adjective, a unit). The digest was recorded and the registry written before the set was drafted; the route ran once (`tests/test_span_draft_set_u.py`).
+
+| Set U | Result |
+|---|---|
+| Calculations, one call | 18 exact, 0 wrong, 2 not answered (U-10, U-20 invalid); with the repair turn 20 exact |
+| Calculations named missing | 0 |
+| Absent facts named | 20 of 20; none calculated, none skipped |
+| Registry holds, as drafted | 19 of 20 |
+| Registry holds, the route, as first measured | 19 of 20 |
+| Registry holds, the route, after two corrections | 20 of 20 |
+| Registry holds, with the repair turn | 18 of 20 (17 as first measured) |
+
+The run of set U showed two defects of the trim, each found on one question of the set and corrected afterwards with a test of its own: a possessive was dropped ("the dye supplier's delivery dates" became "dye supplier delivery dates", which the registry does not hold, U-26), and "time of day" was cut to "time" because "day" is a unit (U-22; a unit is now cut only behind "in"). The corrections changed no figure of the development sets. The figure after them is no longer that of an unseen set.
+
+### Cost
+
+EUR 3.88 for this section: two pilots of the wording of the request on 24 questions (EUR 0.31), the drafts of set U (EUR 0.27) and of the 231 absent facts and 240 calculations (EUR 3.20), 15 repair turns (EUR 0.11) and one comparison call (EUR 0.002). All saved replies: EUR 22.85 under a cap of EUR 23.
+
+### Limits
+
+- Every figure is one run; the calculations moved by draft variance in both directions.
+- Sets A to E, N, P, Q, X, Y, Z, F2 and T were not drafted again for their calculations: the budget held the absent facts of every set and the calculations of ten. Their recorded figures are those of the earlier request (`tests/test_span_draft_path.py`, `naming="own"`). The comparison call was not made for the plans of the new request, except one.
+- The registry was written by one registrar per question. Its figures measure agreement with that registrar, with the matcher of the comparison.
+- The trim reads words: a clause it does not know ("long did each one sit in the bath") stays in the name, and a word it reads as a qualifier could cut a fact. Its rules were written on the replies of the earlier request of the development sets.
+- The request now says that a period counted from today needs today's date; two of the four such questions of set Q still name the period.
+- 69 of 231 development names are runs of the question that the registry does not hold: which part of the question names the fact is still the model's choice.

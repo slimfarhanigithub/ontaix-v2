@@ -1,8 +1,8 @@
 """The requests of the drafting route. Every word that names data comes from the release catalog;
 the rest describes the plan language and the reply.
 
-    draft     the catalog and the question; the reply is one JSON object: a plan, a named missing
-              fact, or cannot answer
+    draft     the catalog and the question; the reply is one JSON object: a plan, a missing fact
+              named by the words of the question, or cannot answer
     second    the same task under a prompt built another way: the question first, the conditions
               listed before the plan
     repair    the draft request, the reply the platform could not use and what it found; the
@@ -14,9 +14,15 @@ the rest describes the plan language and the reply.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from ontaix_engine.analytics.scoped_draft import Release
 from trial.span_draft_catalog import catalog, facts, text
 from trial.span_draft_model import DEPLOYMENT
+
+# How a reply names a missing fact: "words", by the words of the question; "own", as a short noun
+# phrase of the model's own words. The replies of the sets drafted under "own" replay under it.
+Naming = Literal["words", "own"]
 
 MAX_QUESTION = 4000
 DRAFT_TOKENS = 1600
@@ -24,11 +30,15 @@ SAME_TOKENS = 400
 MAX_REPLY = 6000
 MAX_REASON = 500
 
-_REPLY = (
+_MISSING_OWN = (
+    '{"missing": "the fact the question needs and the catalog does not hold, as a short noun phrase"}\n'
+)
+_MISSING_WORDS = '{"missing": "the words of the question that name the fact the catalog does not hold"}\n'
+_REPLY_HEAD = (
     "Reply with exactly one JSON object, one of:\n"
     '{"plan": {"steps": [STEP, ...], "answer": EXPR, "empty": N}}\n'
-    '{"missing": "the fact the question needs and the catalog does not hold, as a short noun '
-    'phrase"}\n'
+)
+_REPLY_TAIL = (
     '{"cannot": "why no plan of this language answers the question"}\n'
     "\n"
     'Reply "missing" when the question depends on something the catalog does not record: a person, '
@@ -39,6 +49,18 @@ _REPLY = (
     "when the data is there and this language cannot state the calculation, or the question is not "
     "one calculation with one whole-number answer."
 )
+_NAMING = (
+    "\n\nName a missing fact by the words the question uses for the thing itself, copied as "
+    'written, singular or plural as written ("the operator", "start times", "air temperature"), '
+    "and only those: no word of your own around them, nothing that says which rows it belongs to "
+    '("for each ...", "of each ...", "per ..."), no unit and no "status". Where the question only '
+    'states a condition on the thing and has no word for it ("before noon", "on a rainy day"), '
+    'name the thing in two or three plain words ("time of day", "weather"); a period counted from '
+    "today needs today's date. When the question needs several facts the catalog does not hold, "
+    "name the first it writes."
+)
+_REPLY = _REPLY_HEAD + _MISSING_WORDS + _REPLY_TAIL + _NAMING
+_REPLY_OWN = _REPLY_HEAD + _MISSING_OWN + _REPLY_TAIL
 
 _LANGUAGE = (
     "THE PLAN LANGUAGE\n"
@@ -150,20 +172,25 @@ _LANGUAGE = (
     "- State every condition of the question and none of your own."
 )
 
-_DRAFT = (
+_DRAFT_HEAD = (
     "You turn a business question into a typed plan over the catalog you are given. The platform "
     "checks the plan against the catalog, compiles it and computes the figure. You never compute "
-    "a figure and never write SQL.\n\n" + _REPLY + "\n\n" + _LANGUAGE
+    "a figure and never write SQL.\n\n"
 )
-
-_SECOND = (
+_SECOND_HEAD = (
     "A platform computes figures from typed plans. Read the business question, then the catalog. "
     "First list every condition, boundary, tie rule and default the question states, each in a "
     'few words, under "conditions"; then write the plan that states exactly those.\n\n'
-    + _REPLY.replace('{"plan": {', '{"conditions": ["...", ...], "plan": {')
-    + "\n\n"
-    + _LANGUAGE
 )
+_CONDITIONS = ('{"plan": {', '{"conditions": ["...", ...], "plan": {')
+_DRAFT = {
+    "words": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE,
+    "own": _DRAFT_HEAD + _REPLY_OWN + "\n\n" + _LANGUAGE,
+}
+_SECOND = {
+    "words": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE,
+    "own": _SECOND_HEAD + _REPLY_OWN.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE,
+}
 
 _SAME = (
     "You check a calculation against a business question. You are given the question, what holds "
@@ -188,17 +215,20 @@ _SAME = (
 )
 
 
-def draft(question: str, release: Release, effort: str = "none") -> dict:
+def draft(question: str, release: Release, effort: str = "none", naming: Naming = "words") -> dict:
     """The request that drafts a plan."""
     return _body(
-        _DRAFT, "CATALOG\n" + text(catalog(release)) + "\n\nQUESTION\n" + _cut(question), DRAFT_TOKENS, effort
+        _DRAFT[naming],
+        "CATALOG\n" + text(catalog(release)) + "\n\nQUESTION\n" + _cut(question),
+        DRAFT_TOKENS,
+        effort,
     )
 
 
-def second(question: str, release: Release, effort: str = "none") -> dict:
+def second(question: str, release: Release, effort: str = "none", naming: Naming = "words") -> dict:
     """The request that drafts a plan under the second prompt."""
     return _body(
-        _SECOND,
+        _SECOND[naming],
         "QUESTION\n" + _cut(question) + "\n\nCATALOG\n" + text(catalog(release)),
         DRAFT_TOKENS,
         effort,
@@ -212,10 +242,12 @@ def same(question: str, release: Release, rendering: str, effort: str = "none") 
     return _body(_SAME, user, SAME_TOKENS, effort)
 
 
-def repair(question: str, release: Release, reply: str, reason: str, effort: str = "none") -> dict:
+def repair(
+    question: str, release: Release, reply: str, reason: str, effort: str = "none", naming: Naming = "words"
+) -> dict:
     """The request after a reply the platform could not use: the draft request, the reply as it
     was given, and what the platform found. It asks for the whole reply again."""
-    body = draft(question, release, effort)
+    body = draft(question, release, effort, naming)
     found = (
         "The platform could not use this reply: "
         + " ".join(reason.split())[:MAX_REASON]
