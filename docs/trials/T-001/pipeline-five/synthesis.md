@@ -2417,3 +2417,25 @@ The developer's figures, single run: development sets, 562 calculations, one cal
 Where this stands. Without the comparison call the route gives a wrong figure on about one question in twenty to forty on unseen questions, in every draft so far; with it, none on QA's 30 questions in three drafts and none on two fresh developer sets, at the price of one or two refused exact answers. The safe configuration is therefore the one with two model calls, and a blind comparison has to allow each configuration the same number of calls.
 
 QA on the draft: its 187 tests pass offline, lint and types are clean on its files, no file outside the route changed. The full regression run started on draft 36 finished with 5,004 span tests and 264 synthesis tests passing; it overlapped the developer's edits for this draft, so the files of the route were not fixed while it ran. The full run on this draft, with its files fixed at commit 23a7591, passes: 5,086 span tests and 264 synthesis tests.
+
+## A rehearsal of all five configurations on the hosted model
+
+28 December 2026 in Paris. QA built the harness of a third comparison for the hosted deployment `gpt-6-sol`: its [protocol](../pipeline-seven/protocol.md), the comparison code and its tests. Every configuration gets the same deployment, at most three model calls per position, 1,600 completion tokens per call, the same schema and question, and one admission. The native route drafts a plan, repairs it once if the platform rejects it, and compares it with the question. Each framework keeps its installed handler and may correct its reply twice when the admission rejects it.
+
+The harness was rehearsed once on the bank of the second comparison, which is published and no longer blind. This is a rehearsal, not a result. SQLite and isolated Trino 484 give the same table.
+
+| Configuration | Correct, of 15 | Wrong figures | Attempts on a missing fact | Calls on 18 positions | Euros |
+|---|---|---|---|---|---|
+| Ontaix | 13 | 0 | 0 | 33 | 0.15 |
+| LangChain | 12 | 0 | 0 | 27 | 0.07 |
+| LlamaIndex | 12 | 8 | 0 | 26 | 0.07 |
+| Haystack | 13 | 0 | 0 | 26 | 0.06 |
+| Pydantic AI | 14 | 0 | 0 | 27 | 0.07 |
+
+On the local model the same bank gave 2, 0, 1, 1 and 1. With the hosted model every configuration answers most of it, and the frameworks are as accurate as the native route. Ontaix answers all twelve calculations exactly, on Trino as well, which is the first execution of the route's statements there. It refuses the three missing facts without an attempt, but names two of them in words the registered lists do not hold, and the exact matcher credits one. LlamaIndex's eight wrong reads come from one statement on one question.
+
+What it means for the target. Two of the five criteria fail on this rehearsal: 13 of 15 is under 14, and Ontaix does not have more correct answers than Pydantic AI or Haystack. The first has a known cause, the name given to a missing fact. The second is of another kind: on a bank of this difficulty a strong model leaves little room between configurations, and the criterion of more correct answers than each framework may not be reachable by any design. The other three criteria hold. Changing a criterion is the owner's decision.
+
+Two findings beside the scores. The shared admission screen admits an intersection, or a difference, of a column of a table with itself, where it refuses the same comparison written as a join; the third comparison closes it for all five in an admission of its own and the earlier screens stay as they were. And the replay of the second comparison verifies on its own branch but not on the branch of the third, where later development changed six files it registered; three of its tests fail there for that reason.
+
+Not done: the registration path for a fresh bank was not executed, one hosted run only, and nobody but its author has reviewed the harness.
