@@ -1,0 +1,482 @@
+[
+  [
+    "bakery",
+    "bake_archive",
+    "Oven leads sign one entry per oven load at unloading, recording the formula, load time and crust grade to trace finished loaves."
+  ],
+  [
+    "bakery",
+    "bake_labels",
+    "The print server stores the rendered text for recent batch labels so a failed print can be retried without rebuilding the layout."
+  ],
+  [
+    "bakery",
+    "bake_register",
+    "Each night the wallboard service replaces its local list with the signed loads from bake_archive through the last closed shift for the morning display."
+  ],
+  [
+    "bakery",
+    "delivery_orders",
+    "The route exporter splits confirmed dispatches into temporary stop rows for the van scanner file and clears them after the file is transmitted."
+  ],
+  [
+    "bakery",
+    "dispatch_queue",
+    "Drivers sign for a sealed load here at the dock, entering the rack count and seal code to acknowledge custody for the route."
+  ],
+  [
+    "bakery",
+    "flour_receipts",
+    "Receiving clerks count sacks as each mill lot reaches a storage bay and enter the accepted quantity to document custody."
+  ],
+  [
+    "bakery",
+    "flour_stock",
+    "An hourly job subtracts recorded issues from receipts by lot and bay and overwrites the balances used on the store display."
+  ],
+  [
+    "bakery",
+    "formula_cache",
+    "Head bakers issue each new recipe version by entering its ingredient weights and approval date here before mixers can select it."
+  ],
+  [
+    "bakery",
+    "formula_master",
+    "At dawn the mixer controller downloads the approved rows from formula_cache and replaces this list so its recipe picker works offline."
+  ],
+  [
+    "bakery",
+    "mixer_leases",
+    "Procurement officers enter the signed term and monthly rent for each leased mixer here to establish the payment obligation."
+  ],
+  [
+    "bakery",
+    "oven_audit",
+    "A database trigger appends the session code and operation for every insert or update on bake_archive so support staff can diagnose failed saves."
+  ],
+  [
+    "bakery",
+    "recall_staging",
+    "The quality lead opens a case here when ordering a batch withdrawal and records the reason and action that dispatchers must take."
+  ],
+  [
+    "bakery",
+    "starter_history",
+    "The editor records each changed field from starter_log as a before and after pair to support its undo feature."
+  ],
+  [
+    "bakery",
+    "starter_log",
+    "The fermentation team records the ingredients added and the observed aroma after each feeding to guide the next refresh of a culture."
+  ],
+  [
+    "bakery",
+    "tray_deposits",
+    "Route cashiers enter the amount and tender when they accept a refundable deposit for trays on a dispatch, establishing the sum owed back."
+  ],
+  [
+    "bakery",
+    "tray_settlements",
+    "The dashboard groups deposits and refunds by route and day at closing time and replaces the totals used in the weekly chart."
+  ],
+  [
+    "festival",
+    "admission_releases",
+    "The synchronization worker queues a copy of a rain check for any gate tablet that misses a broadcast and clears the pending delivery after acknowledgment."
+  ],
+  [
+    "festival",
+    "crew_meals",
+    "The kitchen dashboard groups issued meal_vouchers by crew, service date and meal type and rewrites these counts whenever the dashboard refreshes."
+  ],
+  [
+    "festival",
+    "deposit_ledger",
+    "The market cashier posts a numbered payment when a stallholder lodges a refundable cleanup deposit so the amount can be settled after teardown."
+  ],
+  [
+    "festival",
+    "entry_archive",
+    "A gate reader assigns a crossing number when its turnstile rotates after a successful band scan and records the direction to track attendance."
+  ],
+  [
+    "festival",
+    "gate_register",
+    "A scheduled query counts entry_archive crossings in each direction every fifteen minutes and replaces the corresponding gate totals for the crowd display."
+  ],
+  [
+    "festival",
+    "handoff_log",
+    "The receiving crew signs equipment into its custody by scanning a kit at the stage desk when responsibility changes between shifts."
+  ],
+  [
+    "festival",
+    "kit_manifest",
+    "A kiosk rebuilds its lookup by taking the most recent handoff_log row per kit to speed up custody searches at the equipment tent."
+  ],
+  [
+    "festival",
+    "meal_vouchers",
+    "The crew desk issues a numbered meal allowance when a shift is confirmed and saves its service date and meal type for redemption at the canteen."
+  ],
+  [
+    "festival",
+    "program_changes",
+    "A database trigger saves the old value of every changed booking column to help the support desk diagnose timetable edits."
+  ],
+  [
+    "festival",
+    "quiet_zone_waivers",
+    "The site director enters a time-limited waiver upon approving an amplified performance inside a quiet zone so stewards know when the exception applies."
+  ],
+  [
+    "festival",
+    "rain_checks",
+    "Guest services records a replacement admission against the original band after a weather cancellation to guarantee entry on the rescheduled date."
+  ],
+  [
+    "festival",
+    "slot_bookings",
+    "Program directors enter a booking once an act accepts a stage and time window so the festival can commit that interval to the performance."
+  ],
+  [
+    "festival",
+    "slot_bookings_live",
+    "The mobile guide builder reloads every row from slot_bookings on each publication so visitors can fetch a consistent timetable during edits."
+  ],
+  [
+    "festival",
+    "stall_payments",
+    "The reconciliation importer loads lines from the latest cashier export here before matching them to deposit_ledger and clears the lines on the next run."
+  ],
+  [
+    "festival",
+    "vendor_staging",
+    "The market coordinator marks out a vendor pitch on the site plan and saves its measured frontage and zone to grant the vendor use of that space."
+  ],
+  [
+    "festival",
+    "vendor_staging_map",
+    "The map service copies vendor_staging in full after each plan change so its tile workers can read assignments without delaying the coordinator."
+  ],
+  [
+    "foundry",
+    "alloy_consumption",
+    "At shift close the analytics job groups heats by alloy and shift date and sums the recorded charge weights for a trend chart."
+  ],
+  [
+    "foundry",
+    "bath_readings",
+    "The telemetry loader spools incoming readings in short blocks here until it can flush the unchanged samples to the plant historian in one write."
+  ],
+  [
+    "foundry",
+    "coupon_receipts",
+    "The instrument gateway appends a receipt for each acknowledged specimen message so reconnecting devices can skip packets already delivered."
+  ],
+  [
+    "foundry",
+    "coupon_stage",
+    "Lab technicians scan the specimen tag at extraction and record the draw location and time so later assays can be linked to the correct sample."
+  ],
+  [
+    "foundry",
+    "die_history",
+    "An update trigger stores the previous value of each edited tool_register field so the database administrator can reverse a mistaken edit."
+  ],
+  [
+    "foundry",
+    "furnace_holds",
+    "A shift supervisor opens a hold when a furnace fails its restart inspection and enters the release time once the required repairs are accepted."
+  ],
+  [
+    "foundry",
+    "heat_archive",
+    "The melt console assigns a heat number when the first charge enters a furnace and records the alloy and weight to trace the resulting metal."
+  ],
+  [
+    "foundry",
+    "heat_register",
+    "The reporting service replaces the register before each shift with all rows from heat_archive so wall displays can run while the melt console is offline."
+  ],
+  [
+    "foundry",
+    "lining_trials",
+    "Process engineers open an evaluation when a pilot lining is installed and identify the furnace and mix to track how long that installation lasts."
+  ],
+  [
+    "foundry",
+    "pour_queue",
+    "A shift lead reserves a die and a quantity of molds against a particular heat by confirming a timed pour on the dispatch board."
+  ],
+  [
+    "foundry",
+    "pour_schedule",
+    "The board renderer reloads future entries from pour_queue into this table every minute to limit the number of records fetched by floor terminals."
+  ],
+  [
+    "foundry",
+    "quench_log",
+    "A tank controller records one immersion when the basket crosses the bath sensor and associates it with the active pour for treatment traceability."
+  ],
+  [
+    "foundry",
+    "reclaim_batches",
+    "The yard scale issues a batch number when a return bin is sealed and records its measured net weight for reuse in subsequent melts."
+  ],
+  [
+    "foundry",
+    "return_tickets",
+    "A print service inserts a ticket only when transmission of an existing reclaim batch label fails and removes it after the printer acknowledges the retry."
+  ],
+  [
+    "foundry",
+    "tool_archive",
+    "A nightly retention job overwrites this table with a complete image of tool_register to permit recovery after failed imports."
+  ],
+  [
+    "foundry",
+    "tool_register",
+    "Toolroom staff number each die as it passes receiving inspection and enter its cavity count and grade to establish which patterns it can cast."
+  ],
+  [
+    "freight",
+    "carrier_quotes",
+    "The pricing screen rebuilds this lookup from the lowest priced tender_queue entry per open load so dispatchers can compare the current best fees."
+  ],
+  [
+    "freight",
+    "claim_register",
+    "The weekly reporting job aggregates damage_log cases and affected unit counts by damage type and report date to generate a loss chart."
+  ],
+  [
+    "freight",
+    "damage_log",
+    "A receiving inspector opens a case upon discovering damaged freight and records the affected unit count to begin a claim investigation."
+  ],
+  [
+    "freight",
+    "diversion_orders",
+    "The route controller issues a numbered order when a terminal closure requires a load to be redirected and records the authorized replacement destination."
+  ],
+  [
+    "freight",
+    "dock_windows",
+    "A terminal planner confirms a door and time interval for an incoming load by saving a reservation that prevents competing assignments."
+  ],
+  [
+    "freight",
+    "door_allocations",
+    "The yard display service reloads the next seven days of dock_windows after each schedule update to keep terminal screens responsive."
+  ],
+  [
+    "freight",
+    "exchange_slips",
+    "A scan importer parks transcribed lines from already signed pallet exchanges here while it compares the batch with pallet_balance and discards them at the next import."
+  ],
+  [
+    "freight",
+    "gate_archive",
+    "The gate clerk opens a visit when a trailer reaches the barrier and closes it at departure to measure how long it occupied the terminal."
+  ],
+  [
+    "freight",
+    "gate_journal",
+    "The performance reporting job replaces gate_journal with a full copy of gate_archive each night to isolate dwell queries from gate operations."
+  ],
+  [
+    "freight",
+    "load_history",
+    "An update trigger appends one record per changed load_register column so support staff can reconstruct earlier field values during troubleshooting."
+  ],
+  [
+    "freight",
+    "load_register",
+    "The dispatch desk assigns a load number when it accepts a transport order and enters the endpoints and booked pallet quantity to arrange collection."
+  ],
+  [
+    "freight",
+    "load_register_west",
+    "A replication service sends every load_register row to the western terminal after each commit so dispatch can continue during a link outage."
+  ],
+  [
+    "freight",
+    "pallet_balance",
+    "A yard clerk enters the quantities handed over and received on each signed pallet exchange slip so the terminal can settle equipment obligations."
+  ],
+  [
+    "freight",
+    "route_notices",
+    "The messaging worker inserts a pending delivery when a diversion order cannot reach a dispatch screen and removes it once that screen acknowledges the update."
+  ],
+  [
+    "freight",
+    "seal_disputes",
+    "The gate supervisor starts a dispute when the trailer seal differs from the dispatch paperwork and saves both markings for the carrier investigation."
+  ],
+  [
+    "freight",
+    "tender_queue",
+    "A dispatcher creates an offer each time a load is tendered to a carrier and saves the proposed fee to track which terms the carrier receives."
+  ],
+  [
+    "marina",
+    "account_charges",
+    "The finance bridge loads billed amounts into a transfer buffer for the accounting export and empties the buffer after acknowledgment."
+  ],
+  [
+    "marina",
+    "berth_contracts",
+    "The gate service refreshes this list from berth_shadow at each shift change so attendants can check berth assignments during a connection outage."
+  ],
+  [
+    "marina",
+    "berth_shadow",
+    "Dockmasters commit a berth to a vessel by entering the agreed dates and rate here when the skipper accepts the offer."
+  ],
+  [
+    "marina",
+    "boatyard_receipts",
+    "Yard staff record the hull condition and cradle at the time they take custody of a hauled vessel to document its condition on arrival."
+  ],
+  [
+    "marina",
+    "breakwater_rounds",
+    "Patrol crews enter the tide band and damage seen during each breakwater inspection to flag repairs for the harbor engineer."
+  ],
+  [
+    "marina",
+    "dock_passes",
+    "The access synchronizer expands each berth assignment into one row per eligible dock reader and rebuilds the list when reader coverage changes."
+  ],
+  [
+    "marina",
+    "fuel_sales",
+    "The closing service totals pump_meter_log by pump and date and replaces the figures used by the monthly fuel chart."
+  ],
+  [
+    "marina",
+    "hoist_certificates",
+    "The lifting supervisor registers the issue date, expiry and permitted load from each signed hoist certificate to authorize lifting operations."
+  ],
+  [
+    "marina",
+    "invoices",
+    "The portal downloads invoice thumbnails from the billing system and records their local paths for faster preview on the counter terminal."
+  ],
+  [
+    "marina",
+    "launch_book",
+    "The availability service counts open and booked slots from the hoist scheduler for each day and rewrites this list for the public calendar."
+  ],
+  [
+    "marina",
+    "patrol_reports",
+    "The report renderer records each attempt to create a printable inspection sheet from breakwater_rounds so failed jobs can be retried."
+  ],
+  [
+    "marina",
+    "pump_meter_log",
+    "At nozzle return the fuel console commits a sale with the metered litres and final charge against the vessel for billing."
+  ],
+  [
+    "marina",
+    "salvage_queue",
+    "Harbor officers open a claim here upon accepting a salvage petition and enter the incident area and requested remedy for adjudication."
+  ],
+  [
+    "marina",
+    "transit_archive",
+    "Lock operators log each vessel as it clears the gates, entering the direction and actual crossing time to account for traffic."
+  ],
+  [
+    "marina",
+    "transit_events",
+    "A reporting job reloads passages from transit_archive through the preceding hour so traffic charts can run without delaying gate operations."
+  ],
+  [
+    "marina",
+    "visitor_reservations",
+    "The booking desk creates a reservation when a visiting boat requests a stay, recording the requested dates and shore power needs before berth allocation."
+  ],
+  [
+    "orchestra",
+    "audition_scores",
+    "Panel members submit their marks for each excerpt directly into the scoring form to determine advancement to the next round."
+  ],
+  [
+    "orchestra",
+    "conductor_substitutions",
+    "The artistic director records an approved replacement conductor against a concert here when an absence requires a change to the roster."
+  ],
+  [
+    "orchestra",
+    "engagements",
+    "The booking manager confirms an engagement here by entering the contracted venue, performance date, programme and fee after signature."
+  ],
+  [
+    "orchestra",
+    "fee_awards",
+    "The payroll exporter gathers approved fees into a temporary pay file table and clears the rows once the bank file is built."
+  ],
+  [
+    "orchestra",
+    "instrument_backup",
+    "Quartermasters create a loan here at the handover of a spare instrument and record its return against the same entry to maintain custody."
+  ],
+  [
+    "orchestra",
+    "instrument_loans",
+    "The inventory dashboard reloads all loan records from instrument_backup at midnight for searching without interrupting the issue desk."
+  ],
+  [
+    "orchestra",
+    "music_hire",
+    "The librarian records a hire here when agreeing the edition, return deadline and charge with a score rental house to secure the parts."
+  ],
+  [
+    "orchestra",
+    "parts_register",
+    "The print spooler logs page counts and device codes for every submitted part packet to diagnose printer failures."
+  ],
+  [
+    "orchestra",
+    "production_costs",
+    "Each night a reporting job adds up posted expenses by category for each concert and refreshes the totals for budget comparisons."
+  ],
+  [
+    "orchestra",
+    "rehearsal_diary",
+    "Every morning the foyer display replaces its local schedule with entries from rehearsal_temp to show room assignments offline."
+  ],
+  [
+    "orchestra",
+    "rehearsal_temp",
+    "The rehearsal director reserves a hall by entering the agreed ensemble and time span here, which commits the players to attend."
+  ],
+  [
+    "orchestra",
+    "season_calendar",
+    "The calendar builder combines booking and rehearsal schedules into dated captions each hour to populate the season view."
+  ],
+  [
+    "orchestra",
+    "seat_sales",
+    "The seating display refreshes occupied seat markers from the ticket office feed every minute to draw the hall map."
+  ],
+  [
+    "orchestra",
+    "soloists",
+    "The programme site refreshes formatted performer biographies from the artist directory overnight so concert pages load quickly."
+  ],
+  [
+    "orchestra",
+    "stage_change_log",
+    "Stage managers issue a change to a concert setup by recording the cue and revised placement here for the stage crew to follow."
+  ],
+  [
+    "orchestra",
+    "union_waivers",
+    "Labor coordinators register each signed exception to a performance rule with its clause and agreed concession to govern the concert."
+  ]
+]

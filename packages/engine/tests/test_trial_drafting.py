@@ -139,7 +139,13 @@ def test_an_explicit_refusal_only_answers_a_gap(database: tuple[sqlite3.Connecti
     ],
 )
 def test_rescoring_does_not_credit_a_matching_number_from_an_invalid_draft(change: dict[str, Any]) -> None:
-    row = {"sql": "SELECT count(*) FROM deliveries", "figure": "2", "in_release_catalog": True, **change}
+    row = {
+        "sql": "SELECT count(*) FROM deliveries",
+        "figure": "2",
+        "in_release_catalog": True,
+        "executed_by_engine": False,
+        **change,
+    }
     assert not correct_answer(COUNT, row)
 
 
@@ -317,7 +323,7 @@ def test_the_checker_plans_the_exact_statement_before_reading_one_figure(
     draft = _draft("SELECT count(*) FROM orders", executed=executed)
     row = score_draft(COUNT, draft, CATALOG, checker)
     assert row["correct"] and row["figure"] == "2"
-    assert checker.calls == [("plan", "SELECT COUNT(*) FROM orders"), ("read", "SELECT COUNT(*) FROM orders")]
+    assert checker.calls == [("plan", draft.sql), ("read", draft.sql)]
     assert row["plan_validated"] is True and row["executed_by_engine"] is executed
 
 
@@ -360,7 +366,12 @@ def test_a_query_failure_keeps_the_successful_plan_without_disclosing_database_e
 
 @pytest.mark.parametrize("plan", [False, None, "true", 1])
 def test_replay_never_credits_an_unconfirmed_plan(plan: object) -> None:
-    row = {"sql": "SELECT COUNT(*) FROM orders", "in_release_catalog": True, "figure": "2"}
+    row = {
+        "sql": "SELECT COUNT(*) FROM orders",
+        "in_release_catalog": True,
+        "executed_by_engine": False,
+        "figure": "2",
+    }
     assert correct_answer(COUNT, row)  # Historic run with no separate plan marker.
     assert not correct_answer(COUNT, {**row, "plan_validated": plan})
 
@@ -462,6 +473,26 @@ def test_unknown_execution_does_not_confirm_a_refusal() -> None:
 @pytest.mark.parametrize("kind", ["rate", "amount"])
 def test_corrupt_numeric_evidence_does_not_score_or_stop_a_replay(figure: str, kind: Kind) -> None:
     target = Question("x", "How much?", kind, Decimal(2), "metric", ("erp",))
-    row = {"sql": "SELECT sum(id) FROM orders", "in_release_catalog": True, "figure": figure}
+    row = {
+        "sql": "SELECT sum(id) FROM orders",
+        "in_release_catalog": True,
+        "executed_by_engine": False,
+        "figure": figure,
+    }
     assert not correct_answer(target, row)
     assert correct_answer(target, {**row, "figure": "2.0"})
+
+
+@pytest.mark.parametrize(
+    ("source", "schema"), [("unlisted", "purchasing"), ("erp", "unlisted"), ("fin", "purchasing")]
+)
+def test_a_draft_outside_the_trial_schemas_is_never_planned(
+    database: tuple[sqlite3.Connection, list[str]], source: str, schema: str
+) -> None:
+    db, queries = database
+    ref = TableRef(source=source, schema_name=schema, table="orders")
+    supplied = Catalog(concepts=(ConceptBinding(concept="Order", table=ref),), properties=())
+    checker = LocalChecker(db)
+    row = score_draft(COUNT, _draft("SELECT count(*) FROM orders"), supplied, checker)
+    assert not checker.calls and queries == []
+    assert row["in_release_catalog"] is False and row["plan_validated"] is None and not row["correct"]

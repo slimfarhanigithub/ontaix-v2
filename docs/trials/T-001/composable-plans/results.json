@@ -1,0 +1,141 @@
+{
+  "accuracy": 0.75,
+  "author_reads": 120,
+  "author_verdicts": {
+    "correct": 40,
+    "correct_gap": 12
+  },
+  "correct": 30,
+  "correct_gap": 12,
+  "domains": {
+    "24": {
+      "accuracy": 0.85,
+      "correct": 17,
+      "supported": 20
+    },
+    "25": {
+      "accuracy": 0.65,
+      "correct": 13,
+      "supported": 20
+    }
+  },
+  "eur": 0.13316220103,
+  "eur_per_exact": 0.004438740034333334,
+  "events": 865,
+  "false_acceptance": 0,
+  "gains": [
+    "24-04",
+    "24-08",
+    "24-09",
+    "24-10",
+    "24-12",
+    "24-14",
+    "24-16",
+    "24-18",
+    "24-20",
+    "24-21",
+    "24-22",
+    "24-24",
+    "25-01",
+    "25-03",
+    "25-04",
+    "25-05",
+    "25-07",
+    "25-08",
+    "25-09",
+    "25-11",
+    "25-12",
+    "25-16",
+    "25-21",
+    "25-23"
+  ],
+  "gap_verdicts": {
+    "correct_gap": 12
+  },
+  "losses": [
+    "25-17"
+  ],
+  "outcomes": {
+    "24-00": "correct",
+    "24-01": "correct",
+    "24-02": "correct",
+    "24-03": "correct_gap",
+    "24-04": "correct",
+    "24-05": "correct",
+    "24-06": "wrong_number",
+    "24-07": "correct_gap",
+    "24-08": "correct",
+    "24-09": "correct",
+    "24-10": "correct",
+    "24-11": "correct_gap",
+    "24-12": "correct",
+    "24-13": "correct",
+    "24-14": "correct",
+    "24-15": "correct_gap",
+    "24-16": "correct",
+    "24-17": "wrong_number",
+    "24-18": "correct",
+    "24-19": "correct_gap",
+    "24-20": "correct",
+    "24-21": "correct",
+    "24-22": "correct",
+    "24-23": "correct_gap",
+    "24-24": "correct",
+    "24-25": "wrong_number",
+    "25-00": "correct",
+    "25-01": "correct",
+    "25-02": "correct_gap",
+    "25-03": "correct",
+    "25-04": "correct",
+    "25-05": "correct",
+    "25-06": "correct_gap",
+    "25-07": "correct",
+    "25-08": "correct",
+    "25-09": "correct",
+    "25-10": "correct_gap",
+    "25-11": "correct",
+    "25-12": "correct",
+    "25-13": "unusable",
+    "25-14": "correct_gap",
+    "25-15": "unusable",
+    "25-16": "correct",
+    "25-17": "unusable",
+    "25-18": "correct_gap",
+    "25-19": "unusable",
+    "25-20": "false_refusal",
+    "25-21": "correct",
+    "25-22": "correct_gap",
+    "25-23": "correct",
+    "25-24": "unusable",
+    "25-25": "unusable"
+  },
+  "provider_ms": {
+    "count": 52,
+    "median": 992.87115,
+    "p95": 1396.6459,
+    "total": 52693.8723
+  },
+  "read_ms": {
+    "count": 99,
+    "median": 71.241543,
+    "p95": 120.324739,
+    "total": 7619.532812
+  },
+  "reason_accuracy": 1,
+  "refusals": 12,
+  "supported": 40,
+  "tokens": {
+    "cached": 0,
+    "input": 47044,
+    "output": 2765
+  },
+  "unsupported": 12,
+  "verdicts": {
+    "correct": 30,
+    "correct_gap": 12,
+    "false_refusal": 1,
+    "unusable": 6,
+    "wrong_number": 3
+  },
+  "wrong_gap": 0
+}

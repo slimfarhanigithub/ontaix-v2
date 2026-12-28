@@ -11,10 +11,12 @@ archive and its fingerprint. Writes docs/trials/T-001/discovery-nvidia-coverage.
 from __future__ import annotations
 
 import re
+from collections import defaultdict
 from typing import Any
 
 import yaml
 
+from ontaix_engine.models.catalog import TableRef
 from ontaix_engine.nvidia.export_model import ExportedModel, parse_export
 from trial import common, truth
 
@@ -50,9 +52,12 @@ def main() -> None:
 
 
 def coverage(model: ExportedModel, truth_doc: dict[str, Any]) -> dict[str, Any]:
-    term_of_table = {t.tables[0]: t for t in model.terms if t.tables}
-    column_ids = {(c.table, c.name): c.id for c in model.columns.values()}
+    names: dict[TableRef, list[str]] = defaultdict(list)
+    for term in model.terms:
+        if len(term.tables) == 1:
+            names[term.tables[0]].append(term.name)
     attributes = model.attributes
+    mapped = {(term.tables[0], model.columns[attr.column_id].name) for term, attr in attributes.values()}
     fk_pairs = set()
     for fk in model.foreign_keys:
         source = model.columns.get(fk.column_id)
@@ -64,18 +69,22 @@ def coverage(model: ExportedModel, truth_doc: dict[str, Any]) -> dict[str, Any]:
     concepts, properties, relationships = [], [], []
     for c in truth.concepts(truth_doc):
         ref = truth.table_ref(c["source"], c["table"])
-        term = term_of_table.get(ref)
+        terms = sorted(names.get(ref, []))
         concepts.append(
-            {"concept": c["concept"], "table": ref.qualified, "term": term.name if term else None}
+            {
+                "concept": c["concept"],
+                "table": ref.qualified,
+                "term": terms[0] if len(terms) == 1 else None,
+                **({"terms": terms} if len(terms) > 1 else {}),
+            }
         )
-        mapped = {a.column_id for a in term.attributes} if term else set()
         for p in c["properties"]:
             properties.append(
                 {
                     "concept": c["concept"],
                     "property": p["property"],
                     "column": f"{ref.qualified}.{p['column']}",
-                    "attribute": column_ids.get((ref, p["column"])) in mapped,
+                    "attribute": (ref, p["column"]) in mapped,
                 }
             )
     for rel in truth_doc["reference_model"]["relationships"]:
@@ -89,8 +98,8 @@ def coverage(model: ExportedModel, truth_doc: dict[str, Any]) -> dict[str, Any]:
         )
 
     def share(rows: list[dict[str, Any]], key: str) -> dict[str, Any]:
-        found = sum(1 for r in rows if r[key])
-        return {"found": found, "planted": len(rows), "share": round(found / len(rows), 4)}
+        found = sum(1 for r in rows if r[key] or (key == "term" and r.get("terms")))
+        return {"found": found, "planted": len(rows), "share": round(found / len(rows), 4) if rows else None}
 
     same_source = [r for r in relationships if not r["cross_source"]]
     return {

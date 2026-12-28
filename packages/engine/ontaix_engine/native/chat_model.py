@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-import json
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import httpx
+
+from ontaix_engine.provider_json import complete_proposal, decode_response, without_draft
 
 
 class ChatModel(Protocol):
@@ -29,41 +30,52 @@ class OpenAICompatibleChatModel:
         headers: dict[str, str] | None = None,
         timeout_s: float = 300.0,
         max_completion_tokens: int = 16000,
+        reasoning_effort: Literal["none", "low"] | None = None,
     ) -> None:
+        if reasoning_effort is not None and (
+            type(reasoning_effort) is not str or reasoning_effort not in ("none", "low")
+        ):
+            raise ValueError("reasoning_effort must be None, 'none' or 'low'")
         self._client = httpx.Client(base_url=base_url.rstrip("/"), headers=headers or {}, timeout=timeout_s)
         self._model = model
         self._max_tokens = max_completion_tokens
+        self._reasoning_effort = reasoning_effort
 
     def complete_json(self, system: str, user: str) -> dict[str, Any]:
-        response = self._client.post(
-            "/chat/completions",
-            json={
-                "model": self._model,
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user},
-                ],
-                "response_format": {"type": "json_object"},
-                "max_completion_tokens": self._max_tokens,
-            },
-        )
-        if response.status_code != 200:
-            raise ChatModelError(f"model answered {response.status_code}")
+        body: dict[str, object] = {
+            "model": self._model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "response_format": {"type": "json_object"},
+            "max_completion_tokens": self._max_tokens,
+        }
+        if self._reasoning_effort is not None:
+            body["reasoning_effort"] = self._reasoning_effort
         try:
-            payload = response.json()
-        except (json.JSONDecodeError, UnicodeDecodeError) as error:
-            raise ChatModelError("invalid completion envelope") from error
-        choices = payload.get("choices") if isinstance(payload, dict) else None
-        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
-            raise ChatModelError("no usable completion choice")
-        message = choices[0].get("message")
-        content = message.get("content") if isinstance(message, dict) else None
+            response = self._client.post("/chat/completions", json=body)
+            if response.status_code != 200:
+                raise ChatModelError(f"model answered {response.status_code}")
+            payload = decode_response(response.content)
+        except (httpx.HTTPError, ValueError):
+            raise ChatModelError("completion unavailable") from None
+        if not isinstance(payload, dict) or not without_draft(payload):
+            raise ChatModelError("invalid completion envelope")
+        choices = payload.get("choices")
+        if not isinstance(choices, list) or len(choices) != 1 or not isinstance(choices[0], dict):
+            raise ChatModelError("expected one completion choice")
+        choice = choices[0]
+        message = choice.get("message")
+        if not without_draft(choice) or not isinstance(message, dict) or not without_draft(message):
+            raise ChatModelError("completion did not supply a final answer")
+        content = message.get("content")
         if not isinstance(content, str):
             raise ChatModelError("no text in the completion")
         try:
-            parsed = json.loads(content)
-        except json.JSONDecodeError as error:
-            raise ChatModelError("answer is not JSON") from error
-        if not isinstance(parsed, dict):
-            raise ChatModelError("answer is not a JSON object")
+            parsed = decode_response(content)
+        except ValueError:
+            raise ChatModelError("invalid JSON answer") from None
+        if not isinstance(parsed, dict) or not complete_proposal(parsed):
+            raise ChatModelError("unusable answer object")
         return parsed

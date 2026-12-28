@@ -1,0 +1,4040 @@
+{
+  "followup": {
+    "events": 1114,
+    "items": {
+      "34-04-repeat/compiled": {
+        "correct": 16,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                45
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 45
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 5,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 6,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 7,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                93
+              ]
+            ],
+            "error": null,
+            "seed": 8,
+            "verdict": "correct",
+            "want": 93
+          },
+          {
+            "actual": [
+              [
+                15
+              ]
+            ],
+            "error": null,
+            "seed": 9,
+            "verdict": "correct",
+            "want": 15
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 10,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                1
+              ]
+            ],
+            "error": null,
+            "seed": 11,
+            "verdict": "correct",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                33
+              ]
+            ],
+            "error": null,
+            "seed": 12,
+            "verdict": "correct",
+            "want": 33
+          },
+          {
+            "actual": [
+              [
+                34
+              ]
+            ],
+            "error": null,
+            "seed": 13,
+            "verdict": "correct",
+            "want": 34
+          },
+          {
+            "actual": [
+              [
+                14
+              ]
+            ],
+            "error": null,
+            "seed": 14,
+            "verdict": "correct",
+            "want": 14
+          },
+          {
+            "actual": [
+              [
+                71
+              ]
+            ],
+            "error": null,
+            "seed": 15,
+            "verdict": "correct",
+            "want": 71
+          }
+        ]
+      },
+      "34-04-repeat/raw": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                10
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "wrong_number",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                10
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "wrong_number",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                50
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "wrong_number",
+            "want": 45
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 5,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 6,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                10
+              ]
+            ],
+            "error": null,
+            "seed": 7,
+            "verdict": "wrong_number",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                90
+              ]
+            ],
+            "error": null,
+            "seed": 8,
+            "verdict": "wrong_number",
+            "want": 93
+          },
+          {
+            "actual": [
+              [
+                10
+              ]
+            ],
+            "error": null,
+            "seed": 9,
+            "verdict": "wrong_number",
+            "want": 15
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 10,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 11,
+            "verdict": "wrong_number",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                30
+              ]
+            ],
+            "error": null,
+            "seed": 12,
+            "verdict": "wrong_number",
+            "want": 33
+          },
+          {
+            "actual": [
+              [
+                30
+              ]
+            ],
+            "error": null,
+            "seed": 13,
+            "verdict": "wrong_number",
+            "want": 34
+          },
+          {
+            "actual": [
+              [
+                10
+              ]
+            ],
+            "error": null,
+            "seed": 14,
+            "verdict": "wrong_number",
+            "want": 14
+          },
+          {
+            "actual": [
+              [
+                70
+              ]
+            ],
+            "error": null,
+            "seed": 15,
+            "verdict": "wrong_number",
+            "want": 71
+          }
+        ]
+      },
+      "34-04/compiled": {
+        "correct": 4,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                "12.500000"
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "shape",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                "12.500000"
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "shape",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                "45.205479"
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "shape",
+            "want": 45
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 5,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 6,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                "12.500000"
+              ]
+            ],
+            "error": null,
+            "seed": 7,
+            "verdict": "shape",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                "92.500000"
+              ]
+            ],
+            "error": null,
+            "seed": 8,
+            "verdict": "shape",
+            "want": 93
+          },
+          {
+            "actual": [
+              [
+                "14.500000"
+              ]
+            ],
+            "error": null,
+            "seed": 9,
+            "verdict": "shape",
+            "want": 15
+          },
+          {
+            "actual": [
+              [
+                "0.497512"
+              ]
+            ],
+            "error": null,
+            "seed": 10,
+            "verdict": "shape",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                "0.502513"
+              ]
+            ],
+            "error": null,
+            "seed": 11,
+            "verdict": "shape",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                "33.497537"
+              ]
+            ],
+            "error": null,
+            "seed": 12,
+            "verdict": "shape",
+            "want": 33
+          },
+          {
+            "actual": [
+              [
+                "33.502538"
+              ]
+            ],
+            "error": null,
+            "seed": 13,
+            "verdict": "shape",
+            "want": 34
+          },
+          {
+            "actual": [
+              [
+                "14.498141"
+              ]
+            ],
+            "error": null,
+            "seed": 14,
+            "verdict": "shape",
+            "want": 14
+          },
+          {
+            "actual": [
+              [
+                "71.497585"
+              ]
+            ],
+            "error": null,
+            "seed": 15,
+            "verdict": "shape",
+            "want": 71
+          }
+        ]
+      },
+      "34-04/raw": {
+        "correct": 16,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                45
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 45
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 5,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 6,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 7,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                93
+              ]
+            ],
+            "error": null,
+            "seed": 8,
+            "verdict": "correct",
+            "want": 93
+          },
+          {
+            "actual": [
+              [
+                15
+              ]
+            ],
+            "error": null,
+            "seed": 9,
+            "verdict": "correct",
+            "want": 15
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 10,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                1
+              ]
+            ],
+            "error": null,
+            "seed": 11,
+            "verdict": "correct",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                33
+              ]
+            ],
+            "error": null,
+            "seed": 12,
+            "verdict": "correct",
+            "want": 33
+          },
+          {
+            "actual": [
+              [
+                34
+              ]
+            ],
+            "error": null,
+            "seed": 13,
+            "verdict": "correct",
+            "want": 34
+          },
+          {
+            "actual": [
+              [
+                14
+              ]
+            ],
+            "error": null,
+            "seed": 14,
+            "verdict": "correct",
+            "want": 14
+          },
+          {
+            "actual": [
+              [
+                71
+              ]
+            ],
+            "error": null,
+            "seed": 15,
+            "verdict": "correct",
+            "want": 71
+          }
+        ]
+      },
+      "34-05/raw": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                25
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 25
+          },
+          {
+            "actual": [
+              [
+                -15
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "wrong_number",
+            "want": -7
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                244
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 244
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 5,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                1711
+              ]
+            ],
+            "error": null,
+            "seed": 6,
+            "verdict": "wrong_number",
+            "want": 1715
+          },
+          {
+            "actual": [
+              [
+                -782
+              ]
+            ],
+            "error": null,
+            "seed": 7,
+            "verdict": "wrong_number",
+            "want": -791
+          },
+          {
+            "actual": [
+              [
+                168
+              ]
+            ],
+            "error": null,
+            "seed": 8,
+            "verdict": "wrong_number",
+            "want": 146
+          },
+          {
+            "actual": [
+              [
+                111
+              ]
+            ],
+            "error": null,
+            "seed": 9,
+            "verdict": "wrong_number",
+            "want": 76
+          },
+          {
+            "actual": [
+              [
+                -509
+              ]
+            ],
+            "error": null,
+            "seed": 10,
+            "verdict": "wrong_number",
+            "want": -557
+          },
+          {
+            "actual": [
+              [
+                1558
+              ]
+            ],
+            "error": null,
+            "seed": 11,
+            "verdict": "wrong_number",
+            "want": 1497
+          },
+          {
+            "actual": [
+              [
+                809
+              ]
+            ],
+            "error": null,
+            "seed": 12,
+            "verdict": "wrong_number",
+            "want": 735
+          },
+          {
+            "actual": [
+              [
+                -1231
+              ]
+            ],
+            "error": null,
+            "seed": 13,
+            "verdict": "wrong_number",
+            "want": -1318
+          },
+          {
+            "actual": [
+              [
+                -337
+              ]
+            ],
+            "error": null,
+            "seed": 14,
+            "verdict": "wrong_number",
+            "want": -437
+          },
+          {
+            "actual": [
+              [
+                113
+              ]
+            ],
+            "error": null,
+            "seed": 15,
+            "verdict": "wrong_number",
+            "want": 0
+          }
+        ]
+      },
+      "34-05/window": {
+        "correct": 16,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                25
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 25
+          },
+          {
+            "actual": [
+              [
+                -7
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": -7
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                244
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 244
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 5,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                1715
+              ]
+            ],
+            "error": null,
+            "seed": 6,
+            "verdict": "correct",
+            "want": 1715
+          },
+          {
+            "actual": [
+              [
+                -791
+              ]
+            ],
+            "error": null,
+            "seed": 7,
+            "verdict": "correct",
+            "want": -791
+          },
+          {
+            "actual": [
+              [
+                146
+              ]
+            ],
+            "error": null,
+            "seed": 8,
+            "verdict": "correct",
+            "want": 146
+          },
+          {
+            "actual": [
+              [
+                76
+              ]
+            ],
+            "error": null,
+            "seed": 9,
+            "verdict": "correct",
+            "want": 76
+          },
+          {
+            "actual": [
+              [
+                -557
+              ]
+            ],
+            "error": null,
+            "seed": 10,
+            "verdict": "correct",
+            "want": -557
+          },
+          {
+            "actual": [
+              [
+                1497
+              ]
+            ],
+            "error": null,
+            "seed": 11,
+            "verdict": "correct",
+            "want": 1497
+          },
+          {
+            "actual": [
+              [
+                735
+              ]
+            ],
+            "error": null,
+            "seed": 12,
+            "verdict": "correct",
+            "want": 735
+          },
+          {
+            "actual": [
+              [
+                -1318
+              ]
+            ],
+            "error": null,
+            "seed": 13,
+            "verdict": "correct",
+            "want": -1318
+          },
+          {
+            "actual": [
+              [
+                -437
+              ]
+            ],
+            "error": null,
+            "seed": 14,
+            "verdict": "correct",
+            "want": -437
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 15,
+            "verdict": "correct",
+            "want": 0
+          }
+        ]
+      },
+      "34-17": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                -6
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": -6
+          },
+          {
+            "actual": [
+              [
+                -10
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": -10
+          },
+          {
+            "actual": [
+              [
+                -29
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": -29
+          },
+          {
+            "actual": [
+              [
+                506
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 506
+          }
+        ]
+      },
+      "35-06": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                -3
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": -3
+          },
+          {
+            "actual": [
+              [
+                4
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 4
+          },
+          {
+            "actual": [
+              [
+                3
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 3
+          }
+        ]
+      },
+      "35-14": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                6
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 6
+          },
+          {
+            "actual": [
+              [
+                1
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                7
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 7
+          },
+          {
+            "actual": [
+              [
+                2
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 2
+          }
+        ]
+      },
+      "35-19": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                6666
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 6666
+          },
+          {
+            "actual": [
+              [
+                3333
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 3333
+          },
+          {
+            "actual": [
+              [
+                10000
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 10000
+          },
+          {
+            "actual": [
+              [
+                10000
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 10000
+          }
+        ]
+      },
+      "36-04": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                -40
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": -40
+          },
+          {
+            "actual": [
+              [
+                1
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                16
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 16
+          },
+          {
+            "actual": [
+              [
+                -246
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": -246
+          }
+        ]
+      },
+      "36-05": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                5
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 5
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                2
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 2
+          }
+        ]
+      },
+      "36-06": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                16
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 16
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                18
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 18
+          },
+          {
+            "actual": [
+              [
+                19
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 19
+          }
+        ]
+      },
+      "36-08": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                36
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 36
+          },
+          {
+            "actual": [
+              [
+                1
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                1
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                486
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 486
+          }
+        ]
+      },
+      "36-09": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                5
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 5
+          },
+          {
+            "actual": [
+              [
+                2
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 2
+          },
+          {
+            "actual": [
+              [
+                5
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 5
+          },
+          {
+            "actual": [
+              [
+                26
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 26
+          }
+        ]
+      },
+      "36-11": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                25
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 25
+          },
+          {
+            "actual": [
+              [
+                2
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 2
+          },
+          {
+            "actual": [
+              [
+                15
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 15
+          },
+          {
+            "actual": [
+              [
+                80
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 80
+          }
+        ]
+      },
+      "36-14": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                26
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 26
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                28
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 28
+          },
+          {
+            "actual": [
+              [
+                722
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 722
+          }
+        ]
+      },
+      "37-00": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                9
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 9
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                12
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 12
+          },
+          {
+            "actual": [
+              [
+                210
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 210
+          }
+        ]
+      },
+      "37-01": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                4
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 4
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                3
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 3
+          },
+          {
+            "actual": [
+              [
+                12
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 12
+          }
+        ]
+      },
+      "37-13": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                12
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 12
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                35
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 35
+          },
+          {
+            "actual": [
+              [
+                350
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 350
+          }
+        ]
+      },
+      "37-15": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                -7
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": -7
+          },
+          {
+            "actual": [
+              [
+                80
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 80
+          }
+        ]
+      },
+      "37-17": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                4
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 4
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                4
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 4
+          },
+          {
+            "actual": [
+              [
+                285
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 285
+          }
+        ]
+      },
+      "37-19": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                87
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 87
+          },
+          {
+            "actual": [
+              [
+                3
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 3
+          },
+          {
+            "actual": [
+              [
+                76
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 76
+          },
+          {
+            "actual": [
+              [
+                560
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 560
+          }
+        ]
+      },
+      "daily": {
+        "correct": 11,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 5,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                187
+              ]
+            ],
+            "error": null,
+            "seed": 6,
+            "verdict": "correct",
+            "want": 187
+          },
+          {
+            "actual": [
+              [
+                106
+              ]
+            ],
+            "error": null,
+            "seed": 7,
+            "verdict": "correct",
+            "want": 106
+          },
+          {
+            "actual": [
+              [
+                196
+              ]
+            ],
+            "error": null,
+            "seed": 8,
+            "verdict": "correct",
+            "want": 196
+          },
+          {
+            "actual": [
+              [
+                224
+              ]
+            ],
+            "error": null,
+            "seed": 9,
+            "verdict": "correct",
+            "want": 224
+          },
+          {
+            "actual": [
+              [
+                301
+              ]
+            ],
+            "error": null,
+            "seed": 10,
+            "verdict": "correct",
+            "want": 301
+          },
+          {
+            "actual": [
+              [
+                193
+              ]
+            ],
+            "error": null,
+            "seed": 11,
+            "verdict": "correct",
+            "want": 193
+          },
+          {
+            "actual": [
+              [
+                287
+              ]
+            ],
+            "error": null,
+            "seed": 12,
+            "verdict": "correct",
+            "want": 287
+          },
+          {
+            "actual": [
+              [
+                218
+              ]
+            ],
+            "error": null,
+            "seed": 13,
+            "verdict": "correct",
+            "want": 218
+          },
+          {
+            "actual": [
+              [
+                283
+              ]
+            ],
+            "error": null,
+            "seed": 14,
+            "verdict": "correct",
+            "want": 283
+          },
+          {
+            "actual": [
+              [
+                227
+              ]
+            ],
+            "error": null,
+            "seed": 15,
+            "verdict": "correct",
+            "want": 227
+          }
+        ]
+      },
+      "entity": {
+        "correct": 11,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 5,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                4
+              ]
+            ],
+            "error": null,
+            "seed": 6,
+            "verdict": "correct",
+            "want": 4
+          },
+          {
+            "actual": [
+              [
+                14
+              ]
+            ],
+            "error": null,
+            "seed": 7,
+            "verdict": "correct",
+            "want": 14
+          },
+          {
+            "actual": [
+              [
+                31
+              ]
+            ],
+            "error": null,
+            "seed": 8,
+            "verdict": "correct",
+            "want": 31
+          },
+          {
+            "actual": [
+              [
+                23
+              ]
+            ],
+            "error": null,
+            "seed": 9,
+            "verdict": "correct",
+            "want": 23
+          },
+          {
+            "actual": [
+              [
+                15
+              ]
+            ],
+            "error": null,
+            "seed": 10,
+            "verdict": "correct",
+            "want": 15
+          },
+          {
+            "actual": [
+              [
+                14
+              ]
+            ],
+            "error": null,
+            "seed": 11,
+            "verdict": "correct",
+            "want": 14
+          },
+          {
+            "actual": [
+              [
+                54
+              ]
+            ],
+            "error": null,
+            "seed": 12,
+            "verdict": "correct",
+            "want": 54
+          },
+          {
+            "actual": [
+              [
+                42
+              ]
+            ],
+            "error": null,
+            "seed": 13,
+            "verdict": "correct",
+            "want": 42
+          },
+          {
+            "actual": [
+              [
+                38
+              ]
+            ],
+            "error": null,
+            "seed": 14,
+            "verdict": "correct",
+            "want": 38
+          },
+          {
+            "actual": [
+              [
+                74
+              ]
+            ],
+            "error": null,
+            "seed": 15,
+            "verdict": "correct",
+            "want": 74
+          }
+        ]
+      }
+    },
+    "summary": {
+      "correct": 169,
+      "shape": 12,
+      "wrong_number": 22
+    },
+    "timings_ms": {
+      "count": 203,
+      "median": 102.44461,
+      "p95": 282.481959,
+      "total": 27481.483307
+    }
+  },
+  "interrupted": {
+    "events": 541,
+    "items": {
+      "34-04-repeat/compiled": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                45
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 45
+          }
+        ]
+      },
+      "34-04-repeat/raw": {
+        "correct": 2,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                10
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "wrong_number",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                10
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "wrong_number",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                50
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "wrong_number",
+            "want": 45
+          }
+        ]
+      },
+      "34-04/compiled": {
+        "correct": 2,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                "12.500000"
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "shape",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                "12.500000"
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "shape",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                "45.205479"
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "shape",
+            "want": 45
+          }
+        ]
+      },
+      "34-04/raw": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                45
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 45
+          }
+        ]
+      },
+      "34-05/raw": {
+        "correct": 4,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                25
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 25
+          },
+          {
+            "actual": [
+              [
+                -15
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "wrong_number",
+            "want": -7
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                244
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 244
+          }
+        ]
+      },
+      "34-05/window": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                25
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 25
+          },
+          {
+            "actual": [
+              [
+                -7
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": -7
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                244
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 244
+          }
+        ]
+      },
+      "34-17": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                -6
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": -6
+          },
+          {
+            "actual": [
+              [
+                -10
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": -10
+          },
+          {
+            "actual": [
+              [
+                -29
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": -29
+          },
+          {
+            "actual": [
+              [
+                506
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 506
+          }
+        ]
+      },
+      "35-06": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                -3
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": -3
+          },
+          {
+            "actual": [
+              [
+                4
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 4
+          },
+          {
+            "actual": [
+              [
+                3
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 3
+          }
+        ]
+      },
+      "35-14": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                6
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 6
+          },
+          {
+            "actual": [
+              [
+                1
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                7
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 7
+          },
+          {
+            "actual": [
+              [
+                2
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 2
+          }
+        ]
+      },
+      "35-19": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                6666
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 6666
+          },
+          {
+            "actual": [
+              [
+                3333
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 3333
+          },
+          {
+            "actual": [
+              [
+                10000
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 10000
+          },
+          {
+            "actual": [
+              [
+                10000
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 10000
+          }
+        ]
+      },
+      "36-04": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                -40
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": -40
+          },
+          {
+            "actual": [
+              [
+                1
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                16
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 16
+          },
+          {
+            "actual": [
+              [
+                -246
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": -246
+          }
+        ]
+      },
+      "36-05": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                5
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 5
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                2
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 2
+          }
+        ]
+      },
+      "36-06": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                16
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 16
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                18
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 18
+          },
+          {
+            "actual": [
+              [
+                19
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 19
+          }
+        ]
+      },
+      "36-08": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                36
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 36
+          },
+          {
+            "actual": [
+              [
+                1
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                1
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                486
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 486
+          }
+        ]
+      },
+      "36-09": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                5
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 5
+          },
+          {
+            "actual": [
+              [
+                2
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 2
+          },
+          {
+            "actual": [
+              [
+                5
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 5
+          },
+          {
+            "actual": [
+              [
+                26
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 26
+          }
+        ]
+      },
+      "36-11": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                25
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 25
+          },
+          {
+            "actual": [
+              [
+                2
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 2
+          },
+          {
+            "actual": [
+              [
+                15
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 15
+          },
+          {
+            "actual": [
+              [
+                80
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 80
+          }
+        ]
+      },
+      "36-14": {
+        "correct": 5,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                26
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 26
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                28
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 28
+          },
+          {
+            "actual": [
+              [
+                722
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 722
+          }
+        ]
+      },
+      "37-00": {
+        "correct": 1,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          }
+        ]
+      },
+      "37-01": {
+        "correct": 1,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          }
+        ]
+      },
+      "37-13": {
+        "correct": 1,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          }
+        ]
+      },
+      "37-15": {
+        "correct": 1,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          }
+        ]
+      }
+    },
+    "stopped": {
+      "audit": [],
+      "domain": 37,
+      "interrupted": true,
+      "key": "37-17",
+      "seed": 0
+    },
+    "summary": {
+      "correct": 82,
+      "shape": 3,
+      "wrong_number": 4
+    },
+    "timings_ms": {
+      "count": 89,
+      "median": 145.603056,
+      "p95": 395.154145,
+      "total": 15982.548163
+    }
+  },
+  "rates": {
+    "events": 340,
+    "items": {
+      "basis_points": {
+        "correct": 16,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                1250
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 1250
+          },
+          {
+            "actual": [
+              [
+                1250
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 1250
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                4521
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 4521
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 5,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 6,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                1250
+              ]
+            ],
+            "error": null,
+            "seed": 7,
+            "verdict": "correct",
+            "want": 1250
+          },
+          {
+            "actual": [
+              [
+                9250
+              ]
+            ],
+            "error": null,
+            "seed": 8,
+            "verdict": "correct",
+            "want": 9250
+          },
+          {
+            "actual": [
+              [
+                1450
+              ]
+            ],
+            "error": null,
+            "seed": 9,
+            "verdict": "correct",
+            "want": 1450
+          },
+          {
+            "actual": [
+              [
+                50
+              ]
+            ],
+            "error": null,
+            "seed": 10,
+            "verdict": "correct",
+            "want": 50
+          },
+          {
+            "actual": [
+              [
+                50
+              ]
+            ],
+            "error": null,
+            "seed": 11,
+            "verdict": "correct",
+            "want": 50
+          },
+          {
+            "actual": [
+              [
+                3350
+              ]
+            ],
+            "error": null,
+            "seed": 12,
+            "verdict": "correct",
+            "want": 3350
+          },
+          {
+            "actual": [
+              [
+                3350
+              ]
+            ],
+            "error": null,
+            "seed": 13,
+            "verdict": "correct",
+            "want": 3350
+          },
+          {
+            "actual": [
+              [
+                1450
+              ]
+            ],
+            "error": null,
+            "seed": 14,
+            "verdict": "correct",
+            "want": 1450
+          },
+          {
+            "actual": [
+              [
+                7150
+              ]
+            ],
+            "error": null,
+            "seed": 15,
+            "verdict": "correct",
+            "want": 7150
+          }
+        ]
+      },
+      "first": {
+        "correct": 16,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                45
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 45
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 5,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 6,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 7,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                93
+              ]
+            ],
+            "error": null,
+            "seed": 8,
+            "verdict": "correct",
+            "want": 93
+          },
+          {
+            "actual": [
+              [
+                15
+              ]
+            ],
+            "error": null,
+            "seed": 9,
+            "verdict": "correct",
+            "want": 15
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 10,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                1
+              ]
+            ],
+            "error": null,
+            "seed": 11,
+            "verdict": "correct",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                33
+              ]
+            ],
+            "error": null,
+            "seed": 12,
+            "verdict": "correct",
+            "want": 33
+          },
+          {
+            "actual": [
+              [
+                34
+              ]
+            ],
+            "error": null,
+            "seed": 13,
+            "verdict": "correct",
+            "want": 34
+          },
+          {
+            "actual": [
+              [
+                14
+              ]
+            ],
+            "error": null,
+            "seed": 14,
+            "verdict": "correct",
+            "want": 14
+          },
+          {
+            "actual": [
+              [
+                71
+              ]
+            ],
+            "error": null,
+            "seed": 15,
+            "verdict": "correct",
+            "want": 71
+          }
+        ]
+      },
+      "repeat": {
+        "correct": 16,
+        "results": [
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 0,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 1,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 2,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 3,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                45
+              ]
+            ],
+            "error": null,
+            "seed": 4,
+            "verdict": "correct",
+            "want": 45
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 5,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 6,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                13
+              ]
+            ],
+            "error": null,
+            "seed": 7,
+            "verdict": "correct",
+            "want": 13
+          },
+          {
+            "actual": [
+              [
+                93
+              ]
+            ],
+            "error": null,
+            "seed": 8,
+            "verdict": "correct",
+            "want": 93
+          },
+          {
+            "actual": [
+              [
+                15
+              ]
+            ],
+            "error": null,
+            "seed": 9,
+            "verdict": "correct",
+            "want": 15
+          },
+          {
+            "actual": [
+              [
+                0
+              ]
+            ],
+            "error": null,
+            "seed": 10,
+            "verdict": "correct",
+            "want": 0
+          },
+          {
+            "actual": [
+              [
+                1
+              ]
+            ],
+            "error": null,
+            "seed": 11,
+            "verdict": "correct",
+            "want": 1
+          },
+          {
+            "actual": [
+              [
+                33
+              ]
+            ],
+            "error": null,
+            "seed": 12,
+            "verdict": "correct",
+            "want": 33
+          },
+          {
+            "actual": [
+              [
+                34
+              ]
+            ],
+            "error": null,
+            "seed": 13,
+            "verdict": "correct",
+            "want": 34
+          },
+          {
+            "actual": [
+              [
+                14
+              ]
+            ],
+            "error": null,
+            "seed": 14,
+            "verdict": "correct",
+            "want": 14
+          },
+          {
+            "actual": [
+              [
+                71
+              ]
+            ],
+            "error": null,
+            "seed": 15,
+            "verdict": "correct",
+            "want": 71
+          }
+        ]
+      }
+    },
+    "summary": {
+      "correct": 48
+    },
+    "timings_ms": {
+      "count": 48,
+      "median": 141.88681400000002,
+      "p95": 271.03941,
+      "total": 7228.866921
+    }
+  }
+}
