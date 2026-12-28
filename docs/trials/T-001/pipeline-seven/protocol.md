@@ -67,11 +67,15 @@ The added family closes a second gap, found by the rehearsals. The match with a 
 
 | Form | Example |
 |---|---|
-| `IN` | `k IN (SELECT k FROM t GROUP BY k ...)` |
+| `IN` and `NOT IN` | `k IN (SELECT k FROM t GROUP BY k ...)` |
 | Equality with a scalar subquery | `k = (SELECT k FROM t GROUP BY k ORDER BY ... LIMIT 1)` |
 | A correlated `EXISTS` that is itself grouped | `EXISTS (SELECT 1 FROM t u WHERE u.k = o.k GROUP BY u.k ...)` |
 
-The query may read one grouped step and hand its group column on, as a common table expression does, and it may group on further columns. Every other check applies unchanged. What stays refused: `NOT IN`, a query that is not grouped on the column, `DISTINCT` in place of `GROUP BY`, a plain join of a table with itself, a tested side or a projection that is an expression, a subquery that is a set operation, a grouped query that looks back at the outer row in another comparison, and every set operation above. A row test against an aggregate of the column, such as `k IN (SELECT max(k) FROM t)`, is not read as a self-comparison by the shared validator and keeps the verdict of the shared screen, as in the earlier studies.
+The query may read one grouped step and hand its group column on, as a common table expression does, and it may group on further columns. Every other check applies unchanged. What stays refused: a query that is not grouped on the column, `DISTINCT` in place of `GROUP BY`, a plain join of a table with itself, a tested side or a projection that is an expression, a subquery that is a set operation, a grouped query that looks back at the outer row in another comparison, and every set operation above.
+
+A negated test is admitted exactly where its plain form is. The admission of the drafting route admits `NOT EXISTS` against a grouped step as it admits `EXISTS`, so `NOT IN` against a query grouped on the same column of the same table is admitted too: two forms of one comparison are treated alike. The SQL meaning is not hidden. The statement is admitted as written, `NOT IN` keeps the meaning SQL gives it when the query returns a null, and the position is scored on the figure the statement gives.
+
+One behaviour of the shared screen is left as it is. A membership test against an aggregate of the same column that is not grouped, such as `k IN (SELECT max(k) FROM t)` or `k = (SELECT min(k) FROM t WHERE ...)`, is admitted by the shared screen, for all five. The shared validator follows a column through no aggregate, so it reads no comparison of a column with itself there. It is left as is for three reasons: the shared screen is a module of the earlier studies and editing it would break their replays; the test compares each row with one value and neither adds nor repeats a row; and the verdict comes from the one function all five configurations pass through, so it favours none. The native compiler does not write this form.
 
 The finding a correction step receives for a refused join names these shapes in general words, with no table and no column of its own: what may be matched with what, and what may not. It is as specific as the finding for a refused result, which says which outer aggregates are allowed.
 

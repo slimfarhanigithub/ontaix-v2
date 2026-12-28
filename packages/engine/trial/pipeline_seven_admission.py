@@ -24,7 +24,7 @@ the step's group columns, in the ON of a join or in the WHERE of an EXISTS. The 
 test for a row, which adds none and repeats none, in three further forms, where k is a plain
 column and the query behind it is grouped on the same column of the same table:
 
-    k IN (SELECT k FROM t ... GROUP BY k ...)
+    k IN (SELECT k FROM t ... GROUP BY k ...)             also NOT IN
     k = (SELECT k FROM t ... GROUP BY k ... LIMIT 1)       a scalar subquery
     EXISTS (SELECT 1 FROM t u WHERE u.k = o.k ... GROUP BY u.k ...)
 
@@ -34,8 +34,12 @@ no row whatever the query returns. Every other condition of that screen holds un
 shared validator reports nothing but such columns, every equality on them has an admitted form,
 no other comparison can meet one of them on both of its sides, and the shared screen passes the
 statement once these columns count as related to themselves. A side that is not grouped on the
-column, NOT IN, a plain join of a table with itself, DISTINCT in place of GROUP BY and a set
-operation stay refused.
+column, a plain join of a table with itself, DISTINCT in place of GROUP BY and a set operation
+stay refused.
+
+A negated test is admitted where its plain form is, as that screen admits NOT EXISTS where it
+admits EXISTS. The statement is admitted as written: NOT IN keeps the meaning SQL gives it when
+the query returns a null, and its figure is scored as it comes.
 
 `finding` words a refusal for a correction step: the label, and what the shared validator names.
 It holds names of the authorised schema only, never a row and never a figure.
@@ -181,7 +185,7 @@ def _row_test(node: exp.Expr, ctes: dict[str, exp.Expr]) -> Origin | None:
     equality that correlates a grouped EXISTS. None for anything else."""
     if isinstance(node, exp.In):
         query = node.args.get("query")
-        if query is None or node.expressions or isinstance(node.parent, exp.Not):
+        if query is None or node.expressions:
             return None
         return _same(_column(node.this, ctes), _grouped(query, ctes))
     if not isinstance(node, exp.EQ):

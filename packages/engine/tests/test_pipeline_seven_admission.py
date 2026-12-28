@@ -178,6 +178,18 @@ C = "memory.ops.portable_53_instrument_checks"
 TOP = f"SELECT batch_id FROM {T} GROUP BY batch_id ORDER BY sum(dye_cost_cents) DESC, batch_id LIMIT 1"
 ROW_TESTS = {
     "in": f"SELECT count(*) FROM {T} WHERE batch_id IN ({TOP})",
+    "not in": (
+        f"SELECT count(*) FROM {T} WHERE batch_id NOT IN "
+        f"(SELECT batch_id FROM {T} WHERE process_code = 'B' GROUP BY batch_id)"
+    ),
+    "not in, written with not in front": (
+        f"SELECT count(*) FROM {T} WHERE NOT batch_id IN "
+        f"(SELECT batch_id FROM {T} WHERE process_code = 'B' GROUP BY batch_id)"
+    ),
+    "not in of a grouped common table expression": (
+        f"WITH g AS (SELECT batch_id FROM {T} WHERE process_code = 'B' GROUP BY batch_id) "
+        f"SELECT count(*) FROM {T} WHERE batch_id NOT IN (SELECT batch_id FROM g)"
+    ),
     "a scalar subquery": f"SELECT count(*) FROM {T} WHERE batch_id = ({TOP})",
     "a scalar subquery on the left": f"SELECT count(*) FROM {T} WHERE ({TOP}) = batch_id",
     "a correlated exists": (
@@ -204,13 +216,36 @@ ROW_TESTS = {
 }
 DOMAIN = {"inside an aggregate filter": 53, "beside an approved relationship": 52}
 STILL_REFUSED = {
-    "not in, which is an exception and no match": (
-        f"SELECT count(*) FROM {T} WHERE batch_id NOT IN "
-        f"(SELECT batch_id FROM {T} WHERE process_code = 'B' GROUP BY batch_id)"
+    "not in of an ungrouped query": (
+        f"SELECT count(*) FROM {T} WHERE batch_id NOT IN (SELECT batch_id FROM {T} WHERE process_code = 'B')"
     ),
-    "not in, written with not in front": (
-        f"SELECT count(*) FROM {T} WHERE NOT batch_id IN "
-        f"(SELECT batch_id FROM {T} WHERE process_code = 'B' GROUP BY batch_id)"
+    "not in with distinct in place of group by": (
+        f"SELECT count(*) FROM {T} WHERE batch_id NOT IN (SELECT DISTINCT batch_id FROM {T})"
+    ),
+    "not in on a tested side that is an expression": (
+        f"SELECT count(*) FROM {T} WHERE batch_id + 0 NOT IN (SELECT batch_id FROM {T} GROUP BY batch_id)"
+    ),
+    "not in of a projection that is an expression": (
+        f"SELECT count(*) FROM {T} WHERE batch_id NOT IN (SELECT batch_id + 1 FROM {T} GROUP BY batch_id)"
+    ),
+    "not in of another column": (
+        f"SELECT count(*) FROM {T} WHERE batch_id NOT IN (SELECT treatment_id FROM {T} GROUP BY treatment_id)"
+    ),
+    "not in of a query grouped on another column": (
+        f"SELECT count(*) FROM {T} WHERE batch_id NOT IN "
+        f"(SELECT max(treatment_id) FROM {T} GROUP BY treatment_day)"
+    ),
+    "not in between two tables": (
+        f"SELECT count(*) FROM {OPS} mo WHERE mo.operation_id NOT IN "
+        f"(SELECT work_order_id FROM {W} GROUP BY work_order_id)"
+    ),
+    "not in of an intersection": (
+        f"SELECT count(*) FROM {T} WHERE batch_id NOT IN (SELECT batch_id FROM {T} GROUP BY batch_id "
+        f"INTERSECT SELECT batch_id FROM {T} GROUP BY batch_id)"
+    ),
+    "not in beside a plain self-join": (
+        f"SELECT count(*) FROM {T} a JOIN {T} b ON a.batch_id = b.batch_id "
+        f"WHERE a.batch_id NOT IN (SELECT batch_id FROM {T} GROUP BY batch_id)"
     ),
     "in of an ungrouped query": (
         f"SELECT count(*) FROM {T} WHERE batch_id IN (SELECT batch_id FROM {T} WHERE process_code = 'B')"
@@ -286,6 +321,7 @@ def test_a_row_test_against_a_query_grouped_on_the_tested_column_is_admitted(nam
 def test_every_other_comparison_of_a_column_with_itself_stays_refused(name):
     release = binding(52 if "two tables" in name else 51)
     sql = STILL_REFUSED[name]
+    assert "another column" not in name or span_draft_admission.screen(sql, release) is not None
     assert admission.screen(sql, release) == "join"
     assert admission.finding(sql, release).startswith("The statement is not admitted")
 
@@ -360,3 +396,30 @@ def test_a_row_test_against_an_aggregate_keeps_the_verdict_of_the_shared_screen(
     ):
         assert admission.screen(sql, release) == portable_admission.screen(sql, release)
         assert admission.explain(sql, release) == span_draft_admission.explain(sql, release)
+
+
+def test_a_negated_membership_is_admitted_where_the_negated_existence_is():
+    release = binding(51)
+    grouped = f"SELECT batch_id FROM {T} WHERE process_code = 'B' GROUP BY batch_id"
+    absent = (
+        f"WITH g AS ({grouped}) SELECT count(*) FROM {T} o "
+        "WHERE NOT EXISTS (SELECT 1 FROM g WHERE g.batch_id = o.batch_id)"
+    )
+    member = f"SELECT count(*) FROM {T} WHERE batch_id NOT IN ({grouped})"
+    # The drafting admission admits the negated existence against a grouped step.
+    assert span_draft_admission.screen(absent, release) is None
+    assert admission.screen(absent, release) is None and admission.screen(member, release) is None
+    for arm in ("langchain", "llamaindex", "haystack", "pydantic_ai"):
+        job = dict(
+            arm=arm, domain=51, question="How many treatments are of batches never Bleached?", skip=None
+        )
+        decision = peer_decision(job, member)
+        assert (decision.kind, decision.sql) == ("sql", member)
+    # Admitted as written and read on its own figure: here no batch is null, so both forms agree.
+    reader = Local(spent.population)
+    try:
+        for seed in range(3):
+            wanted, _, error = reader.execute(51, seed, absent)
+            assert error is None and reader.execute(51, seed, member)[0] == wanted
+    finally:
+        reader.close()
