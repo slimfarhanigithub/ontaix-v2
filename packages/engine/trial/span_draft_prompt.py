@@ -20,9 +20,15 @@ from ontaix_engine.analytics.scoped_draft import Release
 from trial.span_draft_catalog import catalog, facts, text
 from trial.span_draft_model import DEPLOYMENT
 
-# How a reply names a missing fact: "words", by the words of the question; "own", as a short noun
-# phrase of the model's own words. The replies of the sets drafted under "own" replay under it.
-Naming = Literal["words", "own"]
+# The request a reply is drafted under. "days" names a missing fact by the words of the question,
+# takes a number of days as the difference of its two days unless the question says in words
+# that both end days count, reads a sentence that makes several rows of one day one day as a
+# list of distinct days and not as a word on the end days, and takes a smallest value or an
+# average over places or regions over those with a matching row unless the question asks for
+# those with none. "ends" is the same without the line on several rows of one day. "words" names
+# a missing fact the same way under the earlier conventions on days and places; "own" names it
+# as a short noun phrase of the model's own words. The replies drafted under each replay under it.
+Naming = Literal["days", "ends", "words", "own"]
 
 MAX_QUESTION = 4000
 DRAFT_TOKENS = 1600
@@ -172,6 +178,48 @@ _LANGUAGE = (
     "- State every condition of the question and none of your own."
 )
 
+# The two lines of the earlier requests on places with nothing and on end days, and the lines of
+# the request "ends" that stand in their place.
+_PLACES_EARLIER = (
+    "- The smallest, the fewest, the lowest or an average across places or regions counts one "
+    "with nothing as 0: start from places or regions. Leave those with nothing out only where "
+    "the question says so.\n"
+)
+_PLACES = (
+    "- The smallest, the fewest, the lowest or an average over places or regions is taken over "
+    "those that have a matching row: a group over the rows. Start from places or regions, so that "
+    'one with nothing takes part as 0, only where the question asks for those with none ("one '
+    'with none counts as 0", "including any with none"), names them one by one ("A or B, '
+    'whichever had fewer") or names the whole list ("all four side by side", "each of the five").\n'
+)
+_DAYS_EARLIER = (
+    '- A number of days between two days is the "gap" unless the question says in words that '
+    'both end days count ("inclusive", "both days included", "the first day is day 1"), asks how '
+    "long a run of consecutive days is, or asks for the number of days of a written period: then "
+    'it is "both". Never add 1 to a gap. "Strictly between" is the gap minus 1.\n'
+)
+_DAYS = (
+    "- A number of days from one day to another, between two days, between consecutive days or "
+    "rows, from the first or earliest to the last or latest, or how long something took or lasted "
+    'is the "gap": d2 minus d1. "Calendar days", "whole days", "span", "stretch", "consecutive" '
+    'and "in a row" say nothing of the end days. It is "both" only where the question says in '
+    'words that leave no doubt that both end days count ("inclusive" said of the number of days '
+    'itself, "counting both the first and the last day", "the first day is day 1"), asks how '
+    "many days long a run of consecutive days is, or asks for the number of days of a written "
+    'period. "Inclusive" or "both days included" written '
+    "after a period or a range of numbers is about that period or range only. Never add 1 to a "
+    'gap. "Strictly between" is the gap minus 1.\n'
+)
+# The line on days of the request "days": that of "ends" and two sentences on a list of days.
+_DAYS_ONE_DAY = _DAYS[:-1] + (
+    ' A sentence that several rows of one day count as one day ("several checks on the same day '
+    'count as one day") makes a list of distinct days and says nothing of the end days: the days '
+    "from the first to the last of them, or between two consecutive ones, are still the gap. "
+    '"A single day is a span of 1" says that both end days count.\n'
+)
+_LANGUAGE_ENDS = _LANGUAGE.replace(_PLACES_EARLIER, _PLACES).replace(_DAYS_EARLIER, _DAYS)
+_LANGUAGE_DAYS = _LANGUAGE.replace(_PLACES_EARLIER, _PLACES).replace(_DAYS_EARLIER, _DAYS_ONE_DAY)
+
 _DRAFT_HEAD = (
     "You turn a business question into a typed plan over the catalog you are given. The platform "
     "checks the plan against the catalog, compiles it and computes the figure. You never compute "
@@ -184,10 +232,14 @@ _SECOND_HEAD = (
 )
 _CONDITIONS = ('{"plan": {', '{"conditions": ["...", ...], "plan": {')
 _DRAFT = {
+    "days": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE_DAYS,
+    "ends": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE_ENDS,
     "words": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE,
     "own": _DRAFT_HEAD + _REPLY_OWN + "\n\n" + _LANGUAGE,
 }
 _SECOND = {
+    "days": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
+    "ends": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_ENDS,
     "words": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE,
     "own": _SECOND_HEAD + _REPLY_OWN.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE,
 }
@@ -215,7 +267,7 @@ _SAME = (
 )
 
 
-def draft(question: str, release: Release, effort: str = "none", naming: Naming = "words") -> dict:
+def draft(question: str, release: Release, effort: str = "none", naming: Naming = "days") -> dict:
     """The request that drafts a plan."""
     return _body(
         _DRAFT[naming],
@@ -225,7 +277,7 @@ def draft(question: str, release: Release, effort: str = "none", naming: Naming 
     )
 
 
-def second(question: str, release: Release, effort: str = "none", naming: Naming = "words") -> dict:
+def second(question: str, release: Release, effort: str = "none", naming: Naming = "days") -> dict:
     """The request that drafts a plan under the second prompt."""
     return _body(
         _SECOND[naming],
@@ -243,7 +295,7 @@ def same(question: str, release: Release, rendering: str, effort: str = "none") 
 
 
 def repair(
-    question: str, release: Release, reply: str, reason: str, effort: str = "none", naming: Naming = "words"
+    question: str, release: Release, reply: str, reason: str, effort: str = "none", naming: Naming = "days"
 ) -> dict:
     """The request after a reply the platform could not use: the draft request, the reply as it
     was given, and what the platform found. It asks for the whole reply again."""

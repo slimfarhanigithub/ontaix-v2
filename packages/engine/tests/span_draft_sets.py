@@ -23,8 +23,16 @@ Run as a module to call the deployment for what is not saved yet and to print th
     python -m tests.span_draft_sets names A B ...     the names of the missing facts against the
                                                       registered names, from saved replies only
 
-`--naming own` replays the request that names a missing fact in the model's own words, under
-which every set was first drafted.
+    python -m tests.span_draft_sets latest ends,words,own A B ...
+                                                      per set the counts under the five
+                                                      configurations of `LATEST`, every question
+                                                      read from the first request of the list
+                                                      under which its draft is saved
+
+`--naming` chooses the request: "days" (the present one, the default), "ends" (the same without
+the line on several rows of one day), "words" (the earlier one
+that names a missing fact by the words of the question) or "own" (the request that names it in
+the model's own words, under which every set was first drafted).
 """
 
 from __future__ import annotations
@@ -42,6 +50,9 @@ from random import Random
 
 from ontaix_engine.analytics.related import RelatedRelease
 from tests.test_span_draft_registry import REGISTERED
+from tests.test_span_draft_set_f3 import SET_F3
+from tests.test_span_draft_set_o import SET_O
+from tests.test_span_draft_set_o2 import SET_O2
 from tests.test_span_draft_set_p import SET_P
 from tests.test_span_draft_set_q import SET_Q
 from tests.test_span_draft_set_r import SET_R
@@ -49,6 +60,7 @@ from tests.test_span_draft_set_s import SET_S
 from tests.test_span_draft_set_t import SET_T
 from tests.test_span_draft_set_u import REGISTERED as REGISTERED_U
 from tests.test_span_draft_set_u import SET_U
+from tests.test_span_draft_set_v import SET_V
 from tests.test_span_evidence_breadth import RELEASES, SEEDS, SETS, Case, population
 from tests.test_span_evidence_choice import SET_H, reference
 from tests.test_span_evidence_choice_claim_traps import TRAPS as SET_Y
@@ -173,6 +185,10 @@ def sets() -> dict[str, list[Case]]:
         ("S", SET_S),
         ("T", SET_T),
         ("U", SET_U),
+        ("O", SET_O),
+        ("V", SET_V),
+        ("F3", SET_F3),
+        ("O2", SET_O2),
     ):
         found[name] = list(cases)
     found["L"] = _tuples(SET_L)
@@ -287,7 +303,7 @@ class Row:
 
 
 def reading(
-    case: Case, model: Model, effort: str = "none", repair: bool = False, naming: Naming = "words"
+    case: Case, model: Model, effort: str = "none", repair: bool = False, naming: Naming = "days"
 ) -> tuple[Outcome, bool]:
     """What the replies of a question read as on the route, and whether that is the reply to a
     repair turn. The repair turn follows a reply that is invalid, whose plan a coverage rule of
@@ -304,7 +320,7 @@ def reading(
 
 
 def measure(
-    case: Case, model: Saved | Live, effort: str = "none", repair: bool = False, naming: Naming = "words"
+    case: Case, model: Saved | Live, effort: str = "none", repair: bool = False, naming: Naming = "days"
 ) -> Row:
     """The row of one question from the replies the model call holds; with `repair`, from the
     reply to the repair turn where one was taken and that reply is saved."""
@@ -426,7 +442,7 @@ def registered(key: str) -> tuple[str, ...]:
     return REGISTERED.get(key) or REGISTERED_U.get(key, ())
 
 
-def named_again(case: Case, row: Row, model: Model, effort: str = "none", naming: Naming = "words") -> str:
+def named_again(case: Case, row: Row, model: Model, effort: str = "none", naming: Naming = "days") -> str:
     """The name of a missing fact after one repair turn on a name that is no phrase of the
     question: the words of the question of the reply to the turn where it names a missing fact
     by them, the name of the row otherwise."""
@@ -445,7 +461,7 @@ def named_again(case: Case, row: Row, model: Model, effort: str = "none", naming
 
 
 def naming(
-    case: Case, first: Row, mended: Row, way: str, model: Model, naming: Naming = "words"
+    case: Case, first: Row, mended: Row, way: str, model: Model, naming: Naming = "days"
 ) -> tuple[str, str]:
     """What a question on an absent fact comes to under one way of naming, and the name: "exact"
     (the name is one the registry holds), "other" (a name the registry does not hold),
@@ -465,6 +481,49 @@ def naming(
 def written(case: Case, name: str) -> bool:
     """Whether a name is word for word a run of the question."""
     return bool(name) and span_draft_name.written(name, case.question, RELEASES[case.release])
+
+
+REQUESTS: dict[str, Naming] = {"days": "days", "ends": "ends", "words": "words", "own": "own"}
+
+
+def drafted_under(case: Case, model: Model, requests: tuple[Naming, ...], effort: str = "none") -> Naming:
+    """The first of `requests` under which the draft of a question is saved; the last where none is."""
+    r = RELEASES[case.release]
+    for naming in requests:
+        if model(span_draft_prompt.draft(case.question, r, effort, naming)) is not None:
+            return naming
+    return requests[-1]
+
+
+# The configurations of the tables of a set: the route without a check, the rules of the one
+# call, the one call with the repair turn, the chosen checks, the chosen checks with the turn.
+LATEST: tuple[tuple[str, Checks, bool], ...] = (
+    ("unguarded", Checks(), False),
+    ("one call", ONE_CALL, False),
+    ("one call + repair", ONE_CALL, True),
+    ("chosen", CHOSEN, False),
+    ("chosen + repair", CHOSEN, True),
+)
+
+
+def latest(names: list[str], requests: tuple[Naming, ...], effort: str = "none") -> dict:
+    """Per set and configuration the counts of `tally`, every question read from the first of
+    `requests` under which its draft is saved; with the rows behind them, by question."""
+    saved = Saved()
+    out: dict = dict(counts={}, rows={}, compared={})
+    for name in names:
+        first, mended = [], []
+        for case in sets()[name]:
+            naming = drafted_under(case, saved, requests, effort)
+            first.append(measure(case, saved, effort, naming=naming))
+            mended.append(measure(case, saved, effort, repair=True, naming=naming))
+        planned = [row for row in (*first, *mended) if row.outcome in ("exact", "vacuous", "wrong", "plan")]
+        out["compared"][name] = all(row.same is not None for row in planned if not refused(row, ONE_CALL))
+        out["counts"][name] = {
+            label: tally(mended if turn else first, checks) for label, checks, turn in LATEST
+        }
+        out["rows"][name] = [dict(a.__dict__, turned=b.__dict__) for a, b in zip(first, mended, strict=True)]
+    return out
 
 
 CONFIGS: dict[str, Checks] = {
@@ -606,13 +665,17 @@ def main(argv: list[str]) -> None:
         at = argv.index("--effort")
         effort = argv[at + 1]
         argv = argv[:at] + argv[at + 2 :]
-    naming: Naming = "words"
+    naming: Naming = "days"
     if "--naming" in argv:
         at = argv.index("--naming")
-        naming = "own" if argv[at + 1] == "own" else "words"
+        naming = REQUESTS.get(argv[at + 1], "days")
         argv = argv[:at] + argv[at + 2 :]
     mode, names = argv[0], argv[1:] or list(sets())
-    if mode == "table":
+    if mode == "latest":
+        # The requests to read from, newest first, then the sets.
+        requests: tuple[Naming, ...] = tuple(REQUESTS[n] for n in names[0].split(",") if n in REQUESTS)
+        print(json.dumps(latest(names[1:] or list(sets()), requests, effort), default=list))
+    elif mode == "table":
         _table(names, effort, naming)
     elif mode == "names":
         _names(names, effort, naming)

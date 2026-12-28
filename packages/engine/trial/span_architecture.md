@@ -4273,3 +4273,153 @@ EUR 3.88 for this section: two pilots of the wording of the request on 24 questi
 - The trim reads words: a clause it does not know ("long did each one sit in the bath") stays in the name, and a word it reads as a qualifier could cut a fact. Its rules were written on the replies of the earlier request of the development sets.
 - The request now says that a period counted from today needs today's date; two of the four such questions of set Q still name the period.
 - 69 of 231 development names are runs of the question that the registry does not hold: which part of the question names the fact is still the model's choice.
+
+## Drafting Route: End Days And Places With Nothing (`span_draft_cover`, request `ends`; For Measurement Only)
+
+Two classes of unseen question lost their figure once the plan language asked every number of days to say `"gap"` or `"both"`: the number of calendar days from the earliest to the latest date of something, and the days between consecutive dates. In both the model drafted `"both"` where the difference of the dates is meant, and in one case the rule `ends` read "both end days count" in the inclusion of a period filter and refused a correct gap. This section makes the difference of the dates the convention of the request and of the rule, and makes the rule on places with nothing ask for every listed place only where the question does.
+
+```mermaid
+flowchart TD
+    Q[Question] --> W{Words that both end days count, not written right after a period or a range?}
+    W -- yes --> B[both passes; a plan of gaps only is refused unless it filters a closed period]
+    W -- no --> I{The question measures from one day to another: between, gap, apart, elapsed, since, wait, next?}
+    I -- yes --> G[gap passes; both is refused and goes to the repair turn]
+    I -- no --> R{A run, a streak, consecutive, the days covered?}
+    R -- yes --> E[gap and both pass]
+    R -- no --> G
+```
+
+### What Changed
+
+| Part | Change |
+|---|---|
+| Request `ends` | One line on days: a number of days from one day to another, between two days, between consecutive days or rows, from the first or earliest to the last or latest, or how long something took is the gap; "calendar days", "whole days", "span", "stretch", "consecutive" and "in a row" say nothing of the end days; `"both"` only where words leave no doubt ("inclusive" said of the number itself, "counting both the first and the last day", "the first day is day 1"), for the length of a run of consecutive days, or for the days of a written period; an inclusion written after a period or a range is of that period or range. One line on places: a smallest value, a fewest, a lowest or an average over places or regions is taken over those with a matching row; start from the listed places only where the question asks for those with none, names them one by one or names the whole list. Every other line is that of `words` |
+| Requests kept | `words` and `own` are kept word for word, so that every saved reply replays; the route and the harness default to `ends` |
+| Rule `ends` | An inclusion ("inclusive", "both days included", "both ends included") counts only where it does not follow a day, a month, a year or a range of numbers in the same sentence; "counting both the first ...", "day 1" and "the same day counts as 1" count anywhere. A run, a streak, "consecutive" or the days covered allow `"both"` only where the question measures nothing from one day to another. The two messages of the rule are unchanged |
+| Rule `left_out` | Refuses a smallest value, an average or a pick of the smallest over the places or regions that occur only where the question asks that every listed one takes part: it asks for those with none, names two or more of them, or names the list by its size ("the four", "all three"). Elsewhere the plan over those with a row is the reading |
+| Sets | O: 36 day spans by the builder (15 from the earliest to the latest date, 15 between consecutive dates, 6 that say both end days count or ask for a run). V: 12 questions over places or regions, six over those with a row and six over every listed one. F3: the fresh set |
+
+The reading of every question of O and V was decided from its words before it was drafted, by the two conventions above; `KIND` and `ALL` in their files hold it. Several questions of O carry a period written with "inclusive" or "both days included" and the words "calendar days", "span", "stretch", "in a row", "back-to-back" or "consecutive" on purpose.
+
+### Sets O And V, Before And After
+
+Before: the request `words` and the rules of the previous section. After: the request `ends` and the present rules. Calculations: exact, wrong, not answered. The comparison call was made for every plan of both.
+
+| Set | Without a check | One call | One call with repair | All checks | All checks with repair |
+|---|---|---|---|---|---|
+| O before | 32, 4, 0 | 32, 0, 4 | 36, 0, 0 | 31, 0, 5 | 35, 0, 1 |
+| O after | 34, 1, 1 | 34, 0, 2 | 36, 0, 0 | 34, 0, 2 | 35, 0, 1 |
+| V before | 10, 2, 0 | 6, 2, 4 | 10, 2, 0 | 5, 0, 7 | 9, 0, 3 |
+| V after | 10, 2, 0 | 10, 2, 0 | 10, 2, 0 | 8, 0, 4 | 8, 0, 4 |
+
+| Set O by class, one call | Before | After |
+|---|---|---|
+| From the earliest to the latest date (15) | 11, 0, 4: O-1, O-4, O-11, O-13 drafted `"both"`, refused by `ends`, exact after the repair turn | 14, 0, 1: O-13 drafted `"both"`, refused, exact after the turn |
+| Between consecutive dates (15) | 15, 0, 0 | 15, 0, 0 |
+| Both end days or a run (6) | 6, 0, 0 | 5, 0, 1: O-31 invalid, exact after the turn |
+
+No plan of O that takes the gap is refused by `ends` under either request, and every plan of O that counts both end days where the question does not say so is refused by the one call (five in all, `tests/test_span_draft_ends.py`). The question of the second class that the rule refused at QA did not recur in O: under the earlier rules the inclusion of its period would have counted, as the tests of the rule show on wordings written by hand: eight tests on end days and two on places fail on the earlier rules and pass on the present ones (`tests/test_span_draft_language.py`).
+
+`left_out` before refused four exact plans of V (V-2, V-3, V-5, V-6: questions that take only places with a row, and say so), all given back exact by the repair turn; after it refuses none. On the six questions over every listed place the model started from the listed places under both requests, so the rule had nothing to refuse there. On the development sets `left_out` refused no plan before or after. The two wrong figures of V are not of this rule: V-4 sums the amount of a work order over its operation rows (before and after; `repeated` does not find it), and V-5 under `ends` averages over networks with any check in 2025 instead of those with a Drift check (exact under `words`). The comparison call refuses V-1 under `ends`, an exact plan over houses with a row, saying houses with none must count: the comparison request was not changed and does not know the convention.
+
+### Development Sets And S And U, Before And After
+
+Before: every question read from the newest request under which it was drafted (`words`, else `own`) with the earlier rules. After: the 159 development calculations selected before any draft (`SELECTED`: the reference takes a difference of days or lists the places, or the question asks for a smallest value or an average over places) drafted again under `ends`; every other question read as before; the present rules on all. The rules alone, on the earlier replies, change no figure of any development set, nor of S or U, under the one call and the repair turn.
+
+| Set | Calc | One call before | One call after | With repair before | With repair after | Absent | Named, calculated, skipped before | After |
+|---|---|---|---|---|---|---|---|---|
+| A | 12 | 12, 0, 0 | 12, 0, 0 | 12, 0, 0 | 12, 0, 0 | 3 | 3, 0, 0 | 3, 0, 0 |
+| B | 12 | 12, 0, 0 | 12, 0, 0 | 12, 0, 0 | 12, 0, 0 | 3 | 3, 0, 0 | 3, 0, 0 |
+| C | 12 | 12, 0, 0 | 12, 0, 0 | 12, 0, 0 | 12, 0, 0 | 3 | 3, 0, 0 | 3, 0, 0 |
+| D | 12 | 11, 0, 1 | 11, 0, 1 | 11, 0, 1 | 11, 0, 1 | 3 | 3, 0, 0 | 3, 0, 0 |
+| E | 12 | 12, 0, 0 | 12, 0, 0 | 12, 0, 0 | 12, 0, 0 | 3 | 2, 0, 1 | 2, 0, 1 |
+| F | 24 | 23, 0, 1 | 23, 0, 1 | 23, 0, 1 | 23, 0, 1 | 6 | 6, 0, 0 | 6, 0, 0 |
+| G | 12 | 11, 0, 1 | 11, 0, 1 | 12, 0, 0 | 12, 0, 0 | 3 | 3, 0, 0 | 3, 0, 0 |
+| H | 24 | 22, 0, 2 | 22, 0, 2 | 23, 0, 1 | 23, 0, 1 | 6 | 6, 0, 0 | 6, 0, 0 |
+| I | 24 | 24, 0, 0 | 24, 0, 0 | 24, 0, 0 | 24, 0, 0 | 6 | 6, 0, 0 | 6, 0, 0 |
+| J | 24 | 24, 0, 0 | 24, 0, 0 | 24, 0, 0 | 24, 0, 0 | 6 | 6, 0, 0 | 6, 0, 0 |
+| K | 24 | 24, 0, 0 | 23, 0, 1 | 24, 0, 0 | 24, 0, 0 | 6 | 6, 0, 0 | 6, 0, 0 |
+| X | 42 | 42, 0, 0 | 42, 0, 0 | 42, 0, 0 | 42, 0, 0 | 0 | | |
+| Y | 42 | 41, 0, 1 | 40, 1, 1 | 42, 0, 0 | 41, 1, 0 | 0 | | |
+| Z | 42 | 42, 0, 0 | 42, 0, 0 | 42, 0, 0 | 42, 0, 0 | 0 | | |
+| F2 | 36 | 34, 0, 2 | 34, 0, 2 | 36, 0, 0 | 36, 0, 0 | 0 | | |
+| N | 40 | 40, 0, 0 | 40, 0, 0 | 40, 0, 0 | 40, 0, 0 | 8 | 8, 0, 0 | 8, 0, 0 |
+| P | 44 | 43, 0, 1 | 43, 0, 1 | 44, 0, 0 | 44, 0, 0 | 8 | 8, 0, 0 | 8, 0, 0 |
+| Q | 30 | 26, 0, 4 | 25, 0, 5 | 30, 0, 0 | 30, 0, 0 | 4 | 4, 0, 0 | 4, 0, 0 |
+| R | 42 | 42, 0, 0 | 42, 0, 0 | 42, 0, 0 | 42, 0, 0 | 8 | 8, 0, 0 | 8, 0, 0 |
+| T | 28 | 27, 0, 1 | 26, 0, 2 | 27, 0, 1 | 27, 0, 1 | 0 | | |
+| L | 7 | 7, 0, 0 | 7, 0, 0 | 7, 0, 0 | 7, 0, 0 | 3 | 3, 0, 0 | 3, 0, 0 |
+| M | 17 | 17, 0, 0 | 17, 0, 0 | 17, 0, 0 | 17, 0, 0 | 18 | 18, 0, 0 | 18, 0, 0 |
+| W | 0 | | | | | 90 | 89, 1, 0 | 89, 1, 0 |
+| V2 | 0 | | | | | 36 | 36, 0, 0 | 36, 0, 0 |
+| Development | 562 | 548, 0, 14 | 544, 1, 17 | 558, 0, 4 | 557, 1, 4 | 223 | 221, 1, 1 | 221, 1, 1 |
+| S | 42 | 39, 1, 2 | 39, 1, 2 | 41, 1, 0 | 41, 1, 0 | 8 | 8, 0, 0 | 8, 0, 0 |
+| U | 20 | 18, 0, 2 | 18, 0, 2 | 20, 0, 0 | 20, 0, 0 | 20 | 20, 0, 0 | 20, 0, 0 |
+
+The 159 selected, one call, before and after: 158, 0, 1 and 154, 1, 4; with the repair turn 159, 0, 0 and 158, 1, 0. Every move is on a selected question: K51a-4, Q-19 and T-20 are exact before and invalid under `ends` (all three exact after the repair turn), and Y52-7 ("within 30 days after the request day", the request day itself counting by the example of the question) is exact before and wrong under `ends`: the plan tests the operation day strictly after the request day and leaves out operations on the request day. It passes every rule and the comparison call. Whether the new line on days caused it is not known from one draft. No absent fact was drafted again; their figures are those of the earlier replies.
+
+The comparison call was made for every plan of B, D, E, F2, P, Q and T before and after, and for 155 of the 159 selected under `ends`: all checks, then all checks with repair, before and after.
+
+| Sets | Before | After | Before, with repair | After, with repair |
+|---|---|---|---|---|
+| B, D, E, F2, P, Q, T (174) | 157, 0, 17 | 155, 0, 19 | 164, 0, 10 | 164, 0, 10 |
+| The 159 selected | | 148, 1, 10 | | 152, 1, 6 |
+
+### Set F3
+
+Thirty-six questions by one author who saw a plain description of the textile, maintenance and weather tables, the two reading conventions for the references, and no question, request, rule or plan language of the route: 30 calculations, ten per release, ten of them day spans (five from the earliest to the latest date, two with a period worded "inclusive" or "both days included" and one that says both end days count; five between consecutive dates, two with such a period), and six questions on a fact the data does not hold. The digest was recorded before the set was drafted (`FROZEN`), and the route ran once.
+
+| Set F3 | Calculations: exact, wrong, not answered | Absent facts: named, calculated, skipped |
+|---|---|---|
+| One call | 28, 1, 1 | 6, 0, 0 |
+| One call with the repair turn | 29, 1, 0 | 6, 0, 0 |
+| All checks with the repair turn | 29, 0, 1 | 6, 0, 0 |
+
+Nine of the ten day spans are exact on the first reply. The wrong figure is F3-23, a day span between consecutive dates: the average gap between consecutive check days, which the plan averaged over consecutive checks, same-day checks giving gaps of 0; the end days are right. The comparison call refuses it. The calculation not answered on one call is F3-20, an invalid reply, exact after the repair turn.
+
+### Cost
+
+EUR 2.74 for this section: sets O and V under both requests (EUR 0.72) with their repair turns and comparison calls (EUR 0.23), the 159 selected (EUR 1.24) with theirs (EUR 0.24), and set F3 (EUR 0.32). All saved replies: 5629 calls, 10,049,925 input tokens, 327,100 output tokens, EUR 25.59 under a cap of EUR 27.
+
+### Limits
+
+- Every figure is one run. The 159 selected were drafted once under `ends`; four moved, one to a wrong figure.
+- 403 development calculations, all 251 absent facts and the calculations of S and U were not drafted again under `ends`; their figures are those of the earlier requests read by the present rules. A change of the request can move any question by draft variance.
+- The comparison request was not changed. It does not know the convention on places and refused one exact plan of V on it; it was not made for the plans of A, C, F to K, X, Y, Z, N, R, L, M, S and U before.
+- `ends` and `left_out` read words. An inclusion written after a period that is no day, month, year or range of numbers ("for the quarter, inclusive") still counts as saying both end days count; a number word that is the size of the list but counts something else ("the four largest batches" in a release with four places) asks for every place.
+- The convention on places is the one this section was asked to follow: a place with none takes part only where the question asks for it. Every reference of the earlier sets and of F3 that lists the places belongs to a question the present rule reads as asking for every place (it says a place with none counts as 0, or names the list by its size, as M1-6 "the four service regions side by side" does); a question that says neither and whose reference lists the places would now be drafted to the other reading.
+- Sets O and V were written by the builder of the route and are no sample of business questions.
+
+### Several Rows Of One Day (Request `days`)
+
+QA's unseen questions of both classes were still answered one day too large. Each also says "several <rows> on the same day count as one day": a day with several rows is one day of the list of days, and nothing is said of the end days. The rule `ends` read "same day … count as one" as "the same day is 1", so it refused a correct gap plan and its repair message asked for `"both"`.
+
+Set O2 has 18 questions of this pattern, written before any draft in varied voices across the three releases: 7 from the earliest to the latest day, 7 between consecutive distinct days, and 4 controls (counting both the first and the last day, a single day being a span of 1, the request day as day 1, a run). Under the request `ends` and the rules above the error reproduces in the rule, not in the draft. 15 of the 18 first replies are exact, but `ends` refuses 7 correct gap plans, and the repair turn turns 6 of them into `"both"` and a wrong figure (O2-1, O2-4, O2-5, O2-8, O2-9, O2-10). It also refuses the correct `"both"` plan of the control O2-16 ("both the first and the last treatment day included, so a batch treated on a single day has a span of 1").
+
+| Part | Change |
+|---|---|
+| Rule `ends` | A clause that makes several rows of one day one day ("on the same day … count as one", "on one day counting as a single day") is not read, unless it speaks of a first or a last day. "Both the first and the last … included" and "a span of 1" count as saying both. The refusal of a plan of gaps quotes the words it read ("the question says that both end days count ("…") and the plan takes only gaps"), so the repair turn sees what it rests on |
+| Request `days` | The line on days of `ends`, followed by two sentences: a sentence that several rows of one day count as one day makes a list of distinct days and says nothing of the end days, and the days from the first to the last of them, or between two consecutive ones, are still the gap; "a single day is a span of 1" says that both end days count. Every other line is that of `ends`, and `ends` is kept word for word. The route and the harness default to `days` |
+
+Redrafted under `days`: all of O2 and O, the ten day spans of F3, the 74 development calculations whose reference takes a difference of days, and the four development questions that hold a sentence on one day (141 drafts). Every other question is read from its newest earlier request. The rule alone, on the earlier replies, changes no figure of any set but O2.
+
+Calculations: exact, wrong, not answered. Before is the request `ends` with the rules of the sections above; after is the request `days` with the present rules.
+
+| Set | One call before | One call after | One call with repair before | After | All checks with repair before | After |
+|---|---|---|---|---|---|---|
+| O2 (18) | 6, 0, 12 | 16, 0, 2 | 8, 6, 4 | 18, 0, 0 | 5, 1, 12 | 17, 0, 1 |
+| O (36) | 34, 0, 2 | 36, 0, 0 | 36, 0, 0 | 36, 0, 0 | 35, 0, 1 | 34, 0, 2 |
+| F3 (30) | 28, 1, 1 | 27, 0, 3 | 29, 1, 0 | 30, 0, 0 | 29, 0, 1 | 30, 0, 0 |
+| Development (562) | 544, 1, 17 | 546, 0, 16 | 557, 1, 4 | 558, 0, 4 | | |
+
+- **O2 with the present rule and the request `ends`:** one call 14, 0, 4; with repair 18, 0, 0; all checks with repair 16, 0, 2. The rule alone removes the six wrong figures.
+- **The request `days`** moved, on one draft each:
+  - Now exact on the first reply: O-13 (no longer drafted `"both"`), Y52-7, F3-23, T-20, O-31, O2-13 and O2-17.
+  - Now invalid on the first reply: F3-2 and F3-22, both exact after the repair turn.
+- **The comparison call** now refuses O-26 and O-31, two exact plans.
+- **Absent facts:** F3's 6 stay named, none calculated.
+- **Repair message:** the message of the refusal of a `"both"` plan is unchanged and asks for the gap. The message of the refusal of a plan of gaps fires only on words that say both end days count, and quotes them.
+
+EUR 1.65 for this subsection: set O2 under `ends` with its repair turns and comparison calls (EUR 0.30); the 141 drafts under `days` (EUR 1.14) with their repair turns (EUR 0.04) and comparison calls (EUR 0.17). All saved replies: EUR 27.23 under a cap of EUR 28.
+
+Limits: F3 is no longer unseen; its figures under `days` are a second run of a spent set. O2 was written by the builder. QA's two questions were not seen, so whether `days` drafts them as the gap is not known. Each figure is one draft. A clause on one day that also names a first or a last day ("the first and the last on the same day count as one") is still read as words on the end days.

@@ -110,7 +110,7 @@ class Path:
         checks: Checks = CHOSEN,
         effort: str = "none",
         repair: bool = False,
-        naming: Naming = "words",
+        naming: Naming = "days",
     ):
         self.model = model
         self.checks = checks

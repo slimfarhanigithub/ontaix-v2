@@ -247,7 +247,8 @@ def test_the_path_decides_as_the_measurement_counts(name: str, repair: bool) -> 
 
 
 def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
-    case = sets()["R"][0]
+    # The module drafts under the present request, "days"; these two questions are drafted under it.
+    case = next(c for c in sets()["A"] if c.key == "A52-3")
     release = RELEASES[case.release]
     assert span_draft_path.kind(case.question, release) == "draft"
     body = span_draft_path.request(case.question, release)
@@ -270,7 +271,7 @@ def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
         "same",
     ]
     # The module's own path takes the repair turn: a first reply that is invalid is read again.
-    mended = next(c for c in sets()["S"] if c.key == "S1-22")
+    mended = next(c for c in sets()["O2"] if c.key == "O2-12")
     release = RELEASES[mended.release]
     first = SAVED(span_draft_path.request(mended.question, release))
     assert Path(SAVED, CHOSEN).decide(mended.question, first, release).kind == "invalid"
