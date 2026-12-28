@@ -236,6 +236,11 @@ class Features:
     # (those with a matching row), "every" (every listed one, also one without a matching row)
     # or "mixed" (some without a matching row and not others).
     picks: list[tuple[str, str, str]] = field(default_factory=list)
+    # Averages and counts taken across groups whose groups depend on the reading, each as
+    # (shape, over, text) as in `picks`.
+    spread: list[tuple[str, str, str]] = field(default_factory=list)
+    # Roundings of a value that can be below 0, each as text.
+    rounded: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -587,6 +592,7 @@ class _Walk:
                 gaps: set[str] = set()
                 pers: dict[str, tuple[str, str]] = {}
                 numbered: dict[str, tuple[str, ...]] = {}
+                sides: dict[str, tuple[str, str]] = {}
                 part = 0
                 for win_name, node in raw.items():
                     if _strings(node) & set(added):
@@ -605,6 +611,9 @@ class _Walk:
                         self.pending[(name, win_name)] = self.ranked
                     if isinstance(node, dict) and node.get("fn") == "row_number" and node.get("per"):
                         numbered[win_name] = tuple(node["per"])
+                    side = _side(node)
+                    if side is not None:
+                        sides[win_name] = side
                     if self._gap_window(node, scope):
                         gaps.add(win_name)
                     per = self._window_per(node, scope, state)
@@ -612,7 +621,7 @@ class _Walk:
                         pers[win_name] = per
                 sql = self._added(state, added, parts, gaps, pers)
                 state.columns = {
-                    n: replace(c, numbered=numbered[n]) if n in numbered else c
+                    n: replace(c, numbered=numbered.get(n, c.numbered), origin=sides.get(n, c.origin))
                     for n, c in state.columns.items()
                 }
             elif keys == {"calc"}:
@@ -794,6 +803,11 @@ class _Walk:
             pers[agg_name] = _shape(bases, _conditioned(node), kinds)
             if isinstance(node, list) and node[:1] in (["count"], ["distinct"]):
                 tallies.add(agg_name)
+            elif (
+                isinstance(node, list) and node[:1] in (["sum"], ["avg"], ["min"], ["max"]) and len(node) >= 2
+            ):
+                if self._never_negative(node[1], scope):
+                    tallies.add(agg_name)
             if node == ["count"] or (isinstance(node, list) and node[:1] == ["distinct"] and len(node) == 2):
                 positives.add(agg_name)
             if isinstance(node, list) and node[:1] in (["min"], ["max"]):
@@ -965,6 +979,43 @@ class _Walk:
             self.features.picks.append((shape, kind, f"{what} is taken {taken}"))
         return added
 
+    def _spread(self, fn: str, node: list, scope: _Scope) -> None:
+        """Notes an average or a count across groups whose groups depend on the reading: a group
+        without a matching record changes it, as 0 or as one more group."""
+        found: dict[str, set[str]] = {}
+        cond = node[1] if fn == "count" and len(node) == 2 else None
+        # A count that 0 passes counts a group without a matching record in one reading only.
+        counts_zero = (
+            cond is not None
+            and not _not_at_zero(cond)
+            and any(self._per(name, scope) for name in _strings(cond))
+        )
+        for kind, shape in _split(scope.groups):
+            if shape in ("all", "every") or kind in scope.within:
+                # Every listed place, region or parent record as it stands is no choice of groups.
+                continue
+            if fn == "avg" or shape == "mixed" or counts_zero:
+                found.setdefault(kind, set()).add(shape)
+        if fn == "avg" and len(node) >= 2:
+            for name in sorted(_strings(node[1])):
+                for kind, shape in _split(self._per(name, scope)):
+                    if shape != "all" and kind not in scope.within:
+                        found.setdefault(kind, set()).add(shape)
+        for kind, shapes in found.items():
+            shape = shapes.pop() if len(shapes) == 1 else "mixed"
+            noun = {
+                "place": self.cat.role("area").name,
+                "region": self.cat.role("region").name if self.cat.related else "region",
+                "entity": self.cat.entity,
+            }[kind]
+            taken = {
+                "matched": f"over the {noun} values that have a matching row; one without any takes no part",
+                "every": f"over every listed {noun}, each once; one without a matching row takes part",
+                "mixed": f"over {noun} values of which some take part without a matching row and some do not",
+            }[shape]
+            word = {"avg": "an average", "count": "a count", "distinct": "a count"}[fn]
+            self.features.spread.append((shape, kind, f"{word} across groups is taken {taken}"))
+
     def _value_answer(self, answer: object, empty: int) -> None:
         """Takes back the picks whose figure is the same in both readings: the largest value over
         groups of a value never below 0, as the answer itself with 0 when it is undefined, read as
@@ -1001,6 +1052,13 @@ class _Walk:
             if args[2] == "both":
                 return True
             first, last = (scope.columns.get(a) if isinstance(a, str) else None for a in args[:2])
+            if args[2] == "gap" and isinstance(args[0], str) and isinstance(args[1], str):
+                # The value of the row before in the order of a day, to that day; or that day to
+                # the value of the row after it.
+                if first is not None and first.origin == ("before", args[1]):
+                    return True
+                if last is not None and last.origin == ("after", args[0]):
+                    return True
             return (
                 args[2] == "gap"
                 and first is not None
@@ -1013,6 +1071,24 @@ class _Walk:
             )
         if op == "greatest" and len(args) == 2:
             return any(self._never_negative(a, scope) for a in args)
+        if op in ("div", "percent") and len(args) == 3:
+            return all(self._never_negative(a, scope) for a in args[:2])
+        if op == "round" and len(args) == 2:
+            return self._never_negative(args[0], scope)
+        if op in ("from", "rows", "parents") and args:
+            agg = args[-1]
+            if not isinstance(agg, list) or not agg:
+                return False
+            if agg[0] in ("count", "distinct"):
+                return True
+            source = args[0] if op == "from" else op
+            table = self.tables.get(source) if isinstance(source, str) else None
+            inner = _Scope(table.columns if table is not None else {}, "x")
+            return (
+                agg[0] in ("sum", "avg", "min", "max")
+                and len(agg) >= 2
+                and self._never_negative(agg[1], inner)
+            )
         if op in ("add", "mul", "coalesce", "least") and len(args) == 2:
             return all(self._never_negative(a, scope) for a in args)
         if op == "if" and len(args) == 3:
@@ -1316,6 +1392,8 @@ class _Walk:
         assert isinstance(node, list)
         fn = node[0]
         self.features.ops.add("agg:" + fn)
+        if fn in ("avg", "count", "distinct") and not scope.single:
+            self._spread(fn, node, scope)
         if scope.partial and fn in ("min", "avg"):
             self._left_out(scope, "the smallest value" if fn == "min" else "an average")
         if fn == "count":
@@ -1468,12 +1546,17 @@ class _Walk:
             lead = "100 times " if op == "percent" else ""
             mode = _MODE_TEXT[args[2]]
             text = f"({lead}{a.text} divided by {b.text}, {mode}; undefined when the divisor is 0)"
+            if args[2] != "exact" and not self._never_negative(node, scope):
+                self.features.rounded.append(text)
             return self._rounded(raw, args[2], text)
         if op == "round":
             _need(len(args) == 2 and args[1] in _MODES[1:], "round takes a number and a mode")
             x = self.expr(args[0], scope)
             _need(_numeric(x.kind), "round is of a number")
-            return self._rounded(f"CAST({x.sql} AS DOUBLE)", args[1], f"({x.text}, {_MODE_TEXT[args[1]]})")
+            text = f"({x.text}, {_MODE_TEXT[args[1]]})"
+            if not self._never_negative(node, scope):
+                self.features.rounded.append(text)
+            return self._rounded(f"CAST({x.sql} AS DOUBLE)", args[1], text)
         if op == "days":
             _need(len(args) == 3 and args[2] in ("gap", "both"), _BAD_DAYS)
             if args[2] == "both":
@@ -1973,6 +2056,23 @@ def _not_at_zero(node: object) -> list[str]:
         "ge": 0 >= b,
     }[op]
     return [] if holds_at_zero else [a]
+
+
+def _side(node: object) -> tuple[str, str] | None:
+    """("before", c) for the value of c on the row before in the ascending order of c, ("after",
+    c) on the row after it; None for any other window."""
+    if (
+        not isinstance(node, dict)
+        or node.get("fn") not in ("lag", "lead")
+        or not isinstance(node.get("of"), str)
+    ):
+        return None
+    order = node.get("order")
+    lead = order[0] if isinstance(order, list) and order else None
+    if not (isinstance(lead, list) and len(lead) == 2 and lead[0] == node["of"]):
+        return None
+    earlier = (node["fn"] == "lag") == (lead[1] == "asc")
+    return ("before" if earlier else "after", node["of"])
 
 
 def _first_positions(node: object) -> list[str]:

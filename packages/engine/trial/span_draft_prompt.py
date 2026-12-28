@@ -24,8 +24,11 @@ from trial.span_draft_catalog import catalog, facts, text
 from trial.span_draft_model import DEPLOYMENT
 from trial.span_draft_plan import Compiled
 
-# The request a reply is drafted under. "near" is "groups" word for word, except that a question
-# that relates a row to another a number of days before or after it (`_DAY_WINDOW`) is drafted
+# The request a reply is drafted under. "safe" is "near" word for word; under it the route adds
+# the rule on rounding a value that can be below 0 and takes no second look at a plan that
+# averages or counts across groups (`span_draft_path.SAFE`). "near" is "groups" word for word,
+# except that a question that relates a row to another a number of days before or after it
+# (`_DAY_WINDOW`) is drafted
 # with one more sentence of the plan language: the day window of "exists". "groups" is "remains"
 # word for word, the draft, the second
 # draft, the repair turn and the comparison; under it the route adds the rule of the platform on
@@ -49,7 +52,7 @@ from trial.span_draft_plan import Compiled
 # draft and the repair turn, and the comparison sees the rendering in which an aggregate over the
 # parent records of a region names those records, each once (`rendering`); under the other four
 # it sees `Compiled.rows_text`. The replies drafted under each replay under it.
-Naming = Literal["near", "groups", "remains", "facts", "records", "days", "ends", "words", "own"]
+Naming = Literal["safe", "near", "groups", "remains", "facts", "records", "days", "ends", "words", "own"]
 
 MAX_QUESTION = 4000
 DRAFT_TOKENS = 1600
@@ -287,6 +290,7 @@ _SECOND_HEAD = (
 )
 _CONDITIONS = ('{"plan": {', '{"conditions": ["...", ...], "plan": {')
 _DRAFT = {
+    "safe": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "near": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "groups": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "remains": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
@@ -298,6 +302,7 @@ _DRAFT = {
     "own": _DRAFT_HEAD + _REPLY_OWN + "\n\n" + _LANGUAGE,
 }
 _SECOND = {
+    "safe": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "near": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "groups": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "remains": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
@@ -361,11 +366,11 @@ def second(question: str, release: Release, effort: str = "none", naming: Naming
 
 def rendering(compiled: Compiled, naming: Naming) -> str:
     """The plain rendering of a compiled plan that the comparison sees under a request."""
-    if naming in ("near", "groups", "remains") and compiled.remains_text:
+    if naming in ("safe", "near", "groups", "remains") and compiled.remains_text:
         return compiled.remains_text
-    if naming in ("near", "groups", "remains", "facts") and compiled.part_text:
+    if naming in ("safe", "near", "groups", "remains", "facts") and compiled.part_text:
         return compiled.part_text
-    if naming in ("near", "groups", "remains", "facts", "records") or not compiled.rows_text:
+    if naming in ("safe", "near", "groups", "remains", "facts", "records") or not compiled.rows_text:
         return compiled.text
     return compiled.rows_text
 
@@ -411,9 +416,9 @@ def repair(
 
 
 def _language(system: str, question: str, naming: Naming) -> str:
-    """The system text of a draft: under "near" with the day window of "exists" where the
+    """The system text of a draft: under "safe" and "near" with the day window of "exists" where the
     question relates a row to another a number of days before or after it."""
-    if naming == "near" and isinstance(question, str) and _DAY_WINDOW.search(question):
+    if naming in ("safe", "near") and isinstance(question, str) and _DAY_WINDOW.search(question):
         assert system.count(_EXISTS) == 1
         return system.replace(_EXISTS, _EXISTS_WITHIN)
     return system

@@ -35,11 +35,17 @@ gives a reason where they disagree. No model, no data.
                record with several rows counts several times
     one_row    no count of the rows of a step that keeps the first row of an order: such a
                count is 0 or 1
+    spread     an average or a count across groups is taken as `groups` asks of a pick: over the
+               groups the question says take part
     groups     an order or a largest or smallest value over groups (places, regions, the things
                the rows belong to) is taken over the groups the question says take part: only
                those with a matching record, or every listed one with one without a record as
                0. A question that says neither, or both, has no plan with such a pick; a plan
                whose groups are partly the one and partly the other is refused too
+    negative   a rounding of a value that can be below 0 (an average, a share or a quotient of
+               signed amounts) stands only where the question says how a value below 0 is
+               rounded: rounded down, half up and the like name another whole number for -2.5
+               or -2.4 under each of two defensible readings
     weekday    the question names a weekday or a weekend if and only if the plan tests weekdays
     number     a number of the plan other than 0, 1 and 100 is written in the question, also as
                a hundredth (an amount given in major units) or one beside it (a bound written
@@ -77,6 +83,8 @@ RULES = (
     "repeated",
     "one_row",
     "groups",
+    "negative",
+    "spread",
     "weekday",
     "number",
     "unused",
@@ -159,6 +167,12 @@ _PAIRS = re.compile(r"(?i)\b(?:pairs?|combinations?|separately|once (?:per|for e
 # answers such a question, so the reply does not go back to the model.
 UNSAID = "the question does not say whether"
 # Words of the name of a column that name no kind of thing.
+# Words that say how a value below 0 is rounded.
+_NEGATIVE_ROUNDING = re.compile(
+    r"(?i)\bround\w*\b(?:[^.?!;]|(?<=\d)\.(?=\d)){0,120}(?:\b(?:negative|below\s+zero|less\s+than\s+zero|minus|towards?\s+zero|"
+    r"away\s+from\s+zero|towards?\s+the\s+(?:lower|higher|smaller|larger))\b|(?<![\w-])[-\u2212]\d)"
+    r"|\b(?:negative|below\s+zero|less\s+than\s+zero)\b(?:[^.?!;]|(?<=\d)\.(?=\d)){0,120}\bround\w*"
+)
 _NOT_NOUNS = frozenset({"name", "code", "id", "day", "cents"})
 # Up to two words; the words that say a group has no record; the rest of its clause; a negation.
 _FEW = r"(?:[\w'-]+\s+){0,2}"
@@ -263,6 +277,12 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
                 f"left_out: {what}; the question asks for every listed one: start from the listed {over}s"
             )
     out += _groups(question, release, features)
+    out += [w.replace("groups:", "spread:", 1) for w in _groups(question, release, features, features.spread)]
+    if features.rounded and not _NEGATIVE_ROUNDING.search(" ".join(question.split())):
+        out.append(
+            f"negative: {features.rounded[0]} can be below 0, and {UNSAID} a value below 0 is rounded "
+            "up or down, towards zero or away from it, so it gives no figure"
+        )
     if features.pairs and not _PAIRS.search(question):
         out += [f"pairs: {what}" for what in features.pairs[:1]]
     out += [
@@ -390,11 +410,13 @@ def taking_part(question: str, release: Release, over: str) -> str:
     return "matched" if matched else "every" if every else ""
 
 
-def _groups(question: str, release: Release, features: Features) -> list[str]:
-    """The reasons of the rule `groups` for every pick of a plan over groups."""
+def _groups(
+    question: str, release: Release, features: Features, picks: list[tuple[str, str, str]] | None = None
+) -> list[str]:
+    """The reasons of the rule `groups` for every pick of a plan over groups, or for `picks`."""
     out: list[str] = []
     cat = catalog(release)
-    for shape, over, what in features.picks:
+    for shape, over, what in features.picks if picks is None else picks:
         said = taking_part(question, release, over)
         noun = {
             "place": cat.role("area").name,
