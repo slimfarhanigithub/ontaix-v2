@@ -42,6 +42,9 @@ nothing, where the plan cannot carry it):
                                                          that field
     ties         ties do not matter because only the     a statement: the plan picks no single group
                  two totals are compared
+    value        a state written as a verb or a noun     the word is read as that state, where it
+                 ("Northgate repainted", "one polish",   stands; a statement: the plan restricts
+                 "the sanding jobs")                     rows to it
     likeness     (same record, day and amount) beside    a statement: rows are counted one by one
                  a remark on rows that look alike
     other        with no row of any other status         a statement: the plan keeps entities with no
@@ -64,8 +67,8 @@ from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.analytics.scoped_draft import Release
 from trial.relation_path import _ERRORS
 from trial.span_evidence_claims import Claim, holds
-from trial.span_evidence_guard import meaning
-from trial.span_evidence_items import scan
+from trial.span_evidence_guard import FRAMING, meaning, state_named
+from trial.span_evidence_items import GENERAL, scan, stem
 from trial.span_evidence_notes import _HOLDS, View
 from trial.span_evidence_plans import _rows, absolute, view
 from trial.span_evidence_terms import WDAY, WINDOW, P
@@ -137,6 +140,18 @@ _BE = _set("is are was were be been have has had")
 # Verbs that turn what follows round: never skipped on the way to an operand.
 _TURNS = _set("missed avoided escaped lacked stopped ceased refused declined denied prevented omitted")
 _IF = _set("if when whenever provided")
+# Verbs that say when something happened, not which kind of thing it was.
+_ASPECT = _set(
+    """
+    start starts started begin begins began begun finish finishes finished complete completes
+    completed end ends ended stop stops stopped pause pauses paused resume resumes resumed open
+    opens opened close closes closed pass passes passed run runs ran last lasts lasted
+    """
+)
+_DETERMINERS = _set("a an the one any each every several some another this that these those")
+_RELATIVE = _set("that which who")
+_OF = _set("of")
+_AUXILIARY = _set("is are was were been being be got get gets has have had did does do")
 _EVERY = _set("every each all")
 _OF = _set("single one of the its their his her these those such and")
 _PER = _set("every each per")
@@ -304,6 +319,7 @@ class Use:
     readings: tuple[Reading, ...]
     whole: bool = False  # it read whole clauses as one statement about the plan
     swaps: tuple[tuple[Key, str], ...] = ()  # words rewritten for the scan
+    links: tuple[tuple[Key, tuple[Tok, ...]], ...] = ()  # words the scan reads as these terms
 
 
 def find(clauses: list[tuple[tuple[Tok, ...], int, bool]], unread: frozenset[Key], r: Release) -> list[Use]:
@@ -663,6 +679,7 @@ def _phrases(toks: list[Tok], unread: frozenset[Key], r: Release) -> list[Use]:
         if _key(toks[i]) in taken or toks[i].kind != WORD:
             continue
         for matcher in (
+            _value,
             _occurrence,
             _exclusion,
             _negation,
@@ -681,6 +698,47 @@ def _phrases(toks: list[Tok], unread: frozenset[Key], r: Release) -> list[Use]:
                 taken |= got.taken
                 break
     return out
+
+
+def _value(toks: list[Tok], i: int, unread: frozenset[Key], r: Release) -> Use | None:
+    """A state written in another form than its name, where the form can only name the rows of
+    that state: as a noun behind a determiner, a number or "of" ("the repainting done at
+    Northgate", "at least one repainting", "the cost of repainting"), as the verb of a place
+    ("Northgate repainted", "the yard that polished the most"), as what was done to a quantity
+    ("panels polished"), as the predicate of the row noun ("jobs that were sanded") or directly
+    before the row noun ("sanding jobs"). The
+    scan then reads the state where the word stands. A state named like a verb that says when
+    something happened ("started", "completed", "passed") is not read from such a form."""
+    t = toks[i]
+    if _key(t) not in unread or t.value is not None:
+        return None
+    found = state_named(t.text, r)
+    if found is None or stem(t.text) in _ASPECT or t.text in _ASPECT:
+        return None
+    name, code = found
+    before = toks[i - 1] if i else None
+    after = toks[i + 1] if i + 1 < len(toks) else None
+    k = i - 1
+    while k >= 0 and _w(toks, k, _AUXILIARY):
+        k -= 1
+    subject = toks[k] if k >= 0 else None
+    related = k >= 1 and _w(toks, k, _RELATIVE) and toks[k - 1].kind in (ITEM, ROW, AREA, AREAN)
+    attributive = after is not None and after.kind in (ITEM, ROW)
+    noun = before is not None and (_w(toks, i - 1, _DETERMINERS | _OF) or _num(before) is not None)
+    verb = subject is not None and subject.kind in (AREA, ITEM, ROW)
+    measured = before is not None and before.kind in (UNITW, UNITS)
+    if not (attributive or noun or verb or related or measured):
+        return None
+    loose = after is not None and after.kind == WORD and after.value is None
+    if noun and not attributive and loose and after is not None:
+        if after.text not in GENERAL | FRAMING | _GLUE and meaning(after.text) is None:
+            return None  # "the fixed fee": the word qualifies a noun the release does not hold
+    state = Tok(STATE, name.casefold(), code, t.start, t.end)
+    terms: tuple[Tok, ...] = (state,)
+    if noun and not attributive:
+        terms = (state, Tok(ITEM, _event(r).item.casefold(), None, t.start, t.end))
+    reading = _check(f"rows of the state {name}", lambda spec, seen: code in seen.states)
+    return replace(_use("value", toks, [i], [reading]), links=((_key(t), terms),))
 
 
 def _compare(toks: list[Tok], i: int) -> tuple[str, int] | None:

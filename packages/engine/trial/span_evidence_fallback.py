@@ -125,10 +125,12 @@ def _refused(question: str, r: Release, branch: str) -> str:
             continue
         residual_at.append(k)
     residual = [toks[k].text for k in residual_at]
+    valued = span_evidence_guard.named(toks, residual_at, [], r)
     return (
         span_evidence_guard.unread(residual, [])
         or span_evidence_guard.restricting(toks, residual_at, [])
         or span_evidence_guard.unbound(toks, residual_at, [], r)
+        or (f"value:{valued.words[0]}" if valued else "")
     )
 
 

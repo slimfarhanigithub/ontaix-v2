@@ -622,14 +622,14 @@ def levelled(case: Case) -> bool:
 
 
 RECORDED: dict[str, tuple[str, int, int, int, bool]] = {
-    "Z51-1": ("empty", 0, 0, 0, False),
+    "Z51-1": ("candidates", 1, 1, 0, False),
     "Z51-2": ("empty", 0, 0, 0, False),
     "Z51-3": ("empty", 0, 0, 0, False),
     "Z51-4": ("empty", 0, 0, 0, False),
     "Z51-5": ("missing", 0, 0, 0, False),
     "Z51-6": ("empty", 0, 0, 0, False),
     "Z51-7": ("empty", 0, 0, 0, False),
-    "Z51-8": ("missing", 0, 0, 0, False),
+    "Z51-8": ("candidates", 1, 1, 0, False),
     "Z51-9": ("empty", 0, 0, 0, False),
     "Z51-10": ("empty", 0, 0, 0, True),
     "Z51-11": ("empty", 0, 0, 0, False),
@@ -753,6 +753,8 @@ RECORDED_EARLIER: dict[str, tuple[str, int, int, int, bool]] = {
 }
 # The operators read and the words they consumed, for each question that lists plans.
 OPERATORS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "Z51-1": (("boundary", "value"), ("a", "treatment", "on", "30", "april", "itself", "counts", "tinting")),
+    "Z51-8": (("universal", "other"), ("every", "flax", "with", "no", "treatment", "anywhere", "else")),
     "Z52-1": (("boundary",), ("that", "day", "included")),
     "Z52-2": ((), ()),
     "Z52-5": (("negation",), ("neither", "paused", "nor", "cancelled")),

@@ -371,6 +371,15 @@ WITHHELD_BLOCKED: dict[str, str] = {
     "How many stations had not all checks Passed?": "fallback plan: polarity:not",
     "How many work orders were Started more than once on the same day?": "fallback choice: condition:how",
 }
+# The questions of BLOCKED whose strict-path request offers a missing fact that names no fact of a
+# business, with the phrases the candidate path refuses: it offers the skip alone.
+MISSING_REFUSED: dict[str, str] = {
+    "How many stations never missed a Passed check?": "refused: missed (no fact)",
+    "How many stations were visited more than once?": "refused: visited (no fact)",
+    "Count the bleaching treatments unless the treatment was on hold at the Amber dye house.": (
+        "refused: unless (no fact)"
+    ),
+}
 
 
 @pytest.mark.parametrize(("release", "question"), BLOCKED)
@@ -387,6 +396,14 @@ def test_an_operator_word_that_is_not_read_in_full_still_refuses_the_list(
         assert span_evidence_fallback.calculating(theirs)
         assert not span_evidence_fallback.calculating(ours)
         assert withheld == WITHHELD_BLOCKED[question]
+    elif question in MISSING_REFUSED:
+        forms = [set(branch.get("properties", {})) for branch in theirs["response_schema"]["oneOf"]]
+        assert {"missing"} in forms and not span_evidence_fallback.calculating(theirs)
+        assert [set(branch.get("properties", {})) for branch in ours["response_schema"]["oneOf"]] == [
+            {"skip"}
+        ]
+        assert withheld == "" and span_evidence_choice_path.kind(question, r) == "refused"
+        assert span_evidence_choice_path.audit(question, r)["choice"]["missing"] == MISSING_REFUSED[question]
     else:
         assert ours == theirs and withheld == ""
 

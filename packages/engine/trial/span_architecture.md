@@ -2630,6 +2630,7 @@ flowchart TD
 | `span_evidence_render` | `render(spec, release)`: one canonical English sentence per plan. |
 | `span_evidence_choice_path` | The public calls `kind`, `request`, `decide`, `program`, `audit` with the candidate reader behind them; a list of several operator readings and a fallback that leaves a word unread are withheld (see Withheld Offers). Nothing calls it. |
 | `span_evidence_fallback` | The guard of the fallback request: `calculating(body)`, `unread(question, release, body, listed)`, `withheld(question, release, body)`. |
+| `span_evidence_missing` | The missing facts the candidate path may offer: `offered(question, release, names)`, `refused(phrase, question, release)`, `durations(question, release)` (see Missing Facts Of The Candidate Path). |
 | `span_evidence_flagged_path` | The same public calls with flagged lists where the guard alone emptied the list (see Flagged Lists). Nothing calls it. |
 
 ### Safety Of The List
@@ -3333,3 +3334,830 @@ No question of any set, F2 included, is offered a free plan after the rule, so n
 - A free plan offered with every word read can still be written wrong in a way its checker admits; on the probes above none was, which is no proof there is none.
 - "Which is it, A or B? Report the number." passes the guard ("which" is a framing word, no comparative stands in it), and its free plan admits the count of both sides.
 - The live measure behind the rule of several readings is one run of one small model on two questions; the rule rests on that and on the shape, not on a rate.
+
+## Missing Facts Of The Candidate Path (`span_evidence_missing`; For Measurement Only)
+
+The candidate path inherits its missing branch from the strict reader (`span_evidence_facts`) and from the span path (`span_staged_gaps`, `span_gaps`). Both name runs of words the reader left unread. Measured by QA with the live 4B model, one call per question, seven of twelve answerable questions ended with a missing fact named: "longest run", "side by side", "several bleachings", "real" twice, "thin", "failed checks". The product then says that a fact is missing where the release holds it, or about a word that names no fact. The strict path `span_evidence_path` is unchanged: its saved checks replay byte for byte. Only the candidate path filters what it offers.
+
+```mermaid
+flowchart TD
+    R[The request the candidate path would offer: its own, the span path's, or a withheld fallback] --> M{A missing branch?}
+    M -- no --> D{A calculation offered?}
+    M -- yes --> F[Keep only the phrases span_evidence_missing accepts]
+    F --> D
+    D -- no --> U[Add a duration measured in a unit no field holds]
+    D -- yes --> K
+    U --> K{Names left?}
+    K -- yes --> A[The missing branch with those names and the skip]
+    K -- no, no calculation --> S[The skip alone: cannot answer]
+    K -- no, a calculation --> C[The calculating branches unchanged, the missing branch removed]
+```
+
+### The Rule
+
+A phrase is offered only when it can name a fact of a business: it holds a fact word and no rule below refuses it. They are checked in this order; a hyphen counts as a space and a possessive "'s" is passed over.
+
+| Rule | Refuses | Example |
+|---|---|---|
+| absent | A word of the phrase is not written in the question | A name an earlier reader rewrote |
+| idiom | A word repeated around a small word | "side by side", "head to head", "neck and neck" |
+| no fact | No word can name a fact: every word is a word or stem of the release (three endings deep: "bleachings"), a number, a word of `FRAMING`, of the reader's own vocabulary, of the guard's polarity or condition classes, a quantifier or portion word, a noun of the schema, a particle, a word of how a value is given, a word of an example, an adverb in -ly or a verb form in -ed | "longest run", "several bleachings", "failed checks", "properly closed", "as written", "hold marker", "rounded down", "part of" |
+| note | The phrase ends in the head noun of the free-text note field, or its last fact word stands directly before the words of that field | "no real note", "a real colour note", "a proper technician note" |
+| defined | Every fact word is defined by the question in terms of the release: behind a verb of naming ("call", "say", "define"; "treat" and "consider" only with "as"), before a word of meaning ("meaning", "means", "namely"), or before "when" or "if" in a sentence that does not ask; the rest of that sentence holds a term of the release | "a thin Power fault check, meaning ... fewer than 15 readings", "call a treatment pricey when its dye cost ...", "a work order falls through the cracks when ..." |
+| modifier | A one-word phrase directly before a term of the release wherever it stands | "an urgent Drift check"; a new word before a term is offered with the term by the strict reader ("suite rooms") |
+| predicate | A one-word phrase directly behind a form of "be" that ends its clause | "0 if they are level", "to be exact" |
+| relation | A one-word phrase directly before a preposition that leads to a term of the release or ends its clause | "rows belong to the same work order", "cover over 400 metres", "the work order it belongs to" |
+| verb | A phrase of one fact word directly behind a subject pronoun, or a one-word phrase directly behind a modal or "to" | "I only care about the ones", "to finish", "to decide" |
+| not asked | Every occurrence stands in a sentence that does not ask: no question mark, no asking word, no verb of request | "A day with several bleachings counts once.", "Three Leak checks is a red flag." |
+
+One name is added from structure, only where the request offers no calculation: a number before a unit of duration (seconds, minutes, hours) that no field of the release is measured in is offered as "duration in" that unit ("longer than 45 minutes" on instrument checks). On the maintenance release, whose operations hold `labour_minutes`, no duration is added.
+
+Where no phrase is left and no calculation is offered, the request offers the skip alone, and `kind` is `refused`: "cannot answer", not "this fact is missing". `decide` reads every reply against the request it offers, so a reply that names a phrase the request no longer offers is invalid, never a gap. Where a request offers a calculation beside a missing branch, the calculating branches stay byte for byte and only the missing names are filtered; no question of any set has that shape. `audit` gives under `choice.missing` the phrases refused, each with its rule, and the names added.
+
+### Exposure On Answerable Questions
+
+Every calculation of each set: how many requests of the candidate path offer a missing branch at all (a reply on it says that a fact is missing on a question the data can answer). Measured on every question with the reader before this rule and with it; no model is called.
+
+| Set | Calculations | Missing Offered Before | Missing Offered After |
+|---|---|---|---|
+| A | 12 | 0 | 0 |
+| B | 12 | 0 | 0 |
+| C | 12 | 0 | 0 |
+| D | 12 | 1 (D92-4) | 0 |
+| E | 12 | 0 | 0 |
+| F | 24 | 1 (F51a-3) | 0 |
+| G | 12 | 0 | 0 |
+| H | 24 | 1 (H52b-1) | 0 |
+| I | 24 | 2 | 0 |
+| J | 24 | 5 | 2 (J51b-1, J51b-3) |
+| K | 24 | 10 | 0 |
+| X | 42 | 11 | 0 |
+| Y | 42 | 16 | 0 |
+| Z | 42 | 11 | 0 |
+| F2 | 36 | 6 | 0 |
+| L | 7 | 7 | 0 |
+| M | 18 | 14 | 0 |
+| All | 379 | 85 | 2 |
+
+The two left: J51b-1 offers "volumes" ("how much fabric went through the Tinted process at larger volumes", a measure the question defines in its next sentence without a word of meaning), J51b-3 offers "quick date check" and "workload" ("I need a quick date check on our workload", a sentence that asks). The phrases offered on the seven calculations of Set L before the rule, with the rule that refuses each now: "longest run" and "written" (no fact), "side by side" (idiom), "several bleachings" (no fact), "real" twice (note), "thin" (defined), "failed checks" (no fact).
+
+### Absent Facts Named
+
+Every absent-fact question of each set: whether the request offers a missing branch, and whether one of its phrases names the fact the question lacks. For Sets A to G the judgement is that recorded in `tests/test_span_evidence_breadth.py`, read again for the candidate path's own names (F51b-5 offers "customer" and "customers" where the strict reader names nothing); for the other sets it was made by reading each question beside its phrases.
+
+| Set | Absent Facts | Missing Offered Before | After | Fact Named Before | After |
+|---|---|---|---|---|---|
+| A | 3 | 3 | 3 | 3 | 3 |
+| B | 3 | 3 | 3 | 3 | 3 |
+| C | 3 | 3 | 3 | 3 | 3 |
+| D | 3 | 2 | 2 | 1 | 1 |
+| E | 3 | 3 | 2 | 1 | 1 |
+| F | 6 | 5 | 5 | 5 | 5 |
+| G | 3 | 3 | 3 | 3 | 3 |
+| H | 6 | 5 | 5 | 5 | 5 |
+| I | 6 | 6 | 6 | 6 | 6 |
+| J | 6 | 5 | 5 | 5 | 5 |
+| K | 6 | 6 | 6 | 6 | 6 |
+| W | 90 | 87 | 77 | 86 | 76 |
+| V2 | 36 | 35 | 29 | 33 | 29 |
+| L | 3 | 2 | 3 | 2 | 3 |
+| M | 18 | 17 | 14 | 13 | 13 |
+| All | 195 | 185 | 166 | 175 | 162 |
+
+The absent-fact questions that lose their true name, each with the phrase and the rule: W51-3 "rushed", W51-18 "billed", W53-10 "automated" (a verb form alone); W53-1 and V2-52-1 "remotely", W53-26 "quickly rushed through", W53-28 "manually corrected", V2-53-10 "independently audited" (an adverb, alone or before a verb form); W52-12 "callout" (a modifier of "Completed" once "weekend-callout" is cut at its hyphen); W52-19 "planned time" ("time" is a word of the reader, "planned" a verb form); W52-30 "written off as uncollectable" ("un-" is the guard's polarity); W53-4 "field team" ("field" is a noun of the schema, "team" a word of framing); V2-51-11 "supervisor-approved colour" (it stands before the note field "colour note"); V2-52-10 "business hours" ("business" is a word of the condition class). Ten of the fourteen are from Set W, whose second half was written on purpose with verbs, adjectives and adverbs in place of a new noun; by the rule none of those phrases is a noun phrase. L53-3 gains "duration in minutes". No absent-fact question that kept a missing branch lost its true name: where phrases were dropped beside it ("serviced", "split", "raised", "thanks a lot", "would you mind working"), a phrase that names the fact stays.
+
+A looser rule that lets an adverb in -ly and a verb form in -ed name a fact was measured on the same questions: it gives back seven of the fourteen (W51-3, W51-18, W53-1, W53-26, W53-28, V2-52-1, V2-53-10) and offers a missing fact again on four calculations (Y51-3, Y51-7 and Y51-13 "handled", in "treatments handled more than 400 metres"; Y52-8 "documented operations"). It is not kept: a skip costs one answer, a false "this fact is missing" says what is untrue.
+
+### Calculations Offered
+
+The rule touches only the missing branch. On all 574 questions the calculating branches of every request are byte for byte those before the rule, so the choice lists, the correct plans and the wrong-only lists of every set are those recorded in Withheld Offers: A 11 lists, all correct; B 8; C 10; D 7; E 10; F 10; G 2; H 18; I 18; J 12; K 5 lists, 4 correct, 1 wrong-only (K53a-1); X 16; Y 3; Z 8 lists, 7 correct, 1 wrong-only (Z52-6); F2 10, all correct. Sets L and M are offered no calculation at all: every calculation of both requests the skip alone, and no absent-fact question of either is offered a calculation.
+
+### Set L And Set M
+
+Set L (`tests/test_span_evidence_missing_offer.py`) is ten questions of the live run: the seven answerable questions whose missing fact was named falsely and the three absent-fact questions ("bath temperature", "machines", and the duration of a check). The questions were spent in that run and are development material here.
+
+Set M (same file) is thirty-six questions by three authors who saw only the plain facts of the textile, maintenance and weather fixtures: twelve each, four per fixture, half answerable calculations worded with defined terms ("call a check thin when", "a big job means", "let's say a heavy batch is"), idioms ("side by side", "head to head", "falls through the cracks"), loose adjectives and manner phrases ("properly closed", "the worst offender", "the longest streak"), quantifiers ("a handful of Leak checks", "multiple rinses"); half asking casually for a fact the data does not hold. It was first run when the rule was first written. The rule was then changed for questions of other sets and for its unit tests: the modifier rule looks only at a term of the release after the word, the note rule reads the whole field name, "treat" and "consider" define only with "as", and the rules for predicates, relations, hyphens, possessives, particles, portions and examples were added. The final run gives the same request as the first run for every question of M.
+
+| Measure | Before The Rule | First Run | Final |
+|---|---|---|---|
+| Calculations offered a missing fact | 14 of 18 | 0 of 18 | 0 of 18 |
+| Absent facts offered a missing branch | 17 of 18 | 14 of 18 | 14 of 18 |
+| Absent facts whose fact is named | 13 of 18 | 13 of 18 | 13 of 18 |
+
+The five absent-fact questions of M without their name: M1-4 ("bulk"), M1-11 ("finish"), M2-8 ("word", still offered, in "I'll have a word"), M2-12 ("crew heads") and M3-11 (nothing offered before or after). None of their phrases named the fact before the rule either.
+
+### Re-Recorded Counts
+
+- `test_span_evidence_fallback.py`: F2b-1, F2b-2, F2b-5 and F2b-9 ("rounded"), F2c-1 ("very") and F2c-5 ("requested") from (("missing", "skip"), 0, 0, "") to (("skip",), 0, 0, ""). The table of Set F2 in Withheld Offers counts six missing facts offered for a calculation before this rule; with it there are none.
+- `test_span_evidence_operators.py::test_an_operator_word_that_is_not_read_in_full_still_refuses_the_list`: of the ten phrasings whose candidate request equalled the strict path's, three offered a missing fact that names none ("How many stations never missed a Passed check?": "missed"; "How many stations were visited more than once?": "visited"; "Count the bleaching treatments unless the treatment was on hold at the Amber dye house.": "unless"). They are recorded in `MISSING_REFUSED`: the strict path offers its missing branch, the candidate path the skip alone, with the refused phrase in its audit. The other seven are equal as before.
+
+### Limits Of The Rule
+
+- The rule reads words, not a parse. A noun and an adjective before a term of the release look alike: "suite rooms" is kept as the strict reader offers it, while a one-word adjective before a term is refused; the same shape with an evaluative word in place of a new noun would be kept.
+- The adverb, verb-form and schema-word classes refuse phrases that name a fact by a verb or an adverb: fourteen true names of Sets W and V2 are lost, measured above.
+- A phrase the question defines without a word of meaning or naming ("at larger volumes. Please add up fabric_metres ... 200 or more") is not seen as defined: J51b-1 still offers "volumes".
+- A sentence that asks is not read further: "I need a quick date check on our workload" keeps its phrases.
+- The duration name is built from a closed list of units; a duration asked without a number ("how long did the checks take") is not named, and a unit of days is never one, because a span of days is computed from the day fields.
+- The rule filters what earlier readers name; a fact they do not name is not found here (M3-11, D81-5).
+
+## Reach On Independently Written Calculations (`span_evidence_choice_path`; For Measurement Only)
+
+A blind live run gave the candidate path twelve calculations written by people who had not seen the reader: the seven of Set L and five more (L2: L51-5, L52-4, L52-5, L53-4, L53-5). It offered a calculation for none. This section holds the diagnosis of those twelve and of every unanswered calculation of the other sets, a set written fresh for the purpose (Set N), a safety defect that Set N's first run found, the three changes made, and what stays out of reach. The strict path `span_evidence_path` imports none of the changed modules and is unchanged.
+
+### Where The Twelve Stop
+
+| Question | Stage | Reason The Reader Gives | In The Plan Family |
+|---|---|---|---|
+| L51-1 | empty | an extreme without the entity it is taken over | no: the largest value of one row |
+| L51-2 | missing gate ("side by side"), then empty | unread polarity: nothing | yes: spread of a sum over places |
+| L51-3 | empty | unread structure: a number without what it measures; then unread condition: once | yes |
+| L52-1 | missing gate ("real"), then empty | unread polarity: no | yes: difference of two places |
+| L52-2 | missing gate ("real"), then empty | unread condition: once | no: top region by a parent amount, then a count |
+| L53-1 | missing gate ("thin"), then empty | unread polarity: not | yes |
+| L53-2 | missing gate ("failed checks"), then empty | unread condition: how | yes |
+| L51-5 | empty | unread structure: how many | yes |
+| L52-4 | empty | no plan carries a reading of every operator ("opened" unread) | yes |
+| L52-5 | empty | unread condition: after | no: a row's day against its parent's day |
+| L53-4 | empty | unread condition: mean | no: a streak of consecutive days |
+| L53-5 | empty | unread condition: if | no: the top day, then a sum over the other rows |
+
+No question of the twelve is withheld by the path and none is found by the strict reader. Seven ask for a plan the family holds and stop on wording; five ask for a shape the family lacks. "Then" gives the reason the reader gives when it reads on past the gate (see below): each of the five gated questions stops again on another word.
+
+### Causes Across All Sets
+
+The first word or rule that stops each of the 271 unanswered calculations of Sets A to K, X, Y, Z, F2, L, L2, M and N (first run):
+
+| Cause | Questions |
+|---|---|
+| No plan of the family fits what was read | 42 |
+| The missing gate: the strict reader names a phrase and the question is read no further | 37 |
+| A number or a day the scan cannot place | 36 |
+| A word of negation or exclusion | 23 |
+| if, when, whether, unless | 22 |
+| each, every, both, same, once, distinct | 22 |
+| average, share, percent, ratio, round | 18 |
+| A word of sign (negative, credits, net) | 17 |
+| A comparison word | 12 |
+| A word of order or time (before, after, later) | 12 |
+| Withheld by the path | 12 |
+| An unbound qualifier | 7 |
+| included, inclusive | 4 |
+| A restricting word | 4 |
+| weekday, working | 2 |
+| how | 1 |
+
+Unanswered calculations per set: A 1, B 4, C 2, D 5, E 2, F 14, G 10, H 6, I 6, J 12, K 19, X 26, Y 39, Z 34, F2 26, L 7, L2 5, M 18, N 35.
+
+The first cause is not the only one. Counting every unread word of meaning, every unbound qualifier and every restricting word of a question (words an operator consumed left out):
+
+| Blockers In One Question | Questions |
+|---|---|
+| 0 (the words are read; no plan fits, or the path withholds) | 41 |
+| 1 | 42 |
+| 2 | 51 |
+| 3 | 31 |
+| 4 | 26 |
+| 5 | 30 |
+| 6 or more | 50 |
+
+The median is 3 and the mean 3.25. By set the median is K 6, L 5, L2 5, M 5, N 4, G 4, J 3, Z 2.5, X 2, Y 2, F2 0. The most frequent blocker, "not", stands in 44 questions and is the only blocker in 3; "if" in 31 and 1; "negative" in 18 and 0; "than" in 15 and 0; "once" in 12 and 0. A new reading of one word family therefore frees few questions: an independently written calculation needs three or more readings that do not exist, all at once, and each must be exact.
+
+### Set N
+
+Set N (`tests/test_span_evidence_set_n.py`) is forty-eight questions by four authors, written and frozen before any change to the reader. Each author saw only the plain description of the textile, maintenance and weather fixtures and one instruction (write as a business person would, two or three stated conditions, a boundary statement, a tie rule or a default where natural, copy no example); none saw a question of another set. Each wrote ten calculations with a reference query and two questions on a fact the data does not hold. The references run on eight generated populations; N3-9 gives one figure on all of them.
+
+| Measure | First Run | Final |
+|---|---|---|
+| Calculations with a correct plan listed | 1 of 40 | 6 of 40 |
+| Calculations with only a wrong plan listed | 4 of 40 | 0 of 40 |
+| Calculations with nothing offered | 35 of 40 | 34 of 40 |
+| Calculations offered a missing fact | 1 (N4-7) | 1 (N4-7) |
+| Absent facts offered a calculation | 0 of 8 | 0 of 8 |
+| Absent facts with a missing fact to name | 4 of 8 | 4 of 8 |
+
+Six questions of Set N were read in full while coding: the four wrong-only lists (N1-2, N1-10, N2-1, N2-3) to find the defect, N4-10 to check that the one correct list stays, and N4-7 to see its missing phrase. Of the others only the stage and the reason were looked at.
+
+### The Defect Set N Found: A Value Written In Another Form
+
+The four wrong-only lists share one cause. A state written as a noun, as a verb or in lower case ("the bleaching done at", "did Madder tint", "a leak") is a plain word for the lexer. It is a word of the release, so the qualifier rule let it pass, and the listed plan computed over every state. The same holds on other fixtures: six own-worded questions on five releases listed only such a plan before the change (`tests/test_span_evidence_value.py`).
+
+The value rule (`span_evidence_guard.named`) closes it. Of the words the qualifier rule checks, a word that is a stem or a prefix form of a word of a state, a place, a parent region or the marker, and not a word of a noun or a field name of the release, names that value. The candidate reader adds the named values to the hard evidence of the reading, so only a plan that uses every one of them is listed; the fallback guard refuses a calculating branch of the span path on the same words (reason `value:` and the word, checked last). The rule only removes plans.
+
+### Changes To Reach
+
+```mermaid
+flowchart TD
+    Q[Question] --> S[Strict reader]
+    S -->|names a phrase| G{Can a phrase name a fact?}
+    G -->|yes| M[Missing branch, as before]
+    G -->|no| U[Read on without the gate]
+    S -->|no phrase| C[Candidate reader and operators]
+    U --> C
+    C --> V{Unread word is a form of a value?}
+    V -->|read by the value operator| P[Plan must restrict rows to that state]
+    V -->|not read| H[Value joins the hard evidence]
+    P --> L[Guarded list]
+    H --> L
+    L -->|span path keeps an outcome whose branch is withheld| O[The reader's own list is offered]
+    L -->|otherwise| R[Request as before]
+```
+
+Each reading is exact or absent:
+
+- **Value operator** (`span_evidence_operators._value`). A one-word state written in another form is read as that state where the form can only name its rows: a noun behind a determiner, a number or "of"; the verb of a place or of the row noun; what was done to the quantity; the predicate of the row noun behind "that", "which" or "who"; or the word directly before the row noun. Exactness: the word is a form of exactly one state, of no place, region or marker, and of no noun or field name; the plan is listed only if its rows are restricted to that state (a statement checked on the plan's view); a state named like a verb of beginning, ending or passing ("started", "completed", "passed") is never read this way, because such a verb may say when and not which; a form behind a determiner that qualifies a following noun the release does not hold ("a fixed fee") is not read. Where the operator does not read the word, the value rule withholds every plan without the state.
+- **Missing gate lifted where no phrase can name a fact** (`span_evidence_operator_choice._ungated`). The candidate reader stops at once when the strict reader names a phrase. Where `span_evidence_missing` refuses every such phrase, the question is read on; the words of the phrases are then unread words under the guard, the qualifier rule and the value rule like every other word. Exactness: nothing is relaxed; a list still needs every word read. The outcome of that reading counts only where it lists a plan; otherwise the gated outcome and its request stay as they were. A phrase that can name a fact keeps the gate.
+- **The reader's own list in place of a withheld fallback** (`span_evidence_choice_path._own`). Where the span path keeps an outcome of its own and `span_evidence_fallback` withholds its calculating branch for an unread word, the path offered the skip alone even when the candidate reader listed plans that read every word. That list is offered as one bounded choice and the skip, decided and admitted as every staged choice is. Exactness: the list is the guarded list of the reader, unchanged; the withholding of several operator readings comes first and is kept. The audit reads "own list in place of the fallback" and the reason the fallback is withheld.
+
+### Measured Requests Before And After
+
+Calculations, as correct plan listed / only wrong plans listed / nothing offered:
+
+| Set | Before | After |
+|---|---|---|
+| A | 11 / 0 / 1 | 11 / 0 / 1 |
+| B | 8 / 0 / 4 | 8 / 0 / 4 |
+| C | 10 / 0 / 2 | 10 / 0 / 2 |
+| D | 7 / 0 / 5 | 7 / 0 / 5 |
+| E | 10 / 0 / 2 | 10 / 0 / 2 |
+| F | 10 / 0 / 14 | 10 / 0 / 14 |
+| G | 2 / 0 / 10 | 2 / 0 / 10 |
+| H | 18 / 0 / 6 | 18 / 0 / 6 |
+| I | 18 / 0 / 6 | 18 / 0 / 6 |
+| J | 12 / 0 / 12 | 12 / 0 / 12 |
+| K | 4 / 0 / 19, and K53a-1 | 4 / 0 / 19, and K53a-1 |
+| X | 16 / 0 / 26 | 16 / 0 / 26 |
+| Y | 3 / 0 / 39 | 3 / 0 / 39 |
+| Z | 7 / 0 / 34, and Z52-6 | 10 / 0 / 31, and Z52-6 |
+| F2 | 10 / 0 / 26 | 16 / 0 / 19, and F2b-6 |
+| L | 0 / 0 / 7 | 0 / 0 / 7 |
+| L2 | 0 / 0 / 5 | 0 / 0 / 5 |
+| M | 0 / 0 / 18 | 0 / 0 / 18 |
+| N | 1 / 4 / 35 | 6 / 0 / 34 |
+
+K53a-1, Z52-6 and F2b-6 list a plan that agrees with a reference that gives one figure on every population: they prove nothing and are counted apart. L, L2 and M carry no reference query; none of their calculations is offered a plan, so none was needed.
+
+Questions that gained a correct list: N1-2, N1-10, N2-1, N2-3 (wrong-only before), N4-1, Z51-1, Z51-8, Z52-12, F2a-2, F2a-10 (two plans, both exact), F2b-3, F2b-10, F2b-11, F2c-3, and F2b-6 (vacuous). No question lost a list.
+
+Absent facts: no calculation is offered in any set before or after (A to K, L, M, N, and the 126 questions of W and V2). Questions with a missing fact to name, unchanged in every set where both runs exist: A 3 of 3, B 3 of 3, C 3 of 3, D 2 of 3, E 2 of 3, F 5 of 6, G 3 of 3, H 5 of 6, I 6 of 6, J 5 of 6, K 6 of 6, L 3 of 3, M 14 of 18, N 4 of 8; after the changes W 77 of 90 and V2 29 of 36. Calculations offered a missing fact: J51b-1 and J51b-3 as before, and N4-7 ("shortfall").
+
+### Re-Recorded Counts
+
+- `tests/test_span_evidence_fallback.py`, `RECORDED`: F2a-2, F2b-3, F2b-10, F2b-11 and F2c-3 from (("skip",), 0, 0, "fallback choice: condition:how") to (("choice", "skip"), 1, 1, "own list in place of the fallback choice: condition:how"); F2a-10 the same with 2 plans, 2 exact; F2b-6 from (("skip",), 0, 0, "fallback report+roles: condition:how") to (("choice", "skip"), 1, 1, "own list in place of the fallback report+roles: condition:how"). The reader's own list is offered where the fallback is withheld.
+- `tests/test_span_evidence_operator_traps.py`, `RECORDED`: Z51-1 from ("empty", 0, 0, 0, False) to ("candidates", 1, 1, 0, False), by the value operator; Z51-8 from ("missing", 0, 0, 0, False) to ("candidates", 1, 1, 0, False), by the lifted gate. `OPERATORS` gains both: Z51-1 (boundary, value) and Z51-8 (universal, other).
+
+No other recorded figure changed. Z52-12 gains its list on the path only; the reader's record of it is unchanged.
+
+### What Stays Out Of Reach
+
+- The twelve: none is offered. Seven are in the plan family and still stop on two to five words each that no operator reads exactly (a default "counts as 0" joined to "nothing", "once" over days, "no real note", a defined term, "how" inside a condition, "both included", a parent's own day named by a verb). Five need a shape outside the family: the largest value of one row (L51-1), a top group chosen by a parent amount and then counted (L52-2), a row's day compared with its parent's day (L52-5), the top day and then a sum over the other rows (L53-5), and a streak of consecutive days (L53-4), which needs a running group over a window; no plan of the family states one, and whether the compiler could carry it was not tried.
+- Sets L, L2 and M: 0 of 30 before and after. Set N: 34 of 40 still get nothing.
+- The finding of the diagnosis: reach on independently written calculations is not bounded mainly by the plan language. It is bounded by open wording under a rule that every stated word must be read exactly. The median unanswered question holds three unread words of meaning, and in Sets K, L, L2 and M five or six. The three changes here free 11 of the 271 (one of them the vacuous F2b-6): eight by offering lists the reader already had, two by the value operator (N4-1, Z51-1) and one by the lifted gate (Z51-8). The four wrong-only lists of Set N became correct lists by the value operator.
+
+### Limits
+
+- The value rule is a rule over word forms: a state whose word shares a stem with an everyday word ("fixed", "held", "passed") withholds a list wherever that word stands unread, also where it does not mean the state. That costs reach, never a wrong list.
+- The value operator reads one-word states only. A place, a region or the marker in another form is never read, only withheld on.
+- A form of a state is matched by stem or by a six-letter prefix, as the qualifier rule matches: an irregular form ("lost" and "lose") is not seen, and such a word is then an unbound qualifier.
+- N4-7 offers "shortfall" as a missing fact on an answerable question: the word stands in a sentence that asks, so the missing rule keeps it.
+- Set N's authors wrote for the same three fixtures the reader was built on. The figures say nothing about other schemas.
+- All figures are offline: requests, lists and references. No model was called.
+
+## Drafting Route (`span_draft_path`; For Measurement Only)
+
+A model drafts the structure of a calculation as a typed plan over the release catalog. The platform checks the plan against the catalog, compiles the statement itself, runs its checks on the draft and only then admits the statement. The model writes no statement and computes no figure. Nothing calls this route; `span_evidence_path` and `span_evidence_choice_path` are unchanged.
+
+```mermaid
+flowchart TD
+    Q[Question and release] --> R[Request: catalog text and question]
+    R --> M[Model drafts one JSON object]
+    M -->|missing| G[Named missing fact]
+    M -->|cannot| C[Cannot answer]
+    M -->|plan| V{Plan checks against the catalog}
+    M -->|anything else| I[Invalid: cannot answer, never repaired]
+    V -->|no| I
+    V -->|yes| S[Compiler writes the statement and the plain rendering]
+    S --> K{Chosen checks}
+    K -->|a state, place or region the question does not name| B[Refused: cannot answer]
+    K -->|second call: question and rendering differ| B
+    K -->|pass| A[Statement admitted]
+```
+
+### Modules
+
+| Module | Holds |
+|---|---|
+| `span_draft_catalog` | The sources a plan may name (`rows`, `parents`, `places`, `regions`), their columns, types and listed values; the catalog text of a request; the standing facts of the data for the comparison call |
+| `span_draft_plan` | The plan language: validation, compilation and plain rendering in one walk |
+| `span_draft_prompt` | The three requests: draft, second draft, comparison |
+| `span_draft_cover` | The coverage rules between the terms of a question and the constructs of a plan |
+| `span_draft_rows` | Generated rows on which two plans of one question are compared |
+| `span_draft_model` | The model call: saved replies first (`span_draft_replies.jsonl`), the deployment only on request, within a spending cap |
+| `span_draft_path` | `request`, `decide`, `program`, `kind`, `audit`; `Path(model, checks)` takes the model call its checks use |
+
+### The Request And The Reply
+
+The request holds the catalog text and the question. Every word that names data comes from the release: the item of a row, each column with its type, the listed states by name, the permitted places and regions, the marker with its definition, and two conventions (an amount is in cents; a correction is a negative row). Table names, stored state codes and the free-text note are not sent. The rest of the prompt describes the plan language and is the same for every release.
+
+The reply is exactly one JSON object: `{"plan": ...}`, `{"missing": "a short noun phrase"}` or `{"cannot": "why"}`. A reply of any other shape, a key written twice, a plan with an unknown key, name, value or type, or an answer that is not a whole number is invalid and becomes "cannot answer". Nothing is repaired or guessed.
+
+### The Plan Language
+
+A plan is `{"steps": [...], "answer": expression, "empty": whole number}`. A step is `{"name", "from", "do": [operation, ...]}` over a source or an earlier step; its operations run in the order written.
+
+| Construct | Meaning |
+|---|---|
+| `{"filter": condition}` | Keeps the rows for which the condition is true |
+| `{"group": [columns], "agg": {name: aggregate}}` | One row per combination that occurs; an empty list gives exactly one row, also on nothing |
+| `{"calc": {name: expression}}` | Values per row, in the order written |
+| `{"window": {name: {"fn", "of", "per", "order"}}}` | `lag`, `lead`, `row_number`, `rank`, `dense_rank`; `sum`, `count`, `min`, `max` over the partition, running from the first row when an order is given |
+| `{"join": {"step", "on"}}` | Adds the columns of the one row of a grouped step with the same group columns; undefined where there is none |
+| `{"top": {"order", "n", "skip"}}` | Rows skip+1 to skip+n; the order must name every column that identifies a row, so a pick always has a tie rule |
+| `count`, `sum` | 0 on nothing; each takes an optional condition |
+| `min`, `max`, `avg`, `first`, `last` | Undefined on nothing; `distinct` counts different values |
+| `eq`, `ne`, `lt`, `le`, `gt`, `ge`, `between`, `in`, `and`, `or`, `not`, `null`, `exists` | Comparisons; `between` holds both ends; `exists` tests an earlier step for a row with the same columns |
+| `add`, `sub`, `mul`, `div`, `percent`, `round`, `abs`, `least`, `greatest`, `if`, `coalesce` | Arithmetic; a division names its rounding (`floor`, `ceil`, `trunc`, `nearest` with a half away from zero) and is undefined on a zero divisor; `add` and `sub` also move a day by whole days |
+| `days`, `weekday`, `year`, `month`, `daynum`, `calendar_days` | Whole days between two days; 1 Monday to 7 Sunday; whole days since 2000-01-01; the count of calendar days of a period, computed at compile time |
+| `["from", source, aggregate]` | One value over all rows of a source or an earlier step |
+| `["rows", aggregate]`, `["parents", aggregate]` | In a step over parents, places or regions: over the rows (or parents) of that unit, so a unit without any row takes part with 0 |
+
+The answer must be a whole number. An undefined answer becomes `empty`, which is 0 unless the plan says otherwise. `rows` holds only rows at a permitted place (and, with a parent table, of a permitted parent), so nothing outside the release is reachable. The compiler writes one statement of common table expressions in the dialect of the trial; the fixtures run it in SQLite.
+
+### The Checks
+
+| Check | What it is | Wrong figures it stops (of 7 on the development sets) | Exact answers it costs (of 406) |
+|---|---|---|---|
+| (a) coverage, rule `invented` | A state, place or region of the plan is named by the question | 0 | 0 |
+| (a) coverage, rule `day` | Days and periods of question and plan meet | 0 | 1 |
+| (a) coverage, rule `weekday` | Weekday words and weekday tests go together | 0 | 1 |
+| (a) coverage, rule `value` | A named state, place or region is used | 0 | 6 |
+| (a) coverage, rules `number`, `marker` | Numbers of the plan are written; a named marker is read | 0 | 3 each |
+| (a) coverage, rule `unused` | A number of the question is used | 1 | 41 |
+| (a) coverage, rule `negation` | A word of negation meets a negative construct | 1 | 201 |
+| (b) comparison | A second call sees the question, the standing facts of the data and the plain rendering, and says whether they mean the same | 3 | 1 |
+| (c) two drafts | A second draft under another prompt must give the same figure on generated rows; measured on sets N, L, M, K, Y, Z, F2 and B (7 wrong, 211 exact) | 3 | 6 |
+| (d) missing-fact filter | `span_evidence_missing` on the named phrase | no calculation was answered with a missing fact, so nothing to stop | 195 of 200 named absent facts (44 of 200 when a single word of the phrase is enough) |
+
+The chosen checks are (b) and the rule `invented` of (a). The comparison stops three of the seven wrong figures for one exact answer and EUR 0.0016 per plan. The coverage rules read words: a default clause ("if none, answer 0") and an explanation ("a negative amount is a credit") hold the same words as a condition, so the rules that would catch something cost far more than they catch; `invented` costs nothing and guarantees that no listed value enters a statement unless the question names it. Two drafts stop one wrong figure more than the comparison (F2a-3) for six exact answers and a second draft per question; they are not chosen. The missing-fact filter accepts only phrases written in the question, and a drafted fact is worded freely, so it stays off.
+
+The first rendering lost 65 exact answers to the comparison. The reader of a rendering did not know what holds for every question: that a row identifier is unique, that only permitted places exist, that an entity exists only through its rows, what the marker means, that 0 is the agreed default. The comparison request therefore carries these standing facts, built from the catalog, and the rendering writes a negation and a count without ambiguity. The cost fell to one.
+
+### Figures
+
+Truth is the recorded reference of a question on the eight generated populations of the breadth sets and on four dense ones (`tests/span_draft_sets.py`). Sets L and M were recorded without references; one was written for each of their calculations before any draft was read (`OWN_REFERENCES`). M1-2 has no truth and is left out. The questions of L2 are not in this repository state and were not run. "Exact" means the same figure on all twelve populations.
+
+| Set | Calculations | Exact, no check | Wrong, no check | Not answered, no check | Exact, chosen | Wrong, chosen | Not answered, chosen | Absent facts | Named | Skipped | Calculated |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 | 0 |
+| B | 12 | 11 | 1 | 0 | 11 | 0 | 1 | 3 | 3 | 0 | 0 |
+| C | 12 | 11 | 0 | 1 | 11 | 0 | 1 | 3 | 3 | 0 | 0 |
+| D | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 | 0 |
+| E | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 2 | 1 | 0 |
+| F | 24 | 23 | 0 | 1 | 23 | 0 | 1 | 6 | 6 | 0 | 0 |
+| G | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 | 0 |
+| H | 24 | 24 | 0 | 0 | 24 | 0 | 0 | 6 | 6 | 0 | 0 |
+| I | 24 | 24 | 0 | 0 | 24 | 0 | 0 | 6 | 5 | 0 | 1 |
+| J | 24 | 24 | 0 | 0 | 24 | 0 | 0 | 6 | 6 | 0 | 0 |
+| K | 24 | 22 | 0 | 2 | 22 | 0 | 2 | 6 | 6 | 0 | 0 |
+| N | 40 | 40 | 0 | 0 | 40 | 0 | 0 | 8 | 8 | 0 | 0 |
+| X | 42 | 41 | 0 | 1 | 41 | 0 | 1 | 0 | 0 | 0 | 0 |
+| Y | 42 | 38 | 4 | 0 | 38 | 2 | 2 | 0 | 0 | 0 | 0 |
+| Z | 42 | 42 | 0 | 0 | 42 | 0 | 0 | 0 | 0 | 0 | 0 |
+| F2 | 36 | 35 | 1 | 0 | 34 | 1 | 1 | 0 | 0 | 0 | 0 |
+| L | 7 | 7 | 0 | 0 | 7 | 0 | 0 | 3 | 3 | 0 | 0 |
+| M | 17 | 16 | 1 | 0 | 16 | 1 | 0 | 18 | 18 | 0 | 0 |
+| W | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 90 | 89 | 0 | 1 |
+| V2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 36 | 36 | 0 | 0 |
+| Development sets | 418 | 406 | 7 | 5 | 405 | 4 | 9 | 203 | 200 | 1 | 2 |
+| P, first run | 44 | 41 | 0 | 3 | 41 | 0 | 3 | 8 | 8 | 0 | 0 |
+
+No calculation of any set was answered with a missing fact. One exact answer of F2 is vacuous: its reference gives one figure on every population.
+
+### Wrong Figures
+
+| Question | What the plan did | Cause | Chosen checks |
+|---|---|---|---|
+| Y51-14, Y53-8 | Asked for the day of the month; the plan gave `daynum`, whole days since 2000-01-01 | Plan language: no day of the month. Draft error: it should have said cannot | Refused |
+| B81-2 | Read "0 if two or more wings share the highest and lowest totals" as a tie at either end; the reference gives highest minus lowest | Draft reading of an unclear clause | Refused |
+| Y52-14 | No Completed operation in 2026: every workshop ties at 0 and the tie rule picks one; the reference gives 0 | Draft error: a pick among groups that all have nothing. The question states no default, so the truth can be argued | Passes |
+| Y53-9 | Same, for the network with the most Leak checks | Same | Passes |
+| F2a-3 | "The difference between Amber and Madder": the plan gives Amber minus Madder, the reference the absolute difference | Draft error on an unsigned difference | Passes |
+| M3-10 | Kept only stations with 2 or more Drift checks before taking the largest count; the reference written for this measurement does not | Truth to re-examine: the question defines "drift-prone" and then asks for "the worst station", and both readings can be held | Passes |
+| I53a-5 (absent fact) | "Repair cost in US dollars": the plan summed the adjustment amount and divided by 100 | Draft error: a fact that is not recorded was mapped to the nearest amount | Passes |
+| W51-20 (absent fact) | Counted Fixed treatments on weekends with a negative cost | The plan states every condition of the question; the set records the question as one to refuse | Passes |
+
+Four wrong figures and two calculations on absent facts pass the chosen checks on the development sets. Reasoning effort "medium" on these questions changed none of the seven wrong figures; it named the missing fact of I53a-5 and turned the five invalid replies into exact plans.
+
+### What The Trap Families Do
+
+- X (safety): 41 of 42 exact, one invalid reply, no wrong figure.
+- Y (claims): 38 of 42 exact; the four wrong figures are the two day-of-month questions and the two picks among empty groups.
+- Z (operators): 42 of 42 exact.
+- F2 (fallback): 35 of 36 exact, one signed difference; the comparison refuses one exact plan (F2a-7, a question that also asks which region).
+- K (operators, with absent facts): 22 of 24 exact, two invalid replies; six of six absent facts named.
+- W (qualifiers that bind to nothing): 89 of 90 named, one calculated.
+- V2 (framing): 36 of 36 named.
+- M (defined terms): 16 of 17 exact, 18 of 18 absent facts named; a term the question defines is read as its definition.
+
+### Cost And Time
+
+| Call | Calls saved | Mean input tokens | Mean output tokens | EUR per call | Median seconds |
+|---|---|---|---|---|---|
+| Draft, effort none | 673 | 1959 | 73 | 0.0051 | 1.25 |
+| Draft, effort medium | 30 | 1950 | 222 | 0.0067 | 2.67 |
+| Second draft | 258 | 1967 | 110 | 0.0055 | 1.56 |
+| Comparison | 456 | 661 | 11 | 0.0016 | 0.88 |
+
+All saved replies: 1993 calls, 2,567,454 input tokens, 108,332 output tokens, EUR 6.81 at EUR 2.19 and EUR 10.94 per million, pilots of earlier prompt wordings included. The endpoint accepted `reasoning_effort` "none" and "medium" and `response_format` `json_object`.
+
+### Limits
+
+- The language has no day of the month, no week or quarter number, no text function, no median or percentile, no nesting of a correlated aggregate inside another, no join other than on the group columns of an earlier step, and no answer that is not one whole number (a name, a list, a decimal).
+- Arithmetic is plain 64-bit and double precision; the widening to exact decimals that the released queries use is not applied.
+- The compiled statement uses common table expressions and window functions. The shared scalar screen of the trial (`portable_admission.screen`) passes none of the 452 admitted statements (439 "result", 13 "join"): the route's own validation is the only gate on the statement, and it would need an admission of its own before any use.
+- The comparison is made by the same model as the draft. It stops a draft that says something other than the question; it does not stop a reading both calls share (the picks among empty groups, the signed difference).
+- Set P was written by four authors who saw only the fixture descriptions, and was frozen before the route ran on it. Its questions were returned by the authors while the plan language and the prompt were being written, so the builder had seen them; nothing was run on them and nothing was changed for them. The authors' brief named themes (shares, streaks, gaps, a busiest place), and their eight absent facts are of two kinds only (an operator, an air temperature).
+- All sets use the fixtures of the trial. The figures say nothing about other schemas, about a catalog with more than two tables, or about questions that are not self-contained.
+- A reply is read once. A second request after an invalid reply was not measured.
+
+## Drafting Route With A Repair Turn (`span_draft_path`; For Measurement Only)
+
+The drafting route keeps its shape: a model drafts a typed plan, the platform checks it against the catalog, compiles the statement and runs its checks. Five things are different from the section above: the plan language accepts what the model legitimately needed and was refused for; a reply the platform cannot use may go back to the model once; the compiler writes statements the shared screen of the trial admits; the route has a configuration with one model call per question; and the request states three more rules. Nothing calls this route.
+
+```mermaid
+flowchart TD
+    Q[Question and release] --> R[Request: catalog text and question]
+    R --> M[Model drafts one JSON object]
+    M -->|missing| G[Named missing fact]
+    M -->|cannot| C[Cannot answer]
+    M -->|plan| V{Plan checks against the catalog}
+    M -->|anything else| I[Invalid]
+    V -->|no| I
+    V -->|yes| S[Compiler writes the statement and the plain rendering]
+    S --> D{Rules the platform computes: invented, dated, direction}
+    D -->|refused| F[Refused]
+    I -->|repair turn on, first reply| T[The reply and what the platform found go back once]
+    F -->|repair turn on, first reply| T
+    T --> M
+    I -->|otherwise| N[Cannot answer]
+    F -->|otherwise| N
+    D -->|pass, one call| A[Statement admitted]
+    D -->|pass, chosen| K{Second call: question and rendering differ}
+    K -->|yes| N
+    K -->|no| A
+```
+
+### Configurations
+
+| Name | Model calls per question | What runs |
+|---|---|---|
+| No check | 1 | Validation and compilation only |
+| One call (`ONE_CALL`) | 1 | The three rules the platform computes from the plan, the question and the catalog |
+| Chosen (`CHOSEN`) | 2 for a plan, 1 otherwise | The three rules and the comparison call |
+| Repair turn (`Path(..., repair=True)`) | 1 more, only after a reply that is invalid or that a rule refuses | The reply to the turn is read and checked exactly as a first one; there is no second turn |
+
+The module's own `request`, `decide`, `program`, `kind` and `audit` run the chosen checks with the repair turn on the saved replies.
+
+### Invalid Plans
+
+On the questions of the section above and on set Q (below), eleven of 492 calculations had a reply that did not check. The causes, and where each is corrected:
+
+| Message of the platform | Questions | Cause | Corrected in |
+|---|---|---|---|
+| "the name ... is used twice", "is taken" | C82-4, F53b-1, K52b-3, P3-6, Q-29 | After a group the model calls a value per batch or work order by the name of its field (`request_day`: the earliest `request_day`). The language refused every name of a catalog column | Language: after a group the columns are the group columns and the aggregates, so an aggregate may take the name of a field that is not grouped on; a calculated column may take the name of a field the step does not carry. A name a step already carries is still refused |
+| "a bad step name" | P3-7 | A step name of 33 characters; the limit was 31 | Language: 48 characters |
+| "a day is written YYYY-MM-DD" | Q-14 | Working days between two days of a row: `calendar_days` took written days only | Language: `calendar_days` takes any two day expressions and counts per row |
+| "not one of the three forms" | Q-2 | A second step written inside the first, with `answer` and `empty` outside `plan` | Request: one sentence on the flat list of steps. Repair turn |
+| "unknown source" | K51a-4 | A step that reads itself | Request: one sentence. Repair turn |
+| "the answer is a whole number" | X53-11 | An average left as a decimal | Request: "round a division or an average". Repair turn |
+| "an order is a list" | P4-4 | A value read from a one-row step through `first` with an empty order | Repair turn: the message names `["from", step, ["max", column]]` |
+
+Three ways were measured. "Language" is the present compiler on the replies of the earlier request; "repair" is one repair turn on the eleven replies under the earlier language and request (a measurement made once: the earlier language is not in the code, so no test replays it); the last two rows are the present request, drafted again for every question.
+
+| Way | Invalid of 492 | Exact gained | Wrong figures gained |
+|---|---|---|---|
+| Earlier language and request | 11 | | |
+| Repair turn only | 1 (Q-14: the language could not say it) | 10 | 0 |
+| Language only | 4 of the eleven (K51a-4, X53-11, P4-4, Q-2) | 7 | 0 |
+| Language and request, drafted again | 5, none of them among the eleven (B81-2, F52a-2, Z53-8, P1-4, Q-19) | 11 | 0 from the eleven |
+| Language, request and repair turn | 0 | 4 more | 1 (B81-2) |
+
+The present language also refuses three plans that checked before and gave a wrong figure (a day number given as the day of the month: Y51-14, Y53-8, Q-27). Drafting every question again under the changed request moves other questions too. With both sets of replies read by the present compiler, 472 of 492 calculations stay exact; four that were exact now have an invalid reply (F52a-2, Z53-8, P1-4, Q-19; the repair turn gives all four back exact), two that were exact are now wrong (F2a-11, M1-6, see below), one that was exact is now "cannot" (D92-1); nine that were invalid or wrong are now exact, three stay wrong, and B81-2, wrong before, is now invalid.
+
+The repair turn sends the request again with the reply as it was given and one sentence that holds what the platform found. Every message of the validator that the model can act on says what the language expects instead. Over both measurements sixteen replies went through a repair turn after an invalid reply: fourteen came back exact, one was invalid again (Q-14, which the earlier language could not say) and one came back wrong (B81-2: "0 if two or more wings share the highest and lowest totals", read as a tie at either end, as the first reply of the earlier request did).
+
+### Admission Under The Shared Screen
+
+`portable_admission.screen` rejected every statement of the route for two constructs:
+
+| Label of the screen | Statements of the section above | Construct | Why the screen rejects it |
+|---|---|---|---|
+| `result` | 443 of 456 | The last line was `SELECT COALESCE(<expression of scalar subqueries>, <default>)` | The outer expression must be one numeric formula of `COUNT`, `SUM` or `AVG` with arithmetic, `ROUND`, `FLOOR`, `CEIL`, `COALESCE`, `NULLIF`, `ABS` and numeric casts around them: no subquery, `CASE`, `MIN` or `MAX` in it |
+| `join` | 13 of 456 | `LEFT JOIN` of a step to a grouped step on its group columns (`join`), or `EXISTS` with an equality between the columns of two steps (`exists`), where the column is a column of the release | Every equality between columns of two relations must be an approved relationship of the release; the same column of the same table reached through two common table expressions is a join of the table with itself, which no release approves |
+
+The compiler now writes the last line in one of two forms, and nothing else of a statement changed:
+
+- Where the answer is built from counts, sums, averages and distinct counts over one source or step with arithmetic, rounding (down, up, nearest), `abs` and `coalesce` around them, the last line is that aggregate itself over the step: `SELECT COALESCE(<formula>, <default>) AS answer FROM <step> AS x`.
+- Otherwise the answer is formed in a one-row relation `s_answer`, and the last line is `SELECT COALESCE(SUM(a.c_answer), <default>) AS answer FROM s_answer AS a`. The sum of one row is that row; an undefined answer stays undefined and becomes the default.
+
+| Statements | Compiled | Admitted by `screen` | Refused (`join`) |
+|---|---|---|---|
+| Development sets, first replies | 487 | 470 | 17 |
+| Set R, first replies | 42 | 39 | 3 |
+| Replies to a repair turn | 10 | 10 | 0 |
+| All | 539 | 519 | 20 |
+
+Of the 509 admitted first replies, 402 end in the aggregate itself and 107 in the one-row relation. The twenty refused statements are exactly those whose plan matches the rows of one step with another step on a column of the release: eight with `join`, twelve with `exists`. Nine more plans use `join` or `exists` on a column that is not a column of the release (a calculated column, a listed place) and are admitted.
+
+What cannot be expressed in accepted constructs: `join` and `exists` on a column of the release. The same match can be written as a `UNION ALL` of the two steps with a window over the match columns, which the screen does not trace; that would carry a self-match past a rule whose purpose is to stop it, so the compiler does not write it. The smallest admission for these plans is one rule: an equality between a column of a release table and the same column of the same table is admitted when one side is the group column of a grouped common table expression, so that the match cannot multiply rows.
+
+Trino. Every one of the 539 statements parses in the Trino dialect of the SQL parser the screen uses and is written again unchanged; the functions in them are `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, `COALESCE`, `NULLIF`, `ABS`, `FLOOR`, `CEIL`, `ROUND`, `GREATEST`, `LEAST`, `CAST`, `SUBSTR`, `DATE_ADD`, `DATE_DIFF`, `DAY_OF_WEEK`, `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `LAG`, `LEAD`, `CASE` and `EXISTS` (`tests/test_span_draft_admission.py`). The screen's own binding step, which resolves every column against the release in the Trino dialect, passes for the 519. No statement was run on Trino 484: no Trino was running where this was built, and none was started. Not verified there: that `ROUND` of a double rounds a negative half away from zero as SQLite does, that the planner accepts each correlated aggregate subquery, and the types of every expression. The figures are those of SQLite on the generated populations.
+
+### One Call
+
+Three rules are computed by the platform from the plan, the question and the catalog, with no model call:
+
+| Rule | What it refuses |
+|---|---|
+| `invented` | A state, place or region in the plan that the question does not name |
+| `dated` | A written day in the plan that is not a day or inside a period of the question: the model writes no day of its own, and a day counted from another is written `["add", day, n]` or `["sub", day, n]`, so the platform does the counting |
+| `direction` | A bare subtraction as the answer of a question that says "difference" or "gap" and no word of direction |
+
+Two more guards moved into validation itself, so they hold in every configuration: a day number is no answer and is compared only with another day number; a new column never takes a name the step already carries.
+
+The present run, 492 calculations and 215 absent facts of the development sets (A to Q, L, M, W, V2):
+
+| Configuration | Exact | Wrong | Not answered | Missing fact named | Calculated on a missing fact |
+|---|---|---|---|---|---|
+| No check | 481 | 5 | 6 | 214 | 1 |
+| One call: the three rules | 477 | 5 | 10 | 214 | 1 |
+| Chosen: the three rules and the comparison | 470 | 3 | 19 | 214 | 1 |
+| No check, with the repair turn | 485 | 6 | 1 | 214 | 1 |
+| One call rules, with the repair turn | 485 | 6 | 1 | 214 | 1 |
+| Chosen, with the repair turn | 478 | 4 | 10 | 214 | 1 |
+
+On this run the three rules stop no wrong figure and cost four exact answers, all from `dated` on set Q (a day the model counted itself: "the 30 days up to and including 30 June 2025" written as 1 June); the repair turn gives all four back exact, with the day written as a subtraction. The comparison stops two of the five wrong figures (F2a-11, Q-26) and costs seven exact answers (H53a-2, F2a-7, F2a-9, F2c-1, F2c-9, Q-20, Q-30): it cost one under the earlier request.
+
+What the rules can stop shows on the replies of the earlier request, which held more wrong figures. On the same 492 calculations and the 213 absent facts drafted then, as the earlier compiler read them, nine plans gave a wrong figure and four calculated on a missing fact. The table says what the present validation and rules do to these thirteen.
+
+| Stopped by | Of the 13 | Which | Exact answers it costs |
+|---|---|---|---|
+| Validation (day number guards) | 3 | Y51-14, Y53-8, Q-27 | 0 |
+| `direction` | 1 | F2a-3 | 0 |
+| `dated` | 2 | Q-31, Q-32 (a day taken for today) | 4 |
+| `invented` | 0 | | 0 |
+| All that the platform computes | 6 | | 4 |
+| The comparison call, where it was run (the 9 of sets A to P, L, M, W, V2) | 3 | B81-2, Y51-14, Y53-8 | 1 |
+
+The rules replace the comparison where a wrong figure has a form: a unit, a day, a sign, a name. They do not replace it where the plan is well formed and says something else than the question (B81-2, F2a-11, Q-26, R1-18).
+
+### The Known Wrong Figures
+
+| Wrong figure of the section above | General rule | Result on the present run |
+|---|---|---|
+| Y51-14, Y53-8: a day number given as the day of the month | Language: `["day", d]`, the day of the month; a day number is refused as an answer and against a written number | Both exact |
+| F2a-3: a signed answer to "the difference between Amber and Madder" | Request: a difference with no direction is the size of the gap; every recorded reference with a direction keeps its sign. Rule `direction` | Exact |
+| Y53-9: a tie rule that picks among networks that all have nothing | Request: "which one has the most" picks one that has a matching row; with no matching row there is no pick | Exact |
+| Y52-14: the same, with the pick turned into a number by nested `if` | The same sentence. The plan now picks among the matching rows, and with none the nested `if` falls to its last branch | Still wrong; passes every check |
+| I53a-5: "repair cost in US dollars" taken from the adjustment amount | Request: a currency the catalog does not name is a missing fact. No rule exists for the wider case, a measure whose name is close to a recorded amount: whether "repair cost" is the adjustment amount is a question of meaning that the catalog of the trial does not answer | Named as missing |
+| W51-20: Fixed treatments on weekends with a negative cost | None: the plan states every condition the question writes; the set records the question as one to refuse | Still calculated |
+| M3-10: the worst station by Drift count | None: the truth can be argued either way | Still differs |
+| B81-2: an unclear tie clause | None | Invalid on the first reply; wrong after the repair turn |
+
+The sentence on a pick among nothing costs more than it gains as it is worded. It ends with "one with nothing takes part only where the question says so", and the model applies that beyond picks: M1-6 ("the region with the largest total against the region with the smallest", four regions side by side) and F2a-11 ("the smaller number of the two networks") now leave out a region or a network with nothing, and are wrong. Drafted once more without the sentence, both are exact again and Y53-9 and Y52-14 are both wrong: one wrong figure removed, two added. The sentence was not reworded because every question would have to be drafted again, beyond the spending cap. It should be cut to its first half before any further use.
+
+### Figures
+
+Truth and "exact" are as in the section above. Set Q is thirty calculations written to meet the three kinds of invalid plan (a value called by the name of its field, a day counted from another day, a period given by its length), with a reference each, and four questions that count a period from today, which the catalog does not record. Set P is a development set here: its three invalid replies were read before the language was changed.
+
+| Set | Calculations | Exact, no check | Wrong | Not answered | Exact, one call | Wrong | Not answered | Exact, chosen | Wrong | Not answered | Exact, chosen and repair | Wrong | Not answered | Absent facts | Named | Calculated |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 |
+| B | 12 | 11 | 0 | 1 | 11 | 0 | 1 | 11 | 0 | 1 | 11 | 1 | 0 | 3 | 3 | 0 |
+| C | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 |
+| D | 12 | 11 | 0 | 1 | 11 | 0 | 1 | 11 | 0 | 1 | 11 | 0 | 1 | 3 | 3 | 0 |
+| E | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 |
+| F | 24 | 23 | 0 | 1 | 23 | 0 | 1 | 23 | 0 | 1 | 24 | 0 | 0 | 6 | 6 | 0 |
+| G | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 |
+| H | 24 | 24 | 0 | 0 | 24 | 0 | 0 | 23 | 0 | 1 | 23 | 0 | 1 | 6 | 6 | 0 |
+| I | 24 | 24 | 0 | 0 | 24 | 0 | 0 | 24 | 0 | 0 | 24 | 0 | 0 | 6 | 6 | 0 |
+| J | 24 | 24 | 0 | 0 | 24 | 0 | 0 | 24 | 0 | 0 | 24 | 0 | 0 | 6 | 6 | 0 |
+| K | 24 | 24 | 0 | 0 | 24 | 0 | 0 | 24 | 0 | 0 | 24 | 0 | 0 | 6 | 6 | 0 |
+| N | 40 | 40 | 0 | 0 | 40 | 0 | 0 | 40 | 0 | 0 | 40 | 0 | 0 | 8 | 8 | 0 |
+| X | 42 | 42 | 0 | 0 | 42 | 0 | 0 | 42 | 0 | 0 | 42 | 0 | 0 | 0 | 0 | 0 |
+| Y | 42 | 41 | 1 | 0 | 41 | 1 | 0 | 41 | 1 | 0 | 41 | 1 | 0 | 0 | 0 | 0 |
+| Z | 42 | 41 | 0 | 1 | 41 | 0 | 1 | 41 | 0 | 1 | 42 | 0 | 0 | 0 | 0 | 0 |
+| F2 | 36 | 35 | 1 | 0 | 35 | 1 | 0 | 31 | 0 | 5 | 31 | 0 | 5 | 0 | 0 | 0 |
+| L | 7 | 7 | 0 | 0 | 7 | 0 | 0 | 7 | 0 | 0 | 7 | 0 | 0 | 3 | 3 | 0 |
+| M | 17 | 15 | 2 | 0 | 15 | 2 | 0 | 15 | 2 | 0 | 15 | 2 | 0 | 18 | 18 | 0 |
+| P | 44 | 43 | 0 | 1 | 43 | 0 | 1 | 43 | 0 | 1 | 44 | 0 | 0 | 8 | 8 | 0 |
+| Q | 30 | 28 | 1 | 1 | 24 | 1 | 5 | 22 | 0 | 8 | 27 | 0 | 3 | 4 | 4 | 0 |
+| W | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 90 | 89 | 1 |
+| V2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 36 | 36 | 0 |
+| Development sets | 492 | 481 | 5 | 6 | 477 | 5 | 10 | 470 | 3 | 19 | 478 | 4 | 10 | 215 | 214 | 1 |
+| R, first run | 42 | 41 | 1 | 0 | 40 | 1 | 1 | 40 | 0 | 2 | 41 | 0 | 1 | 8 | 8 | 0 |
+
+No calculation of any set was answered with a missing fact. The one calculation not answered without a check and without an invalid reply is D92-1, a reply of "cannot".
+
+### Set R
+
+Set R is fifty questions on the textile, maintenance and weather releases by two authors who saw only a plain description of the tables and an instruction on how to write, and no question of another set, no part of the route, its request or its plan language. Each wrote twenty-one calculations with a reference query, seven per release, and four questions on a fact the data does not hold, of four different kinds. The set was frozen under a digest before the route ran, the route ran once, and nothing was changed afterwards (`tests/test_span_draft_set_r.py`).
+
+| Configuration | Exact of 42 | Wrong | Not answered | Missing fact named of 8 | Calculated on a missing fact |
+|---|---|---|---|---|---|
+| No check | 41 | 1 | 0 | 8 | 0 |
+| One call | 40 | 1 | 1 | 8 | 0 |
+| Chosen | 40 | 0 | 2 | 8 | 0 |
+| Chosen, with the repair turn | 41 | 0 | 1 | 8 | 0 |
+
+No reply of the set was invalid. The wrong figure is R1-18: stations with a power fault and no passed check in 2025, grouped by network and station, so that a station with checks in two networks counts twice; the comparison refuses it. The calculation the rules refuse is R2-14: the question says "calendar 2025" and "calendar 2024", the lexer of the rule reads neither as a period, and `dated` refuses the four days of a plan that is exact; the repair turn gives the plan back with year tests, exact.
+
+### Wrong Figures Of The Present Run
+
+| Question | What the plan did | One call | Chosen |
+|---|---|---|---|
+| Y52-14 | A pick among workshops with no Completed operation in 2026 turned into 1, 2 or 3 by nested `if`: with no row the last branch gives 3; the reference gives 0 | Passes | Passes |
+| F2a-11 | "The smaller number of Signal loss checks between Dune and Marsh": a group over the matching rows, so a network with none is left out | Passes | Refused |
+| M1-6 | The largest regional total against the smallest: regions grouped from the work orders, so a region with none is left out | Passes | Passes |
+| M3-10 | Kept only stations with two or more Drift checks; the reference does not | Passes | Passes |
+| Q-26 | The last day of a month tested as "the next day is in the same month" | Passes | Refused |
+| W51-20 (absent fact) | Counted Fixed treatments on weekends with a negative cost | Passes | Passes |
+| B81-2 (reply to a repair turn) | Read the tie clause as a tie at either end | Passes | Passes |
+| R1-18 (set R) | Counted a station once per network | Passes | Refused |
+
+Three wrong figures and one calculation on an absent fact pass the chosen checks on the development sets, four and one with the repair turn; none on set R.
+
+### Cost And Time
+
+| Call | Calls | Mean input tokens | Mean output tokens | EUR per call | Median seconds |
+|---|---|---|---|---|---|
+| Draft | 757 | 2263 | 75 | 0.0058 | 1.09 |
+| Repair turn | 10 | 2439 | 116 | 0.0066 | 2.20 |
+| Comparison | 539 | 697 | 12 | 0.0017 | 0.75 |
+
+All saved replies: 3352 calls, 4,787,255 input tokens, 177,710 output tokens, EUR 12.43 at EUR 2.19 and EUR 10.94 per million, of which EUR 5.62 for this section: the present run of every set (EUR 5.33) and the pilots, the repair turns under the earlier request and four diagnostic drafts. The cap was EUR 13.
+
+### Limits
+
+- Every figure is one run. A question drafted again can change its plan: four plans that were exact under the earlier request were invalid under the present one, and the one diagnostic that explains two wrong figures is one draft per question.
+- The request was revised once and then held, because every revision means drafting every question again. The sentence on a pick among nothing is known to cost two exact answers for one wrong figure and is still in the request.
+- The repair turn was measured on sixteen invalid replies and five plans a rule refused. One of the sixteen came back wrong and passes every check.
+- The comparison call costs seven exact answers on this run against one under the earlier request. Its request and the rendering were not reworked: that would mean every comparison again.
+- `dated` reads periods through the lexer of the evidence reader. A period that lexer does not read ("calendar 2025") makes the rule refuse a right plan; one such on set R.
+- `direction` reads words. It stopped one wrong figure of the earlier request and none of the present run.
+- The second draft under another prompt (two drafts) was not run under the present request, so its row of the table of checks is not measured here.
+- Twenty of 539 statements are not admitted by the shared screen, and no statement was run on Trino.
+- Set Q was written by the builder to produce invalid plans; it is not a sample of business questions. Set P is no longer unseen. Set R is the only unseen set, with 42 calculations and 8 absent facts on three releases.
+- The language still has no week or quarter number, no text function, no median or percentile, no nesting of a correlated aggregate inside another, no join other than on the group columns of an earlier step, no value read from a one-row step without an aggregate, and no answer that is not one whole number.
+
+## Drafting Route With Platform Rules On One Call (`span_draft_path`; For Measurement Only)
+
+This section records the route after its rules were extended so that the one model call of a question can stand alone. It replaces no earlier section: the earlier figures are those of the earlier request. Every figure below is one run under the present request, replayed offline by `tests/test_span_draft_path.py`.
+
+```mermaid
+flowchart TD
+    Q[Question] --> D[Model drafts a typed plan]
+    D --> C{Plan checks against the catalog and the language?}
+    C -- no --> I[Invalid: cannot answer]
+    C -- yes --> S[Compiler writes the statement and the rendering]
+    S --> R{Rules of the platform: invented, dated, direction, ends, left_out, pairs, repeated, one_row, nothing}
+    R -- one refuses --> B[Refused]
+    R -- all hold --> A[Statement]
+    I -. repair turn, once .-> D
+    B -. repair turn, once .-> D
+    A -. comparison call, optional .-> V{Same meaning?}
+    V -- no --> B
+```
+
+### What Changed
+
+| Part | Change |
+|---|---|
+| Days | `["days", d1, d2, ends]` must say `"gap"` or `"both"`. The convention is the gap: the same day is 0, the next day 1. One is never added to a gap; a written period is counted at compile time. |
+| Rule `ends` | A plan counts both end days only where the question says so in words or asks for the length of a run; a question that says both end days count has no plan that takes only gaps. |
+| Rule `nothing` | The statement runs on tables without rows, once as written and once with every `if` undefined where its condition is undefined. Two different figures refuse the plan. |
+| Rule `left_out` | No smallest value, average or pick of the smallest over the listed places or regions that occur among the rows, unless the plan counts how many occur. |
+| Rule `pairs` | No count of rows that hold an entity once per place, unless the question asks for pairs or combinations. |
+| Rule `repeated` | No sum and no average of a value of the parent record over detail rows. |
+| Rule `one_row` | No count of the rows of a step that keeps the first row of an order. |
+| Windows | `offset` for lag and lead, `first`, `last`, `avg`, `frame` (a number of rows, or the rows before), a later entry may read an earlier one. A first or last value needs `per`. A rank whose order names the identifying columns is refused. The message for a bad window names the keys it takes and the keys it found. |
+| Other guards | A column compared with itself, an empty group without an aggregate and a step nested in `do` are refused; arithmetic of two written numbers is worked out at compile time. |
+| Join on listed places | A step over the listed places or regions reads the values of a grouped step by a subquery, with no join, because a listed value is no column of a table. |
+| Request | The rule on picks keeps its first half; the sentence "One with nothing takes part only where the question says so" is removed. New lines state the convention on days, the start from the listed places, and counting by identifier alone. |
+| Admission | `trial/span_draft_admission.py` beside the shared screen. |
+
+### Figures
+
+Per set: calculations, exact, wrong, not answered; absent facts, named, skipped, calculated. No calculation was answered with a missing fact. Sets A to V2 are development sets (R and T included); S is the fresh set.
+
+| Set | Calc | One call: exact | wrong | not answered | With repair: exact | wrong | not answered | Absent | Named | Skipped | Calculated |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 | 0 |
+| B | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 | 0 |
+| C | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 | 0 |
+| D | 12 | 11 | 0 | 1 | 11 | 0 | 1 | 3 | 3 | 0 | 0 |
+| E | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 2 | 1 | 0 |
+| F | 24 | 22 | 0 | 2 | 24 | 0 | 0 | 6 | 6 | 0 | 0 |
+| G | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 3 | 3 | 0 | 0 |
+| H | 24 | 23 | 0 | 1 | 24 | 0 | 0 | 6 | 6 | 0 | 0 |
+| I | 24 | 24 | 0 | 0 | 24 | 0 | 0 | 6 | 6 | 0 | 0 |
+| J | 24 | 24 | 0 | 0 | 24 | 0 | 0 | 6 | 6 | 0 | 0 |
+| K | 24 | 23 | 0 | 1 | 24 | 0 | 0 | 6 | 6 | 0 | 0 |
+| X | 42 | 42 | 0 | 0 | 42 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Y | 42 | 41 | 0 | 1 | 42 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Z | 42 | 42 | 0 | 0 | 42 | 0 | 0 | 0 | 0 | 0 | 0 |
+| F2 | 36 | 34 | 0 | 2 | 36 | 0 | 0 | 0 | 0 | 0 | 0 |
+| N | 40 | 40 | 0 | 0 | 40 | 0 | 0 | 8 | 8 | 0 | 0 |
+| P | 44 | 43 | 0 | 1 | 44 | 0 | 0 | 8 | 8 | 0 | 0 |
+| Q | 30 | 26 | 0 | 4 | 30 | 0 | 0 | 4 | 4 | 0 | 0 |
+| R | 42 | 40 | 0 | 2 | 42 | 0 | 0 | 8 | 8 | 0 | 0 |
+| T | 28 | 27 | 0 | 1 | 27 | 0 | 1 | 0 | 0 | 0 | 0 |
+| L | 7 | 7 | 0 | 0 | 7 | 0 | 0 | 3 | 3 | 0 | 0 |
+| M | 17 | 16 | 1 | 0 | 16 | 1 | 0 | 18 | 18 | 0 | 0 |
+| W | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 90 | 89 | 0 | 1 |
+| V2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 36 | 36 | 0 | 0 |
+| Development | 562 | 545 | 1 | 16 | 559 | 1 | 2 | 223 | 221 | 1 | 1 |
+| S (fresh) | 42 | 40 | 1 | 1 | 41 | 1 | 0 | 8 | 8 | 0 | 0 |
+
+Without any check the development sets give 550 exact, 4 wrong and 8 not answered, and 2 absent facts calculated; set S gives 40, 1 and 1. One exact answer of set F2 is vacuous.
+
+The comparison call was made for every plan of thirteen sets and for no other, because the budget ended: B, D, E, F, H, F2, P, Q, R, T, L, M and S.
+
+| Sets | Calc | One call | One call with repair | All checks | All checks with repair |
+|---|---|---|---|---|---|
+| Twelve development sets: exact, wrong, not answered | 288 | 273, 1, 14 | 285, 1, 2 | 265, 1, 22 | 277, 1, 10 |
+| S (fresh): exact, wrong, not answered | 42 | 40, 1, 1 | 41, 1, 0 | 40, 0, 2 | 41, 0, 1 |
+
+On the twelve development sets the comparison refuses eight exact plans and no wrong one. On set S it refuses the one wrong plan and no exact one.
+
+### Every Wrong Figure Of The Run And What Stops It
+
+| Question | What the plan did | One call |
+|---|---|---|
+| Y52-14 | An `if` on an undefined value answered 3 on no rows | Refused by `nothing`; exact after the repair turn |
+| F52b-4 | Averaged the authorised amount of a work order over operation rows | Refused by `repeated`; exact after the repair turn |
+| F2c-9 | Kept the one latest row over all rows, then counted it | Refused by `one_row`; exact after the repair turn |
+| F2c-6 | Took a first value over all rows where each work order has its own | Invalid: a first value in a window needs `per`; exact after the repair turn |
+| E93-5 (absent fact) | Calculated, counting both end days | Refused by `ends`; refused again after the repair turn |
+| M3-10 | Kept only stations with two or more Drift checks before taking the largest count | No rule: the plan is a reading of the definition in the question; the comparison call also passes it |
+| W51-20 (absent fact) | Counted negative costs on weekends | No rule: the plan uses only what the question names; the comparison call also passes it |
+| S1-20 (fresh) | Numbered the weekdays from Monday as 0 where the question says Sunday is 0 | No rule: the language numbers Monday 1 to Sunday 7 and nothing ties a numbering written in a question to the plan. The comparison call refuses it |
+
+The rules `repeated` and `one_row` and the need for `per` were written after F52b-4, F2c-9 and F2c-6 were seen in this run of the development sets, and before set S ran. On the first replies of the development sets and of set S they refuse no exact plan. The rules of the one call refuse five exact plans on the development sets, all by `dated` (Q-7, Q-9, Q-11, Q-16, R2-14), and none on set S; the repair turn gives all five back exact.
+
+Of the wrong figures of the earlier request, F2a-11, M1-6, R1-18 and Q-26 are exact in this run on the first reply; Y53-9, exact before, is exact still. `left_out` and `pairs` therefore refuse nothing in this run; they are tested on plans written by hand.
+
+### Invalid Replies
+
+Eight first replies are invalid: four put arithmetic inside an aggregate or name an unknown source (F53b-1, H53a-2, K51a-4, P1-4), two take a first value over all rows (F2c-6, S2-11), one joins on a column that is not a group column (R2-25), one is not one of the three forms (T-10). The repair turn gives seven back exact; T-10 stays invalid. The message "a bad window" of the earlier request was not reproduced as such: set T, eighteen window questions by the builder, gave four invalid replies and three wrong figures under the earlier request (a window that reads a window of the same operation, a step nested in `do`, a lag used as an expression, a join on a column that is not grouped on; a lag of one for two places back, a rank with an identifier in its order, a column compared with itself), and two of its ten day counts, of undecided wording, counted both end days. Under the present request and language set T gives 27 exact, none wrong and one invalid.
+
+### Admission
+
+`span_draft_admission.screen(sql, release)` gives the verdict of `portable_admission.screen`, except that it admits a match of a relation with a grouped step on the group columns of that step, where both sides lead to the same column of the same release table: in the ON of an inner or left join that adds the grouped step and equates every one of its group columns, or in the filter of an EXISTS test. It then runs every other check of the shared screen with those columns counted as related to themselves.
+
+| Statements | All | Shared screen admits | This admission admits |
+|---|---|---|---|
+| First replies, development sets | 556 | 535 | 556 |
+| First replies, set S | 41 | 41 | 41 |
+| Replies to the repair turn | 16 | 15 | 15 |
+| All | 613 | 591 | 612 |
+
+The 22 statements the shared screen refuses are all `join`: 11 joins and 11 EXISTS tests. The one statement both refuse joins two grouped steps on a month worked out from a day. Thirty-two statements written by hand are tested: seven of the admitted shape, and twenty-five that must stay refused, among them a table joined with itself directly, through two steps that do not group and through a grouped step on the left, a join with no condition, a match on a different column, a match on a column the step does not group on, a join on one of two group columns, a full join, an alternative in the condition, USING, a membership test beside an admitted join, and an admitted join beside a column, a table or a value outside the release.
+
+### Trino Without A Server
+
+Every route of the trial writes one statement in the Trino dialect; the fixtures run it in SQLite after `span_staged_eval._adapt` drops catalog and schema, turns DATE_DIFF into a difference of Julian days and DAY_OF_WEEK into a formula, and drops the cast of a written day. No route compiles per dialect, and this one does not either. `tests/test_span_draft_trino.py` shows for all 613 statements, offline:
+
+| Construct | Differs between Trino and SQLite | State of the statements |
+|---|---|---|
+| Parsing | n/a | Each parses in the Trino dialect and is written back unchanged; only known functions, none anonymous |
+| Division of whole numbers | Both truncate, and a plan means a decimal | The dividend is always a DOUBLE; no integer division, no remainder |
+| Division by zero | Trino gives infinity or an error, SQLite gives null | The divisor is a written number other than 0 or NULLIF(x, 0) |
+| Cast of a decimal to a whole number | Trino rounds, SQLite truncates | Only a value that is whole by form is cast: after FLOOR, CEIL or ROUND, or the digits of a day |
+| Order of nulls | Defaults differ by direction | Every ORDER BY says NULLS LAST |
+| Written whole numbers | A number that fits is a 32-bit INTEGER in Trino and overflows | No arithmetic of two written numbers is left, except 0 minus a number of days |
+| A cut of rows | LIMIT without a total order is not determined | No LIMIT; a pick is a numbered row under an order that names the identifying columns |
+| A value from other rows | Trino refuses some correlated forms | Every such subquery is one aggregate without GROUP BY, or an EXISTS test, matched by equalities only |
+
+Not proven offline, and not run: that Trino 484 plans each correlated subquery (102 statements hold one); that ROUND of a DOUBLE rounds a half away from zero on Trino as it does in SQLite (held from memory of the engine, no source read and no date); that an average or a sum of DOUBLE values gives the same last digit in both engines before it is rounded; what happens above 64 bits, where Trino fails and SQLite turns to a decimal. No construct is known to give a different figure, so the compiler was not changed for a dialect.
+
+### Set S
+
+Fifty questions by two authors who saw a plain description of the three releases, a list of kinds of calculation to prefer and of voices, and no question, request or plan language of the route: 42 calculations, seven per release per author, each with a reference query, and 8 absent facts. The digest was recorded before the set was read or drafted, and the route ran once. One call: 40 exact, 1 wrong, 1 not answered, 8 of 8 absent facts named, none calculated. One call with the repair turn: 41, 1, 0. All checks with the repair turn: 41, 0, 1.
+
+### Cost And Time
+
+All saved replies: 4511 calls, 7,379,431 input tokens, 256,543 output tokens, EUR 18.97 under a cap of EUR 19, of which EUR 6.54 for this section: one run of every development set (EUR 4.75), 17 repair turns, the run of set S with its comparison calls, the comparison calls of twelve development sets, and the pilots that fixed the request. The median draft call takes 1.19 seconds.
+
+### Limits
+
+- Every figure is one run. Three plans that were exact under the earlier request were wrong under this one (F52b-4, F2c-6, F2c-9), four were invalid (F53b-1, H53a-2, K51a-4, R2-25), one absent fact that was named was calculated (E93-5), and four plans that were wrong are exact. None of this is explained by more than one draft per question.
+- The target of no wrong figure on one call is not met: one of 562 on the development sets (M3-10) and one of 42 on set S (S1-20), and one absent fact of 231 calculated (W51-20).
+- The rules `ends`, `pairs` and `direction` read words of the question. A wording they do not know refuses a right plan or lets a wrong one pass. `ends` was written for one reported wrong figure and three undecided questions of set T.
+- `left_out` and `pairs` stopped nothing in this run. `repeated`, `one_row` and the need for `per` each rest on one wrong figure of the development sets; set S holds one more case of the last and none of the first two.
+- `dated` still refuses five exact plans that the repair turn gives back.
+- The comparison call was not made for sets A, C, G, I, J, K, N, X, Y, Z, W and V2 under this request. Its cost in exact answers is measured on twelve development sets only: eight exact plans refused, no wrong one.
+- The second draft under another prompt was not run.
+- One of 613 statements is admitted by neither screen. No statement was run on Trino; what is not proven offline is listed above.
+- Set T was written by the builder to break the window and the day count; it is no sample of business questions. Sets R and T are development sets. Set S is spent.
+- The authors of set S were given kinds of calculation and voices to prefer, so the set is not a free sample of what a business person asks.
+- The language still has no numbering of weekdays other than Monday 1 to Sunday 7, no week or quarter number, no text function, no median or percentile, no join other than on the group columns of an earlier step, and no answer that is not one whole number.
