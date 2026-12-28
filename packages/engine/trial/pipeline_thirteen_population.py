@@ -18,8 +18,11 @@ A population depends on the business and the seed and nothing else. It is built 
                   row; for a release with parents, a parent without rows, a parent with that
                   outside row only, and a parent of a region outside the release with a row at a
                   permitted place
-    every year    a last entity with one row on a day of each year of `YEARS`, so that every year
-                  a question may name holds rows in every population
+    every year    a group of yearly entities with one to three rows of every status at every
+                  place in each year of `YEARS`, each row on a day of the year and of an entity
+                  drawn at random, so that a filter on a year, a place and a status meets rows in
+                  every population, and counts and totals differ from place to place; their parent
+                  amounts spread over a wide range, with ties
 """
 
 from datetime import date, timedelta
@@ -76,6 +79,8 @@ _ENTITIES = (10, 7, 10, 12, 15, 8, 45, 6)
 _UNITS = (-13, -3, 0, 5, 8, 14, 20, 29, 51, 87)
 _WAITS = (0, 2, 0, 8, 5, 1, 18)
 _DEPOSITS = (0, -780, 6900, 14300)
+# The number of yearly entities that share the rows of every year, before the business adds its own.
+_YEARLY = 12
 _OUTSIDE_AREA = "Overspill"
 _OUTSIDE_ZONE = "Farshire"
 
@@ -90,10 +95,12 @@ def population(d: int, seed: int) -> tuple[tuple[list[tuple], ...], list[list[tu
     index = _BASE + seed * len(DOMAINS) + business
     rng = Random(index)
     origin = _ORIGINS[seed]
-    calendar = [*_calendar(seed, business), _years(origin, business)]
+    calendar = _calendar(seed, business)
+    yearly = _YEARLY + 2 * business
     block = index * 10_000
-    keys = rng.sample(range(block, block + 1000), len(calendar) + 3)
-    ids = iter(rng.sample(range(block + 1000, block + 10_000), sum(map(len, calendar)) + 3))
+    keys = rng.sample(range(block, block + 1000), len(calendar) + yearly + 3)
+    rows = sum(map(len, calendar)) + 3 * len(YEARS) * len(event.states) * len(event.permitted_areas) + 3
+    ids = iter(rng.sample(range(block + 1000, block + 10_000), rows))
     sites = rng.sample(event.permitted_areas, len(event.permitted_areas))
     codes = [code for _, code in event.states]
     pairs = [(code, site) for code in codes for site in sites]
@@ -154,6 +161,26 @@ def population(d: int, seed: int) -> tuple[tuple[list[tuple], ...], list[list[tu
                 status, site = route[k % len(route)], sites[(home + moved) % len(sites)]
             record(key, day, status, units, cents, _NOTES[written * _STRIDE % len(_NOTES)], site)
             written += 1
+
+    # Every year: one to three rows of every status at every place, each on a day of the year and
+    # of a yearly entity drawn at random.
+    seasonal = keys[len(calendar) : len(calendar) + yearly]
+    for j, key in enumerate(seasonal):
+        if isinstance(release, RelatedRelease):
+            # Parent amounts over a wide range, and in one case of three a fixed amount of the release.
+            wide = rng.randrange(-3000, 32000)
+            deposit = rng.choice((fee, *_DEPOSITS)) if rng.randrange(3) == 0 else wide
+            zone = release.permitted_zones[j % len(release.permitted_zones)]
+            parents.append((key, date(YEARS[0], 1, 1).isoformat(), deposit, zone))
+    for year in YEARS:
+        start, length = date(year, 1, 1), (date(year + 1, 1, 1) - date(year, 1, 1)).days
+        for status, site in rng.sample(pairs, len(pairs)):
+            for _ in range(1 + rng.randrange(3)):
+                day = start + timedelta(days=rng.randrange(length))
+                units, cents = _values(rng)
+                note = _NOTES[written * _STRIDE % len(_NOTES)]
+                record(rng.choice(seasonal), day, status, units, cents, note, site)
+                written += 1
 
     idle, restricted, denied = keys[-3:]
     first = date.fromisoformat(details[0][2])
@@ -218,10 +245,3 @@ def _calendar(seed: int, business: int) -> list[list[int]]:
         shift = j * (business + 2) % 6
         out.append([shift + day for day in days])
     return out
-
-
-def _years(origin: date, business: int) -> list[int]:
-    """The day offsets of the last entity: one day in each year of `YEARS`, in a month and on a day
-    of the month that change from year to year."""
-    days = [date(y, 1 + (y + business) % 12, 3 + (7 * y + business) % 24) for y in YEARS]
-    return [(day - origin).days for day in days]

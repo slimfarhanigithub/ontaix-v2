@@ -34,8 +34,10 @@ from trial.pipeline_thirteen_population import YEARS, population
 from trial.postgres_load import _sha
 from trial.suggestion_catalog import compact
 
-# The digest of the 24 primary populations, frozen before any question was written.
-FROZEN = "2a6c7fd4b25682e0067f3eb2885a7a5f98c321867895256746d02e8e9524c65b"
+# The digest of the 24 primary populations of the generator made denser after authorship, before any
+# configuration ran on the bank; the digest of the generator frozen before authorship was
+# 2a6c7fd4b25682e0067f3eb2885a7a5f98c321867895256746d02e8e9524c65b.
+FROZEN = "9b7e15f38efaca4f4144f0da50872cf5977dd40e25c372f5d0393e68fb276da4"
 _POSITIVE = {
     69: {None, "", " ", "\t", " \t"},
     70: {"HOLD", "check\nHOLD\nlater", "\nHOLD", "HOLD\n"},
@@ -139,13 +141,13 @@ def test_installation_and_independent_visibility(domain, seed):
     with closing(sqlite3.connect(":memory:")) as db:
         if isinstance(release, RelatedRelease):
             parents = _read(db, groups[0], release.parent_table, release.parent_fields, tables[0])
-            assert len(parents) <= 60
+            assert len(parents) <= 80
             assert tables[0] == sorted(p for p in parents if p[3] in release.permitted_zones)
             assert {p[3] for p in tables[0]} == set(release.permitted_zones)
         event = _event(release)
         raw = _read(db, groups[-1], event.table, event.fields, tables[-1])
 
-    assert len(raw) <= 260
+    assert len(raw) <= 700
     approved = [r for r in raw if r[7] in event.permitted_areas]
     activity = {r[1] for r in approved}
     excluded = {r[1] for r in raw if r[7] not in event.permitted_areas}
@@ -204,7 +206,9 @@ def test_activity_patterns(domain):
             len({date.fromisoformat(r[2]).isocalendar()[:2] for r in events}) >= 2
             for events in by_key.values()
         )
-    assert len(histories[0]) <= 50 and len(histories[2]) >= 200
+    # Short and long histories: entities seen once or twice beside one seen in more than sixty rows.
+    lengths = [Counter(r[1] for r in rows).values() for rows in histories]
+    assert min(min(n) for n in lengths) <= 2 and max(max(n) for n in lengths) >= 60
     # Every population holds every year of the span the brief states, and no day outside it.
     for rows in histories:
         assert {r[2][:4] for r in rows} == {str(y) for y in YEARS}
@@ -281,3 +285,14 @@ def test_independent_inputs():
 def test_unknown_snapshot_rejected(domain, seed):
     with pytest.raises(ValueError):
         population(domain, seed)
+
+
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_every_year_holds_every_status_at_every_place(domain):
+    event = _event(binding(domain))
+    wanted = {
+        (str(y), code, place) for y in YEARS for _, code in event.states for place in event.permitted_areas
+    }
+    for seed in SEEDS:
+        rows = population(domain, seed)[0][-1]
+        assert {(r[2][:4], r[3], r[7]) for r in rows} >= wanted
