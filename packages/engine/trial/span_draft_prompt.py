@@ -2,7 +2,7 @@
 the rest describes the plan language and the reply.
 
     draft     the catalog and the question; the reply is one JSON object: a plan, a missing fact
-              named by the words of the question, or cannot answer
+              named as the business fact itself, or cannot answer
     second    the same task under a prompt built another way: the question first, the conditions
               listed before the plan
     repair    the draft request, the reply the platform could not use and what it found; the
@@ -21,7 +21,12 @@ from trial.span_draft_catalog import catalog, facts, text
 from trial.span_draft_model import DEPLOYMENT
 from trial.span_draft_plan import Compiled
 
-# The request a reply is drafted under. "days" names a missing fact by the words of the question,
+# The request a reply is drafted under. "facts" is "records" with two differences: a missing fact
+# is named as the business fact itself, in a short noun phrase, and not by whatever words of the
+# question describe it (a unit, one end of a span, the holder of the fact, a condition on it);
+# and the comparison sees the rendering that also says, of a group over the listed places or
+# regions that occur among the rows of a step, that one without any of those rows takes no part
+# (`Compiled.part_text`). "days" names a missing fact by the words of the question,
 # takes a number of days as the difference of its two days unless the question says in words
 # that both end days count, reads a sentence that makes several rows of one day one day as a
 # list of distinct days and not as a word on the end days, and takes a smallest value or an
@@ -32,7 +37,7 @@ from trial.span_draft_plan import Compiled
 # draft and the repair turn, and the comparison sees the rendering in which an aggregate over the
 # parent records of a region names those records, each once (`rendering`); under the other four
 # it sees `Compiled.rows_text`. The replies drafted under each replay under it.
-Naming = Literal["records", "days", "ends", "words", "own"]
+Naming = Literal["facts", "records", "days", "ends", "words", "own"]
 
 MAX_QUESTION = 4000
 DRAFT_TOKENS = 1600
@@ -69,7 +74,27 @@ _NAMING = (
     "today needs today's date. When the question needs several facts the catalog does not hold, "
     "name the first it writes."
 )
+_MISSING_FACT = (
+    '{"missing": "the name of the business fact the question needs and the catalog does not hold"}\n'
+)
+_NAMING_FACT = (
+    "\n\nName a missing fact as a careful colleague would name the business fact itself: a short "
+    "noun phrase of one to three words for the thing that is measured or recorded. Where the "
+    'question has a noun for that thing, use it as written, singular or plural as written ("the '
+    'operator", "start times", "air temperature"). Where the question only describes the thing, '
+    'name the thing and not the description: not the unit it is given in ("how many tonnes of '
+    'grain did we load": "grain loaded", not "tonnes of grain"), not one end of a span ("the '
+    'minutes from the start to the end of a call": "call duration", not "start"), not the verb or '
+    'the object of an act ("how much did we spend on advertising": "advertising cost"), not the '
+    'holder of the fact ("orders of customers who signed up before 2020": "sign-up date", not '
+    '"customers"), and not the condition the question puts on it ("orders the customer '
+    'complained about": "complaint"; "before noon": "time of day"; "on a rainy day": "weather"). '
+    'Add nothing that says which rows it belongs to ("for each ...", "of each ...", "per ..."), '
+    'no unit and no "status". A period counted from today needs today\'s date. When the question '
+    "needs several facts the catalog does not hold, name the first it writes."
+)
 _REPLY = _REPLY_HEAD + _MISSING_WORDS + _REPLY_TAIL + _NAMING
+_REPLY_FACT = _REPLY_HEAD + _MISSING_FACT + _REPLY_TAIL + _NAMING_FACT
 _REPLY_OWN = _REPLY_HEAD + _MISSING_OWN + _REPLY_TAIL
 
 _LANGUAGE = (
@@ -236,6 +261,7 @@ _SECOND_HEAD = (
 )
 _CONDITIONS = ('{"plan": {', '{"conditions": ["...", ...], "plan": {')
 _DRAFT = {
+    "facts": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "records": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE_DAYS,
     "days": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE_DAYS,
     "ends": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE_ENDS,
@@ -243,6 +269,7 @@ _DRAFT = {
     "own": _DRAFT_HEAD + _REPLY_OWN + "\n\n" + _LANGUAGE,
 }
 _SECOND = {
+    "facts": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "records": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "days": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "ends": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_ENDS,
@@ -295,7 +322,9 @@ def second(question: str, release: Release, effort: str = "none", naming: Naming
 
 def rendering(compiled: Compiled, naming: Naming) -> str:
     """The plain rendering of a compiled plan that the comparison sees under a request."""
-    return compiled.text if naming == "records" or not compiled.rows_text else compiled.rows_text
+    if naming == "facts" and compiled.part_text:
+        return compiled.part_text
+    return compiled.text if naming in ("facts", "records") or not compiled.rows_text else compiled.rows_text
 
 
 def same(question: str, release: Release, rendering: str, effort: str = "none") -> dict:

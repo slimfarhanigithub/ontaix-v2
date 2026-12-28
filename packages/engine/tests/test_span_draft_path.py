@@ -247,8 +247,8 @@ def test_the_path_decides_as_the_measurement_counts(name: str, repair: bool) -> 
 
 
 def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
-    # The module drafts under the present request, "days"; these two questions are drafted under it.
-    case = next(c for c in sets()["A"] if c.key == "A52-3")
+    # The module drafts under the present request, "facts"; this question is drafted under it.
+    case = next(c for c in sets()["G2"] if c.key == "G2-2")
     release = RELEASES[case.release]
     assert span_draft_path.kind(case.question, release) == "draft"
     body = span_draft_path.request(case.question, release)
@@ -270,10 +270,11 @@ def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
         "cover:nothing",
         "same",
     ]
-    # The module's own path takes the repair turn: a first reply that is invalid is read again.
+    # The module's own path takes the repair turn: a first reply that is invalid is read again. The
+    # first reply is the one drafted for this question under "records"; the turn is that of "facts".
     mended = next(c for c in sets()["O2"] if c.key == "O2-12")
     release = RELEASES[mended.release]
-    first = SAVED(span_draft_path.request(mended.question, release))
+    first = SAVED(span_draft_prompt.draft(mended.question, release, naming="records"))
     assert Path(SAVED, CHOSEN).decide(mended.question, first, release).kind == "invalid"
     decision = span_draft_path.decide(mended.question, first, release)
     assert decision.kind == "sql" and judge(decision.sql or "", mended) == "exact"
@@ -381,7 +382,7 @@ def test_a_reply_the_platform_cannot_use_goes_back_once_and_is_read_as_strictly(
     mended = Path(answers(VALID), Checks(), repair=True).decide(question, payload(NESTED), release)
     assert mended.kind == "sql" and len(seen) == 1
     turn = seen[0]["messages"]
-    assert turn[:2] == span_draft_prompt.draft(question, release)["messages"]
+    assert turn[:2] == Path(answers(VALID), Checks()).request(question, release)["messages"]
     assert turn[2] == dict(role="assistant", content=NESTED)
     assert turn[3]["role"] == "user" and "not one of the three forms" in turn[3]["content"]
     assert "(found: answer, empty, plan)" in turn[3]["content"]
@@ -396,7 +397,8 @@ def test_a_reply_the_platform_cannot_use_goes_back_once_and_is_read_as_strictly(
     named = Path(answers('{"missing": "the shift"}'), Checks(), repair=True).decide(
         question, payload(NESTED), release
     )
-    assert named.kind == "gap" and named.missing == ("the shift",)
+    # Under "facts" the name is trimmed of its leading determiner.
+    assert named.kind == "gap" and named.missing == ("shift",)
     # A reply the platform can use is never sent back.
     seen.clear()
     assert (

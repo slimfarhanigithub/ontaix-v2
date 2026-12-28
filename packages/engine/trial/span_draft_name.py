@@ -20,6 +20,10 @@ The words of the question, their stems and which word can name a fact are those 
 `span_evidence_missing`. A name with no such run is no phrase of the question (`phrase` gives
 None). `reason` states what the platform found in such a name, for a repair turn.
 
+`fact` is the name of a reply drafted as a noun phrase for the business fact itself: the same
+trim on the name's own words, and nothing of the question put in their place, so that a fact the
+question only describes ("how long ... from ... to ...") keeps the words that name it.
+
 No model, no data.
 """
 
@@ -91,6 +95,29 @@ def phrase(name: str, question: str, r: Release) -> str | None:
     spelled = _spelled(question, r)
     shown = spelled if spelled is not None and len(spelled) == len(units) else [u.text for u in units]
     return " ".join(shown[start:end])
+
+
+def fact(name: str, question: str, r: Release) -> str | None:
+    """The name of a fact drafted as a noun phrase of its own, in its own words, trimmed as
+    `phrase` trims a run of the question: up to a word that opens a clause or a distribution,
+    without leading determiners, a trailing qualifier that names no fact of its own, or a
+    trailing word of the schema. No part of the name stands in for the whole, and no word of the
+    question replaces one of the name: a fact the question only describes keeps the words that
+    name it ("drying time" stays when the question has only "drying", "age" when it has
+    "aged"). None where no word of content is left, or where the question cannot be read."""
+    units = missing._units(question, r)
+    words = re.findall(r"[a-z0-9]+(?:'s|')?", name.casefold().replace("-", " "))
+    if units is None or not words:
+        return None
+    released = released_words(r) | {u.text for u in units if u.kind not in _PLAIN}
+    head = next((k for k, w in enumerate(words) if w in CLAUSES), len(words))
+    if any(_content(w, released) for w in words[:head]):
+        words = words[:head]
+    start, end = _trim_words(words, released)
+    words = words[start:end]
+    if not any(_content(w, released) for w in words):
+        return None
+    return " ".join(words)
 
 
 def written(name: str, question: str, r: Release) -> bool:
@@ -185,6 +212,23 @@ def _trim(units: list, start: int, end: int, released: set[str]) -> tuple[int, i
             end = k
             break
     while end - start > 1 and texts[end - 1] in _SCHEMA:
+        end -= 1
+    return start, end
+
+
+def _trim_words(words: list[str], released: set[str]) -> tuple[int, int]:
+    """The trim of `_trim` on the words of a name itself."""
+    start, end = 0, len(words)
+    while end - start > 1 and words[start] in _LEADING_DROP:
+        start += 1
+    while end - start > 1 and (words[end - 1] in FUNCTION or not words[end - 1].replace("'", "").isalpha()):
+        end -= 1
+    first = next((k for k in range(start, end) if _content(words[k], released)), start)
+    for k in range(first + 1, end):
+        if words[k] in QUALIFIERS and _qualifies(words[k], words[k + 1 : end], released):
+            end = k
+            break
+    while end - start > 1 and words[end - 1] in _SCHEMA:
         end -= 1
     return start, end
 

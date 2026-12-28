@@ -233,6 +233,9 @@ class Compiled:
     # "over the rows": the rendering the requests "days", "ends", "words" and "own" show to the
     # comparison. `text` names those records and says that each counts once.
     rows_text: str = ""
+    # The wording of `text` that also says, of a group over the listed places or regions that
+    # occur among the rows of a step, that one without any of those rows takes no part.
+    part_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -292,7 +295,8 @@ def compile_plan(plan: object, cat: Catalog) -> Compiled:
         found = _Walk(cat).plan(plan)
         strict = _Walk(cat, strict=True).plan(plan).sql
         rows_text = _Walk(cat, rows_wording=True).plan(plan).text
-        return Compiled(found.sql, found.text, found.features, strict, rows_text)
+        part_text = _Walk(cat, part_wording=True).plan(plan).text
+        return Compiled(found.sql, found.text, found.features, strict, rows_text, part_text)
     except RecursionError as error:
         raise PlanError("too deep") from error
 
@@ -332,10 +336,13 @@ def _numeric(kind: str) -> bool:
 
 
 class _Walk:
-    def __init__(self, cat: Catalog, strict: bool = False, rows_wording: bool = False):
+    def __init__(
+        self, cat: Catalog, strict: bool = False, rows_wording: bool = False, part_wording: bool = False
+    ):
         self.cat = cat
         self.strict = strict
         self.rows_wording = rows_wording  # words the plan as `Compiled.rows_text` does
+        self.part_wording = part_wording  # words the plan as `Compiled.part_text` does
         self.features = Features()
         self.tables: dict[str, _Table] = {}
         self.ctes: list[tuple[str, str]] = []
@@ -666,6 +673,12 @@ class _Walk:
         state.unit = None
         state.grouped = tuple(group)
         made = f"make one row per {', '.join(group)}" if group else "make exactly one row in all"
+        if self.part_wording and state.partial is not None:
+            named = ", ".join(group)
+            made += (
+                f" that occurs among these rows: only a {named} with at least one of these rows takes "
+                f"part, and one without any has no row at all (it does not take part as 0)"
+            )
         parts.append(made + "".join(f"; {n} = {t.text}" for n, t in aggs.items()))
         self.features.ops.add("group")
         return sql

@@ -29,8 +29,10 @@ Run as a module to call the deployment for what is not saved yet and to print th
                                                       read from the first request of the list
                                                       under which its draft is saved
 
-`--naming` chooses the request: "records" (the present one, the default: "days" with the rendering
-that names the parent records of a region to the comparison), "days", "ends" (the same without
+`--naming` chooses the request: "facts" (the present one, the default: "records" with a missing
+fact named as the business fact itself and the rendering that says which groups take part),
+"records" ("days" with the rendering that names the parent records of a region to the
+comparison), "days", "ends" (the same without
 the line on several rows of one day), "words" (the earlier one
 that names a missing fact by the words of the question) or "own" (the request that names it in
 the model's own words, under which every set was first drafted).
@@ -62,6 +64,8 @@ from tests.test_span_draft_set_s import SET_S
 from tests.test_span_draft_set_t import SET_T
 from tests.test_span_draft_set_u import REGISTERED as REGISTERED_U
 from tests.test_span_draft_set_u import SET_U
+from tests.test_span_draft_set_u2 import REGISTERED as REGISTERED_U2
+from tests.test_span_draft_set_u2 import SET_U2
 from tests.test_span_draft_set_v import SET_V
 from tests.test_span_evidence_breadth import RELEASES, SEEDS, SETS, Case, population
 from tests.test_span_evidence_choice import SET_H, reference
@@ -192,6 +196,7 @@ def sets() -> dict[str, list[Case]]:
         ("F3", SET_F3),
         ("O2", SET_O2),
         ("G2", SET_G2),
+        ("U2", SET_U2),
     ):
         found[name] = list(cases)
     found["L"] = _tuples(SET_L)
@@ -443,7 +448,7 @@ NAME_WAYS = ("drafted", "phrase", "phrase and repair")
 
 def registered(key: str) -> tuple[str, ...]:
     """The names registered for an absent fact from its question alone."""
-    return REGISTERED.get(key) or REGISTERED_U.get(key, ())
+    return REGISTERED.get(key) or REGISTERED_U.get(key) or REGISTERED_U2.get(key, ())
 
 
 def named_again(case: Case, row: Row, model: Model, effort: str = "none", naming: Naming = "days") -> str:
@@ -488,6 +493,7 @@ def written(case: Case, name: str) -> bool:
 
 
 REQUESTS: dict[str, Naming] = {
+    "facts": "facts",
     "records": "records",
     "days": "days",
     "ends": "ends",
@@ -676,10 +682,10 @@ def main(argv: list[str]) -> None:
         at = argv.index("--effort")
         effort = argv[at + 1]
         argv = argv[:at] + argv[at + 2 :]
-    naming: Naming = "records"
+    naming: Naming = "facts"
     if "--naming" in argv:
         at = argv.index("--naming")
-        naming = REQUESTS.get(argv[at + 1], "records")
+        naming = REQUESTS.get(argv[at + 1], "facts")
         argv = argv[:at] + argv[at + 2 :]
     mode, names = argv[0], argv[1:] or list(sets())
     if mode == "latest":

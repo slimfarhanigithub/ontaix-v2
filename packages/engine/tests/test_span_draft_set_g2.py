@@ -330,7 +330,7 @@ def test_the_route_admits_twelve_exact_statements_and_refuses_one_on_the_saved_r
     from trial.span_draft_model import Saved
     from trial.span_draft_path import CHOSEN, Path
 
-    path = Path(Saved(), CHOSEN, repair=True)
+    path = Path(Saved(), CHOSEN, repair=True, naming="records")
     for case in SET_G2:
         r = RELEASES[case.release]
         found = path.outcome(case.question, path.model(path.request(case.question, r)), r)
