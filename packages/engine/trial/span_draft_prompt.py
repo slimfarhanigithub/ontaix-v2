@@ -23,7 +23,10 @@ from trial.span_draft_catalog import catalog, facts, text
 from trial.span_draft_model import DEPLOYMENT
 from trial.span_draft_plan import Compiled
 
-# The request a reply is drafted under. "remains" is "facts" for the draft, the second draft and
+# The request a reply is drafted under. "groups" is "remains" word for word, the draft, the second
+# draft, the repair turn and the comparison; under it the route adds the rule of the platform on
+# which groups take part in a pick (`span_draft_path.GROUPED`). "remains" is "facts" for the draft,
+# the second draft and
 # the repair turn, word for word, and the comparison sees the rendering in which a step that
 # filters or picks rows is read as the rows that remain at the end of it (`Compiled.remains_text`).
 # "facts" is "records" with two differences: a missing fact
@@ -42,7 +45,7 @@ from trial.span_draft_plan import Compiled
 # draft and the repair turn, and the comparison sees the rendering in which an aggregate over the
 # parent records of a region names those records, each once (`rendering`); under the other four
 # it sees `Compiled.rows_text`. The replies drafted under each replay under it.
-Naming = Literal["remains", "facts", "records", "days", "ends", "words", "own"]
+Naming = Literal["groups", "remains", "facts", "records", "days", "ends", "words", "own"]
 
 MAX_QUESTION = 4000
 DRAFT_TOKENS = 1600
@@ -266,6 +269,7 @@ _SECOND_HEAD = (
 )
 _CONDITIONS = ('{"plan": {', '{"conditions": ["...", ...], "plan": {')
 _DRAFT = {
+    "groups": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "remains": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "facts": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "records": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE_DAYS,
@@ -275,6 +279,7 @@ _DRAFT = {
     "own": _DRAFT_HEAD + _REPLY_OWN + "\n\n" + _LANGUAGE,
 }
 _SECOND = {
+    "groups": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "remains": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "facts": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "records": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
@@ -336,11 +341,11 @@ def second(question: str, release: Release, effort: str = "none", naming: Naming
 
 def rendering(compiled: Compiled, naming: Naming) -> str:
     """The plain rendering of a compiled plan that the comparison sees under a request."""
-    if naming == "remains" and compiled.remains_text:
+    if naming in ("groups", "remains") and compiled.remains_text:
         return compiled.remains_text
-    if naming in ("remains", "facts") and compiled.part_text:
+    if naming in ("groups", "remains", "facts") and compiled.part_text:
         return compiled.part_text
-    if naming in ("remains", "facts", "records") or not compiled.rows_text:
+    if naming in ("groups", "remains", "facts", "records") or not compiled.rows_text:
         return compiled.text
     return compiled.rows_text
 

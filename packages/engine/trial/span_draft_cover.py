@@ -35,6 +35,11 @@ gives a reason where they disagree. No model, no data.
                record with several rows counts several times
     one_row    no count of the rows of a step that keeps the first row of an order: such a
                count is 0 or 1
+    groups     an order or a largest or smallest value over groups (places, regions, the things
+               the rows belong to) is taken over the groups the question says take part: only
+               those with a matching record, or every listed one with one without a record as
+               0. A question that says neither, or both, has no plan with such a pick; a plan
+               whose groups are partly the one and partly the other is refused too
     weekday    the question names a weekday or a weekend if and only if the plan tests weekdays
     number     a number of the plan other than 0, 1 and 100 is written in the question, also as
                a hundredth (an amount given in major units) or one beside it (a bound written
@@ -71,6 +76,7 @@ RULES = (
     "pairs",
     "repeated",
     "one_row",
+    "groups",
     "weekday",
     "number",
     "unused",
@@ -149,6 +155,19 @@ _LIST_SIZE = re.compile(
 )
 _SIZES = {w: n for n, w in enumerate("zero one two three four five six seven eight nine ten".split())}
 _PAIRS = re.compile(r"(?i)\b(?:pairs?|combinations?|separately|once (?:per|for each|in each))\b")
+# The reason of the rule `groups` where the question does not say which groups take part: no plan
+# answers such a question, so the reply does not go back to the model.
+UNSAID = "the question does not say whether"
+# Words of the name of a column that name no kind of thing.
+_NOT_NOUNS = frozenset({"name", "code", "id", "day", "cents"})
+# Up to two words; the words that say a group has no record; the rest of its clause; a negation.
+_FEW = r"(?:[\w'-]+\s+){0,2}"
+_WITHOUT = (
+    r"(?:with\s+(?:no|none|nothing|zero)|without|having\s+(?:no|none)|that\s+(?:has|have|had)\s+(?:no|none)"
+    r"|which\s+(?:has|have|had)\s+(?:no|none))\b"
+)
+_CLAUSE = r"[^.?!;]{0,60}?"
+_NEGATED = re.compile(r"(?i)\b(?:not|never|cannot)\b|n't\b")
 _COUNT_WORDS = {"once": 1, "twice": 2, "double": 2, "pair": 2, "second": 2, "half": 2, "third": 3}
 _CALENDAR = frozenset({7, 12, 24, 28, 29, 30, 31, 52, 60, 365, 366})
 _FREE = frozenset({0, 1, 100})
@@ -243,6 +262,7 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
             out.append(
                 f"left_out: {what}; the question asks for every listed one: start from the listed {over}s"
             )
+    out += _groups(question, release, features)
     if features.pairs and not _PAIRS.search(question):
         out += [f"pairs: {what}" for what in features.pairs[:1]]
     out += [
@@ -312,6 +332,137 @@ def all_take_part(question: str, release: Release, over: str, named: set[str]) -
         if _SIZES.get(word, int(word) if word.isdigit() else -1) == size:
             return True
     return False
+
+
+def taking_part(question: str, release: Release, over: str) -> str:
+    """Which groups of a kind (`over`: "place", "region" or "entity") the question says take part
+    in a pick: "matched" where it says that only those with a matching record take part, "every"
+    where it says that every listed one takes part and one without a record counts as 0, "both"
+    where it says both and "" where it says neither. Only words about that kind of thing count,
+    and only words that say so: a default for when nothing matches says neither."""
+    nouns = _nouns(release, over)
+    if not nouns:
+        return ""
+    text = " ".join(question.split())
+    g = "(?:" + "|".join(nouns) + ")"
+    matched = any(
+        re.search(p, text, re.I)
+        for p in (
+            rf"\bonly\s+(?:(?:consider|count|include|take|rank|compare|use|keep|look\s+at)\s+)?"
+            rf"(?:the\s+|those\s+)?{_FEW}{g}\s+(?:that|which|with|having|where)\b",
+            rf"\b(?:among|of|from)\s+(?:the\s+|those\s+)?{_FEW}{g}\s+(?:that|which|with|having)\s+"
+            rf"{_FEW}(?:at\s+least\s+(?:one|1)|one\s+or\s+more|any|some|a|an)\b",
+            rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:do(?:es)?\s+not|don't|doesn't|is\s+not|are\s+not|isn't|aren't|never|"
+            rf"cannot|can't)\s+(?:\w+\s+){{0,2}}?(?:count|take|compete|qualify|considered|included|ranked|part|"
+            rf"eligible)",
+            rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:is|are)\s+(?:left\s+out|excluded|ignored|skipped|dropped|"
+            rf"not\s+considered|not\s+counted)\b",
+            rf"\b(?:ignore|exclude|leave\s+out|skip|disregard|drop)\s+(?:any\s+|the\s+|those\s+|all\s+)?"
+            rf"{_FEW}{g}\s+{_WITHOUT}",
+        )
+    )
+    said = [
+        found
+        for p in (
+            rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:counts?|counted|counting|is\s+counted|are\s+counted|taken|"
+            rf"treated|scores?|stands?)\s+(?:as\s+|at\s+)?(?:0|zero)\b",
+            rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\bha(?:s|ve)\s+(?:a\s+|an\s+)?(?:\w+\s+){{0,2}}?(?:total|count|sum|"
+            rf"figure|amount|value)s?\s+of\s+(?:0|zero)\b",
+            rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:still|also)\s+(?:takes?\s+part|taking\s+part|counts?|competes?|"
+            rf"ranks?|is\s+ranked|are\s+ranked|is\s+included|are\s+included)\b",
+            rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:takes?|taking)\s+part\s+(?:as|at|with)\s+(?:0|zero)\b",
+            rf"\b(?:including|even|also)\s+(?:any\s+|those\s+|the\s+|a\s+|an\s+|every\s+)?{_FEW}{g}\s+{_WITHOUT}",
+            rf"\b(?:counting|count|counted|treating|treat|taking|take)\s+(?:a|an|any|each|every|the)\s+{g}\s+"
+            rf"{_WITHOUT}{_CLAUSE}\bas\s+(?:0|zero)\b",
+        )
+        for found in re.finditer(p, text, re.I)
+    ]
+    every = any(not _NEGATED.search(found[0]) for found in said)
+    if over in ("place", "region"):
+        every = every or _listed_all(text, release, over)
+    if matched and every:
+        return "both"
+    return "matched" if matched else "every" if every else ""
+
+
+def _groups(question: str, release: Release, features: Features) -> list[str]:
+    """The reasons of the rule `groups` for every pick of a plan over groups."""
+    out: list[str] = []
+    cat = catalog(release)
+    for shape, over, what in features.picks:
+        said = taking_part(question, release, over)
+        noun = {
+            "place": cat.role("area").name,
+            "region": cat.role("region").name if cat.related else "region",
+            "entity": cat.entity,
+        }[over].replace("_", " ")
+        if said in ("", "both"):
+            out.append(
+                f"groups: {what}; {UNSAID} a {noun} with no matching record takes part in it, so it gives "
+                "no figure"
+            )
+        elif shape == "mixed" or (said, shape) == ("every", "matched"):
+            start = {
+                "place": "start from the listed places",
+                "region": "start from the listed regions",
+                "entity": 'start from the parents with ["rows", AGG]'
+                if cat.related
+                else "put the condition inside the aggregate over every row",
+            }[over]
+            if said == "every":
+                out.append(
+                    f"groups: {what}; the question says every listed {noun} takes part, also one with no "
+                    f"matching record, as 0: {start}"
+                )
+            else:
+                out.append(
+                    f"groups: {what}; the question says only those with one take part: group the rows "
+                    "that match and nothing else"
+                )
+        elif (said, shape) == ("matched", "every"):
+            out.append(
+                f"groups: {what}; the question says only those with one take part: group the rows that "
+                "match and nothing else"
+            )
+    return out
+
+
+def _nouns(release: Release, over: str) -> list[str]:
+    """The words a question uses for a kind of group, each with its plural, as patterns: the head
+    word of the name of its column, and for a region or an entity the word itself."""
+    cat = catalog(release)
+    if over == "region" and not cat.related:
+        return []
+    names = {
+        "place": [cat.role("area").name],
+        "region": [cat.role("region").name, "region"] if cat.related else [],
+        "entity": [cat.role("entity").name, cat.entity.replace(" ", "_")],
+    }[over]
+    heads = []
+    for name in names:
+        words = [w for w in name.lower().split("_") if w and w not in _NOT_NOUNS]
+        if words and words[-1] not in heads:
+            heads.append(words[-1])
+    return [_plural(w) for w in heads]
+
+
+def _plural(word: str) -> str:
+    w = re.escape(word)
+    if word.endswith("y") and len(word) > 1 and word[-2] not in "aeiou":
+        return re.escape(word[:-1]) + "(?:y|ies)"
+    if word.endswith(("s", "x", "ch", "sh")):
+        return w + "(?:es)?"
+    return w + "s?"
+
+
+def _listed_all(text: str, release: Release, over: str) -> bool:
+    """Whether the question names every listed place or region one by one: each of them is then
+    one of the groups it compares, with or without a record."""
+    cat = catalog(release)
+    listed = cat.places if over == "place" else cat.regions
+    return bool(listed) and all(
+        re.search(rf"(?<![\w-]){re.escape(value)}(?![\w-])", text) for value in listed
+    )
 
 
 def _without_one_day(question: str) -> str:

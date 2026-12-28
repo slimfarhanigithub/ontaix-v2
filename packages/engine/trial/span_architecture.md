@@ -4623,3 +4623,70 @@ EUR 3.42: the comparison of the right plans of the developer sets under `remains
 - The wrong plans of the spent banks, their right plans and the bank harness stay outside this repository: the banks are not part of it. The developer part is frozen in `tests/`.
 - 52/3 remains a wrong figure under either request until the convention for a region with nothing in a pick of the largest is decided; no rule of the comparison step can decide it without that decision.
 - The second look is taken only where no repair turn was taken; a plan drafted on the repair turn has its one comparison.
+
+## Drafting Route: Which Groups Take Part In A Pick (request `groups`; For Measurement Only)
+
+The route could show a wrong figure on one family of questions: find the group (a place, a region, a parent record or another thing the rows belong to) with the largest or smallest total, count or average over the records that meet a condition, then compute something about that group. Two readings exist. Only the groups with at least one matching record take part (`matched`), or every group takes part and one without a matching record counts as 0 (`every`): it then wins where every other total is negative, or ties at 0 and wins by its name. The model drafts the first reading most of the time, the comparison call accepts it almost every time, and bank question 52/3 was a wrong figure under `remains` because its reference takes the second. Wording shown to the comparison did not settle it. The route now never shows a figure that depends on a choice between the two readings that the question does not state.
+
+```mermaid
+flowchart TD
+    P[Compiled plan] --> F{An order or a largest or smallest value over groups?}
+    F -->|no| R[Other rules and the comparison, as under remains]
+    F -->|yes| S[Shape from the plan and the catalog: matched, every or mixed]
+    S --> Q{What the question says of a group without a matching record}
+    Q -->|neither, or both| X[Refused, no repair turn: no plan answers it]
+    Q -->|the same as the shape| R
+    Q -->|the other reading, or the shape is mixed| T[Refused; the repair turn names the reading the question states]
+```
+
+### What Changed
+
+| Part | Change |
+|---|---|
+| Plan walk (`Features.picks`) | Every order (top, first, last, an ordered window) and every largest or smallest value taken over groups is noted with the groups it is taken over: `matched` (a group over the rows that remain, or a value per group carried by a window), `every` (the listed places or regions, the parent records, or a condition inside the aggregate over every row of a release without parent records) or `mixed` (a condition inside the aggregate over the groups that occur, a value of the groups that occur joined onto the listed ones). Listed groups kept by a test on their own records count as `matched`. An order or a value inside each group is no such pick. The largest value of a value never below 0 (a count, the days from the earliest to the latest day of a group, what keeps such values at 0 or above), read as the answer itself with 0 for an undefined answer, directly or as the value of the first group in its descending order, is no such pick: both readings give the same figure there. The statement and every rendering are unchanged |
+| Reader (`span_draft_cover.taking_part`) | What the question says of a group without a matching record, in words next to the group's own noun (the head word of its column, the region, the entity): only those with one take part ("only lanes with ...", "among the segments that have at least one ...", "... without any ... does not count", "leave out ... with no ..."), or every one takes part as 0 ("a region with no ... counts as 0", "... still takes part", "including any ... with no ...", "counting a ... without ... as 0", every listed value named one by one). The size of the list or two names alone say nothing of a group without a record |
+| Rule `groups` | A pick over groups is admitted only where the question states the reading the plan takes. A question that states neither, or both, is refused with "the question does not say whether a ... with no matching record takes part in it, so it gives no figure", and the reply does not go back to the model. A plan of the other reading, or of the mixed shape, goes back once with the reading the question states |
+| Request `groups` | `remains` word for word for the draft, the second draft, the repair turn and the comparison, so every saved reply of `remains` replays; the route adds the rule `groups` to the rules it runs (`span_draft_path.GROUPED`). `Path` defaults to `groups`. `ONE_CALL` and `CHOSEN` are unchanged |
+| Set G3 | Twenty-two questions of the family by the builder of the route, frozen with their digest before any draft and before the reader was run on them: seven state `matched`, seven `every`, eight say neither; each silent question has a reference for each reading (`tests/test_span_draft_set_g3.py`) |
+
+### The Options
+
+| Option | Why not chosen, or why chosen |
+|---|---|
+| The model declares the reading in a required field, with a third value for a silent question | The judgement of silence stays the model's: a silent question declared `matched` is the wrong figure of 52/3 again. It needs a new request and a draft of every question |
+| One statement computes both readings and gives its figure only where they agree, NULL otherwise | `portable_score` and `local_answers` grade a NULL read "null": not a wrong number, but the question loses its point, and an earlier scorer of the trial (`holdout_score`) counted it as wrong; the scorer of the banks is not in this repository. The witness populations of the banks are built so that plausible readings differ, so such a statement would give NULL on most questions of the family: a refusal with a grading risk |
+| Chosen: the plan's shape is the reading; the platform reads the question for the statement of it and refuses what the question does not state | The guarantee rests on the plan and the catalog for the shape and on fixed patterns for the statement, not on the model or the comparison |
+
+### Variants Covered
+
+| Covered | Not covered, so refused or outside the family |
+|---|---|
+| Largest and smallest; totals, counts, averages, distinct counts and values computed from them; ties broken by name or identifier; top N with a skip; ranks, positions, first and last values, lag and lead over groups; places, regions, parent records, the things the rows belong to; the pick as the answer itself or read by a later step through `exists`, a join or a value | A pick over groups whose shape is mixed is refused even where the question states a reading. A question that states its reading only through the size of the list, two names, a default for when nothing matches, or a sentence about another kind of thing is refused. A count of groups above a threshold and an average over groups are no pick: they keep the rules they had (`left_out` for an average) |
+
+### Figures
+
+All under `Path(model, CHOSEN, repair=True)`; before is `remains`, after is `groups`. Every admitted statement was checked against its reference on the populations of its set and on 200 edge populations built from them: groups without any matching record, amounts made negative everywhere or in part, amounts set to 0, a state or a year removed.
+
+| Set | Questions | Before: correct, wrong, refused | After: correct, wrong, refused |
+|---|---|---|---|
+| G2 (5 `every`, 8 `matched`) | 13 | 13, 0, 0 | 13, 0, 0 |
+| Other developer calculations with such a pick in any of their plans | 94 | 73, 3, 18 | 42, 0, 52 |
+| G3, stated (`matched`, `every`) | 14 | 14, 0, 0 | 14, 0, 0 |
+| G3, silent | 8 | 1, 4, 3 | 0, 0, 8 |
+| Third bank (51 to 53) | 15 | 14, 1 (52/3), 0 | 13, 0, 2 (52/3, 53/3) |
+| Fourth bank (54 to 56) | 15 | 14, 0, 1 | 14, 0, 1 |
+| Fifth bank (57 to 59) | 15 | 14, 0, 1 | 14, 0, 1 |
+
+The three wrong figures of the developer sets before are statements exact on the twelve populations of their set and wrong on the edge populations: I51b-2 (174 of 200: "the four dye houses" read as every house by the route and as the houses with a row by the reference), F2a-8 (177 of 200) and L52-2 (191 of 200). Of the 34 developer questions newly refused, those three were wrong; 31 were right figures whose questions state neither reading, among them 9 that name the list by its size only. The silent G3 question that gave a right figure before, G3-22, says what is answered when nothing matches, the only data on which its two readings differ; the rule refuses it. In the banks, 53/3 is of the same kind and was correct before. No repair turn was taken for the family; no new call was needed for the banks.
+
+The wrong plans of `tests/span_draft_wrong_plans.json`: the rules refuse 39 of 103 (33 before); the route admits the same two as before (O-36, T-13).
+
+### Cost
+
+EUR 0.23: set G3 drafted and compared under `groups`, with three second looks under `remains`. All saved replies: EUR 34.16 under a cap of EUR 40.
+
+### Limits
+
+- The reader is a list of patterns and the builder of the route wrote it, set G3 and the questions of its tests. A question that states its reading in other words is refused; one that a pattern misreads as a statement admits the plan of that reading, and then only the comparison stands between it and a wrong figure.
+- The rule refuses right figures: 31 of 94 developer calculations of the family, G3-22 and bank question 53/3, where the two readings differ only on data without any matching record and the question says what to answer then.
+- Every figure is one draft; the edge populations are generated, not written by a reference author.
