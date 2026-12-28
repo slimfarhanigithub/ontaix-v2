@@ -2548,3 +2548,23 @@ What stays with the owner: nothing blocks the work. If the fourth comparison end
 
 A reader should know that the new criterion was written after a result it would have passed. The confirmation run is the first result it can fairly judge.
 
+## A fourth blind comparison: the candidate is not confirmed
+
+28 December 2026 in Paris. [Results](../pipeline-eight/results.md). The same candidate 47bf2bf, harness frozen at 94cdbf7, registration b06e019, a fresh bank of 15 questions from three new independent authors on three new businesses, references by two further authors that agree on all 108 values at their first run, isolated Trino 484, every event verified offline and by the independent verifier.
+
+| Configuration | Correct, of 15 | Questions with a wrong figure | Attempts on a missing fact |
+|---|---|---|---|
+| Ontaix | 12 | 0 | 0 |
+| LangChain | 10 | 1 | 0 |
+| LlamaIndex | 11 | 1 | 0 |
+| Haystack | 12 | 0 | 0 |
+| Pydantic AI | 11 | 1 | 0 |
+
+Two criteria fail: 12 is below 14, and Ontaix is not ahead of Haystack, which has the same two counts. Three hold: no wrong Ontaix figure, every admitted original passes its witness, no attempt on a missing fact. The candidate does not qualify. The result of the third comparison is not confirmed.
+
+Ontaix lost three points. Two are refusals of a missing fact whose name the registered list does not hold ("kilograms of honey", "departure"); one is a calendar question that compares a day of a detail row with a day of its parent, which no configuration passed. Every configuration named only 1 of 3 missing facts, against 3 of 3 for all in the third comparison: on this bank the naming rule cost every configuration two points. The lists are the authors' and were applied as registered.
+
+What the two blind comparisons on the hosted model say together: Ontaix has shown no wrong figure in 30 questions, where the frameworks showed 5, 3, 2 and 3 questions with one. On correct answers it is level with the best framework each time, 14 and 12, and it has not reached 14 of 15 twice. The trial criterion is not met.
+
+The fourth bank is spent and becomes development material. The fortieth draft, written while this run was prepared, found that the refusal of the third comparison came from a wording of the plan shown to the comparison call, and that the plan the model drafts most often for that question differs from the reference when a region has no matching row. That second point is a risk of a wrong figure on the locked candidate that the third comparison did not happen to show.
+
