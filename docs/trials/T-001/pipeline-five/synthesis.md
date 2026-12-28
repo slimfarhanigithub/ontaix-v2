@@ -2481,3 +2481,21 @@ The lead of the second rehearsal came from the harness, not from the route. Grad
 This is what the first rehearsal suggested and the owner's open decision records. On a bank of this difficulty a strong model brings every configuration near the ceiling, and a strict lead in correct answers is not available. What the native route keeps is that it showed no wrong figure and made no attempt on a missing fact.
 
 Still open in the harness: a negated membership test against a grouped query stays refused where the route's own admission admits the negated existence test; and the shared screen admits a membership test against an ungrouped aggregate for all five.
+
+## Days between two dates
+
+28 December 2026 in Paris. Thirty-ninth draft, development commit 4269c32. The number of days from one date to another is their difference unless the question says, in words that leave no doubt, that both end days count. A smallest value or an average over places takes the places that have a row unless the question asks for every place.
+
+The first version of this draft did not hold on QA's questions: the same two spans of days were still one day too long. QA then read the two questions. Both say that several events on the same day count as one day, a sentence about duplicate days; the rule on end days read it as "a single day counts as one" and, through the repair turn, turned a correct plan into a wrong one. The developer had no question with that sentence. Given the pattern in general terms, the developer reproduced it on 18 new questions, where the rule refused 7 correct plans and 6 came back one day too large, and corrected the rule and the request.
+
+QA's 30 hidden questions with the corrected draft, one run:
+
+| Configuration | Exact, of 24 | Wrong | Not answered | Missing fact named, of 6 |
+|---|---|---|---|---|
+| One call | 23 | 0 | 1 | 6 |
+| One call and repair turn | 24 | 0 | 0 | 6 |
+| All checks and repair turn | 23 | 0 | 1 | 6 |
+
+No configuration gives a wrong figure, the single call included, for the first time. This is a defect closed, not a measure on new questions: these two banks have guided four drafts, and QA read two of their questions for this one. The comparison call refuses one exact plan.
+
+The developer's figures, one run: development sets, 562 calculations, one call with repair 558 exact, none wrong, 4 not answered. The fresh set of this draft, 30 calculations and 6 missing facts, at its first run before the correction: 29 exact and 1 wrong with one call and repair; 29 exact, none wrong with all checks; 6 of 6 named. The draft's 300 tests pass offline; lint and types are clean. EUR 27.23 spent by the developer in total.
