@@ -2599,3 +2599,23 @@ Ontaix has shown no wrong figure in 45 questions and each framework has shown at
 
 This is a finding about the design, not about one draft. More drafts on spent banks raise the score on those banks and have not carried to the next fresh bank twice in a row. The fifth bank is spent.
 
+## Why the route lost its points, and what follows
+
+28 December 2026 in Paris. A diagnosis of the two calculations refused in the fifth comparison, with no change of code, corrects the reading given above.
+
+| Question | Cause | Evidence |
+|---|---|---|
+| The regions that hold the same position in two rankings | The plan was right and the comparison call refused it. The sentence that describes the last step to the comparison call can be read as counting every row of the step instead of the rows that remain after its filter | The plan equals the reference on 48 of 48 populations. The comparison refused it 9 times in 11. With that one sentence reworded, in a scratch request, it accepted the plan 8 times in 8 |
+| The months above the month before, empty months counted | The plan language has no generated series of periods. The refusal was most likely right | Nine drafts of nine say the plan language cannot do it. Two plausible plans are wrong on 15 and 8 of 48 populations and were refused |
+
+Across the blind banks on the hosted model, the route lost about one point to a construct the plan language lacks, three to the comparison call refusing a plan that was right, and the rest to names and conventions. So the sentence above, that the route refuses what its plan language cannot say, describes one loss in the fifth comparison and not the pattern. The larger weakness is the comparison call: its verdict on one plan varies between calls, it reads some renderings wrongly, and a plan it refuses gets no second turn. What the plan language cannot say that SQL can is a list of about ten families, each a bounded piece of work; a series of periods is the one this bank met.
+
+Decisions, under the owner's delegation:
+
+| Decision | Reason |
+|---|---|
+| A forty-second draft works on the comparison step only: the wording of what remains after a filter, and what happens after a refusal. It adds no construct to the plan language | Three of the lost points are there, and the plan language is not the main cause |
+| Its safety is measured, not assumed: on plans made wrong on purpose and on the wrong plans found so far, the share the comparison accepts must not rise | A comparison that accepts more right plans by accepting more wrong ones would trade the one property the route has shown in 45 questions |
+| The cap on hosted spend of the drafting route goes from EUR 34 to EUR 40 | About EUR 31 is spent; the draft has to run the comparison again over the developer sets |
+| A sixth blind comparison follows only if the forty-second draft shows a measured gain on right plans with no loss on wrong ones | Three blind runs have not met the criterion; another is worth its bank only with a reason to expect a different result |
+
