@@ -70,7 +70,9 @@ def verify_records(jobs: list[dict], records: list[dict]) -> None:
             require(all(r[k] is None for k in ("digest", "text_sha", "finish")))
             require("guard_ns" not in r)
             continue
-        require(type(r["attempted"]) is bool and r["error"] is None and _digest(r["digest"]))
+        # Only a position that holds a cut reply can leave its attempt unknown.
+        require(type(r["attempted"]) is bool or (r["attempted"] is None and kind == "incomplete"))
+        require(r["error"] is None and _digest(r["digest"]))
         require(calls >= 1 and type(r["elapsed_ns"]) is int and r["elapsed_ns"] > 0)
         require((_counted(r["tokens"], calls) or (0, 0))[0] > 0)
         require(type(r.get("guard_ns")) is int and r["guard_ns"] > 0)

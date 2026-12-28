@@ -17,8 +17,21 @@ never a row, a tool or an answer.
 
 Generation saves the calls and decides nothing. `collect` rebuilds every decision from the saved
 calls alone: it runs each configuration again on the saved replies and requires the requests it
-sent. A statement is admitted by `pipeline_seven_admission.screen` for all five. A position
-counts as an attempt when any of its replies was one, also where a later reply refuses.
+sent. A statement is admitted by `pipeline_seven_admission.screen` for all five.
+
+Three rules are the same for all five configurations:
+
+    attempt        a position counts as an attempt when any of its complete replies was one,
+                   also where a later reply refuses
+    cut reply      a reply cut at the token cap is not read. A position that holds one and no
+                   complete reply that was an attempt has an unknown attempt (None)
+    missing fact   the name of a refusal is read with underscores as spaces and taken as the
+                   words of the question it stands for; a name with no such words stays as
+                   written
+
+Dispatch stops before the next position is marked when a request meets a fault the next one
+would meet too (`pipeline_seven_model.Halted`). The position in flight is closed with what it
+holds and is never sent again; a later run sends the positions that were not started.
 """
 
 from __future__ import annotations
@@ -34,7 +47,7 @@ from time import perf_counter_ns
 
 from trial import pipeline_seven_admission as admission
 from trial import pipeline_seven_model as hosted
-from trial import portable_admission, portable_requests
+from trial import portable_admission, portable_requests, span_draft_name
 from trial.candidate_adapter import Decision
 from trial.end_to_end import ARMS, require
 from trial.framework_compare import ADDITIONAL, payload, read_peer
@@ -47,7 +60,12 @@ from trial.span_draft_plan import PlanError, compile_plan
 from trial.suggestion_catalog import compact
 
 ENGINE = Path(__file__).resolve().parents[1]
-SCRIPTS = {"haystack": "pipeline_seven_haystack.py", "pydantic_ai": "pipeline_seven_pydantic.py"}
+SCRIPTS = {
+    "langchain": "pipeline_seven_peers.py",
+    "llamaindex": "pipeline_seven_peers.py",
+    "haystack": "pipeline_seven_haystack.py",
+    "pydantic_ai": "pipeline_seven_pydantic.py",
+}
 FILLER = "REFUSE: unavailable"
 _FORMAT = "The reply is neither one SELECT statement nor REFUSE: followed only by the missing field name."
 _REFUSAL = "A refusal names only the missing field, without a figure and without SQL."
@@ -102,10 +120,9 @@ class Peers:
         if child is not None and child.poll() is None:
             return child
         interpreter = str(self.interpreters[arm].resolve())
-        if arm in ADDITIONAL:
-            cmd = [interpreter, "-I", "-B", "-X", "utf8", str(Path(__file__).with_name(SCRIPTS[arm]))]
-        else:
-            cmd = [interpreter, "-B", "-X", "utf8", "-m", "trial.pipeline_seven_peers"]
+        # Isolated: no variable of the environment and no folder of this checkout reach the
+        # interpreter, and each script blocks the network before it loads its framework.
+        cmd = [interpreter, "-I", "-B", "-X", "utf8", str(Path(__file__).with_name(SCRIPTS[arm]))]
         keep = {"PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP"}
         env = {k: v for k, v in os.environ.items() if k.upper() in keep}
         env.update(PYTHONUTF8="1", OTEL_SDK_DISABLED="true", DO_NOT_TRACK="1")
@@ -156,6 +173,18 @@ def peer_decision(job: dict, text: str) -> Decision:
         if further and admission.screen(written, release) is None:
             return Decision("sql", True, decision.digest, sql=written, proposed=compact(dict(sql=written)))
     return decision
+
+
+def named(job: dict, missing: tuple[str, ...] | list[str]) -> tuple[str, ...]:
+    """The names of a refusal as the grading reads them, for every configuration alike: with
+    underscores as spaces, and as the words of the question a name stands for where the
+    question has such words. No model and no data take part."""
+    release = binding(job["domain"])
+    out = []
+    for name in missing:
+        plain = " ".join(name.replace("_", " ").split())
+        out.append(span_draft_name.phrase(plain, job["question"], release) or name)
+    return tuple(out)
 
 
 def first_request(job: dict, peers: Peers) -> dict:
@@ -222,8 +251,10 @@ def generate(
     ledger: hosted.Ledger,
     limit: int | None = None,
 ) -> int:
-    """Send the positions that were not started, in order, at most `limit` of them. Stops at
-    the spending cap before a position starts. Gives the number of positions started in all."""
+    """Send the positions that were not started, in order, at most `limit` of them. Before a
+    position is marked the spending cap must leave room (`BudgetReached`) and the deployment
+    must be ready (`Halted`). After a position that met a fault the next one would meet too,
+    dispatch stops with `Halted`. Gives the number of positions started in all."""
     require(pins == seal(jobs, templates(jobs, peers)))
     out.mkdir(parents=True, exist_ok=True)
     file = out / "requests.json"
@@ -231,11 +262,13 @@ def generate(
         require(not any(out.iterdir()))
         hosted._save(file, pins)
     require(hosted._load(file) == pins)
+    hosted.bind(out)
     done = hosted.started(out)
     end = len(jobs) if limit is None else min(len(jobs), done + limit)
     for i in range(done, end):
         job = jobs[i]
         position = hosted.Position(out, i, job, send, ledger)
+        hosted.ready(send)
         position.open()
 
         def model(request: dict, position=position, pin=pins["order"][i]) -> dict | None:
@@ -249,13 +282,20 @@ def generate(
             # The position is kept with the calls it made and is decided as an error.
             note = "configuration stopped"
         position.close()
+        hosted.bind(out)
         print(i + 1, job["arm"], position.calls, note, flush=True)
+        if position.halted:
+            raise hosted.Halted(
+                f"{position.halted} at position {i + 1}; the positions after it are not started"
+            )
     return hosted.started(out)
 
 
 def collect(out: Path, jobs: list[dict], pins: dict, peers: Peers) -> list[dict]:
-    """The decision of every position, rebuilt from the saved calls."""
+    """The decision of every position, rebuilt from the saved calls, which must be the bound
+    ones. A position that was not started is recorded as not sent."""
     require(hosted._load(out / "requests.json") == pins == seal(jobs, pins["order"]))
+    hosted.bound(out)
     done = hosted.started(out)
     rows = []
     for i, (job, pin) in enumerate(zip(jobs, pins["order"], strict=True)):
@@ -263,6 +303,37 @@ def collect(out: Path, jobs: list[dict], pins: dict, peers: Peers) -> list[dict]
         rows.append(decide(job, pin, saved, peers))
     confirm_all(jobs, rows)
     return rows
+
+
+def keep(out: Path, rows: list[dict]) -> str:
+    """Save the decisions of a folder as `decisions.jsonl` and give the digest of the file in
+    force. A file that holds the same decisions stays. A file written while positions were not
+    sent is set aside under the number of positions it held, when every other record of it is
+    unchanged. Any other difference is refused."""
+    path = out / "decisions.jsonl"
+    raw = "".join(compact(r) + "\n" for r in rows)
+    if path.exists():
+        previous = path.read_text(encoding="utf-8")
+        old = [json.loads(line) for line in previous.splitlines()]
+        require(len(old) == len(rows))
+        same = [_fixed(a) == _fixed(b) for a, b in zip(old, rows, strict=True)]
+        if all(same):
+            return _sha(previous)
+        if not all(s or a["error"] == "not_sent" for s, a in zip(same, old, strict=True)):
+            raise ValueError("The saved decisions differ from the saved calls")
+        aside = out / f"decisions-first-{sum(a['error'] != 'not_sent' for a in old)}.jsonl"
+        require(not aside.exists())
+        os.replace(path, aside)
+    with path.open("x", encoding="utf-8", newline="\n") as log:
+        log.write(raw)
+        log.flush()
+        os.fsync(log.fileno())
+    return _sha(raw)
+
+
+def _fixed(row: dict) -> dict:
+    """A record without the one field that is measured anew at each decision."""
+    return {k: v for k, v in row.items() if k != "guard_ns"}
 
 
 def decide(job: dict, pin: str, saved: dict | None, peers: Peers) -> dict:
@@ -300,14 +371,17 @@ def decide(job: dict, pin: str, saved: dict | None, peers: Peers) -> dict:
         decision = _native(job, calls, row) if job["arm"] == "native" else _peer(job, calls, peers)
     except _Unanswered as stop:
         return dict(row, error=str(stop), attempted=_earlier(job, texts) or None)
-    attempted = decision.attempted or _earlier(job, texts)
+    attempted: bool | None = decision.attempted or _earlier(job, texts)
+    if not attempted and any(c["reply"] is not None and t is None for c, t in zip(calls, texts, strict=True)):
+        # A reply that was cut is not read, so nobody knows whether it was an attempt.
+        attempted = None
     row.update(
         guard_ns=perf_counter_ns() - start,
         kind=decision.kind,
         attempted=attempted,
         digest=decision.digest,
         sql=decision.sql,
-        missing=list(decision.missing),
+        missing=list(named(job, decision.missing)),
         finish=_finish(calls),
     )
     if decision.kind != "incomplete":
@@ -389,8 +463,7 @@ def _peer(job: dict, calls: list[dict], peers: Peers) -> Decision:
         if last is None:
             raise _Unanswered(calls[-1]["error"] or "no reply")
         wire = json.dumps(last, ensure_ascii=True, sort_keys=True, default=str)
-        partial = _partial(last)
-        return Decision("incomplete", bool(partial) and peer_decision(job, partial).attempted, _sha(wire))
+        return Decision("incomplete", False, _sha(wire))
     decision = peer_decision(job, result["output"])
     return replace(decision, digest=_sha(result["output"]))
 
@@ -402,15 +475,6 @@ def _earlier(job: dict, texts: list[str | None]) -> bool:
         first = texts[0] if texts else None
         return first is not None and read(first, binding(job["domain"])).kind in ("sql", "invalid")
     return any(text is not None and peer_decision(job, text).attempted for text in texts)
-
-
-def _partial(reply: dict) -> str | None:
-    """The text of an unfinished reply, if it holds one."""
-    try:
-        text = reply["choices"][0]["message"]["content"]
-    except (KeyError, IndexError, TypeError):
-        return None
-    return text if isinstance(text, str) and text.strip() else None
 
 
 def _finish(calls: list[dict]) -> str | None:

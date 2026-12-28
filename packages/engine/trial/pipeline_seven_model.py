@@ -12,14 +12,29 @@ A position whose marker `NNN.sent` exists and whose record `NNN.json` does not w
 it is closed as lost and never started again. `Saved` serves the same records offline, so every
 decision is rebuilt without the deployment.
 
-The access token is read from the signed-in command line in memory and is never written, logged
-or returned. Spending is computed from the token counts the deployment reports.
+A request without a reply is of two kinds. `Halted` is a fault that the next request would meet
+too: no access token, a refusal of the identity (401, 403), a limit of the service (429), a
+fault of the service (5xx), a deployment that cannot be reached, a reply that breaks off. The
+position in flight ends there, and dispatch stops before another position is marked. Any other
+`Unanswered` belongs to its one request (another 4xx, a reply that is no JSON object): its
+position ends and dispatch goes on.
+
+`bind` writes the digest of every capture file of a folder to `captures.json`, and `bound`
+checks them, so the saved replies cannot change between dispatch and decision unnoticed.
+
+The access token is read from the signed-in command line in memory, before a position is
+marked, and again when its own expiry is near. It is never written, logged or returned. Spending
+is computed from the token counts the deployment reports.
 """
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import http.client
 import json
 import os
+import re
 import subprocess
 import time
 import urllib.error
@@ -35,8 +50,11 @@ from trial.suggestion_catalog import compact
 CALLS = 3
 TOKENS = DRAFT_TOKENS
 EFFORT = "none"
-TOKEN_SECONDS = 1500
+# A token is replaced when it has less than this many seconds left: more than one position takes.
+TOKEN_MARGIN = 600
 TIMEOUT = 180
+BOUND = "captures.json"
+_CAPTURE = re.compile(r"requests\.json|\d{3}\.(?:sent|json)|\d{3}-\d\.(?:sent|json)")
 # The most one position can cost: three calls, each with a generous allowance of input tokens
 # and the whole completion cap. A position starts only when the cap leaves room for this.
 INPUT_ALLOWANCE = 16_000
@@ -53,6 +71,10 @@ class BudgetReached(RuntimeError):
 
 class Unanswered(RuntimeError):
     """The deployment gave no reply to a request."""
+
+
+class Halted(Unanswered):
+    """No reply, for a reason the next request would meet too: dispatch stops."""
 
 
 class Changed(ValueError):
@@ -129,7 +151,7 @@ class Hosted:
 
     def __init__(self) -> None:
         self._token = ""
-        self._since = 0.0
+        self._expires = 0.0
 
     def __call__(self, request: dict) -> dict:
         require(conforms(request))
@@ -143,38 +165,66 @@ class Hosted:
             with urllib.request.urlopen(call, timeout=TIMEOUT) as response:
                 reply = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as error:
-            raise Unanswered(f"http_{error.code}") from None
+            name = f"http_{error.code}"
+            if error.code in (401, 403, 429) or error.code >= 500:
+                raise Halted(name) from None
+            raise Unanswered(name) from None
+        except http.client.HTTPException:
+            raise Halted("broken_reply") from None
         except (urllib.error.URLError, TimeoutError, OSError):
-            raise Unanswered("unreachable") from None
+            raise Halted("unreachable") from None
         except ValueError:
             raise Unanswered("unreadable") from None
         if not isinstance(reply, dict):
             raise Unanswered("unreadable")
         return reply
 
+    def ready(self) -> None:
+        """Hold a token that outlives the next position, or raise `Halted`. Sends nothing."""
+        self._bearer()
+
     def _bearer(self) -> str:
-        if not self._token or time.monotonic() - self._since > TOKEN_SECONDS:
-            done = subprocess.run(
-                [
-                    "az.cmd",
-                    "account",
-                    "get-access-token",
-                    "--resource",
-                    RESOURCE,
-                    "--query",
-                    "accessToken",
-                    "-o",
-                    "tsv",
-                ],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            if done.returncode != 0 or not done.stdout.strip():
-                raise Unanswered("no_access_token")
-            self._token = done.stdout.strip()
-            self._since = time.monotonic()
+        if not self._token or self._expires - time.time() < TOKEN_MARGIN:
+            self._token, self._expires = "", 0.0
+            try:
+                done = subprocess.run(
+                    [
+                        "az.cmd",
+                        "account",
+                        "get-access-token",
+                        "--resource",
+                        RESOURCE,
+                        "--query",
+                        "accessToken",
+                        "-o",
+                        "tsv",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+            except OSError:
+                raise Halted("no_access_token") from None
+            token = done.stdout.strip() if done.returncode == 0 else ""
+            expires = expiry(token)
+            if not token or expires is None or expires - time.time() < TOKEN_MARGIN:
+                raise Halted("no_access_token")
+            self._token, self._expires = token, expires
         return self._token
+
+
+def expiry(token: str) -> float | None:
+    """When a bearer token ends, in seconds of the epoch, as its own claims say; None for a
+    text that states no such time."""
+    parts = token.split(".")
+    if len(parts) != 3:
+        return None
+    try:
+        claims = json.loads(base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4)))
+    except (ValueError, UnicodeDecodeError):
+        return None
+    ends = claims.get("exp") if isinstance(claims, dict) else None
+    return float(ends) if isinstance(ends, (int, float)) and not isinstance(ends, bool) else None
 
 
 class Ledger:
@@ -210,6 +260,7 @@ class Position:
         self.send, self.ledger = send, ledger
         self.calls = 0
         self.error: str | None = None
+        self.halted: str | None = None
 
     def open(self) -> None:
         """Mark the position as started. A started position is never started again."""
@@ -236,6 +287,8 @@ class Position:
         except Unanswered as stop:
             record.update(reply=None, error=str(stop))
             self.error = self.error or str(stop)
+            if isinstance(stop, Halted):
+                self.halted = self.halted or str(stop)
         record["elapsed_ns"] = time.perf_counter_ns() - started
         _save(self.out / (stem + ".json"), record)
         return reply
@@ -308,6 +361,47 @@ def started(out: Path) -> int:
     stems = {p.name[:3] for p in out.glob("???-?.*")} | {p.stem for p in out.glob("???.json")}
     require(stems <= {_MARK.format(i) for i in range(len(markers))})
     return len(markers)
+
+
+def ready(send: Send) -> None:
+    """Let a deployment prove, before a position is marked, that it can be asked."""
+    prepare = getattr(send, "ready", None)
+    if prepare is not None:
+        prepare()
+
+
+def captures(out: Path) -> dict[str, str]:
+    """The digest of every capture file of a folder: the registered first requests, the markers
+    and the saved calls."""
+    files = [p for p in out.iterdir() if _CAPTURE.fullmatch(p.name) and p.is_file()]
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
+
+
+def bind(out: Path) -> str:
+    """Record the digest of every capture file. A file recorded before must be unchanged. Gives
+    the digest of the record."""
+    file = out / BOUND
+    now = captures(out)
+    if file.exists():
+        before = _load(file)
+        require(all(now.get(name) == digest for name, digest in before.items()))
+    raw = json.dumps(now, ensure_ascii=True, sort_keys=True, indent=0) + "\n"
+    part = out / (BOUND + ".part")
+    with part.open("w", encoding="utf-8", newline="\n") as log:
+        log.write(raw)
+        log.flush()
+        os.fsync(log.fileno())
+    os.replace(part, file)
+    return _sha(raw)
+
+
+def bound(out: Path) -> str:
+    """Require that the capture files are exactly the recorded ones, unchanged. Gives the
+    digest of the record."""
+    raw = (out / BOUND).read_text(encoding="utf-8")
+    if json.loads(raw) != captures(out):
+        raise ValueError("The capture files differ from their recorded digests")
+    return _sha(raw)
 
 
 def _save(path: Path, record: dict) -> None:

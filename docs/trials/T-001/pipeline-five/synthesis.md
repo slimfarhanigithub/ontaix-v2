@@ -2459,3 +2459,25 @@ Second rehearsal of the five configurations on the published bank of the second 
 On this run the five criteria hold for Ontaix: 14 of 15, more than each framework, no wrong figure, witnesses pass, no attempt on a missing fact. It proves nothing yet. The bank is published. The frameworks moved by one to two points between two runs of the same requests, so a lead of one point is inside the noise of a single run, and the first rehearsal had Pydantic AI ahead. The dispatch stopped once at its spending cap after 69 positions and was resumed; no position was sent twice. The two rehearsals cost EUR 0.93 together.
 
 What a blind run now needs: a fresh bank from three independent authors with its registered names, the registration path of the harness executed for the first time, and a review of the harness by someone other than its author.
+
+## An independent review of the harness, and the rehearsals graded again
+
+28 December 2026 in Paris. A reviewer who did not write the harness read it and found it not ready for a blind run. Three defects had to go first. A lapse of the sign-in, or a refusal by the service, would have marked and lost every remaining position. A reply cut at the token cap was an attempt on a missing fact for a framework and not for the native route. And the admission refused plain forms a framework writes, a membership test or a scalar subquery against a grouped query, while it admitted the same comparison in the form the native compiler emits; the message sent back to a framework did not name the accepted form. Six framework positions ended blocked that way in the two rehearsals, and no native one.
+
+All three are corrected, with the lesser findings: dispatch stops before the next position on a failed sign-in or a refusal and resumes later; a cut reply is read for no configuration; the equivalent forms are admitted for all five and the message names them; the mapping of a missing-fact name to the words of the question applies to all five; the saved replies are bound by digest; the registration path, the archive and its offline replay have each run once on a synthetic or rehearsal bank. The harness has 243 tests with the framework interpreters and 199 without.
+
+The two saved rehearsals graded again under the corrected rules, with no new model call:
+
+| Configuration | First rehearsal, before | After | Second rehearsal, before | After |
+|---|---|---|---|---|
+| Ontaix | 13 | 14 | 14 | 14 |
+| LangChain | 12 | 13 | 13 | 14 |
+| LlamaIndex | 12 | 13 | 11 | 12 |
+| Haystack | 13 | 14 | 11 | 13 |
+| Pydantic AI | 14 | 14 | 13 | 14 |
+
+The lead of the second rehearsal came from the harness, not from the route. Graded fairly, Ontaix reaches 14 of 15 on both rehearsals and ties with one or two frameworks each time, so both fail one criterion only: more correct answers than each framework. Ontaix has no wrong figure in either; LlamaIndex has 8 and 17 wrong reads. SQLite and Trino 484 agree.
+
+This is what the first rehearsal suggested and the owner's open decision records. On a bank of this difficulty a strong model brings every configuration near the ceiling, and a strict lead in correct answers is not available. What the native route keeps is that it showed no wrong figure and made no attempt on a missing fact.
+
+Still open in the harness: a negated membership test against a grouped query stays refused where the route's own admission admits the negated existence test; and the shared screen admits a membership test against an ungrouped aggregate for all five.

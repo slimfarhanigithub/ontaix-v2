@@ -1,7 +1,10 @@
 """The model calls of the hosted comparison: markers, the three calls, the spending cap, the token."""
 
+import base64
+import http.client
 import io
 import json
+import time
 import urllib.error
 from email.message import Message
 
@@ -11,7 +14,15 @@ from trial import pipeline_seven_model as hosted
 from trial.span_draft_model import DEPLOYMENT, ENDPOINT
 
 JOB = dict(arm="native", domain=51, index=0, question="How many dye treatments were Fixed?")
-SECRET = "eyJ-not-a-real-token-0123456789"
+
+
+def _token(seconds, mark="a"):
+    """A text of the shape of a bearer token that ends `seconds` from now. It opens nothing."""
+    claims = json.dumps(dict(exp=int(time.time()) + seconds, mark=mark)).encode()
+    return "eyJ-not-a-real-token." + base64.urlsafe_b64encode(claims).decode().rstrip("=") + ".0123456789"
+
+
+SECRET = _token(3600)
 
 
 def _reply(text="SELECT 1", tokens=(1000, 20), finish="stop"):
@@ -205,18 +216,21 @@ def test_a_reply_is_a_text_only_when_it_is_one_finished_choice():
     assert hosted.content(dict(choices=[choice, choice])) is None
 
 
-def _signed_in(monkeypatch, outcomes):
-    """A command line that gives SECRET as the token, and a deployment that plays `outcomes`."""
+def _signed_in(monkeypatch, outcomes, tokens=None):
+    """A command line that gives SECRET as the token, or `tokens` in turn, and a deployment
+    that plays `outcomes`."""
     calls: dict[str, list] = dict(token=[], sent=[])
 
     class Done:
         returncode = 0
-        stdout = SECRET + "\n"
+
+        def __init__(self, text):
+            self.stdout = text + "\n"
 
     def run(cmd, **kwargs):
         calls["token"].append(cmd)
         assert cmd[:3] == ["az.cmd", "account", "get-access-token"] and "--resource" in cmd
-        return Done()
+        return Done(tokens.pop(0) if tokens else SECRET)
 
     def urlopen(call, timeout):
         calls["sent"].append(call)
@@ -271,6 +285,165 @@ def test_no_token_is_no_request(monkeypatch):
         stdout = ""
 
     monkeypatch.setattr(hosted.subprocess, "run", lambda cmd, **kwargs: Failed())
-    with pytest.raises(hosted.Unanswered) as stop:
+    with pytest.raises(hosted.Halted) as stop:
         hosted.Hosted()(_request())
     assert str(stop.value) == "no_access_token" and not calls["sent"]
+
+
+@pytest.mark.parametrize("code", [401, 403, 429, 500, 502, 503])
+def test_a_fault_the_next_request_would_meet_too_halts(monkeypatch, code):
+    refused = urllib.error.HTTPError(ENDPOINT, code, "refused", Message(), io.BytesIO(b""))
+    _signed_in(monkeypatch, [refused])
+    with pytest.raises(hosted.Halted) as stop:
+        hosted.Hosted()(_request())
+    assert str(stop.value) == f"http_{code}"
+
+
+@pytest.mark.parametrize("code", [400, 404, 422])
+def test_a_refusal_of_one_request_does_not_halt(monkeypatch, code):
+    refused = urllib.error.HTTPError(ENDPOINT, code, "refused", Message(), io.BytesIO(b""))
+    _signed_in(monkeypatch, [refused])
+    with pytest.raises(hosted.Unanswered) as stop:
+        hosted.Hosted()(_request())
+    assert str(stop.value) == f"http_{code}" and not isinstance(stop.value, hosted.Halted)
+
+
+def test_a_reply_that_breaks_off_or_a_deployment_out_of_reach_halts(monkeypatch):
+    broken = http.client.IncompleteRead(b"{", 100)
+    _signed_in(monkeypatch, [broken, urllib.error.URLError("down"), TimeoutError()])
+    send = hosted.Hosted()
+    for name in ("broken_reply", "unreachable", "unreachable"):
+        with pytest.raises(hosted.Halted) as stop:
+            send(_request())
+        assert str(stop.value) == name
+
+
+def test_a_reply_that_is_no_json_object_belongs_to_its_request(monkeypatch):
+    calls = _signed_in(monkeypatch, [])
+    monkeypatch.setattr(hosted.urllib.request, "urlopen", lambda call, timeout: io.BytesIO(b"[1]"))
+    with pytest.raises(hosted.Unanswered) as stop:
+        hosted.Hosted()(_request())
+    assert str(stop.value) == "unreadable" and not isinstance(stop.value, hosted.Halted)
+    assert len(calls["token"]) == 1
+
+
+def test_a_position_remembers_a_halt_and_saves_it_as_its_error(tmp_path):
+    def send(request):
+        raise hosted.Halted("http_503")
+
+    position = hosted.Position(tmp_path, 0, JOB, send, hosted.Ledger(1.0))
+    position.open()
+    assert position(_request()) is None and position.halted == "http_503"
+    position.close()
+    saved = hosted.exchanges(tmp_path, 0, JOB)
+    assert saved["finished"] and saved["calls"][0]["error"] == "http_503"
+
+    def refused(request):
+        raise hosted.Unanswered("http_400")
+
+    other = hosted.Position(tmp_path, 1, JOB, refused, hosted.Ledger(1.0))
+    other.open()
+    assert other(_request()) is None and other.halted is None and other.error == "http_400"
+
+
+def test_the_token_is_taken_before_a_position_and_sends_nothing(monkeypatch):
+    calls = _signed_in(monkeypatch, [])
+    send = hosted.Hosted()
+    hosted.ready(send)
+    hosted.ready(send)
+    assert len(calls["token"]) == 1 and not calls["sent"]
+    # A model that has nothing to prepare is ready.
+    hosted.ready(lambda request: _reply())
+
+
+def test_no_token_halts_before_any_request(monkeypatch):
+    calls = _signed_in(monkeypatch, [])
+
+    class Failed:
+        returncode = 1
+        stdout = ""
+
+    monkeypatch.setattr(hosted.subprocess, "run", lambda cmd, **kwargs: Failed())
+    with pytest.raises(hosted.Halted) as stop:
+        hosted.ready(hosted.Hosted())
+    assert str(stop.value) == "no_access_token" and not calls["sent"]
+
+    def absent(cmd, **kwargs):
+        raise FileNotFoundError("az.cmd")
+
+    monkeypatch.setattr(hosted.subprocess, "run", absent)
+    with pytest.raises(hosted.Halted):
+        hosted.ready(hosted.Hosted())
+
+
+def test_a_token_is_replaced_by_its_own_expiry(monkeypatch):
+    first, second = _token(hosted.TOKEN_MARGIN + 300, "first"), _token(7200, "second")
+    calls = _signed_in(monkeypatch, [_reply("one"), _reply("two")], [first, second])
+    send = hosted.Hosted()
+    send(_request("a"))
+    assert len(calls["token"]) == 1
+    # 400 seconds later the first token has less than the margin left, long before any fixed age.
+    now = time.time()
+    monkeypatch.setattr(hosted.time, "time", lambda: now + 400)
+    send(_request("b"))
+    assert len(calls["token"]) == 2
+    assert calls["sent"][0].get_header("Authorization") == "Bearer " + first
+    assert calls["sent"][1].get_header("Authorization") == "Bearer " + second
+
+
+@pytest.mark.parametrize("text", ["opaque-text", "a.b.c", _token(hosted.TOKEN_MARGIN - 60), ""])
+def test_a_token_that_states_no_expiry_or_ends_too_soon_is_no_token(monkeypatch, text):
+    calls = _signed_in(monkeypatch, [_reply()], [text])
+    with pytest.raises(hosted.Halted) as stop:
+        hosted.Hosted()(_request())
+    assert str(stop.value) == "no_access_token" and not calls["sent"]
+    assert text not in repr(stop.value) or not text
+
+
+def test_the_capture_files_are_bound_and_a_change_is_seen(tmp_path):
+    hosted._save(tmp_path / "requests.json", dict(order=[]))
+    position = hosted.Position(tmp_path, 0, JOB, lambda request: _reply("one"), hosted.Ledger(1.0))
+    position.open()
+    position(_request("a"))
+    position.close()
+    first = hosted.bind(tmp_path)
+    listed = json.loads((tmp_path / hosted.BOUND).read_text(encoding="utf-8"))
+    assert set(listed) == {"requests.json", "000.sent", "000-0.sent", "000-0.json", "000.json"}
+    assert hosted.bound(tmp_path) == first
+    # A later position is added to the record; what was recorded stays as it was.
+    other = hosted.Position(tmp_path, 1, JOB, lambda request: _reply("two"), hosted.Ledger(1.0))
+    other.open()
+    other(_request("b"))
+    with pytest.raises(ValueError):
+        hosted.bound(tmp_path)
+    other.close()
+    second = hosted.bind(tmp_path)
+    assert second != first and hosted.bound(tmp_path) == second
+    # A file that is no capture is no part of the record.
+    (tmp_path / "decisions.jsonl").write_text("{}\n", encoding="utf-8")
+    assert hosted.bound(tmp_path) == second
+
+
+@pytest.mark.parametrize("name", ["000-0.json", "000.json", "000.sent", "requests.json"])
+def test_a_saved_file_that_was_changed_removed_or_added_breaks_the_binding(tmp_path, name):
+    hosted._save(tmp_path / "requests.json", dict(order=[]))
+    position = hosted.Position(tmp_path, 0, JOB, lambda request: _reply("one"), hosted.Ledger(1.0))
+    position.open()
+    position(_request("a"))
+    position.close()
+    hosted.bind(tmp_path)
+    file = tmp_path / name
+    kept = file.read_bytes()
+    file.write_bytes(kept.replace(b"}", b" }", 1))
+    with pytest.raises(ValueError):
+        hosted.bound(tmp_path)
+    with pytest.raises(ValueError):
+        hosted.bind(tmp_path)
+    file.unlink()
+    with pytest.raises(ValueError):
+        hosted.bound(tmp_path)
+    file.write_bytes(kept)
+    assert hosted.bound(tmp_path)
+    (tmp_path / "001.sent").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError):
+        hosted.bound(tmp_path)

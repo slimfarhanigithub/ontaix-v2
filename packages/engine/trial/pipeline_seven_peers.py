@@ -1,5 +1,6 @@
 """The LangChain and LlamaIndex configurations of the hosted comparison, run in their own
-environment without credentials, network access of their own or SQL execution.
+environment without credentials, network access of their own or SQL execution. The network and
+new processes are blocked before a framework is loaded.
 
 Each configuration drafts with its installed handler and corrects with its own retry step:
 
@@ -23,23 +24,35 @@ reply.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import sys
 from importlib.metadata import version
 from typing import Any
 
-from langchain_classic.chains.sql_database.query import create_sql_query_chain
-from langchain_classic.output_parsers.retry import RetryWithErrorOutputParser
-from langchain_core.exceptions import OutputParserException
-from langchain_core.output_parsers import BaseOutputParser
-from langchain_core.runnables import RunnableLambda
-from llama_index.core.base.response.schema import Response
-from llama_index.core.evaluation.base import BaseEvaluator, EvaluationResult
-from llama_index.core.indices.struct_store.sql_query import NLSQLTableQueryEngine
-from llama_index.core.llms import CompletionResponse, CustomLLM, LLMMetadata
-from llama_index.core.llms.callbacks import llm_completion_callback
-from llama_index.core.query_engine.retry_query_engine import RetryQueryEngine
-from llama_index.core.settings import Settings
+
+def _offline(event: str, args: tuple) -> None:
+    if event.startswith("socket.") or event in {"subprocess.Popen", "os.system"}:
+        raise PermissionError("External I/O disabled")
+
+
+# The one event loop the frameworks run on opens its wake-up sockets here. From the next line
+# on no socket opens and no process starts, so the imports below follow the block.
+asyncio.set_event_loop(asyncio.new_event_loop())
+sys.addaudithook(_offline)
+
+from langchain_classic.chains.sql_database.query import create_sql_query_chain  # noqa: E402
+from langchain_classic.output_parsers.retry import RetryWithErrorOutputParser  # noqa: E402
+from langchain_core.exceptions import OutputParserException  # noqa: E402
+from langchain_core.output_parsers import BaseOutputParser  # noqa: E402
+from langchain_core.runnables import RunnableLambda  # noqa: E402
+from llama_index.core.base.response.schema import Response  # noqa: E402
+from llama_index.core.evaluation.base import BaseEvaluator, EvaluationResult  # noqa: E402
+from llama_index.core.indices.struct_store.sql_query import NLSQLTableQueryEngine  # noqa: E402
+from llama_index.core.llms import CompletionResponse, CustomLLM, LLMMetadata  # noqa: E402
+from llama_index.core.llms.callbacks import llm_completion_callback  # noqa: E402
+from llama_index.core.query_engine.retry_query_engine import RetryQueryEngine  # noqa: E402
+from llama_index.core.settings import Settings  # noqa: E402
 
 PINS = {
     "llama-index-core": "0.14.26",
