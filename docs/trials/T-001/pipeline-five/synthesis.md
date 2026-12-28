@@ -2568,3 +2568,34 @@ What the two blind comparisons on the hosted model say together: Ontaix has show
 
 The fourth bank is spent and becomes development material. The fortieth draft, written while this run was prepared, found that the refusal of the third comparison came from a wording of the plan shown to the comparison call, and that the plan the model drafts most often for that question differs from the reference when a region has no matching row. That second point is a risk of a wrong figure on the locked candidate that the third comparison did not happen to show.
 
+## Two more drafts and a fifth blind comparison
+
+28 December 2026 in Paris. Decisions taken by the team after the fourth comparison, under the owner's delegation: development continues on the two spent banks; a fifth blind comparison follows with the new candidate, the criteria of the fourth, new businesses and new authors; the name of a missing fact is read by one rule for all five configurations, in two ways, and credited when either reading is on the registered list; the brief asks the question authors for a fuller list of names and tells them which kinds of calculation earlier banks used.
+
+The fortieth draft changes how a total over the parent records of a group is shown to the comparison call. The forty-first asks the model for the business fact itself as a short noun phrase and states which groups take part in a pick. On the two spent banks, now development material, the forty-first draft gives 14 of 15 on each with no wrong figure. Its developer found that one point of the fourth comparison was lost to nothing but the comparison call: the same plan was refused in the blind run and accepted later.
+
+[Results of the fifth comparison](../pipeline-nine/results.md). Candidate 302827d, harness frozen at d8ed3a1, registration f69f187, isolated Trino 484, every event verified.
+
+| Configuration | Correct, of 15 | Questions with a wrong figure | Attempts on a missing fact |
+|---|---|---|---|
+| Ontaix | 13 | 0 | 0 |
+| LangChain | 12 | 1 | 0 |
+| LlamaIndex | 14 | 1 | 0 |
+| Haystack | 14 | 0 | 0 |
+| Pydantic AI | 15 | 0 | 0 |
+
+Two criteria fail: 13 is below 14, and three frameworks have more correct answers. The candidate does not qualify. All five named the three missing facts. Ontaix lost two calculations that it refused: positions compared across two rankings, and a month-by-month comparison over a series with its empty months. Frameworks that write SQL directly answered them.
+
+What three blind comparisons on the hosted model say together:
+
+| Comparison | Ontaix | LangChain | LlamaIndex | Haystack | Pydantic AI |
+|---|---|---|---|---|---|
+| Third, correct of 15 | 14 | 12 | 14 | 14 | 14 |
+| Fourth, correct of 15 | 12 | 10 | 11 | 12 | 11 |
+| Fifth, correct of 15 | 13 | 12 | 14 | 14 | 15 |
+| Questions with a wrong figure, of 45 | 0 | 4 | 3 | 1 | 2 |
+
+Ontaix has shown no wrong figure in 45 questions and each framework has shown at least one. On correct answers Ontaix has never been ahead of the best framework and was behind it in the fifth. The trial criterion, 14 of 15 and ahead of each framework, confirmed on a second bank, has not been met in any of the three, and the fifth bank, whose authors were steered away from the kinds of question the developer had seen, widened the gap. The route refuses what its plan language cannot say; a framework that writes SQL has no such limit and, on this model, is seldom wrong.
+
+This is a finding about the design, not about one draft. More drafts on spent banks raise the score on those banks and have not carried to the next fresh bank twice in a row. The fifth bank is spent.
+
