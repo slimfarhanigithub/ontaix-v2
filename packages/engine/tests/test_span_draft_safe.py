@@ -191,14 +191,14 @@ def test_under_safe_the_rounding_rule_refuses_without_a_repair_turn() -> None:
     )
 
 
-def test_the_request_safe_drafts_and_compares_as_near_and_is_the_default() -> None:
+def test_the_request_safe_drafts_and_compares_as_near() -> None:
     for question in ("How many treatments are there?", "How many came 1 to 3 days after a Bleached one?"):
         assert span_draft_prompt.draft(question, TEXTILE, naming="safe") == span_draft_prompt.draft(
             question, TEXTILE, naming="near"
         )
     compiled = compile_plan(AVERAGE, catalog(TEXTILE))
     assert span_draft_prompt.rendering(compiled, "safe") == span_draft_prompt.rendering(compiled, "near")
-    assert Path(Calls(AVERAGE)).naming == "safe"
+    assert Path(Calls(AVERAGE)).naming == "spans"
     assert "negative" in Path(Calls(AVERAGE), CHOSEN).cover and "negative" not in CHOSEN.cover
 
 

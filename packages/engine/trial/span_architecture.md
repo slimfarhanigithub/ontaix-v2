@@ -4832,3 +4832,87 @@ EUR 0.25: the three older questions and V-5 drafted again, sets G6 and G7 before
 - The rule `negative` refuses right answers whose questions do not say how a negative value is rounded (seven on the developer sets), and the rule `spread` right averages across groups whose questions say which groups take part in words the reader does not know (eight, among them V-5 drafted again, a right plan now).
 - Sign is read from the plan: a value that the question's own filters keep at 0 or above (days from a request to an operation on or after it) still counts as one that can be below 0.
 - G6 and G7 were written by the builder of the rules.
+
+## Drafting Route: Families Of Calculation (request `spans`; For Measurement Only)
+
+The owner raised the development cap from EUR 40 to EUR 60 on 28 December 2026: `span_draft_model.CAP_EUR` is 60.0.
+
+Six blind runs each found one or two calculations the typed plan could not state, and adding the one construct each run found did not raise the next score. This section takes stock by family of calculation, over the spent banks seven to twelve, the frozen sets and the questions a business asks, then builds the families that were missing and general.
+
+### The Two Questions Lost On The Twelfth Bank
+
+| Question | What refused it |
+|---|---|
+| 67/2, whole months from a join day to each session, a month without the day ending on its last day | The model replied "cannot" in its first call, on the original and on the repeat: the plan language had no number of months. Replayed, the same reply |
+| 67/3, a running total per membership, then the sessions after the first that reaches the fee | Not the language: the plan states it with a running window sum, a position and a join. The blind draft is not kept; six drafts drawn again were all right (301 of 301), and on three of them the first comparison named a difference and the second look admitted the plan. The blind run used its three calls on such a refusal and a second look that refused too |
+
+### Inventory
+
+| Family | Example | Before | After |
+|---|---|---|---|
+| Days from one day to another, both ends or the gap | spans, waits | expressible | expressible |
+| Weekday, year, month, day of the month, same month or year | weekends, 55/2 | expressible | expressible |
+| Rows within a window of days of another row of the same thing | 60/2, 62/2 | expressible (draft 44) | expressible |
+| Whole months or years between two days, with a month-end rule | 67/2 | not | expressible: `["months", d1, d2, RULE]`, years as months divided by 12 |
+| Last day of a month; first day of a month | month ends | partly: the first day as `["add", d, 1 - day]` | expressible: `["month_end", d]` |
+| A day some months after another | renewals | not | not |
+| Every calendar day or month of a span, empty ones included | 58/2 | not | not |
+| ISO weeks; quarters | | quarters through months; weeks not | the same |
+| Running totals, previous and next row, gaps between consecutive rows, positions | 68/3, 51/2 | expressible | expressible |
+| The first row that reaches a threshold, rows after or before a marked row | 67/3, 57/3 | expressible (a running window, a position, a group and a join) | expressible |
+| Longest run or streak | 58/2 neighbours, M2-9 | expressible | expressible |
+| Median or percentile | 63/0 | partly: positions and counts, ties stated | partly |
+| Text of the free note: length, prefix, contains | | not, by design: the note is no column; only its verified condition reaches a plan | not, by design |
+| Per thing, then per group; a home place per thing | 63/3, 65/1 | expressible (draft 44) | expressible |
+| Things or days present in one group and absent from another | 66/2 | expressible: `exists` and its negation | expressible |
+| Pairs of groups compared on one or two figures | 62/1 | not | expressible: `{"pairs": S}` |
+| Rankings of the same groups compared | 58/1 | expressible | expressible |
+| Every thing at every listed place, zeros included | G4-11 | not | not |
+| Totals without the largest and the smallest row | 66/0 | expressible | expressible |
+
+### What Changed
+
+| Part | Change |
+|---|---|
+| `["months", d1, d2, RULE]` | The months from d1 to d2, undefined where d2 is before d1: `clamped` counts whole months, n months after d1 keeping its day of the month or the last day of a shorter month; `day` counts whole months reached only on the same day of the month (31 January to 28 February is 0); `calendar` counts from the month of d1 to the month of d2. Compiled from the year, month and day of each day and the length of a month, so the statement holds no month arithmetic of the engine. Never below 0 |
+| `["month_end", d]` | The last day of the month of d |
+| `{"pairs": S}` | A source: every pair of two different rows of an earlier step S, each pair once, ordered by S's key, with S's columns ending in _a and _b |
+| Rule `months` | A number of whole months stands only where the question says how a month without the day of the month of d1 counts; a number of calendar months only where it speaks of calendar months. No repair turn on either |
+| Rule `spread` | Pairs of groups are taken over the groups the question says take part, as an average across groups is |
+| Reader | "a ... with no ... has 0", "having a total of 0", "all four ... take part" say that every group takes part |
+| Request `spans` | `safe` word for word, except that a question that speaks of months (`_MONTH_WORDS`) is drafted with the two month constructs and one that speaks of pairs (`_PAIR_WORDS`) with the pairs source. `Path` defaults to `spans` |
+| Sets G8 and G9 | Eleven questions on months and month ends and ten on pairs of groups, by the builder of the route, frozen with their digests before any draft |
+
+### Figures
+
+Before is draft 45 (`safe`), after is `spans`; every admitted statement checked on its populations and 200 edge populations. Banks ten to twelve were drafted afresh where their request changed.
+
+| Set | Before: correct, wrong, refused | After: correct, wrong, refused |
+|---|---|---|
+| Banks seven to twelve (90) | 81, 0, 9 | 83, 0, 7 |
+| Bank twelve alone | 14, 0, 1 (67/2) | 15, 0, 0 |
+| G2 | 13, 0, 0 | 13, 0, 0 |
+| G3 / G4 / G5 / G6 / G7 | 14/0/8, 10/0/2, 12/0/0, 8/0/3, 6/0/4 | the same |
+| G8, months (new, 11) | 2, 2, 7 | 8, 0, 3 |
+| G9, pairs (new, 10) | 0, 0, 10 | 8, 0, 2 |
+| Developer questions whose request changed (12) | 10 right (M3-5 under its own earlier request), 1 not answered (F3-2), 1 named | 10 right (F3-2 among them), 1 refused by `groups` (M3-5), 1 named |
+| Developer calculations, the rest | 690 right, 0 wrong under the rules of `safe` | unchanged: their drafts and plans are the same |
+
+62/1 (pairs of districts) and 67/2 (whole months) are correct after. On G8 the earlier route gave two wrong figures: G8-8 and G8-9 ask for days at the end of a month, and the drafts tested the month of the next day, or nothing; after, with the month end described, both are right. G8-8 speaks of "the last day of their month": the first words that call for the month constructs did not include "their", and the first run under `spans` still gave the wrong figure; the words were widened before the second run. On G9 the first run refused three questions that say every group takes part ("has 0", "having a total of 0", "all four wings take part"); the reader was widened, and the figures above are those of the second run. The wrong-plan set: the rules refuse 42 of 103 and the route admits the same two (O-36, T-13).
+
+### Left Out
+
+- A day some months after another, and every day or month of a span: each needs a construct that makes rows or days the data does not hold; the month rule of the first and the month list of the second are open choices a question rarely states.
+- Text of the note: by design the note is no column, and its verified condition is the only thing of it a plan reads.
+- Every thing at every listed place: the cross of two lists needs its own rule on which pairs take part.
+
+### Cost
+
+EUR 0.85, by stage: fresh drafts of 67/2 and 67/3 with six more drafts of 67/3 outside the saved replies (EUR 0.07); the first runs of G8 and G9 before and after (EUR 0.41); their second runs and the banks before and after (EUR 0.23); sets G3 to G7 and the developer questions whose request changed (EUR 0.14). All saved replies: EUR 36.79 under a cap of EUR 60.
+
+### Limits
+
+- The months rule reads words; a question that states its month-end rule in other words is refused.
+- On the generated populations the clamped and same-day rules almost never differ (0 of 200 edge populations on the three silent G8 questions): the rule refuses on words, not on a difference the populations show.
+- The reader forms and the month words were widened after the first runs of G8 and G9, which are then no unseen test of them.
+- The comparison still refuses right plans of ordered calculations (67/3 on three of six drafts before the second look).

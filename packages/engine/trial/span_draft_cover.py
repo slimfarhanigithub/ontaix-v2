@@ -46,6 +46,9 @@ gives a reason where they disagree. No model, no data.
                signed amounts) stands only where the question says how a value below 0 is
                rounded: rounded down, half up and the like name another whole number for -2.5
                or -2.4 under each of two defensible readings
+    months     a number of whole months stands only where the question says how a month that has
+               no such day counts (31 January to 28 February); a number of calendar months only
+               where the question speaks of calendar months
     weekday    the question names a weekday or a weekend if and only if the plan tests weekdays
     number     a number of the plan other than 0, 1 and 100 is written in the question, also as
                a hundredth (an amount given in major units) or one beside it (a bound written
@@ -85,6 +88,7 @@ RULES = (
     "groups",
     "negative",
     "spread",
+    "months",
     "weekday",
     "number",
     "unused",
@@ -167,6 +171,12 @@ _PAIRS = re.compile(r"(?i)\b(?:pairs?|combinations?|separately|once (?:per|for e
 # answers such a question, so the reply does not go back to the model.
 UNSAID = "the question does not say whether"
 # Words of the name of a column that name no kind of thing.
+# Words that say how a month without the day of the month of the first day counts.
+_MONTH_END = re.compile(
+    r"(?i)\blast day of (?:the|that|a|its) (?:shorter |target )?month\b|\bend of (?:the|that|a) month\b"
+    r"|\bmonth[- ]ends?\b|\bshorter month\b|\bsame day of the month\b|\b31 January\b[^.?!;]{0,60}\bFebruary\b"
+    r"|\bon its last day\b|\bshorter than the (?:29th|30th|31st)\b"
+)
 # Words that say how a value below 0 is rounded.
 _NEGATIVE_ROUNDING = re.compile(
     r"(?i)\bround\w*\b(?:[^.?!;]|(?<=\d)\.(?=\d)){0,120}(?:\b(?:negative|below\s+zero|less\s+than\s+zero|minus|towards?\s+zero|"
@@ -277,6 +287,17 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
                 f"left_out: {what}; the question asks for every listed one: start from the listed {over}s"
             )
     out += _groups(question, release, features)
+    text = " ".join(question.split())
+    if features.months & {"clamped", "day"} and not _MONTH_END.search(text):
+        out.append(
+            f"months: a number of whole months, and {UNSAID} a month that has no such day of the month "
+            "ends on its last day or is not reached, so it gives no figure"
+        )
+    if "calendar" in features.months and not re.search(r"(?i)\bcalendar months?\b", text):
+        out.append(
+            f"months: a number of calendar months, and {UNSAID} whole months or calendar months are "
+            "counted, so it gives no figure"
+        )
     out += [w.replace("groups:", "spread:", 1) for w in _groups(question, release, features, features.spread)]
     if features.rounded and not _NEGATIVE_ROUNDING.search(" ".join(question.split())):
         out.append(
@@ -391,6 +412,9 @@ def taking_part(question: str, release: Release, over: str) -> str:
         for p in (
             rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:counts?|counted|counting|is\s+counted|are\s+counted|taken|"
             rf"treated|scores?|stands?)\s+(?:as\s+|at\s+)?(?:0|zero)\b",
+            rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:has|have|having)\s+(?:a\s+|an\s+)?(?:[\w-]+\s+)?"
+            rf"(?:(?:total|count|sum)s?\s+of\s+)?(?:0|zero)\b",
+            rf"\b(?:all|every|each)\b[^.?!;]{{0,30}}\b{g}\s+(?:takes?|taking)\s+part\b",
             rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\bha(?:s|ve)\s+(?:a\s+|an\s+)?(?:\w+\s+){{0,2}}?(?:total|count|sum|"
             rf"figure|amount|value)s?\s+of\s+(?:0|zero)\b",
             rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:still|also)\s+(?:takes?\s+part|taking\s+part|counts?|competes?|"
