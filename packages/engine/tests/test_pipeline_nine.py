@@ -211,9 +211,16 @@ def test_the_native_configuration_is_the_route_with_its_current_default(idle):
 
 
 @pytest.mark.parametrize("drafted", ["the average detergent brand of the loads", "detergent_brand", "brand"])
-def test_a_native_missing_fact_keeps_the_name_the_route_gives(tmp_path, idle, drafted):
+def test_a_native_refusal_keeps_the_name_of_the_route_and_both_its_readings(tmp_path, idle, drafted):
     question = "Which detergent brand did the Washed laundry loads at Alder use most?"
     job = _job("native", 57, question)
     _, _, _, row = _run(tmp_path, job, [json.dumps({"missing": drafted})], idle)
-    expected = span_draft_name.fact(drafted, question, binding(57)) or drafted
-    assert row["kind"] == "gap" and row["missing"] == [expected]
+    release = binding(57)
+    name = span_draft_name.fact(drafted, question, release) or drafted
+    assert row["kind"] == "gap" and row["missing"] == [name]
+    assert row["readings"] == [
+        [
+            span_draft_name.fact(name, question, release) or name,
+            span_draft_name.phrase(name, question, release) or name,
+        ]
+    ]

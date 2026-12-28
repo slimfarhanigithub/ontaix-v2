@@ -9,8 +9,7 @@
 | Candidate | `47bf2bf`, the candidate of the third study | The native route of development revision `302827d`, the forty-first draft |
 | Businesses | 54 hive inspections, 55 catering services with their bookings, 56 ferry crossings | 57 laundry loads, 58 removal trips with their jobs, 59 alterations |
 | Request of the native route | The route's default of `47bf2bf` | The route's default of `302827d`, the request "facts" |
-| Name of a missing fact, native configuration | The route's name, read again as words of the question (`span_draft_name.phrase`) | The name as the route gives it, read by the route's own name handling (`span_draft_name.fact`) and not read again |
-| Name of a missing fact, frameworks | Read as words of the question (`span_draft_name.phrase`), with underscores as spaces | Unchanged |
+| Name of a missing fact | One reading for all five: the words of the question it stands for (`span_draft_name.phrase`) | Two readings for all five: the fact it names (`span_draft_name.fact`) and the words of the question (`span_draft_name.phrase`); credited when one of them is registered |
 | Names of an absent fact | Listed by the question authors | Listed by the question authors, under a brief that asks for every fair short name |
 | History of the uniqueness check | 322 questions | 337 questions: the 322 and the 15 of the fourth bank |
 | Primary populations | `pipeline_eight_population` | `pipeline_nine_population`, frozen before any question is written |
@@ -31,19 +30,20 @@ A question with a wrong figure is counted as in the fourth study. Whether Ontaix
 
 ## The Name Of A Missing Fact
 
-In the earlier studies one rule read the name of a missing fact for all five configurations: the name was taken as the words of the question it stands for. The candidate of this study names a missing fact itself. Its request asks the model for the business fact as a noun phrase, and its own name handling trims that phrase of its qualifiers without putting words of the question in its place, so that a fact the question only describes keeps the words that name it. Reading that name again as words of the question would undo what the candidate does, so the harness keeps the native name as the route gives it. A framework name is read as before. Every name is then credited by the same exact matcher against the names the authors registered, for all five.
+One rule reads the names of a refusal, the same function for all five configurations. Each name a configuration gives is read with underscores as spaces. It is then read two ways with the functions of the candidate's route, with the same arguments for every configuration, and with no model and no data: as the business fact it names (`span_draft_name.fact`), and as the words of the question it stands for (`span_draft_name.phrase`). A reading that finds nothing gives the name as written. A refusal is credited when, for every name it gives, at least one of its two readings is a registered name, by the exact matcher of the first study. A record holds the names as given and both readings of each, and the grading computes the readings again and refuses a record whose readings differ. Every other rule of the grading of a refusal is unchanged: an attempt, an unknown attempt and an admitted statement on a missing fact are counted as before.
 
-This is not the same rule for all five, and this page does not claim it is. The framework rule is the one of the earlier studies, unchanged, so a framework loses nothing it had. The native rule is part of the candidate under test.
+This differs from the third and fourth studies, which applied one reading, `phrase`, to every name. The reason is the candidate. Its route does not swap the name of a fact for words of the question, as the route of `47bf2bf` did: it names the fact itself, so that a fact the question only describes keeps the words that name it, and reading its names only as words of the question would undo that. Reading the names of every configuration both ways favours none: a framework name gets the reading the earlier studies gave it and one more, and the native name gets the same two.
 
 ## The Harness
 
-The modules of the earlier studies are reused unchanged. Those that read the businesses from `trial.portable_fixtures`, and the criteria of the fourth study, are executed again from their own unchanged source files by `trial.pipeline_nine_bound`, with the businesses of `trial.pipeline_nine_fixtures`. The one rule set there is the native name above.
+The modules of the earlier studies are reused unchanged. Those that read the businesses from `trial.portable_fixtures`, and the criteria of the fourth study, are executed again from their own unchanged source files by `trial.pipeline_nine_bound`, with the businesses of `trial.pipeline_nine_fixtures`. The one rule set there is the reading of the names above, in `trial/pipeline_nine_names.py`.
 
 | Fourth Study | This Study |
 |---|---|
 | `trial/pipeline_eight_fixtures.py`, businesses 54 to 56 | `trial/pipeline_nine_fixtures.py`, businesses 57 to 59 |
 | `trial/pipeline_eight_bound.py` | `trial/pipeline_nine_bound.py`, which also binds `trial/pipeline_eight_score.py` |
 | `trial/pipeline_eight_score.py` | The same file, bound, through `trial/pipeline_nine_score.py` |
+| One reading of a name, in `trial/pipeline_seven.py` | `trial/pipeline_nine_names.py`, two readings for all five |
 | `trial/pipeline_eight_population.py` | `trial/pipeline_nine_population.py` |
 | `trial/pipeline_eight_inputs.py` | `trial/pipeline_nine_inputs.py` |
 | `trial/pipeline_eight_study.py` | `trial/pipeline_nine_study.py` |

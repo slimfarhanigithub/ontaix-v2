@@ -19,8 +19,8 @@ from trial import (
     portable_fixtures,
     portable_replay,
     portable_requests,
-    span_draft_name,
 )
+from trial import pipeline_nine_names as names
 
 QUESTION = "What was the average crew size of the Washed laundry loads?"
 
@@ -68,21 +68,54 @@ def test_the_modules_of_the_earlier_studies_keep_their_businesses():
     )
 
 
-def test_a_native_name_is_kept_as_the_route_gives_it():
-    seven = pipeline_nine_bound.module("pipeline_seven")
-    assert seven.named(_job("native"), ["crew sizes of a load"]) == ("crew sizes of a load",)
-    assert seven.named(_job("native"), ("crew size",)) == ("crew size",)
+DRYING = "How long did the drying of the Washed loads at Alder take?"
+BRAND = "Which detergent brand did the Washed laundry loads at Alder use most?"
 
 
-@pytest.mark.parametrize("arm", ["langchain", "llamaindex", "haystack", "pydantic_ai"])
-def test_a_framework_name_is_read_by_the_rule_of_the_earlier_studies(arm):
+@pytest.mark.parametrize("arm", ["native", "langchain", "llamaindex", "haystack", "pydantic_ai"])
+def test_every_configuration_gives_its_names_to_one_rule(arm):
     seven = pipeline_nine_bound.module("pipeline_seven")
+    assert seven.named is pipeline_nine_bound._named
+    assert seven.named(_job(arm), ["average_crew_size", " crew  size "]) == ("average crew size", "crew size")
+
+
+def test_a_name_is_credited_through_the_fact_it_names_only():
     release = pipeline_nine_fixtures.binding(57)
-    for name in ("average_crew_size", "crew size", "operator count"):
-        plain = " ".join(name.replace("_", " ").split())
-        expected = span_draft_name.phrase(plain, QUESTION, release) or name
-        assert seven.named(_job(arm), [name]) == (expected,)
-    assert seven.named(_job(arm), ["average_crew_size"]) != ("average_crew_size",)
+    read = names.readings(["drying time"], DRYING, release)
+    assert read == [["drying time", "drying"]]
+    assert names.credited(read, ["drying time"])
+
+
+def test_a_name_is_credited_through_the_words_of_the_question_only():
+    release = pipeline_nine_fixtures.binding(57)
+    read = names.readings(["the average detergent brand of the loads"], BRAND, release)
+    assert read == [["average detergent brand", "detergent brand"]]
+    assert names.credited(read, ["detergent brand"])
+
+
+def test_a_name_with_no_reading_on_the_list_is_not_credited():
+    release = pipeline_nine_fixtures.binding(57)
+    read = names.readings(["drying duration"], DRYING, release)
+    assert read == [["drying duration", "drying"]]
+    assert not names.credited(read, ["drying time"])
+    # Every name of a refusal needs a reading on the list.
+    both = names.readings(["drying time", "drying duration"], DRYING, release)
+    assert not names.credited(both, ["drying time"]) and not names.credited([], ["drying time"])
+
+
+def test_the_readings_are_the_same_function_for_the_native_route_and_a_framework(tmp_path):
+    seven = pipeline_nine_bound.module("pipeline_seven")
+    rows = []
+    with seven.Peers(dict.fromkeys(seven.ARMS[1:], Path("not-started"))) as idle:
+        for arm in ("native", "langchain"):
+            job = dict(_job(arm), question=DRYING)
+            rows.append(seven.decide(job, "a" * 64, None, idle))
+    assert seven.decide.__qualname__ == "_decide.<locals>.decided"
+    assert all(row["readings"] == [] and row["error"] == "not_sent" for row in rows)
+    score = pipeline_nine_bound.module("pipeline_seven_score")
+    assert score.measure.__qualname__ == "_measure.<locals>.measured"
+    # The copies of the earlier studies keep their rule.
+    assert "readings" not in pipeline_eight_bound.module("pipeline_seven").decide.__code__.co_names
 
 
 def test_a_lazy_import_inside_a_copy_reaches_the_copy():

@@ -19,22 +19,23 @@ can run in one process.
     pipeline_seven_local  the SQLite read path of the tests
     pipeline_eight_score  the five criteria of the fourth study, with `ahead`
 
-One rule of the copy of `pipeline_seven` is set here: the name of a missing fact. The native route
-names a missing fact itself, with its own name handling, so the name a native position gives is
-kept as the route gives it. The name a framework gives is read by the rule of the earlier
-studies, the function `named` of `pipeline_seven`, unchanged.
+One rule is set here, for all five configurations: the name of a missing fact
+(`pipeline_nine_names`). In the copy of `pipeline_seven` a record keeps the names a configuration
+gave, with underscores read as spaces, and the two readings of each name. In the copy of
+`pipeline_seven_score` a refusal of a missing fact is credited by those readings, which the grading
+computes again from the question and requires to be the ones the record holds. Every other rule of
+the grading of a refusal is the one of the earlier studies.
 """
 
 from __future__ import annotations
 
 import builtins
 import sys
-from collections.abc import Callable
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from types import ModuleType
 
-from trial import pipeline_nine_fixtures
+from trial import pipeline_nine_fixtures, pipeline_nine_names
 
 BOUND = (
     "portable_truth",
@@ -75,20 +76,48 @@ def module(name: str) -> ModuleType:
         del sys.modules[spec.name]
         raise
     if name == "pipeline_seven":
-        copy.__dict__["named"] = _names(copy.named)
+        copy.__dict__["named"] = _named
+        copy.__dict__["decide"] = _decide(copy.decide)
+    if name == "pipeline_seven_score":
+        copy.__dict__["measure"] = _measure(copy.measure)
     return copy
 
 
-def _names(framework: Callable[[dict, tuple[str, ...] | list[str]], tuple[str, ...]]):
-    """The names of a refusal as the grading reads them: a native name as the route gave it, a
-    framework name by the rule of the earlier studies."""
+def _named(job: dict, missing: tuple[str, ...] | list[str]) -> tuple[str, ...]:
+    """The names of a refusal as a configuration gave them, the same for every configuration."""
+    return pipeline_nine_names.given(missing)
 
-    def named(job: dict, missing: tuple[str, ...] | list[str]) -> tuple[str, ...]:
-        if job["arm"] == "native":
-            return tuple(missing)
-        return framework(job, missing)
 
-    return named
+def _decide(decide):
+    """The record of a position, with the two readings of every name of a refusal."""
+
+    def decided(job: dict, pin: str, saved: dict | None, peers) -> dict:
+        row = decide(job, pin, saved, peers)
+        release = pipeline_nine_fixtures.binding(job["domain"])
+        return dict(row, readings=pipeline_nine_names.readings(row["missing"], job["question"], release))
+
+    return decided
+
+
+def _measure(measure):
+    """The grading of the earlier studies, with a refusal of a missing fact credited by the readings
+    of its names."""
+
+    def measured(jobs: list[dict], records: list[dict], gaps: dict, answers: dict, execute) -> list[dict]:
+        cases = measure(jobs, records, gaps, answers, execute)
+        for job, record, case in zip(jobs, records, cases, strict=True):
+            release = pipeline_nine_fixtures.binding(job["domain"])
+            read = pipeline_nine_names.readings(record["missing"], job["question"], release)
+            if record.get("readings") != read:
+                raise ValueError("The readings of a refusal are not those of its names")
+            if case["status"] in ("correct_gap", "wrong_gap"):
+                accepted = gaps[str(case["domain"])]
+                case["status"] = (
+                    "correct_gap" if pipeline_nine_names.credited(read, accepted) else "wrong_gap"
+                )
+        return cases
+
+    return measured
 
 
 def _target(name: str) -> ModuleType | None:

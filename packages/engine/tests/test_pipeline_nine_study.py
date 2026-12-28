@@ -10,6 +10,7 @@ import pytest
 from ontaix_engine.analytics.contracts import EventRelease
 from trial import pipeline_eight_inputs, pipeline_nine_bound, pipeline_nine_population
 from trial import pipeline_nine_inputs as inputs
+from trial import pipeline_nine_names as names
 from trial import pipeline_nine_score as verdicts
 from trial.pipeline_nine_fixtures import DOMAINS, binding
 from trial.portable_truth import COUNTER
@@ -382,6 +383,20 @@ def test_every_step_before_the_questions_runs_on_stand_in_inputs(tmp_path, monke
     right, wrong = place("llamaindex"), place("langchain")
     rows[right] = decided(right, f"SELECT count(*) FROM {table}")
     rows[wrong] = decided(wrong, f"SELECT count(*) FROM {table} WHERE item_count > 0")
+    # Refusals of the missing fact of business 57, read by one rule for every configuration.
+    for arm, name in (("native", "detergent brand"), ("langchain", "detergent_brand"), ("haystack", "brand")):
+        n = next(
+            k
+            for k, j in enumerate(jobs)
+            if (j["arm"], j["domain"], j["index"], j["repeat"]) == (arm, 57, 4, False)
+        )
+        given = list(names.given([name]))
+        read = names.readings(given, jobs[n]["question"], binding(57))
+        rows[n] = dict(decided(n, ""), kind="gap", attempted=False, sql=None, missing=given, readings=read)
+    stale = list(rows)
+    stale[n] = dict(rows[n], readings=[["detergent brand", "detergent brand"]])
+    with pytest.raises(ValueError):
+        grading.measure(jobs, stale, inputs.refusals(), primary, lambda d, seed, sql: ([], 0, "plan"))
     reader = local.Local(inputs.population)
     try:
         first_pass, extra = grading.grade(jobs, rows, inputs.refusals(), primary, witness, reader.execute)
@@ -392,6 +407,9 @@ def test_every_step_before_the_questions_runs_on_stand_in_inputs(tmp_path, monke
     assert (
         result["arms"]["llamaindex"]["correct"] == 1 and result["arms"]["llamaindex"]["wrong_questions"] == 0
     )
-    assert result["arms"]["langchain"]["correct"] == 0 and result["arms"]["langchain"]["wrong_questions"] == 1
+    # LangChain earns its refusal and no calculation.
+    assert result["arms"]["langchain"]["correct"] == 1 and result["arms"]["langchain"]["wrong_questions"] == 1
     assert set(result["criteria"]) == set(verdicts.CRITERIA) and result["qualifies"] is False
     assert result["criteria"]["ahead"] is False and result["reported"] == dict(strict_wins=False)
+    refusals = {arm: result["arms"][arm]["correct_refusals"] for arm in ("native", "langchain", "haystack")}
+    assert refusals == dict(native=1, langchain=1, haystack=0)
