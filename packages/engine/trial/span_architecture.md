@@ -4538,3 +4538,88 @@ EUR 3.03 for this section: the calendar question drafted again under `records` w
 - The examples of the request make the model prefer a noun phrase with a head noun. A past participle after the noun ("water used") is the most frequent loss under `facts`; an example of the request has that form ("grain loaded"). Changing it needs a new request and a new draft of every absent fact (about EUR 2 at the recorded prices), which this section did not have.
 - The calculations of the development sets were not drafted again under `facts`: its plan language is that of `records`, but a draft depends on the whole request. The calculations measured under `facts` are those of the two banks and set G2.
 - The verdict of the comparison varies between calls on the same request; it decided the calendar question of the blind run.
+
+## Drafting Route: The Rows A Step Ends With, And A Second Look At A Difference (request `remains`; For Measurement Only)
+
+Three blind runs gave the route 14, 12 and 13 of 15 with no wrong figure. A diagnosis found that about three of the lost points were right plans refused by the comparison call. One is a plan whose last step filters rows and whose answer counts them: the answer line read "over the rows of step totals: the number of rows", and the comparison read it as a count of every row the step took (9 refusals in 11 samples of one request). One is plain variance of the verdict on an identical request. This section changes the comparison step only; the plan language and the draft request do not change.
+
+```mermaid
+flowchart TD
+    D[Draft: call 1] --> R{Repair turn taken?}
+    R -->|yes: call 2| C3[Comparison: call 3]
+    R -->|no| C2[Comparison: call 2]
+    C3 -->|the same| A[Admitted]
+    C3 -->|a difference| X[Refused]
+    C2 -->|the same| A
+    C2 -->|no verdict| X
+    C2 -->|a difference, every rule of the platform passes| L[Second look, call 3: the same conversation, one turn on that point]
+    L -->|the same, on exactly this rendering| A
+    L -->|anything else| X
+```
+
+### What Changed
+
+| Part | Change |
+|---|---|
+| Rendering `Compiled.remains_text` | A step with a filter or a pick is read by a later step and by the answer as "the rows that remain at the end of step s, after its last filter" ("... of step s" alone for a pick), and its rows are counted and added up as "these rows". A step with neither reads as before. The statement does not change |
+| Request `remains` | The request `facts` for the draft, the second draft and the repair turn, word for word, so every saved draft replays; the comparison sees `remains_text`. Under `facts` and every earlier request it sees what its saved verdicts were given on. The route and the harness default to `remains` |
+| Second look (`Checks.recheck`, in `CHOSEN`) | Where the comparison names a difference, every rule of the platform passes and the position has a call left (no repair turn, no second draft; `MAX_CALLS` is 3), the comparison conversation goes on with its own reply and one turn: read the calculation once more on that point, and reply the same only if it states exactly what the question asks there and nothing else differs. Only "the same" on that turn admits the plan. No verdict, a malformed reply or a difference keeps the refusal |
+| Harness | `Row.again` holds the saved second look, and `refused` admits a plan on it only where the route would take it |
+| Sets | `tests/span_draft_wrong_plans.json`: 103 wrong plans on the developer releases, each a right plan with one deliberate error, each giving another figure than the reference on at least one of its twelve populations, frozen with its digest (`tests/test_span_draft_wrong.py`). `tests/span_draft_right_refused.json`: the 23 right plans the comparison refused under one request or the other |
+
+### The Third Call: Options Measured
+
+The invariant: no statement is admitted without a comparison verdict of "the same" on exactly that statement. A redraft changes the statement and leaves no call for its own comparison, so only a second comparison of the same statement can admit within three calls. Four uses of the third call were measured on the plans the first comparison refused under `remains` and that every rule of the platform passes: 19 right plans (18 of the developer sets, 1 of the spent banks) and 92 wrong plans (68 of the developer sets, 24 of the spent banks).
+
+| Third call | Right plans admitted | Wrong plans admitted or wrong figures |
+|---|---|---|
+| (a) A fresh comparison, the parts of the request in another order; admit on "the same" | 15 of 19 | 3 of 92 wrong plans admitted (a day moved by one, two reversed orders) |
+| (a) The second look: the same conversation, one turn on the named difference; admit on "the same" (chosen) | 9 of 19 | 0 of 92 |
+| The same second look after the first verdicts given under `facts` | 6 of 19 | 0 of 92 |
+| (b) A redraft shown the difference, admitted without a comparison | 6 right plans, 3 wrong plans, 10 replies without a plan, of 19 | 3 wrong figures in 19 positions |
+| (b) The same, from 30 of the wrong plans, drawn at random | 29 right plans, 1 wrong plan | none: the rules of the platform refuse the wrong plan |
+| (c) A redraft admitted only if it compiles to the same statement | none of the 39 redrafts with a plan gives the same statement | nothing admitted; and the only verdict on that statement is "not the same" |
+
+The fresh comparison admits more right plans and also wrong ones: a second independent verdict that may overrule the first adds the false accepts of both calls. A redraft admitted blind gave three wrong figures from right plans the comparison had refused, plans the rules of the platform pass. Option (c) never admits, and if it did it would admit a statement whose only verdict is a difference. The second look admitted none of the 92 wrong plans after either rendering and about half of the right plans: the turn is anchored on the difference the first call named, so it confirms a real difference and drops a misreading.
+
+### Both Error Rates, Before And After
+
+Before is the comparison of one call under `facts`; after is `remains` with the second look. Right plans: every saved draft and repair turn of the developer sets whose statement is exact against its reference and passes the rules of the platform (725), and the plans of the spent banks equal to the Python reference on 301 populations (38: 34 admitted in the run under `facts`, 4 written by hand in the diagnosis). Wrong plans: the 103 of the developer sets and 37 of the spent banks; 46 of them are refused by the rules of the platform, so 94 reach the comparison on the route.
+
+| Measure | Before | After |
+|---|---|---|
+| Right plans refused by the comparison, developer sets | 17 of 725 | 10 of 725 (18 by the first call, 8 admitted by the second look) |
+| Right plans refused by the comparison, spent banks | 2 of 38 | 0 of 38 (1 by the first call, admitted by the second look) |
+| Right plans refused, all | 19 of 763 (2.5%) | 10 of 763 (1.3%) |
+| Wrong plans admitted by the route (rules and comparison) | 2 of 94 | 2 of 94 |
+| Wrong plans the comparison accepts, the rules aside | 4 of 140 | 5 of 140 by the first call, none added by the second look |
+
+The two wrong plans admitted are different ones before and after (before a reversed order and a lag over the reversed order; after the same lag and a reversed tie rule): single verdicts that vary between requests. On the comparison alone one more wrong plan is accepted after, one the rules of the platform refuse. On the right plans of the developer sets the new rendering by itself changed nothing that the sample can show: 6 verdicts went from the same to a difference and 5 the other way, none of the differences about the rows of a step. On the plan of the diagnosis the new answer line turned the refusal into an acceptance (8 of 8, and the plan admitted in the comparison here).
+
+### The Three Spent Banks
+
+`Path(model, CHOSEN, repair=True)`; every admitted statement compared with the Python reference of its bank on 300 generated populations and the bank's witness.
+
+| Bank | Request | Correct | Wrong figure | Refused | Calls |
+|---|---|---|---|---|---|
+| Third comparison (51 to 53) | `facts` | 14 | 0 | 1 (52/3, the comparison) | 27 |
+| | `remains` | 14 | 1 (52/3, 241 of 301) | 0 | 27 |
+| Fourth comparison (54 to 56) | `facts` | 14 | 0 | 1 (54/4, a name not credited) | 27 |
+| | `remains` | 14 | 0 | 1 (54/4) | 28 |
+| Fifth comparison (57 to 59) | `facts` | 14 | 0 | 1 (58/2, cannot answer) | 26 |
+| | `remains` | 14 | 0 | 1 (58/2, cannot answer) | 26 |
+
+The draft requests are the same under both requests, so every position drew the same draft. 54/0 took the second look: the first call named a difference that is not there, the second look said the same, and the statement equals the reference on 301 of 301. 58/2, the question that fills the months without a trip, stays refused: the draft replies that the plan language cannot generate every month. A plan written by hand in the diagnosis states it with lag and lead over a month number and equals the reference on 301 of 301; the model did not draft it.
+
+52/3 is a wrong figure under `remains`. Its plan picks the largest region among those with a work order of the year, and the bank's reference counts a region with none as 0: the convention described for this question in the section on the parent records of a region. The cause is not the change: the comparison of the same plan under the `facts` rendering, sampled six times more outside the saved replies, said the same six times, as did six samples under `remains`. The refusal of the run under `facts` was one verdict in seven. The route gives this wrong figure under either request most of the time.
+
+### Cost
+
+EUR 3.42: the comparison of the right plans of the developer sets under `remains` (EUR 1.15) and the 217 missing under `facts` (EUR 0.37), the wrong plans and the bank plans under both renderings (EUR 0.60), the fresh comparison and the second look (EUR 0.47), the second look after the `facts` verdicts and the redrafts (EUR 0.66), the two bank runs (EUR 0.14) and 18 samples of the 52/3 comparison kept outside the saved replies (EUR 0.04). All saved replies: EUR 33.93 under a cap of EUR 40.
+
+### Limits
+
+- Each right and wrong plan has one verdict per request. 0 of 92 wrong plans admitted by the second look bounds its false-accept rate under about 3% (one-sided, 95%) on such plans, not on business questions in general; the wrong plans are single-site mutations of right plans, not drafts.
+- The wrong plans of the spent banks, their right plans and the bank harness stay outside this repository: the banks are not part of it. The developer part is frozen in `tests/`.
+- 52/3 remains a wrong figure under either request until the convention for a region with nothing in a pick of the largest is decided; no rule of the comparison step can decide it without that decision.
+- The second look is taken only where no repair turn was taken; a plan drafted on the repair turn has its one comparison.

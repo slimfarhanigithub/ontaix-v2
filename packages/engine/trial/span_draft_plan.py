@@ -236,6 +236,9 @@ class Compiled:
     # The wording of `text` that also says, of a group over the listed places or regions that
     # occur among the rows of a step, that one without any of those rows takes no part.
     part_text: str = ""
+    # The wording of `part_text` in which a step that filters or picks rows is read as the rows
+    # that remain at the end of it, after its last filter, and its rows are counted as "these rows".
+    remains_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -262,6 +265,7 @@ class _Table:
     partial: str | None = None
     whole: bool = False  # the rows are every listed place or region, each once
     single: bool = False  # the step keeps the first row of an order: one row at most
+    narrowed: bool = False  # a step that filters or picks rows: it ends with fewer than it took
 
 
 @dataclass
@@ -296,7 +300,8 @@ def compile_plan(plan: object, cat: Catalog) -> Compiled:
         strict = _Walk(cat, strict=True).plan(plan).sql
         rows_text = _Walk(cat, rows_wording=True).plan(plan).text
         part_text = _Walk(cat, part_wording=True).plan(plan).text
-        return Compiled(found.sql, found.text, found.features, strict, rows_text, part_text)
+        remains_text = _Walk(cat, part_wording=True, remains_wording=True).plan(plan).text
+        return Compiled(found.sql, found.text, found.features, strict, rows_text, part_text, remains_text)
     except RecursionError as error:
         raise PlanError("too deep") from error
 
@@ -337,12 +342,18 @@ def _numeric(kind: str) -> bool:
 
 class _Walk:
     def __init__(
-        self, cat: Catalog, strict: bool = False, rows_wording: bool = False, part_wording: bool = False
+        self,
+        cat: Catalog,
+        strict: bool = False,
+        rows_wording: bool = False,
+        part_wording: bool = False,
+        remains_wording: bool = False,
     ):
         self.cat = cat
         self.strict = strict
         self.rows_wording = rows_wording  # words the plan as `Compiled.rows_text` does
         self.part_wording = part_wording  # words the plan as `Compiled.part_text` does
+        self.remains_wording = remains_wording  # with part_wording, as `Compiled.remains_text` does
         self.features = Features()
         self.tables: dict[str, _Table] = {}
         self.ctes: list[tuple[str, str]] = []
@@ -545,16 +556,25 @@ class _Walk:
         final = f"s_{name}"
         self.tables_sql[name] = final
         self.ctes.append((final, f"SELECT {_listed(state.columns)} FROM {state.sql} AS t"))
+        kinds = {key for op in ops for key in op}
+        narrowed = self.remains_wording and bool(kinds & {"filter", "top"})
+        said = f"the rows of step {name}"
+        if narrowed:
+            # "The rows of step s" reads as every row the step took: a step that filters or picks
+            # says which of them a later step or the answer reads.
+            said = f"the rows that remain at the end of step {name}"
+            said += ", after its last filter" if "filter" in kinds else ""
         self.tables[name] = _Table(
             final,
             state.columns,
             state.key,
             state.unit,
             state.grouped,
-            f"the rows of step {name}",
+            said,
             state.partial,
             state.whole,
             state.single,
+            narrowed,
         )
         return "; then ".join(parts) + "."
 
@@ -1165,6 +1185,9 @@ class _Walk:
             if isinstance(node_agg, list) and node_agg[:1] in (["first"], ["last"]):
                 return self._picked(node_agg, table, inner)
             term = self.agg(node_agg, inner, table.key)
+            if table.narrowed:
+                said = term.text.replace("the number of rows", "the number of these rows", 1)
+                term = replace(term, text=said.replace(" over the rows where ", " over these rows where ", 1))
             if self.flat is not None and scope.alias == "":
                 return Term(term.sql, term.kind, f"over {table.text}: {term.text}")
             return Term(
@@ -1278,6 +1301,8 @@ class _Walk:
         c = self.cond(node[3], scope) if len(node) == 4 else None
         where = f" WHERE {c.sql}" if c is not None else ""
         among = f" among the rows where {c.text}" if c is not None else ""
+        if table.narrowed and c is not None:
+            among = f" among these rows where {c.text}"
         number = f"ROW_NUMBER() OVER (ORDER BY {order_sql}) AS rn_pick"
         ranked = f"SELECT {e.sql} AS picked, {number} FROM {table.sql} AS x{where}"
         return Term(

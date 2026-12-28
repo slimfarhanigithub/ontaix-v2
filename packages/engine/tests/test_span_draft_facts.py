@@ -92,7 +92,7 @@ def test_the_request_facts_differs_from_records_only_in_how_a_missing_fact_is_na
         assert "the business fact" in system_facts and "the business fact" not in system_records
     repair = span_draft_prompt.repair("q", MAINTENANCE, "{}", "why", naming="facts")
     assert repair["messages"][0] == span_draft_prompt.draft("q", MAINTENANCE, naming="facts")["messages"][0]
-    assert Path(Saved()).naming == "facts"
+    assert Path(Saved()).naming == "remains"
 
 
 # Work order 3 is of Basin and has no operation; Heath and Iron Valley have no work order.
@@ -267,7 +267,7 @@ def test_set_g2_under_facts_admits_thirteen_exact_statements_on_the_saved_replie
     from tests.span_draft_sets import judge, sets
     from trial.span_draft_path import CHOSEN
 
-    path = Path(SAVED_REPLIES, CHOSEN, repair=True)
+    path = Path(SAVED_REPLIES, CHOSEN, repair=True, naming="facts")
     for case in sets()["G2"]:
         r = RELEASES[case.release]
         found = path.outcome(case.question, path.model(path.request(case.question, r)), r)

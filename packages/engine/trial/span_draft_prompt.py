@@ -10,6 +10,8 @@ the rest describes the plan language and the reply.
     same      the question, what holds for the data of the release whatever the question, and
               the plain rendering of a compiled plan; the reply says whether question and plan
               mean the same and what differs
+    recheck   a comparison request, the difference its reply named, and one turn that asks to
+              read the calculation once more on that point; the reply is again a verdict
 """
 
 from __future__ import annotations
@@ -21,7 +23,10 @@ from trial.span_draft_catalog import catalog, facts, text
 from trial.span_draft_model import DEPLOYMENT
 from trial.span_draft_plan import Compiled
 
-# The request a reply is drafted under. "facts" is "records" with two differences: a missing fact
+# The request a reply is drafted under. "remains" is "facts" for the draft, the second draft and
+# the repair turn, word for word, and the comparison sees the rendering in which a step that
+# filters or picks rows is read as the rows that remain at the end of it (`Compiled.remains_text`).
+# "facts" is "records" with two differences: a missing fact
 # is named as the business fact itself, in a short noun phrase, and not by whatever words of the
 # question describe it (a unit, one end of a span, the holder of the fact, a condition on it);
 # and the comparison sees the rendering that also says, of a group over the listed places or
@@ -37,7 +42,7 @@ from trial.span_draft_plan import Compiled
 # draft and the repair turn, and the comparison sees the rendering in which an aggregate over the
 # parent records of a region names those records, each once (`rendering`); under the other four
 # it sees `Compiled.rows_text`. The replies drafted under each replay under it.
-Naming = Literal["facts", "records", "days", "ends", "words", "own"]
+Naming = Literal["remains", "facts", "records", "days", "ends", "words", "own"]
 
 MAX_QUESTION = 4000
 DRAFT_TOKENS = 1600
@@ -261,6 +266,7 @@ _SECOND_HEAD = (
 )
 _CONDITIONS = ('{"plan": {', '{"conditions": ["...", ...], "plan": {')
 _DRAFT = {
+    "remains": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "facts": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "records": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE_DAYS,
     "days": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE_DAYS,
@@ -269,6 +275,7 @@ _DRAFT = {
     "own": _DRAFT_HEAD + _REPLY_OWN + "\n\n" + _LANGUAGE,
 }
 _SECOND = {
+    "remains": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "facts": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "records": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "days": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
@@ -299,6 +306,13 @@ _SAME = (
     'differs, in one sentence"}.'
 )
 
+_RECHECK = (
+    "Read the calculation once more for that point only, word by word, against the question and "
+    "what holds for the data. If the calculation does state exactly what the question asks there "
+    'and nothing else differs, reply {"same": true}. Otherwise reply {"same": false, "difference": '
+    '"what differs, in one sentence"}.'
+)
+
 
 def draft(question: str, release: Release, effort: str = "none", naming: Naming = "days") -> dict:
     """The request that drafts a plan."""
@@ -322,9 +336,13 @@ def second(question: str, release: Release, effort: str = "none", naming: Naming
 
 def rendering(compiled: Compiled, naming: Naming) -> str:
     """The plain rendering of a compiled plan that the comparison sees under a request."""
-    if naming == "facts" and compiled.part_text:
+    if naming == "remains" and compiled.remains_text:
+        return compiled.remains_text
+    if naming in ("remains", "facts") and compiled.part_text:
         return compiled.part_text
-    return compiled.text if naming in ("facts", "records") or not compiled.rows_text else compiled.rows_text
+    if naming in ("remains", "facts", "records") or not compiled.rows_text:
+        return compiled.text
+    return compiled.rows_text
 
 
 def same(question: str, release: Release, rendering: str, effort: str = "none") -> dict:
@@ -332,6 +350,19 @@ def same(question: str, release: Release, rendering: str, effort: str = "none") 
     data = facts(catalog(release))
     user = "QUESTION\n" + _cut(question) + "\n\nTHE DATA\n" + data + "\n\nCALCULATION\n" + rendering
     return _body(_SAME, user, SAME_TOKENS, effort)
+
+
+def recheck(compared: dict, reply: str) -> dict:
+    """The request that looks once more at a difference a comparison named: the comparison request,
+    its reply as it was given, and one turn on that point. Every other field is the comparison's."""
+    return dict(
+        compared,
+        messages=[
+            *compared["messages"],
+            dict(role="assistant", content=reply[:MAX_REPLY]),
+            dict(role="user", content=_RECHECK),
+        ],
+    )
 
 
 def repair(
