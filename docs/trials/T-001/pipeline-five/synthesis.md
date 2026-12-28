@@ -2662,3 +2662,21 @@ All five criteria hold and the candidate qualifies, with no margin on the floor 
 
 What this does and does not show. It shows a route that gives a figure only when its checks pass, and that gave none wrong on four fresh banks. It does not show a route that answers more than a framework: it was level with the best on three banks and behind on one. And one qualifying run at the floor is not a confirmed result: the first protocol asks for a confirmation on another fresh bank, which follows with the same locked candidate.
 
+## The confirmation run: the candidate holds the owner's criteria twice
+
+28 December 2026 in Paris. [Results of the confirmation](../pipeline-eleven/results.md). The same locked candidate 238656f, no further draft, harness frozen at 5e1d3db, registration b6ffae5, three new businesses and new authors, the same five criteria, isolated Trino 484, every event verified.
+
+| Configuration | Correct, of 15 | Questions with a wrong figure | Attempts on a missing fact |
+|---|---|---|---|
+| Ontaix | 13 | 0 | 0 |
+| LangChain | 14 | 0 | 0 |
+| LlamaIndex | 11 | 1 | 0 |
+| Haystack | 14 | 0 | 0 |
+| Pydantic AI | 14 | 0 | 0 |
+
+All five criteria hold a second time. Under the criteria the owner set on 28 December, the candidate is confirmed: two fresh banks, 12 and 13 of 15, no wrong figure, every witness passed, no attempt on a missing fact, no framework with fewer wrong figures.
+
+What is established, and what is not. Over five blind comparisons on the hosted model, 75 questions, Ontaix has shown no wrong figure; LangChain, LlamaIndex, Haystack and Pydantic AI have shown 4, 5, 1 and 3 questions with one. Ontaix earned 14, 12, 13, 12 and 13 of 15; the best framework earned 14, 12, 15, 12 and 14. The route is as safe as the safest framework or safer, and it answers as many questions as the best framework or one to two fewer. The first protocol's criteria, 14 of 15 and more correct than each framework, were never met, and the confirmation run would fail them. The claim the evidence supports is safety, not coverage. Frameworks showed fewer wrong figures on the last two banks (1 and 1 questions of 60 each run) than on the first three; the margin on safety is small on any single bank. Ontaix costs four to six times the input tokens of a framework and about twice the model time.
+
+Not done: why the two home-place questions of the confirmation bank were refused; the full regression suite on drafts 42 and 43; the ten families of calculation the plan language lacks.
+
