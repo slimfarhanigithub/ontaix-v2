@@ -2439,3 +2439,23 @@ What it means for the target. Two of the five criteria fail on this rehearsal: 1
 Two findings beside the scores. The shared admission screen admits an intersection, or a difference, of a column of a table with itself, where it refuses the same comparison written as a join; the third comparison closes it for all five in an admission of its own and the earlier screens stay as they were. And the replay of the second comparison verifies on its own branch but not on the branch of the third, where later development changed six files it registered; three of its tests fail there for that reason.
 
 Not done: the registration path for a fresh bank was not executed, one hosted run only, and nobody but its author has reviewed the harness.
+
+## A missing fact named in the words of the question, and a second rehearsal
+
+28 December 2026 in Paris. Thirty-eighth draft, development commit 54e2862. The request asks for the question's own words for a missing fact, and the platform maps a drafted name to the phrase of the question it stands for. By the developer's figures the exact matcher credits 160 of 231 refusals on the development sets, against 14, and 19 of 20 on a fresh set at its first run; no calculation became a missing fact and no missing fact a calculation. The 69 names still not credited are words of the question that name the wrong part: the condition, or the holder in place of its attribute.
+
+QA's 30 hidden questions, all checks and the repair turn: 21 of 24 calculations exact, no wrong figure, 3 refused by the comparison call, 6 of 6 missing facts named. Three drafts ago the same configuration gave 23. The two spans of days are refused in place of answered, and one further exact plan is refused. These banks hold no registered names, so the naming is not scored on them. The draft's 259 tests pass offline; lint and types are clean.
+
+Second rehearsal of the five configurations on the published bank of the second comparison, with this draft, SQLite, one run:
+
+| Configuration | First rehearsal | Second rehearsal | Wrong figures, second | Missing facts credited, of 3 |
+|---|---|---|---|---|
+| Ontaix | 13 | 14 | 0 | 2 |
+| LangChain | 12 | 13 | 0 | 2 |
+| LlamaIndex | 12 | 11 | 17 | 2 |
+| Haystack | 13 | 11 | 0 | 1 |
+| Pydantic AI | 14 | 13 | 0 | 1 |
+
+On this run the five criteria hold for Ontaix: 14 of 15, more than each framework, no wrong figure, witnesses pass, no attempt on a missing fact. It proves nothing yet. The bank is published. The frameworks moved by one to two points between two runs of the same requests, so a lead of one point is inside the noise of a single run, and the first rehearsal had Pydantic AI ahead. The dispatch stopped once at its spending cap after 69 positions and was resumed; no position was sent twice. The two rehearsals cost EUR 0.93 together.
+
+What a blind run now needs: a fresh bank from three independent authors with its registered names, the registration path of the harness executed for the first time, and a review of the harness by someone other than its author.
