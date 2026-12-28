@@ -29,7 +29,8 @@ Run as a module to call the deployment for what is not saved yet and to print th
                                                       read from the first request of the list
                                                       under which its draft is saved
 
-`--naming` chooses the request: "days" (the present one, the default), "ends" (the same without
+`--naming` chooses the request: "records" (the present one, the default: "days" with the rendering
+that names the parent records of a region to the comparison), "days", "ends" (the same without
 the line on several rows of one day), "words" (the earlier one
 that names a missing fact by the words of the question) or "own" (the request that names it in
 the model's own words, under which every set was first drafted).
@@ -51,6 +52,7 @@ from random import Random
 from ontaix_engine.analytics.related import RelatedRelease
 from tests.test_span_draft_registry import REGISTERED
 from tests.test_span_draft_set_f3 import SET_F3
+from tests.test_span_draft_set_g2 import SET_G2
 from tests.test_span_draft_set_o import SET_O
 from tests.test_span_draft_set_o2 import SET_O2
 from tests.test_span_draft_set_p import SET_P
@@ -189,6 +191,7 @@ def sets() -> dict[str, list[Case]]:
         ("V", SET_V),
         ("F3", SET_F3),
         ("O2", SET_O2),
+        ("G2", SET_G2),
     ):
         found[name] = list(cases)
     found["L"] = _tuples(SET_L)
@@ -355,7 +358,8 @@ def measure(
     compiled = found.compiled
     outcome = judge(compiled.sql, case) if kind == "calc" else "plan"
     cover = findings(case.question, r, compiled)
-    verdict = same(saved(span_draft_prompt.same(case.question, r, compiled.text, effort)))
+    shown = span_draft_prompt.rendering(compiled, naming)
+    verdict = same(saved(span_draft_prompt.same(case.question, r, shown, effort)))
     other_reply = saved(span_draft_prompt.second(case.question, r, effort, naming))
     second = "none"
     if other_reply is not None:
@@ -483,7 +487,13 @@ def written(case: Case, name: str) -> bool:
     return bool(name) and span_draft_name.written(name, case.question, RELEASES[case.release])
 
 
-REQUESTS: dict[str, Naming] = {"days": "days", "ends": "ends", "words": "words", "own": "own"}
+REQUESTS: dict[str, Naming] = {
+    "records": "records",
+    "days": "days",
+    "ends": "ends",
+    "words": "words",
+    "own": "own",
+}
 
 
 def drafted_under(case: Case, model: Model, requests: tuple[Naming, ...], effort: str = "none") -> Naming:
@@ -571,7 +581,8 @@ def _live(mode: str, names: list[str], effort: str, naming: Naming) -> None:
             for turn in (False, True):
                 found, _ = reading(case, live.saved, effort, turn, naming)
                 if found.kind == "sql" and found.compiled is not None:
-                    bodies.append(span_draft_prompt.same(case.question, r, found.compiled.text, effort))
+                    shown = span_draft_prompt.rendering(found.compiled, naming)
+                    bodies.append(span_draft_prompt.same(case.question, r, shown, effort))
     todo = [b for b in bodies if live.saved(b) is None]
     print(f"{mode}: {len(bodies)} requests, {len(todo)} to send, {live.saved.spent():.3f} euros spent so far")
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -665,10 +676,10 @@ def main(argv: list[str]) -> None:
         at = argv.index("--effort")
         effort = argv[at + 1]
         argv = argv[:at] + argv[at + 2 :]
-    naming: Naming = "days"
+    naming: Naming = "records"
     if "--naming" in argv:
         at = argv.index("--naming")
-        naming = REQUESTS.get(argv[at + 1], "days")
+        naming = REQUESTS.get(argv[at + 1], "records")
         argv = argv[:at] + argv[at + 2 :]
     mode, names = argv[0], argv[1:] or list(sets())
     if mode == "latest":

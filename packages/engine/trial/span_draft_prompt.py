@@ -19,6 +19,7 @@ from typing import Literal
 from ontaix_engine.analytics.scoped_draft import Release
 from trial.span_draft_catalog import catalog, facts, text
 from trial.span_draft_model import DEPLOYMENT
+from trial.span_draft_plan import Compiled
 
 # The request a reply is drafted under. "days" names a missing fact by the words of the question,
 # takes a number of days as the difference of its two days unless the question says in words
@@ -27,8 +28,11 @@ from trial.span_draft_model import DEPLOYMENT
 # average over places or regions over those with a matching row unless the question asks for
 # those with none. "ends" is the same without the line on several rows of one day. "words" names
 # a missing fact the same way under the earlier conventions on days and places; "own" names it
-# as a short noun phrase of the model's own words. The replies drafted under each replay under it.
-Naming = Literal["days", "ends", "words", "own"]
+# as a short noun phrase of the model's own words. "records" is "days" for the draft, the second
+# draft and the repair turn, and the comparison sees the rendering in which an aggregate over the
+# parent records of a region names those records, each once (`rendering`); under the other four
+# it sees `Compiled.rows_text`. The replies drafted under each replay under it.
+Naming = Literal["records", "days", "ends", "words", "own"]
 
 MAX_QUESTION = 4000
 DRAFT_TOKENS = 1600
@@ -232,12 +236,14 @@ _SECOND_HEAD = (
 )
 _CONDITIONS = ('{"plan": {', '{"conditions": ["...", ...], "plan": {')
 _DRAFT = {
+    "records": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE_DAYS,
     "days": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE_DAYS,
     "ends": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE_ENDS,
     "words": _DRAFT_HEAD + _REPLY + "\n\n" + _LANGUAGE,
     "own": _DRAFT_HEAD + _REPLY_OWN + "\n\n" + _LANGUAGE,
 }
 _SECOND = {
+    "records": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "days": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "ends": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_ENDS,
     "words": _SECOND_HEAD + _REPLY.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE,
@@ -285,6 +291,11 @@ def second(question: str, release: Release, effort: str = "none", naming: Naming
         DRAFT_TOKENS,
         effort,
     )
+
+
+def rendering(compiled: Compiled, naming: Naming) -> str:
+    """The plain rendering of a compiled plan that the comparison sees under a request."""
+    return compiled.text if naming == "records" or not compiled.rows_text else compiled.rows_text
 
 
 def same(question: str, release: Release, rendering: str, effort: str = "none") -> dict:

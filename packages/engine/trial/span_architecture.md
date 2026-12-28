@@ -4423,3 +4423,40 @@ Calculations: exact, wrong, not answered. Before is the request `ends` with the 
 EUR 1.65 for this subsection: set O2 under `ends` with its repair turns and comparison calls (EUR 0.30); the 141 drafts under `days` (EUR 1.14) with their repair turns (EUR 0.04) and comparison calls (EUR 0.17). All saved replies: EUR 27.23 under a cap of EUR 28.
 
 Limits: F3 is no longer unseen; its figures under `days` are a second run of a spent set. O2 was written by the builder. QA's two questions were not seen, so whether `days` drafts them as the gap is not known. Each figure is one draft. A clause on one day that also names a first or a last day ("the first and the last on the same day count as one") is still read as words on the end days.
+
+## Drafting Route: The Parent Records Of A Region In The Rendering (request `records`; For Measurement Only)
+
+The one question of the third blind comparison that the route did not answer is a multistage question of the maintenance release: pick the service region whose work orders opened in one year carry the largest total authorised amount, then compare every operation of that region, from work orders of any year, with the exact average labour of those operations. The route ended blocked: the plan compiled and the comparison call said that plan and question differ. Its reply was not kept with this worktree's saved replies, so the request was drafted again: once on the route and six times more outside the saved replies, each plan compiled and checked against the Python reference of the bank on 300 generated populations, and each comparison asked three or four times.
+
+| Plan form | Drafts | Equal to the reference | Comparison: same |
+|---|---|---|---|
+| From `regions`, the total as `["parents", ["sum", amount, condition]]` | 2 of 7 | 300 of 300 | 0 of 6 |
+| From `parents`, filter on the year, group by region | 5 of 7 | 266 of 300 | 13 of 13 |
+
+The plans from `regions` are right, and the comparison refused every one of them on the same reading: "the calculation sums the amount over operation rows rather than once per work order". The rendering of an aggregate over the parents of a region wrote its condition as "the sum of authorised_cents over the rows where …", and the catalog calls the detail rows "rows". The plans from `parents` differ from the reference only where a listed region has no work order of that year: no region has one, the totals of those that do are all negative, or one with none comes first in a tie at 0. The reference counts such a region as 0, as the bank's description says an empty sum is; the route's convention takes a pick over the regions that have a matching row. Which of the two forms the blind run drafted is not known from the record; its tokens fit either.
+
+### What Changed
+
+| Part | Change |
+|---|---|
+| Rendering | An aggregate over the parent records of a region reads "over the work order records of this region, each once: the sum of authorised_cents over these work order records where …". The SQL and every other wording are unchanged |
+| Request `records` | The request `days` for the draft, the second draft and the repair turn, word for word, so that every saved draft replays under it; the comparison sees the new rendering. Under `days`, `ends`, `words` and `own` the comparison sees the earlier wording (`Compiled.rows_text`), so that every saved verdict replays. The route and the harness default to `records` |
+| Set G2 | Thirteen multistage questions by the builder on the rental, freight and service releases, written with their references and frozen before any draft: a pick of one region or place by a figure of an earlier step, then a wider or another scope of it compared row by row with an exact average. The pick is over a value of the parent record, a count of records, or detail rows; five questions say that a region with nothing takes part as 0 and eight that only those with one take part |
+
+### Figures
+
+Comparison of the two `regions` plans of the bank question, before and after: same 0 of 6, then 8 of 8. Six wrong plans of the same form (all years instead of one, the later scope narrowed to that year, at least instead of more than, the smallest instead of the largest, a third state, a count of work orders instead of their amount): refused 12 of 12 under the new rendering, each with the right difference named.
+
+Set G2 under `records`, all checks with the repair turn, one run: 12 admitted and exact, on the eight generated and four dense populations of the harness and on 200 further populations with whole years missing, all-negative amounts and regions with nothing; 1 refused by the comparison (G2-13: the plan compares each movement with the average over every movement, not over the lane's movements of 2025; it is wrong on 6 of the 200). No repair turn was taken. The four G2 plans that start from the listed regions were also shown to the comparison in the earlier wording: G2-1 refused 2 of 2, G2-7 refused 1 of 2, G2-4 and G2-10 passed; in the new wording all four passed every time (G2-1 and G2-7: 4 of 4).
+
+The fifteen questions of the third blind comparison under `records`, one run: the eleven other calculations admitted, each equal to the Python reference on 250 generated populations, with two calls each and no repair turn; the three missing facts named with a registered name ("operator", "customer satisfaction rating", "manufacturer"), one call each. The bank question itself drew the form from `parents` on this run and is admitted: equal to the reference on 204 of 250 populations, all 46 differences of the kind above.
+
+### Cost
+
+EUR 0.46: EUR 0.28 of saved replies (the bank, set G2 and its comparisons) and EUR 0.18 of sampled drafts and comparisons kept outside the saved replies. All saved replies: EUR 27.52 under a cap of EUR 34.
+
+### Limits
+
+- The bank question remains open. The plan language and the comparison now let the right plan through, but five drafts in seven take the form from `parents`, which passes every check and gives another figure than the reference where a region has nothing in the year that picks. Whether a region with no record takes part as 0 in a pick of the largest is a convention: the route's is the regions with a matching row, the bank's reference is every listed region. No rule refuses a pick of the largest over the regions that occur, and none was added: it would change the convention and needs a decision.
+- Set G2 was written by the builder of the route and states its convention in every question; it is no sample of business questions. Each figure is one draft.
+- The verdict of the comparison varies between calls on the same request; the sampled counts above are small.

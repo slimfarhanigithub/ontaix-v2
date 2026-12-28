@@ -32,7 +32,7 @@ ORDER = ("calc", "exact", "wrong", "unanswered", "false_missing", "absent", "nam
 _DAYS = re.compile(r"(?i)julianday|daynum")
 _SMALL = re.compile(r"(?i)\b(fewest|smallest|lowest|least|minimum|quietest|average|mean)\b")
 _PLACE = re.compile(r"(?i)\b(dye houses?|houses?|workshops?|regions?|networks?)\b")
-_NEW = ("O", "V", "F3", "O2")
+_NEW = ("O", "V", "F3", "O2", "G2")
 
 
 def _selected(case) -> bool:

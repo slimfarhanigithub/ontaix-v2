@@ -110,7 +110,7 @@ class Path:
         checks: Checks = CHOSEN,
         effort: str = "none",
         repair: bool = False,
-        naming: Naming = "days",
+        naming: Naming = "records",
     ):
         self.model = model
         self.checks = checks
@@ -209,7 +209,8 @@ class Path:
         """Why the chosen checks refuse a compiled plan; () where none does."""
         out = list(covered(question, r, compiled, self.checks.cover))
         if self.checks.same:
-            verdict = same(self.model(span_draft_prompt.same(question, r, compiled.text, self.effort)))
+            shown = span_draft_prompt.rendering(compiled, self.naming)
+            verdict = same(self.model(span_draft_prompt.same(question, r, shown, self.effort)))
             if verdict is None:
                 out.append("same: no verdict")
             elif verdict:

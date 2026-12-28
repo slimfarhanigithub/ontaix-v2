@@ -229,6 +229,10 @@ class Compiled:
     # The same statement with every "if" undefined where its condition is undefined: where the
     # two give different figures, an undefined comparison decided the answer.
     strict: str = ""
+    # The wording in which an aggregate over the parent records of a region states its condition
+    # "over the rows": the rendering the requests "days", "ends", "words" and "own" show to the
+    # comparison. `text` names those records and says that each counts once.
+    rows_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -286,7 +290,9 @@ def compile_plan(plan: object, cat: Catalog) -> Compiled:
     """The statement and the wording of a plan. Raises PlanError for anything that does not check."""
     try:
         found = _Walk(cat).plan(plan)
-        return Compiled(found.sql, found.text, found.features, _Walk(cat, strict=True).plan(plan).sql)
+        strict = _Walk(cat, strict=True).plan(plan).sql
+        rows_text = _Walk(cat, rows_wording=True).plan(plan).text
+        return Compiled(found.sql, found.text, found.features, strict, rows_text)
     except RecursionError as error:
         raise PlanError("too deep") from error
 
@@ -326,9 +332,10 @@ def _numeric(kind: str) -> bool:
 
 
 class _Walk:
-    def __init__(self, cat: Catalog, strict: bool = False):
+    def __init__(self, cat: Catalog, strict: bool = False, rows_wording: bool = False):
         self.cat = cat
         self.strict = strict
+        self.rows_wording = rows_wording  # words the plan as `Compiled.rows_text` does
         self.features = Features()
         self.tables: dict[str, _Table] = {}
         self.ctes: list[tuple[str, str]] = []
@@ -1160,11 +1167,17 @@ class _Walk:
             term = self.agg(args[0], _Scope(table.columns, "r", None), table.key)
             noun = {PARENTS: self.cat.entity, PLACES: link, REGIONS: "region"}[scope.unit or ""]
             what = f"{self.cat.item} rows" if op == ROWS else f"{self.cat.entity} records"
+            said = term.text.replace("the number of rows", f"the number of these {what}")
+            head = f"over the {what} of this {noun}"
+            if op != ROWS and not self.rows_wording:
+                # "Rows" names the detail rows in the catalog: an aggregate over the parent records
+                # of a region says which records it reads, each once, in its condition too.
+                said = said.replace(" over the rows where ", f" over these {what} where ")
+                head += ", each once"
             return Term(
                 f"(SELECT {term.sql} FROM {table.sql} AS r WHERE r.{link} = t.{scope.columns[link].sql})",
                 term.kind,
-                f"over the {what} of this {noun}: "
-                + term.text.replace("the number of rows", f"the number of these {what}"),
+                f"{head}: {said}",
             )
         if op == "calendar_days":
             return self._both(args, scope)
