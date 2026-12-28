@@ -2535,3 +2535,16 @@ Limits: one run; four calculations are 0 on every primary population, though the
 
 What stays with the owner: nothing blocks the work. If the fourth comparison ends in a tie again, the report will say so, and the criterion will again be his to change.
 
+## The owner changes one criterion
+
+28 December 2026 in Paris, after the decisions above were logged. The owner chose the second of the three options put to him after the third comparison. From the next comparison on, the criterion "more correct answers than each of the four frameworks" reads: for each framework, Ontaix has more correct answers, or as many correct answers and strictly fewer questions with a wrong figure. The four other criteria are unchanged.
+
+| Point | What follows |
+|---|---|
+| The third comparison | It stays "does not qualify": it was registered with the old criterion, and the change came after its result was known. Its figures would meet the new criterion: 14 against 12, 14, 14 and 14, and no question with a wrong figure against 2, 1, 1 and 1 |
+| The fourth comparison | It is the confirmation run: the same locked candidate, 47bf2bf, on a fresh bank from new independent authors, with the new criterion registered before the bank is opened. It replaces the plan above of running a later draft |
+| The fortieth draft | It continues as development and takes no part in the confirmation run |
+| The first row of the table above | Superseded by this decision of the owner. The other rows stand |
+
+A reader should know that the new criterion was written after a result it would have passed. The confirmation run is the first result it can fairly judge.
+
