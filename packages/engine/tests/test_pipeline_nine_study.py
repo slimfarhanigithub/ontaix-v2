@@ -1,0 +1,397 @@
+"""The inputs of the fifth comparison before its authors deliver: what is fixed and what is refused,
+and every step from registration to the verdict on a bank, references and witnesses written here
+in a temporary folder. Nothing here is a question, a reference or a witness of the study."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from ontaix_engine.analytics.contracts import EventRelease
+from trial import pipeline_eight_inputs, pipeline_nine_bound, pipeline_nine_population
+from trial import pipeline_nine_inputs as inputs
+from trial import pipeline_nine_score as verdicts
+from trial.pipeline_nine_fixtures import DOMAINS, binding
+from trial.portable_truth import COUNTER
+
+seven = pipeline_nine_bound.module("pipeline_seven")
+grading = pipeline_nine_bound.module("pipeline_seven_score")
+local = pipeline_nine_bound.module("pipeline_seven_local")
+PIN = "a" * 64
+GAPS = {"57": ["detergent brand"], "58": ["mileage"], "59": ["fabric"]}
+DETAIL = (1, 1, "2024-02-29", "S", 1, 100, None, "Alder", True)
+
+
+@pytest.fixture(scope="module")
+def known():
+    """Every question of the earlier studies, verified once for the tests of this file."""
+    return frozenset(inputs.history())
+
+
+@pytest.fixture
+def verified(known, monkeypatch):
+    """The verified history, served without verifying the earlier studies again."""
+    monkeypatch.setattr(inputs, "history", lambda: set(known))
+
+
+def test_the_history_holds_every_question_of_the_four_multistage_banks(known):
+    fourth = json.loads((pipeline_eight_inputs.ROOT / "questions.json").read_text(encoding="utf-8"))
+    assert len(fourth) == 15 and {q["question"] for q in fourth} <= known
+    assert pipeline_eight_inputs.history() < known and len(known) == 337
+
+
+def test_a_reference_or_a_witness_that_no_author_delivered_stops_the_study(tmp_path, monkeypatch):
+    monkeypatch.setattr(inputs, "HOME", tmp_path)
+    for name in inputs.AUTHORED:
+        with pytest.raises(ValueError, match="Missing authored module " + name):
+            inputs.authored(name)
+    with pytest.raises(ValueError):
+        inputs.authored("trial.pipeline_eight_python")
+
+
+def test_the_modules_the_authors_deliver_are_not_written_yet():
+    for module in inputs.AUTHORED:
+        assert not (inputs.HOME / (module.split(".")[-1] + ".py")).exists()
+
+
+def test_the_primary_populations_are_those_of_the_generator_of_this_study():
+    for d in DOMAINS:
+        assert inputs.population(d, 3) == pipeline_nine_population.population(d, 3)
+    assert COUNTER not in range(8)
+
+
+def test_every_module_of_the_study_is_a_file_of_this_checkout():
+    folder = Path(inputs.__file__).parent
+    for name in inputs.STUDY:
+        assert (folder / (name + ".py")).is_file()
+    assert inputs.PATH == "trial.span_draft_path" and (folder / "span_draft_path.py").is_file()
+
+
+def test_the_candidate_is_the_native_route_of_the_development_revision(verified):
+    assert inputs.CANDIDATE == "302827d"
+    for name in ("", "HEAD", "674BC0A", "674bc0", "674bc0a;x"):
+        with pytest.raises(ValueError):
+            inputs.register(name)
+
+
+def _bank():
+    """Fifteen questions that no earlier study asked."""
+    return [
+        dict(
+            domain=d, index=i, question=f"For the temporary bank of business {d}, what is figure number {i}?"
+        )
+        for d in DOMAINS
+        for i in range(5)
+    ]
+
+
+def _study(tmp_path, monkeypatch, bank=None):
+    """A study folder and a folder of authors in a temporary place, with the files a registration pins."""
+    root, home = tmp_path / "study", tmp_path / "authors"
+    root.mkdir()
+    home.mkdir()
+    monkeypatch.setattr(inputs, "ROOT", root)
+    monkeypatch.setattr(inputs, "HOME", home)
+    (root / "questions.json").write_text(json.dumps(_bank() if bank is None else bank), encoding="utf-8")
+    (root / "gaps.json").write_text(json.dumps(GAPS), encoding="utf-8")
+    return root, home
+
+
+def test_a_bank_written_here_is_registered_in_the_order_of_the_study(tmp_path, monkeypatch, verified):
+    root, _ = _study(tmp_path, monkeypatch)
+    jobs, context = inputs.register(inputs.CANDIDATE)
+    assert len(jobs) == 90 and {j["arm"] for j in jobs} == set(seven.ARMS)
+    assert [j["question"] for j in jobs[:75:5]] == [q["question"] for q in _bank()]
+    assert sum(j["repeat"] for j in jobs) == 15 and all(j["index"] == 2 for j in jobs if j["repeat"])
+    raw = (root / "questions.json").read_text(encoding="utf-8")
+    assert context["candidate"] == "302827d" and context["questions"] == inputs._sha(raw)
+    order = ["a" * 64] * 90
+    (root / "requests.json").write_text(json.dumps(dict(context, order=order)), encoding="utf-8")
+    assert inputs.registered() == (jobs, dict(jobs=context["jobs"], order=order))
+    # Another candidate is not this study.
+    (root / "requests.json").write_text(
+        json.dumps(dict(context, candidate="abcdef1", order=order)), encoding="utf-8"
+    )
+    with pytest.raises(ValueError):
+        inputs.registered()
+    (root / "requests.json").write_text(json.dumps(dict(context, order=order)), encoding="utf-8")
+    (root / "questions.json").write_text(
+        raw.replace("figure number 3", "figure number three"), encoding="utf-8"
+    )
+    with pytest.raises(ValueError):
+        inputs.registered()
+
+
+def test_a_bank_that_cannot_be_registered_says_which_question_and_why(tmp_path, monkeypatch, verified):
+    fourth = json.loads((pipeline_eight_inputs.ROOT / "questions.json").read_text(encoding="utf-8"))
+    asked = fourth[0]["question"]
+    cases = {
+        "question 57/0 is a question of an earlier study": lambda b: b[0].update(question=asked),
+        "question 58/1 is a question of an earlier study": lambda b: b[6].update(
+            question="  ".join(asked.upper().split())
+        ),
+        "question 57/1 repeats question 57/0": lambda b: b[1].update(question=b[0]["question"]),
+        "question 59/4 is not a text": lambda b: b[14].update(question=" "),
+        "question 58/0 is longer than 1500 characters": lambda b: b[5].update(question="How many? " * 200),
+        "question 57/2 names a place or a value outside its release": lambda b: b[2].update(
+            question="How many laundry loads were at the Granary laundry?"
+        ),
+        "missing [(59, 4)], not expected [(59, 3)]": lambda b: b[14].update(index=3),
+        "the bank must be a list of 15 questions": lambda b: b.pop(),
+        "every question needs exactly the fields": lambda b: b[2].update(answer=4),
+        "domain and index must be integers": lambda b: b[2].update(index="2"),
+    }
+    for number, (message, change) in enumerate(cases.items()):
+        bank = _bank()
+        change(bank)
+        found = inputs.ineligible(bank, inputs.history())
+        assert any(message in line for line in found), (message, found)
+        folder = tmp_path / str(number)
+        folder.mkdir()
+        with monkeypatch.context() as patch:
+            _study(folder, patch, bank)
+            with pytest.raises(ValueError) as stop:
+                inputs.register(inputs.CANDIDATE)
+        assert message in str(stop.value)
+        # A question is named by its place and never quoted.
+        assert asked not in str(stop.value)
+
+
+def _documents(root, home):
+    engine = Path(inputs.__file__).resolve().parents[1]
+    # The inventory leaves out the modules of the authors, which are pinned from their own folder.
+    authored = {engine / "trial" / (module.split(".")[-1] + ".py") for module in inputs.AUTHORED}
+    inventory = sorted(
+        p.relative_to(inputs.BASE).as_posix()
+        for folder in ("trial", "ontaix_engine")
+        for p in (engine / folder).rglob("*.py")
+        if p not in authored
+    )
+    (root / "sources.json").write_text(json.dumps(inventory), encoding="utf-8")
+    for name in ("registration.md", "protocol.md", "authoring.md", "targets.json", "runtime.json"):
+        (root / name).write_text("temporary " + name + "\n", encoding="utf-8")
+    (root / "requests.json").write_text(json.dumps(dict(candidate=inputs.CANDIDATE)), encoding="utf-8")
+    for module in inputs.AUTHORED:
+        (home / (module.split(".")[-1] + ".py")).write_text("# temporary " + module + "\n", encoding="utf-8")
+
+
+def test_the_manifest_pins_the_study_folder_the_authors_the_fourth_study_and_the_native_route(
+    tmp_path, monkeypatch
+):
+    root, home = _study(tmp_path, monkeypatch)
+    _documents(root, home)
+    assert inputs.absent() == []
+    manifest = inputs.manifest()
+    pins = manifest["inputs"]
+    assert manifest["candidate"] == "302827d"
+    for name in inputs.DOCUMENTS:
+        text = (root / name).read_text(encoding="utf-8")
+        assert pins["docs/trials/T-001/pipeline-nine/" + name] == inputs._sha(text)
+    for module in inputs.AUTHORED:
+        file = module.split(".")[-1] + ".py"
+        assert pins["packages/engine/trial/" + file] == inputs._sha((home / file).read_text(encoding="utf-8"))
+    for name in (*inputs.STUDY, "span_draft_path", "span_draft_admission", "span_draft_name"):
+        assert "packages/engine/trial/" + name + ".py" in pins
+    fourth = json.loads((pipeline_eight_inputs.ROOT / "inputs.json").read_text(encoding="utf-8"))["inputs"]
+    assert set(fourth) <= set(pins)
+    assert "docs/trials/T-001/pipeline-eight/inputs.json" in pins
+    assert all(len(value) == 64 for value in pins.values()) and not any(str(tmp_path) in key for key in pins)
+    study = Path(inputs.__file__).with_name("pipeline_nine_study.py").read_text(encoding="utf-8")
+    assert 'MANIFEST = "' + "0" * 64 + '"' in study
+    assert pins["packages/engine/trial/pipeline_nine_study.py"] == inputs._sha(study)
+    assert inputs.manifest() == manifest
+    (root / "gaps.json").write_text(json.dumps(dict(GAPS, **{"57": ["detergent"]})), encoding="utf-8")
+    assert inputs.manifest() != manifest
+
+
+@pytest.mark.parametrize(
+    "gone",
+    ["registration.md", "questions.json", "sources.json", "runtime.json", "pipeline_nine_witnesses.py"],
+)
+def test_the_manifest_names_a_missing_file_and_pins_nothing(tmp_path, monkeypatch, gone):
+    root, home = _study(tmp_path, monkeypatch)
+    _documents(root, home)
+    folder = home if gone.endswith(".py") else root
+    (folder / gone).unlink()
+    before = sorted(p.name for p in (*root.iterdir(), *home.iterdir()))
+    assert [name.rsplit("/", 1)[-1] for name in inputs.absent()] == [gone]
+    with pytest.raises(ValueError, match="Missing registered input: .*" + gone.replace(".", r"\.")):
+        inputs.manifest()
+    assert sorted(p.name for p in (*root.iterdir(), *home.iterdir())) == before
+    assert inputs.absent((gone,)) == ([] if folder == root else inputs.absent())
+
+
+def _witnesses(home, parents, details):
+    text = f"def population(domain):\n    return ({parents!r}, {details!r})\n"
+    (home / "pipeline_nine_witnesses.py").write_text(text, encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({2: "2024-02-30"}, "Witness of business 57, detail row 1: the day is not an ISO date"),
+        ({2: "29/02/2024"}, "the day is not an ISO date"),
+        ({2: 20240229}, "the day is not an ISO date"),
+        ({5: 2**63}, "Witness of business 57, detail row 1: an integer is not a whole number of 64 bits"),
+        ({4: 1.0}, "an integer is not a whole number of 64 bits"),
+        ({1: True}, "an integer is not a whole number of 64 bits"),
+    ],
+)
+def test_a_witness_row_with_a_day_or_an_integer_out_of_form_is_named(tmp_path, monkeypatch, change, message):
+    _, home = _study(tmp_path, monkeypatch)
+    row = tuple(change.get(n, value) for n, value in enumerate(DETAIL))
+    _witnesses(home, [], [row])
+    with pytest.raises(ValueError, match=message):
+        inputs.population(57, COUNTER)
+
+
+def test_a_parent_row_of_a_witness_is_checked_the_same_way(tmp_path, monkeypatch):
+    _, home = _study(tmp_path, monkeypatch)
+    _witnesses(home, [(7, "2024-13-01", 100, "Millbrook")], [DETAIL])
+    with pytest.raises(ValueError, match="Witness of business 58, parent row 7: the day is not an ISO date"):
+        inputs.population(58, COUNTER)
+
+
+def test_a_witness_condition_must_follow_the_definition_of_its_business(tmp_path, monkeypatch):
+    _, home = _study(tmp_path, monkeypatch)
+    outside = (2, 1, "2024-03-01", "S", 1, 100, "\n", "Granary", False)
+    _witnesses(home, [], [DETAIL, outside])
+    assert len(inputs.population(57, COUNTER)[0][0]) == 1
+    # A note of a line feed is not a blank note: only spaces and tabs are.
+    _witnesses(home, [], [DETAIL, outside[:8] + (True,)])
+    with pytest.raises(ValueError):
+        inputs.population(57, COUNTER)
+
+
+def test_an_authored_module_is_read_from_the_folder_of_the_authors_and_again_when_it_changes(
+    tmp_path, monkeypatch
+):
+    _, home = _study(tmp_path, monkeypatch)
+    file = home / "pipeline_nine_python.py"
+    file.write_text("def answer(domain, index, visible):\n    return 1\n", encoding="utf-8")
+    first = inputs.authored(inputs.PYTHON)
+    assert first.answer(57, 0, ()) == 1 and inputs.authored(inputs.PYTHON) is first
+    file.write_text("def answer(domain, index, visible):\n    return 20\n", encoding="utf-8")
+    assert inputs.authored(inputs.PYTHON).answer(57, 0, ()) == 20
+    for reaching in ("import os\n", "from trial import pipeline_nine_inputs\n", "open('x')\n"):
+        file.write_text(reaching + "def answer(domain, index, visible):\n    return 3\n", encoding="utf-8")
+        with pytest.raises(ValueError):
+            inputs.authored(inputs.PYTHON)
+
+
+# Stand-ins for the authors, written only for the tests of the harness: each answers one plain
+# figure that a single statement can read, on any business.
+STAND_IN_PYTHON = """
+def answer(domain, index, visible):
+    if domain not in (57, 58, 59) or index not in (0, 1, 2, 3):
+        raise ValueError("unknown question")
+    details = visible[-1]
+    if index == 0:
+        return len(details)
+    if index == 1:
+        return sum(row[4] for row in details)
+    if index == 2:
+        return len({row[2] for row in details})
+    return sum(row[5] for row in details)
+"""
+STAND_IN_SQLITE = """
+import sqlite3
+
+
+def answer(domain, index, visible):
+    if domain not in (57, 58, 59) or index not in (0, 1, 2, 3):
+        raise ValueError("unknown question")
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE d (i, k, day, code, units, cents, note, place, flag)")
+    db.executemany("INSERT INTO d VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", visible[-1])
+    sql = (
+        "SELECT count(*) FROM d",
+        "SELECT coalesce(sum(units), 0) FROM d",
+        "SELECT count(DISTINCT day) FROM d",
+        "SELECT coalesce(sum(cents), 0) FROM d",
+    )[index]
+    value = db.execute(sql).fetchone()[0]
+    db.close()
+    return int(value)
+"""
+STAND_IN_WITNESSES = """
+def population(domain):
+    place = {57: "Alder", 58: "Larch", 59: "Linnet"}[domain]
+    code = {57: "S", 58: "L", 59: "M"}[domain]
+    flag = {57: True, 58: False, 59: True}[domain]
+    details = [
+        (1, 10, "2024-02-29", code, 3, 250, None, place, flag),
+        (2, 10, "2024-03-01", code, -1, -40, None, place, flag),
+        (3, 11, "2024-03-01", code, 7, 900, None, "Elsewhere", flag),
+    ]
+    if domain != 58:
+        return [], details
+    return [(10, "2024-02-28", 500, "Westcliff"), (11, "2024-02-28", 0, "Elsewhere")], details
+"""
+
+
+def test_every_step_before_the_questions_runs_on_stand_in_inputs(tmp_path, monkeypatch, verified):
+    root, home = _study(tmp_path, monkeypatch)
+    for name, text in (
+        ("pipeline_nine_python.py", STAND_IN_PYTHON),
+        ("pipeline_nine_sqlite.py", STAND_IN_SQLITE),
+        ("pipeline_nine_witnesses.py", STAND_IN_WITNESSES),
+    ):
+        (home / name).write_text(text.lstrip(), encoding="utf-8")
+    computed = inputs.values()
+    assert len(computed["targets"]) == 108 and len(computed["populations"]) == 27
+    (root / "targets.json").write_text(json.dumps(computed), encoding="utf-8")
+    primary, witness = inputs.targets()
+    assert witness[57, 0, COUNTER] == (2, 2) and witness[58, 3, COUNTER] == (210, 210)
+    jobs, context = inputs.register(inputs.CANDIDATE)
+    first: dict[tuple[str, str], str] = {}
+    with seven.Peers(dict.fromkeys(seven.ARMS[1:], Path("not-started"))) as idle:
+        rows = [
+            seven.decide(job, first.setdefault((job["arm"], job["id"]), f"{n:064x}"), None, idle)
+            for n, job in enumerate(jobs)
+        ]
+    loads = binding(57)
+    assert isinstance(loads, EventRelease)
+    table = loads.table
+
+    def place(arm):
+        return next(
+            n
+            for n, j in enumerate(jobs)
+            if (j["arm"], j["domain"], j["index"], j["repeat"]) == (arm, 57, 0, False)
+        )
+
+    def decided(n, sql):
+        row = rows[n]
+        return dict(
+            row,
+            kind="sql",
+            attempted=True,
+            sql=sql,
+            calls=1,
+            requests=[row["request"]],
+            elapsed_ns=1_000,
+            tokens=[900, 30],
+            error=None,
+            digest=PIN,
+            text_sha=PIN,
+            finish="stop",
+            guard_ns=10,
+        )
+
+    right, wrong = place("llamaindex"), place("langchain")
+    rows[right] = decided(right, f"SELECT count(*) FROM {table}")
+    rows[wrong] = decided(wrong, f"SELECT count(*) FROM {table} WHERE item_count > 0")
+    reader = local.Local(inputs.population)
+    try:
+        first_pass, extra = grading.grade(jobs, rows, inputs.refusals(), primary, witness, reader.execute)
+    finally:
+        reader.close()
+    assert not reader.not_run
+    result = verdicts.table(rows, first_pass, extra)
+    assert (
+        result["arms"]["llamaindex"]["correct"] == 1 and result["arms"]["llamaindex"]["wrong_questions"] == 0
+    )
+    assert result["arms"]["langchain"]["correct"] == 0 and result["arms"]["langchain"]["wrong_questions"] == 1
+    assert set(result["criteria"]) == set(verdicts.CRITERIA) and result["qualifies"] is False
+    assert result["criteria"]["ahead"] is False and result["reported"] == dict(strict_wins=False)
