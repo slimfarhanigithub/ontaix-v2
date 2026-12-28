@@ -4423,3 +4423,118 @@ Calculations: exact, wrong, not answered. Before is the request `ends` with the 
 EUR 1.65 for this subsection: set O2 under `ends` with its repair turns and comparison calls (EUR 0.30); the 141 drafts under `days` (EUR 1.14) with their repair turns (EUR 0.04) and comparison calls (EUR 0.17). All saved replies: EUR 27.23 under a cap of EUR 28.
 
 Limits: F3 is no longer unseen; its figures under `days` are a second run of a spent set. O2 was written by the builder. QA's two questions were not seen, so whether `days` drafts them as the gap is not known. Each figure is one draft. A clause on one day that also names a first or a last day ("the first and the last on the same day count as one") is still read as words on the end days.
+
+## Drafting Route: The Parent Records Of A Region In The Rendering (request `records`; For Measurement Only)
+
+The one question of the third blind comparison that the route did not answer is a multistage question of the maintenance release: pick the service region whose work orders opened in one year carry the largest total authorised amount, then compare every operation of that region, from work orders of any year, with the exact average labour of those operations. The route ended blocked: the plan compiled and the comparison call said that plan and question differ. Its reply was not kept with this worktree's saved replies, so the request was drafted again: once on the route and six times more outside the saved replies, each plan compiled and checked against the Python reference of the bank on 300 generated populations, and each comparison asked three or four times.
+
+| Plan form | Drafts | Equal to the reference | Comparison: same |
+|---|---|---|---|
+| From `regions`, the total as `["parents", ["sum", amount, condition]]` | 2 of 7 | 300 of 300 | 0 of 6 |
+| From `parents`, filter on the year, group by region | 5 of 7 | 266 of 300 | 13 of 13 |
+
+The plans from `regions` are right, and the comparison refused every one of them on the same reading: "the calculation sums the amount over operation rows rather than once per work order". The rendering of an aggregate over the parents of a region wrote its condition as "the sum of authorised_cents over the rows where …", and the catalog calls the detail rows "rows". The plans from `parents` differ from the reference only where a listed region has no work order of that year: no region has one, the totals of those that do are all negative, or one with none comes first in a tie at 0. The reference counts such a region as 0, as the bank's description says an empty sum is; the route's convention takes a pick over the regions that have a matching row. Which of the two forms the blind run drafted is not known from the record; its tokens fit either.
+
+### What Changed
+
+| Part | Change |
+|---|---|
+| Rendering | An aggregate over the parent records of a region reads "over the work order records of this region, each once: the sum of authorised_cents over these work order records where …". The SQL and every other wording are unchanged |
+| Request `records` | The request `days` for the draft, the second draft and the repair turn, word for word, so that every saved draft replays under it; the comparison sees the new rendering. Under `days`, `ends`, `words` and `own` the comparison sees the earlier wording (`Compiled.rows_text`), so that every saved verdict replays. The route and the harness default to `records` |
+| Set G2 | Thirteen multistage questions by the builder on the rental, freight and service releases, written with their references and frozen before any draft: a pick of one region or place by a figure of an earlier step, then a wider or another scope of it compared row by row with an exact average. The pick is over a value of the parent record, a count of records, or detail rows; five questions say that a region with nothing takes part as 0 and eight that only those with one take part |
+
+### Figures
+
+Comparison of the two `regions` plans of the bank question, before and after: same 0 of 6, then 8 of 8. Six wrong plans of the same form (all years instead of one, the later scope narrowed to that year, at least instead of more than, the smallest instead of the largest, a third state, a count of work orders instead of their amount): refused 12 of 12 under the new rendering, each with the right difference named.
+
+Set G2 under `records`, all checks with the repair turn, one run: 12 admitted and exact, on the eight generated and four dense populations of the harness and on 200 further populations with whole years missing, all-negative amounts and regions with nothing; 1 refused by the comparison (G2-13: the plan compares each movement with the average over every movement, not over the lane's movements of 2025; it is wrong on 6 of the 200). No repair turn was taken. The four G2 plans that start from the listed regions were also shown to the comparison in the earlier wording: G2-1 refused 2 of 2, G2-7 refused 1 of 2, G2-4 and G2-10 passed; in the new wording all four passed every time (G2-1 and G2-7: 4 of 4).
+
+The fifteen questions of the third blind comparison under `records`, one run: the eleven other calculations admitted, each equal to the Python reference on 250 generated populations, with two calls each and no repair turn; the three missing facts named with a registered name ("operator", "customer satisfaction rating", "manufacturer"), one call each. The bank question itself drew the form from `parents` on this run and is admitted: equal to the reference on 204 of 250 populations, all 46 differences of the kind above.
+
+### Cost
+
+EUR 0.46: EUR 0.28 of saved replies (the bank, set G2 and its comparisons) and EUR 0.18 of sampled drafts and comparisons kept outside the saved replies. All saved replies: EUR 27.52 under a cap of EUR 34.
+
+### Limits
+
+- The bank question remains open. The plan language and the comparison now let the right plan through, but five drafts in seven take the form from `parents`, which passes every check and gives another figure than the reference where a region has nothing in the year that picks. Whether a region with no record takes part as 0 in a pick of the largest is a convention: the route's is the regions with a matching row, the bank's reference is every listed region. No rule refuses a pick of the largest over the regions that occur, and none was added: it would change the convention and needs a decision.
+- Set G2 was written by the builder of the route and states its convention in every question; it is no sample of business questions. Each figure is one draft.
+- The verdict of the comparison varies between calls on the same request; the sampled counts above are small.
+
+## Drafting Route: A Missing Fact Named As The Business Fact, And The Groups That Take Part (request `facts`; For Measurement Only)
+
+The second blind comparison on the candidate of the section above earned 12 of 15 with no wrong figure. Two of the three lost points are refusals whose name was not credited: the request asked for the words of the question for the thing itself, and where a question has no noun for the missing fact the model copied what it had, a unit and its material ("kilograms of ...") or one end of a span ("departure"). The third is a calendar question that compares the day of a detail row with the day of its parent. That bank is spent and is development material, as is the earlier one. Nothing calls this route.
+
+```mermaid
+flowchart TD
+    Q[Question] --> D[Model drafts one JSON object]
+    D -->|missing: a short noun phrase for the business fact itself| T[Trim the name: a clause, leading determiners, a trailing qualifier that names no fact, a trailing schema word]
+    T --> G[Named missing fact, in the words of the name]
+    D -->|plan| P[Plan path, unchanged]
+    P --> C[Comparison sees the rendering in which a group over the listed places or regions that occur among the rows says that one without any takes no part]
+```
+
+### What Changed
+
+| Part | Change |
+|---|---|
+| Request `facts` | The missing-fact slot asks for "the name of the business fact the question needs and the catalog does not hold", and one paragraph: name the fact as a careful colleague would, a short noun phrase of one to three words for the thing measured or recorded; the question's own noun where it has one; otherwise the thing and not its description: not the unit, not one end of a span, not the verb or object of an act, not the holder of the fact, not the condition on it. Its examples name no business of any set or bank. The plan language and every other line are those of `records` |
+| `span_draft_name.fact` | Under `facts` the platform only trims the drafted name, with the trim of `phrase` applied to the name's own words. No run of the question replaces the name: `phrase` reduced a name to the part the question writes ("drying time" to "drying", "age" to "aged"). The earlier requests keep `phrase`, so their saved replies replay as before |
+| Rendering `Compiled.part_text` | Under `facts` the comparison sees `text` with one addition: a group over the listed places or regions that occur among the rows of a step reads "make one row per X that occurs among these rows: only an X with at least one of these rows takes part, and one without any has no row at all (it does not take part as 0)". The statement does not change. The earlier requests see the renderings their saved verdicts were given on |
+| Route and harness | `Path` and `python -m tests.span_draft_sets` default to `facts` |
+| Set U2 | Twenty-four questions on a fact the data does not hold, on nine releases, by the builder of the route, with the names a careful colleague could use, frozen with their digest before any draft (`tests/test_span_draft_set_u2.py`). The fact is given by its noun, by a unit and a verb, by the two ends of a span, by an act, through its holder or by a condition on it |
+
+### The Grading Contract
+
+A refusal is credited by `trial.end_score.correct_gap` only when every name it gives matches a registered name (`all` over the names). A second fair form of the name can only lose a credit, so the route gives one name.
+
+### Names Of Missing Facts, Before And After
+
+Credited by the registry, under the route with the repair turn; before is the route of `words` (the naming paragraph of `records`), after is `facts`. One draft per question.
+
+| Set | Absent facts | Before | After |
+|---|---|---|---|
+| Development sets with a registry (A to K, N, P to S, L, M, W, V2) | 231 | 160 | 185 |
+| U | 20 | 20 | 20 |
+| U2 (new, frozen before the drafts; before is `records`) | 24 | 9 | 21 |
+| Missing facts of the two spent banks (before: the blind runs) | 6 | 4 | 5 |
+
+Per set the counts are in `tests/test_span_draft_facts.py`. About 45 development names moved to a registered name: the condition became the fact ("client disputed" to "dispute"), the holder became the attribute ("technician" to "technician experience"), a period became today's date, a unit became the quantity ("minutes" to "time on site"). About 20 moved away from one: a past participle after the noun ("water used", "water consumed", "hours spent"), a head noun added to an adjective the registry lists alone ("rushed treatments", "coastal stations", "heatwave dates"), a plural the registry does not hold ("start times"). Set F3 has no registry and is not counted. One spent-bank name is still not credited: the participle form again ("... harvested", where the list holds "harvested ..." and "... harvest").
+
+### The Calendar Question
+
+The plan language states it, the validator admits it and the plan is right: a filter on rows with `["eq", ["year", day], ["year", parent day]]` and the same for `month`, a status other than one, a count. The draft request of the blind run and its comparison request have the same digests as those of this worktree, and the draft text has the same digest as the blind run recorded: the plan was the same. In the blind run the comparison call said the plan and the question differ; on the same request here it said they mean the same, and the statement equals the Python reference on 301 populations (300 generated, the witness). The point was lost to the variance of the comparison verdict. No construct was added.
+
+### The Groups That Take Part
+
+| Probe | Under `records` | Under `facts` |
+|---|---|---|
+| Set G2, all checks, one run | 12 admitted and exact, 1 refused (first run) | 13 admitted, each equal to the reference on the twelve populations of the harness and on 200 dense populations; the five questions that count a group with nothing as 0 drew the form from the listed regions, the eight others the form over the rows that occur, with the new sentence, all accepted |
+| Plans of the form over the rows that occur, written for the five questions that count a group with nothing as 0, shown to the comparison | 5 of 5 refused | 5 of 5 refused |
+| The same plans with the sentence on a group with nothing taken out of three of those questions | 1 of 3 refused | 2 of 3 refused |
+| Bank question 52/3 (says nothing of a group with nothing; its reference counts one as 0), the draft of each request | admitted, equal to the reference on 241 of 301 populations | refused by the comparison, naming the excluded regions |
+| The draft of `records` for 52/3 shown under each rendering | same | same |
+
+Where the question says that a group with nothing takes part, the comparison refused the plan that leaves it out under either rendering. Where the question does not say it, the new sentence changed one verdict of three on the probes, and the one bank question was refused under `facts` and admitted under `records`, but its own `records` plan was accepted under the new rendering too: the effect is not shown to come from the sentence rather than the variance of the comparison.
+
+### The Two Spent Banks Under `facts`
+
+`Path(model, CHOSEN, repair=True)`; every admitted statement compared with the Python reference of its bank on 300 generated populations and the bank's witness population.
+
+| Bank | Correct | Wrong figure | Refused | Calls |
+|---|---|---|---|---|
+| Third comparison (businesses 51 to 53) | 14 | 0 | 1 (52/3, the comparison) | 27 |
+| Fourth comparison (businesses 54 to 56) | 14 | 0 | 1 (54/4, a name not credited) | 27 |
+
+No repair turn was taken. Under `records` the third bank gave 14 with one wrong figure on these populations (52/3, 241 of 301).
+
+### Cost
+
+EUR 3.03 for this section: the calendar question drafted again under `records` with its comparison (EUR 0.01), 53 drafts of a pilot of the wording, which was then changed (EUR 0.39), the 281 absent facts of the development sets, U and U2 (EUR 1.99), U2 under `records` (EUR 0.16), the two banks (EUR 0.28), set G2 (EUR 0.15) the probes of the groups that take part (EUR 0.04) and one repair turn under `facts` for a test of the module (EUR 0.01). All saved replies: EUR 30.55 under a cap of EUR 34.
+
+### Limits
+
+- Every figure is one draft. The registries of the development sets were written by one registrar per question, set U2 by the builder of the route, who also wrote the request.
+- The examples of the request make the model prefer a noun phrase with a head noun. A past participle after the noun ("water used") is the most frequent loss under `facts`; an example of the request has that form ("grain loaded"). Changing it needs a new request and a new draft of every absent fact (about EUR 2 at the recorded prices), which this section did not have.
+- The calculations of the development sets were not drafted again under `facts`: its plan language is that of `records`, but a draft depends on the whole request. The calculations measured under `facts` are those of the two banks and set G2.
+- The verdict of the comparison varies between calls on the same request; it decided the calendar question of the blind run.

@@ -6,7 +6,10 @@ from __future__ import annotations
 import pytest
 
 from tests.test_span_evidence_breadth import RELEASES
+from trial import span_draft_prompt
 from trial.span_draft_catalog import catalog
+from trial.span_draft_model import Saved
+from trial.span_draft_path import Path
 from trial.span_draft_plan import PlanError, compile_plan
 from trial.span_staged_eval import detail, execute, parent
 
@@ -134,6 +137,59 @@ def test_parents_take_part_without_rows_and_outside_regions_do_not_exist() -> No
         source="regions",
     )
     assert maintenance(per_region) == 2
+
+
+def test_a_condition_over_the_parents_of_a_region_reads_over_those_records_each_once() -> None:
+    # The rendering is what the comparison call sees: it reads "over the rows where" inside an
+    # aggregate over the parents of a region as a sum over detail rows, each parent once per row.
+    in_2025 = ["eq", ["year", "request_day"], 2025]
+    plan = one(
+        [
+            {
+                "calc": {
+                    "total": ["parents", ["sum", "authorised_cents", in_2025]],
+                    "n": ["parents", ["count", in_2025]],
+                }
+            }
+        ],
+        ["from", "s", ["max", ["add", "total", "n"]]],
+        source="regions",
+    )
+    text = compile_plan(plan, catalog(MAINTENANCE)).text
+    step = text.split("\n")[0]
+    assert "over the rows" not in step and "number of rows" not in step
+    assert (
+        "over the work order records of this region, each once: the sum of authorised_cents over these"
+        in text
+    )
+    assert "work order records where the year of request_day is 2025" in text
+    # Basin holds work orders 1 and 3 of 2025: 9,000 and 100 cents; work order 4 is outside.
+    assert maintenance(plan) == 9102
+
+
+def test_the_comparison_sees_the_rendering_of_its_request_and_only_records_names_the_records() -> None:
+    in_2025 = ["eq", ["year", "request_day"], 2025]
+    over_parents = one(
+        [{"calc": {"total": ["parents", ["sum", "authorised_cents", in_2025]]}}],
+        ["from", "s", ["max", "total"]],
+        source="regions",
+    )
+    compiled = compile_plan(over_parents, catalog(MAINTENANCE))
+    assert span_draft_prompt.rendering(compiled, "records") == compiled.text
+    earlier = (
+        "over the work order records of this region: the sum of authorised_cents over the rows where the "
+        "year of request_day is 2025"
+    )
+    for naming in ("days", "ends", "words", "own"):
+        assert earlier in span_draft_prompt.rendering(compiled, naming), naming
+    assert compiled.rows_text != compiled.text
+    # A plan without an aggregate over the parents of a region reads the same under every request.
+    plain = compile_plan(one(OVERRUN, ["from", "s", ["sum", "over"]], source="parents"), catalog(MAINTENANCE))
+    assert plain.rows_text == plain.text
+    # The request "records" drafts as "days" does, so every saved draft of "days" replays under it.
+    for draft in (span_draft_prompt.draft, span_draft_prompt.second):
+        assert draft("q", MAINTENANCE, naming="records") == draft("q", MAINTENANCE, naming="days")
+    assert Path(Saved()).naming == "facts"
 
 
 def test_a_row_carries_the_day_of_its_parent_and_a_day_moves_by_whole_days() -> None:

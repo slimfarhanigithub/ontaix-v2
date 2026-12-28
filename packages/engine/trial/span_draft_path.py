@@ -19,7 +19,9 @@ With `repair`, a reply that is invalid, or whose plan a coverage rule refuses, g
 model once with what the platform found, and the model replies again. That reply is read and
 checked exactly as strictly as a first one, and there is no second turn.
 
-The name of a missing fact is taken as words of the question (`span_draft_name.phrase`): the
+Under the request "facts", the default, the name of a missing fact is the business fact as the
+reply names it, trimmed of its qualifiers (`span_draft_name.fact`). Under the earlier requests
+it is taken as words of the question (`span_draft_name.phrase`): the
 platform finds the run of the question the name stands for and trims its qualifiers. A name with
 no such run stays as drafted: the request asks for plain words where the question has none for
 the fact (today's date behind "the last 30 days"), and a repair turn on such a name brings back
@@ -110,7 +112,7 @@ class Path:
         checks: Checks = CHOSEN,
         effort: str = "none",
         repair: bool = False,
-        naming: Naming = "days",
+        naming: Naming = "facts",
     ):
         self.model = model
         self.checks = checks
@@ -196,7 +198,8 @@ class Path:
                 found = replace(read(second, r), digest=_sha(second), turned=True)
         if found.kind != "gap":
             return found
-        named = span_draft_name.phrase(found.missing, question, r)
+        taken = span_draft_name.fact if self.naming == "facts" else span_draft_name.phrase
+        named = taken(found.missing, question, r)
         return replace(found, missing=named or found.missing, drafted=found.missing)
 
     def _again(self, question: str, r: Release, raw: str, reason: str) -> str | None:
@@ -209,7 +212,8 @@ class Path:
         """Why the chosen checks refuse a compiled plan; () where none does."""
         out = list(covered(question, r, compiled, self.checks.cover))
         if self.checks.same:
-            verdict = same(self.model(span_draft_prompt.same(question, r, compiled.text, self.effort)))
+            shown = span_draft_prompt.rendering(compiled, self.naming)
+            verdict = same(self.model(span_draft_prompt.same(question, r, shown, self.effort)))
             if verdict is None:
                 out.append("same: no verdict")
             elif verdict:

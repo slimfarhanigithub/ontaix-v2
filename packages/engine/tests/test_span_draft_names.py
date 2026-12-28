@@ -133,11 +133,11 @@ def figures(name: str, way: Naming, how: str) -> tuple[int, ...]:
 
 def test_every_absent_fact_has_names_registered_from_its_question() -> None:
     # The six absent facts of the fresh set F3 were measured for named or calculated only, with no
-    # registry of names.
+    # registry of names. Sets U and U2 hold their own registries.
     absent = [
         c.key
         for name, cases in sets().items()
-        if name not in ("U", "F3")
+        if name not in ("U", "F3", "U2")
         for c in cases
         if c.kind == "absent"
     ]
@@ -264,12 +264,13 @@ def test_the_route_takes_the_words_of_the_question_and_never_calls_a_model_for_a
         raise AssertionError("a model call")
 
     for repair in (False, True):
-        path = Path(never, Checks(), repair=repair)
+        # The requests before "facts" take a name as words of the question.
+        path = Path(never, Checks(), repair=repair, naming="records")
         found = path.decide(QUESTION, payload('{"missing": "lengths of each Leak check"}'), release)
         assert found.kind == "gap" and found.missing == ("length",) and not found.attempted
         kept = path.decide(QUESTION, payload('{"missing": "a stopwatch reading"}'), release)
         assert kept.kind == "gap" and kept.missing == ("a stopwatch reading",)
-    outcome = Path(never, Checks()).outcome(
+    outcome = Path(never, Checks(), naming="records").outcome(
         QUESTION, payload('{"missing": "length of each Leak check"}'), release
     )
     assert outcome.drafted == "length of each Leak check" and outcome.missing == "length"
