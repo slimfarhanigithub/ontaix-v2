@@ -12,7 +12,7 @@ from trial.end_to_end import require
 from trial.pipeline_seven_inputs import ROOT, manifest, refusals, registered, targets
 from trial.postgres_load import _sha
 
-MANIFEST = "0000000000000000000000000000000000000000000000000000000000000000"
+MANIFEST = "7e3981c55617a17f4132952a1b6dc47b4707cbc2f131b60111e4046f0c1e1c2a"
 
 
 def locked():
