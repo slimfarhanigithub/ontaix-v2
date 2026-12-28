@@ -1,0 +1,209 @@
+[
+  {
+    "question": "For each day from February 27 through March 2, 2024, how many nonblank unit entries did WEST record? Include both dates.",
+    "selection": {
+      "metric": "units",
+      "group_by": [
+        "day"
+      ],
+      "filters": [
+        {
+          "key": "region",
+          "members": [
+            "WEST"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-02-27",
+        "end": "2024-03-02"
+      }
+    }
+  },
+  {
+    "question": "On leap day in 2024, what were the total net sales in each region for shops A and C combined?",
+    "selection": {
+      "metric": "net",
+      "group_by": [
+        "region"
+      ],
+      "filters": [
+        {
+          "key": "shop",
+          "members": [
+            "A",
+            "C"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-02-29",
+        "end": "2024-02-29"
+      }
+    }
+  },
+  {
+    "question": "What was the total cost of goods sold for shop B in February 2024?",
+    "selection": null
+  },
+  {
+    "question": "Rank the three region and shop pairs with the highest total net sales from February 14 through March 15, 2024, inclusive.",
+    "selection": {
+      "metric": "net",
+      "group_by": [
+        "region",
+        "shop"
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-02-14",
+        "end": "2024-03-15"
+      },
+      "top": 3
+    }
+  },
+  {
+    "question": "How much did shop B in EAST earn in net sales over the entire dataset?",
+    "selection": {
+      "metric": "net",
+      "filters": [
+        {
+          "key": "region",
+          "members": [
+            "EAST"
+          ]
+        },
+        {
+          "key": "shop",
+          "members": [
+            "B"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "question": "Which two shops in EAST had the most nonblank unit entries in March 2024?",
+    "selection": {
+      "metric": "units",
+      "group_by": [
+        "shop"
+      ],
+      "filters": [
+        {
+          "key": "region",
+          "members": [
+            "EAST"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-03-01",
+        "end": "2024-03-31"
+      },
+      "top": 2
+    }
+  },
+  {
+    "question": "Which shop performed best during March 2024?",
+    "selection": null
+  },
+  {
+    "question": "Show total net sales by shop and day for March 5, 6 and 7 of 2024. Limit the results to shops B and C in WEST.",
+    "selection": {
+      "metric": "net",
+      "group_by": [
+        "shop",
+        "day"
+      ],
+      "filters": [
+        {
+          "key": "region",
+          "members": [
+            "WEST"
+          ]
+        },
+        {
+          "key": "shop",
+          "members": [
+            "B",
+            "C"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-03-05",
+        "end": "2024-03-07"
+      }
+    }
+  },
+  {
+    "question": "Across all records, how many rows have a nonblank value in the units column?",
+    "selection": {
+      "metric": "units"
+    }
+  },
+  {
+    "question": "Combine shops A and C in WEST and list the four days with the highest net sales for those shops together. Use February 22 through March 4, 2024, inclusive.",
+    "selection": {
+      "metric": "net",
+      "group_by": [
+        "day"
+      ],
+      "filters": [
+        {
+          "key": "region",
+          "members": [
+            "WEST"
+          ]
+        },
+        {
+          "key": "shop",
+          "members": [
+            "A",
+            "C"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-02-22",
+        "end": "2024-03-04"
+      },
+      "top": 4
+    }
+  },
+  {
+    "question": "What was the median of the daily net sales totals in EAST for February 2024?",
+    "selection": null
+  },
+  {
+    "question": "Considering only shops B and C from February 26 through February 29, 2024, which five shop and day combinations had the largest counts of nonblank unit entries?",
+    "selection": {
+      "metric": "units",
+      "group_by": [
+        "shop",
+        "day"
+      ],
+      "filters": [
+        {
+          "key": "shop",
+          "members": [
+            "B",
+            "C"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-02-26",
+        "end": "2024-02-29"
+      },
+      "top": 5
+    }
+  }
+]

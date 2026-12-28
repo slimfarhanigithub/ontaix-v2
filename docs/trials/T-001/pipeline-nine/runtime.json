@@ -1,0 +1,28 @@
+{
+  "calls": 3,
+  "completion_tokens": 1600,
+  "deployment": "gpt-6-sol",
+  "effort": "none",
+  "endpoint": "https://ais-ontaix-dev-frc-02a13.cognitiveservices.azure.com/openai/v1/chat/completions",
+  "eur_per_million_input_tokens": 2.19,
+  "eur_per_million_output_tokens": 10.94,
+  "frameworks": {
+    "haystack-ai": "3.6.0",
+    "langchain-classic": "1.1.0",
+    "langchain-core": "1.9.5",
+    "llama-index-core": "0.14.26",
+    "pydantic-ai-slim": "2.82.0"
+  },
+  "images": {
+    "python:3.12.12-slim-bookworm": "sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c",
+    "trinodb/trino:484": "sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1"
+  },
+  "launchers": {
+    "pipeline_control.py": "fa994176cbebec78859af56765ef73083f18845cb0d59b09074231e4e10f4846",
+    "pipeline_freeze.py": "c8a0a25624a41812c3ead0b5940a83b984b726996171d0238be1665f632c21fd",
+    "pipeline_trino.py": "5c55e2034e49b8c6a2889379785adb5fc67721bf2faf8951b2c03e4616da2969",
+    "verify_pipeline.py": "be75e0af5e9658926318d8dbc7604219d2af1a9f410c0c585a2eadd79fbfc128"
+  },
+  "python": "3.12.14",
+  "sqlglot": "30.41.0"
+}

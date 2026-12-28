@@ -1,0 +1,717 @@
+{
+  "run": "hybrid-replay",
+  "at": "2026-12-19T15:19:45+00:00",
+  "commit": "b574527ab6ae089a438a9a81e7e5e79aa93c09e8",
+  "truth_data_sha256": "65b02ca7cfd52fda7e090f3ceddd421ae30b9622f83d43778e9a43a71438c9d8",
+  "seconds": 80.1,
+  "catalogs": [
+    "contracts",
+    "erp",
+    "fin",
+    "wms"
+  ],
+  "tables": 147,
+  "property_sources": {
+    "native": 33,
+    "agreement": 42,
+    "review": 2
+  },
+  "properties_for_review": [
+    {
+      "concept": "Supplier contract",
+      "property": "Penalty rate per week"
+    },
+    {
+      "concept": "Credit note",
+      "property": "Reason"
+    }
+  ],
+  "changed_from_native": [],
+  "statements": {
+    "metadata_and_profiles": 155,
+    "hybrid_join_checks": 18,
+    "native_control": 18,
+    "nvidia_control": 28,
+    "hybrid_plans_and_reads": 24,
+    "event_plans_and_reads": 0
+  },
+  "hybrid": {
+    "concepts": {
+      "found": 21,
+      "planted": 21,
+      "share": 1.0
+    },
+    "properties": {
+      "found": 75,
+      "planted": 77,
+      "share": 0.974
+    },
+    "relationships": {
+      "found": 17,
+      "planted": 17,
+      "share": 1.0
+    },
+    "precision": {
+      "concepts": {
+        "proposed": 21,
+        "correct": 21,
+        "share": 1.0
+      },
+      "properties": {
+        "proposed": 75,
+        "correct": 75,
+        "share": 1.0
+      }
+    },
+    "joins_confirmed": 17,
+    "findings": 115,
+    "exact": 6,
+    "defects": [
+      {
+        "defect": "missing_promised_dates",
+        "planted_count": 1446,
+        "reported": [
+          1446
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "46764 of 48210 rows filled"
+        ],
+        "targets": []
+      },
+      {
+        "defect": "duplicate_suppliers",
+        "planted_count": 22,
+        "reported": [
+          22
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "1262 distinct values on 1284 rows"
+        ],
+        "targets": []
+      },
+      {
+        "defect": "orphan_invoice_lines",
+        "planted_count": 317,
+        "reported": [
+          317
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "317 of 121400 rows refer to no row of fin.dbo.invoice (110 distinct missing values)"
+        ],
+        "targets": [
+          {
+            "table": {
+              "source": "fin",
+              "schema_name": "dbo",
+              "table": "invoice"
+            },
+            "column": "invoice_id",
+            "matched": 121083,
+            "missing_targets": 110
+          }
+        ]
+      },
+      {
+        "defect": "stale_table",
+        "planted_count": 1253,
+        "reported": [
+          1253
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "latest chg_ts is 2023-06-20 14:13:30, 1253 days before the latest date of the scope"
+        ],
+        "targets": []
+      },
+      {
+        "defect": "non_unique_key",
+        "planted_count": 17,
+        "reported": [
+          17
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "60463 distinct values on 60480 rows"
+        ],
+        "targets": []
+      },
+      {
+        "defect": "mismatched_join_types",
+        "planted_count": 60480,
+        "reported": [
+          60480
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "All 60480 filled varchar(10) values match erp.purchasing.po_header.po_id (bigint) after conversion to text"
+        ],
+        "targets": [
+          {
+            "table": {
+              "source": "erp",
+              "schema_name": "purchasing",
+              "table": "po_header"
+            },
+            "column": "po_id",
+            "matched": 60480,
+            "missing_targets": 0
+          }
+        ]
+      }
+    ]
+  },
+  "native_verified": {
+    "concepts": {
+      "found": 21,
+      "planted": 21,
+      "share": 1.0
+    },
+    "properties": {
+      "found": 77,
+      "planted": 77,
+      "share": 1.0
+    },
+    "relationships": {
+      "found": 17,
+      "planted": 17,
+      "share": 1.0
+    },
+    "precision": {
+      "concepts": {
+        "proposed": 21,
+        "correct": 21,
+        "share": 1.0
+      },
+      "properties": {
+        "proposed": 77,
+        "correct": 77,
+        "share": 1.0
+      }
+    },
+    "joins_confirmed": 17,
+    "findings": 115,
+    "exact": 6,
+    "defects": [
+      {
+        "defect": "missing_promised_dates",
+        "planted_count": 1446,
+        "reported": [
+          1446
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "46764 of 48210 rows filled"
+        ],
+        "targets": []
+      },
+      {
+        "defect": "duplicate_suppliers",
+        "planted_count": 22,
+        "reported": [
+          22
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "1262 distinct values on 1284 rows"
+        ],
+        "targets": []
+      },
+      {
+        "defect": "orphan_invoice_lines",
+        "planted_count": 317,
+        "reported": [
+          317
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "317 of 121400 rows refer to no row of fin.dbo.invoice (110 distinct missing values)"
+        ],
+        "targets": [
+          {
+            "table": {
+              "source": "fin",
+              "schema_name": "dbo",
+              "table": "invoice"
+            },
+            "column": "invoice_id",
+            "matched": 121083,
+            "missing_targets": 110
+          }
+        ]
+      },
+      {
+        "defect": "stale_table",
+        "planted_count": 1253,
+        "reported": [
+          1253
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "latest chg_ts is 2023-06-20 14:13:30, 1253 days before the latest date of the scope"
+        ],
+        "targets": []
+      },
+      {
+        "defect": "non_unique_key",
+        "planted_count": 17,
+        "reported": [
+          17
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "60463 distinct values on 60480 rows"
+        ],
+        "targets": []
+      },
+      {
+        "defect": "mismatched_join_types",
+        "planted_count": 60480,
+        "reported": [
+          60480
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "All 60480 filled varchar(10) values match erp.purchasing.po_header.po_id (bigint) after conversion to text"
+        ],
+        "targets": [
+          {
+            "table": {
+              "source": "erp",
+              "schema_name": "purchasing",
+              "table": "po_header"
+            },
+            "column": "po_id",
+            "matched": 60480,
+            "missing_targets": 0
+          }
+        ]
+      }
+    ]
+  },
+  "nvidia_verified": {
+    "concepts": {
+      "found": 15,
+      "planted": 21,
+      "share": 0.7143
+    },
+    "properties": {
+      "found": 42,
+      "planted": 77,
+      "share": 0.5455
+    },
+    "relationships": {
+      "found": 12,
+      "planted": 17,
+      "share": 0.7059
+    },
+    "precision": {
+      "concepts": {
+        "proposed": 21,
+        "correct": 15,
+        "share": 0.7143
+      },
+      "properties": {
+        "proposed": 77,
+        "correct": 42,
+        "share": 0.5455
+      }
+    },
+    "joins_confirmed": 28,
+    "findings": 116,
+    "exact": 4,
+    "defects": [
+      {
+        "defect": "missing_promised_dates",
+        "planted_count": 1446,
+        "reported": [],
+        "reported_with_exact_count": false,
+        "detail": [],
+        "targets": []
+      },
+      {
+        "defect": "duplicate_suppliers",
+        "planted_count": 22,
+        "reported": [],
+        "reported_with_exact_count": false,
+        "detail": [],
+        "targets": []
+      },
+      {
+        "defect": "orphan_invoice_lines",
+        "planted_count": 317,
+        "reported": [
+          317
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "317 of 121400 rows refer to no row of fin.dbo.invoice (110 distinct missing values)"
+        ],
+        "targets": [
+          {
+            "table": {
+              "source": "fin",
+              "schema_name": "dbo",
+              "table": "invoice"
+            },
+            "column": "invoice_id",
+            "matched": 121083,
+            "missing_targets": 110
+          }
+        ]
+      },
+      {
+        "defect": "stale_table",
+        "planted_count": 1253,
+        "reported": [
+          1253
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "latest chg_ts is 2023-06-20 14:13:30, 1253 days before the latest date of the scope"
+        ],
+        "targets": []
+      },
+      {
+        "defect": "non_unique_key",
+        "planted_count": 17,
+        "reported": [
+          17
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "60463 distinct values on 60480 rows"
+        ],
+        "targets": []
+      },
+      {
+        "defect": "mismatched_join_types",
+        "planted_count": 60480,
+        "reported": [
+          60480
+        ],
+        "reported_with_exact_count": true,
+        "detail": [
+          "varchar(10) refers to bigint of erp.purchasing.po_header"
+        ],
+        "targets": [
+          {
+            "table": {
+              "source": "erp",
+              "schema_name": "purchasing",
+              "table": "po_header"
+            },
+            "column": "po_id",
+            "matched": 60480,
+            "missing_targets": 0
+          }
+        ]
+      }
+    ]
+  },
+  "drafting": {
+    "correct": 14,
+    "questions": 15,
+    "rows": [
+      {
+        "id": "Q01",
+        "engine": "nvidia-auto-ontology",
+        "figure": "1780",
+        "plan_validated": true,
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q02",
+        "engine": "nvidia-auto-ontology",
+        "figure": "60730",
+        "plan_validated": true,
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q03",
+        "engine": "native",
+        "figure": "2684",
+        "plan_validated": true,
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q04",
+        "engine": "native",
+        "figure": "93.8888888888888889",
+        "plan_validated": true,
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q05",
+        "engine": "native",
+        "figure": "95.1127819548872180",
+        "plan_validated": true,
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q06",
+        "engine": "nvidia-auto-ontology",
+        "figure": "2400",
+        "plan_validated": true,
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q07",
+        "engine": "nvidia-auto-ontology",
+        "figure": "21900943.04",
+        "plan_validated": true,
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q08",
+        "engine": "nvidia-auto-ontology",
+        "figure": "70414",
+        "plan_validated": true,
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q09",
+        "engine": "nvidia-auto-ontology",
+        "figure": "3165",
+        "plan_validated": true,
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q10",
+        "engine": "native",
+        "figure": null,
+        "plan_validated": null,
+        "missing": [
+          "Goods receipt posting status or other property identifying posted receipts"
+        ],
+        "correct": false
+      },
+      {
+        "id": "Q11",
+        "engine": "nvidia-auto-ontology",
+        "figure": "24179681.99",
+        "plan_validated": true,
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q12",
+        "engine": "nvidia-auto-ontology",
+        "figure": "394",
+        "plan_validated": true,
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q13",
+        "engine": "native",
+        "figure": "1380",
+        "plan_validated": true,
+        "missing": [],
+        "correct": true
+      },
+      {
+        "id": "Q14",
+        "engine": "native",
+        "figure": null,
+        "plan_validated": null,
+        "missing": [
+          "Invoice payment date or payment record indicating when an invoice was paid"
+        ],
+        "correct": true
+      },
+      {
+        "id": "Q15",
+        "engine": "native",
+        "figure": null,
+        "plan_validated": null,
+        "missing": [
+          "Penalty claim concept with a claim amount and claim date"
+        ],
+        "correct": true
+      }
+    ]
+  },
+  "event_review": {
+    "definition": "A goods receipt is the posting in the warehouse system when the goods are counted in at the dock.",
+    "alternatives": []
+  },
+  "additional_checks": {
+    "reference": {
+      "checks": {
+        "orphan_invoice_lines": {
+          "total": 121400,
+          "matched": 121083,
+          "missing": 317,
+          "missing_targets": 110
+        },
+        "mismatched_join_types": {
+          "total": 60480,
+          "matched": 60480,
+          "missing": 0,
+          "missing_targets": 0
+        }
+      },
+      "plans_and_reads": 4
+    },
+    "catalog_access": {
+      "catalog_reads": [
+        {
+          "identity": "erp",
+          "target": "erp",
+          "result": "allowed"
+        },
+        {
+          "identity": "erp",
+          "target": "fin",
+          "result": "denied"
+        },
+        {
+          "identity": "erp",
+          "target": "wms",
+          "result": "denied"
+        },
+        {
+          "identity": "erp",
+          "target": "contracts",
+          "result": "denied"
+        },
+        {
+          "identity": "fin",
+          "target": "erp",
+          "result": "denied"
+        },
+        {
+          "identity": "fin",
+          "target": "fin",
+          "result": "allowed"
+        },
+        {
+          "identity": "fin",
+          "target": "wms",
+          "result": "denied"
+        },
+        {
+          "identity": "fin",
+          "target": "contracts",
+          "result": "denied"
+        },
+        {
+          "identity": "wms",
+          "target": "erp",
+          "result": "denied"
+        },
+        {
+          "identity": "wms",
+          "target": "fin",
+          "result": "denied"
+        },
+        {
+          "identity": "wms",
+          "target": "wms",
+          "result": "allowed"
+        },
+        {
+          "identity": "wms",
+          "target": "contracts",
+          "result": "denied"
+        },
+        {
+          "identity": "contracts",
+          "target": "erp",
+          "result": "denied"
+        },
+        {
+          "identity": "contracts",
+          "target": "fin",
+          "result": "denied"
+        },
+        {
+          "identity": "contracts",
+          "target": "wms",
+          "result": "denied"
+        },
+        {
+          "identity": "contracts",
+          "target": "contracts",
+          "result": "allowed"
+        }
+      ],
+      "tables": {
+        "erp": "erp.masterdata.vendor",
+        "fin": "fin.dbo.invoice",
+        "wms": "wms.wms.lagerbestand",
+        "contracts": "contracts.files.supplier_contracts"
+      }
+    },
+    "generated_join_profiles": {
+      "empty": {
+        "rows": 0,
+        "unmatched": 0,
+        "missing_targets": 0,
+        "from_type": "varchar(25)",
+        "to_type": "bigint"
+      },
+      "new types": {
+        "rows": 0,
+        "unmatched": 0,
+        "missing_targets": 0,
+        "from_type": "timestamp(3)",
+        "to_type": "decimal(12,2)"
+      },
+      "only nulls": {
+        "rows": 0,
+        "unmatched": 0,
+        "missing_targets": 0,
+        "from_type": "varchar",
+        "to_type": "integer"
+      },
+      "empty target": {
+        "rows": 3,
+        "unmatched": 3,
+        "missing_targets": 2,
+        "from_type": "varchar(2)",
+        "to_type": "smallint"
+      },
+      "no matches": {
+        "rows": 3,
+        "unmatched": 3,
+        "missing_targets": 2,
+        "from_type": "varchar",
+        "to_type": "bigint"
+      },
+      "duplicates": {
+        "rows": 4,
+        "unmatched": 1,
+        "missing_targets": 1,
+        "from_type": "varchar(2)",
+        "to_type": "bigint"
+      },
+      "same type": {
+        "rows": 3,
+        "unmatched": 1,
+        "missing_targets": 1,
+        "from_type": "integer",
+        "to_type": "integer"
+      },
+      "million": {
+        "rows": 1000000,
+        "unmatched": 100000,
+        "missing_targets": 1000,
+        "from_type": "varchar",
+        "to_type": "bigint"
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 60,
+    "index": 0,
+    "question": "For Underbaked bakes at Barley or Millet with a loaf count of 10 or more, convert each bake's flour cost to whole euros by rounding it down on its own (so 1,299 cents is 12 euros and a correction of -150 cents is -2 euros), then add these whole-euro amounts. What is the total in euros? Negative corrections count as written, and if no bake qualifies the total is 0."
+  },
+  {
+    "domain": 60,
+    "index": 1,
+    "question": "Among ovens that have at least one bake at Millet and at least one bake at Spelt, of any status, how many have a smallest loaf count at Millet that is strictly greater than their largest loaf count at Spelt? Compare loaf counts as written, negatives included. An oven with no bake at either of these two bakeries is left out, and if no oven qualifies the answer is 0."
+  },
+  {
+    "domain": 60,
+    "index": 2,
+    "question": "How many Discarded bakes came one, two or three calendar days after a Scorched bake of the same oven? The Scorched bake may be at any of the four bakeries, and so may the Discarded one; a Scorched bake on the same day as the Discarded bake does not count. Count each Discarded bake once, however many Scorched bakes come before it in that window, and answer 0 if there is none."
+  },
+  {
+    "domain": 60,
+    "index": 3,
+    "question": "First find every day on which Barley had at least one Scorched bake. Then, over Spelt, Millet and Emmer only, add up the loaf counts of the Underbaked bakes made on exactly those days. What is that total? Negative corrections count as written, a day counts once however many Scorched bakes Barley had on it, and if there is no such day or no such bake the total is 0."
+  },
+  {
+    "domain": 60,
+    "index": 4,
+    "question": "What was the average proofing room humidity, in percent, during the Proofed bakes at Spelt last March?"
+  },
+  {
+    "domain": 61,
+    "index": 0,
+    "question": "Across all kennel visits coded Walked (W) or Groomed (G) in the Birch or Hazel kennels, what is the total visit charge in cents of the visits whose own charge is at least one quarter of the prepaid amount of their stay? A visit qualifies when four times its visit charge is greater than or equal to its stay's prepaid amount, comparing signed values as written (so a visit of a stay with a negative or zero prepaid amount qualifies whenever four times its charge is not below that amount). Add the qualifying visit charges with their signs; if no visit qualifies, the answer is 0."
+  },
+  {
+    "domain": 61,
+    "index": 1,
+    "question": "For each of the four owner suburbs (Ashgrove, Kingsmead, Redhill, Thornbury), work out the total walk minutes of Walked (W) visits in each of the three kennels (Birch, Hazel, Rowan), counting only visits whose stay belongs to that suburb, and take the largest of the three kennel totals for that suburb. A kennel with no such visit for that suburb counts with a total of 0 and still takes part with that 0. Minutes are signed and added as written. What is the sum of these four per-suburb largest kennel totals, in minutes? A suburb with no Walked visit at all contributes 0."
+  },
+  {
+    "domain": 61,
+    "index": 2,
+    "question": "How many stays had their visits spread over at least three different calendar months? A calendar month is a month of a given year, so March of one year and March of the next year are two different months. Count each stay once, over all its visits in any kennel and with any care code; a stay with no visit, or whose visits all fall within one or two calendar months, is not counted. If no stay qualifies, the answer is 0."
+  },
+  {
+    "domain": 61,
+    "index": 3,
+    "question": "First, for every stay that has at least one visit, find its first visit: the visit with the earliest visit day, and among visits on that same earliest day, the one with the smallest visit id. Then, among the stays whose first visit took place in the Rowan kennel, how many stays have at least one other visit (any visit other than that first visit, on any day and with any care code) in a kennel other than Rowan? Stays without visits take no part; if no stay qualifies, the answer is 0."
+  },
+  {
+    "domain": 61,
+    "index": 4,
+    "question": "For stays whose dog is a Border Collie, what is the total visit charge in cents of their Walked visits in the Hazel kennel? I need the figure broken down by the breed of the dog so I can compare Border Collies with the other breeds."
+  },
+  {
+    "domain": 62,
+    "index": 0,
+    "question": "For rounds marked Cleaned in Tannery or Chapel that are not flagged rounds, how many panes do we bill if we count at most 60 panes for any single round? A round with more than 60 panes counts as exactly 60, a round with 60 or fewer counts as written, and a negative pane count is a correction that counts as written."
+  },
+  {
+    "domain": 62,
+    "index": 1,
+    "question": "Take the five districts and, for each, the number of rounds marked Cleaned and the total charge in cents of those Cleaned rounds; a district with no Cleaned round has 0 rounds and a total of 0 cents. Among the 10 possible pairs of two different districts, in how many pairs does the district with strictly more Cleaned rounds also have the strictly higher total charge? A pair where the two districts tie on either the number of rounds or the total charge does not count. Negative charges count as written."
+  },
+  {
+    "domain": 62,
+    "index": 2,
+    "question": "How many rounds marked Cleaned were make-up rounds, meaning the same building had a round Rained off between 1 and 7 days earlier, both ends included? The Rained off round may be in any district. A Cleaned round on the same day as a Rained off round does not count for that Rained off round, and a Cleaned round that follows several Rained off rounds of its building within the window is counted once."
+  },
+  {
+    "domain": 62,
+    "index": 3,
+    "question": "Find the day on which the most rounds were Rained off, counting all districts together; if several days share the highest number, take the earliest of them. Then take every building that had at least one Rained off round on that day, and add up the panes of all the Cleaned rounds those buildings had on later days, in any district. A Cleaned round on that same day does not count, negative pane counts count as written, and if no round was ever Rained off the answer is 0."
+  },
+  {
+    "domain": 62,
+    "index": 4,
+    "question": "How many square metres of glass did our crews clean in Market on rounds marked Cleaned?"
+  }
+]

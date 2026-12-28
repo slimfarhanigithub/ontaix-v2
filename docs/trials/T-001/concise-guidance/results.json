@@ -1,0 +1,57 @@
+{
+  "matched": 142,
+  "max_after": 7382,
+  "max_before": 8484,
+  "messages": 522,
+  "older_bank": {
+    "max_bytes": 7213,
+    "template_sha256": "80d2d57e926a0d908ab4646c927d09e66a9ee0ea86ef5e28912f6df4f6bd09e5",
+    "templates": 258
+  },
+  "outcomes": {
+    "langchain": {
+      "blocked": 52,
+      "changed": 5,
+      "gap": 7,
+      "invalid": 21,
+      "sql": 66,
+      "unchanged": 23
+    },
+    "llamaindex": {
+      "blocked": 52,
+      "changed": 5,
+      "gap": 7,
+      "invalid": 21,
+      "sql": 66,
+      "unchanged": 23
+    },
+    "native": {
+      "blocked": 52,
+      "changed": 4,
+      "gap": 7,
+      "invalid": 21,
+      "sql": 66,
+      "unchanged": 24
+    }
+  },
+  "sizes": {
+    "langchain": {
+      "after": 201698,
+      "before": 241006,
+      "requests": 34
+    },
+    "llamaindex": {
+      "after": 200100,
+      "before": 239408,
+      "requests": 34
+    },
+    "native": {
+      "after": 220738,
+      "before": 260046,
+      "requests": 34
+    }
+  },
+  "template_sha256": "d94f4c78e642e340efd1dc2c24857dd0707e7f1a4e078038c4a2b1825e246339",
+  "templates": 102,
+  "trace_sha256": "07c17f1ef12bed45ce934ee333127abf445a49cf283bc6be6673ea97a232cfc1"
+}
