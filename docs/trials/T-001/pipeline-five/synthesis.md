@@ -2680,3 +2680,25 @@ What is established, and what is not. Over five blind comparisons on the hosted 
 
 The full regression suite then ran on the candidate 238656f with no other change in its worktree: 5,278 span tests and 264 synth tests pass. Not done: why the two home-place questions of the confirmation bank were refused; the ten families of calculation the plan language lacks.
 
+## After the confirmation: what development found in the confirmed candidate
+
+28 December 2026 in Paris. Both banks of the sixth comparison and of its confirmation are spent and were given to the developer. The owner said to keep going; the reviewer decided to use the remaining budget on a forty-fourth draft, a diagnosis of the five refused questions first.
+
+Why the five were refused, by replay with requests identical to the blind runs: two for a construct the plan language lacked (a row within a number of days of another row), one for another it still lacks (pairs of groups), one by a language rule that was too strict, one by a rule that refused a right plan.
+
+The measurements of that draft also found faults in the confirmed candidate 238656f. The blind runs showed no wrong figure; these do, on developer questions and on populations built to reach edges:
+
+| Fault | Evidence | State |
+|---|---|---|
+| The second look after a refused comparison admits a wrong plan | One developer question: the first comparison names the real difference, the second says "same" | Open |
+| A pick of a place inside each thing is invisible to the rule on groups | One new silent question, wrong on 81 of 212 populations | Closed by the forty-fourth draft |
+| A rounded average or share over amounts that can be negative | Six developer questions, wrong only on edge populations | Open |
+| A missing fact is calculated | One developer question | Open |
+| Questions drafted under older requests that do not run the rule on groups | Three developer questions, known since the forty-second draft | Not a fault of the current request |
+
+Ten of 733 developer calculations give a wrong figure on edge populations under the confirmed candidate. The statement "no wrong figure" is therefore true of the five blind banks and not of the route in general. The confirmation stands as recorded; this is what it does not cover.
+
+The forty-fourth draft adds a day window to the plan language and sees the pick of a home place. Measured by its developer, every admitted statement checked on its references and 200 edge populations: the five spent banks 41 of 45, 13 and 13 of 15 with no wrong figure, two new frozen sets of 12 questions at 10 and 12 correct with none wrong. One design point is logged for the owner: the request describes the day window only when the question's wording relates rows by days, so the request text depends on the question's words; it is accepted for now because every earlier reply stays replayable.
+
+Decision: the forty-fifth draft goes to the open safety faults before any further coverage, because safety is the claim the trial supports. No blind run judges the forty-fourth draft yet.
+
