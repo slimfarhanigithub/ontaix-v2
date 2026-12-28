@@ -19,10 +19,10 @@ With `repair`, a reply that is invalid, or whose plan a coverage rule refuses, g
 model once with what the platform found, and the model replies again. That reply is read and
 checked exactly as strictly as a first one, and there is no second turn.
 
-Under the request "facts", the default, the name of a missing fact is the business fact as the
-reply names it, trimmed of its qualifiers (`span_draft_name.fact`). Under the earlier requests
-it is taken as words of the question (`span_draft_name.phrase`): the
-platform finds the run of the question the name stands for and trims its qualifiers. A name with
+Under the requests "groups", the default, "remains" and "facts", the name of a missing fact is the business
+fact as the reply names it, trimmed of its qualifiers (`span_draft_name.fact`). Under the earlier
+requests it is taken as words of the question (`span_draft_name.phrase`): the platform finds the
+run of the question the name stands for and trims its qualifiers. A name with
 no such run stays as drafted: the request asks for plain words where the question has none for
 the fact (today's date behind "the last 30 days"), and a repair turn on such a name brings back
 the words of the condition instead of the fact. A name never goes back to the model, so a named
@@ -36,16 +36,31 @@ The checks, each off unless chosen (`Checks`):
                for the default
     same       a second model call that sees only the question, what holds for the data of the
                release and the plain rendering of the plan, and says whether they mean the same
+    recheck    with same: where the comparison names a difference, the plan passes every other
+               check and the position has a call left, the same conversation goes on with one turn
+               that asks to read the calculation once more on that point. Only "the same" on that
+               turn admits the plan: a verdict on the rendering of exactly this statement. A plan
+               drafted again is never admitted without a comparison of its own
     second     a second draft under another prompt; both must check and give the same figure on
                every generated population of `span_draft_rows`
     missing    `span_evidence_missing` on the phrase a reply names as the missing fact
 
+A position has at most `MAX_CALLS` model calls: the draft, the repair turn where one is taken, the
+comparison, the second draft where chosen, and the second look only with a call that is left.
+
+Under the request "groups", the default, a path that runs the rules of the platform also runs the
+rule `groups` of `span_draft_cover`: an order or a largest or smallest value over groups is
+admitted only where the question says which groups take part, and the plan takes those. A plan
+refused because the question says neither goes back to nobody: no plan answers that question.
+The draft, the second draft, the repair turn and the comparison of "groups" are those of
+"remains", so every saved reply of "remains" replays under it.
+
 `Path(model, checks, repair=...)` holds the model call that the checks and the repair turn use,
 so a harness injects a live call or the saved replies. `ONE_CALL` is the route with the one
 model call of a question: the draft, and the checks the platform computes itself. `CHOSEN` adds
-the comparison call. The module's own `request`, `decide`, `program`, `kind` and `audit` run on
-the saved replies with the chosen checks and the repair turn; a check whose reply is not saved
-refuses, and a repair whose reply is not saved leaves the reply invalid.
+the comparison call and its second look. The module's own `request`, `decide`, `program`, `kind`
+and `audit` run on the saved replies with the chosen checks and the repair turn; a check whose
+reply is not saved refuses, and a repair whose reply is not saved leaves the reply invalid.
 """
 
 from __future__ import annotations
@@ -63,6 +78,9 @@ from trial.span_draft_plan import Compiled, PlanError, compile_plan
 from trial.span_draft_prompt import Naming
 
 MAX_MISSING = 120
+# The model calls of one position: the draft, the repair turn, the comparison and the second
+# look share them, in that order.
+MAX_CALLS = 3
 
 
 @dataclass(frozen=True)
@@ -71,6 +89,7 @@ class Checks:
     same: bool = False
     second: bool = False
     missing: bool = False
+    recheck: bool = False  # with same: the second look at a difference, where a call is left
 
 
 @dataclass(frozen=True)
@@ -97,10 +116,14 @@ class Outcome:
 ONE_CALL = Checks(
     cover=("invented", "dated", "direction", "ends", "left_out", "pairs", "repeated", "one_row", "nothing")
 )
-# The checks a path runs unless told otherwise: those, and the comparison of the question with
-# the rendering of the plan by a second call. The missing-fact filter stays off: it accepts only
-# phrases written in the question, and a drafted fact is worded freely.
-CHOSEN = Checks(cover=ONE_CALL.cover, same=True)
+# The checks a path runs unless told otherwise: those, the comparison of the question with the
+# rendering of the plan by a second call, and the second look at a difference it names where the
+# position has a call left. The missing-fact filter stays off: it accepts only phrases written in
+# the question, and a drafted fact is worded freely.
+CHOSEN = Checks(cover=ONE_CALL.cover, same=True, recheck=True)
+# The requests under which the platform adds the rule `groups` to the rules a path runs, where
+# it runs any.
+GROUPED: tuple[Naming, ...] = ("groups",)
 
 
 class Path:
@@ -112,13 +135,17 @@ class Path:
         checks: Checks = CHOSEN,
         effort: str = "none",
         repair: bool = False,
-        naming: Naming = "facts",
+        naming: Naming = "groups",
     ):
         self.model = model
         self.checks = checks
         self.effort = effort
         self.repair = repair
         self.naming: Naming = naming
+        # The rules of the platform this path runs: those of the checks, and under the request
+        # "groups" also the rule on which groups take part in a pick.
+        grouped = naming in GROUPED and bool(checks.cover) and "groups" not in checks.cover
+        self.cover: tuple[str, ...] = (*checks.cover, "groups") if grouped else checks.cover
 
     def kind(self, question: str, release: Release) -> str | None:
         """Always 'draft': what a question becomes is known only from the reply."""
@@ -152,7 +179,7 @@ class Path:
         return dict(
             mode="draft",
             typed=found.plan,
-            roles=dict(source="draft", checks=_names(self.checks)),
+            roles=dict(source="draft", checks=_names(self.checks, self.cover)),
             explanation=found.compiled.text,
             sql=found.compiled.sql,
         )
@@ -160,7 +187,7 @@ class Path:
     def audit(self, question: str, release: Release) -> dict:
         """The route, its checks, and what the saved reply of the question's request gives."""
         r = _checked(release)
-        out: dict = dict(route="draft", checks=_names(self.checks))
+        out: dict = dict(route="draft", checks=_names(self.checks, self.cover))
         reply = self.model(self.request(question, r))
         if reply is None:
             return dict(out, reply="none")
@@ -183,7 +210,7 @@ class Path:
             return Outcome("gap", digest, missing=found.missing, drafted=found.drafted, turned=found.turned)
         if found.kind != "sql" or found.compiled is None:
             return Outcome(found.kind, digest, reasons=found.reasons)
-        reasons = self.refusals(question, r, found.compiled)
+        reasons = self.refusals(question, r, found.compiled, found.turned)
         kind = "refused" if reasons else "sql"
         return Outcome(kind, digest, found.plan, found.compiled, reasons=reasons)
 
@@ -191,14 +218,16 @@ class Path:
         """A reply text read with the repair turn where it is chosen, and a missing fact taken as
         words of the question. The digest of the outcome is the text that was read last."""
         found = replace(read(raw, r), digest=_sha(raw))
-        reason = unusable(found, question, r, self.checks.cover) if self.repair else ""
+        reason = unusable(found, question, r, self.cover) if self.repair else ""
         if reason:
             second = self._again(question, r, raw, reason)
             if second is not None:
                 found = replace(read(second, r), digest=_sha(second), turned=True)
         if found.kind != "gap":
             return found
-        taken = span_draft_name.fact if self.naming == "facts" else span_draft_name.phrase
+        taken = (
+            span_draft_name.fact if self.naming in ("groups", "remains", "facts") else span_draft_name.phrase
+        )
         named = taken(found.missing, question, r)
         return replace(found, missing=named or found.missing, drafted=found.missing)
 
@@ -208,16 +237,30 @@ class Path:
         again = self.model(body)
         return text(again) if isinstance(again, dict) and _complete(again) else None
 
-    def refusals(self, question: str, r: Release, compiled: Compiled) -> tuple[str, ...]:
-        """Why the chosen checks refuse a compiled plan; () where none does."""
-        out = list(covered(question, r, compiled, self.checks.cover))
+    def refusals(
+        self, question: str, r: Release, compiled: Compiled, turned: bool = False
+    ) -> tuple[str, ...]:
+        """Why the chosen checks refuse a compiled plan; () where none does. `turned` says that
+        the plan is that of the reply to the repair turn, which took one call of the position."""
+        out = list(covered(question, r, compiled, self.cover))
         if self.checks.same:
             shown = span_draft_prompt.rendering(compiled, self.naming)
-            verdict = same(self.model(span_draft_prompt.same(question, r, shown, self.effort)))
+            compared = span_draft_prompt.same(question, r, shown, self.effort)
+            reply = self.model(compared)
+            verdict = same(reply)
             if verdict is None:
                 out.append("same: no verdict")
             elif verdict:
                 out.append("same: " + verdict)
+                used = 2 + turned + self.checks.second
+                if len(out) == 1 and self.checks.recheck and used < MAX_CALLS:
+                    # The second look at the difference: only "the same" on exactly this
+                    # rendering admits the plan.
+                    again = same(self.model(span_draft_prompt.recheck(compared, text(reply) or "")))
+                    if again == "":
+                        out.clear()
+                    elif again:
+                        out.append("same again: " + again)
         if self.checks.second:
             reply = self.model(span_draft_prompt.second(question, r, self.effort, self.naming))
             raw = text(reply) if reply is not None and _complete(reply) else None
@@ -307,7 +350,12 @@ def unusable(found: Outcome, question: str, r: Release, cover: tuple[str, ...]) 
     if found.kind == "invalid":
         return "; ".join(found.reasons) or "the reply is not one JSON object of the three forms"
     if found.kind == "sql" and found.compiled is not None:
-        return "; ".join(covered(question, r, found.compiled, cover))
+        reasons = covered(question, r, found.compiled, cover)
+        if any(w.startswith("groups:") and span_draft_cover.UNSAID in w for w in reasons):
+            # No plan answers a question that does not say which groups take part in a pick: the
+            # reply is refused as it stands and does not go back.
+            return ""
+        return "; ".join(reasons)
     return ""
 
 
@@ -368,8 +416,8 @@ def _complete(response: dict) -> bool:
     return choices[0].get("finish_reason") == "stop"
 
 
-def _names(checks: Checks) -> list[str]:
-    out = [f"cover:{rule}" for rule in checks.cover]
+def _names(checks: Checks, cover: tuple[str, ...]) -> list[str]:
+    out = [f"cover:{rule}" for rule in cover]
     out += [
         name
         for name, on in (("same", checks.same), ("second", checks.second), ("missing", checks.missing))

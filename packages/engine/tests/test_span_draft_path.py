@@ -102,6 +102,13 @@ MENDED = {
     "S": (42, 41, 0, 1, 0, 8, 8, 0, 0),
 }
 COMPARED = tuple(GUARDED)
+# The figures above are those of the comparison of one call. The chosen checks add the second look
+# at a difference where a call is left; its replies are saved for the plans whose rendering under
+# "own" is that of the later requests, and in set F2 it admits two right plans the comparison
+# refused (F2a-9, F2c-1), on the first reply and on the reply of a question that took no turn.
+COMPARED_ONCE = Checks(cover=ONE_CALL.cover, same=True)
+LOOKED_AGAIN = {"F2": (36, 33, 0, 3, 0, 0, 0, 0, 0)}
+LOOKED_AGAIN_MENDED = {"F2": (36, 35, 0, 1, 0, 0, 0, 0, 0)}
 # Every plan that gave a figure where the recorded truth gives another, or where the fact is
 # recorded as absent, and whether the rules of the one call refuse it.
 WRONG = {
@@ -154,8 +161,12 @@ def test_the_figures_of_a_set_without_a_check_and_with_the_checks(name: str) -> 
     assert tuple(tally(mended, ONE_CALL)[k] for k in ORDER) == ONE_MENDED[name]
     if name in COMPARED:
         assert all(row.same is not None for row in (*found, *mended) if _passes(row))
-        assert tuple(tally(found, CHOSEN)[k] for k in ORDER) == GUARDED[name]
-        assert tuple(tally(mended, CHOSEN)[k] for k in ORDER) == MENDED[name]
+        assert tuple(tally(found, COMPARED_ONCE)[k] for k in ORDER) == GUARDED[name]
+        assert tuple(tally(mended, COMPARED_ONCE)[k] for k in ORDER) == MENDED[name]
+        chosen = tuple(tally(found, CHOSEN)[k] for k in ORDER)
+        assert chosen == LOOKED_AGAIN.get(name, GUARDED[name])
+        chosen_mended = tuple(tally(mended, CHOSEN)[k] for k in ORDER)
+        assert chosen_mended == LOOKED_AGAIN_MENDED.get(name, MENDED[name])
 
 
 def _passes(row: Row) -> bool:
@@ -268,6 +279,7 @@ def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
         "cover:repeated",
         "cover:one_row",
         "cover:nothing",
+        "cover:groups",
         "same",
     ]
     # The module's own path takes the repair turn: a first reply that is invalid is read again. The

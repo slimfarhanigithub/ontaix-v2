@@ -29,8 +29,9 @@ Run as a module to call the deployment for what is not saved yet and to print th
                                                       read from the first request of the list
                                                       under which its draft is saved
 
-`--naming` chooses the request: "facts" (the present one, the default: "records" with a missing
-fact named as the business fact itself and the rendering that says which groups take part),
+`--naming` chooses the request: "remains" (the present one, the default: "facts" with the rendering
+that says which rows of a step that filters or picks rows are read), "facts" ("records" with a
+missing fact named as the business fact itself and the rendering that says which groups take part),
 "records" ("days" with the rendering that names the parent records of a region to the
 comparison), "days", "ends" (the same without
 the line on several rows of one day), "words" (the earlier one
@@ -308,6 +309,7 @@ class Row:
     reason: str = ""
     repaired: bool = False  # the row is that of the reply to the repair turn
     drafted: str = ""  # a missing fact as the reply names it, before it is taken as words of the question
+    again: str | None = None  # the second look at a difference of `same`: as `same`, None where none is saved
 
 
 def reading(
@@ -340,7 +342,7 @@ def measure(
         return Row(case.key, kind, "none")
     saved = model if isinstance(model, Saved) else model.saved
     seconds = saved.seconds(body) or 0.0
-    found, again = reading(case, saved, effort, repair, naming)
+    found, again_turn = reading(case, saved, effort, repair, naming)
     if found.kind == "gap":
         filtered = not span_evidence_missing.offered(case.question, r, (found.missing,))
         words = re.findall(r"[A-Za-z]{3,}", found.missing)
@@ -354,17 +356,27 @@ def measure(
             filtered=filtered,
             ungrounded=loose,
             seconds=seconds,
-            repaired=again,
+            repaired=again_turn,
         )
     if found.kind != "sql" or found.compiled is None:
         return Row(
-            case.key, kind, found.kind, seconds=seconds, reason="; ".join(found.reasons)[:200], repaired=again
+            case.key,
+            kind,
+            found.kind,
+            seconds=seconds,
+            reason="; ".join(found.reasons)[:200],
+            repaired=again_turn,
         )
     compiled = found.compiled
     outcome = judge(compiled.sql, case) if kind == "calc" else "plan"
     cover = findings(case.question, r, compiled)
     shown = span_draft_prompt.rendering(compiled, naming)
-    verdict = same(saved(span_draft_prompt.same(case.question, r, shown, effort)))
+    compared = span_draft_prompt.same(case.question, r, shown, effort)
+    first = saved(compared)
+    verdict = same(first)
+    again = None
+    if verdict:
+        again = same(saved(span_draft_prompt.recheck(compared, text(first) or "")))
     other_reply = saved(span_draft_prompt.second(case.question, r, effort, naming))
     second = "none"
     if other_reply is not None:
@@ -381,7 +393,15 @@ def measure(
             )
             second = "agree" if agree else "differ"
     return Row(
-        case.key, kind, outcome, cover=cover, same=verdict, second=second, seconds=seconds, repaired=again
+        case.key,
+        kind,
+        outcome,
+        cover=cover,
+        same=verdict,
+        second=second,
+        seconds=seconds,
+        repaired=again_turn,
+        again=again,
     )
 
 
@@ -391,7 +411,11 @@ def refused(row: Row, checks: Checks) -> bool:
     if rules and any(w.startswith(rules) for w in row.cover):
         return True
     if checks.same and row.same != "":
-        return True
+        # The second look is taken on a difference where the position has a call left: no repair
+        # turn and no second draft. Only "the same" on it admits the plan.
+        looked = checks.recheck and bool(row.same) and not row.repaired and not checks.second
+        if not (looked and row.again == ""):
+            return True
     return checks.second and row.second != "agree"
 
 
@@ -493,6 +517,7 @@ def written(case: Case, name: str) -> bool:
 
 
 REQUESTS: dict[str, Naming] = {
+    "remains": "remains",
     "facts": "facts",
     "records": "records",
     "days": "days",
@@ -682,10 +707,10 @@ def main(argv: list[str]) -> None:
         at = argv.index("--effort")
         effort = argv[at + 1]
         argv = argv[:at] + argv[at + 2 :]
-    naming: Naming = "facts"
+    naming: Naming = "remains"
     if "--naming" in argv:
         at = argv.index("--naming")
-        naming = REQUESTS.get(argv[at + 1], "facts")
+        naming = REQUESTS.get(argv[at + 1], "remains")
         argv = argv[:at] + argv[at + 2 :]
     mode, names = argv[0], argv[1:] or list(sets())
     if mode == "latest":
