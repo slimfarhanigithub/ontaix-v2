@@ -2499,3 +2499,21 @@ QA's 30 hidden questions with the corrected draft, one run:
 No configuration gives a wrong figure, the single call included, for the first time. This is a defect closed, not a measure on new questions: these two banks have guided four drafts, and QA read two of their questions for this one. The comparison call refuses one exact plan.
 
 The developer's figures, one run: development sets, 562 calculations, one call with repair 558 exact, none wrong, 4 not answered. The fresh set of this draft, 30 calculations and 6 missing facts, at its first run before the correction: 29 exact and 1 wrong with one call and repair; 29 exact, none wrong with all checks; 6 of 6 named. The draft's 300 tests pass offline; lint and types are clean. EUR 27.23 spent by the developer in total.
+
+## A third blind comparison
+
+28 December 2026 in Paris. [Results](../pipeline-seven/results.md). Candidate 47bf2bf, registration 193ced1, a fresh bank of 15 questions from three independent authors, all five configurations on the hosted deployment `gpt-6-sol`, isolated Trino 484, every event verified offline and by the independent verifier.
+
+| Configuration | Correct, of 15 | Questions with a wrong figure | Attempts on a missing fact |
+|---|---|---|---|
+| Ontaix | 14 | 0 | 0 |
+| LangChain | 12 | 2 | 0 |
+| LlamaIndex | 14 | 1 | 0 |
+| Haystack | 14 | 1 | 0 |
+| Pydantic AI | 14 | 1 | 0 |
+
+Four of the five criteria hold: 14 of 15, no wrong Ontaix figure, every admitted original passes its witness, no attempt on a missing fact. The fifth fails: Ontaix ties with three frameworks. The candidate does not qualify and no confirmation run follows.
+
+The one question that separates nothing in the score separates the configurations in kind. All five fail the same multistage question. The four frameworks answer it with a figure that is wrong on seven of eight populations; Ontaix refuses it after its comparison call. On the local model the two earlier blind comparisons gave Ontaix 2 of 15; the change of model moved every configuration to the ceiling of this kind of bank, and what the native route adds there is that it showed no wrong figure where each framework showed one.
+
+Limits: one run; four calculations are 0 on every primary population, though their witnesses agree; a tie of this kind was the expected outcome after two rehearsals.
