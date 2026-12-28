@@ -2725,3 +2725,9 @@ The full regression on the draft passed before the blind run: 5,307 span and 264
 Six blind runs under the hosted model now read, for Ontaix: 14, 12, 13, 12, 13, 13 of 15. Questions with a wrong figure, of 90: Ontaix 0, LangChain 4, LlamaIndex 5, Haystack 2, Pydantic AI 4. Ontaix tied the best framework in three runs of six and was behind it in three. The picture did not change with the forty-fifth draft: the route shows no wrong figure and answers one or two questions fewer than the best framework. The criteria of the first protocol, 14 of 15 and more than every framework, were never met.
 
 What the drafts 44 and 45 did not show: a gain of coverage on a blind bank. The two points lost here are new constructs, as in every earlier run; each blind bank finds calculations the typed plan cannot express. That is a property of a closed plan language against free SQL, and adding constructs one bank at a time has not closed it.
+
+## The owner raises the cap, and the forty-sixth draft changes its aim
+
+Owner's decision of 28 December 2026, after the eighth comparison: development continues and the cap on recorded development spend goes from EUR 40 to EUR 60. Recorded spend at that moment: EUR 35.94, blind runs counted apart.
+
+Decision of the orchestrator: the forty-sixth draft does not add the two constructs the eighth bank found. Its developer first writes an inventory of the families of calculation that plain SQL expresses and the plan language does not, then builds the general families as a few composable constructs, each with its refusal rules. Reason: six blind runs each found one or two new missing constructs, and adding them one bank at a time did not raise the blind score. The eighth bank is spent and is development material from now on.
