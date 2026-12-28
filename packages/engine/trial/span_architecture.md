@@ -4690,3 +4690,145 @@ EUR 0.23: set G3 drafted and compared under `groups`, with three second looks un
 - The reader is a list of patterns and the builder of the route wrote it, set G3 and the questions of its tests. A question that states its reading in other words is refused; one that a pattern misreads as a statement admits the plan of that reading, and then only the comparison stands between it and a wrong figure.
 - The rule refuses right figures: 31 of 94 developer calculations of the family, G3-22 and bank question 53/3, where the two readings differ only on data without any matching record and the question says what to answer then.
 - Every figure is one draft; the edge populations are generated, not written by a reference author.
+
+## Drafting Route: A Home Place Per Thing, And A Row Days After Another (request `near`; For Measurement Only)
+
+The two blind comparisons on draft 43 lost five questions without a wrong figure. Replayed with fresh drafts: 60/2 (a Discarded bake one to three days after a Scorched bake of the same oven) drew a plan the language refuses, an `exists` on a shifted day the other step does not have; the repair turn found three shifted copies on this replay and was right on 301 of 301 populations. 62/2 (a Cleaned round 1 to 7 days after a Rained off round of the building) drew a count window over every round of the building, wrong on 251 of 301; the comparison refused it rightly. 62/1 (pairs of districts ordered alike on two figures) drew a plan wrong on 242 of 301, refused rightly: the language has no pair of rows of one step. 63/3 (a home arena per club by its largest total, ties left out) failed on a rule of the language: a first value inside a group had to name the group's own column in its order. 65/1 (a home studio per piano by its number of rows) drew a right plan, refused by the rule `pairs`: after the first position per piano one row per piano remains, and the rule did not see it.
+
+The replay also found a hole in draft 43: a pick of a place inside each thing, grouped by the thing and the place, was taken for an order inside each group and was no pick. Set G4 shows it: G4-12, a home clinic by the largest total fee on a question that does not say whether a clinic without a test takes part, was a wrong figure under draft 43 (81 of 212 populations against the other reading).
+
+```mermaid
+flowchart TD
+    G[Group over a thing and a place] --> W{Order inside each thing?}
+    W -->|by the number of rows, first only| N[No pick of a place: a place without a row counts 0 and never comes first]
+    W -->|anything else| P[Pick over the places inside each thing: the rule groups asks the question]
+    G --> T{Can a thing have no row here?}
+    T -->|yes| E[Which things take part is a pick of its own]
+    T -->|no| F[No pick of things]
+```
+
+### What Changed
+
+| Part | Change |
+|---|---|
+| Picks over several kinds of group | A value per group records the groups it is taken over for each kind, the thing and the place. An order or an extreme inside each thing is a pick over the places, and a pick over the things too wherever a thing can have no row (a parent record, rows that a filter removed). `Features.picks` gives one pick per kind, as before |
+| The first by the number of rows | The first value, or a first position kept by a filter at 1 in the same step or as the first operation of the only step that reads it, inside each group in the descending order of a count of the rows of a group is no pick over the inner groups: every group that occurs has at least 1, one without a row 0 |
+| A filter that 0 fails | A test that a value per group differs from 0 the way 0 fails (above 0, not 0, below a negative number) leaves the groups without a matching record out in both readings: no pick over them |
+| Groups of one row | After a first position per thing kept at 1, each thing holds one row: an order inside it picks nothing, and the rule `pairs` sees one row per thing |
+| First and last inside a group | The order names the columns that tell the rows of one group apart, not the group's own columns |
+| `exists` with a day window | `["exists", S, [columns], [day, low, high]]`: step S has a row with the same values whose day lies from low to high days after this row's day, both included; a negative number counts days before |
+| Reader | Three more ways to say that only things or places with a record take part: "for each work order with at least one operation", "a contract without visits has no home depot", "at each arena where it has at least one session" and "among the depots where" |
+| Request `near` | `groups` word for word, except that a question that relates a row to another a number of days before or after it (`span_draft_prompt._DAY_WINDOW`) is drafted with the day window in the plan language. Every other draft, every repair turn of it and every comparison are those of `groups`, so their saved replies replay. `Path` defaults to `near` |
+| Sets G4 and G5 | Twelve home-place questions and twelve day-window questions by the builder of the route, frozen with their digests before any draft |
+
+### Figures
+
+All under `Path(model, CHOSEN, repair=True)`. Before is draft 43 (`groups`, its code), after is draft 44 (`near`). Each admitted statement was checked against its reference on the populations of its set or bank and on 200 edge populations, as in draft 43.
+
+| Set | Questions | Before: correct, wrong, refused | After: correct, wrong, refused |
+|---|---|---|---|
+| Banks seven, eight, nine | 45 | 41, 0, 4 | 41, 0, 4 |
+| Bank ten (fresh drafts) | 15 | 12, 0, 3 | 13, 0, 2 |
+| Bank eleven (fresh drafts) | 15 | 11, 0, 4 | 13, 0, 2 |
+| G2 | 13 | 13, 0, 0 | 13, 0, 0 |
+| G3 | 22 | 14, 0, 8 | 14, 0, 8 |
+| G4, home places (new) | 12 | 9, 1 (G4-12), 2 | 10, 0, 2 |
+| G5, day windows (new) | 12 | 0, 0, 12 | 12, 0, 0 |
+| Developer calculations | 733 | 702, 10, 21 | 702, 10, 21 |
+| Developer absent facts | 281 | 226 named, 1 calculated | 226 named, 1 calculated |
+| Developer questions with a day window, drafted again under `near` | 19 | 18 exact, 1 named | 18 exact, 1 named |
+
+The wrong-plan set: the route admits O-36 and T-13 under either draft; the rules refuse 38 of 103 (39 under draft 43: the wrong tie rule of P1-12 picks among networks kept by a count above 0, the same networks in both readings, and the comparison refuses it).
+
+On the banks, 60/2, 62/2, 63/3 and 65/1 are correct after. 62/1 stays refused. 61/1, 63/0 and 63/1 are refused on these replays by the comparison: 61/1 and 63/1 plans are wrong (81 and 208 of 301), 63/0 is right and was refused on the first call and on the second look. The banks before and after differ in the drafts of ten and eleven, drawn afresh: the blind run gave 12 and 13.
+
+A first wording of the day window in the request, "[day, -7, -1] is 1 to 7 days before this row, and the same day is not in it", made Y52-7 a wrong figure: "within 30 days after the request day" drafted as 1 to 29 days. That wording was dropped; the request gives one window before and one from the same day after, and Y52-7 is exact.
+
+The developer calculations show the same outcomes before and after. Their 10 wrong figures and the one calculated absent fact are of the route as it was, found by the edge populations or by comparison replies the earlier tallies did not hold: I51b-2, F2a-8 and L52-2 (questions drafted under requests before `groups`, which do not run the rule), six averages and shares rounded over amounts the edge populations make negative (X53-11, P1-8, P4-6, P4-12, R1-16, U-20), V-5 (an average over the networks that logged any, taken over networks with any check of the year) and W51-20 (a missing fact calculated).
+
+### Cost
+
+EUR 1.53, by stage: fresh drafts of the five lost questions (EUR 0.09); sets G4 and G5 before and after (EUR 0.55); the five banks before and after with G4 again (EUR 0.31); G3, G4, G5 and the developer questions after, with the comparisons the developer tallies did not hold (EUR 0.05); the first wording of the day window on the developer questions and its rewording, with G5 and the banks drafted again (EUR 0.52). All saved replies: EUR 35.68 under a cap of EUR 40.
+
+### Limits
+
+- Pairs of groups (62/1) are not built: the language has no pair of rows of one step, and a construct for it needs its own set.
+- The reader forms added here were written after G4 was drafted; G4 is no unseen test of them.
+- The day window is described only to questions whose words relate rows by days; a question that does so in other words is drafted under `groups`.
+- The developer measurement replays each question under the request it was drafted under; the 600 or so drafted before `remains` do not run the rule `groups`.
+
+## Drafting Route: The Open Wrong Figures (request `safe`; For Measurement Only)
+
+Draft 44 left seven wrong figures on the developer sets and one missing fact with a figure, all of the route as it was. This section closes the wrong figures with two rules of the platform and keeps the second look only where its first refusal cannot be about which groups take part. Nothing new is answered.
+
+```mermaid
+flowchart TD
+    P[Compiled plan] --> S{An average or a count across groups?}
+    S -->|yes| R1[Rule spread: the groups the question states, as for a pick]
+    S -->|yes, first comparison refuses| N[No second look]
+    P --> D{A rounding of a value that can be below 0?}
+    D -->|the question says how a value below 0 is rounded| C[Comparison]
+    D -->|it does not| X[Refused, no repair turn]
+```
+
+### The Faults
+
+| Question | Cause | Case |
+|---|---|---|
+| V-5 | "Average Drift checks per network, counting the networks that logged any": the plan averages over the networks with any check of the year, those without a Drift check at 0, neither reading. The first comparison named exactly that; the second look said the same | The second look overturned a refusal that named a real difference |
+| X53-11, U-20 | "Rounded down": the plan floors (-30.4 to -31), the reference cuts towards zero (-30) | The question is silent on a value below 0; both readings are defensible |
+| P1-8, P4-6, P4-12 | "Halves rounded up": the reference adds 0.5 and cuts towards zero, so -11.6 gives -11 where the nearest whole number is -12; on an exact negative half the plan's half away from zero (-12) and "up" (-11) differ too | Silent on a value below 0; the reference is wrong on negative values that are no halves, and on negative halves two readings stand |
+| R1-16 | A share of signed minutes: the reference answers 0 where the total is below 0, the plan divides by the negative total (5, 20) | Silent on a negative total; no reading of a share is sure |
+| W51-20 | "Fixed treatments, run on weekends only": set W registers the weekend as a missing fact, but the release has the day of each treatment and the plan language its weekday | A disagreement between the registry and the catalog, not a figure the platform invents |
+| I51b-2, F2a-8, L52-2 | Drafted under requests before `groups`, which do not run that rule | Drafted again under the present request: all three are refused by `groups` |
+
+### What Changed
+
+| Part | Change |
+|---|---|
+| `Features.spread` | Every average, count or distinct count taken across groups whose groups depend on the reading, as (shape, over, text) like `Features.picks`: an average of values per group, or a count of groups that a group without a record changes (a mixed set of groups, or a condition that 0 passes). Every listed place, region or parent record as it stands, and groups kept by a test that 0 fails, are no such choice |
+| Rule `spread` | As `groups` for a pick: an average or a count across groups stands only where the question says which groups take part and the plan takes those |
+| Second look | Not taken where the plan has an average or a count across groups: its first refusal stands |
+| `Features.rounded` and rule `negative` | Every rounding (down, up, towards zero, to the nearest) of a value that can be below 0 is noted; the rule refuses it, with no repair turn, unless the question says how a value below 0 is rounded ("towards the lower number when negative", "towards zero", a written negative example). Counts, averages and shares of counts, the days from the earliest to the latest day of a group and the days from the row before in day order are never below 0 |
+| Request `safe` | `near` word for word for every draft, repair turn and comparison; the route adds the rules `negative` and `spread` and the restriction of the second look (`span_draft_path.SAFE`). `Path` defaults to `safe` |
+| Sets G6 and G7 | Eleven questions that average or count across groups and ten that round a signed average or share, by the builder of the route, frozen with their digests before any draft |
+
+### The Second Look: Options
+
+On the 763 right plans and the 140 wrong plans of the earlier drafts, and on every statement the route admits on the developer sets, G3 to G5 and the five banks:
+
+| Option | Right plans recovered by the second look | Wrong plans or figures it admits |
+|---|---|---|
+| Keep it as it was | 8 of 763 (54/0 of the fourth bank among them); 4 on the route (F2a-9, F2c-1, R2-15, 54/0) | 0 of 140; 1 on the route (V-5) |
+| Remove it | 0: those 8 and those 4 are refused, the fourth bank 13 | 0 |
+| No second look where the plan averages or counts across groups (chosen) | All 8 and all 4: none of them averages or counts across groups | 0; V-5 is refused by its first comparison, and its plan by the rule `spread` |
+
+### Figures
+
+Before is draft 44 (`near`), after is `safe`. Every admitted statement was checked against its reference on its populations and on 200 edge populations.
+
+| Set | Before: correct, wrong, refused | After: correct, wrong, refused |
+|---|---|---|
+| Banks seven to eleven (75) | 67, 0, 8 | 67, 0, 8 |
+| G2 (13) | 13, 0, 0 | 13, 0, 0 |
+| G3 (22) | 14, 0, 8 | 14, 0, 8 |
+| G4 (12) | 10, 0, 2 | 10, 0, 2 |
+| G5 (12) | 12, 0, 0 | 12, 0, 0 |
+| G6, averages across groups (new, 11) | 8, 3, 0 | 8, 0, 3 |
+| G7, signed roundings (new, 10) | 6, 3, 1 | 6, 0, 4 |
+| Developer calculations, statements the route admits (709) | 703 right, 6 wrong | 690 right, 0 wrong: 13 right refused (7 by `negative`, 8 by `spread`, 2 of them by both), the 6 wrong refused by `negative` |
+| Developer absent facts (281) | 226 named, 1 calculated | 226 named, 1 calculated (W51-20) |
+
+The developer figures take each question under the request it was drafted under, with the rules of `safe` applied to its plan. Under the rule `groups` of the present request 35 more right statements of questions drafted before `groups` would be refused; it does not run under their own requests. The rules refuse 42 of the 103 wrong plans (38 before); the route admits the same two (O-36, T-13).
+
+W51-20 keeps its figure: a rule against a weekday test would refuse 53 right statements of the developer sets and question 53/2 of the third bank. Whether a weekend is a fact of the release is for the registry to settle.
+
+### Cost
+
+EUR 0.25: the three older questions and V-5 drafted again, sets G6 and G7 before and after, and the banks under `safe`. All saved replies: EUR 35.94 under a cap of EUR 40.
+
+### Limits
+
+- The rule `negative` refuses right answers whose questions do not say how a negative value is rounded (seven on the developer sets), and the rule `spread` right averages across groups whose questions say which groups take part in words the reader does not know (eight, among them V-5 drafted again, a right plan now).
+- Sign is read from the plan: a value that the question's own filters keep at 0 or above (days from a request to an operation on or after it) still counts as one that can be below 0.
+- G6 and G7 were written by the builder of the rules.

@@ -55,12 +55,14 @@ FIGURES = {
         (36, 34, 0, 2, 0, 0, 0, 0, 0),
         (36, 35, 0, 1, 0, 0, 0, 0, 0),
     ),
+    # V-5 under the chosen checks: the comparison names the networks without a Drift check, and
+    # the second look, saved after this table was first written, says the same: a wrong figure.
     "V": (
         (12, 10, 2, 0, 0, 0, 0, 0, 0),
         (12, 10, 2, 0, 0, 0, 0, 0, 0),
         (12, 10, 2, 0, 0, 0, 0, 0, 0),
-        (12, 8, 0, 4, 0, 0, 0, 0, 0),
-        (12, 8, 0, 4, 0, 0, 0, 0, 0),
+        (12, 8, 1, 3, 0, 0, 0, 0, 0),
+        (12, 8, 1, 3, 0, 0, 0, 0, 0),
     ),
     "F3": (
         (30, 28, 1, 1, 0, 6, 6, 0, 0),

@@ -66,7 +66,8 @@ Expressions. A whole number, a column, a quoted value of the column it is compar
 
 Conditions. ["and" | "or", ...], ["not", c], ["eq" | "ne" | "lt" | "le" | "gt" | "ge", a, b],
 ["in", x, [values]], ["between", x, low, high] (both ends included), ["null", x],
-["exists", step, [columns]] (a row of that step has the same values in these columns), a
+["exists", step, [columns]] (a row of that step has the same values in these columns; with a fourth
+item [day, low, high], one whose day lies from low to high days after this row's day), a
 true-or-false column, true, false. A comparison with an undefined value is not true.
 
 The answer is one whole number. An undefined answer is reported as `empty`, 0 when not given.
@@ -235,6 +236,11 @@ class Features:
     # (those with a matching row), "every" (every listed one, also one without a matching row)
     # or "mixed" (some without a matching row and not others).
     picks: list[tuple[str, str, str]] = field(default_factory=list)
+    # Averages and counts taken across groups whose groups depend on the reading, each as
+    # (shape, over, text) as in `picks`.
+    spread: list[tuple[str, str, str]] = field(default_factory=list)
+    # Roundings of a value that can be below 0, each as text.
+    rounded: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -271,6 +277,8 @@ class _Col:
     # The aggregate a value of a group is, as ("min" or "max", what it takes), for the days from the
     # earliest to the latest of the same value.
     origin: tuple[str, str] | None = None
+    positive: bool = False  # a count of the rows of a group, at least 1 for every group that occurs
+    numbered: tuple[str, ...] = ()  # the "per" columns of a row_number window
 
 
 @dataclass(frozen=True)
@@ -321,6 +329,7 @@ class _Scope:
     groups: tuple[str, str] | None = None  # the rows are groups (shape, over)
     pers: dict[str, tuple[str, str]] = field(default_factory=dict)  # values per group added here
     within: tuple[str, ...] = ()  # the kinds of group an order or an aggregate here stays inside
+    single: bool = False  # each group of `within` holds one row: an order inside it picks nothing
 
 
 def compile_plan(plan: object, cat: Catalog) -> Compiled:
@@ -402,6 +411,16 @@ class _Walk:
         # descending order of such a value, each as (its place in `Features.picks`, step, column).
         self.largest: list[tuple[int, str | None, str]] = []
         self.firsts: list[tuple[int, str | None, str]] = []
+        # Picks taken back: the same figure in both readings.
+        self.dropped: set[int] = set()
+        # The picks of a position or rank per group by a count, taken back where the step keeps
+        # only the first position.
+        self.pending: dict[tuple[str, str], list[int]] = {}  # by (step, column)
+        # The positions a step reading their step keeps the first of, with its first filter.
+        self.confirmed: set[tuple[str, str]] = set()
+        self.source = ""  # the source or step the current step reads
+        self.layer = 0  # the operation of the current step being applied, from 1
+        self.ranked: list[int] = []  # the picks of the window just read, where `pending` takes them
         self.reads: dict[str, int] = {}  # how often each step is read
 
     # --- the plan -----------------------------------------------------------------------------
@@ -432,6 +451,10 @@ class _Walk:
         )
         lines.append(f"Answer: {answer.text}. When that is undefined, the answer is {empty}.")
         self._value_answer(node, empty)
+        for step, column in self.confirmed:
+            if self.reads.get(step) == 1:
+                self.dropped |= set(self.pending.get((step, column), []))
+        self.features.picks = [p for at, p in enumerate(self.features.picks) if at not in self.dropped]
         self.features.left_out = [text for tag, text in self.sensitive if tag not in self.counted]
         heads = [
             (f"src_{name}", self._base(name))
@@ -526,6 +549,7 @@ class _Walk:
         _need(name not in self.physical, "a step is named like a column")
         source = self.table(step["from"])
         self.current = name
+        self.source = step["from"] if isinstance(step["from"], str) else ""
         ops = step.get("do", [])
         _need(isinstance(ops, list) and len(ops) <= MAX_OPS, "the operations of a step are a list")
         state = _State(
@@ -542,6 +566,7 @@ class _Walk:
         )
         parts = [f"Step {name}: take {source.text}"]
         for layer, op in enumerate(ops, 1):
+            self.layer = layer
             _need(isinstance(op, dict) and bool(op), "an operation is an object")
             assert isinstance(op, dict)
             keys = set(op)
@@ -566,6 +591,8 @@ class _Walk:
                 added: dict[str, Term] = {}
                 gaps: set[str] = set()
                 pers: dict[str, tuple[str, str]] = {}
+                numbered: dict[str, tuple[str, ...]] = {}
+                sides: dict[str, tuple[str, str]] = {}
                 part = 0
                 for win_name, node in raw.items():
                     if _strings(node) & set(added):
@@ -578,13 +605,25 @@ class _Walk:
                         added, gaps, pers = {}, set(), {}
                     self._new_name(win_name, state.columns, added)
                     scope = self._scope(state)
+                    self.ranked = []
                     added[win_name] = self.window(node, scope, state.key)
+                    if self.ranked:
+                        self.pending[(name, win_name)] = self.ranked
+                    if isinstance(node, dict) and node.get("fn") == "row_number" and node.get("per"):
+                        numbered[win_name] = tuple(node["per"])
+                    side = _side(node)
+                    if side is not None:
+                        sides[win_name] = side
                     if self._gap_window(node, scope):
                         gaps.add(win_name)
                     per = self._window_per(node, scope, state)
                     if per is not None:
                         pers[win_name] = per
                 sql = self._added(state, added, parts, gaps, pers)
+                state.columns = {
+                    n: replace(c, numbered=numbered.get(n, c.numbered), origin=sides.get(n, c.origin))
+                    for n, c in state.columns.items()
+                }
             elif keys == {"calc"}:
                 raw = op["calc"]
                 _need(isinstance(raw, dict) and 0 < len(raw) <= 12, "calculated columns are an object")
@@ -693,12 +732,11 @@ class _Walk:
         for c, col in other.columns.items():
             if c not in on:
                 _need(c not in columns, f"a joined column is named like another: {c}")
-                per = col.per
-                if per and state.groups and state.groups[1] == per[1] and state.groups[0] != per[0]:
-                    # A value of the groups that have a matching row read onto every listed one,
-                    # or the other way round: undefined for some groups, defined for others.
-                    per = ("mixed", per[1])
-                joined[c] = replace(col, per=per)
+                held = dict(_split(state.groups))
+                # A value of the groups that have a matching row read onto every listed one, or
+                # the other way round: undefined for some groups, defined for others.
+                pairs = [(k, "mixed" if k in held and held[k] != v else v) for k, v in _split(col.per)]
+                joined[c] = replace(col, per=_pack(pairs) if pairs else None)
         select = [_listed(columns), *(f"j.{c.sql} AS {c.sql}" for c in joined.values())]
         state.columns = dict(columns, **joined)
         parts.append(
@@ -746,22 +784,32 @@ class _Walk:
             grouped=None if self.cat.role("entity").name in group else state.grouped,
             groups=state.groups,
             within=kinds,
+            single=bool(group) and set(state.key) <= set(group),
         )
-        base = self._taking(kinds, state)
+        bases = self._takings(kinds, state)
         aggs: dict[str, Term] = {}
         handed: set[str] = set()
         pers: dict[str, tuple[str, str] | None] = {}
         tallies: set[str] = set()
+        positives: set[str] = set()
         origins: dict[str, tuple[str, str]] = {}
         grouped = {c: columns[c] for c in group}
         for agg_name, node in raw.items():
             self._new_name(agg_name, grouped, aggs)
-            aggs[agg_name] = self.agg(node, scope, state.key, partition, ranks)
+            inside = tuple(c for c in state.key if c not in group)
+            aggs[agg_name] = self.agg(node, scope, inside, partition, ranks)
             if self._gap_agg(node, scope):
                 handed.add(agg_name)
-            pers[agg_name] = _shape(base, _conditioned(node), kinds)
+            pers[agg_name] = _shape(bases, _conditioned(node), kinds)
             if isinstance(node, list) and node[:1] in (["count"], ["distinct"]):
                 tallies.add(agg_name)
+            elif (
+                isinstance(node, list) and node[:1] in (["sum"], ["avg"], ["min"], ["max"]) and len(node) >= 2
+            ):
+                if self._never_negative(node[1], scope):
+                    tallies.add(agg_name)
+            if node == ["count"] or (isinstance(node, list) and node[:1] == ["distinct"] and len(node) == 2):
+                positives.add(agg_name)
             if isinstance(node, list) and node[:1] in (["min"], ["max"]):
                 origins[agg_name] = (node[0], json.dumps(node[1:], sort_keys=True))
         current = state.sql
@@ -778,6 +826,7 @@ class _Walk:
                 per=pers[agg_name],
                 floor=agg_name in tallies,
                 origin=origins.get(agg_name),
+                positive=agg_name in positives,
             )
             select.append(f"{term.sql} AS c_{agg_name}")
         sql = f"SELECT {', '.join(select) or '1 AS one_row'} FROM {current} AS t"
@@ -796,7 +845,7 @@ class _Walk:
         state.key = tuple(group)
         state.unit = None
         state.grouped = tuple(group)
-        state.groups = (base, kinds[0]) if kinds and base != "all" else None
+        state.groups = _pack(list(zip(kinds, bases, strict=True)))
         made = f"make one row per {', '.join(group)}" if group else "make exactly one row in all"
         if self.part_wording and state.partial is not None:
             named = ", ".join(group)
@@ -823,7 +872,7 @@ class _Walk:
         if n == 1 and not skip and len(self.features.picks) > before and lead[1] == "desc":
             col = columns.get(lead[0])
             if col is not None and col.floor:
-                self.firsts.append((before, self.current, lead[0]))
+                self.firsts += [(at, self.current, lead[0]) for at in range(before, len(self.features.picks))]
         number = f"ROW_NUMBER() OVER (ORDER BY {order_sql}) AS rn_top"
         ranked = f"SELECT {_listed(columns)}, {number} FROM {state.sql} AS t"
         which = f"the first {n} row{'s' if n > 1 else ''}" if not skip else f"rows {skip + 1} to {skip + n}"
@@ -865,23 +914,21 @@ class _Walk:
             return "region"
         return "entity" if name == self.cat.role("entity").name else None
 
-    def _taking(self, kinds: tuple[str, ...], state: _State) -> str:
-        """Which groups a group over `kinds` holds: "matched" (those with a row here), "every"
-        (every listed one), "mixed", or "all" where the two are the same groups: the things the
-        rows of a release without parent records belong to, over rows that nothing removed."""
+    def _takings(self, kinds: tuple[str, ...], state: _State) -> list[str]:
+        """Which groups of each kind a group over `kinds` holds: "matched" (those with a row
+        here), "every" (every listed one), "mixed", or "all" where the two are the same groups:
+        the things the rows of a release without parent records belong to, over rows that nothing
+        removed."""
+        held = dict(_split(state.groups))
         shapes = []
         for kind in kinds:
-            if state.groups and state.groups[1] == kind:
-                shapes.append(state.groups[0])
+            if kind in held:
+                shapes.append(held[kind])
             elif kind in ("place", "region") or self.cat.related or state.cut:
                 shapes.append("matched")
             else:
                 shapes.append("all")
-        if not shapes or "mixed" in shapes:
-            return "mixed"
-        if "matched" in shapes:
-            return "matched"
-        return "all" if set(shapes) == {"all"} else "every"
+        return shapes
 
     def _per(self, name: str, scope: _Scope) -> tuple[str, str] | None:
         if name in scope.pers:
@@ -889,30 +936,85 @@ class _Walk:
         col = scope.columns.get(name)
         return col.per if col is not None and name not in scope.inline else None
 
-    def _pick(self, scope: _Scope, names: list[str], what: str, rows: bool = True) -> None:
-        """Notes an order or a largest or smallest value over groups. `rows` says that the rows
-        themselves are ordered, so that a pick over groups by their name alone reads which groups
-        have a row; a largest or smallest value reads only its values."""
-        found = [per for per in (self._per(n, scope) for n in names) if per and per[1] not in scope.within]
-        groups = scope.groups
-        if rows and groups and groups[1] not in scope.within and (groups[0] != "every" or found):
+    def _pick(
+        self, scope: _Scope, names: list[str], what: str, rows: bool = True, first: bool = False
+    ) -> list[int]:
+        """Notes an order or a largest or smallest value over groups, one pick per kind of group
+        it is taken over, and gives the places in `Features.picks` of those taken over groups
+        inside each group of `scope.within`. `rows` says that the rows themselves are ordered, so
+        that a pick over groups by their name alone reads which groups have a row; a largest or
+        smallest value reads only its values. `first` says that the pick is the first in the
+        descending order of a count of rows, inside each group of `scope.within`: a group without
+        a matching row counts 0 there and never comes first, so only which groups of
+        `scope.within` take part is a pick."""
+        if scope.single:
+            return []
+        found = [_split(per) for per in (self._per(n, scope) for n in names) if per]
+        groups = _split(scope.groups)
+        if rows and groups and (any(shape != "every" for _, shape in groups) or found):
             found.append(groups)
-        if not found:
-            return
-        shapes = {shape for shape, _ in found}
-        shape = shapes.pop() if len(shapes) == 1 else "mixed"
-        over = found[0][1]
-        noun = {
-            "place": self.cat.role("area").name,
-            "region": self.cat.role("region").name if self.cat.related else "region",
-            "entity": self.cat.entity,
-        }[over]
-        taken = {
-            "matched": f"over the {noun} values that have a matching row; one without any takes no part",
-            "every": f"over every listed {noun}, each once; one without a matching row takes part",
-            "mixed": f"over {noun} values of which some take part without a matching row and some do not",
-        }[shape]
-        self.features.picks.append((shape, over, f"{what} is taken {taken}"))
+        inner: dict[str, set[str]] = {}
+        outer: dict[str, set[str]] = {}
+        for pairs in found:
+            for kind, shape in pairs:
+                if shape != "all":
+                    (outer if kind in scope.within else inner).setdefault(kind, set()).add(shape)
+        if not inner:
+            return []
+        added: list[int] = []
+        for kind, shapes in [*([] if first else inner.items()), *outer.items()]:
+            if kind not in outer:
+                added.append(len(self.features.picks))
+            shape = shapes.pop() if len(shapes) == 1 else "mixed"
+            noun = {
+                "place": self.cat.role("area").name,
+                "region": self.cat.role("region").name if self.cat.related else "region",
+                "entity": self.cat.entity,
+            }[kind]
+            taken = {
+                "matched": f"over the {noun} values that have a matching row; one without any takes no part",
+                "every": f"over every listed {noun}, each once; one without a matching row takes part",
+                "mixed": f"over {noun} values of which some take part without a matching row and some do not",
+            }[shape]
+            self.features.picks.append((shape, kind, f"{what} is taken {taken}"))
+        return added
+
+    def _spread(self, fn: str, node: list, scope: _Scope) -> None:
+        """Notes an average or a count across groups whose groups depend on the reading: a group
+        without a matching record changes it, as 0 or as one more group."""
+        found: dict[str, set[str]] = {}
+        cond = node[1] if fn == "count" and len(node) == 2 else None
+        # A count that 0 passes counts a group without a matching record in one reading only.
+        counts_zero = (
+            cond is not None
+            and not _not_at_zero(cond)
+            and any(self._per(name, scope) for name in _strings(cond))
+        )
+        for kind, shape in _split(scope.groups):
+            if shape in ("all", "every") or kind in scope.within:
+                # Every listed place, region or parent record as it stands is no choice of groups.
+                continue
+            if fn == "avg" or shape == "mixed" or counts_zero:
+                found.setdefault(kind, set()).add(shape)
+        if fn == "avg" and len(node) >= 2:
+            for name in sorted(_strings(node[1])):
+                for kind, shape in _split(self._per(name, scope)):
+                    if shape != "all" and kind not in scope.within:
+                        found.setdefault(kind, set()).add(shape)
+        for kind, shapes in found.items():
+            shape = shapes.pop() if len(shapes) == 1 else "mixed"
+            noun = {
+                "place": self.cat.role("area").name,
+                "region": self.cat.role("region").name if self.cat.related else "region",
+                "entity": self.cat.entity,
+            }[kind]
+            taken = {
+                "matched": f"over the {noun} values that have a matching row; one without any takes no part",
+                "every": f"over every listed {noun}, each once; one without a matching row takes part",
+                "mixed": f"over {noun} values of which some take part without a matching row and some do not",
+            }[shape]
+            word = {"avg": "an average", "count": "a count", "distinct": "a count"}[fn]
+            self.features.spread.append((shape, kind, f"{word} across groups is taken {taken}"))
 
     def _value_answer(self, answer: object, empty: int) -> None:
         """Takes back the picks whose figure is the same in both readings: the largest value over
@@ -929,10 +1031,9 @@ class _Walk:
         _, source, agg = answer
         if not isinstance(agg, list) or len(agg) != 2 or agg[0] not in ("max", "sum"):
             return
-        dropped = {at for at, step, column in self.largest if step == source and agg == ["max", column]}
+        self.dropped |= {at for at, step, column in self.largest if step == source and agg == ["max", column]}
         if isinstance(source, str) and self.reads.get(source) == 1:
-            dropped |= {at for at, step, column in self.firsts if step == source and agg[1] == column}
-        self.features.picks = [p for at, p in enumerate(self.features.picks) if at not in dropped]
+            self.dropped |= {at for at, step, column in self.firsts if step == source and agg[1] == column}
 
     def _never_negative(self, node: object, scope: _Scope) -> bool:
         """Whether an expression is never below 0: a count, the days from the earliest to the
@@ -951,6 +1052,13 @@ class _Walk:
             if args[2] == "both":
                 return True
             first, last = (scope.columns.get(a) if isinstance(a, str) else None for a in args[:2])
+            if args[2] == "gap" and isinstance(args[0], str) and isinstance(args[1], str):
+                # The value of the row before in the order of a day, to that day; or that day to
+                # the value of the row after it.
+                if first is not None and first.origin == ("before", args[1]):
+                    return True
+                if last is not None and last.origin == ("after", args[0]):
+                    return True
             return (
                 args[2] == "gap"
                 and first is not None
@@ -963,38 +1071,85 @@ class _Walk:
             )
         if op == "greatest" and len(args) == 2:
             return any(self._never_negative(a, scope) for a in args)
+        if op in ("div", "percent") and len(args) == 3:
+            return all(self._never_negative(a, scope) for a in args[:2])
+        if op == "round" and len(args) == 2:
+            return self._never_negative(args[0], scope)
+        if op in ("from", "rows", "parents") and args:
+            agg = args[-1]
+            if not isinstance(agg, list) or not agg:
+                return False
+            if agg[0] in ("count", "distinct"):
+                return True
+            source = args[0] if op == "from" else op
+            table = self.tables.get(source) if isinstance(source, str) else None
+            inner = _Scope(table.columns if table is not None else {}, "x")
+            return (
+                agg[0] in ("sum", "avg", "min", "max")
+                and len(agg) >= 2
+                and self._never_negative(agg[1], inner)
+            )
         if op in ("add", "mul", "coalesce", "least") and len(args) == 2:
             return all(self._never_negative(a, scope) for a in args)
         if op == "if" and len(args) == 3:
             return all(self._never_negative(a, scope) for a in args[1:])
         return False
 
+    def _counted_first(self, order: object, scope: _Scope) -> bool:
+        """Whether an order puts first the group with the most rows: its lead is a count of the
+        rows of each group, descending."""
+        lead = order[0] if isinstance(order, list) and order else None
+        if not (isinstance(lead, list) and len(lead) == 2 and lead[1] == "desc" and isinstance(lead[0], str)):
+            return False
+        col = scope.columns.get(lead[0])
+        return col is not None and col.positive and lead[0] not in scope.inline
+
     def _kept(self, node: object, state: _State) -> None:
-        """A filter: groups kept by a test on their records are those with a matching record."""
+        """A filter: groups kept by a test on their records are those with a matching record;
+        the first position per group keeps one row of each."""
         state.cut = True
         scope = self._scope(state)
-        overs = {per[1] for per in (self._per(n, scope) for n in _strings(node)) if per}
+        for column in _first_positions(node):
+            self.dropped |= set(self.pending.pop((self.current, column), []))
+            if self.layer == 1 and (self.source, column) in self.pending:
+                # Taken back at the end where this is the only step that reads the positions.
+                self.confirmed.add((self.source, column))
+            col = state.columns.get(column)
+            if col is not None and col.numbered:
+                # One row per combination of the "per" columns of the position remains.
+                state.key = col.numbered
+                state.grouped = col.numbered
+        overs = {kind for per in (self._per(n, scope) for n in _strings(node)) for kind, _ in _split(per)}
         unit = {PLACES: "place", REGIONS: "region", PARENTS: "entity"}.get(state.unit or "")
         if unit and _records(node):
             overs.add(unit)
+        # A test that a value per group is not 0 leaves a group without a matching record out in
+        # both readings: the groups that remain are the same groups.
+        zeroless = {kind for column in _not_at_zero(node) for kind, _ in _split(self._per(column, scope))}
         if not overs:
             return
-        if state.groups and state.groups[0] == "every" and state.groups[1] in overs:
-            state.groups = ("matched", state.groups[1])
-        state.columns = {
-            name: replace(col, per=("matched", col.per[1]))
-            if col.per and col.per[0] == "every" and col.per[1] in overs
-            else col
-            for name, col in state.columns.items()
-        }
+
+        def kept(per: tuple[str, str] | None) -> tuple[str, str] | None:
+            pairs = _split(per)
+            if not pairs:
+                return per
+            return _pack(
+                [
+                    (k, "all" if k in zeroless else "matched" if k in overs and v == "every" else v)
+                    for k, v in pairs
+                ]
+            )
+
+        state.groups = kept(state.groups)
+        state.columns = {name: replace(col, per=kept(col.per)) for name, col in state.columns.items()}
 
     def _calc_per(self, node: object, scope: _Scope, state: _State) -> tuple[str, str] | None:
         """The groups a calculated value is per: those of what it reads, or of the place, region
         or parent record whose records it aggregates."""
-        found = [per for per in (self._per(n, scope) for n in sorted(_strings(node))) if per]
+        found = [_split(per) for per in (self._per(n, scope) for n in sorted(_strings(node))) if per]
         unit = {PLACES: "place", REGIONS: "region", PARENTS: "entity"}.get(state.unit or "")
         if unit and _records(node):
-            found.append(state.groups if state.groups and state.groups[1] == unit else ("every", unit))
+            found.append([(unit, dict(_split(state.groups)).get(unit, "every"))])
         return _joined(found)
 
     def _window_per(self, node: object, scope: _Scope, state: _State) -> tuple[str, str] | None:
@@ -1002,7 +1157,9 @@ class _Walk:
         region or entity, or the value of what it reads."""
         if not isinstance(node, dict):
             return None
-        found = [per for per in (self._per(n, scope) for n in sorted(_strings(node.get("of")))) if per]
+        found = [
+            _split(per) for per in (self._per(n, scope) for n in sorted(_strings(node.get("of")))) if per
+        ]
         per = node.get("per", [])
         fn = node.get("fn")
         if isinstance(per, list) and fn in (*_FRAMED, "first", "last"):
@@ -1011,9 +1168,9 @@ class _Walk:
             )
             if kinds:
                 conditioned = "if" in _heads([node.get("of")])
-                shaped = _shape(self._taking(kinds, state), conditioned, kinds)
+                shaped = _shape(self._takings(kinds, state), conditioned, kinds)
                 if shaped is not None:
-                    found.append(shaped)
+                    found.append(_split(shaped))
         return _joined(found)
 
     def _gap(self, node: object, scope: _Scope) -> bool:
@@ -1100,10 +1257,20 @@ class _Walk:
         per = node.get("per", [])
         _need(isinstance(per, list) and all(isinstance(c, str) and c in scope.columns for c in per), "per")
         inside = replace(
-            scope, within=tuple(k for k in (self._kind(c, scope.columns[c]) for c in per) if k is not None)
+            scope,
+            within=tuple(k for k in (self._kind(c, scope.columns[c]) for c in per) if k is not None),
+            single=bool(per) and set(key) <= set(per),
         )
         if "order" in node and isinstance(node["order"], list):
-            self._pick(inside, [*_ordered(node["order"]), *_strings(node.get("of"))], f"a {fn} in an order")
+            ranked = fn in ("row_number", "rank", "dense_rank")
+            first = ranked and bool(inside.within) and self._counted_first(node["order"], scope)
+            added = self._pick(
+                inside, [*_ordered(node["order"]), *_strings(node.get("of"))], f"a {fn} in an order"
+            )
+            if first:
+                # The first position by a count of rows is the same in both readings; any other
+                # position is not, so the pick stands unless the step keeps the first only.
+                self.ranked = added
         elif fn in ("min", "max"):
             self._pick(inside, sorted(_strings(node.get("of"))), f"the {fn} of a window", rows=False)
         over = []
@@ -1225,6 +1392,8 @@ class _Walk:
         assert isinstance(node, list)
         fn = node[0]
         self.features.ops.add("agg:" + fn)
+        if fn in ("avg", "count", "distinct") and not scope.single:
+            self._spread(fn, node, scope)
         if scope.partial and fn in ("min", "avg"):
             self._left_out(scope, "the smallest value" if fn == "min" else "an average")
         if fn == "count":
@@ -1255,7 +1424,8 @@ class _Walk:
                 ]
             order_sql, order_text = self.order(order, scope, key)
             self._fewest(order, scope)
-            self._pick(scope, _ordered(order), f"the {fn} value in the order {order_text}")
+            first = bool(scope.within) and self._counted_first(order, scope)
+            self._pick(scope, _ordered(order), f"the {fn} value in the order {order_text}", first=first)
             c = self.cond(node[3], scope) if len(node) == 4 else None
             test = f"CASE WHEN {c.sql} THEN 1 ELSE 0 END" if c is not None else "1"
             rank = f"rn_{len(ranks) + 1}"
@@ -1306,7 +1476,7 @@ class _Walk:
         self._pick(scope, sorted(_strings(node[1])), f"the {word} {e.text}", rows=False)
         read = scope.columns.get(node[1]) if isinstance(node[1], str) else None
         if fn == "max" and len(self.features.picks) > before and read is not None and read.floor:
-            self.largest.append((before, self.reading, node[1]))
+            self.largest += [(at, self.reading, node[1]) for at in range(before, len(self.features.picks))]
         return Term(
             f"{fn.upper()}({inner})", e.kind, f"the {word} {e.text}{where} (undefined when there is none)"
         )
@@ -1376,12 +1546,17 @@ class _Walk:
             lead = "100 times " if op == "percent" else ""
             mode = _MODE_TEXT[args[2]]
             text = f"({lead}{a.text} divided by {b.text}, {mode}; undefined when the divisor is 0)"
+            if args[2] != "exact" and not self._never_negative(node, scope):
+                self.features.rounded.append(text)
             return self._rounded(raw, args[2], text)
         if op == "round":
             _need(len(args) == 2 and args[1] in _MODES[1:], "round takes a number and a mode")
             x = self.expr(args[0], scope)
             _need(_numeric(x.kind), "round is of a number")
-            return self._rounded(f"CAST({x.sql} AS DOUBLE)", args[1], f"({x.text}, {_MODE_TEXT[args[1]]})")
+            text = f"({x.text}, {_MODE_TEXT[args[1]]})"
+            if not self._never_negative(node, scope):
+                self.features.rounded.append(text)
+            return self._rounded(f"CAST({x.sql} AS DOUBLE)", args[1], text)
         if op == "days":
             _need(len(args) == 3 and args[2] in ("gap", "both"), _BAD_DAYS)
             if args[2] == "both":
@@ -1757,7 +1932,8 @@ class _Walk:
             return Term(f"({x.sql} IS NULL)", BOOL, f"{x.text} is undefined")
         if op == "exists":
             _need(
-                len(args) == 2 and isinstance(args[0], str) and args[0] in self.tables, "exists names a step"
+                len(args) in (2, 3) and isinstance(args[0], str) and args[0] in self.tables,
+                "exists names a step",
             )
             other = self.tables[args[0]]
             self.reads[args[0]] = self.reads.get(args[0], 0) + 1
@@ -1771,12 +1947,47 @@ class _Walk:
                 _need(c in scope.columns and c in other.columns, f"no column {c} on both sides")
                 _need(scope.columns[c].kind == other.columns[c].kind, f"column {c} differs in type")
                 tests.append(f"e.{other.columns[c].sql} = {scope.alias}.{scope.columns[c].sql}")
-            return Term(
-                f"EXISTS (SELECT 1 FROM {other.sql} AS e WHERE {' AND '.join(tests)})",
-                BOOL,
-                f"step {args[0]} has a row with the same {', '.join(cols)}",
-            )
+            said = f"step {args[0]} has a row with the same {', '.join(cols)}"
+            if len(args) == 3:
+                test, text = self._within(args[2], scope, other)
+                tests.append(test)
+                said += text
+            return Term(f"EXISTS (SELECT 1 FROM {other.sql} AS e WHERE {' AND '.join(tests)})", BOOL, said)
         return self._expr(node, scope, None, False)
+
+    def _within(self, spec: object, scope: _Scope, other: _Table) -> tuple[str, str]:
+        """The test and the wording of a day window of `exists`: [day, low, high] keeps the rows of
+        the other step whose day lies from low to high days after this row's day, both included;
+        a negative number counts days before."""
+        _need(
+            isinstance(spec, list)
+            and len(spec) == 3
+            and isinstance(spec[0], str)
+            and type(spec[1]) is int
+            and type(spec[2]) is int
+            and -1000 <= spec[1] <= spec[2] <= 1000,
+            "a day window of exists is [day, low, high]: the other row's day lies from low to high days "
+            "after this row's day, both included, low at most high; a negative number counts days before",
+        )
+        assert isinstance(spec, list)
+        day, low, high = spec
+        _need(day in scope.columns and day in other.columns, f"no column {day} on both sides")
+        _need(scope.columns[day].kind == other.columns[day].kind == DATE, f"{day} is no day on both sides")
+        self.features.numbers += [abs(low), abs(high)]
+        self.features.ops.add("within")
+        mine = f"{scope.alias}.{scope.columns[day].sql}"
+        theirs = f"e.{other.columns[day].sql}"
+        test = (
+            f"{theirs} >= DATE_ADD('day', {low if low >= 0 else f'(0 - {-low})'}, {mine}) AND "
+            f"{theirs} <= DATE_ADD('day', {high if high >= 0 else f'(0 - {-high})'}, {mine})"
+        )
+
+        def said(n: int) -> str:
+            if n == 0:
+                return "the same day as"
+            return f"{abs(n)} day{'s' if abs(n) > 1 else ''} {'after' if n > 0 else 'before'}"
+
+        return test, f" whose {day} is from {said(low)} to {said(high)} this row's {day}, both included"
 
     def _day_numbers(self, args: list) -> None:
         """A day number says something only against another day number."""
@@ -1822,6 +2033,60 @@ def _counting(node: object) -> bool:
     )
 
 
+def _not_at_zero(node: object) -> list[str]:
+    """The columns a filter keeps only where they are not 0: a comparison of a column with a
+    written number that 0 fails, alone or as one condition of an "and"."""
+    if not isinstance(node, list) or not node:
+        return []
+    if node[0] == "and":
+        return [c for part in node[1:] for c in _not_at_zero(part)]
+    if len(node) != 3 or node[0] not in _CMP:
+        return []
+    op, a, b = node
+    if isinstance(b, str) and type(a) is int:
+        op, a, b = {"lt": "gt", "le": "ge", "gt": "lt", "ge": "le"}.get(op, op), b, a
+    if not isinstance(op, str) or op not in _CMP or not isinstance(a, str) or type(b) is not int:
+        return []
+    holds_at_zero = {
+        "eq": 0 == b,
+        "ne": 0 != b,
+        "lt": 0 < b,
+        "le": 0 <= b,
+        "gt": 0 > b,
+        "ge": 0 >= b,
+    }[op]
+    return [] if holds_at_zero else [a]
+
+
+def _side(node: object) -> tuple[str, str] | None:
+    """("before", c) for the value of c on the row before in the ascending order of c, ("after",
+    c) on the row after it; None for any other window."""
+    if (
+        not isinstance(node, dict)
+        or node.get("fn") not in ("lag", "lead")
+        or not isinstance(node.get("of"), str)
+    ):
+        return None
+    order = node.get("order")
+    lead = order[0] if isinstance(order, list) and order else None
+    if not (isinstance(lead, list) and len(lead) == 2 and lead[0] == node["of"]):
+        return None
+    earlier = (node["fn"] == "lag") == (lead[1] == "asc")
+    return ("before" if earlier else "after", node["of"])
+
+
+def _first_positions(node: object) -> list[str]:
+    """The columns a filter keeps at 1: a test that a column is 1, or at most 1, alone or as one
+    condition of an "and"."""
+    if not isinstance(node, list) or not node:
+        return []
+    if node[0] == "and":
+        return [c for part in node[1:] for c in _first_positions(part)]
+    if len(node) == 3 and node[0] in ("eq", "le") and isinstance(node[1], str) and node[2] == 1:
+        return [node[1]]
+    return []
+
+
 def _records(node: object) -> bool:
     """Whether an expression aggregates the records of a place, region or parent record."""
     if isinstance(node, dict):
@@ -1847,25 +2112,48 @@ def _heads(node: object) -> set[str]:
     return found.union(*(_heads(x) for x in node))
 
 
-def _shape(base: str, conditioned: bool, kinds: tuple[str, ...]) -> tuple[str, str] | None:
-    """The groups an aggregate over the groups of `base` is per. A condition inside the aggregate
-    gives every group of `base` a value, also one with no matching record."""
-    if not kinds:
-        return None
-    if base == "all":
-        return ("every", kinds[0]) if conditioned else None
-    if base == "matched" and conditioned:
-        return ("mixed", kinds[0])
-    return (base, kinds[0])
+def _split(per: tuple[str, str] | None) -> list[tuple[str, str]]:
+    """The (kind, shape) of each kind of group a value per group is taken over. A value over
+    several kinds at once writes their shapes and kinds joined by "+"."""
+    if per is None:
+        return []
+    shapes, kinds = per[0].split("+"), per[1].split("+")
+    if len(shapes) != len(kinds):
+        shapes = shapes[:1] * len(kinds)
+    return list(zip(kinds, shapes, strict=True))
 
 
-def _joined(found: list[tuple[str, str]]) -> tuple[str, str] | None:
-    """One value read from values per group: their groups where all agree, mixed otherwise."""
-    if not found:
+def _pack(pairs: list[tuple[str, str]]) -> tuple[str, str] | None:
+    """The value per group of `_split`, or None where no kind depends on which groups take part."""
+    if not pairs or all(shape == "all" for _, shape in pairs):
         return None
-    if len(set(found)) == 1:
-        return found[0]
-    return ("mixed", found[0][1])
+    if len(pairs) == 1:
+        return (pairs[0][1], pairs[0][0])
+    return ("+".join(shape for _, shape in pairs), "+".join(kind for kind, _ in pairs))
+
+
+def _shape(bases: list[str], conditioned: bool, kinds: tuple[str, ...]) -> tuple[str, str] | None:
+    """The groups an aggregate over groups of `kinds`, each held as in `bases`, is per. A condition
+    inside the aggregate gives every group a value, also one with no matching record."""
+    shapes = []
+    for base in bases:
+        if base == "all":
+            shapes.append("every" if conditioned else "all")
+        elif base == "matched" and conditioned:
+            shapes.append("mixed")
+        else:
+            shapes.append(base)
+    return _pack(list(zip(kinds, shapes, strict=True)))
+
+
+def _joined(found: list[list[tuple[str, str]]]) -> tuple[str, str] | None:
+    """One value read from values per group: the groups of each kind where all agree, mixed
+    otherwise."""
+    merged: dict[str, set[str]] = {}
+    for pairs in found:
+        for kind, shape in pairs:
+            merged.setdefault(kind, set()).add(shape)
+    return _pack([(kind, shapes.pop() if len(shapes) == 1 else "mixed") for kind, shapes in merged.items()])
 
 
 def _flat_source(answer: object) -> str | None:
