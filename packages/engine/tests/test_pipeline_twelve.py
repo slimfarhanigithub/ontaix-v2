@@ -22,8 +22,10 @@ from trial import pipeline_twelve_bound, span_draft_name
 from trial import pipeline_twelve_inputs as inputs
 from trial.end_score import classify
 from trial.pipeline_twelve_fixtures import DOMAINS, binding
-from trial.span_draft_path import CHOSEN
+from trial.span_draft_catalog import catalog
+from trial.span_draft_path import CHOSEN, findings
 from trial.span_draft_path import Path as Route
+from trial.span_draft_plan import compile_plan
 
 seven = pipeline_twelve_bound.module("pipeline_seven")
 requests = pipeline_twelve_bound.module("portable_requests")
@@ -299,3 +301,45 @@ def test_a_pick_among_groups_the_question_does_not_settle_is_blocked_with_no_fig
     # Graded as a blocked calculation: no figure is read, and it is no refusal of a missing fact.
     case = classify(row, ["anything"])
     assert case["status"] == "blocked" and case["missing"] == []
+
+
+def _one(do: list, answer: object) -> dict:
+    return {"plan": {"steps": [{"name": "s", "from": "rows", "do": do}], "answer": answer, "empty": 0}}
+
+
+# An average across cellars whose cellars the question does not state, and a rounding of an
+# average that can be negative where the question does not say how a negative value rounds.
+SPREAD = _one(
+    [{"group": ["cellar"], "agg": {"n": ["count", ["eq", "cellar_code", "Spoiled"]]}}],
+    ["round", ["from", "s", ["avg", "n"]], "floor"],
+)
+SIGNED = _one([], ["round", ["from", "rows", ["avg", "duty_cents"]], "floor"])
+OPEN = [
+    (SPREAD, "On average, how many Spoiled fills did a cellar record, rounded down?", "spread:"),
+    (SIGNED, "What is the average duty of a fill in cents, rounded down?", "negative:"),
+]
+
+
+@pytest.mark.parametrize(("plan", "question", "rule"), OPEN)
+def test_an_average_or_a_rounding_the_question_leaves_open_is_blocked_with_no_figure(
+    tmp_path, idle, plan, question, rule
+):
+    job = dict(_job("native", 66, question), index=1)
+    texts = [json.dumps(plan), json.dumps({"same": True}), json.dumps({"same": True})]
+    sent, _, saved, row = _run(tmp_path, job, texts, idle)
+    # A rule of the platform refuses the plan with no repair turn; the route makes no second look.
+    assert sent[0]["max_completion_tokens"] == 1600 and 1 <= row["calls"] <= 2 == len(sent)
+    assert (row["kind"], row["sql"], row["error"], row["missing"]) == ("blocked", None, None, [])
+    assert "typed" not in row and row["readings"] == []
+    seven.confirmed(row, job)
+    again = seven.decide(job, row["request"], saved, idle)
+    assert {k: v for k, v in again.items() if k != "guard_ns"} == {
+        k: v for k, v in row.items() if k != "guard_ns"
+    }
+    case = classify(row, ["anything"])
+    assert case["status"] == "blocked" and case["missing"] == []
+    # The rule that refuses it is one of those the route runs under its default request.
+    route = Route(lambda request: None, CHOSEN, repair=True)
+    compiled = compile_plan(plan["plan"], catalog(binding(66)))
+    (reason,) = findings(question, binding(66), compiled)
+    assert reason.startswith(rule) and rule[:-1] in route.cover
