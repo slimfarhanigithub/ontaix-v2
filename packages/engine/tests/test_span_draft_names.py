@@ -132,7 +132,15 @@ def figures(name: str, way: Naming, how: str) -> tuple[int, ...]:
 
 
 def test_every_absent_fact_has_names_registered_from_its_question() -> None:
-    absent = [c.key for name, cases in sets().items() if name != "U" for c in cases if c.kind == "absent"]
+    # The six absent facts of the fresh set F3 were measured for named or calculated only, with no
+    # registry of names.
+    absent = [
+        c.key
+        for name, cases in sets().items()
+        if name not in ("U", "F3")
+        for c in cases
+        if c.kind == "absent"
+    ]
     assert sorted(REGISTERED) == sorted(absent) and len(absent) == 231
     assert sorted(REGISTERED_U) == sorted(c.key for c in sets()["U"] if c.kind == "absent")
     for names in (*REGISTERED.values(), *REGISTERED_U.values()):
@@ -273,7 +281,7 @@ def test_every_statement_of_the_new_request_is_admitted_and_reads_in_trino() -> 
     for name in CALC_WORDS:
         for case in sets()[name]:
             for repair in (False, True):
-                found, again = reading(case, SAVED, repair=repair)
+                found, again = reading(case, SAVED, repair=repair, naming="words")
                 if again != repair or found.kind != "sql" or found.compiled is None:
                     continue
                 release = RELEASES[case.release]

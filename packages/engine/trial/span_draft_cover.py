@@ -16,12 +16,19 @@ gives a reason where they disagree. No model, no data.
     direction  a question that asks for a difference or a gap and says nothing of which side is
                taken from which has a plan whose answer is not a bare subtraction
     ends       a number of days counts both its end days only where the question says so in
-               words, or asks for the length of a run of days, or the days are those of a
-               written period; a question that says both end days count has no plan that only
-               takes gaps. The convention is the gap: the same day is 0, the next day 1
-    left_out   no smallest value, average or pick of the smallest is taken over the listed
-               places or regions that occur among the rows, where one with nothing has no row,
-               unless the plan itself counts how many occur
+               words, or, where it measures no time from one day to another, asks for the
+               length of a run of days or the days covered, or the days are those of a written
+               period; an inclusion written right after a period or a range of numbers, and a
+               clause that makes several rows of one day one day of a list of days ("several
+               checks on the same day count as one day"), say nothing of a number of days. A
+               question that says both end days count has no plan that only takes gaps, and the
+               reason quotes its words. The convention is the gap: the same day is 0, the next
+               day 1
+    left_out   where the question asks that every listed place or region takes part (it asks
+               for those with none, names two or more of them, or names the list by its size),
+               no smallest value, average or pick of the smallest is taken over those that
+               occur among the rows, unless the plan itself counts how many occur; otherwise a
+               smallest value over those that occur is the reading
     pairs      no count of rows that hold an entity once per place it has rows at, unless the
                question asks for pairs or combinations
     repeated   no sum and no average of a value of the parent record over detail rows, where a
@@ -48,6 +55,7 @@ from datetime import date, timedelta
 from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.analytics.scoped_draft import Release
 from trial import span_evidence_guard
+from trial.span_draft_catalog import catalog
 from trial.span_draft_plan import Features
 from trial.span_evidence_terms import WDAY, WINDOW, lex
 from trial.span_staged_terms import AREA, DATE, FLAG, FLAGADJ, NUM, STATE, WORD, ZONE
@@ -76,20 +84,70 @@ _DIRECTION = re.compile(
     r"earliest|latest|first|last|longest|shortest|before|after|later|earlier|from)\b"
 )
 _DIFFERENCE = re.compile(r"(?i)\b(?:difference|gap)\b")
-# Words that say both end days of a number of days count.
-_BOTH_ENDS = re.compile(
+_MONTHS = (
+    "january|february|march|april|may|june|july|august|september|october|november|december|"
+    "jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec"
+)
+# A qualifier that says both ends are included. Written right after a period or a range of
+# numbers ("1 to 31 March, both days included", "1 to 30 days later, both ends included") it
+# says so of that period or range, not of a number of days.
+_INCLUDED = re.compile(
     r"(?i)\binclusive(?:ly)?\b"
     r"|\bboth(?:\s+of)?(?:\s+(?:the|these|those))?\s+(?:end\s+)?(?:days?|dates?|ends?|endpoints?)\b"
     r"[^.?!;]{0,30}\b(?:included|counted|count|counts|counting)\b"
-    r"|\b(?:counting|including|count|include)\s+both\b"
     r"|\b(?:days?|dates?)\b[^.?!;,]{0,40}\bboth\s+(?:included|counted|count)\b"
+    r"|\bboth\s+included\b"
+)
+# Words that say both end days of a number of days count, wherever they stand.
+_BOTH_COUNTED = re.compile(
+    r"(?i)\b(?:counting|including|count|include)\s+both\s+(?:the\s+|its\s+|their\s+)?"
+    r"(?:days?|dates?|ends?|endpoints?|first|start\w*|earliest|day\s+of)\b"
     r"|\bcount\w*\s+the\s+(?:first|start\w*|earliest)\b[^.?!;,]{0,25}\band\b[^.?!;,]{0,25}"
     r"\b(?:last|end\w*|latest|final)\b"
+    r"|\bboth\s+the\s+(?:first|start\w*|earliest)\b[^.?!;]{0,40}\band\s+the\s+(?:last|end\w*|latest|final)\b"
+    r"[^.?!;]{0,30}\b(?:included|counted|count|counts|counting|inclusive)\b"
     r"|\b(?:is|as)\s+day\s+(?:1|one)\b"
     r"|\bsame\s+day\b[^.?!;,()]{0,25}\b(?:is|as|gives?|counts?)\s+(?:as\s+)?(?:1|one)\b"
+    r"|\b(?:span|length|period|duration|count)\s+of\s+(?:1|one)\b(?!\s+(?:week|month|year|hour))"
 )
-# Words that ask for the length of a run of days: every day of a run counts.
+# A clause that makes several rows of one day one day of a list of days ("several checks on the
+# same day count as one day"): it says nothing of the end days of a number of days, unless it
+# speaks of the first or the last day itself.
+_ONE_DAY = re.compile(
+    r"(?i)\bon\s+(?:the\s+same|one|a\s+single|that)\s+day\b[^.?!;()]{0,40}?"
+    r"\bcount(?:s|ed|ing)?\s+(?:as\s+|only\s+)?(?:one|a\s+single|once)\b"
+)
+_END_WORDS = re.compile(r"(?i)\b(?:first|last|earliest|latest|start\w*|end\w*|begin\w*|final)\b")
+# The end of a text that is a day, a month or a year, before punctuation.
+_DATED_END = re.compile(
+    rf"(?i)(?:\d{{4}}-\d{{2}}-\d{{2}}|\b\d{{1,4}}(?:st|nd|rd|th)?|\b(?:{_MONTHS})\.?)[\s,;:()\-\u2013\u2014]*$"
+)
+# A range of numbers or months that ends shortly before the end of a text.
+_RANGE_END = re.compile(
+    rf"(?i)(?:\b\d+(?:st|nd|rd|th)?|\b(?:{_MONTHS}))\s+(?:to|and|through|until|till|-|\u2013)\s+"
+    rf"(?:\d+|(?:{_MONTHS}))\b[^.?!;\d]{{0,20}}$"
+)
+# Words that ask for the length of a run of days, or for the days covered: every day counts.
 _RUN = re.compile(r"(?i)\b(?:runs?|streaks?|in a row|consecutive|unbroken|back[- ]to[- ]back)\b")
+_COVERED = re.compile(r"(?i)\bdays\s+(?:on\s+which|when)\b|\bcover(?:s|ed|ing)?\b")
+# Words that measure the time from one day to another: the difference of two days.
+_INTERVAL = re.compile(
+    rf"(?i)\bbetween\b(?![^.?!;]{{0,12}}(?:\d|\b(?:{_MONTHS})\b))"
+    r"|\b(?:gaps?|apart|elapsed|since|intervals?|wait\w*|passed|separat\w*|next|previous|preceding)\b"
+)
+# Words that ask for the listed places or regions with none among them, or for all of them.
+_WITH_NONE = re.compile(
+    r"(?i)\b(?:with|having|has|had)\s+(?:no|none|nothing|zero)\b[^.?!;]{0,50}"
+    r"\b(?:counts?|counted|counting|as|takes?\s+part|included?)\b"
+    r"|\b(?:counts?|counted|counting|taken?|treat(?:ed)?)\s+as\s+(?:0|zero|having\s+(?:0|zero|none|no))\b"
+    r"|\b(?:including|even)\s+(?:those|any|one|ones|the\s+ones?|a|an)\b[^.?!;]{0,40}"
+    r"\b(?:no|none|nothing|zero|without)\b"
+)
+_LIST_SIZE = re.compile(
+    r"(?i)\b(?:the|our|all|both|each\s+of\s+the|all\s+of\s+the|any\s+of\s+the)\s+"
+    r"(two|three|four|five|six|seven|eight|nine|ten|\d+)\b"
+)
+_SIZES = {w: n for n, w in enumerate("zero one two three four five six seven eight nine ten".split())}
 _PAIRS = re.compile(r"(?i)\b(?:pairs?|combinations?|separately|once (?:per|for each|in each))\b")
 _COUNT_WORDS = {"once": 1, "twice": 2, "double": 2, "pair": 2, "second": 2, "half": 2, "third": 3}
 _CALENDAR = frozenset({7, 12, 24, 28, 29, 30, 31, 52, 60, 365, 366})
@@ -164,8 +222,10 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
             )
     if features.signed and _DIFFERENCE.search(question) and not _DIRECTION.search(question):
         out.append("direction: a difference without a direction is answered with a sign")
-    both = _BOTH_ENDS.search(question) is not None
-    if "both" in features.ends and not both and not _RUN.search(question):
+    said = both_words(question)
+    both = bool(said)
+    loose = not _INTERVAL.search(question) and bool(_RUN.search(question) or _COVERED.search(question))
+    if "both" in features.ends and not both and not loose:
         out.append(
             "ends: the plan counts both end days of a number of days and the question does not say that "
             'both count; a number of days from one day to another is the gap, ["days", d1, d2, "gap"], '
@@ -173,8 +233,16 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
         )
     closed = "between" in features.ops or {"ge", "le"} <= features.ops
     if both and features.ends == {"gap"} and not closed:
-        out.append("ends: the question says that both end days count and the plan takes only gaps")
-    out += [f"left_out: {what}; start from the listed places or regions" for what in features.left_out]
+        out.append(
+            f'ends: the question says that both end days count ("{said}") and the plan takes only gaps'
+        )
+    region = _region(release)
+    for what in features.left_out:
+        over = "region" if region and f"over the {region} values" in what else "place"
+        if all_take_part(question, release, over, areas if over == "place" else regions):
+            out.append(
+                f"left_out: {what}; the question asks for every listed one: start from the listed {over}s"
+            )
     if features.pairs and not _PAIRS.search(question):
         out += [f"pairs: {what}" for what in features.pairs[:1]]
     out += [
@@ -208,6 +276,60 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
     if negated and not (features.ops & _NEGATIVE):
         out.append("negation: a word of negation and no negative construct")
     return tuple(out)
+
+
+def both_words(question: str) -> str:
+    """The words by which the question says that both end days of a number of days count, ""
+    where it does not: words of counting both ends anywhere, or an inclusion that does not
+    follow a period or a range. A clause that makes several rows of one day one day of a list
+    of days is not read."""
+    text = _without_one_day(question)
+    found = _BOTH_COUNTED.search(text)
+    if found:
+        return " ".join(found[0].split())
+    for found in _INCLUDED.finditer(text):
+        before = text[: found.start()]
+        clause = re.split(r"[.?!;\n]", before)[-1][-60:]
+        if not (_DATED_END.search(clause) or _RANGE_END.search(clause)):
+            return " ".join(found[0].split())
+    return ""
+
+
+def all_take_part(question: str, release: Release, over: str, named: set[str]) -> bool:
+    """Whether the question asks that every listed place or region (`over`) takes part, also
+    one with no row: it asks for those with none, names two or more of them, or names the list
+    by its size ("the four", "all three")."""
+    if _WITH_NONE.search(question) or len(named) >= 2:
+        return True
+    event = release.detail if isinstance(release, RelatedRelease) else release
+    size = len(
+        release.permitted_zones
+        if over == "region" and isinstance(release, RelatedRelease)
+        else event.permitted_areas
+    )
+    for found in _LIST_SIZE.finditer(question):
+        word = found[1].lower()
+        if _SIZES.get(word, int(word) if word.isdigit() else -1) == size:
+            return True
+    return False
+
+
+def _without_one_day(question: str) -> str:
+    """The question with every clause that makes several rows of one day one day blanked out,
+    unless the clause speaks of a first or a last day."""
+    out = question
+    for found in _ONE_DAY.finditer(question):
+        start = max((question.rfind(c, 0, found.start()) for c in ".?!;(),\n"), default=-1) + 1
+        ends = [i for i in (question.find(c, found.end()) for c in ".?!;(),\n") if i >= 0]
+        end = min(ends) if ends else len(question)
+        if not _END_WORDS.search(question[start:end]):
+            out = out[:start] + " " * (end - start) + out[end:]
+    return out
+
+
+def _region(release: Release) -> str:
+    """The column of the listed regions, "" where the release has none."""
+    return catalog(release).role("region").name if isinstance(release, RelatedRelease) else ""
 
 
 def _near(a: str, b: str) -> bool:

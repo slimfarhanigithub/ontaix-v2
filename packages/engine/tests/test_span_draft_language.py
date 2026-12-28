@@ -109,10 +109,113 @@ def test_the_rule_on_end_days_follows_the_words_of_the_question() -> None:
     assert len(held(undecided, plan("both"), "ends")) == 1
     assert held(said, plan("both"), "ends") == []
     assert held(said, plan("gap"), "ends") == [
-        "ends: the question says that both end days count and the plan takes only gaps"
+        'ends: the question says that both end days count ("counting both the first") and the plan takes '
+        "only gaps"
     ]
     assert "ends" in ONE_CALL.cover
     assert covered(undecided, TEXTILE, compile_plan(plan("both"), catalog(TEXTILE)), ONE_CALL.cover)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        # an inclusion written after a period or a range is of that period or range
+        "In 2025 (1 January to 31 December, inclusive), how many days lie between the first and the last "
+        "treatment of a batch, at most?",
+        "For treatments between 1 April 2025 and 30 June 2025 (both days included), count the calendar "
+        "days from the first to the last treatment of a batch. What is the largest count?",
+        "From 1 March to 31 March inclusive, what is the longest number of days from a batch's first "
+        "treatment to its last?",
+        "How many batches had a second treatment 1 to 30 days later, both ends included?",
+        # words of a run or of days covered, where the question measures from one day to another
+        "What is the longest gap in days between two consecutive treatments of a batch?",
+        "Sorted by date, what is the largest gap between two treatments in a row of the same batch?",
+        "What is the longest gap in days between two back-to-back days on which a batch was treated?",
+        # nothing said of the end days
+        "How many calendar days does a batch span from its earliest to its latest treatment, at most?",
+        "What is the longest stretch in days from a batch's first treatment to its last?",
+    ],
+)
+def test_a_gap_passes_and_both_end_days_are_refused_where_the_question_does_not_say_both(
+    question: str,
+) -> None:
+    def plan(ends: str) -> dict:
+        return one([PER_BATCH, {"calc": {"d": ["days", "a", "b", ends]}}], ["from", "s", ["max", "d"]])
+
+    assert held(question, plan("gap"), "ends") == []
+    assert len(held(question, plan("both"), "ends")) == 1
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How many days from the first to the last treatment of a batch, inclusive, at most?",
+        "From the first treatment of a batch to the last, inclusive of both days, how many days is that "
+        "at most?",
+        "How many calendar days does the longest batch cover, counting both the day of its first and the "
+        "day of its last treatment?",
+        "Count from the first treatment day, which is day 1, up to the last. What is the highest day "
+        "number of a batch?",
+        "For each batch count the days from its first to its last treatment, both of these days counted.",
+    ],
+)
+def test_a_question_that_says_both_end_days_count_refuses_a_gap(question: str) -> None:
+    def plan(ends: str) -> dict:
+        return one([PER_BATCH, {"calc": {"d": ["days", "a", "b", ends]}}], ["from", "s", ["max", "d"]])
+
+    assert held(question, plan("both"), "ends") == []
+    assert len(held(question, plan("gap"), "ends")) == 1
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How many days are there from the earliest to the latest treatment of a batch, at most? Several "
+        "treatments on the same day count as one day.",
+        "For every batch, count the calendar days from its earliest treatment day to its latest. Several "
+        "treatments of a batch on the same day count as one day. What is the longest of these spans?",
+        "Sort the distinct treatment days of each batch; two treatments on one day count as one day. What "
+        "is the longest gap in whole days between consecutive days?",
+        "For each batch, the days from the first to the last treatment day (multiple treatments on one "
+        "day counting as a single day): what is the largest?",
+    ],
+)
+def test_a_sentence_that_several_rows_of_one_day_count_as_one_day_is_no_word_on_end_days(
+    question: str,
+) -> None:
+    def plan(ends: str) -> dict:
+        return one([PER_BATCH, {"calc": {"d": ["days", "a", "b", ends]}}], ["from", "s", ["max", "d"]])
+
+    assert held(question, plan("gap"), "ends") == []
+    assert len(held(question, plan("both"), "ends")) == 1
+
+
+def test_a_single_day_that_is_a_span_of_one_or_both_named_days_included_say_both() -> None:
+    def plan(ends: str) -> dict:
+        return one([PER_BATCH, {"calc": {"d": ["days", "a", "b", ends]}}], ["from", "s", ["max", "d"]])
+
+    for question in (
+        "For each batch, count its days with both the first and the last treatment day included. Several "
+        "treatments on one day count as one day. What is the longest?",
+        "What is the longest treatment period of a batch, where a batch treated on a single day has a "
+        "span of 1? Several treatments on the same day count as one day.",
+    ):
+        assert held(question, plan("both"), "ends") == [], question
+        refusal = held(question, plan("gap"), "ends")
+        assert len(refusal) == 1 and '("' in refusal[0], question
+
+
+def test_a_run_of_days_or_the_days_covered_may_count_both_ends_where_nothing_is_measured_between() -> None:
+    def plan(ends: str) -> dict:
+        return one([PER_BATCH, {"calc": {"d": ["days", "a", "b", ends]}}], ["from", "s", ["max", "d"]])
+
+    for question in (
+        "How many days long is the longest streak of a batch?",
+        "How many calendar days does the work on a batch cover, at most?",
+        "What is the longest run of consecutive days of a batch?",
+    ):
+        assert held(question, plan("both"), "ends") == [], question
+        assert held(question, plan("gap"), "ends") == [], question
 
 
 @pytest.mark.parametrize(
@@ -221,8 +324,7 @@ def test_an_if_on_an_undefined_value_that_decides_the_answer_on_no_rows_is_found
     assert "nothing" in ONE_CALL.cover
 
 
-def test_a_smallest_value_over_the_places_that_occur_leaves_out_a_place_with_nothing() -> None:
-    question = "What is the smallest total of metres of a dye house?"
+def test_a_smallest_value_over_the_places_that_occur_is_refused_only_where_every_place_takes_part() -> None:
     occurring = one(
         [{"group": ["dye_house"], "agg": {"m": ["sum", "fabric_metres"]}}], ["from", "s", ["min", "m"]]
     )
@@ -231,12 +333,61 @@ def test_a_smallest_value_over_the_places_that_occur_leaves_out_a_place_with_not
     )
     # Lichen has no row: 12 among the places that occur, 0 among the listed places.
     assert textile(occurring) == 12 and textile(listed) == 0
-    assert len(held(question, occurring, "left_out")) == 1
-    assert held(question, listed, "left_out") == []
+    for plain in (
+        "What is the smallest total of metres of a dye house?",
+        "Which dye house treated the fewest metres, and how many?",
+        "Among the dye houses that treated any fabric, what is the lowest total?",
+        "Average the metres per dye house over every dye house that has a treatment.",
+    ):
+        assert held(plain, occurring, "left_out") == [], plain
+    for every in (
+        "What is the smallest total of metres of the four dye houses?",
+        "Put all four dye houses side by side: what is the lowest total of metres?",
+        "What is the smallest total of metres of a dye house? A house with none counts as 0.",
+        "What is the lowest total of metres of a dye house, including any that treated nothing?",
+        "Amber or Lichen, whichever treated fewer metres: how many did it treat?",
+    ):
+        assert len(held(every, occurring, "left_out")) == 1, every
+        assert held(every, listed, "left_out") == []
+    # A count of three is not the size of the list of four.
+    assert (
+        held("What is the smallest total of the three largest batches at a dye house?", occurring, "left_out")
+        == []
+    )
     largest = one(
         [{"group": ["dye_house"], "agg": {"m": ["sum", "fabric_metres"]}}], ["from", "s", ["max", "m"]]
     )
-    assert held(question, largest, "left_out") == []
+    assert held("What is the largest total of the four dye houses?", largest, "left_out") == []
+
+
+def test_a_smallest_value_over_regions_reads_the_size_and_the_names_of_the_regions() -> None:
+    occurring = one(
+        [{"group": ["service_region"], "agg": {"m": ["sum", "authorised_cents"]}}],
+        ["from", "s", ["min", "m"]],
+        source="parents",
+    )
+    assert (
+        len(
+            held(
+                "Of the four service regions, which has the smallest total?",
+                occurring,
+                "left_out",
+                MAINTENANCE,
+            )
+        )
+        == 1
+    )
+    assert held("Which service region has the smallest total?", occurring, "left_out", MAINTENANCE) == []
+    # Three named workshops say nothing of the regions.
+    assert (
+        held(
+            "Across the three workshops, which region has the smallest total?",
+            occurring,
+            "left_out",
+            MAINTENANCE,
+        )
+        == []
+    )
 
 
 def test_a_count_of_things_once_per_place_is_found_unless_the_question_asks_for_it() -> None:
