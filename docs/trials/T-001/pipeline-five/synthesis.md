@@ -2517,3 +2517,21 @@ Four of the five criteria hold: 14 of 15, no wrong Ontaix figure, every admitted
 The one question that separates nothing in the score separates the configurations in kind. All five fail the same multistage question. The four frameworks answer it with a figure that is wrong on seven of eight populations; Ontaix refuses it after its comparison call. On the local model the two earlier blind comparisons gave Ontaix 2 of 15; the change of model moved every configuration to the ceiling of this kind of bank, and what the native route adds there is that it showed no wrong figure where each framework showed one.
 
 Limits: one run; four calculations are 0 on every primary population, though their witnesses agree; a tie of this kind was the expected outcome after two rehearsals.
+
+## Decisions after the third comparison
+
+28 December 2026 in Paris. The owner was asked whether the criterion "more correct answers than each of the four frameworks" stays as written. He answered that the team decides and logs what it decides. These are the decisions.
+
+| Decision | Reason |
+|---|---|
+| The five criteria stay as written, for the third comparison and for every later one | A criterion changed after its result was seen, in the direction that makes the result pass, is a weakened threshold. The rule of the project forbids it whoever takes the decision |
+| The third comparison stays "does not qualify" | Its result is what its registered criteria give |
+| The bank of the third comparison is spent. It becomes development material, as the earlier banks did | Its questions and results are published. It can never be blind again |
+| Development continues with a fortieth draft. It starts from the one question the native route refused in the third comparison | A sixteenth correct answer is the only way to more correct answers than a framework at 14 of 15. Whether the refused plan was right was never examined |
+| A fourth blind comparison follows on a fresh bank from new independent authors, with the harness, the calls, the admission and the criteria of the third. If its candidate qualifies, the confirmation of the first protocol follows on one more fresh bank | The first protocol asks for a blind result and an independent confirmation. Only a fresh bank gives one |
+| The fourth comparison reports, beside its criteria, the count of questions with a wrong figure per configuration. The count decides nothing | It is what separated the configurations in the third comparison, and a reader should see it. It is not made a criterion |
+| The cap on hosted spend of the drafting route goes from EUR 28 to EUR 34. Hosted spend so far is about EUR 31: EUR 27.23 for the route and about EUR 4 for checks, rehearsals and the blind run | The owner delegated the decision. A blind run costs under EUR 1 and a draft a few euros |
+| The second hosted model, `gpt-6.3-astra`, is not tried | The only deployment of it is on a resource of another project, which this identity may not call. Calling it needs a role assignment or a key of that resource, and neither is taken without the owner asking for that act. The comparison does not need it: all five configurations are already at the ceiling of the bank on `gpt-6-sol` |
+
+What stays with the owner: nothing blocks the work. If the fourth comparison ends in a tie again, the report will say so, and the criterion will again be his to change.
+
