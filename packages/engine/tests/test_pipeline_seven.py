@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from ontaix_engine.analytics.related import RelatedRelease
+from tests import span_draft_sets
 from trial import pipeline_seven as seven
 from trial import pipeline_seven_model as hosted
 from trial import pipeline_seven_rehearsal as rehearsal
@@ -174,13 +175,20 @@ def test_a_changed_last_reply_is_caught_by_the_binding_of_the_files(tmp_path, id
 
 def test_the_native_route_is_never_served_from_the_development_replies(tmp_path, idle, monkeypatch):
     kept = span_draft_model.Saved()
-    job = next(
-        j
-        for j in spent.registered()[0]
-        if j["arm"] == "native"
-        and kept(Route(lambda body: None, CHOSEN, repair=True).request(j["question"], binding(j["domain"])))
-    )
-    request = Route(lambda body: None, CHOSEN, repair=True).request(job["question"], binding(job["domain"]))
+    route = Route(lambda body: None, CHOSEN, repair=True)
+    # A development question of one of the three businesses whose draft is saved under the
+    # request the route builds for it.
+    held = [
+        dict(_job("native", case.question), domain=d, id=f"{d}-0")
+        for cases in span_draft_sets.sets().values()
+        for case in cases
+        for d in (51, 52, 53)
+        if span_draft_sets.RELEASES[case.release] is binding(d)
+        and kept(route.request(case.question, binding(d))) is not None
+    ]
+    assert held, "No saved development reply answers a request the native route builds"
+    job = held[0]
+    request = route.request(job["question"], binding(job["domain"]))
     development = kept(request)
     assert development is not None and span_draft_model.text(development) != '{"missing": "weather"}'
 

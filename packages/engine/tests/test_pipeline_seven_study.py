@@ -150,10 +150,13 @@ def test_the_spent_bank_was_eligible_before_it_was_asked_and_is_not_now(known):
 
 def _documents(root, home):
     engine = Path(inputs.__file__).resolve().parents[1]
+    # The inventory leaves out the modules of the authors, which are pinned from their own folder.
+    authored = {engine / "trial" / (module.split(".")[-1] + ".py") for module in inputs.AUTHORED}
     inventory = sorted(
         p.relative_to(inputs.BASE).as_posix()
         for folder in ("trial", "ontaix_engine")
         for p in (engine / folder).rglob("*.py")
+        if p not in authored
     )
     (root / "sources.json").write_text(json.dumps(inventory), encoding="utf-8")
     for name in ("registration.md", "protocol.md", "authoring.md", "targets.json", "runtime.json"):
