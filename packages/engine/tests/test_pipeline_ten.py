@@ -20,6 +20,7 @@ from ontaix_engine.analytics.related import RelatedRelease
 from trial import pipeline_seven_model as hosted
 from trial import pipeline_ten_bound, span_draft_name
 from trial import pipeline_ten_inputs as inputs
+from trial.end_score import classify
 from trial.pipeline_ten_fixtures import DOMAINS, binding
 from trial.span_draft_path import CHOSEN
 from trial.span_draft_path import Path as Route
@@ -259,3 +260,44 @@ def test_the_native_route_stays_within_three_calls_and_replays_them(tmp_path, id
     }
     if row["kind"] == "sql":
         seven.confirmed(row, job)
+
+
+GROUP_PICK = {
+    "plan": {
+        "steps": [
+            {
+                "name": "s",
+                "from": "rows",
+                "do": [
+                    {"filter": ["eq", "crust_code", "Scorched"]},
+                    {"group": ["bakery"], "agg": {"m": ["sum", "flour_cents"]}},
+                    {"top": {"order": [["m", "desc"], ["bakery", "asc"]], "n": 1}},
+                ],
+            },
+            {"name": "rows_of_it", "from": "rows", "do": [{"filter": ["exists", "s", ["bakery"]]}]},
+        ],
+        "answer": ["from", "rows_of_it", ["count"]],
+        "empty": 0,
+    }
+}
+SILENT = (
+    "Which bakery has the largest total flour cost of its Scorched bakes, and how many bakes does it have?"
+)
+
+
+def test_a_pick_among_groups_the_question_does_not_settle_is_blocked_with_no_figure(tmp_path, idle):
+    job = dict(_job("native", 60, SILENT), index=3)
+    sent, _, saved, row = _run(tmp_path, job, [json.dumps(GROUP_PICK), json.dumps({"same": True})], idle)
+    # The rule of the platform refuses the plan with no repair turn. The route still asks its
+    # comparison, which cannot admit the plan: two calls, and no figure.
+    assert [r["max_completion_tokens"] for r in sent] == [1600, 400] and row["calls"] == 2
+    assert (row["kind"], row["sql"], row["error"], row["missing"]) == ("blocked", None, None, [])
+    assert "typed" not in row and row["readings"] == []
+    seven.confirmed(row, job)
+    again = seven.decide(job, row["request"], saved, idle)
+    assert {k: v for k, v in again.items() if k != "guard_ns"} == {
+        k: v for k, v in row.items() if k != "guard_ns"
+    }
+    # Graded as a blocked calculation: no figure is read, and it is no refusal of a missing fact.
+    case = classify(row, ["anything"])
+    assert case["status"] == "blocked" and case["missing"] == []
