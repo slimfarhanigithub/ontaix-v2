@@ -2644,3 +2644,21 @@ The comparison of correct answers with each framework is reported and decides no
 | A sixth blind comparison | A fresh bank, new businesses and authors, the forty-third draft as candidate, the new criteria registered before the bank is opened. It is the first result the new criteria can fairly judge |
 | What the trial then shows | That the route shows no wrong figure and says what it cannot answer, with at least 12 of 15 right. It does not show that the route answers more questions than a framework that lets the model write SQL: three blind runs say it does not |
 
+## The forty-third draft and a sixth blind comparison
+
+28 December 2026 in Paris. The forty-third draft takes the choice between the two readings of a pick among groups away from the model. The platform finds every such pick in the plan, reads in the question whether it says which groups take part, and refuses the position when it does not. Measured by its developer: no wrong figure on any set, the three spent banks at 13, 14 and 14 of 15, and many more refusals in that family, 31 developer questions that were right before among them. The reader of the question is a list of English patterns.
+
+[Results of the sixth comparison](../pipeline-ten/results.md). Candidate 238656f, harness frozen at c7e5188, registration 6d82bef, new businesses and authors, the owner's criteria registered before the bank was opened, isolated Trino 484, every event verified.
+
+| Configuration | Correct, of 15 | Questions with a wrong figure | Attempts on a missing fact |
+|---|---|---|---|
+| Ontaix | 12 | 0 | 0 |
+| LangChain | 11 | 0 | 0 |
+| LlamaIndex | 12 | 1 | 0 |
+| Haystack | 11 | 0 | 0 |
+| Pydantic AI | 11 | 1 | 0 |
+
+All five criteria hold and the candidate qualifies, with no margin on the floor of 12. It is the first comparison the new criteria judge. Over four blind comparisons on the hosted model Ontaix has shown no wrong figure in 60 questions; LangChain, LlamaIndex, Haystack and Pydantic AI have shown 4, 4, 1 and 3 questions with one.
+
+What this does and does not show. It shows a route that gives a figure only when its checks pass, and that gave none wrong on four fresh banks. It does not show a route that answers more than a framework: it was level with the best on three banks and behind on one. And one qualifying run at the floor is not a confirmed result: the first protocol asks for a confirmation on another fresh bank, which follows with the same locked candidate.
+
