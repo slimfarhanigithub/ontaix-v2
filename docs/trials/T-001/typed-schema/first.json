@@ -1,0 +1,170 @@
+[
+  {
+    "question": "What were our combined net sales in cents for shops B and C from February 28 through March 1, 2024?",
+    "selection": {
+      "metric": "net",
+      "filters": [
+        {
+          "key": "shop",
+          "members": [
+            "B",
+            "C"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-02-28",
+        "end": "2024-03-01"
+      }
+    }
+  },
+  {
+    "question": "Which two days in February 2024 had the most nonblank unit entries in the WEST region? Show the counts and give the earlier date priority in a tie.",
+    "selection": {
+      "metric": "units",
+      "group_by": [
+        "day"
+      ],
+      "filters": [
+        {
+          "key": "region",
+          "members": [
+            "WEST"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-02-01",
+        "end": "2024-02-29"
+      },
+      "top": 2
+    }
+  },
+  {
+    "question": "How many distinct customers shopped at shop A in March 2024?",
+    "selection": null
+  },
+  {
+    "question": "Show total net sales in cents for each region, broken down by shop within each region.",
+    "selection": {
+      "metric": "net",
+      "group_by": [
+        "region",
+        "shop"
+      ]
+    }
+  },
+  {
+    "question": "How many nonblank unit entries were recorded across all shops?",
+    "selection": {
+      "metric": "units"
+    }
+  },
+  {
+    "question": "Rank the top two shops by total net sales in cents from March 1 through March 15, 2024. Break ties by shop code in alphabetical order.",
+    "selection": {
+      "metric": "net",
+      "group_by": [
+        "shop"
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-03-01",
+        "end": "2024-03-15"
+      },
+      "top": 2
+    }
+  },
+  {
+    "question": "What was the gross margin percentage for the EAST region in February 2024?",
+    "selection": null
+  },
+  {
+    "question": "For each shop, give me a daily count of nonblank unit entries from February 29 through March 3, 2024.",
+    "selection": {
+      "metric": "units",
+      "group_by": [
+        "shop",
+        "day"
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-02-29",
+        "end": "2024-03-03"
+      }
+    }
+  },
+  {
+    "question": "What were total net sales in cents on February 29, 2024, for shop A in the EAST region?",
+    "selection": {
+      "metric": "net",
+      "filters": [
+        {
+          "key": "shop",
+          "members": [
+            "A"
+          ]
+        },
+        {
+          "key": "region",
+          "members": [
+            "EAST"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-02-29",
+        "end": "2024-02-29"
+      }
+    }
+  },
+  {
+    "question": "How many nonblank unit entries were there in each region for shops A and C combined?",
+    "selection": {
+      "metric": "units",
+      "group_by": [
+        "region"
+      ],
+      "filters": [
+        {
+          "key": "shop",
+          "members": [
+            "A",
+            "C"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "question": "Can I see total net sales in cents by product category for shop C?",
+    "selection": null
+  },
+  {
+    "question": "From March 5 through March 12, 2024, which three combinations of shop and day in the EAST region had the highest total net sales in cents? Break ties by shop code in alphabetical order, then by earliest date.",
+    "selection": {
+      "metric": "net",
+      "group_by": [
+        "shop",
+        "day"
+      ],
+      "filters": [
+        {
+          "key": "region",
+          "members": [
+            "EAST"
+          ]
+        }
+      ],
+      "period": {
+        "key": "day",
+        "start": "2024-03-05",
+        "end": "2024-03-12"
+      },
+      "top": 3
+    }
+  }
+]

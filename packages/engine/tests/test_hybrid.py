@@ -89,11 +89,13 @@ def test_a_named_gap_stops_drafting_even_when_a_candidate_returns_sql() -> None:
         {"sql": None, "refused": "text", "missing": [" "]},
         {"sql": None, "refused": "text", "missing": ["x"], "run_error": "timeout"},
     ):
-        assert hybrid.read_draft(invalid, "native").failed
+        rejected = hybrid.read_draft(invalid, "native")
+        assert isinstance(rejected, DraftRefused) and rejected.failed
 
 
 def test_replay_does_not_consult_correctness_expected_figures_or_origin_to_choose() -> None:
-    row = {"sql": COUNT, "executed_by_engine": False}
+    row = {"sql": COUNT, "executed_by_engine": False, "in_release_catalog": True}
+    assert isinstance(hybrid.read_draft(row, "native"), DraftedQuery)
     poisoned = dict(row, expected="wrong", figure="1", kind="refuse", id="wrong", origin="gap", correct=True)
     assert hybrid.read_draft(row, "native") == hybrid.read_draft(poisoned, "native")
 
@@ -105,6 +107,18 @@ def test_event_interpretation_cannot_override_a_different_gap_or_an_unrelated_fi
     assert hybrid.event_review(question, gap, _sql(COUNT), CATALOG, event)
     assert not hybrid.event_review(question, gap, _sql(COUNT.replace("tag", "id")), CATALOG, event)
     assert not hybrid.event_review(question, gap, _sql(COUNT + " OR 1 = 1"), CATALOG, event)
+    assert not hybrid.event_review(question, gap, _sql(COUNT + " OR TRIM(tag) = ''"), CATALOG, event)
+    ambiguous = CATALOG.model_copy(
+        update={
+            "properties": (
+                *CATALOG.properties,
+                PropertyBinding(concept="Item", property="Tag number", column="id"),
+            )
+        }
+    )
+    assert not hybrid.event_review(
+        "How many items arrived without a tag number?", gap, _sql(COUNT), ambiguous, event
+    )
     assert not hybrid.event_review(
         question, gap, _sql(COUNT.replace("IS NULL", "IS NOT NULL")), CATALOG, event
     )
@@ -112,9 +126,33 @@ def test_event_interpretation_cannot_override_a_different_gap_or_an_unrelated_fi
     assert not hybrid.event_review(
         question, gap.model_copy(update={"failed": True}), _sql(COUNT), CATALOG, event
     )
-    for missing in (("Item payment",), ("Item arrival", "Delivery date")):
+    for missing in (
+        ("Item payment",),
+        ("Item arrival", "Delivery date"),
+        ("Item arrival status and date",),
+        ("Item arrival status or other property identifying sold items",),
+    ):
         other = gap.model_copy(update={"missing": missing})
         assert not hybrid.event_review(question, other, _sql(COUNT), CATALOG, event)
+
+
+@pytest.mark.parametrize("executed", [True, None])
+def test_event_review_requires_confirmed_non_execution(executed: bool | None) -> None:
+    gap = DraftRefused(
+        engine="native", reason="No data", missing=("Item arrival status",), executed_by_engine=executed
+    )
+    event = hybrid.Event("Item", "arrival", "arrived", "An item is the arrival of a shipment.")
+    assert not hybrid.event_review("How many items arrived without a tag?", gap, _sql(COUNT), CATALOG, event)
+
+
+def test_event_interpretation_cannot_guess_which_concept_binding_applies() -> None:
+    gap = DraftRefused(engine="native", reason="No data", missing=("Item arrival status",))
+    event = hybrid.Event("Item", "arrival", "arrived", "An item is the arrival of a shipment.")
+    question = "How many items arrived without a tag?"
+    for concept in ("Item", "ITEM"):
+        duplicate = ConceptBinding(concept=concept, table=OTHER)
+        ambiguous = CATALOG.model_copy(update={"concepts": (*CATALOG.concepts, duplicate)})
+        assert not hybrid.event_review(question, gap, _sql(COUNT), ambiguous, event)
 
 
 def test_verification_discards_historical_counts_and_rechecks_the_mismatched_join() -> None:
@@ -180,9 +218,11 @@ def test_refusals_require_positive_evidence_of_a_successful_non_executing_respon
         "executed_by_engine": False,
         "in_release_catalog": True,
     }
-    assert not hybrid.read_draft(row, "native").failed
+    accepted = hybrid.read_draft(row, "native")
+    assert isinstance(accepted, DraftRefused) and not accepted.failed
     for field in row:
-        assert hybrid.read_draft({k: v for k, v in row.items() if k != field}, "native").failed
+        partial = hybrid.read_draft({k: v for k, v in row.items() if k != field}, "native")
+        assert isinstance(partial, DraftRefused) and partial.failed
     for changes in (
         {"executed_by_engine": None},
         {"executed_by_engine": True},
@@ -191,7 +231,8 @@ def test_refusals_require_positive_evidence_of_a_successful_non_executing_respon
         {"figure": "0"},
         {"run_error": "timeout"},
     ):
-        assert hybrid.read_draft({**row, **changes}, "native").failed
+        rejected = hybrid.read_draft({**row, **changes}, "native")
+        assert isinstance(rejected, DraftRefused) and rejected.failed
 
 
 def test_preflight_compares_actual_inventory_identities_and_both_scope_counts() -> None:

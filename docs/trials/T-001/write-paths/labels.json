@@ -1,0 +1,578 @@
+[
+  [
+    "bakery",
+    "bake_archive",
+    1,
+    "The signed load record establishes what was baked and its quality."
+  ],
+  [
+    "bakery",
+    "bake_labels",
+    0,
+    "A printable rendering repeats information from an existing batch."
+  ],
+  [
+    "bakery",
+    "bake_register",
+    0,
+    "Closed shift loads already exist in the signed oven record."
+  ],
+  [
+    "bakery",
+    "delivery_orders",
+    0,
+    "The stop rows exist only while preparing a scanner file."
+  ],
+  [
+    "bakery",
+    "dispatch_queue",
+    1,
+    "The driver records the actual handoff of a load."
+  ],
+  [
+    "bakery",
+    "flour_receipts",
+    1,
+    "Each entry proves receipt of a particular flour lot."
+  ],
+  [
+    "bakery",
+    "flour_stock",
+    0,
+    "Stock is recalculated from other recorded transactions."
+  ],
+  [
+    "bakery",
+    "formula_cache",
+    1,
+    "This is where a recipe version receives production approval."
+  ],
+  [
+    "bakery",
+    "formula_master",
+    0,
+    "The mixer keeps a local copy of previously issued versions."
+  ],
+  [
+    "bakery",
+    "mixer_leases",
+    1,
+    "Each agreement commits the bakery to a specific rental term."
+  ],
+  [
+    "bakery",
+    "oven_audit",
+    0,
+    "These entries record database writes to existing batch records."
+  ],
+  [
+    "bakery",
+    "recall_staging",
+    1,
+    "A withdrawal order originates here even though none has been issued."
+  ],
+  [
+    "bakery",
+    "starter_history",
+    0,
+    "The editor stores change fragments for undoing edits to feedings."
+  ],
+  [
+    "bakery",
+    "starter_log",
+    1,
+    "Each feeding is a distinct event in the life of a starter."
+  ],
+  [
+    "bakery",
+    "tray_deposits",
+    1,
+    "A deposit represents a separate financial obligation for returned trays."
+  ],
+  [
+    "bakery",
+    "tray_settlements",
+    0,
+    "These daily sums add no individual payment or refund."
+  ],
+  [
+    "festival",
+    "admission_releases",
+    0,
+    "Each row would track replication of an existing admission to a device."
+  ],
+  [
+    "festival",
+    "crew_meals",
+    0,
+    "The counts summarize entitlements already captured by individual vouchers."
+  ],
+  [
+    "festival",
+    "deposit_ledger",
+    1,
+    "A deposit is a financial transaction with a potential refund."
+  ],
+  [
+    "festival",
+    "entry_archive",
+    1,
+    "Each passage through a gate is a distinct movement of an attendee."
+  ],
+  [
+    "festival",
+    "gate_register",
+    0,
+    "The display uses time buckets calculated from individual crossings."
+  ],
+  [
+    "festival",
+    "handoff_log",
+    1,
+    "Each transfer establishes who has custody of a particular kit."
+  ],
+  [
+    "festival",
+    "kit_manifest",
+    0,
+    "Current custody can be reconstructed from the handoff history."
+  ],
+  [
+    "festival",
+    "meal_vouchers",
+    1,
+    "An issued allowance carries a separate entitlement to a meal."
+  ],
+  [
+    "festival",
+    "program_changes",
+    0,
+    "The rows describe edits to a booking at the database column level."
+  ],
+  [
+    "festival",
+    "quiet_zone_waivers",
+    1,
+    "An approved exception would authorize a specific performance in a restricted zone."
+  ],
+  [
+    "festival",
+    "rain_checks",
+    1,
+    "Each rain check establishes a new admission entitlement."
+  ],
+  [
+    "festival",
+    "slot_bookings",
+    1,
+    "Each booking reserves a performance interval for one act."
+  ],
+  [
+    "festival",
+    "slot_bookings_live",
+    0,
+    "The published timetable replicates the same performance bookings."
+  ],
+  [
+    "festival",
+    "stall_payments",
+    0,
+    "The import workspace temporarily mirrors previously posted deposits."
+  ],
+  [
+    "festival",
+    "vendor_staging",
+    1,
+    "A pitch assignment grants an individual vendor a defined site allocation."
+  ],
+  [
+    "festival",
+    "vendor_staging_map",
+    0,
+    "The map workers consume a duplicate of the pitch assignments."
+  ],
+  [
+    "foundry",
+    "alloy_consumption",
+    0,
+    "The totals can be recomputed from individual heats."
+  ],
+  [
+    "foundry",
+    "bath_readings",
+    0,
+    "The spool is a transient buffer for readings retained by the historian."
+  ],
+  [
+    "foundry",
+    "coupon_receipts",
+    0,
+    "An acknowledgment tracks transport of a message about an existing specimen."
+  ],
+  [
+    "foundry",
+    "coupon_stage",
+    1,
+    "Each specimen has an identity separate from the heat and its assay results."
+  ],
+  [
+    "foundry",
+    "die_history",
+    0,
+    "The history records field edits to existing assets."
+  ],
+  [
+    "foundry",
+    "furnace_holds",
+    1,
+    "A hold would block use of a furnace until a specific release decision."
+  ],
+  [
+    "foundry",
+    "heat_archive",
+    1,
+    "Each entry establishes the identity of a production heat."
+  ],
+  [
+    "foundry",
+    "heat_register",
+    0,
+    "The register repeats the existing heat population for display."
+  ],
+  [
+    "foundry",
+    "lining_trials",
+    1,
+    "One evaluation follows one experimental installation."
+  ],
+  [
+    "foundry",
+    "pour_queue",
+    1,
+    "The reservation commits production capacity to a specific pour."
+  ],
+  [
+    "foundry",
+    "pour_schedule",
+    0,
+    "The schedule is a filtered projection of confirmed reservations."
+  ],
+  [
+    "foundry",
+    "quench_log",
+    1,
+    "An immersion is a physical treatment event that can recur for a pour."
+  ],
+  [
+    "foundry",
+    "reclaim_batches",
+    1,
+    "The sealed lot is a separately measured supply of recoverable material."
+  ],
+  [
+    "foundry",
+    "return_tickets",
+    0,
+    "A retry ticket represents incomplete label delivery for a known batch."
+  ],
+  [
+    "foundry",
+    "tool_archive",
+    0,
+    "The recovery image contains the same dies and identifiers as the live register."
+  ],
+  [
+    "foundry",
+    "tool_register",
+    1,
+    "A numbered die is a distinct asset with its own service life."
+  ],
+  [
+    "freight",
+    "carrier_quotes",
+    0,
+    "The lookup selects a single existing offer from each load's tenders."
+  ],
+  [
+    "freight",
+    "claim_register",
+    0,
+    "Each row rolls multiple cases into reporting totals."
+  ],
+  [
+    "freight",
+    "damage_log",
+    1,
+    "A damage case can be investigated independently of the transport order."
+  ],
+  [
+    "freight",
+    "diversion_orders",
+    1,
+    "An order would change the routing commitment for a specific load."
+  ],
+  [
+    "freight",
+    "dock_windows",
+    1,
+    "Each reservation commits a loading door for a defined period."
+  ],
+  [
+    "freight",
+    "door_allocations",
+    0,
+    "These allocations are a rolling subset of existing dock reservations."
+  ],
+  [
+    "freight",
+    "exchange_slips",
+    0,
+    "These temporary lines repeat exchanges recorded by the yard clerk."
+  ],
+  [
+    "freight",
+    "gate_archive",
+    1,
+    "A trailer visit has its own arrival and departure."
+  ],
+  [
+    "freight",
+    "gate_journal",
+    0,
+    "The reporting table repeats visits already recorded at the barrier."
+  ],
+  [
+    "freight",
+    "load_history",
+    0,
+    "The trail captures edits to load fields and their prior values."
+  ],
+  [
+    "freight",
+    "load_register",
+    1,
+    "A booked load is a distinct commitment to move goods."
+  ],
+  [
+    "freight",
+    "load_register_west",
+    0,
+    "The terminal replica contains the same transport orders as the source."
+  ],
+  [
+    "freight",
+    "pallet_balance",
+    1,
+    "The underlying signed exchange is an individual transfer of reusable equipment."
+  ],
+  [
+    "freight",
+    "route_notices",
+    0,
+    "An undelivered update would concern distribution of an existing order."
+  ],
+  [
+    "freight",
+    "seal_disputes",
+    1,
+    "A seal discrepancy initiates a distinct investigation."
+  ],
+  [
+    "freight",
+    "tender_queue",
+    1,
+    "Separate offers for the same load may have different carriers and terms."
+  ],
+  [
+    "marina",
+    "account_charges",
+    0,
+    "The buffer transports previously billed amounts between systems."
+  ],
+  [
+    "marina",
+    "berth_contracts",
+    0,
+    "The gate list repeats existing berth commitments for offline lookup."
+  ],
+  [
+    "marina",
+    "berth_shadow",
+    1,
+    "The entry creates a binding allocation of a berth."
+  ],
+  [
+    "marina",
+    "boatyard_receipts",
+    1,
+    "Each intake records the transfer and condition of a vessel."
+  ],
+  [
+    "marina",
+    "breakwater_rounds",
+    1,
+    "Field observations document the condition of a particular sector."
+  ],
+  [
+    "marina",
+    "dock_passes",
+    0,
+    "Reader permissions are generated from assignments and dock coverage."
+  ],
+  [
+    "marina",
+    "fuel_sales",
+    0,
+    "These totals can be rebuilt from individual sales."
+  ],
+  [
+    "marina",
+    "hoist_certificates",
+    1,
+    "Each certificate establishes an operating limit and its validity period."
+  ],
+  [
+    "marina",
+    "invoices",
+    0,
+    "The portal only indexes cached previews of bills held elsewhere."
+  ],
+  [
+    "marina",
+    "launch_book",
+    0,
+    "Daily capacity figures are derived from the scheduler."
+  ],
+  [
+    "marina",
+    "patrol_reports",
+    0,
+    "These rows track rendering attempts for already documented rounds."
+  ],
+  [
+    "marina",
+    "pump_meter_log",
+    1,
+    "This is the initial record of a fuel sale and its charge."
+  ],
+  [
+    "marina",
+    "salvage_queue",
+    1,
+    "The table holds original claims when a petition is accepted."
+  ],
+  [
+    "marina",
+    "transit_archive",
+    1,
+    "The operator witnesses and records an actual passage."
+  ],
+  [
+    "marina",
+    "transit_events",
+    0,
+    "The reporting store duplicates previously recorded crossings."
+  ],
+  [
+    "marina",
+    "visitor_reservations",
+    1,
+    "A stay request exists independently of a subsequent berth assignment."
+  ],
+  [
+    "orchestra",
+    "audition_scores",
+    1,
+    "An individual mark is an original assessment of an audition."
+  ],
+  [
+    "orchestra",
+    "conductor_substitutions",
+    1,
+    "A replacement decision has its own approval and reason even before the first case occurs."
+  ],
+  [
+    "orchestra",
+    "engagements",
+    1,
+    "Each entry represents a contractual commitment to perform."
+  ],
+  [
+    "orchestra",
+    "fee_awards",
+    0,
+    "Existing pay decisions are merely assembled for transfer."
+  ],
+  [
+    "orchestra",
+    "instrument_backup",
+    1,
+    "The handover creates a loan with an outstanding return obligation."
+  ],
+  [
+    "orchestra",
+    "instrument_loans",
+    0,
+    "The dashboard replicates loans maintained by the quartermaster."
+  ],
+  [
+    "orchestra",
+    "music_hire",
+    1,
+    "The rental agreement carries a fee and a return deadline."
+  ],
+  [
+    "orchestra",
+    "parts_register",
+    0,
+    "These entries track the operation of print devices."
+  ],
+  [
+    "orchestra",
+    "production_costs",
+    0,
+    "The values summarize expense transactions already posted."
+  ],
+  [
+    "orchestra",
+    "rehearsal_diary",
+    0,
+    "The display uses an earlier copy of the rehearsal schedule."
+  ],
+  [
+    "orchestra",
+    "rehearsal_temp",
+    1,
+    "The director creates a scheduled rehearsal and its attendance obligation."
+  ],
+  [
+    "orchestra",
+    "season_calendar",
+    0,
+    "Calendar entries are reconstructed from existing schedules."
+  ],
+  [
+    "orchestra",
+    "seat_sales",
+    0,
+    "The markers repeat seating status supplied by the ticket office."
+  ],
+  [
+    "orchestra",
+    "soloists",
+    0,
+    "The site stores display copies of centrally managed biographies."
+  ],
+  [
+    "orchestra",
+    "stage_change_log",
+    1,
+    "An instruction to alter the stage is a distinct production decision."
+  ],
+  [
+    "orchestra",
+    "union_waivers",
+    1,
+    "Each waiver changes the obligations for an engagement."
+  ]
+]

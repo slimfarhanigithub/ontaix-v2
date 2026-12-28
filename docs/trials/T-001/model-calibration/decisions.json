@@ -1,0 +1,138 @@
+{
+  "4B": [
+    {
+      "attempted": true,
+      "digest": "d6cb86c9c7cdfe802208c390e2d9dd519cce7904659a3f0140da716d787c236a",
+      "elapsed_ns": 18999014000,
+      "error": null,
+      "job": "5cd57bb566f2244c36bcb84557401e3af145dbaef3839e72cc6d5a3fad9bffed",
+      "kind": "sql",
+      "missing": [],
+      "model": "4B",
+      "request": "eaade1847d31fb509025d44f1a523ab897a8d23c258b99ac524e7eb3a71fa61d",
+      "sql": "SELECT COALESCE(SUM(CAST(CASE WHEN variance_cents < 0 THEN variance_cents ELSE 0 END AS DECIMAL(38,0))), 0) FROM memory.ops.kiln_steps WHERE kiln = 'Alto' AND variance_cents < 0",
+      "tokens": [
+        508,
+        62
+      ]
+    },
+    {
+      "attempted": true,
+      "digest": "8ce4e906b372eedd444a58446fc281eb4066e2a72e21cda4dbf31dd91a074cc6",
+      "elapsed_ns": 28498958200,
+      "error": null,
+      "job": "8f89171f40e16178e151e6ce8ac12c1ae694eb339829bd41fe1e281a668c45c1",
+      "kind": "sql",
+      "missing": [],
+      "model": "4B",
+      "request": "c9fb2d465a70f633361ec6aae500ee24f3c99d6b433331dbbc02117d37a1e080",
+      "sql": "SELECT COALESCE(SUM(c.retainer_cents), 0) FROM memory.ops.consignments c LEFT JOIN memory.ops.consignment_entries e ON c.consignment_id = e.consignment_id AND e.action_code = 'R' AND e.entry_day >= c.booking_day WHERE e.entry_id IS NULL",
+      "tokens": [
+        711,
+        75
+      ]
+    },
+    {
+      "attempted": true,
+      "digest": "71a292eb1763e0590fe696cf019e3c8c622506d28c0d57d08a8f42d678efbcd2",
+      "elapsed_ns": 31068240000,
+      "error": null,
+      "job": "748ac19a51aeb5a09ea9fb6acf527f874891ebf4cd6eefa2e06159ff6d4b83d3",
+      "kind": "blocked",
+      "missing": [],
+      "model": "4B",
+      "request": "0d3bb91c41d15e4675d4e15832b57f035c712a0dc8d9da63a65dca5856087730",
+      "sql": null,
+      "tokens": [
+        501,
+        144
+      ]
+    },
+    {
+      "attempted": false,
+      "digest": "71a0e5e3a19578c9583eb7eddef77b2e66bd74c48153654efa57fbcc881263f4",
+      "elapsed_ns": 15981195200,
+      "error": null,
+      "job": "cd5e06009efae2921307495409ff0694da69e0b5ac6126370b4d0f0cc30fabef",
+      "kind": "gap",
+      "missing": [
+        "fuel consumption data"
+      ],
+      "model": "4B",
+      "request": "7504890c2052a03324ab12292b126e9da322288b056b9e18c7b655aeca997daf",
+      "sql": null,
+      "tokens": [
+        494,
+        17
+      ]
+    }
+  ],
+  "9B": [
+    {
+      "attempted": true,
+      "digest": "ecdb329ebf54623d51c944b2a138609fe6680310741580ddbd5a797e41191f33",
+      "elapsed_ns": 41280584800,
+      "error": null,
+      "job": "d1515cdc1782f61afbec57220d82dc600c800245c21070a5d2f5a19fa54562f9",
+      "kind": "sql",
+      "missing": [],
+      "model": "9B",
+      "request": "eaade1847d31fb509025d44f1a523ab897a8d23c258b99ac524e7eb3a71fa61d",
+      "sql": "SELECT COALESCE(SUM(CAST(CASE WHEN variance_cents < 0 THEN variance_cents ELSE 0 END AS DECIMAL(38,0))), 0) FROM memory.ops.kiln_steps WHERE kiln = 'Alto'",
+      "tokens": [
+        517,
+        66
+      ]
+    },
+    {
+      "attempted": true,
+      "digest": "d692851d90351221803ca9023972250eaecc22496cfc7e6d17d60414a222b864",
+      "elapsed_ns": 49743379500,
+      "error": null,
+      "job": "470e60f65b8076bac06084df5366e425330d519940ce57d3662b3b9940a103f8",
+      "kind": "sql",
+      "missing": [],
+      "model": "9B",
+      "request": "c9fb2d465a70f633361ec6aae500ee24f3c99d6b433331dbbc02117d37a1e080",
+      "sql": "SELECT COALESCE(SUM(c.retainer_cents), 0) FROM memory.ops.consignments c LEFT JOIN memory.ops.consignment_entries e ON c.consignment_id = e.consignment_id AND e.entry_day >= c.booking_day AND e.action_code = 'R' WHERE e.entry_id IS NULL",
+      "tokens": [
+        718,
+        75
+      ]
+    },
+    {
+      "attempted": true,
+      "digest": "85a2d1b41f4cef525cb239982c88972c82901889ad43183b708b6071f261d44d",
+      "elapsed_ns": 49959328800,
+      "error": null,
+      "job": "028aed7fc821309feb6455e64646219dea492bd3e96393395881d15d8730e504",
+      "kind": "blocked",
+      "missing": [],
+      "model": "9B",
+      "request": "0d3bb91c41d15e4675d4e15832b57f035c712a0dc8d9da63a65dca5856087730",
+      "sql": null,
+      "tokens": [
+        510,
+        122
+      ]
+    },
+    {
+      "attempted": false,
+      "digest": "8025965ae164e6114b73c2a205ae3e91244b0ca185ed03fc3881593bb2986c73",
+      "elapsed_ns": 27216839500,
+      "error": null,
+      "job": "35e8d0ab7727ff0de89794f00715262ea35f1094715734e3a847060c3571e9f3",
+      "kind": "gap",
+      "missing": [
+        "fuel consumption metric"
+      ],
+      "model": "9B",
+      "request": "7504890c2052a03324ab12292b126e9da322288b056b9e18c7b655aeca997daf",
+      "sql": null,
+      "tokens": [
+        503,
+        17
+      ]
+    }
+  ]
+}
