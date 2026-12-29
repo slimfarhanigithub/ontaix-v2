@@ -140,6 +140,9 @@ _BOTH_COUNTED = re.compile(
     r"|\b(?:is|as)\s+day\s+(?:1|one)\b"
     r"|\bsame\s+day\b[^.?!;,()]{0,25}\b(?:is|as|gives?|counts?)\s+(?:as\s+)?(?:1|one)\b"
     r"|\b(?:span|length|period|duration|count)\s+of\s+(?:1|one)\b(?!\s+(?:week|month|year|hour))"
+    # A span from a day that is not written as a date up to and including another day: "from the
+    # day after its pledge's day up to and including the parcel's own day".
+    rf"|\bfrom\s+(?!\d|(?:{_MONTHS})\b)[^.?!;]{{0,80}}?\bup\s+to\s+and\s+including\b"
 )
 # A clause that makes several rows of one day one day of a list of days ("several checks on the
 # same day count as one day"): it says nothing of the end days of a number of days, unless it
@@ -223,6 +226,7 @@ _NOT_NOUNS = frozenset({"name", "code", "id", "day", "cents"})
 _FEW = r"(?:[\w'-]+\s+){0,2}"
 _WITHOUT = (
     r"(?:with\s+(?:no|none|nothing|zero)|without|having\s+(?:no|none)|that\s+(?:has|have|had)\s+(?:no|none)"
+    r"|that\s+never\s+(?:has|have|had)"
     r"|which\s+(?:has|have|had)\s+(?:no|none))\b"
 )
 _CLAUSE = r"[^.?!;]{0,60}?"
@@ -283,7 +287,10 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
     ):
         if named != every:
             out += [f"value: {kind} {codes.get(v, v)} is named and not used" for v in sorted(named - used)]
-        out += [f"invented: {kind} {codes.get(v, v)} is used and not named" for v in sorted(used - named)]
+        # A question that names the whole list by its number names each of its values.
+        whole = kind != "state" and not named and used == every and _numbered(question, release, kind)
+        if not whole:
+            out += [f"invented: {kind} {codes.get(v, v)} is used and not named" for v in sorted(used - named)]
     calendar = bool(features.ops & {"year", "month"})
     plan_days = sorted(features.dates)
     for day in sorted(days):
@@ -488,9 +495,14 @@ def taking_part(question: str, release: Release, over: str) -> str:
         )
         for found in re.finditer(p, text, re.I)
     ]
-    every = any(not _NEGATED.search(found[0]) for found in said)
-    if over in ("place", "region"):
-        every = every or _listed_all(text, release, over)
+    # A negation outside the words for "without" ("does not count as 0") says the opposite.
+    every = any(not _NEGATED.search(re.sub(_WITHOUT, " ", found[0], flags=re.I)) for found in said)
+    # Every listed one named one by one takes part, also one with none.
+    listed = over in ("place", "region") and _listed_all(text, release, over)
+    if matched and listed and not every:
+        # What the question says of one without a matching record decides over the list it names.
+        return "matched"
+    every = every or listed
     if matched and every:
         return "both"
     return "matched" if matched else "every" if every else ""
@@ -589,14 +601,48 @@ def _plural(word: str) -> str:
     return w + "s?"
 
 
+def _numbered(question: str, release: Release, over: str) -> bool:
+    """Whether the question names the listed places or regions (`over`) by their number and their
+    noun ("our four service regions", "all three workshops")."""
+    cat = catalog(release)
+    size = len(cat.places if over == "place" else cat.regions)
+    nouns = _nouns(release, over)
+    if not size or not nouns:
+        return False
+    g = "(?:" + "|".join(nouns) + ")"
+    text = " ".join(question.split())
+    for found in re.finditer(rf"(?i){_LIST_SIZE.pattern[4:]}\s+{_FEW}{g}\b", text):
+        word = found[1].lower()
+        if _SIZES.get(word, int(word) if word.isdigit() else -1) == size:
+            return True
+    return False
+
+
 def _listed_all(text: str, release: Release, over: str) -> bool:
     """Whether the question names every listed place or region one by one: each of them is then
     one of the groups it compares, with or without a record."""
     cat = catalog(release)
     listed = cat.places if over == "place" else cat.regions
+    told = _without_codes(text, listed)
     return bool(listed) and all(
-        re.search(rf"(?<![\w-]){re.escape(value)}(?![\w-])", text) for value in listed
+        re.search(rf"(?<![\w-]){re.escape(value)}(?![\w-])", told) for value in listed
     )
+
+
+def _without_codes(text: str, values: tuple[str, ...]) -> str:
+    """The question without the words that give a listed value a number as the answer ("answer 1 for
+    Pulley, 2 for Piston", "Pulley = 1"): such a list says how to report a value, not which take
+    part."""
+    names = "|".join(re.escape(v) for v in sorted(values, key=len, reverse=True))
+    if not names:
+        return text
+    code = r"[-\u2212]?\d+"
+    found = re.sub(
+        rf"(?i)\b{code}\s+(?:for|if\s+it\s+is|when\s+it\s+is|means|stands\s+for)\s+(?:the\s+)?(?:{names})\b",
+        " ",
+        text,
+    )
+    return re.sub(rf"(?i)\b(?:{names})\s*(?:=|:|->|\u2192|is\s+coded(?:\s+as)?|as)\s*{code}\b", " ", found)
 
 
 def _without_one_day(question: str) -> str:

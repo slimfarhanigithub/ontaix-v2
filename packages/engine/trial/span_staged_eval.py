@@ -151,45 +151,67 @@ def execute(sql: str, r: Release, details: list[dict], parents: list[dict] | Non
 def run(statement: str, r: Release, details: list[dict], parents: list[dict] | None = None) -> object:
     """The one value a SQLite statement returns over these rows, loaded under the release's own
     table and column names. A reference query written for a question is run this way."""
-    event = _event(r)
     with closing(sqlite3.connect(":memory:")) as db:
-        name = event.table.split(".")[-1]
-        i, k, d, status, units, cents, note, area, flag = event.fields
-        db.execute(
-            f"CREATE TABLE {name} ({i} INTEGER PRIMARY KEY, {k} INTEGER, {d} TEXT, {status} TEXT, "
-            f"{units} INTEGER, {cents} INTEGER, {note} TEXT, {area} TEXT, {flag} INTEGER)"
-        )
-        db.executemany(
-            f"INSERT INTO {name} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [
-                (
-                    n,
-                    x["entity"],
-                    x["day"],
-                    x["status"],
-                    x["units"],
-                    x["cents"],
-                    None,
-                    x["area"],
-                    int(x["flag"]),
-                )
-                for n, x in enumerate(details, 1)
-            ],
-        )
-        if isinstance(r, RelatedRelease):
-            assert parents is not None
-            parent_name = r.parent_table.split(".")[-1]
-            pk, opened, budget, region = r.parent_fields
-            db.execute(
-                f"CREATE TABLE {parent_name} ({pk} INTEGER PRIMARY KEY, {opened} TEXT, {budget} INTEGER, "
-                f"{region} TEXT)"
-            )
-            db.executemany(
-                f"INSERT INTO {parent_name} VALUES (?, ?, ?, ?)",
-                [(p["entity"], p["opened"], p["budget"], p["region"]) for p in parents],
-            )
+        _load(db, r, details, parents)
         (value,) = db.execute(statement).fetchone()
         return value
+
+
+def tables(r: Release, details: list[dict], parents: list[dict] | None = None) -> dict[str, list[dict]]:
+    """The rows as `run` loads them, by table: "detail" and, on a release with a parent table,
+    "parent", each row a mapping of column name to stored value."""
+    event = _event(r)
+    with closing(sqlite3.connect(":memory:")) as db:
+        _load(db, r, details, parents)
+        out = {"detail": _read(db, event.table.split(".")[-1])}
+        if isinstance(r, RelatedRelease):
+            out["parent"] = _read(db, r.parent_table.split(".")[-1])
+        return out
+
+
+def _read(db: sqlite3.Connection, table: str) -> list[dict]:
+    cursor = db.execute(f"SELECT * FROM {table}")
+    names = [c[0] for c in cursor.description]
+    return [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
+
+
+def _load(db: sqlite3.Connection, r: Release, details: list[dict], parents: list[dict] | None) -> None:
+    event = _event(r)
+    name = event.table.split(".")[-1]
+    i, k, d, status, units, cents, note, area, flag = event.fields
+    db.execute(
+        f"CREATE TABLE {name} ({i} INTEGER PRIMARY KEY, {k} INTEGER, {d} TEXT, {status} TEXT, "
+        f"{units} INTEGER, {cents} INTEGER, {note} TEXT, {area} TEXT, {flag} INTEGER)"
+    )
+    db.executemany(
+        f"INSERT INTO {name} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+            (
+                n,
+                x["entity"],
+                x["day"],
+                x["status"],
+                x["units"],
+                x["cents"],
+                x.get("note"),
+                x["area"],
+                int(x["flag"]),
+            )
+            for n, x in enumerate(details, 1)
+        ],
+    )
+    if isinstance(r, RelatedRelease):
+        assert parents is not None
+        parent_name = r.parent_table.split(".")[-1]
+        pk, opened, budget, region = r.parent_fields
+        db.execute(
+            f"CREATE TABLE {parent_name} ({pk} INTEGER PRIMARY KEY, {opened} TEXT, {budget} INTEGER, "
+            f"{region} TEXT)"
+        )
+        db.executemany(
+            f"INSERT INTO {parent_name} VALUES (?, ?, ?, ?)",
+            [(p["entity"], p["opened"], p["budget"], p["region"]) for p in parents],
+        )
 
 
 def _event(r: Release):
@@ -221,19 +243,14 @@ def _days(a: str, b: str) -> int:
 def _adapt(sql: str) -> str:
     """The statement in SQLite's dialect, changed only as the module text says."""
     tree = sqlglot.parse_one(sql, read="trino")
+    # A day difference or a weekday inside another is copied when the outer one is replaced, so
+    # the copies are replaced on the next pass, until none is left.
+    while any(isinstance(n, (exp.DateDiff, exp.DayOfWeekIso)) for n in tree.walk()):
+        _replace_days(tree)
     for node in list(tree.walk()):
         if isinstance(node, exp.Table):
             node.set("catalog", None)
             node.set("db", None)
-        elif isinstance(node, exp.DateDiff):
-            later, earlier = node.this.copy(), node.expression.copy()
-            gap = exp.Sub(this=exp.func("JULIANDAY", later), expression=exp.func("JULIANDAY", earlier))
-            node.replace(exp.Cast(this=exp.paren(gap), to=exp.DataType.build("INTEGER")))
-        elif isinstance(node, exp.DayOfWeekIso):
-            # Sunday is 0 in SQLite and 7 in the statement; every other day has the same number.
-            day = node.this.sql(dialect="sqlite")
-            weekday = f"((CAST(STRFTIME('%w', {day}) AS INTEGER) + 6) % 7 + 1)"
-            node.replace(sqlglot.parse_one(weekday, read="sqlite"))
     for node in list(tree.walk()):
         if isinstance(node, exp.Cast):
             kind = node.to.this
@@ -242,3 +259,16 @@ def _adapt(sql: str) -> str:
             elif kind == exp.DataType.Type.DECIMAL:
                 node.replace(node.this.copy())
     return tree.sql(dialect="sqlite")
+
+
+def _replace_days(tree: exp.Expr) -> None:
+    for node in list(tree.walk()):
+        if isinstance(node, exp.DateDiff):
+            later, earlier = node.this.copy(), node.expression.copy()
+            gap = exp.Sub(this=exp.func("JULIANDAY", later), expression=exp.func("JULIANDAY", earlier))
+            node.replace(exp.Cast(this=exp.paren(gap), to=exp.DataType.build("INTEGER")))
+        elif isinstance(node, exp.DayOfWeekIso):
+            # Sunday is 0 in SQLite and 7 in the statement; every other day has the same number.
+            day = node.this.sql(dialect="sqlite")
+            weekday = f"((CAST(STRFTIME('%w', {day}) AS INTEGER) + 6) % 7 + 1)"
+            node.replace(sqlglot.parse_one(weekday, read="sqlite"))

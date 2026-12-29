@@ -5066,3 +5066,97 @@ EUR 0.71: the saved replies rose from EUR 37.65 to EUR 38.15 (bank thirteen draf
 - Every month of a range, or every day, is still no source: 58/2 asks for every month between two days and the model replies "cannot".
 - The rule `years` sees only `top`; a largest or smallest value taken over the years with rows is left to the comparison.
 - The reader of which groups take part still reads words; "with a higher total" now names no record, other phrases of a compared value may still be read as one.
+
+## Drafting Route: The Plan Algebra (request `algebra`)
+
+The model fills a plan that names no query language; a compiler per target writes the query. The route of the trial (`span_draft_path`, its module functions, the entry of the blind comparison) drafts under `algebra`. A path built without a request drafts under `periods`, the last request of the route's own plan language; `periods` and every earlier request are chosen by name and replay from the saved replies.
+
+```mermaid
+flowchart LR
+    Q[Question] --> M[Model fills an algebra plan]
+    M --> T[span_algebra: typing and validation]
+    T --> F[span_algebra_features: facts the rules read]
+    F --> R[span_draft_cover: rules on the question's words]
+    R --> C[Comparison and second look on span_algebra_text]
+    C --> K{Capabilities of the target}
+    K -- an identifier is missing --> X[Refusal with the target's text]
+    K -- all present --> S[span_algebra_sql: Trino statement]
+    T -- fails --> X
+    R -- refuses --> X
+    C -- refuses --> X
+```
+
+### Modules
+
+| Module | What it holds |
+|---|---|
+| `span_algebra` | The plan schema, its typing, the candidate keys of every step, and the one generated list of 109 capability identifiers (`op:`, `fn:`, `agg:`, `src:`) |
+| `span_algebra_eval` | The row evaluator in Python: the meaning of every operation and function |
+| `span_algebra_sql` | The compiler, with a Trino dialect and a SQLite dialect; a strict statement where an undefined condition decides an `if` |
+| `span_algebra_backend` | The three targets (Trino, SQLite, the evaluator), each with the identifiers it declares, and the refusal of a plan that uses one a target lacks |
+| `span_algebra_lower` | The route's own plan written in the algebra, with the same figure |
+| `span_algebra_proof` | The proof by figures of that writing: `python -m trial.span_algebra_proof [--banks HARNESS] [--shard K N] [--out FILE]` |
+| `span_algebra_text` | The plain wording of a plan for the comparison |
+| `span_algebra_features` | The facts of a plan the rules read, from the algebra's operations |
+| `span_algebra_route` | A plan of the algebra as the route reads it, in the shape of the route's own (`Compiled`), and the text fields a plan may read |
+| `span_algebra_prompt` | The text of the request |
+
+"Trino" in the trial is the mechanical adaptation of the Trino statement to SQLite (`span_staged_eval._adapt`), as for every Trino statement of the trial; the blind run grades on a real Trino server, so the list of periods between two days of a step (a table of the numbers 0 to 9999) and the text functions meet a real server there for the first time. `test_span_algebra` states both statements as text.
+
+### The Rules On The Algebra
+
+The rules of `span_draft_cover` read the same question words as before, on facts taken from the algebra's operations:
+
+- **membership** (`groups`, `spread`, `years`): every order, take, first or last value, rank, position, smallest or largest value across the rows of a step whose rows are places, regions or the things the rows belong to, and every average or count across them, with how those members are fixed: by a list (a list source, the parents, a cross of lists), by the data (a group of rows), the two at once (`mixed`), or the same in both readings (`all`). A condition inside an aggregate gives every member a value. Each aggregate has the value it gives on no row (0 for a count or a sum, undefined for the others), and so has every value derived from such values: a filter or a count by a test is read on a member without any row by that value. A test it fails keeps the same members in both readings; a test it passes keeps it, so the members depend on the reading. A count of the rows that meet a test is read as a filter by that test and a count. A value made 0 where it is undefined, at any depth of an expression, is there for every listed member. Picks that give the same figure in both readings are taken back: the largest of a value never below 0 read as the answer with 0 for no row, the first member in the descending order of such a value whose value is the answer, and inside each member the first position by a count of its rows where only that position is kept.
+- **repeated, pairs, one_row, ends, backward, months, shifted, negative, direction, number, dated, invented, negation**: on parent values summed over rows, counts of rows grouped by a thing and a place, counts of a step that keeps one row, `days_between` (gap) and `count_days` (both end days), 1 added to a number of months (both end months), lag and lead origins, `months_between` and `add_months` rules, roundings of values that can be below 0, and the literals of the plan.
+- A count over rows grouped by a thing and a place is a double count only where the count keeps neither: per place it is the number of its things.
+- 1 added to `days_between` is a validation error, as in the route's own language.
+
+The readers of the question's words, shared with the route:
+
+- A list of answer codes ("answer 1 for Pulley, 2 for Piston", "Pulley = 1") is no statement of who takes part: the values it codes are not read as named.
+- What the question says of one without a matching record decides over the list it names: five zones named one by one and "a zone with no visit does not count" read as only those with a record. Two of the listed values named, or the list named by its number, say neither reading.
+- "That never had" is one of the words for "without".
+- A list named by its number and its noun ("our four service regions") names each of its values, for the rule `invented`.
+
+### Measures
+
+All figures of the column "After" are of one version of the rules and the wording.
+
+| Measure | Before (`periods`, draft 48) | After (`algebra`) |
+|---|---|---|
+| Banks seven to fourteen, 120 positions | 109 right, 0 wrong | 115 right, 0 wrong |
+| Sets G2 to G11, saved drafts, 135 positions | 101 right admitted, 0 wrong admitted | 98 right admitted, 0 wrong admitted |
+| Developer sample of 300 questions (the request each was drafted under before) | 210 right, 0 wrong, 63 of 83 missing facts named | 196 right, 1 wrong (M3-10), 67 named |
+| Wrong-plan set, 103 lowered | 1 admitted (T-13) | 1 admitted (T-13): rules refuse 46, the comparison 56 |
+| Its right plans, 103 lowered | | not measured: the comparisons of the final wording are not drawn |
+| Mutation wrong-plan set, 346 mutants of right algebra plans | | 0 admitted: rules refuse 13, the comparison 333 |
+
+On equal rules (the present rules of the route applied to every saved reply of "Before", with its repair turn and its comparison under `periods`):
+
+| Measure | Before (`periods`, present rules) | After (`algebra`) |
+|---|---|---|
+| Sets G2 to G11 | 101 right, 0 wrong admitted | 98 right, 0 wrong admitted |
+| Developer sample of 300 questions | 193 right, 0 wrong admitted; 8 questions open (6 repair turns and 2 comparisons not saved) | 196 right, 1 wrong admitted (M3-10) |
+
+The table above it: "Before" applies to each question the rules of the request its reply was drafted under; several of those requests had no rule `groups` or `negative`. Of the 16 right figures of the sample that "Before" admits and "After" does not, 11 are refused by the rules `groups` (5) and `negative` (6), which refuse the route's own plan for the same question as well; 2 by the rules where the route's plan has no such fact (I53b-2: a list kept to the two values the question names, and Q-19: a count of the listed networks whose latest Passed check is undefined or earlier, which a network with no check meets); 2 by the comparison (P1-7, F52a-2); 1 is the wrong figure M3-10. "After" admits 2 that "Before" does not. In the sets, G4-5 and G5-5 are drafts that are wrong or invalid after the repair turn, G11-7 is a plan that leaves out a year with no record, which the question counts, and G4-2 is refused by the rule `groups` on a question that names neither reading.
+
+The lowering gives the route's figure on every population: 2,252 saved plans on 29,608 population runs, all four figures equal (route, Trino, SQLite, evaluator).
+
+### What The Release Needs
+
+- The free-text fields a plan may read are a property of the release. In the trial the release description permits the note where it already exposes it to a marker test; the product needs this as a release property.
+- Other names for the rows of a release: a question that calls a row a visit where the release calls it a repair is read by the comparison as another thing (74/1). The release needs to say what else its rows and things are called.
+
+### Limits
+
+- A number of rows to take that comes from the data is said by a position and a comparison; the model replied "cannot" on 74/3. A sentence of the request would say it, and every draft of the request would be drawn again.
+- A condition stated in the wording, with its field, its value and its bound, that the comparison accepts stays a wrong figure. M3-10 is a known admitted wrong plan under both languages: the question defines a drift-prone station (2 or more Drift checks) and asks for the largest Drift count of any station; the plan keeps only the stations with at least 2 before it takes the largest count, so it answers 0 where the largest count is 1 (1 of the question's 12 populations). The comparison accepts a filter the question does not ask for: under `algebra` it replies the same, and under the route's own language the draft of the request `own` makes the same filter and the route admits it. The error repeats across drafts, so a second draft that has to agree does not remove it.
+- The facts of the route's own plans come from its compiler walk (`span_draft_plan`), those of an algebra plan from `span_algebra_features`. On the route's 828 saved plans lowered into the algebra, the rules give the same verdict on the route's facts and on the algebra's for 821.
+
+### Accepted Smells
+
+- `read(..., compiler=...)` in `span_draft_path`: the compiler of a request is a parameter of the reading.
+- `same(..., naming)` in `span_draft_prompt`: the request decides whether the note of a release is a fact of the comparison.
+- `TargetRefused` is a `PlanError`: a target's refusal is read as a plan the route cannot use.
+- `Source` and `Op` are each one dataclass with optional fields by kind.

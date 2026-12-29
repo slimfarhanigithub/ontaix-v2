@@ -76,13 +76,21 @@ reply is not saved refuses, and a repair whose reply is not saved leaves the rep
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
 from ontaix_engine.analytics.scoped_draft import Release, _checked
-from trial import span_draft_cover, span_draft_name, span_draft_prompt, span_draft_rows, span_evidence_missing
+from trial import (
+    span_algebra_route,
+    span_draft_cover,
+    span_draft_name,
+    span_draft_prompt,
+    span_draft_rows,
+    span_evidence_missing,
+)
 from trial.candidate_adapter import Decision
 from trial.postgres_load import _sha
-from trial.span_draft_catalog import catalog
+from trial.span_draft_catalog import Catalog, catalog
 from trial.span_draft_model import Model, Saved, text
 from trial.span_draft_plan import Compiled, PlanError, compile_plan
 from trial.span_draft_prompt import Naming
@@ -133,18 +141,20 @@ ONE_CALL = Checks(
 CHOSEN = Checks(cover=ONE_CALL.cover, same=True, recheck=True)
 # The requests under which the platform adds the rule `groups` to the rules a path runs, where
 # it runs any.
-GROUPED: tuple[Naming, ...] = ("periods", "looks", "spans", "safe", "near", "groups")
+GROUPED: tuple[Naming, ...] = ("algebra", "periods", "looks", "spans", "safe", "near", "groups")
 # The requests under which the platform also adds the rule `negative` and takes no second look at
 # a plan that averages or counts across groups whose groups depend on the reading.
-SAFE: tuple[Naming, ...] = ("periods", "looks", "spans", "safe")
+SAFE: tuple[Naming, ...] = ("algebra", "periods", "looks", "spans", "safe")
 # The requests under which the platform also adds the rule `months`.
-SPANS: tuple[Naming, ...] = ("periods", "looks", "spans")
+SPANS: tuple[Naming, ...] = ("algebra", "periods", "looks", "spans")
 # The requests whose second look asks for the words of the calculation that differ, and admits a
 # plan whose only difference is a convention of the plan language the question does not address;
 # under them the platform also adds the rule `backward`.
-LOOKS: tuple[Naming, ...] = ("periods", "looks")
+LOOKS: tuple[Naming, ...] = ("algebra", "periods", "looks")
 # The requests under which the platform also adds the rules `shifted` and `years`.
-PERIODS: tuple[Naming, ...] = ("periods",)
+PERIODS: tuple[Naming, ...] = ("algebra", "periods")
+# The requests whose plans are plans of the algebra (`span_algebra`), compiled by its Trino target.
+ALGEBRA: tuple[Naming, ...] = ("algebra",)
 
 
 class Path:
@@ -163,6 +173,7 @@ class Path:
         self.effort = effort
         self.repair = repair
         self.naming: Naming = naming
+        self.compiler = span_algebra_route.compile_algebra if naming in ALGEBRA else compile_plan
         # The rules of the platform this path runs: those of the checks, and under the request
         # "groups" also the rule on which groups take part in a pick.
         grouped = naming in GROUPED and bool(checks.cover) and "groups" not in checks.cover
@@ -246,17 +257,18 @@ class Path:
     def reading(self, question: str, raw: str, r: Release) -> Outcome:
         """A reply text read with the repair turn where it is chosen, and a missing fact taken as
         words of the question. The digest of the outcome is the text that was read last."""
-        found = replace(read(raw, r), digest=_sha(raw))
+        found = replace(read(raw, r, compiler=self.compiler), digest=_sha(raw))
         reason = unusable(found, question, r, self.cover) if self.repair else ""
         if reason:
             second = self._again(question, r, raw, reason)
             if second is not None:
-                found = replace(read(second, r), digest=_sha(second), turned=True)
+                found = replace(read(second, r, compiler=self.compiler), digest=_sha(second), turned=True)
         if found.kind != "gap":
             return found
         taken = (
             span_draft_name.fact
-            if self.naming in ("periods", "looks", "spans", "safe", "near", "groups", "remains", "facts")
+            if self.naming
+            in ("algebra", "periods", "looks", "spans", "safe", "near", "groups", "remains", "facts")
             else span_draft_name.phrase
         )
         named = taken(found.missing, question, r)
@@ -276,7 +288,7 @@ class Path:
         out = list(covered(question, r, compiled, self.cover))
         if self.checks.same:
             shown = span_draft_prompt.rendering(compiled, self.naming)
-            compared = span_draft_prompt.same(question, r, shown, self.effort)
+            compared = span_draft_prompt.same(question, r, shown, self.effort, self.naming)
             reply = self.model(compared)
             verdict = same(reply)
             if verdict is None:
@@ -305,7 +317,7 @@ class Path:
         if self.checks.second:
             reply = self.model(span_draft_prompt.second(question, r, self.effort, self.naming))
             raw = text(reply) if reply is not None and _complete(reply) else None
-            other = read(raw, r, conditions=True) if raw is not None else None
+            other = read(raw, r, conditions=True, compiler=self.compiler) if raw is not None else None
             if other is None or other.kind != "sql" or other.compiled is None:
                 out.append("second: no plan")
             elif not span_draft_rows.agree(
@@ -318,9 +330,15 @@ class Path:
         return tuple(out)
 
 
-def read(raw: str, release: Release, conditions: bool = False) -> Outcome:
+def read(
+    raw: str,
+    release: Release,
+    conditions: bool = False,
+    compiler: Callable[[object, Catalog], Compiled] = compile_plan,
+) -> Outcome:
     """A reply text read strictly: exactly one of the three forms, and a plan that checks against
-    the catalog. `conditions` admits the list of conditions the second prompt asks for."""
+    the catalog. `conditions` admits the list of conditions the second prompt asks for; `compiler`
+    checks and compiles the plan, the route's own or that of the algebra."""
     try:
         obj = json.loads(raw, object_pairs_hook=_once)
     except (ValueError, RecursionError):
@@ -353,7 +371,9 @@ def read(raw: str, release: Release, conditions: bool = False) -> Outcome:
             ),
         )
     try:
-        compiled = compile_plan(obj["plan"], catalog(release))
+        compiled = compiler(obj["plan"], catalog(release))
+    except span_algebra_route.TargetRefused as error:
+        return Outcome("cannot", "", reasons=(str(error),))
     except PlanError as error:
         return Outcome(
             "invalid", "", plan=obj["plan"] if isinstance(obj["plan"], dict) else None, reasons=(str(error),)
@@ -422,7 +442,9 @@ def same(reply: dict | None) -> str | None:
     return difference[:300] if isinstance(difference, str) and difference.strip() else "not the same"
 
 
-_SAVED = Path(Saved(), repair=True)
+# The route of the trial drafts under the request "algebra"; a path built without a request drafts
+# under "periods", the last request of the route's own plan language.
+_SAVED = Path(Saved(), repair=True, naming="algebra")
 
 
 def kind(question: str, release: Release) -> str | None:
