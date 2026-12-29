@@ -425,7 +425,7 @@ def test_the_request_groups_drafts_and_compares_as_remains() -> None:
     )
     compiled = compile_plan(MATCHED, catalog(TEXTILE))
     assert span_draft_prompt.rendering(compiled, "groups") == span_draft_prompt.rendering(compiled, "remains")
-    assert Path(Calls(MATCHED)).naming == "spans"
+    assert Path(Calls(MATCHED)).naming == "looks"
     # The checks themselves are those of every earlier request: the request adds the rule.
     assert "groups" not in ONE_CALL.cover and "groups" not in CHOSEN.cover
 

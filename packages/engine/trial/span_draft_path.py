@@ -133,12 +133,16 @@ ONE_CALL = Checks(
 CHOSEN = Checks(cover=ONE_CALL.cover, same=True, recheck=True)
 # The requests under which the platform adds the rule `groups` to the rules a path runs, where
 # it runs any.
-GROUPED: tuple[Naming, ...] = ("spans", "safe", "near", "groups")
+GROUPED: tuple[Naming, ...] = ("looks", "spans", "safe", "near", "groups")
 # The requests under which the platform also adds the rule `negative` and takes no second look at
 # a plan that averages or counts across groups whose groups depend on the reading.
-SAFE: tuple[Naming, ...] = ("spans", "safe")
+SAFE: tuple[Naming, ...] = ("looks", "spans", "safe")
 # The requests under which the platform also adds the rule `months`.
-SPANS: tuple[Naming, ...] = ("spans",)
+SPANS: tuple[Naming, ...] = ("looks", "spans")
+# The requests whose second look asks for the words of the calculation that differ, and admits a
+# plan whose only difference is a convention of the plan language the question does not address;
+# under them the platform also adds the rule `backward`.
+LOOKS: tuple[Naming, ...] = ("looks",)
 
 
 class Path:
@@ -150,7 +154,7 @@ class Path:
         checks: Checks = CHOSEN,
         effort: str = "none",
         repair: bool = False,
-        naming: Naming = "spans",
+        naming: Naming = "looks",
     ):
         self.model = model
         self.checks = checks
@@ -165,6 +169,8 @@ class Path:
             self.cover = (*self.cover, "negative", "spread")
         if naming in SPANS and checks.cover and "months" not in self.cover:
             self.cover = (*self.cover, "months")
+        if naming in LOOKS and checks.cover and "backward" not in self.cover:
+            self.cover = (*self.cover, "backward")
 
     def kind(self, question: str, release: Release) -> str | None:
         """Always 'draft': what a question becomes is known only from the reply."""
@@ -246,7 +252,7 @@ class Path:
             return found
         taken = (
             span_draft_name.fact
-            if self.naming in ("spans", "safe", "near", "groups", "remains", "facts")
+            if self.naming in ("looks", "spans", "safe", "near", "groups", "remains", "facts")
             else span_draft_name.phrase
         )
         named = taken(found.missing, question, r)
@@ -280,8 +286,15 @@ class Path:
                 if len(out) == 1 and self.checks.recheck and used < MAX_CALLS and not spread:
                     # The second look at the difference: only "the same" on exactly this
                     # rendering admits the plan.
-                    again = same(self.model(span_draft_prompt.recheck(compared, text(reply) or "")))
+                    looks = self.naming in LOOKS
+                    ask = span_draft_prompt.recheck_clause if looks else span_draft_prompt.recheck
+                    second = self.model(ask(compared, text(reply) or ""))
+                    again = same(second)
                     if again == "":
+                        out.clear()
+                    elif again and looks and span_draft_cover.convention(_clause(second), shown, question):
+                        # The words that differ are a convention of the plan language that the
+                        # question does not address: no difference.
                         out.clear()
                     elif again:
                         out.append("same again: " + again)
@@ -425,6 +438,17 @@ def program(question: str, response: object, release: Release) -> dict | None:
 
 def audit(question: str, release: Release) -> dict:
     return _SAVED.audit(question, release)
+
+
+def _clause(reply: dict | None) -> str:
+    """The words of the calculation a second look names as differing, "" where it names none."""
+    raw = text(reply) if reply is not None and _complete(reply) else None
+    try:
+        obj = json.loads(raw) if raw else None
+    except (ValueError, RecursionError):
+        return ""
+    clause = obj.get("clause") if isinstance(obj, dict) else None
+    return clause[:300] if isinstance(clause, str) else ""
 
 
 def _once(pairs: list[tuple[str, object]]) -> dict:

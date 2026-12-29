@@ -46,6 +46,9 @@ gives a reason where they disagree. No model, no data.
                signed amounts) stands only where the question says how a value below 0 is
                rounded: rounded down, half up and the like name another whole number for -2.5
                or -2.4 under each of two defensible readings
+    backward   no number of days from a later day to an earlier one, a day of the row after it to
+               a day or a day to that of the row before it in their order, where the question
+               speaks of no day before another: such a number is never above 0
     months     a number of whole months stands only where the question says how a month that has
                no such day counts (31 January to 28 February); a number of calendar months only
                where the question speaks of calendar months
@@ -89,6 +92,7 @@ RULES = (
     "negative",
     "spread",
     "months",
+    "backward",
     "weekday",
     "number",
     "unused",
@@ -170,6 +174,12 @@ _PAIRS = re.compile(r"(?i)\b(?:pairs?|combinations?|separately|once (?:per|for e
 # The reason of the rule `groups` where the question does not say which groups take part: no plan
 # answers such a question, so the reply does not go back to the model.
 UNSAID = "the question does not say whether"
+# Words that speak of ties, and of one day before another.
+_TIE_WORDS = re.compile(
+    r"(?i)\bties?\b|\btied\b|\blevel\b|\bequal\b|\bsame\b|\balphabetical\w*\b"
+    r"|\b(?:lowest|highest|smallest|largest|lower|higher|smaller|larger|first)\s+(?:\w+\s+)?(?:id|identifier|number)\b"
+)
+_BEFORE_WORDS = re.compile(r"(?i)\bbefore\b|\bearlier\b|\bnegative\b|\bprecede\w*\b")
 # Words of the name of a column that name no kind of thing.
 # Words that say how a month without the day of the month of the first day counts.
 _MONTH_END = re.compile(
@@ -292,6 +302,11 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
         out.append(
             f"months: a number of whole months, and {UNSAID} a month that has no such day of the month "
             "ends on its last day or is not reached, so it gives no figure"
+        )
+    if features.backward and not _BEFORE_WORDS.search(text):
+        out.append(
+            f"backward: {features.backward[0]} run from the later day to the earlier one in their "
+            "order, so they are never above 0"
         )
     if "calendar" in features.months and not re.search(r"(?i)\bcalendar months?\b", text):
         out.append(
@@ -432,6 +447,27 @@ def taking_part(question: str, release: Release, over: str) -> str:
     if matched and every:
         return "both"
     return "matched" if matched else "every" if every else ""
+
+
+def convention(clause: str, rendering: str, question: str) -> bool:
+    """Whether the words of a calculation that a comparison names as differing are a convention of
+    the plan language the question does not address: the words stand in the rendering as written,
+    and they are a tie rule by a further column where the question speaks of no tie, or the 0 of a
+    number of days counted with both end days where the later day comes first and the question
+    speaks of no day before another."""
+    words = " ".join(clause.split()).strip(" .;,")
+    if not words or words not in " ".join(rendering.split()):
+        return False
+    text = " ".join(question.split())
+    ties = re.fullmatch(
+        r"then\s+[a-z_]+\s+(?:ascending|descending)(?:,?\s*then\s+[a-z_]+\s+(?:ascending|descending))*", words
+    )
+    if ties and not _TIE_WORDS.search(text):
+        return True
+    # "Both included" stands with a number of days only where the question says both end days
+    # count (the rule `ends`), so the words that differ there are the 0 alone.
+    floor = re.fullmatch(r"(?:both included\s*)?\(?0 when the second day is before the first\)?", words)
+    return floor is not None and not _BEFORE_WORDS.search(text)
 
 
 def _groups(

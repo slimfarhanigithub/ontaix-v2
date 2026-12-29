@@ -24,7 +24,9 @@ from trial.span_draft_catalog import catalog, facts, text
 from trial.span_draft_model import DEPLOYMENT
 from trial.span_draft_plan import Compiled
 
-# The request a reply is drafted under. "spans" is "safe" word for word, except that a question
+# The request a reply is drafted under. "looks" is "spans" word for word for the draft, the second
+# draft, the repair turn and the comparison; its second look asks for the words of the calculation
+# that differ (`recheck_clause`). "spans" is "safe" word for word, except that a question
 # that speaks of months is drafted with the months between two days and the last day of a month
 # (`_MONTH_WORDS`), and one that speaks of pairs with the pairs of rows of a step (`_PAIR_WORDS`);
 # under it the route adds the rule on the month-end rule of a number of months. "safe" is "near"
@@ -57,7 +59,7 @@ from trial.span_draft_plan import Compiled
 # parent records of a region names those records, each once (`rendering`); under the other four
 # it sees `Compiled.rows_text`. The replies drafted under each replay under it.
 Naming = Literal[
-    "spans", "safe", "near", "groups", "remains", "facts", "records", "days", "ends", "words", "own"
+    "looks", "spans", "safe", "near", "groups", "remains", "facts", "records", "days", "ends", "words", "own"
 ]
 
 MAX_QUESTION = 4000
@@ -316,6 +318,7 @@ _SECOND_HEAD = (
 )
 _CONDITIONS = ('{"plan": {', '{"conditions": ["...", ...], "plan": {')
 _DRAFT = {
+    "looks": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "spans": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "safe": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "near": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
@@ -329,6 +332,7 @@ _DRAFT = {
     "own": _DRAFT_HEAD + _REPLY_OWN + "\n\n" + _LANGUAGE,
 }
 _SECOND = {
+    "looks": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "spans": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "safe": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "near": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
@@ -372,6 +376,15 @@ _RECHECK = (
 )
 
 
+_RECHECK_CLAUSE = (
+    "Read the calculation once more for that point only, word by word, against the question and "
+    "what holds for the data. If the calculation does state exactly what the question asks there "
+    'and nothing else differs, reply {"same": true}. Otherwise reply {"same": false, "clause": "the '
+    'words of the calculation that differ from the question, copied exactly", "difference": "what '
+    'differs, in one sentence"}.'
+)
+
+
 def draft(question: str, release: Release, effort: str = "none", naming: Naming = "days") -> dict:
     """The request that drafts a plan."""
     return _body(
@@ -394,11 +407,14 @@ def second(question: str, release: Release, effort: str = "none", naming: Naming
 
 def rendering(compiled: Compiled, naming: Naming) -> str:
     """The plain rendering of a compiled plan that the comparison sees under a request."""
-    if naming in ("spans", "safe", "near", "groups", "remains") and compiled.remains_text:
+    if naming in ("looks", "spans", "safe", "near", "groups", "remains") and compiled.remains_text:
         return compiled.remains_text
-    if naming in ("spans", "safe", "near", "groups", "remains", "facts") and compiled.part_text:
+    if naming in ("looks", "spans", "safe", "near", "groups", "remains", "facts") and compiled.part_text:
         return compiled.part_text
-    if naming in ("spans", "safe", "near", "groups", "remains", "facts", "records") or not compiled.rows_text:
+    if (
+        naming in ("looks", "spans", "safe", "near", "groups", "remains", "facts", "records")
+        or not compiled.rows_text
+    ):
         return compiled.text
     return compiled.rows_text
 
@@ -419,6 +435,19 @@ def recheck(compared: dict, reply: str) -> dict:
             *compared["messages"],
             dict(role="assistant", content=reply[:MAX_REPLY]),
             dict(role="user", content=_RECHECK),
+        ],
+    )
+
+
+def recheck_clause(compared: dict, reply: str) -> dict:
+    """The second look that also asks, where a difference stands, for the words of the calculation
+    that differ, copied exactly."""
+    return dict(
+        compared,
+        messages=[
+            *compared["messages"],
+            dict(role="assistant", content=reply[:MAX_REPLY]),
+            dict(role="user", content=_RECHECK_CLAUSE),
         ],
     )
 
@@ -448,13 +477,13 @@ def _language(system: str, question: str, naming: Naming) -> str:
     question relates a row to another a number of days before or after it."""
     if not isinstance(question, str):
         return system
-    if naming in ("spans", "safe", "near") and _DAY_WINDOW.search(question):
+    if naming in ("looks", "spans", "safe", "near") and _DAY_WINDOW.search(question):
         assert system.count(_EXISTS) == 1
         system = system.replace(_EXISTS, _EXISTS_WITHIN)
-    if naming == "spans" and _MONTH_WORDS.search(question):
+    if naming in ("looks", "spans") and _MONTH_WORDS.search(question):
         assert system.count(_CALENDAR) == 1
         system = system.replace(_CALENDAR, _CALENDAR + _MONTHS_TEXT)
-    if naming == "spans" and _PAIR_WORDS.search(question):
+    if naming in ("looks", "spans") and _PAIR_WORDS.search(question):
         assert system.count(_SOURCES) == 1
         system = system.replace(_SOURCES, _SOURCES + _PAIRS_TEXT)
     return system

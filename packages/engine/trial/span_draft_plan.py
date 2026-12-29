@@ -249,6 +249,9 @@ class Features:
     rounded: list[str] = field(default_factory=list)
     # The rules of every number of months the plan counts: clamped, day or calendar.
     months: set[str] = field(default_factory=set)
+    # Numbers of days from a day to the day of the row before it, or from the day of the row after
+    # it to that day, in the order of that day: never above 0, each as text.
+    backward: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -1052,11 +1055,17 @@ class _Walk:
             and not _not_at_zero(cond)
             and any(self._per(name, scope) for name in _strings(cond))
         )
+        # Every listed place, region or parent record as it stands is no choice of groups, unless
+        # the step carries a value per each listed place or region and the aggregate is their
+        # average or the number of all of them: then that number is the divisor of an average
+        # across groups. A count of those that meet a condition is no such divisor.
+        valued = {kind for col in scope.columns.values() for kind, _ in _split(col.per) if kind != "entity"}
         for kind, shape in _split(scope.groups):
-            if shape in ("all", "every") or kind in scope.within:
-                # Every listed place, region or parent record as it stands is no choice of groups.
+            if shape == "all" or kind in scope.within:
                 continue
-            if fn == "avg" or shape == "mixed" or counts_zero:
+            if shape == "every" and not (kind in valued and (fn == "avg" or cond is None)):
+                continue
+            if fn == "avg" or shape in ("mixed", "every") or counts_zero:
                 found.setdefault(kind, set()).add(shape)
         if fn == "avg" and len(node) >= 2:
             for name in sorted(_strings(node[1])):
@@ -1096,6 +1105,16 @@ class _Walk:
         self.dropped |= {at for at, step, column in self.largest if step == source and agg == ["max", column]}
         if isinstance(source, str) and self.reads.get(source) == 1:
             self.dropped |= {at for at, step, column in self.firsts if step == source and agg[1] == column}
+
+    def _backward(self, ends: list, scope: _Scope) -> bool:
+        """Whether the first of two days is that of the row after the second, or the second that
+        of the row before the first, in the order of that day: the later day comes first."""
+        if not all(isinstance(e, str) for e in ends):
+            return False
+        first, last = (scope.columns.get(e) for e in ends)
+        return (first is not None and first.origin == ("after", ends[1])) or (
+            last is not None and last.origin == ("before", ends[0])
+        )
 
     def _never_negative(self, node: object, scope: _Scope) -> bool:
         """Whether an expression is never below 0: a count, the days from the earliest to the
@@ -1621,6 +1640,8 @@ class _Walk:
             return self._rounded(f"CAST({x.sql} AS DOUBLE)", args[1], text)
         if op == "days":
             _need(len(args) == 3 and args[2] in ("gap", "both"), _BAD_DAYS)
+            if self._backward(args[:2], scope):
+                self.features.backward.append(f"the days from {args[0]} to {args[1]}")
             if args[2] == "both":
                 return self._both(args[:2], scope)
             a, b = self.expr(args[0], scope, DATE), self.expr(args[1], scope, DATE)
