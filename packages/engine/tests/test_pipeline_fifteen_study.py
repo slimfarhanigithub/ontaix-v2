@@ -3,11 +3,13 @@ and every step from registration to the verdict on a bank, references and witnes
 in a temporary folder. Nothing here is a question, a reference or a witness of the study."""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
 
 from ontaix_engine.analytics.contracts import EventRelease
+from ontaix_engine.analytics.related import RelatedRelease
 from trial import pipeline_fifteen_bound, pipeline_fifteen_population, pipeline_fourteen_inputs
 from trial import pipeline_fifteen_inputs as inputs
 from trial import pipeline_fifteen_score as verdicts
@@ -415,3 +417,39 @@ def test_every_step_before_the_questions_runs_on_stand_in_inputs(tmp_path, monke
     assert result["reported"] == dict(strict_wins=False, ahead=False)
     refusals = {arm: result["arms"][arm]["correct_refusals"] for arm in ("native", "langchain", "haystack")}
     assert refusals == dict(native=1, langchain=1, haystack=0)
+
+
+def _sections(text: str) -> dict[int, str]:
+    found = list(re.finditer(r"^### Business (\d+), .*$", text, flags=re.M))
+    ends = [m.start() for m in found[1:]] + [text.index("## Question Authors")]
+    return {int(m.group(1)): text[m.start() : end] for m, end in zip(found, ends, strict=True)}
+
+
+def _listed(line: str) -> tuple[str, ...]:
+    return tuple(part.strip() for part in re.split(r", | or ", line.rstrip(" |").rstrip(".")))
+
+
+def test_the_brief_describes_the_businesses_of_the_fixtures():
+    text = (inputs.ROOT / "authoring.md").read_text(encoding="utf-8")
+    sections = _sections(text)
+    assert sorted(sections) == list(DOMAINS)
+    for d, section in sections.items():
+        release = binding(d)
+        event = release.detail if isinstance(release, RelatedRelease) else release
+        tables = {event.table}
+        fields = set(event.fields)
+        if isinstance(release, RelatedRelease):
+            tables.add("memory.ops." + release.parent_table.split(".")[-1])
+            fields |= set(release.parent_fields)
+            (zones,) = re.findall(r"\| Region: (.*) \|$", section, flags=re.M)
+            assert _listed(zones) == release.permitted_zones
+        assert set(re.findall(r"`(memory\.ops\.[a-z0-9_]+)`", section)) == tables
+        assert set(re.findall(r"^\| `([a-z_]+)` \|", section, flags=re.M)) == fields
+        (states,) = re.findall(r"\| Status: (.*) \|$", section, flags=re.M)
+        assert tuple(tuple(s.split(" = ")) for s in states.split(", ")) == tuple(
+            (name, f"`{code}`") for name, code in event.states
+        )
+        (places,) = re.findall(r"\| Place of the row: (.*) \|$", section, flags=re.M)
+        assert _listed(places) == event.permitted_areas
+        assert f'The verified condition "{event.flag}"' in section
+        assert section.split("\n", 1)[0].lower().endswith(event.item.lower() + "s")

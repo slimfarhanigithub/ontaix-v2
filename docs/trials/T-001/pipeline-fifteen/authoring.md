@@ -17,60 +17,60 @@ The two reference authors and the witness author are three further people, none 
 
 Each business is one release: the tables, fields, codes and places below are everything that exists. A day is a calendar date without a time. Amounts in cents and quantities are signed whole numbers: a negative value is a correction and counts as written. Apart from the note, no value is empty. Rows outside the listed places are not part of the release and never reach a calculation. An empty sum is zero. Every day of the release falls between 1 January 2019 and 31 December 2026, both included, and every year of that span holds rows of every business: name only years, months and days within it.
 
-### Business 75, Ferry Crossings
+### Business 75, Lock Passages
 
-One table, `memory.ops.portable_75_ferry_crossings`. Each row is one crossing of a ferry. Rows of one vessel share its `vessel_id`.
-
-| Field | Type | Meaning |
-|---|---|---|
-| `crossing_id` | bigint | Unique identifier of the crossing |
-| `vessel_id` | bigint | The vessel |
-| `crossing_day` | date | Day of the crossing |
-| `crossing_code` | varchar | Status: Scheduled = `H`, Sailed = `S`, Delayed = `L`, Cancelled = `C`, Rerouted = `R` |
-| `vehicle_count` | bigint | Quantity, a number of vehicles |
-| `fare_cents` | bigint | Total fares of the row, in cents |
-| `purser_note` | varchar, may be empty | Free note |
-| `pier` | varchar | Place of the row: Anchor, Beacon, Capstan or Davit |
-| `held_crossing` | boolean | The verified condition "held crossing": true when `purser_note` is exactly `HOLD`, as its entire value |
-
-### Business 76, Hive Inspections
-
-Two tables. `memory.ops.portable_76_apiary_registrations` has one row per registered apiary. `memory.ops.portable_76_hive_inspections` has one row per inspection of a hive of an apiary, and `apiary_id` joins an inspection to its apiary. Every inspection in the release has its apiary in the release. An apiary can have no inspection. The levy of an apiary counts once, however many inspections it has.
-
-| Field of an apiary | Type | Meaning |
-|---|---|---|
-| `apiary_id` | bigint | Unique identifier of the apiary |
-| `registration_day` | date | Day the apiary was registered |
-| `levy_cents` | bigint | Signed levy, in cents |
-| `county` | varchar | Region: Avonby, Brackley, Corsham or Dunmore |
-
-| Field of an inspection | Type | Meaning |
-|---|---|---|
-| `inspection_id` | bigint | Unique identifier of the inspection |
-| `apiary_id` | bigint | The apiary |
-| `inspection_day` | date | Day of the inspection |
-| `finding_code` | varchar | Status: Healthy = `H`, Queenless = `Q`, Swarmed = `W`, Treated = `T`, Abandoned = `A` |
-| `frame_count` | bigint | Quantity, a number of frames |
-| `honey_cents` | bigint | Total value of the honey of the row, in cents |
-| `keeper_note` | varchar, may be empty | Free note |
-| `yard` | varchar | Place of the row: Clover, Heather or Linden |
-| `quarantined` | boolean | The verified condition "quarantined hive": true when one line of `keeper_note`, lines being separated by a line feed, is exactly `HOLD` |
-
-### Business 77, Organ Tunings
-
-One table, `memory.ops.portable_77_organ_tunings`. Each row is one visit to tune a church organ. Rows of one organ share its `organ_id`.
+One table, `memory.ops.portable_75_lock_passages`. Each row is one passage of a narrowboat through a canal lock. Rows of one narrowboat share its `narrowboat_id`.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `tuning_id` | bigint | Unique identifier of the visit |
-| `organ_id` | bigint | The organ |
-| `tuning_day` | date | Day of the visit |
-| `tuning_code` | varchar | Status: Booked = `B`, Tuned = `T`, Voiced = `V`, Postponed = `P`, Refused = `X` |
-| `pipe_count` | bigint | Quantity, a number of pipes |
-| `tuning_cents` | bigint | Total charge of the row, in cents |
-| `tuner_note` | varchar, may be empty | Free note |
-| `church` | varchar | Place of the row: Abbey, Chapel, Minster, Priory or Cathedral |
-| `unsigned` | boolean | The verified condition "unsigned tuning": true when `tuner_note` is absent, empty, or made only of spaces and tabs |
+| `passage_id` | bigint | Unique identifier of the passage |
+| `narrowboat_id` | bigint | The narrowboat |
+| `passage_day` | date | Day of the passage |
+| `passage_code` | varchar | Status: Waiting = `W`, Entered = `E`, Cleared = `C`, Stranded = `S`, Turned back = `T` |
+| `boater_count` | bigint | Quantity, a number of boaters |
+| `toll_cents` | bigint | Total toll of the row, in cents |
+| `lockkeeper_note` | varchar, may be empty | Free note |
+| `canal_lock` | varchar | Place of the row: Anchor, Beacon, Capstan or Davit |
+| `held_passage` | boolean | The verified condition "held passage": true when `lockkeeper_note` is exactly `HOLD`, as its entire value |
+
+### Business 76, Kiln Firings
+
+Two tables. `memory.ops.portable_76_studio_leases` has one row per lease of a pottery studio. `memory.ops.portable_76_kiln_firings` has one row per firing of a kiln for a studio, and `studio_id` joins a firing to its studio lease. Every firing in the release has its studio lease in the release. A studio lease can have no firing. The amount of a studio lease counts once, however many firings it has.
+
+| Field of a studio lease | Type | Meaning |
+|---|---|---|
+| `studio_id` | bigint | Unique identifier of the studio lease |
+| `lease_day` | date | Day the lease began |
+| `lease_cents` | bigint | Signed amount of the lease, in cents |
+| `district` | varchar | Region: Alderton, Beckford, Calloway or Dunsfold |
+
+| Field of a firing | Type | Meaning |
+|---|---|---|
+| `firing_id` | bigint | Unique identifier of the firing |
+| `studio_id` | bigint | The studio lease |
+| `firing_day` | date | Day of the firing |
+| `firing_code` | varchar | Status: Loaded = `L`, Fired = `F`, Cracked = `K`, Glazed = `G`, Unloaded = `U` |
+| `piece_count` | bigint | Quantity, a number of pieces |
+| `glaze_cents` | bigint | Total glaze cost of the row, in cents |
+| `potter_note` | varchar, may be empty | Free note |
+| `kiln` | varchar | Place of the row: Ember, Flint or Slate |
+| `held_firing` | boolean | The verified condition "held firing": true when one line of `potter_note`, lines being separated by a line feed, is exactly `HOLD` |
+
+### Business 77, Bridge Surveys
+
+One table, `memory.ops.portable_77_bridge_surveys`. Each row is one survey of a footbridge. Rows of one footbridge share its `bridge_id`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `survey_id` | bigint | Unique identifier of the survey |
+| `bridge_id` | bigint | The footbridge |
+| `survey_day` | date | Day of the survey |
+| `survey_code` | varchar | Status: Planned = `P`, Surveyed = `S`, Patched = `H`, Closed = `C`, Waived = `V` |
+| `bolt_count` | bigint | Quantity, a number of bolts |
+| `survey_cents` | bigint | Total charge of the row, in cents |
+| `inspector_note` | varchar, may be empty | Free note |
+| `river_reach` | varchar | Place of the row: Millrace, Weirside, Fordham, Brookend or Holloway |
+| `unsigned_survey` | boolean | The verified condition "unsigned survey": true when `inspector_note` is absent, empty, or made only of spaces and tabs |
 
 ## Question Authors
 
@@ -131,11 +131,11 @@ A population is the content of the tables of one business at one moment. The ans
 | Row | Python tuple |
 |---|---|
 | A detail row | `(id: int, entity_id: int, day: str, code: str, quantity: int, cents: int, note: str or None, place: str, condition: bool)`, in the order of the fields of the table above |
-| A parent row, business 76 only | `(apiary_id: int, registration_day: str, levy_cents: int, county: str)` |
+| A parent row, business 76 only | `(studio_id: int, lease_day: str, lease_cents: int, district: str)` |
 
 A day is an ISO string such as `2024-02-29`. A note is `None` when absent. Every integer fits in 64 bits.
 
-The primary populations come from a generator that was frozen before any question was written. It takes the business and the seed and nothing else, and always returns the same rows. Across the eight seeds it produces short and long histories, days that repeat, signed quantities and amounts, equal totals reached in different ways, changes of month, year and ISO week, a leap day, notes that differ from the condition by case, by surrounding white space or by more letters, empty notes beside absent ones, apiaries without inspections, and rows outside the listed places and regions that the release leaves out. No author needs the primary rows: the reviewer runs the references on them.
+The primary populations come from a generator that was frozen before any question was written. It takes the business and the seed and nothing else, and always returns the same rows. Across the eight seeds it produces short and long histories, days that repeat, signed quantities and amounts, equal totals reached in different ways, changes of month, year and ISO week, a leap day, notes that differ from the condition by case, by surrounding white space or by more letters, empty notes beside absent ones, studio leases without firings, and rows outside the listed places and regions that the release leaves out. No author needs the primary rows: the reviewer runs the references on them.
 
 The witness population of each business is written by hand by the witness author, after the questions are final.
 
@@ -185,9 +185,9 @@ It returns `(parents, details)`: the raw rows of one small population, before th
 
 The harness accepts a witness population only when all of this holds:
 
-- Between 1 and 80 detail rows, with distinct identifiers. For business 76, between 1 and 80 apiaries, with distinct identifiers.
+- Between 1 and 80 detail rows, with distinct identifiers. For business 76, between 1 and 80 studio leases, with distinct identifiers.
 - Every status code is one of the listed codes, and every condition equals the definition applied to the note.
-- At least one detail row is in a place outside the listed ones. For business 76, at least one apiary is in a region outside the listed ones, and every inspection names an apiary of the population.
+- At least one detail row is in a place outside the listed ones. For business 76, at least one studio lease is in a region outside the listed ones, and every firing names a studio lease of the population.
 - Days are ISO strings, integers fit in 64 bits.
 
 Design each population so that the four numeric questions of its business all have a nonzero answer, and so that a plausible wrong reading of each question gives a different number: a tie, a boundary value, a sign, a repeated row, a day at the edge of a period, a row outside the release, an empty note beside an absent one. Where you can, make the witness separate the natural wrong statement of each question from the right one, not only some wrong statement: where a question states a rounding, include a value that rounds differently under each other usual rounding (towards zero, down, half to even, half away from zero); where it states which groups take part, include a group with no matching row; where it counts days or months, include a period that each other usual convention counts differently. Say in the derivation which wrong readings the witness separates and which it does not. Then compute the twelve answers by hand, from the questions and their interpretations only, and deliver them to the reviewer as a table of business, index, value and a one-line derivation. Do not run a reference implementation to obtain them.
