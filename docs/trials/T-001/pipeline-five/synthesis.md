@@ -2823,3 +2823,25 @@ The [eleventh comparison](../pipeline-fifteen/results.md) failed the floor again
 Nine blind runs: Ontaix 14, 12, 13, 12, 13, 13, 12, 9, 9, with no wrong figure in 135 questions. Wrong-figure questions of 135 for the frameworks: LangChain 6, LlamaIndex 6, Haystack 2, Pydantic AI 5. The change of plan language did not change the blind score. The owner's aim of the frameworks' score is not met: on this bank it would have needed 11 to 13.
 
 Recorded development spend is about EUR 53 of the cap of 60, blind runs apart (EUR 0.59 each for the tenth and the eleventh).
+
+### Correction: the eleventh comparison did not run the algebra
+
+The developer's diagnosis of the six losses, on the spent bank with the full replies, found that the eleventh blind run drafted under the request `periods` and not under `algebra`. The orchestrator checked it: the harness builds its route as `Route(model, CHOSEN, repair=True)` without a request, the class default is `periods`, and no reply of the run uses a form of the algebra. Candidate `353be8c` changed only the module route. The orchestrator had told the developer that the module route was the harness entry, and neither checked. The section above is wrong where it says the change of plan language did not change the blind score: the eleventh run measured the earlier plan language a second time (9, then 9). The algebra has had no blind test.
+
+The six losses as they ran, each plan run on 301 populations against its reference:
+
+| Question | Cause |
+|---|---|
+| 75/1 | Invalid replies: pairs of a list that is not an earlier step, then an order on a type without one; the feedback names the fault and not the way |
+| 76/1, 77/1 | The model gave up after two refused joins; a grid of every year with every member is awkward in the earlier language |
+| 75/2 | Wrong plan (right on 82 of 301) rightly refused: the earlier language has no start of a year |
+| 76/2 | Original: a placeholder answer, rightly refused. Repeat: a right plan (301 of 301) refused by a comparison whose second look says "nothing differs" and still answers that the plan differs |
+| 77/0 | The request text tells the model to answer "missing" for a currency the catalog does not name; the question says euros and the release holds cents |
+
+One development draw of the same bank under `algebra` (EUR 0.19) gives 11 of 15 with no wrong figure; it answers 75/2 and 77/0. It is one draw on a spent bank and not a blind result. Its four losses: 76/1 and 77/1 are right plans (301 of 301) refused by the rule `dated`, which does not read 1 January and 31 December of a year as that year; 76/2 is a right plan refused by the rule `shifted` although its result cannot depend on the month-end convention; 75/1 is an invalid join where a cross of the step with itself was needed.
+
+| Decision | Reason |
+|---|---|
+| The results page, the status line and the pull request state the correction; the scores stand as measured | Nothing is reported as tested that was not |
+| Draft 50: the algebra becomes the default request of the route class; the rules `dated` and `shifted` stop refusing the two cases whose meaning cannot change; the feedback for a many-to-many join names the cross | The first is what the owner asked to have tested; the others are refusals of right plans. They were found on the eleventh bank, so that bank cannot measure them |
+| The next registration states the request the native route sends, and a test checks it against the sent request text | So that a run cannot again test something other than its candidate |
