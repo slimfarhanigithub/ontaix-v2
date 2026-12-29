@@ -2769,3 +2769,27 @@ The [tenth comparison](../pipeline-fourteen/results.md) then failed the floor: O
 Eight blind runs: Ontaix 14, 12, 13, 12, 13, 13, 12, 9, with no wrong figure in 120 questions. Wrong-figure questions of 120 for the frameworks: LangChain 5, LlamaIndex 5, Haystack 2, Pydantic AI 4. The draft that answered all of the previous bank scored lowest on the next one. Each bank finds calculations outside the plan language, and adding the families of one bank does not cover the next: this is now measured three times in a row (13, 12, 9 after drafts 46, 47 and 48). The safety result holds on every run.
 
 The cap of EUR 60 is not reached (recorded development spend about EUR 42.2, blind runs apart). The orchestrator does not start a forty-ninth draft of the same kind without the owner: the evidence says it would not change the blind score, and the choice between keeping the engine as it is, reducing its role, or letting it fall back to model-written SQL where the plan language has no construct touches D-186 and rule S2.
+
+### The causes of the blind losses, banks seven to fourteen
+
+After the tenth comparison the developer diagnosed its six losses on the spent bank and classed every blind loss of the eight banks, without building a draft (EUR 0.51). The blind run keeps digests of the replies and not their text, so a loss is replayed on fresh drafts unless the fresh draft has the same digest.
+
+| Question of the tenth bank | Cause |
+|---|---|
+| 72/0 | Construct missing: a value of a free-text field |
+| 73/1 | Construct missing: the cross of two lists; the workarounds are refused by the rules `groups` and `invented` |
+| 73/2 | Right plan (101 of 101 populations) refused by the rule `ends`, which misreads "from the day after ... up to and including" |
+| 74/1 | Right plans refused by the comparison on 2 of 5 fresh drafts |
+| 72/2 | Not replayable: 12 of 12 fresh drafts are right and admitted |
+| 74/0 | Not replayable: 11 of 11 fresh drafts are right and admitted |
+
+Ontaix lost 22 of the 96 calculations and missing-fact questions counted across the eight blind runs, with no wrong figure.
+
+| Class of cause | Losses | Share |
+|---|---|---|
+| Construct missing from the plan language | 9, of which six were built afterwards | 41% |
+| Right plan refused by a rule or by the comparison | 6, of which three were fixed afterwards | 27% |
+| Wrong plan rightly refused | 1 | 5% |
+| Other: name of a missing fact not on the registered list, not diagnosed, not replayable | 6 | 27% |
+
+Two readings follow. Banks ten to fourteen each brought 0 to 3 calculations that needed a construct the language lacked, and no construct added for one bank answered the next: a long tail. And about half of the losses are not missing constructs but the route refusing right plans or drawing a bad draft, so part of the score of 9 is the variance of one draw per question. The developer expects one or two of twelve calculations of an unseen bank to fall outside the language and about one more right plan to be refused by the route's own checks. These are his estimates, not measures.
