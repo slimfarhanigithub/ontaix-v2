@@ -20,7 +20,7 @@
   "launchers": {
     "pipeline_control.py": "a380ab4b193c6285d34f710108ec64c7515e3f3e29174613224cb206b3bc14f8",
     "pipeline_freeze.py": "274a157023022f18f5d91fa7ac21ee014a333dd933c33b0c51e9304c8f763df8",
-    "pipeline_trino.py": "ee2807b6a813c1b9c9b76985b40e1bb083be33ce26f39a1a91f1255d763e2cd0",
+    "pipeline_trino.py": "69dfae339d5424ed8df3d8d1360dfbbb52774828dbc52512a31bc4c2eefa3eb3",
     "verify_pipeline.py": "84482c79355d368d7eb3af2b268872fe76abb0d91adf2a4845996b1aeeb38661"
   },
   "python": "3.12.14",
