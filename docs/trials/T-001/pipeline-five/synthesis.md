@@ -2751,3 +2751,21 @@ Decisions of the orchestrator:
 Seven blind runs under the hosted model now read, for Ontaix: 14, 12, 13, 12, 13, 13, 12 of 15. Questions with a wrong figure, of 105: Ontaix 0, LangChain 5, LlamaIndex 5, Haystack 2, Pydantic AI 4. Ontaix tied the best framework in three runs and was behind it in four.
 
 What this run shows. Four drafts after the confirmed candidate, two for coverage and two for safety, did not raise the blind score: 13, 13, then 12. The frameworks did better on this bank than on any other, with denser populations and stricter witnesses, and they showed one wrong figure in 60 questions. The safety advantage of Ontaix is real and small: over seven runs, 0 wrong figures in 105 questions against 2 to 5 for each framework. The coverage cost is of the same size: one to three questions in 15. Nothing measured so far suggests that more drafts of this kind change either number.
+
+## Draft 48 and a tenth blind comparison
+
+The owner said "resume development" on 29 December 2026 after the ninth comparison. The orchestrator read it as: continue the loop as before, under the cap of EUR 60.
+
+The developer first diagnosed the three refusals of the ninth bank, then built the forty-eighth draft (`2c19186`). 70/1 was a right plan refused by a rule that misread "with a higher total" as naming a matching record. 70/2 needed a day some years after another day, which the plan language did not have. 71/3 was a wrong plan (wrong on 2 of 101 populations) and the comparison was right to refuse it; the language had no list of the years of a range. The draft adds a shifted day, listed years, two rules (`shifted`, `years`) and the reader fix. The developer measured the ninth bank at 15 of 15 on fresh draws, banks seven to twelve unchanged at 83 of 90, no wrong figure, at EUR 0.71. The full regression passed: 5,376 span and 264 synth tests.
+
+| Decision | Reason |
+|---|---|
+| Interface smells of draft 48 accepted for the trial: `shift` with two mode strings, a third shape of `from`, a join that needs the column name `year`, a rule tag among operations | Same ground as for drafts 46 and 47: a trial route, not a published interface; listed here so that a product version does not inherit them unseen |
+| Four sparse questions of the tenth bank sent back to their authors instead of relaxing the density rule | A test is not weakened to let a bank pass; the authors kept each calculation and widened its scope; the orchestrator knew the zero counts only |
+| No new screening after that round | The kinds did not change; recorded as a limit |
+
+The [tenth comparison](../pipeline-fourteen/results.md) then failed the floor: Ontaix 9 of 15, LangChain 13, LlamaIndex 11, Haystack 14, Pydantic AI 14, no wrong figure for any configuration. Ontaix lost six calculations: a bound on the length of a note (the route does not give note text to the plan), a smallest-number-to-reach-half count (invalid reply), a match on month and day across two years (blocked for all five), working days between two days, a total over entities with few visits in the year of the row, and a share of distinct entities against a fraction. None of the six is of a family that drafts 45 to 48 added.
+
+Eight blind runs: Ontaix 14, 12, 13, 12, 13, 13, 12, 9, with no wrong figure in 120 questions. Wrong-figure questions of 120 for the frameworks: LangChain 5, LlamaIndex 5, Haystack 2, Pydantic AI 4. The draft that answered all of the previous bank scored lowest on the next one. Each bank finds calculations outside the plan language, and adding the families of one bank does not cover the next: this is now measured three times in a row (13, 12, 9 after drafts 46, 47 and 48). The safety result holds on every run.
+
+The cap of EUR 60 is not reached (recorded development spend about EUR 42.2, blind runs apart). The orchestrator does not start a forty-ninth draft of the same kind without the owner: the evidence says it would not change the blind score, and the choice between keeping the engine as it is, reducing its role, or letting it fall back to model-written SQL where the plan language has no construct touches D-186 and rule S2.
