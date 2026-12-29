@@ -1,0 +1,170 @@
+{
+  "26-21": {
+    "steps": [],
+    "result": [
+      "count_if",
+      [
+        "and",
+        [
+          "not",
+          [
+            "null",
+            "note"
+          ]
+        ],
+        [
+          "not",
+          [
+            "exact",
+            "note",
+            ""
+          ]
+        ],
+        [
+          "not",
+          "flag"
+        ]
+      ]
+    ]
+  },
+  "26-26": {
+    "steps": [
+      [
+        "window",
+        [],
+        {
+          "v0": [
+            "max",
+            "day"
+          ]
+        }
+      ]
+    ],
+    "result": [
+      "count_if",
+      [
+        "le",
+        [
+          "days",
+          "day",
+          "v0"
+        ],
+        6
+      ]
+    ]
+  },
+  "27-20": {
+    "steps": [
+      [
+        "window",
+        [
+          "entity"
+        ],
+        {
+          "v0": [
+            "lag",
+            "day",
+            1
+          ]
+        }
+      ],
+      [
+        "filter",
+        [
+          "eq",
+          [
+            "days",
+            "v0",
+            "day"
+          ],
+          1
+        ]
+      ]
+    ],
+    "result": [
+      "distinct",
+      "entity"
+    ]
+  },
+  "27-24": {
+    "steps": [
+      [
+        "group",
+        [
+          "entity"
+        ],
+        {
+          "v0": [
+            "count_if",
+            "flag"
+          ],
+          "v1": [
+            "count_if",
+            [
+              "and",
+              [
+                "not",
+                [
+                  "null",
+                  "note"
+                ]
+              ],
+              [
+                "not",
+                [
+                  "exact",
+                  "note",
+                  ""
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    ],
+    "result": [
+      "count_if",
+      [
+        "and",
+        [
+          "gt",
+          "v0",
+          0
+        ],
+        [
+          "gt",
+          "v1",
+          0
+        ]
+      ]
+    ]
+  },
+  "27-31": {
+    "steps": [
+      [
+        "window",
+        [
+          "entity"
+        ],
+        {
+          "v0": [
+            "max",
+            "day"
+          ]
+        }
+      ],
+      [
+        "filter",
+        [
+          "eq",
+          "day",
+          "v0"
+        ]
+      ]
+    ],
+    "result": [
+      "sum",
+      "cents"
+    ]
+  }
+}

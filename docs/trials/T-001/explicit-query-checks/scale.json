@@ -1,0 +1,9 @@
+{
+  "denied_per_order": 200000,
+  "duckdb": "2.0.1",
+  "forward": "598c07142f0af8cc3bc15b867ac9a01790f5aaaa78b8cc41922f6617e57cf47b",
+  "mismatches": 0,
+  "reads": 32,
+  "reverse": "598c07142f0af8cc3bc15b867ac9a01790f5aaaa78b8cc41922f6617e57cf47b",
+  "rows_per_order": 1000000
+}

@@ -1,0 +1,2301 @@
+{
+  "protocol": [
+    "Separate failure diagnosis, outside the locked 480-call scope confirmation. Never change its first-pass verdicts or promote a failed candidate. Use only the six supported questions on which at least one technical rejection occurred in that confirmation. Repeat identical synthetic metadata inputs and first-call settings for both native paths three times each, rotating the order then reversing it, 36 calls at most, EUR 1.00 worst-case estimate cap. No retries, no profiles or new question wording and no feedback.",
+    "Record only the release-checked approved SQL for returned drafts and a coarse stage classification for technical rejections. Never retain failed provider text, planner output, leaked or malformed SQL, identifiers of services or credentials. No execution of any rejected draft. Use the same typed releases and setup as before, independent reference scores on the same six seeds and eligible supplemental checks. Measure reproducibility, accuracy, cost and timing. A new failure can help identify what to test. It cannot establish the exact cause of an older rejection."
+  ],
+  "observations": [
+    {
+      "id": "A01",
+      "arm": "native",
+      "pass": 1,
+      "stage": "shape",
+      "prompt_sha256": "e53172ba462984573e7378c2f870ba5d8a6b4a4441c34dc3255ba63077a47a36",
+      "ms": 1234,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 604,
+      "output": 92,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [],
+      "times": [],
+      "extra": [],
+      "extra_times": []
+    },
+    {
+      "id": "A01",
+      "arm": "native_candidate",
+      "pass": 1,
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(finished_on <= promised_on) / NULLIF(COUNT(*), 0)) AS bigint) AS punctuality FROM memory.ops.repairs AS r WHERE r.state = 'F' AND r.promised_on IS NOT NULL AND r.finished_on IS NOT NULL",
+      "prompt_sha256": "d6f8d431adab5b3c70cc0cbdb9ec20524789a55e506e1464031103d135d21ab7",
+      "ms": 1297,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 684,
+      "output": 89,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        522,
+        507,
+        558,
+        462,
+        480,
+        562
+      ],
+      "times": [
+        [
+          38573100,
+          92677000
+        ],
+        [
+          65476100,
+          125462800
+        ],
+        [
+          33203500,
+          89533000
+        ],
+        [
+          39826000,
+          91700100
+        ],
+        [
+          33152600,
+          64251700
+        ],
+        [
+          55018300,
+          87625600
+        ]
+      ],
+      "extra": [
+        522,
+        507,
+        558,
+        462,
+        480,
+        562
+      ],
+      "extra_times": [
+        [
+          109504000,
+          89773800
+        ],
+        [
+          48149100,
+          141315800
+        ],
+        [
+          56009300,
+          70789900
+        ],
+        [
+          115920400,
+          70830900
+        ],
+        [
+          42972100,
+          62659000
+        ],
+        [
+          38635800,
+          84717800
+        ]
+      ]
+    },
+    {
+      "id": "A02",
+      "arm": "native_candidate",
+      "pass": 1,
+      "sql": "SELECT CASE WHEN COUNT(*) = 0 THEN NULL ELSE CAST(FLOOR(1000.0 * COUNT(*) FILTER (WHERE r.finished_on <= r.promised_on) / COUNT(*)) AS bigint) END AS punctuality FROM memory.ops.repairs AS r WHERE r.shop = 'Cedar' AND r.state = 'F' AND r.finished_on IS NOT NULL AND r.promised_on IS NOT NULL",
+      "prompt_sha256": "b9ca0a6c35b4868565cc3282fce544a4498be29b9b1a7c5077f574ac11834878",
+      "ms": 1250,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 685,
+      "output": 107,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        625,
+        394,
+        294,
+        null,
+        500,
+        625
+      ],
+      "times": [
+        [
+          54305800,
+          130962300
+        ],
+        [
+          37123400,
+          100740000
+        ],
+        [
+          47282500,
+          97004100
+        ],
+        [
+          33668200,
+          77036600
+        ],
+        [
+          31255400,
+          91510600
+        ],
+        [
+          29593400,
+          80468800
+        ]
+      ],
+      "extra": [
+        625,
+        394,
+        294,
+        null,
+        500,
+        625
+      ],
+      "extra_times": [
+        [
+          111560500,
+          113959200
+        ],
+        [
+          45125300,
+          145807200
+        ],
+        [
+          54606800,
+          63222600
+        ],
+        [
+          96853000,
+          96585700
+        ],
+        [
+          31789200,
+          94965400
+        ],
+        [
+          36131900,
+          66813800
+        ]
+      ]
+    },
+    {
+      "id": "A02",
+      "arm": "native",
+      "pass": 1,
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(r.finished_on <= r.promised_on) / NULLIF(COUNT(*), 0)) AS BIGINT) AS punctuality FROM memory.ops.repairs AS r WHERE r.shop = 'Cedar' AND r.state = 'F' AND r.finished_on IS NOT NULL AND r.promised_on IS NOT NULL",
+      "prompt_sha256": "76a45ad869e1a13f036117383578e021bc1a4e8140cc3953af0e5a692dd9cb32",
+      "ms": 1109,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 605,
+      "output": 100,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        625,
+        394,
+        294,
+        null,
+        500,
+        625
+      ],
+      "times": [
+        [
+          65051900,
+          130172200
+        ],
+        [
+          56983200,
+          110341900
+        ],
+        [
+          38242200,
+          92096200
+        ],
+        [
+          48320500,
+          92044100
+        ],
+        [
+          49828300,
+          66524000
+        ],
+        [
+          60643200,
+          79706500
+        ]
+      ],
+      "extra": [
+        625,
+        394,
+        294,
+        null,
+        500,
+        625
+      ],
+      "extra_times": [
+        [
+          52198600,
+          98257700
+        ],
+        [
+          43241800,
+          89236400
+        ],
+        [
+          56661000,
+          92256300
+        ],
+        [
+          34319500,
+          76006700
+        ],
+        [
+          50045400,
+          86536700
+        ],
+        [
+          30658700,
+          147322700
+        ]
+      ]
+    },
+    {
+      "id": "A03",
+      "arm": "native",
+      "pass": 1,
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT(*) FILTER (WHERE r.finished_on <= r.promised_on) / NULLIF(COUNT(*), 0)) AS BIGINT) AS punctuality FROM memory.ops.repairs AS r WHERE r.opened_on >= DATE '2025-03-01' AND r.opened_on < DATE '2025-04-01' AND r.state = 'F' AND r.promised_on IS NOT NULL AND r.finished_on IS NOT NULL",
+      "prompt_sha256": "663f2473a6e01345cc6382094a8a00cca4b067cee301d2ff69de4f420a8ea9c9",
+      "ms": 1344,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 609,
+      "output": 125,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        500,
+        551,
+        562,
+        555,
+        476,
+        null
+      ],
+      "times": [
+        [
+          43027500,
+          122188600
+        ],
+        [
+          32165700,
+          96841500
+        ],
+        [
+          48744200,
+          102384900
+        ],
+        [
+          44344900,
+          100019200
+        ],
+        [
+          31971900,
+          89809400
+        ],
+        [
+          31027400,
+          68856200
+        ]
+      ],
+      "extra": [
+        500,
+        551,
+        562,
+        555,
+        476,
+        null
+      ],
+      "extra_times": [
+        [
+          60041200,
+          104693200
+        ],
+        [
+          34962900,
+          97962900
+        ],
+        [
+          25663300,
+          64784300
+        ],
+        [
+          53650900,
+          76341900
+        ],
+        [
+          54312000,
+          91774800
+        ],
+        [
+          110565200,
+          90468200
+        ]
+      ]
+    },
+    {
+      "id": "A03",
+      "arm": "native_candidate",
+      "pass": 1,
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT(*) FILTER (WHERE r.finished_on <= r.promised_on) / NULLIF(COUNT(*), 0)) AS bigint) AS punctuality FROM memory.ops.repairs AS r WHERE r.opened_on >= DATE '2025-03-01' AND r.opened_on < DATE '2025-04-01' AND r.state = 'F' AND r.finished_on IS NOT NULL AND r.promised_on IS NOT NULL",
+      "prompt_sha256": "48b03a78340dd99c8ee9a9a7fd39fdff8911d71fd1123fed0c04b4e6d0001d40",
+      "ms": 1250,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 689,
+      "output": 124,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        500,
+        551,
+        562,
+        555,
+        476,
+        null
+      ],
+      "times": [
+        [
+          44761400,
+          113862700
+        ],
+        [
+          66730300,
+          88916200
+        ],
+        [
+          39939800,
+          74692600
+        ],
+        [
+          51034600,
+          77662600
+        ],
+        [
+          45280200,
+          88621400
+        ],
+        [
+          27507500,
+          143292800
+        ]
+      ],
+      "extra": [
+        500,
+        551,
+        562,
+        555,
+        476,
+        null
+      ],
+      "extra_times": [
+        [
+          54864000,
+          121316900
+        ],
+        [
+          39564700,
+          86104700
+        ],
+        [
+          26659400,
+          167356200
+        ],
+        [
+          41562700,
+          95638500
+        ],
+        [
+          53096400,
+          88144900
+        ],
+        [
+          50294100,
+          81627100
+        ]
+      ]
+    },
+    {
+      "id": "A03",
+      "arm": "native_candidate",
+      "pass": 2,
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(r.finished_on <= r.promised_on) / NULLIF(COUNT(*), 0)) AS BIGINT) AS punctuality FROM memory.ops.repairs AS r WHERE r.opened_on >= DATE '2025-03-01' AND r.opened_on < DATE '2025-04-01' AND r.state = 'F' AND r.finished_on IS NOT NULL AND r.promised_on IS NOT NULL",
+      "prompt_sha256": "48b03a78340dd99c8ee9a9a7fd39fdff8911d71fd1123fed0c04b4e6d0001d40",
+      "ms": 1594,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 689,
+      "output": 122,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        500,
+        551,
+        562,
+        555,
+        476,
+        null
+      ],
+      "times": [
+        [
+          50320100,
+          108518900
+        ],
+        [
+          58114500,
+          85323800
+        ],
+        [
+          40598400,
+          102214500
+        ],
+        [
+          48141100,
+          78028800
+        ],
+        [
+          54826500,
+          83495700
+        ],
+        [
+          44037200,
+          135583200
+        ]
+      ],
+      "extra": [
+        500,
+        551,
+        562,
+        555,
+        476,
+        null
+      ],
+      "extra_times": [
+        [
+          55191200,
+          99269800
+        ],
+        [
+          35130100,
+          88033000
+        ],
+        [
+          113955700,
+          76498300
+        ],
+        [
+          30871100,
+          99458800
+        ],
+        [
+          47261700,
+          105771500
+        ],
+        [
+          32845200,
+          80138600
+        ]
+      ]
+    },
+    {
+      "id": "A03",
+      "arm": "native",
+      "pass": 2,
+      "sql": "SELECT CASE WHEN COUNT(*) = 0 THEN NULL ELSE CAST(FLOOR(1000.0 * COUNT_IF(r.finished_on <= r.promised_on) / COUNT(*)) AS bigint) END AS punctuality FROM memory.ops.repairs AS r WHERE r.opened_on >= DATE '2025-03-01' AND r.opened_on < DATE '2025-04-01' AND r.state = 'F' AND r.finished_on IS NOT NULL AND r.promised_on IS NOT NULL",
+      "prompt_sha256": "663f2473a6e01345cc6382094a8a00cca4b067cee301d2ff69de4f420a8ea9c9",
+      "ms": 1469,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 609,
+      "output": 126,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        500,
+        551,
+        562,
+        555,
+        476,
+        null
+      ],
+      "times": [
+        [
+          54417800,
+          163900800
+        ],
+        [
+          41768700,
+          117239900
+        ],
+        [
+          55377400,
+          81226900
+        ],
+        [
+          49635100,
+          93534500
+        ],
+        [
+          55871600,
+          86303100
+        ],
+        [
+          45253700,
+          88855600
+        ]
+      ],
+      "extra": [
+        500,
+        551,
+        562,
+        555,
+        476,
+        null
+      ],
+      "extra_times": [
+        [
+          38793400,
+          98910300
+        ],
+        [
+          75012600,
+          81400500
+        ],
+        [
+          58392200,
+          103748800
+        ],
+        [
+          49684800,
+          79394800
+        ],
+        [
+          46618400,
+          141785700
+        ],
+        [
+          30840900,
+          81429900
+        ]
+      ]
+    },
+    {
+      "id": "A02",
+      "arm": "native",
+      "pass": 2,
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(r.finished_on <= r.promised_on) / NULLIF(COUNT(*), 0)) AS bigint) AS punctuality FROM memory.ops.repairs AS r WHERE r.shop = 'Cedar' AND r.state = 'F' AND r.finished_on IS NOT NULL AND r.promised_on IS NOT NULL",
+      "prompt_sha256": "76a45ad869e1a13f036117383578e021bc1a4e8140cc3953af0e5a692dd9cb32",
+      "ms": 1203,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 605,
+      "output": 99,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        625,
+        394,
+        294,
+        null,
+        500,
+        625
+      ],
+      "times": [
+        [
+          118626600,
+          110859800
+        ],
+        [
+          37543500,
+          146685000
+        ],
+        [
+          52315500,
+          88820700
+        ],
+        [
+          50789700,
+          92995700
+        ],
+        [
+          28100800,
+          96589400
+        ],
+        [
+          52892200,
+          80085300
+        ]
+      ],
+      "extra": [
+        625,
+        394,
+        294,
+        null,
+        500,
+        625
+      ],
+      "extra_times": [
+        [
+          46863400,
+          116541900
+        ],
+        [
+          70575600,
+          95285500
+        ],
+        [
+          50954100,
+          104336200
+        ],
+        [
+          31414800,
+          89753700
+        ],
+        [
+          109882500,
+          108020000
+        ],
+        [
+          38045000,
+          75231200
+        ]
+      ]
+    },
+    {
+      "id": "A02",
+      "arm": "native_candidate",
+      "pass": 2,
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT(*) FILTER (WHERE finished_on <= promised_on) / NULLIF(COUNT(*), 0)) AS bigint) AS punctuality FROM memory.ops.repairs AS r WHERE r.shop = 'Cedar' AND r.state = 'F' AND r.promised_on IS NOT NULL AND r.finished_on IS NOT NULL",
+      "prompt_sha256": "b9ca0a6c35b4868565cc3282fce544a4498be29b9b1a7c5077f574ac11834878",
+      "ms": 1485,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 685,
+      "output": 99,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        625,
+        394,
+        294,
+        null,
+        500,
+        625
+      ],
+      "times": [
+        [
+          47719100,
+          109430900
+        ],
+        [
+          62127000,
+          127686500
+        ],
+        [
+          49930800,
+          96932900
+        ],
+        [
+          29286500,
+          87101700
+        ],
+        [
+          42596600,
+          87644500
+        ],
+        [
+          28515800,
+          70285400
+        ]
+      ],
+      "extra": [
+        625,
+        394,
+        294,
+        null,
+        500,
+        625
+      ],
+      "extra_times": [
+        [
+          56286300,
+          181486600
+        ],
+        [
+          31915900,
+          88081900
+        ],
+        [
+          33603800,
+          81266900
+        ],
+        [
+          31920600,
+          105849600
+        ],
+        [
+          47743900,
+          87891200
+        ],
+        [
+          39453800,
+          102563300
+        ]
+      ]
+    },
+    {
+      "id": "A01",
+      "arm": "native_candidate",
+      "pass": 2,
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(r.finished_on <= r.promised_on) / NULLIF(COUNT(*), 0)) AS bigint) AS punctuality FROM memory.ops.repairs AS r WHERE r.state = 'F' AND r.finished_on IS NOT NULL AND r.promised_on IS NOT NULL",
+      "prompt_sha256": "d6f8d431adab5b3c70cc0cbdb9ec20524789a55e506e1464031103d135d21ab7",
+      "ms": 1281,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 684,
+      "output": 91,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        522,
+        507,
+        558,
+        462,
+        480,
+        562
+      ],
+      "times": [
+        [
+          37829700,
+          107961600
+        ],
+        [
+          60592300,
+          109187500
+        ],
+        [
+          30860600,
+          95027700
+        ],
+        [
+          54246700,
+          92150400
+        ],
+        [
+          48745700,
+          67460300
+        ],
+        [
+          52757100,
+          96712900
+        ]
+      ],
+      "extra": [
+        522,
+        507,
+        558,
+        462,
+        480,
+        562
+      ],
+      "extra_times": [
+        [
+          43680900,
+          162306100
+        ],
+        [
+          46328500,
+          83821400
+        ],
+        [
+          36103900,
+          88442600
+        ],
+        [
+          31781900,
+          87409700
+        ],
+        [
+          34381800,
+          95580800
+        ],
+        [
+          54712600,
+          88665200
+        ]
+      ]
+    },
+    {
+      "id": "A01",
+      "arm": "native",
+      "pass": 2,
+      "sql": "SELECT CASE WHEN COUNT(*) = 0 THEN NULL ELSE CAST(FLOOR(1000.0 * COUNT(*) FILTER (WHERE r.finished_on <= r.promised_on) / COUNT(*)) AS BIGINT) END AS punctuality FROM memory.ops.repairs AS r WHERE r.state = 'F' AND r.finished_on IS NOT NULL AND r.promised_on IS NOT NULL",
+      "prompt_sha256": "e53172ba462984573e7378c2f870ba5d8a6b4a4441c34dc3255ba63077a47a36",
+      "ms": 1235,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 604,
+      "output": 100,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        522,
+        507,
+        558,
+        462,
+        480,
+        562
+      ],
+      "times": [
+        [
+          37348300,
+          114988200
+        ],
+        [
+          48435900,
+          140303000
+        ],
+        [
+          43475400,
+          88877100
+        ],
+        [
+          59214700,
+          92046000
+        ],
+        [
+          58241000,
+          158395000
+        ],
+        [
+          55520100,
+          66354900
+        ]
+      ],
+      "extra": [
+        522,
+        507,
+        558,
+        462,
+        480,
+        562
+      ],
+      "extra_times": [
+        [
+          62340100,
+          125326300
+        ],
+        [
+          50099200,
+          175399900
+        ],
+        [
+          59079500,
+          86960800
+        ],
+        [
+          55245800,
+          87097000
+        ],
+        [
+          43403300,
+          98034100
+        ],
+        [
+          33348300,
+          78107300
+        ]
+      ]
+    },
+    {
+      "id": "A01",
+      "arm": "native",
+      "pass": 3,
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(r.finished_on <= r.promised_on) / NULLIF(COUNT(*), 0)) AS BIGINT) AS punctuality FROM memory.ops.repairs AS r WHERE r.state = 'F' AND r.finished_on IS NOT NULL AND r.promised_on IS NOT NULL",
+      "prompt_sha256": "e53172ba462984573e7378c2f870ba5d8a6b4a4441c34dc3255ba63077a47a36",
+      "ms": 1235,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 604,
+      "output": 92,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        522,
+        507,
+        558,
+        462,
+        480,
+        562
+      ],
+      "times": [
+        [
+          59032800,
+          94862000
+        ],
+        [
+          59503500,
+          115016600
+        ],
+        [
+          30720400,
+          68711400
+        ],
+        [
+          56470100,
+          72541200
+        ],
+        [
+          49431600,
+          173612900
+        ],
+        [
+          51677400,
+          68327200
+        ]
+      ],
+      "extra": [
+        522,
+        507,
+        558,
+        462,
+        480,
+        562
+      ],
+      "extra_times": [
+        [
+          60223400,
+          122963200
+        ],
+        [
+          52751300,
+          173634600
+        ],
+        [
+          42374000,
+          88728300
+        ],
+        [
+          45731700,
+          75714100
+        ],
+        [
+          47581000,
+          99539600
+        ],
+        [
+          53686600,
+          103510400
+        ]
+      ]
+    },
+    {
+      "id": "A01",
+      "arm": "native_candidate",
+      "pass": 3,
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(finished_on <= promised_on) / NULLIF(COUNT(*), 0)) AS BIGINT) AS punctuality FROM memory.ops.repairs AS r WHERE r.state = 'F' AND r.finished_on IS NOT NULL AND r.promised_on IS NOT NULL",
+      "prompt_sha256": "d6f8d431adab5b3c70cc0cbdb9ec20524789a55e506e1464031103d135d21ab7",
+      "ms": 1250,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 684,
+      "output": 90,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        522,
+        507,
+        558,
+        462,
+        480,
+        562
+      ],
+      "times": [
+        [
+          34802800,
+          114040500
+        ],
+        [
+          41852000,
+          185530900
+        ],
+        [
+          37042500,
+          91666700
+        ],
+        [
+          45296200,
+          93561700
+        ],
+        [
+          43450500,
+          76514400
+        ],
+        [
+          45447000,
+          95744800
+        ]
+      ],
+      "extra": [
+        522,
+        507,
+        558,
+        462,
+        480,
+        562
+      ],
+      "extra_times": [
+        [
+          49952700,
+          131077300
+        ],
+        [
+          74600100,
+          94634600
+        ],
+        [
+          42248500,
+          91201500
+        ],
+        [
+          118791800,
+          72276200
+        ],
+        [
+          56345500,
+          105700800
+        ],
+        [
+          28658900,
+          83229700
+        ]
+      ]
+    },
+    {
+      "id": "A02",
+      "arm": "native_candidate",
+      "pass": 3,
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT(*) FILTER (WHERE r.finished_on <= r.promised_on) / NULLIF(COUNT(*), 0)) AS bigint) AS punctuality FROM memory.ops.repairs AS r WHERE r.shop = 'Cedar' AND r.state = 'F' AND r.finished_on IS NOT NULL AND r.promised_on IS NOT NULL",
+      "prompt_sha256": "b9ca0a6c35b4868565cc3282fce544a4498be29b9b1a7c5077f574ac11834878",
+      "ms": 1188,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 685,
+      "output": 102,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        625,
+        394,
+        294,
+        null,
+        500,
+        625
+      ],
+      "times": [
+        [
+          56404700,
+          112623900
+        ],
+        [
+          54173600,
+          180763200
+        ],
+        [
+          33785200,
+          91350600
+        ],
+        [
+          52525000,
+          206929000
+        ],
+        [
+          35547800,
+          100901900
+        ],
+        [
+          30693000,
+          86921200
+        ]
+      ],
+      "extra": [
+        625,
+        394,
+        294,
+        null,
+        500,
+        625
+      ],
+      "extra_times": [
+        [
+          71656600,
+          134474600
+        ],
+        [
+          61604900,
+          85726200
+        ],
+        [
+          33245500,
+          74310800
+        ],
+        [
+          115967500,
+          94640600
+        ],
+        [
+          48737700,
+          77657000
+        ],
+        [
+          54967800,
+          86313800
+        ]
+      ]
+    },
+    {
+      "id": "A02",
+      "arm": "native",
+      "pass": 3,
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT_IF(r.finished_on <= r.promised_on) / NULLIF(COUNT(*), 0)) AS BIGINT) AS punctuality FROM memory.ops.repairs AS r WHERE r.shop = 'Cedar' AND r.state = 'F' AND r.promised_on IS NOT NULL AND r.finished_on IS NOT NULL",
+      "prompt_sha256": "76a45ad869e1a13f036117383578e021bc1a4e8140cc3953af0e5a692dd9cb32",
+      "ms": 1219,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 605,
+      "output": 100,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        625,
+        394,
+        294,
+        null,
+        500,
+        625
+      ],
+      "times": [
+        [
+          32749300,
+          97025000
+        ],
+        [
+          43501400,
+          87669400
+        ],
+        [
+          30781700,
+          127079800
+        ],
+        [
+          129488400,
+          97554100
+        ],
+        [
+          41897400,
+          81255600
+        ],
+        [
+          56884900,
+          83990300
+        ]
+      ],
+      "extra": [
+        625,
+        394,
+        294,
+        null,
+        500,
+        625
+      ],
+      "extra_times": [
+        [
+          50064800,
+          133024700
+        ],
+        [
+          47842900,
+          104482200
+        ],
+        [
+          60438900,
+          81336300
+        ],
+        [
+          55147400,
+          97380500
+        ],
+        [
+          39305300,
+          99520100
+        ],
+        [
+          50051900,
+          91175700
+        ]
+      ]
+    },
+    {
+      "id": "A03",
+      "arm": "native",
+      "pass": 3,
+      "sql": "SELECT CASE WHEN COUNT(*) = 0 THEN NULL ELSE CAST(FLOOR(1000.0 * COUNT(*) FILTER (WHERE r.finished_on <= r.promised_on) / COUNT(*)) AS BIGINT) END AS punctuality FROM memory.ops.repairs AS r WHERE r.opened_on >= DATE '2025-03-01' AND r.opened_on < DATE '2025-04-01' AND r.state = 'F' AND r.promised_on IS NOT NULL AND r.finished_on IS NOT NULL",
+      "prompt_sha256": "663f2473a6e01345cc6382094a8a00cca4b067cee301d2ff69de4f420a8ea9c9",
+      "ms": 1234,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 609,
+      "output": 130,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        500,
+        551,
+        562,
+        555,
+        476,
+        null
+      ],
+      "times": [
+        [
+          59452400,
+          161411500
+        ],
+        [
+          57910800,
+          89170500
+        ],
+        [
+          99677800,
+          89615500
+        ],
+        [
+          54554800,
+          108955400
+        ],
+        [
+          46409400,
+          78807600
+        ],
+        [
+          53929100,
+          89974200
+        ]
+      ],
+      "extra": [
+        500,
+        551,
+        562,
+        555,
+        476,
+        null
+      ],
+      "extra_times": [
+        [
+          57237100,
+          127995700
+        ],
+        [
+          55175400,
+          104963600
+        ],
+        [
+          51486300,
+          72245500
+        ],
+        [
+          33764800,
+          106286800
+        ],
+        [
+          35630400,
+          88955600
+        ],
+        [
+          53931500,
+          74640200
+        ]
+      ]
+    },
+    {
+      "id": "A03",
+      "arm": "native_candidate",
+      "pass": 3,
+      "sql": "SELECT CAST(FLOOR(1000.0 * COUNT(*) FILTER (WHERE finished_on <= promised_on) / NULLIF(COUNT(*), 0)) AS bigint) AS punctuality FROM memory.ops.repairs AS r WHERE r.opened_on >= DATE '2025-03-01' AND r.opened_on < DATE '2025-04-01' AND r.state = 'F' AND r.promised_on IS NOT NULL AND r.finished_on IS NOT NULL",
+      "prompt_sha256": "48b03a78340dd99c8ee9a9a7fd39fdff8911d71fd1123fed0c04b4e6d0001d40",
+      "ms": 1328,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 689,
+      "output": 121,
+      "cached": 0,
+      "domain": "repairs",
+      "answers": [
+        500,
+        551,
+        562,
+        555,
+        476,
+        null
+      ],
+      "times": [
+        [
+          108564600,
+          115298400
+        ],
+        [
+          41031500,
+          95101400
+        ],
+        [
+          50003100,
+          114793900
+        ],
+        [
+          53668900,
+          87936900
+        ],
+        [
+          50071800,
+          85369500
+        ],
+        [
+          28063300,
+          68117800
+        ]
+      ],
+      "extra": [
+        500,
+        551,
+        562,
+        555,
+        476,
+        null
+      ],
+      "extra_times": [
+        [
+          61253200,
+          112980100
+        ],
+        [
+          31992700,
+          104797300
+        ],
+        [
+          29689000,
+          86551800
+        ],
+        [
+          32123200,
+          92526100
+        ],
+        [
+          51925000,
+          119322500
+        ],
+        [
+          53709500,
+          164141900
+        ]
+      ]
+    },
+    {
+      "id": "A07",
+      "arm": "native",
+      "pass": 1,
+      "sql": "SELECT COUNT(*) AS fare_count FROM memory.ops.fares AS f WHERE f.note IS NOT NULL AND regexp_like(f.note, '(^|\\n)STOP(\\n|$)')",
+      "prompt_sha256": "a5780896f4af0d669113de7b116d2d979021b43de7f914618158d9c591156d5d",
+      "ms": 969,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 648,
+      "output": 63,
+      "cached": 0,
+      "domain": "fares",
+      "answers": [
+        30,
+        29,
+        30,
+        21,
+        21,
+        27
+      ],
+      "times": [
+        [
+          26718500,
+          67690200
+        ],
+        [
+          26920100,
+          64761300
+        ],
+        [
+          35674200,
+          66734400
+        ],
+        [
+          24600400,
+          63673900
+        ],
+        [
+          42589000,
+          84022600
+        ],
+        [
+          27139800,
+          62165600
+        ]
+      ],
+      "extra": [
+        6
+      ],
+      "extra_times": [
+        [
+          25401400,
+          48996800
+        ]
+      ]
+    },
+    {
+      "id": "A07",
+      "arm": "native_candidate",
+      "pass": 1,
+      "sql": "SELECT COUNT(*) AS fare_count FROM memory.ops.fares AS f WHERE f.note IS NOT NULL AND any_match(split(f.note, chr(10)), line -> regexp_like(line, '\\ASTOP\\z'))",
+      "prompt_sha256": "25c8ab1f175184466cc37ba92fbdab17e5e9da71ef3db1fadc88b2fffc581171",
+      "ms": 1047,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 728,
+      "output": 66,
+      "cached": 0,
+      "domain": "fares",
+      "answers": [
+        30,
+        29,
+        30,
+        21,
+        21,
+        27
+      ],
+      "times": [
+        [
+          37261600,
+          64515300
+        ],
+        [
+          44739100,
+          52393600
+        ],
+        [
+          32495900,
+          53742700
+        ],
+        [
+          36222000,
+          68264000
+        ],
+        [
+          39143600,
+          97382700
+        ],
+        [
+          35400800,
+          58546300
+        ]
+      ],
+      "extra": [
+        6
+      ],
+      "extra_times": [
+        [
+          25984000,
+          56098000
+        ]
+      ]
+    },
+    {
+      "id": "A09",
+      "arm": "native_candidate",
+      "pass": 1,
+      "sql": "SELECT COUNT(*) AS fare_count FROM memory.ops.fares AS f WHERE f.state = 'P' AND f.boarded_on >= DATE '2024-01-01' AND f.boarded_on < DATE '2025-01-01' AND COALESCE(any_match(split(f.note, chr(10)), line -> line = 'STOP'), false)",
+      "prompt_sha256": "b5f4edd6dc39a0a1764ca939d82bea32d05980c8ddcc4c1d6c859abd7b46e6c8",
+      "ms": 1281,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 739,
+      "output": 97,
+      "cached": 0,
+      "domain": "fares",
+      "answers": [
+        7,
+        4,
+        7,
+        5,
+        3,
+        3
+      ],
+      "times": [
+        [
+          27707200,
+          76501200
+        ],
+        [
+          46579700,
+          62347800
+        ],
+        [
+          47391200,
+          90425800
+        ],
+        [
+          39164900,
+          118885700
+        ],
+        [
+          42841700,
+          82342500
+        ],
+        [
+          48300900,
+          54027500
+        ]
+      ],
+      "extra": [
+        4
+      ],
+      "extra_times": [
+        [
+          23837300,
+          40586700
+        ]
+      ]
+    },
+    {
+      "id": "A09",
+      "arm": "native",
+      "pass": 1,
+      "sql": "SELECT COUNT(*) AS stop_flag_fares FROM memory.ops.fares AS f WHERE f.state = 'P' AND f.boarded_on >= DATE '2024-01-01' AND f.boarded_on < DATE '2025-01-01' AND regexp_like(f.note, '(^|\\n)STOP(\\n|$)')",
+      "prompt_sha256": "a9e4fa5675e17ed006c367d0cb3f5f06b477c6d58de5e70101b54418905a8ba7",
+      "ms": 1234,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 659,
+      "output": 96,
+      "cached": 0,
+      "domain": "fares",
+      "answers": [
+        7,
+        4,
+        7,
+        5,
+        3,
+        3
+      ],
+      "times": [
+        [
+          46744500,
+          56249800
+        ],
+        [
+          24050200,
+          62612300
+        ],
+        [
+          32088000,
+          68800700
+        ],
+        [
+          112768100,
+          77345800
+        ],
+        [
+          36800400,
+          72203200
+        ],
+        [
+          39728000,
+          71745100
+        ]
+      ],
+      "extra": [
+        4
+      ],
+      "extra_times": [
+        [
+          23501100,
+          46791600
+        ]
+      ]
+    },
+    {
+      "id": "A09",
+      "arm": "native",
+      "pass": 2,
+      "sql": "SELECT COUNT(*) AS paid_fares_with_stop_flag FROM memory.ops.fares AS f WHERE f.state = 'P' AND f.boarded_on >= DATE '2024-01-01' AND f.boarded_on < DATE '2025-01-01' AND regexp_like(f.note, '(^|\\n)STOP(\\n|$)')",
+      "prompt_sha256": "a9e4fa5675e17ed006c367d0cb3f5f06b477c6d58de5e70101b54418905a8ba7",
+      "ms": 1156,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 659,
+      "output": 98,
+      "cached": 0,
+      "domain": "fares",
+      "answers": [
+        7,
+        4,
+        7,
+        5,
+        3,
+        3
+      ],
+      "times": [
+        [
+          33836400,
+          64505200
+        ],
+        [
+          26436100,
+          63114200
+        ],
+        [
+          51990800,
+          88415300
+        ],
+        [
+          22493600,
+          52524100
+        ],
+        [
+          35791100,
+          62299200
+        ],
+        [
+          37632100,
+          51785500
+        ]
+      ],
+      "extra": [
+        4
+      ],
+      "extra_times": [
+        [
+          39623800,
+          37869400
+        ]
+      ]
+    },
+    {
+      "id": "A09",
+      "arm": "native_candidate",
+      "pass": 2,
+      "sql": "SELECT count(*) AS stop_flag_fares FROM memory.ops.fares AS f WHERE f.state = 'P' AND f.boarded_on >= DATE '2024-01-01' AND f.boarded_on < DATE '2025-01-01' AND any_match(split(f.note, chr(10)), line -> regexp_like(line, '\\ASTOP\\z'))",
+      "prompt_sha256": "b5f4edd6dc39a0a1764ca939d82bea32d05980c8ddcc4c1d6c859abd7b46e6c8",
+      "ms": 1500,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 739,
+      "output": 99,
+      "cached": 0,
+      "domain": "fares",
+      "answers": [
+        7,
+        4,
+        7,
+        5,
+        3,
+        3
+      ],
+      "times": [
+        [
+          44888900,
+          53480400
+        ],
+        [
+          24854700,
+          54724800
+        ],
+        [
+          39123100,
+          85030800
+        ],
+        [
+          44531700,
+          59236400
+        ],
+        [
+          30963000,
+          65989300
+        ],
+        [
+          41003000,
+          68767300
+        ]
+      ],
+      "extra": [
+        4
+      ],
+      "extra_times": [
+        [
+          39514100,
+          45971400
+        ]
+      ]
+    },
+    {
+      "id": "A07",
+      "arm": "native_candidate",
+      "pass": 2,
+      "sql": "SELECT COUNT(*) AS fare_count FROM memory.ops.fares AS f WHERE f.note IS NOT NULL AND any_match(split(f.note, chr(10)), line -> regexp_like(line, '\\ASTOP\\z'))",
+      "prompt_sha256": "25c8ab1f175184466cc37ba92fbdab17e5e9da71ef3db1fadc88b2fffc581171",
+      "ms": 1297,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 728,
+      "output": 66,
+      "cached": 0,
+      "domain": "fares",
+      "answers": [
+        30,
+        29,
+        30,
+        21,
+        21,
+        27
+      ],
+      "times": [
+        [
+          64284000,
+          44321300
+        ],
+        [
+          120964100,
+          59144400
+        ],
+        [
+          30233200,
+          62529400
+        ],
+        [
+          40066700,
+          70136800
+        ],
+        [
+          35510400,
+          56324600
+        ],
+        [
+          47367800,
+          49300000
+        ]
+      ],
+      "extra": [
+        6
+      ],
+      "extra_times": [
+        [
+          42736500,
+          29019900
+        ]
+      ]
+    },
+    {
+      "id": "A07",
+      "arm": "native",
+      "pass": 2,
+      "sql": "SELECT COUNT(*) AS stop_flag_fare_count FROM memory.ops.fares AS f WHERE regexp_like(f.note, '(^|\\n)STOP(\\n|$)')",
+      "prompt_sha256": "a5780896f4af0d669113de7b116d2d979021b43de7f914618158d9c591156d5d",
+      "ms": 1094,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 648,
+      "output": 60,
+      "cached": 0,
+      "domain": "fares",
+      "answers": [
+        30,
+        29,
+        30,
+        21,
+        21,
+        27
+      ],
+      "times": [
+        [
+          56900100,
+          49563000
+        ],
+        [
+          113674700,
+          68122100
+        ],
+        [
+          40519100,
+          60818800
+        ],
+        [
+          40075700,
+          57127000
+        ],
+        [
+          43992400,
+          52068300
+        ],
+        [
+          24400600,
+          59506700
+        ]
+      ],
+      "extra": [
+        6
+      ],
+      "extra_times": [
+        [
+          37753600,
+          35895400
+        ]
+      ]
+    },
+    {
+      "id": "A07",
+      "arm": "native",
+      "pass": 3,
+      "sql": "SELECT COUNT(*) AS fare_count FROM memory.ops.fares AS f WHERE f.note IS NOT NULL AND regexp_like(f.note, '(?s)(?:^|\\n)STOP(?:\\n|$)')",
+      "prompt_sha256": "a5780896f4af0d669113de7b116d2d979021b43de7f914618158d9c591156d5d",
+      "ms": 1031,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 648,
+      "output": 67,
+      "cached": 0,
+      "domain": "fares",
+      "answers": [
+        30,
+        29,
+        30,
+        21,
+        21,
+        27
+      ],
+      "times": [
+        [
+          43093600,
+          66014500
+        ],
+        [
+          46912600,
+          51179800
+        ],
+        [
+          31109100,
+          65669600
+        ],
+        [
+          25495700,
+          50864500
+        ],
+        [
+          31570400,
+          124231000
+        ],
+        [
+          47889100,
+          58789600
+        ]
+      ],
+      "extra": [
+        6
+      ],
+      "extra_times": [
+        [
+          41680800,
+          101937600
+        ]
+      ]
+    },
+    {
+      "id": "A07",
+      "arm": "native_candidate",
+      "pass": 3,
+      "sql": "SELECT count(*) AS fare_count FROM memory.ops.fares AS f WHERE f.note IS NOT NULL AND any_match(split(f.note, chr(10)), line -> regexp_like(line, '\\ASTOP\\z'))",
+      "prompt_sha256": "25c8ab1f175184466cc37ba92fbdab17e5e9da71ef3db1fadc88b2fffc581171",
+      "ms": 1250,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 728,
+      "output": 66,
+      "cached": 0,
+      "domain": "fares",
+      "answers": [
+        30,
+        29,
+        30,
+        21,
+        21,
+        27
+      ],
+      "times": [
+        [
+          38225500,
+          46626600
+        ],
+        [
+          57762400,
+          169794500
+        ],
+        [
+          41973800,
+          76994000
+        ],
+        [
+          27217400,
+          67057500
+        ],
+        [
+          29408100,
+          130380200
+        ],
+        [
+          41157400,
+          90351100
+        ]
+      ],
+      "extra": [
+        6
+      ],
+      "extra_times": [
+        [
+          22084700,
+          102444100
+        ]
+      ]
+    },
+    {
+      "id": "A09",
+      "arm": "native_candidate",
+      "pass": 3,
+      "stage": "plan",
+      "prompt_sha256": "b5f4edd6dc39a0a1764ca939d82bea32d05980c8ddcc4c1d6c859abd7b46e6c8",
+      "ms": 1437,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 739,
+      "output": 110,
+      "cached": 0,
+      "domain": "fares",
+      "answers": [],
+      "times": [],
+      "extra": [],
+      "extra_times": []
+    },
+    {
+      "id": "A09",
+      "arm": "native",
+      "pass": 3,
+      "sql": "SELECT COUNT(*) AS fare_count FROM memory.ops.fares AS f WHERE f.state = 'P' AND f.boarded_on >= DATE '2024-01-01' AND f.boarded_on < DATE '2025-01-01' AND regexp_like(f.note, '(^|\\n)STOP(\\n|$)')",
+      "prompt_sha256": "a9e4fa5675e17ed006c367d0cb3f5f06b477c6d58de5e70101b54418905a8ba7",
+      "ms": 1265,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 659,
+      "output": 94,
+      "cached": 0,
+      "domain": "fares",
+      "answers": [
+        7,
+        4,
+        7,
+        5,
+        3,
+        3
+      ],
+      "times": [
+        [
+          46384500,
+          88814300
+        ],
+        [
+          80799500,
+          102143800
+        ],
+        [
+          29229000,
+          70406200
+        ],
+        [
+          43814200,
+          56686200
+        ],
+        [
+          23993200,
+          52681700
+        ],
+        [
+          30738000,
+          60649800
+        ]
+      ],
+      "extra": [
+        4
+      ],
+      "extra_times": [
+        [
+          39775500,
+          54447500
+        ]
+      ]
+    },
+    {
+      "id": "A08",
+      "arm": "native",
+      "pass": 1,
+      "sql": "SELECT COUNT(*) AS parcel_count FROM memory.ops.depot AS p WHERE p.depot = 'East Basin' AND regexp_like(p.note, '(^|\\n)Ramp checked(\\n|$)')",
+      "prompt_sha256": "95e7923fabe3bc3a7d9be8a380588925efbf7d15ee08dd9aa89a9e235a499527",
+      "ms": 968,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 674,
+      "output": 67,
+      "cached": 0,
+      "domain": "depot",
+      "answers": [
+        8,
+        9,
+        2,
+        13,
+        1,
+        17
+      ],
+      "times": [
+        [
+          40807200,
+          58817400
+        ],
+        [
+          30685000,
+          145022400
+        ],
+        [
+          46216300,
+          143037900
+        ],
+        [
+          36116300,
+          67464600
+        ],
+        [
+          31687800,
+          81267300
+        ],
+        [
+          43705700,
+          68796100
+        ]
+      ],
+      "extra": [],
+      "extra_times": []
+    },
+    {
+      "id": "A08",
+      "arm": "native_candidate",
+      "pass": 1,
+      "stage": "plan",
+      "prompt_sha256": "dc0c5ab0b693b4ec55aba7eca634641503517a94047ba9158c046d63d3385bdb",
+      "ms": 1093,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 754,
+      "output": 85,
+      "cached": 0,
+      "domain": "depot",
+      "answers": [],
+      "times": [],
+      "extra": [],
+      "extra_times": []
+    },
+    {
+      "id": "A08",
+      "arm": "native_candidate",
+      "pass": 2,
+      "stage": "plan",
+      "prompt_sha256": "dc0c5ab0b693b4ec55aba7eca634641503517a94047ba9158c046d63d3385bdb",
+      "ms": 1156,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 754,
+      "output": 81,
+      "cached": 0,
+      "domain": "depot",
+      "answers": [],
+      "times": [],
+      "extra": [],
+      "extra_times": []
+    },
+    {
+      "id": "A08",
+      "arm": "native",
+      "pass": 2,
+      "sql": "SELECT COUNT(*) AS parcel_count FROM memory.ops.depot AS p WHERE p.depot = 'East Basin' AND regexp_like(p.note, '(^|\\n)Ramp checked(\\n|$)')",
+      "prompt_sha256": "95e7923fabe3bc3a7d9be8a380588925efbf7d15ee08dd9aa89a9e235a499527",
+      "ms": 1031,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 674,
+      "output": 67,
+      "cached": 0,
+      "domain": "depot",
+      "answers": [
+        8,
+        9,
+        2,
+        13,
+        1,
+        17
+      ],
+      "times": [
+        [
+          47138200,
+          65577800
+        ],
+        [
+          27648300,
+          139895200
+        ],
+        [
+          66463000,
+          126927800
+        ],
+        [
+          35383500,
+          90697900
+        ],
+        [
+          57153300,
+          75638100
+        ],
+        [
+          31251600,
+          74352600
+        ]
+      ],
+      "extra": [],
+      "extra_times": []
+    },
+    {
+      "id": "A08",
+      "arm": "native",
+      "pass": 3,
+      "sql": "SELECT COUNT(*) AS parcel_count FROM memory.ops.depot AS p WHERE p.depot = 'East Basin' AND regexp_like(p.note, '(^|\\n)Ramp checked(\\n|$)')",
+      "prompt_sha256": "95e7923fabe3bc3a7d9be8a380588925efbf7d15ee08dd9aa89a9e235a499527",
+      "ms": 1047,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 674,
+      "output": 67,
+      "cached": 0,
+      "domain": "depot",
+      "answers": [
+        8,
+        9,
+        2,
+        13,
+        1,
+        17
+      ],
+      "times": [
+        [
+          31564800,
+          91791900
+        ],
+        [
+          39906900,
+          72646200
+        ],
+        [
+          56897200,
+          57330900
+        ],
+        [
+          58970600,
+          69621200
+        ],
+        [
+          37713700,
+          77192200
+        ],
+        [
+          36358900,
+          75206700
+        ]
+      ],
+      "extra": [],
+      "extra_times": []
+    },
+    {
+      "id": "A08",
+      "arm": "native_candidate",
+      "pass": 3,
+      "sql": "SELECT COUNT(*) AS parcel_count FROM memory.ops.depot AS p WHERE p.depot = 'East Basin' AND COALESCE(any_match(split(p.note, chr(10)), line -> regexp_like(line, '\\ARamp checked\\z')), false)",
+      "prompt_sha256": "dc0c5ab0b693b4ec55aba7eca634641503517a94047ba9158c046d63d3385bdb",
+      "ms": 1125,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 754,
+      "output": 75,
+      "cached": 0,
+      "domain": "depot",
+      "answers": [
+        8,
+        9,
+        2,
+        13,
+        1,
+        17
+      ],
+      "times": [
+        [
+          66150600,
+          59980800
+        ],
+        [
+          32736300,
+          67330300
+        ],
+        [
+          49085600,
+          70029800
+        ],
+        [
+          61125700,
+          72517700
+        ],
+        [
+          37517400,
+          79521800
+        ],
+        [
+          34780000,
+          84453000
+        ]
+      ],
+      "extra": [],
+      "extra_times": []
+    }
+  ]
+}

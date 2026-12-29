@@ -1,0 +1,197 @@
+"""Witness populations of the tenth multistage study, one small hand-written population per business.
+
+Each population holds the raw rows, before the release leaves out the places it does not list. The
+condition of each detail row is computed from its note with the definition of its business.
+"""
+
+_SAMPLE_TESTS = [
+    (1, 201, "2023-02-10", "F", 3, 1500, "", "Garnet"),
+    (2, 202, "2023-02-11", "R", 5, 1500, None, "Jasper"),
+    (3, 203, "2023-02-12", "F", 7, 1500, "abcdefghijklmno", "Jasper"),
+    (4, 204, "2023-02-13", "R", 11, 1500, "   short note   ", "Garnet"),
+    (5, 205, "2023-02-14", "F", -2, 1500, "ok", "Garnet"),
+    (6, 206, "2023-02-15", "S", 13, 1500, "x", "Garnet"),
+    (7, 207, "2023-02-16", "F", 17, 1500, "x", "Beryl"),
+    (8, 208, "2023-02-17", "F", 19, 1500, "x", "Opal"),
+    (9, 209, "2023-02-18", "R", 23, 1500, "abcdefghijklmnop", "Jasper"),
+    (10, 210, "2023-02-19", "F", 29, 1500, "   ", "Jasper"),
+    (11, 211, "2023-05-01", "S", 1, 100, None, "Beryl"),
+    (12, 212, "2023-05-02", "S", 1, 100, None, "Beryl"),
+    (13, 213, "2023-05-03", "R", 1, 100, None, "Beryl"),
+    (14, 214, "2023-05-04", "S", 1, 100, None, "Garnet"),
+    (15, 215, "2023-05-05", "S", 1, 100, None, "Garnet"),
+    (16, 216, "2023-05-06", "S", 1, 100, None, "Garnet"),
+    (17, 217, "2023-05-07", "S", 1, 100, None, "Jasper"),
+    (18, 218, "2023-05-08", "S", 1, 100, None, "Jasper"),
+    (19, 219, "2023-05-09", "R", 1, 100, None, "Beryl"),
+    (30, 230, "2024-01-15", "P", 1, 100, None, "Cobalt"),
+    (31, 231, "2024-01-15", "V", 1, 100, None, "Cobalt"),
+    (32, 232, "2025-01-15", "P", 1, 100, None, "Cobalt"),
+    (33, 233, "2025-01-15", "V", 1, 100, None, "Cobalt"),
+    (34, 234, "2024-03-10", "P", 1, 100, None, "Cobalt"),
+    (35, 235, "2025-03-10", "V", 1, 100, None, "Cobalt"),
+    (36, 236, "2024-03-20", "P", 1, 100, None, "Cobalt"),
+    (37, 237, "2025-03-21", "V", 1, 100, None, "Cobalt"),
+    (38, 238, "2025-06-05", "P", 1, 100, None, "Cobalt"),
+    (39, 239, "2025-07-07", "V", 1, 100, None, "Cobalt"),
+    (40, 240, "2025-08-08", "P", 1, 100, None, "Cobalt"),
+    (41, 241, "2023-08-08", "V", 1, 100, None, "Cobalt"),
+    (42, 242, "2024-02-29", "P", 1, 100, None, "Cobalt"),
+    (43, 243, "2025-02-28", "V", 1, 100, None, "Cobalt"),
+    (44, 244, "2024-04-01", "P", 1, 100, None, "Cobalt"),
+    (45, 245, "2025-04-01", "V", 1, 100, None, "Cobalt"),
+    (46, 246, "2024-06-05", "P", 1, 100, None, "Beryl"),
+    (47, 247, "2024-07-07", "V", 1, 100, None, "Opal"),
+    (50, 101, "2022-01-10", "P", 1, 100, None, "Cobalt"),
+    (51, 101, "2022-01-11", "S", 1, 200, "first", "Cobalt"),
+    (52, 101, "2022-01-12", "F", 1, -50, "", "Cobalt"),
+    (53, 101, "2022-01-13", "R", 1, 300, None, "Cobalt"),
+    (54, 101, "2022-01-14", "S", 1, 40, None, "Cobalt"),
+    (55, 102, "2022-02-10", "S", 1, 1000, None, "Cobalt"),
+    (56, 102, "2022-02-11", "F", 1, 20, None, "Cobalt"),
+    (57, 102, "2022-02-12", "R", 1, 30, None, "Cobalt"),
+    (58, 102, "2022-02-13", "V", 1, -7, None, "Cobalt"),
+    (59, 103, "2022-03-10", "P", 1, 5, None, "Cobalt"),
+    (60, 103, "2022-03-11", "S", 1, 5, None, "Cobalt"),
+    (61, 103, "2022-03-12", "F", 1, 5, None, "Cobalt"),
+    (62, 103, "2022-03-13", "V", 1, 9, None, "Opal"),
+    (63, 104, "2022-04-10", "P", 1, 1, None, "Beryl"),
+    (64, 104, "2022-04-11", "V", 1, 1, None, "Beryl"),
+    (65, 104, "2022-04-12", "P", 1, 1, None, "Beryl"),
+    (66, 104, "2022-04-13", "V", 1, 1, None, "Beryl"),
+    (67, 104, "2022-04-14", "P", 1, 1, None, "Beryl"),
+    (68, 104, "2022-04-15", "V", 1, 1, None, "Beryl"),
+    (69, 269, "2025-01-15", "P", 1, 100, None, "Garnet"),
+    (70, 270, "2025-06-05", "V", 1, 100, None, "Beryl"),
+]
+
+_DONOR_PLEDGES = [
+    (1, "2022-01-05", 5000, "Abbotsford"),
+    (2, "2021-03-01", 700, "Bramley"),
+    (3, "2021-05-01", 900, "Chesham"),
+    (4, "2025-03-07", 1200, "Dorrington"),
+    (5, "2025-03-15", 300, "Dorrington"),
+    (6, "2025-06-20", -250, "Dorrington"),
+    (7, "2025-04-02", 80, "Dorrington"),
+    (8, "2024-12-25", 2000, "Dorrington"),
+    (9, "2025-12-31", 60, "Dorrington"),
+    (10, "2024-02-01", 45, "Dorrington"),
+    (11, "2025-05-01", 7, "Dorrington"),
+    (12, "2020-01-01", 4444, "Chesham"),
+    (13, "2020-02-02", 333, "Eastleigh"),
+]
+
+_FOOD_PARCELS = [
+    (1, 1, "2023-03-01", "D", 5, 1234, "fresh", "Pavilion"),
+    (2, 1, "2023-08-31", "D", 7, -1234, None, "Pavilion"),
+    (3, 1, "2023-02-28", "D", 6, 1050, "", "Pavilion"),
+    (4, 1, "2023-09-01", "D", 6, 1077, " \t ", "Pavilion"),
+    (5, 1, "2023-05-05", "D", 4, 1088, " tins ", "Pavilion"),
+    (6, 1, "2023-05-06", "C", 9, 1011, "\n", "Pavilion"),
+    (7, 1, "2023-05-07", "D", 9, 1022, "ok", "Grange"),
+    (8, 1, "2023-05-08", "D", 9, 1033, "ok", "Annex"),
+    (9, 1, "2023-06-15", "D", 12, -305, "late", "Pavilion"),
+    (10, 1, "2023-07-01", "D", 5, 199, None, "Pavilion"),
+    (11, 1, "2022-06-01", "D", 36, 100, "bulk", "Grange"),
+    (12, 2, "2021-04-01", "D", 2, -167, None, "Grange"),
+    (13, 2, "2021-04-02", "D", -3, -150, "correction", "Pavilion"),
+    (14, 3, "2021-05-10", "K", 10, 517, None, "Grange"),
+    (21, 4, "2025-03-10", "D", 1, 100, None, "Lyceum"),
+    (22, 5, "2025-03-24", "D", 1, 100, None, "Lyceum"),
+    (23, 6, "2025-06-10", "D", 1, 100, None, "Lyceum"),
+    (24, 7, "2025-04-02", "D", 1, 100, None, "Lyceum"),
+    (25, 8, "2025-01-08", "D", 1, 100, None, "Lyceum"),
+    (26, 8, "2024-12-31", "D", 1, 145, None, "Lyceum"),
+    (27, 9, "2026-01-02", "D", 1, 100, None, "Lyceum"),
+    (28, 4, "2025-03-14", "D", 10, 100, None, "Grange"),
+    (29, 10, "2024-02-29", "D", 8, 100, None, "Pavilion"),
+    (30, 11, "2025-05-04", "K", 1, 100, None, "Lyceum"),
+    (31, 5, "2025-05-05", "D", 1, 100, None, "Annex"),
+    (32, 13, "2020-03-03", "X", 2, 100, None, "Annex"),
+    (33, 3, "2020-01-01", "C", 3, 1313, None, "Grange"),
+    (34, 3, "2019-12-31", "C", 3, 1414, None, "Grange"),
+    (35, 9, "2025-12-31", "C", 3, 1515, None, "Lyceum"),
+    (36, 9, "2026-01-01", "C", 3, 1616, None, "Lyceum"),
+]
+
+_LAMP_REPAIRS = [
+    (100, 10, "2024-05-01", "P", 1, 100, None, "Arden"),
+    (101, 11, "2024-05-02", "E", 1, 100, None, "Arden"),
+    (102, 12, "2024-05-03", "P", 1, 100, None, "Belmont"),
+    (103, 13, "2024-05-04", "E", 1, 100, None, "Belmont"),
+    (104, 13, "2023-05-04", "P", 1, 100, None, "Belmont"),
+    (105, 14, "2024-05-05", "E", 1, 100, None, "Belmont"),
+    (106, 14, "2024-05-06", "P", 1, 100, None, "Cranford"),
+    (107, 15, "2024-05-07", "E", 1, 100, None, "Cranford"),
+    (108, 15, "2024-05-08", "E", 1, 100, None, "Cranford"),
+    (109, 15, "2024-05-09", "E", 1, 100, None, "Cranford"),
+    (110, 16, "2024-05-10", "P", 1, 100, None, "Fenwick"),
+    (200, 1, "2023-03-01", "W", 1, 1000, None, "Eskdale"),
+    (201, 1, "2023-04-01", "E", 1, 10, None, "Arden"),
+    (202, 2, "2023-05-01", "W", 1, 2000, None, "Eskdale"),
+    (203, 2, "2023-06-01", "I", 1, 20, None, "Belmont"),
+    (204, 2, "2023-07-01", "P", 1, 30, None, "Cranford"),
+    (205, 3, "2023-06-10", "W", 1, -300, None, "Eskdale"),
+    (206, 3, "2023-07-10", "E", 1, 40, None, "Fenwick"),
+    (207, 3, "2023-08-10", "E", 1, 50, None, "Eskdale"),
+    (208, 4, "2023-12-31", "W", 1, 400, None, "Eskdale"),
+    (209, 4, "2022-06-01", "E", 1, 60, None, "Arden"),
+    (210, 4, "2025-07-01", "E", 1, 70, None, "Arden"),
+    (211, 5, "2022-12-31", "W", 1, 6000, None, "Eskdale"),
+    (212, 5, "2025-01-01", "W", 1, 5000, None, "Eskdale"),
+    (213, 6, "2023-05-15", "W", 1, 7000, "done", "Dalton"),
+    (214, 7, "2023-05-16", "P", 1, 8000, None, "Eskdale"),
+    (299, 22, "2024-03-01", "P", 1, 4000, None, "Dalton"),
+    (300, 21, "2024-02-10", "P", 1, 100, None, "Dalton"),
+    (305, 20, "2024-02-10", "P", 1, -700, None, "Dalton"),
+    (310, 20, "2024-01-15", "P", 1, 50, None, "Dalton"),
+    (315, 23, "2024-01-05", "W", 1, 777, None, "Dalton"),
+    (320, 24, "2023-01-10", "P", 1, 9000, None, "Dalton"),
+    (400, 30, "2023-02-01", "E", 1, 10, "HOLD", "Dalton"),
+    (401, 31, "2023-02-02", "I", 1, 10, "checked\nHOLD", "Dalton"),
+    (402, 32, "2023-02-03", "E", 1, 10, "hold", "Dalton"),
+    (403, 33, "2023-02-04", "E", 1, 10, " HOLD", "Dalton"),
+    (404, 34, "2023-02-05", "E", 1, 10, "HOLDING", "Dalton"),
+    (405, 35, "2023-02-06", "E", 1, 10, "HOLD\r\nnext", "Dalton"),
+    (406, 36, "2022-12-31", "E", 1, 10, "HOLD", "Dalton"),
+    (407, 37, "2023-02-07", "E", 1, 10, "HOLD", "Fenwick"),
+    (408, 38, "2023-02-08", "E", 1, 10, "HOLD", "Arden"),
+    (409, 39, "2023-02-09", "D", 1, 10, None, "Dalton"),
+    (410, 39, "2023-02-10", "D", 1, 10, "", "Dalton"),
+    (500, 40, "2025-02-10", "P", 1, 100, None, "Arden"),
+    (501, 40, "2025-03-01", "P", 1, 100, None, "Arden"),
+    (502, 41, "2025-11-15", "P", 1, 100, None, "Belmont"),
+    (503, 41, "2025-04-01", "P", 1, 100, None, "Belmont"),
+    (504, 41, "2026-01-05", "P", 1, 100, None, "Belmont"),
+    (505, 42, "2025-06-30", "P", 1, 100, None, "Cranford"),
+    (506, 42, "2025-12-20", "E", 1, 100, None, "Cranford"),
+    (507, 43, "2025-01-05", "P", 1, 100, None, "Eskdale"),
+    (508, 43, "2025-01-20", "P", 1, 100, None, "Eskdale"),
+    (509, 44, "2025-12-30", "P", 1, 100, None, "Fenwick"),
+    (511, 1, "2025-01-10", "P", 1, 100, None, "Eskdale"),
+    (512, 15, "2024-05-10", "E", 1, 100, None, "Cranford"),
+    (513, 15, "2024-05-11", "E", 1, 100, None, "Cranford"),
+    (514, 15, "2024-05-12", "E", 1, 100, None, "Cranford"),
+    (515, 15, "2024-05-13", "E", 1, 100, None, "Cranford"),
+]
+
+
+def population(domain: int) -> tuple[list[tuple], list[tuple]]:
+    """Return (parents, details) of the witness population of one business, as raw rows."""
+    if domain == 72:
+        return [], [(*row, row[6] is None) for row in _SAMPLE_TESTS]
+    if domain == 73:
+        return list(_DONOR_PLEDGES), [(*row, _unlabelled(row[6])) for row in _FOOD_PARCELS]
+    if domain == 74:
+        return [], [(*row, _held_repair(row[6])) for row in _LAMP_REPAIRS]
+    raise ValueError(f"unknown domain {domain}")
+
+
+def _unlabelled(note: str | None) -> bool:
+    """True when the packer note is absent, empty, or made only of spaces and tabs."""
+    return note is None or all(char in " \t" for char in note)
+
+
+def _held_repair(note: str | None) -> bool:
+    """True when one line of the engineer note, lines separated by a line feed, is exactly HOLD."""
+    return note is not None and "HOLD" in note.split("\n")

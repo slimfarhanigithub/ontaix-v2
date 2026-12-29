@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "question": "How many different fabric batches had at least one Fixed treatment in the Flax dye house between 1 March 2026 and 31 May 2026, both days included, covering strictly more than 120 metres of fabric on that single treatment? Count each batch once however many such treatments it has, and answer 0 if there are none."
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "question": "For each of the four dye houses Amber, Madder, Lichen and Flax, take the metres of fabric it Tinted in calendar year 2026 minus the metres it Tinted in calendar year 2025, using signed metres as recorded and counting a year with no Tinted treatment as 0. What is the largest of these four year-on-year changes, in metres? The answer may be negative if every house went down."
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "question": "In the Madder dye house during calendar year 2025, what was the longest stretch, in days, between two consecutive days on which at least one treatment took place? Measure a stretch as the plain difference between the two dates, so 3 March to 5 March is 2 days, and consider every treatment whatever its status. If Madder had treatments on fewer than two different days in 2025, answer 0."
+  },
+  {
+    "domain": 51,
+    "index": 3,
+    "question": "First find the fabric batch whose Scoured treatments add up to the most fabric metres, across all dye houses, using signed metres as recorded; if two or more batches tie on that total, take the one with the lowest batch id, and only consider batches that have at least one Scoured treatment. Then, for that one batch, what is the total dye cost in cents of all its treatments that carry a hold instruction, whatever their status and dye house? Answer 0 if no batch has a Scoured treatment or if the chosen batch has no treatment under a hold instruction."
+  },
+  {
+    "domain": 51,
+    "index": 4,
+    "question": "Which operator carried out the most Fixed treatments in the Amber dye house during November 2026, and how many did that person do?"
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "question": "Among paused operations at the Piston workshop with an operation day from 1 July 2026 to 31 December 2026, both days included, and a charge of no more than 15,000 cents (exactly 15,000 cents qualifies, and zero or negative charges qualify as written), what is the largest number of labour minutes recorded on a single operation? Answer 0 if no operation qualifies."
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "question": "For each of the four service regions, compare two totals: the charges of its completed operations, and the authorised amounts of its work orders, each work order counted once whether or not it has operations, both in cents with negative values counted as written. In how many regions is the completed charge total strictly greater than the authorised total? A region with no work order has both totals at 0 and does not count."
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "question": "For completed operations on work orders of the Heath region, count the days from the day the work order was opened to the day of the operation, as the operation day minus the request day (an operation on the opening day counts 0, one before it counts negative). What is the largest such number of days? Answer 0 if there is no completed operation on a Heath work order."
+  },
+  {
+    "domain": 52,
+    "index": 3,
+    "question": "First find the service region whose work orders opened in 2026 carry the largest total authorised amount, counting each work order once and negative amounts as written; if regions tie, take the one whose name comes first alphabetically. Then take every operation of that region, meaning every operation whose work order is in that region whatever year the work order was opened, and whatever the operation's status or day, and compute their average labour minutes. Among those same operations of the region, again not limited to work orders opened in 2026, how many are queued or paused and have more labour minutes than that exact average, without rounding it? Answer 0 if the region has no operation."
+  },
+  {
+    "domain": 52,
+    "index": 4,
+    "question": "What was the average customer satisfaction rating given for completed work orders in the Basin region during 2026?"
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "question": "How many different weather stations in the Estuary network had at least one Passed check carrying an adjustment of minus 2,500 cents or lower (exactly -2,500 included)? Count each station once however many such checks it has; answer 0 if there are none."
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "question": "Looking only at Power fault checks over all time, by how many cents does the net adjustment of the Marsh network exceed that of the Dune network? Give Marsh minus Dune as a signed number of cents, adding adjustments as recorded with negative corrections included; a network with no Power fault checks has a net adjustment of 0."
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "question": "Between 1 October 2025 and 31 December 2025, both days included, on how many different weekdays (Monday to Friday) did the Prairie network record at least one Drift check? Count each calendar day once, however many Drift checks fell on it; answer 0 if none."
+  },
+  {
+    "domain": 53,
+    "index": 3,
+    "question": "First find the weather station with the most checks carrying the exact hold marker, across all networks; if several stations tie on that number, take the one with the lowest station ID. Then, for that station, how many readings in total were logged on its checks that do not carry the exact hold marker? Count reading numbers as recorded, negatives included. If no check anywhere carries the marker, or the chosen station has no unmarked checks, answer 0."
+  },
+  {
+    "domain": 53,
+    "index": 4,
+    "question": "Split the Leak checks of 2025 by the manufacturer of the instrument that was checked, and tell me which manufacturer had the most."
+  }
+]
