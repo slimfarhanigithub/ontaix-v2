@@ -1,0 +1,154 @@
+[
+  {
+    "table": "production_postings",
+    "item": "production posting",
+    "entity": "batch",
+    "columns": [
+      "posting_id",
+      "batch_id",
+      "production_day",
+      "activity",
+      "sheet_count",
+      "cost_cents",
+      "note",
+      "mill"
+    ],
+    "states": [
+      [
+        "Produced",
+        "P"
+      ],
+      [
+        "Inspected",
+        "I"
+      ],
+      [
+        "Scrapped",
+        "S"
+      ]
+    ],
+    "areas": [
+      "Ash",
+      "Lake",
+      "Birch"
+    ],
+    "flag": "quality hold",
+    "definition": "line",
+    "questions": [
+      "How many sheets did Ash report as Produced?",
+      "How many distinct batches have at least one posting marked quality hold?",
+      "What was Lake's net cost in cents across all activities, including negative adjustments?",
+      "How many sheets did machine 4 at Birch report as Produced?",
+      "On how many production days did Ash, Lake and Birch each record at least one Inspected posting?",
+      "How many Scrapped postings show a positive cost but a sheet count of zero?",
+      "How many sheets were reported as Scrapped strictly after their batch's first production day with an Inspected posting? Skip batches with no Inspected postings.",
+      "How many sheets did Stone report as Produced?",
+      "How many batches have Produced postings at more than one mill?",
+      "What was the largest total number of Inspected sheets for a single batch on a single production day, combining all mills? Use zero if there were no Inspected postings.",
+      "How many distinct suppliers provided pulp for batches with Produced postings?",
+      "What was the combined cost in cents of the first posting for each batch? Order each batch by production day, then posting ID, both ascending.",
+      "On how many production days was Birch's net cost across all activities negative?",
+      "How many batches have at least one posting of each activity (Produced, Inspected and Scrapped) and no postings marked quality hold?",
+      "How many sheets did Lake report as Scrapped during the night shift?",
+      "Within each batch, order postings by production day and then posting ID, both ascending. How many times does a posting marked quality hold immediately follow a posting without a quality hold?",
+      "Across all mills, what is the signed difference in sheet counts, total Produced minus total Scrapped?",
+      "How many batches have a positive total of Produced sheets and a total of Scrapped sheets equal to at least 5% of that Produced total?",
+      "How many different customers placed orders for batches with Inspected postings?",
+      "Considering only Produced postings with negative costs, what is the total size of those adjustments in cents? Give a nonnegative amount.",
+      "How many batches have an Inspected posting at Lake but no Produced posting there?",
+      "How many batches have their first and last postings at different mills? Order each batch by production day and then posting ID, both ascending.",
+      "On how many production days did Lake report more Scrapped sheets than Ash? Treat a missing Scrapped total at either mill as zero.",
+      "What was the longest run of consecutive calendar days on which Ash had at least one Produced posting? Give the length in days, or zero if none.",
+      "How many of the sheets reported as Inspected were premium grade?",
+      "How many postings have a note that is neither missing nor an empty string and are free of a quality hold? Include notes made up only of spaces.",
+      "How many distinct batches have at least two Scrapped postings at the same mill on the same production day?",
+      "How many sheets were reported as Produced on the most recent production day across all activities and mills? Use zero if there are no postings.",
+      "For each batch with a quality hold, take all its postings on its first production day with a quality hold, including those without a hold. What is the combined net cost in cents of these postings across batches?",
+      "What was the total cost in cents of Inspected postings at Westport?",
+      "For how many batches does the total number of Inspected sheets exceed the total number of Produced sheets? Treat missing totals as zero.",
+      "How many distinct batch and mill pairs have both a Produced posting and an Inspected posting on the same production day? Count a pair once even if it qualifies on several days.",
+      "For each production day with Produced postings, find the largest sheet count on a single Produced posting. How many sheets do those daily maximums add up to? Count a tied daily maximum only once.",
+      "Among postings marked quality hold, how many have a note consisting solely of the word HOLD, with no other characters?",
+      "How many Inspected postings were made at a mill that had already reported Produced for the same batch on a strictly earlier production day?",
+      "How many distinct operators recorded Inspected postings at Birch?",
+      "How many batches have a gap of at least seven calendar days between their first and last production days? Measure the gap by subtracting the first date from the last.",
+      "Within each batch, order postings by production day and then posting ID, both ascending. What is the total sheet count on postings immediately following a Scrapped posting in the same batch? Include all activities."
+    ]
+  },
+  {
+    "table": "nursery_movements",
+    "item": "nursery movement",
+    "entity": "plant lot",
+    "columns": [
+      "movement_id",
+      "lot_id",
+      "movement_day",
+      "action_code",
+      "pot_count",
+      "value_cents",
+      "note",
+      "nursery"
+    ],
+    "states": [
+      [
+        "Received",
+        "R"
+      ],
+      [
+        "Transplanted",
+        "T"
+      ],
+      [
+        "Dispatched",
+        "D"
+      ]
+    ],
+    "areas": [
+      "Rose",
+      "Elm",
+      "Ivy"
+    ],
+    "flag": "documentation gap",
+    "definition": "blank",
+    "questions": [
+      "How many pots were received at Elm?",
+      "How many distinct plant lots had at least one movement at each of Rose, Elm and Ivy?",
+      "How many different suppliers provided the pots received at Rose?",
+      "What was the net value in cents of all dispatches, including negative adjustments?",
+      "Among plant lots with at least two movements, how many had a documentation gap on the first movement and none thereafter? Order each lot by movement day and then movement ID, both ascending.",
+      "On how many days did Ivy dispatch more pots than it received? Count a day with no receipts as zero pots received.",
+      "What was the highest humidity percentage recorded inside the Elm nursery?",
+      "How many movements had a nonzero value even though the pot count was zero?",
+      "What was the longest run of consecutive calendar days with at least one transplant movement at Rose each day? Give the length in days, or zero if there were no such movements.",
+      "What was the largest number of pots received for a single plant lot on a single day? Combine receipts across nurseries for the same lot and day. Give zero if there were no receipts.",
+      "How many pots were transplanted at Palm?",
+      "How many movements had a note made up of one or more ASCII spaces or tabs, including mixtures of the two? Exclude missing notes and empty strings.",
+      "How many plant lots were dispatched from at least two different nurseries?",
+      "For movements at Elm with a negative value, what was the sum of their absolute values in cents?",
+      "How many plant lots had their first dispatch day at least seven calendar days after their first day received? Only consider lots with both actions.",
+      "How many distinct cultivars were transplanted at Ivy?",
+      "How many pots were transplanted in movements with a documentation gap?",
+      "Order each plant lot's movements by movement day and then movement ID, both ascending. How many times was a lot received immediately after it was received at a different nursery, with no intervening movement for that lot?",
+      "On how many days did Elm record all three actions, with pots received, transplanted and dispatched? Count movements even if they involved zero pots.",
+      "What is the sum in cents of the final movement values across all plant lots? For each lot, use the movement with the largest movement ID on its latest movement day.",
+      "How many different employees handled dispatches at Rose?",
+      "How many pots were dispatched from plant lots that had no recorded receipt at any nursery?",
+      "How many distinct note texts appeared on dispatches without a documentation gap? Treat differences in capitalization and whitespace as significant.",
+      "Across all nurseries, how many calendar months had a negative net value in cents for all movements combined? Count each year and month separately.",
+      "How many plant lots had transplants as their only recorded action?",
+      "How many dispatch movements took place at Orchid?",
+      "How many distinct plant lots were both received and dispatched at the same nursery on the same day? Either action may have occurred first.",
+      "How many pots were there in total in the five largest dispatch movements by pot count? Prefer smaller movement IDs for ties. If there were fewer than five dispatches, use all of them.",
+      "How many different pesticides were applied during transplants at Elm?",
+      "How many movements had a value of exactly zero cents?",
+      "On how many days did both Rose and Ivy record at least one receipt while Elm recorded no receipts?",
+      "What was the longest gap in calendar days between consecutive movements of the same plant lot? Order movements by day and then movement ID, both ascending. Give zero if no lot had two or more movements.",
+      "How many plant lots had movements at both Rose and Elm but none at Ivy?",
+      "How many distinct trucks carried pots dispatched from Ivy?",
+      "For each nursery, total the value of dispatches by plant lot. How many nursery and lot pairs had a negative dispatch total?",
+      "How many pots were received on the day with the most movements across all nurseries and actions? Use the earliest day in a tie. Give zero if there were no movements.",
+      "How many plant lots had a documentation gap on every dispatch? Include only lots with at least one dispatch.",
+      "How many pots were counted across all movements that came after the first transplant of their plant lot? Order each lot by movement day and then movement ID, both ascending. Skip lots with no transplant and exclude the first transplant itself."
+    ]
+  }
+]

@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import httpx
 import pytest
 
+from ontaix_engine.nvidia.export_model import parse_export
 from ontaix_engine.nvidia.nvidia_engine import NvidiaEngine
 from tests.test_nvidia_engine import EXPORT
 from trial import common, nvidia_coverage, truth
@@ -130,3 +132,31 @@ def test_a_response_without_catalog_tables_cannot_replace_the_archive(
         nvidia_coverage.main()
     assert local_run.read_bytes() == EXPORT.encode()
     assert not common.RESULTS.exists()
+
+
+def test_export_coverage_only_unions_attributes_bound_to_the_same_parent() -> None:
+    model = parse_export(EXPORT)
+    term = model.terms[0]
+    model.terms.append(replace(term, id="b", name="Historical", attributes=()))
+    first = nvidia_coverage.coverage(model, REFERENCE)
+    model.terms.reverse()
+    assert nvidia_coverage.coverage(model, REFERENCE) == first
+    assert first["properties"]["found"] == 1
+    assert first["concepts"]["found"] == 1
+    assert first["rows"]["concepts"][0]["terms"] == ["Historical", "Vendor"]
+
+
+@pytest.mark.parametrize("represents", ["[t-po]", "[t-vendor,t-po]", "[t-vendor,absent]"])
+def test_a_misplaced_or_ambiguous_term_cannot_supply_a_verified_relationship(represents: str) -> None:
+    model = parse_export(EXPORT.replace("[t-vendor]", represents))
+    results = nvidia_coverage.coverage(model, REFERENCE)
+    assert results["relationships"]["found"] == 0
+    assert results["properties"]["found"] == results["concepts"]["found"] == 0
+
+
+def test_an_empty_inventory_has_no_denominator() -> None:
+    result = nvidia_coverage.coverage(
+        parse_export(EXPORT), {"reference_model": {"concepts": [], "relationships": []}}
+    )
+    for name in ("properties", "concepts", "relationships", "relationships_within_one_source"):
+        assert result[name] == {"found": 0, "planted": 0, "share": None}

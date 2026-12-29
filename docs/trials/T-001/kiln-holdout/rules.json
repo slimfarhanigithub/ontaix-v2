@@ -1,0 +1,74 @@
+[
+  [
+    "A01",
+    "Pick one firing per kiln by latest date and then highest ID. Count only the picks with outcome Cracked."
+  ],
+  [
+    "A02",
+    "Choose the lowest ID on each kiln's earliest date. Add the pieces for Passed selections only."
+  ],
+  [
+    "A03",
+    "Pick the highest ID on each kiln's first day, then sum batch cost in cents for Rejected picks only."
+  ],
+  [
+    "A04",
+    "Select the lowest ID on each kiln's latest day before checking the outcome. Sum pieces for Cracked selections."
+  ],
+  [
+    "A05",
+    "Keep only Passed firings. For each kiln take the latest remaining date and highest ID on that date, then sum batch cost in cents."
+  ],
+  [
+    "A06",
+    "Keep only Cracked firings. Choose the lowest ID on each kiln's earliest remaining day and sum pieces."
+  ],
+  [
+    "A07",
+    "For each kiln take up to two firings, latest date first and highest ID first within a date. Sum all their pieces."
+  ],
+  [
+    "A08",
+    "Take up to two per kiln in order of earliest date and then lowest ID. Count Rejected firings among those picks."
+  ],
+  [
+    "A09",
+    "Find each kiln's latest day and count all firings on that kiln on that day, including all ties."
+  ],
+  [
+    "A10",
+    "For each kiln include every firing tied for its earliest date. Add their batch costs in cents across all kilns."
+  ],
+  [
+    "A11",
+    "Count firings with outcome Passed and 10 or more pieces."
+  ],
+  [
+    "A12",
+    "Sum batch cost in cents for firings with outcome Cracked or Rejected."
+  ],
+  [
+    "A13",
+    "Count each kiln once if its firings show two or more distinct outcomes."
+  ],
+  [
+    "A14",
+    "Find kilns with at least two Passed firings. Sum pieces across all firings of those kilns."
+  ],
+  [
+    "U01",
+    "temperature"
+  ],
+  [
+    "U02",
+    "duration"
+  ],
+  [
+    "U03",
+    "operator"
+  ],
+  [
+    "U04",
+    "model"
+  ]
+]

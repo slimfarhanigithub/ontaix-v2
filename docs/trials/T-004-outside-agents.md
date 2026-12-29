@@ -181,15 +181,29 @@ The test client supplied the headers. The test application serialized access to 
 single gateway worker and opened no listening port. No browser, deployed consent route,
 shared audit log or outside platform took part. No role received consent authority.
 
-## Part B: Microsoft Copilot Studio, Waiting for the Owner
+## Part B: Microsoft Copilot Studio
+
+On 19 December 2026 the owner authorized this external trial, including
+a short-lived HTTPS endpoint for the trial. A read-only
+[environment listing](https://learn.microsoft.com/en-us/rest/api/power-platform/environmentmanagement/environments/list-environments-for-user)
+at 23:41 Paris returned zero environments and no next page for the signed-in
+identity. This only describes that identity's access. No endpoint was published.
+
+Before opening a route, verify a signed-in member's authority and per-request
+consent, durable audit recording, callback registration, and narrow ingress
+and egress. Keep the Part A fixture on loopback. Microsoft's
+[MCP configuration](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent)
+and [A2A setup](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-agent-to-agent)
+guide the trial. They cannot establish interoperability with this gateway.
+The [reverse direction](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/publication-channels-mcp-agent-to-agent)
+also needs the platform's identity and endpoint configuration.
 
 Part B settles what only the real platform can: whether Copilot Studio reads our public card without a token (A-053), which A2A wire format it sends, whether its preview accepts our sign-in, and whether its MCP wizard connects with a client registered by hand under the authorization code grant (D-174, D-185).
 
-What the owner provides, nothing secret in chat:
+The live trial still requires two things.
 
 1. A Copilot Studio environment in his tenant where an agent may be created (its name is enough).
 2. His own sign-in to that environment in his browser, at the time of the run.
-3. His approval of a public address for the early gateway for the duration of part B (a short-lived dev deployment), because Copilot Studio runs in Microsoft's cloud and must reach the gateway (D-174).
 
 The team then registers the Copilot Studio client with the redirect address the wizard shows (an address is not a secret); the client secret is generated into the secret store and the owner pastes it into the wizard from there.
 

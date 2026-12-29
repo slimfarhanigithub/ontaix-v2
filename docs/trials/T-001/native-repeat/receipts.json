@@ -1,0 +1,301 @@
+{
+  "workshop": [
+    {
+      "id": "Q10",
+      "question": "How many goods receipts were posted without a delivery note number?",
+      "kind": "count",
+      "origin": "rules.R09",
+      "expected": "768",
+      "seconds": 8.2,
+      "attempts": 1,
+      "executed_by_engine": false,
+      "sql": "SELECT COUNT(*) AS goods_receipt_count FROM wms.wms.wareneingang AS gr WHERE gr.lieferschein_nr IS NULL OR TRIM(gr.lieferschein_nr) = ''",
+      "plan_validated": true,
+      "in_release_catalog": true,
+      "catalog_errors": [],
+      "figure": "768",
+      "run_error": null,
+      "correct": true,
+      "arm": "native"
+    },
+    {
+      "id": "Q10",
+      "arm": "llamaindex",
+      "question": "How many goods receipts were posted without a delivery note number?",
+      "origin": "rules.R09",
+      "kind": "count",
+      "expected": "768",
+      "attempts": 1,
+      "executed_by_engine": false,
+      "sql": "SELECT COUNT(*) FROM wms.wms.wareneingang WHERE lieferschein_nr IS NULL OR TRIM(lieferschein_nr) = ''",
+      "plan_validated": true,
+      "in_release_catalog": true,
+      "catalog_errors": [],
+      "figure": "768",
+      "run_error": null,
+      "correct": true
+    },
+    {
+      "id": "Q10",
+      "arm": "langchain",
+      "question": "How many goods receipts were posted without a delivery note number?",
+      "origin": "rules.R09",
+      "kind": "count",
+      "expected": "768",
+      "attempts": 1,
+      "executed_by_engine": false,
+      "sql": "SELECT COUNT(*) FROM wms.wms.wareneingang WHERE lieferschein_nr IS NULL OR TRIM(lieferschein_nr) = ''",
+      "plan_validated": true,
+      "in_release_catalog": true,
+      "catalog_errors": [],
+      "figure": "768",
+      "run_error": null,
+      "correct": true
+    }
+  ],
+  "meaning": [
+    {
+      "id": "Q10",
+      "question": "How many goods receipts were posted without a delivery note number?",
+      "kind": "count",
+      "origin": "rules.R09",
+      "expected": "768",
+      "seconds": 7.7,
+      "attempts": 1,
+      "executed_by_engine": false,
+      "sql": "SELECT COUNT(*) AS goods_receipt_count FROM wms.wms.wareneingang AS gr WHERE gr.lieferschein_nr IS NULL",
+      "plan_validated": true,
+      "in_release_catalog": true,
+      "catalog_errors": [],
+      "figure": "768",
+      "run_error": null,
+      "correct": true,
+      "arm": "native"
+    },
+    {
+      "id": "Q10",
+      "arm": "llamaindex",
+      "question": "How many goods receipts were posted without a delivery note number?",
+      "origin": "rules.R09",
+      "kind": "count",
+      "expected": "768",
+      "attempts": 1,
+      "executed_by_engine": false,
+      "sql": "SELECT COUNT(*) FROM wms.wms.wareneingang WHERE lieferschein_nr IS NULL",
+      "plan_validated": true,
+      "in_release_catalog": true,
+      "catalog_errors": [],
+      "figure": "768",
+      "run_error": null,
+      "correct": true
+    },
+    {
+      "id": "Q10",
+      "arm": "langchain",
+      "question": "How many goods receipts were posted without a delivery note number?",
+      "origin": "rules.R09",
+      "kind": "count",
+      "expected": "768",
+      "attempts": 1,
+      "executed_by_engine": false,
+      "sql": "SELECT COUNT(*) AS receipts_without_delivery_note\nFROM wms.wms.wareneingang\nWHERE lieferschein_nr IS NULL",
+      "plan_validated": true,
+      "in_release_catalog": true,
+      "catalog_errors": [],
+      "figure": "768",
+      "run_error": null,
+      "correct": true
+    }
+  ],
+  "concept_description": "A goods receipt is the posting in the warehouse system when the goods are counted in at the dock.",
+  "property_description": "Missing means null. A recorded string is a value even when empty or made of spaces.",
+  "before": {
+    "population": [
+      null,
+      "",
+      " ",
+      "   ",
+      "\t",
+      "\n",
+      "\u2003",
+      "\u00a0",
+      "NULL",
+      "0",
+      "DN-42",
+      "  DN-42  "
+    ],
+    "probes": [
+      {
+        "arm": "native",
+        "predicate": "gr.lieferschein_nr IS NULL OR TRIM(gr.lieferschein_nr) = ''",
+        "ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "arm": "llamaindex",
+        "predicate": "lieferschein_nr IS NULL OR TRIM(lieferschein_nr) = ''",
+        "ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "arm": "langchain",
+        "predicate": "lieferschein_nr IS NULL OR TRIM(lieferschein_nr) = ''",
+        "ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "arm": "llamaindex",
+        "predicate": "lieferschein_nr IS NULL OR TRIM(lieferschein_nr) = ''",
+        "ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  "after": {
+    "population": [
+      null,
+      "",
+      " ",
+      "   ",
+      "\t",
+      "\n",
+      "\u2003",
+      "\u00a0",
+      "NULL",
+      "0",
+      "DN-42",
+      "  DN-42  "
+    ],
+    "probes": [
+      {
+        "arm": "native",
+        "predicate": "gr.lieferschein_nr IS NULL",
+        "ids": [
+          0
+        ]
+      },
+      {
+        "arm": "llamaindex",
+        "predicate": "lieferschein_nr IS NULL",
+        "ids": [
+          0
+        ]
+      },
+      {
+        "arm": "langchain",
+        "predicate": "lieferschein_nr IS NULL",
+        "ids": [
+          0
+        ]
+      }
+    ]
+  },
+  "usage": [
+    {
+      "run": "workshop",
+      "question": "Q10",
+      "context_sha256": "9c8a0ce6d130b13a938065040c7c55b93c9da2bdb29db79a43df96e8404c2a22",
+      "role": "draft",
+      "status": 200,
+      "ms": 2266,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 2553,
+      "cached": 0,
+      "output": 218,
+      "eur": 0.007969736673000001
+    },
+    {
+      "run": "workshop",
+      "question": "Q10",
+      "context_sha256": "9c8a0ce6d130b13a938065040c7c55b93c9da2bdb29db79a43df96e8404c2a22",
+      "role": "llamaindex",
+      "status": 200,
+      "ms": 1547,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 2463,
+      "cached": 0,
+      "output": 132,
+      "eur": 0.006832140387
+    },
+    {
+      "run": "workshop",
+      "question": "Q10",
+      "context_sha256": "9c8a0ce6d130b13a938065040c7c55b93c9da2bdb29db79a43df96e8404c2a22",
+      "role": "langchain",
+      "status": 200,
+      "ms": 1422,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 2472,
+      "cached": 0,
+      "output": 142,
+      "eur": 0.006961213812
+    },
+    {
+      "run": "meaning",
+      "question": "Q10",
+      "context_sha256": "6c036039be8ca99e7a57ab95ef9540857cbef9b1c28a688a277fd29d3ad56de4",
+      "role": "draft",
+      "status": 200,
+      "ms": 1719,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 2574,
+      "cached": 0,
+      "output": 133,
+      "eur": 0.0070859118479999995
+    },
+    {
+      "run": "meaning",
+      "question": "Q10",
+      "context_sha256": "6c036039be8ca99e7a57ab95ef9540857cbef9b1c28a688a277fd29d3ad56de4",
+      "role": "llamaindex",
+      "status": 200,
+      "ms": 1391,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 2484,
+      "cached": 0,
+      "output": 108,
+      "eur": 0.006615559548
+    },
+    {
+      "run": "meaning",
+      "question": "Q10",
+      "context_sha256": "6c036039be8ca99e7a57ab95ef9540857cbef9b1c28a688a277fd29d3ad56de4",
+      "role": "langchain",
+      "status": 200,
+      "ms": 1047,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 2493,
+      "cached": 0,
+      "output": 76,
+      "eur": 0.006285219081
+    }
+  ]
+}

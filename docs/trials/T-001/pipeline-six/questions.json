@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "question": "What's the longest run of fabric, in metres, that Madder scoured in a single treatment costing less than 10,000 cents? A treatment of exactly 10,000 cents is out. Take metres as written, corrections included, and answer 0 if no treatment qualifies."
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "question": "Put the four dye houses side by side on metres of fabric fixed: how many metres separate the house that fixed the most from the house that fixed the least? Net corrections into each house's total, and a house that fixed nothing counts as 0 metres."
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "question": "On how many different weekend days between 1 April and 30 June 2026, both included, did Amber do at least one bleaching? A day with several bleachings counts once."
+  },
+  {
+    "domain": 51,
+    "index": 3,
+    "question": "Take the fabric batch whose treatments cost us the most in total, all dye houses together and corrections netted in; if two batches tie, take the one with the lower batch number. How many of that batch's treatments carry a hold instruction? If there are no treatments at all, say 0."
+  },
+  {
+    "domain": 51,
+    "index": 4,
+    "question": "What was the average dye bath temperature on the tinting runs at Madder in November 2026?"
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "question": "How many work orders in the Heath region, opened from 1 July 2026 to 31 December 2026 inclusive, have an authorised amount of at least 100,000 cents and at least one cancelled operation? Count each work order once, however many cancelled operations it has."
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "question": "Compare the Basin and Orchard regions on undocumented operations. Count the operations that have no real note, on work orders of each region, whatever their status or workshop. Give me the Basin count minus the Orchard count, as a negative number if Orchard has more."
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "question": "How many completed operations were carried out more than 30 calendar days after their work order was opened? An operation done exactly 30 days after the request does not count, and neither does one done before the request day."
+  },
+  {
+    "domain": 52,
+    "index": 3,
+    "question": "First find the service region whose work orders carry the largest total authorised amount, counting each work order once whatever its number of operations, including work orders with no operation, and counting negative corrections as written. If two regions tie, take the one that comes first alphabetically. Then, for that region only, tell me how many operations are in the Started status and have no real note."
+  },
+  {
+    "domain": 52,
+    "index": 4,
+    "question": "How many different machines were serviced by operations on work orders requested in 2026 in the Basin region?"
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "question": "On how many different days did Ridge log a thin Power fault check, meaning a Power fault check with fewer than 15 readings? Exactly 15 readings is not thin; a negative reading count is. A day with several thin checks still counts once, and if there is no such check the answer is 0."
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "question": "Which Prairie station keeps dragging us back out, and how badly? For every station, count the different days on which it had at least one Prairie check that did not end as Passed; two failed checks on one day are one day. I don't need the station itself, only the figure of the worst one: the highest number of such days that any single station reaches. If several stations share the top figure it is still that figure, and if Prairie has no check other than Passed the answer is 0."
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "question": "What is Marsh's longest leak streak? I mean the longest run of calendar days in a row on which Marsh had at least one Leak check each day, with no day skipped. Give me the length of that run in days: one isolated day is a run of 1, several checks on one day do not lengthen a run, and if Marsh never had a Leak check the answer is 0."
+  },
+  {
+    "domain": 53,
+    "index": 3,
+    "question": "First find Marsh's heaviest hold day: the day on which Marsh had the most checks carrying the exact hold marker, and if several days share that top number, take the earliest of them. Then, for that one day, look across all five networks and add up the adjustments, in cents, of every check that did not end as Passed, whether or not it carries the marker. Negative adjustments count as written. If Marsh has no check with the exact hold marker at all, answer 0."
+  },
+  {
+    "domain": 53,
+    "index": 4,
+    "question": "I'm planning field time for next season. How many Passed checks on Dune took the crew longer than 45 minutes to carry out?"
+  }
+]

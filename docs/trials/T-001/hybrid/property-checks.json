@@ -1,0 +1,169 @@
+{
+  "archive": {
+    "cases": 1,
+    "properties": 77,
+    "origins": {
+      "native": 33,
+      "agreement": 42,
+      "review": 2
+    },
+    "scores": {
+      "native": {
+        "correct": 77,
+        "wrong": 0,
+        "withheld": 0,
+        "correct_parent_and_column": 77
+      },
+      "nvidia": {
+        "correct": 42,
+        "wrong": 35,
+        "withheld": 0,
+        "correct_parent_and_column": 37
+      },
+      "original": {
+        "correct": 75,
+        "wrong": 2,
+        "withheld": 0,
+        "correct_parent_and_column": 75
+      },
+      "names_trial": {
+        "correct": 77,
+        "wrong": 0,
+        "withheld": 0,
+        "correct_parent_and_column": 77
+      },
+      "revised": {
+        "correct": 75,
+        "wrong": 0,
+        "withheld": 2,
+        "correct_parent_and_column": 75
+      }
+    }
+  },
+  "holdout": {
+    "cases": 48,
+    "properties": 288,
+    "origins": {
+      "agreement": 88,
+      "review": 88,
+      "native": 56,
+      "nvidia": 56
+    },
+    "scores": {
+      "native": {
+        "correct": 184,
+        "wrong": 48,
+        "withheld": 56,
+        "correct_parent_and_column": 184
+      },
+      "nvidia": {
+        "correct": 184,
+        "wrong": 48,
+        "withheld": 56,
+        "correct_parent_and_column": 184
+      },
+      "original": {
+        "correct": 192,
+        "wrong": 40,
+        "withheld": 56,
+        "correct_parent_and_column": 192
+      },
+      "names_trial": {
+        "correct": 200,
+        "wrong": 0,
+        "withheld": 88,
+        "correct_parent_and_column": 200
+      },
+      "revised": {
+        "correct": 200,
+        "wrong": 0,
+        "withheld": 88,
+        "correct_parent_and_column": 200
+      }
+    }
+  },
+  "challenges": {
+    "cases": 60,
+    "properties": 240,
+    "origins": {
+      "agreement": 104,
+      "review": 80,
+      "nvidia": 28,
+      "native": 28
+    },
+    "scores": {
+      "native": {
+        "correct": 148,
+        "wrong": 64,
+        "withheld": 28,
+        "correct_parent_and_column": 148
+      },
+      "nvidia": {
+        "correct": 148,
+        "wrong": 64,
+        "withheld": 28,
+        "correct_parent_and_column": 148
+      },
+      "original": {
+        "correct": 156,
+        "wrong": 56,
+        "withheld": 28,
+        "correct_parent_and_column": 156
+      },
+      "names_trial": {
+        "correct": 144,
+        "wrong": 64,
+        "withheld": 32,
+        "correct_parent_and_column": 144
+      },
+      "revised": {
+        "correct": 128,
+        "wrong": 32,
+        "withheld": 80,
+        "correct_parent_and_column": 128
+      }
+    }
+  },
+  "replication": {
+    "cases": 256,
+    "properties": 2048,
+    "origins": {
+      "agreement": 828,
+      "review": 580,
+      "nvidia": 321,
+      "native": 319
+    },
+    "scores": {
+      "native": {
+        "correct": 1280,
+        "wrong": 512,
+        "withheld": 256,
+        "correct_parent_and_column": 1280
+      },
+      "nvidia": {
+        "correct": 1280,
+        "wrong": 512,
+        "withheld": 256,
+        "correct_parent_and_column": 1280
+      },
+      "original": {
+        "correct": 1312,
+        "wrong": 480,
+        "withheld": 256,
+        "correct_parent_and_column": 1312
+      },
+      "names_trial": {
+        "correct": 1373,
+        "wrong": 301,
+        "withheld": 374,
+        "correct_parent_and_column": 1373
+      },
+      "revised": {
+        "correct": 1228,
+        "wrong": 240,
+        "withheld": 580,
+        "correct_parent_and_column": 1228
+      }
+    }
+  }
+}

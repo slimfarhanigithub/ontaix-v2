@@ -1,0 +1,58 @@
+[
+  [
+    "A01",
+    "Group by locker. Pick date ascending, ID ascending. Sum fees."
+  ],
+  [
+    "A02",
+    "Group by locker. Pick date descending, ID ascending. Sum fees."
+  ],
+  [
+    "A03",
+    "Group by locker. Pick date ascending, ID descending. Count picks with F."
+  ],
+  [
+    "A04",
+    "Group by locker. Pick date descending, ID descending. Count picks with W."
+  ],
+  [
+    "A05",
+    "Filter W first. Per locker pick date ascending, ID ascending. Sum fees."
+  ],
+  [
+    "A06",
+    "Filter K first. Per locker pick date descending, ID descending. Sum fees."
+  ],
+  [
+    "A07",
+    "Count lockers with minimum date unequal to maximum date."
+  ],
+  [
+    "A08",
+    "Count lockers with at least two distinct scan dates."
+  ],
+  [
+    "A09",
+    "Count scans with F and Facility Elm."
+  ],
+  [
+    "A10",
+    "Count scans with F and Facility Elm."
+  ],
+  [
+    "A11",
+    "Sum fees for K and Facility Oak."
+  ],
+  [
+    "A12",
+    "Sum fees for K and Facility Oak."
+  ],
+  [
+    "U01",
+    "Missing technician identity."
+  ],
+  [
+    "U02",
+    "Missing scan duration."
+  ]
+]

@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 63,
+    "index": 0,
+    "question": "Take the Opened sessions at Aurora with an ice charge of at least 5,000 cents (5,000 itself counts). Put their skater counts in order from smallest to largest, keeping every session, repeats and negative corrections included as written. What is the lower median skater count: the middle value when there is an odd number of sessions, and the smaller of the two middle values when there is an even number? If no session qualifies, answer 0."
+  },
+  {
+    "domain": 63,
+    "index": 1,
+    "question": "At each arena, add up the ice charge in cents of every club's Coached sessions there, with negative corrections counted as written, and keep only the clubs whose total at that arena is above zero. An arena is dominated by one club when it has at least two such clubs and the largest club total is at least twice the second largest; if two clubs share the largest total, the second largest equals the largest and the arena is not dominated. How many of the four arenas are dominated? An arena with fewer than two clubs with a positive Coached total is not dominated."
+  },
+  {
+    "domain": 63,
+    "index": 2,
+    "question": "Leaving out Cancelled sessions, find every combination of a club and a day on which that club had two or more sessions, at the same arena or at different arenas. What is the total number of skaters across all the non-cancelled sessions of those club-days, with negative corrections counted as written? If no club had two such sessions on any day, answer 0."
+  },
+  {
+    "domain": 63,
+    "index": 3,
+    "question": "First, give each club a home arena: add up the ice charge of all its sessions, of every status, separately at each arena where it has at least one session, with negative corrections counted as written; the home arena is the one whose total is strictly higher than at each of the club's other arenas. A club whose top total is shared by two or more arenas has no home arena and is left out entirely. Then, for the clubs that have a home arena, what is the total ice charge in cents of all their sessions held at arenas other than their home arena? A club that only played at one arena adds 0."
+  },
+  {
+    "domain": 63,
+    "index": 4,
+    "question": "How many Opened sessions at Glacier started before 7:00 in the morning, and what was their total ice charge in cents?"
+  },
+  {
+    "domain": 64,
+    "index": 0,
+    "question": "Take the Moored calls at Puffin or Gannet that are not held calls and whose crew count is between 3 and 8 inclusive. For each of these calls, multiply its harbour dues in cents by its crew count, and add the products up, keeping negative dues as written. What is that total, in crew-cents? If no call qualifies, the answer is 0."
+  },
+  {
+    "domain": 64,
+    "index": 1,
+    "question": "For each of the four owner counties (Avonshire, Brackley, Cresswell, Dunholme), count two things among the leases of that county: the leases that have at least one call at each of the three marinas Gannet, Puffin and Cormorant (any status), and the leases that have no call at all. In how many counties is the first count strictly greater than the second? A county whose two counts are equal, including a county with no lease of either kind, is not counted."
+  },
+  {
+    "domain": 64,
+    "index": 2,
+    "question": "On how many occasions was the same leased boat recorded at two or more different marinas on the same calendar day? Count each combination of lease and day once, whatever the statuses of the calls and however many calls or marinas that day has, as long as the lease's calls that day are at least two distinct marinas among Gannet, Puffin and Cormorant. If there is no such combination, the answer is 0."
+  },
+  {
+    "domain": 64,
+    "index": 3,
+    "question": "First find every lease that has at least one held call, and for each such lease note the marinas where it had a held call. Then, over those leases only, add up the harbour dues in cents of all their calls, of any status and held or not, made at marinas where that same lease never had a held call. What is the signed total? If there is no such call, the answer is 0."
+  },
+  {
+    "domain": 64,
+    "index": 4,
+    "question": "For Moored calls at Gannet, what were the average harbour dues per metre of boat length, in cents?"
+  },
+  {
+    "domain": 65,
+    "index": 0,
+    "question": "Among the Tuned tunings at Allegro or Vivace whose fee is at least 8,000 cents, which string count occurs most often? Count every tuning row once, compare the string counts as written (a negative correction is its own value), and give that string count. If several string counts share the highest number of rows, give the numerically smallest of them. If no tuning qualifies, give 0."
+  },
+  {
+    "domain": 65,
+    "index": 1,
+    "question": "Give every piano a home studio: the studio where it has the most tuning rows, counting rows of every status. When two or more studios tie for a piano's most rows, its home is the one that comes first in alphabetical order (Adagio, Allegro, Largo, Presto, Vivace). Then count, for each of the five studios, how many pianos have it as their home, a studio that is home to no piano counting 0. What is the largest of these five counts?"
+  },
+  {
+    "domain": 65,
+    "index": 2,
+    "question": "Taking the Tuned and Voiced tunings of all five studios across all years, how many more of these tunings fall in the months October to March than in the months April to September? Count each row once, whatever its string count or fee, and give the signed difference: the October-to-March count minus the April-to-September count, which is negative if the summer months have more."
+  },
+  {
+    "domain": 65,
+    "index": 3,
+    "question": "First find the median fee of all Tuned tunings across the five studios: sort the fees in cents of every Tuned row, negative corrections included, and take the middle one, or the lower of the two middle ones when the number of rows is even. Then, for each piano that has at least one Tuned tuning, count its Tuned tunings with a fee strictly above that median and its Tuned tunings with a fee at or below it. How many pianos have strictly more tunings above the median than at or below it? If there is no Tuned tuning at all, give 0."
+  },
+  {
+    "domain": 65,
+    "index": 4,
+    "question": "How many Tuned tunings at Presto were for pianos older than fifty years, judging by each piano's age on the day of its tuning?"
+  }
+]

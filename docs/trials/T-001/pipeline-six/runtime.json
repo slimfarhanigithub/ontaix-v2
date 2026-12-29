@@ -1,0 +1,28 @@
+{
+  "frameworks": {
+    "haystack-ai": "3.6.0",
+    "langchain-classic": "1.1.0",
+    "langchain-core": "1.9.5",
+    "llama-index-core": "0.14.26",
+    "pydantic-ai-slim": "2.82.0"
+  },
+  "images": {
+    "python:3.12.12-slim-bookworm": "sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c",
+    "trinodb/trino:484": "sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1"
+  },
+  "launchers": {
+    "pipeline_control.py": "29ad5dc894a227522c2d2109b8d13566a6574e5a508de1b0c6804bc35f98cfa9",
+    "pipeline_freeze.py": "d4f0180c60ff8dbdb5248076474d6b5fd1819f31b45464f80a73aed65fda5bf5",
+    "pipeline_trino.py": "cc6b33afbd79666aa3dad57e8e46a4c8eed1b57874654f0336552846a841ba63",
+    "verify_pipeline.py": "d83a1b9707fc2ff20d1c991d780cf4d237d6e92265abb9ece3fc7065789676e3"
+  },
+  "limit": 512,
+  "model_sha": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "python": "3.12.14",
+  "request_bytes": 8500,
+  "runtime_sha": "b04710b727a01a358d53fe5acc00db001967b2bc3db7b7821a4fac5e297c39ef",
+  "seed": 42,
+  "sqlglot": "30.41.0",
+  "temperature": 0,
+  "weights": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+}

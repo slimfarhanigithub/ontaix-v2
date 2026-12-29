@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 69,
+    "index": 0,
+    "question": "For our flights at Stratus with status Launched or Landed hard whose flight day falls in calendar year 2022 (1 January to 31 December 2022, both included), take the passengers on flights whose gas cost is 30,000 cents or more, and subtract the passengers on flights whose gas cost is below 30,000 cents. Passenger counts and gas costs are signed: a negative value is a correction and counts as written, both when comparing the gas cost with 30,000 cents and in the sums. A flight with a gas cost of exactly 30,000 cents belongs to the first group. If a group has no flight, its total is zero. What is the resulting number of passengers, as a signed whole number?"
+  },
+  {
+    "domain": 69,
+    "index": 1,
+    "question": "For each calendar year from 2019 to 2026, compare the passengers carried on Launched flights at Cumulus with the passengers carried on Launched flights at Cirrus and Stratus together. In how many of these eight years is the Cumulus total strictly greater than the combined Cirrus and Stratus total? Passenger counts are signed and count as written. Every one of the eight years takes part; a site with no Launched flight in a year has a total of zero for that year. A year where the two totals are equal does not count."
+  },
+  {
+    "domain": 69,
+    "index": 2,
+    "question": "How many ISO 8601 weeks of ISO week-year 2025 contain at least one Landed hard flight, at any of the four launch sites? An ISO week runs from Monday to Sunday and belongs to the ISO week-year of its Thursday, so ISO week-year 2025 runs from Monday 30 December 2024 to Sunday 28 December 2025, both included, and has 52 weeks. A flight counts by its flight day, whatever its passenger count or gas cost. A week with no Landed hard flight does not count, and if no week has one, the answer is 0."
+  },
+  {
+    "domain": 69,
+    "index": 3,
+    "question": "First, find the balloons that had no Grounded flight and no Diverted flight at any launch site in calendar year 2022; a balloon that appears in our records but had no flight at all in 2022 is one of them. Then, over these balloons only, add up the passengers of their Launched flights at any launch site in calendar year 2023. Passenger counts are signed and count as written. A balloon from the first step with no Launched flight in 2023 adds zero, and if no balloon qualifies the total is zero. What is the total number of passengers?"
+  },
+  {
+    "domain": 69,
+    "index": 4,
+    "question": "At Stratus, which wind direction led to the most Diverted flights in 2024, counting each flight once?"
+  },
+  {
+    "domain": 70,
+    "index": 0,
+    "question": "Of the signed total kilograms of Picked harvest rows at the Spring field dated in 2023, what percentage came from rows whose tenancy has a rent of at least 10,000 cents? Divide that part by the whole Spring total, multiply by 100 and round to the nearest whole number, an exact half rounding away from zero (so 12.5 gives 13 and -12.5 gives -13). Corrections with negative kilograms count as written, so the result can be negative or above 100. If the whole Spring total is 0 or negative, the answer is 0."
+  },
+  {
+    "domain": 70,
+    "index": 1,
+    "question": "Rank the four parishes Ashcombe, Burleigh, Copthorne and Dunstan by the signed total kilograms of the Picked harvest rows of their tenancies, highest first. What rank does Dunstan hold? A parish's rank is one plus the number of parishes with a strictly higher total, so tied parishes share a rank. Every one of the four parishes takes part, and a parish with no Picked row takes part with a total of 0. Corrections with negative kilograms count as written."
+  },
+  {
+    "domain": 70,
+    "index": 2,
+    "question": "Counting from the day each tenancy began, its second tenancy year runs from its first anniversary up to and including the day before its second anniversary. An anniversary falls on the same month and day number as the start day in a later year; for a tenancy that began on 29 February, the anniversary in a year with no 29 February is 1 March. What is the signed total kilograms of Picked harvest rows recorded during the second tenancy year of their own tenancy? Rows recorded before the first anniversary, or on or after the second anniversary, do not count. Corrections with negative kilograms count as written, and an empty total is 0."
+  },
+  {
+    "domain": 70,
+    "index": 3,
+    "question": "First take the 2022 price per kilogram of the Picked harvest: the signed total produce value, in cents, of all Picked harvest rows dated in 2022 divided by their signed total kilograms, kept exact without rounding. Then value the 2023 Picked harvest at that price: what is the signed total kilograms of all Picked harvest rows dated in 2023 multiplied by the 2022 price, in cents, rounded to the nearest whole cent with an exact half rounding away from zero (so 7.5 gives 8 and -7.5 gives -8)? Rows at all three fields and of every parish count, and corrections with negative values count as written. If the 2022 total kilograms is 0 or negative, the answer is 0; if there is no Picked row in 2023, the answer is 0."
+  },
+  {
+    "domain": 70,
+    "index": 4,
+    "question": "How many pests did gardeners count in total on the Blighted harvest rows at the Lower field during 2024?"
+  },
+  {
+    "domain": 71,
+    "index": 0,
+    "question": "At the Quarto reading room, from 1 March 2024 up to and including 28 February 2025, what is the weighted page workload, where each page of a Scanned scan counts 1, each page of a Rescanned scan counts 2, and pages of Queued, Damaged and Indexed scans count 0? Page counts are taken as written, so a correction of -10 pages on a Rescanned scan lowers the workload by 20. Scans dated 1 March 2024 and 28 February 2025 are included; rows of other reading rooms or other days do not count, and if no row matches the answer is 0."
+  },
+  {
+    "domain": 71,
+    "index": 1,
+    "question": "For each reading room, count the distinct boxes that have at least one Indexed scan at that room during calendar year 2024 (1 January to 31 December 2024). Taking Parchment as the benchmark, add up, over Vellum, Folio, Quarto and Octavo, each room's count minus Parchment's count, keeping the sign of every difference, so a room with fewer boxes than Parchment lowers the sum. A room, Parchment included, with no such box takes part with a count of 0. A box with Indexed scans at several rooms counts once in each of those rooms, and a box with several Indexed scans at one room counts once there. What is the sum, as a signed whole number of boxes?"
+  },
+  {
+    "domain": 71,
+    "index": 2,
+    "question": "For the Queued scans at the Folio reading room dated in calendar year 2024, how many days in total were left until the end of that year? For each such scan, count the calendar days from its scan day to 31 December 2024, so a scan on 31 December 2024 adds 0, a scan on 30 December 2024 adds 1 and a scan on 1 January 2024 adds 365 (2024 is a leap year). Each scan adds its own days, even when several scans share a day. If there is no such scan the answer is 0."
+  },
+  {
+    "domain": 71,
+    "index": 3,
+    "question": "First find the calendar year, from 2019 through 2026, with the largest signed total charge in cents of Damaged scans across all five reading rooms, corrections counted as written; a year with no Damaged scan has a total of 0, and if two or more years share the largest total, take the earliest of them. Then, within that year (1 January to 31 December), how many distinct boxes have at least one Rescanned scan at the Octavo reading room? A box with several such scans counts once, and if no box has one the answer is 0."
+  },
+  {
+    "domain": 71,
+    "index": 4,
+    "question": "What was the average scanning resolution, in dots per inch, of the Indexed scans at the Folio reading room in 2024?"
+  }
+]

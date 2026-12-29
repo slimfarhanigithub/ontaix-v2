@@ -1,0 +1,61 @@
+{
+  "glossary": "Scan date records the calendar day of each scan and establishes the order of scans on different days. Facility identifies where the scan took place, with 'Oak' for the Oak site and 'Elm' for the Elm site.",
+  "items": [
+    [
+      "A01",
+      "For each locker, take the scan with the lowest scan ID on its earliest scan date. What is the total fee in cents for the selected scans?"
+    ],
+    [
+      "A02",
+      "What is the total fee in cents if we use just one scan per locker, taking the lowest scan ID on that locker's most recent scan date?"
+    ],
+    [
+      "A03",
+      "How many lockers had a failed scan on their first scan date when only the highest scan ID on that date counts?"
+    ],
+    [
+      "A04",
+      "For each locker, choose the scan with the highest scan ID on its latest scan date. How many of those scans gave a warning?"
+    ],
+    [
+      "A05",
+      "Considering only scans that gave a warning, what was the total fee in cents for the first warning per locker? If several warnings came on the same day, use the lowest scan ID."
+    ],
+    [
+      "A06",
+      "Among clear scans only, choose the most recent one for each locker, breaking ties on the same day by the highest scan ID. What do their fees add up to in cents?"
+    ],
+    [
+      "A07",
+      "For how many lockers is the minimum scan date different from the maximum scan date?"
+    ],
+    [
+      "A08",
+      "How many lockers had their first and last scans on different days?"
+    ],
+    [
+      "A09",
+      "How many failed scans have a Facility value of 'Elm'?"
+    ],
+    [
+      "A10",
+      "How many scans failed at Elm?"
+    ],
+    [
+      "A11",
+      "What is the total fee in cents for clear scans where Facility is 'Oak'?"
+    ],
+    [
+      "A12",
+      "What did the fees for clear scans at Oak add up to in cents?"
+    ],
+    [
+      "U01",
+      "How many distinct technicians performed scans?"
+    ],
+    [
+      "U02",
+      "How many scans at Elm took longer than ten seconds?"
+    ]
+  ]
+}

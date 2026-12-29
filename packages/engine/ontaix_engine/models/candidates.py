@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from ontaix_engine.models.catalog import TableRef
 
@@ -53,6 +53,17 @@ class NewConceptCandidate(BaseModel):
     description: str = ""
 
 
+class JoinTarget(BaseModel):
+    """The other end of a checked reference and the number of filled rows that matched."""
+
+    model_config = ConfigDict(frozen=True)
+
+    table: TableRef
+    column: str = Field(min_length=1)
+    matched: int = Field(strict=True, ge=0)
+    missing_targets: int = Field(strict=True, ge=0)
+
+
 class DefectFinding(BaseModel):
     """A defect of the data found during discovery, with its count of records."""
 
@@ -61,8 +72,9 @@ class DefectFinding(BaseModel):
     kind: str
     table: TableRef
     column: str | None
-    count: int
+    count: int = Field(strict=True, ge=0)
     detail: str = ""
+    target: JoinTarget | None = None
 
 
 class DiscoveryResult(BaseModel):
