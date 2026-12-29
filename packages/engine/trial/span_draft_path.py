@@ -442,7 +442,9 @@ def same(reply: dict | None) -> str | None:
     return difference[:300] if isinstance(difference, str) and difference.strip() else "not the same"
 
 
-_SAVED = Path(Saved(), repair=True)
+# The route of the trial drafts under the request "algebra"; a path built without a request drafts
+# under "periods", the last request of the route's own plan language.
+_SAVED = Path(Saved(), repair=True, naming="algebra")
 
 
 def kind(question: str, release: Release) -> str | None:

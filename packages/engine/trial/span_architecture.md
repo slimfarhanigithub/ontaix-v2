@@ -5069,7 +5069,7 @@ EUR 0.71: the saved replies rose from EUR 37.65 to EUR 38.15 (bank thirteen draf
 
 ## Drafting Route: The Plan Algebra (request `algebra`)
 
-The model fills a plan that names no query language; a compiler per target writes the query. The route of the trial (`span_draft_path`, its module functions) and a path built without a request draft under `periods`, the last request of the route's own plan language; `algebra` is chosen by name, and every earlier request replays from the saved replies.
+The model fills a plan that names no query language; a compiler per target writes the query. The route of the trial (`span_draft_path`, its module functions, the entry of the blind comparison) drafts under `algebra`. A path built without a request drafts under `periods`, the last request of the route's own plan language; `periods` and every earlier request are chosen by name and replay from the saved replies.
 
 ```mermaid
 flowchart LR
@@ -5132,7 +5132,14 @@ All figures of the column "After" are of one version of the rules and the wordin
 | Its right plans, 103 lowered | | not measured: the comparisons of the final wording are not drawn |
 | Mutation wrong-plan set, 346 mutants of right algebra plans | | 0 admitted: rules refuse 13, the comparison 333 |
 
-"Before" applies to each question the rules of the request its reply was drafted under; several of those requests had no rule `groups` or `negative`. Of the 16 right figures of the sample that "Before" admits and "After" does not, 11 are refused by the rules `groups` (5) and `negative` (6), which refuse the route's own plan for the same question as well; 2 by the rules where the route's plan has no such fact (I53b-2: a list kept to the two values the question names, and Q-19: a count of the listed networks whose latest Passed check is undefined or earlier, which a network with no check meets); 2 by the comparison (P1-7, F52a-2); 1 is the wrong figure M3-10. "After" admits 2 that "Before" does not. In the sets, G4-5 and G5-5 are drafts that are wrong or invalid after the repair turn, G11-7 is a plan that leaves out a year with no record, which the question counts, and G4-2 is refused by the rule `groups` on a question that names neither reading.
+On equal rules (the present rules of the route applied to every saved reply of "Before", with its repair turn and its comparison under `periods`):
+
+| Measure | Before (`periods`, present rules) | After (`algebra`) |
+|---|---|---|
+| Sets G2 to G11 | 101 right, 0 wrong admitted | 98 right, 0 wrong admitted |
+| Developer sample of 300 questions | 193 right, 0 wrong admitted; 8 questions open (6 repair turns and 2 comparisons not saved) | 196 right, 1 wrong admitted (M3-10) |
+
+The table above it: "Before" applies to each question the rules of the request its reply was drafted under; several of those requests had no rule `groups` or `negative`. Of the 16 right figures of the sample that "Before" admits and "After" does not, 11 are refused by the rules `groups` (5) and `negative` (6), which refuse the route's own plan for the same question as well; 2 by the rules where the route's plan has no such fact (I53b-2: a list kept to the two values the question names, and Q-19: a count of the listed networks whose latest Passed check is undefined or earlier, which a network with no check meets); 2 by the comparison (P1-7, F52a-2); 1 is the wrong figure M3-10. "After" admits 2 that "Before" does not. In the sets, G4-5 and G5-5 are drafts that are wrong or invalid after the repair turn, G11-7 is a plan that leaves out a year with no record, which the question counts, and G4-2 is refused by the rule `groups` on a question that names neither reading.
 
 The lowering gives the route's figure on every population: 2,252 saved plans on 29,608 population runs, all four figures equal (route, Trino, SQLite, evaluator).
 
@@ -5144,7 +5151,7 @@ The lowering gives the route's figure on every population: 2,252 saved plans on 
 ### Limits
 
 - A number of rows to take that comes from the data is said by a position and a comparison; the model replied "cannot" on 74/3. A sentence of the request would say it, and every draft of the request would be drawn again.
-- A condition stated in the wording, with its field, its value and its bound, that the comparison accepts stays a wrong figure: M3-10 keeps only the stations with at least 2 Drift checks before it takes the largest count, where the question defines such stations and does not ask for them.
+- A condition stated in the wording, with its field, its value and its bound, that the comparison accepts stays a wrong figure. M3-10 is a known admitted wrong plan under both languages: the question defines a drift-prone station (2 or more Drift checks) and asks for the largest Drift count of any station; the plan keeps only the stations with at least 2 before it takes the largest count, so it answers 0 where the largest count is 1 (1 of the question's 12 populations). The comparison accepts a filter the question does not ask for: under `algebra` it replies the same, and under the route's own language the draft of the request `own` makes the same filter and the route admits it. The error repeats across drafts, so a second draft that has to agree does not remove it.
 - The facts of the route's own plans come from its compiler walk (`span_draft_plan`), those of an algebra plan from `span_algebra_features`. On the route's 828 saved plans lowered into the algebra, the rules give the same verdict on the route's facts and on the algebra's for 821.
 
 ### Accepted Smells

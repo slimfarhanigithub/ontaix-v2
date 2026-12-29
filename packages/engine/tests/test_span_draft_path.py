@@ -258,13 +258,14 @@ def test_the_path_decides_as_the_measurement_counts(name: str, repair: bool) -> 
 
 
 def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
-    # The module drafts under the present request, "facts"; this question is drafted under it.
+    # The module drafts under the present request, "algebra"; this question is drafted under it.
     case = next(c for c in sets()["G2"] if c.key == "G2-2")
     release = RELEASES[case.release]
     assert span_draft_path.kind(case.question, release) == "draft"
     body = span_draft_path.request(case.question, release)
     assert body["messages"][1]["content"].endswith(case.question)
     assert "portable_" not in str(body)
+    assert '{"list": "places"}' in body["messages"][0]["content"]
     decision = span_draft_path.decide(case.question, SAVED(body), release)
     assert decision.kind == "sql" and judge(decision.sql or "", case) == "exact"
     audit = span_draft_path.audit(case.question, release)
@@ -288,13 +289,13 @@ def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
         "cover:years",
         "same",
     ]
-    # The module's own path takes the repair turn: a first reply that is invalid is read again. The
-    # first reply is the one drafted for this question under "records"; the turn is that of "facts".
+    # A path with the repair turn reads a first reply that is invalid again. The first reply is the
+    # one drafted for this question under "records"; the turn is that of "periods".
     mended = next(c for c in sets()["O2"] if c.key == "O2-12")
     release = RELEASES[mended.release]
     first = SAVED(span_draft_prompt.draft(mended.question, release, naming="records"))
     assert Path(SAVED, CHOSEN).decide(mended.question, first, release).kind == "invalid"
-    decision = span_draft_path.decide(mended.question, first, release)
+    decision = Path(SAVED, CHOSEN, repair=True).decide(mended.question, first, release)
     assert decision.kind == "sql" and judge(decision.sql or "", mended) == "exact"
 
 
