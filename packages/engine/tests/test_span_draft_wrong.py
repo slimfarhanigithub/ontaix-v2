@@ -127,3 +127,27 @@ def test_the_right_plans_the_comparison_refused_before_and_after() -> None:
     # look admitted 8.
     assert refused_before == REFUSED_BEFORE
     assert refused_after == REFUSED_AFTER
+
+
+def test_under_looks_the_route_admits_fewer_wrong_plans_than_under_spans() -> None:
+    # On the saved replies: under "spans" the route admits O-36 and T-13. Under "looks" the rule
+    # `backward` refuses O-36, O-21 and F2c-12, whose days run from the later check to the earlier
+    # one; the second look of O-21 that answered the same is never reached. T-13 stays admitted.
+    admitted: dict[str, list[str]] = {"spans": [], "looks": []}
+    backward = []
+    for naming, keys in admitted.items():
+        path = Path(SAVED, CHOSEN, naming=naming)  # type: ignore[arg-type]
+        for plan in wrong_plans():
+            case = cases()[plan["key"]]
+            r = RELEASES[case.release]
+            found = path.refusals(case.question, r, compile_plan(plan["wrong"], catalog(r)))
+            if not found:
+                keys.append(plan["key"])
+            if naming == "looks" and any(w.startswith("backward:") for w in found):
+                backward.append(plan["key"])
+    assert admitted == {"spans": ["O-36", "T-13"], "looks": ["T-13"]}
+    assert sorted(backward) == ["F2c-12", "O-21", "O-36"]
+    # No right plan of the frozen refused set has such days.
+    for plan in json.loads(RIGHT_ASSET.read_text(encoding="utf-8")):
+        r = RELEASES[cases()[plan["key"]].release]
+        assert not compile_plan(plan["plan"], catalog(r)).features.backward, plan["key"]

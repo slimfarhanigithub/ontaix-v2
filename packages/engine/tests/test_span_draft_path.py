@@ -282,6 +282,8 @@ def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
         "cover:groups",
         "cover:negative",
         "cover:spread",
+        "cover:months",
+        "cover:backward",
         "same",
     ]
     # The module's own path takes the repair turn: a first reply that is invalid is read again. The

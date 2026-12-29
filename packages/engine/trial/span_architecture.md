@@ -4832,3 +4832,177 @@ EUR 0.25: the three older questions and V-5 drafted again, sets G6 and G7 before
 - The rule `negative` refuses right answers whose questions do not say how a negative value is rounded (seven on the developer sets), and the rule `spread` right averages across groups whose questions say which groups take part in words the reader does not know (eight, among them V-5 drafted again, a right plan now).
 - Sign is read from the plan: a value that the question's own filters keep at 0 or above (days from a request to an operation on or after it) still counts as one that can be below 0.
 - G6 and G7 were written by the builder of the rules.
+
+## Drafting Route: Families Of Calculation (request `spans`; For Measurement Only)
+
+The owner raised the development cap from EUR 40 to EUR 60 on 28 December 2026: `span_draft_model.CAP_EUR` is 60.0.
+
+Six blind runs each found one or two calculations the typed plan could not state, and adding the one construct each run found did not raise the next score. This section takes stock by family of calculation, over the spent banks seven to twelve, the frozen sets and the questions a business asks, then builds the families that were missing and general.
+
+### The Two Questions Lost On The Twelfth Bank
+
+| Question | What refused it |
+|---|---|
+| 67/2, whole months from a join day to each session, a month without the day ending on its last day | The model replied "cannot" in its first call, on the original and on the repeat: the plan language had no number of months. Replayed, the same reply |
+| 67/3, a running total per membership, then the sessions after the first that reaches the fee | Not the language: the plan states it with a running window sum, a position and a join. The blind draft is not kept; six drafts drawn again were all right (301 of 301), and on three of them the first comparison named a difference and the second look admitted the plan. The blind run used its three calls on such a refusal and a second look that refused too |
+
+### Inventory
+
+| Family | Example | Before | After |
+|---|---|---|---|
+| Days from one day to another, both ends or the gap | spans, waits | expressible | expressible |
+| Weekday, year, month, day of the month, same month or year | weekends, 55/2 | expressible | expressible |
+| Rows within a window of days of another row of the same thing | 60/2, 62/2 | expressible (draft 44) | expressible |
+| Whole months or years between two days, with a month-end rule | 67/2 | not | expressible: `["months", d1, d2, RULE]`, years as months divided by 12 |
+| Last day of a month; first day of a month | month ends | partly: the first day as `["add", d, 1 - day]` | expressible: `["month_end", d]` |
+| A day some months after another | renewals | not | not |
+| Every calendar day or month of a span, empty ones included | 58/2 | not | not |
+| ISO weeks; quarters | | quarters through months; weeks not | the same |
+| Running totals, previous and next row, gaps between consecutive rows, positions | 68/3, 51/2 | expressible | expressible |
+| The first row that reaches a threshold, rows after or before a marked row | 67/3, 57/3 | expressible (a running window, a position, a group and a join) | expressible |
+| Longest run or streak | 58/2 neighbours, M2-9 | expressible | expressible |
+| Median or percentile | 63/0 | partly: positions and counts, ties stated | partly |
+| Text of the free note: length, prefix, contains | | not, by design: the note is no column; only its verified condition reaches a plan | not, by design |
+| Per thing, then per group; a home place per thing | 63/3, 65/1 | expressible (draft 44) | expressible |
+| Things or days present in one group and absent from another | 66/2 | expressible: `exists` and its negation | expressible |
+| Pairs of groups compared on one or two figures | 62/1 | not | expressible: `{"pairs": S}` |
+| Rankings of the same groups compared | 58/1 | expressible | expressible |
+| Every thing at every listed place, zeros included | G4-11 | not | not |
+| Totals without the largest and the smallest row | 66/0 | expressible | expressible |
+
+### What Changed
+
+| Part | Change |
+|---|---|
+| `["months", d1, d2, RULE]` | The months from d1 to d2, undefined where d2 is before d1: `clamped` counts whole months, n months after d1 keeping its day of the month or the last day of a shorter month; `day` counts whole months reached only on the same day of the month (31 January to 28 February is 0); `calendar` counts from the month of d1 to the month of d2. Compiled from the year, month and day of each day and the length of a month, so the statement holds no month arithmetic of the engine. Never below 0 |
+| `["month_end", d]` | The last day of the month of d |
+| `{"pairs": S}` | A source: every pair of two different rows of an earlier step S, each pair once, ordered by S's key, with S's columns ending in _a and _b |
+| Rule `months` | A number of whole months stands only where the question says how a month without the day of the month of d1 counts; a number of calendar months only where it speaks of calendar months. No repair turn on either |
+| Rule `spread` | Pairs of groups are taken over the groups the question says take part, as an average across groups is |
+| Reader | "a ... with no ... has 0", "having a total of 0", "all four ... take part" say that every group takes part |
+| Request `spans` | `safe` word for word, except that a question that speaks of months (`_MONTH_WORDS`) is drafted with the two month constructs and one that speaks of pairs (`_PAIR_WORDS`) with the pairs source. `Path` defaults to `spans` |
+| Sets G8 and G9 | Eleven questions on months and month ends and ten on pairs of groups, by the builder of the route, frozen with their digests before any draft |
+
+### Figures
+
+Before is draft 45 (`safe`), after is `spans`; every admitted statement checked on its populations and 200 edge populations. Banks ten to twelve were drafted afresh where their request changed.
+
+| Set | Before: correct, wrong, refused | After: correct, wrong, refused |
+|---|---|---|
+| Banks seven to twelve (90) | 81, 0, 9 | 83, 0, 7 |
+| Bank twelve alone | 14, 0, 1 (67/2) | 15, 0, 0 |
+| G2 | 13, 0, 0 | 13, 0, 0 |
+| G3 / G4 / G5 / G6 / G7 | 14/0/8, 10/0/2, 12/0/0, 8/0/3, 6/0/4 | the same |
+| G8, months (new, 11) | 2, 2, 7 | 8, 0, 3 |
+| G9, pairs (new, 10) | 0, 0, 10 | 8, 0, 2 |
+| Developer questions whose request changed (12) | 10 right (M3-5 under its own earlier request), 1 not answered (F3-2), 1 named | 10 right (F3-2 among them), 1 refused by `groups` (M3-5), 1 named |
+| Developer calculations, the rest | 690 right, 0 wrong under the rules of `safe` | unchanged: their drafts and plans are the same |
+
+62/1 (pairs of districts) and 67/2 (whole months) are correct after. On G8 the earlier route gave two wrong figures: G8-8 and G8-9 ask for days at the end of a month, and the drafts tested the month of the next day, or nothing; after, with the month end described, both are right. G8-8 speaks of "the last day of their month": the first words that call for the month constructs did not include "their", and the first run under `spans` still gave the wrong figure; the words were widened before the second run. On G9 the first run refused three questions that say every group takes part ("has 0", "having a total of 0", "all four wings take part"); the reader was widened, and the figures above are those of the second run. The wrong-plan set: the rules refuse 42 of 103 and the route admits the same two (O-36, T-13).
+
+### Left Out
+
+- A day some months after another, and every day or month of a span: each needs a construct that makes rows or days the data does not hold; the month rule of the first and the month list of the second are open choices a question rarely states.
+- Text of the note: by design the note is no column, and its verified condition is the only thing of it a plan reads.
+- Every thing at every listed place: the cross of two lists needs its own rule on which pairs take part.
+
+### Cost
+
+EUR 0.85, by stage: fresh drafts of 67/2 and 67/3 with six more drafts of 67/3 outside the saved replies (EUR 0.07); the first runs of G8 and G9 before and after (EUR 0.41); their second runs and the banks before and after (EUR 0.23); sets G3 to G7 and the developer questions whose request changed (EUR 0.14). All saved replies: EUR 36.79 under a cap of EUR 60.
+
+### Limits
+
+- The months rule reads words; a question that states its month-end rule in other words is refused.
+- On the generated populations the clamped and same-day rules almost never differ (0 of 200 edge populations on the three silent G8 questions): the rule refuses on words, not on a difference the populations show.
+- The reader forms and the month words were widened after the first runs of G8 and G9, which are then no unseen test of them.
+- The comparison still refuses right plans of ordered calculations (67/3 on three of six drafts before the second look).
+
+## Drafting Route: The Words That Differ (request `looks`; For Measurement Only)
+
+The comparison call refused right plans. This section measures how often, sorts the false differences, and changes the route only where a class can be checked by the platform. `looks` is the default request; every earlier request replays, and the draft, the repair turn and the comparison of `looks` are those of `spans` word for word, so every saved draft and first verdict is reused.
+
+### Measured First
+
+Every right plan the route had: the 763 right and 140 wrong plans of the earlier corpus (developer sets and spent banks), banks seven to twelve with the saved draft and two drafts drawn per calculation (216 drafts), and sets G2 to G10 with the saved draft and more drafts drawn (238 drafts). Drawn drafts are not saved replies.
+
+| Plans | Reach the comparison | False difference | Second look admits |
+|---|---|---|---|
+| Corpus, right | 705 | 16 (2.3%) | 8 |
+| Banks seven to twelve, right | 197 | 3 (1.5%) | 1 |
+| Sets G2 to G10, right | 200 | 0 | none needed |
+
+The second look column counts three samples per plan of each second look, drawn outside the saved replies, for the 16 of the corpus; for the 3 of the banks it is the saved second look.
+
+| Class | Plan shape | Plans | Second look |
+|---|---|---|---|
+| A tie rule the question does not state | ordered step, position | F2c-1, F2c-9, Q-20 | admits F2c-1, F2c-9; Q-20 refused (the question names the operation number) |
+| The 0 of a number of days where the later day comes first | ordered step (lag), day span | T-17, T-23, O-31, O2-17 | refused in 12 of 12 samples of the second look of `spans` |
+| What a step's rows are (same-day rows, a collapsed one-row total) | ordered step, nested aggregate | O-20, O-26, 54/0 | admits mostly |
+| A sign, records or rows, a default for an empty month | aggregate | F2a-9, F2a-7, D81-3 | admits all three |
+| The step a filter or a lag reads, the gap of a pair | ordered step, nested aggregate | S2-9, O2-14, 59/3 | admits S2-9, O2-14; 59/3 refused |
+| A lower median position | position | 63/0 | refused |
+| The form of the answer | ordered step | T-19 | refused |
+
+The one class the second look never recovers is the 0 of a day count: the plan language counts days with both end days as 0 where the second day comes first, and the comparison reads that as a difference from the question. The tie rule is the second: the language requires a further column in every order.
+
+### What Changed
+
+```mermaid
+flowchart LR
+    D[Draft] --> R{Platform rules}
+    R -- refused --> X[Refused]
+    R -- pass --> C{Comparison}
+    C -- same --> A[Admitted]
+    C -- differs --> L{Second look: same, or the words that differ}
+    L -- same --> A
+    L -- words --> W{Platform: the words stand in the rendering and are a convention the question does not address}
+    W -- yes --> A
+    W -- no --> X
+```
+
+- The second look of `looks` asks for `{"same": false, "clause": "...", "difference": "..."}`: the words of the calculation that differ, copied exactly. `span_draft_cover.convention` admits the plan only where those words are written in the rendering as they are and are one of two conventions: a tie rule by a further column ("then treatment_id ascending") where the question speaks of no tie, no equal values and no lowest or highest identifier or number; or "0 when the second day is before the first", with or without "both included", where the question speaks of no day before another, no earlier day and nothing negative. Any other words, words not in the rendering, or no words keep the refusal. The model still decides nothing the platform checks itself, and still writes no SQL.
+- The rule `backward` (under `looks`): a number of days from the day of the row after a day to that day, or from a day to the day of the row before it, in the order of that day, is never above 0 and is refused where the question speaks of no day before another. The plan says so itself: `Features.backward`. It refuses O-36 and O-21 of the wrong-plan set and the wrong F2c-12 of the corpus; no right plan of the corpus, the banks or the sets has such days. It also makes the 0 convention safe: a backward span is refused before any comparison.
+- An average across, or the number of all, the listed places or regions of a step that carries a value per each of them is a choice of groups for the rule `spread`: their number is the divisor. A draft of set G6 averaged the wings as the sum of their counts over the number of wings and was admitted. A count of those that meet a condition, and a value per parent record, are no such divisor (two right plans, G2-11 and 64/1, showed it during the change; both are tests).
+- `MAX_CALLS` stays 3.
+
+### Wrong Plans Admitted
+
+| Plans | Before (`spans`) | After (`looks`) |
+|---|---|---|
+| Wrong-plan set, 103 | rules refuse 42; admitted O-36, T-13 | rules refuse 45; admitted T-13 |
+| Corpus wrong plans, 140 | admitted 2 (O-36, T-13) | admitted 1 (T-13) |
+| Banks seven to twelve, 216 drafts | 0 | 0 |
+| Sets G2 to G10, 238 drafts | 2 (a drawn G3-12, a drawn G6-3) | 1 (the drawn G3-12) |
+
+The second look of `looks` on the saved replies admitted one wrong plan, O-21, whose days ran from the later check to the earlier one; on the first version of `looks` without `backward` the wrong-plan set admitted three. Sampled three times each, the second look of `spans` admitted 3 of 246 samples of wrong plans and that of `looks` 0 of 246: the rise came from one draw. The rule `backward` now refuses O-21 before the comparison.
+
+### Figures
+
+| Plans | Before (`spans`) | After (`looks`) |
+|---|---|---|
+| Corpus, right, 763 | 697 admitted (8 by the second look), 8 refused by the comparison, 58 by the rules | 703 admitted (14 by the second look), 2 refused by the comparison, 58 by the rules |
+| Banks seven to twelve, right drafts | 195 admitted, 2 refused by the comparison, 8 by the rules | the same |
+| Sets G2 to G10, right drafts | 190 admitted, 10 refused by the rules | the same |
+| G10, 36 drafts | 32 right admitted, 3 right refused by the rule `negative` (G10-2), 1 wrong refused by `groups` | the same |
+| Developer questions, 1014 (298 under the new request, the others under the request each was drafted under) | 707 right, 0 wrong, 25 refused, 1 vacuous; of 281 without data behind them 226 named, 53 under another name, 1 calculated, 1 not answered | the same, question by question |
+
+False differences that stand after the second look: corpus 8 of 705 before, 2 after (Q-20, T-19); banks 2 of 197 in both (63/0, 59/3); sets 0 in both.
+
+### Tuned After A First Run
+
+- The floor convention first read only "0 when the second day is before the first"; the second looks quoted it with "both included" before it, and the reader was widened after the first run on the corpus. The corpus is then no unseen test of it.
+- `backward` was added after the first run on the wrong-plan set showed O-21 admitted.
+- A change to the rule on groups kept by a test their zero fails was tried and withdrawn: it refused right plans whose question states the test (F51b-4, H51a-4, 63/1).
+- The rule on listed groups was narrowed twice after the runs showed G2-11 and 64/1 refused.
+- G10 was written and frozen before any change; its drafts were drawn before the change too.
+
+### Cost
+
+EUR 4.69: the saved replies rose from EUR 36.79 to EUR 37.65 (comparisons and second looks), and EUR 3.83 went to drafts and second looks drawn outside the saved replies: bank drafts EUR 1.24, set drafts EUR 1.05, samples of the two second looks EUR 1.54. Cap EUR 60.
+
+### Limits
+
+- Both conventions read words of the question. A question that speaks of a tie or of an earlier day in other words is no longer exempt; one that uses "before" for a period ("checks before March") makes the rule `backward` and the floor convention silent.
+- The second look still decides "the same" on its own: a wrong plan whose difference it misses is admitted as before. The samples show that rate low, not zero.
+- The comparison still refuses two right corpus plans and two right bank plans; T-19 is a difference of answer form and Q-20 one of a tie rule the question names.
+- The rule `negative` refuses G10-2, a right plan whose count plus 1 is never below 0.

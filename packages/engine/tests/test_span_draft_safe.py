@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 
+from tests.span_draft_sets import RELEASES as SETS_RELEASES
 from tests.test_span_draft_plan import TEXTILE, TREATMENTS, one
 from trial import span_draft_prompt
 from trial.framework_compare import payload
@@ -191,14 +192,14 @@ def test_under_safe_the_rounding_rule_refuses_without_a_repair_turn() -> None:
     )
 
 
-def test_the_request_safe_drafts_and_compares_as_near_and_is_the_default() -> None:
+def test_the_request_safe_drafts_and_compares_as_near() -> None:
     for question in ("How many treatments are there?", "How many came 1 to 3 days after a Bleached one?"):
         assert span_draft_prompt.draft(question, TEXTILE, naming="safe") == span_draft_prompt.draft(
             question, TEXTILE, naming="near"
         )
     compiled = compile_plan(AVERAGE, catalog(TEXTILE))
     assert span_draft_prompt.rendering(compiled, "safe") == span_draft_prompt.rendering(compiled, "near")
-    assert Path(Calls(AVERAGE)).naming == "safe"
+    assert Path(Calls(AVERAGE)).naming == "looks"
     assert "negative" in Path(Calls(AVERAGE), CHOSEN).cover and "negative" not in CHOSEN.cover
 
 
@@ -219,3 +220,90 @@ def test_a_gap_from_the_day_before_and_a_written_negative_example_are_read() -> 
     assert not [w for w in uncovered(example, TEXTILE, signed.features) if w.startswith("negative:")]
     dated = "What is the average dye cost from 2025-01-01, rounded down?"
     assert [w for w in uncovered(dated, TEXTILE, signed.features) if w.startswith("negative:")]
+
+
+def test_an_average_of_listed_groups_as_a_sum_over_a_count_is_an_average_across_groups() -> None:
+    # A draft of set G6 averaged the wings as the sum of their counts over the number of wings: the
+    # number of listed wings is the divisor, every wing at 0 included.
+    counts = {"calc": {"n": ["rows", ["count", ["eq", "process_code", "Bleached"]]]}}
+    plan = one(
+        [counts], ["div", ["from", "s", ["sum", "n"]], ["from", "s", ["count"]], "floor"], source="places"
+    )
+    # Amber 2, Madder 1, Lichen 0, Flax 0 Bleached treatments over four houses: 0.75, rounded down.
+    assert execute(compile_plan(plan, catalog(TEXTILE)).sql, TEXTILE, TREATMENTS, None) == 0
+    assert [(shape, over) for shape, over, _ in features(plan).spread] == [("every", "place")]
+    silent = "What is the average number of Bleached treatments per dye house, rounded down?"
+    assert [
+        w
+        for w in uncovered(silent, TEXTILE, compile_plan(plan, catalog(TEXTILE)).features)
+        if w.startswith("spread:")
+    ]
+    # The listed houses counted with no value per house are a number the readings share.
+    assert not features(one([], ["from", "places", ["count"]])).spread
+
+
+def test_a_count_of_listed_records_with_a_value_per_region_is_no_count_across_groups() -> None:
+    # A draft of set G2: the contracts of the chosen region above the average of their region,
+    # counted each once. The value is per region and the count is of contracts: no number of
+    # groups is in it.
+    chosen = {"filter": ["eq", ["year", "start_day"], 2024]}
+    by_region = {"group": ["sales_region"], "agg": {"total_fee": ["sum", "annual_fee_cents"]}}
+    top = {"top": {"order": [["total_fee", "desc"], ["sales_region", "asc"]], "n": 1, "skip": 0}}
+    average = {"window": {"region_average": {"fn": "avg", "of": "annual_fee_cents", "per": ["sales_region"]}}}
+    plan = {
+        "steps": [
+            {"name": "fees", "from": "parents", "do": [chosen, by_region, top]},
+            {
+                "name": "chosen",
+                "from": "parents",
+                "do": [
+                    {"filter": ["exists", "fees", ["sales_region"]]},
+                    average,
+                    {"filter": ["gt", "annual_fee_cents", "region_average"]},
+                ],
+            },
+        ],
+        "answer": ["from", "chosen", ["count"]],
+        "empty": 0,
+    }
+    service = SETS_RELEASES["service"]
+    assert not compile_plan(plan, catalog(service)).features.spread
+
+
+def test_groups_kept_by_a_threshold_the_question_writes_are_the_same_in_both_readings() -> None:
+    # Two right plans of the developer sets keep the batches with at least 2, or at least 4,
+    # treatments, as their questions say; a batch without a treatment fails the test in both
+    # readings.
+    for bound in (2, 4):
+        totals = {"group": ["batch_id"], "agg": {"n": ["count"], "m": ["sum", "fabric_metres"]}}
+        plan = one([totals, {"filter": ["ge", "n", bound]}], ["from", "s", ["max", "m"]])
+        compiled = compile_plan(plan, catalog(TEXTILE))
+        assert not compiled.features.picks and not compiled.features.spread, bound
+
+
+def test_a_count_of_listed_records_by_a_value_of_each_is_no_count_across_groups() -> None:
+    # A right plan of the twelfth bank: per region, the leases without any call, from a value per
+    # lease over every listed lease. The records counted are the listed records themselves, each
+    # once, as the question asks: no number of groups is in it.
+    per_contract = {"calc": {"visits": ["rows", ["count"]], "depots": ["rows", ["distinct", "depot"]]}}
+    by_region = {
+        "group": ["sales_region"],
+        "agg": {"all_depots": ["count", ["eq", "depots", 3]], "none": ["count", ["eq", "visits", 0]]},
+    }
+    plan = {
+        "steps": [
+            {"name": "per_contract", "from": "parents", "do": [per_contract]},
+            {"name": "by_region", "from": "per_contract", "do": [by_region]},
+            {
+                "name": "counted",
+                "from": "regions",
+                "do": [
+                    {"join": {"step": "by_region", "on": ["sales_region"]}},
+                    {"calc": {"a": ["coalesce", "all_depots", 0], "b": ["coalesce", "none", 0]}},
+                ],
+            },
+        ],
+        "answer": ["from", "counted", ["count", ["gt", "a", "b"]]],
+        "empty": 0,
+    }
+    assert not compile_plan(plan, catalog(SETS_RELEASES["service"])).features.spread

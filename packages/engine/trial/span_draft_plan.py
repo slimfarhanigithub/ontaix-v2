@@ -177,7 +177,13 @@ _BAD_DAYS = (
 _PLUS_ONE = (
     'a number of days with both end days counted is ["days", d1, d2, "both"]: 1 is never added to a gap'
 )
-_CARRIED = ("min", "max", "avg", "sum", "first", "last")  # aggregates that hand a gap on
+_CARRIED = ("min", "max", "avg", "sum", "first", "last")
+_MONTHS = ("clamped", "day", "calendar")
+_BAD_MONTHS = (
+    'months takes two days and a rule: ["months", d1, d2, "clamped"] counts whole months, n months '
+    'after d1 keeping its day of the month or the last day of a shorter month; "day" counts whole '
+    'months reached only on the same day of the month; "calendar" counts the months between their months'
+)  # aggregates that hand a gap on
 _WEEKDAYS = ("", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 _EPOCH = "CAST('2000-01-01' AS DATE)"  # a Saturday
 _BAD_AGG = (
@@ -241,6 +247,11 @@ class Features:
     spread: list[tuple[str, str, str]] = field(default_factory=list)
     # Roundings of a value that can be below 0, each as text.
     rounded: list[str] = field(default_factory=list)
+    # The rules of every number of months the plan counts: clamped, day or calendar.
+    months: set[str] = field(default_factory=set)
+    # Numbers of days from a day to the day of the row before it, or from the day of the row after
+    # it to that day, in the order of that day: never above 0, each as text.
+    backward: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -547,7 +558,10 @@ class _Walk:
         _need("__" not in name, bad)
         _need(name not in self.tables and name not in self.cat.sources(), "a step name is used twice")
         _need(name not in self.physical, "a step is named like a column")
-        source = self.table(step["from"])
+        if isinstance(step["from"], dict):
+            source = self._pairs(step["from"], name)
+        else:
+            source = self.table(step["from"])
         self.current = name
         self.source = step["from"] if isinstance(step["from"], str) else ""
         ops = step.get("do", [])
@@ -684,6 +698,57 @@ class _Walk:
             state.cut,
         )
         return "; then ".join(parts) + "."
+
+    def _pairs(self, spec: dict, name: str) -> _Table:
+        """Every pair of two different rows of an earlier step, each pair once: the columns of
+        the row first in the order of the step's key end in _a, those of the other in _b."""
+        _need(
+            set(spec) == {"pairs"} and isinstance(spec["pairs"], str) and spec["pairs"] in self.tables,
+            'a source is a name, or {"pairs": S} for every pair of two different rows of the earlier step S',
+        )
+        other = self.tables[spec["pairs"]]
+        self.reads[spec["pairs"]] = self.reads.get(spec["pairs"], 0) + 1
+        _need(bool(other.key), "pairs need a step whose rows are told apart by their columns")
+        columns: dict[str, _Col] = {}
+        select = []
+        for side in ("a", "b"):
+            for c, col in other.columns.items():
+                paired = f"{c}_{side}"
+                _need(
+                    _NAME.fullmatch(paired) is not None and paired not in self.physical,
+                    f"the name {paired} is too long",
+                )
+                columns[paired] = replace(col, sql=f"c_{paired}", listed=False, record=False, numbered=())
+                select.append(f"{side}.{col.sql} AS c_{paired}")
+        before = []
+        for at, k in enumerate(other.key):
+            same = [f"a.{other.columns[e].sql} = b.{other.columns[e].sql}" for e in other.key[:at]]
+            before.append(
+                "(" + " AND ".join([*same, f"a.{other.columns[k].sql} < b.{other.columns[k].sql}"]) + ")"
+            )
+        sql = (
+            f"SELECT {', '.join(select)} FROM {other.sql} AS a JOIN {other.sql} AS b ON {' OR '.join(before)}"
+        )
+        table = f"s_{name}__pairs"
+        self.ctes.append((table, sql))
+        self.features.ops.add("pairs")
+        # Which groups take part decides which pairs there are.
+        shapes: dict[str, set[str]] = {}
+        for per in (other.groups, *(col.per for col in other.columns.values())):
+            for kind, shape in _split(per):
+                if shape != "all":
+                    shapes.setdefault(kind, set()).add(shape)
+        for kind, found in shapes.items():
+            shape = found.pop() if len(found) == 1 else "mixed"
+            self.features.spread.append(
+                (shape, kind, f"the pairs of step {spec['pairs']} are pairs of {kind} values")
+            )
+        key = (*(f"{k}_a" for k in other.key), *(f"{k}_b" for k in other.key))
+        text = (
+            f"every pair of two different rows of step {spec['pairs']}, each pair once: the columns of the "
+            f"row first in the order of {', '.join(other.key)} end in _a, those of the other row in _b"
+        )
+        return _Table(table, columns, key, None, None, text, groups=other.groups, cut=other.cut)
 
     def _scope(self, state: _State) -> _Scope:
         return _Scope(
@@ -990,11 +1055,17 @@ class _Walk:
             and not _not_at_zero(cond)
             and any(self._per(name, scope) for name in _strings(cond))
         )
+        # Every listed place, region or parent record as it stands is no choice of groups, unless
+        # the step carries a value per each listed place or region and the aggregate is their
+        # average or the number of all of them: then that number is the divisor of an average
+        # across groups. A count of those that meet a condition is no such divisor.
+        valued = {kind for col in scope.columns.values() for kind, _ in _split(col.per) if kind != "entity"}
         for kind, shape in _split(scope.groups):
-            if shape in ("all", "every") or kind in scope.within:
-                # Every listed place, region or parent record as it stands is no choice of groups.
+            if shape == "all" or kind in scope.within:
                 continue
-            if fn == "avg" or shape == "mixed" or counts_zero:
+            if shape == "every" and not (kind in valued and (fn == "avg" or cond is None)):
+                continue
+            if fn == "avg" or shape in ("mixed", "every") or counts_zero:
                 found.setdefault(kind, set()).add(shape)
         if fn == "avg" and len(node) >= 2:
             for name in sorted(_strings(node[1])):
@@ -1035,6 +1106,16 @@ class _Walk:
         if isinstance(source, str) and self.reads.get(source) == 1:
             self.dropped |= {at for at, step, column in self.firsts if step == source and agg[1] == column}
 
+    def _backward(self, ends: list, scope: _Scope) -> bool:
+        """Whether the first of two days is that of the row after the second, or the second that
+        of the row before the first, in the order of that day: the later day comes first."""
+        if not all(isinstance(e, str) for e in ends):
+            return False
+        first, last = (scope.columns.get(e) for e in ends)
+        return (first is not None and first.origin == ("after", ends[1])) or (
+            last is not None and last.origin == ("before", ends[0])
+        )
+
     def _never_negative(self, node: object, scope: _Scope) -> bool:
         """Whether an expression is never below 0: a count, the days from the earliest to the
         latest of one value, and what keeps such values at 0 or above."""
@@ -1046,7 +1127,7 @@ class _Walk:
         if not isinstance(node, list) or not node or not isinstance(node[0], str):
             return False
         op, args = node[0], node[1:]
-        if _counting(node) or op in ("abs", "calendar_days"):
+        if _counting(node) or op in ("abs", "calendar_days", "months"):
             return True
         if op == "days" and len(args) == 3:
             if args[2] == "both":
@@ -1559,6 +1640,8 @@ class _Walk:
             return self._rounded(f"CAST({x.sql} AS DOUBLE)", args[1], text)
         if op == "days":
             _need(len(args) == 3 and args[2] in ("gap", "both"), _BAD_DAYS)
+            if self._backward(args[:2], scope):
+                self.features.backward.append(f"the days from {args[0]} to {args[1]}")
             if args[2] == "both":
                 return self._both(args[:2], scope)
             a, b = self.expr(args[0], scope, DATE), self.expr(args[1], scope, DATE)
@@ -1587,6 +1670,23 @@ class _Walk:
                 f"CAST(SUBSTR(CAST({d.sql} AS VARCHAR), {start}, {length}) AS BIGINT)",
                 INT,
                 f"the day of the month of {d.text}" if op == "day" else f"the {op} of {d.text}",
+            )
+        if op == "months":
+            _need(len(args) == 3 and args[2] in _MONTHS, _BAD_MONTHS)
+            a, b = self.expr(args[0], scope, DATE), self.expr(args[1], scope, DATE)
+            _need(a.kind == b.kind == DATE, "months takes two days")
+            self.features.months.add(args[2])
+            return self._months(a, b, args[2])
+        if op == "month_end":
+            _need(len(args) == 1, "month_end takes one day")
+            d = self.expr(args[0], scope, DATE)
+            _need(d.kind == DATE, "month_end takes a day")
+            y, m, day = _parts(d.sql)
+            self.features.ops.add("month_end")
+            return Term(
+                f"DATE_ADD('day', {_month_length(y, m)} - {day}, {d.sql})",
+                DATE,
+                f"the last day of the month of {d.text}",
             )
         if op == "abs":
             _need(len(args) == 1, "abs takes one")
@@ -1748,6 +1848,34 @@ class _Walk:
             INT,
             f"the number of calendar days from {a.text} to {b.text}, both included{only} "
             "(0 when the second day is before the first)",
+        )
+
+    def _months(self, a: Term, b: Term, mode: str) -> Term:
+        """The months from one day to another: calendar months between their months, or whole
+        months, with a month-end rule; undefined where the second day is before the first."""
+        y1, m1, d1 = _parts(a.sql)
+        y2, m2, d2 = _parts(b.sql)
+        span = f"(({y2} * 12 + {m2}) - ({y1} * 12 + {m1}))"
+        early = f"DATE_DIFF('day', {a.sql}, {b.sql}) < 0"
+        if mode == "calendar":
+            whole, said = span, "the calendar months from the month of {a} to the month of {b}"
+        elif mode == "day":
+            whole = f"({span} - CASE WHEN {d2} < {d1} THEN 1 ELSE 0 END)"
+            said = (
+                "the whole months from {a} to {b}: a month ends on the same day of the month as {a}, "
+                "and a day of the month that the later month lacks is never reached"
+            )
+        else:
+            last = _month_length(y2, m2)
+            whole = f"({span} - CASE WHEN LEAST({d1}, {last}) > {d2} THEN 1 ELSE 0 END)"
+            said = (
+                "the whole months from {a} to {b}: n months after {a} keeps its day of the month, or is "
+                "the last day of a shorter month, counted from {a} itself"
+            )
+        return Term(
+            f"CASE WHEN {early} THEN NULL ELSE {whole} END",
+            INT,
+            said.format(a=a.text, b=b.text) + " (undefined when the second day is before the first)",
         )
 
     def _picked(self, node: list, table: _Table, scope: _Scope) -> Term:
@@ -2073,6 +2201,23 @@ def _side(node: object) -> tuple[str, str] | None:
         return None
     earlier = (node["fn"] == "lag") == (lead[1] == "asc")
     return ("before" if earlier else "after", node["of"])
+
+
+def _parts(day: str) -> tuple[str, str, str]:
+    """The year, month and day of the month of a day, as whole numbers."""
+    return tuple(  # type: ignore[return-value]
+        f"CAST(SUBSTR(CAST({day} AS VARCHAR), {start}, {length}) AS BIGINT)"
+        for start, length in ((1, 4), (6, 2), (9, 2))
+    )
+
+
+def _month_length(year: str, month: str) -> str:
+    """The number of days of a month of a year."""
+    leap = f"(({year} % 4 = 0 AND {year} % 100 <> 0) OR {year} % 400 = 0)"
+    return (
+        f"(CASE WHEN {month} = 2 THEN CASE WHEN {leap} THEN 29 ELSE 28 END "
+        f"WHEN {month} IN (4, 6, 9, 11) THEN 30 ELSE 31 END)"
+    )
 
 
 def _first_positions(node: object) -> list[str]:

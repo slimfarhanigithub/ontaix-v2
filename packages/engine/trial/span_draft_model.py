@@ -27,7 +27,7 @@ DEPLOYMENT = "gpt-6-sol"
 RESOURCE = "https://cognitiveservices.azure.com"
 EUR_PER_INPUT_TOKEN = 2.19 / 1_000_000
 EUR_PER_OUTPUT_TOKEN = 10.94 / 1_000_000
-CAP_EUR = 40.0
+CAP_EUR = 60.0
 ATTEMPTS = 2
 TOKEN_SECONDS = 1800
 

@@ -46,6 +46,12 @@ gives a reason where they disagree. No model, no data.
                signed amounts) stands only where the question says how a value below 0 is
                rounded: rounded down, half up and the like name another whole number for -2.5
                or -2.4 under each of two defensible readings
+    backward   no number of days from a later day to an earlier one, a day of the row after it to
+               a day or a day to that of the row before it in their order, where the question
+               speaks of no day before another: such a number is never above 0
+    months     a number of whole months stands only where the question says how a month that has
+               no such day counts (31 January to 28 February); a number of calendar months only
+               where the question speaks of calendar months
     weekday    the question names a weekday or a weekend if and only if the plan tests weekdays
     number     a number of the plan other than 0, 1 and 100 is written in the question, also as
                a hundredth (an amount given in major units) or one beside it (a bound written
@@ -85,6 +91,8 @@ RULES = (
     "groups",
     "negative",
     "spread",
+    "months",
+    "backward",
     "weekday",
     "number",
     "unused",
@@ -166,7 +174,19 @@ _PAIRS = re.compile(r"(?i)\b(?:pairs?|combinations?|separately|once (?:per|for e
 # The reason of the rule `groups` where the question does not say which groups take part: no plan
 # answers such a question, so the reply does not go back to the model.
 UNSAID = "the question does not say whether"
+# Words that speak of ties, and of one day before another.
+_TIE_WORDS = re.compile(
+    r"(?i)\bties?\b|\btied\b|\blevel\b|\bequal\b|\bsame\b|\balphabetical\w*\b"
+    r"|\b(?:lowest|highest|smallest|largest|lower|higher|smaller|larger|first)\s+(?:\w+\s+)?(?:id|identifier|number)\b"
+)
+_BEFORE_WORDS = re.compile(r"(?i)\bbefore\b|\bearlier\b|\bnegative\b|\bprecede\w*\b")
 # Words of the name of a column that name no kind of thing.
+# Words that say how a month without the day of the month of the first day counts.
+_MONTH_END = re.compile(
+    r"(?i)\blast day of (?:the|that|a|its) (?:shorter |target )?month\b|\bend of (?:the|that|a) month\b"
+    r"|\bmonth[- ]ends?\b|\bshorter month\b|\bsame day of the month\b|\b31 January\b[^.?!;]{0,60}\bFebruary\b"
+    r"|\bon its last day\b|\bshorter than the (?:29th|30th|31st)\b"
+)
 # Words that say how a value below 0 is rounded.
 _NEGATIVE_ROUNDING = re.compile(
     r"(?i)\bround\w*\b(?:[^.?!;]|(?<=\d)\.(?=\d)){0,120}(?:\b(?:negative|below\s+zero|less\s+than\s+zero|minus|towards?\s+zero|"
@@ -277,6 +297,22 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
                 f"left_out: {what}; the question asks for every listed one: start from the listed {over}s"
             )
     out += _groups(question, release, features)
+    text = " ".join(question.split())
+    if features.months & {"clamped", "day"} and not _MONTH_END.search(text):
+        out.append(
+            f"months: a number of whole months, and {UNSAID} a month that has no such day of the month "
+            "ends on its last day or is not reached, so it gives no figure"
+        )
+    if features.backward and not _BEFORE_WORDS.search(text):
+        out.append(
+            f"backward: {features.backward[0]} run from the later day to the earlier one in their "
+            "order, so they are never above 0"
+        )
+    if "calendar" in features.months and not re.search(r"(?i)\bcalendar months?\b", text):
+        out.append(
+            f"months: a number of calendar months, and {UNSAID} whole months or calendar months are "
+            "counted, so it gives no figure"
+        )
     out += [w.replace("groups:", "spread:", 1) for w in _groups(question, release, features, features.spread)]
     if features.rounded and not _NEGATIVE_ROUNDING.search(" ".join(question.split())):
         out.append(
@@ -391,6 +427,9 @@ def taking_part(question: str, release: Release, over: str) -> str:
         for p in (
             rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:counts?|counted|counting|is\s+counted|are\s+counted|taken|"
             rf"treated|scores?|stands?)\s+(?:as\s+|at\s+)?(?:0|zero)\b",
+            rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:has|have|having)\s+(?:a\s+|an\s+)?(?:[\w-]+\s+)?"
+            rf"(?:(?:total|count|sum)s?\s+of\s+)?(?:0|zero)\b",
+            rf"\b(?:all|every|each)\b[^.?!;]{{0,30}}\b{g}\s+(?:takes?|taking)\s+part\b",
             rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\bha(?:s|ve)\s+(?:a\s+|an\s+)?(?:\w+\s+){{0,2}}?(?:total|count|sum|"
             rf"figure|amount|value)s?\s+of\s+(?:0|zero)\b",
             rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:still|also)\s+(?:takes?\s+part|taking\s+part|counts?|competes?|"
@@ -408,6 +447,27 @@ def taking_part(question: str, release: Release, over: str) -> str:
     if matched and every:
         return "both"
     return "matched" if matched else "every" if every else ""
+
+
+def convention(clause: str, rendering: str, question: str) -> bool:
+    """Whether the words of a calculation that a comparison names as differing are a convention of
+    the plan language the question does not address: the words stand in the rendering as written,
+    and they are a tie rule by a further column where the question speaks of no tie, or the 0 of a
+    number of days counted with both end days where the later day comes first and the question
+    speaks of no day before another."""
+    words = " ".join(clause.split()).strip(" .;,")
+    if not words or words not in " ".join(rendering.split()):
+        return False
+    text = " ".join(question.split())
+    ties = re.fullmatch(
+        r"then\s+[a-z_]+\s+(?:ascending|descending)(?:,?\s*then\s+[a-z_]+\s+(?:ascending|descending))*", words
+    )
+    if ties and not _TIE_WORDS.search(text):
+        return True
+    # "Both included" stands with a number of days only where the question says both end days
+    # count (the rule `ends`), so the words that differ there are the 0 alone.
+    floor = re.fullmatch(r"(?:both included\s*)?\(?0 when the second day is before the first\)?", words)
+    return floor is not None and not _BEFORE_WORDS.search(text)
 
 
 def _groups(

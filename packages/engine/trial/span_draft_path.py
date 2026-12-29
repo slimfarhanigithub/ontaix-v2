@@ -19,8 +19,8 @@ With `repair`, a reply that is invalid, or whose plan a coverage rule refuses, g
 model once with what the platform found, and the model replies again. That reply is read and
 checked exactly as strictly as a first one, and there is no second turn.
 
-Under the requests "safe", the default, "near", "groups", "remains" and "facts", the name of a missing
-fact is the business fact as the reply names it, trimmed of its qualifiers
+Under the requests "spans", the default, "safe", "near", "groups", "remains" and "facts", the name
+of a missing fact is the business fact as the reply names it, trimmed of its qualifiers
 (`span_draft_name.fact`). Under the earlier requests it is taken as words of the question
 (`span_draft_name.phrase`): the platform finds the run of the question the name stands for and
 trims its qualifiers. A name with
@@ -49,17 +49,21 @@ The checks, each off unless chosen (`Checks`):
 A position has at most `MAX_CALLS` model calls: the draft, the repair turn where one is taken, the
 comparison, the second draft where chosen, and the second look only with a call that is left.
 
-Under the requests "safe", the default, "near" and "groups", a path that runs the rules of the platform
-also runs the rule `groups` of `span_draft_cover`: an order or a largest or smallest value over groups is
-admitted only where the question says which groups take part, and the plan takes those. A plan
-refused because the question says neither goes back to nobody: no plan answers that question.
+Under the requests "spans", the default, "safe", "near" and "groups", a path that runs the rules
+of the platform also runs the rule `groups` of `span_draft_cover`: an order or a largest or
+smallest value over groups is admitted only where the question says which groups take part, and
+the plan takes those. A plan refused because the question says neither goes back to nobody: no
+plan answers that question.
 The draft, the second draft, the repair turn and the comparison of "groups" are those of
 "remains", so every saved reply of "remains" replays under it; "near" is "groups" but for the draft
 of a question that relates a row to another a number of days before or after it, which also
 describes the day window of "exists". "safe" is "near" word for word; under it the path also runs
 the rule `negative` (no rounding of a value that can be below 0 where the question does not say
 how such a value is rounded), and a plan that averages or counts across groups whose groups depend
-on the reading (`Features.spread`) has no second look: its first refusal stands.
+on the reading (`Features.spread`) has no second look: its first refusal stands. "spans" is "safe"
+but for the draft of a question that speaks of months or of pairs, which also describes the months
+between two days and the last day of a month, or the pairs of rows of a step; under it the path
+also runs the rule `months`.
 
 `Path(model, checks, repair=...)` holds the model call that the checks and the repair turn use,
 so a harness injects a live call or the saved replies. `ONE_CALL` is the route with the one
@@ -129,10 +133,16 @@ ONE_CALL = Checks(
 CHOSEN = Checks(cover=ONE_CALL.cover, same=True, recheck=True)
 # The requests under which the platform adds the rule `groups` to the rules a path runs, where
 # it runs any.
-GROUPED: tuple[Naming, ...] = ("safe", "near", "groups")
+GROUPED: tuple[Naming, ...] = ("looks", "spans", "safe", "near", "groups")
 # The requests under which the platform also adds the rule `negative` and takes no second look at
 # a plan that averages or counts across groups whose groups depend on the reading.
-SAFE: tuple[Naming, ...] = ("safe",)
+SAFE: tuple[Naming, ...] = ("looks", "spans", "safe")
+# The requests under which the platform also adds the rule `months`.
+SPANS: tuple[Naming, ...] = ("looks", "spans")
+# The requests whose second look asks for the words of the calculation that differ, and admits a
+# plan whose only difference is a convention of the plan language the question does not address;
+# under them the platform also adds the rule `backward`.
+LOOKS: tuple[Naming, ...] = ("looks",)
 
 
 class Path:
@@ -144,7 +154,7 @@ class Path:
         checks: Checks = CHOSEN,
         effort: str = "none",
         repair: bool = False,
-        naming: Naming = "safe",
+        naming: Naming = "looks",
     ):
         self.model = model
         self.checks = checks
@@ -157,6 +167,10 @@ class Path:
         self.cover: tuple[str, ...] = (*checks.cover, "groups") if grouped else checks.cover
         if naming in SAFE and checks.cover and "negative" not in self.cover:
             self.cover = (*self.cover, "negative", "spread")
+        if naming in SPANS and checks.cover and "months" not in self.cover:
+            self.cover = (*self.cover, "months")
+        if naming in LOOKS and checks.cover and "backward" not in self.cover:
+            self.cover = (*self.cover, "backward")
 
     def kind(self, question: str, release: Release) -> str | None:
         """Always 'draft': what a question becomes is known only from the reply."""
@@ -238,7 +252,7 @@ class Path:
             return found
         taken = (
             span_draft_name.fact
-            if self.naming in ("safe", "near", "groups", "remains", "facts")
+            if self.naming in ("looks", "spans", "safe", "near", "groups", "remains", "facts")
             else span_draft_name.phrase
         )
         named = taken(found.missing, question, r)
@@ -272,8 +286,15 @@ class Path:
                 if len(out) == 1 and self.checks.recheck and used < MAX_CALLS and not spread:
                     # The second look at the difference: only "the same" on exactly this
                     # rendering admits the plan.
-                    again = same(self.model(span_draft_prompt.recheck(compared, text(reply) or "")))
+                    looks = self.naming in LOOKS
+                    ask = span_draft_prompt.recheck_clause if looks else span_draft_prompt.recheck
+                    second = self.model(ask(compared, text(reply) or ""))
+                    again = same(second)
                     if again == "":
+                        out.clear()
+                    elif again and looks and span_draft_cover.convention(_clause(second), shown, question):
+                        # The words that differ are a convention of the plan language that the
+                        # question does not address: no difference.
                         out.clear()
                     elif again:
                         out.append("same again: " + again)
@@ -368,7 +389,7 @@ def unusable(found: Outcome, question: str, r: Release, cover: tuple[str, ...]) 
     if found.kind == "sql" and found.compiled is not None:
         reasons = covered(question, r, found.compiled, cover)
         if any(
-            w.startswith(("groups:", "negative:", "spread:")) and span_draft_cover.UNSAID in w
+            w.startswith(("groups:", "negative:", "spread:", "months:")) and span_draft_cover.UNSAID in w
             for w in reasons
         ):
             # No plan answers a question that does not say which groups take part in a pick: the
@@ -417,6 +438,17 @@ def program(question: str, response: object, release: Release) -> dict | None:
 
 def audit(question: str, release: Release) -> dict:
     return _SAVED.audit(question, release)
+
+
+def _clause(reply: dict | None) -> str:
+    """The words of the calculation a second look names as differing, "" where it names none."""
+    raw = text(reply) if reply is not None and _complete(reply) else None
+    try:
+        obj = json.loads(raw) if raw else None
+    except (ValueError, RecursionError):
+        return ""
+    clause = obj.get("clause") if isinstance(obj, dict) else None
+    return clause[:300] if isinstance(clause, str) else ""
 
 
 def _once(pairs: list[tuple[str, object]]) -> dict:

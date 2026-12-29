@@ -92,7 +92,7 @@ def test_the_request_facts_differs_from_records_only_in_how_a_missing_fact_is_na
         assert "the business fact" in system_facts and "the business fact" not in system_records
     repair = span_draft_prompt.repair("q", MAINTENANCE, "{}", "why", naming="facts")
     assert repair["messages"][0] == span_draft_prompt.draft("q", MAINTENANCE, naming="facts")["messages"][0]
-    assert Path(Saved()).naming == "safe"
+    assert Path(Saved()).naming == "looks"
 
 
 # Work order 3 is of Basin and has no operation; Heath and Iron Valley have no work order.

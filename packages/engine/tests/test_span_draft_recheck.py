@@ -43,7 +43,7 @@ class Calls:
 
 def test_a_difference_is_looked_at_once_more_in_the_same_conversation() -> None:
     model = Calls(DIFFERS, SAME)
-    found = Path(model, RECHECKED).decide(QUESTION, payload(VALID), TEXTILE)
+    found = Path(model, RECHECKED, naming="spans").decide(QUESTION, payload(VALID), TEXTILE)
     assert found.kind == "sql" and len(model.bodies) == 2
     first, again = model.bodies
     assert again["messages"][:2] == first["messages"]
