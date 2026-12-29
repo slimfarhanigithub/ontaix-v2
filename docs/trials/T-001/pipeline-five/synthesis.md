@@ -2793,3 +2793,33 @@ Ontaix lost 22 of the 120 questions of the eight blind runs (20 calculations and
 | Other: name of a missing fact not on the registered list, not diagnosed, not replayable | 6 | 27% |
 
 Two readings follow. Banks ten to fourteen each brought 0 to 3 calculations that needed a construct the language lacked, and no construct added for one bank answered the next: a long tail. And about half of the losses are not missing constructs but the route refusing right plans or drawing a bad draft, so part of the score of 9 is the variance of one draw per question. The developer expects one or two of twelve calculations of an unseen bank to fall outside the language and about one more right plan to be refused by the route's own checks. These are his estimates, not measures.
+
+## The owner asks for a language-agnostic engine: draft 49 and an eleventh blind comparison
+
+After the tenth comparison the owner asked how the results of Ontaix could be made like those of the frameworks. The orchestrator offered a fallback to model-written SQL where the plan language has no construct, which touches rule S2. The owner answered on 29 December 2026: "I want it to be agnostic and adaptable with every querying language", and then "I want it having the same score as the others". The orchestrator read this as: no model-written SQL path; the model fills a plan in a neutral language that the platform compiles for each target; the plan language is widened from a list of families to a general algebra; the aim is the score of the frameworks, not only the floor of 12.
+
+A correction to the section above: the blind run of the tenth comparison kept the full text of the replies in its capture folder; only the requests were kept as digests. The sentence "The blind run keeps digests of the replies and not their text" was wrong. 72/2 and 74/0 can still be read from the captures; this was not done.
+
+The forty-ninth draft (`bc23036`, `40125aa`, candidate `353be8c`) is that algebra: a schema with typing and 109 capability identifiers, an in-process row evaluator that defines the meaning of a plan, two SQL dialects (Trino and SQLite) and three backends, a lowering of the earlier plan language into the algebra, the rule facts read by meaning, and a proof that the backends agree (2,262 plans on 29,918 population runs, 56 refused by a backend that states which capability it lacks, 0 disagreements). In the tests "Trino" is its mechanical adaptation to SQLite; the periods bound to data and the text functions met a Trino server for the first time in the blind run.
+
+| Decision | Reason |
+|---|---|
+| Three backends, of which the row evaluator is the definition of meaning | A plan means the same on every target or the target refuses it by name; this is what "agnostic" is tested against |
+| No `value_of`, a join on pairs of columns only, a clash of period column names is a validation error | Each was a way to write a plan whose meaning depends on the target or on row order |
+| No leniency in the comparison call for the new language | A test is not weakened to admit more plans |
+| Permission to read a text field is a property of the trial fixture | The release has no such property yet; recorded as a need of the product |
+| Interface smells of draft 49 accepted for the trial | Same ground as before: a trial route, not a published interface |
+| Stage 2 (EUR 8.08, above its stop of 8) was not a candidate: 2 wrong answers on the sample and 2 of 346 mutants admitted | A wrong figure fails the owner's second criterion |
+| Stage 3 (EUR 2.40) became the candidate: spent banks 115 right and 0 wrong, sets 98 and 0 wrong, sample 196 right and 1 wrong (M3-10), mutants 0 of 346 admitted | Like for like under the present rules the earlier language gives 193 right, 0 wrong and 8 open on the sample, and 101 on the sets: the algebra is not ahead on development material |
+| The eleventh comparison was run although M3-10 is a known admitted wrong plan (wrong on 1 of 12 populations) | The orchestrator first said it would not run with a known wrong figure, then reversed: the earlier language admits the same misreading of that question on its own request, so the fault is not new with the algebra. The wrong-plan set T-13 is also still admitted |
+| No second-draft safeguard | Measured: errors repeat across drafts, about 2.6% of right answers are lost and the drafting cost doubles |
+| 77/0 kept as written ("1,000.00 euros" where the release states cents), recorded as a limit | The orchestrator does not edit a bank question; Ontaix then refused exactly that question |
+| The event bound of the launcher raised after the model stage, with a new registration | A transport bound of the harness stopped the read pass on a framework statement; no deciding check changed; see the registration |
+
+Two incidents of the bank: the first three deliveries were written from briefs that described an earlier bank's businesses and were discarded, and a test now checks the brief against the fixtures; one sentence of the orchestrator's brief to the harness author hinted at the area of the draft, and no field was added because of it.
+
+The [eleventh comparison](../pipeline-fifteen/results.md) failed the floor again: Ontaix 9 of 15, LangChain 13, Pydantic AI 12, LlamaIndex 11, Haystack 11. Ontaix showed no wrong figure; LangChain, LlamaIndex and Pydantic AI each showed one. Ontaix lost three questions that set the members of a list against each other or against the year before (invalid replies), two that number or count calendar days (blocked), and 77/0 (refused as a missing fact). The causes are not diagnosed yet.
+
+Nine blind runs: Ontaix 14, 12, 13, 12, 13, 13, 12, 9, 9, with no wrong figure in 135 questions. Wrong-figure questions of 135 for the frameworks: LangChain 6, LlamaIndex 6, Haystack 2, Pydantic AI 5. The change of plan language did not change the blind score. The owner's aim of the frameworks' score is not met: on this bank it would have needed 11 to 13.
+
+Recorded development spend is about EUR 53 of the cap of 60, blind runs apart (EUR 0.59 each for the tenth and the eleventh).
