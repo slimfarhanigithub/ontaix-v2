@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 72,
+    "index": 0,
+    "question": "Across Failed and Retested tests at the Garnet and Jasper benches, what is the total number of aliquots of the tests whose analyst note is at most 15 characters long? Count every character of the note exactly as written, spaces included, so an empty note or a note of spaces counts as a note of that length and an empty note qualifies. Tests without any note are left out. Add aliquot counts as signed, so a negative count reduces the total; if no test qualifies the answer is 0."
+  },
+  {
+    "domain": 72,
+    "index": 1,
+    "question": "For each bench, take its failure rate: its Failed tests divided by its tests that are either Passed or Failed. How many of the Cobalt, Garnet and Jasper benches have a failure rate strictly higher than Beryl's? Compare the rates exactly, with no rounding. A bench with no Passed or Failed test has no rate and is not counted; if Beryl has no Passed or Failed test, the answer is 0. Equal rates do not count as higher."
+  },
+  {
+    "domain": 72,
+    "index": 2,
+    "question": "How many tests in 2025, at any of the four benches, fell on a calendar date, month and day, on which at least one test was done in 2024 at any of the four benches, the same bench or another? Count every 2025 test once, whatever its result and bench, however many 2024 tests share its month and day. If none match, the answer is 0."
+  },
+  {
+    "domain": 72,
+    "index": 3,
+    "question": "For each sample, count how many different results (Pending, Passed, Failed, Retested, Voided) appear among all its tests at any bench. Find the largest such number reached by any sample. What is the total assay cost in cents of all tests, at every bench and with every result, of the samples that reach that largest number? Include every sample tied at the largest number, and add costs as signed, so a negative cost reduces the total."
+  },
+  {
+    "domain": 72,
+    "index": 4,
+    "question": "Which reagent lot was used for the most Failed tests at the Cobalt bench in 2023, and how many aliquots did those tests use in total?"
+  },
+  {
+    "domain": 73,
+    "index": 0,
+    "question": "Between 1 January 2020 and 31 December 2025, both days included, take every parcel that was Collected or Delivered, at any of the three halls, with 2 or more tins. For each of these parcels, keep only the part of its value below a whole pound: the remainder when the absolute value of its parcel value in cents is divided by 100, a number from 0 to 99. So a parcel worth 1,234 cents gives 34, and a correction of -1,234 cents also gives 34. What is the sum of these remainders, in cents? If no parcel qualifies, the answer is 0."
+  },
+  {
+    "domain": 73,
+    "index": 1,
+    "question": "For each of the four regions (the donor town of the pledge), total the tins of the region's Delivered parcels at each of the three halls; a hall with no Delivered parcel from that region has a total of 0. Order the region's three hall totals from largest to smallest and find the smallest number of halls, taken in that order, whose totals together reach at least half of the region's total over all three halls. A region whose total over all halls is zero or negative counts 0. Add up these numbers over the four regions. What is the sum?"
+  },
+  {
+    "domain": 73,
+    "index": 2,
+    "question": "For every Delivered parcel made at Lyceum in 2025, count the working days, Monday to Friday, from the day after its pledge's day up to and including the parcel's own day; Saturdays and Sundays are not counted, and every Monday to Friday counts, holidays included. A parcel made on or before its pledge's day counts 0. What is the sum of these working days over all those parcels? If there is no such parcel, the answer is 0."
+  },
+  {
+    "domain": 73,
+    "index": 3,
+    "question": "First, sort the pledges that have at least one parcel, counting parcels of every status, into two kinds: pledges whose parcels were all made at one and the same hall, and pledges whose parcels were made at two or more different halls. Then add up the pledged amounts of the single-hall pledges, each pledge once however many parcels it has, and subtract the total pledged amount of the multi-hall pledges. Pledged amounts are signed and corrections count as written; pledges with no parcel take no part, and an empty total is 0. What is the result, in cents? It can be negative."
+  },
+  {
+    "domain": 73,
+    "index": 4,
+    "question": "In 2024, how many tins were in Delivered parcels made at Grange for households with a gluten-free dietary requirement?"
+  },
+  {
+    "domain": 74,
+    "index": 0,
+    "question": "What is the total charge in cents of all Rewired and Replaced repairs, in any zone and any year, made on a lamp that was seldom visited in the calendar year of that repair, meaning the lamp had at most 2 repair visits in that calendar year (exactly 2 still counts as seldom)? A lamp's visits in a year are counted across all zones and all fault codes, the repair itself included. Corrections count as negative. If no repair qualifies, the answer is 0."
+  },
+  {
+    "domain": 74,
+    "index": 1,
+    "question": "Over the two years 2023 and 2024 taken together, in how many of the five zones (Arden, Belmont, Cranford, Dalton, Eskdale) did at least one quarter of the lamps visited in the zone get at least one Replaced repair in that same zone, that Replaced repair also falling in 2023 or 2024? Visits and Replaced repairs outside these two years play no part. A lamp counts once per zone however many visits it had there; exactly one quarter is enough. A zone with no visit in 2023 or 2024 does not count. Answer with the number of zones, from 0 to 5."
+  },
+  {
+    "domain": 74,
+    "index": 2,
+    "question": "For each zone, find the day of its last Replaced repair in 2025. How many calendar days lie between the earliest and the latest of these last days? A zone with no Replaced repair in 2025 is left out. If only one zone has such a repair, or none has, the answer is 0."
+  },
+  {
+    "domain": 74,
+    "index": 3,
+    "question": "First count the held repairs in Dalton during 2023, of any fault code; call that number N. Then take the N earliest Replaced repairs in Dalton during 2024, earliest day first and, on the same day, the smaller repair id first. What is the total charge of those repairs in cents, corrections counting as negative? If Dalton had fewer than N Replaced repairs in 2024, take all of them; if N is 0, the answer is 0."
+  },
+  {
+    "domain": 74,
+    "index": 4,
+    "question": "What was the average wattage of the bulbs fitted on Replaced repairs in Eskdale during 2024, in watts per bulb?"
+  }
+]

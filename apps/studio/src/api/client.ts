@@ -126,6 +126,15 @@ async function call<R>(method: string, path: string, body?: unknown, headers?: R
   return (await res.json()) as R;
 }
 
+/** A late session read or rotation cannot replace the account that came after sign-out. */
+async function sessionRequest(method: string, path: string, body?: unknown): Promise<Session> {
+  const generation = retryGeneration;
+  const csrf = currentCsrfToken();
+  const session = await call<Session>(method, path, body);
+  if (generation !== retryGeneration || csrf !== currentCsrfToken()) throw new DOMException('Session changed', 'AbortError');
+  return rememberSession(session);
+}
+
 /** The successful response of a request; a refusal is thrown as an ApiError, after one resend for `busy`. */
 async function answered(method: string, path: string, body?: unknown, headers?: Record<string, string>, signal?: AbortSignal): Promise<Response> {
   const generation = retryGeneration;
@@ -141,7 +150,7 @@ async function answered(method: string, path: string, body?: unknown, headers?: 
     }
   }
   if (problem) {
-    if (!SESSION_FREE_PATHS.has(path)) {
+    if (generation === retryGeneration && csrf === currentCsrfToken() && !SESSION_FREE_PATHS.has(path)) {
       if (res.status === 401) authSignals.emit('ended');
       else if (res.status === 403 && problem.code === 'password_change_required') authSignals.emit('passwordChangeRequired');
     }
@@ -215,6 +224,7 @@ function send(method: string, path: string, body: unknown, extra: Record<string,
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    redirect: path === '/auth/sign-out' ? 'error' : 'follow',
     signal,
     credentials: 'same-origin',
   });
@@ -380,12 +390,20 @@ export const api = {
   listAudit: (p?: ListParams) => call<Paged<AuditEntry>>('GET', `/audit${listQuery(p)}`),
   exportOntology: (body: ExportRequest) => exportFile(body),
 
-  signIn: (body: SignInRequest) => call<Session>('POST', '/auth/sign-in', body).then(rememberSession),
-  signOut: () => call<void>('POST', '/auth/sign-out').finally(forgetSession),
-  getSession: () => call<Session>('GET', '/auth/session').then(rememberSession),
-  changePassword: (body: PasswordChange) => call<Session>('PUT', '/auth/password', body).then(rememberSession),
+  signIn: (body: SignInRequest) => sessionRequest('POST', '/auth/sign-in', body),
+  signOut: async () => {
+    invalidateRetries();
+    try {
+      const response = await answered('POST', '/auth/sign-out');
+      if (response.status !== 204) throw new Error('Unexpected sign-out status');
+    } finally {
+      forgetSession();
+    }
+  },
+  getSession: () => sessionRequest('GET', '/auth/session'),
+  changePassword: (body: PasswordChange) => sessionRequest('PUT', '/auth/password', body),
   /** Binds a member session of several organizations to one; the token rotates with the session returned. */
-  chooseOrganization: (body: OrganizationChoice) => call<Session>('PUT', '/auth/session/organization', body).then(rememberSession),
+  chooseOrganization: (body: OrganizationChoice) => sessionRequest('PUT', '/auth/session/organization', body),
 
   listOrganizations: (p?: ListParams) => call<Paged<Organization>>('GET', `/admin/organizations${listQuery(p)}`),
   createOrganization: (body: OrganizationCreate) => call<Organization>('POST', '/admin/organizations', body),
@@ -411,10 +429,10 @@ export const api = {
     call<OrganizationUser>('POST', `/admin/organizations/${id}/memberships`, body),
   removeOrganizationUser: (id: string, userId: string) => call<void>('DELETE', `/admin/organizations/${id}/users/${userId}`),
   startSupportSession: (id: string, reason: string) =>
-    call<Session>('POST', `/admin/organizations/${id}/support-session`, { reason }).then(rememberSession),
-  endSupportSession: () => call<Session>('DELETE', '/admin/support-session').then(rememberSession),
-  enterOrganization: (id: string) => call<Session>('POST', `/admin/organizations/${id}/enter`).then(rememberSession),
-  exitOrganization: () => call<Session>('POST', '/admin/exit').then(rememberSession),
+    sessionRequest('POST', `/admin/organizations/${id}/support-session`, { reason }),
+  endSupportSession: () => sessionRequest('DELETE', '/admin/support-session'),
+  enterOrganization: (id: string) => sessionRequest('POST', `/admin/organizations/${id}/enter`),
+  exitOrganization: () => sessionRequest('POST', '/admin/exit'),
   listPlatformAudit: (p?: ListParams) => call<Paged<PlatformAuditEntry>>('GET', `/admin/audit${listQuery(p)}`),
 };
 

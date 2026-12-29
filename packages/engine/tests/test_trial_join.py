@@ -36,7 +36,15 @@ class LocalSource(TrinoMetadataSource):
         for table in tables:
             table.set("catalog", None)
         # SQLGlot renders count_if as a conditional sum and arbitrary as max for SQLite.
-        return self.db.execute(tree.sql(dialect="sqlite")).fetchall()
+        [(rows, unmatched, missing, left, right)] = self.db.execute(tree.sql(dialect="sqlite")).fetchall()
+        # Emulate Trino's declared types when SQLite has no non-null representative.
+        if not rows:
+            assert left == "null"
+            left = "text"
+        if rows == unmatched:
+            assert right == "null"
+            right = "integer"
+        return [(rows, unmatched, missing, left, right)]
 
 
 def _cases() -> Iterator[tuple[list[str | None], list[int | None]]]:
@@ -68,6 +76,4 @@ def test_join_counts_and_types_in_one_statement(lines: list[str | None], orders:
     assert profile.rows == len(filled)
     assert profile.unmatched == len(missing)
     assert profile.missing_targets == len(set(missing))
-    # SQLite's typeof reports the value's storage class and needs a non-null representative.
-    if len(filled) > len(missing):
-        assert (profile.from_type, profile.to_type) == ("text", "integer")
+    assert (profile.from_type, profile.to_type) == ("text", "integer")

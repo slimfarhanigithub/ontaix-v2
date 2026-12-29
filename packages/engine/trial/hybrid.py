@@ -3,22 +3,25 @@
 from __future__ import annotations
 
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 import sqlglot
 from sqlglot import exp
 
-from ontaix_engine.models.candidates import DiscoveryResult
+from ontaix_engine.models.candidates import ConceptCandidate, DiscoveryResult, PropertyCandidate
 from ontaix_engine.models.catalog import Catalog, CatalogTable, TableRef
 from ontaix_engine.models.draft import DraftedQuery, DraftRefused
 from ontaix_engine.models.profile import TableProfile
-from ontaix_engine.native import defects, references
-from ontaix_engine.native.metadata_source import MetadataSource
+from ontaix_engine.models.scope import ConceptSpec
+from ontaix_engine.native import defects, inventory, references
+from ontaix_engine.native.discovery_parents import DiscoveryParents
+from ontaix_engine.native.metadata_source import JoinProfiler
 from ontaix_engine.validation import validate_drafted_sql
+from trial.draft_evidence import confirmed_refusal, recorded_attempts, usable_sql
 
 type Draft = DraftedQuery | DraftRefused
 
@@ -46,7 +49,7 @@ def validate_inventory(
 
 
 def reconcile(vendor: DiscoveryResult, native: DiscoveryResult) -> DiscoveryResult:
-    """Use scoped concepts on the NVIDIA inventory and prefer unambiguous NVIDIA properties.
+    """Replay the original selection, including its preference for unique NVIDIA properties.
 
     Keep the scoped key even on agreement. Never carry historical findings into a fresh count.
     A relationship needs named endpoints in the chosen set and still requires a data probe.
@@ -71,11 +74,14 @@ def reconcile(vendor: DiscoveryResult, native: DiscoveryResult) -> DiscoveryResu
             properties.append(suggestion)
         else:
             properties.append(prop)
+    return _structure(native, bound).model_copy(update={"properties": tuple(properties)})
+
+
+def _structure(native: DiscoveryResult, bound: dict[str, ConceptCandidate]) -> DiscoveryResult:
     tables = {c.table for c in bound.values()}
     return DiscoveryResult(
         engine="hybrid-replay",
         concepts=tuple(bound.values()),
-        properties=tuple(properties),
         joins=tuple(
             j.model_copy(update={"confirmed_by_data": False})
             for j in native.joins
@@ -84,79 +90,198 @@ def reconcile(vendor: DiscoveryResult, native: DiscoveryResult) -> DiscoveryResu
     )
 
 
+type Label = tuple[str, str]
+type Origin = Literal["nvidia", "native", "agreement", "review"]
+
+
+@dataclass(frozen=True)
+class Selection:
+    result: DiscoveryResult
+    sources: dict[Label, Origin]
+
+
+def _words(name: str) -> Counter[str]:
+    # Preserve whole words and repeated tokens across snake_case, CamelCase and acronym boundaries.
+    split = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", name)
+    return Counter(re.findall(r"[^\W_]+", split.casefold()))
+
+
+def name_support(property_name: str, column_name: str) -> int:
+    """Compare whole words in a requested label and a physical column name."""
+    label, column = _words(property_name), _words(column_name)
+    if not label or not label <= column:
+        return 0
+    return 2 if label == column else 1
+
+
+def resolve(
+    vendor: DiscoveryResult,
+    native: DiscoveryResult,
+    scope: tuple[ConceptSpec, ...],
+    *,
+    names_trial: bool = False,
+) -> Selection:
+    """Compare only requested properties on a scoped parent in the vendor inventory.
+
+    The same two sets of proposals feed the historical and revised rules. Preserve
+    the parent's key and the provisional joins. A collision, a tie without evidence
+    or a missing candidate leaves a review item and earns no binding. The separate
+    names trial is retained to reproduce its failures on misleading field names.
+    """
+    specs = _index(scope, lambda s: s.name)
+    inventory = {c.table for c in (*vendor.concepts, *vendor.new_concepts)}
+    requested = (c for c in native.concepts if c.concept in specs and c.table in inventory)
+    bound = _index(requested, lambda c: c.concept)
+    base = _structure(native, bound)
+    labels = [(name, prop) for name, spec in specs.items() for prop in spec.properties]
+    if len(set(labels)) != len(labels):
+        raise ValueError("ambiguous property in the requested scope")
+    proposals: dict[Label, dict[Origin, PropertyCandidate]] = {label: {} for label in labels}
+    claims: dict[tuple[str, str], set[Label]] = defaultdict(set)
+    engines: dict[Origin, DiscoveryResult] = {"nvidia": vendor, "native": native}
+    uses_by_origin: Counter[tuple[Origin, str, str]] = Counter()
+    for origin, engine in engines.items():
+        for p in engine.properties:
+            key = p.concept, p.property
+            parent = bound.get(p.concept)
+            if key not in proposals or not parent or parent.table != p.table or not p.column.strip():
+                continue
+            if origin in proposals[key]:
+                raise ValueError("ambiguous candidate in the recorded scope")
+            proposals[key][origin] = p
+            claims[p.concept, p.column.casefold()].add(key)
+            uses_by_origin[origin, p.concept, p.column.casefold()] += 1
+
+    # Reserve columns that are the only proposed location of another scoped label.
+    # A disputed label with alternatives cannot reserve both of its candidates.
+    reserved = {
+        (key[0], next(iter(columns)))
+        for key, candidates in proposals.items()
+        if len(columns := {p.column.casefold() for p in candidates.values()}) == 1
+    }
+
+    def rank(origin: Origin, p: PropertyCandidate) -> tuple[bool, int]:
+        column = p.concept, p.column.casefold()
+        if names_trial:
+            return len(claims[column]) == 1, name_support(p.property, p.column)
+        unique = uses_by_origin[origin, *column] == 1
+        return unique and column not in reserved, 0
+
+    selected: dict[Label, PropertyCandidate] = {}
+    sources: dict[Label, Origin] = dict.fromkeys(labels, "review")
+    for key, choices in proposals.items():
+        if not choices:
+            continue
+        if len(choices) == 1:
+            sources[key], selected[key] = next(iter(choices.items()))
+            continue
+        first, second = choices["nvidia"], choices["native"]
+        if first.column == second.column:
+            selected[key], sources[key] = second, "agreement"
+            continue
+
+        left, right = rank("nvidia", first), rank("native", second)
+        if left > right:
+            selected[key], sources[key] = first, "nvidia"
+        elif right > left:
+            selected[key], sources[key] = second, "native"
+
+    # Check the combined set, including agreements and one-sided fallbacks.
+    uses = Counter((p.concept, p.column.casefold()) for p in selected.values())
+    accepted = []
+    for key, prop in selected.items():
+        if uses[prop.concept, prop.column.casefold()] != 1:
+            sources[key] = "review"
+        else:
+            accepted.append(prop)
+    return Selection(base.model_copy(update={"properties": tuple(accepted)}), sources)
+
+
 def verify(
     result: DiscoveryResult,
-    source: MetadataSource,
+    source: JoinProfiler,
     tables: dict[TableRef, CatalogTable],
     profiles: dict[TableRef, TableProfile],
     now: datetime,
 ) -> DiscoveryResult:
     """Check proposed identifiers against live metadata before any join query."""
 
+    # Inferred references can use unbound columns on any profiled table.
+    # Check the whole inventory before consulting even a previously measured pair.
+    inventory.require_profiles(tables, profiles)
+
     def require(ref: TableRef, columns: tuple[str, ...]) -> None:
-        if (
-            ref not in tables
-            or ref not in profiles
-            or any(not profiles[ref].column(name) for name in columns)
-        ):
+        if ref not in profiles or any(not profiles[ref].column(name) for name in columns):
             raise ValueError("recorded binding outside the current inventory")
 
+    labels: dict[str, str] = {}
     for concept in result.concepts:
+        label = concept.concept.strip().casefold()
+        if (
+            not label
+            or labels.setdefault(label, concept.concept) != concept.concept
+            or len(set(concept.key)) != len(concept.key)
+        ):
+            raise ValueError("ambiguous concept or key in the recorded inventory")
         require(concept.table, concept.key)
     for prop in result.properties:
         require(prop.table, (prop.column,))
     for join in result.joins:
+        if join.relationship is not None and not join.relationship.strip():
+            raise ValueError("blank relationship in the recorded inventory")
         require(join.from_table, (join.from_column,))
         require(join.to_table, (join.to_column,))
 
+    parents = DiscoveryParents(result.concepts, tables)
     findings = []
     joins = []
     for join in result.joins:
-        check = source.join_profile(join.from_table, join.from_column, join.to_table, join.to_column)
-        findings.extend(defects.join_defects(join.from_table, join.from_column, join.to_table, check))
+        # A saved named relationship lacks the concept IDs needed to resolve
+        # a disputed endpoint. Independent physical links remain checkable.
+        if join.relationship is not None and (
+            join.from_table in parents.disputed or join.to_table in parents.disputed
+        ):
+            continue
+        check = inventory.read_join(
+            source, profiles[join.from_table], join.from_column, profiles[join.to_table], join.to_column
+        )
+        findings.extend(
+            defects.join_defects(join.from_table, join.from_column, join.to_table, join.to_column, check)
+        )
         if check.rows > check.unmatched:
             joins.append(join.model_copy(update={"confirmed_by_data": True}))
-    findings.extend(references.mismatched_references(source, tables, profiles, list(result.concepts), joins))
-    for concept in result.concepts:
-        profile = profiles[concept.table]
-        columns = {p.column for p in result.properties if p.table == concept.table}
-        findings.extend(defects.missing_values(profile, columns | set(concept.key)))
-        findings.extend(defects.repeated_identifiers(profile, concept.key))
+    findings.extend(references.mismatched_references(source, profiles, parents.keys, joins))
+    findings.extend(parents.findings(profiles, result.properties))
     findings.extend(defects.stale_tables(list(profiles.values()), now))
     return result.model_copy(update={"joins": tuple(joins), "defects": tuple(findings)})
 
 
 def read_draft(row: dict[str, Any], engine: str) -> Draft:
     """Discard the original score and figure. A failed call cannot turn into a refusal."""
-    sql = row.get("sql")
-    executed = row.get("executed_by_engine") is True
-    if isinstance(sql, str) and sql.strip():
+    executed = row.get("executed_by_engine")
+    attempts = recorded_attempts(row)
+    if usable_sql(row):
         return DraftedQuery(
             engine=engine,
-            sql=sql,
+            sql=row["sql"],
             dialect="trino",
             tables=(),
             columns=(),
             confidence=None,
-            executed_by_engine=executed,
+            executed_by_engine=row["executed_by_engine"],
+            attempts=attempts,
         )
-    reason, missing = row.get("refused"), row.get("missing")
-    if (
-        "sql" in row
-        and sql is None
-        and row.get("executed_by_engine") is False
-        and row.get("in_release_catalog") is True
-        and row.get("figure") is None
-        and not row.get("catalog_errors")
-        and not row.get("run_error")
-        and isinstance(reason, str)
-        and reason.strip()
-        and isinstance(missing, list)
-        and missing
-        and all(isinstance(item, str) and item.strip() for item in missing)
-    ):
-        return DraftRefused(engine=engine, reason=reason, missing=tuple(missing))
-    return DraftRefused(engine=engine, reason="unusable recorded draft", failed=True)
+    if confirmed_refusal(row):
+        return DraftRefused(
+            engine=engine, reason=row["refused"], missing=tuple(row["missing"]), attempts=attempts
+        )
+    return DraftRefused(
+        engine=engine,
+        reason="unusable recorded draft",
+        attempts=attempts,
+        executed_by_engine=executed if isinstance(executed, bool) else None,
+        failed=True,
+    )
 
 
 def _single_select(sql: str) -> exp.Expr | None:
@@ -212,19 +337,24 @@ def event_review(question: str, gap: Draft, other: Draft, catalog: Catalog, even
     """
     if not event or not isinstance(gap, DraftRefused) or gap.failed or len(gap.missing) != 1:
         return False
-    if not isinstance(other, DraftedQuery):
+    if gap.executed_by_engine is not False or not isinstance(other, DraftedQuery):
+        return False
+    if not all(value.strip() for value in (event.concept, event.event, event.verb)):
         return False
     concept = re.escape(event.concept)
-    if not re.match(rf"^{concept} {re.escape(event.event)} status\b", gap.missing[0], re.I):
+    noun = re.escape(event.concept.split()[-1])
+    verb = re.escape(event.verb)
+    status = rf"{concept} {re.escape(event.event)} status"
+    qualifier = rf" or other property identifying {verb} (?:{concept}|{noun})s?"
+    if not re.fullmatch(rf"{status}(?:{qualifier})?", gap.missing[0], re.I):
         return False
     if not re.match(rf"^An? {concept} is (?:a|an|the) {re.escape(event.event)}\b", event.definition, re.I):
         return False
-    match = re.fullmatch(
-        rf"How many {concept}s? (?:were )?{re.escape(event.verb)} without (?:an? )?(.+?)\?", question, re.I
-    )
-    table = catalog.table_of(event.concept)
-    if not match or not table:
+    match = re.fullmatch(rf"How many {concept}s? (?:were )?{verb} without (?:an? )?(.+?)\?", question, re.I)
+    names = [c for c in catalog.concepts if c.concept.casefold() == event.concept.casefold()]
+    if not match or len(names) != 1 or names[0].concept != event.concept:
         return False
+    table = names[0].table
     check = validate_drafted_sql(other.sql, catalog)
     if not check.ok or check.tables != (table.qualified,):
         return False
@@ -236,16 +366,14 @@ def event_review(question: str, gap: Draft, other: Draft, catalog: Catalog, even
     physical = next(query.find_all(exp.Table))
     physical.set("catalog", exp.to_identifier(table.source))
     physical.set("db", exp.to_identifier(table.schema_name))
-    for prop in catalog.properties:
-        if prop.concept != event.concept or match[1].casefold() not in {
-            prop.property.casefold(),
-            f"{prop.property} number".casefold(),
-        }:
-            continue
-        if not re.fullmatch(r"[a-zA-Z_]\w*", prop.column):
-            continue
-        base = f"SELECT COUNT(*) FROM {table.qualified} WHERE {prop.column} IS NULL"
-        for sql in (base, f"{base} OR TRIM({prop.column}) = ''"):
-            if query == sqlglot.parse_one(sql, read="trino"):
-                return True
-    return False
+    # The event describes the record. It does not declare how to treat blank strings.
+    matches = [
+        prop
+        for prop in catalog.properties
+        if prop.concept == event.concept
+        and match[1].casefold() in {prop.property.casefold(), f"{prop.property} number".casefold()}
+    ]
+    if len(matches) != 1 or not re.fullmatch(r"[a-zA-Z_]\w*", matches[0].column):
+        return False
+    expected = f"SELECT COUNT(*) FROM {table.qualified} WHERE {matches[0].column} IS NULL"
+    return query == sqlglot.parse_one(expected, read="trino")

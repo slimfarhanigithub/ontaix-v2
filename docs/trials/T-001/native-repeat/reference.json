@@ -1,0 +1,1307 @@
+{
+  "generator": {
+    "version": "1.0.0",
+    "seed": 20261125,
+    "as_of": "2026-11-25 06:00:00",
+    "first_day": "2025-01-02",
+    "data_sha256": "65b02ca7cfd52fda7e090f3ceddd421ae30b9622f83d43778e9a43a71438c9d8"
+  },
+  "states": {
+    "purchase_order": {
+      "concept": "Purchase order",
+      "source_property": "purchasing.po_header.status",
+      "states": [
+        {
+          "state": "Created",
+          "value": "CR",
+          "records": 130
+        },
+        {
+          "state": "Approved",
+          "value": "AP",
+          "records": 290
+        },
+        {
+          "state": "Sent",
+          "value": "SE",
+          "records": 212
+        },
+        {
+          "state": "Confirmed",
+          "value": "CF",
+          "records": 1780
+        },
+        {
+          "state": "Received",
+          "value": "RC",
+          "records": 510
+        },
+        {
+          "state": "Closed",
+          "value": "CL",
+          "records": 45288
+        }
+      ],
+      "values_without_state": 0
+    },
+    "inbound_delivery": {
+      "concept": "Inbound delivery",
+      "source_property": "logistics.inbound_delivery.status",
+      "states": [
+        {
+          "state": "Announced",
+          "value": "AN",
+          "records": 720
+        },
+        {
+          "state": "Shipped",
+          "value": "SH",
+          "records": 480
+        },
+        {
+          "state": "Arrived",
+          "value": "AR",
+          "records": 60730
+        }
+      ],
+      "values_without_state": 0
+    }
+  },
+  "gaps": [
+    {
+      "concept": "Payment",
+      "ontology": "Finance",
+      "domain_product": "Finance",
+      "why": "fin holds invoices and no payment table; no other source records a payment",
+      "tables_found": []
+    },
+    {
+      "concept": "Penalty claim",
+      "ontology": "Operations",
+      "domain_product": "Supply chain",
+      "why": "contracts hold penalty rates; no source records a claim made against a supplier",
+      "tables_found": []
+    }
+  ],
+  "reference_model": {
+    "concepts": [
+      {
+        "concept": "Supplier",
+        "ontology": "Operations",
+        "domain_product": "Supply chain",
+        "source": "erp",
+        "table": "masterdata.vendor",
+        "key": [
+          "vendor_id"
+        ],
+        "rows": 1284,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Number",
+            "column": "vendor_id",
+            "type": "bigint",
+            "filled": 1284,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Name",
+            "column": "vnd_nm",
+            "type": "varchar(80)",
+            "filled": 1284,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Country",
+            "column": "ctry_cd",
+            "type": "char(2)",
+            "filled": 1284,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "VAT number",
+            "column": "vat_no",
+            "type": "varchar(20)",
+            "filled": 1284,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Payment terms",
+            "column": "pay_terms_cd",
+            "type": "varchar(4)",
+            "filled": 1284,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Active",
+            "column": "act_flg",
+            "type": "char(1)",
+            "filled": 1284,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Blocked",
+            "column": "blk_flg",
+            "type": "char(1)",
+            "filled": 32,
+            "fill_rate": "2.5"
+          },
+          {
+            "property": "Certificate expiry",
+            "column": "cert_exp_dt",
+            "type": "date",
+            "filled": 1173,
+            "fill_rate": "91.4"
+          }
+        ]
+      },
+      {
+        "concept": "Supplier contact",
+        "ontology": "Operations",
+        "domain_product": "Supply chain",
+        "source": "erp",
+        "table": "masterdata.vendor_contact",
+        "key": [
+          "cntct_id"
+        ],
+        "rows": 1729,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Name",
+            "column": "cntct_nm",
+            "type": "varchar(60)",
+            "filled": 1729,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Role",
+            "column": "role_cd",
+            "type": "varchar(4)",
+            "filled": 1729,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Email address",
+            "column": "email_addr",
+            "type": "varchar(120)",
+            "filled": 1680,
+            "fill_rate": "97.2"
+          },
+          {
+            "property": "Phone number",
+            "column": "phone_no",
+            "type": "varchar(30)",
+            "filled": 1729,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Purchase order",
+        "ontology": "Operations",
+        "domain_product": "Supply chain",
+        "source": "erp",
+        "table": "purchasing.po_header",
+        "key": [
+          "po_id"
+        ],
+        "rows": 48210,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Number",
+            "column": "po_id",
+            "type": "bigint",
+            "filled": 48210,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Order status",
+            "column": "status",
+            "type": "char(2)",
+            "filled": 48210,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Promised date",
+            "column": "promised_date",
+            "type": "date",
+            "filled": 46764,
+            "fill_rate": "97.0"
+          },
+          {
+            "property": "Created on",
+            "column": "crt_ts",
+            "type": "timestamp",
+            "filled": 48210,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Net value",
+            "column": "net_val",
+            "type": "numeric(14,2)",
+            "filled": 48210,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Currency",
+            "column": "doc_curr",
+            "type": "char(3)",
+            "filled": 48210,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Purchase order line",
+        "ontology": "Operations",
+        "domain_product": "Supply chain",
+        "source": "erp",
+        "table": "purchasing.po_item",
+        "key": [
+          "po_id",
+          "item_no"
+        ],
+        "rows": 127288,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Quantity",
+            "column": "qty",
+            "type": "numeric(13,3)",
+            "filled": 127288,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Net price",
+            "column": "net_price",
+            "type": "numeric(11,2)",
+            "filled": 127288,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Net value",
+            "column": "net_val",
+            "type": "numeric(13,2)",
+            "filled": 127288,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Order confirmation",
+        "ontology": "Operations",
+        "domain_product": "Supply chain",
+        "source": "erp",
+        "table": "purchasing.po_confirmation",
+        "key": [
+          "conf_id"
+        ],
+        "rows": 44870,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Confirmed on",
+            "column": "conf_ts",
+            "type": "timestamp",
+            "filled": 44870,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Confirmed delivery date",
+            "column": "conf_dlv_dt",
+            "type": "date",
+            "filled": 43523,
+            "fill_rate": "97.0"
+          },
+          {
+            "property": "Channel",
+            "column": "chnl_cd",
+            "type": "varchar(4)",
+            "filled": 44870,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Buyer",
+        "ontology": "Operations",
+        "domain_product": "Supply chain",
+        "source": "erp",
+        "table": "masterdata.purchasing_group",
+        "key": [
+          "pgrp_cd"
+        ],
+        "alternative_table": "masterdata.usr_buyer",
+        "rows": 23,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Code",
+            "column": "pgrp_cd",
+            "type": "varchar(3)",
+            "filled": 23,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Name",
+            "column": "pgrp_nm",
+            "type": "varchar(40)",
+            "filled": 23,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Material",
+        "ontology": "Operations",
+        "domain_product": "Supply chain",
+        "source": "erp",
+        "table": "masterdata.material",
+        "key": [
+          "mat_id"
+        ],
+        "rows": 8940,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Number",
+            "column": "mat_no",
+            "type": "varchar(18)",
+            "filled": 8940,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Description",
+            "column": "mat_desc",
+            "type": "varchar(60)",
+            "filled": 8940,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Material group",
+            "column": "mat_grp",
+            "type": "varchar(4)",
+            "filled": 8940,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Standard price",
+            "column": "std_price",
+            "type": "numeric(12,2)",
+            "filled": 8940,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Plant",
+        "ontology": "Operations",
+        "domain_product": "Supply chain",
+        "source": "erp",
+        "table": "masterdata.plant",
+        "key": [
+          "plant_id"
+        ],
+        "rows": 6,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Code",
+            "column": "plant_id",
+            "type": "varchar(4)",
+            "filled": 6,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Name",
+            "column": "plnt_nm",
+            "type": "varchar(30)",
+            "filled": 6,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Country",
+            "column": "ctry_cd",
+            "type": "char(2)",
+            "filled": 6,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Inbound delivery",
+        "ontology": "Operations",
+        "domain_product": "Logistics",
+        "source": "erp",
+        "table": "logistics.inbound_delivery",
+        "key": [
+          "delivery_id"
+        ],
+        "rows": 61930,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Number",
+            "column": "delivery_id",
+            "type": "bigint",
+            "filled": 61930,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Delivery status",
+            "column": "status",
+            "type": "char(2)",
+            "filled": 61930,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Received date",
+            "column": "received_date",
+            "type": "date",
+            "filled": 60730,
+            "fill_rate": "98.1"
+          },
+          {
+            "property": "Quantity",
+            "column": "quantity",
+            "type": "numeric(13,3)",
+            "filled": 61930,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Announced on",
+            "column": "anncd_ts",
+            "type": "timestamp",
+            "filled": 61930,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Shipped on",
+            "column": "shipped_ts",
+            "type": "timestamp",
+            "filled": 61210,
+            "fill_rate": "98.8"
+          }
+        ]
+      },
+      {
+        "concept": "Goods receipt",
+        "ontology": "Operations",
+        "domain_product": "Logistics",
+        "source": "wms",
+        "table": "wareneingang",
+        "key": [
+          "we_id"
+        ],
+        "rows": 60480,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Receipt number",
+            "column": "we_nr",
+            "type": "int",
+            "filled": 60480,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Delivery note",
+            "column": "lieferschein_nr",
+            "type": "varchar(20)",
+            "filled": 59712,
+            "fill_rate": "98.7"
+          },
+          {
+            "property": "Received on",
+            "column": "eingangsdatum",
+            "type": "timestamp",
+            "filled": 60480,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Goods receipt line",
+        "ontology": "Operations",
+        "domain_product": "Quality",
+        "source": "wms",
+        "table": "wareneingang_position",
+        "key": [
+          "we_pos_id"
+        ],
+        "rows": 159351,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Ordered quantity",
+            "column": "menge_bestellt",
+            "type": "numeric(13,3)",
+            "filled": 159351,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Delivered quantity",
+            "column": "menge_geliefert",
+            "type": "numeric(13,3)",
+            "filled": 159207,
+            "fill_rate": "99.9"
+          },
+          {
+            "property": "Rejected quantity",
+            "column": "menge_abgelehnt",
+            "type": "numeric(13,3)",
+            "filled": 159351,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Warehouse",
+        "ontology": "Operations",
+        "domain_product": "Logistics",
+        "source": "wms",
+        "table": "lager",
+        "key": [
+          "lager_id"
+        ],
+        "rows": 12,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Name",
+            "column": "lager_bez",
+            "type": "varchar(40)",
+            "filled": 12,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Plant",
+            "column": "werk",
+            "type": "varchar(4)",
+            "filled": 12,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Stock level",
+        "ontology": "Operations",
+        "domain_product": "Logistics",
+        "source": "wms",
+        "table": "lagerbestand",
+        "key": [
+          "lager_id",
+          "artikel_nr"
+        ],
+        "rows": 15555,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Quantity",
+            "column": "menge",
+            "type": "numeric(13,3)",
+            "filled": 15555,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Minimum stock",
+            "column": "mindestbestand",
+            "type": "numeric(13,3)",
+            "filled": 14919,
+            "fill_rate": "95.9"
+          },
+          {
+            "property": "As of",
+            "column": "stand_datum",
+            "type": "timestamp",
+            "filled": 15555,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Outbound delivery",
+        "ontology": "Operations",
+        "domain_product": "Logistics",
+        "source": "wms",
+        "table": "warenausgang",
+        "key": [
+          "wa_id"
+        ],
+        "rows": 52000,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Number",
+            "column": "wa_nr",
+            "type": "varchar(14)",
+            "filled": 52000,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Quantity",
+            "column": "menge",
+            "type": "numeric(13,3)",
+            "filled": 52000,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Shipped on",
+            "column": "ausgangsdatum",
+            "type": "timestamp",
+            "filled": 52000,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Supplier contract",
+        "ontology": "Operations",
+        "domain_product": "Supply chain",
+        "source": "contracts",
+        "table": "supplier_contracts",
+        "key": [
+          "contract_id"
+        ],
+        "rows": 1182,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Valid from",
+            "column": "valid_from",
+            "type": "date",
+            "filled": 1182,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Valid to",
+            "column": "valid_to",
+            "type": "date",
+            "filled": 1182,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Penalty rate per week",
+            "column": "penalty_rate_pct_per_week",
+            "type": "numeric(5,2)",
+            "filled": 1182,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Penalty cap",
+            "column": "penalty_cap_pct",
+            "type": "numeric(5,2)",
+            "filled": 1182,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Negotiated discount",
+            "column": "negotiated_discount_pct",
+            "type": "numeric(5,2)",
+            "filled": 1182,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Price list entry",
+        "ontology": "Operations",
+        "domain_product": "Supply chain",
+        "source": "contracts",
+        "table": "price_list",
+        "key": [
+          "vendor_id",
+          "mat_no",
+          "valid_month"
+        ],
+        "rows": 47651,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Unit price",
+            "column": "unit_price_eur",
+            "type": "numeric(11,2)",
+            "filled": 47651,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Month",
+            "column": "valid_month",
+            "type": "date",
+            "filled": 47651,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Invoice",
+        "ontology": "Finance",
+        "domain_product": "Finance",
+        "source": "fin",
+        "table": "dbo.invoice",
+        "key": [
+          "invoice_id"
+        ],
+        "rows": 46278,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Invoice number",
+            "column": "invoice_number",
+            "type": "varchar(20)",
+            "filled": 46278,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Invoice date",
+            "column": "invoice_date",
+            "type": "date",
+            "filled": 46278,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Due date",
+            "column": "due_date",
+            "type": "date",
+            "filled": 46278,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Net amount",
+            "column": "amount_net",
+            "type": "numeric(14,2)",
+            "filled": 46278,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Tax amount",
+            "column": "tax_amount",
+            "type": "numeric(14,2)",
+            "filled": 46278,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Status",
+            "column": "invoice_status",
+            "type": "varchar(10)",
+            "filled": 46278,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Invoice line",
+        "ontology": "Finance",
+        "domain_product": "Finance",
+        "source": "fin",
+        "table": "dbo.invoice_line",
+        "key": [
+          "invoice_line_id"
+        ],
+        "rows": 121400,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Quantity",
+            "column": "quantity",
+            "type": "numeric(13,3)",
+            "filled": 121400,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Unit price",
+            "column": "unit_price",
+            "type": "numeric(11,2)",
+            "filled": 121400,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Amount",
+            "column": "line_amount",
+            "type": "numeric(14,2)",
+            "filled": 121400,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Credit note",
+        "ontology": "Finance",
+        "domain_product": "Finance",
+        "source": "fin",
+        "table": "dbo.credit_note",
+        "key": [
+          "credit_note_id"
+        ],
+        "rows": 1874,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Date",
+            "column": "credit_note_date",
+            "type": "date",
+            "filled": 1874,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Net amount",
+            "column": "amount_net",
+            "type": "numeric(14,2)",
+            "filled": 1874,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Reason",
+            "column": "reason_code",
+            "type": "varchar(12)",
+            "filled": 1874,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Cost centre",
+        "ontology": "Finance",
+        "domain_product": "Finance",
+        "source": "fin",
+        "table": "dbo.cost_centre",
+        "key": [
+          "cost_centre_id"
+        ],
+        "rows": 36,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Code",
+            "column": "cost_centre_code",
+            "type": "varchar(10)",
+            "filled": 36,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Name",
+            "column": "cost_centre_name",
+            "type": "varchar(60)",
+            "filled": 36,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Plant",
+            "column": "plant_code",
+            "type": "varchar(4)",
+            "filled": 36,
+            "fill_rate": "100.0"
+          }
+        ]
+      },
+      {
+        "concept": "Budget",
+        "ontology": "Finance",
+        "domain_product": "Finance",
+        "source": "fin",
+        "table": "dbo.budget",
+        "key": [
+          "budget_id"
+        ],
+        "rows": 864,
+        "key_unique": true,
+        "properties": [
+          {
+            "property": "Month",
+            "column": "budget_month",
+            "type": "date",
+            "filled": 864,
+            "fill_rate": "100.0"
+          },
+          {
+            "property": "Amount",
+            "column": "amount_eur",
+            "type": "numeric(14,2)",
+            "filled": 864,
+            "fill_rate": "100.0"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "relationship": "Supplier supplies Purchase order",
+        "ontology": "Operations",
+        "from": "Supplier",
+        "to": "Purchase order",
+        "column": "purchasing.po_header.vendor_id",
+        "refers_to": "masterdata.vendor.vendor_id",
+        "column_type": "bigint",
+        "refers_to_type": "bigint",
+        "types_differ": false,
+        "rows": 48210,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Buyer places Purchase order",
+        "ontology": "Operations",
+        "from": "Buyer",
+        "to": "Purchase order",
+        "column": "purchasing.po_header.pgrp_cd",
+        "refers_to": "masterdata.purchasing_group.pgrp_cd",
+        "column_type": "varchar(3)",
+        "refers_to_type": "varchar(3)",
+        "types_differ": false,
+        "rows": 48210,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Purchase order has Purchase order line",
+        "ontology": "Operations",
+        "from": "Purchase order",
+        "to": "Purchase order line",
+        "column": "purchasing.po_item.po_id",
+        "refers_to": "purchasing.po_header.po_id",
+        "column_type": "bigint",
+        "refers_to_type": "bigint",
+        "types_differ": false,
+        "rows": 127288,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Purchase order line orders Material",
+        "ontology": "Operations",
+        "from": "Purchase order line",
+        "to": "Material",
+        "column": "purchasing.po_item.mat_id",
+        "refers_to": "masterdata.material.mat_id",
+        "column_type": "bigint",
+        "refers_to_type": "bigint",
+        "types_differ": false,
+        "rows": 127288,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Order confirmation confirms Purchase order",
+        "ontology": "Operations",
+        "from": "Order confirmation",
+        "to": "Purchase order",
+        "column": "purchasing.po_confirmation.po_id",
+        "refers_to": "purchasing.po_header.po_id",
+        "column_type": "bigint",
+        "refers_to_type": "bigint",
+        "types_differ": false,
+        "rows": 44870,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Purchase order is delivered by Inbound delivery",
+        "ontology": "Operations",
+        "from": "Purchase order",
+        "to": "Inbound delivery",
+        "column": "logistics.inbound_delivery.po_id",
+        "refers_to": "purchasing.po_header.po_id",
+        "column_type": "bigint",
+        "refers_to_type": "bigint",
+        "types_differ": false,
+        "rows": 61930,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Inbound delivery arrives at Plant",
+        "ontology": "Operations",
+        "from": "Inbound delivery",
+        "to": "Plant",
+        "column": "logistics.inbound_delivery.plant_id",
+        "refers_to": "masterdata.plant.plant_id",
+        "column_type": "varchar(4)",
+        "refers_to_type": "varchar(4)",
+        "types_differ": false,
+        "rows": 61930,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Supplier has Supplier contact",
+        "ontology": "Operations",
+        "from": "Supplier",
+        "to": "Supplier contact",
+        "column": "masterdata.vendor_contact.vendor_id",
+        "refers_to": "masterdata.vendor.vendor_id",
+        "column_type": "bigint",
+        "refers_to_type": "bigint",
+        "types_differ": false,
+        "rows": 1729,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Goods receipt receives Purchase order",
+        "ontology": "Operations",
+        "from": "Goods receipt",
+        "to": "Purchase order",
+        "column": "wms.wareneingang.bestellnummer",
+        "refers_to": "purchasing.po_header.po_id",
+        "column_type": "varchar(10)",
+        "refers_to_type": "bigint",
+        "types_differ": true,
+        "rows": 60480,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Goods receipt has Goods receipt line",
+        "ontology": "Operations",
+        "from": "Goods receipt",
+        "to": "Goods receipt line",
+        "column": "wms.wareneingang_position.we_id",
+        "refers_to": "wms.wareneingang.we_id",
+        "column_type": "int",
+        "refers_to_type": "int",
+        "types_differ": false,
+        "rows": 159351,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Stock level is held in Warehouse",
+        "ontology": "Operations",
+        "from": "Stock level",
+        "to": "Warehouse",
+        "column": "wms.lagerbestand.lager_id",
+        "refers_to": "wms.lager.lager_id",
+        "column_type": "smallint",
+        "refers_to_type": "smallint",
+        "types_differ": false,
+        "rows": 15555,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Supplier contract binds Supplier",
+        "ontology": "Operations",
+        "from": "Supplier contract",
+        "to": "Supplier",
+        "column": "contracts.supplier_contracts.vendor_id",
+        "refers_to": "masterdata.vendor.vendor_id",
+        "column_type": "bigint",
+        "refers_to_type": "bigint",
+        "types_differ": false,
+        "rows": 1182,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Invoice bills Purchase order",
+        "ontology": "Finance",
+        "from": "Invoice",
+        "to": "Purchase order",
+        "column": "dbo.invoice.purchase_order_number",
+        "refers_to": "purchasing.po_header.po_id",
+        "column_type": "varchar(10)",
+        "refers_to_type": "bigint",
+        "types_differ": true,
+        "rows": 45638,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Invoice has Invoice line",
+        "ontology": "Finance",
+        "from": "Invoice",
+        "to": "Invoice line",
+        "column": "dbo.invoice_line.invoice_id",
+        "refers_to": "dbo.invoice.invoice_id",
+        "column_type": "int",
+        "refers_to_type": "int",
+        "types_differ": false,
+        "rows": 121400,
+        "unmatched": 317,
+        "unmatched_rate": "0.3"
+      },
+      {
+        "relationship": "Credit note corrects Invoice",
+        "ontology": "Finance",
+        "from": "Credit note",
+        "to": "Invoice",
+        "column": "dbo.credit_note.invoice_id",
+        "refers_to": "dbo.invoice.invoice_id",
+        "column_type": "int",
+        "refers_to_type": "int",
+        "types_differ": false,
+        "rows": 1874,
+        "unmatched": 24,
+        "unmatched_rate": "1.3"
+      },
+      {
+        "relationship": "Invoice is charged to Cost centre",
+        "ontology": "Finance",
+        "from": "Invoice",
+        "to": "Cost centre",
+        "column": "dbo.invoice.cost_centre_id",
+        "refers_to": "dbo.cost_centre.cost_centre_id",
+        "column_type": "int",
+        "refers_to_type": "int",
+        "types_differ": false,
+        "rows": 46278,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      },
+      {
+        "relationship": "Budget is set for Cost centre",
+        "ontology": "Finance",
+        "from": "Budget",
+        "to": "Cost centre",
+        "column": "dbo.budget.cost_centre_id",
+        "refers_to": "dbo.cost_centre.cost_centre_id",
+        "column_type": "int",
+        "refers_to_type": "int",
+        "types_differ": false,
+        "rows": 864,
+        "unmatched": 0,
+        "unmatched_rate": "0.0"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "R01",
+      "as_of": {
+        "matches": 2684
+      }
+    },
+    {
+      "id": "R07",
+      "as_of": {
+        "matches": 70414
+      }
+    },
+    {
+      "id": "R08",
+      "as_of": {
+        "matches": 3165
+      }
+    },
+    {
+      "id": "R09",
+      "as_of": {
+        "matches": 768
+      }
+    },
+    {
+      "id": "R11",
+      "as_of": {
+        "matches": 394
+      }
+    },
+    {
+      "id": "R12",
+      "as_of": {
+        "matches": 1380
+      }
+    }
+  ],
+  "metrics": [
+    {
+      "id": "M01",
+      "values": [
+        {
+          "month": "2026-10",
+          "plant": null,
+          "value": "93.9"
+        },
+        {
+          "month": "2026-10",
+          "plant": "P300",
+          "value": "95.1"
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "values": [
+        {
+          "month": "2026-10",
+          "plant": null,
+          "value": "21900943.04"
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "values": [
+        {
+          "month": "2026-10",
+          "plant": null,
+          "value": "2400"
+        }
+      ]
+    },
+    {
+      "id": "M08",
+      "values": [
+        {
+          "month": "2026-10",
+          "plant": null,
+          "value": "24179681.99"
+        }
+      ]
+    }
+  ],
+  "data_sources": [
+    {
+      "name": "fin",
+      "by_table": {
+        "invoice_line": 121400
+      }
+    }
+  ],
+  "defects": {
+    "missing_promised_dates": {
+      "table": "purchasing.po_header",
+      "column": "promised_date",
+      "rows": 48210,
+      "missing": 1446,
+      "missing_rate": "3.0",
+      "filled_rate": "97.0"
+    },
+    "duplicate_suppliers": {
+      "table": "masterdata.vendor",
+      "detected_by": "same vat_no, different vnd_nm",
+      "groups": 19,
+      "rows_in_groups": 41,
+      "extra_rows": 22
+    },
+    "orphan_invoice_lines": {
+      "table": "dbo.invoice_line",
+      "refers_to": "dbo.invoice.invoice_id",
+      "orphan_lines": 317,
+      "missing_invoices": 110
+    },
+    "stale_table": {
+      "table": "masterdata.mat_price_hist",
+      "column": "chg_ts",
+      "last_change": "2023-06-20 14:13:30",
+      "days_before_as_of": 1253,
+      "compare": {
+        "purchasing.po_header": "2026-11-25 04:09:30",
+        "masterdata.vendor": "2026-10-26 06:00:00"
+      }
+    },
+    "non_unique_key": {
+      "table": "wms.wareneingang",
+      "column": "we_nr",
+      "duplicated_values": 17,
+      "rows_with_duplicated_values": 34
+    },
+    "mismatched_join_types": {
+      "join": "logistics.goods_receipt.po_ref = purchasing.po_header.po_id",
+      "left_type": "varchar(10)",
+      "right_type": "bigint",
+      "rows": 60480,
+      "matching_after_cast": 60480
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "candidate": "238656f",
+  "captures": "a09165cce8039e866fbbd012fac85dd25acba3ced1c6c7448d13d28d0bc9a20b",
+  "files": {
+    "decisions.jsonl": "d20ade43fcab8ef4586fc46d4c8044d85c9e02a1fdbcff8199e20d4f7e68576a",
+    "observations.jsonl": "a62ad2f713a17bdc8fc5065af2d87e9675c97cf7f5b41a2bc086c1e4d20bf932",
+    "results.json": "a3ae6136d4a05631df22efe4df61159bb1c053601b53426dfff6043a73ab76f8",
+    "stress.json": "c7615cd541e5d2f1f2dc5904bd5c5d681561c4a958ad94ff90bdf226c4c1af19"
+  },
+  "frozen": "5e1d3db",
+  "registration": "b6ffae5",
+  "split": 577
+}
