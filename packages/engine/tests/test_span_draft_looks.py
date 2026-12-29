@@ -76,8 +76,8 @@ class Calls:
         return payload(reply) if reply is not None else None
 
 
-def test_looks_is_the_default_and_asks_for_the_words_that_differ() -> None:
-    assert LOOKS == ("looks",)
+def test_the_second_look_of_the_default_request_asks_for_the_words_that_differ() -> None:
+    assert LOOKS == ("periods", "looks")
     model = Calls(TOP, TIE, '{"same": true}')
     assert Path(model, CHOSEN).decide(COSTLIEST, payload(_plan(TOP)), TEXTILE).kind == "sql"
     first, again = model.bodies

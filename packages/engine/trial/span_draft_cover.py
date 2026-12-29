@@ -49,6 +49,13 @@ gives a reason where they disagree. No model, no data.
     backward   no number of days from a later day to an earlier one, a day of the row after it to
                a day or a day to that of the row before it in their order, where the question
                speaks of no day before another: such a number is never above 0
+    years      a pick among the years that occur among the rows stands only where the question does
+               not say that every year of a range takes part, also one without any row: such a
+               question starts from the listed years
+    shifted    a day some years or months after another stands only where the question says where a
+               day of the month that the month reached lacks goes (29 February one year on, 31
+               January one month on), and the plan takes it there: the last day of that month, or
+               the first day of the next
     months     a number of whole months stands only where the question says how a month that has
                no such day counts (31 January to 28 February); a number of calendar months only
                where the question speaks of calendar months
@@ -93,6 +100,8 @@ RULES = (
     "spread",
     "months",
     "backward",
+    "shifted",
+    "years",
     "weekday",
     "number",
     "unused",
@@ -186,6 +195,22 @@ _MONTH_END = re.compile(
     r"(?i)\blast day of (?:the|that|a|its) (?:shorter |target )?month\b|\bend of (?:the|that|a) month\b"
     r"|\bmonth[- ]ends?\b|\bshorter month\b|\bsame day of the month\b|\b31 January\b[^.?!;]{0,60}\bFebruary\b"
     r"|\bon its last day\b|\bshorter than the (?:29th|30th|31st)\b"
+)
+# Words that say a day the month reached lacks goes to the first day of the next month, or to the
+# last day of that month.
+_LACKS_NEXT = re.compile(
+    r"(?i)\b1(?:st)?\s+(?:of\s+)?March\b|\bMarch\s+1(?:st)?\b|\bfirst day of the (?:next|following) month\b"
+)
+_LACKS_END = re.compile(r"(?i)\b28(?:th)?\s+(?:of\s+)?February\b|\bFebruary\s+28(?:th)?\b")
+# Not followed by a value that is compared: "with a strictly higher total" names no record.
+_NO_VALUE = (
+    r"(?!\s+(?:strictly\s+|much\s+|far\s+)?(?:higher|lower|larger|smaller|greater|bigger|better|worse|"
+    r"total|sum|count|value|amount|rank|share|number|score|average|figure)\b)"
+)
+# Words that say every year of a range takes part, also one without any row.
+_EVERY_YEAR = re.compile(
+    r"(?i)\b(?:a|any|each)\s+year\s+(?:with\s+(?:no|none|nothing)|without)\b"
+    r"|\bevery\s+(?:one\s+of\s+the\s+\w+\s+)?years?\b|\beach\s+of\s+(?:these|the)\s+(?:\w+\s+)?years\b"
 )
 # Words that say how a value below 0 is rounded.
 _NEGATIVE_ROUNDING = re.compile(
@@ -303,6 +328,26 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
             f"months: a number of whole months, and {UNSAID} a month that has no such day of the month "
             "ends on its last day or is not reached, so it gives no figure"
         )
+    if features.shifts:
+        nxt = _LACKS_NEXT.search(text) is not None
+        end = _LACKS_END.search(text) is not None or _MONTH_END.search(text) is not None
+        if not (nxt or end) or (nxt and end):
+            out.append(
+                f"shifted: a day some years or months after another, and {UNSAID} a day of the month "
+                "that the month reached lacks goes to the last day of that month or to the first day "
+                "of the next, so it gives no figure"
+            )
+        elif features.shifts != {"next" if nxt else "clamped"}:
+            out.append(
+                "shifted: the question takes a day the month reached lacks to "
+                + ("the first day of the next month" if nxt else "the last day of that month")
+                + ", and the plan does not"
+            )
+    if "pick:year" in features.ops and _EVERY_YEAR.search(text):
+        out.append(
+            "years: a pick among the years that occur among the rows, and the question has every year "
+            'take part, also one without any row: start from {"years": [Y1, Y2]}'
+        )
     if features.backward and not _BEFORE_WORDS.search(text):
         out.append(
             f"backward: {features.backward[0]} run from the later day to the earlier one in their "
@@ -406,8 +451,10 @@ def taking_part(question: str, release: Release, over: str) -> str:
         for p in (
             rf"\bonly\s+(?:(?:consider|count|include|take|rank|compare|use|keep|look\s+at)\s+)?"
             rf"(?:the\s+|those\s+)?{_FEW}{g}\s+(?:that|which|with|having|where)\b",
+            # "Of the parishes with a matching row", but not "the number of parishes with a higher
+            # total": a value compared is no matching record.
             rf"\b(?:among|of|from)\s+(?:the\s+|those\s+)?{_FEW}{g}\s+(?:that|which|with|having|where)\s+"
-            rf"{_FEW}(?:at\s+least\s+(?:one|1)|one\s+or\s+more|any|some|a|an)\b",
+            rf"{_FEW}(?:at\s+least\s+(?:one|1)|one\s+or\s+more|any|some|a|an)\b{_NO_VALUE}",
             rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:do(?:es)?\s+not|don't|doesn't|is\s+not|are\s+not|isn't|aren't|never|"
             rf"cannot|can't)\s+(?:\w+\s+){{0,2}}?(?:count|take|compete|qualify|considered|included|ranked|part|"
             rf"eligible)",

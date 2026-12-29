@@ -24,7 +24,11 @@ from trial.span_draft_catalog import catalog, facts, text
 from trial.span_draft_model import DEPLOYMENT
 from trial.span_draft_plan import Compiled
 
-# The request a reply is drafted under. "looks" is "spans" word for word for the draft, the second
+# The request a reply is drafted under. "periods" is "looks" word for word, except that a question
+# that speaks of a day some years or months after another is drafted with the shifted day
+# (`_SHIFT_WORDS`), and one that speaks of the years of a written range with the listed years
+# (`_YEAR_RANGE`); under it the route adds the rule on the month-end rule of a shifted day.
+# "looks" is "spans" word for word for the draft, the second
 # draft, the repair turn and the comparison; its second look asks for the words of the calculation
 # that differ (`recheck_clause`). "spans" is "safe" word for word, except that a question
 # that speaks of months is drafted with the months between two days and the last day of a month
@@ -59,7 +63,19 @@ from trial.span_draft_plan import Compiled
 # parent records of a region names those records, each once (`rendering`); under the other four
 # it sees `Compiled.rows_text`. The replies drafted under each replay under it.
 Naming = Literal[
-    "looks", "spans", "safe", "near", "groups", "remains", "facts", "records", "days", "ends", "words", "own"
+    "periods",
+    "looks",
+    "spans",
+    "safe",
+    "near",
+    "groups",
+    "remains",
+    "facts",
+    "records",
+    "days",
+    "ends",
+    "words",
+    "own",
 ]
 
 MAX_QUESTION = 4000
@@ -300,6 +316,26 @@ _MONTHS_TEXT = (
     'to 28 February is 0; "calendar" counts the months from the month of d1 to the month of d2); '
     '["month_end", d] (the last day of the month of d)'
 )
+# Words that speak of a day some years or months after another, and of the years of a range.
+_SHIFT_WORDS = re.compile(
+    r"(?i)\banniversar\w*|\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a|an)\s+"
+    r"(?:calendar\s+)?(?:years?|months?)\s+(?:after|before|later|earlier|on\s+from|from)\b"
+)
+_YEAR_RANGE = re.compile(
+    r"(?i)\byears?\b[^.?!;]{0,40}?\b(?:19|20)\d\d\s*(?:to|through|until|-)\s*(?:19|20)\d\d\b"
+)
+_SHIFT_TEXT = (
+    '; ["shift", d, N, UNIT, RULE] (the day N years, UNIT "years", or N months, UNIT "months", after '
+    "d; N a whole number, negative for before; RULE says where a day of the month that the month "
+    'reached lacks goes: "clamped" to the last day of that month, so 29 February plus one year is 28 '
+    'February and 31 January plus one month is the last day of February; "next" to the first day of '
+    "the next month, so 29 February plus one year is 1 March)"
+)
+_YEARS_TEXT = (
+    ' A step may also read {"years": [Y1, Y2]}: one row per year from Y1 to Y2, both included, in the '
+    "column year, also a year without any row; join to it a step grouped by a column named year, and "
+    'take ["coalesce", x, 0] where a year without rows counts as 0.'
+)
 _SOURCES = "and every earlier step by its name."
 _PAIRS_TEXT = (
     ' A step may also read {"pairs": S}: every pair of two different rows of an earlier step S, each '
@@ -318,6 +354,7 @@ _SECOND_HEAD = (
 )
 _CONDITIONS = ('{"plan": {', '{"conditions": ["...", ...], "plan": {')
 _DRAFT = {
+    "periods": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "looks": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "spans": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "safe": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
@@ -332,6 +369,7 @@ _DRAFT = {
     "own": _DRAFT_HEAD + _REPLY_OWN + "\n\n" + _LANGUAGE,
 }
 _SECOND = {
+    "periods": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "looks": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "spans": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "safe": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
@@ -407,12 +445,15 @@ def second(question: str, release: Release, effort: str = "none", naming: Naming
 
 def rendering(compiled: Compiled, naming: Naming) -> str:
     """The plain rendering of a compiled plan that the comparison sees under a request."""
-    if naming in ("looks", "spans", "safe", "near", "groups", "remains") and compiled.remains_text:
+    if naming in ("periods", "looks", "spans", "safe", "near", "groups", "remains") and compiled.remains_text:
         return compiled.remains_text
-    if naming in ("looks", "spans", "safe", "near", "groups", "remains", "facts") and compiled.part_text:
+    if (
+        naming in ("periods", "looks", "spans", "safe", "near", "groups", "remains", "facts")
+        and compiled.part_text
+    ):
         return compiled.part_text
     if (
-        naming in ("looks", "spans", "safe", "near", "groups", "remains", "facts", "records")
+        naming in ("periods", "looks", "spans", "safe", "near", "groups", "remains", "facts", "records")
         or not compiled.rows_text
     ):
         return compiled.text
@@ -477,15 +518,22 @@ def _language(system: str, question: str, naming: Naming) -> str:
     question relates a row to another a number of days before or after it."""
     if not isinstance(question, str):
         return system
-    if naming in ("looks", "spans", "safe", "near") and _DAY_WINDOW.search(question):
+    if naming in ("periods", "looks", "spans", "safe", "near") and _DAY_WINDOW.search(question):
         assert system.count(_EXISTS) == 1
         system = system.replace(_EXISTS, _EXISTS_WITHIN)
-    if naming in ("looks", "spans") and _MONTH_WORDS.search(question):
+    shifted = naming == "periods" and _SHIFT_WORDS.search(question) is not None
+    if naming in ("periods", "looks", "spans") and _MONTH_WORDS.search(question):
         assert system.count(_CALENDAR) == 1
-        system = system.replace(_CALENDAR, _CALENDAR + _MONTHS_TEXT)
-    if naming in ("looks", "spans") and _PAIR_WORDS.search(question):
+        system = system.replace(_CALENDAR, _CALENDAR + _MONTHS_TEXT + (_SHIFT_TEXT if shifted else ""))
+    elif shifted:
+        assert system.count(_CALENDAR) == 1
+        system = system.replace(_CALENDAR, _CALENDAR + _SHIFT_TEXT)
+    if naming in ("periods", "looks", "spans") and _PAIR_WORDS.search(question):
         assert system.count(_SOURCES) == 1
         system = system.replace(_SOURCES, _SOURCES + _PAIRS_TEXT)
+    if naming == "periods" and _YEAR_RANGE.search(question):
+        assert system.count(_SOURCES) == 1
+        system = system.replace(_SOURCES, _SOURCES + _YEARS_TEXT)
     return system
 
 

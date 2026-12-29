@@ -133,16 +133,18 @@ ONE_CALL = Checks(
 CHOSEN = Checks(cover=ONE_CALL.cover, same=True, recheck=True)
 # The requests under which the platform adds the rule `groups` to the rules a path runs, where
 # it runs any.
-GROUPED: tuple[Naming, ...] = ("looks", "spans", "safe", "near", "groups")
+GROUPED: tuple[Naming, ...] = ("periods", "looks", "spans", "safe", "near", "groups")
 # The requests under which the platform also adds the rule `negative` and takes no second look at
 # a plan that averages or counts across groups whose groups depend on the reading.
-SAFE: tuple[Naming, ...] = ("looks", "spans", "safe")
+SAFE: tuple[Naming, ...] = ("periods", "looks", "spans", "safe")
 # The requests under which the platform also adds the rule `months`.
-SPANS: tuple[Naming, ...] = ("looks", "spans")
+SPANS: tuple[Naming, ...] = ("periods", "looks", "spans")
 # The requests whose second look asks for the words of the calculation that differ, and admits a
 # plan whose only difference is a convention of the plan language the question does not address;
 # under them the platform also adds the rule `backward`.
-LOOKS: tuple[Naming, ...] = ("looks",)
+LOOKS: tuple[Naming, ...] = ("periods", "looks")
+# The requests under which the platform also adds the rules `shifted` and `years`.
+PERIODS: tuple[Naming, ...] = ("periods",)
 
 
 class Path:
@@ -154,7 +156,7 @@ class Path:
         checks: Checks = CHOSEN,
         effort: str = "none",
         repair: bool = False,
-        naming: Naming = "looks",
+        naming: Naming = "periods",
     ):
         self.model = model
         self.checks = checks
@@ -171,6 +173,8 @@ class Path:
             self.cover = (*self.cover, "months")
         if naming in LOOKS and checks.cover and "backward" not in self.cover:
             self.cover = (*self.cover, "backward")
+        if naming in PERIODS and checks.cover and "shifted" not in self.cover:
+            self.cover = (*self.cover, "shifted", "years")
 
     def kind(self, question: str, release: Release) -> str | None:
         """Always 'draft': what a question becomes is known only from the reply."""
@@ -252,7 +256,7 @@ class Path:
             return found
         taken = (
             span_draft_name.fact
-            if self.naming in ("looks", "spans", "safe", "near", "groups", "remains", "facts")
+            if self.naming in ("periods", "looks", "spans", "safe", "near", "groups", "remains", "facts")
             else span_draft_name.phrase
         )
         named = taken(found.missing, question, r)
@@ -389,7 +393,8 @@ def unusable(found: Outcome, question: str, r: Release, cover: tuple[str, ...]) 
     if found.kind == "sql" and found.compiled is not None:
         reasons = covered(question, r, found.compiled, cover)
         if any(
-            w.startswith(("groups:", "negative:", "spread:", "months:")) and span_draft_cover.UNSAID in w
+            w.startswith(("groups:", "negative:", "spread:", "months:", "shifted:"))
+            and span_draft_cover.UNSAID in w
             for w in reasons
         ):
             # No plan answers a question that does not say which groups take part in a pick: the
