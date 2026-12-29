@@ -20,7 +20,7 @@ from trial.pipeline_fifteen_inputs import ROOT, manifest, refusals, registered, 
 from trial.postgres_load import _sha
 from trial.suggestion_catalog import compact
 
-MANIFEST = "0000000000000000000000000000000000000000000000000000000000000000"
+MANIFEST = "acda245892355c85844865bb40a92d852d2fccaf393b66b6b90d31148dbaba3a"
 REQUESTS = "sent-requests.jsonl"
 TRANSCRIPTS = "transcripts.jsonl"
 
