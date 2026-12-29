@@ -189,7 +189,7 @@ def test_the_comparison_sees_the_rendering_of_its_request_and_only_records_names
     # The request "records" drafts as "days" does, so every saved draft of "days" replays under it.
     for draft in (span_draft_prompt.draft, span_draft_prompt.second):
         assert draft("q", MAINTENANCE, naming="records") == draft("q", MAINTENANCE, naming="days")
-    assert Path(Saved()).naming == "looks"
+    assert Path(Saved()).naming == "periods"
 
 
 def test_a_row_carries_the_day_of_its_parent_and_a_day_moves_by_whole_days() -> None:

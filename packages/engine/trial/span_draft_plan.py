@@ -7,7 +7,9 @@ or in an earlier step, every value in the values the release lists, every number
 parsed and written again, and every expression is typed. One thing that does not check raises
 `PlanError` and no statement exists.
 
-Sources. `rows`, `parents`, `places`, `regions` (see `span_draft_catalog`) and every earlier step.
+Sources. `rows`, `parents`, `places`, `regions` (see `span_draft_catalog`) and every earlier step;
+`{"pairs": S}`, every pair of two different rows of an earlier step S; `{"years": [Y1, Y2]}`, one
+row per year from Y1 to Y2, both included, with the column `year`, also a year without any row.
 
 A step is `{"name": n, "from": source, "do": [operation, ...]}`. The operations are applied in the
 order written, each to the rows the one before left:
@@ -63,6 +65,10 @@ Expressions. A whole number, a column, a quoted value of the column it is compar
     ["calendar_days", d1, d2]   as ["days", d1, d2, "both"]; a third item lists the weekdays
                                 that count; d1 and d2 are written days or any expressions of
                                 days
+    ["shift", d, n, unit, rule] the day n years or n months (unit "years" or "months") after d,
+                                n a whole number, negative for before; where the month reached
+                                lacks the day of the month of d, rule "clamped" takes the last
+                                day of that month and "next" the first day of the next month
 
 Conditions. ["and" | "or", ...], ["not", c], ["eq" | "ne" | "lt" | "le" | "gt" | "ge", a, b],
 ["in", x, [values]], ["between", x, low, high] (both ends included), ["null", x],
@@ -179,6 +185,15 @@ _PLUS_ONE = (
 )
 _CARRIED = ("min", "max", "avg", "sum", "first", "last")
 _MONTHS = ("clamped", "day", "calendar")
+_SHIFTS = ("clamped", "next")
+_BAD_SHIFT = (
+    'shift takes a day, a whole number, a unit and a rule: ["shift", d, n, "years" or "months", '
+    '"clamped" or "next"] is the day n years or months after d; where the month reached lacks the day '
+    'of the month of d, "clamped" takes the last day of that month and "next" the first day of the next'
+)
+_BAD_YEARS = (
+    '{"years": [Y1, Y2]} lists the years from Y1 to Y2, both included: two written years, at most 100 apart'
+)
 _BAD_MONTHS = (
     'months takes two days and a rule: ["months", d1, d2, "clamped"] counts whole months, n months '
     'after d1 keeping its day of the month or the last day of a shorter month; "day" counts whole '
@@ -252,6 +267,8 @@ class Features:
     # Numbers of days from a day to the day of the row before it, or from the day of the row after
     # it to that day, in the order of that day: never above 0, each as text.
     backward: list[str] = field(default_factory=list)
+    # The rules of every day the plan moves by years or months: clamped or next.
+    shifts: set[str] = field(default_factory=set)
 
 
 @dataclass(frozen=True)
@@ -290,6 +307,7 @@ class _Col:
     origin: tuple[str, str] | None = None
     positive: bool = False  # a count of the rows of a group, at least 1 for every group that occurs
     numbered: tuple[str, ...] = ()  # the "per" columns of a row_number window
+    yearly: bool = False  # the year of a day, calculated from the rows
 
 
 @dataclass(frozen=True)
@@ -558,7 +576,9 @@ class _Walk:
         _need("__" not in name, bad)
         _need(name not in self.tables and name not in self.cat.sources(), "a step name is used twice")
         _need(name not in self.physical, "a step is named like a column")
-        if isinstance(step["from"], dict):
+        if isinstance(step["from"], dict) and set(step["from"]) == {"years"}:
+            source = self._years(step["from"]["years"], name)
+        elif isinstance(step["from"], dict):
             source = self._pairs(step["from"], name)
         else:
             source = self.table(step["from"])
@@ -644,6 +664,7 @@ class _Walk:
                 scope = self._scope(state)
                 added = {}
                 tallies: set[str] = set()
+                yearly: set[str] = set()
                 for calc_name, node in raw.items():
                     self._new_name(calc_name, state.columns, added)
                     term = self.expr(node, scope)
@@ -653,6 +674,8 @@ class _Walk:
                         "the condition where it is used",
                     )
                     added[calc_name] = term
+                    if isinstance(node, list) and node[:1] == ["year"]:
+                        yearly.add(calc_name)
                     scope.inline[calc_name] = Term(f"({term.sql})", term.kind, calc_name)
                     if self._gap(node, scope):
                         scope.gaps.add(calc_name)
@@ -662,6 +685,8 @@ class _Walk:
                     if self._never_negative(node, scope):
                         tallies.add(calc_name)
                 sql = self._added(state, added, parts, scope.gaps, scope.pers, tallies)
+                for n in yearly:
+                    state.columns[n] = replace(state.columns[n], yearly=True)
             elif keys == {"top"}:
                 sql = self._top(op["top"], state, parts)
                 state.cut = True
@@ -698,6 +723,24 @@ class _Walk:
             state.cut,
         )
         return "; then ".join(parts) + "."
+
+    def _years(self, span: object, name: str) -> _Table:
+        """One row per year of a written range, both ends included, also a year without any row."""
+        _need(
+            isinstance(span, list)
+            and len(span) == 2
+            and all(type(y) is int and 1900 <= y <= 2200 for y in span)
+            and 0 <= span[1] - span[0] <= 100,
+            _BAD_YEARS,
+        )
+        assert isinstance(span, list)
+        low, high = span
+        self.features.numbers += [low, high]
+        table = f"s_{name}__years"
+        self.ctes.append((table, " UNION ALL ".join(f"SELECT {y} AS c_year" for y in range(low, high + 1))))
+        self.features.ops.add("years")
+        text = f"the years from {low} to {high}, both included, each once, also one without any row"
+        return _Table(table, {"year": _Col("c_year", INT)}, ("year",), None, None, text)
 
     def _pairs(self, spec: dict, name: str) -> _Table:
         """Every pair of two different rows of an earlier step, each pair once: the columns of
@@ -925,6 +968,9 @@ class _Walk:
     def _top(self, top: object, state: _State, parts: list[str]) -> str:
         _need(isinstance(top, dict) and {"order"} <= set(top) <= {"order", "n", "skip"}, "a bad top")
         assert isinstance(top, dict)
+        if any(state.columns[k].yearly for k in state.key if k in state.columns):
+            # A pick among the years that occur among the rows: a year without any takes no part.
+            self.features.ops.add("pick:year")
         n, skip = top.get("n", 1), top.get("skip", 0)
         _need(type(n) is int and 1 <= n <= 1000 and type(skip) is int and 0 <= skip <= 1000, "a bad top")
         columns = state.columns
@@ -1677,6 +1723,13 @@ class _Walk:
             _need(a.kind == b.kind == DATE, "months takes two days")
             self.features.months.add(args[2])
             return self._months(a, b, args[2])
+        if op == "shift":
+            _need(len(args) == 4 and args[2] in ("years", "months") and args[3] in _SHIFTS, _BAD_SHIFT)
+            d, n = self.expr(args[0], scope, DATE), self.expr(args[1], scope)
+            _need(d.kind == DATE and n.kind == INT, _BAD_SHIFT)
+            self.features.shifts.add(args[3])
+            self.features.ops.add("shift")
+            return _shifted(d, n, args[2], args[3])
         if op == "month_end":
             _need(len(args) == 1, "month_end takes one day")
             d = self.expr(args[0], scope, DATE)
@@ -2208,6 +2261,26 @@ def _parts(day: str) -> tuple[str, str, str]:
     return tuple(  # type: ignore[return-value]
         f"CAST(SUBSTR(CAST({day} AS VARCHAR), {start}, {length}) AS BIGINT)"
         for start, length in ((1, 4), (6, 2), (9, 2))
+    )
+
+
+def _shifted(d: Term, n: Term, unit: str, rule: str) -> Term:
+    """The day n years or months after a day, with the rule for a day of the month that the month
+    reached lacks: its last day, or the first day of the next month."""
+    months = f"({n.sql}) * 12" if unit == "years" else f"({n.sql})"
+    _, _, day = _parts(d.sql)
+    first = f"DATE_ADD('month', {months}, DATE_ADD('day', 1 - {day}, {d.sql}))"
+    y, m, _ = _parts(first)
+    reach = _month_length(y, m) if rule == "clamped" else f"({_month_length(y, m)} + 1)"
+    count = n.text if n.value is None else str(abs(n.value))
+    side = "before" if n.value is not None and n.value < 0 else "after"
+    lacks = "the last day of that month" if rule == "clamped" else "the first day of the next month"
+    return Term(
+        f"DATE_ADD('day', LEAST({day}, {reach}) - 1, {first})",
+        DATE,
+        f"the day {count} {unit if count != '1' else unit[:-1]} {side} {d.text} (where that month lacks "
+        f"the day of the month of "
+        f"{d.text}: {lacks})",
     )
 
 

@@ -180,7 +180,7 @@ def test_the_request_spans_describes_months_and_pairs_only_where_the_question_sp
     assert '["months", d1, d2, RULE]' in months and '{"pairs": S}' not in months
     pairs = draft("How many pairs of houses?", TEXTILE, naming="spans")["messages"][0]["content"]
     assert '{"pairs": S}' in pairs and '["months", d1, d2, RULE]' not in pairs
-    assert Path(lambda body: None).naming == "looks"
+    assert Path(lambda body: None).naming == "periods"
     compiled = compile_plan(PAIRS, catalog(TEXTILE))
     assert span_draft_prompt.rendering(compiled, "spans") == span_draft_prompt.rendering(compiled, "safe")
 

@@ -101,4 +101,4 @@ def test_the_request_remains_drafts_as_facts_and_spans_is_the_default() -> None:
         assert draft("q", TEXTILE, naming="remains") == draft("q", TEXTILE, naming="facts")
     repair = span_draft_prompt.repair("q", TEXTILE, "{}", "why", naming="remains")
     assert repair == span_draft_prompt.repair("q", TEXTILE, "{}", "why", naming="facts")
-    assert Path(Saved()).naming == "looks"
+    assert Path(Saved()).naming == "periods"

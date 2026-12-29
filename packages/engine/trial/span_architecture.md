@@ -5006,3 +5006,63 @@ EUR 4.69: the saved replies rose from EUR 36.79 to EUR 37.65 (comparisons and se
 - The second look still decides "the same" on its own: a wrong plan whose difference it misses is admitted as before. The samples show that rate low, not zero.
 - The comparison still refuses two right corpus plans and two right bank plans; T-19 is a difference of answer form and Q-20 one of a tie rule the question names.
 - The rule `negative` refuses G10-2, a right plan whose count plus 1 is never below 0.
+
+## Drafting Route: Days Some Years On And Every Year Of A Range (request `periods`; For Measurement Only)
+
+`periods` is the default request. It is `looks` word for word, except that a question that speaks of a day some years or months after another (an anniversary, "two years after", "18 months later") is drafted with the shifted day, and one that speaks of the years of a written range ("each year from 2019 to 2026") with the listed years. A question with neither is drafted and compared exactly as under `looks`, so its saved draft and verdicts replay.
+
+### Why The Ninth Blind Bank Lost Three
+
+| Question | Step that refused | Cause |
+|---|---|---|
+| 70/1, the rank of one named parish among four | The rule `groups`, before any comparison | The reader of which groups take part read "the number of parishes with a strictly higher total" as "only the parishes with a matching record", and the question also says every parish takes part: "both", so no figure. A value compared ("with a higher total") names no record; the reader now says so |
+| 70/2, rows in each tenancy's second year | The model, in its first call: "cannot" | The plan language had no day some years after another |
+| 71/3, the year with the largest total, then a count in it | The comparison and its second look, rightly | The plan picked among the years that have a Damaged scan; a year without one, at 0, could win. The plan was wrong on 2 of 101 populations. The language had no list of years |
+
+### What The Language Holds
+
+```mermaid
+flowchart LR
+    Q[Question] --> C{Cue words}
+    C -- a day some years or months on --> S["shift: d, n, years or months, clamped or next"]
+    C -- the years of a written range --> Y["source: years Y1 to Y2"]
+    S --> R1{Rule shifted}
+    Y --> R2{Rule years}
+    R1 -- the question says where a missing day goes, and the plan takes it there --> K[Comparison]
+    R2 -- no pick among the years with rows where every year takes part --> K
+```
+
+- `["shift", d, n, unit, rule]`: the day n years or months after d, n any whole number, negative for before. Where the month reached lacks the day of the month of d, `clamped` takes the last day of that month (29 February plus one year is 28 February, 31 January plus one month the last day of February) and `next` the first day of the next month (1 March). It is an expression of a day, so it bounds the rows of each thing by a day of that thing, in a filter, a calculation or a comparison.
+- `{"years": [Y1, Y2]}`: one row per year from Y1 to Y2, both included, at most 100, with the column `year`, also a year without any row; a step grouped by a column named `year` joins to it.
+- The rule `shifted`: a shifted day stands only where the question says where a missing day goes (1 March or the first day of the next month; 28 February, the last day of the month or a shorter month) and the plan takes it there. A question that says neither, or both, gives no figure and goes back to no repair turn.
+- The rule `years`: a pick (`top`) among the groups of the year of a day, the years that occur among the rows, is refused where the question has every year take part ("a year with no ... has a total of 0", "every one of the eight years", "each of these years"). A count of the years that meet a condition is no pick: a year without rows fails it in both readings.
+
+### Figures
+
+| Measure | Before (`looks`) | After (`periods`) |
+|---|---|---|
+| Banks seven to twelve, 90 | 83 right, 0 wrong | 83 right, 0 wrong |
+| Bank thirteen, 15 (drafts drawn again; the blind replies are not kept) | 12 right, 0 wrong (70/1, 70/2, 71/3 refused) | 15 right, 0 wrong |
+| Sets G8, G9, G10, saved drafts | 27 right admitted, 3 right refused by rules, 2 wrong refused by rules, 1 named | the same |
+| Set G11, saved drafts, 12 | 2 right; 4 "cannot", 3 wrong refused by the comparison, 3 refused by rules | 11 right admitted, 1 right refused by the comparison (G11-9) |
+| Set G11, 36 drafts with 2 drawn per question | | 33 right admitted, 3 right refused by the comparison (G11-9, all three), 0 wrong |
+| Wrong-plan set, 103 | rules refuse 45; T-13 admitted | the same |
+| Corpus of earlier plans, 903 | 703 right admitted, 2 right refused by the comparison, T-13 admitted | the same |
+
+The comparison refuses G11-9 on every draft: the question opens with "for each patient" and the comparison reads a count per patient. The question asks one total; the wording is the set's own.
+
+### Tuned After A First Run
+
+- G11 was written and frozen after the language and the rules were built, before any of its questions was drafted; it is no unseen test of the cue words, which were written for the blind bank's questions.
+- The rule `years` was added after the first replay of 71/3 showed the comparison alone refusing the pick among the years with rows.
+
+### Cost
+
+EUR 0.71: the saved replies rose from EUR 37.65 to EUR 38.15 (bank thirteen drafted again before and after, set G11 before and after, the sets and the corpus), and EUR 0.21 went to the drafts of G11 drawn outside the saved replies. Cap EUR 60.
+
+### Limits
+
+- The cue words decide when the language describes a shifted day or the listed years: a question that speaks of them in other words is drafted without them and is refused by the model or by the comparison.
+- Every month of a range, or every day, is still no source: 58/2 asks for every month between two days and the model replies "cannot".
+- The rule `years` sees only `top`; a largest or smallest value taken over the years with rows is left to the comparison.
+- The reader of which groups take part still reads words; "with a higher total" now names no record, other phrases of a compared value may still be read as one.
