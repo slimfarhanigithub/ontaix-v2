@@ -11,7 +11,7 @@ from trial.end_to_end import require
 from trial.pipeline_thirteen_inputs import ROOT, manifest, refusals, registered, targets
 from trial.postgres_load import _sha
 
-MANIFEST = "0000000000000000000000000000000000000000000000000000000000000000"
+MANIFEST = "caaed8b66ba88971ce29dbca580455456090fc4253e7d95d77ffcd945d107eee"
 
 seven = pipeline_thirteen_bound.module("pipeline_seven")
 score = pipeline_thirteen_bound.module("pipeline_seven_score")
