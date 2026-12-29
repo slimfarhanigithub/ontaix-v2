@@ -94,7 +94,7 @@ def test_periods_list_every_period_also_one_without_any_row() -> None:
                 "name": "s",
                 "from": months,
                 "do": [
-                    {"join": {"step": "m", "kind": "left", "on": ["year", "month"]}},
+                    {"join": {"step": "m", "kind": "left", "on": [["year", "year"], ["month", "month"]]}},
                     {"group": [], "agg": {"n": ["count", ["is_undefined", "k"]]}},
                 ],
             },
@@ -145,7 +145,7 @@ def test_joins_inner_left_semi_anti_and_mark() -> None:
     }
 
     def joined(kind: str, extra: dict | None = None, agg: list | None = None) -> dict:
-        join = {"step": "b", "kind": kind, "on": ["batch_id"], **(extra or {})}
+        join = {"step": "b", "kind": kind, "on": [["batch_id", "batch_id"]], **(extra or {})}
         do = [{"join": join}, {"group": [], "agg": {"n": agg or ["count"]}}]
         return counted([bleached, {"name": "s", "from": "rows", "do": do}])
 
@@ -162,7 +162,7 @@ def test_joins_inner_left_semi_anti_and_mark() -> None:
         twice = {
             "name": "s",
             "from": "rows",
-            "do": [{"join": {"step": "a", "kind": kind, "on": ["batch_id"]}}],
+            "do": [{"join": {"step": "a", "kind": kind, "on": [["batch_id", "batch_id"]]}}],
         }
         with pytest.raises(AlgebraError):
             check(counted([rows, twice]), catalog(TEXTILE))
@@ -405,7 +405,7 @@ def test_keeping_the_first_position_per_group_leaves_one_row_per_group() -> None
     ranked = {"window": {"p": {"fn": "row_number", "per": ["batch_id"], "order": order}}}
     pick = {"group": ["batch_id"], "agg": {"home": ["first", "dye_house", [["batch_id", "asc"]]]}}
     away = [
-        {"join": {"step": "homes", "kind": "inner", "on": ["batch_id"]}},
+        {"join": {"step": "homes", "kind": "inner", "on": [["batch_id", "batch_id"]]}},
         {"filter": ["ne", "dye_house", "home"]},
         {"group": [], "agg": {"n": ["count"]}},
     ]
@@ -446,3 +446,98 @@ def test_listed_values_order_by_code_point() -> None:
     assert three(total(pairs, [{"filter": ["lt", "dye_house_a", "dye_house_b"]}], ["count"])) == 6
     with pytest.raises(AlgebraError):
         check(total("rows", [{"filter": ["lt", "hold_instruction", True]}], ["count"]), catalog(TEXTILE))
+
+
+BOUNDS = {
+    "name": "b",
+    "from": "rows",
+    "do": [{"group": [], "agg": {"lo": ["min", "treatment_day"], "hi": ["max", "treatment_day"]}}],
+}
+DIGITS = " UNION ALL ".join(f"SELECT {n} AS n" for n in range(10))
+
+
+def test_the_trino_statement_of_periods_between_two_days_of_a_step() -> None:
+    # The statement a real Trino server meets: a table of the numbers 0 to 9999, each a number of
+    # months after the first day of the month of the first bound, kept up to the month of the other.
+    span = {"periods": "month", "from": {"step": "b", "column": "lo"}, "to": {"step": "b", "column": "hi"}}
+    plan = counted([BOUNDS, {"name": "s", "from": span, "do": [{"group": [], "agg": {"n": ["count"]}}]}])
+    sql = compile_sql(check(plan, catalog(TEXTILE)), catalog(TEXTILE), TRINO)
+    lo = "(SELECT v.c_lo FROM s_b AS v)"
+    hi = "(SELECT v.c_hi FROM s_b AS v)"
+    first_of = "DATE_ADD('day', 1 - CAST(SUBSTR(CAST({d} AS VARCHAR), 9, 2) AS BIGINT), {d})"
+    expected = (
+        f"s_s__p__d AS ({DIGITS}), "
+        "s_s__p__k AS (SELECT d1.n * 1000 + d2.n * 100 + d3.n * 10 + d4.n AS n FROM s_s__p__d AS d1 "
+        "CROSS JOIN s_s__p__d AS d2 CROSS JOIN s_s__p__d AS d3 CROSS JOIN s_s__p__d AS d4), "
+        "s_s__p AS (SELECT q.c_period FROM "
+        f"(SELECT DATE_ADD('month', k.n, {first_of.format(d=lo)}) AS c_period "
+        f"FROM s_s__p__k AS k) AS q WHERE q.c_period <= {first_of.format(d=hi)}), "
+        "s_s__0 AS (SELECT z.c_period AS c_period, CAST(SUBSTR(CAST(z.c_period AS VARCHAR), 1, 4) AS BIGINT) "
+        "AS c_year, CAST(SUBSTR(CAST(z.c_period AS VARCHAR), 6, 2) AS BIGINT) AS c_month FROM s_s__p AS z)"
+    )
+    assert expected in sql
+
+
+def test_the_trino_statement_of_the_text_functions() -> None:
+    cond = [
+        "and",
+        ["le", ["length", NOTE], 15],
+        ["contains", ["trim", NOTE], ["text", "HOLD"]],
+        ["starts_with", NOTE, ["text", "a"]],
+        ["ends_with", NOTE, ["text", "z"]],
+    ]
+    plan = check(total("rows", [{"filter": cond}], ["count"]), catalog(TEXTILE), (NOTE,))
+    sql = compile_sql(plan, catalog(TEXTILE), TRINO)
+    n = "t.c_colour_note"
+    expected = (
+        f"WHERE ((LENGTH({n}) <= 15) AND (STRPOS(TRIM(BOTH ' ' FROM {n}), 'HOLD') > 0) AND "
+        f"(SUBSTR({n}, 1, LENGTH('a')) = 'a') AND (CASE WHEN LENGTH('z') > LENGTH({n}) THEN FALSE "
+        f"ELSE SUBSTR({n}, LENGTH({n}) - LENGTH('z') + 1) = 'z' END))"
+    )
+    assert expected in sql
+
+
+def test_a_join_names_its_columns_in_pairs_only() -> None:
+    bare = {"join": {"step": "b", "kind": "semi", "on": ["batch_id"]}}
+    grouped = {"name": "b", "from": "rows", "do": [{"group": ["batch_id"], "agg": {"k": ["count"]}}]}
+    with pytest.raises(AlgebraError, match="pairs"):
+        check(
+            counted(
+                [grouped, {"name": "s", "from": "rows", "do": [bare, {"group": [], "agg": {"n": ["count"]}}]}]
+            ),
+            catalog(TEXTILE),
+        )
+
+
+def test_a_name_of_a_period_column_cannot_be_given_again() -> None:
+    months = {"periods": "month", "from": "2024-01-01", "to": "2024-03-31"}
+    for again in ({"derive": {"year": 1}}, {"derive": {"period": "2024-01-01"}}):
+        with pytest.raises(AlgebraError, match="a column of the periods this step reads"):
+            check(total(months, [again], ["count"]), catalog(TEXTILE))
+    later = {"name": "m", "from": months, "do": []}
+    with pytest.raises(AlgebraError, match="a column of the periods this step reads"):
+        check(
+            counted(
+                [
+                    later,
+                    {
+                        "name": "s",
+                        "from": "m",
+                        "do": [{"derive": {"month": 2}}, {"group": [], "agg": {"n": ["count"]}}],
+                    },
+                ]
+            ),
+            catalog(TEXTILE),
+        )
+    # After a group the period columns are gone and the names are free.
+    regrouped = [{"group": ["year"], "agg": {"k": ["count"]}}, {"derive": {"month": 1}}]
+    assert three(total(months, regrouped, ["count"])) == 1
+
+
+def test_one_is_never_added_to_a_number_of_days_between_two_days() -> None:
+    gap = ["days_between", "treatment_day", "2025-06-01"]
+    for wrong in (["add", gap, 1], ["add", 1, gap], ["sub", gap, -1]):
+        with pytest.raises(AlgebraError, match="count_days counts both end days"):
+            check(total("rows", [{"derive": {"x": wrong}}], ["count"]), catalog(TEXTILE))
+    # The gap less 1 is the number of days strictly between.
+    check(total("rows", [{"derive": {"x": ["sub", gap, 1]}}], ["count"]), catalog(TEXTILE))

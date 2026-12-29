@@ -133,7 +133,15 @@ class _Lower:
                 ops += [*ctx.prelude, {"group": op["group"], "agg": aggs}]
                 unit, key = None, tuple(op["group"])
             elif "join" in op:
-                ops.append({"join": {"step": op["join"]["step"], "kind": "left", "on": op["join"]["on"]}})
+                ops.append(
+                    {
+                        "join": {
+                            "step": op["join"]["step"],
+                            "kind": "left",
+                            "on": [[c, c] for c in op["join"]["on"]],
+                        }
+                    }
+                )
             elif "top" in op:
                 top = op["top"]
                 ops.append({"order": top["order"], "take": top.get("n", 1), "skip": top.get("skip", 0)})
@@ -197,7 +205,7 @@ class _Lower:
             return [op, *(self.expr(a, ctx) for a in args[:-1]), args[-1]]
         if op == "exists":
             mark = self.fresh()
-            join: dict = {"step": args[0], "kind": "mark", "on": args[1], "as": mark}
+            join: dict = {"step": args[0], "kind": "mark", "on": [[c, c] for c in args[1]], "as": mark}
             if len(args) == 3:
                 day, low, high = args[2]
                 join["where"] = [
@@ -218,7 +226,7 @@ class _Lower:
             link = self.cat.key(ctx.unit)[0]
             table = ROWS if op == "rows" else PARENTS
             step, value = self.helper(table, args[0], [link])
-            ctx.prelude.append({"join": {"step": step, "kind": "left", "on": [link]}})
+            ctx.prelude.append({"join": {"step": step, "kind": "left", "on": [[link, link]]}})
             return ["coalesce", value, 0] if args[0][0] in _COUNTED else value
         return [op, *(self.expr(a, ctx) for a in args)]
 

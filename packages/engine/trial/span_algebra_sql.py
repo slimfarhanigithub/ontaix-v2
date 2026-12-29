@@ -147,12 +147,15 @@ class Trino(Dialect):
     ) -> list[tuple[str, str]]:
         digits = " UNION ALL ".join(f"SELECT {n} AS n" for n in range(10))
         numbers = (
-            f"SELECT a.n * 1000 + b.n * 100 + c.n * 10 + d.n AS n FROM ({digits}) AS a "
-            f"CROSS JOIN ({digits}) AS b "
-            f"CROSS JOIN ({digits}) AS c CROSS JOIN ({digits}) AS d"
+            f"SELECT d1.n * 1000 + d2.n * 100 + d3.n * 10 + d4.n AS n FROM {name}__d AS d1 "
+            f"CROSS JOIN {name}__d AS d2 CROSS JOIN {name}__d AS d3 CROSS JOIN {name}__d AS d4"
         )
-        stepped = f"SELECT {advance('k.n')} AS c_period FROM ({numbers}) AS k"
-        return [(name, f"SELECT q.c_period FROM ({stepped}) AS q WHERE q.c_period <= {stop}")]
+        stepped = f"SELECT {advance('k.n')} AS c_period FROM {name}__k AS k"
+        return [
+            (f"{name}__d", digits),
+            (f"{name}__k", numbers),
+            (name, f"SELECT q.c_period FROM ({stepped}) AS q WHERE q.c_period <= {stop}"),
+        ]
 
 
 class Sqlite(Dialect):
@@ -224,12 +227,19 @@ def compile_sql(plan: Checked, cat: Catalog, dialect: Dialect) -> str:
     return _Compiler(plan, cat, dialect).statement()
 
 
+def compile_strict(plan: Checked, cat: Catalog, dialect: Dialect) -> str:
+    """The statement with every "if" undefined where its condition is undefined: where it gives
+    another figure than `compile_sql`, an undefined comparison decided the answer."""
+    return _Compiler(plan, cat, dialect, strict=True).statement()
+
+
 def _quote(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
 class _Compiler:
-    def __init__(self, plan: Checked, cat: Catalog, dialect: Dialect):
+    def __init__(self, plan: Checked, cat: Catalog, dialect: Dialect, strict: bool = False):
+        self.strict = strict
         self.plan = plan
         self.cat = cat
         self.d = dialect
@@ -337,7 +347,7 @@ class _Compiler:
         if isinstance(bound, date):
             return self.d.day(bound)
         assert isinstance(bound, tuple)
-        return f"(SELECT b.c_{bound[1]} FROM s_{bound[0]} AS b)"
+        return f"(SELECT v.c_{bound[1]} FROM s_{bound[0]} AS v)"
 
     def start(self, d: str, unit: str) -> str:
         if unit == "day":
@@ -560,7 +570,8 @@ class _Compiler:
         if op == "greatest":
             return d.greatest(a[0], a[1])
         if op == "if":
-            return f"CASE WHEN {a[0]} THEN {a[1]} ELSE {a[2]} END"
+            otherwise = f"WHEN NOT {a[0]} THEN {a[2]}" if self.strict else f"ELSE {a[2]}"
+            return f"CASE WHEN {a[0]} THEN {a[1]} {otherwise} END"
         if op == "coalesce":
             return f"COALESCE({a[0]}, {a[1]})"
         if op == "days_between":

@@ -33,8 +33,9 @@ Operations, applied in the order written:
                                    K is inner, left (the other columns undefined where nothing
                                    matches), semi (the rows with a match), anti (the rows without)
                                    or mark (a true-or-false column `as`: whether a match exists);
-                                   "on" lists column names, the same on both sides, or [mine,
-                                   theirs] pairs; "where" may read the other side's column c as
+                                   "on" lists [mine, theirs] pairs of column names, a name with
+                                   itself where both sides call it the same; "where" may read the
+                                   other side's column c as
                                    ["their", c]; inner and left need S unique on its "on" columns,
                                    so no row is repeated
     {"order": [[column, "asc" | "desc"], ...], "take": n, "skip": k}
@@ -377,6 +378,7 @@ class _Checker:
         self.uses: set[str] = set()
         self.nodes = 0
         self.depth = 0
+        self.periodic: set[str] = set()  # the period columns the current step carries
 
     def plan(self, plan: object) -> Checked:
         _need(isinstance(plan, dict), "a plan is an object")
@@ -419,6 +421,7 @@ class _Checker:
         _need(isinstance(name, str) and _NAME.fullmatch(name) is not None, "a bad step name")
         _need(name not in self.steps and name not in (ROWS, PARENTS), "a step name is used twice")
         source = self.source(step["from"])
+        self.periodic = self.period_names(source)
         ops = step.get("do", [])
         _need(isinstance(ops, list) and len(ops) <= MAX_OPS, "the operations of a step are a list")
         out, keys = source.out, source.keys
@@ -492,6 +495,17 @@ class _Checker:
             self.uses.add("src:cross")
             return Source("cross", members=tuple(parts), out=out, keys=keys)
         raise AlgebraError("a bad source")
+
+    def period_names(self, source: Source) -> set[str]:
+        """The names of period columns a source carries, directly, through a cross or a step."""
+        if source.kind == "periods":
+            return {n for n, _ in source.out}
+        if source.kind == "cross":
+            return {f"{n}{s}" for m, s in source.members for n in self.period_names(m)}
+        if source.kind == "step":
+            found = self.steps[source.name]
+            return self.period_names(found.source) & {n for n, _ in found.out}
+        return set()
 
     def bound(self, node: object) -> object:
         if isinstance(node, str):
@@ -608,11 +622,11 @@ class _Checker:
         on = spec["on"]
         _need(isinstance(on, list), "on is a list")
         for item in on:
-            if isinstance(item, str):
-                mine, their = item, item
-            else:
-                _need(isinstance(item, list) and len(item) == 2, "on lists names or [mine, theirs] pairs")
-                mine, their = str(item[0]), str(item[1])
+            _need(
+                isinstance(item, list) and len(item) == 2 and all(isinstance(n, str) for n in item),
+                'on lists [mine, theirs] pairs of column names, ["day", "day"] where both sides say day',
+            )
+            mine, their = item
             _need(mine in cols and their in theirs, f"no join column {item}")
             _need(
                 cols[mine] == theirs[their] or (_numeric(cols[mine]) and _numeric(theirs[their])),
@@ -632,6 +646,10 @@ class _Checker:
             )
             added = tuple((n, k) for n, k in other.out if n not in joined)
             for n, _ in added:
+                _need(
+                    n not in self.periodic or n not in cols,
+                    f"the joined column {n} is named like a column of the periods this step reads",
+                )
                 _need(n not in cols, f"a joined column is named like another: {n}")
             new += list(added)
         mark = ""
@@ -778,6 +796,10 @@ class _Checker:
 
     def new(self, name: object, cols: dict[str, str]) -> None:
         _need(isinstance(name, str) and _NAME.fullmatch(name) is not None, "a bad column name")
+        _need(
+            name not in self.periodic or name not in cols,
+            f"the name {name} is a column of the periods this step reads: give the new column another name",
+        )
         _need(name not in cols, f"the name {name} is used twice")
 
     # --- expressions --------------------------------------------------------------------------
@@ -857,6 +879,16 @@ class _Checker:
             self.uses.add(f"fn:{op}")
             if op != "mul" and a.kind == DATE and b.kind == INT:
                 return X(op, (a, b), DATE)
+            # 1 added to a number of days between two days, or -1 taken from it; the gap less 1 is
+            # the number of days strictly between.
+            added = op == "add" and any(
+                x.op == "days_between" and y.op == "lit" and y.args[0] == 1 for x, y in ((a, b), (b, a))
+            )
+            taken = op == "sub" and a.op == "days_between" and b.op == "lit" and b.args[0] == -1
+            _need(
+                not (added or taken),
+                "1 is never added to a number of days between two days: count_days counts both end days",
+            )
             _need(_numeric(a.kind) and _numeric(b.kind), f"{op} is of numbers, or a day and a whole number")
             return X(op, (a, b), INT if a.kind == b.kind == INT else REAL)
         if op in ("div", "percent"):

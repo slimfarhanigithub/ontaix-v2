@@ -20,6 +20,7 @@ import re
 from typing import Literal
 
 from ontaix_engine.analytics.scoped_draft import Release
+from trial import span_algebra_prompt, span_algebra_route
 from trial.span_draft_catalog import catalog, facts, text
 from trial.span_draft_model import DEPLOYMENT
 from trial.span_draft_plan import Compiled
@@ -63,6 +64,7 @@ from trial.span_draft_plan import Compiled
 # parent records of a region names those records, each once (`rendering`); under the other four
 # it sees `Compiled.rows_text`. The replies drafted under each replay under it.
 Naming = Literal[
+    "algebra",
     "periods",
     "looks",
     "spans",
@@ -353,7 +355,9 @@ _SECOND_HEAD = (
     'few words, under "conditions"; then write the plan that states exactly those.\n\n'
 )
 _CONDITIONS = ('{"plan": {', '{"conditions": ["...", ...], "plan": {')
+_REPLY_ALGEBRA = span_algebra_prompt.REPLY_HEAD + _MISSING_FACT + _REPLY_TAIL + _NAMING_FACT
 _DRAFT = {
+    "algebra": _DRAFT_HEAD + _REPLY_ALGEBRA + "\n\n" + span_algebra_prompt.LANGUAGE,
     "periods": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "looks": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
     "spans": _DRAFT_HEAD + _REPLY_FACT + "\n\n" + _LANGUAGE_DAYS,
@@ -369,6 +373,10 @@ _DRAFT = {
     "own": _DRAFT_HEAD + _REPLY_OWN + "\n\n" + _LANGUAGE,
 }
 _SECOND = {
+    "algebra": _SECOND_HEAD
+    + _REPLY_ALGEBRA.replace('{"plan": {', '{"conditions": ["...", ...], "plan": {')
+    + "\n\n"
+    + span_algebra_prompt.LANGUAGE,
     "periods": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "looks": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
     "spans": _SECOND_HEAD + _REPLY_FACT.replace(*_CONDITIONS) + "\n\n" + _LANGUAGE_DAYS,
@@ -427,7 +435,7 @@ def draft(question: str, release: Release, effort: str = "none", naming: Naming 
     """The request that drafts a plan."""
     return _body(
         _language(_DRAFT[naming], question, naming),
-        "CATALOG\n" + text(catalog(release)) + "\n\nQUESTION\n" + _cut(question),
+        "CATALOG\n" + _catalog(release, naming) + "\n\nQUESTION\n" + _cut(question),
         DRAFT_TOKENS,
         effort,
     )
@@ -437,7 +445,7 @@ def second(question: str, release: Release, effort: str = "none", naming: Naming
     """The request that drafts a plan under the second prompt."""
     return _body(
         _language(_SECOND[naming], question, naming),
-        "QUESTION\n" + _cut(question) + "\n\nCATALOG\n" + text(catalog(release)),
+        "QUESTION\n" + _cut(question) + "\n\nCATALOG\n" + _catalog(release, naming),
         DRAFT_TOKENS,
         effort,
     )
@@ -460,9 +468,16 @@ def rendering(compiled: Compiled, naming: Naming) -> str:
     return compiled.rows_text
 
 
-def same(question: str, release: Release, rendering: str, effort: str = "none") -> dict:
-    """The request that compares a question with the rendering of a plan."""
+def same(
+    question: str, release: Release, rendering: str, effort: str = "none", naming: Naming | None = None
+) -> dict:
+    """The request that compares a question with the rendering of a plan. Under "algebra" the facts
+    of the data also say what the free-text field a plan may read holds."""
     data = facts(catalog(release))
+    if naming == "algebra":
+        data += "".join(
+            "\n" + span_algebra_prompt.fact_note(n) for n in span_algebra_route.text_fields(release)
+        )
     user = "QUESTION\n" + _cut(question) + "\n\nTHE DATA\n" + data + "\n\nCALCULATION\n" + rendering
     return _body(_SAME, user, SAME_TOKENS, effort)
 
@@ -491,6 +506,20 @@ def recheck_clause(compared: dict, reply: str) -> dict:
             dict(role="user", content=_RECHECK_CLAUSE),
         ],
     )
+
+
+def _catalog(release: Release, naming: Naming) -> str:
+    """The catalog of a request: under "algebra" with the free-text fields a plan may read."""
+    found = text(catalog(release))
+    if naming != "algebra":
+        return found
+    notes = [span_algebra_prompt.catalog_note(n) for n in span_algebra_route.text_fields(release)]
+    if not notes:
+        return found
+    lines = found.split("\n")
+    flag = catalog(release).role("flag").name
+    at = next(i for i, line in enumerate(lines) if line.startswith(f"  {flag}:")) + 1
+    return "\n".join([*lines[:at], *notes, *lines[at:]])
 
 
 def repair(

@@ -49,6 +49,11 @@ def evaluate(plan: Checked, cat: Catalog, data: dict[str, list[dict]]) -> int:
     return _Run(plan, cat, data).answer()
 
 
+def evaluate_expression(x: X, row: Row) -> object:
+    """The value of one checked expression on one row."""
+    return _ev(x, row)
+
+
 class _Run:
     def __init__(self, plan: Checked, cat: Catalog, data: dict[str, list[dict]]):
         self.plan = plan
