@@ -316,21 +316,48 @@ SPREAD = _one(
     ["round", ["from", "s", ["avg", "n"]], "floor"],
 )
 SIGNED = _one([], ["round", ["from", "rows", ["avg", "gas_cents"]], "floor"])
+# A number of whole months whose month ends the question does not settle, and a number of days from
+# the later of two consecutive flights to the earlier one.
+MONTHS = _one([], ["from", "rows", ["sum", ["months", "2025-01-31", "flight_day", "clamped"]]])
+WINDOW = {
+    "fn": "lag",
+    "of": "flight_day",
+    "per": ["balloon_id"],
+    "order": [["flight_day", "desc"], ["flight_id", "asc"]],
+}
+BACKWARD = _one(
+    [
+        {"window": {"other_day": WINDOW}},
+        {"filter": ["not", ["null", "other_day"]]},
+        {"calc": {"gap": ["days", "other_day", "flight_day", "gap"]}},
+    ],
+    ["from", "s", ["max", "gap"]],
+)
 OPEN = [
     (SPREAD, "On average, how many Grounded flights did a launch site record, rounded down?", "spread:"),
-    (SIGNED, "What is the average duty of a fill in cents, rounded down?", "negative:"),
+    (SIGNED, "What is the average gas cost of a flight in cents, rounded down?", "negative:"),
+    (
+        MONTHS,
+        "Adding up over all flights, how many whole months passed from 31 January 2025 to each?",
+        "months:",
+    ),
+    (BACKWARD, "Between consecutive flights of the same balloon, how many days pass at most?", "backward:"),
 ]
 
 
 @pytest.mark.parametrize(("plan", "question", "rule"), OPEN)
-def test_an_average_or_a_rounding_the_question_leaves_open_is_blocked_with_no_figure(
+def test_a_plan_a_rule_of_the_platform_refuses_is_blocked_with_no_figure(
     tmp_path, idle, plan, question, rule
 ):
     job = dict(_job("native", 69, question), index=1)
-    texts = [json.dumps(plan), json.dumps({"same": True}), json.dumps({"same": True})]
+    # The model drafts the same plan again wherever it is asked: a repair brings back the refused plan.
+    texts = [json.dumps(plan), json.dumps(plan), json.dumps({"same": True}), json.dumps({"same": True})]
     sent, _, saved, row = _run(tmp_path, job, texts, idle)
-    # A rule of the platform refuses the plan with no repair turn; the route makes no second look.
-    assert sent[0]["max_completion_tokens"] == 1600 and 1 <= row["calls"] <= 2 == len(sent)
+    # Within the three calls of a position, and no figure. The rules `spread`, `negative` and
+    # `months` take no repair turn; the rule `backward` gives the plan one repair turn.
+    assert sent[0]["max_completion_tokens"] == 1600 and 1 <= row["calls"] == len(sent) <= hosted.CALLS
+    repaired = len(sent) > 1 and sent[1]["max_completion_tokens"] == 1600
+    assert repaired == (rule == "backward:")
     assert (row["kind"], row["sql"], row["error"], row["missing"]) == ("blocked", None, None, [])
     assert "typed" not in row and row["readings"] == []
     seven.confirmed(row, job)
