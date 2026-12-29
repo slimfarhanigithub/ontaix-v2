@@ -2783,7 +2783,7 @@ After the tenth comparison the developer diagnosed its six losses on the spent b
 | 72/2 | Not replayable: 12 of 12 fresh drafts are right and admitted |
 | 74/0 | Not replayable: 11 of 11 fresh drafts are right and admitted |
 
-Ontaix lost 22 of the 96 calculations and missing-fact questions counted across the eight blind runs, with no wrong figure.
+Ontaix lost 22 of the 120 questions of the eight blind runs (20 calculations and 2 names of a missing fact), with no wrong figure.
 
 | Class of cause | Losses | Share |
 |---|---|---|
