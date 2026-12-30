@@ -19,13 +19,15 @@ list of their pairs. Where no such form exists the policy refuses the plan by ca
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import date
 
 from ontaix_engine.analytics.related import RelatedRelease
 from trial.span_algebra import (
     DATE,
+    MAX_PERIODS,
     Agg,
     Checked,
     Op,
@@ -37,9 +39,29 @@ from trial.span_algebra import (
 )
 from trial.span_draft_catalog import PARENTS, ROWS, Catalog
 
+# The most periods a written list of periods holds under the read policy; a longer list is a
+# sequence of days.
+WRITTEN_PERIODS = 366
+# The most values of a written list a cross is written once for.
+WRITTEN_VALUES = 64
+
 # Where a column of a step comes from, for the read policy: (table, column) for an unchanged column
 # of a table of the release, None for any other value (a written list, a period, a computed value).
 Origin = tuple[str, str] | None
+
+
+@dataclass
+class _Member:
+    """The rows of a source being given the flags and values of joins: the last statement, its
+    columns, the names in use, and the source's own columns."""
+
+    current: str
+    known: list
+    taken: set
+    base: set
+    # The values this step derives as well, by the same expression of unchanged source columns.
+    mine: dict
+    shared: set
 
 
 class PolicyRefused(ValueError):
@@ -222,9 +244,11 @@ class Sqlite(Dialect):
         self, name: str, start: str, stop: str, advance: Callable[[str], str]
     ) -> list[tuple[str, str]]:
         first = f"SELECT {advance('0')} AS c_period, 0 AS k WHERE {advance('0')} <= {stop}"
+        # More than MAX_PERIODS periods is an error, as in the plan's meaning: JSON('') fails.
+        following = advance("(r.k + 1)")
         more = (
-            f"SELECT {advance('(r.k + 1)')}, r.k + 1 FROM {name}__n AS r "
-            f"WHERE r.k < 9999 AND {advance('(r.k + 1)')} <= {stop}"
+            f"SELECT {following}, r.k + 1 FROM {name}__n AS r WHERE CASE WHEN {following} <= {stop} "
+            f"THEN (CASE WHEN r.k + 1 >= {MAX_PERIODS} THEN JSON('') ELSE 1 END) ELSE 0 END"
         )
         return [(f"{name}__n", f"{first} UNION ALL {more}"), (name, f"SELECT r.c_period FROM {name}__n AS r")]
 
@@ -257,6 +281,7 @@ class _Compiler:
         self.ctes: list[tuple[str, str]] = []
         self.recursive = False
         self.origins: dict[str, dict[str, Origin]] = {}
+        self.count = 0
         self.steps = {step.name: step for step in plan.steps}
 
     def statement(self) -> str:
@@ -265,12 +290,24 @@ class _Compiler:
                 "a plan without a table", "a statement that reads no table of the release is no read of it"
             )
         for step in self.plan.steps:
-            sql, cols = self.source(step.source, step.name)
             self.origin = self.source_origins(step.source)
-            current = f"s_{step.name}__0"
-            self.ctes.append((current, sql))
+            first = 1
+            crossed = None
+            if step.source.kind == "cross" and self.d.policy and self.written_rows(step.source) is None:
+                crossed = self.cross_of_steps(step)
+            if crossed is not None:
+                current, cols, first = crossed
+                sql = None
+            else:
+                sql, cols = self.source(step.source, step.name)
+                current = f"s_{step.name}__0"
+                self.ctes.append((current, sql))
             self.here = (step, cols)
             for at, op in enumerate(step.ops, 1):
+                if at < first:
+                    self.carry(op)
+                    cols = op.out
+                    continue
                 self.at = at
                 current = self.op(op, current, cols, f"s_{step.name}__{at}")
                 self.carry(op)
@@ -304,12 +341,15 @@ class _Compiler:
             return self.periods(src, step), src.out
         assert src.kind == "cross"
         written = self.written_rows(src)
-        if written is not None:
+        if written is not None and len(written) <= WRITTEN_PERIODS:
             if not written:
                 return "SELECT " + ", ".join(f"NULL AS c_{n}" for n, _ in src.out) + " WHERE 1 = 0", src.out
             rows = (", ".join(f"{e} AS c_{n}" for e, n in row) for row in written)
             return " UNION ALL ".join(f"SELECT {row}" for row in rows), src.out
         if self.d.policy:
+            expanded = self.expanded(src)
+            if expanded is not None:
+                return expanded, src.out
             raise PolicyRefused(
                 "src:cross", "a cross with a step of the data is a join that ties no approved relationship"
             )
@@ -321,6 +361,120 @@ class _Compiler:
             parts.append(f"({sql}) AS {alias}")
             select += [f"{alias}.c_{n} AS c_{n}{suffix}" for n, _ in cols]
         return f"SELECT {', '.join(select)} FROM {parts[0]} CROSS JOIN {parts[1]}", src.out
+
+    def expanded(self, src: Source) -> str | None:
+        """A cross whose one member holds one row per value of a written list (the list itself, or
+        a step read from it that is unique on its column), written as the other member's rows once
+        for each such value: the value written, the member's other columns looked up on it, and the
+        rows kept only where the member holds that value."""
+        for one, other in ((1, 0), (0, 1)):
+            member, suffix = src.members[one]
+            values = self.written_values(member)
+            if values is None or not values[1] or len(values[1]) > WRITTEN_VALUES:
+                continue
+            column, written, step = values
+            rest, rest_suffix = src.members[other]
+            sql, cols = self.source(rest, "x")
+            mine = ", ".join(f"m.c_{n} AS c_{n}{rest_suffix}" for n, _ in cols)
+            branches = []
+            for v in written:
+                if step is None:
+                    theirs = [f"{e} AS c_{n}{suffix}" for e, n in v]
+                    keep = ""
+                else:
+                    value = next(e for e, n in v if n == column)
+                    holder = f"FROM s_{step} AS j WHERE j.c_{column} = {value}"
+                    theirs = [
+                        f"{value} AS c_{n}{suffix}"
+                        if n == column
+                        else f"(SELECT j.c_{n} {holder}) AS c_{n}{suffix}"
+                        for n, _ in self.steps[step].out
+                    ]
+                    keep = f" WHERE EXISTS (SELECT 1 {holder})"
+                both = [mine, *theirs] if other == 0 else [*theirs, mine]
+                branches.append(f"SELECT {', '.join(both)} FROM ({sql}) AS m{keep}")
+            return " UNION ALL ".join(branches)
+        return None
+
+    def written_values(self, member: Source) -> tuple[str, list, str | None] | None:
+        """The written rows of a member, with the column that names a row and, for a step, the
+        step: a list or periods between two written days, or a step read from one through steps
+        that keep rows, add values and add values looked up on that column, unique on it."""
+        if member.kind != "step":
+            rows = self.written_rows(member)
+            if rows is None:
+                return None
+            return (rows[0][0][1] if rows else ""), rows, None
+        chain = self.ancestors(member)
+        root = chain[-1]
+        written = self.written_rows(root)
+        if not written:
+            return None
+        column = written[0][0][1]
+        ops = self.ops_from(member, root)
+        if ops is None or any(
+            o.kind not in ("filter", "derive") and not (o.kind == "join" and o.join == "left") for o in ops
+        ):
+            return None
+        if any(o.kind == "derive" and column in dict(o.items) for o in ops):
+            return None
+        if (column,) not in self.steps[member.name].keys:
+            return None
+        return column, written, member.name
+
+    def cross_of_steps(self, step) -> tuple[str, tuple, int] | None:
+        """A cross with a step of the data that the step keeps by a test and groups on a key of the
+        other member, written as one row per row of that member that has a match: the rows of the
+        cross are its row with every row of the data that passes the test, so each aggregate of the
+        group is the same aggregate over those rows of the data, and the group exists where one
+        passes. Returns the statement of the grouped rows, their columns and the first operation
+        after the grouping; None where the step is not of that kind."""
+        src = step.source
+        filters = []
+        at = 0
+        while at < len(step.ops) and step.ops[at].kind == "filter":
+            filters.append(step.ops[at].cond)
+            at += 1
+        if not filters or at == len(step.ops) or step.ops[at].kind != "group":
+            return None
+        group = step.ops[at]
+        if any(a.fn in ("first", "last") for _, a in group.items):
+            return None
+        members = []
+        for member, suffix in src.members:
+            sql, cols = self.source(member, f"{step.name}__x")
+            keys = self.steps[member.name].keys if member.kind == "step" else member.keys
+            members.append((member, suffix, sql, cols, keys))
+        for outer, inner in ((0, 1), (1, 0)):
+            _, sa, sql_a, cols_a, keys_a = members[outer]
+            _, sb, sql_b, cols_b, _ = members[inner]
+            a_names = {f"{n}{sa}" for n, _ in cols_a}
+            b_names = {f"{n}{sb}" for n, _ in cols_b}
+            if not set(group.columns) <= a_names:
+                continue
+            if not any(k and {f"{c}{sa}" for c in k} <= set(group.columns) for k in keys_a):
+                continue
+            a_rel, b_rel = f"s_{step.name}__xa", f"s_{step.name}__xb"
+            a_cols = ", ".join(f"m.c_{n} AS c_{n}{sa}" for n, _ in cols_a)
+            b_cols = ", ".join(f"m.c_{n} AS c_{n}{sb}" for n, _ in cols_b)
+            self.ctes.append((a_rel, f"SELECT {a_cols} FROM ({sql_a}) AS m"))
+            self.ctes.append((b_rel, f"SELECT {b_cols} FROM ({sql_b}) AS m"))
+
+            def inner_of(text: str, b_names: set[str] = b_names) -> str:
+                for n in sorted(b_names, key=len, reverse=True):
+                    text = re.sub(rf"\bt\.c_{re.escape(n)}\b", f"j.c_{n}", text)
+                return text
+
+            test = inner_of(" AND ".join(f"({self.x(c)})" for c in filters))
+            select = [f"t.c_{c} AS c_{c}" for c in group.columns]
+            for n, a in group.items:
+                select.append(f"(SELECT {inner_of(self.agg(a, 0))} FROM {b_rel} AS j WHERE {test}) AS c_{n}")
+            name = f"s_{step.name}__{at + 1}"
+            exists = f"EXISTS (SELECT 1 FROM {b_rel} AS j WHERE {test})"
+            sql = f"SELECT {', '.join(select)} FROM {a_rel} AS t WHERE {exists}"
+            self.ctes.append((name, sql))
+            return name, group.out, at + 2
+        return None
 
     def table(self, name: str) -> str:
         cat = self.cat
@@ -360,14 +514,16 @@ class _Compiler:
                 return (
                     "SELECT " + ", ".join(f"NULL AS c_{n}" for n, _ in period_columns(unit)) + " WHERE 1 = 0"
                 )
-            rows = [self.period_row(unit, self.d.day(day)) for day in days]
-            return " UNION ALL ".join(f"SELECT {row}" for row in rows)
+            if len(days) <= WRITTEN_PERIODS:
+                rows = [self.period_row(unit, self.d.day(day)) for day in days]
+                return " UNION ALL ".join(f"SELECT {row}" for row in rows)
+            # A longer list is generated from its first and last period.
+            start, stop = self.d.day(days[0]), self.d.day(days[-1])
+        else:
+            low, high = self.bound(src.low), self.bound(src.high)
+            start, stop = self.start(low, unit), self.start(high, unit)
         if self.d.policy:
-            raise PolicyRefused(
-                "src:periods.bound", "a list of periods whose bound is read from a step is no written list"
-            )
-        low, high = self.bound(src.low), self.bound(src.high)
-        start, stop = self.start(low, unit), self.start(high, unit)
+            return self.sequence(unit, start, stop)
 
         def advance(n: str) -> str:
             if unit == "day":
@@ -381,6 +537,23 @@ class _Compiler:
         self.ctes += self.d.series(name, start, stop, advance)
         self.recursive = self.recursive or self.d.recursive
         return f"SELECT {self.period_row(unit, 'z.c_period')} FROM {name} AS z"
+
+    def sequence(self, unit: str, start: str, stop: str) -> str:
+        """The periods from the one that starts on `start` to the one that starts on `stop`, both
+        included, as a sequence of days; none where either is undefined or `stop` comes first.
+        More than MAX_PERIODS of them is an error, as in the plan's meaning: Trino raises for a
+        sequence that long."""
+        step = {
+            "day": "INTERVAL '1' DAY",
+            "week": "INTERVAL '7' DAY",
+            "month": "INTERVAL '1' MONTH",
+            "quarter": "INTERVAL '3' MONTH",
+            "year": "INTERVAL '1' YEAR",
+        }[unit]
+        # Never backwards: from `start` to `start` at least, the days after `stop` left out after.
+        end = self.d.greatest(start, stop)
+        days = f"UNNEST(SEQUENCE({start}, {end}, {step})) AS z(c_period)"
+        return f"SELECT {self.period_row(unit, 'z.c_period')} FROM {days} WHERE z.c_period <= {stop}"
 
     def bound(self, bound: object) -> str:
         if isinstance(bound, date):
@@ -548,161 +721,65 @@ class _Compiler:
         return name
 
     def per_group(self, op: Op, cols: tuple, name: str) -> str | None:
-        """A join of a step to a grouping of the same rows, written as the values of each row's
-        group, or None where the join is not of that kind.
+        """A join of a step to another step read from the same rows, written over those rows, or
+        None where the join is not of that kind.
 
-        The kind: this step reads the same source as the other step and has so far only kept rows
-        and added values; the other step, read back through the steps it reads one after the other
-        up to that source, keeps rows and adds values, groups by columns K of that source, then
-        keeps groups, adds values and keeps the first groups of one order; the join is on K, each
-        column to itself, with no further condition. Then the group a row joins is the group of its
-        own values of K among the source's rows that the other step keeps, and the row has a match
-        exactly where that group has a row and is kept after grouping. Each aggregate of the group
-        is the same aggregate over the window of the row's values of K, counting only the rows the
-        other step keeps; the first groups of an order that ends with K are those whose dense rank
-        among the kept groups, in that order, is within the count; a row whose K holds an undefined
-        value joins no group, as an equality fails on it."""
-        step, base = self.here
+        The kind: both steps read, back through the steps they read one after the other, one same
+        source; this step has since only kept rows, added values and kept the first rows of an
+        order; the join has no further condition. The other step is then one of two kinds over
+        that source, each written as a flag on every row of it, with the other step's values:
+
+            a grouping by columns K of the source, the join on K and maybe on values of the group:
+            the source's rows the other step keeps before grouping (by filters and by joins of the
+            same kind) form the groups; each aggregate of a group is the same aggregate over the
+            window of the row's values of K, counting only those rows; the group exists where it
+            has such a row and a defined K, is kept after grouping where its later filters hold,
+            and is among the first groups of an order (that ends with K) by its dense rank among
+            the kept groups; a further pair is an equality on the row;
+
+            a choice of rows of the source, the join on a key of the source and maybe on values of
+            the rows: the row is chosen where the other step keeps it (by filters and by joins of
+            the same kind) and is among the first rows of its order, by its position among the
+            kept rows; a further pair is an equality on the row.
+
+        This step's own operations from the source are then applied again over the rows with those
+        flags and values. A row whose join columns hold an undefined value matches nothing, as an
+        equality fails on it."""
+        if op.cond is not None:
+            return None
+        step, _ = self.here
         mine = step.ops[: self.at - 1]
-        if op.cond is not None or any(o.kind not in ("filter", "derive") for o in mine):
+        bases = self.ancestors(step.source)
+        theirs = self.ancestors(self.steps[op.step].source, op.step)
+        base = next((b for b in theirs if b in bases), None)
+        if base is None or base.kind == "cross":
             return None
-        chain = [self.steps[op.step]]
-        while chain[-1].source != step.source and chain[-1].source.kind == "step":
-            chain.append(self.steps[chain[-1].source.name])
-        if chain[-1].source != step.source:
+        before_mine = self.ops_from(step.source, base)
+        if before_mine is None:
             return None
-        ops = [o for s in reversed(chain) for o in s.ops]
-        at = next((i for i, o in enumerate(ops) if o.kind == "group"), None)
-        if at is None or not ops[at].columns:
+        mine_all = [*before_mine, *mine]
+        if any(o.kind not in ("filter", "derive", "order") for o in mine_all):
             return None
-        before, group, after = ops[:at], ops[at], ops[at + 1 :]
-        if any(o.kind not in ("filter", "derive") for o in before):
+        mark = len(self.ctes)
+        sql_base, base_cols = self.base_relation(base, name)
+        base_names = {n for n, _ in base_cols}
+        derived_mine = {n: e for o in mine_all if o.kind == "derive" for n, e in o.items}
+        taken = base_names | {n for n, _ in cols} | set(derived_mine) | {n for n, _ in self.here[1]}
+        changed = set(derived_mine)
+        reusable = {k: e for k, e in derived_mine.items() if set(_names(e)) <= base_names - changed}
+        state = _Member(sql_base, list(base_cols), set(taken), base_names, reusable, set())
+        found = self.member(op.step, op.pairs, base, state, name, derived_mine, top=True)
+        if found is None:
+            del self.ctes[mark:]
             return None
-        if any(o.kind not in ("filter", "derive", "order") for o in after):
-            return None
-        if sum(o.kind == "order" for o in after) > 1:
-            return None
-        keys = group.columns
-        if any(o.kind == "order" and not set(keys) <= {c for c, _ in o.order} for o in after):
-            return None
-        base_names = {n for n, _ in base}
-        changed = {n for o in (*mine, *before) if o.kind == "derive" for n, _ in o.items}
-        # A key the two steps both derive, by the same expression of unchanged source columns.
-        derived_mine = {n: e for o in mine if o.kind == "derive" for n, e in o.items}
-        derived_theirs = {n: e for o in before if o.kind == "derive" for n, e in o.items}
-        shared = {
-            k
-            for k in keys
-            if k in derived_mine
-            and derived_mine[k] == derived_theirs.get(k)
-            and set(_names(derived_mine[k])) <= base_names - changed
-        }
-        if not set(keys) <= (base_names - changed) | shared:
-            return None
-        # Every key matched to itself, and any further pair on a value of the group.
-        on_keys = {(k, k) for k in keys}
-        if not on_keys <= set(op.pairs) or any(t in keys for m, t in set(op.pairs) - on_keys):
-            return None
-        further = sorted(set(op.pairs) - on_keys)
-        if any(a.fn not in ("count", "sum", "avg", "min", "max", "any", "all") for _, a in group.items):
-            return None
-        # The names the window adds must be new to this step and to the source.
-        theirs = [n for o in before if o.kind == "derive" for n, _ in o.items if n not in shared]
-        theirs += [n for n, _ in group.items] + [n for o in after if o.kind == "derive" for n, _ in o.items]
-        taken = (
-            base_names | {n for n, _ in cols} | {n for o in mine if o.kind == "derive" for n, _ in o.items}
-        )
-        if (
-            len(set(theirs)) != len(theirs)
-            or set(theirs) & taken
-            or taken & {"zkept", "zmatch", "zrank", "zg"}
-        ):
-            return None
-        partition = ", ".join(f"t.c_{k}" for k in keys)
-        current = f"s_{step.name}__0"
-        known = list(base)
-        # The rows the other step keeps, as a flag over every row of the source.
-        kept = "TRUE"
-        for at_b, o in enumerate(before):
-            part = f"{name}g{at_b}"
-            if o.kind == "filter":
-                assert o.cond is not None
-                kept = f"(CASE WHEN {kept} AND {self.x(o.cond)} THEN TRUE ELSE FALSE END)"
-                continue
-            for n, e in o.items:
-                self.ctes.append((part, f"SELECT {_list(known)}, {self.x(e)} AS c_{n} FROM {current} AS t"))
-                known.append((n, e.kind))
-                current = part
-                part += "x"
-        flag = f"{name}gk"
-        self.ctes.append((flag, f"SELECT {_list(known)}, {kept} AS c_zkept FROM {current} AS t"))
-        known.append(("zkept", "bool"))
-        current = flag
-        over = f"OVER (PARTITION BY {partition})"
-        windows = [f"COUNT(CASE WHEN t.c_zkept THEN 1 END) {over} AS c_zmatch"]
-        for n, a in group.items:
-            test = "t.c_zkept" + (f" AND {self.x(a.cond)}" if a.cond is not None else "")
-            if a.fn in ("count", "any", "all"):
-                hits = f"COUNT(CASE WHEN {test} THEN 1 END) {over}"
-                value = {
-                    "count": hits,
-                    "any": f"({hits} > 0)",
-                    "all": f"({hits} = COUNT(CASE WHEN t.c_zkept THEN 1 END) {over})",
-                }[a.fn]
-            else:
-                assert a.arg is not None
-                inner = f"CASE WHEN {test} THEN {self.x(a.arg)} END"
-                if a.fn == "sum":
-                    value = f"COALESCE(SUM({inner}) {over}, 0)"
-                elif a.fn == "avg":
-                    value = f"AVG(CAST({inner} AS {self.d.double})) {over}"
-                else:
-                    value = f"{a.fn.upper()}({inner}) {over}"
-            windows.append(f"{value} AS c_{n}")
-        part = f"{name}gw"
-        self.ctes.append((part, f"SELECT {_list(known)}, {', '.join(windows)} FROM {current} AS t"))
-        known += [("zmatch", "int"), *((n, a.kind) for n, a in group.items)]
-        current = part
-        # The group of the row exists where it has a kept row and a defined value of every K, and
-        # is kept after grouping where every later filter of the other step holds on it.
-        match = " AND ".join(["t.c_zmatch > 0", *(f"t.c_{k} IS NOT NULL" for k in keys)])
-        tests = [f"t.c_{m} = t.c_{t}" for m, t in further]
-        for at_a, o in enumerate(after):
-            if o.kind == "filter":
-                assert o.cond is not None
-                match += f" AND {self.x(o.cond)}"
-                continue
-            if o.kind == "order":
-                # The kept groups first, then the others; the order ends with K, so its dense rank is
-                # the rank of the row's group among the kept groups.
-                part = f"{name}go"
-                first = f"CASE WHEN {match} THEN 0 ELSE 1 END"
-                rank = f"DENSE_RANK() OVER (ORDER BY {first}, {self.order(o.order)}) AS c_zrank"
-                self.ctes.append((part, f"SELECT {_list(known)}, {rank} FROM {current} AS t"))
-                known.append(("zrank", "int"))
-                current = part
-                match = f"{match} AND t.c_zrank > {o.skip} AND t.c_zrank <= {o.skip + o.take}"
-                continue
-            part = f"{name}ga{at_a}"
-            for n, e in o.items:
-                self.ctes.append((part, f"SELECT {_list(known)}, {self.x(e)} AS c_{n} FROM {current} AS t"))
-                known.append((n, e.kind))
-                current = part
-                part += "x"
-        part = f"{name}gm"
-        self.ctes.append(
-            (
-                part,
-                f"SELECT {_list(known)}, (CASE WHEN {match} THEN TRUE ELSE FALSE END) AS c_zg "
-                f"FROM {current} AS t",
-            )
-        )
-        extra = [c for c in known if c[0] not in base_names] + [("zg", "bool")]
-        current = part
-        # This step's own operations so far, again, over the rows with the values of their groups.
-        # A key both steps derive is already there, with the same value, and is not derived again.
-        here = list(base)
-        for at_m, o in enumerate(mine, 1):
+        hit, _ = found
+        shared = state.shared
+        extra = [c for c in state.known if c[0] not in base_names]
+        current = state.current
+        # This step's own operations from the source, again, over the rows with the flags and the
+        # values; a key both steps derive is there already, with the same value.
+        here = list(base_cols)
+        for at_m, o in enumerate(mine_all, 1):
             if o.kind == "derive" and shared:
                 kept_items = tuple((n, e) for n, e in o.items if n not in shared)
                 if not kept_items:
@@ -715,12 +792,6 @@ class _Compiler:
             )
             here = list(o.out)
         listed = _list(cols)
-        # The row matches where its group exists and every further pair holds on it.
-        hit = (
-            "t.c_zg"
-            if not tests
-            else f"(CASE WHEN t.c_zg AND {' AND '.join(tests)} THEN TRUE ELSE FALSE END)"
-        )
         if op.join in ("left", "inner"):
             added = "".join(f", CASE WHEN {hit} THEN t.c_{n} END AS c_{n}" for n, _ in op.added)
             sql = f"SELECT {listed}{added} FROM {current} AS t"
@@ -734,6 +805,227 @@ class _Compiler:
             sql = f"SELECT {listed}, {hit} AS c_{op.mark} FROM {current} AS t"
         self.ctes.append((name, sql))
         return name
+
+    def ancestors(self, src: Source, start: str = "") -> list[Source]:
+        """The sources a step reads, back through the steps it reads one after the other: with
+        `start`, from that step's own source; the step itself first where it is named."""
+        out = [Source("step", start)] if start else []
+        while True:
+            out.append(src)
+            if src.kind != "step":
+                return out
+            src = self.steps[src.name].source
+
+    def ops_from(self, src: Source, base: Source) -> list[Op] | None:
+        """The operations from `base` to the end of the step `src` reads, or None."""
+        ops: list[Op] = []
+        while src != base and not (src.kind == base.kind == "step" and src.name == base.name):
+            if src.kind != "step":
+                return None
+            step = self.steps[src.name]
+            ops = [*step.ops, *ops]
+            src = step.source
+        return ops
+
+    def base_relation(self, base: Source, name: str) -> tuple[str, tuple]:
+        if base.kind == "step":
+            return f"s_{base.name}", self.steps[base.name].out
+        sql, cols = self.source(base, f"{name}b")
+        self.ctes.append((f"{name}b", sql))
+        return f"{name}b", cols
+
+    def member(
+        self,
+        step_name: str,
+        pairs: tuple,
+        base: Source,
+        st: _Member,
+        name: str,
+        derived_mine: dict,
+        top: bool,
+    ) -> tuple[str, set[str]] | None:
+        """Adds to `st` the flag of each source row's match in `step_name` on `pairs`, and the
+        values the step adds; returns the test of the match and the keys shared with this step."""
+        ops = self.ops_from(Source("step", step_name), base)
+        if ops is None:
+            return None
+        at = next((i for i, o in enumerate(ops) if o.kind == "group"), None)
+        n = self.fresh()
+        before = ops if at is None else ops[:at]
+        kept = self.keep(before, base, st, f"{name}m{n}")
+        if kept is None:
+            return None
+        if at is None:
+            return self.chosen(ops, pairs, kept, base, st, f"{name}m{n}", n, derived_mine)
+        group, after = ops[at], ops[at + 1 :]
+        if not group.columns or any(o.kind not in ("filter", "derive", "order") for o in after):
+            return None
+        if sum(o.kind == "order" for o in after) > 1:
+            return None
+        keys = group.columns
+        if any(o.kind == "order" and not set(keys) <= {c for c, _ in o.order} for o in after):
+            return None
+        if any(a.fn not in ("count", "sum", "avg", "min", "max", "any", "all") for _, a in group.items):
+            return None
+        derived_theirs = {k: e for o in before if o.kind == "derive" for k, e in o.items}
+        changed = set(derived_mine) | set(derived_theirs)
+        unchanged = {k for k in keys if k in st.base and k not in changed}
+        if set(keys) - unchanged - st.shared:
+            return None
+        on_keys = {(k, k) for k in keys}
+        if not on_keys <= set(pairs) or any(t in keys for _, t in set(pairs) - on_keys):
+            return None
+        further = sorted(set(pairs) - on_keys)
+        names = [k for k, _ in group.items] + [k for o in after if o.kind == "derive" for k, _ in o.items]
+        if not self.fresh_names(names, st):
+            return None
+        partition = ", ".join(f"t.c_{k}" for k in keys)
+        over = f"OVER (PARTITION BY {partition})"
+        windows = [f"COUNT(CASE WHEN {kept} THEN 1 END) {over} AS c_zmatch{n}"]
+        for k, a in group.items:
+            test = kept + (f" AND {self.x(a.cond)}" if a.cond is not None else "")
+            if a.fn in ("count", "any", "all"):
+                hits = f"COUNT(CASE WHEN {test} THEN 1 END) {over}"
+                value = {
+                    "count": hits,
+                    "any": f"({hits} > 0)",
+                    "all": f"({hits} = COUNT(CASE WHEN {kept} THEN 1 END) {over})",
+                }[a.fn]
+            else:
+                assert a.arg is not None
+                inner = f"CASE WHEN {test} THEN {self.x(a.arg)} END"
+                if a.fn == "sum":
+                    value = f"COALESCE(SUM({inner}) {over}, 0)"
+                elif a.fn == "avg":
+                    value = f"AVG(CAST({inner} AS {self.d.double})) {over}"
+                else:
+                    value = f"{a.fn.upper()}({inner}) {over}"
+            windows.append(f"{value} AS c_{k}")
+        self.add(st, f"{name}m{n}w", windows, [(f"zmatch{n}", "int"), *((k, a.kind) for k, a in group.items)])
+        match = " AND ".join([f"t.c_zmatch{n} > 0", *(f"t.c_{k} IS NOT NULL" for k in keys)])
+        match = self.after(after, match, st, f"{name}m{n}a", n)
+        tests = [f"t.c_{m} = t.c_{t}" for m, t in further]
+        hit = self.flag([match, *tests], st, f"{name}m{n}g", n)
+        return hit, st.shared
+
+    def chosen(
+        self,
+        ops: list[Op],
+        pairs: tuple,
+        kept: str,
+        base: Source,
+        st: _Member,
+        name: str,
+        n: int,
+        derived_mine: dict,
+    ) -> tuple[str, set[str]] | None:
+        """The flag of a source row that a step without a grouping keeps, matched on a key of the
+        source."""
+        if sum(o.kind == "order" for o in ops) > 1:
+            return None
+        keys = self.steps[base.name].keys if base.kind == "step" else base.keys
+        changed = {k for o in ops if o.kind == "derive" for k, _ in o.items} | set(derived_mine)
+        mine = {m for m, t in pairs if m == t}
+        key = next((k for k in keys if k and set(k) <= mine and not set(k) & changed), None)
+        if key is None:
+            return None
+        further = sorted((m, t) for m, t in pairs if m != t or m not in key)
+        if any(m == t and m not in st.base for m, t in further):
+            return None
+        at = next((i for i, o in enumerate(ops) if o.kind == "order"), None)
+        match = kept
+        if at is not None:
+            o = ops[at]
+            first = f"CASE WHEN {kept} THEN 0 ELSE 1 END"
+            rank = f"ROW_NUMBER() OVER (ORDER BY {first}, {self.order(o.order)})"
+            self.add(st, f"{name}o", [f"{rank} AS c_zrank{n}"], [(f"zrank{n}", "int")])
+            match = f"{kept} AND t.c_zrank{n} > {o.skip} AND t.c_zrank{n} <= {o.skip + o.take}"
+            rest = self.keep(ops[at + 1 :], base, st, f"{name}p")
+            if rest is None:
+                return None
+            match = f"{match} AND {rest}"
+        tests = [f"t.c_{m} = t.c_{t}" for m, t in further]
+        return self.flag([match, *tests], st, f"{name}g", n), set()
+
+    def keep(self, ops: list[Op], base: Source, st: _Member, name: str) -> str | None:
+        """The test that a source row is kept by filters, values and joins of the same kind
+        (`ops`, up to a grouping or an order), with the values added to `st`; None where an
+        operation is of another kind."""
+        kept: list[str] = []
+        for at, o in enumerate(ops):
+            if o.kind in ("group", "order"):
+                break
+            if o.kind == "filter":
+                assert o.cond is not None
+                kept.append(f"({self.x(o.cond)})")
+            elif o.kind == "derive":
+                for k, e in o.items:
+                    if st.mine.get(k) == e:
+                        # The same value this step derives: one column for both.
+                        if k not in st.shared:
+                            st.shared.add(k)
+                            self.add(st, f"{name}d{at}{k}", [f"{self.x(e)} AS c_{k}"], [(k, e.kind)])
+                        continue
+                    if not self.fresh_names([k], st):
+                        return None
+                    self.add(st, f"{name}d{at}{k}", [f"{self.x(e)} AS c_{k}"], [(k, e.kind)])
+            elif o.kind == "join" and o.join in ("semi", "anti", "mark") and o.cond is None:
+                inner = self.member(o.step, o.pairs, base, st, name, {}, top=False)
+                if inner is None:
+                    return None
+                hit, _ = inner
+                if o.join == "semi":
+                    kept.append(hit)
+                elif o.join == "anti":
+                    kept.append(f"NOT {hit}")
+                else:
+                    if not self.fresh_names([o.mark], st):
+                        return None
+                    self.add(st, f"{name}k{at}", [f"{hit} AS c_{o.mark}"], [(o.mark, "bool")])
+            else:
+                return None
+        if not kept:
+            return "TRUE"
+        return f"(CASE WHEN {' AND '.join(kept)} THEN TRUE ELSE FALSE END)"
+
+    def after(self, after: list[Op], match: str, st: _Member, name: str, n: int) -> str:
+        for at, o in enumerate(after):
+            if o.kind == "filter":
+                assert o.cond is not None
+                match += f" AND {self.x(o.cond)}"
+            elif o.kind == "order":
+                first = f"CASE WHEN {match} THEN 0 ELSE 1 END"
+                rank = f"DENSE_RANK() OVER (ORDER BY {first}, {self.order(o.order)})"
+                self.add(st, f"{name}o", [f"{rank} AS c_zrank{n}"], [(f"zrank{n}", "int")])
+                match = f"{match} AND t.c_zrank{n} > {o.skip} AND t.c_zrank{n} <= {o.skip + o.take}"
+            else:
+                for k, e in o.items:
+                    self.add(st, f"{name}{at}{k}", [f"{self.x(e)} AS c_{k}"], [(k, e.kind)])
+        return match
+
+    def flag(self, tests: list[str], st: _Member, name: str, n: int) -> str:
+        self.add(
+            st,
+            name,
+            [f"(CASE WHEN {' AND '.join(tests)} THEN TRUE ELSE FALSE END) AS c_zg{n}"],
+            [(f"zg{n}", "bool")],
+        )
+        return f"t.c_zg{n}"
+
+    def add(self, st: _Member, name: str, values: list[str], cols: list[tuple[str, str]]) -> None:
+        self.ctes.append((name, f"SELECT {_list(st.known)}, {', '.join(values)} FROM {st.current} AS t"))
+        st.known += cols
+        st.current = name
+
+    def fresh_names(self, names: list[str], st: _Member) -> bool:
+        if len(set(names)) != len(names) or set(names) & st.taken:
+            return False
+        st.taken |= set(names)
+        return True
+
+    def fresh(self) -> int:
+        self.count += 1
+        return self.count
 
     def lookup(self, op: Op, current: str, cols: tuple, name: str, on: str) -> str:
         """A join with no pair along an approved relationship. A left join to a step unique on its

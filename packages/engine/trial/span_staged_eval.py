@@ -27,6 +27,9 @@ from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.analytics.scoped_draft import Release
 from trial.span_staged_spec import Rows, Spec
 
+# The most entries a Trino sequence holds.
+SEQUENCE_LIMIT = 10000
+
 _CMP = {
     "eq": lambda a, b: a == b,
     "ne": lambda a, b: a != b,
@@ -258,7 +261,49 @@ def _adapt(sql: str) -> str:
                 node.replace(node.this.copy())
             elif kind == exp.DataType.Type.DECIMAL:
                 node.replace(node.this.copy())
-    return tree.sql(dialect="sqlite")
+    sequences = _sequences(tree)
+    out = tree.sql(dialect="sqlite")
+    for placeholder, written in sequences.items():
+        out = out.replace(placeholder, written)
+    return out
+
+
+def _sequences(tree: exp.Expr) -> dict[str, str]:
+    """A sequence of days unnested in a FROM, `UNNEST(SEQUENCE(start, stop, INTERVAL 'n' UNIT))
+    AS z(column)`, as SQLite's recursive list of the same days, as Trino gives them: no day where
+    either end is undefined, an error where the stop comes before the start or the sequence would
+    hold more than 10,000 days, and otherwise the start and each next day while it is at most the
+    stop. Each is replaced by a placeholder table, written back into the text."""
+    found: dict[str, str] = {}
+    for node in list(tree.walk()):
+        if not isinstance(node, exp.Unnest) or len(node.expressions) != 1:
+            continue
+        series = node.expressions[0]
+        if not isinstance(series, exp.GenerateSeries) or not isinstance(
+            series.args.get("step"), exp.Interval
+        ):
+            continue
+        step = series.args["step"]
+        count, unit = step.this.name, step.args["unit"].name.lower()
+        alias = node.args["alias"]
+        column = alias.columns[0].name
+        start = series.args["start"].sql(dialect="sqlite")
+        stop = series.args["end"].sql(dialect="sqlite")
+        following = f"DATE(q.v, '+{count} {unit}')"
+        # JSON('') fails: the statement raises where Trino's sequence does.
+        backwards = f"(CASE WHEN DATE({start}) > DATE({stop}) THEN JSON('') ELSE 1 END)"
+        within = f"(CASE WHEN q.k >= {SEQUENCE_LIMIT} THEN JSON('') ELSE 1 END)"
+        further = f"CASE WHEN {following} <= DATE({stop}) THEN {within} ELSE 0 END"
+        written = (
+            f"(WITH RECURSIVE q(v, k) AS (SELECT DATE({start}), 1 WHERE {start} IS NOT NULL "
+            f"AND {stop} IS NOT NULL AND {backwards} UNION ALL SELECT {following}, q.k + 1 FROM q "
+            f"WHERE {further}) "
+            f"SELECT q.v AS {column} FROM q) AS {alias.name}"
+        )
+        placeholder = f"zsequence{len(found)}"
+        node.replace(exp.Table(this=exp.to_identifier(placeholder)))
+        found[placeholder] = written
+    return found
 
 
 def _replace_days(tree: exp.Expr) -> None:

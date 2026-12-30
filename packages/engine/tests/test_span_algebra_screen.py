@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import importlib
 import json
+import sqlite3
+from contextlib import closing
 from functools import cache
 
 import pytest
@@ -27,13 +29,14 @@ from ontaix_engine.analytics.scoped_draft import Release
 from tests.span_draft_sets import RELEASES, sets, truth
 from tests.test_span_draft_plan import TEXTILE
 from trial import span_draft_prompt
-from trial.span_algebra import check
+from trial.span_algebra import AlgebraError, check
 from trial.span_algebra_backend import BACKENDS, figure, trino_statement
 from trial.span_algebra_route import text_fields
 from trial.span_algebra_sql import SQLITE, TRINO, PolicyRefused, compile_sql
 from trial.span_draft_admission import screen
 from trial.span_draft_catalog import catalog
 from trial.span_draft_model import Saved, text
+from trial.span_staged_eval import _adapt
 
 D = "treatment_day"
 N = "dye_cost_cents"
@@ -382,16 +385,6 @@ REFUSED = {
             {"name": "p", "from": {"cross": ["s", {"source": "s", "suffix": "_b"}]}, "do": [one(["count"])]},
         ]
     ),
-    "src:periods.bound": plan_of(
-        [
-            rows({"group": [], "agg": {"first": ["min", D]}}),
-            {
-                "name": "p",
-                "from": {"periods": "day", "from": {"step": "s", "column": "first"}, "to": "2025-12-31"},
-                "do": [one(["count"])],
-            },
-        ]
-    ),
     "a plan without a table": plan_of([{"name": "s", "from": {"list": "places"}, "do": [one(["count"])]}]),
 }
 
@@ -616,3 +609,198 @@ def test_every_saved_algebra_plan_the_target_writes_has_the_figure_of_the_plan()
             assert len(set(figures.values())) == 1, (key, figures)
         compared += 1
     assert compared > 100
+
+
+def _step(name: str, source: object, *ops: dict) -> dict:
+    return {"name": name, "from": source, "do": list(ops)}
+
+
+BY_BATCH = _step(
+    "b", "rows", {"group": ["batch_id"], "agg": {"t": ["sum", N], "m": ["sum", "fabric_metres"]}}
+)
+DAILY = _step("d", "rows", {"filter": BLEACHED}, {"group": [D], "agg": {"k": ["sum", N]}})
+SPANS = {
+    # The rows two orders of one step both put first: each row's place in each order.
+    "the first rows of two orders of one step": plan_of(
+        [
+            BY_BATCH,
+            _step("x", "b", {"order": [["t", "desc"], ["batch_id", "asc"]], "take": 2}),
+            _step("y", "b", {"order": [["m", "desc"], ["batch_id", "asc"]], "take": 2}),
+            _step(
+                "z",
+                "x",
+                {"join": {"step": "y", "kind": "semi", "on": [["batch_id", "batch_id"]]}},
+                one(["sum", "t"]),
+            ),
+        ]
+    ),
+    # The last row of each batch, found by a grouping kept by another grouping of the same rows.
+    "a grouping kept by a grouping of the same rows": plan_of(
+        [
+            _step("l", "rows", {"group": ["batch_id"], "agg": {"last_day": ["max", D]}}),
+            _step(
+                "o",
+                "rows",
+                {"join": {"step": "l", "kind": "semi", "on": [["batch_id", "batch_id"], [D, "last_day"]]}},
+                {"group": ["batch_id"], "agg": {"last_id": ["max", "treatment_id"]}},
+            ),
+            _step(
+                "k",
+                "rows",
+                {
+                    "join": {
+                        "step": "o",
+                        "kind": "semi",
+                        "on": [["batch_id", "batch_id"], ["treatment_id", "last_id"]],
+                    }
+                },
+                {"filter": BLEACHED},
+                {"distinct": ["batch_id"]},
+            ),
+            _step(
+                "t",
+                "rows",
+                {"join": {"step": "k", "kind": "semi", "on": [["batch_id", "batch_id"]]}},
+                one(["sum", N]),
+            ),
+        ]
+    ),
+    # Days of a span of days, each with the rows of the data that fall within it.
+    "a cross of written days with the data, kept by a test and grouped on the day": plan_of(
+        [
+            DAILY,
+            _step(
+                "w",
+                {"periods": "day", "from": "2025-01-01", "to": "2025-04-30"},
+                {"derive": {"last": ["add", "period", 9]}},
+            ),
+            _step(
+                "c",
+                {"cross": ["w", "d"]},
+                {"filter": ["between", D, "period", "last"]},
+                {"group": ["period"], "agg": {"total": ["sum", "k"], "rows": ["count"]}},
+            ),
+            _step(
+                "v",
+                "w",
+                {"join": {"step": "c", "kind": "left", "on": [["period", "period"]]}},
+                {"derive": {"v": ["coalesce", "total", 0]}},
+                one(["max", "v"]),
+            ),
+        ]
+    ),
+    # A step of the data once for each listed house.
+    "a cross of the data with a list": plan_of(
+        [
+            _step("bb", "rows", {"distinct": ["batch_id"]}),
+            _step("c", {"cross": ["bb", {"list": "places"}]}, one(["count"])),
+        ]
+    ),
+    # Pairs of listed houses, each with its own values.
+    "a cross of two steps of a list": plan_of(
+        [
+            BY_HOUSE,
+            _step(
+                "h",
+                {"list": "places"},
+                {"join": {"step": "s", "kind": "left", "on": [["dye_house", "dye_house"]]}},
+                {"derive": {"n": ["coalesce", "a", 0]}},
+            ),
+            _step(
+                "p",
+                {"cross": [{"source": "h", "suffix": "_a"}, {"source": "h", "suffix": "_b"}]},
+                {"filter": ["and", ["lt", "dye_house_a", "dye_house_b"], ["gt", "n_a", "n_b"]]},
+                one(["count"]),
+            ),
+        ]
+    ),
+    # Days between two days of the data, and a span longer than a written list holds.
+    "periods between two days of a step": plan_of(
+        [
+            rows({"group": [], "agg": {"first": ["min", D], "last_seen": ["max", D]}}),
+            _step(
+                "p",
+                {
+                    "periods": "day",
+                    "from": {"step": "s", "column": "first"},
+                    "to": {"step": "s", "column": "last_seen"},
+                },
+                one(["count"]),
+            ),
+        ]
+    ),
+    "a long list of written days": plan_of(
+        [
+            DAILY,
+            _step(
+                "w",
+                {"periods": "day", "from": "2024-01-01", "to": "2026-06-30"},
+                {"join": {"step": "d", "kind": "left", "on": [["period", D]]}},
+                one(["count", ["is_undefined", "k"]]),
+            ),
+        ]
+    ),
+}
+
+
+@pytest.mark.parametrize("name", list(SPANS))
+def test_a_form_the_screen_admits_has_the_figure_of_the_plan(name: str) -> None:
+    cat = catalog(TEXTILE)
+    checked = check(SPANS[name], cat, text_fields(TEXTILE))
+    sql = trino_statement(checked, TEXTILE)
+    assert screen(sql, TEXTILE) is None and " CROSS JOIN " not in sql
+    for details in POPULATIONS:
+        found = {b.name: figure(checked, b, TEXTILE, details, None) for b in BACKENDS}
+        assert len(set(found.values())) == 1, (name, found)
+
+
+def _span(lo: str, hi: str, unit: str, kept: list | None = None) -> dict:
+    bounds = rows(*(kept or []), {"group": [], "agg": {"first": [lo, D], "last_seen": [hi, D]}})
+    span = {
+        "periods": unit,
+        "from": {"step": "s", "column": "first"},
+        "to": {"step": "s", "column": "last_seen"},
+    }
+    return plan_of([bounds, _step("p", span, one(["count"]))])
+
+
+def test_a_sequence_of_days_never_runs_backwards_nor_beyond_its_cap_on_any_target() -> None:
+    # Trino raises for a sequence whose stop comes before its start, or that holds more than
+    # 10,000 days. The statement's last day is never before its first; more than 10,000 periods
+    # is an error in the plan's meaning too; the adaptation to SQLite raises where Trino would.
+    details = [_row(7, "1990-01-01", "B", 500, "Amber"), _row(8, "2025-12-31", "B", 300, "Madder")]
+    cases = {
+        "reversed bounds": (_span("max", "min", "day"), details, 0),
+        "undefined bounds": (_span("min", "max", "day", [{"filter": False}]), details, 0),
+        "years, reversed": (_span("max", "min", "year"), details, 0),
+        "years": (_span("min", "max", "year"), details, 36),
+    }
+    cat = catalog(TEXTILE)
+    for name, (plan, found, want) in cases.items():
+        checked = check(plan, cat, text_fields(TEXTILE))
+        sql = trino_statement(checked, TEXTILE)
+        assert "UNNEST(SEQUENCE(" in sql and screen(sql, TEXTILE) is None, name
+        figures = {b.name: figure(checked, b, TEXTILE, found, None) for b in BACKENDS}
+        assert figures == dict.fromkeys(figures, want), (name, figures)
+    # More than 10,000 periods is no figure on any target, as in the plan's meaning.
+    checked = check(_span("min", "max", "day"), cat, text_fields(TEXTILE))
+    for backend in BACKENDS:
+        with pytest.raises((sqlite3.Error, AlgebraError)):
+            figure(checked, backend, TEXTILE, details, None)
+
+
+def test_the_adaptation_of_a_sequence_raises_where_trino_raises() -> None:
+    def run(text: str) -> object:
+        with closing(sqlite3.connect(":memory:")) as db:
+            return db.execute(_adapt(text)).fetchone()[0]
+
+    days = "SELECT COUNT(*) AS n FROM UNNEST(SEQUENCE(DATE '{}', DATE '{}', INTERVAL '1' DAY)) AS z(c_period)"
+    assert run(days.format("2019-01-01", "2019-01-05")) == 5
+    with pytest.raises(sqlite3.Error):
+        run(days.format("2019-01-05", "2019-01-01"))
+    with pytest.raises(sqlite3.Error):
+        run(days.format("1980-01-01", "2019-01-01"))
+    undefined = (
+        "SELECT COUNT(*) AS n FROM UNNEST(SEQUENCE(NULL, DATE '2019-01-01', INTERVAL '1' DAY)) AS z(c_period)"
+    )
+    assert run(undefined) == 0

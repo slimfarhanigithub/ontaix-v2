@@ -473,6 +473,7 @@ def taking_part(question: str, release: Release, over: str) -> str:
             rf"\b(?:each|every)\s+{_FEW}{g}\s+(?:with|that\s+has|that\s+have|having)\s+"
             rf"(?:at\s+least\s+(?:one|1)|one\s+or\s+more)\b",
             rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:has|have|gets?|receives?)\s+no\b",
+            rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:takes?|taking)\s+no\s+part\b",
             rf"\b(?:each|every|any|an?|the)\s+{g}\s+(?:where|at\s+which|in\s+which)\s+(?:it|they|the\s+\w+)\s+"
             rf"(?:has|have|had)\s+(?:at\s+least\s+(?:one|1)|one\s+or\s+more)\b",
             rf"\b(?:ignore|exclude|leave\s+out|skip|disregard|drop)\s+(?:any\s+|the\s+|those\s+|all\s+)?"

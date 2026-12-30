@@ -13,7 +13,8 @@ import pytest
 from tests.test_span_evidence_breadth import RELEASES
 from trial.span_algebra import CAPABILITIES, AlgebraError, check
 from trial.span_algebra_backend import BACKENDS, Backend, figure, meanings, refusal
-from trial.span_algebra_sql import SQLITE, TRINO, PolicyRefused, compile_sql
+from trial.span_algebra_sql import SQLITE, TRINO, compile_sql
+from trial.span_draft_admission import screen
 from trial.span_draft_catalog import catalog
 from trial.span_staged_eval import detail, parent
 
@@ -456,15 +457,16 @@ BOUNDS = {
 }
 
 
-def test_the_trino_target_refuses_periods_between_two_days_of_a_step_by_name() -> None:
-    # Under the read policy the list of periods is a written list, and a bound read from a step is
-    # none: the target names the capability. SQLite writes the list with a recursive expression.
+def test_the_trino_target_writes_periods_between_two_days_of_a_step_as_a_sequence_of_days() -> None:
+    # Under the read policy the list of periods is a sequence of days between the first days of
+    # the periods of the two bounds, at most MAX_PERIODS of them, kept up to the later bound. SQLite
+    # writes the list with a recursive expression.
     span = {"periods": "month", "from": {"step": "b", "column": "lo"}, "to": {"step": "b", "column": "hi"}}
     plan = counted([BOUNDS, {"name": "s", "from": span, "do": [{"group": [], "agg": {"n": ["count"]}}]}])
     checked = check(plan, catalog(TEXTILE))
-    with pytest.raises(PolicyRefused) as refused:
-        compile_sql(checked, catalog(TEXTILE), TRINO)
-    assert refused.value.capability == "src:periods.bound"
+    trino = compile_sql(checked, catalog(TEXTILE), TRINO)
+    assert "FROM UNNEST(SEQUENCE(" in trino and "INTERVAL '1' MONTH)) AS z(c_period)" in trino
+    assert screen(trino, TEXTILE) is None
     assert compile_sql(checked, catalog(TEXTILE), SQLITE).startswith("WITH RECURSIVE")
 
 
